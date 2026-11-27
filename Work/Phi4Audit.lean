@@ -327,3 +327,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.packetBlockPSD_of_inputs
 #audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_quadForm_nonneg_of_inputs
 #audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs
+#audit_axioms BookProof.Phi4.re_integral_nonneg_of_pointwise
+#audit_axioms BookProof.Phi4.packetWallDiagonalNonneg
+#audit_axioms BookProof.Phi4.packetKinetic_diagonal_re_nonneg
+#audit_axioms BookProof.Phi4.packetBlockPSD_of_kineticGramPSD
+#audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic

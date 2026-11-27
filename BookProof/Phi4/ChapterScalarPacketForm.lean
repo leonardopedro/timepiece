@@ -56,17 +56,28 @@ Fock space of the corpus (`FockAlg` / `Fock`), reusing the toolbox chain of
   certificate itself, reduced to the Cauchy–Schwarz property of the kinetic matrix and the
   nonnegativity of the wall diagonals; **`packetQuantumOpOfPackets_quadForm_nonneg_of_inputs`**
   and **`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs`** consume those.
+* **`IsRealValued`**, `re_integral_eq_of_pointwise`, `re_integral_nonneg_of_pointwise`,
+  **`packetWallDiagonalNonneg`**, `packetKinetic_diagonal_re_nonneg`,
+  **`packetBlockPSD_of_kineticGramPSD`**,
+  `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic` — reality formalized, the
+  wall half of the certificate proved, and the kinetic diagonal proved up to the reality of
+  `∂_`; only the kinetic off-diagonal remains.
 
 ## Boundary
 
 The first half is the finite *classical* packet form, and the second half is the ordered
 operator of a **two-mode truncation**.  The block entries are now instantiated with the packet
 integrals (`packetKineticMat` and `packetWall`), and the scalar certificate `PacketBlockPSD` is
-reduced to two named inputs (`packetBlockPSD_of_inputs`): `KineticGramPSD`, the Gram/Cauchy–
-Schwarz property of the kinetic matrix, and `WallDiagonalNonneg`.  Both hold for real-valued
-packets — the reality of the profiles is what makes `∫ ∂ₘχᵢ ∂ₘχⱼ` a Hermitian pairing and the
-wall weight `(λ/4)(Φ²−v²)²` pointwise nonnegative — and neither is proved here, since the
-reality of the profiles is not formalized.  The number-changing `a†₁a†₁a₀a₀` exchange term is built
+now split by `packetBlockPSD_of_kineticGramPSD` into what reality settles and what it does not.
+Reality is formalized (`IsRealValued`, the integral lemmas `re_integral_eq_of_pointwise` and
+`re_integral_nonneg_of_pointwise`, and the pointwise identities for the squares), and it proves
+the **wall half outright**: `packetWallDiagonalNonneg` (`WallDiagonalNonneg` for `λ ≥ 0` and a
+real profile).  The kinetic diagonal is also proved, `packetKinetic_diagonal_re_nonneg`, but only
+under the hypothesis that the directional derivatives of a real-valued packet are again real
+valued — passing `IsRealValued` through the Schwartz derivative `∂_` is not formalized.  What
+remains of `KineticGramPSD` is therefore its **off-diagonal Cauchy–Schwarz clause**
+`‖K₀₁‖² ≤ K₀₀ K₁₁`, which needs the `L²` Cauchy–Schwarz inequality summed over the frame.
+The number-changing `a†₁a†₁a₀a₀` exchange term is built
 and symmetrized, but it is *not* added to `packetQuantumOp` — that operator stays number
 preserving, as `dΓ` is.  Also not built: any convergence of the two-mode model to the continuum
 theory, and the identification of the packet modes with the Schwartz profiles beyond the matrix
@@ -608,6 +619,148 @@ def packetQuantumOpOfPackets {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι 
   packetQuantumOp (packetBlockNumbers b lam v Φ χ₀ χ₁).1
     (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2
 
+/-! ## Reality of the profiles: the wall diagonals
+
+The two inputs of the block certificate are statements about **real-valued** packets.  This
+section formalizes what reality gives at the level of the integrals, and proves the wall half of
+the certificate outright: the wall weight `(λ/4)(Φ² − v²)²` is pointwise a nonnegative *real*
+number once `Φ` is real valued, so the diagonal integrals are integrals of nonnegative reals.
+-/
+
+/-- **The wall diagonals are nonnegative** (the pointwise-positivity input). -/
+def WallDiagonalNonneg (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) : Prop :=
+  0 ≤ (packetWall lam v Φ χ₀ χ₁ 0 0).re ∧ 0 ≤ (packetWall lam v Φ χ₀ χ₁ 1 1).re
+
+/-- **A packet is real valued** when it takes real values pointwise (equivalently, its imaginary
+part vanishes). -/
+def IsRealValued (f : 𝓢(V, ℂ)) : Prop := ∀ x, (f x).im = 0
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- A real-valued packet, read as a complex number. -/
+theorem IsRealValued.eq_ofReal {f : 𝓢(V, ℂ)} (hf : IsRealValued f) (x : V) :
+    f x = (((f x).re : ℝ) : ℂ) :=
+  Complex.ext rfl (by rw [Complex.ofReal_im, hf x])
+
+/-- **The real part of an integral of a pointwise-real integrand is the integral of its real
+value.**  No integrability hypothesis is needed: `integral_ofReal` holds for Bochner integrals
+by the convention that a non-integrable function has integral `0`. -/
+theorem re_integral_eq_of_pointwise {F : V → ℂ} {f : V → ℝ}
+    (h : ∀ x, F x = ((f x : ℝ) : ℂ)) : (∫ x, F x).re = ∫ x, f x := by
+  have hF : (∫ x, F x) = (((∫ x, f x : ℝ)) : ℂ) := by
+    rw [show F = fun x => ((f x : ℝ) : ℂ) from funext h]
+    exact integral_ofReal
+  rw [hF, Complex.ofReal_re]
+
+/-- **A pointwise-real integrand with a nonnegative real value has nonnegative real integral.** -/
+theorem re_integral_nonneg_of_pointwise {F : V → ℂ} {f : V → ℝ}
+    (h : ∀ x, F x = ((f x : ℝ) : ℂ)) (hnn : ∀ x, 0 ≤ f x) : 0 ≤ (∫ x, F x).re := by
+  rw [re_integral_eq_of_pointwise h]
+  exact integral_nonneg hnn
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- **The wall weight is real** once the profile is: `(Φ² − v²)²` is the square of a real
+number. -/
+theorem wallWeight_eq_ofReal {Φ : 𝓢(V, ℂ)} (hΦ : IsRealValued Φ) (v : ℝ) (x : V) :
+    (Φ x) ^ 2 - ((v : ℂ)) ^ 2 = (((((Φ x).re) ^ 2 - v ^ 2 : ℝ)) : ℂ) := by
+  rw [hΦ.eq_ofReal x]
+  norm_num
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- **A real-valued packet's square is the square of its real value.** -/
+theorem realValued_mul_self {χ : 𝓢(V, ℂ)} (hχ : IsRealValued χ) (x : V) :
+    χ x * χ x = ((((χ x).re) ^ 2 : ℝ) : ℂ) := by
+  rw [hχ.eq_ofReal x]
+  push_cast
+  ring
+  simp
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The `0`-th packet of the family, as a function. -/
+theorem packetFamily_zero_apply (χ₀ χ₁ : 𝓢(V, ℂ)) (x : V) :
+    packetFamily χ₀ χ₁ 0 x = χ₀ x := rfl
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The `1`-st packet of the family, as a function. -/
+theorem packetFamily_one_apply (χ₀ χ₁ : 𝓢(V, ℂ)) (x : V) :
+    packetFamily χ₀ χ₁ 1 x = χ₁ x := rfl
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The wall integrand of the `0`-th packet is a nonnegative real once `Φ` and `χ₀` are. -/
+theorem wallIntegrand_eq_ofReal {Φ χ : 𝓢(V, ℂ)} (hΦ : IsRealValued Φ) (hχ : IsRealValued χ)
+    (v : ℝ) (x : V) :
+    χ x * χ x * ((Φ x) ^ 2 - ((v : ℂ)) ^ 2) ^ 2
+      = ((((χ x).re) ^ 2 * ((((Φ x).re) ^ 2 - v ^ 2) ^ 2) : ℝ) : ℂ) := by
+  rw [realValued_mul_self hχ x, wallWeight_eq_ofReal hΦ v x]
+  push_cast
+  ring
+
+/-- **The wall diagonal is nonnegative for a real profile and `λ ≥ 0`.** -/
+theorem packetWall_diagonal_re_nonneg (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) (hlam : 0 ≤ lam)
+    (hΦ : IsRealValued Φ) (hχ : IsRealValued χ₀) :
+    0 ≤ (packetWall lam v Φ χ₀ χ₁ 0 0).re := by
+  have hF : ∀ x : V, packetFamily χ₀ χ₁ 0 x * packetFamily χ₀ χ₁ 0 x *
+      ((Φ x) ^ 2 - ((v : ℂ)) ^ 2) ^ 2
+      = ((((χ₀ x).re) ^ 2 * ((((Φ x).re) ^ 2 - v ^ 2) ^ 2) : ℝ) : ℂ) := by
+    intro x
+    rw [packetFamily_zero_apply]
+    exact wallIntegrand_eq_ofReal hΦ hχ v x
+  have hnn : ∀ x : V, 0 ≤ ((χ₀ x).re) ^ 2 * ((((Φ x).re) ^ 2 - v ^ 2) ^ 2) :=
+    fun x => mul_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hmain := re_integral_nonneg_of_pointwise hF hnn
+  have hval : (packetWall lam v Φ χ₀ χ₁ 0 0).re
+      = (lam / 4) * (∫ x, packetFamily χ₀ χ₁ 0 x * packetFamily χ₀ χ₁ 0 x *
+          ((Φ x) ^ 2 - ((v : ℂ)) ^ 2) ^ 2).re := by
+    simp [packetWall, Matrix.of_apply, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
+  rw [hval]
+  exact mul_nonneg (by positivity) hmain
+
+/-- **`WallDiagonalNonneg` is a theorem for real packets and a real profile with `λ ≥ 0`.** -/
+theorem packetWallDiagonalNonneg (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) (hlam : 0 ≤ lam)
+    (hΦ : IsRealValued Φ) (hχ₀ : IsRealValued χ₀) (hχ₁ : IsRealValued χ₁) :
+    WallDiagonalNonneg lam v Φ χ₀ χ₁ := by
+  refine ⟨packetWall_diagonal_re_nonneg lam v Φ χ₀ χ₁ hlam hΦ hχ₀, ?_⟩
+  have hF : ∀ x : V, packetFamily χ₀ χ₁ 1 x * packetFamily χ₀ χ₁ 1 x *
+      ((Φ x) ^ 2 - ((v : ℂ)) ^ 2) ^ 2
+      = ((((χ₁ x).re) ^ 2 * ((((Φ x).re) ^ 2 - v ^ 2) ^ 2) : ℝ) : ℂ) := by
+    intro x
+    rw [packetFamily_one_apply]
+    exact wallIntegrand_eq_ofReal hΦ hχ₁ v x
+  have hnn : ∀ x : V, 0 ≤ ((χ₁ x).re) ^ 2 * ((((Φ x).re) ^ 2 - v ^ 2) ^ 2) :=
+    fun x => mul_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hmain := re_integral_nonneg_of_pointwise hF hnn
+  have hval : (packetWall lam v Φ χ₀ χ₁ 1 1).re
+      = (lam / 4) * (∫ x, packetFamily χ₀ χ₁ 1 x * packetFamily χ₀ χ₁ 1 x *
+          ((Φ x) ^ 2 - ((v : ℂ)) ^ 2) ^ 2).re := by
+    simp [packetWall, Matrix.of_apply, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
+  rw [hval]
+  exact mul_nonneg (by positivity) hmain
+
+/-- **The kinetic diagonal is nonnegative for a real-valued packet.**  Each directional
+derivative of a real-valued packet is again real valued (hypothesis), so the integrand
+`(∂_m χ)²` is pointwise a nonnegative real. -/
+theorem packetKinetic_diagonal_re_nonneg {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
+    (χ : 𝓢(V, ℂ)) (h : ∀ m : ι, IsRealValued (∂_{b m} χ)) :
+    0 ≤ (packetKinetic b χ χ).re := by
+  have hterm : ∀ m : ι,
+      0 ≤ (∫ x, (∂_{b m} χ : 𝓢(V, ℂ)) x * (∂_{b m} χ : 𝓢(V, ℂ)) x).re := by
+    intro m
+    exact re_integral_nonneg_of_pointwise (F := fun x =>
+        (∂_{b m} χ : 𝓢(V, ℂ)) x * (∂_{b m} χ : 𝓢(V, ℂ)) x)
+      (f := fun x => (((∂_{b m} χ : 𝓢(V, ℂ)) x).re) ^ 2)
+      (fun x => realValued_mul_self (h m) x) (fun x => by positivity)
+  have hsum : 0 ≤ (∑ m : ι,
+      ∫ x, (∂_{b m} χ : 𝓢(V, ℂ)) x * (∂_{b m} χ : 𝓢(V, ℂ)) x).re := by
+    rw [Complex.re_sum]
+    exact Finset.sum_nonneg fun m _ => hterm m
+  have hEq : (packetKinetic b χ χ).re
+      = (1 / 2) * (∑ m : ι,
+          ∫ x, (∂_{b m} χ : 𝓢(V, ℂ)) x * (∂_{b m} χ : 𝓢(V, ℂ)) x).re := by
+    simp only [packetKinetic]
+    rw [show ((1 / 2 : ℂ)) = (((1 / 2 : ℝ)) : ℂ) from by norm_num]
+    rw [Complex.re_ofReal_mul]
+  rw [hEq]
+  exact mul_nonneg (by norm_num) hsum
+
 /-! ## Reducing the certificate to two named analytic inputs
 
 `PacketBlockPSD` is not free: its off-diagonal clause is a Cauchy–Schwarz inequality for the
@@ -634,10 +787,6 @@ def KineticGramPSD {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (χ
   0 ≤ (packetKineticMat b χ₀ χ₁ 0 0).re ∧ 0 ≤ (packetKineticMat b χ₀ χ₁ 1 1).re ∧
     ‖packetKineticMat b χ₀ χ₁ 0 1‖ ^ 2
       ≤ (packetKineticMat b χ₀ χ₁ 0 0).re * (packetKineticMat b χ₀ χ₁ 1 1).re
-
-/-- **The wall diagonals are nonnegative** (the pointwise-positivity input). -/
-def WallDiagonalNonneg (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) : Prop :=
-  0 ≤ (packetWall lam v Φ χ₀ χ₁ 0 0).re ∧ 0 ≤ (packetWall lam v Φ χ₀ χ₁ 1 1).re
 
 /-- **The block certificate from the two analytic inputs.**  The wall diagonals only add
 nonnegative amounts, and `0 ≤ K₁₁` lets the kinetic Cauchy–Schwarz bound survive that
@@ -667,6 +816,16 @@ theorem packetQuantumOpOfPackets_quadForm_nonneg {ι : Type*} [Fintype ι]
       (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
       (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) x :=
   dGammaOp_quadForm_nonneg (isPosCol_packetModeCol_of_psd h) x
+
+/-- **The block certificate from the kinetic input alone**: the wall diagonals are a theorem for
+real packets and a real profile with `λ ≥ 0`, so only `KineticGramPSD` remains as an input. -/
+theorem packetBlockPSD_of_kineticGramPSD {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
+    (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) (hlam : 0 ≤ lam) (hΦ : IsRealValued Φ)
+    (hχ₀ : IsRealValued χ₀) (hχ₁ : IsRealValued χ₁) (hK : KineticGramPSD b χ₀ χ₁) :
+    PacketBlockPSD (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2 :=
+  packetBlockPSD_of_inputs b lam v Φ χ₀ χ₁ hK
+    (packetWallDiagonalNonneg lam v Φ χ₀ χ₁ hlam hΦ hχ₀ hχ₁)
 
 /-- **The packet-block operator is positive semidefinite from the two analytic inputs.** -/
 theorem packetQuantumOpOfPackets_quadForm_nonneg_of_inputs {ι : Type*} [Fintype ι]
@@ -704,6 +863,19 @@ theorem packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs {ι : 
         (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) A :=
   packetQuantumOpOfPackets_isPositiveSelfAdjointExtension b lam v Φ χ₀ χ₁
     (packetBlockPSD_of_inputs b lam v Φ χ₀ χ₁ hK hW)
+
+/-- **The packet-block operator has a positive self-adjoint extension** from the kinetic Gram
+input, the wall diagonals being a theorem. -/
+theorem packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic {ι : Type*}
+    [Fintype ι] (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ))
+    (hlam : 0 ≤ lam) (hΦ : IsRealValued Φ) (hχ₀ : IsRealValued χ₀) (hχ₁ : IsRealValued χ₁)
+    (hK : KineticGramPSD b χ₀ χ₁) :
+    ∃ (Dom : Submodule ℂ Fock) (A : Dom →ₗ[ℂ] Fock),
+      IsPositiveSelfAdjointExtension (dGammaOp (packetModeCol (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+        (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
+        (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) A :=
+  packetQuantumOpOfPackets_isPositiveSelfAdjointExtension b lam v Φ χ₀ χ₁
+    (packetBlockPSD_of_kineticGramPSD b lam v Φ χ₀ χ₁ hlam hΦ hχ₀ hχ₁ hK)
 
 end
 

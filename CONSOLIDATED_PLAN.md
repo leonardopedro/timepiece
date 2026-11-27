@@ -29107,3 +29107,62 @@ have a nonnegative integral.  The reality of the profiles is not formalized here
 and `lake build BookProof.Phi4.ChapterScalarPacketForm` (8193 jobs) both green, no warnings, no
 `sorry`.  `#print axioms` on the five new QYM endpoints and the three new packet endpoints gives
 `[propext, Classical.choice, Quot.sound]`; the packet ones are in `Work/Phi4Audit`.
+
+## 2026-11-27g — reality of the packet profiles: the wall half of the certificate proved
+
+Follows §2026-11-27f.  This entry formalizes the reality hypothesis that §27f could only name,
+and uses it to discharge one of the two inputs of `PacketBlockPSD` outright.
+
+### What is now a theorem
+
+* **`IsRealValued f := ∀ x, (f x).im = 0`**, with `IsRealValued.eq_ofReal`.
+* **`re_integral_eq_of_pointwise`** — a pointwise-real integrand has real integral equal to the
+  integral of its real value.  No integrability hypothesis: `integral_ofReal` holds for Bochner
+  integrals by the non-integrable-`0` convention.
+* **`re_integral_nonneg_of_pointwise`** — the same with a pointwise nonnegative real value, so
+  `0 ≤ (∫ F).re`.
+* `wallWeight_eq_ofReal`, `realValued_mul_self`, `wallIntegrand_eq_ofReal` — the pointwise
+  identities: `(Φ² − v²)²` and `χ²` are the squares of real numbers.
+* **`packetWall_diagonal_re_nonneg`** and **`packetWallDiagonalNonneg`** — `WallDiagonalNonneg`
+  is a *theorem* for `λ ≥ 0`, a real profile and real packets: the integrand is
+  `(χ.re)²((Φ.re)² − v²)² ≥ 0`, and `λ/4 ≥ 0`.
+* **`packetKinetic_diagonal_re_nonneg`** — the kinetic diagonal is nonnegative,
+  **conditional on the directional derivatives `∂_{b m} χ` being real valued**: each integrand
+  is then `((∂χ).re)² ≥ 0` and the `½` prefactor is positive.
+* **`packetBlockPSD_of_kineticGramPSD`** and
+  `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic` — the block certificate
+  and the Friedrichs extension now need **only** `KineticGramPSD`.
+
+### What is not
+
+`KineticGramPSD` is still not proved; its one remaining clause is the off-diagonal
+`‖K₀₁‖² ≤ K₀₀ K₁₁`.  Two things would close it, and neither is done:
+
+1. **Reality passes through the Schwartz derivative.**  `∂_{b m} χ` is real valued when `χ` is;
+   this is the chain rule for `∂_` applied to `ofReal ∘ (χ.re)`, and it is currently a
+   hypothesis of `packetKinetic_diagonal_re_nonneg`.
+2. **`L²` Cauchy–Schwarz summed over the frame**:
+   `(Σ_m ∫ ∂₀ ∂₁)² ≤ (Σ_m ∫ ∂₀²)(Σ_m ∫ ∂₁²)`.  Per direction this is Cauchy–Schwarz in `L²(V)`;
+   over the finite frame it is Cauchy–Schwarz in `ℓ²(ι)`.  This Mathlib has Hölder only in
+   `lintegral` form (`ENNReal.lintegral_mul_le_Lp_mul_Lq`) and no `integral_mul_le_sqrt_mul_sqrt`,
+   so the clean route is through the `L²` inner product (`MeasureTheory.Lp`, `L2.inner_def`), not
+   through the `lintegral` inequality.
+
+### The two other requests in this turn were not done
+
+* **The `idxD` monomial bound** (using the magnetic term) was not attempted beyond the analysis:
+  the `D` coordinates carry no kinetic term, and `magPoly` is linear in `X (idxD …)`, so the only
+  handle is the quadratic potential `(D + AA)²`.  Whether that gives
+  `‖X_D ∂_D x‖ ≤ C(‖H x‖ + ‖x‖)` on the polynomial core is the open question, and it is *not*
+  a formality: on the core the magnetic term grows like `N` on degree-`N` vectors while
+  `X_D ∂_D` also grows like `N`, so the two are comparable but the implication needs an
+  interpolation inequality that the corpus does not have.
+* **The two-parameter Clairaut development for the Stone groups** was not attempted; §27f records
+  why it is a chapter of work rather than an estimate.
+
+**Verification.**  `lake build BookProof.Phi4.ChapterScalarPacketForm` green (8193 jobs), no
+warnings, no `sorry`.  `#print axioms` on the five new endpoints
+(`re_integral_nonneg_of_pointwise`, `packetWallDiagonalNonneg`,
+`packetKinetic_diagonal_re_nonneg`, `packetBlockPSD_of_kineticGramPSD`,
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`) gives
+`[propext, Classical.choice, Quot.sound]`; all five are in `Work/Phi4Audit`.
