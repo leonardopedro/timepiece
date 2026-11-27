@@ -28971,3 +28971,139 @@ no `sorry`.  `#print axioms` on the new QYM endpoints (`HamControlsChargeOnCore`
 `packetQuantumOpOfPackets_quadForm_nonneg`,
 `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension`) gives
 `[propext, Classical.choice, Quot.sound]`; the packet ones are in `Work/Phi4Audit`.
+
+## State of the project — 2026-11-27d: finite-volume overlap and the gate repair
+
+This entry adds the finite-volume half of H5's vacuum-projection condition; it supersedes nothing.
+The 2026-11-27c entry stays the reading guide for the Gauss domain gap and the scalar packet form.
+
+**Finite volume retains the overlap.** `ChapterOverlapCollapse` already proved
+`coherentOverlap_zero_const` (`exp(−N v²/2)`) and its collapse to zero for `v ≠ 0`. Four further
+theorems now record the complementary finite-volume side that `cft_path.md` makes necessary for a
+`T → ∞` vacuum projection: `coherentOverlap_zero_const_pos` (strictly positive at every finite
+`N`), `coherentOverlap_zero_const_eq_one` (no collapse when `v = 0`),
+`coherentOverlap_const_strictAnti` (strict decrease in `N` for `v ≠ 0`) and
+`coherentOverlap_const_eventually_lt` (eventually below every positive tolerance). The boundary
+is unchanged: these are coherent Gaussian probes, not physical Higgs/φ⁴ ground states, and no
+large-time projection theorem is lifted.
+
+**Gate repair.** The recent MCMC modules left one unnamed import component and one unlisted
+root; `scripts/import_components.py` now names the satisficing/prior-refresh part
+`BookProofPriorRefresh` and `lakefile.toml` lists `BookProof.MCMC.GaussianProductGap` as a root of
+`BookProofOperatorCore`. `scripts/health.sh` is back to 3 pass / 0 warn / 0 fail.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterOverlapCollapse` green at 8030
+jobs; full `BookProof` build green at 9134 jobs; `#print axioms` on the four new theorems gives
+`[propext, Classical.choice, Quot.sound]`; doc index and drift gates green.
+
+**H2 time-slicing, exact in the Heisenberg model.** `ChapterSymmetricTimeStepOrdering` now
+carries finite `N` time-slicing, the algebraic half of `cft_path.md`'s Trotter step:
+`exp_Ngen_pow` (one-parameter subgroup), `symmetric_time_step_pow` (`N` midpoint steps equal
+`exp(N(aX+bY))` exactly), `endpoint_time_step_eq_exp` and `endpoint_time_step_pow` (the endpoint
+step's central cocycle accumulates as `N·ab/2`), and `endpoint_pow_ne_symmetric_pow` (endpoint
+slicing fails at every positive step count when `ab ≠ 0`).  Boundary: an exact finite-dimensional
+model; no operator-norm Lie–Trotter limit, Euclidean measure or physical Hamiltonian is claimed.
+Axioms are `[propext, Classical.choice, Quot.sound]` for all five endpoints.
+
+**H3 all finite history marginals.** `ChapterMehlerTrajMeasure` now gives the general
+finite-marginal formula for the Ionescu–Tulcea path measure: `trajMeasure_map_history` (the law of
+history up to `n` is the initial measure composed with `partialTraj κ 0 n`), the Mehler
+specialization `mehlerPathMeasure_history` (Dirac start plus `mehlerStep`), and
+`mehlerPathMeasure_history_projective` (restriction to earlier times recovers the smaller
+history law).  This goes beyond the previously proved coordinates `0` and `1`; identifying these
+marginals with the `L`-indexed `pathMeasure` family, the interacting weight limit and
+positive-time RP are still open.  Axioms are `[propext, Classical.choice, Quot.sound]`.
+
+**H3 centered insertion comparison.** `ChapterWeightedPathMeasure.centered_insertion_error`
+carries out `cftproof.md`'s first-nested-comparison prescription for a centered two-point
+function: applying `normalized_insertion_error` to the product and both one-point insertions on
+the same weighted state gives
+`|⟨(F−cF)(G−cG)⟩_w − (cFG − cF·cG)| ≤ (εFG + |cF| εG + |cG| εF)/z` under `z ≤ ∫w`, with
+integrability of `w`, `wF`, `wG`, `wFG`.  The mass cancels exactly in the centering; no spectral
+or positivity hypothesis is used.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+**H1 detailed balance of the Mehler kernel.** `ChapterMehlerTransitionDensity` proves
+`mehlerKernel_detailedBalance`: `exp(−x²)·k(x,y) = exp(−y²)·k(y,x)` for `ρ² < 1`, from the
+symmetric exponent `−(x² + y² − 2ρxy)/(1−ρ²)`; `mehlerKernel_stationary` integrates over the
+starting point, using normalization in the second argument, to get
+`∫ exp(−x²)k(x,y) dx = exp(−y²)`.  This is the pointwise reversibility input H1 asks for; the
+finite mode-product kernel, `L²(γ)` operator symmetry and field normalization remain open.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## 2026-11-27f — the estimate's momentum half, the per-monomial reduction, and the block certificate's inputs
+
+Follows §2026-11-27e.  Three results, and one request answered with a boundary rather than a
+theorem.
+
+### QYM: `HamControlsChargeOnCore` is reduced to a per-monomial bound, and its momentum half is proved
+
+`HamControlsChargeOnCore` (`‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)` on the Gauss core) splits into two
+inequalities of different kinds.  The first is now a theorem:
+
+* `momentum_normSq_le_ham_quadForm` — `‖π_m x‖² ≤ 2 ⟪x, H x⟫`.  Immediate from
+  `ymHamiltonian_quadForm` (`½ Σ ‖π_m x‖² + ½ Σ ‖B_m x‖²`) plus nonnegativity of the other terms.
+* `ham_quadForm_le` — `⟪x, H x⟫ ≤ ‖x‖ ‖H x‖`.  Symmetry makes the form real, nonnegativity makes
+  it the modulus, and Cauchy–Schwarz finishes.
+* **`momentum_norm_le_ham_add`** — `‖π_m x‖ ≤ ‖H x‖ + ‖x‖`, constant `1` per component, from
+  `‖π_m x‖² ≤ 2 ‖H x‖ ‖x‖ ≤ (‖H x‖ + ‖x‖)²`.
+
+The second is now a named per-monomial statement.  `ymGaussDer_apply` writes the charge as
+`Σ_i v_i ∂_i` with `v_i = ymGaussVec G d i` a linear polynomial; `monomialBlock` is the
+transported `v_i ∂_i` on the core, **`gaussEndo_eq_sum_monomial`** proves
+`𝒢_d x = Σ_{i : Fin 99} v_i ∂_i x`, and **`hamControlsChargeOnCore_of_monomial_domination`**
+derives the domination from `MonomialDomination` — one inequality per coordinate direction,
+with constant `99 · C`.
+
+**Boundary — why this is a reduction and not the theorem.**  Two gaps separate the momentum half
+from the monomial blocks, and neither is closed: (i) only the `24` electric directions carry a
+momentum in `H`, while the charge differentiates in all `99` — the `75` `idxD` directions have
+no kinetic term, and the magnetic term bounds only a *combination* of those coordinates
+(`magPoly` is linear in `X (idxD …)`); (ii) even in an `idxA` direction the momentum is
+`π_m = −i (∂_m − ½ X_m)`, not the derivation `∂_m`, so the momentum bound does not bound `∂_m`
+alone.  `MonomialDomination` is therefore a genuinely separate interpolation inequality.
+
+### QYM: the Stone-group commutation was not proved
+
+The request was to derive `e^{−itĀ} e^{−isH̄} = e^{−isH̄} e^{−itĀ}` from core invariance and
+essential self-adjointness.  It is **not** done here, and the obstruction is worth recording
+precisely:
+
+* The corpus has the right uniqueness tool — `eq_stoneU_of_dense_core` (a family solving the
+  Schrödinger equation with generator `T` on a dense core equals `T.stoneU`), together with
+  `stoneU_mem_domain`, `hasDerivAt_stoneU_op`, `stoneU_op`, and the core commutation
+  `hamClosure_comm_gaussClosure_core`.
+* But the uniqueness tool needs a *family* whose generator is already known.  The candidate
+  `U(t) = B_s A_t B_{−s}` has generator `B_s A B_{−s}`, and identifying it with `A` on the core
+  is exactly the group commutation being proved — a circular step, not a missing estimate.
+* What the standard proof uses instead is the two-parameter argument: with a common core `D`
+  invariant under both generators and both groups, the pairing
+  `f(t,s) = ⟪A_t x, B_s y⟫` (`x, y ∈ D`) has equal mixed partials
+  `∂_t∂_s f = −⟪A_t x, A B B_s y⟫` and `∂_s∂_t f = −⟪A_t x, B A B_s y⟫`, because self-adjointness
+  may be applied inside `D`; Clairaut then gives the constancy that yields the commutation.
+  That argument needs a `C²`-in-two-variables development, `HasDerivAt` in one variable twice,
+  and a Clairaut/symmetry step, none of which exist in the corpus.  It is a self-contained
+  chapter of work, not an estimate to be plugged in.
+
+### λφ⁴: `PacketBlockPSD` reduced to two named inputs
+
+`PacketBlockPSD` was assumed.  It is now derived from
+
+* **`KineticGramPSD`** — nonnegative kinetic diagonals and `‖K₀₁‖² ≤ K₀₀ K₁₁`, i.e. the kinetic
+  matrix is a Gram matrix (Cauchy–Schwarz applied to `∂ₘχᵢ` in `L²` and summed over the frame);
+* **`WallDiagonalNonneg`** — the wall diagonals are nonnegative, which the pointwise
+  nonnegative weight `(λ/4)(Φ²−v²)²` gives for `λ ≥ 0`.
+
+`packetBlockPSD_of_inputs` adds the wall diagonals to the kinetic ones and shows the
+Cauchy–Schwarz bound survives the addition (this needs `0 ≤ K₁₁`, which is part of the first
+input).  `packetQuantumOpOfPackets_quadForm_nonneg_of_inputs` and
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs` consume the result.
+
+**Boundary.**  Both inputs hold for **real-valued** packets and both fail without that
+hypothesis: `∫ ∂ₘχᵢ ∂ₘχⱼ` is not a Hermitian pairing for complex packets, and `χᵢ²` need not
+have a nonnegative integral.  The reality of the profiles is not formalized here (no
+`SchwartzMap`-reality hypothesis is introduced), so the two inputs are named, not proved.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain` (8145 jobs)
+and `lake build BookProof.Phi4.ChapterScalarPacketForm` (8193 jobs) both green, no warnings, no
+`sorry`.  `#print axioms` on the five new QYM endpoints and the three new packet endpoints gives
+`[propext, Classical.choice, Quot.sound]`; the packet ones are in `Work/Phi4Audit`.
