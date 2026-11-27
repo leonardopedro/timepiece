@@ -1,4 +1,5 @@
 import BookProof.Phi4.ChapterScalarFourierIntegral
+import BookProof.Toolbox.ChapterFockNumberPreservingGap
 
 /-!
 # The two-amplitude packet form for the scalar λφ⁴ wall
@@ -23,17 +24,45 @@ are real-valued).
   ordered product of the two squared packets, with its Gram-normalized form invariant under
   independent rescalings of the packets.
 
+## The ordered quantum operator
+
+The second half of the module turns the `2 × 2` packet data into an operator on the bosonic
+Fock space of the corpus (`FockAlg` / `Fock`), reusing the toolbox chain of
+`ChapterFockNumberPreservingGap` rather than rebuilding it:
+
+* `packetModeCol` — the one-particle matrix of the packet block on the first two modes
+  (column `0` is `a e₀ + b e₁`, column `1` is `conj b e₀ + c e₁`);
+* **`packetQuantumOp`** — the *ordered* operator, the normal-ordered `Σ_{j,k} h_{jk} a†_j a_k`
+  obtained as the second quantization `dΓ` of that matrix, so the ordering is the one the
+  corpus already uses (creation on the left);
+* **`isHermCol_packetModeCol`**, `packetQuantumOp_symmetricOn` — the operator is Hermitian and
+  symmetric on the finite-occupation domain;
+* **`isPosCol_of_block`**, **`isPosCol_packetModeCol`**, **`packetQuantumOp_quadForm_nonneg`** —
+  the `2 × 2` positive-semidefiniteness criterion (`a, c ≥ 0`, `‖b‖² ≤ a c`) lifts to
+  `IsPosCol`, hence to nonnegative quadratic form on the whole domain;
+* **`packetQuantumOp_vac`** — the vacuum is annihilated, so the vacuum energy is `0`;
+* **`packetQuantumOp_domain_dense`**, **`packetQuantumOp_isPositiveSelfAdjointExtension`** — the
+  domain is the finite-occupation core, dense in the Fock space, and the operator has a
+  positive self-adjoint (Friedrichs) extension.
+
 ## Boundary
 
-This is the finite *classical* packet form.  No quantum form is built here: there is no Fock
-space, no domain, no positivity of `K + W` and no convergence of the packet model to the
-continuum.  Those are items 3 and 4 of the plan.
+The first half is the finite *classical* packet form, and the second half is the ordered
+operator of a **two-mode truncation**: the entries `a`, `c`, `b` are left as parameters, and
+instantiating them with the packet integrals (`packetKinetic`, `packetWall`) and proving the
+resulting block positive semidefinite is not done here.  Also not built: particle-number
+changing terms (the interaction is strictly number preserving, as `dΓ` is), any convergence of
+the two-mode model to the continuum theory, and the identification of the packet modes with
+the Schwartz profiles beyond the matrix entries.  Those are items 3 and 4 of the plan.
 -/
 
 namespace BookProof.Phi4
 
 open MeasureTheory SchwartzMap
 open BookProof.NsAdvectionConvolution LineDeriv
+open BookProof.FockSecondQuantization BookProof.FockNumberPreservingGap
+open BookProof.FarisLavine BookProof.NavierStokesFlow BookProof.FockOneParticleGap
+open BookProof.YangMillsFriedrichs
 
 noncomputable section
 
@@ -207,6 +236,278 @@ theorem packetNormalizedMixed_smul (lam : ℝ) (c d : ℂ) (χ₀ χ₁ : 𝓢(V
   have hc' : c * c ≠ 0 := mul_ne_zero hc hc
   have hd' : d * d ≠ 0 := mul_ne_zero hd hd
   field_simp
+
+
+/-- The one-particle matrix of a `2 × 2` Hermitian packet matrix on the first two modes. -/
+def packetModeCol (a c : ℝ) (b : ℂ) : ℕ → (ℕ →₀ ℂ) :=
+  fun k => if k = 0 then Finsupp.single 0 (a : ℂ) + Finsupp.single 1 b
+    else if k = 1 then Finsupp.single 0 ((starRingEnd ℂ) b) + Finsupp.single 1 (c : ℂ)
+    else 0
+
+theorem packetModeCol_zero (a c : ℝ) (b : ℂ) (j : ℕ) :
+    packetModeCol a c b 0 j = if j = 0 then (a : ℂ) else if j = 1 then b else 0 := by
+  unfold packetModeCol
+  rw [if_pos rfl]
+  simp only [Finsupp.add_apply, Finsupp.single_apply]
+  by_cases h : j = 0
+  · subst h; simp
+  · have h0 : ¬ (0 = j) := fun hh => h hh.symm
+    by_cases h1 : j = 1
+    · subst h1; simp [h0]
+    · have h1' : ¬ (1 = j) := fun hh => h1 hh.symm
+      simp [h0, h1', h, h1]
+
+theorem packetModeCol_one (a c : ℝ) (b : ℂ) (j : ℕ) :
+    packetModeCol a c b 1 j
+      = if j = 0 then (starRingEnd ℂ) b else if j = 1 then (c : ℂ) else 0 := by
+  unfold packetModeCol
+  rw [if_neg (by norm_num : (1 : ℕ) ≠ 0), if_pos rfl]
+  simp only [Finsupp.add_apply, Finsupp.single_apply]
+  by_cases h : j = 0
+  · subst h
+    have h1' : ¬ (1 = (0 : ℕ)) := by norm_num
+    simp [h1']
+  · have h0 : ¬ (0 = j) := fun hh => h hh.symm
+    by_cases h1 : j = 1
+    · subst h1; simp [h0]
+    · have h1' : ¬ (1 = j) := fun hh => h1 hh.symm
+      simp [h0, h1', h, h1]
+
+theorem packetModeCol_other (a c : ℝ) (b : ℂ) {k : ℕ} (hk : k ≠ 0) (hk1 : k ≠ 1) :
+    packetModeCol a c b k = 0 := by
+  unfold packetModeCol
+  rw [if_neg hk, if_neg hk1]
+
+theorem isHermCol_packetModeCol (a c : ℝ) (b : ℂ) : IsHermCol (packetModeCol a c b) := by
+  intro j k
+  by_cases hj : j = 0
+  · subst hj
+    by_cases hk : k = 0
+    · subst hk
+      rw [packetModeCol_zero]
+      simp
+    · by_cases hk1 : k = 1
+      · subst hk1
+        rw [packetModeCol_zero, packetModeCol_one]
+        simp
+      · rw [packetModeCol_zero]
+        simp [packetModeCol_other a c b hk hk1, hk, hk1]
+  · by_cases hj1 : j = 1
+    · subst hj1
+      by_cases hk : k = 0
+      · subst hk
+        rw [packetModeCol_zero, packetModeCol_one]
+        simp
+      · by_cases hk1 : k = 1
+        · subst hk1
+          rw [packetModeCol_one]
+          simp
+        · rw [packetModeCol_one]
+          simp [packetModeCol_other a c b hk hk1, hk, hk1]
+    · by_cases hk : k = 0
+      · subst hk
+        rw [packetModeCol_other a c b hj hj1]
+        simp [packetModeCol_zero, hj, hj1]
+      · by_cases hk1 : k = 1
+        · subst hk1
+          rw [packetModeCol_other a c b hj hj1]
+          simp [packetModeCol_one, hj, hj1]
+        · rw [packetModeCol_other a c b hk hk1, packetModeCol_other a c b hj hj1]
+          simp
+
+/-! ## The two-mode form -/
+
+theorem two_mul_norm_mul_le {a c : ℝ} {b : ℂ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (hdet : ‖b‖ ^ 2 ≤ a * c) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    2 * ‖b‖ * x * y ≤ a * x ^ 2 + c * y ^ 2 := by
+  set u : ℝ := Real.sqrt a with hu
+  set v : ℝ := Real.sqrt c with hv
+  have hu2 : u ^ 2 = a := by rw [hu]; exact Real.sq_sqrt ha
+  have hv2 : v ^ 2 = c := by rw [hv]; exact Real.sq_sqrt hc
+  have huv : u * v = Real.sqrt (a * c) := by
+    rw [hu, hv]; exact (Real.sqrt_mul ha c).symm
+  have hb : ‖b‖ ≤ u * v := by
+    rw [huv]
+    exact Real.le_sqrt_of_sq_le hdet
+  have h1 : 0 ≤ (u * x - v * y) ^ 2 := sq_nonneg _
+  have h2 : 0 ≤ 2 * x * y * (u * v - ‖b‖) := by
+    have : 0 ≤ u * v - ‖b‖ := by linarith
+    positivity
+  nlinarith [h1, h2, hu2, hv2, hx, hy]
+
+theorem two_mode_form_re_nonneg {a c : ℝ} {b : ℂ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (hdet : ‖b‖ ^ 2 ≤ a * c) (z₀ z₁ : ℂ) :
+    0 ≤ ((starRingEnd ℂ) z₀ * ((a : ℂ) * z₀ + (starRingEnd ℂ) b * z₁)
+      + (starRingEnd ℂ) z₁ * (b * z₀ + (c : ℂ) * z₁)).re := by
+  set X : ℂ := (starRingEnd ℂ) z₀ * (starRingEnd ℂ) b * z₁ with hX
+  have hconjX : (starRingEnd ℂ) X = (starRingEnd ℂ) z₁ * b * z₀ := by
+    simp only [hX, map_mul, starRingEnd_apply, star_star]
+    ring
+  have hid : ((starRingEnd ℂ) z₀ * ((a : ℂ) * z₀ + (starRingEnd ℂ) b * z₁)
+        + (starRingEnd ℂ) z₁ * (b * z₀ + (c : ℂ) * z₁))
+      = ((a : ℂ) * (z₀ * (starRingEnd ℂ) z₀) + (c : ℂ) * (z₁ * (starRingEnd ℂ) z₁))
+        + (X + (starRingEnd ℂ) X) := by
+    rw [hX, hconjX]; ring
+  have hnorm0 : (z₀ * (starRingEnd ℂ) z₀).re = ‖z₀‖ ^ 2 := by
+    rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  have hnorm1 : (z₁ * (starRingEnd ℂ) z₁).re = ‖z₁‖ ^ 2 := by
+    rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  have hT : ((starRingEnd ℂ) z₀ * ((a : ℂ) * z₀ + (starRingEnd ℂ) b * z₁)
+      + (starRingEnd ℂ) z₁ * (b * z₀ + (c : ℂ) * z₁)).re
+      = a * ‖z₀‖ ^ 2 + c * ‖z₁‖ ^ 2 + 2 * X.re := by
+    rw [hid]
+    have hA : ((a : ℂ) * (z₀ * (starRingEnd ℂ) z₀)).re = a * ‖z₀‖ ^ 2 := by
+      rw [Complex.re_ofReal_mul, hnorm0]
+    have hB : ((c : ℂ) * (z₁ * (starRingEnd ℂ) z₁)).re = c * ‖z₁‖ ^ 2 := by
+      rw [Complex.re_ofReal_mul, hnorm1]
+    have hXr : (X + (starRingEnd ℂ) X).re = 2 * X.re := by
+      simp [Complex.add_re, Complex.conj_re]
+      ring
+    simp only [Complex.add_re]
+    rw [hA, hB, Complex.conj_re]
+    ring
+  rw [hT]
+  have hXle : -(‖b‖ * ‖z₀‖ * ‖z₁‖) ≤ X.re := by
+    have habs : -‖X‖ ≤ X.re := (abs_le.1 (Complex.abs_re_le_norm X)).1
+    have hnormX : ‖X‖ = ‖b‖ * ‖z₀‖ * ‖z₁‖ := by
+      simp only [hX, norm_mul, Complex.norm_conj]
+      ring
+    rwa [hnormX] at habs
+  have hxy : 2 * ‖b‖ * ‖z₀‖ * ‖z₁‖ ≤ a * ‖z₀‖ ^ 2 + c * ‖z₁‖ ^ 2 :=
+    two_mul_norm_mul_le ha hc hdet (norm_nonneg _) (norm_nonneg _)
+  linarith [hXle, hxy]
+
+
+/-- **The two-mode reduction of `IsPosCol`.**  A one-particle matrix whose columns vanish
+outside the first two modes is positive semidefinite as soon as its `2 × 2` block is. -/
+theorem isPosCol_of_block {col : ℕ → (ℕ →₀ ℂ)}
+    (hzero : ∀ k, k ≠ 0 → k ≠ 1 → col k = 0)
+    (hrow : ∀ k j, j ≠ 0 → j ≠ 1 → (col k) j = 0)
+    (hblock : ∀ z₀ z₁ : ℂ,
+      0 ≤ ((starRingEnd ℂ) z₀ * ((col 0) 0 * z₀ + (col 1) 0 * z₁)
+        + (starRingEnd ℂ) z₁ * ((col 0) 1 * z₀ + (col 1) 1 * z₁)).re) :
+    IsPosCol col := by
+  intro S w
+  set z : ℕ → ℂ := fun j => if j ∈ S then w j else 0 with hz
+  have hzS : ∀ j ∈ S, z j = w j := by intro j hj; simp [hz, hj]
+  have hz0 : ∀ j ∉ S, z j = 0 := by intro j hj; simp [hz, hj]
+  -- the inner sum only sees the first two modes
+  have hshrink : ∀ (j : ℕ) (c : ℂ),
+      (∑ k ∈ S, c * col k j * w k) = ∑ k ∈ ({0, 1} : Finset ℕ), c * col k j * z k := by
+    intro j c
+    have hzr : ∀ k, c * col k j * z k
+        = if k ∈ S then c * col k j * w k else 0 := by
+      intro k
+      by_cases hk : k ∈ S
+      · rw [if_pos hk, hzS k hk]
+      · rw [if_neg hk, hz0 k hk, mul_zero]
+    rw [Finset.sum_congr rfl fun k _ => hzr k, Finset.sum_ite_mem, Finset.inter_comm]
+    refine (Finset.sum_subset Finset.inter_subset_left fun k hkS hknot => ?_).symm
+    have hk0 : k ≠ 0 := fun h => hknot (Finset.mem_inter.2 ⟨hkS, by simp [h]⟩)
+    have hk1 : k ≠ 1 := fun h => hknot (Finset.mem_inter.2 ⟨hkS, by simp [h]⟩)
+    rw [hzero k hk0 hk1]
+    simp
+  -- shrink the outer sum as well
+  have hshrinkOut : (∑ j ∈ S, ∑ k ∈ S, (starRingEnd ℂ) (w j) * col k j * w k)
+      = ∑ j ∈ ({0, 1} : Finset ℕ),
+          (if j ∈ S then ∑ k ∈ S, (starRingEnd ℂ) (w j) * col k j * w k else 0) := by
+    rw [Finset.sum_ite_mem, Finset.inter_comm]
+    refine (Finset.sum_subset Finset.inter_subset_left fun j hjS hjnot => ?_).symm
+    have hj0 : j ≠ 0 := fun h => hjnot (Finset.mem_inter.2 ⟨hjS, by simp [h]⟩)
+    have hj1 : j ≠ 1 := fun h => hjnot (Finset.mem_inter.2 ⟨hjS, by simp [h]⟩)
+    refine Finset.sum_eq_zero fun k _ => ?_
+    rw [hrow k j hj0 hj1]
+    ring
+  rw [hshrinkOut]
+  -- evaluate on the two modes
+  have hstep : ∀ j ∈ ({0, 1} : Finset ℕ),
+      (if j ∈ S then ∑ k ∈ S, (starRingEnd ℂ) (w j) * col k j * w k else 0)
+        = ∑ k ∈ ({0, 1} : Finset ℕ), (starRingEnd ℂ) (z j) * col k j * z k := by
+    intro j _
+    by_cases hj : j ∈ S
+    · rw [if_pos hj, hzS j hj]
+      exact hshrink j ((starRingEnd ℂ) (w j))
+    · rw [if_neg hj, hz0 j hj]
+      simp
+  rw [Finset.sum_congr rfl hstep]
+  have hpair : (0 : ℕ) ≠ 1 := by norm_num
+  have hinner : ∀ j : ℕ, (∑ k ∈ ({0, 1} : Finset ℕ), (starRingEnd ℂ) (z j) * col k j * z k)
+      = (starRingEnd ℂ) (z j) * ((col 0) j * z 0 + (col 1) j * z 1) := by
+    intro j
+    rw [show (({0, 1} : Finset ℕ)) = insert 0 {1} from rfl,
+      Finset.sum_insert (by simp), Finset.sum_singleton]
+    ring
+  rw [Finset.sum_congr rfl fun j _ => hinner j]
+  rw [show (({0, 1} : Finset ℕ)) = insert 0 {1} from rfl,
+    Finset.sum_insert (by simp), Finset.sum_singleton]
+  exact hblock (z 0) (z 1)
+
+/-- Every row of the packet one-particle matrix vanishes outside the first two modes. -/
+theorem packetModeCol_apply_other (a c : ℝ) (b : ℂ) (k : ℕ) {j : ℕ} (hj : j ≠ 0)
+    (hj1 : j ≠ 1) : packetModeCol a c b k j = 0 := by
+  by_cases hk : k = 0
+  · subst hk; rw [packetModeCol_zero]; simp [hj, hj1]
+  · by_cases hk1 : k = 1
+    · subst hk1; rw [packetModeCol_one]; simp [hj, hj1]
+    · rw [packetModeCol_other a c b hk hk1]; simp
+
+/-- **The two-mode block of the packet one-particle matrix** is positive semidefinite. -/
+theorem isPosCol_packetModeCol {a c : ℝ} {b : ℂ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (hdet : ‖b‖ ^ 2 ≤ a * c) : IsPosCol (packetModeCol a c b) := by
+  refine isPosCol_of_block (fun k hk hk1 => packetModeCol_other a c b hk hk1)
+    (fun k j hj hj1 => packetModeCol_apply_other a c b k hj hj1) fun z₀ z₁ => ?_
+  have h00 : packetModeCol a c b 0 0 = (a : ℂ) := by
+    rw [packetModeCol_zero]; simp
+  have h10 : packetModeCol a c b 1 0 = (starRingEnd ℂ) b := by
+    rw [packetModeCol_one]; simp
+  have h01 : packetModeCol a c b 0 1 = b := by
+    rw [packetModeCol_zero]; simp
+  have h11 : packetModeCol a c b 1 1 = (c : ℂ) := by
+    rw [packetModeCol_one]; simp
+  rw [h00, h10, h01, h11]
+  exact two_mode_form_re_nonneg ha hc hdet z₀ z₁
+
+/-! ## The ordered quantum operator -/
+
+/-- **The ordered two-packet operator**: the normal-ordered `Σ_{j,k} h_{jk} a†_j a_k` on the
+two packet modes, i.e. the second quantization `dΓ` of the packet one-particle matrix.  The
+`j k = 0 0` entry is the first packet's one-particle energy, `1 1` the second's, and the
+off-diagonal pairs are the mixing, stored once in `b` and its conjugate. -/
+def packetQuantumOp (a c : ℝ) (b : ℂ) : FockAlg →ₗ[ℂ] FockAlg :=
+  dGamma (packetModeCol a c b)
+
+/-- The ordered packet operator annihilates the vacuum: the outer annihilator on the right
+kills the empty state, so the vacuum energy is exactly zero. -/
+theorem packetQuantumOp_vac (a c : ℝ) (b : ℂ) : packetQuantumOp a c b vac = 0 :=
+  dGamma_vac _
+
+/-- The packet operator is symmetric on the finite-occupation domain. -/
+theorem packetQuantumOp_symmetricOn (a c : ℝ) (b : ℂ) :
+    SymmetricOn (lpFiniteModes Conf) (dGammaOp (packetModeCol a c b)) :=
+  dGammaOp_symmetricOn (isHermCol_packetModeCol a c b)
+
+/-- **Positivity**: when the `2 × 2` packet block is positive semidefinite (`a, c ≥ 0` and
+`‖b‖² ≤ a c`), the ordered operator's quadratic form is nonnegative on the whole
+finite-occupation domain. -/
+theorem packetQuantumOp_quadForm_nonneg {a c : ℝ} {b : ℂ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (hdet : ‖b‖ ^ 2 ≤ a * c) (x : lpFiniteModes Conf) :
+    0 ≤ quadForm (dGammaOp (packetModeCol a c b)) x :=
+  dGammaOp_quadForm_nonneg (isPosCol_packetModeCol ha hc hdet) x
+
+/-- The finite-occupation domain of the packet operator is dense in the Fock space. -/
+theorem packetQuantumOp_domain_dense :
+    Dense ((lpFiniteModes Conf : Submodule ℂ Fock) : Set Fock) :=
+  finiteOccupation_dense
+
+/-- **The ordered packet operator has a positive self-adjoint (Friedrichs) extension.**  The
+domain is the closure of the finite-occupation core on which the operator is defined, and the
+extension is positive because the packet block is. -/
+theorem packetQuantumOp_isPositiveSelfAdjointExtension {a c : ℝ} {b : ℂ}
+    (ha : 0 ≤ a) (hc : 0 ≤ c) (hdet : ‖b‖ ^ 2 ≤ a * c) :
+    ∃ (Dom : Submodule ℂ Fock) (A : Dom →ₗ[ℂ] Fock),
+      IsPositiveSelfAdjointExtension (dGammaOp (packetModeCol a c b)) A :=
+  dGamma_friedrichs_extension (isHermCol_packetModeCol a c b)
+    (isPosCol_packetModeCol ha hc hdet)
 
 end
 

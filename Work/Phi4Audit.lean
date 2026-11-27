@@ -311,3 +311,11 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.packetMixed_eq_ordered_product
 #audit_axioms BookProof.Phi4.packetMixed_smul
 #audit_axioms BookProof.Phi4.packetNormalizedMixed_smul
+#audit_axioms BookProof.Phi4.isHermCol_packetModeCol
+#audit_axioms BookProof.Phi4.isPosCol_of_block
+#audit_axioms BookProof.Phi4.isPosCol_packetModeCol
+#audit_axioms BookProof.Phi4.packetQuantumOp_vac
+#audit_axioms BookProof.Phi4.packetQuantumOp_symmetricOn
+#audit_axioms BookProof.Phi4.packetQuantumOp_quadForm_nonneg
+#audit_axioms BookProof.Phi4.packetQuantumOp_domain_dense
+#audit_axioms BookProof.Phi4.packetQuantumOp_isPositiveSelfAdjointExtension

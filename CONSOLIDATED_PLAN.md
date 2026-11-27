@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **QYM entry (2026-11-27b):** “2026-11-27b — QYM: the rotation flow *is* the Stone flow of the
+> **QYM entry (2026-11-27d):** “2026-11-27d — the common-core estimate on the core, and the
+> ordered two-packet operator” (end of file).  The graph-norm estimate that feeds the Gauss
+> domain inclusion is now stated *on the core* (`CoreChargeControlsHam`, a two-term inequality
+> between the explicit core endomorphisms) and proved to imply `dom Ā ⊆ dom H̄`
+> (`clDom_hamClosure_of_core_estimate`); the estimate itself remains the elliptic input.  The
+> same entry records the ordered two-packet operator on the corpus Fock space
+> (`packetQuantumOp`), its `2 × 2` positivity lift and its dense finite-occupation domain with a
+> Friedrichs extension.
+>
+> **Earlier QYM entry (2026-11-27b):** “2026-11-27b — QYM: the rotation flow *is* the Stone flow of the
 > Gauss charge” (end of file).  `gaussFlowOp_eq_stoneU` proves the concrete rotation flow equals
 > `gaussChargeSelfAdjoint.stoneU` at every time, from `rotPoly_mul` + `gaussFlowOp_mul` (the group
 > law on `L²`) and the new toolbox lemma `eq_stoneU_of_dense_core` (an ODE on a dense core
@@ -28820,3 +28829,70 @@ warnings and no `sorry`.  `#print axioms` on `mem_hamClosure_domain_of_core_seq`
 `packetGram_mul_packetDualKinetic`, `packetWall_isSymm`, `packetMixed_comm`,
 `packetMixed_eq_ordered_product`, `packetMixed_smul`, `packetNormalizedMixed_smul`) gives
 `[propext, Classical.choice, Quot.sound]`; the last nine are recorded in `Work/Phi4Audit`.
+
+## 2026-11-27d — the common-core estimate on the core, and the ordered two-packet operator
+
+This entry records two pieces of work that go past 2026-11-27c: the graph-norm estimate that
+feeds the Gauss-domain inclusion is reduced to a two-term inequality **on the core**, and the
+two-amplitude packet form gains its ordered quantum operator with positivity and domain.
+
+### QYM: the estimate the common-core argument needs, stated on the core
+
+`BookProof/Qym/ChapterYangMillsGaussHamiltonianDomain.lean` now carries:
+
+* `CoreChargeControlsHam G d C` — the graph-norm estimate on the polynomial Gauss core:
+  `‖H x‖ ≤ C (‖x‖ + ‖𝒢_d x‖)` for every core vector, with `C > 0`.  On the core both
+  operators are explicit endomorphisms (`hamEndo`, `gaussEndo`), so this is a finite statement
+  about two operators on `polyGaussCore 99`, not a statement about domains.
+* `gaussPMap_core_apply` — the charge value of a core vector read through `gaussEndo` (definitional).
+* **`cauchySeq_ham_of_core_sequences`** — the estimate makes the Hamiltonian images of any
+  charge graph-norm sequence Cauchy: `‖H xₘ − H xₙ‖ ≤ C (‖xₘ − xₙ‖ + ‖𝒢_d xₘ − 𝒢_d xₙ‖)` by
+  linearity on the core, and both terms are small along a convergent sequence.
+* `exists_core_seq_of_mem_charge_closure` — `polyGaussCore_dense` unpacked through the
+  closedness of the charge's graph (the graph of the closure is the closure of the core graph).
+* `hdense_of_core_estimate` — the two combine into the `hdense` input of
+  `clDom_hamClosure_of_charge_graph_dense`.
+* **`clDom_hamClosure_of_core_estimate`** — hence `dom Ā ⊆ dom H̄` from the core estimate alone.
+
+**Boundary.**  The estimate itself is *not proved* for the Yang–Mills core: it is exactly the
+elliptic-regularity input, and nothing here pretends otherwise.  What changed is its form —
+from a statement quantified over `dom Ā` (and from the false literal inclusion) to a two-term
+norm inequality between two operators whose action on the core is a finite polynomial
+computation.  A proof of `CoreChargeControlsHam` still needs a lower bound for `H` in terms of
+`𝒢_d` on polynomials times the Gaussian.
+
+### λφ⁴: the ordered quantum operator on the two packets
+
+`BookProof/Phi4/ChapterScalarPacketForm.lean` now builds the operator on the corpus Fock space,
+reusing `ChapterFockNumberPreservingGap` rather than rebuilding it:
+
+* `packetModeCol a c b` — the one-particle matrix of the `2 × 2` packet block on the first two
+  modes (column `0` is `a e₀ + b e₁`, column `1` is `conj b e₀ + c e₁`);
+* **`packetQuantumOp = dGamma (packetModeCol a c b)`** — the *ordered* operator, i.e. the
+  normal-ordered `Σ_{j,k} h_{jk} a†_j a_k` of the corpus convention (creation on the left);
+* `isHermCol_packetModeCol`, `packetQuantumOp_symmetricOn` — Hermitian matrix, symmetric
+  operator on the finite-occupation domain;
+* `two_mul_norm_mul_le`, `two_mode_form_re_nonneg`, **`isPosCol_of_block`**,
+  **`isPosCol_packetModeCol`**, **`packetQuantumOp_quadForm_nonneg`** — the `2 × 2` criterion
+  (`a, c ≥ 0` and `‖b‖² ≤ a c`) lifts to `IsPosCol` and then to a nonnegative quadratic form on
+  the whole domain;
+* `packetQuantumOp_vac` — vacuum annihilated, vacuum energy `0`;
+* `packetQuantumOp_domain_dense`, **`packetQuantumOp_isPositiveSelfAdjointExtension`** — domain
+  the finite-occupation core (dense), and a positive self-adjoint Friedrichs extension.
+
+**Boundary.**  The entries `a, c, b` are parameters: they are *meant* to be the packet kinetic
+and wall numbers (`packetKinetic`, `packetWall`), but that instantiation and the resulting
+positivity proof are not done.  The interaction is strictly number preserving (`dΓ` is), so the
+both-occupations-by-two element is not carried as a number-changing operator, and no continuum
+limit of the two-mode model is claimed.  This is the finite ordered operator, not the field
+theory; `PHI4_IMPROVEMENT_PLAN.md` item `Q3` proposes retiring the two-mode module, so this
+module stays a classical finite model.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain` green at
+8145 jobs; `lake build BookProof.Phi4.ChapterScalarPacketForm` green at 8193 jobs; no warnings
+and no `sorry` in either.  `#print axioms` on `CoreChargeControlsHam`,
+`cauchySeq_ham_of_core_sequences`, `hdense_of_core_estimate`,
+`clDom_hamClosure_of_core_estimate`, `isPosCol_of_block`, `isPosCol_packetModeCol`,
+`packetQuantumOp_quadForm_nonneg` and `packetQuantumOp_isPositiveSelfAdjointExtension` gives
+`[propext, Classical.choice, Quot.sound]`; the packet endpoints are recorded in
+`Work/Phi4Audit`.
