@@ -25,6 +25,11 @@ import BookProof.ChapterMassGap
 import BookProof.ChapterGhostField
 import BookProof.FieldStrength.ChapterYangMillsFieldStrength
 import BookProof.Sirk.ChapterSirkFinitePrecision
+-- Wave S4–S6 of `pcnl.md` (distillation, return stability, correlated-MC error):
+import BookProof.MCMC.PosteriorDistillation
+import BookProof.MCMC.PolicyDistillationReturn
+import BookProof.MCMC.PredictiveErrorFromGap
+import BookProof.MCMC.ApproximateKernelError
 
 open Lean
 

@@ -1,33 +1,78 @@
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_5	propext
 BookProof.GaugeFixing.sMat_nilpotent	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.convexOn_satPot_comp	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.GhostCAR.betabeta	
+BookProof.MCMC.SatisficingTarget.satDensity_le_one	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.val_nonneg	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostAnnih_sq	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.tvAct_eq_tvFin	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.relu_swap_midpoint_error	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.rayleigh.eq_1	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.observable_propagation_band	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_2	propext
 BookProof.MassGap.massGap_shifted_gapless._simp_1_3	Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.distilled_return_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satPot.eq_1	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.mul_bracket_right	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel_B_ne_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.mean_plus_minus	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_1	propext
+BookProof.MCMC.SatisficingTarget.satZOn_eq_measure_of_eq_zero	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.ground_ge_of_no_eigenvalue_below	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_7	propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_5	propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.chi_swap4._simp_1_2	
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.mk.injEq	propext
 BookProof.SirkFinitePrecision.exists_eigenvalue_dist_le_residual_unit	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.repr_apply_of_symmetric	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_7	propext
+BookProof.MCMC.SatisficingTarget.plateau_odds_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.gibbsDens_mass	Classical.choice,Quot.sound,propext
 BookProof.MassGap.heisenberg_number_shift_invariant	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.GhostField.psiDag_sq	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_2	propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_5	propext
 BookProof.GaugeFixing.matrixModel._proof_2	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.fieldStrengthMul_antisymm	Quot.sound,propext
 BookProof.SirkFinitePrecision.coeff.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_6	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satZ_le_one	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.rayleigh_eq_sum_eigenvalues	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.value_abs_le	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModelIntegral._proof_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.satPot_swa_le	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_3	propext
+BookProof.MCMC.SatisficingTarget.huber_nonneg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_2	propext
 BookProof.MassGap.numberOp.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.softSatPot_nonneg	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.mem_sub	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.condDens.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_5	propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_1	propext
+BookProof.MCMC.IntraBasinSWA.swa_mem	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.s_sub	
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_1	propext
 BookProof.SirkFinitePrecision.exists_eigenvalue_dist_le_residual	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.monotone_satPot	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klFin_pointwise_le	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.L_gf_evaluation	
 BookProof.NavierStokes.ghostCreate_sq	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.measurable_satDensity	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.softplus_pos	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.quartic_term_zero._simp_1_2	propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_7	propext
+BookProof.MCMC.SatisficingTarget.huberSatPot_nonneg	Classical.choice,Quot.sound,propext
 BookProof.MassGap.massGap._proof_1	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModelIntegral.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_4	propext
 BookProof.SirkFinitePrecision.CertInterval.polyEval.eq_def	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.sgdVar_pos	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.log_ge_pade	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.polyEval.eq_1	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostAnticomm_annih	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.quartic_term_zero	Classical.choice,Quot.sound,propext
@@ -35,95 +80,182 @@ BookProof.GaugeFixing.Qm.eq_1	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.int_L_gf_eq_zero	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.chi_cyc3	Quot.sound,propext
 BookProof.GaugeFixing.sMat_Pm	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satDensity_eq_one_of_eq_zero	Classical.choice,Quot.sound,propext
 BookProof.GhostField.psiDag.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_3	propext
 BookProof.SirkFinitePrecision.CertInterval.evalHorner.match_1.eq_1	
 BookProof.MassGap.excited.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_3	propext
 BookProof.GhostField.numberOp_selfAdjoint	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Vm.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.sgdVar_ratio	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel_Psi_ne_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.value_diff_bound	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.abs_polyEval_le_of_mem	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_2	propext
+BookProof.MCMC.PacBayesBasin.gaussKL_self	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.evalHorner.match_1.eq_2	
 BookProof.NavierStokes.ghostCreate.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.convex_swa_le	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.s_d_phi	
 BookProof.SirkFinitePrecision.CertInterval.mem_widen	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.backward_error_weyl	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_5	propext
 BookProof.SirkFinitePrecision.CertInterval.mem_const	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.gaussKLDiag_nonneg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_6	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_4	propext
 BookProof.BRSTNilpotent.chi_swap4._simp_1_1	propext
+BookProof.MCMC.PacBayesBasin.klFin.eq_1	Classical.choice,Quot.sound,propext
 BookProof.MassGap.excited_nonempty	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel_c_ne_zero	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.beta_move	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Vm_mul_Qm	Classical.choice,Quot.sound,propext
 BookProof.MassGap.massGap_shifted_gapless._simp_1_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_4	propext
 BookProof.GaugeFixing.sMat_leibniz	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.chi_swap4._simp_1_3	propext
+BookProof.MCMC.ApproximateKernelError.tv_recursion_bound	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Pm.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.hasFDerivAt_softPh	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satZOn_le_of_ge	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.sMat_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satZ_lower_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.ApproximateKernelError.tv_error_bound	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel_s_Psi	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.mix_mass._simp_1_1	Quot.sound,propext
 BookProof.NavierStokes.ghost_CAR	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_1	propext
 BookProof.GhostField.numberOp_idempotent	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostCreate_eq_conjTranspose	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_5	propext
+BookProof.MCMC.PosteriorDistillation.jsd_identity._simp_1_1	
+BookProof.MCMC.ApproximateKernelError.tv_recursion_bound._proof_1_2	Quot.sound,propext
 BookProof.BRSTNilpotent.beta_move._simp_1_1	propext
+BookProof.MCMC.IntraBasinSWA.swa.eq_1	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.contracted_terms_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_3	propext
 BookProof.SirkFinitePrecision.CertInterval.mem_neg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.sum_swa_weights	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.geom_sum_range_le	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostNumber_resolution	Classical.choice,Quot.sound,propext
+BookProof.MCMC.ApproximateKernelError.tv_recursion_bound._proof_1_3	Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_1	propext
+BookProof.MCMC.PacBayesBasin.pacBayes_sqrt_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.pushW_nonneg	Classical.choice,Quot.sound,propext
 BookProof.GhostField.psi_sq	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.Dcov.eq_1	
+BookProof.MCMC.SatisficingTarget.huberPh_fderiv_eq_zero_of_le	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.gaussKL_eq_split	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.value_diff_bound_reach	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_2	propext
 BookProof.GaugeFixing.s_gaugeField	
 BookProof.BRSTNilpotent.quartic_term_zero._proof_1_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_2	propext
+BookProof.MCMC.SatisficingTarget.continuous_huber	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.fieldStrengthMul_eq_Fbook	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Pm_mul_Vm	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel._proof_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_7	propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.s_nilpotent	
 BookProof.BRSTNilpotent.brst_charge_nilpotent	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.d_zero	
+BookProof.MCMC.PosteriorDistillation.student_triangle_transfer	Classical.choice,Quot.sound,propext
 BookProof.GhostField.numberOp_add_hole	Classical.choice,Quot.sound,propext
 BookProof.GhostField.numberOp.eq_1	Classical.choice,Quot.sound,propext
 BookProof.MassGap.shiftedSpectrum_excited	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.dv_inequality	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.Fbook.eq_1	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.coeff._proof_1	Classical.choice,Quot.sound,propext
 BookProof.MassGap.massGap_shifted_gapless._simp_1_4	propext
 BookProof.GaugeFixing.L_gf_invariant	
 BookProof.BRSTNilpotent.contracted_terms_zero._proof_1_3	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.qFun_abs_le	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.quartic_term_zero._simp_1_4	propext
 BookProof.GaugeFixing.GaugeFixingSystem.s_mul_c_bar	
+BookProof.MCMC.SatisficingTarget.hasFDerivAt_huberPh	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.def_s_phi	
 BookProof.SirkFinitePrecision.CertInterval.mid._proof_1	propext
+BookProof.MCMC.PredictiveErrorFromGap.correlated_mc_variance_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_3	propext
 BookProof.BRSTNilpotent.GhostCAR.betachi	
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_2	propext
 BookProof.SirkFinitePrecision.CertInterval.mem_evalHorner	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_5	propext
+BookProof.MCMC.IntraBasinSWA.reluPair_neg_one_one	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostNumber.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_3	propext
 BookProof.GaugeFixing.GaugeFixingSystem.sd_commute	
 BookProof.SirkFinitePrecision.CertInterval.polyEval_le_of_mem	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.contracted_terms_zero._proof_1_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.sq_ambiguity_identity	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.pushW_iterate_sum	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin_le_sqrt_kl	Classical.choice,Quot.sound,propext
 BookProof.MassGap.massGap_shifted_gapless._simp_1_8	propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_1	propext
 BookProof.GaugeFixing.matrixModelIntegral_ne_zero	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.BrstIntegral.mk.congr_simp	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.int_L_gf_evaluated	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.def_s_c_bar	
+BookProof.MCMC.PredictiveErrorFromGap.mcMeanSq._proof_1	propext
+BookProof.MCMC.PacBayesBasin.klDens_self	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.addDeg_snd	
 BookProof.GaugeFixing.GaugeFixingSystem.sub_zero	
 BookProof.SirkFinitePrecision.CertInterval.abs_le_of_isotone	Classical.choice,Quot.sound,propext
+BookProof.MCMC.ApproximateKernelError.tv_recursion_bound._proof_1_1	Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satZ_pos_of_lower_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.jsd_identity	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.temple_lower_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_3	propext
 BookProof.GhostField.brst_charge_nilpotent	
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_7	propext
 BookProof.GaugeFixing.BrstIntegral.mk.injEq	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.tvAct._proof_1	propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_4	propext
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_3	propext
 BookProof.GaugeFixing.Qm_mul_Qm	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.Fbook_antisymm	Classical.choice,Quot.sound,propext
 BookProof.MassGap.shiftedSpectrum.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.softplus_continuous	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_6	propext
 BookProof.SirkFinitePrecision.CertInterval.evalHorner.eq_def	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.contracted_terms_zero._simp_1_6	Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_7	propext
+BookProof.MCMC.PolicyDistillationReturn.val.match_1.eq_1	
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_3	propext
 BookProof.NavierStokes.ghostCreate_eq	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.mk.inj	
 BookProof.BRSTNilpotent.GhostCAR.chichi	
 BookProof.GaugeFixing.GaugeFixingSystem.def_s_v	
 BookProof.BRSTNilpotent.quartic_term_zero._simp_1_6	
 BookProof.BRSTNilpotent.beta_move._proof_1_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satPot_nonneg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_7	propext
+BookProof.MCMC.SatisficingTarget.satZOn_ge_of_le	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_2	propext
+BookProof.MCMC.PolicyDistillationReturn.pushW_sum	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.mk.sizeOf_spec	
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_4	propext
 BookProof.GaugeFixing.Pm_ne_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huberSatPot.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.gaussKL_eq_zero_iff	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_5	propext
+BookProof.MCMC.IntraBasinSWA.convexOn_shift	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.polyEval.match_1.eq_2	
+BookProof.MCMC.SatisficingTarget.hasFDerivAt_satPot	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.mk.sizeOf_spec	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.BrstIntegral.int_of_s	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.softplus_nonneg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_4	propext
 BookProof.GaugeFixing.sMat_nilpotent._simp_1_2	
 BookProof.GaugeFixing.matrixModel_Psi	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satZ_ne_top	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.mem_add	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.chi_swap4._proof_1_4	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.contracted_terms_zero._simp_1_5	Quot.sound,propext
@@ -131,66 +263,150 @@ BookProof.MassGap.shiftedSpectrum_vacuum	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.mem_ofRounded	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.sMat_Vm	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.contracted_terms_zero._simp_1_7	
+BookProof.MCMC.IntraBasinSWA.relu_swap_midpoint_collapse	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.quartic_term_zero._simp_1_3	propext
+BookProof.MCMC.PacBayesBasin.klDens.eq_1	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.ground_le_rayleigh	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Qm_mul_Vm	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.sMat_one	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.fieldStrengthMul.eq_1	
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_le._simp_1_2	propext
 BookProof.SirkFinitePrecision.CertInterval.width.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.gaussKL_nonneg	Classical.choice,Quot.sound,propext
 BookProof.MassGap.massGap_shifted_gapless	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Qm_ne_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_crossEntropy_sub_entropy	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.measurable_satPot	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.reluPair_one_neg_one	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_7	propext
+BookProof.MCMC.SatisficingTarget.huber_eq_zero_of_nonpos	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.weighted_transfer	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huberSatPot_eq_zero_of_le	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModelIntegral._proof_1	propext
 BookProof.BRSTNilpotent.contracted_terms_zero._simp_1_4	Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin._proof_1	propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_1	propext
 BookProof.GaugeFixing.BrstIntegral.mk.sizeOf_spec	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.val.match_1.eq_2	
 BookProof.MassGap.numberOp._proof_1	propext
 BookProof.SirkFinitePrecision.CertInterval.mul_bracket_left	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_5	propext
 BookProof.GaugeFixing.s_c_eq_zero	
 BookProof.SirkFinitePrecision.CertInterval.evalHorner.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.norm_apply_sq_eq_sum_eigenvalues	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.chi_swap4	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.quartic_term_zero._simp_1_5	propext
 BookProof.NavierStokes.ghost_annih_create_eq	Classical.choice,Quot.sound,propext
+BookProof.MCMC.ApproximateKernelError.unadjusted_price	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Qm_Pm_add_Pm_Qm	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostNumber_idem	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klFin_mixture_le	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_6	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_4	propext
+BookProof.MCMC.PacBayesBasin.pacBayes_bound._simp_1_2	propext
 BookProof.GhostField.numberOp_eq	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.observable_propagation	Classical.choice,Quot.sound,propext
 BookProof.MassGap.massGap_shifted_gapless._simp_1_7	propext
 BookProof.GaugeFixing.gaugeField.eq_1	
 BookProof.SirkFinitePrecision.CertInterval.mk.inj	
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_6	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swaMeanSq._proof_1	propext
+BookProof.MCMC.PosteriorDistillation.sq_ambiguity_identity_aux	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.nonabelian_fieldStrength	Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.geomCoeff_le	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.softplus_hasDerivAt	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.backward_error_weyl_symm	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_3	propext
+BookProof.MCMC.PosteriorDistillation.tvFin_sq_le_kl._simp_1_7	propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_6	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_4	propext
+BookProof.MCMC.IntraBasinSWA.no_scalar_temperature	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.dist_le_width	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrength.commutator_eq_coupling	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satDensity_pos	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.jsd_nonneg	Classical.choice,Quot.sound,propext
 BookProof.GhostField.car	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostAnticomm_create	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.mix_mass	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.matrixModel_s_Psi_ne_zero	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.le_sup_bound_of_isotone	Classical.choice,Quot.sound,propext
 BookProof.BRSTNilpotent.contracted_terms_zero._simp_1_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.ApproximateKernelError.total_error_budget	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.exp_neg_le_one	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostAnnih.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_8	propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_4	propext
 BookProof.GhostField.psi.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.mix.eq_1	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.Psi.eq_1	
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_7	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.mk.injEq	propext
+BookProof.MCMC.SatisficingTarget.huber._proof_1	propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.coeff.congr_simp	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.sTop.eq_1	
+BookProof.MCMC.PacBayesBasin.gibbs_variational_ineq	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.polyEval.match_1.eq_1	
 BookProof.GaugeFixing.s_B_eq_zero	
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_1	propext
 BookProof.MassGap.massGap_shifted_gapless._simp_1_9	propext
+BookProof.MCMC.PolicyDistillationReturn.val.eq_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens._simp_1_5	propext
 BookProof.GhostField.psiDag_eq_conjTranspose	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.meanVec.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.mean_only_collapse	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.distilled_return_bound_offpolicy	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swa_quadratic_variance_bound	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_conditioning._simp_1_4	propext
 BookProof.GaugeFixing.addDeg_fst	
+BookProof.MCMC.IntraBasinSWA.reluPair_zero_zero	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.expect.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.hasDerivAt_padeAux	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_hasDerivAt._simp_1_1	propext
+BookProof.MCMC.SatisficingTarget.isProbabilityMeasure_satTarget	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_tilt	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_4	propext
 BookProof.MassGap.exp_conj_eq_self	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.norm_sq_eq_sum_repr	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.sMat.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_5	propext
 BookProof.SirkFinitePrecision.CertInterval.widen.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satTarget_univ	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.index_nonempty	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_eq_zero_iff._simp_1_2	propext
 BookProof.GhostField.brst_charge_nilpotent_ghost	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.val.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.satTarget._proof_1	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.sMat_sub	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.GaugeFixingSystem.mk.congr_simp	
+BookProof.MCMC.PosteriorDistillation.mix_pos	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.exists_eigenvalue_dist_le_residual._simp_1_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.continuous_satPot	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_pos_of_pos	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.gaussKL._proof_1	propext
 BookProof.BRSTNilpotent.brst_charge_nilpotent._simp_1_1	Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.polyEval.eq_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.huber_odds_eq_prior_ratio	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_1	propext
 BookProof.SirkFinitePrecision.CertInterval.mem_mul	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PacBayesBasin.klDens_gibbs._simp_1_7	propext
+BookProof.MCMC.PacBayesBasin.log_div_tiltDens	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.ge_geomCoeff	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.convexOn_satPot	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.val.eq_def	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PolicyDistillationReturn.avg_tv_le_sqrt_avg_kl	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.pade_term._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostNumber_eq	Classical.choice,Quot.sound,propext
+BookProof.MCMC.IntraBasinSWA.swaMeanSq_nonneg	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PosteriorDistillation.klFin_nonneg._simp_1_3	propext
+BookProof.MCMC.PolicyDistillationReturn.abs_expect_diff_le	Classical.choice,Quot.sound,propext
 BookProof.NavierStokes.ghostNumber_hermitian	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.hasRealEigenvalue_eigenvalues	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.CertInterval.evalHorner.eq_2	Classical.choice,Quot.sound,propext
 BookProof.GaugeFixing.BrstIntegral.mk.inj	Classical.choice,Quot.sound,propext
+BookProof.MCMC.PredictiveErrorFromGap.mc_error_decay	Classical.choice,Quot.sound,propext
+BookProof.MCMC.SatisficingTarget.softSatPot.eq_1	Classical.choice,Quot.sound,propext

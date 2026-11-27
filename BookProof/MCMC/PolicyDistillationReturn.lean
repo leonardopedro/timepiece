@@ -276,4 +276,311 @@ theorem distilled_return_bound {S : Type*} [Fintype S] {n : ℕ} {r : S → Fin 
   exact le_trans (PosteriorDistillation.tvFin_le_sqrt_kl (fun a => hπ₁pos s' a)
     (fun a => hπ₂pos s' a) (hπ₁1 s') (hπ₂1 s')) (hbudget s')
 
+/-! ## §5. Off-policy reachability weights -/
+
+/-- Push a state weight one step forward through a policy and a kernel. -/
+noncomputable def pushW {S A : Type*} [Fintype S] [Fintype A] (π : S → A → ℝ)
+    (P : S → A → S → ℝ) (w : S → ℝ) : S → ℝ :=
+  fun σ' => ∑ σ, w σ * ∑ a, π σ a * P σ a σ'
+
+/-- Pushed weights stay nonnegative. -/
+theorem pushW_nonneg {S A : Type*} [Fintype S] [Fintype A] {π : S → A → ℝ}
+    {P : S → A → S → ℝ} {w : S → ℝ} (hπ0 : ∀ s a, 0 ≤ π s a)
+    (hP0 : ∀ s a s', 0 ≤ P s a s') (hw : ∀ σ, 0 ≤ w σ) :
+    ∀ σ', 0 ≤ pushW π P w σ' := by
+  intro σ'
+  refine Finset.sum_nonneg (fun σ _ => mul_nonneg (hw σ) ?_)
+  exact Finset.sum_nonneg (fun a _ => mul_nonneg (hπ0 σ a) (hP0 σ a σ'))
+
+/-- Pushing preserves the total mass of a weight vector. -/
+theorem pushW_sum {S A : Type*} [Fintype S] [Fintype A] {π : S → A → ℝ}
+    {P : S → A → S → ℝ} {w : S → ℝ} (hπ1 : ∀ s, ∑ a, π s a = 1)
+    (hP1 : ∀ s a, ∑ s', P s a s' = 1) :
+    (∑ σ', pushW π P w σ') = ∑ σ, w σ := by
+  unfold pushW
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun σ _ => ?_)
+  have hinner : (∑ σ', ∑ a, π σ a * P σ a σ') = 1 := by
+    rw [Finset.sum_comm]
+    calc ∑ a, ∑ σ', π σ a * P σ a σ'
+        = ∑ a, π σ a * ∑ σ', P σ a σ' := by
+          refine Finset.sum_congr rfl (fun a _ => ?_)
+          rw [Finset.mul_sum]
+      _ = ∑ a, π σ a := by
+          refine Finset.sum_congr rfl (fun a _ => ?_)
+          rw [hP1 σ a, mul_one]
+      _ = 1 := hπ1 σ
+  rw [← Finset.mul_sum, hinner, mul_one]
+
+/-- Iterating the push preserves the total mass. -/
+theorem pushW_iterate_sum {S A : Type*} [Fintype S] [Fintype A] {π : S → A → ℝ}
+    {P : S → A → S → ℝ} (hπ1 : ∀ s, ∑ a, π s a = 1) (hP1 : ∀ s a, ∑ s', P s a s' = 1)
+    (w0 : S → ℝ) : ∀ t, (∑ σ, ((pushW π P)^[t]) w0 σ) = ∑ σ, w0 σ
+  | 0 => by simp
+  | t + 1 => by
+      rw [Function.iterate_succ_apply', pushW_sum hπ1 hP1, pushW_iterate_sum hπ1 hP1 w0 t]
+
+/-- The weighted next-state sum is the pushed weight applied to the value error. -/
+theorem weighted_transfer {S A : Type*} [Fintype S] [Fintype A] (π : S → A → ℝ)
+    (P : S → A → S → ℝ) (w W : S → ℝ) :
+    (∑ σ, w σ * ∑ a, π σ a * ∑ σ', P σ a σ' * W σ')
+      = ∑ σ', pushW π P w σ' * W σ' := by
+  have hA : ∀ σ, (∑ a, π σ a * ∑ σ', P σ a σ' * W σ')
+      = ∑ a, ∑ σ', π σ a * (P σ a σ' * W σ') := by
+    intro σ
+    refine Finset.sum_congr rfl (fun a _ => ?_)
+    rw [Finset.mul_sum]
+  have h1 : ∀ σ, w σ * ∑ a, π σ a * ∑ σ', P σ a σ' * W σ'
+      = ∑ σ', (w σ * ∑ a, π σ a * P σ a σ') * W σ' := by
+    intro σ
+    calc w σ * ∑ a, π σ a * ∑ σ', P σ a σ' * W σ'
+        = w σ * ∑ a, ∑ σ', π σ a * (P σ a σ' * W σ') := by rw [hA σ]
+      _ = ∑ a, w σ * ∑ σ', π σ a * (P σ a σ' * W σ') := by rw [Finset.mul_sum]
+      _ = ∑ a, ∑ σ', w σ * (π σ a * (P σ a σ' * W σ')) := by
+          refine Finset.sum_congr rfl (fun a _ => ?_)
+          rw [Finset.mul_sum]
+      _ = ∑ σ', ∑ a, w σ * (π σ a * (P σ a σ' * W σ')) := Finset.sum_comm
+      _ = ∑ σ', (w σ * ∑ a, π σ a * P σ a σ') * W σ' := by
+          refine Finset.sum_congr rfl (fun σ' _ => ?_)
+          rw [Finset.mul_sum, Finset.sum_mul]
+          exact Finset.sum_congr rfl (fun a _ => by ring)
+  simp only [h1]
+  rw [Finset.sum_comm]
+  unfold pushW
+  refine Finset.sum_congr rfl (fun σ' _ => ?_)
+  rw [← Finset.sum_mul]
+
+/-- **The reachability-weighted coupling bound.**  The `w₀`-average value error is controlled by
+the action-TV along the *visit* weights `(pushW π₁ P)^t w₀`, not by a statewise bound. -/
+theorem value_diff_bound_reach {S A : Type*} [Fintype S] [Fintype A] {r : S → A → ℝ}
+    {P : S → A → S → ℝ} {π₁ π₂ : S → A → ℝ} {R δ : ℝ} (hR : 0 ≤ R)
+    (hr0 : ∀ s a, 0 ≤ r s a) (hrR : ∀ s a, r s a ≤ R)
+    (hπ₁0 : ∀ s a, 0 ≤ π₁ s a) (hπ₁1 : ∀ s, ∑ a, π₁ s a = 1)
+    (hπ₂0 : ∀ s a, 0 ≤ π₂ s a) (hπ₂1 : ∀ s, ∑ a, π₂ s a = 1)
+    (hP0 : ∀ s a s', 0 ≤ P s a s') (hP1 : ∀ s a, ∑ s', P s a s' = 1)
+    {w0 : S → ℝ} (hw0 : ∀ σ, 0 ≤ w0 σ)
+    (hreach : ∀ t, (∑ σ, ((pushW π₁ P)^[t]) w0 σ * tvAct π₁ π₂ σ) ≤ δ) :
+    ∀ n, (∑ σ, w0 σ * |val r P π₁ n σ - val r P π₂ n σ|)
+      ≤ R * ((n : ℝ) * ((n : ℝ) + 1) / 2) * δ := by
+  have hwT : ∀ (t : ℕ) (σ : S), 0 ≤ ((pushW π₁ P)^[t]) w0 σ := by
+    intro t
+    induction t with
+    | zero => simpa using hw0
+    | succ t ih => intro σ; simpa [Function.iterate_succ_apply'] using pushW_nonneg hπ₁0 hP0 ih σ
+  -- the weighted error at horizon `n` starting from the `t`-th visit weight
+  have key : ∀ n t, (∑ σ, ((pushW π₁ P)^[t]) w0 σ
+      * |val r P π₁ n σ - val r P π₂ n σ|) ≤ R * ((n : ℝ) * ((n : ℝ) + 1) / 2) * δ := by
+    intro n
+    induction n with
+    | zero => intro t; simp [val]
+    | succ n ih =>
+        intro t
+        rw [show ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 by push_cast; ring]
+        set w : S → ℝ := ((pushW π₁ P)^[t]) w0 with hwdef
+        have hw : ∀ σ, 0 ≤ w σ := hwT t
+        have hqc : ∀ σ a, |qFun r P (val r P π₂ n) σ a| ≤ R * ((n : ℝ) + 1) := fun σ a =>
+          qFun_abs_le hR hr0 hrR hP0 hP1
+            (value_abs_le r P π₂ hR hr0 hrR hπ₂0 hπ₂1 hP0 hP1 n) σ a
+        have hval₂ := val_nonneg r P π₂ hr0 hπ₂0 hP0 n
+        -- the per-state one-step bound
+        have hstep : ∀ σ, |val r P π₁ (n + 1) σ - val r P π₂ (n + 1) σ|
+            ≤ (∑ a, π₁ σ a * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|)
+              + R * ((n : ℝ) + 1) * tvAct π₁ π₂ σ := by
+          intro σ
+          have hconv : ∀ a, qFun r P (val r P π₁ n) σ a - qFun r P (val r P π₂ n) σ a
+              = ∑ σ', P σ a σ' * (val r P π₁ n σ' - val r P π₂ n σ') := by
+            intro a
+            unfold qFun
+            have hrw : r σ a + ∑ σ', P σ a σ' * val r P π₁ n σ'
+                - (r σ a + ∑ σ', P σ a σ' * val r P π₂ n σ')
+                = ∑ σ', P σ a σ' * val r P π₁ n σ'
+                  - ∑ σ', P σ a σ' * val r P π₂ n σ' := by ring
+            rw [hrw, ← Finset.sum_sub_distrib]
+            exact Finset.sum_congr rfl (fun σ' _ => by ring)
+          have hq : ∀ a, |qFun r P (val r P π₁ n) σ a - qFun r P (val r P π₂ n) σ a|
+              ≤ ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'| := by
+            intro a
+            rw [hconv a]
+            calc |∑ σ', P σ a σ' * (val r P π₁ n σ' - val r P π₂ n σ')|
+                ≤ ∑ σ', |P σ a σ' * (val r P π₁ n σ' - val r P π₂ n σ')| :=
+                  Finset.abs_sum_le_sum_abs _ _
+              _ = ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'| := by
+                  refine Finset.sum_congr rfl (fun σ' _ => ?_)
+                  rw [abs_mul, abs_of_nonneg (hP0 σ a σ')]
+          have hfirst : |(∑ a, π₁ σ a * qFun r P (val r P π₁ n) σ a)
+              - (∑ a, π₁ σ a * qFun r P (val r P π₂ n) σ a)|
+              ≤ ∑ a, π₁ σ a * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'| := by
+            have hd : (∑ a, π₁ σ a * qFun r P (val r P π₁ n) σ a)
+                - (∑ a, π₁ σ a * qFun r P (val r P π₂ n) σ a)
+                = ∑ a, π₁ σ a * (qFun r P (val r P π₁ n) σ a
+                  - qFun r P (val r P π₂ n) σ a) := by
+              rw [← Finset.sum_sub_distrib]
+              exact Finset.sum_congr rfl (fun a _ => by ring)
+            rw [hd]
+            calc |∑ a, π₁ σ a * (qFun r P (val r P π₁ n) σ a - qFun r P (val r P π₂ n) σ a)|
+                ≤ ∑ a, |π₁ σ a * (qFun r P (val r P π₁ n) σ a
+                    - qFun r P (val r P π₂ n) σ a)| := Finset.abs_sum_le_sum_abs _ _
+              _ ≤ ∑ a, π₁ σ a * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'| := by
+                  refine Finset.sum_le_sum (fun a _ => ?_)
+                  rw [abs_mul, abs_of_nonneg (hπ₁0 σ a)]
+                  exact mul_le_mul_of_nonneg_left (hq a) (hπ₁0 σ a)
+          have hsecond : |(∑ a, π₁ σ a * qFun r P (val r P π₂ n) σ a)
+              - (∑ a, π₂ σ a * qFun r P (val r P π₂ n) σ a)|
+              ≤ R * ((n : ℝ) + 1) * tvAct π₁ π₂ σ := by
+            have hB : 0 ≤ R * ((n : ℝ) + 1) := by positivity
+            have hQ0 : ∀ a, 0 ≤ qFun r P (val r P π₂ n) σ a := by
+              intro a
+              unfold qFun
+              exact add_nonneg (hr0 σ a) (Finset.sum_nonneg (fun σ' _ =>
+                mul_nonneg (hP0 σ a σ') (hval₂ σ')))
+            have hQB : ∀ a, qFun r P (val r P π₂ n) σ a ≤ R * ((n : ℝ) + 1) :=
+              fun a => (abs_le.1 (hqc σ a)).2
+            have := abs_expect_diff_le (p := π₁) (q := π₂)
+              (f := fun a => qFun r P (val r P π₂ n) σ a) (B := R * ((n : ℝ) + 1))
+              (s := σ) hB (hπ₁1 σ) (hπ₂1 σ) hQ0 hQB
+            simpa [expect] using this
+          have hsplit : (∑ a, π₁ σ a * qFun r P (val r P π₁ n) σ a)
+              - (∑ a, π₂ σ a * qFun r P (val r P π₂ n) σ a)
+              = ((∑ a, π₁ σ a * qFun r P (val r P π₁ n) σ a)
+                  - (∑ a, π₁ σ a * qFun r P (val r P π₂ n) σ a))
+                + ((∑ a, π₁ σ a * qFun r P (val r P π₂ n) σ a)
+                  - (∑ a, π₂ σ a * qFun r P (val r P π₂ n) σ a)) := by ring
+          change |expect π₁ (fun a => qFun r P (val r P π₁ n) σ a) σ
+              - expect π₂ (fun a => qFun r P (val r P π₂ n) σ a) σ| ≤ _
+          simp only [expect]
+          rw [hsplit]
+          exact (abs_add_le _ _).trans (add_le_add hfirst hsecond)
+        -- weight the per-state bound and push the weight
+        have hmul : (∑ σ, w σ * |val r P π₁ (n + 1) σ - val r P π₂ (n + 1) σ|)
+            ≤ ∑ σ, w σ * ((∑ a, π₁ σ a
+                * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|)
+              + R * ((n : ℝ) + 1) * tvAct π₁ π₂ σ) :=
+          Finset.sum_le_sum (fun σ _ => mul_le_mul_of_nonneg_left (hstep σ) (hw σ))
+        have hsplit_sum : (∑ σ, w σ * ((∑ a, π₁ σ a
+                * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|)
+              + R * ((n : ℝ) + 1) * tvAct π₁ π₂ σ))
+            = (∑ σ, w σ * ∑ a, π₁ σ a
+                * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|)
+              + R * ((n : ℝ) + 1) * (∑ σ, w σ * tvAct π₁ π₂ σ) := by
+          have hpt : ∀ σ, w σ * ((∑ a, π₁ σ a
+                * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|)
+              + R * ((n : ℝ) + 1) * tvAct π₁ π₂ σ)
+              = w σ * ∑ a, π₁ σ a
+                  * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|
+                + R * ((n : ℝ) + 1) * (w σ * tvAct π₁ π₂ σ) := by
+            intro σ
+            ring
+          simp only [hpt]
+          rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+        have hpush : (∑ σ, w σ * ∑ a, π₁ σ a
+              * ∑ σ', P σ a σ' * |val r P π₁ n σ' - val r P π₂ n σ'|)
+            = ∑ σ, ((pushW π₁ P)^[t + 1]) w0 σ * |val r P π₁ n σ - val r P π₂ n σ| := by
+          rw [weighted_transfer, hwdef, Function.iterate_succ_apply']
+        have hbias : R * ((n : ℝ) + 1) * (∑ σ, w σ * tvAct π₁ π₂ σ)
+            ≤ R * ((n : ℝ) + 1) * δ :=
+          mul_le_mul_of_nonneg_left (hreach t) (by positivity)
+        have hfin : R * ((n : ℝ) * ((n : ℝ) + 1) / 2) * δ + R * ((n : ℝ) + 1) * δ
+            = R * (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1) / 2) * δ := by ring
+        have hih := ih (t + 1)
+        linarith [hmul, hsplit_sum, hpush, hbias, hfin, hih]
+  intro n
+  simpa using key n 0
+
+/-- **Average-KL link for reachability weights**: the weighted action-TV is at most the square
+root of the weighted symmetric half-KL. -/
+theorem avg_tv_le_sqrt_avg_kl {ι : Type*} [Fintype ι] (w : ι → ℝ) (hw0 : ∀ i, 0 ≤ w i)
+    (hw1 : ∑ i, w i ≤ 1) {n : ℕ} (p q : ι → Fin n → ℝ) (hp : ∀ i j, 0 < p i j)
+    (hq : ∀ i j, 0 < q i j) (hp1 : ∀ i, ∑ j, p i j = 1) (hq1 : ∀ i, ∑ j, q i j = 1) :
+    (∑ i, w i * PosteriorDistillation.tvFin (p i) (q i))
+      ≤ Real.sqrt (∑ i, w i
+          * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) := by
+  have hk0 : ∀ i, 0 ≤ (klFin (p i) (q i) + klFin (q i) (p i)) / 4 := by
+    intro i
+    have h1 := PosteriorDistillation.klFin_nonneg (fun j => hp i j) (fun j => hq i j)
+      (hp1 i) (hq1 i)
+    have h2 := PosteriorDistillation.klFin_nonneg (fun j => hq i j) (fun j => hp i j)
+      (hq1 i) (hp1 i)
+    linarith
+  have htv : ∀ i, PosteriorDistillation.tvFin (p i) (q i)
+      ≤ Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) :=
+    fun i => PosteriorDistillation.tvFin_le_sqrt_kl (fun j => hp i j) (fun j => hq i j)
+      (hp1 i) (hq1 i)
+  have hstep : (∑ i, w i * PosteriorDistillation.tvFin (p i) (q i))
+      ≤ ∑ i, w i * Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) :=
+    Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (htv i) (hw0 i))
+  have hcs : (∑ i, w i * Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) ^ 2
+      ≤ (∑ i, w i) * (∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) := by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq (s := Finset.univ)
+      (f := fun i => Real.sqrt (w i))
+      (g := fun i => Real.sqrt (w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)))
+    calc (∑ i, w i * Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) ^ 2
+        = (∑ i, Real.sqrt (w i) * Real.sqrt (w i
+            * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4))) ^ 2 := by
+          congr 1
+          refine Finset.sum_congr rfl (fun i _ => ?_)
+          have hsq : w i = Real.sqrt (w i) * Real.sqrt (w i) := by
+            conv_lhs => rw [← Real.sq_sqrt (hw0 i)]
+            ring
+          have hk : Real.sqrt (w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4))
+              = Real.sqrt (w i) * Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) :=
+            Real.sqrt_mul (hw0 i) _
+          calc w i * Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)
+              = (Real.sqrt (w i) * Real.sqrt (w i))
+                  * Real.sqrt ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) := by
+                conv_lhs => rw [hsq]
+            _ = Real.sqrt (w i) * Real.sqrt (w i
+                  * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) := by
+                rw [hk]; ring
+      _ ≤ (∑ i, Real.sqrt (w i) ^ 2) * (∑ i, Real.sqrt (w i
+            * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) ^ 2) := h
+      _ = (∑ i, w i) * (∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) := by
+          congr 1
+          · refine Finset.sum_congr rfl (fun i _ => ?_)
+            exact Real.sq_sqrt (hw0 i)
+          · refine Finset.sum_congr rfl (fun i _ => ?_)
+            exact Real.sq_sqrt (mul_nonneg (hw0 i) (hk0 i))
+  have hprod : (∑ i, w i) * (∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4))
+      ≤ ∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) := by
+    have hk : (0 : ℝ) ≤ ∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) :=
+      Finset.sum_nonneg (fun i _ => mul_nonneg (hw0 i) (hk0 i))
+    calc (∑ i, w i) * (∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4))
+        ≤ 1 * (∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4)) :=
+          mul_le_mul_of_nonneg_right hw1 hk
+      _ = ∑ i, w i * ((klFin (p i) (q i) + klFin (q i) (p i)) / 4) := one_mul _
+  exact hstep.trans (Real.le_sqrt_of_sq_le (hcs.trans hprod))
+
+/-- **The off-policy distilled-return bound.**  Only the *visit* weights matter: if the weighted
+symmetric half-KL along the student's own reachability distribution `(pushW π₁ P)^t w₀` is at most
+`K` at every step, the `w₀`-average return error over the horizon is at most `½ R H (H+1) √K`.
+Taking `w₀` a point mass recovers the statewise statement with the KL averaged over visits. -/
+theorem distilled_return_bound_offpolicy {S : Type*} [Fintype S] {n : ℕ} {r : S → Fin n → ℝ}
+    {P : S → Fin n → S → ℝ} {π₁ π₂ : S → Fin n → ℝ} {R K : ℝ} (hR : 0 ≤ R)
+    (hr0 : ∀ s a, 0 ≤ r s a) (hrR : ∀ s a, r s a ≤ R)
+    (hπ₁0 : ∀ s a, 0 ≤ π₁ s a) (hπ₁1 : ∀ s, ∑ a, π₁ s a = 1)
+    (hπ₂0 : ∀ s a, 0 ≤ π₂ s a) (hπ₂1 : ∀ s, ∑ a, π₂ s a = 1)
+    (hP0 : ∀ s a s', 0 ≤ P s a s') (hP1 : ∀ s a, ∑ s', P s a s' = 1)
+    (hπ₁pos : ∀ s a, 0 < π₁ s a) (hπ₂pos : ∀ s a, 0 < π₂ s a)
+    {w0 : S → ℝ} (hw0 : ∀ σ, 0 ≤ w0 σ) (hw1 : ∑ σ, w0 σ ≤ 1)
+    (hreachKL : ∀ t, (∑ σ, ((pushW π₁ P)^[t]) w0 σ
+        * ((klFin (π₁ σ) (π₂ σ) + klFin (π₂ σ) (π₁ σ)) / 4)) ≤ K) (H : ℕ) :
+    (∑ σ, w0 σ * |val r P π₁ H σ - val r P π₂ H σ|)
+      ≤ R * (H * (H + 1) / 2) * Real.sqrt K := by
+  refine value_diff_bound_reach (δ := Real.sqrt K) hR hr0 hrR hπ₁0 hπ₁1 hπ₂0 hπ₂1 hP0 hP1
+    hw0 ?_ H
+  intro t
+  have hw : ∀ σ, 0 ≤ ((pushW π₁ P)^[t]) w0 σ := by
+    induction t with
+    | zero => simpa using hw0
+    | succ t' iht =>
+        intro σ
+        simpa [Function.iterate_succ_apply'] using pushW_nonneg hπ₁0 hP0 iht σ
+  have havg := avg_tv_le_sqrt_avg_kl (((pushW π₁ P)^[t]) w0) hw
+    ((pushW_iterate_sum hπ₁1 hP1 w0 t).le.trans hw1) π₁ π₂ hπ₁pos hπ₂pos hπ₁1 hπ₂1
+  have hsum : (∑ σ, ((pushW π₁ P)^[t]) w0 σ * tvAct π₁ π₂ σ)
+      = ∑ σ, ((pushW π₁ P)^[t]) w0 σ * PosteriorDistillation.tvFin (π₁ σ) (π₂ σ) := by
+    refine Finset.sum_congr rfl (fun σ _ => ?_)
+    rw [tvAct_eq_tvFin]
+  rw [hsum]
+  exact le_trans havg (Real.sqrt_le_sqrt (hreachKL t))
+
 end BookProof.MCMC.PolicyDistillationReturn

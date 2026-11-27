@@ -876,7 +876,9 @@ import BookProof.MCMC.PosteriorDistillation
 -- (`expect`, `qFun`, `val`), the one-step coupling estimate `abs_expect_diff_le`, the value
 -- bound `value_abs_le` and the coupling bound `value_diff_bound`
 -- (`|V^{π₁}_H − V^{π₂}_H| ≤ ½ R H (H+1) δ`), composed with S4's `tvFin_le_sqrt_kl` as
--- `distilled_return_bound`.
+-- `distilled_return_bound`, plus the off-policy layer: reachability weights `pushW`
+-- (`pushW_sum`, `pushW_iterate_sum`), `value_diff_bound_reach` (only visit weights enter),
+-- `avg_tv_le_sqrt_avg_kl` (weighted TV ≤ √weighted half-KL) and `distilled_return_bound_offpolicy`.
 import BookProof.MCMC.PolicyDistillationReturn
 
 -- Wave (`pcnl.md` S6): correlated Monte-Carlo error and the additive budget — the stationary
