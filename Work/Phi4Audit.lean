@@ -324,3 +324,6 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.isPosCol_packetModeCol_of_psd
 #audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_quadForm_nonneg
 #audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_isPositiveSelfAdjointExtension
+#audit_axioms BookProof.Phi4.packetBlockPSD_of_inputs
+#audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_quadForm_nonneg_of_inputs
+#audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs

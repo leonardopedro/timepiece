@@ -52,15 +52,21 @@ Fock space of the corpus (`FockAlg` / `Fock`), reusing the toolbox chain of
   filled with the packet integrals (`packetKineticMat` diagonals plus `packetWall` diagonals,
   off-diagonal the kinetic mixing), and the scalar certificate (`0 ≤ a`, `0 ≤ c`,
   `‖b‖² ≤ a c`) from which the operator's positivity and Friedrichs extension follow.
+* **`KineticGramPSD`**, **`WallDiagonalNonneg`**, **`packetBlockPSD_of_inputs`** — the
+  certificate itself, reduced to the Cauchy–Schwarz property of the kinetic matrix and the
+  nonnegativity of the wall diagonals; **`packetQuantumOpOfPackets_quadForm_nonneg_of_inputs`**
+  and **`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs`** consume those.
 
 ## Boundary
 
 The first half is the finite *classical* packet form, and the second half is the ordered
 operator of a **two-mode truncation**.  The block entries are now instantiated with the packet
-integrals (`packetKineticMat` and `packetWall`), but the scalar certificate `PacketBlockPSD` is
-*assumed*: it is a Cauchy–Schwarz inequality for the unconjugated pairing
-`∫ ∂ₘχᵢ ∂ₘχⱼ`, which does not hold for arbitrary complex packets and is not derived here from
-the reality of the intended profiles.  The number-changing `a†₁a†₁a₀a₀` exchange term is built
+integrals (`packetKineticMat` and `packetWall`), and the scalar certificate `PacketBlockPSD` is
+reduced to two named inputs (`packetBlockPSD_of_inputs`): `KineticGramPSD`, the Gram/Cauchy–
+Schwarz property of the kinetic matrix, and `WallDiagonalNonneg`.  Both hold for real-valued
+packets — the reality of the profiles is what makes `∫ ∂ₘχᵢ ∂ₘχⱼ` a Hermitian pairing and the
+wall weight `(λ/4)(Φ²−v²)²` pointwise nonnegative — and neither is proved here, since the
+reality of the profiles is not formalized.  The number-changing `a†₁a†₁a₀a₀` exchange term is built
 and symmetrized, but it is *not* added to `packetQuantumOp` — that operator stays number
 preserving, as `dΓ` is.  Also not built: any convergence of the two-mode model to the continuum
 theory, and the identification of the packet modes with the Schwartz profiles beyond the matrix
@@ -602,6 +608,55 @@ def packetQuantumOpOfPackets {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι 
   packetQuantumOp (packetBlockNumbers b lam v Φ χ₀ χ₁).1
     (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2
 
+/-! ## Reducing the certificate to two named analytic inputs
+
+`PacketBlockPSD` is not free: its off-diagonal clause is a Cauchy–Schwarz inequality for the
+kinetic form.  The block certificate is reduced here to the two statements that carry the
+analysis, so that what remains is explicit rather than hidden inside a positivity hypothesis:
+
+* `KineticGramPSD` — the kinetic matrix is a *Gram matrix*: nonnegative diagonals and
+  `‖K₀₁‖² ≤ K₀₀ K₁₁`.  For real-valued packets this is Cauchy–Schwarz applied to
+  `∂ₘχᵢ` in `L²` summed over the orthonormal frame `b`; for complex packets it fails, since
+  `∫ ∂χ₀ ∂χ₁` is not a Hermitian pairing.
+* `WallDiagonalNonneg` — the wall diagonals are nonnegative.  The weight
+  `(λ/4)(Φ² − v²)²` is pointwise nonnegative for `λ ≥ 0`, so the diagonals
+  `∫ χᵢ² (λ/4)(Φ²−v²)²` are nonnegative integrals of nonnegative functions — again for
+  real-valued packets.
+
+Neither input is proved in this module; both are one-line consequences of the reality of the
+profiles, which is not formalized here.  `packetBlockPSD_of_inputs` is the reduction.
+-/
+
+/-- **The kinetic matrix is a Gram matrix** (the Cauchy–Schwarz input): nonnegative diagonals
+and `‖K₀₁‖² ≤ K₀₀ K₁₁`. -/
+def KineticGramPSD {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (χ₀ χ₁ : 𝓢(V, ℂ)) :
+    Prop :=
+  0 ≤ (packetKineticMat b χ₀ χ₁ 0 0).re ∧ 0 ≤ (packetKineticMat b χ₀ χ₁ 1 1).re ∧
+    ‖packetKineticMat b χ₀ χ₁ 0 1‖ ^ 2
+      ≤ (packetKineticMat b χ₀ χ₁ 0 0).re * (packetKineticMat b χ₀ χ₁ 1 1).re
+
+/-- **The wall diagonals are nonnegative** (the pointwise-positivity input). -/
+def WallDiagonalNonneg (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) : Prop :=
+  0 ≤ (packetWall lam v Φ χ₀ χ₁ 0 0).re ∧ 0 ≤ (packetWall lam v Φ χ₀ χ₁ 1 1).re
+
+/-- **The block certificate from the two analytic inputs.**  The wall diagonals only add
+nonnegative amounts, and `0 ≤ K₁₁` lets the kinetic Cauchy–Schwarz bound survive that
+addition. -/
+theorem packetBlockPSD_of_inputs {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
+    (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ)) (hK : KineticGramPSD b χ₀ χ₁)
+    (hW : WallDiagonalNonneg lam v Φ χ₀ χ₁) :
+    PacketBlockPSD (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2 := by
+  obtain ⟨hK0, hK1, hKS⟩ := hK
+  obtain ⟨hW0, hW1⟩ := hW
+  refine ⟨by simpa [packetBlockNumbers] using add_nonneg hK0 hW0,
+    by simpa [packetBlockNumbers] using add_nonneg hK1 hW1, ?_⟩
+  have hstep : (packetKineticMat b χ₀ χ₁ 0 0).re * (packetKineticMat b χ₀ χ₁ 1 1).re
+      ≤ ((packetKineticMat b χ₀ χ₁ 0 0).re + (packetWall lam v Φ χ₀ χ₁ 0 0).re)
+        * ((packetKineticMat b χ₀ χ₁ 1 1).re + (packetWall lam v Φ χ₀ χ₁ 1 1).re) := by
+    nlinarith [mul_nonneg hK0 hW1, mul_nonneg hW0 hW1, mul_nonneg hK0 hK1]
+  simpa [packetBlockNumbers] using hKS.trans hstep
+
 /-- **The packet-block operator is positive semidefinite from the scalar certificate.** -/
 theorem packetQuantumOpOfPackets_quadForm_nonneg {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ))
@@ -612,6 +667,17 @@ theorem packetQuantumOpOfPackets_quadForm_nonneg {ι : Type*} [Fintype ι]
       (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
       (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) x :=
   dGammaOp_quadForm_nonneg (isPosCol_packetModeCol_of_psd h) x
+
+/-- **The packet-block operator is positive semidefinite from the two analytic inputs.** -/
+theorem packetQuantumOpOfPackets_quadForm_nonneg_of_inputs {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ))
+    (hK : KineticGramPSD b χ₀ χ₁) (hW : WallDiagonalNonneg lam v Φ χ₀ χ₁)
+    (x : lpFiniteModes Conf) :
+    0 ≤ quadForm (dGammaOp (packetModeCol (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) x :=
+  packetQuantumOpOfPackets_quadForm_nonneg b lam v Φ χ₀ χ₁
+    (packetBlockPSD_of_inputs b lam v Φ χ₀ χ₁ hK hW) x
 
 /-- **The packet-block operator has a positive self-adjoint extension** once the scalar
 certificate holds. -/
@@ -626,6 +692,18 @@ theorem packetQuantumOpOfPackets_isPositiveSelfAdjointExtension {ι : Type*} [Fi
   dGamma_friedrichs_extension (isHermCol_packetModeCol _ _ _)
     (isPosCol_packetModeCol_of_psd h)
 
+
+/-- **The packet-block operator has a positive self-adjoint extension** from the two analytic
+inputs. -/
+theorem packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ))
+    (hK : KineticGramPSD b χ₀ χ₁) (hW : WallDiagonalNonneg lam v Φ χ₀ χ₁) :
+    ∃ (Dom : Submodule ℂ Fock) (A : Dom →ₗ[ℂ] Fock),
+      IsPositiveSelfAdjointExtension (dGammaOp (packetModeCol (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+        (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
+        (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) A :=
+  packetQuantumOpOfPackets_isPositiveSelfAdjointExtension b lam v Φ χ₀ χ₁
+    (packetBlockPSD_of_inputs b lam v Φ χ₀ χ₁ hK hW)
 
 end
 
