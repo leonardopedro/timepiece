@@ -847,6 +847,42 @@ import BookProof.MCMC.PriorRefreshDoeblin
 -- complement dimension (`prod_eigen_le`, `product_eigenvalue_bound`), and T3's bounded-oscillation
 -- comparison chain (`gibbs_ratio_le_exp`, `gap_comparison_exp`, the lazy `½e^{−B}(1−ρ)` constant).
 import BookProof.MCMC.GaussianProductGap
+
+-- Wave (`pcnl.md` S2): intra-basin SWA centering — the equal-weight checkpoint average stays on a
+-- convex floor and does not raise a convex potential (`convex_swa_le`, `satPot_swa_le`), the
+-- quadratic-basin variance bound `((2−γ)/(Kγ))·Tr Σ` (`swa_quadratic_variance_bound`), and the
+-- two obstructions: anisotropic `1:9` SGD covariance matches no scalar Gibbs law
+-- (`no_scalar_temperature`) and the sign-swapped ReLU midpoint collapses to zero
+-- (`relu_swap_midpoint_collapse`, `relu_swap_midpoint_error`).
+import BookProof.MCMC.IntraBasinSWA
+
+-- Wave (`pcnl.md` S3): density-level information bookkeeping — the Gibbs variational identity
+-- (`klDens_gibbs`, `gibbs_variational_ineq`), the exact basin conditioning cost
+-- (`klDens_conditioning`), mixture convexity (`klFin_mixture_le`), the diagonal-Gaussian
+-- divergence `gaussKL` (`gaussKL_nonneg`, `gaussKL_eq_zero_iff`, `gaussKLDiag_nonneg`), and the
+-- PAC-Bayes chain `dv_inequality` / `pacBayes_bound` / `pacBayes_sqrt_bound`.
+import BookProof.MCMC.PacBayesBasin
+
+-- Wave (`pcnl.md` S4): ensemble distillation on a finite alphabet — `KL = H(p,q) − H(p)`
+-- (`klFin_eq_crossEntropy_sub_entropy`), Gibbs and the unique minimiser (`klFin_nonneg`,
+-- `klFin_eq_zero_iff`), the dark-knowledge identity `jsd_identity` and `jsd_nonneg`, the
+-- total-variation bound `tvFin_sq_le_kl` (from the Padé bound `log_ge_pade`), and the vector
+-- ambiguity identity `sq_ambiguity_identity` with `student_triangle_transfer` / `mean_only_collapse`.
+import BookProof.MCMC.PosteriorDistillation
+
+-- Wave (`pcnl.md` S5): distilled-policy return stability — the finite-horizon MDP layer
+-- (`expect`, `qFun`, `val`), the one-step coupling estimate `abs_expect_diff_le`, the value
+-- bound `value_abs_le` and the coupling bound `value_diff_bound`
+-- (`|V^{π₁}_H − V^{π₂}_H| ≤ ½ R H (H+1) δ`), composed with S4's `tvFin_le_sqrt_kl` as
+-- `distilled_return_bound`.
+import BookProof.MCMC.PolicyDistillationReturn
+
+-- Wave (`pcnl.md` S6): correlated Monte-Carlo error and the additive budget — the stationary
+-- bound `correlated_mc_variance_bound` (`E‖F̂_N − πF‖² ≤ ((2−γ)/(Nγ)) Tr Γ₀`, inherited from
+-- S2's `swa_quadratic_variance_bound`) with `mc_error_decay`, and the perturbation recurrences
+-- `tv_recursion_bound` / `tv_error_bound` / `unadjusted_price` / `total_error_budget`.
+import BookProof.MCMC.PredictiveErrorFromGap
+import BookProof.MCMC.ApproximateKernelError
 import BookProof.Toolbox.PhysMehler
 
 -- Wave (2026-08-09, continuation of `PLAN_LEAN_SPECIALIST_COHERENT.md`): the

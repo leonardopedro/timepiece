@@ -65,6 +65,7 @@ namespace BookProof.Qym.GaussHamiltonianDomain
 open BookProof.Qym.GaussCasimir BookProof.BrstYmCommute BookProof.BookBrstYangMills
 open BookProof.YangMillsHermite BookProof.HermiteProductCore BookProof.Qym.GaussSkew
 open BookProof.Qym.GaussClosure BookProof.Qym.GaussHamiltonianClosure BookProof.EsaClosure
+open BookProof.FarisLavine MvPolynomial
 open Filter Topology
 
 noncomputable section
@@ -456,6 +457,175 @@ theorem clDom_charge_of_ham_estimate (G : GaugeAlgebra 8) (d : Fin 8) {C : ℝ}
     rwa [← nhds_prod_eq] at this
   obtain ⟨x', hx', -⟩ := (LinearPMap.mem_graph_iff _).1 (hAcl.isSeqClosed hmemg hpair)
   simpa [hx'] using x'.2
+
+/-! ## Reducing the elliptic domination to monomial blocks
+
+`HamControlsChargeOnCore` is the domination of a first-order operator by a second-order one.
+The estimate splits into two parts, and the split is made here.
+
+* **The momentum half is proved.**  `ymHamiltonian_quadForm` writes the Hamiltonian's form as
+  `½ Σ_m ‖π_m x‖² + ½ Σ_m ‖B_m x‖²`, so each of the `24` momentum operators satisfies
+  `‖π_m x‖² ≤ 2 ⟪x, H x⟫` (`momentum_normSq_le_ham_quadForm`), and with
+  `⟪x, H x⟫ ≤ ‖x‖ ‖H x‖` (`ham_quadForm_le`) the square-root-free AM–GM bound
+  `‖π_m x‖ ≤ ‖H x‖ + ‖x‖` follows (`momentum_norm_le_ham_add`).  Constant `1` per component.
+* **The monomial half is named.**  `ymGaussDer_apply` writes the charge as `Σ_i v_i ∂_i` with
+  `v_i = ymGaussVec G d i`, a *linear* polynomial.  `gaussEndo_eq_sum_monomial` transports that
+  sum to the core as the sum of the `99` mixed monomials `v_i ∂_i`, so the estimate follows
+  from one bound per coordinate direction, `MonomialDomination` — this is the per-monomial form
+  of the open input (`hamControlsChargeOnCore_of_monomial_domination`).
+
+**What the reduction does and does not settle.**  Two gaps remain between the momentum half and
+the monomial blocks, and neither is closed here.
+
+* Only `24` of the `99` directions carry a momentum in `H`: `piOps` is indexed by `Fin 24`, the
+electric-field directions `idxA j b`, while the charge differentiates in all `99` coordinates.
+  The `75` remaining directions (the `idxD` block) have no kinetic term at all.  What controls
+them is the magnetic term: `magPoly` is linear in `X (idxD …)`, so `‖B_m x‖² ≤ 2 ⟪x, H x⟫`
+  bounds a *combination* of those coordinates, not a single coordinate.
+* Even in an `idxA` direction the momentum `π_m = −i (∂_m − ½ X_m)` is not the derivation
+  `∂_m` that the charge uses: they differ by the linear multiplication `½ X_m`, so
+  `momentum_norm_le_ham_add` does not bound `∂_m` by itself; it bounds `∂_m − ½ X_m`.
+
+So `MonomialDomination` is not a consequence of the momentum bound alone; it is a genuinely
+separate interpolation inequality, one per coordinate direction.
+-/
+
+/-- **Each momentum component is dominated by the Hamiltonian's quadratic form**:
+`‖π_m x‖² ≤ 2 ⟪x, H x⟫`.  Both halves of `H` are sums of squares, so any single one of them is
+bounded by the total. -/
+theorem momentum_normSq_le_ham_quadForm (G : GaugeAlgebra 8) (m : Fin 24) (x : PolyCore) :
+    ‖((piOps (coreRepPoly 99) m x : PolyCore) : L2d 99)‖ ^ 2
+      ≤ 2 * quadForm (ymHamiltonian (coreRepPoly 99) G.f) x := by
+  have hq := ymHamiltonian_quadForm (coreRepPoly 99) G.f x
+  have hsingle : ‖((piOps (coreRepPoly 99) m x : PolyCore) : L2d 99)‖ ^ 2
+      ≤ ∑ i : Fin 24, ‖((piOps (coreRepPoly 99) i x : PolyCore) : L2d 99)‖ ^ 2 :=
+    Finset.single_le_sum
+      (f := fun i => ‖((piOps (coreRepPoly 99) i x : PolyCore) : L2d 99)‖ ^ 2)
+      (fun i _ => by positivity) (Finset.mem_univ m)
+  have hB : (0 : ℝ) ≤ ∑ a : Fin 24,
+      ‖((magOps (coreRepPoly 99) G.f a x : PolyCore) : L2d 99)‖ ^ 2 :=
+    Finset.sum_nonneg fun a _ => by positivity
+  rw [hq]
+  linarith
+
+/-- **The Hamiltonian's quadratic form is bounded by `‖x‖ ‖H x‖`.**  The form is real (the
+operator is symmetric) and nonnegative (`ymHamiltonian_quadForm_nonneg`), so it equals the
+absolute value of the inner product `⟪x, H x⟫`, which Cauchy–Schwarz bounds. -/
+theorem ham_quadForm_le (G : GaugeAlgebra 8) (x : PolyCore) :
+    quadForm (ymHamiltonian (coreRepPoly 99) G.f) x
+      ≤ ‖((x : PolyCore) : L2d 99)‖ * ‖ymHamiltonian (coreRepPoly 99) G.f x‖ := by
+  have hsym := ymHamiltonian_symmetricOn (coreRepPoly 99) G.f
+  have hnonneg := ymHamiltonian_quadForm_nonneg (coreRepPoly 99) G.f x
+  set z : ℂ := inner ℂ ((x : PolyCore) : L2d 99) (ymHamiltonian (coreRepPoly 99) G.f x)
+    with hz
+  have him : z.im = 0 := by
+    have hconj : (starRingEnd ℂ) z = z := by
+      rw [hz, inner_conj_symm]
+      exact hsym x x
+    exact (Complex.conj_eq_iff_im).1 hconj
+  have hre : quadForm (ymHamiltonian (coreRepPoly 99) G.f) x = z.re := rfl
+  have hnorm : ‖z‖ = z.re := by
+    have hzeq : z = ((z.re : ℝ) : ℂ) := Complex.ext rfl (by simp [him])
+    have hpos : 0 ≤ z.re := by rw [← hre]; exact hnonneg
+    rw [hzeq]
+    simp [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hpos]
+  rw [hre, ← hnorm]
+  exact norm_inner_le_norm _ _
+
+/-- **The Hamiltonian dominates each momentum component with constant `1`**:
+`‖π_m x‖ ≤ ‖H x‖ + ‖x‖` on the core.  From `‖π_m x‖² ≤ 2 ⟪x, H x⟫ ≤ 2 ‖H x‖ ‖x‖`, take
+square roots and use `2 a b ≤ (a + b)²`. -/
+theorem momentum_norm_le_ham_add (G : GaugeAlgebra 8) (m : Fin 24) (x : PolyCore) :
+    ‖((piOps (coreRepPoly 99) m x : PolyCore) : L2d 99)‖
+      ≤ ‖ymHamiltonian (coreRepPoly 99) G.f x‖ + ‖((x : PolyCore) : L2d 99)‖ := by
+  have hsq := momentum_normSq_le_ham_quadForm G m x
+  have hq := ham_quadForm_le G x
+  have hprod : ‖((piOps (coreRepPoly 99) m x : PolyCore) : L2d 99)‖ ^ 2
+      ≤ 2 * (‖ymHamiltonian (coreRepPoly 99) G.f x‖ * ‖((x : PolyCore) : L2d 99)‖) := by
+    nlinarith
+  have hsqrt : ‖((piOps (coreRepPoly 99) m x : PolyCore) : L2d 99)‖
+      ≤ Real.sqrt (2 * (‖ymHamiltonian (coreRepPoly 99) G.f x‖
+        * ‖((x : PolyCore) : L2d 99)‖)) := by
+    rw [← Real.sqrt_sq (norm_nonneg _)]
+    exact Real.sqrt_le_sqrt hprod
+  refine hsqrt.trans ?_
+  have hgm : 2 * (‖ymHamiltonian (coreRepPoly 99) G.f x‖ * ‖((x : PolyCore) : L2d 99)‖)
+      ≤ (‖ymHamiltonian (coreRepPoly 99) G.f x‖ + ‖((x : PolyCore) : L2d 99)‖) ^ 2 := by
+    nlinarith [sq_nonneg (‖ymHamiltonian (coreRepPoly 99) G.f x‖
+      - ‖((x : PolyCore) : L2d 99)‖)]
+  have hmono := Real.sqrt_le_sqrt hgm
+  rwa [Real.sqrt_sq (by positivity)] at hmono
+
+/-- The **mixed monomial block** `v_i ∂_i` on the core: multiplication by the Gauss coefficient
+`ymGaussVec G d i`, followed by the derivative in the same coordinate direction.  The charge is
+the sum of these `99` operators (`gaussEndo_eq_sum_monomial`). -/
+def monomialBlock (G : GaugeAlgebra 8) (d : Fin 8) (i : Fin 99) :
+    PolyCore →ₗ[ℂ] PolyCore :=
+  ((coreRepPoly 99).op (mulOp (ymGaussVec G d i))).comp
+    ((coreRepPoly 99).op ((pderiv i).toLinearMap))
+
+/-- **The per-monomial domination the elliptic estimate reduces to.**  For every one of the
+`99` coordinate directions the mixed monomial block `v_i ∂_i` is dominated by the Hamiltonian on
+the core.  `gaussEndo_eq_sum_monomial` writes the charge as the sum of these `99` operators, so
+this predicate is exactly what remains to be proved. -/
+def MonomialDomination (G : GaugeAlgebra 8) (d : Fin 8) (C : ℝ) : Prop :=
+  0 < C ∧ ∀ (i : Fin 99) (x : PolyCore),
+    ‖((monomialBlock G d i x : PolyCore) : L2d 99)‖
+      ≤ C * (‖ymHamiltonian (coreRepPoly 99) G.f x‖ + ‖((x : PolyCore) : L2d 99)‖)
+
+set_option maxHeartbeats 800000 in
+-- the `CoreRep` transport and the `Fin 99` sum need more than the default budget
+/-- **The charge's core action is the sum of the `99` mixed monomials `v_i ∂_i`.**  This is
+`ymGaussDer_apply` transported along the core representation: the derivation is
+`Σ_i ymGaussVec G d i · ∂_i` on polynomials, and `CoreRep.coe_op` reads the transported
+equation in `L²`. -/
+theorem gaussEndo_eq_sum_monomial (G : GaugeAlgebra 8) (d : Fin 8) (x : PolyCore) :
+    ((gaussEndo G d x : PolyCore) : L2d 99)
+      = ∑ i : Fin 99, ((monomialBlock G d i x : PolyCore) : L2d 99) := by
+  set Φ := coreRepPoly (d := 99) with hΦ
+  set p := Φ.equiv.symm x with hp
+  have hterm : ∀ i : Fin 99,
+      ((monomialBlock G d i x : PolyCore) : L2d 99)
+        = pgLp (ymGaussVec G d i * pderiv i p) := by
+    intro i
+    have hopi : Φ.equiv (pderiv i p) = Φ.op ((pderiv i).toLinearMap) x := by
+      rw [CoreRep.op_apply, hp]
+      rfl
+    have hinv : Φ.equiv.symm (Φ.op ((pderiv i).toLinearMap) x) = pderiv i p := by
+      rw [← hopi, LinearEquiv.symm_apply_apply]
+    rw [monomialBlock, LinearMap.comp_apply, CoreRep.coe_op, hinv, mulOp_apply]
+  calc ((gaussEndo G d x : PolyCore) : L2d 99)
+      = pgLp (ymGaussPoly G d p) := CoreRep.coe_op Φ (ymGaussPoly G d) x
+    _ = pgLp (∑ i : Fin 99, ymGaussVec G d i * pderiv i p) := by
+      rw [ymGaussPoly]
+      exact congrArg pgLp (ymGaussDer_apply G d p)
+    _ = ∑ i : Fin 99, pgLp (ymGaussVec G d i * pderiv i p) := by
+      rw [← pgMap_apply]
+      exact map_sum (pgMap (d := 99)).toAddMonoidHom
+        (fun i : Fin 99 => ymGaussVec G d i * pderiv i p) Finset.univ
+    _ = ∑ i : Fin 99, ((monomialBlock G d i x : PolyCore) : L2d 99) :=
+      Finset.sum_congr rfl fun i _ => (hterm i).symm
+
+set_option maxHeartbeats 800000 in
+-- the `Fin 99` sum and the `L²` coercions need more than the default budget
+/-- **The per-monomial domination implies the elliptic domination.**  The charge is the sum of
+the `99` monomial blocks, so the triangle inequality and the per-block bound give
+`‖𝒢_d x‖ ≤ 99 · C (‖H x‖ + ‖x‖)`.  This is the reduction: `MonomialDomination` is the
+remaining analytic input, and it is one inequality per coordinate direction rather than a
+statement about domains. -/
+theorem hamControlsChargeOnCore_of_monomial_domination (G : GaugeAlgebra 8) (d : Fin 8) {C : ℝ}
+    (hC : MonomialDomination G d C) : HamControlsChargeOnCore G d ((99 : ℝ) * C) := by
+  obtain ⟨hCpos, hbound⟩ := hC
+  refine ⟨by positivity, fun x => ?_⟩
+  rw [gaussEndo_eq_sum_monomial]
+  calc ‖∑ i : Fin 99, ((monomialBlock G d i x : PolyCore) : L2d 99)‖
+      ≤ ∑ i : Fin 99, ‖((monomialBlock G d i x : PolyCore) : L2d 99)‖ := norm_sum_le _ _
+    _ ≤ ∑ _i : Fin 99, C * (‖ymHamiltonian (coreRepPoly 99) G.f x‖
+          + ‖((x : PolyCore) : L2d 99)‖) := Finset.sum_le_sum fun i _ => hbound i x
+    _ = (99 : ℝ) * C * (‖ymHamiltonian (coreRepPoly 99) G.f x‖
+          + ‖((x : PolyCore) : L2d 99)‖) := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      ring
 
 /-! ## The unbounded case: the graph argument at the Hamiltonian's closure -/
 
