@@ -327,6 +327,136 @@ theorem clDom_hamClosure_of_core_estimate (G : GaugeAlgebra 8) (d : Fin 8) {C : 
       ≤ clDom (ymHamiltonian (coreRepPoly 99) G.f) :=
   clDom_hamClosure_of_charge_graph_dense G d (hdense_of_core_estimate G d hC)
 
+/-! ## The other direction: the charge is dominated by the Hamiltonian
+
+`CoreChargeControlsHam` cannot hold for the Yang–Mills core.  `ymHamPoly` is
+`½ Σ_m π_m² + ½ Σ_m B_m²` — second order in the momenta, with a quartic magnetic potential —
+while `𝒢_d` is the first-order derivation along the linear field `ymGaussVec`.  On polynomial
+Gauss core vectors of degree `N` the Hamiltonian action grows like `N²` and the charge action
+like `N`, so no constant `C` bounds `‖H x‖` by `‖x‖ + ‖𝒢_d x‖`; the earlier estimate fails along
+high-degree core vectors.  This is the operator-order form of the fact, recorded in
+§2026-11-27c, that the literal inclusion `dom Ā ⊆ dom H̄` is false.
+
+What elliptic regularity does supply is the *reverse* domination: the first-order charge is
+controlled by the second-order Hamiltonian, `‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`.  That named lower
+bound is `HamControlsChargeOnCore` below, and it yields the reverse inclusion
+`dom H̄ ⊆ dom Ā` — the direction that is true.  Neither inequality gives `dom Ā ⊆ dom H̄`; the
+Stone-flow route therefore has to run through the invariance of the core under both
+endomorphisms (they are `Module.End ℂ PolyCore`, so invariance is by construction), not
+through a domain inclusion. -/
+
+/-- **The elliptic domination of the charge by the Hamiltonian, on the core**:
+`‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`.  First order against second order, which is the direction the
+Yang–Mills operator satisfies; this is the named lower bound the domain argument reduces to. -/
+def HamControlsChargeOnCore (G : GaugeAlgebra 8) (d : Fin 8) (C : ℝ) : Prop :=
+  0 < C ∧ ∀ x : PolyCore,
+    ‖((gaussEndo G d x : PolyCore) : L2d 99)‖
+      ≤ C * (‖ymHamiltonian (coreRepPoly 99) G.f x‖ + ‖((x : PolyCore) : L2d 99)‖)
+
+set_option maxHeartbeats 800000 in
+-- the `clGraph`/`clDom` coercions need more than the default budget
+/-- **A Hamiltonian graph-norm sequence has Cauchy charge images.**  Under the elliptic
+domination, `‖𝒢_d xₘ − 𝒢_d xₙ‖ ≤ C (‖H xₘ − H xₙ‖ + ‖xₘ − xₙ‖)`, and both terms are small
+along a Hamiltonian graph-norm convergent sequence. -/
+theorem cauchySeq_charge_of_ham_sequences (G : GaugeAlgebra 8) (d : Fin 8) {C : ℝ}
+    (hC : HamControlsChargeOnCore G d C) {x : ℕ → PolyCore} {y z : L2d 99}
+    (hx : Tendsto (fun n => ((x n : PolyCore) : L2d 99)) atTop (𝓝 y))
+    (hH : Tendsto (fun n => ymHamiltonian (coreRepPoly 99) G.f (x n)) atTop (𝓝 z)) :
+    CauchySeq (fun n => ((gaussEndo G d (x n) : PolyCore) : L2d 99)) := by
+  obtain ⟨hCpos, hbound⟩ := hC
+  refine Metric.cauchySeq_iff.2 fun ε hε => ?_
+  have hδ : 0 < ε / (8 * C) := by positivity
+  obtain ⟨Nx, hNx⟩ := Metric.cauchySeq_iff.1 hx.cauchySeq (ε / (8 * C)) hδ
+  obtain ⟨NH, hNH⟩ := Metric.cauchySeq_iff.1 hH.cauchySeq (ε / (8 * C)) hδ
+  refine ⟨max Nx NH, fun m hm n hn => ?_⟩
+  have hmx := hNx m (le_of_max_le_left hm) n (le_of_max_le_left hn)
+  have hmH := hNH m (le_of_max_le_right hm) n (le_of_max_le_right hn)
+  have hAsub : ((gaussEndo G d (x m - x n) : PolyCore) : L2d 99)
+      = ((gaussEndo G d (x m) : PolyCore) : L2d 99)
+        - ((gaussEndo G d (x n) : PolyCore) : L2d 99) := by
+    rw [map_sub, Submodule.coe_sub]
+  have hHsub : ymHamiltonian (coreRepPoly 99) G.f (x m - x n)
+      = ymHamiltonian (coreRepPoly 99) G.f (x m)
+        - ymHamiltonian (coreRepPoly 99) G.f (x n) := map_sub _ _ _
+  have hbound' := hbound (x m - x n)
+  rw [hAsub, hHsub, Submodule.coe_sub] at hbound'
+  rw [dist_eq_norm]
+  simp only [dist_eq_norm] at hmx hmH
+  have hmxC : C * ‖((x m : PolyCore) : L2d 99) - ((x n : PolyCore) : L2d 99)‖ < ε / 8 := by
+    have h := mul_lt_mul_of_pos_left hmx hCpos
+    calc C * ‖((x m : PolyCore) : L2d 99) - ((x n : PolyCore) : L2d 99)‖
+        < C * (ε / (8 * C)) := h
+      _ = ε / 8 := by field_simp
+  have hHC : C * ‖ymHamiltonian (coreRepPoly 99) G.f (x m)
+      - ymHamiltonian (coreRepPoly 99) G.f (x n)‖ < ε / 8 := by
+    have h := mul_lt_mul_of_pos_left hmH hCpos
+    calc C * ‖ymHamiltonian (coreRepPoly 99) G.f (x m)
+          - ymHamiltonian (coreRepPoly 99) G.f (x n)‖ < C * (ε / (8 * C)) := h
+      _ = ε / 8 := by field_simp
+  nlinarith [hbound', hmxC, hHC, hε]
+
+set_option maxHeartbeats 800000 in
+-- the `clGraph`/`opGraph` coercions need more than the default budget
+/-- **Every Hamiltonian-domain vector has a core sequence converging in the Hamiltonian's graph
+norm.**  This is `polyGaussCore_dense` unpacked through the closed graph of `H`: the closure's
+graph is the closure of the core's graph, so its points are limits of core graph points. -/
+theorem exists_core_seq_of_mem_ham_closure (G : GaugeAlgebra 8)
+    (y : clDom (ymHamiltonian (coreRepPoly 99) G.f)) :
+    ∃ x : ℕ → PolyCore,
+      Tendsto (fun n => ((x n : PolyCore) : L2d 99)) atTop (𝓝 (y : L2d 99)) ∧
+      Tendsto (fun n => ymHamiltonian (coreRepPoly 99) G.f (x n)) atTop (𝓝 (hamClosure G y)) := by
+  have hmem : ((y : L2d 99), hamClosure G y) ∈
+      (opGraph (ymHamiltonian (coreRepPoly 99) G.f)).topologicalClosure := by
+    have h := clFun_spec (ymHamiltonian (coreRepPoly 99) G.f) y
+    simpa only [clGraph, hamClosure, clExt_apply] using h
+  obtain ⟨z, hz, hztend⟩ := mem_closure_iff_seq_limit.1 hmem
+  have hz' : ∀ n, ∃ v : PolyCore, (((v : PolyCore) : L2d 99),
+      ymHamiltonian (coreRepPoly 99) G.f v) = z n := by
+    intro n
+    simpa only [opGraph, LinearMap.mem_range] using hz n
+  choose x hx using hz'
+  have hseq : Tendsto (fun n => ((((x n : PolyCore) : L2d 99),
+      ymHamiltonian (coreRepPoly 99) G.f (x n)))) atTop
+      (𝓝 ((y : L2d 99), hamClosure G y)) :=
+    hztend.congr' (Filter.Eventually.of_forall fun n => (hx n).symm)
+  exact ⟨x, (continuous_fst.tendsto _).comp hseq, (continuous_snd.tendsto _).comp hseq⟩
+
+set_option maxHeartbeats 800000 in
+-- the `clGraph`/`clDom` coercions need more than the default budget
+/-- **The elliptic domination gives the reverse inclusion `dom H̄ ⊆ dom Ā`.**  A vector in the
+Hamiltonian's domain is approximated by core vectors in the Hamiltonian graph norm; the
+domination makes their charge images Cauchy, and the charge's closed graph places the limit in
+the charge's domain.  This is the inclusion the estimate actually implies — the reverse of the
+one recorded as false. -/
+theorem clDom_charge_of_ham_estimate (G : GaugeAlgebra 8) (d : Fin 8) {C : ℝ}
+    (hC : HamControlsChargeOnCore G d C) :
+    clDom (ymHamiltonian (coreRepPoly 99) G.f)
+      ≤ (gaussPMap G d (coreRepPoly 99)).closure.domain := by
+  intro y hy
+  obtain ⟨x, hx, hH⟩ := exists_core_seq_of_mem_ham_closure G ⟨y, hy⟩
+  obtain ⟨w, hw⟩ := cauchySeq_tendsto_of_complete
+    (cauchySeq_charge_of_ham_sequences G d hC hx hH)
+  have hAcl : (gaussPMap G d (coreRepPoly 99)).closure.IsClosed :=
+    gaussPMap_closure_isClosed G d (coreRepPoly 99) polyGaussCore_dense
+  have hmemg : ∀ n, (((x n : PolyCore) : L2d 99),
+      (gaussPMap G d (coreRepPoly 99)) ⟨((x n : PolyCore) : L2d 99), (x n).2⟩)
+      ∈ (gaussPMap G d (coreRepPoly 99)).closure.graph := by
+    intro n
+    have hbase := LinearPMap.mem_graph (gaussPMap G d (coreRepPoly 99)).closure
+      (Submodule.inclusion (LinearPMap.le_closure (gaussPMap G d (coreRepPoly 99))).1
+        ⟨((x n : PolyCore) : L2d 99), (x n).2⟩)
+    rwa [gaussPMap_closure_apply_core G d (coreRepPoly 99) (x n)] at hbase
+  have hpair : Tendsto (fun n => (((x n : PolyCore) : L2d 99),
+      (gaussPMap G d (coreRepPoly 99)) ⟨((x n : PolyCore) : L2d 99), (x n).2⟩)) atTop
+      (𝓝 ((y : L2d 99), w)) := by
+    have hsecond : Tendsto (fun n => (gaussPMap G d (coreRepPoly 99))
+        ⟨((x n : PolyCore) : L2d 99), (x n).2⟩) atTop (𝓝 w) :=
+      hw.congr' (Filter.Eventually.of_forall fun n => gaussPMap_core_apply G d (x n))
+    have := hx.prodMk hsecond
+    rwa [← nhds_prod_eq] at this
+  obtain ⟨x', hx', -⟩ := (LinearPMap.mem_graph_iff _).1 (hAcl.isSeqClosed hmemg hpair)
+  simpa [hx'] using x'.2
+
 /-! ## The unbounded case: the graph argument at the Hamiltonian's closure -/
 
 set_option maxHeartbeats 800000 in

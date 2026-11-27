@@ -7,7 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **QYM entry (2026-11-27d):** “2026-11-27d — the common-core estimate on the core, and the
+> **QYM entry (2026-11-27e, correction):** “2026-11-27e — correction: the estimate runs the
+> other way; the `a²b²` term; the packet certificate” (end of file).  §2026-11-27d's
+> `CoreChargeControlsHam` is **false** — `H` is second order and `𝒢_d` first order, so the
+> estimate must run the other way: `HamControlsChargeOnCore` (`‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`),
+> which yields `dom H̄ ⊆ dom Ā`.  The same entry records the non-symmetric `a†₁a†₁a₀a₀` and its
+> symmetric sum, and the packet block instantiated with the kinetic and wall numbers under the
+> assumed scalar certificate `PacketBlockPSD`.
+>
+> **Superseded QYM entry (2026-11-27d):** “2026-11-27d — the common-core estimate on the core, and the
 > ordered two-packet operator” (end of file).  The graph-norm estimate that feeds the Gauss
 > domain inclusion is now stated *on the core* (`CoreChargeControlsHam`, a two-term inequality
 > between the explicit core endomorphisms) and proved to imply `dom Ā ⊆ dom H̄`
@@ -28896,3 +28904,70 @@ and no `sorry` in either.  `#print axioms` on `CoreChargeControlsHam`,
 `packetQuantumOp_quadForm_nonneg` and `packetQuantumOp_isPositiveSelfAdjointExtension` gives
 `[propext, Classical.choice, Quot.sound]`; the packet endpoints are recorded in
 `Work/Phi4Audit`.
+
+## 2026-11-27e — correction: the estimate runs the other way; the `a²b²` term; the packet certificate
+
+This entry **corrects** §2026-11-27d.  It also records the number-changing exchange term and the
+instantiation of the packet block.
+
+### Correction: `CoreChargeControlsHam` is false for the Yang–Mills core
+
+`CoreChargeControlsHam` asked for `‖H x‖ ≤ C (‖x‖ + ‖𝒢_d x‖)` on the core.  That is the wrong
+direction for this operator: `ymHamPoly` is `½ Σ_m π_m² + ½ Σ_m B_m²` — second order in the
+momenta, with a quartic magnetic potential — while `𝒢_d = firstOrder (ymGaussVec G d)` is a
+first-order derivation along a linear field.  On polynomial Gauss core vectors of degree `N` the
+Hamiltonian action grows like `N²` and the charge action like `N`, so no constant `C` can bound
+`H` by the charge along high-degree core vectors.  The inequality is the operator-order form of
+the fact recorded in §2026-11-27c that `dom Ā ⊆ dom H̄` is false; `clDom_hamClosure_of_core_estimate`
+is therefore a true implication from a false premise, and it is not the route to the Stone-flow
+identification.
+
+What elliptic regularity gives is the reverse domination, now the named lower bound:
+
+* `HamControlsChargeOnCore G d C` — `‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)` on the core, first order against
+  second order;
+* `cauchySeq_charge_of_ham_sequences` — Hamiltonian graph-norm convergence makes the charge
+  images Cauchy under that bound;
+* `exists_core_seq_of_mem_ham_closure` — every Hamiltonian-domain vector is a core limit in the
+  Hamiltonian graph norm (the core graph is dense in the closed graph);
+* **`clDom_charge_of_ham_estimate`** — hence `dom H̄ ⊆ dom Ā`, the inclusion that *is* true.
+
+**Boundary.**  `HamControlsChargeOnCore` is itself not proved here: it is the elliptic estimate
+first-order-against-second-order for this quartic-magnetic Hamiltonian.  Neither direction of
+the estimate yields `dom Ā ⊆ dom H̄`; the honest route to the commutation of the two Stone
+groups is the *invariance of the core* under both endomorphisms (`hamEndo`, `gaussEndo` are
+`Module.End ℂ PolyCore`, so invariance holds by construction) together with the essential
+self-adjointness already proved — not a domain inclusion.
+
+### λφ⁴: the number-changing `a²b²` term
+
+* `packetExchangeOp = a†₁a†₁a₀a₀` and `packetExchangeOpAdjoint = a†₀a†₀a₁a₁`: the term changes
+  the two occupations by `(−2, +2)`, so it is not number preserving.
+* `inner_packetExchangeOp_left` (and its mirror `inner_packetExchangeOpAdjoint_left`):
+  **the raw term is not symmetric** — it is the adjoint of the mirrored term.
+* `inner_packetExchange_symm`: the symmetrized `a†₁a†₁a₀a₀ + a†₀a†₀a₁a₁` is symmetric, which is
+  the Hermitian `(λ/4)(a†²b² + b†²a²)` operator.
+
+### λφ⁴: the packet block instantiated with `packetKinetic` and `packetWall`
+
+* `packetBlockNumbers` — the block's `(a, c, b)`: `a`/`c` are `packetKineticMat` diagonals plus
+  `packetWall` diagonals, `b` the off-diagonal `packetKineticMat` entry;
+* `PacketBlockPSD a c b` — the scalar certificate `0 ≤ a ∧ 0 ≤ c ∧ ‖b‖² ≤ a c`, and
+  `isPosCol_packetModeCol_of_psd` turns it into `IsPosCol`;
+* `packetQuantumOpOfPackets`, `packetQuantumOpOfPackets_quadForm_nonneg`,
+  **`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension`** — the block is positive
+  semidefinite and the operator has a positive self-adjoint extension **from that certificate**.
+
+**Boundary.**  The certificate is assumed, not proved: it is a Cauchy–Schwarz inequality for the
+unconjugated pairing `∫ ∂ₘχᵢ ∂ₘχⱼ`, which fails for arbitrary complex packets.  Proving it needs
+the packets to be real-valued (or the pairing to be the Hermitian one) — a concrete next step.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain` and
+`lake build BookProof.Phi4.ChapterScalarPacketForm` both green (8145 / 8193 jobs), no warnings,
+no `sorry`.  `#print axioms` on the new QYM endpoints (`HamControlsChargeOnCore`,
+`cauchySeq_charge_of_ham_sequences`, `exists_core_seq_of_mem_ham_closure`,
+`clDom_charge_of_ham_estimate`) and the new packet endpoints (`inner_packetExchangeOp_left`,
+`inner_packetExchange_symm`, `isPosCol_packetModeCol_of_psd`,
+`packetQuantumOpOfPackets_quadForm_nonneg`,
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension`) gives
+`[propext, Classical.choice, Quot.sound]`; the packet ones are in `Work/Phi4Audit`.

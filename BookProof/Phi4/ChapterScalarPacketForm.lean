@@ -44,16 +44,27 @@ Fock space of the corpus (`FockAlg` / `Fock`), reusing the toolbox chain of
 * **`packetQuantumOp_domain_dense`**, **`packetQuantumOp_isPositiveSelfAdjointExtension`** — the
   domain is the finite-occupation core, dense in the Fock space, and the operator has a
   positive self-adjoint (Friedrichs) extension.
+* **`packetExchangeOp`** = `a†₁a†₁a₀a₀`, the number-changing both-occupations-by-two term, with
+  `packetExchangeOpAdjoint` = `a†₀a†₀a₁a₁`.  `inner_packetExchangeOp_left` proves neither is
+  symmetric on its own — each is the adjoint of the other — while `inner_packetExchange_symm`
+  proves the symmetrized sum `a†₁a†₁a₀a₀ + a†₀a†₀a₁a₁` is symmetric.
+* `packetBlockNumbers`, **`PacketBlockPSD`**, **`packetQuantumOpOfPackets`** — the block entries
+  filled with the packet integrals (`packetKineticMat` diagonals plus `packetWall` diagonals,
+  off-diagonal the kinetic mixing), and the scalar certificate (`0 ≤ a`, `0 ≤ c`,
+  `‖b‖² ≤ a c`) from which the operator's positivity and Friedrichs extension follow.
 
 ## Boundary
 
 The first half is the finite *classical* packet form, and the second half is the ordered
-operator of a **two-mode truncation**: the entries `a`, `c`, `b` are left as parameters, and
-instantiating them with the packet integrals (`packetKinetic`, `packetWall`) and proving the
-resulting block positive semidefinite is not done here.  Also not built: particle-number
-changing terms (the interaction is strictly number preserving, as `dΓ` is), any convergence of
-the two-mode model to the continuum theory, and the identification of the packet modes with
-the Schwartz profiles beyond the matrix entries.  Those are items 3 and 4 of the plan.
+operator of a **two-mode truncation**.  The block entries are now instantiated with the packet
+integrals (`packetKineticMat` and `packetWall`), but the scalar certificate `PacketBlockPSD` is
+*assumed*: it is a Cauchy–Schwarz inequality for the unconjugated pairing
+`∫ ∂ₘχᵢ ∂ₘχⱼ`, which does not hold for arbitrary complex packets and is not derived here from
+the reality of the intended profiles.  The number-changing `a†₁a†₁a₀a₀` exchange term is built
+and symmetrized, but it is *not* added to `packetQuantumOp` — that operator stays number
+preserving, as `dΓ` is.  Also not built: any convergence of the two-mode model to the continuum
+theory, and the identification of the packet modes with the Schwartz profiles beyond the matrix
+entries.  Those are items 3 and 4 of the plan.
 -/
 
 namespace BookProof.Phi4
@@ -508,6 +519,113 @@ theorem packetQuantumOp_isPositiveSelfAdjointExtension {a c : ℝ} {b : ℂ}
       IsPositiveSelfAdjointExtension (dGammaOp (packetModeCol a c b)) A :=
   dGamma_friedrichs_extension (isHermCol_packetModeCol a c b)
     (isPosCol_packetModeCol ha hc hdet)
+
+
+/-! ## The number-changing `a²b²` exchange term
+
+The both-occupations-by-two element of the classical form has an ordered quantum counterpart:
+`a†₁ a†₁ a₀ a₀`, which annihilates two quanta in the first packet mode and creates two in the
+second.  It is a composition of creation and annihilation operators of the two modes, so it
+changes the occupation numbers by `(−2, +2)`.  Its adjoint is the mirrored operator
+`a†₀ a†₀ a₁ a₁`, and **neither operator is symmetric on its own**: each is the adjoint of the
+other.  What *is* symmetric is the sum `T = a†₁a†₁a₀a₀ + a†₀a†₀a₁a₁`, which is the Hermitian
+`(λ/4)(a†²b² + b†²a²)` term. -/
+
+/-- The exchange term `a†₁ a†₁ a₀ a₀`: two quanta move from the first packet mode to the
+second. -/
+def packetExchangeOp : FockAlg →ₗ[ℂ] FockAlg :=
+  (creA 1).comp ((creA 1).comp ((annA 0).comp (annA 0)))
+
+/-- The mirrored exchange term `a†₀ a†₀ a₁ a₁`. -/
+def packetExchangeOpAdjoint : FockAlg →ₗ[ℂ] FockAlg :=
+  (creA 0).comp ((creA 0).comp ((annA 1).comp (annA 1)))
+
+/-- Annihilation is the adjoint of creation, read on the left. -/
+theorem inner_annA_left (j : ℕ) (u v : FockAlg) :
+    (inner ℂ (toLp (annA j u)) (toLp v) : ℂ) = inner ℂ (toLp u) (toLp (creA j v)) := by
+  rw [← inner_conj_symm, ← inner_creA_left j v u, inner_conj_symm]
+
+/-- **The exchange term's adjoint is the mirrored exchange term**: pushing the two creation
+operators to the right turns them into the two annihilation operators of the other mode. -/
+theorem inner_packetExchangeOp_left (u v : FockAlg) :
+    (inner ℂ (toLp (packetExchangeOp u)) (toLp v) : ℂ)
+      = inner ℂ (toLp u) (toLp (packetExchangeOpAdjoint v)) := by
+  simp only [packetExchangeOp, packetExchangeOpAdjoint, LinearMap.comp_apply]
+  rw [inner_creA_left, inner_creA_left, inner_annA_left, inner_annA_left]
+
+/-- The same identity in the other direction. -/
+theorem inner_packetExchangeOpAdjoint_left (u v : FockAlg) :
+    (inner ℂ (toLp (packetExchangeOpAdjoint u)) (toLp v) : ℂ)
+      = inner ℂ (toLp u) (toLp (packetExchangeOp v)) := by
+  simp only [packetExchangeOp, packetExchangeOpAdjoint, LinearMap.comp_apply]
+  rw [inner_creA_left, inner_creA_left, inner_annA_left, inner_annA_left]
+
+/-- **The symmetrized exchange term is symmetric.**  `a†₁a†₁a₀a₀ + a†₀a†₀a₁a₁` is the
+Hermitian both-occupations-by-two operator; the two pieces are each other's adjoints. -/
+theorem inner_packetExchange_symm (u v : FockAlg) :
+    (inner ℂ (toLp (packetExchangeOp u + packetExchangeOpAdjoint u)) (toLp v) : ℂ)
+      = inner ℂ (toLp u) (toLp (packetExchangeOp v + packetExchangeOpAdjoint v)) := by
+  have hadd : ∀ a b : FockAlg, toLp (a + b) = toLp a + toLp b := fun a b => map_add toLpL a b
+  rw [hadd, hadd, inner_add_left, inner_add_right]
+  rw [inner_packetExchangeOp_left, inner_packetExchangeOpAdjoint_left]
+  ring
+
+/-! ## Instantiating the block with the packet kinetic and wall numbers
+
+The parameters `a`, `c`, `b` of `packetQuantumOp` are now filled with the packet integrals: the
+diagonal entries are the kinetic energy plus the wall energy of each packet, the off-diagonal
+entry is the kinetic mixing.  Positivity of the resulting operator is exactly the scalar
+certificate `PacketBlockPSD` — nonnegative diagonals and `‖b‖² ≤ a c` — which is the `2 × 2`
+positive-semidefiniteness condition on those packet numbers. -/
+
+/-- The scalar content of the `2 × 2` packet block: `(a, c, b)` with `a`/`c` the diagonal
+kinetic-plus-wall numbers and `b` the kinetic mixing. -/
+def packetBlockNumbers {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (lam v : ℝ)
+    (Φ χ₀ χ₁ : 𝓢(V, ℂ)) : ℝ × ℝ × ℂ :=
+  ((packetKineticMat b χ₀ χ₁ 0 0).re + (packetWall lam v Φ χ₀ χ₁ 0 0).re,
+    (packetKineticMat b χ₀ χ₁ 1 1).re + (packetWall lam v Φ χ₀ χ₁ 1 1).re,
+    packetKineticMat b χ₀ χ₁ 0 1)
+
+/-- **The positive-semidefiniteness certificate for the packet block**: nonnegative diagonals
+and a Cauchy–Schwarz-type bound on the off-diagonal entry. -/
+def PacketBlockPSD (a c : ℝ) (b : ℂ) : Prop :=
+  0 ≤ a ∧ 0 ≤ c ∧ ‖b‖ ^ 2 ≤ a * c
+
+/-- The certificate is exactly the hypothesis of `isPosCol_packetModeCol`. -/
+theorem isPosCol_packetModeCol_of_psd {a c : ℝ} {b : ℂ} (h : PacketBlockPSD a c b) :
+    IsPosCol (packetModeCol a c b) :=
+  isPosCol_packetModeCol h.1 h.2.1 h.2.2
+
+/-- **The ordered packet operator with the packet integrals plugged in.** -/
+def packetQuantumOpOfPackets {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (lam v : ℝ)
+    (Φ χ₀ χ₁ : 𝓢(V, ℂ)) : FockAlg →ₗ[ℂ] FockAlg :=
+  packetQuantumOp (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+    (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2
+
+/-- **The packet-block operator is positive semidefinite from the scalar certificate.** -/
+theorem packetQuantumOpOfPackets_quadForm_nonneg {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ))
+    (h : PacketBlockPSD (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)
+    (x : lpFiniteModes Conf) :
+    0 ≤ quadForm (dGammaOp (packetModeCol (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) x :=
+  dGammaOp_quadForm_nonneg (isPosCol_packetModeCol_of_psd h) x
+
+/-- **The packet-block operator has a positive self-adjoint extension** once the scalar
+certificate holds. -/
+theorem packetQuantumOpOfPackets_isPositiveSelfAdjointExtension {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ χ₀ χ₁ : 𝓢(V, ℂ))
+    (h : PacketBlockPSD (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+      (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1 (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2) :
+    ∃ (Dom : Submodule ℂ Fock) (A : Dom →ₗ[ℂ] Fock),
+      IsPositiveSelfAdjointExtension (dGammaOp (packetModeCol (packetBlockNumbers b lam v Φ χ₀ χ₁).1
+        (packetBlockNumbers b lam v Φ χ₀ χ₁).2.1
+        (packetBlockNumbers b lam v Φ χ₀ χ₁).2.2)) A :=
+  dGamma_friedrichs_extension (isHermCol_packetModeCol _ _ _)
+    (isPosCol_packetModeCol_of_psd h)
+
 
 end
 
