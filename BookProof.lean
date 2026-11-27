@@ -626,6 +626,10 @@ import BookProof.OSReconstruction.GaussianMoments
 import BookProof.OSReconstruction.ChapterPairingCount
 -- H2: the bounded Euclidean Lie–Trotter product formula, with its telescoping rate.
 import BookProof.OSReconstruction.ChapterTrotterProduct
+-- H2/H3: the strong (Chernoff) product formula for contraction semigroups, and the
+-- Strang-weighted N-slice reflection-positivity lift.
+import BookProof.OSReconstruction.ChapterTrotterStrong
+import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.YangMillsBridge
 import BookProof.OSReconstruction.FockIntertwining
 -- B2 on the one-particle sector: a concrete `OsFockBridge` whose `U` is constructed, not assumed
