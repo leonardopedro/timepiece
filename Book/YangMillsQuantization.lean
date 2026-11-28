@@ -164,9 +164,62 @@ obstruction to QYM requires an actual nonzero coefficient and control of
 cancellation in the full magnetic square. An upper band estimate cannot
 establish that lower bound.
 
+The bridge and the enumeration above are theorems, and so is the quartic
+coefficient this obstruction needs, for each of the three magnetic components.
+`YangMillsQuartic.coeff_magPoly_sq_one` computes the coefficient of
+$`x_{A(0,b)}^2x_{A(2,c)}^2` in the square $`(B_{1a})^2` of one magnetic
+component as $`(f_{abc}-f_{acb})^2`; `coeff_magPoly_sq_zero` and
+`coeff_magPoly_sq_two` are the same computation at the monomials of $`B_{0a}`
+and $`B_{2a}`. The three `exists_quartic_coeff*` lemmas turn nonsymmetry of the
+structure constants in the last two colour slots into a nonzero coefficient.
+The symmetric case gives $`0`, so this is a hypothesis on $`f_{abc}` and not a
+consequence of $`f_{abc}\neq 0` alone; for totally antisymmetric constants the
+coefficient is $`4f^2`.
+
+The matrix element itself is now computed rather than estimated.
+`HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum` writes the entry of an
+arbitrary polynomial as its coefficients against the product-form Hermite
+weights of `entry_hermiteMvLp_prod`, and
+`YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight` shows that at the
+quartic row $`\beta+2e_p+2e_q` the entry of $`(B_{ia})^2` is *exactly* the
+coefficient times the explicit weight
+$`\sqrt{(\beta_p+1)(\beta_p+2)}\sqrt{(\beta_q+1)(\beta_q+2)}`. There is no
+remainder: every other monomial of the square has a coordinate whose exponent
+is below the row's, and the one-dimensional Hermite factor there vanishes by
+orthogonality. On a degree-compatible enumeration the row index is strictly
+beyond the column, with degree gap at most $`4` (`ymEnum_quartic_row`);
+`magPoly_sq_entry_three` sums the three components of one colour at their own
+quartic rows, `ymHermCol_magnetic_half_three_components` groups the magnetic
+half of a column entry by the three spatial components at each colour, and
+`ymHermCol_magHalf_diagonal` exhibits the diagonal term of a component as its
+summand inside that half.
+
+The momentum half of the column entry provably does not interfere at that
+row: $`\operatorname{mom}` squared moves a single coordinate by at most two
+steps, so it cannot raise the two distinct coordinates of a quartic row, and
+`ymHermCol_momentum_half_eq_zero` vanishes there
+(`ymHermCol_entry_eq_half_magnetic` then states the entry as half the magnetic
+half). What is still open is the rest of the magnetic half: the components
+whose quartic pair is not the row's pair contribute coefficients that are not
+evaluated here, and an upper band estimate cannot establish the resulting lower
+bound.
+
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
 #check @BookProof.FockWeightedGateSharpness.not_wCommBound_quartic
+#check @BookProof.YangMillsQuartic.coeff_magPoly_sq_one
+#check @BookProof.YangMillsQuartic.coeff_magPoly_sq_zero
+#check @BookProof.YangMillsQuartic.coeff_magPoly_sq_two
+#check @BookProof.YangMillsQuartic.exists_quartic_coeff
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_eq_half_magnetic
+#check @BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_three
+#check @BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_magnetic_half_three_components
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal
 #check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
 #check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa
 ```

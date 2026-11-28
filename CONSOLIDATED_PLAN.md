@@ -7,6 +7,24 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-28g):** "2026-11-28g — QYM: the momentum half of a column entry vanishes
+> at the quartic row" (end of file).  Supersedes only the clause of §2026-11-28f's boundary that
+> called the momentum half an unbounded part of the entry: `momOp i ∘ momOp i` moves one coordinate
+> by at most two, so it cannot raise the two distinct coordinates of a quartic row, and the momentum
+> half is **zero** there (`ymHermCol_momentum_half_eq_zero`) — at the quartic row the column entry is
+> `½` the magnetic half (`ymHermCol_entry_eq_half_magnetic`).  Still open: the magnetic components
+> whose pair is not the row's pair.  Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
+> **QYM entry (2026-11-28f):** "2026-11-28f — QYM: the magnetic square's entry is *exactly* its
+> diagonal summand" (end of file).  Supersedes only the *boundary sentence* of §2026-11-28d and
+> §2026-11-28b: the complement of the quartic diagonal summand in `(B_{ia})²` is **zero**
+> (`magPoly_sq_entry_eq_coeff_mul_weight`), by coordinatewise Hermite orthogonality plus the
+> total-degree-`4` bound, so the entry is the coefficient times the weight with no remainder.
+> The three spatial components are summed into the magnetic half of `ymHermCol`
+> (`magPoly_sq_entry_three`, `ymHermCol_magnetic_half_three_components`,
+> `ymHermCol_magHalf_diagonal`).  Still open: the momentum half and the other `23` components.
+> Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
 > **QYM entry (2026-11-27e, correction):** “2026-11-27e — correction: the estimate runs the
 > other way; the `a²b²` term; the packet certificate” (end of file).  §2026-11-27d's
 > `CoreChargeControlsHam` is **false** — `H` is second order and `𝒢_d` first order, so the
@@ -1302,8 +1320,14 @@
 > final-Hamiltonian convention, and the work order"** at the very end of this file.  It
 > consolidates the 2026-09-24b … 2026-09-25 waves — twenty-one new or updated proof chapters (the QYM/SM/QG/NS enclosures, the QG density dependence, the redesigned NS mainstream leg, the sector identification, the dense-core Faris–Lavine criterion and its NS instances, the Lagrangian determinant convolution, and the interacting finite-parcel core) — re-reads every landed statement under the final-Hamiltonian convention of §B (one-particle `h` enclosed creation-left / annihilation-right; QG in its R² vielbein form with the full exponential wall, no Taylor truncation, and the interaction terms; NS and QG products-with-derivatives disposed of by the momentum-space convolution), and carries the ordered work order for the LLM-Lean4 specialist.  The prose layer added in that pass has **not** been compiled; step 0 of the new work order is its name-level check.  Its ordered work order is **§5** (items 1–7: prose verification, QG density, NS ESA, the QYM one-particle form gap, sector identification, SM refinements, hygiene).
 >
-> **No order currently exists for the RandomMap / RH track** — three documents claim
-> authority and none is reconciled. See flag **F2** in `CURRENT_WORK_ORDER.md`.
+> **RandomMap / RH (2026-11-28): parked, not queued.** The track has no position in the
+> order — it is not waiting behind QYM. Three documents still claim authority (**C2**) and
+> none is reconciled, which is part of what resumption requires. The decision and its
+> unpark triggers are the RandomMap row and flag **F2** in `CURRENT_WORK_ORDER.md`.
+> (Before 2026-11-28 this line read "No order currently exists for the RandomMap / RH
+> track"; the track then had no recorded decision either way.) The 2026-10-07 entry below
+> records the two owner questions, and §2026-10-07's "recorded, not decided" framing is
+> superseded as a *reading guide* by this line only — the entry itself stays as history.
 >
 > **Previous entry point (2026-09-24e).**  The state entry at that time was **§“State of the project — 2026-09-24e”** at the very end of this file (QG density dependence at frozen/fibred density; NS mainstream leg redesigned — linear Koopman generators ESA; the sector identification `L²(ℝ⁶)^{⊗̂n} ≅ L²(ℝ^{6n})`; the `BookProofOperatorCore` build-layout decision; gap packages: status); it is followed in place by the 2026-09-24f, 2026-09-24g, 2026-09-24h and 2026-09-25 entries.
 >
@@ -29233,6 +29257,7 @@ signatures are those of `packetKinetic_diagonal_re_nonneg`,
 `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`, all still in
 `Work/Phi4Audit`.
 
+<<<<<<< HEAD
 ## State of the project — 2026-11-28: U-SIRK ceiling support clearance
 
 This entry adds the exact support-clearance half of the 2026-11-28 `softmodes.md` update; it
@@ -29304,8 +29329,9 @@ identifying these marginals with the `mehlerPathMeasure` history laws remains op
 
 **H5 explicit overlap threshold.** `ChapterOverlapCollapse.coherentOverlap_const_lt_of_large`
 gives the quantitative threshold `N > 2·log(1/ε)/v² ⇒ coherentOverlap(exp(−Nv²/2)) < ε` for
-`v ≠ 0`, complementing finite-`N` strict positivity and the `N → ∞` collapse.  This is still the
-coherent Gaussian level; the physical Higgs/φ⁴ ground-state lift is open.
+`v ≠ 0`; `coherentOverlap_lt_of_norm_large` generalizes it to any shift with
+`‖w‖² > 2·log(1/ε)`.  These complement finite-`N` strict positivity and the `N → ∞` collapse.
+This is still the coherent Gaussian level; the physical Higgs/φ⁴ ground-state lift is open.
 
 **H6 Route A polynomial translation.** `ChapterYangMillsHermiteAnalytic` proves
 `dirichletPoly_translate`: translating a polynomial by `v` sends `−∂² + X∂` to `−∂² + (X−v)∂`,
@@ -29321,3 +29347,625 @@ opposite vacuum `t = −2`), `higgs_radial_nonneg` and `higgs_radial_pos` (stric
 and `t = −2`).  This makes the shifted fluctuation sit strictly above the vacuum along the radial
 direction while remaining flat along Goldstone directions, at finite volume.  Axioms:
 `[propext, Classical.choice, Quot.sound]`.
+=======
+## 2026-11-28b — the `d`-dimensional Hermite entries by Fubini, and the quartic coefficient of the
+magnetic square
+
+Supersedes the “coefficient” obligation left open by §2026-11-13k.  Two new modules, both
+`sorry`-free and `axiom`-free (`#print axioms` = `propext, Classical.choice, Quot.sound`), both
+wired into `BookProof.lean`.
+
+### 1. The `d`-dimensional entries are products of one-dimensional ones
+
+`BookProof/Toolbox/ChapterHermiteMvEntries` (ns `BookProof.HermiteMvEntries`).  The product Hermite
+function is a product of one-dimensional ones and so is the Gaussian weight, so Fubini splits the
+entry — no new integral is evaluated:
+
+* `eval_hermiteMv_mul_prod_X_pow` — the integrand of `ψ_α · x^m · ψ_β` is a product over the
+  coordinates of one-dimensional integrands;
+* `integral_hermiteMv_mul_prod_X_pow`, `gaussInt_hermiteMv_mul_prod_X_pow` — **Fubini** at the
+  integral and at the Gaussian-weighted integral;
+* `inner_pgLp_hermiteMv_mul_prod_X_pow` — the same at the `L²` inner product (via
+  `inner_pgLp` + `pgFun_hermiteMv`), so the multilinear form is reached without `starP`;
+* `entry_hermiteMvLp` and the general product form `entry_hermiteMvLp_prod` — the entry is the
+  product of one-dimensional entries, with off-diagonal coordinates contributing the factor `1`;
+* `entry_four_pow` — `⟨ψ_{β+4eᵢ}, xᵢ⁴ ψ_β⟩ = √((βᵢ+1)(βᵢ+2)(βᵢ+3)(βᵢ+4))`;
+* `entry_two_two` — `⟨ψ_{β+2e_p+2e_q}, x_p²x_q² ψ_β⟩ = √((β_p+1)(β_p+2)) √((β_q+1)(β_q+2))` for
+  `p ≠ q`;
+* `prod_X_pow_single`, `gint_zero_pow`, `one_of_zero_pow`, `prod_X_pow_two_two` — the coordinate
+  bookkeeping (`xᵢ⁴` and `x_p²x_q²` as `prod_X_pow`, vanishing/one factors on the untouched
+  coordinates).
+
+### 2. The quartic coefficient of `(B_{1a})²`
+
+`BookProof/Qym/ChapterYangMillsQuarticCoeff` (ns `BookProof.YangMillsQuartic`).  With
+`B_{ia} = ∑_{j,k} ε_{ijk}(L_{jk} + Q_{jk})`, only `Q²` reaches degree four, and at `i = 1` the
+Levi-Civita symbol leaves `B_{1a} = (L_{20} + Q_{20}) - (L_{02} + Q_{02})`.
+
+* index bookkeeping — `idxA_eq_iff`, `idxA_ne_idxD`, and `coeff_X_mul_eq_zero` (`X d` cannot
+  contribute to a monomial that does not contain `d`, which is what kills both the linear terms and
+  the linear–quadratic cross terms, without any `totalDegree` argument);
+* `magQuad`, `magPoly_eq_sum`, `magPoly_one` — the order split, and `magPoly fabc 1 a =
+  (Q20 - Q02) + (L20 - L02)`;
+* `twoTwoAt`, `twoTwo`, `eq_mono_iff`, `eq_cross_iff` — the index matching: a degree-four monomial
+  built from `x_{A(j,b)}` factors determines its colours uniquely, via evaluation of the `Finsupp`
+  at `idxA j b₀` / `idxA k c₀` and `Finset.sum_eq_single`;
+* `coeff_magQuad_sq` (for `j ≠ k`, at `twoTwoAt j k b₀ c₀`, the coefficient is `(f_{abc} c₀ b₀)²`
+  in the swapped slot order), its `(2,0)` instance `coeff_magQuad_sq_20`, and
+  `coeff_magQuad_cross` (the cross term `Q20 · Q02` at `twoTwo b₀ c₀`, one factor each);
+* the linear part — `coeff_mul_X_eq_zero`, `coeff_mul_lin_zero`, `coeff_lin_mul_zero`,
+  `coeff_lin_sq_zero` (`(L20 - L02)²` has no constant and no degree-four monomial at
+  `twoTwo b₀ c₀`, since that monomial misses both `idxD` coordinates);
+* **`coeff_magPoly_sq_one`** — `coeff (twoTwo b₀ c₀) ((magPoly fabc 1 a)²) =
+  (f_{abc b₀ c₀} - f_{abc c₀ b₀})²`, i.e. the coefficient of `x_{A(0,b)}² x_{A(2,c)}²` in
+  `(B_{1a})²`;
+* **`exists_quartic_coeff`** — `∃ m, coeff m ((magPoly fabc 1 a)²) ≠ 0` from
+  `fabc a b₀ c₀ ≠ fabc a c₀ b₀`.
+
+### 3. Correction to the request as phrased
+
+The request was “non-abelian `fabc` ⇒ nonzero quartic coefficient”.  That is **false as stated**:
+the coefficient is exactly the square of the antisymmetric part, so it vanishes identically for
+structure constants symmetric in the last two colour slots.  The proved hypothesis is
+`fabc a b₀ c₀ ≠ fabc a c₀ b₀`; for totally antisymmetric `SU(3)` constants it is `4 f² ≠ 0`
+whenever `f ≠ 0`.  The gap is recorded in the module header and in the gate chapter's honest
+boundary section.
+
+### 4. What is still open — and it is not the coefficient
+
+The second half of the request, “so `not_wCommBound_quartic` applies to `ymHermCol`”, is **not**
+discharged by a coefficient computation.  `not_wCommBound_quartic` is a statement about the
+one-entry model column `quarticCol`; the actual QYM matrix element
+`⟨ψ_{β+2e_p+2e_q}, B² ψ_β⟩` sums every quartic monomial of `(magPoly)²` weighted by its
+`d`-dimensional Hermite entry, so the diagonal coefficient isolated here can be cancelled by the
+cross terms.  Identifying `quarticCol` with a column of `ymHermCol` therefore needs the full sum —
+now expressible, via §1 above (`entry_hermiteMvLp_prod`, `entry_two_two`) and the
+`ymEnum`/`ymW` ↔ `shiftDeg` degree correspondence — and not just one coefficient.  The gate
+`WCommBound (ymW e) (ymHermCol e fabc) B` remains unproved for every `fabc`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsQuarticCoeff` and
+`lake build BookProof.Toolbox.ChapterHermiteMvEntries` green with no warnings from either module;
+`lake build BookProof` green at 9146 jobs; `#print axioms` on `coeff_magPoly_sq_one`,
+`exists_quartic_coeff`, `entry_four_pow`, `entry_two_two` and `entry_hermiteMvLp_prod` gives
+`[propext, Classical.choice, Quot.sound]`.  Book: `Book/YangMillsQuantization.lean` now records
+that the bridge, the enumeration and the quartic coefficient are theorems, with `#check`s for
+`coeff_magPoly_sq_one` and `exists_quartic_coeff`.
+
+## 2026-11-28c — QYM: the `idxD` per-monomial bound is **false** (explicit core-vector counterexample)
+
+This supersedes the open reading of §2026-11-27f's per-monomial reduction for the `idxD` block.
+`MonomialDomination` is not a provable general fact about `GaugeAlgebra 8`: it is **false** for
+every non-abelian algebra with `f₀₁₂ ≠ 0`.  The reduction
+`hamControlsChargeOnCore_of_monomial_domination` stays correct, but it is not a route to
+`HamControlsChargeOnCore` for such algebras.
+
+#### Statement
+
+For every `G : GaugeAlgebra 8` with `G.f 0 1 2 = 1` and every `C : ℝ`,
+`¬ MonomialDomination G 2 C`.
+(The abelian algebra is the honest exception: there `ymGaussVec G d i = 0` for all `i`, so the
+predicate holds with `C = 1`.)
+
+#### Construction
+
+Take `i := idxD 0 0 1` (value `28`) and `d := 2`.  Write
+`magPoly f i' a = ∑_{j,k} ε_{i'jk} (X(idxD j k a) + ∑_{b,c} f_{abc} X(idxA j b) X(idxA k c))`
+and `π_m = −i(∂_{idxA m} − ½X_{idxA m})`.
+
+* **The Hamiltonian is independent of `X i`.**  The only `(j,k,a)` with `idxD j k a = i` is
+  `(0,0,1)`, and its coefficient is `ε_{i',0,0} = 0` for every `i' = decodeSpace m`; the cubic
+  part uses only `idxA` coordinates.  The `π_m` use only `idxA` coordinates.  Hence the
+  polynomial-level operator
+  `T := ½ ∑_m (momOp_{idxA m})² + ½ ∑_m (mulOp (magPoly_m))²`
+  (this is `ymHamiltonian` transported by `coreRepPoly 99`, by `ymHamiltonian_apply`) commutes
+  with `mulOp (X i)`: `T (X i ^ N * q) = X i ^ N * T q`.
+
+* **The charge coefficient is independent of `X i`.**  By `ymGaussVec_idxD`,
+  `v_i = ymGaussVec G 2 i = ∑_g (G.f 1 g 2) • X(idxD 0 0 g)`.  The `g = 1` term vanishes because
+  `G.f 1 1 2 = 0` follows from antisymmetry, and `G.f 1 0 2 = −G.f 0 1 2 = −1`.  So
+  `v_i = −X(idxD 0 0 0) + ∑_{g ∉ {0,1}} (G.f 1 g 2) • X(idxD 0 0 g)`, again independent of `X i`.
+
+For `N ≥ 1` put `p_N := X i ^ N` and `x_N := (coreRepPoly 99).equiv p_N ∈ PolyCore`.
+
+#### The charge block grows like `√N`
+
+`pderiv i (X i ^ N) = N · X i ^ (N−1)` (`pderiv_pow`, `pderiv_X_self`), so
+`monomialBlock G 2 i x_N = (coreRepPoly 99).equiv (v_i · N · X i ^ (N−1))`.
+The monomials `X(idxD 0 0 g) · X i ^ (N−1)` are pairwise orthogonal under `gaussInt`
+(distinct exponent vectors), hence
+`‖monomialBlock G 2 i x_N‖² = N² ∑_g (G.f 1 g 2)² ‖X(idxD 0 0 g) · X i ^ (N−1)‖²
+  ≥ N² ‖X(idxD 0 0 0) · X i ^ (N−1)‖²`.
+With `M_k := gaussMoment k`, `M_{2N} = (2N−1) M_{2N−2}` (`gaussMoment_succ`) and
+`M_2 = M_0`, the ratio of squared norms is
+`M₂ M_{2N−2} / M_{2N} = 1/(2N−1)`.  Therefore
+`‖monomialBlock G 2 i x_N‖ ≥ (N / √(2N−1)) · ‖x_N‖`, and `N/√(2N−1) ~ √(N/2) → ∞`.
+
+#### The Hamiltonian stays bounded on the family
+
+Because `T` commutes with `X i`,
+`H x_N = T(x_N) = (coreRepPoly 99).equiv (T (X i ^ N)) = (coreRepPoly 99).equiv (X i ^ N · T 1)`.
+The polynomial `T 1` does not contain `X i`.  The Gaussian weight is a product measure, so the
+`L²` norm factorizes over the `i`-th coordinate and its complement:
+`‖X i ^ N · T 1‖² = (M_{2N}/M_0) · gaussInt ((T 1)²)` and
+`‖X i ^ N‖² = (M_{2N}/M_0) · gaussInt 1`, giving
+`‖H x_N‖ / ‖x_N‖ = ‖pgLp (T 1)‖ / ‖pgLp 1‖ =: K`, a constant independent of `N`.
+
+#### Conclusion
+
+If `MonomialDomination G 2 C` held, the two estimates would give
+`N/√(2N−1) ≤ C (K + 1)` for every `N`, which is false for large `N`.  Hence
+`MonomialDomination G 2 C` is false.
+
+#### What is and is not formalized
+
+The counterexample above is a paper proof, recorded here as the determination of the question.
+No Lean file is claimed: `BookProof/Qym/ChapterYangMillsGaussHamiltonianDomain.lean` is
+unchanged.  The formalization debt is exactly
+1. `norm_pgLp_mul_of_indep` — the Fubini/tensor factorization
+   `‖pgLp (X i ^ N * q)‖ = ‖pgLp (X i ^ N)‖ · ‖pgLp q‖ / ‖pgLp 1‖` for `pderiv i q = 0`
+   (monomial expansion by `MvPolynomial.as_sum` plus `gaussInt_monomial`, or the two-variable
+   `tensorOf`/`piFinSuccAbove` route);
+2. `pderiv i (magPoly fabc i' a) = 0` for `i = idxD 0 0 1` (index arithmetic: the unique
+   preimage `(0,0,1)` has `levi _ 0 0 = 0`) and `pderiv i (ymGaussVec G 2 i) = 0` from
+   `G.f 1 1 2 = 0`;
+3. the commutation `T ∘ mulOp (X i) = mulOp (X i) ∘ T` at the polynomial level and its transport
+   through `coreRepPoly 99` (`CoreRep.coe_op`, `weylOp_apply`);
+4. the exact monomial norms from `gaussInt_monomial` / `gaussMoment_succ`;
+5. `Filter.Tendsto (fun N => (N : ℝ) / Real.sqrt (2*N−1)) atTop atTop`.
+
+#### Consequence for the queue
+
+For non-abelian algebras the `idxD` block cannot be dominated coordinate-by-coordinate by
+`½Σπ² + ½ΣB²`: the symmetric jet directions are invisible to `B` and carry no `π`.  The
+`MonomialDomination` route is therefore closed as stated, and a form-domain argument (or a
+different core model) is required.  The Stone-group commutation route is untouched by this entry.
+
+## 2026-11-28d — the quartic coefficient for all three magnetic components, and its matrix element
+in `ymHermCol`
+
+Supersedes the “identification” obligation left open by §2026-11-28b (and the `i = 1`-only scope of
+its coefficient).  Two new modules and one extended module, all `sorry`-free and `axiom`-free, all
+wired into `BookProof.lean`.
+
+### 1. The coefficient, for `i = 0, 1, 2`
+
+`BookProof/Qym/ChapterYangMillsQuarticCoeff` (ns `BookProof.YangMillsQuartic`) is refactored so that
+the three components come out of one theorem instead of three copies of the `i = 1` proof:
+
+* `eq_cross_iff` and `coeff_magQuad_cross` are now stated for an arbitrary ordered pair of distinct
+  spatial slots `(j, k)` (the cross term `Q_{jk} · Q_{kj}` puts `f_{ab₀c₀}f_{ac₀b₀}` on
+  `twoTwoAt j k b₀ c₀`), with `twoTwoAt_swap`, `twoTwoAt_idxD` and `coeff_magQuad_sq_swap` as the
+  bookkeeping;
+* **`coeff_sq_two_terms`** — the assembly: the square of `(Q_{jk} + L_{jk}) - (Q_{kj} + L_{kj})` has
+  coefficient `(f_{ab₀c₀} - f_{ac₀b₀})²` at `2x_{A(j,b₀)} + 2x_{A(k,c₀)}`, for every `j ≠ k`;
+* `magPoly_zero`, `magPoly_two` — the two-term form of the Levi-Civita contraction at `i = 0`
+  (slots `(1,2)`) and `i = 2` (slots `(0,1)`), the companions of `magPoly_one` (slots `(2,0)`);
+* **`coeff_magPoly_sq_zero`**, **`coeff_magPoly_sq_two`** — the `i = 0` and `i = 2` coefficients,
+  at `2x_{A(1,b)} + 2x_{A(2,c)}` and `2x_{A(0,b)} + 2x_{A(1,c)}`; `coeff_magPoly_sq_one` is kept
+  with its statement and now derives from `coeff_sq_two_terms`;
+* `squareCoeff_ne_zero`, **`exists_quartic_coeff_zero`**, **`exists_quartic_coeff_two`** — the
+  nonzero conclusion for the two remaining components, under the same hypothesis
+  `f_{abc} ≠ f_{acb}`.  The hypothesis is unchanged and is not a consequence of `fabc ≠ 0`; the
+  coefficient is the square of the antisymmetric part, `4f²` for totally antisymmetric constants.
+
+### 2. The matrix element of a polynomial in the product Hermite basis
+
+`BookProof/Toolbox/ChapterHermiteMvMatrixElement` (ns `BookProof.HermiteMvMatrixElement`).
+
+* `prod_X_pow_eq_prod_support`, `monomial_eq_prod_X_pow`, `monomial_eq_smul_prod_X_pow` — the
+  monomial `x^m` as the coefficient times the product of the coordinate powers;
+* `pgLp_smul`, `pgLp_add`, `pgLp_sum` — `pgLp` is a plain function, not the bundled `pgMap`, so the
+  linearity has to be stated (`pgMap_apply` does the transport);
+* `inner_smul_norm_smul`, `inner_monomial_mul` — the entry of one monomial: the coefficient times
+  the product form of `BookProof.HermiteMvEntries.entry_hermiteMvLp_prod`;
+* **`inner_mulOp_hermiteMv_eq_sum`** — the entry of an arbitrary `P` is
+  `∑_{m ∈ supp P} coeff m P · ∏_j ⟨He, x^{m_j} He⟩ / norms`.  No hypothesis and no approximation:
+  this is the matrix element.  (`conv_lhs` is used for `as_sum`, since `rw` would also rewrite the
+  `P.support` on the right-hand side.)
+
+### 3. The entry of the magnetic square, its weights, and the degree correspondence
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry` (ns `BookProof.YangMillsQuarticEntry`).
+
+* **`magPoly_sq_matrix_element`** — the matrix element of `(B_{ia})²` in the product basis;
+* `twoTwoAt_eq_singles`, **`weight_twoTwoAt`** — at the quartic monomial the product-form weight is
+  the explicit `√((β_p+1)(β_p+2)) · √((β_q+1)(β_q+2))` of `entry_two_two`;
+* **`magPoly_sq_entry_eq_coeff_mul_weight_add_rest`** — the split of that entry into the quartic
+  coefficient times the weight, plus the sum over the remaining monomials (`Finset.add_sum_erase`);
+* `totalDegree_magQuad_le_two`, `totalDegree_magPoly_le_two`, `totalDegree_magPoly_sq_le_four`,
+  `degree_le_four_of_mem_support_magPoly_sq` — every monomial of the square has degree `≤ 4`, so the
+  band of the gate is the degree window `[deg β, deg β + 4]`;
+* **`degreeCompatible_quartic_row`**, **`ymEnum_quartic_row`** — the degree correspondence: on a
+  degree-compatible enumeration (at `d = 99`, the constructed `ymEnum`) the quartic row
+  `e.symm (e k + m)` satisfies `k < e.symm (e k + m)` and the degree gap is at most `4`;
+* **`ymHermCol_entry_decomposition`** — a column entry of `ymHermCol` is `½` (momentum sum +
+  magnetic sum), with the magnetic summands exactly the matrix elements above (`ymPoly_apply`,
+  `mulOp_sq_hpsi` for `B² ψ_β = ‖He_β‖⁻¹ • (B² He_β)`);
+* **`ymHermCol_quartic_summand`** — the quartic coefficient times its Hermite weight is a summand
+  of the `(i, a)` term of that entry at the row `e.symm (e k + 2e_p + 2e_q)`.
+
+### Honest boundary
+
+This is the *identification of a summand*, not a lower bound on the entry.  The entry of
+`ymHermCol` is the quartic diagonal term **plus** the other monomials of `(B_{ia})²`, the other
+`23` magnetic components and the momentum half of the Hamiltonian, and nothing here shows those do
+not cancel it.  In particular `WCommBound (ymW e) (ymHermCol e fabc) B` is still unproved for every
+`fabc`, and `not_wCommBound_quartic` still concerns the one-entry model column `quarticCol`, not
+`ymHermCol`.  What the packet adds is that the coefficient now exists for all three components and
+is known to be a summand of a genuine column entry; the remaining obligation is an estimate on the
+complement of that summand, which the band calculus (an upper bound) cannot supply.
+
+### Verification
+
+`lake build BookProof` green; `lake env lean Book/YangMillsQuantization.lean` exit `0`;
+`#print axioms` on `coeff_magPoly_sq_zero`, `coeff_magPoly_sq_two`, `exists_quartic_coeff_two`,
+`inner_mulOp_hermiteMv_eq_sum`, `weight_twoTwoAt`,
+`magPoly_sq_entry_eq_coeff_mul_weight_add_rest`, `ymEnum_quartic_row`, `ymHermCol_entry_decomposition`
+and `ymHermCol_quartic_summand` gives `propext, Classical.choice, Quot.sound`; `scripts/health.sh`
+and `scripts/check-links` clean apart from the known import-components warning.
+
+## 2026-11-28d — λφ⁴: the packet block certificate at a general finite packet family
+
+This supersedes the two-packet boundary of §2026-11-27f's packet item: the `2 × 2` block
+certificate `PacketBlockPSD` is now the `n = 2` shadow of one matrix statement, proved for an
+arbitrary finite family.  New module `BookProof/Phi4/ChapterScalarPacketFamily.lean` (namespace
+`BookProof.Phi4`), built green with no `sorry` and no warnings.
+
+#### What is generalized
+
+`BookProof/Phi4/ChapterScalarPacketForm.lean` carried two packets `χ₀, χ₁` through the Gram,
+kinetic, gradient and wall matrices, the scalar certificate
+`PacketBlockPSD a c b = (0 ≤ a ∧ 0 ≤ c ∧ ‖b‖² ≤ a c)` and the ordered operator
+`dGamma (packetModeCol a c b)`.  The new module replaces the pair by `χ : Fin n → 𝓢(V, ℂ)`:
+
+* `packetGramFam`, `packetKineticFam`, `packetWallFam` — the same integrals, entrywise
+  `∫ χᵢ χⱼ`, `½ Σ_m ∫ ∂ₘχᵢ ∂ₘχⱼ`, `(λ/4) ∫ χᵢ χⱼ (Φ² − v²)²`;
+* `packetBlockFam` — the real block `Kᵢⱼ` off the diagonal, `Kᵢᵢ + Wᵢᵢ` on it, with
+  `packetBlockFam_eq_kinetic_add_diagonal` writing it as `K + diagonal W`;
+* `packetFamilyPSD` — the certificate, now `Matrix.PosSemidef (packetBlockFam …)`;
+* `packetModeColFam` — the one-particle matrix as the columns `k ↦ B · e_k`, zero past `n`.
+
+#### The general positivity criterion
+
+`isPosCol_packetModeColFam` is the bridge the `Fin 2` chapter proved only for `n = 2`: a real
+symmetric positive-semidefinite block gives `IsPosCol` of the column family.  The proof splits the
+complex test vector into real and imaginary parts (`sesqui_re_eq`), so the complex sesquilinear
+form is the sum of the two real quadratic forms, each nonnegative by
+`PosSemidef.dotProduct_mulVec_nonneg` (`posSemidef_sesqui_re_nonneg`).  The `2 × 2` clause
+`‖b‖² ≤ a c` is the `n = 2` case and is no longer used.  `isHermCol_packetModeColFam` gives
+Hermitianness from symmetry.
+
+#### The certificate, and why it is a theorem for real packets
+
+* `kineticFam_posSemidef_of_real` — the kinetic matrix is a Gram matrix: with
+  `uᵢ = (∂ₘχᵢ)_m` in `ι → L²(ℝ)`, `Kᵢⱼ = ½ ⟪uᵢ, uⱼ⟫`, so the quadratic form is
+  `½ ‖Σᵢ xᵢ uᵢ‖² ≥ 0`.  This is the `n`-ary form of the Cauchy–Schwarz clause: no single
+  inequality is isolated.
+* `wallFam_diagonal_nonneg` — the wall weight `(λ/4)(Φ² − v²)²` is pointwise a nonnegative real
+  for a real profile, so the diagonals are nonnegative integrals of nonnegative functions.
+* `packetFamilyPSD_of_real` — the certificate, with only `λ ≥ 0` and reality as hypotheses.
+
+#### The operator endpoints
+
+`isHermCol_packetFamily`, `isPosCol_packetFamily`, `packetFamilyOp_symmetricOn`,
+`packetFamily_quadForm_nonneg`, `packetFamily_friedrichs_extension` and
+`packetFamily_friedrichs_extension_of_real` carry the certificate through `dGammaOp` /
+`dGamma_friedrichs_extension`: the family's ordered operator is symmetric on the finite-occupation
+domain, has nonnegative quadratic form, and has a positive self-adjoint extension with no analytic
+input left open.
+
+#### Agreement with `Fin 2`
+
+`packetGramFam_two`, `packetKineticFam_two`, `packetWallFam_two` are `rfl`, and
+`packetBlockFam_two_zero_zero`, `packetBlockFam_two_one_one`, `packetBlockFam_two_zero_one`
+identify the `2 × 2` block's entries with `(packetBlockNumbers …).1`, `(packetBlockNumbers …).2.1`
+and the kinetic mixing.  So `packetFamilyPSD` at `n = 2` is the matrix form of `PacketBlockPSD`.
+
+#### Boundary
+
+Unchanged from the two-packet chapter: this is a finite family of Schwartz packets, not a
+continuum limit; the number-changing `a†²b²` exchange term is built in the `Fin 2` chapter but is
+not added to the operator here; and `V` and the family are finite-dimensional/finite only where
+the `Fin 2` chapter already was.
+
+#### Verification
+
+`lake env lean BookProof/Phi4/ChapterScalarPacketFamily.lean` silent (no errors, no warnings, no
+line over 100 characters, no trailing whitespace); `lake build BookProof.Phi4.ChapterScalarPacketFamily`
+green (8194 jobs).  `#print axioms` on `packetFamilyPSD_of_real`, `isPosCol_packetModeColFam`,
+`isHermCol_packetModeColFam`, `kineticFam_posSemidef_of_real`, `wallFam_diagonal_nonneg`,
+`packetFamily_friedrichs_extension_of_real`, `packetFamily_quadForm_nonneg`,
+`packetBlockFam_eq_kinetic_add_diagonal` and `posSemidef_sesqui_re_nonneg` gives
+`propext, Classical.choice, Quot.sound`.  The module is imported by the root aggregator
+`BookProof.lean`.  Not delivered in this entry, and recorded as still open: the Lean formalization
+of §2026-11-28c's `idxD` counterexample, and the two-parameter Clairaut development for the Stone
+groups (§2026-11-27f).
+
+### 2026-11-28e — QYM: the polynomial and analytic half of the `idxD` counterexample
+
+`BookProof/Qym/ChapterYangMillsIdxDBound.lean` (namespace `BookProof.Qym.IdxDBound`, imported by
+`BookProof.lean`).  §2026-11-28c reduced the `idxD` counterexample to five Lean lemmas; this entry
+lands three of them, the ones that do not depend on the operator transport.  Supersedes nothing:
+§2026-11-28c's paper proof and its five-debt ledger stay as written, with debts 2–4 open.
+
+#### What is proved
+
+* `coeff_pderiv` — the coefficient law of differentiation,
+  `coeff s (pderiv i p) = coeff (s + single i 1) p * ((s + single i 1) i : ℂ)`.  It is proved for
+  every `p` by `MvPolynomial.induction_on'`; the `monomial` case is where the `ℕ`-valued Finsupp
+  arithmetic has to be done by hand (`add_single_apply_self`, `add_single_apply_of_ne`,
+  `add_single_sub_single`, `sub_single_add_single`), and the `0` exponent case is where the
+  factor vanishes — that is the `N` of `pderiv i (X i ^ N) = N X i ^ (N-1)` in the sharp estimate.
+* `coeff_eq_zero_of_pderiv_eq_zero` — the consequence the counterexample actually uses:
+  if `pderiv i s = 0` and `1 ≤ a i` then `coeff a s = 0`, i.e. every monomial of a
+  `pderiv i`-null polynomial has exponent `0` at `i`.  It is the bridge from the derivative
+  hypothesis to the Fubini hypothesis, and it is *not* the false converse (a polynomial may have
+  no `X i` and still be killed by nothing but `pderiv`).
+* `gaussInt_monomial_mul`, `starP_X_pow`, `normSq_pgLp_eq` — the bookkeeping that lets the
+  factorization be stated in the `gaussInt` calculus rather than in coordinates:
+  `gaussInt (monomial a c) = c * ∏ i, M (a i)`, a power of a coordinate is fixed by `starP`, and
+  `(‖pgLp r‖ : ℂ)^2 = gaussInt (starP r * r)`.
+* `gaussInt_X_pow_mul_of_indep` — **debt 1, `gaussInt` form**:
+  `gaussInt (X i ^ k * s) * gaussInt 1 = gaussInt (X i ^ k) * gaussInt s` whenever
+  `pderiv i s = 0`.  The proof expands `s` over its support, applies `coeff_eq_zero_of_pderiv_eq_zero`
+  to kill the `i`-th factor, and splits the remaining product with `Finset.mul_prod_erase`; the
+  common factor over the other coordinates is the `T` of the proof, and both sides reduce to
+  `M k * T` versus `M k * (M 0 * …)`.  The single `M 0` normalization is exactly why the
+  `gaussInt 1` factor appears on the left.
+* `norm_pgLp_mul_of_indep` — **debt 1, `L²` form**:
+  `‖pgLp (X i ^ k * s)‖ * ‖pgLp 1‖ = ‖pgLp (X i ^ k)‖ * ‖pgLp s‖`.  It is the `gaussInt` form
+  applied to `starP s * s` (which is again `pderiv i`-null), transported through
+  `normSq_pgLp_eq`, and then extracted from the squared identity with `Real.sqrt_sq`, i.e. with
+  the nonnegativity of both products.  This is the form §2026-11-28c's ratio estimate consumes.
+* `tendsto_nat_div_sqrt_atTop` — **debt 5**: `N / √(2N − 1) → ∞`.  It factors as
+  `√(N/2) → ∞` (`tendsto_sqrt_half_atTop`, from `Tendsto.atTop_div_const` and
+  `Real.tendsto_sqrt_atTop`) composed with the eventual domination `√(N/2) ≤ N / √(2N − 1)` for
+  `N ≥ 1`, which is `(N/√(2N−1))² = N²/(2N−1) ≥ N/2` plus nonnegativity — a `nlinarith` after
+  `le_div_iff₀`.
+
+#### Correction to §2026-11-28c's prose
+
+§2026-11-28c justifies the factorization by calling the monomials "pairwise orthogonal"; that is
+false as stated, since `gaussInt (m_a * m_b) = ∏ M(a_j + b_j) ≠ 0` for the monomials that occur.
+The bound is unaffected: what the proof needs is that the *integral* of a monomial family factors
+coordinatewise (`gaussInt_monomial`), and that the `i`-th one-dimensional factor is `M k` in one
+integrand and `M 0` in the other.  `gaussInt_X_pow_mul_of_indep` is the corrected statement, and
+it is where `coeff_eq_zero_of_pderiv_eq_zero` — not orthogonality — does the work.
+
+#### Boundary
+
+Debts 2, 3 and 4 of §2026-11-28c are **not** in this module and remain open: the two vanishing
+derivatives at `i = idxD 0 0 1` (`pderiv i (magPoly …) = 0` from `levi _ 0 0 = 0` and
+`idxD_injective`, and `pderiv i (ymGaussVec G 2 i) = 0` from `G.f 1 1 2 = 0`), the polynomial
+operator `T = ½Σ π² + ½Σ B²` with its commutation with `mulOp (X i)`, and the transport of both
+through `coreRepPoly 99` to the final `¬ MonomialDomination G 2 C`.  Nothing here asserts that
+counterexample in Lean; it supplies the two halves of it that are independent of the operator
+algebra.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsIdxDBound.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsIdxDBound` green (8146 jobs).  `#print axioms` on
+`coeff_pderiv`, `coeff_eq_zero_of_pderiv_eq_zero`, `gaussInt_monomial_mul`,
+`gaussInt_X_pow_mul_of_indep`, `norm_pgLp_mul_of_indep` and `tendsto_nat_div_sqrt_atTop` gives
+`propext, Classical.choice, Quot.sound` for each.  No `sorry`, no `admit`.
+
+### 2026-11-28f — QYM: the magnetic square's entry is *exactly* its diagonal summand
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean` (namespace `BookProof.YangMillsQuarticEntry`).
+This entry supersedes the **boundary claim** of §2026-11-28d — repeated in §2026-11-28b, in the
+header of `ChapterYangMillsQuarticCoeff.lean`, in `ChapterFockWeightedGateSharpness.lean` and in
+`Book/YangMillsQuantization.lean` — that the other monomials of `(B_{ia})²` "can cancel" the
+quartic diagonal term.  They cannot: at the quartic row the complement of the diagonal summand is
+**zero**, so the entry is the diagonal term itself.  Nothing else in §2026-11-28d is superseded;
+its coefficient theorems, degree bounds, enumeration correspondence and entry decomposition stand
+unchanged, and the theorems added there are kept.
+
+#### Why the complement vanishes
+
+At the row `β + 2e_p + 2e_q` the coefficient of a monomial `m'` of the square is paired with the
+product weight `∏_t ∫ He_{(β+m₀)_t} · x^{m'_t} He_{β_t} e^{-x²/2}` divided by the norms.  The
+one-dimensional factor at a coordinate `t` is an entry of `x^{m'_t}` between `He_{β_t + (m₀)_t}`
+and `He_{β_t}`, so it vanishes as soon as `m'_t + β_t < β_t + (m₀)_t`, i.e. `m'_t < (m₀)_t`
+(`gint_hermiteR_mul_eq_zero` applied to `natDegree (X^k * He_b) = k + b`).
+
+Now `m₀ = twoTwoAt p q b₀ c₀` has total degree `4` (`degree_twoTwoAt`), and every monomial of the
+square has degree at most `4` (§2026-11-28d's `degree_le_four_of_mem_support_magPoly_sq`).  A
+monomial `m'` that does **not** fall below `m₀` in some coordinate dominates it coordinatewise;
+with `deg m' ≤ 4 = deg m₀` that forces `m' = m₀` (`eq_of_le_of_degree_le`, by
+`Finset.sum_eq_sum_iff_of_le` on the degree sums).  Hence every other monomial has such a
+coordinate, and its weight is zero (`prod_weight_eq_zero_of_lt`, `neighbor_weight_eq_zero`).
+
+This is the standard Hermite orthogonality read coordinatewise: `x He_n` is a combination of
+`He_{n±1}`, so a monomial that changes the exponent at *any* coordinate by the wrong amount has a
+vanishing one-dimensional factor, and the *total* degree bound rules out the only alternative
+(`m' > m₀` coordinatewise).
+
+#### What is proved
+
+* `gint_X_pow_mul_hermiteR_eq_zero` — the one-dimensional statement `k + b < n ⟹
+  ∫ He_n · x^k He_b = 0`;
+* `prod_weight_eq_zero_of_lt`, `neighbor_weight_eq_zero` — one coordinate gap kills the product
+  weight, hence every monomial of the square except the quartic one contributes nothing;
+* `degree_twoTwoAt`, `eq_of_le_of_degree_le` — total degree `4` rigidity: a monomial of degree
+  `≤ 4` dominating a degree-`4` monomial is that monomial;
+* **`magPoly_sq_entry_eq_coeff_mul_weight`** — the headline, hypothesis-free: at the row
+  `β + 2e_p + 2e_q` the matrix element of `(B_{ia})²` is
+  `coeff (2e_p+2e_q) · √((β_p+1)(β_p+2)) · √((β_q+1)(β_q+2))`, with no remainder, no membership
+  hypothesis and no support condition;
+* `magPoly_sq_rest_eq_zero` — the rest of §2026-11-28d's split `…_add_rest` is the zero sum, which
+  is the complement bound in the vocabulary of that split;
+* `magPair`, `magPair_ne`, **`magPoly_sq_entry_three`** — the three spatial components of one
+  colour, summed at their own quartic rows, give `Σᵢ (f_{ab₀c₀} − f_{ac₀b₀})² · weightᵢ`;
+* `sum_fin24_decode` — the `24` magnetic components are the three spatial components at each of
+  the eight colours (`(m/8, m%8)` bijection, `Nat.div_add_mod` and `Nat.mul_add_div`);
+* **`ymHermCol_magnetic_half_three_components`** — the magnetic half of a column entry is the sum
+  over colours of the sum over the three spatial components;
+* `ymHermCol_entry_three_components` — the column entry with the magnetic half so grouped;
+* **`ymHermCol_magHalf_diagonal`** — at a component's quartic row the magnetic half is that
+  component's *exact* entry (`magPoly_sq_entry_eq_coeff_mul_weight`) plus the other colours
+  (`Finset.univ.erase a`) plus the other spatial components (`Finset.univ.erase i`);
+* `ymHermCol_three_diagonal` — the same three-component sum at the column `e k`.
+
+#### Boundary
+
+The magnetic square is now closed: its entry at the quartic row is exactly the quartic coefficient
+times the weight, so no cancellation inside `(B_{ia})²` is possible.  What is **not** decided is
+the commutator gate for `ymHermCol`: a column entry of the Hamiltonian is half the momentum sum
+plus half the magnetic sum over all `24` components, and the momentum half and the *other*
+magnetic components are not bounded below (or at all) here.  The earlier phrasing "the remaining
+monomials can cancel the diagonal term" is therefore withdrawn; the remaining cancellation, if any,
+is between components and against the momentum half, not inside one square.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsQuarticEntry.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsQuarticEntry` green (8167 jobs).  `#print axioms` on
+`gint_X_pow_mul_hermiteR_eq_zero`, `prod_weight_eq_zero_of_lt`, `degree_twoTwoAt`,
+`eq_of_le_of_degree_le`, `neighbor_weight_eq_zero`, `magPoly_sq_entry_eq_coeff_mul_weight`,
+`magPoly_sq_entry_three`, `sum_fin24_decode`, `ymHermCol_magnetic_half_three_components`,
+`ymHermCol_entry_three_components`, `ymHermCol_magHalf_diagonal` and `ymHermCol_three_diagonal`
+gives `propext, Classical.choice, Quot.sound` for each.  The coefficient and matrix-element
+theorems are audited in `Work/YangMillsBandGhostAudit.lean`, which builds clean (its `#audit_axioms`
+block prints only the allowed three axioms for every declaration).  No `sorry`, no `admit`, no
+`set_option linter.*` suppression.
+### 2026-11-28g — QYM: the momentum half of a column entry vanishes at the quartic row
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean` (namespace `BookProof.YangMillsQuarticEntry`).
+§2026-11-28f left two pieces of a `ymHermCol` column entry unbounded at the quartic row: the
+momentum half and the other `23` magnetic components.  This entry closes the first: the momentum
+half is **zero** there.  Supersedes the clause of §2026-11-28f's boundary that names the momentum
+half as an unbounded part of the entry; the rest of that boundary stands.
+
+#### Why it vanishes
+
+The momentum is a ladder operator per coordinate: `momOp i = (I/2)·crePoly i + (−I/2)·annPoly i`
+(`momPoly_eq`), so on a basis vector it moves the `i`-th exponent by `+1` or `−1` with weights
+`√(α i+1)` and `√(α i)` (`momPoly_hpsi`).  Squaring therefore moves that one coordinate by `−2`,
+`0` or `+2` and leaves every other exponent alone.  A quartic row `β + 2e_p + 2e_q` with `p ≠ q`
+raises **two distinct** coordinates by two, so no term of `momOp i ∘ momOp i` can reach it: each
+of the four ladder terms either leaves one of those coordinates untouched or moves it by an odd
+step.
+
+#### What is proved
+
+* `momPoly_hpsi` — the two-term ladder form of `momOp i` on `hpsi α`, with the exact weights
+  `(I/2)√(α i+1)` and `(−I/2)√(α i)`.
+* `inner_smul_hpsi_eq_zero` — a shifted basis vector is orthogonal to a different one, so the
+  `c • hpsi γ` term of the inner product vanishes when `γ ≠ α`.  (`pgLp_smul` is qualified: two
+  toolbox namespaces declare it.)
+* **`momPoly_sq_entry_eq_zero_of_two_support`** — the general vanishing lemma: if `m` is supported
+  on two distinct coordinates `j ≠ k` (`m j ≠ 0`, `m k ≠ 0`), then
+  `⟪hpsi (α + m), momPoly i (momPoly i (hpsi α))⟫ = 0` for **every** `i` and `α`.  The proof is the
+  ladder expansion above plus four `Finsupp` index computations (`single_eq_of_ne` at a coordinate
+  the row moves), which is where the support hypothesis enters.
+* `idxA_ne_of_ne` — `idxA p b₀ ≠ idxA q c₀` for distinct spatial slots, from injectivity of `idxA`.
+* `momOp_sq_quartic_entry_eq_zero` — the same statement in the matrix-element vocabulary:
+  `⟪ψ_{α + 2e_p + 2e_q}, momOp i² ψ_α⟫ = 0` for `p ≠ q`, every `i`, every `α`, via
+  `momPoly_eq_ymMomOp`.
+* **`ymHermCol_momentum_half_eq_zero`** — the momentum half of the column entry at the quartic row
+  is zero: the sum over the `24` momentum directions of the entries above.
+* **`ymHermCol_entry_eq_half_magnetic`** — hence at the quartic row the column entry of `ymHermCol`
+  is exactly `½` times the magnetic half; `ymHermCol_entry_at_magPair_row` is the same statement at
+  a magnetic component's own quartic row (`magPair_ne`).
+
+#### Boundary
+
+The entry at the quartic row is **not** yet identified with a number.  What the two entries of this
+wave give is: entry `=` `½`·(magnetic half) `=` `½`·(the diagonal summand of the matching component
+`+` the other components of the half).  The components whose quartic pair is not the row's pair
+contribute coefficients that this module does not evaluate, so no lower bound on the column entry is
+proved, and `WCommBound (ymW e) (ymHermCol e fabc) B` remains open — as does `¬ WCommBound`, which
+needs such a lower bound (`not_wCommBound_of_entry`).  The next step is arithmetic, not analysis: a
+support/case analysis over the three pairs `{1,2}`, `{0,2}`, `{0,1}` showing that a monomial
+`x_{A(p,b₀)}²x_{A(q,c₀)}²` has zero coefficient in `(B_{ia})²` unless `i` is the component whose
+pair is `{p,q}` — after which the half is the single summand already computed in §2026-11-28f/28d.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsQuarticEntry.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsQuarticEntry` green (8167 jobs).  `#print axioms` on
+`momPoly_hpsi`, `inner_smul_hpsi_eq_zero`, `momPoly_sq_entry_eq_zero_of_two_support`,
+`idxA_ne_of_ne`, `momOp_sq_quartic_entry_eq_zero`, `ymHermCol_momentum_half_eq_zero`,
+`ymHermCol_entry_eq_half_magnetic` and `ymHermCol_entry_at_magPair_row` gives
+`propext, Classical.choice, Quot.sound` (and only `propext, Quot.sound` for `idxA_ne_of_ne`), which
+`Work/YangMillsBandGhostAudit.lean` re-checks with 8 new `#audit_axioms` lines.  The toolbox module
+is not opened wholesale (it also declares `pgLp_smul`, which would make the existing uses
+ambiguous); a file-local `local notation "momPoly"` aliases the operator instead.  No `sorry`, no
+`admit`, no `set_option linter.*` suppression.
+
+## 2026-11-28h — QYM: the `idxD` counterexample is formalized (`¬ MonomialDomination`)
+
+Closes the five debts of §2026-11-28c.  `BookProof/Qym/ChapterYangMillsIdxDBound.lean` now proves
+
+```text
+not_monomialDomination (G : GaugeAlgebra 8) (hG : G.f 0 1 2 = 1) (C : ℝ) :
+    ¬ MonomialDomination G 2 C
+```
+
+with no `sorry`, no `admit`, and the axiom footprint `propext, Classical.choice, Quot.sound`.
+The statement is exactly §2026-11-28c's: for every `G` with `f₀₁₂ = 1` and every constant `C`, the
+per-monomial bound fails for the jet direction `idxD 0 0 1` at `d = 2`.  (Antisymmetry gives
+`f₁₀₂ = −f₀₁₂ = −1`, which is what makes the Gauss coefficient nonzero.)
+
+### The five debts, and what each became
+
+1. **Fubini** — `gaussInt_X_pow_mul_of_indep` and `norm_pgLp_mul_of_indep` (landed in §2026-11-28e)
+   are used in three places: the charge block, the momentum half and the magnetic half of `H`.
+2. **The two vanishing derivatives** — `pderiv_idxDOne_magPoly` (the jet coordinate occurs in
+   `magPoly` only at `(j,k,a) = (0,0,1)`, where `ε_{i 0 0} = 0`; the `A`-block does not involve it)
+   and `pderiv_idxDOne_ymGaussVec` (the `g = 1` colour term carries `f₁₁₂ = 0` by antisymmetry).
+   Supporting index lemmas: `pderiv_idxDOne_X_idxA`, `pderiv_idxDOne_X_idxD`.
+3. **The Hamiltonian's action on the family** — *not* via the polynomial-level `T = ½Σπ² + ½ΣB²`
+   and a commutation theorem for `T ∘ mulOp (X i)`, which §2026-11-28c proposed.  The bound only
+   needs `H` on the single family `x_N = X i ^ N`, and that is computed directly:
+   `momOp_eq` writes `π_a` with explicit coefficients, `momOp_mul_of_indep` is the product rule for
+   a factor independent of `x_a`, and `momOp_sq_X_pow_of_ne` evaluates
+   `π_a² (X i ^ N) = X i ^ N · (i/2)(−i + (i/2) X_a²) =: X i ^ N · shiftPoly a` for `a ≠ i`.
+   Together with `B_m² x_N = X i ^ N · (magPoly_m)²` (`pderiv_magPoly_sq`), the triangle
+   inequality and Fubini give the `N`-uniform bound `ham_pow` with the explicit constant
+   `hamConst G = ½ (Σ_m ‖shiftPoly (idxA ·)‖ + Σ_m ‖magPoly_m²‖)`:
+   `‖H x_N‖ · ‖1‖ ≤ hamConst G · ‖X i ^ N‖`.
+   The general commutation statement is therefore **not** proved — it is not needed, and this entry
+   records the substitution rather than claiming the stronger fact.
+4. **The exact monomial norms** — `gaussInt_X_pow_eq` and `norm_pgLp_X_pow_sq`
+   (`‖X i ^ k‖² = M_{2k} · M_0 ^ (d−1)`), the recurrence `gaussMoment_two_mul`
+   (`M_{2N} = (2N−1) M_{2N−2}`, from `gaussMoment_succ`), and positivity of the norms of nonzero
+   core vectors (`pgLp_ne_zero`, `norm_pgLp_pos`).
+5. **The divergence** — `tendsto_nat_div_sqrt_atTop` (landed in §2026-11-28e), plus
+   `tendsto_sq_div_atTop` (`N²/(2N−1) → ∞`, from `N²/(2N−1) ≥ N/2`).
+
+### The two estimates, exactly as stated in Lean
+
+* `monoBlock_pow`: `‖v_i ∂_i x_N‖ · ‖1‖ = N · ‖X i ^ (N−1)‖ · ‖v_i‖` — from
+  `pderiv_X_self_pow` (`∂_i (X i ^ N) = N · X i ^ (N−1)`), the independence `pderiv_idxDOne_ymGaussVec`
+  and Fubini.  No orthogonality of distinct monomials is used or needed; the module's earlier
+  correction of §2026-11-28c's "pairwise orthogonal" prose (see §2026-11-28e) stands, and the
+  Fubini factorization makes the point moot.
+* `ham_pow`: `‖H x_N‖ · ‖1‖ ≤ hamConst G · ‖X i ^ N‖`.
+* The contradiction: a domination with constant `C` gives
+  `N · ‖X i ^ (N−1)‖ · ‖v_i‖ ≤ C (hamConst G / ‖1‖ + 1) ‖X i ^ N‖ ‖1‖`; squaring, using
+  `‖X i ^ N‖² = (2N−1)‖X i ^ (N−1)‖²` and cancelling `‖X i ^ (N−1)‖² > 0`, leaves
+  `N² ‖v_i‖² ≤ C² (K+1)² (2N−1) ‖1‖²` with `K = hamConst G / ‖1‖` for every `N ≥ 1`, which
+  `tendsto_sq_div_atTop` forbids.
+
+### Boundary
+
+* The abelian algebra is untouched by this theorem: at `ymGaussVec G d i = 0` the block is zero and
+  `MonomialDomination` holds with any positive constant, which is why the hypothesis is on `f₀₁₂`
+  and not a general non-abelian claim.
+* Nothing here bounds, or claims anything about, `¬ HamControlsChargeOnCore`.  What the entry
+  settles is the *route*: `hamControlsChargeOnCore_of_monomial_domination` can no longer be fed for
+  a non-abelian `G` with `f₀₁₂ ≠ 0`, exactly as §2026-11-28c concluded on paper.
+* The `a†²b²` exchange term of the λφ⁴ packet family and the two-parameter Clairaut/Stone
+  development remain queued; neither is touched here.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsIdxDBound` green (8146 jobs); `lake env lean` on the
+module silent — no errors, no warnings, no line over 100 characters, no trailing whitespace.
+`#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
+`pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
+>>>>>>> ef85aeb7a476c3c75e02d761dfe39025065d0a9d

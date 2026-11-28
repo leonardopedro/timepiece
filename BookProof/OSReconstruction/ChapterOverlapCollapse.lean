@@ -119,4 +119,19 @@ theorem coherentOverlap_const_lt_of_large {v ε : ℝ} (hv : v ≠ 0) (hε : 0 <
     nlinarith
   nlinarith
 
+/-- Norm form of the overlap threshold: for any shift `w` whose squared norm exceeds
+    `2·log(1/ε)`, the overlap with the reference state is below `ε`.  This is the general version
+    of the constant-shift threshold, using only the Gaussian form of `coherentOverlap`. -/
+theorem coherentOverlap_lt_of_norm_large {n : ℕ} {w : EuclideanSpace ℝ (Fin n)} {ε : ℝ}
+    (hε : 0 < ε) (hw : 2 * Real.log (1 / ε) < ‖w‖ ^ 2) :
+    coherentOverlap (0 : EuclideanSpace ℝ (Fin n)) w < ε := by
+  rw [coherentOverlap_eq_gaussian]
+  rw [← Real.lt_log_iff_exp_lt hε]
+  simp only [zero_sub, norm_neg]
+  have hlog : Real.log ε = -Real.log (1 / ε) := by
+    rw [one_div, Real.log_inv]
+    ring
+  rw [hlog]
+  nlinarith
+
 end BookProof.OverlapCollapse

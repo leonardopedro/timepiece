@@ -1265,6 +1265,12 @@ import BookProof.Qym.ChapterYangMillsGaussFlow
 -- is the same argument for the unbounded `H̄`, with the two Hamiltonian graph-norm limits
 -- taken as the explicit regularity input the unbounded case cannot do without.
 import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
+-- `ChapterYangMillsIdxDBound` (2026-11-28e): the polynomial and analytic inputs of the
+-- `idxD` counterexample to `MonomialDomination` recorded in plan §2026-11-28c: the
+-- `pderiv`-coefficient computation and its consequence that a `pderiv i`-null polynomial has
+-- exponent `0` at `i`, the Fubini factorization `gaussInt (Xᵢᵏ · s) · gaussInt 1 =
+-- gaussInt (Xᵢᵏ) · gaussInt s` with its `L²` form, and `N / √(2N − 1) → ∞`.
+import BookProof.Qym.ChapterYangMillsIdxDBound
 import BookProof.Qym.ChapterYangMillsHermite
 import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor
@@ -1486,7 +1492,28 @@ import BookProof.Toolbox.ChapterDegreeEnumeration
 -- **The quartic Hermite entry** `⟨ψ_{n+4}, x⁴ ψ_n⟩ = √((n+1)(n+2)(n+3)(n+4))`, with its
 -- quadratic companion, by monic cancellation plus the monomial–Hermite vanishing lemma.
 import BookProof.Toolbox.ChapterHermiteQuarticEntry
+-- The **`d`-dimensional Hermite entries by Fubini**: the product Hermite function and the product
+-- Gaussian weight split `⟨ψ_α · x^m · ψ_β⟩` into one-dimensional factors, so the quartic
+-- `⟨ψ_{β+4eᵢ}, xᵢ⁴ ψ_β⟩` and the mixed `⟨ψ_{β+2e_p+2e_q}, x_p²x_q² ψ_β⟩` are products of the
+-- one-dimensional entries (`entry_four_pow`, `entry_two_two`).
+import BookProof.Toolbox.ChapterHermiteMvEntries
+-- **The matrix element of a polynomial** in the product Hermite basis: multiplication by `P` has
+-- entry `∑_{m ∈ supp P} coeff m P · ∏_j ⟨He, x^{m_j} He⟩ / norms`, the monomial entries of
+-- `ChapterHermiteMvEntries` summed against the coefficients (`inner_mulOp_hermiteMv_eq_sum`).
+import BookProof.Toolbox.ChapterHermiteMvMatrixElement
 import BookProof.Toolbox.ChapterFockWeightedGateSharpness
+-- **The quartic coefficient of the magnetic square**: the coefficient of `x_{A(0,b)}² x_{A(2,c)}²`
+-- in the square of the magnetic component `B_{1a}` is `(f_{abc} − f_{acb})²`, hence nonzero
+-- whenever the structure constants are not symmetric in their last two colour slots
+-- (`exists_quartic_coeff`); the symmetric case gives `0`.
+import BookProof.Qym.ChapterYangMillsQuarticCoeff
+-- **The quartic coefficient as a matrix element**: the entry of `(B_{ia})²` at the row
+-- `β + 2e_p + 2e_q` is the quartic coefficient times the explicit Hermite weight
+-- `√((β_p+1)(β_p+2))·√((β_q+1)(β_q+2))` plus the sum over the other monomials; on a
+-- degree-compatible enumeration the row index is `> k` with degree gap `≤ 4`
+-- (`ymEnum_quartic_row`), and a column entry of `ymHermCol` is `½`(momentum + magnetic) sums
+-- (`ymHermCol_entry_decomposition`), so the term is a summand of a genuine column entry.
+import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa
 -- The **graded band calculus** of the product Hermite basis: the ladder operators are
 -- first-order band operators, a product of two of them is second order, and therefore the
@@ -4352,6 +4379,7 @@ import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
 import BookProof.Phi4.ChapterScalarPacketForm
+import BookProof.Phi4.ChapterScalarPacketFamily
 import BookProof.Phi4.ChapterScalarOuter
 import BookProof.Phi4.ChapterScalarEnergy
 import BookProof.Phi4.ChapterScalarTwoSite
