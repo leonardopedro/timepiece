@@ -134,4 +134,20 @@ theorem coherentOverlap_lt_of_norm_large {n : ℕ} {w : EuclideanSpace ℝ (Fin 
   rw [hlog]
   nlinarith
 
+/-- General collapse criterion: any sequence of shifts whose squared norm diverges has coherent
+    overlap with the reference tending to zero.  This removes the restriction to a spatially
+    constant shift; only the growth of `‖w_N‖²` is used. -/
+theorem coherentOverlap_tendsto_zero_of_norm_sq_tendsto_atTop
+    (w : (N : ℕ) → EuclideanSpace ℝ (Fin N))
+    (hw : Tendsto (fun N : ℕ => ‖w N‖ ^ 2) atTop atTop) :
+    Tendsto (fun N : ℕ => coherentOverlap (0 : EuclideanSpace ℝ (Fin N)) (w N))
+      atTop (𝓝 0) := by
+  simp_rw [coherentOverlap_eq_gaussian]
+  have hscale : Tendsto (fun N : ℕ => (‖w N‖ ^ 2) / 2) atTop atTop :=
+    hw.atTop_div_const (by norm_num : (0 : ℝ) < 2)
+  have hneg : Tendsto (fun N : ℕ => -(‖w N‖ ^ 2) / 2) atTop atBot := by
+    simpa only [neg_div] using (tendsto_neg_atTop_atBot.comp hscale)
+  have hexp := Real.tendsto_exp_atBot.comp hneg
+  simpa only [norm_zero, zero_sub, norm_neg] using hexp
+
 end BookProof.OverlapCollapse

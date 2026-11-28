@@ -29342,6 +29342,12 @@ proof uses `Measure.pi` a.e. evaluation (the start coordinate is a Dirac factor)
 `pathMeasure_marginal` at the last slice, this pins both ends of the projective family;
 identifying these marginals with the `mehlerPathMeasure` history laws remains open.
 
+**H5 general overlap collapse.** `ChapterOverlapCollapse.coherentOverlap_tendsto_zero_of_norm_sq_
+tendsto_atTop` proves that any sequence `w_N` in varying dimension with `‖w_N‖² → ∞` has
+`coherentOverlap 0 w_N → 0`.  This generalizes the spatially constant shift case and uses only
+the Gaussian form of the overlap plus `Real.tendsto_exp_atBot`.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 **H5 explicit overlap threshold.** `ChapterOverlapCollapse.coherentOverlap_const_lt_of_large`
 gives the quantitative threshold `N > 2·log(1/ε)/v² ⇒ coherentOverlap(exp(−Nv²/2)) < ε` for
 `v ≠ 0`; `coherentOverlap_lt_of_norm_large` generalizes it to any shift with
