@@ -29263,3 +29263,11 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
+
+**H6 Route A polynomial translation.** `ChapterYangMillsHermiteAnalytic` proves
+`dirichletPoly_translate`: translating a polynomial by `v` sends `−∂² + X∂` to `−∂² + (X−v)∂`,
+i.e. `dirichletPoly(p(·+v)) = (dirichletPoly p)(·+v) − v·p'(·+v)`.  This is the exact
+polynomial-level field redefinition `φ = v + h` that `cft_path.md` uses to restore equivalence in
+a broken-symmetry sector.  It is not the Weyl conjugation of the interacting Hamiltonian, and no
+nested-Fock vacuum or infinite-volume sector result is claimed.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.

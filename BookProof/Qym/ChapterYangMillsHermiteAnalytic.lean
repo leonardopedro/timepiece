@@ -166,4 +166,31 @@ theorem norm_gaussDirichlet_iterate_hermiteR (m n : ℕ) :
 
 end
 
+/-! ## Translation of the Dirichlet operator (H6 Route A)
+
+`cft_path.md`'s restoration of equivalence in a broken-symmetry sector begins by shifting the
+field variable, `φ = v + h`, so that the fluctuating field has zero VEV.  At the polynomial level
+the conjugation is exact: translating the argument of a polynomial shifts the drift `X` of
+`dirichletPoly = −∂² + X·∂` by `v`, producing the extra linear term `−v·∂`.  This is the algebraic
+counterpart of the field redefinition before any interacting Hamiltonian or infinite-volume
+sector statement is attempted. -/
+
+/-- Translating a polynomial by `v` conjugates the Dirichlet operator to itself plus the
+    shifted drift: `D_v⁻¹ (−∂² + X∂) D_v = −∂² + (X − v)∂`.  Equivalently, the translated
+    Dirichlet value equals the Dirichlet value of the translated polynomial minus `v` times its
+    translated derivative. -/
+theorem dirichletPoly_translate (p : Polynomial ℝ) (v : ℝ) :
+    dirichletPoly (p.comp (Polynomial.X + Polynomial.C v)) =
+      (dirichletPoly p).comp (Polynomial.X + Polynomial.C v) -
+        Polynomial.C v * (Polynomial.derivative p).comp (Polynomial.X + Polynomial.C v) := by
+  rw [dirichletPoly_apply, dirichletPoly_apply]
+  simp only [Polynomial.derivative_comp, Polynomial.derivative_X_add_C, one_mul]
+  simp
+  ring
+
+/-- At zero shift the conjugation is the identity. -/
+theorem dirichletPoly_translate_zero (p : Polynomial ℝ) :
+    dirichletPoly (p.comp Polynomial.X) = dirichletPoly p := by
+  simp
+
 end BookProof.YangMillsHermiteAnalytic
