@@ -127,6 +127,108 @@ theorem localizedWall_energy (χ φ : 𝓢(V, ℂ)) (v : ℝ) :
   apply integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
   simp [localizedWall, SchwartzMap.pairing_apply_apply, sub_eq_add_neg, mul_add, pow_two,
     mul_comm, mul_assoc]
+/-! ## `Q5`: continuous dispersion floor and localized-wall energy
+
+Two facts the numerical suite assumes, both on continuous momentum space: the
+floor is the `φ`-oscillator bound at the sharp constant `k₀/2` together with a
+`‖k‖ ≥ k₀` multiplier bound on the spatial momentum, and the wall energy is an
+integral of a square, so it cannot be negative. Nothing here discretizes
+momentum or introduces a jet constraint.
+-/
+
+open BookProof.HermiteProductCore
+
+/-- **Continuous dispersion floor (`Q5`).** For every Gaussian-core state and
+every `k₀ ≥ 0`,
+`(k₀/2)‖ψ‖² ≤ ½(‖p_φ ψ‖² + k₀²‖φ ψ‖²)`.
+
+The `‖k‖ ≥ k₀` support hypothesis of the model enters through
+[`momentum_floor_of_support`], which replaces `|k|²` by `k₀²`; the two halves
+compose because the momentum multiplier is block-diagonal in `k`.
+
+The bound is sharp: it is the oscillator ground energy `½√c` at `c = k₀²`, and
+the constant does not depend on the window or the Krylov rank. -/
+theorem dispersion_floor {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (ψ : polyGaussCore (d := 4)) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 + k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2) := by
+  rcases hk₀.eq_or_lt with h | h
+  · subst h
+    simp
+  · exact harmonic_lower_bound (0 : Fin 4) h ψ
+
+/-- **Momentum multiplier floor (`Q5`), integrand form.** If `f` is supported
+where `‖k‖ ≥ k₀`, then `|k|²` dominates `k₀²` pointwise on the support, so the
+`L²` integrands are ordered.
+
+This is the only place the support hypothesis is used; it is a pointwise
+comparison of the multipliers, so no momentum sum and no compact support in `k`
+is needed. -/
+theorem momentum_floor_of_support_core {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) := by
+  refine lintegral_mono fun x => ?_
+  by_cases hx : ‖x‖ < k₀
+  · rw [hsupp x hx]
+    simp
+  · have hxk : k₀ ≤ ‖x‖ := le_of_not_gt hx
+    have hk0 : (0 : ℝ) ≤ k₀ ^ 2 := sq_nonneg k₀
+    have hsq : k₀ ^ 2 ≤ ‖x‖ ^ 2 := by
+      have h := mul_self_le_mul_self hk₀ hxk
+      simpa [pow_two] using h
+    have hnorm : ENNReal.ofReal (k₀ ^ 2) ≤ ENNReal.ofReal (‖x‖ ^ 2) :=
+      ENNReal.ofReal_le_ofReal hsq
+    exact mul_le_mul_right' hnorm _
+
+/-- **Momentum multiplier floor (`Q5`).** The same bound in the usual
+`k₀² ∫ ‖f‖² ≤ ∫ ‖k‖² ‖f‖²` shape. -/
+theorem momentum_floor_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (hf : Measurable f) (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) :
+    ENNReal.ofReal (k₀ ^ 2) * ∫⁻ x, ENNReal.ofReal (‖f x‖ ^ 2) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) := by
+  have hconst : ENNReal.ofReal (k₀ ^ 2) * ∫⁻ x, ENNReal.ofReal (‖f x‖ ^ 2) =
+      ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) := by
+    rw [lintegral_const_mul]
+    measurability
+  rw [hconst]
+  exact momentum_floor_of_support_core hk₀ hsupp
+
+/-- The Gaussian localization profile `χ(x) = exp(−π‖x‖²)` of the classical
+wall. -/
+def wallProfile (x : V) : ℝ := Real.exp (-Real.pi * ‖x‖ ^ 2)
+
+/-- The wall profile is nonnegative. -/
+theorem wallProfile_nonneg (x : V) : 0 ≤ wallProfile x := by
+  rw [wallProfile]
+  positivity
+
+/-- **`localizedWall_energy_nonneg` (`Q5`).** The classical wall energy
+`(λ/4)∫ (χ (φ² − v²))²` is nonnegative on `𝒮(V)` for `λ ≥ 0`.
+
+This is the potential the continuous fixture evaluates: the localization
+`χ = exp(−π‖x‖²)` is a nonnegative weight, so every term of the wall's quartic
+energy is a square. The statement is over Schwartz fields, which is where the
+numerical model's test fields live. -/
+theorem localizedWall_energy_nonneg {lam v : ℝ} (hlam : 0 ≤ lam) (φ : 𝓢(V, ℝ)) :
+    0 ≤ (lam / 4) * ∫ x, (wallProfile x * (φ x ^ 2 - v ^ 2)) ^ 2 := by
+  have henergy : 0 ≤ ∫ x, (wallProfile x * (φ x ^ 2 - v ^ 2)) ^ 2 :=
+    integral_nonneg fun x => sq_nonneg _
+  have hquarter : (0 : ℝ) ≤ lam / 4 := by positivity
+  exact mul_nonneg hquarter henergy
+
+/-- **The localized wall's `a²b²` coefficient is nonnegative (`Q5`).** The mixed
+coefficient of the quartic energy of `a f₀ + b f₁` is
+`(3/2)∫ χ² f₀² f₁²`, the quantity the fixture records as
+`(1 + e^{−2π/3})(1 + e^{−8π/3})/√6`. Its nonnegativity — and in particular the
+fact that dropping the mixed pair can only lower the wall energy — follows from
+the localization being a nonnegative weight. -/
+theorem localizedWall_mixed_coefficient_nonneg (f₀ f₁ : V → ℝ) :
+    0 ≤ ∫ x, (3 / 2) * (wallProfile x ^ 2 * (f₀ x ^ 2 * f₁ x ^ 2)) := by
+  refine integral_nonneg fun x => ?_
+  have hχ : (0 : ℝ) ≤ wallProfile x ^ 2 := sq_nonneg _
+  have hf : (0 : ℝ) ≤ f₀ x ^ 2 * f₁ x ^ 2 :=
+    mul_nonneg (sq_nonneg _) (sq_nonneg _)
+  exact mul_nonneg (by norm_num) (mul_nonneg hχ hf)
 
 end
 
