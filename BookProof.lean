@@ -4968,6 +4968,7 @@ import BookProof.Sm.ChapterSmSectorFormDomain
 -- Mehler-damped effect logic resolving the Sorites and Parikh bounds, and ultrafinitist SIRK.
 import BookProof.Ultrafinitism.ChapterKrawtchoukTail
 import BookProof.Ultrafinitism.ChapterDeformedCCR
+import BookProof.Ultrafinitism.ChapterGegenbauerCCR
 import BookProof.Ultrafinitism.ChapterUltrafinitistTensor
 import BookProof.Ultrafinitism.ChapterMehlerFeasibility
 import BookProof.Ultrafinitism.ChapterGramPolyDecision

@@ -195,7 +195,7 @@ roots = ["BookProof.GravityAlgebra.ChapterGravityGenInverse", "BookProof.Gravity
 
 [[lean_lib]]
 name = "BookProofUltrafinitism"
-# independent part: 6 modules
+# independent part: 7 modules
 roots = ["BookProof.Ultrafinitism.ChapterUltrafinitistSirk"]
 
 [[lean_lib]]

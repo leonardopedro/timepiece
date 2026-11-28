@@ -36,6 +36,62 @@ import BookProof.MCMC.PosteriorDistillation
 import BookProof.MCMC.PolicyDistillationReturn
 import BookProof.MCMC.PredictiveErrorFromGap
 import BookProof.MCMC.ApproximateKernelError
+-- The `BookProof.Qym` Yang-Mills chapters (all 52 tracked top-level modules;
+-- `ChapterYangMillsOuterFockFL` imports its `Part1`/`Part2` itself).  These
+-- were previously outside the cone: only the magnetic packet was gated, so a
+-- `sorry` or a foreign axiom in any other Qym chapter reached `BookProof`
+-- without this gate noticing.
+import BookProof.Qym.ChapterShiftedVacuumEquivalence
+import BookProof.Qym.ChapterYangMillsAbelianEsa
+import BookProof.Qym.ChapterYangMillsAbelianFockEsa
+import BookProof.Qym.ChapterYangMillsAbelianNoGap
+import BookProof.Qym.ChapterYangMillsBandBounds
+import BookProof.Qym.ChapterYangMillsCertificateSeam
+import BookProof.Qym.ChapterYangMillsCoreBasisGates
+import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
+import BookProof.Qym.ChapterYangMillsFockFriedrichs
+import BookProof.Qym.ChapterYangMillsFockGapChain
+import BookProof.Qym.ChapterYangMillsFriedrichs
+import BookProof.Qym.ChapterYangMillsFriedrichsLimit
+import BookProof.Qym.ChapterYangMillsGaussBosonic
+import BookProof.Qym.ChapterYangMillsGaussCasimir
+import BookProof.Qym.ChapterYangMillsGaussClosure
+import BookProof.Qym.ChapterYangMillsGaussFlow
+import BookProof.Qym.ChapterYangMillsGaussForm
+import BookProof.Qym.ChapterYangMillsGaussFormComplex
+import BookProof.Qym.ChapterYangMillsGaussFormReal
+import BookProof.Qym.ChapterYangMillsGaussGenerator
+import BookProof.Qym.ChapterYangMillsGaussHamiltonianClosure
+import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
+import BookProof.Qym.ChapterYangMillsGaussParity
+import BookProof.Qym.ChapterYangMillsGaussRotationFlow
+import BookProof.Qym.ChapterYangMillsGaussSkew
+import BookProof.Qym.ChapterYangMillsGaussSkewAdjoint
+import BookProof.Qym.ChapterYangMillsGaussSkewAdjointDomain
+import BookProof.Qym.ChapterYangMillsGhostSector
+import BookProof.Qym.ChapterYangMillsHermite
+import BookProof.Qym.ChapterYangMillsHermiteAnalytic
+import BookProof.Qym.ChapterYangMillsHermiteSpectrum
+import BookProof.Qym.ChapterYangMillsMagneticPacket
+import BookProof.Qym.ChapterYangMillsMehlerBridge
+import BookProof.Qym.ChapterYangMillsMehlerLp
+import BookProof.Qym.ChapterYangMillsMehlerProduct
+import BookProof.Qym.ChapterYangMillsNonAbelianEsa
+import BookProof.Qym.ChapterYangMillsOuterFockFL
+import BookProof.Qym.ChapterYangMillsPacketCharge
+import BookProof.Qym.ChapterYangMillsPacketFloor
+import BookProof.Qym.ChapterYangMillsPolyAnnulus
+import BookProof.Qym.ChapterYangMillsPolyBasis
+import BookProof.Qym.ChapterYangMillsPolyCore
+import BookProof.Qym.ChapterYangMillsPolyCutoff
+import BookProof.Qym.ChapterYangMillsPolyGraphNorm
+import BookProof.Qym.ChapterYangMillsPolyLpNorm
+import BookProof.Qym.ChapterYangMillsPolySelfAdjoint
+import BookProof.Qym.ChapterYangMillsPolyTail
+import BookProof.Qym.ChapterYangMillsResolventBudget
+import BookProof.Qym.ChapterYangMillsSoftDirections
+import BookProof.Qym.ChapterYangMillsSU3
+import BookProof.Qym.ChapterYangMillsWeightedGates
 
 open Lean
 

@@ -35,12 +35,21 @@ on:
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/axiom-gate.yml'
+      # The gate's own machinery: a widening of the audited cone or a change to
+      # the whitelist logic is exactly what this job must check, and neither is
+      # a `.lean` file at the repo root's scan depth (`scripts/axiom-audit` has
+      # no extension; the ledger is data).  Without these two, editing the gate
+      # was the one change that could not turn it red.
+      - 'scripts/axiom-audit'
+      - 'evidence/axiom-ledger.tsv'
   pull_request:
     paths:
       - '**/*.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/axiom-gate.yml'
+      - 'scripts/axiom-audit'
+      - 'evidence/axiom-ledger.tsv'
   schedule:
     # Monday 05:43 UTC — weekly, deliberately off the hour and clear of the
     # H1 job's Monday 04:17 slot (same queue reasoning as that job's comment).
@@ -108,12 +117,17 @@ jobs:
 
       # Per-declaration ledger (2026-11-11): the gate above answers "is the
       # tree clean now"; this answers "did a named declaration's axiom set
-      # change". The cone is already built by the step above, hence
-      # --skip-build. The baseline is the committed evidence/axiom-ledger.tsv,
-      # so a widened closure shows up in review as a diff, not only in a log.
+      # change". The baseline is the committed evidence/axiom-ledger.tsv, so a
+      # widened closure shows up in review as a diff, not only in a log.
+      #
+      # No --skip-build: the ledger's cone has been wider than axiom_gate's
+      # since the `pcnl.md` MCMC packet (S0-S6) was gated, and the step above
+      # builds only the seven chapters axiom_gate imports.  The script builds
+      # its own CONE, which mirrors axiom_ledger.lean's imports; everything the
+      # step above already compiled is a no-op rebuild here.
       - name: per-declaration axiom ledger (fail on foreign axioms or drift)
         shell: bash
-        run: bash scripts/axiom-audit --skip-build
+        run: bash scripts/axiom-audit
 
       - name: build the audit scripts (Audits.lean aggregator + the 5 axiom audits)
         run: |

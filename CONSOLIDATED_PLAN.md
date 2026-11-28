@@ -29170,3 +29170,57 @@ warnings, no `sorry`.  `#print axioms` on the five new endpoints
 `packetKinetic_diagonal_re_nonneg`, `packetBlockPSD_of_kineticGramPSD`,
 `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`) gives
 `[propext, Classical.choice, Quot.sound]`; all five are in `Work/Phi4Audit`.
+
+## 2026-11-28a — reality through `∂_`, the kinetic off-diagonal, and the block certificate closed for real packets
+
+Follows §2026-11-27g and supersedes its “What is not” section.  Both items listed there are now
+theorems.
+
+### Reality passes through the Schwartz derivative
+
+* **`IsRealValued.lineDeriv`** — if `χ` is pointwise real then so is `∂_{m} χ`.  The proof
+  rewrites `χ` as `ofReal ∘ χ.re` and computes
+  `fderiv χ x = (fderiv χ.re x).smulRight 1` via `HasFDerivAt.smul_const`; the value at `m` is a
+  real multiple of `1`, hence has zero imaginary part.
+* `packetKinetic_diagonal_re_nonneg` now takes only `IsRealValued χ`, dropping the former
+  hypothesis `∀ m, IsRealValued (∂_{b m} χ)`.
+
+### The off-diagonal Cauchy–Schwarz bound, through the `L²` inner product
+
+* `memLp_re_schwartz` — the real part of a complex Schwartz map is in `L²`, dominated pointwise
+  by the complex norm.
+* `integral_mul_eq_ofReal_integral_re` — for real-valued `f g`, the unconjugated complex integral
+  `∫ f g` is the real integral `∫ f.re g.re`, cast to `ℂ`.
+* `inner_toLp` — the real `L²` inner product of the classes is the integral of the pointwise
+  product.
+* **`kineticGramPSD_of_real`** — `KineticGramPSD` for real packets.  The three kinetic entries are
+  `½` times the inner products of the gradients in the Hilbert space
+  `PiLp 2 (fun _ : ι => L²(V))`, whose inner product is the sum over the frame
+  (`PiLp.inner_apply`).  `real_inner_mul_inner_self_le` then gives
+  `(Σ_m ∫ ∂₀∂₁)² ≤ (Σ_m ∫ ∂₀²)(Σ_m ∫ ∂₁²)`, and the `½` factors produce `‖K₀₁‖² ≤ K₀₀ K₁₁`.
+  This is the `L²` route promised in §27g, not the unavailable `lintegral` Hölder inequality.
+* **`packetBlockPSD_of_kineticGramPSD`** and
+  `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic` no longer take
+  `KineticGramPSD` as a hypothesis: for `λ ≥ 0`, a real profile and real packets, the packet
+  block is positive semidefinite and has a positive self-adjoint (Friedrichs) extension
+  outright.
+
+### The `idxD` monomial bound was not proved
+
+The request to prove the `idxD` per-monomial interpolation bound from the magnetic potential is
+**not** discharged.  The obstruction recorded in §27f stands: the `75` `idxD` coordinates have no
+kinetic term, and the linear part of `magPoly` is the curl-type map on the `72` jet coordinates,
+whose image is only the `24` magnetic components; `B²` therefore controls a `24`-dimensional
+projection of the jet variables, not each of the `72` directions separately.  A per-monomial bound
+of the form `‖v_i ∂_i x‖ ≤ C(‖H x‖ + ‖x‖)` for every `idxD` direction would need additional
+structure beyond `H = ½Σπ² + ½ΣB²`; it remains the open interpolation inequality named in §27f.
+
+### Verification
+
+`lake build BookProof.Phi4.ChapterScalarPacketForm` green, no warnings, no `sorry`.  The new
+endpoints are `IsRealValued.lineDeriv`, `memLp_re_schwartz`,
+`integral_mul_eq_ofReal_integral_re`, `inner_toLp`, and `kineticGramPSD_of_real`; the changed
+signatures are those of `packetKinetic_diagonal_re_nonneg`,
+`packetBlockPSD_of_kineticGramPSD`, and
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`, all still in
+`Work/Phi4Audit`.

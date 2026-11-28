@@ -56,7 +56,70 @@ done
 
 CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
-      BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision)
+      BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision
+      # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
+      # belong in the cone it builds: otherwise `--skip-build` callers (the CI
+      # job) hand `lake env lean` modules whose oleans do not exist.
+      BookProof.MCMC.SatisficingTarget BookProof.MCMC.PriorRefreshDoeblin
+      BookProof.MCMC.GaussianProductGap BookProof.MCMC.IntraBasinSWA
+      BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
+      BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
+      BookProof.MCMC.ApproximateKernelError
+      # The `BookProof.Qym` Yang-Mills chapters (all 52 tracked top-level
+      # modules).  `axiom_ledger.lean` imports every one of them; keeping this
+      # list in step with those imports is what makes `lake env lean` find the
+      # oleans on a fresh runner.
+      BookProof.Qym.ChapterShiftedVacuumEquivalence
+      BookProof.Qym.ChapterYangMillsAbelianEsa
+      BookProof.Qym.ChapterYangMillsAbelianFockEsa
+      BookProof.Qym.ChapterYangMillsAbelianNoGap
+      BookProof.Qym.ChapterYangMillsBandBounds
+      BookProof.Qym.ChapterYangMillsCertificateSeam
+      BookProof.Qym.ChapterYangMillsCoreBasisGates
+      BookProof.Qym.ChapterYangMillsFieldStrengthSplit
+      BookProof.Qym.ChapterYangMillsFockFriedrichs
+      BookProof.Qym.ChapterYangMillsFockGapChain
+      BookProof.Qym.ChapterYangMillsFriedrichs
+      BookProof.Qym.ChapterYangMillsFriedrichsLimit
+      BookProof.Qym.ChapterYangMillsGaussBosonic
+      BookProof.Qym.ChapterYangMillsGaussCasimir
+      BookProof.Qym.ChapterYangMillsGaussClosure
+      BookProof.Qym.ChapterYangMillsGaussFlow
+      BookProof.Qym.ChapterYangMillsGaussForm
+      BookProof.Qym.ChapterYangMillsGaussFormComplex
+      BookProof.Qym.ChapterYangMillsGaussFormReal
+      BookProof.Qym.ChapterYangMillsGaussGenerator
+      BookProof.Qym.ChapterYangMillsGaussHamiltonianClosure
+      BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
+      BookProof.Qym.ChapterYangMillsGaussParity
+      BookProof.Qym.ChapterYangMillsGaussRotationFlow
+      BookProof.Qym.ChapterYangMillsGaussSkew
+      BookProof.Qym.ChapterYangMillsGaussSkewAdjoint
+      BookProof.Qym.ChapterYangMillsGaussSkewAdjointDomain
+      BookProof.Qym.ChapterYangMillsGhostSector
+      BookProof.Qym.ChapterYangMillsHermite
+      BookProof.Qym.ChapterYangMillsHermiteAnalytic
+      BookProof.Qym.ChapterYangMillsHermiteSpectrum
+      BookProof.Qym.ChapterYangMillsMagneticPacket
+      BookProof.Qym.ChapterYangMillsMehlerBridge
+      BookProof.Qym.ChapterYangMillsMehlerLp
+      BookProof.Qym.ChapterYangMillsMehlerProduct
+      BookProof.Qym.ChapterYangMillsNonAbelianEsa
+      BookProof.Qym.ChapterYangMillsOuterFockFL
+      BookProof.Qym.ChapterYangMillsPacketCharge
+      BookProof.Qym.ChapterYangMillsPacketFloor
+      BookProof.Qym.ChapterYangMillsPolyAnnulus
+      BookProof.Qym.ChapterYangMillsPolyBasis
+      BookProof.Qym.ChapterYangMillsPolyCore
+      BookProof.Qym.ChapterYangMillsPolyCutoff
+      BookProof.Qym.ChapterYangMillsPolyGraphNorm
+      BookProof.Qym.ChapterYangMillsPolyLpNorm
+      BookProof.Qym.ChapterYangMillsPolySelfAdjoint
+      BookProof.Qym.ChapterYangMillsPolyTail
+      BookProof.Qym.ChapterYangMillsResolventBudget
+      BookProof.Qym.ChapterYangMillsSoftDirections
+      BookProof.Qym.ChapterYangMillsSU3
+      BookProof.Qym.ChapterYangMillsWeightedGates)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then

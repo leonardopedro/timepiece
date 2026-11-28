@@ -112,7 +112,7 @@ smearing, estimate the omitted field directions, and test the energy there.
 The lower bound of 18.5 below applies to the original three fixed profiles.
 [Metric bounds](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
 
-## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27
+## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-11-28)
 
 ### 1. Four-stage spectral ascent: from truncated SIRK gaps to Kopperman $L_{\omega_1,\omega_1}$
 
@@ -129,12 +129,13 @@ distinct from the next:
 
 | Ascent stage | Foundational realization (`U-SMK` $\to$ Kopperman) | Spectral-gap counterpart in `softmodes.md` (`U0–U6`) | Explicit gap/honesty boundary |
 |---|---|---|---|
-| **Stage 0: Ultrafinitist / truncated finite SIRK model** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `ChapterDeformedCCR`, `ChapterMehlerFeasibility`, `ChapterGramPolyDecision`, and Crouzeix-free `ChapterUltrafinitistSirk` (`uSirk_converges_to_M_tol_log_steps`, `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`) | Fixed finite packet span ($D$ modes), finite Krawtchouk/occupation horizon ($M$ or $L_{\mathrm{occ}}$), and logarithmic Krylov subspace size $m(M) = \lfloor\log_2 M\rfloor + 3 \ll M$ verifying a rational positive margin over $\mathbb{Q}$ | Driving $m \to M + 1$ only eliminates Krylov truncation error inside that fixed finite operator; horizon defects $O(1/M)$, omitted spatial modes, and `two_colour_projection_defect` ($-g^2(b-a^2)$) remain untouched |
-| **Stage 1: Countable dense computable core** | Removing $M \to \infty$ at fixed $D$ (Krawtchouk $\to$ Hermite, CCR defect $2L_{\mathrm{occ}}/M \to 0$) into the finitely-supported rational core $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Removing Krawtchouk/occupation cutoffs ($M, L_{\mathrm{occ}} \to \infty$) at fixed spatial profiles / fixed volume $L_{\mathrm{box}}$ (as proved at all Hermite degrees for three fixed profiles in `ChapterYangMillsPacketFloor`), with $\sum_q O(4^{-q}) < \infty$ along $M_q = 4^q$, $m_q = 2q + 3$ | Widening unreduced profiles ($x \mapsto x/L_{\mathrm{box}}$) drops the fixed-profile energy as $E_1/L_{\mathrm{box}} \to 0$; Stage 1 cannot bound soft modes without local Gauss reduction and spatial refinement |
+| **Stage 0: Ultrafinitist / truncated finite SIRK model** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `ChapterDeformedCCR` (`BitCube M` companion), `ChapterGegenbauerCCR` (López–Temme Gegenbauer→Hermite & constant-in-$M$ interior CCR $a_M^\dagger a_M = \hat{N}$, $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ with $C_{\mathrm{hor}}=0$ on $k<M$), `ChapterMehlerFeasibility`, `ChapterGramPolyDecision`, and Crouzeix-free `ChapterUltrafinitistSirk` (`uSirk_converges_to_M_tol_log_steps`, `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `krawtchoukNumMat_eq_hermCre_hermAnn`) | Fixed finite packet span ($D$ modes), finite Krawtchouk/Hermite occupation horizon ($M$ or $L_{\mathrm{occ}}$), and logarithmic Krylov subspace size $m(M) = \lfloor\log_2 M\rfloor + 3 \ll M$ verifying a rational positive margin over $\mathbb{Q}$ | Driving $m \to M + 1$ only eliminates Krylov truncation error inside that fixed finite operator; ceiling $k=M$ effects, omitted spatial modes, and `two_colour_projection_defect` ($-g^2(b-a^2)$) remain untouched |
+| **Stage 1: Countable dense computable core** | Removing $M \to \infty$ at fixed $D$: under `ChapterGegenbauerCCR`, enlarging $M_1 \le M_2$ is an **exact isometric inclusion** (`embedHorizon`, `gaussDot_embedHorizon`, `constant_ccr_horizon_invariant`) rather than an $O(1/M)$ matrix deformation, while keeping `ChapterKrawtchoukTail` as the literal $2^M$-outcome finite probability companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Removing occupation cutoffs ($M, L_{\mathrm{occ}} \to \infty$) at fixed spatial profiles / fixed volume $L_{\mathrm{box}}$ (as proved at all Hermite degrees for three fixed profiles in `ChapterYangMillsPacketFloor`), with $\sum_q 4^{-(q+2)}$ uniformly $\le 1/6$ (`uSirk_constant_ccr_c6_bound`) along $M_q = 4^{q+2}$, $m_q = 2q + 7$ | Widening unreduced profiles ($x \mapsto x/L_{\mathrm{box}}$) drops the fixed-profile energy as $E_1/L_{\mathrm{box}} \to 0$; Stage 1 cannot bound soft modes without local Gauss reduction and spatial refinement |
 | **Stage 2: Complete separable infinite-dimensional Hilbert space** | Riesz–Fischer completion via summable series `completeSpace_iff_summable_norm` (`ChapterRieszFischer`) and summable multiscale increments (`cftproof.md` **U-C3**) | Complete separable physical (Gauss-reduced) continuous-momentum Hilbert space: **U2** full-space block bound $\|R_g - V\widehat{B}V^*\| \le \|V^*R_g V - \widehat{B}\| + 2\|QR_g P\| + \|QR_g Q\|$ and **U4** Schur-complement form split $b^2 < a_{\mathrm{head}} d_{\mathrm{tail}}$ | [ChapterFiniteRankObstructions](BookProof/Sirk/ChapterFiniteRankObstructions.lean) forbids full-norm convergence of finite-rank $m$ to a unitary or non-compact resolvent: finite $m(M)$ certifies the head, while an analytic coercivity bound covers the orthogonal tail |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & continuum gap transfer** | Diffuse product Gaussian tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`: completeness $\neq$ uniqueness/decidability) | Uniform-in-$(a, L_{\mathrm{box}})$ physical gap transfer along $(a \to 0, M(a,L_{\mathrm{box}},L_{\mathrm{occ}}) \to \infty)$ then $L_{\mathrm{box}} \to \infty$, matched phase/coupling $g_\star(a)$ (`cftproof.md` **H7 / C9**), `ChapterBridgeGapInvariance` (`ground_projection_error_eq`), and `ChapterEquivalenceNoGap` | Continuum existence / Hilbert completeness certifies no IR gap (`ChapterEquivalenceNoGap`), and a fixed strong bare coupling cannot substitute for a matched renormalized trajectory |
 
 Reference links:
+[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
 [UltrafinitistSMK](Book/UltrafinitistSMK.lean) ·
 [Ultrafinitist SIRK](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
 [Deformed CCR](BookProof/Ultrafinitism/ChapterDeformedCCR.lean) ·
@@ -155,9 +156,11 @@ Reference links:
 
 ### 2. Horizon–Krylov dictionary: relating $M$ and Krylov subspace size $m$
 
-Inside `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean`, the ultrafinitist Krawtchouk
-horizon $M = 4^q = 2^{2q}$ and the Krylov subspace dimension $m$ obey three exact bidirectional
-laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m$ imported from [cftproof.md](cftproof.md):
+Inside `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` and
+[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean), the ultrafinitist
+Hermite/Krawtchouk horizon $M = 4^q = 2^{2q}$ and the Krylov subspace dimension $m$ obey three exact
+bidirectional laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m$ imported from
+[cftproof.md](cftproof.md):
 
 1. **Sub-horizon logarithmic scaling (optimal shift $q_{\mathrm{sirk}} = \tau r \le 1/2$, $M = 4^q \ge 8$).**
    By `uSirk_converges_to_M_tol_log_steps`, matching the Krylov truncation error
@@ -177,52 +180,65 @@ laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m$ imported fro
      (slower $O(1/M)$ Krylov efficiency, zero transcendental functions).
 
 3. **Full-horizon ceiling (`uSirk_exact_at_full_horizon`) & multi-mode capacity (`uSirk_isometry_decideGram`).**
-   On a single $(M+1)$-dimensional Krawtchouk coordinate space, setting $m = M + 1$ eliminates
-   Krylov error identically ($\varepsilon_{\mathrm{SIRK}} = 0$). On $D$ active spatial/field modes
-   up to total degree $L_{\mathrm{occ}}$, any isometric Krylov basis of rank $m$ embeds inside
-   ambient capacity $R_{\mathrm{amb}} \le \binom{D + L_{\mathrm{occ}}}{L_{\mathrm{occ}}}$,
+   On a single $(M+1)$-dimensional Hermite/Krawtchouk coordinate space, setting $m = M + 1$
+   eliminates Krylov error identically ($\varepsilon_{\mathrm{SIRK}} = 0$). On $D$ active
+   spatial/field modes up to total degree $L_{\mathrm{occ}}$, any isometric Krylov basis of rank
+   $m$ embeds inside ambient capacity $R_{\mathrm{amb}} \le \binom{D + L_{\mathrm{occ}}}{L_{\mathrm{occ}}}$,
    verified in $O(m^3)$ rational Schur operations by `decideGram (Vᵀ * V) R_amb = true`
    whenever $m \le R_{\mathrm{amb}}$ (`uSirk_isometry_decideGram`).
 
 4. **Triple chain $a \leftrightarrow M \leftrightarrow m$ (`cftproof.md` Regimes A & B).**
    Composing $M(a)$ from [cftproof.md](cftproof.md#2-horizonlattice-dictionary-relating-m-and-a-quantitatively)
    with $m(M) = \lfloor\log_2 M\rfloor + 3$:
-   * *Regime A ($M = (a_0/a)^2 = 4^q$):* $m(a) = 2\log_2(a_0/a) + 3 = 2q + 3 \iff a(m) = a_0\, 2^{-(m-3)/2}$;
-   * *Regime B (extensive lattice $M_{\mathrm{ext}} \asymp C L_{\mathrm{box}}^3 a_0^2 L_{\mathrm{occ}}^2 / a^5$ in 3D, or $a^{-6}$ in 4D):*
+   * *Regime A ($M = (a_0/a)^2 = 4^q$):* under `ChapterGegenbauerCCR` ($C_{\mathrm{hor}} = 0$ on
+     interior grades $k < M$), Regime A requires only interior support clearance
+     $L_{\mathrm{occ}} + \deg(H) \le M$ plus $M = (a_0/a)^2 = 4^q$ (removing bulk CCR inflation),
+     giving $m(a) = 2\log_2(a_0/a) + 3 = 2q + 3 \iff a(m) = a_0\, 2^{-(m-3)/2}$;
+   * *Regime B (ceiling-leakage damping / extensive lattice $M_{\mathrm{ext}} \asymp C L_{\mathrm{box}}^3 a_0^2 L_{\mathrm{occ}}^2 / a^5$ in 3D, or $a^{-6}$ in 4D):*
+     governs ceiling-leakage damping across $D(a, L)$ modes in `ChapterGegenbauerCCR` alongside
+     the discrete `BitCube M` / finite-$\lambda$ sphere companion, with
      $m(a, L_{\mathrm{box}}, L_{\mathrm{occ}}) = O(\log(L_{\mathrm{box}}/a) + \log L_{\mathrm{occ}}) \ll M_{\mathrm{ext}}$.
 
 ### 3. Plugging $m(M)$ into `U2–U5` and the finite-$(M_\star, m_\star)$ stopping rule
 
 Substituting `uSirk_horizon_total_tolerance` and the **proved** rational budget API in
 [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) (`uSirkBudget`,
-`uSirkBudget_antitone_m`, `uSirkBudget_log_le`, `uSirkBudget_log_antitone_M`) into **U2** splits
-the resolvent error into the horizon-controlled `U-SIRK` + deformed-CCR budget and the physical
-omitted-space tail:
+`uSirkBudget_antitone_m`, `uSirkBudget_log_le`, `uSirkBudget_log_antitone_M`) — paired with
+[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean), where López–Temme
+Gegenbauer→Hermite ladders give constant-in-$M$ interior CCR (`C_hor = 0` on all grades $k < M$
+and `krawtchoukNumMat_eq_hermCre_hermAnn`, leaving only `C_hor > 0` in the `BitCube M` Krawtchouk
+companion) — splits the resolvent error in **U2** into the horizon-controlled `U-SIRK` +
+optional deformed-CCR budget and the physical omitted-space tail:
 
-$$e_R(g, L_{\mathrm{occ}}, M, m) \le \underbrace{\frac{2 q_{\mathrm{sirk}}^m}{1 - q_{\mathrm{sirk}}}}_{\le\, 1/M\text{ at } m(M)} + \underbrace{\frac{C_{\mathrm{hor}}(g, L_{\mathrm{occ}})}{M}}_{\text{horizon / deformed-CCR defect}} + \underbrace{T(g, L_{\mathrm{occ}}) + S(g, L_{\mathrm{occ}}) + O(g, L_{\mathrm{occ}}) + F(g, L_{\mathrm{occ}})}_{\text{omitted space, solves, leakage, rounding}}.$$
+$$e_R(g, L_{\mathrm{occ}}, M, m) \le \underbrace{\frac{2 q_{\mathrm{sirk}}^m}{1 - q_{\mathrm{sirk}}}}_{\le\, 1/M\text{ at } m(M)} + \underbrace{\frac{C_{\mathrm{hor}}(g, L_{\mathrm{occ}})}{M}}_{=\,0\text{ on interior Hermite } k < M} + \underbrace{T(g, L_{\mathrm{occ}}) + S(g, L_{\mathrm{occ}}) + O(g, L_{\mathrm{occ}}) + F(g, L_{\mathrm{occ}})}_{\text{omitted space, solves, leakage, rounding}}.$$
 
 Along $m(M) = \lfloor\log_2 M\rfloor + 3$, `uSirkBudget_log_le` collapses the first two terms to
-$\le (1 + C_{\mathrm{hor}})/M$, while `uSirkBudget_log_antitone_M` proves monotone non-increasing
-tightening in $M$ over $\mathbb{Q}$ with zero Crouzeix hypotheses. For **U3–U5**, whenever an
-independently certified omitted-space + Gauss + rounding budget $E_{\mathrm{tail}}$ lies strictly
-below the certified spectral margin $\Delta_{\mathrm{cert}}$ (with headroom
-$\eta_{\mathrm{sol}} = \Delta_{\mathrm{cert}} - E_{\mathrm{tail}} > 0$), choosing
+$\le (1 + C_{\mathrm{hor}})/M$ ($\le 1/M$ under the constant-in-$M$ interior CCR), while
+`uSirkBudget_log_antitone_M` proves monotone non-increasing tightening in $M$ over $\mathbb{Q}$ with
+zero Crouzeix hypotheses. For **U3–U5**, whenever an independently certified omitted-space + Gauss +
+rounding budget $E_{\mathrm{tail}}$ lies strictly below the certified spectral margin
+$\Delta_{\mathrm{cert}}$ (with headroom $\eta_{\mathrm{sol}} = \Delta_{\mathrm{cert}} - E_{\mathrm{tail}} > 0$),
+choosing
 
-$$M_\star = 4^{q_\star} > \frac{1 + C_{\mathrm{hor}}}{\eta_{\mathrm{sol}}}, \qquad m_\star = m(M_\star) = \lfloor \log_2 M_\star \rfloor + 3$$
+$$M_\star = 4^{q_\star} > \frac{1 + C_{\mathrm{hor}}}{\eta_{\mathrm{sol}}} \quad \Big(= \frac{1}{\eta_{\mathrm{sol}}}\text{ under constant-in-}M\text{ CCR}\Big), \qquad m_\star = m(M_\star) = \lfloor \log_2 M_\star \rfloor + 3$$
 
 is formalized directly by the **proved** finite-horizon stopping rules
-`uSirk_finite_M_certifies_U4_gap` and `uSirk_finite_M_certifies_U3_gap` (giving strict shifted
-interval separation $r_1 + e < r_0 - e$ and positive shift-free inverse gap $1/(r_1 + e) -
-1/(r_0 - e) > 0$) without taking $m \to \infty$ — while keeping explicit that $E_{\mathrm{tail}}$
-cannot be reduced by increasing $m$ or $M$ alone.
+`uSirk_finite_M_certifies_U4_gap`, `uSirk_constant_ccr_U4_stopping` ($1 < (\Delta_{\mathrm{cert}} -
+E_{\mathrm{tail}}) M$), and `uSirk_finite_M_certifies_U3_gap` (giving strict shifted interval separation
+$r_1 + e < r_0 - e$ and positive shift-free inverse gap $1/(r_1 + e) - 1/(r_0 - e) > 0$) without
+taking $m \to \infty$ — while keeping explicit that $E_{\mathrm{tail}}$ cannot be reduced by increasing
+$m$ or $M$ alone.
 
 ### 4. Integration packets `U-S1`–`U-S4` and negative controls
 
-* **`U-S1` (`U0` / `ChapterBudgetEnvelope` coupling):** record $M = 4^q$ and $m(M) = \lfloor\log_2 M\rfloor + 3$
-  inside the witness manifest alongside $(g, L_{\mathrm{occ}}, m, q)$, keeping solver rank $m$,
-  bit horizon $M$, and physical cutoffs $(a, L_{\mathrm{box}}, L_{\mathrm{occ}})$ strictly separated;
-  rational budget monotonicity in $m$ and $M$ is proved by `uSirkBudget_antitone_m` and
-  `uSirkBudget_log_antitone_M`.
+* **`U-S1` (`U0` / `ChapterBudgetEnvelope` coupling):** record $M = 4^q$,
+  $m(M) = \lfloor\log_2 M\rfloor + 3$, and the interior ceiling-clearance check
+  $L_{\mathrm{occ}} + \deg(H) \le M$ (or Mehler ceiling weight $(1 - \beta)^M$) inside the
+  witness manifest alongside $(g, L_{\mathrm{occ}}, m, q)$, keeping solver rank $m$, bit/degree
+  horizon $M$, and physical cutoffs $(a, L_{\mathrm{box}}, L_{\mathrm{occ}})$ strictly separated;
+  keep the two-module division of labor explicit (`ChapterGegenbauerCCR` exact rational
+  moment/operator algebra vs. `ChapterKrawtchoukTail` literal $2^M$-outcome sample space), with
+  rational budget monotonicity proved by `uSirkBudget_antitone_m` and `uSirkBudget_log_antitone_M`.
 * **`U-S2` (`U2` Crouzeix-free shift-transfer layer):** the rational full-space block
   decomposition `‖R - V Bhat Vᵀ‖ ≤ δ_B + 2 δ_QP + δ_QQ` and shift-transfer error are now
   **proved** via `uSirk_fullSpace_block_bound` (using `opBound_transpose`), `uSirk_error_bound`,
@@ -234,19 +250,24 @@ cannot be reduced by increasing $m$ or $M$ alone.
   pure-$\mathbb{Q}$, square-root-free Schur coercivity bounds `uSirk_schur_head_tail_positive`
   and `uSirk_U4_schur_head_tail_margin` ($c = (a_{\mathrm{head}} d_{\mathrm{tail}} - b^2) /
   (a_{\mathrm{head}} + d_{\mathrm{tail}}) > 0$ when $b^2 < a_{\mathrm{head}} d_{\mathrm{tail}}$)
-  and `uSirk_finite_M_certifies_U4_gap`, avoiding any false demand for $e_R \to 0$ on a non-compact
-  resolvent (`ChapterFiniteRankObstructions`).
+  alongside `uSirk_finite_M_certifies_U4_gap` and `uSirk_constant_ccr_U4_stopping`, avoiding any
+  false demand for $e_R \to 0$ on a non-compact resolvent (`ChapterFiniteRankObstructions`).
 * **`U-S4` (Stage 2 $\to$ Stage 3 continuum gap transfer via [cftproof.md](cftproof.md) `U-C1`–`U-C4`):**
   connect a positive local Gauss-reduced form floor (blocking the $1/L_{\mathrm{box}}$ widening
-  obstruction) to summable multiscale increments (**U-C3**, whose solver-plus-CCR remainder is
-  proved $\le (1 + C_{\mathrm{hor}})/6$ in `uSirk_c6_telescoping_bound`) and stationary-space
-  transport (`ground_projection_error_eq`) along a matched running coupling $g_\star(a)$.
+  obstruction) to summable multiscale increments (**U-C3**, whose solver remainder is proved
+  $\le 1/6$ under constant-in-$M$ CCR via `uSirk_constant_ccr_c6_bound`, and $\le (1 + C_{\mathrm{hor}})/6$
+  in general via `uSirk_c6_telescoping_bound`) and stationary-space transport
+  (`ground_projection_error_eq`) along a matched running coupling $g_\star(a)$.
 
 **Negative controls:** reject any argument that (i) promotes a positive gap certified at truncated
 $(M, m)$ to the continuum theory without pricing $E_{\mathrm{tail}}$, local Gauss reduction, and
 $1/L_{\mathrm{box}}$ widening; (ii) treats $m \to M + 1$ or $M \to \infty$ at fixed spatial span
-as continuum or IR gap removal; or (iii) conflates `m(M)`'s Krylov-subspace tolerance with
-full-operator-norm convergence of finite-rank matrices to a non-compact resolvent.
+as continuum or IR gap removal; (iii) conflates `m(M)`'s Krylov-subspace tolerance with
+full-operator-norm convergence of finite-rank matrices to a non-compact resolvent; or (iv) treats
+constant-in-$M$ interior CCR (`ChapterGegenbauerCCR`) as abolishing Wintner–Wielandt or ignores the
+concentrated $-M\Pi_M$ ceiling spike whenever an iterated nonlinear operator leaks amplitude up to
+grade $k = M$ without explicit support clearance (`v (Fin.last M) = 0`) or Mehler damping
+(`constant_ccr_ceiling_mehler_suppressed`).
 
 ## Three-profile execution record · 2026-11-26
 

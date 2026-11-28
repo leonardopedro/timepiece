@@ -109,7 +109,7 @@ restores covariance. Use that identity when checking gauge invariance of a
 candidate positive-time word; its agreement at one gauge representative alone
 cannot establish the insertion dictionary. [Local gauge-orbit calculation](softmodes.md)
 
-## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27)
+## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-11-28)
 
 ### 1. Four-stage ascent blueprint: from `U-SMK` to Kopperman $L_{\omega_1,\omega_1}$
 
@@ -124,8 +124,8 @@ each stage can and cannot prove:
 
 | Ascent stage | Foundation realization (`U-SMK` $\to$ Kopperman) | CFT continuum counterpart in `cftproof.md` (`H0–H7`, `C0–C10`) | Key boundary at this stage |
 |---|---|---|---|
-| **Stage 0: Strictly finite rational pre-limit** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: dyadic Krawtchouk hypercube `BitCube M` (`ChapterKrawtchoukTail`), deformed CCR `[a_M, a_M†] = I - (2/M) N̂` (`ChapterDeformedCCR`), resource-accounting `MultiTail D M` (`ChapterUltrafinitistTensor`), Mehler feasibility `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), and Crouzeix-free `U-SIRK` (`ChapterUltrafinitistSirk`) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `U-SIRK` solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; pre-limit tolerances controlled explicitly by $1/M$ and $2R/M$ |
-| **Stage 1: Countable dense computable core** | Removing $M\to\infty$ at fixed $D$ (Krawtchouk $\to$ Hermite, $2R/M \to 0$) into the finitely-supported rational core $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`: `ratVec_range_countable`, `ratVec_dense`; `ChapterPaFreeCompletion`) | Fixed-volume UV refinement $a\to 0, R\to\infty$ on a countable dense generating algebra of rational-smeared positive-time words $\mathcal{A}_+^{\mathrm{dense}}$ (**C4–C5**) | Countable dense approximants give no norm-limit or OS semigroup without uniform summable/tightness bounds |
+| **Stage 0: Strictly finite rational pre-limit** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `BitCube M` companion (`ChapterKrawtchoukTail`, `ChapterDeformedCCR`), López–Temme Gegenbauer→Hermite & **constant-in-$M$ interior CCR** $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ with $a_M^\dagger a_M=\hat{N}$ (`ChapterGegenbauerCCR`), resource-accounting `MultiTail D M` (`ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), and Crouzeix-free `U-SIRK` (`ChapterUltrafinitistSirk`) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `U-SIRK` solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; pre-limit interior Hermite modes ($k < M$) have $0$ bulk CCR defect ($C_{\mathrm{hor}}=0$), leaving $1/M$ solver tolerance and the Mehler-damped ceiling $\Pi_M$ |
+| **Stage 1: Countable dense computable core** | Removing $M\to\infty$ at fixed $D$: under `ChapterGegenbauerCCR` (`embedHorizon`, `gaussDot_embedHorizon`, `hermAnnOp_embedHorizon`, `constant_ccr_horizon_invariant`), enlarging $M_1 \le M_2$ is an **exact isometric algebraic inclusion** on interior grades $k < M_1$ (no $O(1/M)$ matrix deformation), while `ChapterKrawtchoukTail` remains the literal $2^M$-outcome finite sample-space companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Fixed-volume UV refinement $a\to 0, R\to\infty$ on a countable dense generating algebra of rational-smeared positive-time words $\mathcal{A}_+^{\mathrm{dense}}$ (**C4–C5**) | Countable dense approximants give no norm-limit or OS semigroup without uniform summable/tightness bounds |
 | **Stage 2: Complete separable Hilbert space** | Riesz–Fischer / Banach characterization `completeSpace_iff_summable_norm` (`ChapterRieszFischer`: `ell2_completeSpace`, `riesz_fischer_hasSum`, `completion_conservative_over_core`): Cauchy sequences $\leftrightarrow$ $\sum_n \|u_n\| < \infty$ | Half-space OS quotient completion $\mathcal{H}_{\mathrm{OS}} = \overline{\mathcal{A}_+/\mathcal{N}}$ and cyclic nested-Fock completion (**C3e / C6 / C7–C8**), where summable RG increments $\sum_q \|S_{q+1}(F)-S_q(F)\| < \infty$ (`Convergence`) play the role of $\sum_n \|u_n\| < \infty$ | Separability lets countable words pin `OsFockBridge`, but completion alone implies neither uniqueness nor mass gap |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & diffuse Gaussian tail** | Infinite product tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`): `Measure.noAtoms`, countable definability, and completeness $\neq$ logical decidability/uniqueness | Infinite-volume limit $L\to\infty$ (**H5–H7**, **C5 / C8 / C9**), `ObservablePhases.Law.trains` / `Vacua.Decomposes` phase disintegration, Kakutani orthogonality $\gamma_v \perp \gamma_0$ (`ChapterOverlapCollapse`), and separation of existence from IR mass gap (**C9**) | Infinitary continuum existence does not decide phase selection (`Wightman`), uniqueness, or an IR gap |
 
@@ -133,6 +133,7 @@ Reference links for Stage 0–3:
 [UltrafinitistSMK](Book/UltrafinitistSMK.lean) ·
 [Krawtchouk tail](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
 [Deformed CCR](BookProof/Ultrafinitism/ChapterDeformedCCR.lean) ·
+[Gegenbauer CCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
 [Ultrafinitist tensor](BookProof/Ultrafinitism/ChapterUltrafinitistTensor.lean) ·
 [Mehler feasibility](BookProof/Ultrafinitism/ChapterMehlerFeasibility.lean) ·
 [Gram poly decision](BookProof/Ultrafinitism/ChapterGramPolyDecision.lean) ·
@@ -157,10 +158,15 @@ the per-coordinate bit/degree horizon $M$ strictly separate**:
   local fibre dimension $c_{\mathrm{int}}$ ($c_{\mathrm{int}} = 24$ for $3$-space $\times$ $8$-colour
   Weyl-gauge $\mathrm{SU}(3)$), $D_{3\mathrm{D}}(a, L) = c_{\mathrm{int}}(L/a)^3$; on a $4\mathrm{D}$
   Euclidean spacetime slab of time extent $T$, $D_{4\mathrm{D}}(a, L, T) = c_{4\mathrm{D}} T L^3 / a^4$.
-* **Per-coordinate degree/bit horizon $M = 4^q$** (`BitCube M`) governs three purely verified
-  pre-limit defects: the dyadic Gaussian fourth-moment defect $2/M$ (`dyadicGauss_fourth_moment`),
-  the deformed-CCR defect $2R/M$ on grades $\le R$ (`deformed_ccr_defect_bound`), and the rational
-  `U-SIRK` solver tolerance $1/M$ (`uSirk_converges_to_M_tol_log_steps`).
+* **Per-coordinate degree/bit horizon $M = 4^q$** (`BitCube M` and `ChapterGegenbauerCCR`) governs the
+  dyadic Gaussian fourth-moment defect $2/M$ (`dyadicGauss_fourth_moment`), the binary-cube CCR
+  companion defect $2R/M$ (`deformed_ccr_defect_bound`), and the rational `U-SIRK` solver
+  tolerance $1/M$ (`uSirk_converges_to_M_tol_log_steps`). Crucially, in the López–Temme
+  Gegenbauer→Hermite formulation ([ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean)),
+  all interior grades $k < M$ satisfy the **constant-in-$M$ CCR** (`constant_ccr_interior`,
+  `constant_ccr_horizon_invariant`, `C_hor = 0`), while hyperspherical moments and Jacobi ladders
+  converge at $O(k^2/\lambda)$ independently of $M$ (`gegenbauerMoment_convergence_bound`,
+  `gegenbauerLadderSq_convergence_bound`).
 
 Fix a reference lattice scale $a_0 > 0$ and dyadic Bałaban blocking sequence $a_q = a_0\, 2^{-q}$. Two
 explicit coupling regimes relate $M$ and $a$:
@@ -183,14 +189,24 @@ explicit coupling regimes relate $M$ and $a$:
      $\ge 1 - (2q+3)/4^q \to 1$.
 
    When the per-mode occupation cutoff $R(a)$ also grows slowly (e.g. $R(a) \sim \log^p(a_0/a)$ in
-   small-field windows), keeping the CCR defect $2R(a)/M \lesssim (a/a_0)^2$ refines Regime A to
+   small-field windows), the two ultrafinitist modules separate cleanly: under `ChapterGegenbauerCCR`,
+   interior polynomial Hamiltonians with support clearance $R(a) + \deg(H) \le M$ carry **zero**
+   bulk CCR defect ($C_{\mathrm{hor}} = 0$), so $M(a) = (a_0/a)^2 = 4^q$ needs no $2R(a)/M$ bulk CCR
+   inflation (while any finite-sphere Gegenbauer parameter $\lambda$ is controlled independently at
+   $\lambda \gtrsim R(a)^2(a_0/a)^2$ via `gegenbauerMoment_convergence_bound` and
+   `gegenbauerLadderSq_convergence_bound`); only the discrete `BitCube M` Krawtchouk companion
+   (`ChapterDeformedCCR`) uses the $2R(a)/M$ refinement
    $$M(a) = 4^{\lceil \log_4(R(a)(a_0/a)^2) \rceil} \qquad \Longleftrightarrow \qquad a(M) \sim a_0 \sqrt{\frac{R}{M}}.$$
 
 2. **Regime B — Extensive local-lattice / Bałaban volume-safe coupling.**
-   When local nonlinear interactions (e.g. $\sum_x a^3 B_{ia}(x)^2$ or
-   $\lambda \sum_x a^3 \phi(x)^4$) sum per-coordinate Krawtchouk/CCR defects over all $D(a, L)$
-   lattice coordinates without an auxiliary smearing/cancellation estimate, enforce
-   $D(a, L)\, R(a)^2 / M \lesssim (a/a_0)^2$, giving:
+   Under `ChapterGegenbauerCCR`, the bulk per-coordinate CCR sum vanishes identically on interior
+   modes ($k < M$), shifting the extensive volume requirement for local nonlinear interactions
+   (e.g. $\sum_x a^3 B_{ia}(x)^2$ or $\lambda \sum_x a^3 \phi(x)^4$) from summing $2R^2/M$ bulk
+   defects to enforcing interior ceiling clearance ($R(a) + \deg(H) \le M$) or Mehler/energy-window
+   damping of the $-M\Pi_M$ boundary spike (`constant_ccr_ceiling_mehler_suppressed`) across all
+   $D(a, L)$ lattice sites. Meanwhile, for the literal $2^M$-outcome `BitCube M` companion
+   (`ChapterKrawtchoukTail` / `ChapterDeformedCCR`) or finite-$\lambda$ sphere moments, enforcing
+   $D(a, L)\, R(a)^2 / M \lesssim (a/a_0)^2$ (or $\lambda$ in place of $M$) gives:
    $$M_{\mathrm{ext}}(a, L, R) = 4^q \ge C\, D(a, L)\, R(a)^2 \left(\frac{a_0}{a}\right)^2 \asymp \begin{cases} C\,\dfrac{L^3 a_0^2 R(a)^2}{a^5} & \text{(3D spatial slice)}, \\[8pt] C\,\dfrac{T L^3 a_0^2 R(a)^2}{a^6} & \text{(4D Euclidean slab)}, \end{cases}$$
    with inverse lattice scale
    $$a(M, L, R) \asymp \left(\frac{C\, L^3 a_0^2 R^2}{M}\right)^{1/5} \text{(3D)} \qquad \text{or} \qquad \left(\frac{C\, T L^3 a_0^2 R^2}{M}\right)^{1/6} \text{(4D)}.$$
@@ -209,28 +225,30 @@ without conflating numerical Krylov rank $m$, bit horizon $M$, and physical cuto
   $m_q = \lfloor \log_2 M_q \rfloor + 3 \le M_q$, while preserving `krylov_not_continuum` (changing
   $m_q$ alone never refines $a_q$ or $L$, and changing $M_q$ alone at fixed $(a_q, L, R_q)$ only
   recovers the regulated continuous Gaussian slice).
-* **`U-C2` (Stage 0 $\to$ Stage 1 Krawtchouk-to-Mehler bridge along $M(a)$).** Connect
-  `ChapterKrawtchoukTail` and `ChapterDeformedCCR` quantitatively to `H1` / `C1`
+* **`U-C2` (Stage 0 $\to$ Stage 1 Gegenbauer/Krawtchouk-to-Hermite bridge along $M(a)$).** Connect
+  `ChapterGegenbauerCCR` (`lopez_temme_gegenbauer_to_hermite_rate`, `gegenbauerMoment_convergence_bound`,
+  `gegenbauerLadderSq_convergence_bound`, `constant_ccr_interior`, `constant_ccr_horizon_invariant`),
+  `ChapterKrawtchoukTail`, and `ChapterDeformedCCR` quantitatively to `H1` / `C1`
   ([ChapterMehlerTransitionDensity](BookProof/ReflectionPositivity/ChapterMehlerTransitionDensity.lean),
   [ChapterHermiteProductBasis](BookProof/Toolbox/ChapterHermiteProductBasis.lean)), proving that on
-  feasible monomials of degree $d$ and mode count $k$, the discrete-to-continuous moment defect
-  $O(k d^2 / M)$ and CCR defect $2R/M$ are $O((a_q/a_0)^2)$ under Regime A (or $O((a_q/a_0)^2)$
-  summably over $D_q$ sites under Regime B).
+  feasible monomials of degree $d < M$ and sphere parameter $\lambda = M/2$, the interior CCR has
+  zero bulk defect ($C_{\mathrm{hor}} = 0$) while Gegenbauer→Hermite polynomial and moment defects are
+  $O(1/M) = O((a_q/a_0)^2)$ under Regime A (and `BitCube M` retains its companion $2R/M$ bound).
 * **`U-C3` (Stage 1 $\to$ Stage 2 summable Cauchy-increment factorization in `C3e` / `C6`).**
   Substitute `uSirk_horizon_total_tolerance` and the **proved** dyadic telescoping theorems
   ([ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean):
   `uSirk_dyadic_order_eq`, `uSirk_dyadic_inv_sum_eq`, `uSirk_dyadic_error_sum_bound`,
-  `uSirk_c6_telescoping_bound`, and `uSirk_fullSpace_block_bound`) into `C6`'s scale-by-scale
-  Cauchy certificate
+  `uSirk_c6_telescoping_bound`, `uSirk_constant_ccr_c6_bound`, and `uSirk_fullSpace_block_bound`)
+  into `C6`'s scale-by-scale Cauchy certificate
   $$|S_{q+1}(F) - S_q(F)| \le |\widehat{S}_{q+1}(F) - \widehat{S}_q(F)| + \varepsilon_{q+1}(F) + \varepsilon_q(F).$$
   At dyadic scales $M_q = 4^{q+2}$ and $m_q = \lfloor\log_2 M_q\rfloor + 3 = 2q + 7$
-  (`uSirk_dyadic_order_eq`), `uSirk_dyadic_error_sum_bound` and `uSirk_c6_telescoping_bound`
-  **prove** that the solver-plus-deformed-CCR remainder sum obeys $\sum_{q < n} (\varepsilon_{q+1} +
-  \varepsilon_q) \le (1 + C_{\mathrm{hor}})/6$ uniformly in $n$. This discharges the
-  solver-summability half of `C6` and isolates the remaining Riesz–Fischer /
-  [BalabanRG/Convergence](BookProof/BalabanRG/Convergence.lean) obligation cleanly to the physical
-  multiscale increment $|\widehat{S}_{q+1}(F) - \widehat{S}_q(F)|$ (**C3b–C3d**) before OS/GNS
-  completion (**C7–C8**).
+  (`uSirk_dyadic_order_eq`), `uSirk_c6_telescoping_bound` and `uSirk_constant_ccr_c6_bound`
+  **prove** that the solver-side remainder sum obeys $\sum_{q < n} (\varepsilon_{q+1} +
+  \varepsilon_q) \le 1/6$ under constant-in-$M$ interior CCR ($\le (1 + C_{\mathrm{hor}})/6$
+  in general) uniformly in $n$. This discharges the solver-summability half of `C6` and isolates
+  the remaining Riesz–Fischer / [BalabanRG/Convergence](BookProof/BalabanRG/Convergence.lean)
+  obligation cleanly to the physical multiscale increment $|\widehat{S}_{q+1}(F) - \widehat{S}_q(F)|$
+  (**C3b–C3d**) before OS/GNS completion (**C7–C8**).
 * **`U-C4` (Stage 2 $\to$ Stage 3 strict limit order and Kopperman boundary).** Preserve the fourfold
   limit hierarchy corresponding to Stages 0 $\to$ 3:
   1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll M_q$ (always sub-horizon and Mehler-feasible);
@@ -242,7 +260,7 @@ without conflating numerical Krylov rank $m$, bit horizon $M$, and physical cuto
      boundary from [PaFreeHilbert](Book/PaFreeHilbert.lean) and **C9** that Hilbert-space
      completeness / continuum existence settles neither uniqueness across phases nor an IR mass gap.
 
-## Path-integral–Hamiltonian equivalence in the nested Fock / Mehler / SIRK formalism (2026-11-24, updated 2026-11-27)
+## Path-integral–Hamiltonian equivalence in the nested Fock / Mehler / SIRK formalism (2026-11-24, updated 2026-11-28)
 
 **Strategy update.** This section updates the forward execution plan to follow the two-part
 Hamiltonian-to-path-integral equivalence strategy of [cft_path.md](cft_path.md), adapted to the
@@ -723,15 +741,30 @@ into **C0–C10** below and targets the three continuum reference contracts expl
 - (i) massive-QCD quark mass signals (`Signals.Masses`/`PCAC`) imply a pure-gauge spectral gap;
 - (j) an upper bound on Strang mass normalizes weighted path expectations without a positive lower bound on $Z$ (e.g. `partition_mass_of_action_event` / `Run.Actual`);
 - (k) theorems from the Lean 4.32.0 reference archives may be postulated as untracked axioms in the Lean 4.28.0 project;
-- (l) taking the Krawtchouk horizon $M \to \infty$ at fixed $(a, L)$ constitutes a spacetime continuum limit (it recovers only the continuous Gaussian/Hermite slice at that same $(a, L)$, leaving UV/IR removal intact); or
-- (m) single-mode scaling $M = (a_0/a)^2$ controls extensive sums of nonlinear local interactions over $D(a, L)$ sites without either cancellation/smearing estimates or the extensive coupling $M_{\mathrm{ext}}(a, L, R)$.
+- (l) taking the Krawtchouk/Hermite horizon $M \to \infty$ (or sphere parameter $\lambda \to \infty$) at fixed $(a, L)$ constitutes a spacetime continuum limit (it recovers only the continuous Gaussian/Hermite slice at that same $(a, L)$, leaving UV/IR removal intact);
+- (m) single-mode scaling $M = (a_0/a)^2$ controls extensive sums of nonlinear local interactions over $D(a, L)$ sites without either cancellation/smearing estimates or the extensive coupling $M_{\mathrm{ext}}(a, L, R)$ (or ceiling-clearance / Mehler damping in `ChapterGegenbauerCCR`); or
+- (n) `ChapterGegenbauerCCR`'s constant-in-$M$ interior CCR abolishes Wintner–Wielandt or removes ceiling-leakage control — because $\operatorname{Tr}([a_M, a_M^\dagger]) = 0$ concentrates the entire boundary compensation into the single $-M$ spike $-(M+1)\Pi_M$ at $k = M$, any iterated nonlinear operator leaking weight to grade $M$ still requires explicit support clearance (`v (Fin.last M) = 0`) or Mehler/energy-window damping (`constant_ccr_ceiling_mehler_suppressed`).
 
 **Execution order:** **H0 → H1 → H2 → H3** (regulated Hamiltonian $\leftrightarrow$ Mehler
 Feynman–Kac equivalence), in parallel with **H4** (Euclidean SIRK transfer) and **H5 → H6**
 (vacuum projection, overlap collapse and broken-phase restoration), feeding into **H7 / C3–C9**
 for the continuum limit.
 
-### Landed status log (2026-11-25 to 2026-11-27)
+### Landed status log (2026-11-25 to 2026-11-28)
+
+**Status (2026-11-28): López–Temme Gegenbauer→Hermite limit and constant-in-`M` interior CCR (`C_hor = 0`).**
+`BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` formalizes the pure-`ℚ` López & Temme (1999)
+rescaled Gegenbauer→Hermite convergence (`gegenbauerRescaledQ_eq_factorial_mul`,
+`lopez_temme_gegenbauer_to_hermite_rate`, `lopezCoeff_degree_bound`,
+`lopezCoeff_degree_bound_zero`, `gegenbauerMoment_convergence_bound`,
+`gegenbauerLadderSq_convergence_bound`) and constant-in-`M` interior CCR on `Fin (M + 1) → ℚ`
+(`gaussDot_hermCreOp_eq_hermAnnOp`, `hermCreOp_hermAnnOp_eq_numOp`, `constant_ccr_interior`,
+`constant_ccr_full`, `trace_constant_ccr_eq_zero`, `constant_ccr_horizon_invariant`,
+`constant_ccr_ceiling_mehler_suppressed`). Three corollaries in
+`BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` (`krawtchoukNumMat_eq_hermCre_hermAnn`,
+`uSirk_constant_ccr_U4_stopping`, `uSirk_constant_ccr_c6_bound`) specialize `U4` stopping to
+`1 < (Δ_cert - E_tail) M` and dyadic `C6` solver remainders to `≤ 1 / 6`. Ceiling boundary `k = M`,
+physical omitted-space norms, `C3b–C3d`, and continuum OS identification remain open targets.
 
 **Status (2026-11-27): U-SIRK finite-horizon convergence, `U2`–`U4`/`C6` bridge theorems, and $M \leftrightarrow a$ continuum-ascent blueprint.**
 `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` lands the rational, Crouzeix-free `U-SIRK`
@@ -1993,9 +2026,10 @@ scales with uniform test seminorm control. Finitely many good numerical comparis
 not that theorem. Over $\mathbb{Q}$, the solver-plus-deformed-CCR half of this Cauchy step is now
 **proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean):
 along $M_q = 4^{q+2}$ and $m_q = \lfloor\log_2 M_q\rfloor + 3 = 2q + 7$ (`uSirk_dyadic_order_eq`),
-`uSirk_dyadic_error_sum_bound` and `uSirk_c6_telescoping_bound` prove the uniform remainder bound
-$\le (1 + C_{\mathrm{hor}})/6$, while `uSirk_fullSpace_block_bound` supplies the rational block
-decomposition. The Bałaban estimates still control unresolved scales (`C3b–C3d`), while U-SIRK
+`uSirk_dyadic_error_sum_bound`, `uSirk_c6_telescoping_bound`, and `uSirk_constant_ccr_c6_bound`
+prove the uniform remainder bound $\le (1 + C_{\mathrm{hor}})/6$ ($\le 1/6$ under the constant-in-$M$
+interior CCR of [ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean)), while
+`uSirk_fullSpace_block_bound` supplies the rational block decomposition. The Bałaban estimates still control unresolved scales (`C3b–C3d`), while U-SIRK
 certifies finite heads and supplies the summable solver-side remainder.
 
 Do not demand finite-rank convergence in full operator norm to a unitary on an infinite

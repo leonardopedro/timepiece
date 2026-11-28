@@ -105,6 +105,67 @@ explicitly by $`2d/M` (`deformed_ccr_defect_bound`).
 #check @BookProof.Ultrafinitism.ChapterDeformedCCR.annOp_norm_sq_le
 ```
 
+# Gegenbauer–Hermite Limit (López–Temme) and Constant-in-M Interior CCR
+
+Replacing the finite Boolean-hypercube Krawtchouk algebra on `BitCube M` by the
+continuous-sphere Gegenbauer → Hermite asymptotics of López and Temme (1999,
+`../papers/lopez99.md`, eqs. (1.1)–(1.4) and (3.2)–(3.11)) eliminates the bulk
+$`-(2/M)\hat{N}` CCR deformation on every interior mode $`k < M`.
+
+In `BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` (purely constructive over
+$`\mathbb{Q}`, zero `Real.sqrt`), rescaled Gegenbauer polynomials
+$`G_n^{(\gamma)}(x) = n!\,\gamma^{-n/2} C_n^{(\gamma)}(x/\sqrt{\gamma})`
+(`gegenbauerRescaledQ`) satisfy the polynomial bridge
+$`s^n G_n^{(s^2)}(x) = n!\, C_n^{(s^2)}(x/s)` (`gegenbauerRescaledQ_eq_factorial_mul`)
+and converge at explicit rational rate
+$`|G_n^{(\gamma)}(x) - H_n(x)| \le E_n(1 + |x|)^n/\gamma`
+(`lopez_temme_gegenbauer_to_hermite_rate`), while the López–Temme expansion
+coefficients `lopezCoeff` obey the recurrence bounds
+$`c_k(x,\gamma) = O(\gamma^{\lfloor k/3\rfloor})` (`lopezCoeff_degree_bound`) and
+$`c_k(0,\gamma) = O(\gamma^{\lfloor k/4\rfloor})` (`lopezCoeff_degree_bound_zero`).
+
+Likewise, normalized hyperspherical even moments `gegenbauerMoment λ (2k)` and
+Jacobi ladder weights `gegenbauerLadderSq λ n` converge to their Gaussian/Hermite
+targets at explicit rates $`O(k(k+1)/\lambda)` and $`O((n+1)^2/\lambda)`
+independently of any degree cutoff $`M`.
+
+Passing directly to the $`n!`-weighted Hermite inner product `gaussDot` on
+`Fin (M + 1) → ℚ` defines constant-step ladder operators `hermCreOp M` ($`a_M^\dagger`)
+and `hermAnnOp M` ($`a_M`) with exact rational adjointness, exact number identity
+$`a_M^\dagger a_M = \hat{N}` on all $`0 \le k \le M` (`hermCreOp_hermAnnOp_eq_numOp`),
+and an *exact constant-in-$`M` interior CCR*:
+
+$$`[a_M, a_M^\dagger] v_k = v_k \quad (0 \le k < M),
+   \qquad [a_M, a_M^\dagger] = I - (M + 1)\,\Pi_M.`
+
+Because $`[a_M, a_M^\dagger]` equals $`1` on every interior grade $`k < M` and
+$`-M` on the sole top boundary projector $`\Pi_M = |M\rangle\langle M|`, the global
+trace vanishes identically (`trace_constant_ccr_eq_zero`), interior commutators are
+strictly invariant under horizon enlargement `embedHorizon` (`constant_ccr_horizon_invariant`),
+both ladder operators remain bounded by $`M`, and the ceiling projector $`\Pi_M` is
+Mehler-damped by $`(1 - \beta)^M \le (1 + M\beta)^{-1}`
+(`constant_ccr_ceiling_mehler_suppressed`). Meanwhile, `ChapterKrawtchoukTail` and
+`ChapterDeformedCCR` remain intact whenever a discrete binary hypercube `BitCube M`
+is needed (Walsh parity and P-versus-NP obstructions).
+
+```
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerQ_two
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerRescaledQ_eq_factorial_mul
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.lopez_temme_gegenbauer_to_hermite_rate
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.lopezCoeff_four
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.lopezCoeff_degree_bound
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.lopezCoeff_degree_bound_zero
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerMoment_convergence_bound
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerLadderSq_convergence_bound
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gaussDot_hermCreOp_eq_hermAnnOp
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.hermCreOp_hermAnnOp_eq_numOp
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_interior
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_full
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.trace_constant_ccr_eq_zero
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_horizon_invariant
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_ceiling_mehler_suppressed
+```
+
 # Resource-Accounting Tensor Product and No Hilbert's Hotel
 
 In $`\mathrm{U\text{-}SMK}`, every system carries an explicit tail coordinate budget
@@ -270,6 +331,11 @@ and *free of Crouzeix hypotheses*:
    `uSirk_finite_M_certifies_U4_gap` give non-growth and finite-horizon stopping rules,
    `uSirk_U4_schur_head_tail_margin` proves pure-$`\mathbb{Q}` Schur coercivity, and
    `uSirk_c6_telescoping_bound` bounds the dyadic `C6` solver remainder uniformly by $`C / 6`.
+   Under the constant-in-$`M` Hermite CCR (`ChapterGegenbauerCCR`), `krawtchoukNumMat M`
+   equals `a_M† a_M` identically (`krawtchoukNumMat_eq_hermCre_hermAnn`), while
+   $`C_{\mathrm{hor}} = 0` tightens stopping and dyadic `C6` to
+   $`1 < (\Delta_{\mathrm{cert}} - E_{\mathrm{tail}}) M` and $`1 / 6`
+   (`uSirk_constant_ccr_U4_stopping`, `uSirk_constant_ccr_c6_bound`).
 
 ```
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uHashimoto_shift_bound
@@ -293,6 +359,9 @@ and *free of Crouzeix hypotheses*:
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uSirk_finite_M_certifies_U4_gap
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uSirk_U4_schur_head_tail_margin
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uSirk_c6_telescoping_bound
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.krawtchoukNumMat_eq_hermCre_hermAnn
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uSirk_constant_ccr_U4_stopping
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uSirk_constant_ccr_c6_bound
 ```
 
 # Polynomial Approximation and the P versus NP Problem
@@ -368,9 +437,13 @@ $`\mathrm{P} = \mathrm{NP}` or $`\mathrm{P} \neq \mathrm{NP}`.
 # Honest Boundary
 
 Everything in `BookProof/Ultrafinitism/` is `sorry`-free and relies only on Lean's
-standard axioms (with `ChapterKrawtchoukTail`, `ChapterUltrafinitistTensor`, the
-executable `decideGram` witnesses, and the rational `U-SIRK` definitions purely
-constructive over `ℚ`). Specifically, `ChapterUltrafinitistSirk` is completely
+standard axioms (with `ChapterKrawtchoukTail`, `ChapterGegenbauerCCR`,
+`ChapterUltrafinitistTensor`, the executable `decideGram` witnesses, and the rational
+`U-SIRK` definitions purely constructive over `ℚ`). Specifically, `ChapterGegenbauerCCR`
+isolates the finite-horizon CCR boundary to the single top-degree projector $`-(M+1)\Pi_M`
+(constant $`[a_M, a_M^\dagger] = I` on all interior grades $`k < M`, avoiding the
+$`-(2/M)\hat{N}` bulk defect for polynomial observables), while
+`ChapterUltrafinitistSirk` is completely
 constructive and Crouzeix-free over `ℚ` for shift-transfer resolvents
 $`(I - \tau X)^{-1}` satisfying $`\tau \|X\| < 1`, while general non-normal complex
 $`\varphi_k`-functions on unbounded operators remain the classical companion layer in
