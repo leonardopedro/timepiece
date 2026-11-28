@@ -115,30 +115,44 @@ run_meta do
     match env.getModuleIdxFor? n with
     | some idx => modNames[idx.toNat]?
     | none => none
-  -- Iterative DFS with a memo, same shape as `axiom_gate.lean`: a `let rec`
-  -- inside `Id.run` trips Lean v4.28's evaluator sorry-guard.
-  let axiomsOf (seed : Name) (memo : Std.HashMap Name (List Name)) : List Name := Id.run do
-    let mut acc : Std.HashSet Name := {}
-    let mut done : Std.HashSet Name := {}
-    let mut work := [seed]
-    while !work.isEmpty do
-      let u := work.head!
-      work := work.tail!
-      if done.contains u then continue
-      done := done.insert u
-      match memo.get? u with
-      | some axu => acc := acc.union (Std.HashSet.ofList axu)
-      | none =>
+  -- Post-order DFS that memoizes the axiom set of *every* constant it visits,
+  -- not only of the gated theorems.  The pre-2026-11-28 walk recomputed a
+  -- declaration's whole cone per declaration, which was linear only because
+  -- the cone was narrow: with the 51 `BookProof.Qym` chapters gated, adjacent
+  -- theorems share almost their entire cone and the run went past 90 minutes
+  -- (killed, no ledger written).  Each constant is expanded once here, so the
+  -- total work is proportional to the size of the import cone.
+  --
+  -- A `let rec` inside `Id.run` trips Lean v4.28's evaluator sorry-guard
+  -- (`axiom_gate.lean` carries the same note), so the stack is explicit:
+  -- `(node, deps, expanded)`, where the `expanded = true` entry is pushed
+  -- under its dependencies and popped only after each of them is memoized.
+  let closeAll (memo0 : Std.HashMap Name (List Name)) (seeds : List Name) :
+      Std.HashMap Name (List Name) := Id.run do
+    let mut memo := memo0
+    let mut stack : List (Name × List Name × Bool) := seeds.map fun s => (s, [], false)
+    while !stack.isEmpty do
+      let (u, deps, expanded) := stack.head!
+      stack := stack.tail!
+      if (memo.get? u).isSome then continue
+      if expanded then
+        let ax := deps.foldl (fun acc d => acc ++ (memo.get? d).getD []) []
+        memo := memo.insert u (ax.eraseDups.mergeSort (fun a b => a.toString < b.toString))
+      else
         match env.find? u with
-        | some (.axiomInfo _) => acc := acc.insert u
+        | some (.axiomInfo _) => memo := memo.insert u [u]
+        | none => memo := memo.insert u []
         | some (.thmInfo t) =>
-            work := t.type.getUsedConstants.toList ++ t.value.getUsedConstants.toList ++ work
+            let ds := t.type.getUsedConstants.toList ++ t.value.getUsedConstants.toList
+            stack := ds.map (fun d => (d, [], false)) ++ (u, ds, true) :: stack
         | some (.defnInfo d) =>
-            work := d.type.getUsedConstants.toList ++ d.value.getUsedConstants.toList ++ work
+            let ds := d.type.getUsedConstants.toList ++ d.value.getUsedConstants.toList
+            stack := ds.map (fun d => (d, [], false)) ++ (u, ds, true) :: stack
         | some (.opaqueInfo o) =>
-            work := o.type.getUsedConstants.toList ++ o.value.getUsedConstants.toList ++ work
-        | _ => pure ()
-    acc.toList.mergeSort (fun a b => a.toString < b.toString)
+            let ds := o.type.getUsedConstants.toList ++ o.value.getUsedConstants.toList
+            stack := ds.map (fun d => (d, [], false)) ++ (u, ds, true) :: stack
+        | _ => memo := memo.insert u []
+    memo
   let gated :=
     (env.constants.toList.filter fun (n, _) =>
         match getMod n with | some m => gateModule m | none => false).filter fun (_, ci) =>
@@ -146,11 +160,10 @@ run_meta do
   let acc0 : Std.HashMap Name (List Name) × List (Name × List Name) := ({}, [])
   let (_, pairs) := gated.foldl
     (fun acc nci =>
-      let memo := acc.1
       let out := acc.2
       let n := nci.1
-      let ax := axiomsOf n memo
-      (memo.insert n ax, out ++ [(n, ax)]))
+      let memo := closeAll acc.1 [n]
+      (memo, out ++ [(n, (memo.get? n).getD [])]))
     acc0
   -- One row per declaration, name first, axioms after a tab.  A clean
   -- declaration gets an empty second field, so the file has one line per
