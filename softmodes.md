@@ -295,7 +295,10 @@ of two such polynomials with budgets $c_p+c_q$, `ladderPolyComp_embedHorizon` in
 embedding once the source is cleared above grade $M_1-(c_p+c_q)$; the intermediate support needed
 by the second factor is supplied by `ladderPoly_support`.  `polyIter_embedHorizon` extends this to
 $d$ iterations: with clearance $M_1-d\,c$ the iterated polynomial intertwines `embedHorizon`,
-embedding one factor at a time and using `ladderPoly_support` for the remaining clearance.
+embedding one factor at a time and using `ladderPoly_support` for the remaining clearance.  At the
+level of the `gaussDot` pairing, `gaussDot_ladderWordApply_flip` lifts the one-step adjoint
+relation: the adjoint of a ladder word is the reversed word with creation and annihilation
+swapped.
 Operators outside the finite ladder-polynomial algebra still need their own support check or the
 Mehler ceiling weight.
 

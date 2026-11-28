@@ -30013,6 +30013,11 @@ ladder-polynomial algebra still need their own support check or the Mehler ceili
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
 `#print axioms` on `ladderWordApply_embedHorizon` gives `[propext, Classical.choice, Quot.sound]`.
 
+The `gaussDot` adjoint also lifts: `ladderWordApply_append` records that word application is a
+left action, and `gaussDot_ladderWordApply_flip` proves that the adjoint of a word is the reversed
+word with each letter flipped (`true` ↔ `false`), from the one-step adjoint relation.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 The polynomial-level counterpart is also proved: `embedHorizon_add` and `embedHorizon_smul` give
 pointwise additivity/homogeneity of the zero-padded embedding, and
 `ladderPolyApply_embedHorizon_aux` shows a finite `ℚ`-linear combination of ladder words with

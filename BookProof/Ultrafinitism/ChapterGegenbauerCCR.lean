@@ -1737,4 +1737,53 @@ theorem polyIter_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
       rw [hpemb]
       exact ih (v := ladderPolyApply M₁ p v) hclear_d hpsupp
 
+/-! ## Adjoints of ladder words
+
+The one-step adjoint relation `gaussDot_hermCreOp_eq_hermAnnOp` lifts to arbitrary words: the
+adjoint of a word is the reversed word with creation and annihilation swapped.  This is the
+finite-horizon `ℚ` analogue of the adjoint of a product of operators. -/
+
+/-- Annihilation is the `gaussDot` adjoint of creation, by symmetry of `gaussDot`. -/
+lemma gaussDot_hermAnnOp_eq_hermCreOp (M : ℕ) (u v : Fin (M + 1) → ℚ) :
+    gaussDot (hermAnnOp M u) v = gaussDot u (hermCreOp M v) := by
+  rw [gaussDot_symm u (hermCreOp M v)]
+  rw [gaussDot_hermCreOp_eq_hermAnnOp]
+  rw [gaussDot_symm (hermAnnOp M u) v]
+
+/-- Word application is a left action: applying `w₁` then `w₂` is applying `w₁ ++ w₂`. -/
+lemma ladderWordApply_append (M : ℕ) (w₁ w₂ : List Bool) (v : Fin (M + 1) → ℚ) :
+    ladderWordApply M (w₁ ++ w₂) v = ladderWordApply M w₂ (ladderWordApply M w₁ v) := by
+  induction w₁ generalizing v with
+  | nil => rfl
+  | cons b w ih =>
+      cases b with
+      | false => exact ih (hermAnnOp M v)
+      | true => exact ih (hermCreOp M v)
+
+/-- A ladder word's `gaussDot` adjoint is the reversed word with each letter flipped:
+    `true` (creation) ↔ `false` (annihilation). -/
+lemma gaussDot_ladderWordApply_flip (M : ℕ) (w : List Bool) (u v : Fin (M + 1) → ℚ) :
+    gaussDot (ladderWordApply M w u) v =
+      gaussDot u (ladderWordApply M (w.reverse.map Bool.not) v) := by
+  induction w generalizing u v with
+  | nil => simp [ladderWordApply]
+  | cons b w ih =>
+      cases b with
+      | false =>
+          simp only [List.reverse_cons, List.map_append, List.map_cons, List.map_nil,
+            Bool.not_false]
+          change gaussDot (ladderWordApply M w (hermAnnOp M u)) v = _
+          rw [ladderWordApply_append]
+          rw [ih (hermAnnOp M u) v]
+          rw [gaussDot_hermAnnOp_eq_hermCreOp]
+          rfl
+      | true =>
+          simp only [List.reverse_cons, List.map_append, List.map_cons, List.map_nil,
+            Bool.not_true]
+          change gaussDot (ladderWordApply M w (hermCreOp M u)) v = _
+          rw [ladderWordApply_append]
+          rw [ih (hermCreOp M u) v]
+          rw [gaussDot_hermCreOp_eq_hermAnnOp]
+          rfl
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR
