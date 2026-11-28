@@ -100,6 +100,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsHermite
       BookProof.Qym.ChapterYangMillsHermiteAnalytic
       BookProof.Qym.ChapterYangMillsHermiteSpectrum
+      BookProof.Qym.ChapterYangMillsIdxDBound
       BookProof.Qym.ChapterYangMillsMagneticPacket
       BookProof.Qym.ChapterYangMillsMehlerBridge
       BookProof.Qym.ChapterYangMillsMehlerLp

@@ -72,6 +72,7 @@ import BookProof.Qym.ChapterYangMillsGhostSector
 import BookProof.Qym.ChapterYangMillsHermite
 import BookProof.Qym.ChapterYangMillsHermiteAnalytic
 import BookProof.Qym.ChapterYangMillsHermiteSpectrum
+import BookProof.Qym.ChapterYangMillsIdxDBound
 import BookProof.Qym.ChapterYangMillsMagneticPacket
 import BookProof.Qym.ChapterYangMillsMehlerBridge
 import BookProof.Qym.ChapterYangMillsMehlerLp
