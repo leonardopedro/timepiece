@@ -88,6 +88,8 @@ import BookProof.Qym.ChapterYangMillsPolyGraphNorm
 import BookProof.Qym.ChapterYangMillsPolyLpNorm
 import BookProof.Qym.ChapterYangMillsPolySelfAdjoint
 import BookProof.Qym.ChapterYangMillsPolyTail
+import BookProof.Qym.ChapterYangMillsQuarticCoeff
+import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qym.ChapterYangMillsResolventBudget
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3

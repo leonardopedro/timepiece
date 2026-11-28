@@ -125,6 +125,14 @@ jobs:
       # builds only the seven chapters axiom_gate imports.  The script builds
       # its own CONE, which mirrors axiom_ledger.lean's imports; everything the
       # step above already compiled is a no-op rebuild here.
+      #
+      # Cold-run cost, measured locally 2026-11-28 on the 59-chapter cone with
+      # mathlib oleans in place and `.lake/build` emptied: 821 s wall (291
+      # modules rebuilt, 4038 s of module compile time, 8316 jobs) on 12 cores.
+      # That extrapolates to roughly 25-35 min of build on a 4-vCPU runner, or
+      # 30-45 min for the whole job once elan + `cache get` are added; the
+      # warm-cache re-run of the ledger itself is 27 s.  Well inside the 6 h
+      # default, so no `timeout-minutes` override is needed here.
       - name: per-declaration axiom ledger (fail on foreign axioms or drift)
         shell: bash
         run: bash scripts/axiom-audit
