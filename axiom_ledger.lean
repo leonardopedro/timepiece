@@ -36,6 +36,9 @@ import BookProof.MCMC.PosteriorDistillation
 import BookProof.MCMC.PolicyDistillationReturn
 import BookProof.MCMC.PredictiveErrorFromGap
 import BookProof.MCMC.ApproximateKernelError
+-- Yang-Mills magnetic packet (the `BookProof.lean` chapter on the packet's
+-- reality and the wall diagonals):
+import BookProof.Qym.ChapterYangMillsMagneticPacket
 
 open Lean
 

@@ -64,7 +64,9 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.MCMC.GaussianProductGap BookProof.MCMC.IntraBasinSWA
       BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
       BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
-      BookProof.MCMC.ApproximateKernelError)
+      BookProof.MCMC.ApproximateKernelError
+      # Yang-Mills magnetic packet; also imported by `axiom_ledger.lean`.
+      BookProof.Qym.ChapterYangMillsMagneticPacket)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then
