@@ -215,4 +215,41 @@ theorem pathMeasure_marginal_two {N : ℕ} (ρ : Fin (N + 2) → ℝ)
   rw [pathMeasure_marginal (hρ := hρ)]
   rw [pathMeasure_marginal (hρ := fun i => hρ i.castSucc)]
 
+/-- Dropping the last `d` time slices of a path: recursion on `d`, using `dropLast` at the
+    appropriate index at each step. -/
+def dropLastIter {N : ℕ} : (d : ℕ) → (Fin (N + d + 1) → ℝ) → (Fin (N + 1) → ℝ)
+  | 0, z => z
+  | d + 1, z => dropLastIter (N := N) d (dropLast (N := N + d) z)
+
+/-- The iterated drop is measurable, by induction on the number of dropped slices. -/
+lemma measurable_dropLastIter {N : ℕ} (d : ℕ) : Measurable (dropLastIter (N := N) d) := by
+  induction d with
+  | zero =>
+      simpa [dropLastIter] using
+        (measurable_id : Measurable (fun z : Fin (N + 1) → ℝ => z))
+  | succ d ih =>
+      change Measurable (fun z => dropLastIter (N := N) d (dropLast (N := N + d) z))
+      exact ih.comp (measurable_dropLast (N := N + d))
+
+/-- General projectivity: marginalizing away the last `d` time slices removes the last `d`
+    Mehler kernels.  This is the `N`-step version of `pathMeasure_marginal` and
+    `pathMeasure_marginal_two`, obtained by induction with `Measure.map_map`. -/
+theorem pathMeasure_marginal_iter {N d : ℕ} (ρ : Fin (N + d) → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (x : ℝ) :
+    (pathMeasure x ρ).map (dropLastIter (N := N) d) =
+      pathMeasure x (fun j : Fin N => ρ (Fin.castLE (by omega : N ≤ N + d) j)) := by
+  induction d with
+  | zero =>
+      change Measure.map id (pathMeasure x ρ) = _
+      rw [Measure.map_id]
+      congr 1
+  | succ d ih =>
+      change Measure.map (dropLastIter (N := N) d ∘ dropLast (N := N + d)) (pathMeasure x ρ) = _
+      rw [← Measure.map_map (measurable_dropLastIter (N := N) d)
+        (measurable_dropLast (N := N + d))]
+      rw [pathMeasure_marginal (hρ := hρ)]
+      have hρ' : ∀ i : Fin (N + d), (ρ i.castSucc) ^ 2 < 1 := fun i => hρ i.castSucc
+      have hid := ih (ρ := fun i : Fin (N + d) => ρ i.castSucc) hρ'
+      simpa using hid
+
 end BookProof.PathMeasureMarginal

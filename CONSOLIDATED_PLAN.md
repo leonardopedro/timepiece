@@ -29270,6 +29270,12 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
 
+**H3 general projective marginal.** `dropLastIter` drops the last `d` time slices of a path and
+`pathMeasure_marginal_iter` proves that marginalizing the finite-slice `pathMeasure` by it removes
+the last `d` Mehler kernels — the full induction of which `pathMeasure_marginal` (one step) and
+`pathMeasure_marginal_two` (two steps) are instances.  Together with `pathMeasure_eval_zero` this
+pins the initial coordinate for every horizon.
+
 **H3 two-step projective marginal.** `ChapterPathMeasureMarginal.pathMeasure_marginal_two`
 composes `pathMeasure_marginal` with itself: dropping the last two time slices of
 `pathMeasure x ρ` (with `ρ : Fin (N+2) → ℝ`) gives `pathMeasure x` with both final kernels removed
