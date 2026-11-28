@@ -29270,6 +29270,13 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
 
+**H3 zero-step identification.** `ChapterFinitePathMeasure.pathMeasure_zero_eq_dirac` identifies
+the zero-step finite-slice path measure with the Dirac mass on the unique path pinned at `x`:
+`Measure.pi` over the unique index `Fin 1` is the map of the starting Dirac through
+`MeasurableEquiv.piUnique`, and the empty product density is one.  This is the base case of the
+identification between the `pathMeasure` family and the Ionescu–Tulcea history laws; the general
+`N` case remains open.
+
 **H3 two-state insertion comparison.** `ChapterWeightedPathMeasure.normalized_insertion_diff_le`
 bounds the difference between two normalized insertions on two possibly different weighted states
 by `|c₁−c₂| + ε₁/z₁ + ε₂/z₂`, applying `normalized_insertion_error` to each and the triangle

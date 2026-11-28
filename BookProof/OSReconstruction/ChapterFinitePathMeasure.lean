@@ -114,4 +114,33 @@ theorem pathBase_split (x : ℝ) (N : ℕ) :
     dsimp [μ]
     rw [if_neg hj, if_neg hs]
 
+/-- The zero-step path measure is exactly the Dirac mass on the unique path pinned at `x`.
+    This is the base case of the identification between the finite-slice `pathMeasure` family and
+    the Ionescu–Tulcea history laws: `Measure.pi` over the unique index `Fin 1` is the map of the
+    starting Dirac through `MeasurableEquiv.piUnique`, and the empty product density is one. -/
+theorem pathMeasure_zero_eq_dirac (x : ℝ) :
+    pathMeasure x (fun i : Fin 0 => i.elim0) = Measure.dirac (fun _ : Fin 1 => x) := by
+  have hfun : (fun i : Fin 1 => if i = 0 then Measure.dirac x else volume) =
+      (fun _ : Fin 1 => Measure.dirac x) := by
+    funext i
+    fin_cases i
+    simp
+  have hmp := measurePreserving_piUnique (X := fun _ : Fin 1 => ℝ)
+    (μ := fun _ : Fin 1 => Measure.dirac x)
+  have hmap := hmp.symm.map_eq
+  have hbase : Measure.pi (fun i : Fin 1 => if i = 0 then Measure.dirac x else volume) =
+      Measure.dirac (fun _ : Fin 1 => x) := by
+    rw [hfun]
+    rw [← hmap]
+    rw [Measure.map_dirac (MeasurableEquiv.piUnique (fun _ : Fin 1 => ℝ)).symm.measurable]
+    congr 1
+  ext s hs
+  dsimp [pathMeasure, pathBase]
+  rw [hbase]
+  rw [show pathDensity (fun i : Fin 0 => i.elim0) =
+      (1 : (Fin (0 + 1) → ℝ) → ENNReal) by
+    funext z
+    simp [pathDensity]]
+  rw [withDensity_one]
+
 end BookProof.FinitePathMeasure
