@@ -29029,8 +29029,10 @@ starting point, using normalization in the second argument, to get
 `∫ exp(−x²)k(x,y) dx = exp(−y²)`.  At finite mode level, `mehlerProductKernel` is the coordinate
 product of one-dimensional kernels, `mehlerProductKernel_detailedBalance` multiplies the
 one-coordinate identity over `Fin d`, and `prod_gaussWeight_eq_exp_sum` gives
-`∏ exp(−x_i²) = exp(−Σ x_i²)`.  The `L²(γ)` operator symmetry, product Markov normalization and
-field normalization remain open.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+`∏ exp(−x_i²) = exp(−Σ x_i²)`.  `mehlerProductKernel_integral` (Fubini over `Fin d`) and
+`mehlerProductKernel_stationary` (detailed balance plus that normalization) close the finite-mode
+Markov/stationarity half.  The `L²(γ)` operator symmetry and field normalization remain open.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
 
 ## 2026-11-27f — the estimate's momentum half, the per-monomial reduction, and the block certificate's inputs
 

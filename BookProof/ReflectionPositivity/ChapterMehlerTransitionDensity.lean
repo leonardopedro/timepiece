@@ -231,4 +231,34 @@ theorem prod_gaussWeight_eq_exp_sum {d : ℕ} (x : Fin d → ℝ) :
   congr 1
   rw [Finset.sum_neg_distrib]
 
+/-- The finite-mode product kernel is Markov: it integrates to one over all final coordinates.
+    This is Fubini over `Fin d` (`integral_fintype_prod_volume_eq_prod`) plus the one-coordinate
+    normalization, with no integrability hypothesis left to discharge. -/
+theorem mehlerProductKernel_integral {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (x : Fin d → ℝ) :
+    (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y) = 1 := by
+  dsimp [mehlerProductKernel]
+  rw [MeasureTheory.integral_fintype_prod_volume_eq_prod]
+  have hpoint : ∀ i : Fin d, (∫ y : ℝ, mehlerKernel (ρ i) (x i) y) = 1 :=
+    fun i => mehlerKernel_integral (hρ i) (x i)
+  simp_rw [hpoint]
+  simp
+
+/-- Stationarity of the finite-mode product kernel: integrating the product stationary density
+    times the kernel over the starting configuration gives the density at `y`.  This is the
+    product-level analogue of `mehlerKernel_stationary`, from detailed balance plus the product
+    Markov normalization. -/
+theorem mehlerProductKernel_stationary {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (y : Fin d → ℝ) :
+    (∫ x : Fin d → ℝ, (∏ i : Fin d, Real.exp (-(x i ^ 2))) * mehlerProductKernel ρ x y) =
+      (∏ i : Fin d, Real.exp (-(y i ^ 2))) := by
+  have hpoint : ∀ x : Fin d → ℝ,
+      (∏ i : Fin d, Real.exp (-(x i ^ 2))) * mehlerProductKernel ρ x y =
+        (∏ i : Fin d, Real.exp (-(y i ^ 2))) * mehlerProductKernel ρ y x :=
+    fun x => mehlerProductKernel_detailedBalance ρ hρ x y
+  simp_rw [hpoint]
+  rw [MeasureTheory.integral_const_mul]
+  rw [mehlerProductKernel_integral ρ hρ y]
+  ring
+
 end BookProof.MehlerTransitionDensity

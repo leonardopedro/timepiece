@@ -887,9 +887,10 @@ Gaussian reversibility input in the convention of that kernel:
 the symmetric reduced exponent `−(x² + y² − 2ρxy)/(1−ρ²)`; `mehlerKernel_stationary` integrates it
 over the starting point to get `∫ exp(−x²)k(x,y) dx = exp(−y²)`.  The product-level half is also in place:
 `mehlerProductKernel_detailedBalance` multiplies the one-coordinate identity over `Fin d`, and
-`prod_gaussWeight_eq_exp_sum` writes the product stationary density as `exp(−Σx_i²)`.  The
-`L²(γ)` operator symmetry, the product kernel's Markov normalization on `Fin d → ℝ`, and the
-physical field normalization remain open.
+`prod_gaussWeight_eq_exp_sum` writes the product stationary density as `exp(−Σx_i²)`;
+`mehlerProductKernel_integral` and `mehlerProductKernel_stationary` then give Markov
+normalization and stationarity on `Fin d → ℝ` by Fubini over the finite index type.  The `L²(γ)`
+operator symmetry and the physical field normalization remain open.
 
 **Status (2026-11-27): H2 exact time-slicing at midpoint and endpoint ordering.**
 `BookProof/ChapterSymmetricTimeStepOrdering.lean` now carries the finite `N` version of
