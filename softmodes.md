@@ -272,7 +272,9 @@ grade $k = M$ without explicit support clearance (`v (Fin.last M) = 0`) or Mehle
 no coefficient or ceiling wrap, and `hermCreOp_iterate_clearance` turns an empty source grade into
 an empty target grade — the operator-level form of $L_{\mathrm{occ}}+\deg(H)\le M$ for creation
 words (the nonlinear/iterated case still needs the Mehler ceiling weight or its own clearance
-check).
+check).  On the annihilation side, `hermAnnOp_iterate_apply` reads grade $k+d$ with the exact
+rising-factorial coefficient and `hermAnnOp_ceiling_zero` shows annihilation at grade $M$ is
+identically zero — so **creations are the only ceiling-leak channel** for ladder words.
 
 ## Three-profile execution record · 2026-11-26
 

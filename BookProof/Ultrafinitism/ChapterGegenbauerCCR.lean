@@ -1159,4 +1159,29 @@ theorem hermCreOp_iterate_clearance {M d : ℕ} (hd : d ≤ M) (v : Fin (M + 1) 
     ((hermCreOp M)^[d]) v k = 0 := by
   rw [hermCreOp_iterate_apply hd v k hdk, hv]
 
+/-- The annihilation side: `d` applications of `a_M` read grade `k + d` with the exact
+    rising-factorial coefficient `∏_{i<d} (k + i + 1)`.  Annihilation therefore never *raises*
+    a grade, and in particular cannot leak amplitude into the ceiling. -/
+theorem hermAnnOp_iterate_apply {M d k : ℕ} (hkd : k + d ≤ M) (v : Fin (M + 1) → ℚ) :
+    ((hermAnnOp M)^[d]) v ⟨k, by omega⟩ =
+      (∏ i ∈ Finset.range d, ((k + i + 1 : ℕ) : ℚ)) * v ⟨k + d, by omega⟩ := by
+  induction d generalizing k v with
+  | zero => simp
+  | succ d ih =>
+      rw [Function.iterate_succ_apply]
+      rw [ih (by omega : k + d ≤ M)]
+      have hk1dlt : k + d < M := by omega
+      simp only [hermAnnOp, dif_pos hk1dlt]
+      rw [Finset.prod_range_succ]
+      push_cast
+      ring_nf
+
+/-- Annihilation at the ceiling grade is identically zero, so no annihilation word can put
+    amplitude at `k = M`; the only ceiling leak is through creations, covered above by
+    `hermCreOp_iterate_clearance` and by the Mehler weight. -/
+theorem hermAnnOp_ceiling_zero (M : ℕ) (v : Fin (M + 1) → ℚ) :
+    hermAnnOp M v (Fin.last M) = 0 := by
+  rw [hermAnnOp]
+  simp
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

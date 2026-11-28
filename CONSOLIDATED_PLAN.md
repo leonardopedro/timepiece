@@ -29241,6 +29241,11 @@ condition `L_occ + deg(H) ≤ M` for creation words, complementary to the Mehler
 `constant_ccr_ceiling_mehler_suppressed`.  The nonlinear/iterated operator case still needs its own
 clearance check or the ceiling weight; the Wintner–Wielandt boundary is not abolished.
 
+The annihilation complement is also proved: `hermAnnOp_iterate_apply` gives the exact
+rising-factorial coefficient for `d` annihilations from grade `k`, and `hermAnnOp_ceiling_zero`
+shows annihilation at grade `M` vanishes.  Hence creations are the only ceiling-leak channel for
+ladder words.
+
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
-full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms on the two new
-theorems: `[propext, Quot.sound]` (no choice — pure `ℚ` arithmetic).
+full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
+`[propext, Classical.choice, Quot.sound]`.
