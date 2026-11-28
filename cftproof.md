@@ -931,7 +931,9 @@ over the starting point to get `∫ exp(−x²)k(x,y) dx = exp(−y²)`.  The pr
 `prod_gaussWeight_eq_exp_sum` writes the product stationary density as `exp(−Σx_i²)`;
 `mehlerProductKernel_integral` and `mehlerProductKernel_stationary` then give Markov
 normalization and stationarity on `Fin d → ℝ` by Fubini over the finite index type.
-`mehlerOp_inner_symm` lifts the pointwise balance to the `L²(γ)` pairing
+`mehlerOp_nonneg_of_nonneg` and `mehlerOp_weighted_inner_nonneg` give the Markov/order half of
+the same operator convention, and `mehlerProductKernel_pos` lifts kernel positivity to the finite
+mode product.  `mehlerOp_inner_symm` lifts the pointwise balance to the `L²(γ)` pairing
 `∫ γ·(Tf)·g = ∫ γ·f·(Tg)`, by Fubini plus detailed balance, **conditionally** on integrability of
 the joint product integrand; an unconditional statement for all `L²(γ)` classes needs the
 boundedness of `T` on that space.  The physical field normalization remains open.

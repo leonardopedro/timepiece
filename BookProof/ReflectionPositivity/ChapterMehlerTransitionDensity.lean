@@ -311,4 +311,28 @@ theorem mehlerOp_inner_symm (ρ : ℝ) (hρ : ρ ^ 2 < 1) (f g : ℝ → ℝ)
           funext x
           ring
 
+/-- Markov positivity: the Mehler operator sends a pointwise nonnegative observable to a
+    pointwise nonnegative function.  This is the order-theoretic half of the `L²(γ)` convention,
+    complementary to `mehlerOp_inner_symm`. -/
+theorem mehlerOp_nonneg_of_nonneg (ρ : ℝ) (hρ : ρ ^ 2 < 1) (f : ℝ → ℝ)
+    (hf : ∀ y, 0 ≤ f y) (x : ℝ) :
+    0 ≤ ∫ y : ℝ, mehlerKernel ρ x y * f y := by
+  exact MeasureTheory.integral_nonneg (fun y =>
+    mul_nonneg (le_of_lt (mehlerKernel_pos hρ x y)) (hf y))
+
+/-- The weighted pairing of two nonnegative observables through the Mehler operator is
+    nonnegative, with no integrability hypothesis (the Bochner integral of a nonnegative
+    function is nonnegative by convention). -/
+theorem mehlerOp_weighted_inner_nonneg (ρ : ℝ) (hρ : ρ ^ 2 < 1) (f g : ℝ → ℝ)
+    (hf : ∀ y, 0 ≤ f y) (hg : ∀ x, 0 ≤ g x) :
+    0 ≤ ∫ x : ℝ, Real.exp (-(x ^ 2)) * (∫ y : ℝ, mehlerKernel ρ x y * f y) * g x := by
+  exact MeasureTheory.integral_nonneg (fun x =>
+    mul_nonneg (mul_nonneg (Real.exp_nonneg _) (mehlerOp_nonneg_of_nonneg ρ hρ f hf x)) (hg x))
+
+/-- The finite-mode product kernel is strictly positive at every pair of configurations. -/
+theorem mehlerProductKernel_pos {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (x y : Fin d → ℝ) : 0 < mehlerProductKernel ρ x y := by
+  dsimp [mehlerProductKernel]
+  exact Finset.prod_pos (fun i hi => mehlerKernel_pos (hρ i) (x i) (y i))
+
 end BookProof.MehlerTransitionDensity

@@ -29026,7 +29026,11 @@ or positivity hypothesis is used.  Axioms: `[propext, Classical.choice, Quot.sou
 `mehlerKernel_detailedBalance`: `exp(−x²)·k(x,y) = exp(−y²)·k(y,x)` for `ρ² < 1`, from the
 symmetric exponent `−(x² + y² − 2ρxy)/(1−ρ²)`; `mehlerKernel_stationary` integrates over the
 starting point, using normalization in the second argument, to get
-`∫ exp(−x²)k(x,y) dx = exp(−y²)`.  `mehlerOp_inner_symm` lifts this to the weighted pairing
+`∫ exp(−x²)k(x,y) dx = exp(−y²)`.  The Markov/order half is also in place:
+`mehlerOp_nonneg_of_nonneg` (the operator preserves pointwise nonnegative observables),
+`mehlerOp_weighted_inner_nonneg` (the weighted pairing of two nonnegative observables is
+nonnegative), and `mehlerProductKernel_pos` (strict positivity of the finite-mode product
+kernel).  `mehlerOp_inner_symm` lifts this to the weighted pairing
 `∫ γ·(Tf)·g = ∫ γ·f·(Tg)` by Fubini plus detailed balance, conditional on integrability of the
 joint product; unconditional `L²(γ)` symmetry still needs boundedness of `T`.  At finite mode level, `mehlerProductKernel` is the coordinate
 product of one-dimensional kernels, `mehlerProductKernel_detailedBalance` multiplies the
