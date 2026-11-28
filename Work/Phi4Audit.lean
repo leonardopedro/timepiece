@@ -332,3 +332,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.packetKinetic_diagonal_re_nonneg
 #audit_axioms BookProof.Phi4.packetBlockPSD_of_kineticGramPSD
 #audit_axioms BookProof.Phi4.packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic
+#audit_axioms BookProof.Phi4.IsRealValued.lineDeriv
+#audit_axioms BookProof.Phi4.memLp_re_schwartz
+#audit_axioms BookProof.Phi4.integral_mul_eq_ofReal_integral_re
+#audit_axioms BookProof.Phi4.inner_toLp
+#audit_axioms BookProof.Phi4.kineticGramPSD_of_real
