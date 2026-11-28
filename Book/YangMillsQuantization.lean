@@ -164,9 +164,26 @@ obstruction to QYM requires an actual nonzero coefficient and control of
 cancellation in the full magnetic square. An upper band estimate cannot
 establish that lower bound.
 
+The bridge and the enumeration above are theorems, and so is the quartic
+coefficient this obstruction needs.
+`YangMillsQuartic.coeff_magPoly_sq_one` computes the coefficient of
+$`x_{A(0,b)}^2x_{A(2,c)}^2` in the square $`(B_{1a})^2` of one magnetic
+component as $`(f_{abc}-f_{acb})^2`, and `exists_quartic_coeff` turns
+nonsymmetry of the structure constants in the last two colour slots into a
+nonzero quartic coefficient. The symmetric case gives $`0`, so this is a
+hypothesis on $`f_{abc}` and not a consequence of $`f_{abc}\neq 0` alone; for
+totally antisymmetric constants the coefficient is $`4f^2`. What is still open
+is not algebra: a matrix element of $`(\mathrm{magPoly})^2` sums every quartic
+monomial against its Hermite weight
+(`HermiteMvEntries.entry_four_pow`, `entry_two_two`), so the diagonal coefficient
+must be shown to survive cancellation from the cross terms before the model
+column can be identified with a column of `ymHermCol`.
+
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
 #check @BookProof.FockWeightedGateSharpness.not_wCommBound_quartic
+#check @BookProof.YangMillsQuartic.coeff_magPoly_sq_one
+#check @BookProof.YangMillsQuartic.exists_quartic_coeff
 #check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
 #check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa
 ```

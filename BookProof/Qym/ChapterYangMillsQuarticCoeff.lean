@@ -136,7 +136,7 @@ theorem eq_mono_iff {j k : Fin 3} (hjk : j ≠ k) {b₀ c₀ b c b' c' : Fin 8} 
       = twoTwoAt j k b₀ c₀)
     ↔ (b = b₀ ∧ c = c₀ ∧ b' = b₀ ∧ c' = c₀) := by
   have hkj : ¬(k = j) := fun h => hjk h.symm
-  show (Finsupp.single (idxA j b) 1 + Finsupp.single (idxA k c) 1
+  change (Finsupp.single (idxA j b) 1 + Finsupp.single (idxA k c) 1
         + (Finsupp.single (idxA j b') 1 + Finsupp.single (idxA k c') 1)
       = Finsupp.single (idxA j b₀) 1 + Finsupp.single (idxA k c₀) 1
         + (Finsupp.single (idxA j b₀) 1 + Finsupp.single (idxA k c₀) 1))
@@ -159,7 +159,7 @@ theorem eq_cross_iff {b₀ c₀ b c b' c' : Fin 8} :
     ↔ (b = c₀ ∧ c = b₀ ∧ b' = b₀ ∧ c' = c₀) := by
   have h20 : ¬((2 : Fin 3) = 0) := by decide
   have h02 : ¬((0 : Fin 3) = 2) := by decide
-  show (Finsupp.single (idxA 2 b) 1 + Finsupp.single (idxA 0 c) 1
+  change (Finsupp.single (idxA 2 b) 1 + Finsupp.single (idxA 0 c) 1
         + (Finsupp.single (idxA 0 b') 1 + Finsupp.single (idxA 2 c') 1)
       = Finsupp.single (idxA 0 b₀) 1 + Finsupp.single (idxA 2 c₀) 1
         + (Finsupp.single (idxA 0 b₀) 1 + Finsupp.single (idxA 2 c₀) 1))
@@ -268,15 +268,14 @@ theorem coeff_mul_lin_zero (m : Fin 99 →₀ ℕ) {d₁ d₂ : Fin 99} (h₁ : 
     (q : MvPolynomial (Fin 99) ℂ) : coeff m (q * (X d₁ - X d₂)) = 0 := by
   rw [mul_sub, coeff_sub, coeff_mul_X_eq_zero m d₁ q h₁, coeff_mul_X_eq_zero m d₂ q h₂, sub_zero]
 
+theorem coeff_lin_mul_zero (m : Fin 99 →₀ ℕ) {d₁ d₂ : Fin 99} (h₁ : m d₁ = 0)
+    (h₂ : m d₂ = 0) (q : MvPolynomial (Fin 99) ℂ) : coeff m ((X d₁ - X d₂) * q) = 0 := by
+  rw [sub_mul, coeff_sub, coeff_X_mul_eq_zero m d₁ q h₁, coeff_X_mul_eq_zero m d₂ q h₂, sub_zero]
+
 theorem coeff_lin_sq_zero (m : Fin 99 →₀ ℕ) {d₁ d₂ : Fin 99} (h₁ : m d₁ = 0) (h₂ : m d₂ = 0) :
-    coeff m ((X d₁ - X d₂) ^ 2) = 0 := by
-  have hexp : ((X d₁ - X d₂) ^ 2 : MvPolynomial (Fin 99) ℂ)
-      = (X d₁ : MvPolynomial (Fin 99) ℂ) * X d₁ - X d₁ * X d₂ - X d₂ * X d₁
-        + X d₂ * X d₂ := by ring
-  rw [hexp, coeff_add, coeff_sub, coeff_sub, coeff_X_mul_eq_zero m d₁ (X d₁) h₁,
-    coeff_X_mul_eq_zero m d₁ (X d₂) h₁, coeff_X_mul_eq_zero m d₂ (X d₁) h₂,
-    coeff_X_mul_eq_zero m d₂ (X d₂) h₂]
-  ring
+    coeff m ((X d₁ - X d₂) ^ 2 : MvPolynomial (Fin 99) ℂ) = 0 := by
+  rw [pow_two, mul_sub, coeff_sub, coeff_lin_mul_zero m h₁ h₂ (X d₁),
+    coeff_lin_mul_zero m h₁ h₂ (X d₂), sub_zero]
 
 /-- `twoTwo` at swapped colours is the monomial of the `(2,0)` component. -/
 theorem twoTwo_eq_twoTwoAt_swap (b c : Fin 8) : twoTwo b c = twoTwoAt 2 0 c b := by
@@ -316,8 +315,7 @@ theorem coeff_magPoly_sq_one (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin
           + magQuad fabc 2 0 a * magQuad fabc 0 2 a := by
       rw [two_mul, add_mul]
     rw [sub_sq, h2, coeff_add, coeff_sub, coeff_add, coeff_magQuad_sq_20 fabc a b₀ c₀,
-      coeff_magQuad_cross, coeff_magQuad_cross, coeff_magQuad_sq fabc a (j := 0) (k := 2)
-        (by decide) b₀ c₀]
+      coeff_magQuad_cross, twoTwo, coeff_magQuad_sq fabc a (j := 0) (k := 2) (by decide) b₀ c₀]
   rw [hp, add_sq, coeff_add, coeff_add, hAL, coeff_lin_sq_zero (twoTwo b₀ c₀) h₁ h₂, hcross]
   ring
 

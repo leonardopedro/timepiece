@@ -1486,7 +1486,17 @@ import BookProof.Toolbox.ChapterDegreeEnumeration
 -- **The quartic Hermite entry** `⟨ψ_{n+4}, x⁴ ψ_n⟩ = √((n+1)(n+2)(n+3)(n+4))`, with its
 -- quadratic companion, by monic cancellation plus the monomial–Hermite vanishing lemma.
 import BookProof.Toolbox.ChapterHermiteQuarticEntry
+-- The **`d`-dimensional Hermite entries by Fubini**: the product Hermite function and the product
+-- Gaussian weight split `⟨ψ_α · x^m · ψ_β⟩` into one-dimensional factors, so the quartic
+-- `⟨ψ_{β+4eᵢ}, xᵢ⁴ ψ_β⟩` and the mixed `⟨ψ_{β+2e_p+2e_q}, x_p²x_q² ψ_β⟩` are products of the
+-- one-dimensional entries (`entry_four_pow`, `entry_two_two`).
+import BookProof.Toolbox.ChapterHermiteMvEntries
 import BookProof.Toolbox.ChapterFockWeightedGateSharpness
+-- **The quartic coefficient of the magnetic square**: the coefficient of `x_{A(0,b)}² x_{A(2,c)}²`
+-- in the square of the magnetic component `B_{1a}` is `(f_{abc} − f_{acb})²`, hence nonzero
+-- whenever the structure constants are not symmetric in their last two colour slots
+-- (`exists_quartic_coeff`); the symmetric case gives `0`.
+import BookProof.Qym.ChapterYangMillsQuarticCoeff
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa
 -- The **graded band calculus** of the product Hermite basis: the ladder operators are
 -- first-order band operators, a product of two of them is second order, and therefore the

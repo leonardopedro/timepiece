@@ -29224,3 +29224,88 @@ signatures are those of `packetKinetic_diagonal_re_nonneg`,
 `packetBlockPSD_of_kineticGramPSD`, and
 `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`, all still in
 `Work/Phi4Audit`.
+
+## 2026-11-28b — the `d`-dimensional Hermite entries by Fubini, and the quartic coefficient of the
+magnetic square
+
+Supersedes the “coefficient” obligation left open by §2026-11-13k.  Two new modules, both
+`sorry`-free and `axiom`-free (`#print axioms` = `propext, Classical.choice, Quot.sound`), both
+wired into `BookProof.lean`.
+
+### 1. The `d`-dimensional entries are products of one-dimensional ones
+
+`BookProof/Toolbox/ChapterHermiteMvEntries` (ns `BookProof.HermiteMvEntries`).  The product Hermite
+function is a product of one-dimensional ones and so is the Gaussian weight, so Fubini splits the
+entry — no new integral is evaluated:
+
+* `eval_hermiteMv_mul_prod_X_pow` — the integrand of `ψ_α · x^m · ψ_β` is a product over the
+  coordinates of one-dimensional integrands;
+* `integral_hermiteMv_mul_prod_X_pow`, `gaussInt_hermiteMv_mul_prod_X_pow` — **Fubini** at the
+  integral and at the Gaussian-weighted integral;
+* `inner_pgLp_hermiteMv_mul_prod_X_pow` — the same at the `L²` inner product (via
+  `inner_pgLp` + `pgFun_hermiteMv`), so the multilinear form is reached without `starP`;
+* `entry_hermiteMvLp` and the general product form `entry_hermiteMvLp_prod` — the entry is the
+  product of one-dimensional entries, with off-diagonal coordinates contributing the factor `1`;
+* `entry_four_pow` — `⟨ψ_{β+4eᵢ}, xᵢ⁴ ψ_β⟩ = √((βᵢ+1)(βᵢ+2)(βᵢ+3)(βᵢ+4))`;
+* `entry_two_two` — `⟨ψ_{β+2e_p+2e_q}, x_p²x_q² ψ_β⟩ = √((β_p+1)(β_p+2)) √((β_q+1)(β_q+2))` for
+  `p ≠ q`;
+* `prod_X_pow_single`, `gint_zero_pow`, `one_of_zero_pow`, `prod_X_pow_two_two` — the coordinate
+  bookkeeping (`xᵢ⁴` and `x_p²x_q²` as `prod_X_pow`, vanishing/one factors on the untouched
+  coordinates).
+
+### 2. The quartic coefficient of `(B_{1a})²`
+
+`BookProof/Qym/ChapterYangMillsQuarticCoeff` (ns `BookProof.YangMillsQuartic`).  With
+`B_{ia} = ∑_{j,k} ε_{ijk}(L_{jk} + Q_{jk})`, only `Q²` reaches degree four, and at `i = 1` the
+Levi-Civita symbol leaves `B_{1a} = (L_{20} + Q_{20}) - (L_{02} + Q_{02})`.
+
+* index bookkeeping — `idxA_eq_iff`, `idxA_ne_idxD`, and `coeff_X_mul_eq_zero` (`X d` cannot
+  contribute to a monomial that does not contain `d`, which is what kills both the linear terms and
+  the linear–quadratic cross terms, without any `totalDegree` argument);
+* `magQuad`, `magPoly_eq_sum`, `magPoly_one` — the order split, and `magPoly fabc 1 a =
+  (Q20 - Q02) + (L20 - L02)`;
+* `twoTwoAt`, `twoTwo`, `eq_mono_iff`, `eq_cross_iff` — the index matching: a degree-four monomial
+  built from `x_{A(j,b)}` factors determines its colours uniquely, via evaluation of the `Finsupp`
+  at `idxA j b₀` / `idxA k c₀` and `Finset.sum_eq_single`;
+* `coeff_magQuad_sq` (for `j ≠ k`, at `twoTwoAt j k b₀ c₀`, the coefficient is `(f_{abc} c₀ b₀)²`
+  in the swapped slot order), its `(2,0)` instance `coeff_magQuad_sq_20`, and
+  `coeff_magQuad_cross` (the cross term `Q20 · Q02` at `twoTwo b₀ c₀`, one factor each);
+* the linear part — `coeff_mul_X_eq_zero`, `coeff_mul_lin_zero`, `coeff_lin_mul_zero`,
+  `coeff_lin_sq_zero` (`(L20 - L02)²` has no constant and no degree-four monomial at
+  `twoTwo b₀ c₀`, since that monomial misses both `idxD` coordinates);
+* **`coeff_magPoly_sq_one`** — `coeff (twoTwo b₀ c₀) ((magPoly fabc 1 a)²) =
+  (f_{abc b₀ c₀} - f_{abc c₀ b₀})²`, i.e. the coefficient of `x_{A(0,b)}² x_{A(2,c)}²` in
+  `(B_{1a})²`;
+* **`exists_quartic_coeff`** — `∃ m, coeff m ((magPoly fabc 1 a)²) ≠ 0` from
+  `fabc a b₀ c₀ ≠ fabc a c₀ b₀`.
+
+### 3. Correction to the request as phrased
+
+The request was “non-abelian `fabc` ⇒ nonzero quartic coefficient”.  That is **false as stated**:
+the coefficient is exactly the square of the antisymmetric part, so it vanishes identically for
+structure constants symmetric in the last two colour slots.  The proved hypothesis is
+`fabc a b₀ c₀ ≠ fabc a c₀ b₀`; for totally antisymmetric `SU(3)` constants it is `4 f² ≠ 0`
+whenever `f ≠ 0`.  The gap is recorded in the module header and in the gate chapter's honest
+boundary section.
+
+### 4. What is still open — and it is not the coefficient
+
+The second half of the request, “so `not_wCommBound_quartic` applies to `ymHermCol`”, is **not**
+discharged by a coefficient computation.  `not_wCommBound_quartic` is a statement about the
+one-entry model column `quarticCol`; the actual QYM matrix element
+`⟨ψ_{β+2e_p+2e_q}, B² ψ_β⟩` sums every quartic monomial of `(magPoly)²` weighted by its
+`d`-dimensional Hermite entry, so the diagonal coefficient isolated here can be cancelled by the
+cross terms.  Identifying `quarticCol` with a column of `ymHermCol` therefore needs the full sum —
+now expressible, via §1 above (`entry_hermiteMvLp_prod`, `entry_two_two`) and the
+`ymEnum`/`ymW` ↔ `shiftDeg` degree correspondence — and not just one coefficient.  The gate
+`WCommBound (ymW e) (ymHermCol e fabc) B` remains unproved for every `fabc`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsQuarticCoeff` and
+`lake build BookProof.Toolbox.ChapterHermiteMvEntries` green with no warnings from either module;
+`lake build BookProof` green at 9146 jobs; `#print axioms` on `coeff_magPoly_sq_one`,
+`exists_quartic_coeff`, `entry_four_pow`, `entry_two_two` and `entry_hermiteMvLp_prod` gives
+`[propext, Classical.choice, Quot.sound]`.  Book: `Book/YangMillsQuantization.lean` now records
+that the bridge, the enumeration and the quartic coefficient are theorems, with `#check`s for
+`coeff_magPoly_sq_one` and `exists_quartic_coeff`.
