@@ -143,4 +143,64 @@ theorem pathMeasure_zero_eq_dirac (x : ℝ) :
     simp [pathDensity]]
   rw [withDensity_one]
 
+/-- The one-step finite path measure, re-indexed by `MeasurableEquiv.piFinTwo` to the pair of
+    its two coordinates, is exactly the Dirac mass at the starting point times the Mehler kernel
+    density for the final coordinate.  This is the base case of the identification between the
+    finite-slice `pathMeasure` family and the Ionescu–Tulcea history laws. -/
+theorem pathMeasure_one_eq_prod (x : ℝ) (ρ : Fin 1 → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1) :
+    Measure.map (MeasurableEquiv.piFinTwo (fun _ : Fin 2 => ℝ)) (pathMeasure x ρ) =
+      (Measure.dirac x).prod (volume.withDensity
+        (fun y : ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) x y))) := by
+  classical
+  let e := MeasurableEquiv.piFinTwo (fun _ : Fin 2 => ℝ)
+  letI : ∀ i : Fin 2, SigmaFinite (if i = 0 then Measure.dirac x else volume) := by
+    intro i
+    by_cases hi : i = 0 <;> simp [hi] <;> infer_instance
+  have hmp := measurePreserving_piFinTwo (α := fun _ : Fin 2 => ℝ)
+    (μ := fun i : Fin 2 => if i = 0 then Measure.dirac x else volume)
+  have hbase : Measure.map e (pathBase x 1) = (Measure.dirac x).prod volume := by
+    simpa [pathBase, e] using hmp.map_eq
+  have hdens : ∀ p : ℝ × ℝ,
+      pathDensity ρ (e.symm p) = ENNReal.ofReal (mehlerKernel (ρ 0) p.1 p.2) := by
+    intro p
+    simp [pathDensity, e, MeasurableEquiv.piFinTwo]
+  ext s hs
+  rw [Measure.map_apply e.measurable hs]
+  dsimp [pathMeasure]
+  change ((pathBase x 1).withDensity (pathDensity ρ)) ((fun z => e z) ⁻¹' s) = _
+  rw [withDensity_apply _ (hs.preimage e.measurable)]
+  rw [← lintegral_indicator (hs.preimage e.measurable) (pathDensity ρ)]
+  have hfun : (fun z : Fin 2 → ℝ => ((fun z => e z) ⁻¹' s).indicator (pathDensity ρ) z) =
+      fun z => s.indicator (fun p => pathDensity ρ (e.symm p)) (e z) := by
+    funext z
+    by_cases hz : e z ∈ s
+    · simp [hz]
+    · simp [hz]
+  rw [hfun]
+  have hpd : Measurable (pathDensity ρ) := pathDensity_measurable ρ hρ
+  have hf : Measurable (fun p : ℝ × ℝ => pathDensity ρ (e.symm p)) := hpd.comp e.symm.measurable
+  rw [← lintegral_map (hf.indicator hs) e.measurable]
+  rw [hbase]
+  simp_rw [hdens]
+  have hgen : Measurable (fun p : ℝ × ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) p.1 p.2)) := by
+    simpa [hdens] using hf
+  rw [lintegral_prod _ (hgen.indicator hs).aemeasurable]
+  rw [lintegral_dirac]
+  have hdmeas : Measurable (fun y : ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) x y)) := by
+    have hpair : Measurable (fun y : ℝ => (x, y)) := by fun_prop
+    have hfcomp := hf.comp hpair
+    simpa [Function.comp_def, hdens] using hfcomp
+  rw [prod_withDensity_right hdmeas]
+  rw [withDensity_apply _ hs]
+  rw [← lintegral_indicator hs (fun p : ℝ × ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) x p.2))]
+  have hgen2 : Measurable (fun p : ℝ × ℝ =>
+      ENNReal.ofReal (mehlerKernel (ρ 0) x p.2)) := hdmeas.comp measurable_snd
+  rw [lintegral_prod _ (hgen2.indicator hs).aemeasurable]
+  rw [lintegral_dirac]
+  apply lintegral_congr
+  intro y
+  by_cases hy : (x, y) ∈ s
+  · simp [hy]
+  · simp [hy]
+
 end BookProof.FinitePathMeasure

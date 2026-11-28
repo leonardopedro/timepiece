@@ -29302,6 +29302,13 @@ the last `d` Mehler kernels — the full induction of which `pathMeasure_margina
 `pathMeasure_marginal_two` (two steps) are instances.  Together with `pathMeasure_eval_zero` this
 pins the initial coordinate for every horizon.
 
+**H3 one-step product identification.** `ChapterFinitePathMeasure.pathMeasure_one_eq_prod`
+identifies the one-step finite path measure, re-indexed by `MeasurableEquiv.piFinTwo`, with
+`(dirac x).prod (volume.withDensity (ofReal ∘ mehlerKernel (ρ 0) x))`.  The proof uses
+`measurePreserving_piFinTwo` for the pinned base measure, Fubini with the explicit density, and
+the collapse of the Dirac outer integral.  This is the base case of the identification between
+`pathMeasure` and the Ionescu–Tulcea history laws; the general `N` case remains open.
+
 **H3 two-step projective marginal.** `ChapterPathMeasureMarginal.pathMeasure_marginal_two`
 composes `pathMeasure_marginal` with itself: dropping the last two time slices of
 `pathMeasure x ρ` (with `ρ : Fin (N+2) → ℝ`) gives `pathMeasure x` with both final kernels removed
