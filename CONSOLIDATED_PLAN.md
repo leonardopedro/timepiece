@@ -29270,6 +29270,13 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
 
+**H3 two-state insertion comparison.** `ChapterWeightedPathMeasure.normalized_insertion_diff_le`
+bounds the difference between two normalized insertions on two possibly different weighted states
+by `|c₁−c₂| + ε₁/z₁ + ε₂/z₂`, applying `normalized_insertion_error` to each and the triangle
+inequality through the two targets.  This is the arithmetic for comparing a nested observable
+against its archive counterpart before identifying the theories; no identification or positivity
+hypothesis beyond the two mass lower bounds is used.
+
 **H3 finite-slice start marginal.** `ChapterPathMeasureMarginal.pathMeasure_eval_zero` proves
 that the marginal of every finite-slice `pathMeasure x ρ` at time `0` is `Measure.dirac x`.  The
 proof uses `Measure.pi` a.e. evaluation (the start coordinate is a Dirac factor),

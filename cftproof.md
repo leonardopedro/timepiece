@@ -36,6 +36,9 @@ function, apply the comparison to the product and both one-point insertions on
 the same state before centering; `centered_insertion_error` now carries that step out, bounding
 $\langle(F-c_F)(G-c_G)\rangle_w-(c_{FG}-c_F c_G)$ by
 $(\varepsilon_{FG}+|c_F|\varepsilon_G+|c_G|\varepsilon_F)/z$ with no spectral hypothesis.
+To compare a nested insertion with an archive one, `normalized_insertion_diff_le` bounds their
+difference by $|c_1-c_2|+\varepsilon_1/z_1+\varepsilon_2/z_2$ on two possibly different weighted
+states, with no identification hypothesis beyond each mass lower bound.
 [Finite-weight estimates](BookProof/OSReconstruction/ChapterWeightedPathMeasure.lean)
 
 The product Gaussian reference now satisfies Wick's identity at every order, with

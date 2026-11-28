@@ -193,4 +193,48 @@ theorem centered_insertion_error {α : Type*} [MeasurableSpace α] (μ : Measure
       · simpa [abs_mul] using mul_le_mul_of_nonneg_left h3 (abs_nonneg cF)
     _ = (εFG + |cF| * εG + |cG| * εF) / z := by ring
 
+/-- Comparing two normalized insertions on two possibly different weighted states: their
+    difference is bounded by the separation of the targets plus the two normalized error bars.
+    This is the arithmetic behind `cftproof.md`'s "compare an observable before identifying two
+    theories" — a trace insertion on the nested side and its archive counterpart — with no
+    identification or positivity hypothesis beyond the two mass lower bounds. -/
+theorem normalized_insertion_diff_le
+    {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (μ₁ : Measure α) (w₁ F₁ : α → ℝ) (c₁ ε₁ z₁ : ℝ)
+    (hz₁ : 0 < z₁) (hmass₁ : z₁ ≤ ∫ x, w₁ x ∂μ₁) (hw₁ : Integrable w₁ μ₁)
+    (hF₁ : Integrable (fun x => w₁ x * F₁ x) μ₁)
+    (herr₁ : |∫ x, w₁ x * (F₁ x - c₁) ∂μ₁| ≤ ε₁)
+    (μ₂ : Measure β) (w₂ F₂ : β → ℝ) (c₂ ε₂ z₂ : ℝ)
+    (hz₂ : 0 < z₂) (hmass₂ : z₂ ≤ ∫ x, w₂ x ∂μ₂) (hw₂ : Integrable w₂ μ₂)
+    (hF₂ : Integrable (fun x => w₂ x * F₂ x) μ₂)
+    (herr₂ : |∫ x, w₂ x * (F₂ x - c₂) ∂μ₂| ≤ ε₂) :
+    |(∫ x, w₁ x * F₁ x ∂μ₁) / (∫ x, w₁ x ∂μ₁) -
+        (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)| ≤
+      |c₁ - c₂| + ε₁ / z₁ + ε₂ / z₂ := by
+  have h1 := normalized_insertion_error μ₁ w₁ F₁ c₁ ε₁ z₁ hz₁ hmass₁ hw₁ hF₁ herr₁
+  have h2 := normalized_insertion_error μ₂ w₂ F₂ c₂ ε₂ z₂ hz₂ hmass₂ hw₂ hF₂ herr₂
+  have h2' : |c₂ - (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)| ≤ ε₂ / z₂ := by
+    rw [abs_sub_comm]
+    exact h2
+  calc
+    |(∫ x, w₁ x * F₁ x ∂μ₁) / (∫ x, w₁ x ∂μ₁) -
+        (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)|
+        ≤ |(∫ x, w₁ x * F₁ x ∂μ₁) / (∫ x, w₁ x ∂μ₁) - c₁| +
+          |c₁ - c₂| +
+          |c₂ - (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)| := by
+            calc
+              |(∫ x, w₁ x * F₁ x ∂μ₁) / (∫ x, w₁ x ∂μ₁) -
+                  (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)|
+                  ≤ |(∫ x, w₁ x * F₁ x ∂μ₁) / (∫ x, w₁ x ∂μ₁) - c₁| +
+                    |c₁ - (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)| := abs_sub_le _ _ _
+              _ ≤ |(∫ x, w₁ x * F₁ x ∂μ₁) / (∫ x, w₁ x ∂μ₁) - c₁| +
+                    (|c₁ - c₂| + |c₂ - (∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂)|) := by
+                    have htri2 := abs_sub_le c₁ c₂
+                      ((∫ x, w₂ x * F₂ x ∂μ₂) / (∫ x, w₂ x ∂μ₂))
+                    linarith
+              _ = _ := by ring
+    _ ≤ ε₁ / z₁ + |c₁ - c₂| + ε₂ / z₂ := by
+          exact add_le_add (add_le_add h1 (le_refl _)) h2'
+    _ = |c₁ - c₂| + ε₁ / z₁ + ε₂ / z₂ := by ring
+
 end BookProof.WeightedPathMeasure
