@@ -252,4 +252,63 @@ theorem pathMeasure_marginal_iter {N d : ℕ} (ρ : Fin (N + d) → ℝ)
       have hid := ih (ρ := fun i : Fin (N + d) => ρ i.castSucc) hρ'
       simpa using hid
 
+/-! ## The first two coordinates at arbitrary horizon
+
+Dropping the last `M` slices of a path with `M + 1` transitions leaves the first two coordinates.
+Together with the one-step product identification, this gives the marginal of any finite path
+measure on its first pair of coordinates as the Dirac start times the first Mehler kernel. -/
+
+/-- Repeated last-slice dropping preserves coordinate `0`. -/
+lemma dropLastIter_zero_apply {M : ℕ} (z : Fin (1 + M + 1) → ℝ) :
+    dropLastIter (N := 1) M z 0 = z 0 := by
+  induction M with
+  | zero => rfl
+  | succ M ih =>
+      change dropLastIter (N := 1) M (dropLast (N := 1 + M) z) 0 = z 0
+      rw [ih]
+      rfl
+
+/-- Repeated last-slice dropping preserves coordinate `1`. -/
+lemma dropLastIter_one_apply {M : ℕ} (z : Fin (1 + M + 1) → ℝ) :
+    dropLastIter (N := 1) M z 1 = z 1 := by
+  induction M with
+  | zero => rfl
+  | succ M ih =>
+      change dropLastIter (N := 1) M (dropLast (N := 1 + M) z) 1 = z 1
+      rw [ih]
+      dsimp [dropLast]
+      congr 1
+      apply Fin.ext
+      simp
+
+/-- The first two coordinates of any finite path measure are pinned at the start and have the
+    first Mehler kernel density, independent of the later transitions. -/
+theorem pathMeasure_first_pair {M : ℕ} (x : ℝ) (ρ : Fin (1 + M) → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) :
+    (pathMeasure x ρ).map (fun z : Fin (1 + M + 1) → ℝ => (z 0, z 1)) =
+      (Measure.dirac x).prod (volume.withDensity
+        (fun y : ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) x y))) := by
+  classical
+  let e := MeasurableEquiv.piFinTwo (fun _ : Fin 2 => ℝ)
+  have hcomp : (fun z : Fin (1 + M + 1) → ℝ => (z 0, z 1)) =
+      (fun z => e (dropLastIter (N := 1) M z)) := by
+    funext z
+    ext <;> simp [e, dropLastIter_zero_apply, dropLastIter_one_apply, MeasurableEquiv.piFinTwo]
+  rw [hcomp]
+  change Measure.map (e ∘ dropLastIter (N := 1) M) (pathMeasure x ρ) = _
+  rw [← Measure.map_map e.measurable (measurable_dropLastIter (N := 1) M)]
+  have hm := pathMeasure_marginal_iter (N := 1) (d := M) ρ hρ x
+  rw [hm]
+  have hr : (fun j : Fin 1 => ρ (Fin.castLE (by omega : 1 ≤ 1 + M) j)) =
+      (fun _ : Fin 1 => ρ 0) := by
+    funext j
+    congr 1
+    apply Fin.ext
+    simp
+  rw [hr]
+  have hσ : ∀ i : Fin 1, ((fun _ : Fin 1 => ρ 0) i) ^ 2 < 1 := by
+    intro i
+    exact hρ 0
+  simpa using (pathMeasure_one_eq_prod x (fun _ : Fin 1 => ρ 0) hσ)
+
 end BookProof.PathMeasureMarginal

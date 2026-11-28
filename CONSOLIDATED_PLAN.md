@@ -29302,6 +29302,13 @@ the last `d` Mehler kernels — the full induction of which `pathMeasure_margina
 `pathMeasure_marginal_two` (two steps) are instances.  Together with `pathMeasure_eval_zero` this
 pins the initial coordinate for every horizon.
 
+**H3 first pair at arbitrary horizon.** `ChapterPathMeasureMarginal.pathMeasure_first_pair`
+identifies the first two coordinates of `pathMeasure x ρ` at any horizon `M + 1` with
+`(dirac x).prod (volume.withDensity (ofReal ∘ mehlerKernel (ρ 0) x))`.  The proof drops the last
+`M` slices via `pathMeasure_marginal_iter`, re-indexes with `piFinTwo`, and applies
+`pathMeasure_one_eq_prod`; two small lemmas record that repeated dropping preserves coordinates
+`0` and `1`.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 **H3 one-step product identification.** `ChapterFinitePathMeasure.pathMeasure_one_eq_prod`
 identifies the one-step finite path measure, re-indexed by `MeasurableEquiv.piFinTwo`, with
 `(dirac x).prod (volume.withDensity (ofReal ∘ mehlerKernel (ρ 0) x))`.  The proof uses
