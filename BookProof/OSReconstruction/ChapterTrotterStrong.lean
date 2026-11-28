@@ -18,7 +18,7 @@ the analytic estimate and nothing else.
   Banach-algebra `norm_pow_sub_pow_le` in the strong setting.
 * `trotter_strong_of_contraction` — **Chernoff's product formula**: if `S` is a contraction
   semigroup (`S 0 = 1`, `S (s+t) = S s * S t`, `‖S t‖ ≤ 1`) and `E` is any family with
-  `‖E t‖ ≤ 1` and `‖S s x − E s x‖ ≤ C s² ‖x‖`, then
+  `‖E t‖ ≤ 1` and `‖S s x − E s x‖ ≤ C s² ‖x‖` for `0 ≤ s ≤ T`, then
   `(E (T/N))^N x → S T x` in norm for every `x` and every `T ≥ 0`.
 
 The `O(T²/N)` rate is explicit in the proof: the `N`-step error is bounded by
@@ -82,9 +82,10 @@ theorem trotter_strong_of_contraction (S E : ℝ → X →L[ℝ] X)
     (hmul : ∀ s t : ℝ, 0 ≤ s → 0 ≤ t → S (s + t) = S s * S t)
     (hS : ∀ t : ℝ, 0 ≤ t → ‖S t‖ ≤ 1)
     (hE : ∀ t : ℝ, 0 ≤ t → ‖E t‖ ≤ 1)
+    {T : ℝ} (hT : 0 ≤ T)
     {C : ℝ} (hC : 0 ≤ C)
-    (hstep : ∀ t : ℝ, 0 ≤ t → ∀ x : X, ‖S t x - E t x‖ ≤ C * t ^ 2 * ‖x‖)
-    {T : ℝ} (hT : 0 ≤ T) (x : X) :
+    (hstep : ∀ t : ℝ, 0 ≤ t → t ≤ T → ∀ x : X, ‖S t x - E t x‖ ≤ C * t ^ 2 * ‖x‖)
+    (x : X) :
     Tendsto (fun n : ℕ => ((E (T / (n : ℝ))) ^ n) x) atTop (𝓝 (S T x)) := by
   set ε : ℕ → ℝ := fun n => T / (n : ℝ) with hε
   have hTendsto : Tendsto (fun n : ℕ => C * T ^ 2 / (n : ℝ) * ‖x‖) atTop (𝓝 0) := by
@@ -111,9 +112,12 @@ theorem trotter_strong_of_contraction (S E : ℝ → X →L[ℝ] X)
       congr 1
       rw [hε]
       field_simp
+    have hεT : ε n ≤ T := by
+      rw [hε]
+      exact div_le_self hT (by exact_mod_cast hn)
     have hstepn : ‖S (ε n) - E (ε n)‖ ≤ C * (ε n) ^ 2 := by
       refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun y => ?_
-      simpa [mul_assoc] using hstep (ε n) hε0 y
+      simpa [mul_assoc] using hstep (ε n) hε0 hεT y
     calc ‖S T x - ((E (ε n)) ^ n) x‖
         = ‖(((S (ε n)) ^ n) - ((E (ε n)) ^ n)) x‖ := by rw [hSpow]; simp
       _ ≤ ‖((S (ε n)) ^ n) - ((E (ε n)) ^ n)‖ * ‖x‖ := ContinuousLinearMap.le_opNorm _ _
