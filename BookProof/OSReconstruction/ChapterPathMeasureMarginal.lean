@@ -196,4 +196,23 @@ theorem pathMeasure_eval_zero (x : ℝ) {N : ℕ} (ρ : Fin N → ℝ)
     rw [Measure.dirac_apply' x hs]
     simp [hxs]
 
+/-- Marginalizing away the last two time slices gives the path measure with both final
+    transition kernels removed.  This is the two-step instance of projectivity, obtained by
+    composing `pathMeasure_marginal` with itself. -/
+theorem pathMeasure_marginal_two {N : ℕ} (ρ : Fin (N + 2) → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (x : ℝ) :
+    (pathMeasure x ρ).map (fun z : Fin (N + 3) → ℝ =>
+      fun i : Fin (N + 1) => z i.castSucc.castSucc) =
+      pathMeasure x (fun j : Fin N => ρ j.castSucc.castSucc) := by
+  have hfun : (fun z : Fin (N + 3) → ℝ => fun i : Fin (N + 1) =>
+      z i.castSucc.castSucc) =
+      (fun z => dropLast (N := N) (dropLast (N := N + 1) z)) := by
+    funext z i
+    rfl
+  rw [hfun]
+  change Measure.map (dropLast (N := N) ∘ dropLast (N := N + 1)) (pathMeasure x ρ) = _
+  rw [← Measure.map_map (measurable_dropLast (N := N)) (measurable_dropLast (N := N + 1))]
+  rw [pathMeasure_marginal (hρ := hρ)]
+  rw [pathMeasure_marginal (hρ := fun i => hρ i.castSucc)]
+
 end BookProof.PathMeasureMarginal

@@ -29270,6 +29270,11 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
 
+**H3 two-step projective marginal.** `ChapterPathMeasureMarginal.pathMeasure_marginal_two`
+composes `pathMeasure_marginal` with itself: dropping the last two time slices of
+`pathMeasure x ρ` (with `ρ : Fin (N+2) → ℝ`) gives `pathMeasure x` with both final kernels removed
+(`ρ j.castSucc.castSucc` over `Fin N`).  This is the two-step instance of projectivity.
+
 **H3 zero-step identification.** `ChapterFinitePathMeasure.pathMeasure_zero_eq_dirac` identifies
 the zero-step finite-slice path measure with the Dirac mass on the unique path pinned at `x`:
 `Measure.pi` over the unique index `Fin 1` is the map of the starting Dirac through
