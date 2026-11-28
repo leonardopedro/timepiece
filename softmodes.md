@@ -277,7 +277,11 @@ rising-factorial coefficient and `hermAnnOp_ceiling_zero` shows annihilation at 
 identically zero — so **creations are the only ceiling-leak channel** for ladder words.  For mixed
 words, `hermAnnOp_support_clear` and `hermCreOp_support_clear` give the one-step induction:
 vanishing above `K` survives annihilation, and vanishing above `K−1` survives creation as
-vanishing above `K`.
+vanishing above `K`.  Assembling them, `ladderWordApply` acts on a `List Bool` word and
+`ladderWord_support` / `ladderWord_ceiling_clear` prove that a word with $c$ creations maps a
+vector empty above $K$ to one empty above $K+c$ (hence empty at grade $M$ when $K+c<M$).  This
+is the clearance condition for **arbitrary** ladder words; nonlinear/iterated operators remain a
+separate check.
 
 ## Three-profile execution record · 2026-11-26
 

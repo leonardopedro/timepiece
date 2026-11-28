@@ -29246,7 +29246,11 @@ rising-factorial coefficient for `d` annihilations from grade `k`, and `hermAnnO
 shows annihilation at grade `M` vanishes.  Hence creations are the only ceiling-leak channel for
 ladder words.  `hermAnnOp_support_clear` and `hermCreOp_support_clear` supply the one-step support
 induction for mixed words (annihilation preserves a `K`-bound; creation turns a `K−1`-bound into
-a `K`-bound).
+a `K`-bound).  Assembling them, `ladderWordApply` evaluates a `List Bool` ladder word and
+`ladderWord_support` / `ladderWord_ceiling_clear` prove that a word with `c` creations sends a
+vector vanishing above `K` to one vanishing above `K+c`, hence to zero at the ceiling when
+`K+c < M`.  This is the exact clearance condition for arbitrary ladder words; the nonlinear
+operator case is still separate.
 
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside

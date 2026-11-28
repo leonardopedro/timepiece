@@ -1210,4 +1210,49 @@ theorem hermCreOp_support_clear {M K : ℕ} (hK : 0 < K) (v : Fin (M + 1) → �
   have hlt : K - 1 < (k : ℕ) - 1 := by omega
   exact hv ⟨(k : ℕ) - 1, hk1lt⟩ hlt
 
+/-- Action of a mixed ladder word on `Fin (M + 1) → ℚ`: `true` is one creation `a_M†`,
+    `false` one annihilation `a_M`, applied left to right. -/
+def ladderWordApply (M : ℕ) : List Bool → (Fin (M + 1) → ℚ) → Fin (M + 1) → ℚ
+  | [], v => v
+  | true :: w, v => ladderWordApply M w (hermCreOp M v)
+  | false :: w, v => ladderWordApply M w (hermAnnOp M v)
+
+/-- Mixed-word support clearance: a word with `c` creations maps a vector vanishing above
+    grade `K` to one vanishing above `K + c`, provided `K + c ≤ M`.  This is the induction
+    assembled from the one-step lemmas, and it is the operator-level form of the 2026-11-28
+    `softmodes.md` clearance condition for arbitrary ladder words (not just pure creation runs). -/
+theorem ladderWord_support (M K : ℕ) (w : List Bool) (v : Fin (M + 1) → ℚ)
+    (hv : ∀ k : Fin (M + 1), K < (k : ℕ) → v k = 0)
+    (hbound : K + w.count true ≤ M) :
+    ∀ k : Fin (M + 1), K + w.count true < (k : ℕ) → ladderWordApply M w v k = 0 := by
+  induction w generalizing K v with
+  | nil =>
+      simpa using hv
+  | cons b w ih =>
+      cases b with
+      | false =>
+          have hsupp : ∀ k : Fin (M + 1), K < (k : ℕ) → hermAnnOp M v k = 0 :=
+            hermAnnOp_support_clear v hv
+          simpa using ih K (hermAnnOp M v) hsupp hbound
+      | true =>
+          have hsupp : ∀ k : Fin (M + 1), K + 1 < (k : ℕ) → hermCreOp M v k = 0 :=
+            hermCreOp_support_clear (by omega : 0 < K + 1) v (by
+              intro k hk
+              exact hv k (by omega))
+          have hb0 : K + (w.count true + 1) ≤ M := by simpa using hbound
+          have hb : K + 1 + w.count true ≤ M := by omega
+          have hres := ih (K + 1) (hermCreOp M v) hsupp hb
+          simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hres
+
+/-- Ceiling clearance for mixed words: if `K + (#creations) < M` and the input is empty above
+    `K`, the word has no amplitude at the ceiling grade `M`.  This is the exact alternative to
+    Mehler ceiling damping for ladder words; nonlinear/iterated operators still need their own
+    check. -/
+theorem ladderWord_ceiling_clear (M K : ℕ) (w : List Bool) (v : Fin (M + 1) → ℚ)
+    (hv : ∀ k : Fin (M + 1), K < (k : ℕ) → v k = 0)
+    (hbound : K + w.count true < M) :
+    ladderWordApply M w v (Fin.last M) = 0 := by
+  have hle : K + w.count true ≤ M := le_of_lt hbound
+  exact ladderWord_support M K w v hv hle (Fin.last M) (by simpa using hbound)
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR
