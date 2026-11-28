@@ -29309,3 +29309,253 @@ now expressible, via §1 above (`entry_hermiteMvLp_prod`, `entry_two_two`) and t
 `[propext, Classical.choice, Quot.sound]`.  Book: `Book/YangMillsQuantization.lean` now records
 that the bridge, the enumeration and the quartic coefficient are theorems, with `#check`s for
 `coeff_magPoly_sq_one` and `exists_quartic_coeff`.
+
+## 2026-11-28c — QYM: the `idxD` per-monomial bound is **false** (explicit core-vector counterexample)
+
+This supersedes the open reading of §2026-11-27f's per-monomial reduction for the `idxD` block.
+`MonomialDomination` is not a provable general fact about `GaugeAlgebra 8`: it is **false** for
+every non-abelian algebra with `f₀₁₂ ≠ 0`.  The reduction
+`hamControlsChargeOnCore_of_monomial_domination` stays correct, but it is not a route to
+`HamControlsChargeOnCore` for such algebras.
+
+#### Statement
+
+For every `G : GaugeAlgebra 8` with `G.f 0 1 2 = 1` and every `C : ℝ`,
+`¬ MonomialDomination G 2 C`.
+(The abelian algebra is the honest exception: there `ymGaussVec G d i = 0` for all `i`, so the
+predicate holds with `C = 1`.)
+
+#### Construction
+
+Take `i := idxD 0 0 1` (value `28`) and `d := 2`.  Write
+`magPoly f i' a = ∑_{j,k} ε_{i'jk} (X(idxD j k a) + ∑_{b,c} f_{abc} X(idxA j b) X(idxA k c))`
+and `π_m = −i(∂_{idxA m} − ½X_{idxA m})`.
+
+* **The Hamiltonian is independent of `X i`.**  The only `(j,k,a)` with `idxD j k a = i` is
+  `(0,0,1)`, and its coefficient is `ε_{i',0,0} = 0` for every `i' = decodeSpace m`; the cubic
+  part uses only `idxA` coordinates.  The `π_m` use only `idxA` coordinates.  Hence the
+  polynomial-level operator
+  `T := ½ ∑_m (momOp_{idxA m})² + ½ ∑_m (mulOp (magPoly_m))²`
+  (this is `ymHamiltonian` transported by `coreRepPoly 99`, by `ymHamiltonian_apply`) commutes
+  with `mulOp (X i)`: `T (X i ^ N * q) = X i ^ N * T q`.
+
+* **The charge coefficient is independent of `X i`.**  By `ymGaussVec_idxD`,
+  `v_i = ymGaussVec G 2 i = ∑_g (G.f 1 g 2) • X(idxD 0 0 g)`.  The `g = 1` term vanishes because
+  `G.f 1 1 2 = 0` follows from antisymmetry, and `G.f 1 0 2 = −G.f 0 1 2 = −1`.  So
+  `v_i = −X(idxD 0 0 0) + ∑_{g ∉ {0,1}} (G.f 1 g 2) • X(idxD 0 0 g)`, again independent of `X i`.
+
+For `N ≥ 1` put `p_N := X i ^ N` and `x_N := (coreRepPoly 99).equiv p_N ∈ PolyCore`.
+
+#### The charge block grows like `√N`
+
+`pderiv i (X i ^ N) = N · X i ^ (N−1)` (`pderiv_pow`, `pderiv_X_self`), so
+`monomialBlock G 2 i x_N = (coreRepPoly 99).equiv (v_i · N · X i ^ (N−1))`.
+The monomials `X(idxD 0 0 g) · X i ^ (N−1)` are pairwise orthogonal under `gaussInt`
+(distinct exponent vectors), hence
+`‖monomialBlock G 2 i x_N‖² = N² ∑_g (G.f 1 g 2)² ‖X(idxD 0 0 g) · X i ^ (N−1)‖²
+  ≥ N² ‖X(idxD 0 0 0) · X i ^ (N−1)‖²`.
+With `M_k := gaussMoment k`, `M_{2N} = (2N−1) M_{2N−2}` (`gaussMoment_succ`) and
+`M_2 = M_0`, the ratio of squared norms is
+`M₂ M_{2N−2} / M_{2N} = 1/(2N−1)`.  Therefore
+`‖monomialBlock G 2 i x_N‖ ≥ (N / √(2N−1)) · ‖x_N‖`, and `N/√(2N−1) ~ √(N/2) → ∞`.
+
+#### The Hamiltonian stays bounded on the family
+
+Because `T` commutes with `X i`,
+`H x_N = T(x_N) = (coreRepPoly 99).equiv (T (X i ^ N)) = (coreRepPoly 99).equiv (X i ^ N · T 1)`.
+The polynomial `T 1` does not contain `X i`.  The Gaussian weight is a product measure, so the
+`L²` norm factorizes over the `i`-th coordinate and its complement:
+`‖X i ^ N · T 1‖² = (M_{2N}/M_0) · gaussInt ((T 1)²)` and
+`‖X i ^ N‖² = (M_{2N}/M_0) · gaussInt 1`, giving
+`‖H x_N‖ / ‖x_N‖ = ‖pgLp (T 1)‖ / ‖pgLp 1‖ =: K`, a constant independent of `N`.
+
+#### Conclusion
+
+If `MonomialDomination G 2 C` held, the two estimates would give
+`N/√(2N−1) ≤ C (K + 1)` for every `N`, which is false for large `N`.  Hence
+`MonomialDomination G 2 C` is false.
+
+#### What is and is not formalized
+
+The counterexample above is a paper proof, recorded here as the determination of the question.
+No Lean file is claimed: `BookProof/Qym/ChapterYangMillsGaussHamiltonianDomain.lean` is
+unchanged.  The formalization debt is exactly
+1. `norm_pgLp_mul_of_indep` — the Fubini/tensor factorization
+   `‖pgLp (X i ^ N * q)‖ = ‖pgLp (X i ^ N)‖ · ‖pgLp q‖ / ‖pgLp 1‖` for `pderiv i q = 0`
+   (monomial expansion by `MvPolynomial.as_sum` plus `gaussInt_monomial`, or the two-variable
+   `tensorOf`/`piFinSuccAbove` route);
+2. `pderiv i (magPoly fabc i' a) = 0` for `i = idxD 0 0 1` (index arithmetic: the unique
+   preimage `(0,0,1)` has `levi _ 0 0 = 0`) and `pderiv i (ymGaussVec G 2 i) = 0` from
+   `G.f 1 1 2 = 0`;
+3. the commutation `T ∘ mulOp (X i) = mulOp (X i) ∘ T` at the polynomial level and its transport
+   through `coreRepPoly 99` (`CoreRep.coe_op`, `weylOp_apply`);
+4. the exact monomial norms from `gaussInt_monomial` / `gaussMoment_succ`;
+5. `Filter.Tendsto (fun N => (N : ℝ) / Real.sqrt (2*N−1)) atTop atTop`.
+
+#### Consequence for the queue
+
+For non-abelian algebras the `idxD` block cannot be dominated coordinate-by-coordinate by
+`½Σπ² + ½ΣB²`: the symmetric jet directions are invisible to `B` and carry no `π`.  The
+`MonomialDomination` route is therefore closed as stated, and a form-domain argument (or a
+different core model) is required.  The Stone-group commutation route is untouched by this entry.
+
+## 2026-11-28d — the quartic coefficient for all three magnetic components, and its matrix element
+in `ymHermCol`
+
+Supersedes the “identification” obligation left open by §2026-11-28b (and the `i = 1`-only scope of
+its coefficient).  Two new modules and one extended module, all `sorry`-free and `axiom`-free, all
+wired into `BookProof.lean`.
+
+### 1. The coefficient, for `i = 0, 1, 2`
+
+`BookProof/Qym/ChapterYangMillsQuarticCoeff` (ns `BookProof.YangMillsQuartic`) is refactored so that
+the three components come out of one theorem instead of three copies of the `i = 1` proof:
+
+* `eq_cross_iff` and `coeff_magQuad_cross` are now stated for an arbitrary ordered pair of distinct
+  spatial slots `(j, k)` (the cross term `Q_{jk} · Q_{kj}` puts `f_{ab₀c₀}f_{ac₀b₀}` on
+  `twoTwoAt j k b₀ c₀`), with `twoTwoAt_swap`, `twoTwoAt_idxD` and `coeff_magQuad_sq_swap` as the
+  bookkeeping;
+* **`coeff_sq_two_terms`** — the assembly: the square of `(Q_{jk} + L_{jk}) - (Q_{kj} + L_{kj})` has
+  coefficient `(f_{ab₀c₀} - f_{ac₀b₀})²` at `2x_{A(j,b₀)} + 2x_{A(k,c₀)}`, for every `j ≠ k`;
+* `magPoly_zero`, `magPoly_two` — the two-term form of the Levi-Civita contraction at `i = 0`
+  (slots `(1,2)`) and `i = 2` (slots `(0,1)`), the companions of `magPoly_one` (slots `(2,0)`);
+* **`coeff_magPoly_sq_zero`**, **`coeff_magPoly_sq_two`** — the `i = 0` and `i = 2` coefficients,
+  at `2x_{A(1,b)} + 2x_{A(2,c)}` and `2x_{A(0,b)} + 2x_{A(1,c)}`; `coeff_magPoly_sq_one` is kept
+  with its statement and now derives from `coeff_sq_two_terms`;
+* `squareCoeff_ne_zero`, **`exists_quartic_coeff_zero`**, **`exists_quartic_coeff_two`** — the
+  nonzero conclusion for the two remaining components, under the same hypothesis
+  `f_{abc} ≠ f_{acb}`.  The hypothesis is unchanged and is not a consequence of `fabc ≠ 0`; the
+  coefficient is the square of the antisymmetric part, `4f²` for totally antisymmetric constants.
+
+### 2. The matrix element of a polynomial in the product Hermite basis
+
+`BookProof/Toolbox/ChapterHermiteMvMatrixElement` (ns `BookProof.HermiteMvMatrixElement`).
+
+* `prod_X_pow_eq_prod_support`, `monomial_eq_prod_X_pow`, `monomial_eq_smul_prod_X_pow` — the
+  monomial `x^m` as the coefficient times the product of the coordinate powers;
+* `pgLp_smul`, `pgLp_add`, `pgLp_sum` — `pgLp` is a plain function, not the bundled `pgMap`, so the
+  linearity has to be stated (`pgMap_apply` does the transport);
+* `inner_smul_norm_smul`, `inner_monomial_mul` — the entry of one monomial: the coefficient times
+  the product form of `BookProof.HermiteMvEntries.entry_hermiteMvLp_prod`;
+* **`inner_mulOp_hermiteMv_eq_sum`** — the entry of an arbitrary `P` is
+  `∑_{m ∈ supp P} coeff m P · ∏_j ⟨He, x^{m_j} He⟩ / norms`.  No hypothesis and no approximation:
+  this is the matrix element.  (`conv_lhs` is used for `as_sum`, since `rw` would also rewrite the
+  `P.support` on the right-hand side.)
+
+### 3. The entry of the magnetic square, its weights, and the degree correspondence
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry` (ns `BookProof.YangMillsQuarticEntry`).
+
+* **`magPoly_sq_matrix_element`** — the matrix element of `(B_{ia})²` in the product basis;
+* `twoTwoAt_eq_singles`, **`weight_twoTwoAt`** — at the quartic monomial the product-form weight is
+  the explicit `√((β_p+1)(β_p+2)) · √((β_q+1)(β_q+2))` of `entry_two_two`;
+* **`magPoly_sq_entry_eq_coeff_mul_weight_add_rest`** — the split of that entry into the quartic
+  coefficient times the weight, plus the sum over the remaining monomials (`Finset.add_sum_erase`);
+* `totalDegree_magQuad_le_two`, `totalDegree_magPoly_le_two`, `totalDegree_magPoly_sq_le_four`,
+  `degree_le_four_of_mem_support_magPoly_sq` — every monomial of the square has degree `≤ 4`, so the
+  band of the gate is the degree window `[deg β, deg β + 4]`;
+* **`degreeCompatible_quartic_row`**, **`ymEnum_quartic_row`** — the degree correspondence: on a
+  degree-compatible enumeration (at `d = 99`, the constructed `ymEnum`) the quartic row
+  `e.symm (e k + m)` satisfies `k < e.symm (e k + m)` and the degree gap is at most `4`;
+* **`ymHermCol_entry_decomposition`** — a column entry of `ymHermCol` is `½` (momentum sum +
+  magnetic sum), with the magnetic summands exactly the matrix elements above (`ymPoly_apply`,
+  `mulOp_sq_hpsi` for `B² ψ_β = ‖He_β‖⁻¹ • (B² He_β)`);
+* **`ymHermCol_quartic_summand`** — the quartic coefficient times its Hermite weight is a summand
+  of the `(i, a)` term of that entry at the row `e.symm (e k + 2e_p + 2e_q)`.
+
+### Honest boundary
+
+This is the *identification of a summand*, not a lower bound on the entry.  The entry of
+`ymHermCol` is the quartic diagonal term **plus** the other monomials of `(B_{ia})²`, the other
+`23` magnetic components and the momentum half of the Hamiltonian, and nothing here shows those do
+not cancel it.  In particular `WCommBound (ymW e) (ymHermCol e fabc) B` is still unproved for every
+`fabc`, and `not_wCommBound_quartic` still concerns the one-entry model column `quarticCol`, not
+`ymHermCol`.  What the packet adds is that the coefficient now exists for all three components and
+is known to be a summand of a genuine column entry; the remaining obligation is an estimate on the
+complement of that summand, which the band calculus (an upper bound) cannot supply.
+
+### Verification
+
+`lake build BookProof` green; `lake env lean Book/YangMillsQuantization.lean` exit `0`;
+`#print axioms` on `coeff_magPoly_sq_zero`, `coeff_magPoly_sq_two`, `exists_quartic_coeff_two`,
+`inner_mulOp_hermiteMv_eq_sum`, `weight_twoTwoAt`,
+`magPoly_sq_entry_eq_coeff_mul_weight_add_rest`, `ymEnum_quartic_row`, `ymHermCol_entry_decomposition`
+and `ymHermCol_quartic_summand` gives `propext, Classical.choice, Quot.sound`; `scripts/health.sh`
+and `scripts/check-links` clean apart from the known import-components warning.
+
+## 2026-11-28d — λφ⁴: the packet block certificate at a general finite packet family
+
+This supersedes the two-packet boundary of §2026-11-27f's packet item: the `2 × 2` block
+certificate `PacketBlockPSD` is now the `n = 2` shadow of one matrix statement, proved for an
+arbitrary finite family.  New module `BookProof/Phi4/ChapterScalarPacketFamily.lean` (namespace
+`BookProof.Phi4`), built green with no `sorry` and no warnings.
+
+#### What is generalized
+
+`BookProof/Phi4/ChapterScalarPacketForm.lean` carried two packets `χ₀, χ₁` through the Gram,
+kinetic, gradient and wall matrices, the scalar certificate
+`PacketBlockPSD a c b = (0 ≤ a ∧ 0 ≤ c ∧ ‖b‖² ≤ a c)` and the ordered operator
+`dGamma (packetModeCol a c b)`.  The new module replaces the pair by `χ : Fin n → 𝓢(V, ℂ)`:
+
+* `packetGramFam`, `packetKineticFam`, `packetWallFam` — the same integrals, entrywise
+  `∫ χᵢ χⱼ`, `½ Σ_m ∫ ∂ₘχᵢ ∂ₘχⱼ`, `(λ/4) ∫ χᵢ χⱼ (Φ² − v²)²`;
+* `packetBlockFam` — the real block `Kᵢⱼ` off the diagonal, `Kᵢᵢ + Wᵢᵢ` on it, with
+  `packetBlockFam_eq_kinetic_add_diagonal` writing it as `K + diagonal W`;
+* `packetFamilyPSD` — the certificate, now `Matrix.PosSemidef (packetBlockFam …)`;
+* `packetModeColFam` — the one-particle matrix as the columns `k ↦ B · e_k`, zero past `n`.
+
+#### The general positivity criterion
+
+`isPosCol_packetModeColFam` is the bridge the `Fin 2` chapter proved only for `n = 2`: a real
+symmetric positive-semidefinite block gives `IsPosCol` of the column family.  The proof splits the
+complex test vector into real and imaginary parts (`sesqui_re_eq`), so the complex sesquilinear
+form is the sum of the two real quadratic forms, each nonnegative by
+`PosSemidef.dotProduct_mulVec_nonneg` (`posSemidef_sesqui_re_nonneg`).  The `2 × 2` clause
+`‖b‖² ≤ a c` is the `n = 2` case and is no longer used.  `isHermCol_packetModeColFam` gives
+Hermitianness from symmetry.
+
+#### The certificate, and why it is a theorem for real packets
+
+* `kineticFam_posSemidef_of_real` — the kinetic matrix is a Gram matrix: with
+  `uᵢ = (∂ₘχᵢ)_m` in `ι → L²(ℝ)`, `Kᵢⱼ = ½ ⟪uᵢ, uⱼ⟫`, so the quadratic form is
+  `½ ‖Σᵢ xᵢ uᵢ‖² ≥ 0`.  This is the `n`-ary form of the Cauchy–Schwarz clause: no single
+  inequality is isolated.
+* `wallFam_diagonal_nonneg` — the wall weight `(λ/4)(Φ² − v²)²` is pointwise a nonnegative real
+  for a real profile, so the diagonals are nonnegative integrals of nonnegative functions.
+* `packetFamilyPSD_of_real` — the certificate, with only `λ ≥ 0` and reality as hypotheses.
+
+#### The operator endpoints
+
+`isHermCol_packetFamily`, `isPosCol_packetFamily`, `packetFamilyOp_symmetricOn`,
+`packetFamily_quadForm_nonneg`, `packetFamily_friedrichs_extension` and
+`packetFamily_friedrichs_extension_of_real` carry the certificate through `dGammaOp` /
+`dGamma_friedrichs_extension`: the family's ordered operator is symmetric on the finite-occupation
+domain, has nonnegative quadratic form, and has a positive self-adjoint extension with no analytic
+input left open.
+
+#### Agreement with `Fin 2`
+
+`packetGramFam_two`, `packetKineticFam_two`, `packetWallFam_two` are `rfl`, and
+`packetBlockFam_two_zero_zero`, `packetBlockFam_two_one_one`, `packetBlockFam_two_zero_one`
+identify the `2 × 2` block's entries with `(packetBlockNumbers …).1`, `(packetBlockNumbers …).2.1`
+and the kinetic mixing.  So `packetFamilyPSD` at `n = 2` is the matrix form of `PacketBlockPSD`.
+
+#### Boundary
+
+Unchanged from the two-packet chapter: this is a finite family of Schwartz packets, not a
+continuum limit; the number-changing `a†²b²` exchange term is built in the `Fin 2` chapter but is
+not added to the operator here; and `V` and the family are finite-dimensional/finite only where
+the `Fin 2` chapter already was.
+
+#### Verification
+
+`lake env lean BookProof/Phi4/ChapterScalarPacketFamily.lean` silent (no errors, no warnings, no
+line over 100 characters, no trailing whitespace); `lake build BookProof.Phi4.ChapterScalarPacketFamily`
+green (8194 jobs).  `#print axioms` on `packetFamilyPSD_of_real`, `isPosCol_packetModeColFam`,
+`isHermCol_packetModeColFam`, `kineticFam_posSemidef_of_real`, `wallFam_diagonal_nonneg`,
+`packetFamily_friedrichs_extension_of_real`, `packetFamily_quadForm_nonneg`,
+`packetBlockFam_eq_kinetic_add_diagonal` and `posSemidef_sesqui_re_nonneg` gives
+`propext, Classical.choice, Quot.sound`.  The module is imported by the root aggregator
+`BookProof.lean`.  Not delivered in this entry, and recorded as still open: the Lean formalization
+of §2026-11-28c's `idxD` counterexample, and the two-parameter Clairaut development for the Stone
+groups (§2026-11-27f).

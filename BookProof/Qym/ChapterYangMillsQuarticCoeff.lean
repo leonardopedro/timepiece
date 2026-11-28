@@ -8,29 +8,38 @@ The band calculus of `BookProof.ChapterYangMillsBandBounds` records that with no
 constants the magnetic field `B_{ia} = ε_{ijk}(∂_jA_{k,a} + f_{abc}A_{j,b}A_{k,c})` is cubic, so
 `B²` is quartic — but it discards the *values* of the coefficients, which is exactly what the
 commutator gate of `BookProof.FockWeightedGateSharpness` needs (see `CONSOLIDATED_PLAN.md`
-§2026-11-13k).  This module computes one of them exactly.
+§2026-11-13k).  This module computes them exactly, for all three magnetic components.
 
 Write `B_{ia} = ∑_{j,k} ε_{ijk}(L_{jk} + Q_{jk})` with `L_{jk} = x_{D(j,k,a)}` linear and
 `Q_{jk} = ∑_{b,c} f_{abc} x_{A(j,b)} x_{A(k,c)}` quadratic.  In the square only `Q²` can
-contribute to a degree-four monomial.  For `i = 1` the Levi-Civita symbol leaves two terms,
-`B_{1a} = (L_{20} + Q_{20}) - (L_{02} + Q_{02})`, and at the monomial
-`m = 2x_{A(0,b)} + 2x_{A(2,c)}` each of the three products contributes a single term, because
-`idxA` is injective.  The result is
+contribute to a degree-four monomial.  For each `i` the Levi-Civita symbol leaves two terms:
+`B_{1a} = (L_{20} + Q_{20}) - (L_{02} + Q_{02})`, `B_{0a} = (L_{12} + Q_{12}) - (L_{21} + Q_{21})`
+and `B_{2a} = (L_{01} + Q_{01}) - (L_{10} + Q_{10})`, and at the monomial
+`m = 2x_{A(j,b)} + 2x_{A(k,c)}` each of the three products contributes a single term, because
+`idxA` is injective.  The result, for every `i` and every ordered pair `(j, k)` with
+`levi i j k = 1`, is
 
-`coeff m (B_{1a}²) = (f_{abc} - f_{acb})²`.
+`coeff m (B_{ia}²) = (f_{abc} - f_{acb})²`.
 
 ## Contents
 
 * `idxA_eq_iff`, `idxA_ne_idxD`, `coeff_X_mul_eq_zero` — the index bookkeeping: `X d` cannot
   contribute to a monomial that does not contain `d`, which kills the linear parts;
-* `magQuad`, `magPoly_eq_sum`, `magPoly_one` — the magnetic field split by order, and the
-  two-term form at `i = 1` forced by the Levi-Civita symbol;
+* `magQuad`, `magPoly_eq_sum`, `magPoly_one`, `magPoly_zero`, `magPoly_two` — the magnetic field
+  split by order, and the two-term form forced by the Levi-Civita symbol at `i = 0, 1, 2`;
 * `twoTwoAt`, `eq_mono_iff`, `eq_cross_iff` — the index matching: a degree-four monomial built
   from `x_{A(j,b)}` factors determines the colours uniquely;
-* `coeff_magQuad_sq`, `coeff_magQuad_cross` — the three coefficient computations;
-* **`coeff_magPoly_sq_one`** — `coeff (2x_{A(0,b)} + 2x_{A(2,c)}) (B_{1a}²) = (f_{abc} - f_{acb})²`;
-* `exists_quartic_coeff` — so the quartic coefficient is non-zero as soon as the structure
-  constants are **not symmetric in their last two colour indices**.
+* `coeff_magQuad_sq`, `coeff_magQuad_cross` — the three coefficient computations, for any ordered
+  pair `(j, k)` with `j ≠ k`;
+* **`coeff_sq_two_terms`** — the assembly: the square of
+  `(Q_{jk} + L_{jk}) - (Q_{kj} + L_{kj})` has coefficient `(f_{abc} - f_{acb})²` at
+  `2x_{A(j,b)} + 2x_{A(k,c)}`;
+* **`coeff_magPoly_sq_one`**, **`coeff_magPoly_sq_zero`**, **`coeff_magPoly_sq_two`** — the three
+  magnetic components, at `2x_{A(0,b)} + 2x_{A(2,c)}`, `2x_{A(1,b)} + 2x_{A(2,c)}` and
+  `2x_{A(0,b)} + 2x_{A(1,c)}` respectively;
+* `exists_quartic_coeff`, `exists_quartic_coeff_zero`, `exists_quartic_coeff_two` — so the
+  quartic coefficient is non-zero as soon as the structure constants are **not symmetric in
+  their last two colour indices**.
 
 ## Honest boundary
 
@@ -44,8 +53,10 @@ carries `f_{abc} ≠ f_{acb}`.
 What this does *not* do is refute the commutator gate for `ymHermCol`: the gate reads the whole
 matrix element `⟨ψ_{β+2e_p+2e_q}, B² ψ_β⟩`, which sums the coefficients of *all* quartic monomials
 and carries the Hermite-entry factors of `BookProof.HermiteMvEntries`, so one non-zero coefficient
-is a necessary ingredient, not a sufficient one.  See the boundary note in
-`BookProof.Toolbox.ChapterFockWeightedGateSharpness`.
+is a necessary ingredient, not a sufficient one.  That matrix element is computed exactly in
+`BookProof.YangMillsQuarticEntry`: the coefficient found here is its diagonal summand
+(`magPoly_sq_entry_eq_coeff_mul_weight_add_rest`), and the remaining monomials can cancel it.  See
+the boundary notes there and in `BookProof.Toolbox.ChapterFockWeightedGateSharpness`.
 -/
 
 namespace BookProof.YangMillsQuartic
@@ -119,14 +130,22 @@ def twoTwoAt (j k : Fin 3) (b c : Fin 8) : Fin 99 →₀ ℕ :=
 /-- At the two coordinates the square of one magnetic component uses. -/
 def twoTwo (b c : Fin 8) : Fin 99 →₀ ℕ := twoTwoAt 0 2 b c
 
-theorem twoTwo_idxD (b c : Fin 8) (j k : Fin 3) (a : Fin 8) :
-    (twoTwoAt 0 2 b c) (idxD j k a) = 0 := by
+theorem twoTwo_def (b c : Fin 8) : twoTwo b c = twoTwoAt 0 2 b c := rfl
+
+theorem twoTwoAt_idxD (j' k' : Fin 3) (b c : Fin 8) (j k : Fin 3) (a : Fin 8) :
+    (twoTwoAt j' k' b c) (idxD j k a) = 0 := by
   rw [twoTwoAt]
   simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
-  have h1 : idxA 0 b ≠ idxD j k a := idxA_ne_idxD 0 b j k a
-  have h2 : idxA 2 c ≠ idxD j k a := idxA_ne_idxD 2 c j k a
+  have h1 : idxA j' b ≠ idxD j k a := idxA_ne_idxD j' b j k a
+  have h2 : idxA k' c ≠ idxD j k a := idxA_ne_idxD k' c j k a
   rw [if_neg h1, if_neg h2]
   norm_num
+
+/-- Swapping the two spatial slots swaps the two colours with them. -/
+theorem twoTwoAt_swap (j k : Fin 3) (b c : Fin 8) :
+    twoTwoAt j k b c = twoTwoAt k j c b := by
+  rw [twoTwoAt, twoTwoAt,
+    add_comm (Finsupp.single (idxA k c) 1) (Finsupp.single (idxA j b) 1)]
 
 
 /-- The four `idxA` factors of a degree-four monomial determine the colours. -/
@@ -151,24 +170,23 @@ theorem eq_mono_iff {j k : Fin 3} (hjk : j ≠ k) {b₀ c₀ b c b' c' : Fin 8} 
   · rintro ⟨rfl, rfl, rfl, rfl⟩
     rfl
 
-/-- The cross product `Q_{20}Q_{02}` matches the same monomial with the colours swapped. -/
-theorem eq_cross_iff {b₀ c₀ b c b' c' : Fin 8} :
-    (Finsupp.single (idxA 2 b) 1 + Finsupp.single (idxA 0 c) 1
-        + (Finsupp.single (idxA 0 b') 1 + Finsupp.single (idxA 2 c') 1)
-      = twoTwo b₀ c₀)
-    ↔ (b = c₀ ∧ c = b₀ ∧ b' = b₀ ∧ c' = c₀) := by
-  have h20 : ¬((2 : Fin 3) = 0) := by decide
-  have h02 : ¬((0 : Fin 3) = 2) := by decide
-  change (Finsupp.single (idxA 2 b) 1 + Finsupp.single (idxA 0 c) 1
-        + (Finsupp.single (idxA 0 b') 1 + Finsupp.single (idxA 2 c') 1)
-      = Finsupp.single (idxA 0 b₀) 1 + Finsupp.single (idxA 2 c₀) 1
-        + (Finsupp.single (idxA 0 b₀) 1 + Finsupp.single (idxA 2 c₀) 1))
-    ↔ (b = c₀ ∧ c = b₀ ∧ b' = b₀ ∧ c' = c₀)
+/-- The cross product `Q_{jk}Q_{kj}` matches the same monomial with the colours swapped. -/
+theorem eq_cross_iff {j k : Fin 3} (hjk : j ≠ k) {b₀ c₀ b c b' c' : Fin 8} :
+    (Finsupp.single (idxA j b) 1 + Finsupp.single (idxA k c) 1
+        + (Finsupp.single (idxA k b') 1 + Finsupp.single (idxA j c') 1)
+      = twoTwoAt j k b₀ c₀)
+    ↔ (b = b₀ ∧ c = c₀ ∧ b' = c₀ ∧ c' = b₀) := by
+  have hkj : ¬((k : Fin 3) = j) := fun h => hjk h.symm
+  change (Finsupp.single (idxA j b) 1 + Finsupp.single (idxA k c) 1
+        + (Finsupp.single (idxA k b') 1 + Finsupp.single (idxA j c') 1)
+      = Finsupp.single (idxA j b₀) 1 + Finsupp.single (idxA k c₀) 1
+        + (Finsupp.single (idxA j b₀) 1 + Finsupp.single (idxA k c₀) 1))
+    ↔ (b = b₀ ∧ c = c₀ ∧ b' = c₀ ∧ c' = b₀)
   constructor
   · intro h
-    have h1 := congrArg (fun v : Fin 99 →₀ ℕ => v (idxA 2 c₀)) h
-    have h2 := congrArg (fun v : Fin 99 →₀ ℕ => v (idxA 0 b₀)) h
-    simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, idxA_eq_iff, h20, h02,
+    have h1 := congrArg (fun v : Fin 99 →₀ ℕ => v (idxA k c₀)) h
+    have h2 := congrArg (fun v : Fin 99 →₀ ℕ => v (idxA j b₀)) h
+    simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, idxA_eq_iff, hjk, hkj,
       false_and, if_false, add_zero, if_true] at h1 h2
     split_ifs at h1 h2 <;> omega
   · rintro ⟨rfl, rfl, rfl, rfl⟩
@@ -227,25 +245,27 @@ theorem coeff_magQuad_sq (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) 
   · intro h
     exact absurd (Finset.mem_univ _) h
 
-/-- The cross coefficient: `Q_{20}Q_{02}` puts `f_{acb}f_{abc}` on the same monomial. -/
-theorem coeff_magQuad_cross (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) (b₀ c₀ : Fin 8) :
-    coeff (twoTwo b₀ c₀) (magQuad fabc 2 0 a * magQuad fabc 0 2 a)
-      = ((fabc a c₀ b₀ : ℝ) : ℂ) * ((fabc a b₀ c₀ : ℝ) : ℂ) := by
+/-- The cross coefficient: `Q_{jk}Q_{kj}` puts `f_{ab₀c₀}f_{ac₀b₀}` on the same monomial. -/
+theorem coeff_magQuad_cross (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) {j k : Fin 3}
+    (hjk : j ≠ k) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt j k b₀ c₀) (magQuad fabc j k a * magQuad fabc k j a)
+      = ((fabc a b₀ c₀ : ℝ) : ℂ) * ((fabc a c₀ b₀ : ℝ) : ℂ) := by
   rw [magQuad, magQuad, ← Finset.sum_product (f := fun x : Fin 8 × Fin 8 =>
-      ((fabc a x.1 x.2 : ℝ) : ℂ) • (X (idxA 2 x.1) * X (idxA 0 x.2))),
+      ((fabc a x.1 x.2 : ℝ) : ℂ) • (X (idxA j x.1) * X (idxA k x.2))),
     ← Finset.sum_product (f := fun x : Fin 8 × Fin 8 =>
-      ((fabc a x.1 x.2 : ℝ) : ℂ) • (X (idxA 0 x.1) * X (idxA 2 x.2))),
+      ((fabc a x.1 x.2 : ℝ) : ℂ) • (X (idxA k x.1) * X (idxA j x.2))),
     Finset.sum_mul_sum]
   simp only [Finset.univ_product_univ, coeff_sum]
-  rw [Finset.sum_eq_single (c₀, b₀)]
-  · rw [Finset.sum_eq_single (b₀, c₀)]
+  rw [Finset.sum_eq_single (b₀, c₀)]
+  · rw [Finset.sum_eq_single (c₀, b₀)]
     · rw [smul_mul_smul, coeff_smul, smul_eq_mul, coeff_X_four,
-        if_pos (by simp only [twoTwo, twoTwoAt, add_comm (Finsupp.single _ 1)
+        if_pos (by simp only [twoTwoAt, add_comm (Finsupp.single _ 1)
           (Finsupp.single _ 1)]), mul_one]
     · intro y _ hy
       rw [smul_mul_smul, coeff_smul, smul_eq_mul, coeff_X_four, if_neg, mul_zero]
       intro hcon
-      exact hy (Prod.ext (eq_cross_iff.mp hcon).2.2.1 (eq_cross_iff.mp hcon).2.2.2)
+      exact hy (Prod.ext (eq_cross_iff hjk |>.mp hcon).2.2.1
+        (eq_cross_iff hjk |>.mp hcon).2.2.2)
     · intro h
       exact absurd (Finset.mem_univ _) h
   · intro x _ hx
@@ -253,7 +273,7 @@ theorem coeff_magQuad_cross (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 
     intro y _
     rw [smul_mul_smul, coeff_smul, smul_eq_mul, coeff_X_four, if_neg, mul_zero]
     intro hcon
-    exact hx (Prod.ext (eq_cross_iff.mp hcon).1 (eq_cross_iff.mp hcon).2.1)
+    exact hx (Prod.ext (eq_cross_iff hjk |>.mp hcon).1 (eq_cross_iff hjk |>.mp hcon).2.1)
   · intro h
     exact absurd (Finset.mem_univ _) h
 
@@ -277,17 +297,62 @@ theorem coeff_lin_sq_zero (m : Fin 99 →₀ ℕ) {d₁ d₂ : Fin 99} (h₁ : m
   rw [pow_two, mul_sub, coeff_sub, coeff_lin_mul_zero m h₁ h₂ (X d₁),
     coeff_lin_mul_zero m h₁ h₂ (X d₂), sub_zero]
 
-/-- `twoTwo` at swapped colours is the monomial of the `(2,0)` component. -/
-theorem twoTwo_eq_twoTwoAt_swap (b c : Fin 8) : twoTwo b c = twoTwoAt 2 0 c b := by
-  rw [twoTwo, twoTwoAt, twoTwoAt,
-    add_comm (Finsupp.single (idxA 2 c) 1) (Finsupp.single (idxA 0 b) 1)]
-
-/-- The diagonal coefficient of the `(2,0)` component, at the same monomial. -/
-theorem coeff_magQuad_sq_20 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) (b₀ c₀ : Fin 8) :
-    coeff (twoTwo b₀ c₀) ((magQuad fabc 2 0 a) ^ 2)
+/-- The diagonal coefficient of the *swapped* component `Q_{kj}²`, at the same monomial. -/
+theorem coeff_magQuad_sq_swap (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) {j k : Fin 3}
+    (hjk : j ≠ k) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt j k b₀ c₀) ((magQuad fabc k j a) ^ 2)
       = ((fabc a c₀ b₀ : ℝ) : ℂ) ^ 2 := by
-  rw [twoTwo_eq_twoTwoAt_swap b₀ c₀]
-  exact coeff_magQuad_sq fabc a (j := 2) (k := 0) (by decide) c₀ b₀
+  rw [twoTwoAt_swap j k b₀ c₀]
+  exact coeff_magQuad_sq fabc a (j := k) (k := j) (fun h => hjk h.symm) c₀ b₀
+
+/-- **The coefficient of a squared pair of magnetic components**: for any ordered pair of distinct
+spatial slots `(j, k)`, the square of `(Q_{jk} + L_{jk}) - (Q_{kj} + L_{kj})` has coefficient
+`(f_{ab₀c₀} - f_{ac₀b₀})²` at `2x_{A(j,b₀)} + 2x_{A(k,c₀)}`. -/
+theorem coeff_sq_two_terms (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) {j k : Fin 3}
+    (hjk : j ≠ k) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt j k b₀ c₀)
+        (((magQuad fabc j k a - magQuad fabc k j a)
+          + (X (idxD j k a) - X (idxD k j a))) ^ 2)
+      = (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 := by
+  have h₁ : (twoTwoAt j k b₀ c₀) (idxD j k a) = 0 := twoTwoAt_idxD j k b₀ c₀ j k a
+  have h₂ : (twoTwoAt j k b₀ c₀) (idxD k j a) = 0 := twoTwoAt_idxD j k b₀ c₀ k j a
+  have hAL : coeff (twoTwoAt j k b₀ c₀) (((2 : MvPolynomial (Fin 99) ℂ)
+      * (magQuad fabc j k a - magQuad fabc k j a))
+      * (X (idxD j k a) - X (idxD k j a))) = 0 := by
+    rw [two_mul, add_mul, coeff_add, coeff_mul_lin_zero (twoTwoAt j k b₀ c₀) h₁ h₂, add_zero]
+  have hcross : coeff (twoTwoAt j k b₀ c₀)
+      ((magQuad fabc j k a - magQuad fabc k j a) ^ 2)
+      = ((fabc a c₀ b₀ : ℝ) : ℂ) ^ 2 - (((fabc a c₀ b₀ : ℝ) : ℂ)
+          * ((fabc a b₀ c₀ : ℝ) : ℂ) + ((fabc a c₀ b₀ : ℝ) : ℂ)
+            * ((fabc a b₀ c₀ : ℝ) : ℂ)) + ((fabc a b₀ c₀ : ℝ) : ℂ) ^ 2 := by
+    have h2 : ((2 : MvPolynomial (Fin 99) ℂ) * magQuad fabc j k a * magQuad fabc k j a)
+        = magQuad fabc j k a * magQuad fabc k j a
+          + magQuad fabc j k a * magQuad fabc k j a := by
+      rw [two_mul, add_mul]
+    rw [sub_sq, h2, coeff_add, coeff_sub, coeff_add, coeff_magQuad_sq_swap fabc a hjk b₀ c₀,
+      coeff_magQuad_cross fabc a hjk b₀ c₀, coeff_magQuad_sq fabc a hjk b₀ c₀]
+    ring
+  rw [add_sq, coeff_add, coeff_add, hAL,
+    coeff_lin_sq_zero (twoTwoAt j k b₀ c₀) h₁ h₂, hcross]
+  ring
+
+/-- **At `i = 0` the Levi-Civita symbol leaves the slots `(1, 2)`.** -/
+theorem magPoly_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    magPoly fabc 0 a
+      = (X (idxD 1 2 a) + magQuad fabc 1 2 a) - (X (idxD 2 1 a) + magQuad fabc 2 1 a) := by
+  rw [magPoly_eq_sum]
+  simp only [Fin.sum_univ_three]
+  norm_num [levi]
+  ring
+
+/-- **At `i = 2` the Levi-Civita symbol leaves the slots `(0, 1)`.** -/
+theorem magPoly_two (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    magPoly fabc 2 a
+      = (X (idxD 0 1 a) + magQuad fabc 0 1 a) - (X (idxD 1 0 a) + magQuad fabc 1 0 a) := by
+  rw [magPoly_eq_sum]
+  simp only [Fin.sum_univ_three]
+  norm_num [levi]
+  ring
 
 /-- **The quartic coefficient of the squared magnetic field**: at
 `2x_{A(0,b)} + 2x_{A(2,c)}` the square of `B_{1a}` has coefficient `(f_{abc} - f_{acb})²`. -/
@@ -299,25 +364,47 @@ theorem coeff_magPoly_sq_one (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin
         + (X (idxD 2 0 a) - X (idxD 0 2 a)) := by
     rw [magPoly_one]
     ring
-  have h₁ : (twoTwo b₀ c₀) (idxD 2 0 a) = 0 := twoTwo_idxD b₀ c₀ 2 0 a
-  have h₂ : (twoTwo b₀ c₀) (idxD 0 2 a) = 0 := twoTwo_idxD b₀ c₀ 0 2 a
-  have hAL : coeff (twoTwo b₀ c₀) (((2 : MvPolynomial (Fin 99) ℂ)
-      * (magQuad fabc 2 0 a - magQuad fabc 0 2 a))
-      * (X (idxD 2 0 a) - X (idxD 0 2 a))) = 0 := by
-    rw [two_mul, add_mul, coeff_add, coeff_mul_lin_zero (twoTwo b₀ c₀) h₁ h₂, add_zero]
-  have hcross : coeff (twoTwo b₀ c₀)
-      ((magQuad fabc 2 0 a - magQuad fabc 0 2 a) ^ 2)
-      = ((fabc a c₀ b₀ : ℝ) : ℂ) ^ 2 - (((fabc a c₀ b₀ : ℝ) : ℂ)
-          * ((fabc a b₀ c₀ : ℝ) : ℂ) + ((fabc a c₀ b₀ : ℝ) : ℂ)
-            * ((fabc a b₀ c₀ : ℝ) : ℂ)) + ((fabc a b₀ c₀ : ℝ) : ℂ) ^ 2 := by
-    have h2 : ((2 : MvPolynomial (Fin 99) ℂ) * magQuad fabc 2 0 a * magQuad fabc 0 2 a)
-        = magQuad fabc 2 0 a * magQuad fabc 0 2 a
-          + magQuad fabc 2 0 a * magQuad fabc 0 2 a := by
-      rw [two_mul, add_mul]
-    rw [sub_sq, h2, coeff_add, coeff_sub, coeff_add, coeff_magQuad_sq_20 fabc a b₀ c₀,
-      coeff_magQuad_cross, twoTwo, coeff_magQuad_sq fabc a (j := 0) (k := 2) (by decide) b₀ c₀]
-  rw [hp, add_sq, coeff_add, coeff_add, hAL, coeff_lin_sq_zero (twoTwo b₀ c₀) h₁ h₂, hcross]
+  rw [hp, twoTwo_def]
+  have h := coeff_sq_two_terms fabc a (j := 2) (k := 0) (by decide) c₀ b₀
+  rw [twoTwoAt_swap 2 0 c₀ b₀] at h
+  rw [h]
   ring
+
+/-- **The `i = 0` component**: at `2x_{A(1,b)} + 2x_{A(2,c)}` the square of `B_{0a}` has
+coefficient `(f_{abc} - f_{acb})²`. -/
+theorem coeff_magPoly_sq_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt 1 2 b₀ c₀) ((magPoly fabc 0 a) ^ 2)
+      = (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 := by
+  have hp : magPoly fabc 0 a
+      = (magQuad fabc 1 2 a - magQuad fabc 2 1 a)
+        + (X (idxD 1 2 a) - X (idxD 2 1 a)) := by
+    rw [magPoly_zero]
+    ring
+  rw [hp]
+  exact coeff_sq_two_terms fabc a (j := 1) (k := 2) (by decide) b₀ c₀
+
+/-- **The `i = 2` component**: at `2x_{A(0,b)} + 2x_{A(1,c)}` the square of `B_{2a}` has
+coefficient `(f_{abc} - f_{acb})²`. -/
+theorem coeff_magPoly_sq_two (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt 0 1 b₀ c₀) ((magPoly fabc 2 a) ^ 2)
+      = (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 := by
+  have hp : magPoly fabc 2 a
+      = (magQuad fabc 0 1 a - magQuad fabc 1 0 a)
+        + (X (idxD 0 1 a) - X (idxD 1 0 a)) := by
+    rw [magPoly_two]
+    ring
+  rw [hp]
+  exact coeff_sq_two_terms fabc a (j := 0) (k := 1) (by decide) b₀ c₀
+
+/-- The square of the antisymmetric combination `f_{ab₀c₀} - f_{ac₀b₀}` is non-zero once the two
+structure constants differ. -/
+theorem squareCoeff_ne_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a b₀ c₀ : Fin 8)
+    (h : fabc a b₀ c₀ ≠ fabc a c₀ b₀) :
+    (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 ≠ 0 := by
+  have hne : ((fabc a b₀ c₀ : ℝ) : ℂ) ≠ ((fabc a c₀ b₀ : ℝ) : ℂ) := by
+    intro hc
+    exact h (by exact_mod_cast hc)
+  exact pow_ne_zero 2 (sub_ne_zero.mpr hne)
 
 /-- **A non-zero quartic coefficient.**  If the structure constants are not symmetric in their
 last two colour indices at some entry, then the square of the magnetic component `B_{1a}` has a
@@ -327,10 +414,23 @@ theorem exists_quartic_coeff (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin
     ∃ m : Fin 99 →₀ ℕ, coeff m ((magPoly fabc 1 a) ^ 2) ≠ 0 := by
   refine ⟨twoTwo b₀ c₀, ?_⟩
   rw [coeff_magPoly_sq_one]
-  have hne : ((fabc a b₀ c₀ : ℝ) : ℂ) ≠ ((fabc a c₀ b₀ : ℝ) : ℂ) := by
-    intro hc
-    exact h (by exact_mod_cast hc)
-  exact pow_ne_zero 2 (sub_ne_zero.mpr hne)
+  exact squareCoeff_ne_zero fabc a b₀ c₀ h
+
+/-- The same conclusion for the `i = 0` component. -/
+theorem exists_quartic_coeff_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) {b₀ c₀ : Fin 8}
+    (h : fabc a b₀ c₀ ≠ fabc a c₀ b₀) :
+    ∃ m : Fin 99 →₀ ℕ, coeff m ((magPoly fabc 0 a) ^ 2) ≠ 0 := by
+  refine ⟨twoTwoAt 1 2 b₀ c₀, ?_⟩
+  rw [coeff_magPoly_sq_zero]
+  exact squareCoeff_ne_zero fabc a b₀ c₀ h
+
+/-- The same conclusion for the `i = 2` component. -/
+theorem exists_quartic_coeff_two (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) {b₀ c₀ : Fin 8}
+    (h : fabc a b₀ c₀ ≠ fabc a c₀ b₀) :
+    ∃ m : Fin 99 →₀ ℕ, coeff m ((magPoly fabc 2 a) ^ 2) ≠ 0 := by
+  refine ⟨twoTwoAt 0 1 b₀ c₀, ?_⟩
+  rw [coeff_magPoly_sq_two]
+  exact squareCoeff_ne_zero fabc a b₀ c₀ h
 
 end
 

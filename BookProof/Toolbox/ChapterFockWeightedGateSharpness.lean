@@ -38,35 +38,42 @@ Two further ingredients of that comparison are theorems rather than hypotheses:
 * **the enumeration** — `BookProof.DegreeEnumeration.exists_degreeCompatible`, instantiated at the
   QYM dimension as `BookProof.YangMillsCoreBasisGates.ymEnum_degreeCompatible`;
 * **the quartic coefficient** — `BookProof.YangMillsQuartic.coeff_magPoly_sq_one` computes the
-  coefficient of `x_{A(0,b)}² x_{A(2,c)}²` in `(B_{1a})²` as `(f_{abc} − f_{acb})²`, and
-  `exists_quartic_coeff` concludes that `(magPoly fabc 1 a)²` has a nonzero quartic coefficient
-  whenever the structure constants are *not symmetric in their last two colour slots*
+  coefficient of `x_{A(0,b)}² x_{A(2,c)}²` in `(B_{1a})²` as `(f_{abc} − f_{acb})²`, with the
+  `i = 0` and `i = 2` companions `coeff_magPoly_sq_zero` and `coeff_magPoly_sq_two`, and the three
+  `exists_quartic_coeff*` lemmas conclude that `(magPoly fabc i a)²` has a nonzero quartic
+  coefficient whenever the structure constants are *not symmetric in their last two colour slots*
   (`fabc a b c ≠ fabc a c b`).  The symmetric case gives coefficient `0`, so this is a hypothesis
   on `fabc` and not a consequence of `fabc ≠ 0` alone; for totally antisymmetric SU(3) constants
-  the coefficient is `4 f²`.  The entries that turn such a coefficient into a matrix element are in
-  `BookProof.Toolbox.ChapterHermiteMvEntries` (`entry_four_pow`, `entry_two_two`).
+  the coefficient is `4 f²`.
+* **the matrix element itself** — `BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum`
+  states the entry of a polynomial as its coefficients against the product-form Hermite weights,
+  and `BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest` splits the
+  entry of `(B_{ia})²` at the quartic row into the coefficient times the explicit weight
+  `√((β_p+1)(β_p+2))·√((β_q+1)(β_q+2))` plus the remaining monomials; on a degree-compatible
+  enumeration (`ymEnum_quartic_row`) the row is strictly after the column with degree gap `≤ 4`,
+  and `ymHermCol_entry_decomposition` exhibits the entry as a summand of a column of `ymHermCol`.
 
-What remains open is the step *after* the coefficient: `not_wCommBound_quartic` concerns the
-one-entry model column `quarticCol`, and identifying that entry with the corresponding entry of
-`ymHermCol` is a sum over all quartic monomials of `(magPoly)²` weighted by Hermite entries, in
-which the diagonal term isolated here can be cancelled by the cross terms.  An upper band estimate
-cannot settle that cancellation.  See `CONSOLIDATED_PLAN.md` §2026-11-28b.
+What remains open is the step *after* the diagonal term: `not_wCommBound_quartic` concerns the
+one-entry model column `quarticCol`, and the entry of `ymHermCol` also carries the other quartic
+monomials of `(magPoly)²`, the other magnetic components and the momentum half of the
+Hamiltonian, any of which can cancel the diagonal term.  An upper band estimate cannot settle that
+cancellation, and no lower bound on the entry is proved.  See `CONSOLIDATED_PLAN.md`
+§2026-11-28d.
 
 ## What this does *not* say
 
 `not_wCommBound_quadratic` is a statement about the *hypotheses*: it exhibits a matrix satisfying
 the band and support hypotheses with quadratic entry growth that fails the gate.  It is **not** a
 statement about `ymHermCol`, and the distinction matters — the Yang–Mills entry bound is an
-*upper* bound, so nothing here shows the actual Yang–Mills matrix fails the gate. The exact
-quartic model entry below is not yet identified with an entry of the full QYM matrix. Deciding
-the gate for `ymHermCol`
-requires the actual Hermite-basis coefficients of the quartic magnetic square
-`mulOp (magPoly)²`, which the band calculus discards by design.  `not_wCommBound_quartic` settles
-the *magnitude* question — a unit quartic coefficient is already enough to defeat the gate — and
-the *coefficient* question is settled for nonsymmetric structure constants by
-`BookProof.YangMillsQuartic.exists_quartic_coeff`.  What is left is the *identification*: the model
-column is not yet shown to be a column of `ymHermCol`, because the full matrix element sums every
-quartic monomial with its Hermite weight and the cross terms may cancel the diagonal coefficient.
+*upper* bound, so nothing here shows the actual Yang–Mills matrix fails the gate.  The quartic
+coefficient is now identified as *one summand* of a genuine column entry of `ymHermCol`
+(`BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand`), but a summand is not the entry: the
+full matrix element sums every quartic monomial with its Hermite weight and the cross terms may
+cancel the diagonal term.  `not_wCommBound_quartic` settles the *magnitude* question — a unit
+quartic coefficient is already enough to defeat the gate — the *coefficient* question is settled
+for nonsymmetric structure constants by `BookProof.YangMillsQuartic.exists_quartic_coeff` (for all
+three components), and the *identification* question is settled only at the level of that single
+summand.  What is left is an estimate on the complement of the summand.
 -/
 import Mathlib
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa

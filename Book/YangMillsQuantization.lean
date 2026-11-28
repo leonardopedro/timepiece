@@ -165,25 +165,48 @@ cancellation in the full magnetic square. An upper band estimate cannot
 establish that lower bound.
 
 The bridge and the enumeration above are theorems, and so is the quartic
-coefficient this obstruction needs.
+coefficient this obstruction needs, for each of the three magnetic components.
 `YangMillsQuartic.coeff_magPoly_sq_one` computes the coefficient of
 $`x_{A(0,b)}^2x_{A(2,c)}^2` in the square $`(B_{1a})^2` of one magnetic
-component as $`(f_{abc}-f_{acb})^2`, and `exists_quartic_coeff` turns
-nonsymmetry of the structure constants in the last two colour slots into a
-nonzero quartic coefficient. The symmetric case gives $`0`, so this is a
-hypothesis on $`f_{abc}` and not a consequence of $`f_{abc}\neq 0` alone; for
-totally antisymmetric constants the coefficient is $`4f^2`. What is still open
-is not algebra: a matrix element of $`(\mathrm{magPoly})^2` sums every quartic
-monomial against its Hermite weight
-(`HermiteMvEntries.entry_four_pow`, `entry_two_two`), so the diagonal coefficient
-must be shown to survive cancellation from the cross terms before the model
-column can be identified with a column of `ymHermCol`.
+component as $`(f_{abc}-f_{acb})^2`; `coeff_magPoly_sq_zero` and
+`coeff_magPoly_sq_two` are the same computation at the monomials of $`B_{0a}`
+and $`B_{2a}`. The three `exists_quartic_coeff*` lemmas turn nonsymmetry of the
+structure constants in the last two colour slots into a nonzero coefficient.
+The symmetric case gives $`0`, so this is a hypothesis on $`f_{abc}` and not a
+consequence of $`f_{abc}\neq 0` alone; for totally antisymmetric constants the
+coefficient is $`4f^2`.
+
+The matrix element itself is now computed rather than estimated.
+`HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum` writes the entry of an
+arbitrary polynomial as its coefficients against the product-form Hermite
+weights of `entry_hermiteMvLp_prod`, and
+`YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest` splits the
+entry of $`(B_{ia})^2` at the quartic row $`\beta+2e_p+2e_q` into the
+coefficient times the explicit weight
+$`\sqrt{(\beta_p+1)(\beta_p+2)}\sqrt{(\beta_q+1)(\beta_q+2)}` plus the sum over
+the other monomials of the square. On a degree-compatible enumeration the row
+index is strictly beyond the column, with degree gap at most $`4`
+(`ymEnum_quartic_row`), and `ymHermCol_entry_decomposition` writes a column
+entry of `ymHermCol` as half the momentum sum plus half the magnetic sum, so
+the quartic term is a summand of a genuine column entry
+(`ymHermCol_quartic_summand`).
+
+What is still open is a summand, not the entry: nothing here shows that the
+remaining monomials, the other magnetic components and the momentum half do not
+cancel the diagonal term, and an upper band estimate cannot establish the
+resulting lower bound.
 
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
 #check @BookProof.FockWeightedGateSharpness.not_wCommBound_quartic
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_one
+#check @BookProof.YangMillsQuartic.coeff_magPoly_sq_zero
+#check @BookProof.YangMillsQuartic.coeff_magPoly_sq_two
 #check @BookProof.YangMillsQuartic.exists_quartic_coeff
+#check @BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
+#check @BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand
 #check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
 #check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa
 ```
