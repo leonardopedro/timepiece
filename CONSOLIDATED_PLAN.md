@@ -29030,7 +29030,9 @@ starting point, using normalization in the second argument, to get
 `mehlerOp_nonneg_of_nonneg` (the operator preserves pointwise nonnegative observables),
 `mehlerOp_weighted_inner_nonneg` (the weighted pairing of two nonnegative observables is
 nonnegative), and `mehlerProductKernel_pos` (strict positivity of the finite-mode product
-kernel).  `mehlerOp_inner_symm` lifts this to the weighted pairing
+kernel).  `mehlerProductOp_inner_symm` extends the conditional symmetry to the finite-mode product kernel
+(the weighted density `exp(−Σx_i²)`, product kernel detailed balance, Fubini over the two product
+configurations).  `mehlerOp_inner_symm` lifts this to the weighted pairing
 `∫ γ·(Tf)·g = ∫ γ·f·(Tg)` by Fubini plus detailed balance, conditional on integrability of the
 joint product; unconditional `L²(γ)` symmetry still needs boundedness of `T`.  At finite mode level, `mehlerProductKernel` is the coordinate
 product of one-dimensional kernels, `mehlerProductKernel_detailedBalance` multiplies the

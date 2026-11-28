@@ -335,4 +335,78 @@ theorem mehlerProductKernel_pos {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ
   dsimp [mehlerProductKernel]
   exact Finset.prod_pos (fun i hi => mehlerKernel_pos (hρ i) (x i) (y i))
 
+/-- Symmetry of the finite-mode product Mehler operator in the product-Gaussian pairing,
+    conditional on the same Fubini integrability hypothesis as `mehlerOp_inner_symm`.  The
+    weighted density is `exp(−Σ x_i²)`, the product kernel is `mehlerProductKernel`, and the
+    proof is Fubini plus `mehlerProductKernel_detailedBalance`. -/
+theorem mehlerProductOp_inner_symm {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (f g : (Fin d → ℝ) → ℝ)
+    (hint : MeasureTheory.Integrable (fun p : (Fin d → ℝ) × (Fin d → ℝ) =>
+      Real.exp (-(∑ i : Fin d, p.1 i ^ 2)) * mehlerProductKernel ρ p.1 p.2 * f p.2 * g p.1)
+      (MeasureTheory.volume.prod MeasureTheory.volume)) :
+    (∫ x : Fin d → ℝ, Real.exp (-(∑ i : Fin d, x i ^ 2)) *
+        (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y) * g x) =
+      ∫ x : Fin d → ℝ, Real.exp (-(∑ i : Fin d, x i ^ 2)) * f x *
+        (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * g y) := by
+  have hswap := MeasureTheory.integral_integral_swap (μ := MeasureTheory.volume)
+    (ν := MeasureTheory.volume)
+    (f := fun x y : Fin d → ℝ =>
+      Real.exp (-(∑ i : Fin d, x i ^ 2)) * mehlerProductKernel ρ x y * f y * g x) hint
+  calc
+    (∫ x : Fin d → ℝ, Real.exp (-(∑ i : Fin d, x i ^ 2)) *
+        (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y) * g x) =
+        ∫ x : Fin d → ℝ, ∫ y : Fin d → ℝ,
+          Real.exp (-(∑ i : Fin d, x i ^ 2)) * mehlerProductKernel ρ x y * f y * g x := by
+          congr 1
+          funext x
+          have h1 : (Real.exp (-(∑ i : Fin d, x i ^ 2)) *
+              (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y)) * g x =
+              Real.exp (-(∑ i : Fin d, x i ^ 2)) *
+                ((∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y) * g x) := by ring
+          rw [h1]
+          rw [← MeasureTheory.integral_mul_const]
+          rw [← MeasureTheory.integral_const_mul]
+          congr 1
+          funext y
+          ring
+    _ = ∫ y : Fin d → ℝ, ∫ x : Fin d → ℝ,
+          Real.exp (-(∑ i : Fin d, x i ^ 2)) * mehlerProductKernel ρ x y * f y * g x := hswap
+    _ = ∫ y : Fin d → ℝ, ∫ x : Fin d → ℝ,
+          (∏ i : Fin d, Real.exp (-(x i ^ 2))) * mehlerProductKernel ρ x y * f y * g x := by
+          congr 1
+          funext y
+          congr 1
+          funext x
+          rw [prod_gaussWeight_eq_exp_sum]
+    _ = ∫ y : Fin d → ℝ, ∫ x : Fin d → ℝ,
+          (∏ i : Fin d, Real.exp (-(y i ^ 2))) * mehlerProductKernel ρ y x * f y * g x := by
+          congr 1
+          funext y
+          congr 1
+          funext x
+          calc
+            (∏ i : Fin d, Real.exp (-(x i ^ 2))) * mehlerProductKernel ρ x y * f y * g x =
+                ((∏ i : Fin d, Real.exp (-(x i ^ 2))) * mehlerProductKernel ρ x y) *
+                  f y * g x := by ring
+            _ = ((∏ i : Fin d, Real.exp (-(y i ^ 2))) * mehlerProductKernel ρ y x) *
+                  f y * g x := by rw [mehlerProductKernel_detailedBalance ρ hρ x y]
+            _ = (∏ i : Fin d, Real.exp (-(y i ^ 2))) * mehlerProductKernel ρ y x * f y * g x := by
+                ring
+    _ = ∫ y : Fin d → ℝ, Real.exp (-(∑ i : Fin d, y i ^ 2)) * f y *
+          (∫ x : Fin d → ℝ, mehlerProductKernel ρ y x * g x) := by
+          congr 1
+          funext y
+          have hy : (∏ i : Fin d, Real.exp (-(y i ^ 2))) =
+              Real.exp (-(∑ i : Fin d, y i ^ 2)) := by
+            rw [prod_gaussWeight_eq_exp_sum]
+          rw [hy]
+          have h1 : Real.exp (-(∑ i : Fin d, y i ^ 2)) * f y *
+              (∫ x : Fin d → ℝ, mehlerProductKernel ρ y x * g x) =
+              (Real.exp (-(∑ i : Fin d, y i ^ 2)) * f y) *
+                (∫ x : Fin d → ℝ, mehlerProductKernel ρ y x * g x) := by ring
+          rw [h1, ← MeasureTheory.integral_const_mul]
+          congr 1
+          funext x
+          ring
+
 end BookProof.MehlerTransitionDensity

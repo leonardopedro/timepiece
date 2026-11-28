@@ -931,6 +931,8 @@ over the starting point to get `∫ exp(−x²)k(x,y) dx = exp(−y²)`.  The pr
 `prod_gaussWeight_eq_exp_sum` writes the product stationary density as `exp(−Σx_i²)`;
 `mehlerProductKernel_integral` and `mehlerProductKernel_stationary` then give Markov
 normalization and stationarity on `Fin d → ℝ` by Fubini over the finite index type.
+`mehlerProductOp_inner_symm` extends the conditional pairing symmetry to the finite-mode product
+kernel, using `mehlerProductKernel_detailedBalance` and Fubini over the two product configurations.
 `mehlerOp_nonneg_of_nonneg` and `mehlerOp_weighted_inner_nonneg` give the Markov/order half of
 the same operator convention, and `mehlerProductKernel_pos` lifts kernel positivity to the finite
 mode product.  `mehlerOp_inner_symm` lifts the pointwise balance to the `L²(γ)` pairing
