@@ -298,7 +298,9 @@ $d$ iterations: with clearance $M_1-d\,c$ the iterated polynomial intertwines `e
 embedding one factor at a time and using `ladderPoly_support` for the remaining clearance.  At the
 level of the `gaussDot` pairing, `gaussDot_ladderWordApply_flip` lifts the one-step adjoint
 relation: the adjoint of a ladder word is the reversed word with creation and annihilation
-swapped.
+swapped.  Bilinearity of `gaussDot` over `ℚ` lifts this to finite linear combinations:
+`flipPoly` reverses and flips every word while keeping its coefficient, and
+`gaussDot_ladderPolyApply_flip` gives the polynomial adjoint.
 Operators outside the finite ladder-polynomial algebra still need their own support check or the
 Mehler ceiling weight.
 

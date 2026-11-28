@@ -1786,4 +1786,56 @@ lemma gaussDot_ladderWordApply_flip (M : ℕ) (w : List Bool) (u v : Fin (M + 1)
           rw [gaussDot_hermCreOp_eq_hermAnnOp]
           rfl
 
+/-! ## Adjoints of ladder polynomials
+
+The `gaussDot` pairing is bilinear over `ℚ`, so the word adjoint lifts to finite linear
+combinations: `flipPoly` reverses and flips each word, leaving its rational coefficient fixed. -/
+
+/-- `gaussDot` is additive in its first argument. -/
+lemma gaussDot_add_left {M : ℕ} (u₁ u₂ v : Fin (M + 1) → ℚ) :
+    gaussDot (fun k => u₁ k + u₂ k) v = gaussDot u₁ v + gaussDot u₂ v := by
+  unfold gaussDot
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro k hk
+  ring
+
+/-- `gaussDot` is `ℚ`-homogeneous in its first argument. -/
+lemma gaussDot_smul_left {M : ℕ} (a : ℚ) (u v : Fin (M + 1) → ℚ) :
+    gaussDot (fun k => a * u k) v = a * gaussDot u v := by
+  unfold gaussDot
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  ring
+
+/-- `gaussDot` is additive in its second argument, by symmetry. -/
+lemma gaussDot_add_right {M : ℕ} (u v₁ v₂ : Fin (M + 1) → ℚ) :
+    gaussDot u (fun k => v₁ k + v₂ k) = gaussDot u v₁ + gaussDot u v₂ := by
+  rw [gaussDot_symm, gaussDot_add_left, gaussDot_symm u v₁, gaussDot_symm u v₂]
+
+/-- `gaussDot` is `ℚ`-homogeneous in its second argument, by symmetry. -/
+lemma gaussDot_smul_right {M : ℕ} (a : ℚ) (u v : Fin (M + 1) → ℚ) :
+    gaussDot u (fun k => a * v k) = a * gaussDot u v := by
+  rw [gaussDot_symm, gaussDot_smul_left, gaussDot_symm u v]
+
+/-- The adjoint of a ladder polynomial: flip each word, keep its rational coefficient. -/
+def flipPoly (p : List (ℚ × List Bool)) : List (ℚ × List Bool) :=
+  p.map (fun x => (x.1, x.2.reverse.map Bool.not))
+
+/-- The `gaussDot` adjoint of a ladder polynomial is `flipPoly p`. -/
+lemma gaussDot_ladderPolyApply_flip (M : ℕ) (p : List (ℚ × List Bool))
+    (u v : Fin (M + 1) → ℚ) :
+    gaussDot (ladderPolyApply M p u) v = gaussDot u (ladderPolyApply M (flipPoly p) v) := by
+  induction p with
+  | nil => simp [ladderPolyApply, flipPoly, gaussDot]
+  | cons x p ih =>
+      simp only [ladderPolyApply, flipPoly, List.map_cons]
+      rw [gaussDot_add_left]
+      rw [gaussDot_smul_left]
+      rw [gaussDot_ladderWordApply_flip]
+      rw [ih]
+      rw [gaussDot_add_right, gaussDot_smul_right]
+      simp [flipPoly]
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

@@ -30015,8 +30015,10 @@ ladder-polynomial algebra still need their own support check or the Mehler ceili
 
 The `gaussDot` adjoint also lifts: `ladderWordApply_append` records that word application is a
 left action, and `gaussDot_ladderWordApply_flip` proves that the adjoint of a word is the reversed
-word with each letter flipped (`true` ↔ `false`), from the one-step adjoint relation.  Axioms:
-`[propext, Classical.choice, Quot.sound]`.
+word with each letter flipped (`true` ↔ `false`), from the one-step adjoint relation.
+`gaussDot` is bilinear over `ℚ` (`gaussDot_add_left`/`_smul_left` and their symmetric right
+versions), so `flipPoly` (flip every word, keep the coefficient) gives the polynomial adjoint
+`gaussDot_ladderPolyApply_flip`.  Axioms: `[propext, Classical.choice, Quot.sound]`.
 
 The polynomial-level counterpart is also proved: `embedHorizon_add` and `embedHorizon_smul` give
 pointwise additivity/homogeneity of the zero-padded embedding, and
