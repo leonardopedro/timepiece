@@ -203,4 +203,32 @@ theorem mehlerKernel_stationary (ρ y : ℝ) (hρ : ρ ^ 2 < 1) :
   rw [mehlerKernel_integral hρ y]
   ring
 
+/-- The product Mehler kernel on `d` independent coordinates, the finite-mode density of the
+    H1 product transition.  No product Gaussian measure on `Fin d → ℝ` is assumed — this is just
+    the pointwise density obtained by multiplying the one-coordinate kernels. -/
+def mehlerProductKernel {d : ℕ} (ρ : Fin d → ℝ) (x y : Fin d → ℝ) : ℝ :=
+  ∏ i : Fin d, mehlerKernel (ρ i) (x i) (y i)
+
+/-- Detailed balance of the product kernel follows coordinatewise from the one-dimensional
+    identity: the product of the stationary Gaussian densities times the product kernel is
+    invariant under swapping `x` and `y`. -/
+theorem mehlerProductKernel_detailedBalance {d : ℕ} (ρ : Fin d → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (x y : Fin d → ℝ) :
+    (∏ i : Fin d, Real.exp (-(x i ^ 2))) * mehlerProductKernel ρ x y =
+      (∏ i : Fin d, Real.exp (-(y i ^ 2))) * mehlerProductKernel ρ y x := by
+  dsimp [mehlerProductKernel]
+  rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro i hi
+  exact mehlerKernel_detailedBalance (ρ i) (x i) (y i) (hρ i)
+
+/-- The product stationary density is a single Gaussian of the summed coordinates:
+    `∏ exp(−x_i²) = exp(−Σ x_i²)`.  This is the exponent form used when comparing the
+    finite-mode product kernel with the `L²(γ)` operator. -/
+theorem prod_gaussWeight_eq_exp_sum {d : ℕ} (x : Fin d → ℝ) :
+    (∏ i : Fin d, Real.exp (-(x i ^ 2))) = Real.exp (-(∑ i : Fin d, x i ^ 2)) := by
+  rw [← Real.exp_sum]
+  congr 1
+  rw [Finset.sum_neg_distrib]
+
 end BookProof.MehlerTransitionDensity

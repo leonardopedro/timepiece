@@ -29026,9 +29026,11 @@ or positivity hypothesis is used.  Axioms: `[propext, Classical.choice, Quot.sou
 `mehlerKernel_detailedBalance`: `exp(−x²)·k(x,y) = exp(−y²)·k(y,x)` for `ρ² < 1`, from the
 symmetric exponent `−(x² + y² − 2ρxy)/(1−ρ²)`; `mehlerKernel_stationary` integrates over the
 starting point, using normalization in the second argument, to get
-`∫ exp(−x²)k(x,y) dx = exp(−y²)`.  This is the pointwise reversibility input H1 asks for; the
-finite mode-product kernel, `L²(γ)` operator symmetry and field normalization remain open.
-Axioms: `[propext, Classical.choice, Quot.sound]`.
+`∫ exp(−x²)k(x,y) dx = exp(−y²)`.  At finite mode level, `mehlerProductKernel` is the coordinate
+product of one-dimensional kernels, `mehlerProductKernel_detailedBalance` multiplies the
+one-coordinate identity over `Fin d`, and `prod_gaussWeight_eq_exp_sum` gives
+`∏ exp(−x_i²) = exp(−Σ x_i²)`.  The `L²(γ)` operator symmetry, product Markov normalization and
+field normalization remain open.  Axioms: `[propext, Classical.choice, Quot.sound]`.
 
 ## 2026-11-27f — the estimate's momentum half, the per-monomial reduction, and the block certificate's inputs
 
