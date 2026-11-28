@@ -35,12 +35,21 @@ on:
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/axiom-gate.yml'
+      # The gate's own machinery: a widening of the audited cone or a change to
+      # the whitelist logic is exactly what this job must check, and neither is
+      # a `.lean` file at the repo root's scan depth (`scripts/axiom-audit` has
+      # no extension; the ledger is data).  Without these two, editing the gate
+      # was the one change that could not turn it red.
+      - 'scripts/axiom-audit'
+      - 'evidence/axiom-ledger.tsv'
   pull_request:
     paths:
       - '**/*.lean'
       - 'lakefile.toml'
       - 'lean-toolchain'
       - '.github/workflows/axiom-gate.yml'
+      - 'scripts/axiom-audit'
+      - 'evidence/axiom-ledger.tsv'
   schedule:
     # Monday 05:43 UTC — weekly, deliberately off the hour and clear of the
     # H1 job's Monday 04:17 slot (same queue reasoning as that job's comment).

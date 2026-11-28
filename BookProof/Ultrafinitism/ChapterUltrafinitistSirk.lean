@@ -1,5 +1,6 @@
 import BookProof.Ultrafinitism.ChapterMehlerFeasibility
 import BookProof.Ultrafinitism.ChapterGramPolyDecision
+import BookProof.Ultrafinitism.ChapterGegenbauerCCR
 
 /-!
 # Chapter UltrafinitistSirk — Ultrafinitist Hashimoto/SIRK with Horizon-`M` Convergence
@@ -43,6 +44,10 @@ zero custom axioms, and **zero unproved Crouzeix hypotheses**).
   `uSirk_dyadic_error_sum_bound`, `uSirk_c6_telescoping_bound` — `U2`/`U3`/`U4` block,
   non-growth, finite-`M` stopping, pure-`ℚ` Schur head-plus-tail coercivity, and dyadic `C6`
   Cauchy-increment (`≤ C / 6`) theorems.
+* `krawtchoukNumMat_eq_hermCre_hermAnn`, `uSirk_constant_ccr_U4_stopping`,
+  `uSirk_constant_ccr_c6_bound` — identification of `krawtchoukNumMat M` with `a_M† a_M` under the
+  López–Temme / `ChapterGegenbauerCCR` constant-in-`M` interior CCR (`C_hor = 0` on `k < M`),
+  giving `1 < (Δcert - tail) * M` stopping and uniform `≤ 1 / 6` dyadic `C6` remainders.
 -/
 
 namespace BookProof.Ultrafinitism.ChapterUltrafinitistSirk
@@ -1598,5 +1603,33 @@ theorem uSirk_c6_telescoping_bound (n : ℕ) (S S_hat ε : ℕ → ℚ)
           rw [Finset.sum_add_distrib]
   have hsum_err := uSirk_dyadic_error_sum_bound n (by linarith : 0 ≤ 1 + Chor) ε hε_dyadic
   linarith
+
+/-- The diagonal Krawtchouk number Hamiltonian equals `a_M† a_M` under the constant-in-`M`
+Hermite ladder operators of `ChapterGegenbauerCCR` on all grades `0 ≤ k ≤ M`. -/
+theorem krawtchoukNumMat_eq_hermCre_hermAnn (M : ℕ) (v : Fin (M + 1) → ℚ) :
+    (krawtchoukNumMat M).mulVec v =
+      ChapterGegenbauerCCR.hermCreOp M (ChapterGegenbauerCCR.hermAnnOp M v) := by
+  ext k
+  rw [krawtchoukNumMat, Matrix.mulVec_diagonal,
+    ChapterGegenbauerCCR.hermCreOp_hermAnnOp_eq_numOp]
+  rfl
+
+/-- Under the López–Temme / `ChapterGegenbauerCCR` constant-in-`M` interior CCR (`Chor = 0`),
+the finite-`M` `U4` stopping threshold tightens cleanly to `1 < (Δcert - tail) * M`. -/
+theorem uSirk_constant_ccr_U4_stopping (M : ℕ) (hM : 8 ≤ M)
+    {qSirk tail Δcert : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2)
+    (hhead : 1 < (Δcert - tail) * (M : ℚ)) :
+    uSirkBudget M (Nat.log 2 M + 3) qSirk 0 tail < Δcert :=
+  uSirk_finite_M_certifies_U4_gap M hM hq0 hq_half (by simpa using hhead)
+
+/-- Under the constant-in-`M` interior CCR (`Chor = 0`), the dyadic `C6` telescoping
+remainder bound along `M_q = 4^(q+2)` and `m_q = 2 q + 7` tightens to `≤ 1 / 6`. -/
+theorem uSirk_constant_ccr_c6_bound (n : ℕ) (S S_hat ε : ℕ → ℚ)
+    {qSirk : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2)
+    (hε : ∀ q, ε q ≤ uSirkBudget (4 ^ (q + 2)) (2 * q + 7) qSirk 0 0)
+    (hcauchy : ∀ q, |S (q + 1) - S q| ≤ |S_hat (q + 1) - S_hat q| + ε (q + 1) + ε q) :
+    |S n - S 0| ≤ (∑ q ∈ Finset.range n, |S_hat (q + 1) - S_hat q|) + 1 / 6 := by
+  simpa using uSirk_c6_telescoping_bound n S S_hat ε hq0 hq_half (le_rfl : (0 : ℚ) ≤ 0)
+    hε hcauchy
 
 end BookProof.Ultrafinitism.ChapterUltrafinitistSirk
