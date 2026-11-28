@@ -194,15 +194,19 @@ half of a column entry by the three spatial components at each colour, and
 `ymHermCol_magHalf_diagonal` exhibits the diagonal term of a component as its
 summand inside that half.
 
-The momentum half of the column entry provably does not interfere at that
-row: $`\operatorname{mom}` squared moves a single coordinate by at most two
-steps, so it cannot raise the two distinct coordinates of a quartic row, and
-`ymHermCol_momentum_half_eq_zero` vanishes there
-(`ymHermCol_entry_eq_half_magnetic` then states the entry as half the magnetic
-half). What is still open is the rest of the magnetic half: the components
-whose quartic pair is not the row's pair contribute coefficients that are not
-evaluated here, and an upper band estimate cannot establish the resulting lower
-bound.
+Neither the momentum half nor the other magnetic components interfere at that
+row. The momentum is a ladder operator per coordinate, so its square moves a
+single coordinate by at most two steps and cannot raise the two distinct
+coordinates of a quartic row (`ymHermCol_momentum_half_eq_zero`); and a
+component whose quartic pair is not the row's pair has a monomial with an
+exponent on a slot it never uses, so its coefficient there is zero
+(`magPoly_sq_entry_eq_zero_of_slot_free`) — the bookkeeping is the total
+exponent carried by one spatial slot (`slotDeg`). Hence the whole column entry
+is a closed form (`ymHermCol_entry_quartic`): one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times the Hermite weight of the row.
+What is still open is not an entry but the weighted commutator the gate asks
+about, where this entry enters with the difference of the row and column
+weights.
 
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
@@ -212,6 +216,8 @@ bound.
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_two
 #check @BookProof.YangMillsQuartic.exists_quartic_coeff
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_eq_half_magnetic
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_zero_of_slot_free
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_quartic
 #check @BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight

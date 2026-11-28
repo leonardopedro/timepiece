@@ -59,11 +59,14 @@ Two further ingredients of that comparison are theorems rather than hypotheses:
   its summand.
 
 What remains open is the step *after* the diagonal term: `not_wCommBound_quartic` concerns the
-one-entry model column `quarticCol`, while at the quartic row the entry of `ymHermCol` is half the
-magnetic half (`ymHermCol_entry_eq_half_magnetic`) — the momentum half vanishes there
-(`ymHermCol_momentum_half_eq_zero`) — and the magnetic half still carries the components whose
-quartic pair is not the row's pair.  An upper band estimate cannot settle that remainder, and no
-lower bound on the entry is proved.  See `CONSOLIDATED_PLAN.md` §2026-11-28g.
+one-entry model column `quarticCol`, while the genuine column entry is now a closed form — at a
+quartic row the momentum half vanishes (`ymHermCol_momentum_half_eq_zero`), the `23` off-pair
+magnetic components have zero coefficient there
+(`magPoly_sq_entry_eq_zero_of_slot_free`, `ymHermCol_magHalf_entry_quartic`), and
+`ymHermCol_entry_quartic` is one half of `Σ_a (f_{ab₀c₀} − f_{ac₀b₀})²` times the Hermite weight.
+The gate is a statement about the *weighted commutator*, where this entry enters with the weight
+difference `w_row − w_col` that grows like the quartic; proving or refuting it needs that sum, not
+another entry computation.  See `CONSOLIDATED_PLAN.md` §2026-11-28j.
 
 ## What this does *not* say
 
@@ -73,15 +76,16 @@ statement about `ymHermCol`, and the distinction matters — the Yang–Mills en
 *upper* bound, so nothing here shows the actual Yang–Mills matrix fails the gate.  The quartic
 coefficient is now identified as *one summand* of a genuine column entry of `ymHermCol`
 (`BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal`), and the entry of the magnetic
-square is that summand with no remainder (`magPoly_sq_entry_eq_coeff_mul_weight`).  But the column
-entry of the Hamiltonian is more than the magnetic square: the momentum half vanishes at the
-quartic row (`ymHermCol_momentum_half_eq_zero`), but the *other* magnetic components of the half
-may still cancel the diagonal term.
+square is that summand with no remainder (`magPoly_sq_entry_eq_coeff_mul_weight`).  The column
+entry of the Hamiltonian is more than the magnetic square, but at a quartic row it is now fully
+computed: the momentum half vanishes (`ymHermCol_momentum_half_eq_zero`), the off-pair magnetic
+components vanish (`magPoly_sq_entry_eq_zero_of_slot_free`), and the remaining sum over the eight
+colour indices is the closed form `ymHermCol_entry_quartic`.
 `not_wCommBound_quartic` settles the *magnitude* question — a unit quartic coefficient is already
 enough to defeat the gate — the *coefficient* question is settled for nonsymmetric structure
 constants by `BookProof.YangMillsQuartic.exists_quartic_coeff` (for all three components), and the
-*identification* question is settled for one component of one square.  What is left is the entry
-of the magnetic half at that row, i.e. the coefficients of the components whose pair differs.
+*identification* question is now settled for the whole entry at a quartic row.  What is left is
+the commutator, not an entry.
 -/
 import Mathlib
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa

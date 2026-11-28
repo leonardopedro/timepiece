@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-28j):** "2026-11-28j — QYM: the other `23` magnetic components vanish at the
+> quartic row, and the entry is exact" (end of file).  Closes the entry computation of §2026-11-28g:
+> a component whose quartic pair is not the row's pair has a monomial that misses one of the row's
+> spatial slots, and `slotDeg` (the total exponent a multi-index puts on one slot) turns that into a
+> contradiction, so its coefficient — hence its matrix element — is zero there
+> (`magPoly_sq_entry_eq_zero_of_slot_free`).  The magnetic half at a quartic row is
+> `Σ_a (f_{ab₀c₀} − f_{ac₀b₀})²` times the row's Hermite weight (`ymHermCol_magHalf_entry_quartic`),
+> so `ymHermCol_entry_quartic` is exactly half of it.  Not decided: the weighted commutator of the
+> gate.  Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
 > **QYM entry (2026-11-28g):** "2026-11-28g — QYM: the momentum half of a column entry vanishes
 > at the quartic row" (end of file).  Supersedes only the clause of §2026-11-28f's boundary that
 > called the momentum half an unbounded part of the entry: `momOp i ∘ momOp i` moves one coordinate
@@ -29986,3 +29996,75 @@ pointwise additivity/homogeneity of the zero-padded embedding, and
 `ladderPolyApply_embedHorizon_aux` shows a finite `ℚ`-linear combination of ladder words with
 production degree at most `c` intertwines `embedHorizon` under the same clearance
 `M₁ − c`.  Axioms stay in `[propext, Classical.choice, Quot.sound]`.
+### 2026-11-28j — QYM: the other `23` magnetic components vanish at the quartic row, and the entry is exact
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean`.  §2026-11-28g left the column entry at a quartic
+row as `½` of the magnetic half.  This entry evaluates the magnetic half: **only the component
+whose quartic pair is the row's pair contributes**, and its coefficient is the antisymmetric square
+of §2026-11-28d/28f.  The column entry at every quartic row is therefore a closed form.  Supersedes
+the clause of §2026-11-28g's boundary that names "the components whose quartic pair is not the
+row's pair" as unevaluated.
+
+#### Why the off-pair components vanish
+
+`(B_{ia})²` is a polynomial in four `X`-factors, two from each of the two quadratic slots of the
+component, plus linear `idxD` factors.  The row monomial `2x_{A(p,b₀)} + 2x_{A(q,c₀)}` carries
+exponent `2` on each of the slots `p` and `q`.  If one of those slots is *not* a slot of component
+`i`, then no monomial of the square can equal the row: the four factors would put nothing on that
+slot, and a monomial equality would force its exponent to be `2` there.  The bookkeeping that makes
+this a one-line contradiction is `slotDeg l m = Σ_a m (idxA l a)`, the total exponent a multi-index
+puts on one spatial slot: it is additive (`slotDeg_add`), a single `X (idxA j b)` puts `1` on its
+own slot and `0` elsewhere (`slotDeg_single_zero`, `slotDeg_single_self`), and the row puts `2` on
+each of its two slots (`slotDeg_twoTwoAt`).
+
+#### What is proved
+
+* `slotDeg`, `slotDeg_add`, `slotDeg_single_zero`, `slotDeg_single_self`,
+  `slotDeg_twoTwoAt_left`, `slotDeg_twoTwoAt` — the slot bookkeeping above.
+* **`mono_ne_twoTwoAt_of_slot_free`** — a four-factor monomial that misses a row slot is not the
+  row: evaluating `slotDeg l` gives `0` on one side and `2` on the other.
+* `coeff_X_four_eq_zero_of_slot_free`, `coeff_magQuad_mul_eq_zero_of_slot_free` — consequently the
+  products of the quadratic parts have no coefficient at the row; the argument is `coeff_X_four`
+  plus that monomial lemma, not an expansion over the `64` colour pairs.
+* **`coeff_pairForm_sq_eq_zero`** — the linear part drops out (`coeff_mul_lin_zero` on
+  `p * (X d₁ − X d₂)` and `coeff_lin_sq_zero` on the square), so
+  `((Q_{jk} − Q_{kj}) + (X d₁ − X d₂))²` has zero coefficient at the row when a row slot is free.
+* `coeff_magPoly_zero_sq_eq_zero_of_slot_free`, `..._one_...`, `..._two_...` and
+  **`coeff_magPoly_sq_eq_zero_of_slot_free`** — the same statement for `(B_{ia})²`, by the three
+  closed forms `magPoly_zero/one/two`.
+* **`magPoly_sq_entry_eq_zero_of_slot_free`** — the *matrix element* of every off-pair component at
+  that row is zero: `magPoly_sq_entry_eq_coeff_mul_weight` is hypothesis-free, so entry `=` coeff
+  `×` weight, and the coefficient is zero.
+* `coeff_magPoly_sq_of_magPair_left`, `..._right` — the matching component has coefficient
+  `(f_{ab₀c₀} − f_{ac₀b₀})²` at that row, in either order of the pair (the swapped case is
+  `twoTwoAt_swap` plus the antisymmetric square's symmetry).
+* `matchSpace` (the third spatial slot), `magPair_matchSpace`, `exists_slot_free` — the matching
+  component and, for every other one, a row slot it does not use.  Both are `Fin 3` computations
+  closed by `fin_cases … <;> simp_all`.
+* **`ymHermCol_magHalf_entry_quartic`** — the magnetic half at a quartic row is
+  `Σ_{a : Fin 8} (f_{ab₀c₀} − f_{ac₀b₀})² · √((β_p+1)(β_p+2))√((β_q+1)(β_q+2))`: the outer sum
+  collapses to `matchSpace p q` by `Finset.sum_eq_single`.
+* **`ymHermCol_entry_quartic`** — the column entry of `ymHermCol` at that row is exactly one half
+  of that sum (`ymHermCol_entry_eq_half_magnetic` + the half computation).
+
+#### Boundary
+
+The quartic-row entry is now closed.  The commutator gate
+`WCommBound (ymW e) (ymHermCol e fabc) B` is **not** decided by it, and this entry makes no gate
+claim: the gate reads the weighted commutator, in which this entry enters with the weight
+difference `w_row − w_col`, so the closed form is an input to that question rather than an answer.
+The growth in `deg` of the closed form — quartic, since the two square roots contribute
+`deg_p · deg_q` — is exactly the magnitude that `not_wCommBound_quartic` uses for the one-entry
+model, so the remaining question is a genuinely weighted one.  Nothing here is a gap or a `sorry`:
+every declaration is proved.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsQuarticEntry.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsQuarticEntry` green (8167 jobs).  `#print axioms` on all
+`20` new declarations reports only `propext, Classical.choice, Quot.sound`.
+`Work/YangMillsBandGhostAudit.lean` carries `20` new `#audit_axioms` lines and builds clean.  The
+book chapter's prose and `#check`s, and the boundary notes of
+`BookProof.Toolbox.ChapterFockWeightedGateSharpness` and `BookProof.YangMillsQuartic`, are updated
+to the closed form; the superseded sentences named the momentum half and the off-pair components as
+unbounded.  No `sorry`, no `admit`, no `set_option linter.*` suppression.

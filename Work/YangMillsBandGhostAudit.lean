@@ -16,7 +16,8 @@ magnetic field for all three spatial components, the **matrix element** of that 
 product Hermite basis, the exactness of the diagonal summand (its complement is zero), and the
 summation of the three components into the magnetic half of a column of `ymHermCol`; and the
 vanishing of the **momentum half** at the quartic row, which leaves the entry as half the magnetic
-half.
+half; and the **exact column entry**, for which the other `23` magnetic components are shown to
+have zero coefficient at that row.
 
 Every result below must report only `propext`, `Classical.choice` and `Quot.sound`.
 -/
@@ -89,6 +90,28 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_momentum_half_eq_zero
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_eq_half_magnetic
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_at_magPair_row
+
+-- The other 23 magnetic components vanish at the quartic row, and the entry is exact.
+#audit_axioms BookProof.YangMillsQuarticEntry.slotDeg_add
+#audit_axioms BookProof.YangMillsQuarticEntry.slotDeg_single_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.slotDeg_single_self
+#audit_axioms BookProof.YangMillsQuarticEntry.slotDeg_twoTwoAt_left
+#audit_axioms BookProof.YangMillsQuarticEntry.slotDeg_twoTwoAt
+#audit_axioms BookProof.YangMillsQuarticEntry.mono_ne_twoTwoAt_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_X_four_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magQuad_mul_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_pairForm_sq_eq_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magPoly_zero_sq_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magPoly_one_sq_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magPoly_two_sq_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magPoly_sq_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_zero_of_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magPoly_sq_of_magPair_left
+#audit_axioms BookProof.YangMillsQuarticEntry.coeff_magPoly_sq_of_magPair_right
+#audit_axioms BookProof.YangMillsQuarticEntry.magPair_matchSpace
+#audit_axioms BookProof.YangMillsQuarticEntry.exists_slot_free
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_entry_quartic
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_quartic
 
 -- The ghost sector.
 #audit_axioms BookProof.YangMillsGhost.ghostCore_dense
