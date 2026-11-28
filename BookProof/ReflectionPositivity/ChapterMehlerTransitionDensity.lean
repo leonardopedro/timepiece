@@ -409,4 +409,23 @@ theorem mehlerProductOp_inner_symm {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, 
           funext x
           ring
 
+/-- Markov positivity at finite mode dimension: the product Mehler operator preserves pointwise
+    nonnegative observables, from the strict positivity of `mehlerProductKernel`. -/
+theorem mehlerProductOp_nonneg_of_nonneg {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (f : (Fin d → ℝ) → ℝ) (hf : ∀ y, 0 ≤ f y) (x : Fin d → ℝ) :
+    0 ≤ ∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y := by
+  exact MeasureTheory.integral_nonneg (fun y =>
+    mul_nonneg (le_of_lt (mehlerProductKernel_pos ρ hρ x y)) (hf y))
+
+/-- The finite-mode weighted pairing of two nonnegative observables through the product kernel
+    is nonnegative, with no integrability hypothesis. -/
+theorem mehlerProductOp_weighted_inner_nonneg {d : ℕ} (ρ : Fin d → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (f g : (Fin d → ℝ) → ℝ)
+    (hf : ∀ y, 0 ≤ f y) (hg : ∀ x, 0 ≤ g x) :
+    0 ≤ ∫ x : Fin d → ℝ, Real.exp (-(∑ i : Fin d, x i ^ 2)) *
+      (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y) * g x := by
+  exact MeasureTheory.integral_nonneg (fun x =>
+    mul_nonneg (mul_nonneg (Real.exp_nonneg _)
+      (mehlerProductOp_nonneg_of_nonneg ρ hρ f hf x)) (hg x))
+
 end BookProof.MehlerTransitionDensity
