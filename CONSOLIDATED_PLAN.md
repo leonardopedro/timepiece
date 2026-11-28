@@ -7,7 +7,24 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **QYM entry (2026-11-27b):** “2026-11-27b — QYM: the rotation flow *is* the Stone flow of the
+> **QYM entry (2026-11-27e, correction):** “2026-11-27e — correction: the estimate runs the
+> other way; the `a²b²` term; the packet certificate” (end of file).  §2026-11-27d's
+> `CoreChargeControlsHam` is **false** — `H` is second order and `𝒢_d` first order, so the
+> estimate must run the other way: `HamControlsChargeOnCore` (`‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`),
+> which yields `dom H̄ ⊆ dom Ā`.  The same entry records the non-symmetric `a†₁a†₁a₀a₀` and its
+> symmetric sum, and the packet block instantiated with the kinetic and wall numbers under the
+> assumed scalar certificate `PacketBlockPSD`.
+>
+> **Superseded QYM entry (2026-11-27d):** “2026-11-27d — the common-core estimate on the core, and the
+> ordered two-packet operator” (end of file).  The graph-norm estimate that feeds the Gauss
+> domain inclusion is now stated *on the core* (`CoreChargeControlsHam`, a two-term inequality
+> between the explicit core endomorphisms) and proved to imply `dom Ā ⊆ dom H̄`
+> (`clDom_hamClosure_of_core_estimate`); the estimate itself remains the elliptic input.  The
+> same entry records the ordered two-packet operator on the corpus Fock space
+> (`packetQuantumOp`), its `2 × 2` positivity lift and its dense finite-occupation domain with a
+> Friedrichs extension.
+>
+> **Earlier QYM entry (2026-11-27b):** “2026-11-27b — QYM: the rotation flow *is* the Stone flow of the
 > Gauss charge” (end of file).  `gaussFlowOp_eq_stoneU` proves the concrete rotation flow equals
 > `gaussChargeSelfAdjoint.stoneU` at every time, from `rotPoly_mul` + `gaussFlowOp_mul` (the group
 > law on `L²`) and the new toolbox lemma `eq_stoneU_of_dense_core` (an ODE on a dense core
@@ -28821,6 +28838,140 @@ warnings and no `sorry`.  `#print axioms` on `mem_hamClosure_domain_of_core_seq`
 `packetMixed_eq_ordered_product`, `packetMixed_smul`, `packetNormalizedMixed_smul`) gives
 `[propext, Classical.choice, Quot.sound]`; the last nine are recorded in `Work/Phi4Audit`.
 
+## 2026-11-27d — the common-core estimate on the core, and the ordered two-packet operator
+
+This entry records two pieces of work that go past 2026-11-27c: the graph-norm estimate that
+feeds the Gauss-domain inclusion is reduced to a two-term inequality **on the core**, and the
+two-amplitude packet form gains its ordered quantum operator with positivity and domain.
+
+### QYM: the estimate the common-core argument needs, stated on the core
+
+`BookProof/Qym/ChapterYangMillsGaussHamiltonianDomain.lean` now carries:
+
+* `CoreChargeControlsHam G d C` — the graph-norm estimate on the polynomial Gauss core:
+  `‖H x‖ ≤ C (‖x‖ + ‖𝒢_d x‖)` for every core vector, with `C > 0`.  On the core both
+  operators are explicit endomorphisms (`hamEndo`, `gaussEndo`), so this is a finite statement
+  about two operators on `polyGaussCore 99`, not a statement about domains.
+* `gaussPMap_core_apply` — the charge value of a core vector read through `gaussEndo` (definitional).
+* **`cauchySeq_ham_of_core_sequences`** — the estimate makes the Hamiltonian images of any
+  charge graph-norm sequence Cauchy: `‖H xₘ − H xₙ‖ ≤ C (‖xₘ − xₙ‖ + ‖𝒢_d xₘ − 𝒢_d xₙ‖)` by
+  linearity on the core, and both terms are small along a convergent sequence.
+* `exists_core_seq_of_mem_charge_closure` — `polyGaussCore_dense` unpacked through the
+  closedness of the charge's graph (the graph of the closure is the closure of the core graph).
+* `hdense_of_core_estimate` — the two combine into the `hdense` input of
+  `clDom_hamClosure_of_charge_graph_dense`.
+* **`clDom_hamClosure_of_core_estimate`** — hence `dom Ā ⊆ dom H̄` from the core estimate alone.
+
+**Boundary.**  The estimate itself is *not proved* for the Yang–Mills core: it is exactly the
+elliptic-regularity input, and nothing here pretends otherwise.  What changed is its form —
+from a statement quantified over `dom Ā` (and from the false literal inclusion) to a two-term
+norm inequality between two operators whose action on the core is a finite polynomial
+computation.  A proof of `CoreChargeControlsHam` still needs a lower bound for `H` in terms of
+`𝒢_d` on polynomials times the Gaussian.
+
+### λφ⁴: the ordered quantum operator on the two packets
+
+`BookProof/Phi4/ChapterScalarPacketForm.lean` now builds the operator on the corpus Fock space,
+reusing `ChapterFockNumberPreservingGap` rather than rebuilding it:
+
+* `packetModeCol a c b` — the one-particle matrix of the `2 × 2` packet block on the first two
+  modes (column `0` is `a e₀ + b e₁`, column `1` is `conj b e₀ + c e₁`);
+* **`packetQuantumOp = dGamma (packetModeCol a c b)`** — the *ordered* operator, i.e. the
+  normal-ordered `Σ_{j,k} h_{jk} a†_j a_k` of the corpus convention (creation on the left);
+* `isHermCol_packetModeCol`, `packetQuantumOp_symmetricOn` — Hermitian matrix, symmetric
+  operator on the finite-occupation domain;
+* `two_mul_norm_mul_le`, `two_mode_form_re_nonneg`, **`isPosCol_of_block`**,
+  **`isPosCol_packetModeCol`**, **`packetQuantumOp_quadForm_nonneg`** — the `2 × 2` criterion
+  (`a, c ≥ 0` and `‖b‖² ≤ a c`) lifts to `IsPosCol` and then to a nonnegative quadratic form on
+  the whole domain;
+* `packetQuantumOp_vac` — vacuum annihilated, vacuum energy `0`;
+* `packetQuantumOp_domain_dense`, **`packetQuantumOp_isPositiveSelfAdjointExtension`** — domain
+  the finite-occupation core (dense), and a positive self-adjoint Friedrichs extension.
+
+**Boundary.**  The entries `a, c, b` are parameters: they are *meant* to be the packet kinetic
+and wall numbers (`packetKinetic`, `packetWall`), but that instantiation and the resulting
+positivity proof are not done.  The interaction is strictly number preserving (`dΓ` is), so the
+both-occupations-by-two element is not carried as a number-changing operator, and no continuum
+limit of the two-mode model is claimed.  This is the finite ordered operator, not the field
+theory; `PHI4_IMPROVEMENT_PLAN.md` item `Q3` proposes retiring the two-mode module, so this
+module stays a classical finite model.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain` green at
+8145 jobs; `lake build BookProof.Phi4.ChapterScalarPacketForm` green at 8193 jobs; no warnings
+and no `sorry` in either.  `#print axioms` on `CoreChargeControlsHam`,
+`cauchySeq_ham_of_core_sequences`, `hdense_of_core_estimate`,
+`clDom_hamClosure_of_core_estimate`, `isPosCol_of_block`, `isPosCol_packetModeCol`,
+`packetQuantumOp_quadForm_nonneg` and `packetQuantumOp_isPositiveSelfAdjointExtension` gives
+`[propext, Classical.choice, Quot.sound]`; the packet endpoints are recorded in
+`Work/Phi4Audit`.
+
+## 2026-11-27e — correction: the estimate runs the other way; the `a²b²` term; the packet certificate
+
+This entry **corrects** §2026-11-27d.  It also records the number-changing exchange term and the
+instantiation of the packet block.
+
+### Correction: `CoreChargeControlsHam` is false for the Yang–Mills core
+
+`CoreChargeControlsHam` asked for `‖H x‖ ≤ C (‖x‖ + ‖𝒢_d x‖)` on the core.  That is the wrong
+direction for this operator: `ymHamPoly` is `½ Σ_m π_m² + ½ Σ_m B_m²` — second order in the
+momenta, with a quartic magnetic potential — while `𝒢_d = firstOrder (ymGaussVec G d)` is a
+first-order derivation along a linear field.  On polynomial Gauss core vectors of degree `N` the
+Hamiltonian action grows like `N²` and the charge action like `N`, so no constant `C` can bound
+`H` by the charge along high-degree core vectors.  The inequality is the operator-order form of
+the fact recorded in §2026-11-27c that `dom Ā ⊆ dom H̄` is false; `clDom_hamClosure_of_core_estimate`
+is therefore a true implication from a false premise, and it is not the route to the Stone-flow
+identification.
+
+What elliptic regularity gives is the reverse domination, now the named lower bound:
+
+* `HamControlsChargeOnCore G d C` — `‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)` on the core, first order against
+  second order;
+* `cauchySeq_charge_of_ham_sequences` — Hamiltonian graph-norm convergence makes the charge
+  images Cauchy under that bound;
+* `exists_core_seq_of_mem_ham_closure` — every Hamiltonian-domain vector is a core limit in the
+  Hamiltonian graph norm (the core graph is dense in the closed graph);
+* **`clDom_charge_of_ham_estimate`** — hence `dom H̄ ⊆ dom Ā`, the inclusion that *is* true.
+
+**Boundary.**  `HamControlsChargeOnCore` is itself not proved here: it is the elliptic estimate
+first-order-against-second-order for this quartic-magnetic Hamiltonian.  Neither direction of
+the estimate yields `dom Ā ⊆ dom H̄`; the honest route to the commutation of the two Stone
+groups is the *invariance of the core* under both endomorphisms (`hamEndo`, `gaussEndo` are
+`Module.End ℂ PolyCore`, so invariance holds by construction) together with the essential
+self-adjointness already proved — not a domain inclusion.
+
+### λφ⁴: the number-changing `a²b²` term
+
+* `packetExchangeOp = a†₁a†₁a₀a₀` and `packetExchangeOpAdjoint = a†₀a†₀a₁a₁`: the term changes
+  the two occupations by `(−2, +2)`, so it is not number preserving.
+* `inner_packetExchangeOp_left` (and its mirror `inner_packetExchangeOpAdjoint_left`):
+  **the raw term is not symmetric** — it is the adjoint of the mirrored term.
+* `inner_packetExchange_symm`: the symmetrized `a†₁a†₁a₀a₀ + a†₀a†₀a₁a₁` is symmetric, which is
+  the Hermitian `(λ/4)(a†²b² + b†²a²)` operator.
+
+### λφ⁴: the packet block instantiated with `packetKinetic` and `packetWall`
+
+* `packetBlockNumbers` — the block's `(a, c, b)`: `a`/`c` are `packetKineticMat` diagonals plus
+  `packetWall` diagonals, `b` the off-diagonal `packetKineticMat` entry;
+* `PacketBlockPSD a c b` — the scalar certificate `0 ≤ a ∧ 0 ≤ c ∧ ‖b‖² ≤ a c`, and
+  `isPosCol_packetModeCol_of_psd` turns it into `IsPosCol`;
+* `packetQuantumOpOfPackets`, `packetQuantumOpOfPackets_quadForm_nonneg`,
+  **`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension`** — the block is positive
+  semidefinite and the operator has a positive self-adjoint extension **from that certificate**.
+
+**Boundary.**  The certificate is assumed, not proved: it is a Cauchy–Schwarz inequality for the
+unconjugated pairing `∫ ∂ₘχᵢ ∂ₘχⱼ`, which fails for arbitrary complex packets.  Proving it needs
+the packets to be real-valued (or the pairing to be the Hermitian one) — a concrete next step.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain` and
+`lake build BookProof.Phi4.ChapterScalarPacketForm` both green (8145 / 8193 jobs), no warnings,
+no `sorry`.  `#print axioms` on the new QYM endpoints (`HamControlsChargeOnCore`,
+`cauchySeq_charge_of_ham_sequences`, `exists_core_seq_of_mem_ham_closure`,
+`clDom_charge_of_ham_estimate`) and the new packet endpoints (`inner_packetExchangeOp_left`,
+`inner_packetExchange_symm`, `isPosCol_packetModeCol_of_psd`,
+`packetQuantumOpOfPackets_quadForm_nonneg`,
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension`) gives
+`[propext, Classical.choice, Quot.sound]`; the packet ones are in `Work/Phi4Audit`.
+
 ## State of the project — 2026-11-27d: finite-volume overlap and the gate repair
 
 This entry adds the finite-volume half of H5's vacuum-projection condition; it supersedes nothing.
@@ -28878,3 +29029,140 @@ starting point, using normalization in the second argument, to get
 `∫ exp(−x²)k(x,y) dx = exp(−y²)`.  This is the pointwise reversibility input H1 asks for; the
 finite mode-product kernel, `L²(γ)` operator symmetry and field normalization remain open.
 Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## 2026-11-27f — the estimate's momentum half, the per-monomial reduction, and the block certificate's inputs
+
+Follows §2026-11-27e.  Three results, and one request answered with a boundary rather than a
+theorem.
+
+### QYM: `HamControlsChargeOnCore` is reduced to a per-monomial bound, and its momentum half is proved
+
+`HamControlsChargeOnCore` (`‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)` on the Gauss core) splits into two
+inequalities of different kinds.  The first is now a theorem:
+
+* `momentum_normSq_le_ham_quadForm` — `‖π_m x‖² ≤ 2 ⟪x, H x⟫`.  Immediate from
+  `ymHamiltonian_quadForm` (`½ Σ ‖π_m x‖² + ½ Σ ‖B_m x‖²`) plus nonnegativity of the other terms.
+* `ham_quadForm_le` — `⟪x, H x⟫ ≤ ‖x‖ ‖H x‖`.  Symmetry makes the form real, nonnegativity makes
+  it the modulus, and Cauchy–Schwarz finishes.
+* **`momentum_norm_le_ham_add`** — `‖π_m x‖ ≤ ‖H x‖ + ‖x‖`, constant `1` per component, from
+  `‖π_m x‖² ≤ 2 ‖H x‖ ‖x‖ ≤ (‖H x‖ + ‖x‖)²`.
+
+The second is now a named per-monomial statement.  `ymGaussDer_apply` writes the charge as
+`Σ_i v_i ∂_i` with `v_i = ymGaussVec G d i` a linear polynomial; `monomialBlock` is the
+transported `v_i ∂_i` on the core, **`gaussEndo_eq_sum_monomial`** proves
+`𝒢_d x = Σ_{i : Fin 99} v_i ∂_i x`, and **`hamControlsChargeOnCore_of_monomial_domination`**
+derives the domination from `MonomialDomination` — one inequality per coordinate direction,
+with constant `99 · C`.
+
+**Boundary — why this is a reduction and not the theorem.**  Two gaps separate the momentum half
+from the monomial blocks, and neither is closed: (i) only the `24` electric directions carry a
+momentum in `H`, while the charge differentiates in all `99` — the `75` `idxD` directions have
+no kinetic term, and the magnetic term bounds only a *combination* of those coordinates
+(`magPoly` is linear in `X (idxD …)`); (ii) even in an `idxA` direction the momentum is
+`π_m = −i (∂_m − ½ X_m)`, not the derivation `∂_m`, so the momentum bound does not bound `∂_m`
+alone.  `MonomialDomination` is therefore a genuinely separate interpolation inequality.
+
+### QYM: the Stone-group commutation was not proved
+
+The request was to derive `e^{−itĀ} e^{−isH̄} = e^{−isH̄} e^{−itĀ}` from core invariance and
+essential self-adjointness.  It is **not** done here, and the obstruction is worth recording
+precisely:
+
+* The corpus has the right uniqueness tool — `eq_stoneU_of_dense_core` (a family solving the
+  Schrödinger equation with generator `T` on a dense core equals `T.stoneU`), together with
+  `stoneU_mem_domain`, `hasDerivAt_stoneU_op`, `stoneU_op`, and the core commutation
+  `hamClosure_comm_gaussClosure_core`.
+* But the uniqueness tool needs a *family* whose generator is already known.  The candidate
+  `U(t) = B_s A_t B_{−s}` has generator `B_s A B_{−s}`, and identifying it with `A` on the core
+  is exactly the group commutation being proved — a circular step, not a missing estimate.
+* What the standard proof uses instead is the two-parameter argument: with a common core `D`
+  invariant under both generators and both groups, the pairing
+  `f(t,s) = ⟪A_t x, B_s y⟫` (`x, y ∈ D`) has equal mixed partials
+  `∂_t∂_s f = −⟪A_t x, A B B_s y⟫` and `∂_s∂_t f = −⟪A_t x, B A B_s y⟫`, because self-adjointness
+  may be applied inside `D`; Clairaut then gives the constancy that yields the commutation.
+  That argument needs a `C²`-in-two-variables development, `HasDerivAt` in one variable twice,
+  and a Clairaut/symmetry step, none of which exist in the corpus.  It is a self-contained
+  chapter of work, not an estimate to be plugged in.
+
+### λφ⁴: `PacketBlockPSD` reduced to two named inputs
+
+`PacketBlockPSD` was assumed.  It is now derived from
+
+* **`KineticGramPSD`** — nonnegative kinetic diagonals and `‖K₀₁‖² ≤ K₀₀ K₁₁`, i.e. the kinetic
+  matrix is a Gram matrix (Cauchy–Schwarz applied to `∂ₘχᵢ` in `L²` and summed over the frame);
+* **`WallDiagonalNonneg`** — the wall diagonals are nonnegative, which the pointwise
+  nonnegative weight `(λ/4)(Φ²−v²)²` gives for `λ ≥ 0`.
+
+`packetBlockPSD_of_inputs` adds the wall diagonals to the kinetic ones and shows the
+Cauchy–Schwarz bound survives the addition (this needs `0 ≤ K₁₁`, which is part of the first
+input).  `packetQuantumOpOfPackets_quadForm_nonneg_of_inputs` and
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_inputs` consume the result.
+
+**Boundary.**  Both inputs hold for **real-valued** packets and both fail without that
+hypothesis: `∫ ∂ₘχᵢ ∂ₘχⱼ` is not a Hermitian pairing for complex packets, and `χᵢ²` need not
+have a nonnegative integral.  The reality of the profiles is not formalized here (no
+`SchwartzMap`-reality hypothesis is introduced), so the two inputs are named, not proved.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain` (8145 jobs)
+and `lake build BookProof.Phi4.ChapterScalarPacketForm` (8193 jobs) both green, no warnings, no
+`sorry`.  `#print axioms` on the five new QYM endpoints and the three new packet endpoints gives
+`[propext, Classical.choice, Quot.sound]`; the packet ones are in `Work/Phi4Audit`.
+
+## 2026-11-27g — reality of the packet profiles: the wall half of the certificate proved
+
+Follows §2026-11-27f.  This entry formalizes the reality hypothesis that §27f could only name,
+and uses it to discharge one of the two inputs of `PacketBlockPSD` outright.
+
+### What is now a theorem
+
+* **`IsRealValued f := ∀ x, (f x).im = 0`**, with `IsRealValued.eq_ofReal`.
+* **`re_integral_eq_of_pointwise`** — a pointwise-real integrand has real integral equal to the
+  integral of its real value.  No integrability hypothesis: `integral_ofReal` holds for Bochner
+  integrals by the non-integrable-`0` convention.
+* **`re_integral_nonneg_of_pointwise`** — the same with a pointwise nonnegative real value, so
+  `0 ≤ (∫ F).re`.
+* `wallWeight_eq_ofReal`, `realValued_mul_self`, `wallIntegrand_eq_ofReal` — the pointwise
+  identities: `(Φ² − v²)²` and `χ²` are the squares of real numbers.
+* **`packetWall_diagonal_re_nonneg`** and **`packetWallDiagonalNonneg`** — `WallDiagonalNonneg`
+  is a *theorem* for `λ ≥ 0`, a real profile and real packets: the integrand is
+  `(χ.re)²((Φ.re)² − v²)² ≥ 0`, and `λ/4 ≥ 0`.
+* **`packetKinetic_diagonal_re_nonneg`** — the kinetic diagonal is nonnegative,
+  **conditional on the directional derivatives `∂_{b m} χ` being real valued**: each integrand
+  is then `((∂χ).re)² ≥ 0` and the `½` prefactor is positive.
+* **`packetBlockPSD_of_kineticGramPSD`** and
+  `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic` — the block certificate
+  and the Friedrichs extension now need **only** `KineticGramPSD`.
+
+### What is not
+
+`KineticGramPSD` is still not proved; its one remaining clause is the off-diagonal
+`‖K₀₁‖² ≤ K₀₀ K₁₁`.  Two things would close it, and neither is done:
+
+1. **Reality passes through the Schwartz derivative.**  `∂_{b m} χ` is real valued when `χ` is;
+   this is the chain rule for `∂_` applied to `ofReal ∘ (χ.re)`, and it is currently a
+   hypothesis of `packetKinetic_diagonal_re_nonneg`.
+2. **`L²` Cauchy–Schwarz summed over the frame**:
+   `(Σ_m ∫ ∂₀ ∂₁)² ≤ (Σ_m ∫ ∂₀²)(Σ_m ∫ ∂₁²)`.  Per direction this is Cauchy–Schwarz in `L²(V)`;
+   over the finite frame it is Cauchy–Schwarz in `ℓ²(ι)`.  This Mathlib has Hölder only in
+   `lintegral` form (`ENNReal.lintegral_mul_le_Lp_mul_Lq`) and no `integral_mul_le_sqrt_mul_sqrt`,
+   so the clean route is through the `L²` inner product (`MeasureTheory.Lp`, `L2.inner_def`), not
+   through the `lintegral` inequality.
+
+### The two other requests in this turn were not done
+
+* **The `idxD` monomial bound** (using the magnetic term) was not attempted beyond the analysis:
+  the `D` coordinates carry no kinetic term, and `magPoly` is linear in `X (idxD …)`, so the only
+  handle is the quadratic potential `(D + AA)²`.  Whether that gives
+  `‖X_D ∂_D x‖ ≤ C(‖H x‖ + ‖x‖)` on the polynomial core is the open question, and it is *not*
+  a formality: on the core the magnetic term grows like `N` on degree-`N` vectors while
+  `X_D ∂_D` also grows like `N`, so the two are comparable but the implication needs an
+  interpolation inequality that the corpus does not have.
+* **The two-parameter Clairaut development for the Stone groups** was not attempted; §27f records
+  why it is a chapter of work rather than an estimate.
+
+**Verification.**  `lake build BookProof.Phi4.ChapterScalarPacketForm` green (8193 jobs), no
+warnings, no `sorry`.  `#print axioms` on the five new endpoints
+(`re_integral_nonneg_of_pointwise`, `packetWallDiagonalNonneg`,
+`packetKinetic_diagonal_re_nonneg`, `packetBlockPSD_of_kineticGramPSD`,
+`packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`) gives
+`[propext, Classical.choice, Quot.sound]`; all five are in `Work/Phi4Audit`.

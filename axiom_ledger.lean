@@ -25,6 +25,17 @@ import BookProof.ChapterMassGap
 import BookProof.ChapterGhostField
 import BookProof.FieldStrength.ChapterYangMillsFieldStrength
 import BookProof.Sirk.ChapterSirkFinitePrecision
+-- Waves S0–S6 of `pcnl.md` (target, prior refresh, SWA, PAC-Bayes, distillation,
+-- return stability, correlated-MC error):
+import BookProof.MCMC.SatisficingTarget
+import BookProof.MCMC.PriorRefreshDoeblin
+import BookProof.MCMC.GaussianProductGap
+import BookProof.MCMC.IntraBasinSWA
+import BookProof.MCMC.PacBayesBasin
+import BookProof.MCMC.PosteriorDistillation
+import BookProof.MCMC.PolicyDistillationReturn
+import BookProof.MCMC.PredictiveErrorFromGap
+import BookProof.MCMC.ApproximateKernelError
 
 open Lean
 
