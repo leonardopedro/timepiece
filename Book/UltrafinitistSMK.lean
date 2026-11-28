@@ -148,6 +148,80 @@ Mehler-damped by $`(1 - \beta)^M \le (1 + M\beta)^{-1}`
 `ChapterDeformedCCR` remain intact whenever a discrete binary hypercube `BitCube M`
 is needed (Walsh parity and P-versus-NP obstructions).
 
+## From Gegenbauer Polynomials to Creation and Annihilation Operators
+
+Why do hyperspherical Gegenbauer polynomials induce creation and annihilation operators
+whose interior commutator is constant in $`M`? Three algebraic steps make the map explicit:
+
+1. *Coordinate multiplication as a Gegenbauer ladder:* on the finite sphere $`S^{2\lambda}`,
+   multiplying a Gegenbauer polynomial by the rescaled coordinate $`y = \sqrt{2\lambda}\,u`
+   (or $`2x` in `gegenbauerRescaledQ_mul_eq_ladder`) splits via the three-term recurrence into
+   a *raising* step ($`n \mapsto n + 1`) plus a *lowering* step ($`n \mapsto n - 1`). In the
+   orthonormal hyperspherical basis $`\widehat{C}_n^{(\lambda)}`, this defines the finite-sphere
+   ladder decomposition
+
+   $$`y\,\widehat{C}_n^{(\lambda)}
+      = \sqrt{w_n^{\mathrm{Geg}}(\lambda)}\,\widehat{C}_{n+1}^{(\lambda)}
+      + \sqrt{w_{n-1}^{\mathrm{Geg}}(\lambda)}\,\widehat{C}_{n-1}^{(\lambda)}
+      = (a_\lambda^\dagger + a_\lambda)\,\widehat{C}_n^{(\lambda)},`
+
+   with squared ladder weight $`w_n^{\mathrm{Geg}}(\lambda)` (`gegenbauerLadderSq λ n`).
+2. *Why the Gegenbauer commutator is already independent of $`M`:* unlike Krawtchouk
+   polynomials (which vanish above degree $`M` and therefore force the weight
+   $`(n+1)(1 - n/M)` to depend on $`M`), Gegenbauer harmonics exist at every degree $`n` for
+   fixed $`\lambda > 0`. Truncating $`a_\lambda^\dagger, a_\lambda` at degree $`M` yields
+   interior commutator diagonal entries `gegenbauerCommDiag λ k`
+   ($`w_k^{\mathrm{Geg}}(\lambda) - w_{k-1}^{\mathrm{Geg}}(\lambda)` for $`0 \le k < M`)
+   that depend *only* on $`\lambda` and $`k` — never on $`M` — while telescoping to trace zero
+   against the ceiling entry $`-w_{M-1}^{\mathrm{Geg}}(\lambda)` (`gegenbauerCommDiag_trace_zero`).
+3. *López–Temme limit $`\lambda \to \infty` recovers `hermCreOp` and `hermAnnOp`:* as
+   $`\lambda \to \infty`, `gegenbauerLadderSq_convergence_bound` drives
+   $`w_n^{\mathrm{Geg}}(\lambda) \to n + 1` at rate $`O((n + 1)^2/\lambda)` and
+   `gegenbauerCommDiag_sub_one_bound` drives $`[a_{\lambda,M}, a_{\lambda,M}^\dagger]_k \to 1`
+   at rate $`O((k + 2)^2/\lambda)`. Simultaneously, the rescaled Gegenbauer basis tends to
+   Hermite (`lopez_temme_gegenbauer_to_hermite_rate`), turning coordinate multiplication
+   $`y = a_\lambda^\dagger + a_\lambda` into the exact rational Hermite ladder identity
+
+   $$`y\,\mathrm{He}_{n+1}(y) = \mathrm{He}_{n+2}(y) + (n + 1)\,\mathrm{He}_n(y),`
+
+   proved in `probHermiteQ_mul_eq_cre_add_ann`, whose two pieces are literally
+   `hermCreOp M` ($`a_M^\dagger`) and `hermAnnOp M` ($`a_M`) inside `hermPosOp M`.
+
+## Why the Ceiling Mode Must Carry -M (Finite vs. Infinite Trace)
+
+Three facts explain why the single top grade $`k = M` carries $`-M`, why finite dimension
+forces trace zero, and why infinite dimension avoids that constraint:
+
+1. *Mechanical origin at $`k = M`:* on the $`(M + 1)`-dimensional space, creation must halt
+   at the top grade ($`a_M^\dagger |M\rangle = 0`, `hermCreOp_top`), so
+   $`a_M a_M^\dagger |M\rangle = 0`. Annihilation still lowers $`|M\rangle` to
+   $`|M - 1\rangle` and $`a_M^\dagger` restores it, giving
+   $`a_M^\dagger a_M |M\rangle = M |M\rangle` (`hermCreOp_hermAnnOp_eq_numOp`). Subtracting
+   forces $`[a_M, a_M^\dagger]|M\rangle = (0 - M)|M\rangle = -M|M\rangle`
+   (`constant_ccr_ceiling`).
+2. *Structural origin — cyclic trace invariance:* for any finite $`(M + 1) \times (M + 1)`
+   matrices $`A, B`, $`\mathrm{Tr}(AB) = \mathrm{Tr}(BA)`, so $`\mathrm{Tr}([A, B]) = 0`
+   unconditionally. Because the $`M` interior grades $`0 \le k < M` each contribute $`+1`
+   (summing to $`+M`), the single remaining mode $`k = M` is forced to contribute $`-M` so
+   that $`M \cdot 1 + (-M) = 0` (`trace_constant_ccr_eq_zero`). Whereas `ChapterDeformedCCR`
+   spreads this trace cancellation linearly across all grades via $`1 - 2k/M`,
+   `ChapterGegenbauerCCR` concentrates it entirely into the single Mehler-damped ceiling
+   projector $`\Pi_M`.
+3. *Why infinite $`M` avoids trace zero:* in finite dimension both products have the exact
+   same finite trace
+
+   $$`\mathrm{Tr}(a_M a_M^\dagger) = \sum_{k=0}^{M-1} (k + 1)
+      = \frac{M(M+1)}{2} = \sum_{k=0}^{M} k = \mathrm{Tr}(a_M^\dagger a_M),`
+
+   so their difference vanishes identically. As $`M \to \infty` on $`\ell^2(\mathbb{N})`,
+   both sums diverge to $`+\infty` ($`\infty - \infty`): neither $`a a^\dagger` nor
+   $`a^\dagger a` is trace-class or bounded, the compensating $`-M` boundary term is pushed
+   off to infinity, and the formal diagonal sum of $`[a, a^\dagger] = I` becomes
+   $`\sum_{k=0}^{\infty} 1 = +\infty \neq 0`. By the Wintner–Wielandt theorem
+   (`ChapterCcrNoBounded`), no pair of bounded operators can satisfy $`[a, a^\dagger] = I`
+   globally, so pushing the deviation into the single Mehler-suppressed ceiling mode
+   $`|M\rangle` is as close to constant $`[a, a^\dagger] = I` as finite dimension allows.
+
 ```
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerQ_two
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerRescaledQ_eq_factorial_mul
@@ -157,9 +231,15 @@ is needed (Walsh parity and P-versus-NP obstructions).
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.lopezCoeff_degree_bound_zero
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerMoment_convergence_bound
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerLadderSq_convergence_bound
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerRescaledQ_mul_eq_ladder
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.probHermiteQ_mul_eq_cre_add_ann
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerCommDiag_trace_zero
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gegenbauerCommDiag_sub_one_bound
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.gaussDot_hermCreOp_eq_hermAnnOp
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.hermCreOp_top
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.hermCreOp_hermAnnOp_eq_numOp
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_interior
+#check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_ceiling
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_full
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.trace_constant_ccr_eq_zero
 #check @BookProof.Ultrafinitism.ChapterGegenbauerCCR.constant_ccr_horizon_invariant

@@ -16,8 +16,12 @@ Passing directly to the discrete Hermite basis on `Fin (M + 1) → ℚ` weighted
   `|G_n^(γ)(x) - H_n(x)| ≤ E_n (1 + |x|)ⁿ / γ` over `ℚ` (zero `Real.sqrt`).
 * `lopezCoeff_degree_bound`, `lopezCoeff_degree_bound_zero` — exact recurrence & `O(γ^⌊k/3⌋)`
   (and `O(γ^⌊k/4⌋)` at `x = 0`) coefficient growth bounds from López–Temme eqs. (3.5)–(3.11).
-* `gegenbauerMoment_convergence_bound`, `gegenbauerLadderSq_convergence_bound` — `O(1 / λ)`
-  convergence of hyperspherical moments and ladder coefficients independent of horizon `M`.
+* `gegenbauerMoment_convergence_bound`, `gegenbauerLadderSq_convergence_bound`,
+  `gegenbauerRescaledQ_mul_eq_ladder`, `probHermiteQ_mul_eq_cre_add_ann`,
+  `gegenbauerCommDiag_trace_zero`, `gegenbauerCommDiag_sub_one_bound` — `O(1 / λ)`
+  convergence of hyperspherical moments, Jacobi ladder weights, and the finite-sphere
+  Gegenbauer commutator `[a_{λ,M}, a_{λ,M}†]` to the Hermite creation/annihilation sum
+  `x · He_{n+1} = He_{n+2} + (n + 1) He_n`.
 * `hermCreOp_hermAnnOp_eq_numOp`, `constant_ccr_interior`, `constant_ccr_full`,
   `trace_constant_ccr_eq_zero`, `constant_ccr_horizon_invariant` — exact **`a_M† a_M = N̂`**
   and **constant-in-`M` interior CCR** (`[a_M, a_M†] v k = v k` for all `k < M`), with global
@@ -681,6 +685,101 @@ theorem gegenbauerLadderSq_convergence_bound {lam : ℚ} (hlam : 0 < lam) (n : �
       ring
     rw [hpoly]
     positivity
+
+/-- **Gegenbauer coordinate multiplication as a ladder operator:** multiplying rescaled
+Gegenbauer polynomials by `2 x` splits into a raising step (`n + 1 ↦ n + 2`) plus a lowering step
+(`n + 1 ↦ n`) whose weights tend to `1` and `2(n + 1)` as `γ → ∞`. -/
+theorem gegenbauerRescaledQ_mul_eq_ladder (n : ℕ) {γ : ℚ} (hγ : 0 < γ) (x : ℚ) :
+    2 * x * gegenbauerRescaledQ (n + 1) γ x =
+      (1 / (1 + ((n + 1 : ℕ) : ℚ) / γ)) * gegenbauerRescaledQ (n + 2) γ x +
+        (2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * γ)) /
+          (1 + ((n + 1 : ℕ) : ℚ) / γ)) * gegenbauerRescaledQ n γ x := by
+  have hden : 1 + ((n + 1 : ℕ) : ℚ) / γ ≠ 0 := by positivity
+  rw [gegenbauerRescaledQ]
+  field_simp [hden]
+  ring
+
+/-- **Hermite limit of coordinate multiplication:** multiplying `He_{n+1}(x)` by `x` equals the
+exact sum of raising (`He_{n+2}`) and lowering (`(n + 1) He_n`), matching `hermCreOp + hermAnnOp`
+in Section 4. -/
+theorem probHermiteQ_mul_eq_cre_add_ann (n : ℕ) (x : ℚ) :
+    x * probHermiteQ (n + 1) x =
+      probHermiteQ (n + 2) x + ((n + 1 : ℕ) : ℚ) * probHermiteQ n x := by
+  rw [probHermiteQ]
+  ring
+
+/-- Interior diagonal entry `w_k^{Geg}(λ) - w_{k-1}^{Geg}(λ)` of the finite-sphere Gegenbauer
+commutator `[a_{λ,M}, a_{λ,M}†]` on grade `k < M` (already independent of horizon `M`). -/
+def gegenbauerCommDiag (lam : ℚ) : ℕ → ℚ
+  | 0 => gegenbauerLadderSq lam 0
+  | k + 1 => gegenbauerLadderSq lam (k + 1) - gegenbauerLadderSq lam k
+
+theorem gegenbauerCommDiag_sum_eq (lam : ℚ) (M : ℕ) (hM : 0 < M) :
+    ∑ k ∈ Finset.range M, gegenbauerCommDiag lam k = gegenbauerLadderSq lam (M - 1) := by
+  cases M with
+  | zero => omega
+  | succ M =>
+    clear hM
+    induction M with
+    | zero => simp [gegenbauerCommDiag]
+    | succ M ih =>
+      rw [Finset.sum_range_succ, ih]
+      have hsub : M + 1 - 1 = M := by omega
+      rw [hsub]
+      simp [gegenbauerCommDiag]
+
+/-- Telescoping trace cancellation of the finite-sphere Gegenbauer commutator `[a_{λ,M}, a_{λ,M}†]`
+against the single ceiling boundary entry `-w_{M-1}^{Geg}(λ)` at every horizon `M > 0`. -/
+theorem gegenbauerCommDiag_trace_zero (lam : ℚ) (M : ℕ) (hM : 0 < M) :
+    (∑ k ∈ Finset.range M, gegenbauerCommDiag lam k) +
+      (-gegenbauerLadderSq lam (M - 1)) = 0 := by
+  rw [gegenbauerCommDiag_sum_eq lam M hM, add_neg_cancel]
+
+/-- **Convergence of the finite-sphere Gegenbauer commutator to `1`:** at interior grade `k < M`,
+`|[a_{λ,M}, a_{λ,M}†]_k - 1| ≤ 4 (k + 2)² / λ` with zero dependence on `M`. -/
+theorem gegenbauerCommDiag_sub_one_bound {lam : ℚ} (hlam : 0 < lam) (k : ℕ) :
+    |gegenbauerCommDiag lam k - 1| ≤ 4 * ((k + 2 : ℕ) : ℚ) ^ 2 / lam := by
+  cases k with
+  | zero =>
+    have h0 := gegenbauerLadderSq_convergence_bound hlam 0
+    norm_num at h0 ⊢
+    rw [gegenbauerCommDiag]
+    have habs : |gegenbauerLadderSq lam 0 - 1| = 1 - gegenbauerLadderSq lam 0 := by
+      have hle : gegenbauerLadderSq lam 0 - 1 ≤ 0 := by linarith [h0.1]
+      rw [abs_of_nonpos hle]
+      ring
+    rw [habs]
+    have h16 : (2 : ℚ) / lam ≤ 16 / lam := div_le_div_of_nonneg_right (by norm_num) hlam.le
+    linarith [h0.2, h16]
+  | succ k =>
+    have h1 := gegenbauerLadderSq_convergence_bound hlam (k + 1)
+    have h0 := gegenbauerLadderSq_convergence_bound hlam k
+    rw [gegenbauerCommDiag]
+    have heq : gegenbauerLadderSq lam (k + 1) - gegenbauerLadderSq lam k - 1 =
+        (((k + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam k) -
+          (((k + 2 : ℕ) : ℚ) - gegenbauerLadderSq lam (k + 1)) := by
+      push_cast
+      ring
+    rw [heq]
+    have htri := abs_sub (((k + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam k)
+      (((k + 2 : ℕ) : ℚ) - gegenbauerLadderSq lam (k + 1))
+    have ha0 : |((k + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam k| =
+        ((k + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam k := abs_of_nonneg h0.1
+    have ha1 : |((k + 2 : ℕ) : ℚ) - gegenbauerLadderSq lam (k + 1)| =
+        ((k + 2 : ℕ) : ℚ) - gegenbauerLadderSq lam (k + 1) := abs_of_nonneg h1.1
+    have hb0 : 2 * ((k + 1 : ℕ) : ℚ) ^ 2 / lam ≤ 2 * ((k + 3 : ℕ) : ℚ) ^ 2 / lam := by
+      apply div_le_div_of_nonneg_right _ hlam.le
+      gcongr
+      omega
+    have hb1 : 2 * ((k + 2 : ℕ) : ℚ) ^ 2 / lam ≤ 2 * ((k + 3 : ℕ) : ℚ) ^ 2 / lam := by
+      apply div_le_div_of_nonneg_right _ hlam.le
+      gcongr
+      omega
+    have hsum : 2 * ((k + 3 : ℕ) : ℚ) ^ 2 / lam + 2 * ((k + 3 : ℕ) : ℚ) ^ 2 / lam =
+        4 * ((k + 1 + 2 : ℕ) : ℚ) ^ 2 / lam := by
+      push_cast
+      ring
+    linarith [htri, ha0, ha1, h0.2, h1.2, hb0, hb1, hsum]
 
 /-! ## 4. Constant-in-`M` Interior CCR on the Finite Hermite Space -/
 

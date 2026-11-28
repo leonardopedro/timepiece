@@ -1265,6 +1265,12 @@ import BookProof.Qym.ChapterYangMillsGaussFlow
 -- is the same argument for the unbounded `H̄`, with the two Hamiltonian graph-norm limits
 -- taken as the explicit regularity input the unbounded case cannot do without.
 import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
+-- `ChapterYangMillsIdxDBound` (2026-11-28e): the polynomial and analytic inputs of the
+-- `idxD` counterexample to `MonomialDomination` recorded in plan §2026-11-28c: the
+-- `pderiv`-coefficient computation and its consequence that a `pderiv i`-null polynomial has
+-- exponent `0` at `i`, the Fubini factorization `gaussInt (Xᵢᵏ · s) · gaussInt 1 =
+-- gaussInt (Xᵢᵏ) · gaussInt s` with its `L²` form, and `N / √(2N − 1) → ∞`.
+import BookProof.Qym.ChapterYangMillsIdxDBound
 import BookProof.Qym.ChapterYangMillsHermite
 import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor

@@ -7,6 +7,14 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-28g):** "2026-11-28g — QYM: the momentum half of a column entry vanishes
+> at the quartic row" (end of file).  Supersedes only the clause of §2026-11-28f's boundary that
+> called the momentum half an unbounded part of the entry: `momOp i ∘ momOp i` moves one coordinate
+> by at most two, so it cannot raise the two distinct coordinates of a quartic row, and the momentum
+> half is **zero** there (`ymHermCol_momentum_half_eq_zero`) — at the quartic row the column entry is
+> `½` the magnetic half (`ymHermCol_entry_eq_half_magnetic`).  Still open: the magnetic components
+> whose pair is not the row's pair.  Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
 > **QYM entry (2026-11-28f):** "2026-11-28f — QYM: the magnetic square's entry is *exactly* its
 > diagonal summand" (end of file).  Supersedes only the *boundary sentence* of §2026-11-28d and
 > §2026-11-28b: the complement of the quartic diagonal summand in `(B_{ia})²` is **zero**
@@ -16,14 +24,6 @@
 > (`magPoly_sq_entry_three`, `ymHermCol_magnetic_half_three_components`,
 > `ymHermCol_magHalf_diagonal`).  Still open: the momentum half and the other `23` components.
 > Audited in `Work/YangMillsBandGhostAudit.lean`.
->
-> **QYM entry (2026-11-28g):** "2026-11-28g — QYM: the momentum half of a column entry vanishes
-> at the quartic row" (end of file).  Supersedes only the clause of §2026-11-28f's boundary that
-> called the momentum half an unbounded part of the entry: `momOp i ∘ momOp i` moves one coordinate
-> by at most two, so it cannot raise the two distinct coordinates of a quartic row, and the momentum
-> half is **zero** there (`ymHermCol_momentum_half_eq_zero`) — at the quartic row the column entry is
-> `½` the magnetic half (`ymHermCol_entry_eq_half_magnetic`).  Still open: the magnetic components
-> whose pair is not the row's pair.  Audited in `Work/YangMillsBandGhostAudit.lean`.
 >
 > **QYM entry (2026-11-27e, correction):** “2026-11-27e — correction: the estimate runs the
 > other way; the `a²b²` term; the packet certificate” (end of file).  §2026-11-27d's
@@ -1320,8 +1320,14 @@
 > final-Hamiltonian convention, and the work order"** at the very end of this file.  It
 > consolidates the 2026-09-24b … 2026-09-25 waves — twenty-one new or updated proof chapters (the QYM/SM/QG/NS enclosures, the QG density dependence, the redesigned NS mainstream leg, the sector identification, the dense-core Faris–Lavine criterion and its NS instances, the Lagrangian determinant convolution, and the interacting finite-parcel core) — re-reads every landed statement under the final-Hamiltonian convention of §B (one-particle `h` enclosed creation-left / annihilation-right; QG in its R² vielbein form with the full exponential wall, no Taylor truncation, and the interaction terms; NS and QG products-with-derivatives disposed of by the momentum-space convolution), and carries the ordered work order for the LLM-Lean4 specialist.  The prose layer added in that pass has **not** been compiled; step 0 of the new work order is its name-level check.  Its ordered work order is **§5** (items 1–7: prose verification, QG density, NS ESA, the QYM one-particle form gap, sector identification, SM refinements, hygiene).
 >
-> **No order currently exists for the RandomMap / RH track** — three documents claim
-> authority and none is reconciled. See flag **F2** in `CURRENT_WORK_ORDER.md`.
+> **RandomMap / RH (2026-11-28): parked, not queued.** The track has no position in the
+> order — it is not waiting behind QYM. Three documents still claim authority (**C2**) and
+> none is reconciled, which is part of what resumption requires. The decision and its
+> unpark triggers are the RandomMap row and flag **F2** in `CURRENT_WORK_ORDER.md`.
+> (Before 2026-11-28 this line read "No order currently exists for the RandomMap / RH
+> track"; the track then had no recorded decision either way.) The 2026-10-07 entry below
+> records the two owner questions, and §2026-10-07's "recorded, not decided" framing is
+> superseded as a *reading guide* by this line only — the entry itself stays as history.
 >
 > **Previous entry point (2026-09-24e).**  The state entry at that time was **§“State of the project — 2026-09-24e”** at the very end of this file (QG density dependence at frozen/fibred density; NS mainstream leg redesigned — linear Koopman generators ESA; the sector identification `L²(ℝ⁶)^{⊗̂n} ≅ L²(ℝ^{6n})`; the `BookProofOperatorCore` build-layout decision; gap packages: status); it is followed in place by the 2026-09-24f, 2026-09-24g, 2026-09-24h and 2026-09-25 entries.
 >
@@ -29577,6 +29583,75 @@ green (8194 jobs).  `#print axioms` on `packetFamilyPSD_of_real`, `isPosCol_pack
 `BookProof.lean`.  Not delivered in this entry, and recorded as still open: the Lean formalization
 of §2026-11-28c's `idxD` counterexample, and the two-parameter Clairaut development for the Stone
 groups (§2026-11-27f).
+
+### 2026-11-28e — QYM: the polynomial and analytic half of the `idxD` counterexample
+
+`BookProof/Qym/ChapterYangMillsIdxDBound.lean` (namespace `BookProof.Qym.IdxDBound`, imported by
+`BookProof.lean`).  §2026-11-28c reduced the `idxD` counterexample to five Lean lemmas; this entry
+lands three of them, the ones that do not depend on the operator transport.  Supersedes nothing:
+§2026-11-28c's paper proof and its five-debt ledger stay as written, with debts 2–4 open.
+
+#### What is proved
+
+* `coeff_pderiv` — the coefficient law of differentiation,
+  `coeff s (pderiv i p) = coeff (s + single i 1) p * ((s + single i 1) i : ℂ)`.  It is proved for
+  every `p` by `MvPolynomial.induction_on'`; the `monomial` case is where the `ℕ`-valued Finsupp
+  arithmetic has to be done by hand (`add_single_apply_self`, `add_single_apply_of_ne`,
+  `add_single_sub_single`, `sub_single_add_single`), and the `0` exponent case is where the
+  factor vanishes — that is the `N` of `pderiv i (X i ^ N) = N X i ^ (N-1)` in the sharp estimate.
+* `coeff_eq_zero_of_pderiv_eq_zero` — the consequence the counterexample actually uses:
+  if `pderiv i s = 0` and `1 ≤ a i` then `coeff a s = 0`, i.e. every monomial of a
+  `pderiv i`-null polynomial has exponent `0` at `i`.  It is the bridge from the derivative
+  hypothesis to the Fubini hypothesis, and it is *not* the false converse (a polynomial may have
+  no `X i` and still be killed by nothing but `pderiv`).
+* `gaussInt_monomial_mul`, `starP_X_pow`, `normSq_pgLp_eq` — the bookkeeping that lets the
+  factorization be stated in the `gaussInt` calculus rather than in coordinates:
+  `gaussInt (monomial a c) = c * ∏ i, M (a i)`, a power of a coordinate is fixed by `starP`, and
+  `(‖pgLp r‖ : ℂ)^2 = gaussInt (starP r * r)`.
+* `gaussInt_X_pow_mul_of_indep` — **debt 1, `gaussInt` form**:
+  `gaussInt (X i ^ k * s) * gaussInt 1 = gaussInt (X i ^ k) * gaussInt s` whenever
+  `pderiv i s = 0`.  The proof expands `s` over its support, applies `coeff_eq_zero_of_pderiv_eq_zero`
+  to kill the `i`-th factor, and splits the remaining product with `Finset.mul_prod_erase`; the
+  common factor over the other coordinates is the `T` of the proof, and both sides reduce to
+  `M k * T` versus `M k * (M 0 * …)`.  The single `M 0` normalization is exactly why the
+  `gaussInt 1` factor appears on the left.
+* `norm_pgLp_mul_of_indep` — **debt 1, `L²` form**:
+  `‖pgLp (X i ^ k * s)‖ * ‖pgLp 1‖ = ‖pgLp (X i ^ k)‖ * ‖pgLp s‖`.  It is the `gaussInt` form
+  applied to `starP s * s` (which is again `pderiv i`-null), transported through
+  `normSq_pgLp_eq`, and then extracted from the squared identity with `Real.sqrt_sq`, i.e. with
+  the nonnegativity of both products.  This is the form §2026-11-28c's ratio estimate consumes.
+* `tendsto_nat_div_sqrt_atTop` — **debt 5**: `N / √(2N − 1) → ∞`.  It factors as
+  `√(N/2) → ∞` (`tendsto_sqrt_half_atTop`, from `Tendsto.atTop_div_const` and
+  `Real.tendsto_sqrt_atTop`) composed with the eventual domination `√(N/2) ≤ N / √(2N − 1)` for
+  `N ≥ 1`, which is `(N/√(2N−1))² = N²/(2N−1) ≥ N/2` plus nonnegativity — a `nlinarith` after
+  `le_div_iff₀`.
+
+#### Correction to §2026-11-28c's prose
+
+§2026-11-28c justifies the factorization by calling the monomials "pairwise orthogonal"; that is
+false as stated, since `gaussInt (m_a * m_b) = ∏ M(a_j + b_j) ≠ 0` for the monomials that occur.
+The bound is unaffected: what the proof needs is that the *integral* of a monomial family factors
+coordinatewise (`gaussInt_monomial`), and that the `i`-th one-dimensional factor is `M k` in one
+integrand and `M 0` in the other.  `gaussInt_X_pow_mul_of_indep` is the corrected statement, and
+it is where `coeff_eq_zero_of_pderiv_eq_zero` — not orthogonality — does the work.
+
+#### Boundary
+
+Debts 2, 3 and 4 of §2026-11-28c are **not** in this module and remain open: the two vanishing
+derivatives at `i = idxD 0 0 1` (`pderiv i (magPoly …) = 0` from `levi _ 0 0 = 0` and
+`idxD_injective`, and `pderiv i (ymGaussVec G 2 i) = 0` from `G.f 1 1 2 = 0`), the polynomial
+operator `T = ½Σ π² + ½Σ B²` with its commutation with `mulOp (X i)`, and the transport of both
+through `coreRepPoly 99` to the final `¬ MonomialDomination G 2 C`.  Nothing here asserts that
+counterexample in Lean; it supplies the two halves of it that are independent of the operator
+algebra.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsIdxDBound.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsIdxDBound` green (8146 jobs).  `#print axioms` on
+`coeff_pderiv`, `coeff_eq_zero_of_pderiv_eq_zero`, `gaussInt_monomial_mul`,
+`gaussInt_X_pow_mul_of_indep`, `norm_pgLp_mul_of_indep` and `tendsto_nat_div_sqrt_atTop` gives
+`propext, Classical.choice, Quot.sound` for each.  No `sorry`, no `admit`.
 
 ### 2026-11-28f — QYM: the magnetic square's entry is *exactly* its diagonal summand
 

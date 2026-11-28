@@ -6,12 +6,13 @@ formalization project.
 
 > **Read `CURRENT_WORK_ORDER.md` first.** It holds one row per proof track — the
 > current work order, what it supersedes, and flags for the places this corpus
-> contradicts itself. `CONSOLIDATED_PLAN.md` is ~16,400 lines of append-only dated
+> contradicts itself. `CONSOLIDATED_PLAN.md` is ~29,700 lines of append-only dated
 > entries whose own header tracks only some of them; the routing table is the
-> maintained index. Two things this file asserts below are **stale** and marked
-> as such: the Formalization State table's `*Sorry*` marks for the three `RandomMap2`
-> items (all now proved — see flag F2), and the "Priority Attack Order" section that
-> follows from it.
+> maintained index. Two things this file used to assert were **stale** and were corrected
+> on 2026-11-28: the Formalization State table's `*Sorry*` marks for the three `RandomMap2`
+> items (all proved in `RandomMap/RandomMap2.lean` — see flag F2), and the "Priority Attack
+> Order" section that followed from them, which now records that the RH route is parked
+> rather than queued.
 
 ---
 
@@ -20,7 +21,7 @@ formalization project.
 - **`CURRENT_WORK_ORDER.md`**: the per-track routing table — which plan section is
   current, what it supersedes, and where the corpus disagrees with itself.
   **Read this first** to identify the next development target.
-- **`CONSOLIDATED_PLAN.md`**: the single plan. ~16,400 lines, append-only, newest state
+- **`CONSOLIDATED_PLAN.md`**: the single plan. ~29,700 lines, append-only, newest state
   entry at the end. Reached through the routing table above, not read end to end.
 - **`DOC_INDEX.md`** (+ `state/doc_index.json`): the generated backlink graph over the
   documentation corpus (`python3 scripts/doc_index.py`). Both are **generated and untracked**
@@ -35,7 +36,7 @@ formalization project.
   (RH/random-map chain), `UsedRoute/` + `UnusedRoute/` (proof routes),
   `PnpProof/` — verified via `lake build BookProof` (see the Formalization
   State table below).
-- **`/Layout/Layout.lean`** (GPU_FEDERATION_PLAN T2.1): pure-core-Lean
+- **`Layout.lean`** (GPU_FEDERATION_PLAN T2.1; formerly `/Layout/Layout.lean`): pure-core-Lean
   certificates for the GPU federation — `StateDictionary` layout bijectivity
   and the `2x + 4y ≡ 0 (mod 32)` bank-conflict / swizzle-impossibility
   theorem. Zero imports (kernel `rfl` only), registered as the `Layout` lake
@@ -48,12 +49,15 @@ formalization project.
 
 ## Build and Verification Commands
 
-Lean 4 relies on the `lake` build system. Because the Lean version manager
-(`elan`) is installed locally under `~/.elan/`, you must prepend it to the PATH.
+Lean 4 relies on the `lake` build system. The Lean version manager (`elan`) is
+installed under `~/.elan/`, but in this workspace it has **no `bin/` shim** —
+`~/.elan` holds only `settings.toml` and `toolchains/`, so the `~/.elan/bin` line
+that used to be documented here put nothing on the PATH. Point at the pinned
+toolchain directory instead (`lean-toolchain` pins `leanprover/lean4:v4.28.0`).
 
 ```bash
-# Add elan to path
-export PATH="/home/leo/.elan/bin:$PATH"
+# Add the pinned toolchain to path (this is the one that actually contains lake)
+export PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.28.0/bin:$PATH"
 
 # The lake project root is the repo root (lakefile.toml + lean-toolchain
 # live here; there is no RiemannProof/ subdirectory).
@@ -68,11 +72,11 @@ lake build
 
 ### Building the Verso book (single-page HTML)
 
-The root manual `Book.lean` includes 26 chapters. Stock Verso v4.28.0 needs two
+The root manual `Book.lean` includes 47 chapters. Stock Verso v4.28.0 needs two
 small patches (both tracked under `patches/`, applied by `apply-verso-patches.sh`):
 
 1. `verso-0001-annotate-subparts.patch` — annotates the sub-parts array in
-   `FinishedPart.toSyntax` so the 26-chapter root `#doc` elaborates (otherwise a
+   `FinishedPart.toSyntax` so the multi-chapter root `#doc` elaborates (otherwise a
    stuck genre metavariable, `PartMetadata ?m`).
 2. `verso-0002-toc-fragment-links.patch` — makes empty-path ToC entries emit
    `#fragment` anchors instead of `href="/"`, so the in-body Table of Contents
@@ -156,26 +160,38 @@ Duplicate gates are superseded code.
 
 ## Formalization State
 
+**Verified 2026-11-28 against the checkout** with `#check` and `#print axioms` (a
+scratch `lake env lean` module importing `UnusedRoute.Legacy`,
+`UnusedRoute.RandomMap2Phase7` and `RandomMap.RandomMap2`). Read the status column
+as:
+
+- **PROVED** — the declaration exists and its axiom closure is inside
+  `[propext, Classical.choice, Quot.sound]` (measured, not asserted).
+- **PROVED WITH `sorry`** — the declaration exists but its closure contains
+  `sorryAx`, so it establishes nothing on its own; it lives in the quarantined
+  `UnusedRoute/` spine and is not reachable from the default build targets.
+- **ABSENT** — no declaration of that name exists anywhere in the tree.
+
 | Target | Lean 4 Identifier | Status | Notes |
 | :--- | :--- | :---: | :--- |
-| Finite Sum Linearity | `E_sum` | **PROVED** | `Finset.induction_on` + `classical` |
-| Expectation Equivalence | `expected_S_random_eq_S_classical` | **PROVED** | Unfolds sums, uses linearity axioms |
-| Convergence at s₀ | `classical_series_converges_at_s0` | **PROVED** | Term-mode via `moore_osgood_commutation` |
-| RH Zero-Free Strip (right) | `zeta_no_zeros_right_half_plane` | **PROVED** | Contradiction; `dsimp`+`linarith` |
-| Riemann Zeta Symmetry | `zeta_symm` | **PROVED** | Uses Mathlib `riemannZeta_one_sub` |
-| Riemann Hypothesis | `riemann_hypothesis` | **PROVED** | `lt_trichotomy`; both halves closed |
-| Dirichlet η definition | `dirichletEta` | **CONCRETE** | `(1 − 2^(1−s)) * riemannZeta s`; renamed from `eta` to avoid `Complex.eta` collision |
-| η Non-Zero on Real Axis | `eta_non_zero_real_axis` | **PROVED** | With `s.im = 0` condition; uses `zeta_nonvanishing_half_plane_eta` |
-| Prime Perturbation Mean | `exp_X_eq_one` | **PROVED** | From normalization of ε-bump measure |
-| Prime Orthogonality | `X_orthogonal` | **PROVED** | Symmetry of 1D integral on each coordinate |
-| Log Variance Bound | `Var_X_bound` | **PROVED** | Explicit integration of (y_i − x_i)² on each coordinate |
-| Linearity of Expectation | `E_zero`, `E_add`, `E_smul` | **PROVED** | `integral_zero`, `integral_add`, `integral_const_mul` |
-| Variance under Scaling | `Var_smul` | **PROVED** | `Complex.normSq_mul` + `integral_const_mul` |
-| Variance Additivity | `Var_orthogonal_sum` | **PROVED** | Independence + cross terms vanish |
-| Uniform Variance Bound | `uniform_variance_bound` | *Sorry* | Needs Ω_N construction (explicit `MeasureSpace` instance) |
-| Limit Commutation | `moore_osgood_commutation` | **PROVED** | Follows from `uniform_variance_bound` with `n = N+1` |
-| Jensen-Bohr | `jensen_bohr` | *Sorry* | Bohr-Cahen theorem via summation by parts |
-| No-Poles | `convergent_series_has_no_poles` | *Sorry* | Holomorphy via uniform limits + `differentiableOn_tsum` |
+| Finite Sum Linearity | `E_sum` | **ABSENT** | No such declaration (searched 2026-11-28); wishlist remnant |
+| Expectation Equivalence | `expected_S_random_eq_S_classical` | **ABSENT** | No such declaration; wishlist remnant |
+| Convergence at s₀ | `classical_series_converges_at_s0` | **ABSENT** | No such declaration; wishlist remnant |
+| RH Zero-Free Strip (right) | `zeta_no_zeros_right_half_plane` | **PROVED WITH `sorry`** | `UnusedRoute/Legacy.lean`; closure contains `sorryAx` |
+| Riemann Zeta Symmetry | `zeta_symm` | **PROVED** | `UsedRoute/Basic.lean`; implication form `riemannZeta s = 0 → riemannZeta (1 − s) = 0` |
+| Riemann Hypothesis | `riemann_hypothesis` | **PROVED WITH `sorry`** | `UnusedRoute/Legacy.lean`; closure `[propext, sorryAx, Classical.choice, Quot.sound]` — **not** a proof of RH, it inherits that file's four `sorry`s |
+| Dirichlet η definition | `dirichletEta` | **CONCRETE** | `UsedRoute/EtaStrategy.lean`; `(1 − 2^(1−s)) * riemannZeta s`; renamed from `eta` to avoid `Complex.eta` collision |
+| η Non-Zero on Real Axis | `eta_non_zero_real_axis` | **PROVED WITH `sorry`** | `UnusedRoute/RandomMap2Phase7.lean`; closure contains `sorryAx` (needs `s.im = 0`) |
+| Prime Perturbation Mean | `exp_X_eq_one` | **PROVED** | `RandomMap/RandomMap2.lean`; closure clean |
+| Prime Orthogonality | `X_orthogonal` | **PROVED** | `RandomMap/RandomMap2.lean`; closure clean |
+| Log Variance Bound | `Var_X_bound` | **PROVED** | `RandomMap/RandomMap2.lean`; closure clean |
+| Linearity of Expectation | `E_zero`, `E_add`, `E_smul` | **PROVED** | `RandomMap/RandomMap2.lean`; closures clean |
+| Variance under Scaling | `Var_smul` | **PROVED** | `RandomMap/RandomMap2.lean`; closure clean |
+| Variance Additivity | `Var_orthogonal_sum` | **PROVED** | `RandomMap/RandomMap2.lean`; closure clean |
+| Uniform Variance Bound | `uniform_variance_bound` | **PROVED** | `RandomMap/RandomMap2.lean` on the explicit `omegaMeasure`; the exact second moment `∫ Σ xᵢ² = (N+1)(1 + ε/3)(2√ε)^(N+1)`, not the `Var ≤ ε·log n` inequality this table once planned; closure clean |
+| Limit Commutation | `moore_osgood_commutation` | **PROVED** | Follows from `uniform_variance_bound` with `n = N+1`; closure clean |
+| Jensen-Bohr | `jensen_bohr` | **PROVED** | Bohr–Cahen boundary via Mathlib `LSeriesSummable.of_re_le_re` (not the Abel summation once planned); closure clean |
+| No-Poles | `convergent_series_has_no_poles` | **PROVED** | `LSeriesSummable.abscissaOfAbsConv_le` + `LSeries_differentiableOn`; closure clean |
 
 ---
 
@@ -242,41 +258,32 @@ algorithm structure; `f64` rounding is enclosed by the T1–T5 theorems.
 
 ## Priority Attack Order for Next Agent
 
-> ⚠ **This section is stale — do not work from it.** All three items below are
-> **already proved**: `FORMALIZATION_ROADMAP.md` lists them as proved, and
-> `CONSOLIDATED_PLAN.md` records the `RandomMap2` chain as "`sorry`-free in both
-> trees". The Formalization State table above still marks them `*Sorry*`; that
-> table is wrong on these three rows. Recorded as flag **F2** in
-> `CURRENT_WORK_ORDER.md`.
->
-> The open question this section was supposed to answer is still unanswered, and
-> it is a decision rather than a proof: *is the RH analytic route's remaining
-> `sorry`s next in queue, or parked behind the QG/QYM/operator thread?* The plan
-> asks for that confirmation and no one has written it down. **The current order is
-> the QYM / QG / NS / SM / book rows of `CURRENT_WORK_ORDER.md`.**
->
-> The three items are kept below verbatim so the record of what was once believed
-> open is not lost.
+**Corrected 2026-11-28.** This section used to open with three RandomMap items and the
+order "work through them, each unlocks the next": `uniform_variance_bound`, `jensen_bohr`,
+`convergent_series_has_no_poles`. **All three are proved** — they are in
+`RandomMap/RandomMap2.lean`, the Formalization State table above marks them `PROVED`, and
+`FORMALIZATION_ROADMAP.md` lists them as proved — so none of them is an order. Measured
+2026-11-28 with `#print axioms`: each depends on `[propext, Classical.choice, Quot.sound]`
+and nothing else (same for `moore_osgood_commutation`).
 
-Work through the remaining items in this order (each unlocks the next):
+The list is retired, not kept under a warning banner: an agent handed a numbered order
+tends to run it, and the banner did not stop this file from being read as the roster it
+looked like. What the three items planned also differs from what was proved, which matters
+if anyone tries to reuse the old instructions: `uniform_variance_bound` computes the exact
+second moment rather than the `Var ≤ ε·log n` inequality, and `jensen_bohr` goes through
+Mathlib's `LSeriesSummable.of_re_le_re` rather than `Finset.sum_summation_by_parts`.
 
-1. **`uniform_variance_bound`** — Construct the Ω_N measure and prove the
-   uniform variance bound: `Var(X(ε,n)) ≤ ε·log n`. The key blocker is the
-   `MeasureSpace (Fin (N+1) → ℝ)` instance (Lean hangs on `inferInstance`).
-   Use an explicit instance:
-   ```lean
-   noncomputable instance (N : ℕ) : MeasureSpace (Fin (N+1) → ℝ) :=
-     { volume := MeasureTheory.Measure.pi (fun _ ↦ MeasureTheory.Measure.restrict
-         MeasureTheory.Measure.lebesgue (Set.Icc (1 - Real.sqrt ε) (1 + Real.sqrt ε))) }
-   ```
+**There is no next-agent order on this track.** By the owner decision of 2026-11-28 the RH
+analytic route is **parked** — it has no position in any queue and is not waiting behind
+QYM. The remaining `sorry`s are alternative `UsedRoute/` sketches, and resumption needs the
+authority question (C2: which RandomMap document governs) answered first. Both the decision
+and its unpark triggers are in `CURRENT_WORK_ORDER.md`, under flag **F2** and the RandomMap
+row.
 
-2. **`jensen_bohr`** — Formalize the Bohr–Cahen theorem via summation by parts:
-   if `Σ μ(n)/n^s₀` converges, then `Σ μ(n)/n^s` converges for Re(s) > Re(s₀).
-   Use `Finset.sum_summation_by_parts` (Abel summation) in Mathlib.
-
-3. **`convergent_series_has_no_poles`** — Prove holomorphicity of the limit
-   function in the half-plane of convergence. Use uniform convergence +
-   `Complex.differentiableOn_tsum` or a Cauchy integral argument.
+**What is actually next** is the per-track order in `CURRENT_WORK_ORDER.md`: the QYM rows
+today, with QG / NS / SM / book on their recorded orders and SM's remaining analytic row
+parked behind QYM (priority decision 2026-11-11). This file carries build instructions and
+the proof inventory, not a queue.
 
 ---
 
@@ -301,16 +308,20 @@ Work through the remaining items in this order (each unlocks the next):
    No extra alignment spaces (e.g. `E   :` should be `E :`).
 
 4. **Sectioning and Variable Scope**:
-   Keep `Ω`, `E`, `Var`, `X` inside
-   `section ProbabilisticRegularization ... end ProbabilisticRegularization`.
-   This prevents linter warnings about unused section variables in downstream
-   theorems like `riemann_hypothesis`.
+   There is no `section ProbabilisticRegularization` in the tree (verified
+   2026-11-28), and `uniform_variance_bound` never took an explicit `E`
+   parameter — both guidelines described an earlier draft of `RandomMap2.lean`.
+   The live module scopes its expectation operators inside
+   `section UniversalCorrectorRegularization`-style blocks in
+   `UnusedRoute/Legacy.lean` and passes the measure explicitly in
+   `RandomMap/RandomMap2.lean`. When editing either, keep unused section
+   variables out rather than reaching for the old section names.
 
-5. **Explicit `E` parameter in `uniform_variance_bound`**:
-   The lemma signature explicitly includes `(E : ∀ N, (Ω N → ℂ) → ℂ)` as a
-   parameter (in addition to the section variable). This is required so that
-   Lean 4 includes it in the elaborated type and the axiom calls (`E_smul`,
-   `exp_X_eq_one`, `X_orthogonal`) typecheck correctly inside the proof body.
+5. **Measure, not expectation, parameter**:
+   The `RandomMap2` lemmas take the probability measure (or `ε` with
+   `[Fact (0 < ε)]`) as a parameter rather than a global `Ω`/`E`. `#print
+   axioms` on the family is the check that the closure is still
+   `[propext, Classical.choice, Quot.sound]`.
 
 6. **Term-mode vs. tactic-mode**:
    When a proof is a direct application of an axiom to a side condition
