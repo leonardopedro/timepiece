@@ -1303,4 +1303,160 @@ theorem ladderPoly_ceiling_clear (M K c : ℕ) (p : List (ℚ × List Bool)) (v 
   have hle : K + c ≤ M := le_of_lt hbound
   exact ladderPoly_support M K c p v hp hv hle (Fin.last M) (by simpa using hbound)
 
+
+/-! ## Composition and iteration of ladder polynomials
+
+The 2026-11-28 `softmodes.md` caveat concerns an *iterated nonlinear* operator leaking amplitude
+to grade `M`.  This section closes it for the finite ladder-polynomial model: ladder words and
+their finite `ℚ`-linear combinations are closed under composition, the production degree adds,
+and hence `d` iterations of a degree-`c` polynomial have degree `d·c`.  Together with the support
+lemmas above, `L_occ + d·deg(H) < M` then excludes any ceiling amplitude. -/
+
+/-- The creation operator is additive on functions. -/
+theorem hermCreOp_add (M : ℕ) (u v : Fin (M + 1) → ℚ) :
+    hermCreOp M (fun k => u k + v k) = fun k => hermCreOp M u k + hermCreOp M v k := by
+  ext k
+  simp only [hermCreOp]
+  split_ifs <;> simp
+
+theorem hermCreOp_smul (M : ℕ) (a : ℚ) (v : Fin (M + 1) → ℚ) :
+    hermCreOp M (fun k => a * v k) = fun k => a * hermCreOp M v k := by
+  ext k
+  simp only [hermCreOp]
+  split_ifs <;> ring
+
+theorem hermAnnOp_add (M : ℕ) (u v : Fin (M + 1) → ℚ) :
+    hermAnnOp M (fun k => u k + v k) = fun k => hermAnnOp M u k + hermAnnOp M v k := by
+  ext k
+  simp only [hermAnnOp]
+  split_ifs <;> ring
+
+theorem hermAnnOp_smul (M : ℕ) (a : ℚ) (v : Fin (M + 1) → ℚ) :
+    hermAnnOp M (fun k => a * v k) = fun k => a * hermAnnOp M v k := by
+  ext k
+  simp only [hermAnnOp]
+  split_ifs <;> ring
+
+theorem ladderWordApply_add (M : ℕ) (w : List Bool) (u v : Fin (M + 1) → ℚ) :
+    ladderWordApply M w (fun k => u k + v k) =
+      fun k => ladderWordApply M w u k + ladderWordApply M w v k := by
+  induction w generalizing u v with
+  | nil => rfl
+  | cons b w ih =>
+      cases b with
+      | false =>
+          rw [ladderWordApply, ladderWordApply, ladderWordApply, hermAnnOp_add]
+          exact ih (hermAnnOp M u) (hermAnnOp M v)
+      | true =>
+          rw [ladderWordApply, ladderWordApply, ladderWordApply, hermCreOp_add]
+          exact ih (hermCreOp M u) (hermCreOp M v)
+
+theorem ladderWordApply_smul (M : ℕ) (w : List Bool) (a : ℚ) (v : Fin (M + 1) → ℚ) :
+    ladderWordApply M w (fun k => a * v k) = fun k => a * ladderWordApply M w v k := by
+  induction w generalizing v with
+  | nil => rfl
+  | cons b w ih =>
+      cases b with
+      | false =>
+          rw [ladderWordApply, ladderWordApply, hermAnnOp_smul]
+          exact ih (hermAnnOp M v)
+      | true =>
+          rw [ladderWordApply, ladderWordApply, hermCreOp_smul]
+          exact ih (hermCreOp M v)
+
+theorem ladderWordApply_zero (M : ℕ) (w : List Bool) :
+    ladderWordApply M w (0 : Fin (M + 1) → ℚ) = 0 := by
+  simpa using ladderWordApply_smul M w 0 (0 : Fin (M + 1) → ℚ)
+
+theorem word_append (M : ℕ) (w u : List Bool) (v : Fin (M + 1) → ℚ) :
+    ladderWordApply M (w ++ u) v = ladderWordApply M u (ladderWordApply M w v) := by
+  induction w generalizing v with
+  | nil => rfl
+  | cons b w ih =>
+      cases b with
+      | false => simpa [ladderWordApply] using ih (hermAnnOp M v)
+      | true => simpa [ladderWordApply] using ih (hermCreOp M v)
+
+theorem polyApply_append (M : ℕ) (p q : List (ℚ × List Bool)) (v : Fin (M + 1) → ℚ) (k) :
+    ladderPolyApply M (p ++ q) v k = ladderPolyApply M p v k + ladderPolyApply M q v k := by
+  induction p with
+  | nil => simp [ladderPolyApply]
+  | cons x p ih =>
+      simp only [ladderPolyApply, List.cons_append]
+      rw [ih]
+      ring
+
+/-- Composition of ladder polynomials: `polyComp p q` applies `p` first and `q` second, by
+    concatenating the words of every pair and multiplying their rational coefficients. -/
+def polyComp (p q : List (ℚ × List Bool)) : List (ℚ × List Bool) :=
+  q.flatMap (fun x => p.map (fun y => (x.1 * y.1, y.2 ++ x.2)))
+
+private theorem polyComp_map (M : ℕ) (p : List (ℚ × List Bool)) (b : ℚ × List Bool)
+    (v : Fin (M + 1) → ℚ) (k) :
+    ladderPolyApply M (p.map (fun y => (b.1 * y.1, y.2 ++ b.2))) v k =
+      b.1 * ladderWordApply M b.2 (ladderPolyApply M p v) k := by
+  induction p with
+  | nil => simp [ladderPolyApply, ladderWordApply_zero]
+  | cons a p ih =>
+      simp only [List.map_cons, ladderPolyApply]
+      rw [ih]
+      rw [word_append]
+      rw [ladderWordApply_add, ladderWordApply_smul]
+      ring
+
+/-- Composition is exact at the level of the applied operator:
+    `ladderPolyApply (polyComp p q) v = ladderPolyApply q (ladderPolyApply p v)`. -/
+theorem polyComp_apply (M : ℕ) (p q : List (ℚ × List Bool)) (v : Fin (M + 1) → ℚ) :
+    ladderPolyApply M (polyComp p q) v = ladderPolyApply M q (ladderPolyApply M p v) := by
+  induction q with
+  | nil => rfl
+  | cons x q ih =>
+      funext k
+      change ladderPolyApply M ((p.map (fun y => (x.1 * y.1, y.2 ++ x.2))) ++ polyComp p q) v k = _
+      rw [polyApply_append, polyComp_map, ih]
+      rfl
+
+/-- Production degree is additive under composition: if `p` has at most `cp` creations per word
+    and `q` at most `cq`, the composed polynomial has at most `cp + cq`. -/
+theorem polyComp_degree (p q : List (ℚ × List Bool)) (cp cq : ℕ)
+    (hp : ∀ x ∈ p, x.2.count true ≤ cp) (hq : ∀ x ∈ q, x.2.count true ≤ cq) :
+    ∀ x ∈ polyComp p q, x.2.count true ≤ cp + cq := by
+  intro x hx
+  rw [polyComp] at hx
+  rcases List.mem_flatMap.mp hx with ⟨b, hbq, hxb⟩
+  rcases List.mem_map.mp hxb with ⟨a, hap, hax⟩
+  rw [← hax, List.count_append]
+  exact Nat.add_le_add (hp a hap) (hq b hbq)
+
+
+/-- The `d`-fold iterate of a ladder polynomial, with the identity polynomial at `d = 0`. -/
+def polyIter (p : List (ℚ × List Bool)) : ℕ → List (ℚ × List Bool)
+  | 0 => [(1, [])]
+  | d + 1 => polyComp p (polyIter p d)
+
+/-- Iteration multiplies the production degree by the number of steps. -/
+theorem polyIter_degree (p : List (ℚ × List Bool)) (c d : ℕ)
+    (hp : ∀ x ∈ p, x.2.count true ≤ c) :
+    ∀ x ∈ polyIter p d, x.2.count true ≤ d * c := by
+  induction d with
+  | zero =>
+      intro x hx
+      simp [polyIter] at hx
+      subst x
+      simp
+  | succ d ih =>
+      intro x hx
+      have h := polyComp_degree p (polyIter p d) c (d * c) hp ih x hx
+      simpa [Nat.succ_mul, Nat.add_comm] using h
+
+/-- Iterated ceiling clearance: `K + d·deg(H) < M` rules out any ceiling amplitude after `d`
+    iterations, closing the iterated-operator caveat at the ladder-polynomial level. -/
+theorem polyIter_ceiling_clear (M K c d : ℕ) (p : List (ℚ × List Bool))
+    (v : Fin (M + 1) → ℚ) (hp : ∀ x ∈ p, x.2.count true ≤ c)
+    (hv : ∀ k : Fin (M + 1), K < (k : ℕ) → v k = 0)
+    (hbound : K + d * c < M) :
+    ladderPolyApply M (polyIter p d) v (Fin.last M) = 0 := by
+  exact ladderPoly_ceiling_clear M K (d * c) (polyIter p d) v
+    (polyIter_degree p c d hp) hv hbound
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

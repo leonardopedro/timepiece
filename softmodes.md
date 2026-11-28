@@ -283,7 +283,11 @@ vector empty above $K$ to one empty above $K+c$ (hence empty at grade $M$ when $
 polynomial level, `ladderPolyApply` is a finite $\mathbb{Q}$-linear combination of words and
 `ladderPoly_support` / `ladderPoly_ceiling_clear` carry the same bound when every word has at most
 $c$ creations — the exact form of $L_{\mathrm{occ}}+\deg(H)\le M$ for a polynomial of ladder
-operators.  Genuinely nonlinear/iterated operators remain a separate check.
+operators.  The iterated case is now covered for this model: `polyComp` composes two ladder
+polynomials exactly (`polyComp_apply`) with additive production degree (`polyComp_degree`), and
+`polyIter` / `polyIter_degree` / `polyIter_ceiling_clear` show that `K + d·deg(H) < M` rules out
+ceiling amplitude after $d$ iterations.  Operators outside the finite ladder-polynomial algebra
+still need their own support check or the Mehler ceiling weight.
 
 ## Three-profile execution record · 2026-11-26
 
