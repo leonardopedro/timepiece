@@ -29967,3 +29967,16 @@ per-monomial bound fails for the jet direction `idxD 0 0 1` at `d = 2`.  (Antisy
 module silent — no errors, no warnings, no line over 100 characters, no trailing whitespace.
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
+
+## State of the project — 2026-11-28c: ladder words commute with horizon embedding
+
+This entry adds the horizon-embedding half of the `softmodes.md` support-clearance thread; it
+supersedes nothing.  `ChapterGegenbauerCCR` proves `ladderWordApply_embedHorizon_aux` and its
+specialization `ladderWordApply_embedHorizon`: a ladder word with `c = w.count true` creations
+intertwines `embedHorizon` exactly, provided the source vanishes above grade `M₁ − c`.  The proof
+is induction on the word using `hermAnnOp_embedHorizon`, `hermCreOp_embedHorizon` (which consumes
+an empty ceiling grade) and the one-step support preservation lemmas.  Operators outside the
+ladder-polynomial algebra still need their own support check or the Mehler ceiling weight.
+
+**Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
+`#print axioms` on `ladderWordApply_embedHorizon` gives `[propext, Classical.choice, Quot.sound]`.

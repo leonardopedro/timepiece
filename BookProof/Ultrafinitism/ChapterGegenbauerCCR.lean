@@ -1558,4 +1558,63 @@ theorem polyIter_ceiling_clear (M K c d : ℕ) (p : List (ℚ × List Bool))
   exact ladderPoly_ceiling_clear M K (d * c) (polyIter p d) v
     (polyIter_degree p c d hp) hv hbound
 
+/-! ## Ladder words and horizon embedding
+
+The two one-step intertwining lemmas `hermAnnOp_embedHorizon` and
+`hermCreOp_embedHorizon` (the latter needing an empty ceiling grade) lift to arbitrary ladder
+words when the input has enough support clearance.  This is the operator-level form of the
+2026-11-28 `softmodes.md` condition: a word with `c` creations embeds exactly from horizon `M₁`
+to `M₂ ≥ M₁`, provided the source vanishes above grade `M₁ − c`. -/
+
+/-- Intertwining with an explicit creation budget `c`: the induction step uses the one-step
+    creation/annihilation intertwining lemmas and the support preservation lemmas. -/
+theorem ladderWordApply_embedHorizon_aux {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (w : List Bool) (v : Fin (M₁ + 1) → ℚ) (c : ℕ)
+    (hcM : c ≤ M₁) (hc : w.count true ≤ c)
+    (hsupp : ∀ k : Fin (M₁ + 1), M₁ - c < (k : ℕ) → v k = 0) :
+    ladderWordApply M₂ w (embedHorizon hM v) =
+      embedHorizon hM (ladderWordApply M₁ w v) := by
+  induction w generalizing v c with
+  | nil =>
+      simp [ladderWordApply]
+  | cons b w ih =>
+      cases b with
+      | false =>
+          have hc' : w.count true ≤ c := by simpa using hc
+          have hsupp' : ∀ k : Fin (M₁ + 1), M₁ - c < (k : ℕ) → hermAnnOp M₁ v k = 0 :=
+            hermAnnOp_support_clear v hsupp
+          rw [ladderWordApply, hermAnnOp_embedHorizon hM v]
+          exact ih (hermAnnOp M₁ v) c hcM hc' hsupp'
+      | true =>
+          have hc' : w.count true + 1 ≤ c := by simpa using hc
+          have hcpos : 0 < c := by
+            have h1 : 1 ≤ w.count true + 1 := Nat.succ_le_succ (Nat.zero_le _)
+            exact Nat.lt_of_lt_of_le (by decide : 0 < 1) (h1.trans hc')
+          have hclast : v (Fin.last M₁) = 0 := by
+            apply hsupp (Fin.last M₁)
+            simp
+            omega
+          have hKpos : 0 < M₁ - (c - 1) := by omega
+          have hKpred : M₁ - (c - 1) - 1 = M₁ - c := by omega
+          have hsuppK : ∀ k : Fin (M₁ + 1), M₁ - (c - 1) - 1 < (k : ℕ) → v k = 0 := by
+            intro k hk
+            apply hsupp k
+            rwa [hKpred] at hk
+          have hsupp' : ∀ k : Fin (M₁ + 1), M₁ - (c - 1) < (k : ℕ) →
+              hermCreOp M₁ v k = 0 := hermCreOp_support_clear hKpos v hsuppK
+          have hc'' : w.count true ≤ c - 1 := by omega
+          have hcM' : c - 1 ≤ M₁ := by omega
+          simp only [ladderWordApply]
+          rw [hermCreOp_embedHorizon hM v hclast]
+          exact ih (hermCreOp M₁ v) (c - 1) hcM' hc'' hsupp'
+
+/-- A ladder word with `c = w.count true` creations intertwines `embedHorizon` exactly once the
+    source is cleared below grade `M₁ − c`. -/
+theorem ladderWordApply_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (w : List Bool) (v : Fin (M₁ + 1) → ℚ) (hcM : w.count true ≤ M₁)
+    (hsupp : ∀ k : Fin (M₁ + 1), M₁ - w.count true < (k : ℕ) → v k = 0) :
+    ladderWordApply M₂ w (embedHorizon hM v) =
+      embedHorizon hM (ladderWordApply M₁ w v) := by
+  exact ladderWordApply_embedHorizon_aux hM w v (w.count true) hcM (le_refl _) hsupp
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

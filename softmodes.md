@@ -286,8 +286,10 @@ $c$ creations — the exact form of $L_{\mathrm{occ}}+\deg(H)\le M$ for a polyno
 operators.  The iterated case is now covered for this model: `polyComp` composes two ladder
 polynomials exactly (`polyComp_apply`) with additive production degree (`polyComp_degree`), and
 `polyIter` / `polyIter_degree` / `polyIter_ceiling_clear` show that `K + d·deg(H) < M` rules out
-ceiling amplitude after $d$ iterations.  Operators outside the finite ladder-polynomial algebra
-still need their own support check or the Mehler ceiling weight.
+ceiling amplitude after $d$ iterations.  At the horizon level, `ladderWordApply_embedHorizon`
+lifts the one-step embedding intertwinings to arbitrary words: a word with $c$ creations commutes
+with `embedHorizon` once the source vanishes above grade $M_1-c$.  Operators outside the finite
+ladder-polynomial algebra still need their own support check or the Mehler ceiling weight.
 
 ## Three-profile execution record · 2026-11-26
 
