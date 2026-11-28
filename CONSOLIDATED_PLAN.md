@@ -29249,8 +29249,10 @@ induction for mixed words (annihilation preserves a `K`-bound; creation turns a 
 a `K`-bound).  Assembling them, `ladderWordApply` evaluates a `List Bool` ladder word and
 `ladderWord_support` / `ladderWord_ceiling_clear` prove that a word with `c` creations sends a
 vector vanishing above `K` to one vanishing above `K+c`, hence to zero at the ceiling when
-`K+c < M`.  This is the exact clearance condition for arbitrary ladder words; the nonlinear
-operator case is still separate.
+`K+c < M`.  This is the exact clearance condition for arbitrary ladder words.  Lifting to
+`ladderPolyApply` (a finite `ℚ`-linear combination of words), `ladderPoly_support` and
+`ladderPoly_ceiling_clear` carry the bound when every word has at most `c` creations — the
+polynomial form of `L_occ + deg(H) ≤ M`.  Genuinely nonlinear/iterated operators are still separate.
 
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside

@@ -1255,4 +1255,52 @@ theorem ladderWord_ceiling_clear (M K : ℕ) (w : List Bool) (v : Fin (M + 1) �
   have hle : K + w.count true ≤ M := le_of_lt hbound
   exact ladderWord_support M K w v hv hle (Fin.last M) (by simpa using hbound)
 
+/-- A polynomial of ladder operators as a finite linear combination of words: `true` is one
+    creation, `false` one annihilation.  This is the concrete finite object whose production
+    degree is `deg(H)` in the `softmodes.md` clearance condition. -/
+def ladderPolyApply (M : ℕ) : List (ℚ × List Bool) → (Fin (M + 1) → ℚ) → Fin (M + 1) → ℚ
+  | [], _ => 0
+  | (a, w) :: p, v => fun k => a * ladderWordApply M w v k + ladderPolyApply M p v k
+
+private lemma support_mono {M K c0 c : ℕ} (hc : c0 ≤ c) (f : Fin (M + 1) → ℚ)
+    (hf : ∀ k : Fin (M + 1), K + c0 < (k : ℕ) → f k = 0) :
+    ∀ k : Fin (M + 1), K + c < (k : ℕ) → f k = 0 := by
+  intro k hk
+  exact hf k (by omega)
+
+/-- Polynomial support clearance: if every word of the polynomial has at most `c` creations
+    and the input vanishes above `K`, the output vanishes above `K + c`.  This lifts the
+    word-level result to the finite linear combinations used for an operator `H` of degree
+    `deg(H) ≤ c`, exactly the `L_occ + deg(H) ≤ M` condition on the ceiling. -/
+theorem ladderPoly_support (M K c : ℕ) (p : List (ℚ × List Bool)) (v : Fin (M + 1) → ℚ)
+    (hp : ∀ x ∈ p, x.2.count true ≤ c)
+    (hv : ∀ k : Fin (M + 1), K < (k : ℕ) → v k = 0)
+    (hbound : K + c ≤ M) :
+    ∀ k : Fin (M + 1), K + c < (k : ℕ) → ladderPolyApply M p v k = 0 := by
+  induction p with
+  | nil => intro k hk; rfl
+  | cons x p ih =>
+      intro k hk
+      simp only [ladderPolyApply]
+      have hxw : x.2.count true ≤ c := hp x (by simp)
+      have hxb : K + x.2.count true ≤ M := (Nat.add_le_add_left hxw K).trans hbound
+      have hword := ladderWord_support M K x.2 v hv hxb
+      have hword' : ∀ k : Fin (M + 1), K + c < (k : ℕ) → ladderWordApply M x.2 v k = 0 :=
+        support_mono hxw _ hword
+      have hp' : ∀ y ∈ p, y.2.count true ≤ c := by
+        intro y hy
+        exact hp y (by simp [hy])
+      rw [hword' k hk, ih hp' k hk]
+      ring
+
+/-- A polynomial of ladder words of production degree `c` has no ceiling amplitude when
+    `K + c < M` and the input is empty above `K`. -/
+theorem ladderPoly_ceiling_clear (M K c : ℕ) (p : List (ℚ × List Bool)) (v : Fin (M + 1) → ℚ)
+    (hp : ∀ x ∈ p, x.2.count true ≤ c)
+    (hv : ∀ k : Fin (M + 1), K < (k : ℕ) → v k = 0)
+    (hbound : K + c < M) :
+    ladderPolyApply M p v (Fin.last M) = 0 := by
+  have hle : K + c ≤ M := le_of_lt hbound
+  exact ladderPoly_support M K c p v hp hv hle (Fin.last M) (by simpa using hbound)
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR
