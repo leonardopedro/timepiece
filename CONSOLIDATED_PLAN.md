@@ -29264,6 +29264,11 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
 
+**H5 explicit overlap threshold.** `ChapterOverlapCollapse.coherentOverlap_const_lt_of_large`
+gives the quantitative threshold `N > 2·log(1/ε)/v² ⇒ coherentOverlap(exp(−Nv²/2)) < ε` for
+`v ≠ 0`, complementing finite-`N` strict positivity and the `N → ∞` collapse.  This is still the
+coherent Gaussian level; the physical Higgs/φ⁴ ground-state lift is open.
+
 **H6 Route A polynomial translation.** `ChapterYangMillsHermiteAnalytic` proves
 `dirichletPoly_translate`: translating a polynomial by `v` sends `−∂² + X∂` to `−∂² + (X−v)∂`,
 i.e. `dirichletPoly(p(·+v)) = (dirichletPoly p)(·+v) − v·p'(·+v)`.  This is the exact

@@ -880,8 +880,10 @@ implied.
 `BookProof/OSReconstruction/ChapterOverlapCollapse.lean` proves that the coherent overlap of the
 unshifted reference with a spatially constant shift `v` across `N` modes is
 `exp(−N v²/2)` and tends to zero as `N → ∞` for `v ≠ 0` — the Gaussian/coherent-level
-Kakutani bound.  The lift to the physical Higgs/φ⁴ ground states and the symmetric-average /
-tachyonic failure modes remain open.
+Kakutani bound.  The quantitative threshold is also proved: for `ε > 0`, once
+`N > 2·log(1/ε)/v²` the overlap lies below `ε` (`coherentOverlap_const_lt_of_large`), while at
+every finite `N` it is strictly positive.  The lift to the physical Higgs/φ⁴ ground states and
+the symmetric-average / tachyonic failure modes remain open.
 
 **Status (2026-11-26): H4 bounded transfer.**
 `BookProof/Sirk/ChapterHeatSemigroupBoundedTransfer.lean` proves the bounded-generator half of

@@ -99,4 +99,24 @@ theorem coherentOverlap_const_eventually_lt {v : ℝ} (hv : v ≠ 0) {ε : ℝ} 
   have ht := coherentOverlap_const_tendsto_zero hv
   exact (tendsto_order.1 ht).2 ε hε
 
+/-- Explicit finite-volume threshold: once the number of modes exceeds
+    `2·log(1/ε)/v²`, the overlap with the constant shift is below `ε`.  This is the quantitative
+    counterpart of strict positivity at each finite `N`, and is the form a finite-volume lower
+    bound on a mass witness would consume. -/
+theorem coherentOverlap_const_lt_of_large {v ε : ℝ} (hv : v ≠ 0) (hε : 0 < ε) {N : ℕ}
+    (hN : 2 * Real.log (1 / ε) / v ^ 2 < (N : ℝ)) :
+    coherentOverlap (0 : EuclideanSpace ℝ (Fin N))
+      (WithLp.toLp 2 (fun _ : Fin N => v) : EuclideanSpace ℝ (Fin N)) < ε := by
+  rw [coherentOverlap_zero_const]
+  rw [← Real.lt_log_iff_exp_lt hε]
+  have hv2 : 0 < v ^ 2 := sq_pos_of_ne_zero hv
+  have hlog : Real.log ε = -Real.log (1 / ε) := by
+    rw [one_div, Real.log_inv]
+    ring
+  rw [hlog]
+  have hmul : 2 * Real.log (1 / ε) < (N : ℝ) * v ^ 2 := by
+    have := (div_lt_iff₀ hv2).1 hN
+    nlinarith
+  nlinarith
+
 end BookProof.OverlapCollapse
