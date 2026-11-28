@@ -212,3 +212,19 @@ jobs:
 
       - name: unit tests (python stdlib only)
         run: python3 scripts/test_health.py
+
+  # ---------------------------------------------------------------------------
+  # G8: the axiom gate's coverage arithmetic is the difference between "clean"
+  # and "unmeasured", so it gets a gate of its own.  `test_cone_coverage.py`
+  # drives the tally, the sector line, the unreachable count, the percentage on
+  # the pass line and the no-git fallback against a stubbed repository whose
+  # import graph has a known answer.  Stdlib only: `lake` is a stub, no Lean.
+  # ---------------------------------------------------------------------------
+  cone-coverage:
+    name: G8 axiom-gate coverage accounting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # actions/checkout@v7.0.1
+
+      - name: unit tests (python stdlib only)
+        run: python3 scripts/test_cone_coverage.py

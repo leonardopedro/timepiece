@@ -6,7 +6,7 @@ formalization project.
 
 > **Read `CURRENT_WORK_ORDER.md` first.** It holds one row per proof track — the
 > current work order, what it supersedes, and flags for the places this corpus
-> contradicts itself. `CONSOLIDATED_PLAN.md` is ~29,700 lines of append-only dated
+> contradicts itself. `CONSOLIDATED_PLAN.md` is ~30,000 lines of append-only dated
 > entries whose own header tracks only some of them; the routing table is the
 > maintained index. Two things this file used to assert were **stale** and were corrected
 > on 2026-11-28: the Formalization State table's `*Sorry*` marks for the three `RandomMap2`
@@ -21,7 +21,7 @@ formalization project.
 - **`CURRENT_WORK_ORDER.md`**: the per-track routing table — which plan section is
   current, what it supersedes, and where the corpus disagrees with itself.
   **Read this first** to identify the next development target.
-- **`CONSOLIDATED_PLAN.md`**: the single plan. ~29,700 lines, append-only, newest state
+- **`CONSOLIDATED_PLAN.md`**: the single plan. ~30,000 lines, append-only, newest state
   entry at the end. Reached through the routing table above, not read end to end.
 - **`DOC_INDEX.md`** (+ `state/doc_index.json`): the generated backlink graph over the
   documentation corpus (`python3 scripts/doc_index.py`). Both are **generated and untracked**
@@ -122,7 +122,7 @@ bare NixOS shell, so python entry points carry their `nix-shell -p python3
 | script | what it does |
 | :--- | :--- |
 | `health.sh` | one-command gate (exit 0 ⇔ healthy): doc-index freshness, `import_components --check`, GitBook drift. Calls `python3` itself — run it *through* the wrapper below. |
-| `axiom-audit` | per-declaration axiom gate: runs `axiom_ledger.lean` over its import cone, writes `evidence/axiom-ledger.tsv` (one row per theorem), fails on anything outside `propext`/`Classical.choice`/`Quot.sound` **and** on an axiom added to a declaration against the committed ledger. CI runs it in `axiom-gate.yml`. |
+| `axiom-audit` | per-declaration axiom gate: runs `axiom_ledger.lean` over its import cone, writes `evidence/axiom-ledger.tsv` (one row per theorem), fails on anything outside `propext`/`Classical.choice`/`Quot.sound` **and** on an axiom added to a declaration against the committed ledger; it also tallies, as a `[warn]` and one line per sector, the tracked modules in the gated namespaces that the cone never reaches, counts separately those nothing imports at all (kept, not gated, not deleted — each is the top of a tree), and puts the share it covers on the ledger's pass line. CI runs it in `axiom-gate.yml`. |
 | `verify-invariants` | invariant/drift gate; a missing tool is an explained `[gap]`, never a false failure. |
 | `check-links` | relative markdown links resolve (CI: `.github/workflows/linkcheck.yml`); the default scan is git-tracked `*.md`, an explicit `FILE` is always checked, and a target outside the repo root (a sibling workspace's `../unfer/…`, `../papers/…`) is out of scope. |
 | `test_check_links.py` | the scope tests for `check-links` (tracked vs untracked vs git-ignored vs explicit, in-root `..` vs out-of-root targets, and the no-git fallback); CI runs it in `linkcheck.yml`. |
