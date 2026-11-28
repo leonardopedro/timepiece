@@ -208,6 +208,20 @@ What is still open is not an entry but the weighted commutator the gate asks
 about, where this entry enters with the difference of the row and column
 weights.
 
+On a component's *own* quartic row the same computation reads as a diagonal
+entry. Take $`(p,q)` to be the component's own pair, the one `magPair` names;
+then `ymHermCol_entry_at_magPair_row` states the entry at that row
+as half the magnetic half, and `ymHermCol_entry_quartic` turns it into the
+closed form: exactly one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times
+$`\sqrt{(\beta_{j_i}+1)(\beta_{j_i}+2)}\sqrt{(\beta_{k_i}+1)(\beta_{k_i}+2)}`$,
+with no remainder and no estimate. Inside the half,
+`ymHermCol_magHalf_diagonal` is the same statement with the complement
+written out — the component's exact term, then the other colours
+(`Finset.univ.erase a`) and the other spatial components
+(`Finset.univ.erase i`) — and `ymHermCol_three_diagonal` sums the three
+components' diagonal terms at the column $`e k`.
+
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
 #check @BookProof.FockWeightedGateSharpness.not_wCommBound_quartic
@@ -225,6 +239,8 @@ weights.
 #check @BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_magnetic_half_three_components
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_at_magPair_row
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_entry_quartic
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal
 #check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
 #check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa
