@@ -1,0 +1,1126 @@
+import BookProof.Ultrafinitism.ChapterMehlerFeasibility
+
+/-!
+# Chapter GegenbauerCCR — López–Temme Gegenbauer → Hermite Limit & Constant-in-`M` CCR
+
+Using the finite asymptotic Hermite representation of López and Temme (1999, *Approximations of
+Orthogonal Polynomials in Terms of Hermite Polynomials*, eqs. (1.1)–(1.4) and (3.2)–(3.11)),
+rescaled Gegenbauer polynomials converge rationally at rate `O(1 / γ)` to physicists' Hermite
+polynomials, while hyperspherical moments and Jacobi ladder weights converge at `O(1 / λ)`
+independently of any degree cutoff `M`.
+
+Passing directly to the discrete Hermite basis on `Fin (M + 1) → ℚ` weighted by `gaussDot`
+(`n!`-weighted inner product) eliminates the bulk `-(2 / M) N̂` CCR deformation:
+
+* `lopez_temme_gegenbauer_to_hermite_rate` — quantitative rational López–Temme convergence
+  `|G_n^(γ)(x) - H_n(x)| ≤ E_n (1 + |x|)ⁿ / γ` over `ℚ` (zero `Real.sqrt`).
+* `lopezCoeff_degree_bound`, `lopezCoeff_degree_bound_zero` — exact recurrence & `O(γ^⌊k/3⌋)`
+  (and `O(γ^⌊k/4⌋)` at `x = 0`) coefficient growth bounds from López–Temme eqs. (3.5)–(3.11).
+* `gegenbauerMoment_convergence_bound`, `gegenbauerLadderSq_convergence_bound` — `O(1 / λ)`
+  convergence of hyperspherical moments and ladder coefficients independent of horizon `M`.
+* `hermCreOp_hermAnnOp_eq_numOp`, `constant_ccr_interior`, `constant_ccr_full`,
+  `trace_constant_ccr_eq_zero`, `constant_ccr_horizon_invariant` — exact **`a_M† a_M = N̂`**
+  and **constant-in-`M` interior CCR** (`[a_M, a_M†] v k = v k` for all `k < M`), with global
+  zero trace `[a_M, a_M†] = I - (M + 1) Π_M` and horizon invariance under `embedHorizon`.
+* `constant_ccr_ceiling_mehler_suppressed` — the sole ceiling projector `Π_M` at grade `M` is
+  Mehler-damped by `(1 - β)^M ≤ 1 / (1 + M β)`.
+-/
+
+namespace BookProof.Ultrafinitism.ChapterGegenbauerCCR
+
+open scoped BigOperators
+open BookProof.Ultrafinitism.ChapterMehlerFeasibility
+
+/-! ## 1. Pure-`ℚ` Hermite and Rescaled Gegenbauer Polynomials (López–Temme eqs. (1.1)–(1.4)) -/
+
+/-- Physicists' Hermite polynomials `H_n(x)` over `ℚ` (López–Temme eq. (1.1)). -/
+def physHermiteQ : ℕ → ℚ → ℚ
+  | 0, _ => 1
+  | 1, x => 2 * x
+  | n + 2, x => 2 * x * physHermiteQ (n + 1) x - 2 * ((n + 1 : ℕ) : ℚ) * physHermiteQ n x
+
+@[simp] theorem physHermiteQ_zero (x : ℚ) : physHermiteQ 0 x = 1 := rfl
+@[simp] theorem physHermiteQ_one (x : ℚ) : physHermiteQ 1 x = 2 * x := rfl
+
+theorem physHermiteQ_two (x : ℚ) : physHermiteQ 2 x = 4 * x ^ 2 - 2 := by
+  simp [physHermiteQ]
+  ring
+
+/-- Probabilists' Hermite polynomials `He_n(x)` over `ℚ`. -/
+def probHermiteQ : ℕ → ℚ → ℚ
+  | 0, _ => 1
+  | 1, x => x
+  | n + 2, x => x * probHermiteQ (n + 1) x - ((n + 1 : ℕ) : ℚ) * probHermiteQ n x
+
+@[simp] theorem probHermiteQ_zero (x : ℚ) : probHermiteQ 0 x = 1 := rfl
+@[simp] theorem probHermiteQ_one (x : ℚ) : probHermiteQ 1 x = x := rfl
+
+/-- Unrescaled Gegenbauer polynomials `C_n^{(γ)}(x)` over `ℚ` via the 3-term recurrence. -/
+def gegenbauerQ : ℕ → ℚ → ℚ → ℚ
+  | 0, _, _ => 1
+  | 1, γ, x => 2 * γ * x
+  | n + 2, γ, x =>
+      (2 * x * (((n + 1 : ℕ) : ℚ) + γ) * gegenbauerQ (n + 1) γ x -
+        ((n : ℚ) + 2 * γ) * gegenbauerQ n γ x) / ((n + 2 : ℕ) : ℚ)
+
+@[simp] theorem gegenbauerQ_zero (γ x : ℚ) : gegenbauerQ 0 γ x = 1 := rfl
+@[simp] theorem gegenbauerQ_one (γ x : ℚ) : gegenbauerQ 1 γ x = 2 * γ * x := rfl
+
+/-- López–Temme eq. (3.2): `C_2^{(γ)}(x) = 2 γ (γ + 1) x² - γ`. -/
+theorem gegenbauerQ_two (γ x : ℚ) :
+    gegenbauerQ 2 γ x = 2 * γ * (γ + 1) * x ^ 2 - γ := by
+  rw [gegenbauerQ]
+  simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, zero_add, gegenbauerQ_one,
+    gegenbauerQ_zero]
+  ring
+
+/-- Square-root-free rescaled Gegenbauer polynomial `G_n^{(γ)}(x) = n! γ^{-n/2} C_n^{(γ)}(x/√γ)`
+defined purely over `ℚ` by the transformed three-term recurrence. -/
+def gegenbauerRescaledQ : ℕ → ℚ → ℚ → ℚ
+  | 0, _, _ => 1
+  | 1, _, x => 2 * x
+  | n + 2, γ, x =>
+      2 * x * (1 + ((n + 1 : ℕ) : ℚ) / γ) * gegenbauerRescaledQ (n + 1) γ x -
+        2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * γ)) * gegenbauerRescaledQ n γ x
+
+@[simp] theorem gegenbauerRescaledQ_zero (γ x : ℚ) : gegenbauerRescaledQ 0 γ x = 1 := rfl
+@[simp] theorem gegenbauerRescaledQ_one (γ x : ℚ) : gegenbauerRescaledQ 1 γ x = 2 * x := rfl
+
+/-- Exact algebraic bridge `sⁿ G_n^{(s²)}(x) = n! C_n^{(s²)}(x / s)` over `ℚ` (zero `sqrt`). -/
+theorem gegenbauerRescaledQ_eq_factorial_mul (n : ℕ) {s : ℚ} (hs : s ≠ 0) (x : ℚ) :
+    s ^ n * gegenbauerRescaledQ n (s ^ 2) x =
+      (n.factorial : ℚ) * gegenbauerQ n (s ^ 2) (x / s) := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | _ | n
+    · simp
+    · simp [gegenbauerRescaledQ, gegenbauerQ]
+      field_simp [hs]
+    · have ih1 := ih (n + 1) (by omega)
+      have ih0 := ih n (by omega)
+      have hs2 : s ^ 2 ≠ 0 := pow_ne_zero 2 hs
+      have hfac2 : ((Nat.factorial (n + 2) : ℕ) : ℚ) =
+          ((n + 2 : ℕ) : ℚ) * (((n + 1 : ℕ) : ℚ) * (Nat.factorial n : ℚ)) := by
+        rw [Nat.factorial_succ, Nat.factorial_succ]
+        push_cast
+        ring
+      have hfac1 : ((Nat.factorial (n + 1) : ℕ) : ℚ) =
+          ((n + 1 : ℕ) : ℚ) * (Nat.factorial n : ℚ) := by
+        rw [Nat.factorial_succ]
+        push_cast
+        ring
+      rw [gegenbauerRescaledQ, gegenbauerQ]
+      have hdiv : ((n + 2 : ℕ) : ℚ) ≠ 0 := by positivity
+      calc s ^ (n + 2) *
+            (2 * x * (1 + ((n + 1 : ℕ) : ℚ) / s ^ 2) * gegenbauerRescaledQ (n + 1) (s ^ 2) x -
+              2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * s ^ 2)) *
+                gegenbauerRescaledQ n (s ^ 2) x)
+          = 2 * (x / s) * (((n + 1 : ℕ) : ℚ) + s ^ 2) *
+              (s ^ (n + 1) * gegenbauerRescaledQ (n + 1) (s ^ 2) x) -
+            ((n + 1 : ℕ) : ℚ) * ((n : ℚ) + 2 * s ^ 2) *
+              (s ^ n * gegenbauerRescaledQ n (s ^ 2) x) := by
+            rw [pow_succ, pow_succ]
+            field_simp [hs, hs2]
+            ring
+        _ = 2 * (x / s) * (((n + 1 : ℕ) : ℚ) + s ^ 2) *
+              ((Nat.factorial (n + 1) : ℕ) * gegenbauerQ (n + 1) (s ^ 2) (x / s)) -
+            ((n + 1 : ℕ) : ℚ) * ((n : ℚ) + 2 * s ^ 2) *
+              ((Nat.factorial n : ℕ) * gegenbauerQ n (s ^ 2) (x / s)) := by
+            rw [ih1, ih0]
+        _ = ((Nat.factorial (n + 2) : ℕ) : ℚ) *
+              ((2 * (x / s) * (((n + 1 : ℕ) : ℚ) + s ^ 2) *
+                  gegenbauerQ (n + 1) (s ^ 2) (x / s) -
+                ((n : ℚ) + 2 * s ^ 2) * gegenbauerQ n (s ^ 2) (x / s)) /
+              ((n + 2 : ℕ) : ℚ)) := by
+            rw [hfac2, hfac1]
+            field_simp [hdiv]
+
+/-- Explicit quadratic difference `G_2^{(γ)}(x) - H_2(x) = 4 x² / γ`. -/
+theorem gegenbauerRescaledQ_two_sub_physHermite {γ : ℚ} (hγ : γ ≠ 0) (x : ℚ) :
+    gegenbauerRescaledQ 2 γ x - physHermiteQ 2 x = 4 * x ^ 2 / γ := by
+  rw [gegenbauerRescaledQ, physHermiteQ_two]
+  simp only [Nat.cast_zero, Nat.cast_one, zero_add, gegenbauerRescaledQ_one,
+    gegenbauerRescaledQ_zero]
+  field_simp [hγ]
+  ring
+
+/-- Uniform-in-`γ` rational polynomial envelope `|G_n^{(γ)}(x)| ≤ B_n (1 + |x|)ⁿ` for `1 ≤ γ`. -/
+theorem gegenbauerRescaledQ_bound (n : ℕ) :
+    ∃ B : ℚ, 0 ≤ B ∧ ∀ γ x : ℚ, 1 ≤ γ → |gegenbauerRescaledQ n γ x| ≤ B * (1 + |x|) ^ n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | _ | n
+    · refine ⟨1, zero_le_one, fun γ x _ => by simp⟩
+    · refine ⟨2, by norm_num, fun γ x _ => ?_⟩
+      simp [gegenbauerRescaledQ, abs_mul]
+    · obtain ⟨B₁, hB1, ih1⟩ := ih (n + 1) (by omega)
+      obtain ⟨B₀, hB0, ih0⟩ := ih n (by omega)
+      let c1 : ℚ := 2 * (1 + ((n + 1 : ℕ) : ℚ))
+      let c0 : ℚ := 2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / 2)
+      refine ⟨c1 * B₁ + c0 * B₀, by positivity, fun γ x hγ => ?_⟩
+      have hγpos : 0 < γ := by linarith
+      have hx1 : 1 ≤ 1 + |x| := by linarith [abs_nonneg x]
+      have hpow0 : (1 + |x|) ^ n ≤ (1 + |x|) ^ (n + 2) :=
+        pow_le_pow_right₀ hx1 (by omega)
+      have hpow1 : 0 ≤ (1 + |x|) ^ (n + 1) := by positivity
+      have hfac1 : |1 + ((n + 1 : ℕ) : ℚ) / γ| ≤ 1 + ((n + 1 : ℕ) : ℚ) := by
+        have hpos : 0 ≤ 1 + ((n + 1 : ℕ) : ℚ) / γ := by positivity
+        have hdiv : ((n + 1 : ℕ) : ℚ) / γ ≤ ((n + 1 : ℕ) : ℚ) :=
+          div_le_self (by positivity) hγ
+        rw [abs_of_nonneg hpos]
+        linarith
+      have hfac0 : |1 + (n : ℚ) / (2 * γ)| ≤ 1 + (n : ℚ) / 2 := by
+        have hpos : 0 ≤ 1 + (n : ℚ) / (2 * γ) := by positivity
+        have hdiv : (n : ℚ) / (2 * γ) ≤ (n : ℚ) / 2 := by
+          apply div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
+        rw [abs_of_nonneg hpos]
+        linarith
+      rw [gegenbauerRescaledQ]
+      have htri := abs_sub (2 * x * (1 + ((n + 1 : ℕ) : ℚ) / γ) * gegenbauerRescaledQ (n + 1) γ x)
+        (2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * γ)) * gegenbauerRescaledQ n γ x)
+      have h1 : |2 * x * (1 + ((n + 1 : ℕ) : ℚ) / γ) * gegenbauerRescaledQ (n + 1) γ x| ≤
+          c1 * B₁ * (1 + |x|) ^ (n + 2) := by
+        rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℚ) < 2)]
+        have hb1 := ih1 γ x hγ
+        have hax : |x| ≤ 1 + |x| := by linarith
+        have hmul1 : 2 * |x| * |1 + ((n + 1 : ℕ) : ℚ) / γ| ≤ c1 * (1 + |x|) := by
+          dsimp [c1]
+          nlinarith [abs_nonneg x]
+        calc (2 * |x| * |1 + ((n + 1 : ℕ) : ℚ) / γ|) * |gegenbauerRescaledQ (n + 1) γ x|
+            ≤ (c1 * (1 + |x|)) * (B₁ * (1 + |x|) ^ (n + 1)) :=
+              mul_le_mul hmul1 hb1 (abs_nonneg _) (by positivity)
+          _ = c1 * B₁ * (1 + |x|) ^ (n + 2) := by rw [pow_succ']; ring
+      have h0 : |2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * γ)) *
+          gegenbauerRescaledQ n γ x| ≤ c0 * B₀ * (1 + |x|) ^ (n + 2) := by
+        rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * ((n + 1 : ℕ) : ℚ))]
+        have hb0 := ih0 γ x hγ
+        have hmul0 : 2 * ((n + 1 : ℕ) : ℚ) * |1 + (n : ℚ) / (2 * γ)| ≤ c0 := by
+          dsimp [c0]
+          nlinarith [show (0 : ℚ) ≤ 2 * ((n + 1 : ℕ) : ℚ) by positivity]
+        calc (2 * ((n + 1 : ℕ) : ℚ) * |1 + (n : ℚ) / (2 * γ)|) * |gegenbauerRescaledQ n γ x|
+            ≤ c0 * (B₀ * (1 + |x|) ^ n) :=
+              mul_le_mul hmul0 hb0 (abs_nonneg _) (by positivity)
+          _ ≤ c0 * (B₀ * (1 + |x|) ^ (n + 2)) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow0 hB0) (by positivity)
+          _ = c0 * B₀ * (1 + |x|) ^ (n + 2) := by ring
+      calc |2 * x * (1 + ((n + 1 : ℕ) : ℚ) / γ) * gegenbauerRescaledQ (n + 1) γ x -
+              2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * γ)) * gegenbauerRescaledQ n γ x|
+          ≤ |2 * x * (1 + ((n + 1 : ℕ) : ℚ) / γ) * gegenbauerRescaledQ (n + 1) γ x| +
+            |2 * ((n + 1 : ℕ) : ℚ) * (1 + (n : ℚ) / (2 * γ)) * gegenbauerRescaledQ n γ x| :=
+            htri
+        _ ≤ c1 * B₁ * (1 + |x|) ^ (n + 2) + c0 * B₀ * (1 + |x|) ^ (n + 2) :=
+            add_le_add h1 h0
+        _ = (c1 * B₁ + c0 * B₀) * (1 + |x|) ^ (n + 2) := by ring
+
+/-- **Quantitative López–Temme Gegenbauer → Hermite theorem over `ℚ`:** for every degree `n`,
+`|G_n^{(γ)}(x) - H_n(x)| ≤ E_n (1 + |x|)ⁿ / γ` uniformly for all `1 ≤ γ` and `x : ℚ`. -/
+theorem lopez_temme_gegenbauer_to_hermite_rate (n : ℕ) :
+    ∃ E : ℚ, 0 ≤ E ∧
+      ∀ γ x : ℚ, 1 ≤ γ →
+        |gegenbauerRescaledQ n γ x - physHermiteQ n x| ≤ E * (1 + |x|) ^ n / γ := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rcases n with _ | _ | n
+    · refine ⟨0, le_rfl, fun γ x _ => by simp⟩
+    · refine ⟨0, le_rfl, fun γ x _ => by simp⟩
+    · obtain ⟨E₁, hE1, ih1⟩ := ih (n + 1) (by omega)
+      obtain ⟨E₀, hE0, ih0⟩ := ih n (by omega)
+      obtain ⟨B₁, hB1, hb1⟩ := gegenbauerRescaledQ_bound (n + 1)
+      obtain ⟨B₀, hB0, hb0⟩ := gegenbauerRescaledQ_bound n
+      let n1 : ℚ := ((n + 1 : ℕ) : ℚ)
+      refine ⟨2 * E₁ + 2 * n1 * B₁ + 2 * n1 * E₀ + n1 * (n : ℚ) * B₀, by positivity,
+        fun γ x hγ => ?_⟩
+      have hγpos : 0 < γ := by linarith
+      have hx1 : 1 ≤ 1 + |x| := by linarith [abs_nonneg x]
+      have hpow0 : (1 + |x|) ^ n ≤ (1 + |x|) ^ (n + 2) := pow_le_pow_right₀ hx1 (by omega)
+      have hdiff_eq : gegenbauerRescaledQ (n + 2) γ x - physHermiteQ (n + 2) x =
+          2 * x * (gegenbauerRescaledQ (n + 1) γ x - physHermiteQ (n + 1) x) +
+          (2 * n1 / γ) * x * gegenbauerRescaledQ (n + 1) γ x -
+          2 * n1 * (gegenbauerRescaledQ n γ x - physHermiteQ n x) -
+          (n1 * (n : ℚ) / γ) * gegenbauerRescaledQ n γ x := by
+        rw [gegenbauerRescaledQ, physHermiteQ]
+        dsimp [n1]
+        ring
+      have hterm1 : |2 * x * (gegenbauerRescaledQ (n + 1) γ x - physHermiteQ (n + 1) x)| ≤
+          2 * E₁ * (1 + |x|) ^ (n + 2) / γ := by
+        rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℚ) < 2)]
+        have he1 := ih1 γ x hγ
+        have hax : |x| ≤ 1 + |x| := by linarith
+        calc 2 * |x| * |gegenbauerRescaledQ (n + 1) γ x - physHermiteQ (n + 1) x|
+            ≤ (2 * (1 + |x|)) * (E₁ * (1 + |x|) ^ (n + 1) / γ) :=
+              mul_le_mul (by linarith) he1 (abs_nonneg _) (by positivity)
+          _ = 2 * E₁ * (1 + |x|) ^ (n + 2) / γ := by rw [pow_succ']; ring
+      have hterm2 : |(2 * n1 / γ) * x * gegenbauerRescaledQ (n + 1) γ x| ≤
+          2 * n1 * B₁ * (1 + |x|) ^ (n + 2) / γ := by
+        rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * n1 / γ)]
+        have hbx := hb1 γ x hγ
+        have hax : |x| ≤ 1 + |x| := by linarith
+        calc (2 * n1 / γ * |x|) * |gegenbauerRescaledQ (n + 1) γ x|
+            ≤ (2 * n1 / γ * (1 + |x|)) * (B₁ * (1 + |x|) ^ (n + 1)) :=
+              mul_le_mul (mul_le_mul_of_nonneg_left hax (by positivity)) hbx (abs_nonneg _)
+                (by positivity)
+          _ = 2 * n1 * B₁ * (1 + |x|) ^ (n + 2) / γ := by rw [pow_succ']; ring
+      have hterm3 : |2 * n1 * (gegenbauerRescaledQ n γ x - physHermiteQ n x)| ≤
+          2 * n1 * E₀ * (1 + |x|) ^ (n + 2) / γ := by
+        rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * n1)]
+        have he0 := ih0 γ x hγ
+        calc 2 * n1 * |gegenbauerRescaledQ n γ x - physHermiteQ n x|
+            ≤ 2 * n1 * (E₀ * (1 + |x|) ^ n / γ) :=
+              mul_le_mul_of_nonneg_left he0 (by positivity)
+          _ ≤ 2 * n1 * (E₀ * (1 + |x|) ^ (n + 2) / γ) :=
+              mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hpow0 hE0) hγpos.le) (by positivity)
+          _ = 2 * n1 * E₀ * (1 + |x|) ^ (n + 2) / γ := by ring
+      have hterm4 : |(n1 * (n : ℚ) / γ) * gegenbauerRescaledQ n γ x| ≤
+          n1 * (n : ℚ) * B₀ * (1 + |x|) ^ (n + 2) / γ := by
+        rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ n1 * (n : ℚ) / γ)]
+        have hbx := hb0 γ x hγ
+        calc (n1 * (n : ℚ) / γ) * |gegenbauerRescaledQ n γ x|
+            ≤ (n1 * (n : ℚ) / γ) * (B₀ * (1 + |x|) ^ n) :=
+              mul_le_mul_of_nonneg_left hbx (by positivity)
+          _ ≤ (n1 * (n : ℚ) / γ) * (B₀ * (1 + |x|) ^ (n + 2)) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow0 hB0) (by positivity)
+          _ = n1 * (n : ℚ) * B₀ * (1 + |x|) ^ (n + 2) / γ := by ring
+      rw [hdiff_eq]
+      have htri1 := abs_sub
+        (2 * x * (gegenbauerRescaledQ (n + 1) γ x - physHermiteQ (n + 1) x) +
+          (2 * n1 / γ) * x * gegenbauerRescaledQ (n + 1) γ x -
+          2 * n1 * (gegenbauerRescaledQ n γ x - physHermiteQ n x))
+        ((n1 * (n : ℚ) / γ) * gegenbauerRescaledQ n γ x)
+      have htri2 := abs_sub
+        (2 * x * (gegenbauerRescaledQ (n + 1) γ x - physHermiteQ (n + 1) x) +
+          (2 * n1 / γ) * x * gegenbauerRescaledQ (n + 1) γ x)
+        (2 * n1 * (gegenbauerRescaledQ n γ x - physHermiteQ n x))
+      have htri3 := abs_add_le
+        (2 * x * (gegenbauerRescaledQ (n + 1) γ x - physHermiteQ (n + 1) x))
+        ((2 * n1 / γ) * x * gegenbauerRescaledQ (n + 1) γ x)
+      have hsum : 2 * E₁ * (1 + |x|) ^ (n + 2) / γ + 2 * n1 * B₁ * (1 + |x|) ^ (n + 2) / γ +
+            2 * n1 * E₀ * (1 + |x|) ^ (n + 2) / γ + n1 * (n : ℚ) * B₀ * (1 + |x|) ^ (n + 2) / γ =
+          (2 * E₁ + 2 * n1 * B₁ + 2 * n1 * E₀ + n1 * (n : ℚ) * B₀) * (1 + |x|) ^ (n + 2) / γ := by
+        ring
+      linarith [htri1, htri2, htri3, hterm1, hterm2, hterm3, hterm4, hsum]
+
+/-! ## 2. López & Temme Asymptotic Expansion Coefficients (eqs. (3.4)–(3.11)) -/
+
+/-- Exact Maclaurin coefficients `c_k(x, γ)` of the López–Temme Gegenbauer expansion
+(eqs. (3.4)–(3.5)). -/
+def lopezCoeff : ℕ → ℚ → ℚ → ℚ
+  | 0, _, _ => 1
+  | 1, _, _ => 0
+  | 2, _, _ => 0
+  | 3, γ, x => (2 / 3) * γ * x * (4 * x ^ 2 - 3)
+  | k + 4, γ, x =>
+      (2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x -
+        ((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x +
+        2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x +
+        2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x) / ((k + 4 : ℕ) : ℚ)
+
+@[simp] theorem lopezCoeff_zero (γ x : ℚ) : lopezCoeff 0 γ x = 1 := rfl
+@[simp] theorem lopezCoeff_one (γ x : ℚ) : lopezCoeff 1 γ x = 0 := rfl
+@[simp] theorem lopezCoeff_two (γ x : ℚ) : lopezCoeff 2 γ x = 0 := rfl
+
+theorem lopezCoeff_three (γ x : ℚ) :
+    lopezCoeff 3 γ x = (2 / 3) * γ * x * (4 * x ^ 2 - 3) := rfl
+
+/-- López–Temme eq. (3.4) / line 156: `c_4 = (1/2) γ (1 + 8 x² (x² - 1))`. -/
+theorem lopezCoeff_four (γ x : ℚ) :
+    lopezCoeff 4 γ x = (1 / 2) * γ * (1 + 8 * x ^ 2 * (x ^ 2 - 1)) := by
+  rw [lopezCoeff]
+  simp only [zero_add, Nat.cast_ofNat, lopezCoeff_three, lopezCoeff_two,
+    lopezCoeff_one, lopezCoeff_zero]
+  ring
+
+@[simp] theorem lopezCoeff_three_zero (γ : ℚ) : lopezCoeff 3 γ 0 = 0 := by
+  simp [lopezCoeff_three]
+
+/-- **López–Temme eq. (3.8):** `c_k(x, γ) = O(γ^{⌊k/3⌋})` for all `k : ℕ` and `x : ℚ`. -/
+theorem lopezCoeff_degree_bound (k : ℕ) (x : ℚ) :
+    ∃ C : ℚ, 0 ≤ C ∧ ∀ γ : ℚ, 1 ≤ γ → |lopezCoeff k γ x| ≤ C * γ ^ (k / 3) := by
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    rcases k with _ | _ | _ | _ | k
+    · refine ⟨1, zero_le_one, fun γ _ => by simp⟩
+    · refine ⟨0, le_rfl, fun γ _ => by simp⟩
+    · refine ⟨0, le_rfl, fun γ _ => by simp⟩
+    · refine ⟨|(2 / 3 : ℚ) * x * (4 * x ^ 2 - 3)|, abs_nonneg _, fun γ hγ => ?_⟩
+      rw [lopezCoeff_three]
+      have h1 : (3 : ℕ) / 3 = 1 := rfl
+      rw [h1, pow_one]
+      have hγpos : 0 ≤ γ := by linarith
+      have heq : (2 / 3 : ℚ) * γ * x * (4 * x ^ 2 - 3) =
+          ((2 / 3 : ℚ) * x * (4 * x ^ 2 - 3)) * γ := by ring
+      rw [heq, abs_mul, abs_of_nonneg hγpos]
+    · obtain ⟨C3, hC3, ih3⟩ := ih (k + 3) (by omega)
+      obtain ⟨C2, hC2, ih2⟩ := ih (k + 2) (by omega)
+      obtain ⟨C1, hC1, ih1⟩ := ih (k + 1) (by omega)
+      obtain ⟨C0, hC0, ih0⟩ := ih k (by omega)
+      let a : ℚ := |2 * x * ((k + 3 : ℕ) : ℚ)| / ((k + 4 : ℕ) : ℚ)
+      let b : ℚ := ((k + 2 : ℕ) : ℚ) / ((k + 4 : ℕ) : ℚ)
+      let c : ℚ := |2 * x * (4 * x ^ 2 - 3)| / ((k + 4 : ℕ) : ℚ)
+      let d : ℚ := |2 * (1 - 2 * x ^ 2)| / ((k + 4 : ℕ) : ℚ)
+      refine ⟨a * C3 + b * C2 + c * C1 + d * C0, by positivity, fun γ hγ => ?_⟩
+      have h3 : (k + 3) / 3 ≤ (k + 4) / 3 := Nat.div_le_div_right (by omega)
+      have h2 : (k + 2) / 3 ≤ (k + 4) / 3 := Nat.div_le_div_right (by omega)
+      have h1 : (k + 1) / 3 + 1 = (k + 4) / 3 := by omega
+      have h0 : k / 3 + 1 ≤ (k + 4) / 3 := by omega
+      have hp3 : γ ^ ((k + 3) / 3) ≤ γ ^ ((k + 4) / 3) := pow_le_pow_right₀ hγ h3
+      have hp2 : γ ^ ((k + 2) / 3) ≤ γ ^ ((k + 4) / 3) := pow_le_pow_right₀ hγ h2
+      have hp1 : γ * γ ^ ((k + 1) / 3) = γ ^ ((k + 4) / 3) := by
+        rw [← h1, pow_succ']
+      have hp0 : γ * γ ^ (k / 3) ≤ γ ^ ((k + 4) / 3) := by
+        rw [← pow_succ']
+        exact pow_le_pow_right₀ hγ h0
+      have hγ0 : 0 ≤ γ := by linarith
+      have hk4 : (0 : ℚ) < ((k + 4 : ℕ) : ℚ) := by positivity
+      rw [lopezCoeff, abs_div, abs_of_pos hk4]
+      have htri1 := abs_add_le
+        (2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x -
+          ((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x +
+          2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x)
+        (2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x)
+      have htri2 := abs_add_le
+        (2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x -
+          ((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x)
+        (2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x)
+      have htri3 := abs_sub (2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x)
+        (((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x)
+      have ht3 : |2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x| / ((k + 4 : ℕ) : ℚ) ≤
+          a * C3 * γ ^ ((k + 4) / 3) := by
+        rw [abs_mul]
+        have hm := div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (ih3 γ hγ) (abs_nonneg (2 * x * ((k + 3 : ℕ) : ℚ)))) hk4.le
+        have hle := mul_le_mul_of_nonneg_left hp3 (by positivity : 0 ≤ a * C3)
+        have heq : |2 * x * ((k + 3 : ℕ) : ℚ)| * (C3 * γ ^ ((k + 3) / 3)) / ((k + 4 : ℕ) : ℚ) =
+            a * C3 * γ ^ ((k + 3) / 3) := by
+          dsimp [a]; ring
+        rw [heq] at hm
+        exact hm.trans hle
+      have ht2 : |((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x| / ((k + 4 : ℕ) : ℚ) ≤
+          b * C2 * γ ^ ((k + 4) / 3) := by
+        rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ ((k + 2 : ℕ) : ℚ))]
+        have hm := div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (ih2 γ hγ) (by positivity : 0 ≤ ((k + 2 : ℕ) : ℚ))) hk4.le
+        have hle := mul_le_mul_of_nonneg_left hp2 (by positivity : 0 ≤ b * C2)
+        have heq : ((k + 2 : ℕ) : ℚ) * (C2 * γ ^ ((k + 2) / 3)) / ((k + 4 : ℕ) : ℚ) =
+            b * C2 * γ ^ ((k + 2) / 3) := by
+          dsimp [b]; ring
+        rw [heq] at hm
+        exact hm.trans hle
+      have ht1 : |2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x| / ((k + 4 : ℕ) : ℚ) ≤
+          c * C1 * γ ^ ((k + 4) / 3) := by
+        have hfac : 2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x =
+            γ * ((2 * x * (4 * x ^ 2 - 3)) * lopezCoeff (k + 1) γ x) := by ring
+        rw [hfac, abs_mul, abs_mul, abs_of_nonneg hγ0]
+        have h1m : γ * (|2 * x * (4 * x ^ 2 - 3)| * |lopezCoeff (k + 1) γ x|) ≤
+            γ * (|2 * x * (4 * x ^ 2 - 3)| * (C1 * γ ^ ((k + 1) / 3))) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (ih1 γ hγ) (abs_nonneg (2 * x * (4 * x ^ 2 - 3)))) hγ0
+        have hm := div_le_div_of_nonneg_right h1m hk4.le
+        have heq : γ * (|2 * x * (4 * x ^ 2 - 3)| * (C1 * γ ^ ((k + 1) / 3))) / ((k + 4 : ℕ) : ℚ) =
+            c * C1 * (γ * γ ^ ((k + 1) / 3)) := by
+          dsimp [c]; ring
+        rw [heq, hp1] at hm
+        exact hm
+      have ht0 : |2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x| / ((k + 4 : ℕ) : ℚ) ≤
+          d * C0 * γ ^ ((k + 4) / 3) := by
+        have hfac : 2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x =
+            γ * ((2 * (1 - 2 * x ^ 2)) * lopezCoeff k γ x) := by ring
+        rw [hfac, abs_mul, abs_mul, abs_of_nonneg hγ0]
+        have h0m : γ * (|2 * (1 - 2 * x ^ 2)| * |lopezCoeff k γ x|) ≤
+            γ * (|2 * (1 - 2 * x ^ 2)| * (C0 * γ ^ (k / 3))) :=
+          mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (ih0 γ hγ) (abs_nonneg (2 * (1 - 2 * x ^ 2)))) hγ0
+        have hm := div_le_div_of_nonneg_right h0m hk4.le
+        have hle := mul_le_mul_of_nonneg_left hp0 (by positivity : 0 ≤ d * C0)
+        have heq : γ * (|2 * (1 - 2 * x ^ 2)| * (C0 * γ ^ (k / 3))) / ((k + 4 : ℕ) : ℚ) =
+            d * C0 * (γ * γ ^ (k / 3)) := by
+          dsimp [d]; ring
+        rw [heq] at hm
+        exact hm.trans hle
+      have hdiv :
+          |(2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x -
+              ((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x +
+              2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x +
+              2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x)| / ((k + 4 : ℕ) : ℚ) ≤
+            |2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x| / ((k + 4 : ℕ) : ℚ) +
+              |((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x| / ((k + 4 : ℕ) : ℚ) +
+              |2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x| / ((k + 4 : ℕ) : ℚ) +
+              |2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x| / ((k + 4 : ℕ) : ℚ) := by
+        have hsum_abs :
+            |(2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x -
+                ((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x +
+                2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x +
+                2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x)| ≤
+              |2 * x * ((k + 3 : ℕ) : ℚ) * lopezCoeff (k + 3) γ x| +
+                |((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ x| +
+                |2 * γ * x * (4 * x ^ 2 - 3) * lopezCoeff (k + 1) γ x| +
+                |2 * γ * (1 - 2 * x ^ 2) * lopezCoeff k γ x| := by linarith [htri1, htri2, htri3]
+        have hd := div_le_div_of_nonneg_right hsum_abs hk4.le
+        simp only [add_div] at hd
+        exact hd
+      linarith
+
+/-- **López–Temme eq. (3.10) at `x = 0` (`c_3 = 0`):** sharper asymptotic degree bound
+`c_k(0, γ) = O(γ^{⌊k/4⌋})`. -/
+theorem lopezCoeff_degree_bound_zero (k : ℕ) :
+    ∃ C : ℚ, 0 ≤ C ∧ ∀ γ : ℚ, 1 ≤ γ → |lopezCoeff k γ 0| ≤ C * γ ^ (k / 4) := by
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    rcases k with _ | _ | _ | _ | k
+    · refine ⟨1, zero_le_one, fun γ _ => by simp⟩
+    · refine ⟨0, le_rfl, fun γ _ => by simp⟩
+    · refine ⟨0, le_rfl, fun γ _ => by simp⟩
+    · refine ⟨0, le_rfl, fun γ _ => by simp⟩
+    · obtain ⟨C2, hC2, ih2⟩ := ih (k + 2) (by omega)
+      obtain ⟨C0, hC0, ih0⟩ := ih k (by omega)
+      let b : ℚ := ((k + 2 : ℕ) : ℚ) / ((k + 4 : ℕ) : ℚ)
+      let d : ℚ := 2 / ((k + 4 : ℕ) : ℚ)
+      refine ⟨b * C2 + d * C0, by positivity, fun γ hγ => ?_⟩
+      have h2 : (k + 2) / 4 ≤ (k + 4) / 4 := Nat.div_le_div_right (by omega)
+      have h0 : k / 4 + 1 = (k + 4) / 4 := by omega
+      have hp2 : γ ^ ((k + 2) / 4) ≤ γ ^ ((k + 4) / 4) := pow_le_pow_right₀ hγ h2
+      have hp0 : γ * γ ^ (k / 4) = γ ^ ((k + 4) / 4) := by rw [← h0, pow_succ']
+      have hγ0 : 0 ≤ γ := by linarith
+      have hk4 : (0 : ℚ) < ((k + 4 : ℕ) : ℚ) := by positivity
+      have heq0 : lopezCoeff (k + 4) γ 0 =
+          (-((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ 0 +
+            2 * γ * lopezCoeff k γ 0) / ((k + 4 : ℕ) : ℚ) := by
+        rw [lopezCoeff]
+        ring
+      rw [heq0, abs_div, abs_of_pos hk4]
+      have htri := abs_add_le (-((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ 0)
+        (2 * γ * lopezCoeff k γ 0)
+      have ht2 : |-((k + 2 : ℕ) : ℚ) * lopezCoeff (k + 2) γ 0| / ((k + 4 : ℕ) : ℚ) ≤
+          b * C2 * γ ^ ((k + 4) / 4) := by
+        rw [abs_mul, abs_neg, abs_of_nonneg (by positivity : 0 ≤ ((k + 2 : ℕ) : ℚ))]
+        have hm := div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (ih2 γ hγ) (by positivity : 0 ≤ ((k + 2 : ℕ) : ℚ))) hk4.le
+        have hle := mul_le_mul_of_nonneg_left hp2 (by positivity : 0 ≤ b * C2)
+        have heq : ((k + 2 : ℕ) : ℚ) * (C2 * γ ^ ((k + 2) / 4)) / ((k + 4 : ℕ) : ℚ) =
+            b * C2 * γ ^ ((k + 2) / 4) := by
+          dsimp [b]; ring
+        rw [heq] at hm
+        exact hm.trans hle
+      have ht0 : |2 * γ * lopezCoeff k γ 0| / ((k + 4 : ℕ) : ℚ) ≤
+          d * C0 * γ ^ ((k + 4) / 4) := by
+        have hm1 : |2 * γ * lopezCoeff k γ 0| = 2 * γ * |lopezCoeff k γ 0| := by
+          rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * γ)]
+        rw [hm1]
+        have hm := div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (ih0 γ hγ) (by positivity : 0 ≤ 2 * γ)) hk4.le
+        have heq : 2 * γ * (C0 * γ ^ (k / 4)) / ((k + 4 : ℕ) : ℚ) =
+            d * C0 * (γ * γ ^ (k / 4)) := by
+          dsimp [d]; ring
+        rw [heq, hp0] at hm
+        exact hm
+      have hd := div_le_div_of_nonneg_right htri hk4.le
+      simp only [add_div] at hd
+      linarith
+
+/-! ## 3. Exact Rational Hyperspherical → Gaussian Moments and Ladder Convergence -/
+
+/-- Double factorial `(2k - 1)!!` (`0 => 1`, `k + 1 => (2k + 1) * doubleFactOdd k`). -/
+def doubleFactOdd : ℕ → ℕ
+  | 0 => 1
+  | k + 1 => (2 * k + 1) * doubleFactOdd k
+
+@[simp] theorem doubleFactOdd_zero : doubleFactOdd 0 = 1 := rfl
+@[simp] theorem doubleFactOdd_one : doubleFactOdd 1 = 1 := by decide
+@[simp] theorem doubleFactOdd_two : doubleFactOdd 2 = 3 := by decide
+
+/-- Exact normalized Gaussian moments `M_{Gauss}(n) = ∫ xⁿ e^{-x²} dx / √π` scaled so
+variance is `1 / 2` (`M_{Gauss}(2k) = (2k - 1)!! / 2^k`), or here standard `N(0, 1)` moments
+`M_{Gauss}(2k) = (2k - 1)!!` and odd moments `0`. -/
+def gaussMoment : ℕ → ℚ
+  | n => if n % 2 = 0 then (doubleFactOdd (n / 2) : ℚ) else 0
+
+@[simp] theorem gaussMoment_zero : gaussMoment 0 = 1 := by simp [gaussMoment]
+@[simp] theorem gaussMoment_two : gaussMoment 2 = 1 := by simp [gaussMoment]
+@[simp] theorem gaussMoment_four : gaussMoment 4 = 3 := by simp [gaussMoment]
+
+/-- Exact normalized hyperspherical (Gegenbauer) even moments in López–Temme scaling
+`E_λ[(√(2λ) cos θ)^n]`, evaluated purely over `ℚ`:
+at `2k`, equal to `(2k - 1)!! ∏_{j=0}^{k-1} λ / (λ + j + 1)`. -/
+def gegenbauerMoment (lam : ℚ) : ℕ → ℚ
+  | n =>
+      if n % 2 = 0 then
+        (doubleFactOdd (n / 2) : ℚ) *
+          ∏ j ∈ Finset.range (n / 2), (lam / (lam + ((j + 1 : ℕ) : ℚ)))
+      else 0
+
+theorem gegenbauerMoment_zero (lam : ℚ) : gegenbauerMoment lam 0 = 1 := by
+  simp [gegenbauerMoment]
+
+theorem gegenbauerMoment_two (lam : ℚ) :
+    gegenbauerMoment lam 2 = lam / (lam + 1) := by
+  simp [gegenbauerMoment]
+
+theorem gegenbauerMoment_four (lam : ℚ) :
+    gegenbauerMoment lam 4 = 3 * ((lam / (lam + 1)) * (lam / (lam + 2))) := by
+  unfold gegenbauerMoment
+  simp only [Nat.reduceMod, ↓reduceIte, Nat.reduceDiv, doubleFactOdd_two, Nat.cast_ofNat,
+    Finset.prod_range_succ, Finset.prod_range_zero, one_mul, Nat.cast_add, Nat.cast_one]
+  norm_num
+
+private theorem one_sub_prod_le_sum (k : ℕ) (p : ℕ → ℚ)
+    (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∀ j, p j ≤ 1) :
+    0 ≤ 1 - ∏ j ∈ Finset.range k, p j ∧
+      1 - ∏ j ∈ Finset.range k, p j ≤ ∑ j ∈ Finset.range k, (1 - p j) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.prod_range_succ, Finset.sum_range_succ]
+    have hprod0 : 0 ≤ ∏ j ∈ Finset.range k, p j :=
+      Finset.prod_nonneg fun j _ => hp0 j
+    have hprod1 : ∏ j ∈ Finset.range k, p j ≤ 1 :=
+      Finset.prod_le_one (fun j _ => hp0 j) (fun j _ => hp1 j)
+    have hid : 1 - (∏ j ∈ Finset.range k, p j) * p k =
+        (1 - ∏ j ∈ Finset.range k, p j) + (∏ j ∈ Finset.range k, p j) * (1 - p k) := by
+      ring
+    have hp_k0 : 0 ≤ p k := hp0 k
+    have hp_k1 : 0 ≤ 1 - p k := sub_nonneg.mpr (hp1 k)
+    constructor
+    · nlinarith [ih.1]
+    · nlinarith [ih.2]
+
+private theorem sum_succ_eq_tri (k : ℕ) :
+    ∑ j ∈ Finset.range k, ((j + 1 : ℕ) : ℚ) = ((k * (k + 1) : ℕ) : ℚ) / 2 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ, ih]
+    push_cast
+    ring
+
+/-- **Quantitative moment convergence `Gegenbauer → Gaussian` over `ℚ`:**
+for every `lam > 0` and order `2k`, the hyperspherical-to-Gaussian moment defect is non-negative
+and bounded explicitly by `M_{Gauss}(2k) * k(k + 1) / (2 λ)`. -/
+theorem gegenbauerMoment_convergence_bound {lam : ℚ} (hlam : 0 < lam) (k : ℕ) :
+    0 ≤ gaussMoment (2 * k) - gegenbauerMoment lam (2 * k) ∧
+      gaussMoment (2 * k) - gegenbauerMoment lam (2 * k) ≤
+        gaussMoment (2 * k) * ((k * (k + 1) : ℕ) : ℚ) / (2 * lam) := by
+  have heven : (2 * k) % 2 = 0 := by omega
+  have hdiv : (2 * k) / 2 = k := by omega
+  have hm : gaussMoment (2 * k) = (doubleFactOdd k : ℚ) := by
+    simp [gaussMoment, heven, hdiv]
+  have hg : gegenbauerMoment lam (2 * k) =
+      (doubleFactOdd k : ℚ) * ∏ j ∈ Finset.range k, (lam / (lam + ((j + 1 : ℕ) : ℚ))) := by
+    simp [gegenbauerMoment, heven, hdiv]
+  have hp0 : ∀ j : ℕ, 0 ≤ lam / (lam + ((j + 1 : ℕ) : ℚ)) := fun j => by positivity
+  have hp1 : ∀ j : ℕ, lam / (lam + ((j + 1 : ℕ) : ℚ)) ≤ 1 := fun j => by
+    rw [div_le_one (by positivity)]
+    linarith [show (0 : ℚ) ≤ ((j + 1 : ℕ) : ℚ) by positivity]
+  have hprod := one_sub_prod_le_sum k (fun j => lam / (lam + ((j + 1 : ℕ) : ℚ))) hp0 hp1
+  have hsum_le : ∑ j ∈ Finset.range k, (1 - lam / (lam + ((j + 1 : ℕ) : ℚ))) ≤
+      ((k * (k + 1) : ℕ) : ℚ) / (2 * lam) := by
+    have hterm : ∀ j ∈ Finset.range k,
+        1 - lam / (lam + ((j + 1 : ℕ) : ℚ)) ≤ ((j + 1 : ℕ) : ℚ) / lam := by
+      intro j _
+      have hden : 0 < lam + ((j + 1 : ℕ) : ℚ) := by positivity
+      have heq : 1 - lam / (lam + ((j + 1 : ℕ) : ℚ)) =
+          ((j + 1 : ℕ) : ℚ) / (lam + ((j + 1 : ℕ) : ℚ)) := by
+        field_simp [hden.ne']
+        ring
+      rw [heq]
+      exact div_le_div_of_nonneg_left (by positivity) hlam
+        (by linarith [show (0 : ℚ) ≤ ((j + 1 : ℕ) : ℚ) by positivity])
+    calc ∑ j ∈ Finset.range k, (1 - lam / (lam + ((j + 1 : ℕ) : ℚ)))
+        ≤ ∑ j ∈ Finset.range k, (((j + 1 : ℕ) : ℚ) / lam) := Finset.sum_le_sum hterm
+      _ = (∑ j ∈ Finset.range k, ((j + 1 : ℕ) : ℚ)) / lam := (Finset.sum_div _ _ _).symm
+      _ = ((k * (k + 1) : ℕ) : ℚ) / (2 * lam) := by rw [sum_succ_eq_tri]; ring
+  have hdf : (0 : ℚ) ≤ (doubleFactOdd k : ℚ) := Nat.cast_nonneg _
+  rw [hm, hg]
+  have hdiff_eq : (doubleFactOdd k : ℚ) -
+      (doubleFactOdd k : ℚ) * ∏ j ∈ Finset.range k, (lam / (lam + ((j + 1 : ℕ) : ℚ))) =
+      (doubleFactOdd k : ℚ) * (1 - ∏ j ∈ Finset.range k, (lam / (lam + ((j + 1 : ℕ) : ℚ)))) := by
+    ring
+  rw [hdiff_eq]
+  constructor
+  · exact mul_nonneg hdf hprod.1
+  · calc (doubleFactOdd k : ℚ) *
+          (1 - ∏ j ∈ Finset.range k, (lam / (lam + ((j + 1 : ℕ) : ℚ))))
+        ≤ (doubleFactOdd k : ℚ) * (∑ j ∈ Finset.range k, (1 - lam / (lam + ((j + 1 : ℕ) : ℚ)))) :=
+          mul_le_mul_of_nonneg_left hprod.2 hdf
+      _ ≤ (doubleFactOdd k : ℚ) * (((k * (k + 1) : ℕ) : ℚ) / (2 * lam)) :=
+          mul_le_mul_of_nonneg_left hsum_le hdf
+      _ = (doubleFactOdd k : ℚ) * ((k * (k + 1) : ℕ) : ℚ) / (2 * lam) := by ring
+
+/-- Exact squared Jacobi ladder weight in orthonormal rescaled Gegenbauer harmonics
+at sphere parameter `λ > 0` (independent of any horizon `M`). -/
+def gegenbauerLadderSq (lam : ℚ) (n : ℕ) : ℚ :=
+  ((n + 1 : ℕ) : ℚ) * (lam * ((n : ℚ) + 2 * lam)) /
+    (2 * ((n : ℚ) + lam) * (((n + 1 : ℕ) : ℚ) + lam))
+
+/-- **Jacobi ladder convergence to Hermite `n + 1`:** the `O(1/λ)` defect vanishes with `λ`
+while carrying **zero dependence on any finite degree cutoff `M`**. -/
+theorem gegenbauerLadderSq_convergence_bound {lam : ℚ} (hlam : 0 < lam) (n : ℕ) :
+    0 ≤ ((n + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam n ∧
+      ((n + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam n ≤ 2 * ((n + 1 : ℕ) : ℚ) ^ 2 / lam := by
+  have hn0 : (0 : ℚ) ≤ (n : ℚ) := Nat.cast_nonneg n
+  have hd1 : 0 < (n : ℚ) + lam := by linarith
+  have hd2 : 0 < ((n + 1 : ℕ) : ℚ) + lam := by positivity
+  have hden : 0 < 2 * ((n : ℚ) + lam) * (((n + 1 : ℕ) : ℚ) + lam) := by positivity
+  have hdiff : ((n + 1 : ℕ) : ℚ) - gegenbauerLadderSq lam n =
+      ((n + 1 : ℕ) : ℚ) * ((3 * (n : ℚ) + 2) * lam + 2 * (n : ℚ) * ((n + 1 : ℕ) : ℚ)) /
+        (2 * ((n : ℚ) + lam) * (((n + 1 : ℕ) : ℚ) + lam)) := by
+    unfold gegenbauerLadderSq
+    field_simp [hden.ne']
+    push_cast
+    ring
+  rw [hdiff]
+  constructor
+  · exact div_nonneg (by positivity) hden.le
+  · rw [div_le_div_iff₀ hden hlam, ← sub_nonneg]
+    have hpoly :
+        2 * ((n + 1 : ℕ) : ℚ) ^ 2 * (2 * ((n : ℚ) + lam) * (((n + 1 : ℕ) : ℚ) + lam)) -
+          ((n + 1 : ℕ) : ℚ) *
+            ((3 * (n : ℚ) + 2) * lam + 2 * (n : ℚ) * ((n + 1 : ℕ) : ℚ)) * lam =
+        ((n : ℚ) + 1) * (4 * (n : ℚ) * ((n : ℚ) + 1) ^ 2 +
+          (6 * (n : ℚ) ^ 2 + 10 * (n : ℚ) + 4) * lam + ((n : ℚ) + 2) * lam ^ 2) := by
+      push_cast
+      ring
+    rw [hpoly]
+    positivity
+
+/-! ## 4. Constant-in-`M` Interior CCR on the Finite Hermite Space -/
+
+/-- Rational Gaussian–Hermite weighted inner product `⟨u, v⟩_γ = ∑ k! u_k v_k`
+(matching `probHermiteQ k` orthogonality under the Gaussian law). -/
+def gaussDot {M : ℕ} (u v : Fin (M + 1) → ℚ) : ℚ :=
+  ∑ k : Fin (M + 1), ((k : ℕ).factorial : ℚ) * u k * v k
+
+theorem gaussDot_symm {M : ℕ} (u v : Fin (M + 1) → ℚ) :
+    gaussDot u v = gaussDot v u := by
+  refine Finset.sum_congr rfl fun k _ => by ring
+
+theorem gaussDot_self_nonneg {M : ℕ} (v : Fin (M + 1) → ℚ) :
+    0 ≤ gaussDot v v := by
+  refine Finset.sum_nonneg fun k _ => ?_
+  have hfac : (0 : ℚ) ≤ ((k : ℕ).factorial : ℚ) := Nat.cast_nonneg _
+  have hsq : 0 ≤ v k * v k := mul_self_nonneg (v k)
+  nlinarith
+
+theorem gaussDot_self_eq_zero_iff {M : ℕ} (v : Fin (M + 1) → ℚ) :
+    gaussDot v v = 0 ↔ v = 0 := by
+  constructor
+  · intro h
+    ext k
+    have hnonneg : ∀ j ∈ (Finset.univ : Finset (Fin (M + 1))),
+        0 ≤ ((j : ℕ).factorial : ℚ) * v j * v j := fun j _ => by
+      have hf : (0 : ℚ) ≤ ((j : ℕ).factorial : ℚ) := Nat.cast_nonneg _
+      nlinarith [mul_self_nonneg (v j)]
+    have hk0 : ((k : ℕ).factorial : ℚ) * v k * v k = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp h k (Finset.mem_univ k)
+    have hfac : (0 : ℚ) < ((k : ℕ).factorial : ℚ) :=
+      Nat.cast_pos.mpr (Nat.factorial_pos _)
+    have hsq : v k * v k = 0 := by nlinarith
+    exact mul_self_eq_zero.mp hsq
+  · rintro rfl
+    simp [gaussDot]
+
+/-- Pure-`ℚ` constant-step creation operator `a_M†` on `Fin (M + 1) → ℚ`:
+`a_M†(He_n) = He_{n+1}` for `n < M`, halting at `n = M`. -/
+def hermCreOp (M : ℕ) (v : Fin (M + 1) → ℚ) : Fin (M + 1) → ℚ :=
+  fun k => if h : (k : ℕ) = 0 then 0 else v ⟨(k : ℕ) - 1, by omega⟩
+
+/-- Pure-`ℚ` constant-step annihilation operator `a_M` on `Fin (M + 1) → ℚ`:
+`a_M(He_{n+1}) = (n + 1) He_n` (`M`-independent!) for `n < M`. -/
+def hermAnnOp (M : ℕ) (v : Fin (M + 1) → ℚ) : Fin (M + 1) → ℚ :=
+  fun k => if h : (k : ℕ) < M then ((k + 1 : ℕ) : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩ else 0
+
+/-- Number operator `N̂` on the Hermite degree space `Fin (M + 1) → ℚ`. -/
+def hermNumOp (M : ℕ) (v : Fin (M + 1) → ℚ) : Fin (M + 1) → ℚ :=
+  fun k => (k : ℚ) * v k
+
+/-- Symmetric field quadrature operator `a_M† + a_M` over `ℚ`. -/
+def hermPosOp (M : ℕ) (v : Fin (M + 1) → ℚ) : Fin (M + 1) → ℚ :=
+  fun k => hermCreOp M v k + hermAnnOp M v k
+
+/-- Rational Mehler semigroup `T_ρ` on `Fin (M + 1) → ℚ`. -/
+def hermMehler (M : ℕ) (ρ : ℚ) (v : Fin (M + 1) → ℚ) : Fin (M + 1) → ℚ :=
+  fun k => ρ ^ (k : ℕ) * v k
+
+/-- Vacuum annihilation `a_M |0⟩ = 0`. -/
+theorem hermAnnOp_vac (M : ℕ) :
+    hermAnnOp M (Pi.single ⟨0, Nat.succ_pos M⟩ 1) = 0 := by
+  ext k
+  unfold hermAnnOp
+  split_ifs with hk
+  · have hne : (⟨(k : ℕ) + 1, by omega⟩ : Fin (M + 1)) ≠ ⟨0, Nat.succ_pos M⟩ := by
+      intro h
+      have := congrArg Fin.val h
+      simp at this
+    simp
+  · rfl
+
+/-- Creation halts at the top degree `M`: `a_M† |M⟩ = 0`. -/
+theorem hermCreOp_top (M : ℕ) :
+    hermCreOp M (Pi.single ⟨M, Nat.lt_succ_self M⟩ 1) = 0 := by
+  ext k
+  unfold hermCreOp
+  split_ifs with hk
+  · rfl
+  · have hne : (⟨(k : ℕ) - 1, by omega⟩ : Fin (M + 1)) ≠ ⟨M, Nat.lt_succ_self M⟩ := by
+      intro h
+      have hv : (k : ℕ) - 1 = M := by simpa using congrArg Fin.val h
+      omega
+    simp [hne]
+
+private theorem hermCreOp_zero {M : ℕ} (u : Fin (M + 1) → ℚ) : hermCreOp M u 0 = 0 := by
+  unfold hermCreOp
+  exact dif_pos rfl
+
+private theorem hermAnnOp_last {M : ℕ} (v : Fin (M + 1) → ℚ) :
+    hermAnnOp M v (Fin.last M) = 0 := by
+  unfold hermAnnOp
+  exact dif_neg (lt_irrefl M)
+
+private theorem hermCreOp_succ {M : ℕ} (u : Fin (M + 1) → ℚ) (j : Fin M) :
+    hermCreOp M u (Fin.succ j) = u (Fin.castSucc j) := by
+  have hne : ((Fin.succ j : Fin (M + 1)) : ℕ) ≠ 0 := by simp
+  unfold hermCreOp
+  rw [dif_neg hne]
+  rfl
+
+private theorem hermAnnOp_castSucc {M : ℕ} (v : Fin (M + 1) → ℚ) (j : Fin M) :
+    hermAnnOp M v (Fin.castSucc j) = ((j + 1 : ℕ) : ℚ) * v (Fin.succ j) := by
+  have hlt : ((Fin.castSucc j : Fin (M + 1)) : ℕ) < M := j.isLt
+  unfold hermAnnOp
+  rw [dif_pos hlt]
+  rfl
+
+/-- **Exact rational adjointness** `⟨a_M† u, v⟩_γ = ⟨u, a_M v⟩_γ` over `ℚ`. -/
+theorem gaussDot_hermCreOp_eq_hermAnnOp (M : ℕ) (u v : Fin (M + 1) → ℚ) :
+    gaussDot (hermCreOp M u) v = gaussDot u (hermAnnOp M v) := by
+  unfold gaussDot
+  have hL : (∑ k : Fin (M + 1), ((k : ℕ).factorial : ℚ) * hermCreOp M u k * v k) =
+      ∑ j : Fin M, (((j + 1 : ℕ).factorial : ℚ) * u (Fin.castSucc j) * v (Fin.succ j)) := by
+    rw [Fin.sum_univ_succ, hermCreOp_zero]
+    simp only [mul_zero, zero_mul, zero_add]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hermCreOp_succ]
+    simp
+  have hR : (∑ k : Fin (M + 1), ((k : ℕ).factorial : ℚ) * u k * hermAnnOp M v k) =
+      ∑ j : Fin M, (((j + 1 : ℕ).factorial : ℚ) * u (Fin.castSucc j) * v (Fin.succ j)) := by
+    rw [Fin.sum_univ_castSucc, hermAnnOp_last]
+    simp only [mul_zero, add_zero]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [hermAnnOp_castSucc]
+    have hfac : ((Nat.factorial ((j : ℕ) + 1) : ℕ) : ℚ) =
+        ((j + 1 : ℕ) : ℚ) * ((Nat.factorial (j : ℕ) : ℕ) : ℚ) := by
+      rw [Nat.factorial_succ]
+      push_cast
+      ring
+    simp only [Fin.val_castSucc]
+    rw [hfac]
+    ring
+  rw [hL, hR]
+
+theorem gaussDot_hermPosOp_symm (M : ℕ) (u v : Fin (M + 1) → ℚ) :
+    gaussDot (hermPosOp M u) v = gaussDot u (hermPosOp M v) := by
+  have h1 : gaussDot (hermPosOp M u) v =
+      gaussDot (hermCreOp M u) v + gaussDot (hermAnnOp M u) v := by
+    simp only [gaussDot, hermPosOp]
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  have h2 : gaussDot u (hermPosOp M v) =
+      gaussDot u (hermCreOp M v) + gaussDot u (hermAnnOp M v) := by
+    simp only [gaussDot, hermPosOp]
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  rw [h1, h2, gaussDot_hermCreOp_eq_hermAnnOp M u v, gaussDot_symm (hermAnnOp M u) v,
+    ← gaussDot_hermCreOp_eq_hermAnnOp M v u, gaussDot_symm (hermCreOp M v) u, add_comm]
+
+/-- **Exact number operator identity:** `a_M† (a_M v) = N̂ v` on **all** grades `0 ≤ k ≤ M`
+(zero `(1 - k/M)` deformation factor). -/
+theorem hermCreOp_hermAnnOp_eq_numOp (M : ℕ) (v : Fin (M + 1) → ℚ) :
+    hermCreOp M (hermAnnOp M v) = hermNumOp M v := by
+  ext k
+  by_cases hk0 : (k : ℕ) = 0
+  · have hke : k = 0 := Fin.ext hk0
+    rw [hke, hermCreOp_zero]
+    simp [hermNumOp]
+  · have hkM : (k : ℕ) - 1 < M := by omega
+    have hk' : k = Fin.succ ⟨(k : ℕ) - 1, hkM⟩ := Fin.ext (by simp; omega)
+    rw [hk', hermCreOp_succ, hermAnnOp_castSucc]
+    simp only [Fin.val_succ, hermNumOp]
+
+private theorem hermAnnOp_hermCreOp_lt {M : ℕ} (v : Fin (M + 1) → ℚ)
+    {k : Fin (M + 1)} (hk : (k : ℕ) < M) :
+    hermAnnOp M (hermCreOp M v) k = ((k + 1 : ℕ) : ℚ) * v k := by
+  have hk' : k = Fin.castSucc ⟨(k : ℕ), hk⟩ := Fin.ext rfl
+  rw [hk', hermAnnOp_castSucc, hermCreOp_succ]
+  simp only [Fin.val_castSucc]
+
+/-- **Constant-in-`M` interior CCR:** for every interior grade `(k : ℕ) < M`,
+`[a_M, a_M†] v k = v k` with zero `1 / M` defect. -/
+theorem constant_ccr_interior {M : ℕ} (v : Fin (M + 1) → ℚ)
+    {k : Fin (M + 1)} (hk : (k : ℕ) < M) :
+    hermAnnOp M (hermCreOp M v) k - hermCreOp M (hermAnnOp M v) k = v k := by
+  rw [hermAnnOp_hermCreOp_lt v hk, hermCreOp_hermAnnOp_eq_numOp]
+  simp [hermNumOp]
+  ring
+
+/-- On the single top grade `k = M`, creation halts (`a_M† |M⟩ = 0`), producing the exact
+trace-balancing ceiling entry `-M · v_M`. -/
+theorem constant_ccr_ceiling (M : ℕ) (v : Fin (M + 1) → ℚ) :
+    hermAnnOp M (hermCreOp M v) (Fin.last M) -
+      hermCreOp M (hermAnnOp M v) (Fin.last M) = -(M : ℚ) * v (Fin.last M) := by
+  rw [hermAnnOp_last, hermCreOp_hermAnnOp_eq_numOp]
+  simp [hermNumOp]
+
+/-- **Global constant-interior CCR formula:** `[a_M, a_M†] = I - (M + 1) Π_M`, i.e. equal to `1`
+on every interior grade `k < M` and `-M` at the top ceiling `k = M`. -/
+theorem constant_ccr_full (M : ℕ) (v : Fin (M + 1) → ℚ) (k : Fin (M + 1)) :
+    hermAnnOp M (hermCreOp M v) k - hermCreOp M (hermAnnOp M v) k =
+      (if (k : ℕ) < M then (1 : ℚ) else -(M : ℚ)) * v k := by
+  split_ifs with hk
+  · rw [one_mul]
+    exact constant_ccr_interior v hk
+  · have hkM : (k : ℕ) = M := by omega
+    have hkl : k = Fin.last M := Fin.ext hkM
+    rw [hkl]
+    exact constant_ccr_ceiling M v
+
+/-- **Resolution of the Wintner–Wielandt obstruction with constant interior CCR:**
+the trace of `[a_M, a_M†] = I - (M + 1) Π_M` vanishes identically over `Fin (M + 1)`. -/
+theorem trace_constant_ccr_eq_zero (M : ℕ) :
+    (∑ k : Fin (M + 1), if (k : ℕ) < M then (1 : ℚ) else -(M : ℚ)) = 0 := by
+  simp [Fin.sum_univ_castSucc]
+
+/-- On any vector supported strictly below the ceiling (`v (Fin.last M) = 0`), the finite
+Hermite commutator satisfies the exact continuous CCR `[a_M, a_M†] v = v` identically. -/
+theorem constant_ccr_zero_defect_below_ceiling (M : ℕ) (v : Fin (M + 1) → ℚ)
+    (hv : v (Fin.last M) = 0) :
+    (fun k => hermAnnOp M (hermCreOp M v) k - hermCreOp M (hermAnnOp M v) k) = v := by
+  ext k
+  rw [constant_ccr_full]
+  split_ifs with hk
+  · ring
+  · have hkM : k = Fin.last M := Fin.ext (by simp only [Fin.val_last]; omega)
+    rw [hkM, hv, mul_zero]
+
+/-- Explicit `gaussDot` operator bound `‖a_M† v‖² ≤ M ‖v‖²`. -/
+theorem hermCreOp_norm_sq_le (M : ℕ) (v : Fin (M + 1) → ℚ) :
+    gaussDot (hermCreOp M v) (hermCreOp M v) ≤ (M : ℚ) * gaussDot v v := by
+  unfold gaussDot
+  rw [Fin.sum_univ_succ, hermCreOp_zero]
+  simp only [mul_zero, zero_add]
+  have hle : (∑ j : Fin M, ((Fin.succ j : ℕ).factorial : ℚ) *
+        hermCreOp M v (Fin.succ j) * hermCreOp M v (Fin.succ j)) ≤
+      ∑ j : Fin M, (M : ℚ) * (((j : ℕ).factorial : ℚ) *
+        v (Fin.castSucc j) * v (Fin.castSucc j)) := by
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [hermCreOp_succ]
+    simp only [Fin.val_succ]
+    rw [Nat.factorial_succ]
+    push_cast
+    have hjM : ((j : ℕ) + 1 : ℚ) ≤ (M : ℚ) := by exact_mod_cast j.isLt
+    have hf : (0 : ℚ) ≤ ((Nat.factorial (j : ℕ) : ℕ) : ℚ) := Nat.cast_nonneg _
+    have hsq : 0 ≤ v (Fin.castSucc j) * v (Fin.castSucc j) := mul_self_nonneg _
+    nlinarith [mul_nonneg hf hsq]
+  refine hle.trans ?_
+  rw [← Finset.mul_sum]
+  refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg M)
+  rw [Fin.sum_univ_castSucc]
+  have hlast : 0 ≤ ((Fin.last M : ℕ).factorial : ℚ) * v (Fin.last M) * v (Fin.last M) := by
+    have hf : (0 : ℚ) ≤ ((Fin.last M : ℕ).factorial : ℚ) := Nat.cast_nonneg _
+    nlinarith [mul_self_nonneg (v (Fin.last M))]
+  exact le_add_of_nonneg_right hlast
+
+/-- Explicit `gaussDot` operator bound `‖a_M v‖² ≤ M ‖v‖²`. -/
+theorem hermAnnOp_norm_sq_le (M : ℕ) (v : Fin (M + 1) → ℚ) :
+    gaussDot (hermAnnOp M v) (hermAnnOp M v) ≤ (M : ℚ) * gaussDot v v := by
+  unfold gaussDot
+  rw [Fin.sum_univ_castSucc, hermAnnOp_last]
+  simp only [mul_zero, add_zero]
+  have hle : (∑ j : Fin M, ((Fin.castSucc j : ℕ).factorial : ℚ) *
+        hermAnnOp M v (Fin.castSucc j) * hermAnnOp M v (Fin.castSucc j)) ≤
+      ∑ j : Fin M, (M : ℚ) * (((Fin.succ j : ℕ).factorial : ℚ) *
+        v (Fin.succ j) * v (Fin.succ j)) := by
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [hermAnnOp_castSucc]
+    simp only [Fin.val_castSucc, Fin.val_succ]
+    rw [Nat.factorial_succ]
+    push_cast
+    have hjM : ((j : ℕ) + 1 : ℚ) ≤ (M : ℚ) := by exact_mod_cast j.isLt
+    let T : ℚ := ((Nat.factorial (j : ℕ) : ℕ) : ℚ) * (((j : ℕ) + 1 : ℚ) *
+      (v (Fin.succ j) * v (Fin.succ j)))
+    have hT0 : 0 ≤ T := by
+      dsimp [T]
+      exact mul_nonneg (Nat.cast_nonneg _)
+        (mul_nonneg (by positivity) (mul_self_nonneg _))
+    have hL : ((Nat.factorial (j : ℕ) : ℕ) : ℚ) * (((j : ℕ) + 1 : ℚ) * v (Fin.succ j)) *
+        (((j : ℕ) + 1 : ℚ) * v (Fin.succ j)) = ((j : ℕ) + 1 : ℚ) * T := by
+      dsimp [T]; ring
+    have hR : (M : ℚ) * (((j : ℕ) + 1 : ℚ) * ((Nat.factorial (j : ℕ) : ℕ) : ℚ) *
+        v (Fin.succ j) * v (Fin.succ j)) = (M : ℚ) * T := by
+      dsimp [T]; ring
+    rw [hL, hR]
+    exact mul_le_mul_of_nonneg_right hjM hT0
+  refine hle.trans ?_
+  rw [← Finset.mul_sum]
+  refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg M)
+  rw [Fin.sum_univ_succ]
+  have h0 : 0 ≤ (((0 : Fin (M + 1)).val).factorial : ℚ) * v 0 * v 0 := by
+    have hf : (0 : ℚ) ≤ (((0 : Fin (M + 1)).val).factorial : ℚ) := Nat.cast_nonneg _
+    nlinarith [mul_self_nonneg (v 0)]
+  exact le_add_of_nonneg_left h0
+
+/-! ## 5. Horizon-Change Invariance and Mehler Ceiling Suppression -/
+
+/-- Canonical zero-padded embedding from horizon `M₁` into a larger horizon `M₂ ≥ M₁`. -/
+def embedHorizon {M₁ M₂ : ℕ} (_hM : M₁ ≤ M₂) (v : Fin (M₁ + 1) → ℚ) :
+    Fin (M₂ + 1) → ℚ :=
+  fun k => if h : (k : ℕ) ≤ M₁ then v ⟨(k : ℕ), by omega⟩ else 0
+
+theorem embedHorizon_apply_le {M₁ M₂ : ℕ} {hM : M₁ ≤ M₂} (v : Fin (M₁ + 1) → ℚ)
+    {k : Fin (M₂ + 1)} (hk : (k : ℕ) ≤ M₁) :
+    embedHorizon hM v k = v ⟨(k : ℕ), by omega⟩ :=
+  dif_pos hk
+
+theorem embedHorizon_apply_gt {M₁ M₂ : ℕ} {hM : M₁ ≤ M₂} (v : Fin (M₁ + 1) → ℚ)
+    {k : Fin (M₂ + 1)} (hk : M₁ < (k : ℕ)) :
+    embedHorizon hM v k = 0 :=
+  dif_neg (Nat.not_le_of_gt hk)
+
+/-- `embedHorizon` is an exact rational isometry for `gaussDot`. -/
+theorem gaussDot_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (u v : Fin (M₁ + 1) → ℚ) :
+    gaussDot (embedHorizon hM u) (embedHorizon hM v) = gaussDot u v := by
+  unfold gaussDot
+  let S₁ : Finset (Fin (M₂ + 1)) := Finset.univ.filter fun k => (k : ℕ) ≤ M₁
+  have hsplit := (Finset.sum_filter_add_sum_filter_not (Finset.univ : Finset (Fin (M₂ + 1)))
+    (fun k => (k : ℕ) ≤ M₁)
+    (fun k => ((k : ℕ).factorial : ℚ) * embedHorizon hM u k * embedHorizon hM v k)).symm
+  have hzero : (∑ k ∈ Finset.univ.filter (fun k : Fin (M₂ + 1) => ¬ (k : ℕ) ≤ M₁),
+      ((k : ℕ).factorial : ℚ) * embedHorizon hM u k * embedHorizon hM v k) = 0 := by
+    refine Finset.sum_eq_zero fun k hk => ?_
+    have hgt : M₁ < (k : ℕ) := Nat.lt_of_not_ge (Finset.mem_filter.mp hk).2
+    rw [embedHorizon_apply_gt u hgt]
+    simp
+  rw [hzero, add_zero] at hsplit
+  rw [hsplit]
+  symm
+  refine Finset.sum_nbij'
+    (fun j : Fin (M₁ + 1) => (⟨j, by omega⟩ : Fin (M₂ + 1)))
+    (fun k : Fin (M₂ + 1) => if h : (k : ℕ) ≤ M₁ then (⟨k, by omega⟩ : Fin (M₁ + 1)) else 0)
+    ?_ ?_ ?_ ?_ ?_
+  · intro j _
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp; omega⟩
+  · intro k hk
+    exact Finset.mem_univ _
+  · intro j _
+    ext
+    simp [Nat.lt_succ_iff.mp j.isLt]
+  · intro k hk
+    have hle : (k : ℕ) ≤ M₁ := (Finset.mem_filter.mp hk).2
+    ext
+    simp [hle]
+  · intro j _
+    have hle : ((⟨j, by omega⟩ : Fin (M₂ + 1)) : ℕ) ≤ M₁ := by simp; omega
+    rw [embedHorizon_apply_le u hle, embedHorizon_apply_le v hle]
+
+/-- `embedHorizon` intertwines `hermAnnOp` with **zero approximation error** (no `O(1/M)` drift). -/
+theorem hermAnnOp_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (v : Fin (M₁ + 1) → ℚ) :
+    hermAnnOp M₂ (embedHorizon hM v) = embedHorizon hM (hermAnnOp M₁ v) := by
+  ext k
+  by_cases hk1 : (k : ℕ) < M₁
+  · have hk2 : (k : ℕ) < M₂ := lt_of_lt_of_le hk1 hM
+    have hle : (k : ℕ) ≤ M₁ := hk1.le
+    have hsucc : (k : ℕ) + 1 ≤ M₁ := hk1
+    rw [hermAnnOp, dif_pos hk2, embedHorizon_apply_le v hsucc, embedHorizon_apply_le _ hle]
+    rw [hermAnnOp, dif_pos hk1]
+  · by_cases hkeq : (k : ℕ) = M₁
+    · have hgt : M₁ < (k : ℕ) + 1 := by omega
+      have hle : (k : ℕ) ≤ M₁ := hkeq.le
+      rw [embedHorizon_apply_le _ hle]
+      unfold hermAnnOp
+      rw [dif_neg hk1]
+      split_ifs with hk2
+      · rw [embedHorizon_apply_gt v hgt, mul_zero]
+      · rfl
+    · have hgt1 : M₁ < (k : ℕ) := by omega
+      have hgt2 : M₁ < (k : ℕ) + 1 := by omega
+      rw [embedHorizon_apply_gt _ hgt1]
+      unfold hermAnnOp
+      split_ifs with hk2
+      · rw [embedHorizon_apply_gt v hgt2, mul_zero]
+      · rfl
+
+/-- `embedHorizon` intertwines `hermCreOp` identically whenever the ceiling component vanishes. -/
+theorem hermCreOp_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (v : Fin (M₁ + 1) → ℚ)
+    (hv : v (Fin.last M₁) = 0) :
+    hermCreOp M₂ (embedHorizon hM v) = embedHorizon hM (hermCreOp M₁ v) := by
+  ext k
+  by_cases hk0 : (k : ℕ) = 0
+  · have hle : (k : ℕ) ≤ M₁ := by omega
+    rw [hermCreOp, dif_pos hk0, embedHorizon_apply_le _ hle, hermCreOp, dif_pos hk0]
+  · by_cases hk1 : (k : ℕ) ≤ M₁
+    · have hpred : (k : ℕ) - 1 ≤ M₁ := by omega
+      rw [hermCreOp, dif_neg hk0, embedHorizon_apply_le v hpred, embedHorizon_apply_le _ hk1,
+        hermCreOp, dif_neg hk0]
+    · have hgt : M₁ < (k : ℕ) := by omega
+      rw [embedHorizon_apply_gt _ hgt, hermCreOp, dif_neg hk0]
+      by_cases hkeq : (k : ℕ) = M₁ + 1
+      · have hpred : (k : ℕ) - 1 ≤ M₁ := by omega
+        rw [embedHorizon_apply_le v hpred]
+        have hlast : (⟨(k : ℕ) - 1, by omega⟩ : Fin (M₁ + 1)) = Fin.last M₁ :=
+          Fin.ext (by simp; omega)
+        rw [hlast, hv]
+      · have hpred_gt : M₁ < (k : ℕ) - 1 := by omega
+        rw [embedHorizon_apply_gt v hpred_gt]
+
+/-- **Horizon-change invariance of the interior CCR:** changing `M₁` to any larger `M₂ ≥ M₁`
+leaves the interior commutator `[a_M, a_M†]` strictly unchanged on all `k < M₁`. -/
+theorem constant_ccr_horizon_invariant {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (v : Fin (M₁ + 1) → ℚ)
+    {k : Fin (M₁ + 1)} (hk : (k : ℕ) < M₁) :
+    (hermAnnOp M₂ (hermCreOp M₂ (embedHorizon hM v)) ⟨k, by omega⟩ -
+      hermCreOp M₂ (hermAnnOp M₂ (embedHorizon hM v)) ⟨k, by omega⟩) =
+      (hermAnnOp M₁ (hermCreOp M₁ v) k - hermCreOp M₁ (hermAnnOp M₁ v) k) := by
+  have hk2 : ((⟨(k : ℕ), by omega⟩ : Fin (M₂ + 1)) : ℕ) < M₂ := lt_of_lt_of_le hk hM
+  rw [constant_ccr_interior (embedHorizon hM v) hk2, constant_ccr_interior v hk]
+  exact embedHorizon_apply_le (hM := hM) v hk.le
+
+theorem hermMehler_selfAdjoint (M : ℕ) (ρ : ℚ) (u v : Fin (M + 1) → ℚ) :
+    gaussDot (hermMehler M ρ u) v = gaussDot u (hermMehler M ρ v) := by
+  unfold gaussDot hermMehler
+  refine Finset.sum_congr rfl fun k _ => by ring
+
+theorem hermMehler_comp (M : ℕ) (ρ₁ ρ₂ : ℚ) (v : Fin (M + 1) → ℚ) :
+    hermMehler M ρ₁ (hermMehler M ρ₂ v) = hermMehler M (ρ₁ * ρ₂) v := by
+  ext k
+  simp [hermMehler, mul_pow, mul_assoc]
+
+/-- Mehler semigroup intertwining `a_M T_ρ = ρ T_ρ a_M` over `ℚ`. -/
+theorem hermAnnOp_hermMehler_comm (M : ℕ) (ρ : ℚ) (v : Fin (M + 1) → ℚ) :
+    hermAnnOp M (hermMehler M ρ v) = fun k => ρ * hermMehler M ρ (hermAnnOp M v) k := by
+  ext k
+  by_cases hk : (k : ℕ) < M
+  · simp [hermAnnOp, hermMehler, hk, pow_succ]
+    ring
+  · simp [hermAnnOp, hermMehler, hk]
+
+/-- Mehler semigroup intertwining `T_ρ a_M† = ρ a_M† T_ρ` over `ℚ`. -/
+theorem hermMehler_hermCreOp_comm (M : ℕ) (ρ : ℚ) (v : Fin (M + 1) → ℚ) :
+    hermMehler M ρ (hermCreOp M v) = fun k => ρ * hermCreOp M (hermMehler M ρ v) k := by
+  ext k
+  unfold hermMehler hermCreOp
+  split_ifs with hk
+  · simp
+  · have hsucc : (k : ℕ) - 1 + 1 = (k : ℕ) := by omega
+    have hpow : ρ ^ (k : ℕ) = ρ * ρ ^ ((k : ℕ) - 1) := by
+      conv_lhs => rw [← hsucc, pow_succ']
+    rw [hpow]
+    ring
+
+/-- **Mehler suppression of the sole ceiling boundary term:** under `mehlerFeasEffect M (1 - β)`,
+the boundary projector `|M⟩⟨M|` at the constant-CCR ceiling `k = M` has truth value at most
+`1 / (1 + M β)`. -/
+theorem constant_ccr_ceiling_mehler_suppressed (M : ℕ) {β : ℝ} (h0 : 0 ≤ β) (h1 : β < 1) :
+    (mehlerFeasEffect M (1 - β) (sub_nonneg.mpr h1.le) (by linarith)).truthVal
+        (Pi.single (Fin.last M) 1) ≤
+      1 / (1 + (M : ℝ) * β) := by
+  rw [mehlerFeas_grade]
+  exact one_sub_pow_le_inv h0 h1 M
+
+end BookProof.Ultrafinitism.ChapterGegenbauerCCR
