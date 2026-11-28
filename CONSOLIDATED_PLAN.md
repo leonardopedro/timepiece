@@ -29990,6 +29990,16 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29: endpoint defect norm bound
+
+`ChapterSymmetricTimeStepOrdering` now pairs the exact Heisenberg endpoint defect with a norm
+bound: `endpoint_defect_norm_le` bounds
+`‖exp(aX)exp(bY) − exp(aX+bY)‖` by the norm of the full exponential times
+`(|ab|/2)‖Z‖ + (|ab|/2)²‖Z‖²·exp((|ab|/2)‖Z‖)`.  The proof uses `endpoint_defect` and the
+second-order exponential remainder bound of `ChapterTrotterProduct`.  This is a finite-dimensional
+H2 estimate, not the general form-sum or Strang rate.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-28c: ladder words commute with horizon embedding
 
 This entry adds the horizon-embedding half of the `softmodes.md` support-clearance thread; it

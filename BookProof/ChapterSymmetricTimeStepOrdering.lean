@@ -1,5 +1,6 @@
 import Mathlib
 import BookProof.ChapterQuantizationWeyl
+import BookProof.OSReconstruction.ChapterTrotterProduct
 
 /-!
 # Chapter SymmetricTimeStepOrdering — H2's midpoint ordering and its negative control
@@ -34,6 +35,8 @@ namespace BookProof.SymmetricTimeStepOrdering
 open NormedSpace
 open scoped Matrix
 open BookProof.QuantizationWeyl
+open BookProof.TrotterProduct
+attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebra
 
 /-- The matrix of `aX + bY` is `Ngen a b 0`; the central correction is added by `Zgen`. -/
 theorem Ngen_X_add_Y (a b : ℝ) : Ngen a 0 0 + Ngen 0 b 0 = Ngen a b 0 := by
@@ -149,5 +152,52 @@ theorem endpoint_pow_ne_symmetric_pow {a b : ℝ} (hab : a * b ≠ 0) {n : ℕ} 
   · exact (ne_of_gt hn) hn0'
   · exact hab (by simp [ha])
   · exact hab (by simp [hb])
+
+/-! ## A norm bound for the exact endpoint defect
+
+`endpoint_defect` is an exact matrix identity.  Combining it with the second-order exponential
+remainder bound of `ChapterTrotterProduct` gives an explicit operator-norm bound whose only
+nontrivial factor is the central coefficient `ab/2` times the norm of the central generator. -/
+
+/-- First-order-plus-remainder bound on `‖exp x − 1‖`, from the second-order remainder. -/
+lemma norm_exp_sub_one_le_aux (x : BookProof.QuantizationWeyl.M) :
+    ‖NormedSpace.exp x - 1‖ ≤ ‖x‖ + ‖x‖ ^ 2 * Real.exp ‖x‖ := by
+  have hrem := norm_exp_sub_one_sub_id_le x
+  calc
+    ‖NormedSpace.exp x - 1‖ = ‖(NormedSpace.exp x - 1 - x) + x‖ := by abel
+    _ ≤ ‖NormedSpace.exp x - 1 - x‖ + ‖x‖ := norm_add_le _ _
+    _ ≤ ‖x‖ ^ 2 * Real.exp ‖x‖ + ‖x‖ := by gcongr
+    _ = ‖x‖ + ‖x‖ ^ 2 * Real.exp ‖x‖ := by ring
+
+/-- The endpoint step differs from the Weyl exponential by at most the norm of the full
+    exponential times the central-defect bound `(|ab|/2)‖Z‖ + (|ab|/2)²‖Z‖²·exp(...)`. -/
+theorem endpoint_defect_norm_le (a b : ℝ) :
+    ‖NormedSpace.exp (a • Xgen) * NormedSpace.exp (b • Ygen) -
+        NormedSpace.exp (a • Xgen + b • Ygen)‖ ≤
+      ‖NormedSpace.exp (a • Xgen + b • Ygen)‖ *
+        (|a * b / 2| * ‖Zgen‖ +
+          (|a * b / 2| * ‖Zgen‖) ^ 2 * Real.exp (|a * b / 2| * ‖Zgen‖)) := by
+  rw [endpoint_defect]
+  have hdiff : NormedSpace.exp (a • Xgen + b • Ygen) *
+        NormedSpace.exp ((a * b / 2) • Zgen) -
+      NormedSpace.exp (a • Xgen + b • Ygen) =
+      NormedSpace.exp (a • Xgen + b • Ygen) *
+        (NormedSpace.exp ((a * b / 2) • Zgen) - 1) := by
+    noncomm_ring
+  rw [hdiff]
+  calc
+    ‖NormedSpace.exp (a • Xgen + b • Ygen) *
+        (NormedSpace.exp ((a * b / 2) • Zgen) - 1)‖
+        ≤ ‖NormedSpace.exp (a • Xgen + b • Ygen)‖ *
+          ‖NormedSpace.exp ((a * b / 2) • Zgen) - 1‖ := norm_mul_le _ _
+    _ ≤ ‖NormedSpace.exp (a • Xgen + b • Ygen)‖ *
+          (‖(a * b / 2) • Zgen‖ + ‖(a * b / 2) • Zgen‖ ^ 2 *
+            Real.exp ‖(a * b / 2) • Zgen‖) := by
+          gcongr
+          exact norm_exp_sub_one_le_aux _
+    _ = _ := by
+      have habs : |a| * |b| / 2 = |a * b / 2| := by
+        rw [abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      simp [norm_smul, Real.norm_eq_abs, habs]
 
 end BookProof.SymmetricTimeStepOrdering
