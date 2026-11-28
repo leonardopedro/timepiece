@@ -56,7 +56,15 @@ done
 
 CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
-      BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision)
+      BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision
+      # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
+      # belong in the cone it builds: otherwise `--skip-build` callers (the CI
+      # job) hand `lake env lean` modules whose oleans do not exist.
+      BookProof.MCMC.SatisficingTarget BookProof.MCMC.PriorRefreshDoeblin
+      BookProof.MCMC.GaussianProductGap BookProof.MCMC.IntraBasinSWA
+      BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
+      BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
+      BookProof.MCMC.ApproximateKernelError)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then
