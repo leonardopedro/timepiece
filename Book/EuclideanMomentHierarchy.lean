@@ -990,6 +990,65 @@ statement of this chapter distinguishes endpoint from midpoint discretisation. N
 constructs a path measure, identifies a marginal of `mehlerPathMeasure` or proves reflection
 positivity.
 
+The convergence is now quantitative, with the constant named. The one-step defect is bounded by
+`trotterStepCoefficient a b T · ε²` on `[0, T]`, and the telescoping above turns it into
+
+```
+trotter_product_norm_le  (a b : A) (T ≥ 0) {N} (1 ≤ N) :
+    ‖(exp ((T/N) • a) * exp ((T/N) • b)) ^ N - exp (T • (a + b))‖
+      ≤ trotterErrorConstant a b T * T ^ 2 / N
+```
+
+where `trotterErrorConstant a b T = trotterStepCoefficient a b T · exp (T (‖a‖ + ‖b‖ + ‖a+b‖))`.
+The step coefficient is the sum of the seven terms the expansion `exp z = 1 + z + R z` produces —
+the product defect `x y`, the two remainders `R x`, `R y`, the cross terms `x R y`, `R x y`,
+`R x R y`, and the remainder `R (x+y)` of the sum — each estimated by `ε²` times a factor built
+from `‖a‖`, `‖b‖`, `‖a+b‖` and `T`. So `cft_path.md` §3's `N ε² = T ε` is a theorem with the
+constant in hand, not a rate asserted to exist.
+
+The unbounded stage of H2 enters through the strong form of the same product formula. In an
+arbitrary real Banach space, for a contraction semigroup `S` and any family `E` of contractions
+that approximates one step to second order (`‖S s x - E s x‖ ≤ C s² ‖x‖`), Chernoff's product
+formula gives `(E (T/N))^N x → S T x` (`trotter_strong_of_contraction`, chapter
+`BookProof.OSReconstruction.ChapterTrotterStrong`), with the same `C T²/N` rate. No boundedness
+of a generator is used: `S` may be the semigroup of an unbounded nonnegative operator, as in
+`ChapterNonnegSemigroup`. What the theorem does *not* supply is the estimate itself: for the form
+sum `h₀ \dot+ V` the needed one-step bound is the Duhamel estimate on the interpolation
+`u ↦ exp (-(s-u)h₀) exp (-u(h₀+V))`, and identifying the limit's generator with the form sum is
+Kato's theorem. Both remain open; the bounded theorem above and the strong reduction here are what
+is proved.
+
+# The interacting Strang-weighted slice is reflection positive
+
+One-slice reflection positivity is the statement that a Mehler slice measure is reflection
+positive across a single time slice. Lifting it to the interacting `N`-slice measure needs two
+facts, both now theorems (chapter `BookProof.OSReconstruction.ChapterStrangWeightedSliceRP`).
+
+The first is a general reweighting. Let `ρ ⊗ ν ⊗ ν` be the free Feynman–Kac measure on
+`boundary × (past × future)`. If the interaction weight factorizes across the reflection slice as
+`g z y₋ · g z y₊` — the Dyson–Lieb–Simon form of `V = V₊ + θV₊`, with `g` a bounded measurable
+nonnegative half-weight — then the reweighted measure is again reflection positive
+(`fkWeighted_reflectionPositive`). The proof absorbs `g` into the observable: the OS form becomes
+`∫ z, (∫ y, F z y g z y ∂ν)² ∂ρ`, a square. No expansion, no smallness and no cutoff removal is
+involved.
+
+The second is that the Strang weight of `ChapterStrangPotentialWeight` has exactly that
+factorized shape. For every path on `2M + 1` slices,
+
+```
+strangWeight_even_split : strangWeight ε V (2*M) q
+    = strangWeight ε V M q * strangWeight ε V M (j ↦ q (M + j))
+```
+
+with no symmetry hypothesis on `q` or `V`: the shared boundary slice carries `ε/2 V(q M)` in
+each factor, and the two interior sums are the two halves. Composing with the reversal invariance
+`strangWeight_reverse` writes the second factor over the reflected half-path, giving
+`strangWeight_reflection_factor`, the DLS form `g(past) · θg(past)` verbatim. Together the two
+facts say that the Strang-weighted `N`-slice measure is reflection positive because its weight is
+a product of one half-weight with its reflection. What is not proved: the identification of the
+weighted slice measure with a Gibbs measure after integrating out the kinetic factor, the
+`N → ∞` limit, and the slab Gram bound.
+
 # What Is Verified, and What Is Open
 
 Four honest boundaries delimit this chapter.

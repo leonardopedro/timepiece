@@ -19,10 +19,13 @@ import BookProof.OSReconstruction.EuclideanMehlerCalibration
 import BookProof.OSReconstruction.GaussianBlockCoarseDensity
 import BookProof.OSReconstruction.GaussianChainScales
 import BookProof.OSReconstruction.ChapterTrotterProduct
+import BookProof.OSReconstruction.ChapterTrotterStrong
+import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.HalfSpaceInteractingReflectionPositivity
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
+open BookProof.TrotterStrong BookProof.StrangWeightedSliceRP
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -510,3 +513,18 @@ hide behind the theorems' reports.
 #audit_axioms trotter_product_tendsto
 #audit_axioms trotter_product_of_commute
 #audit_axioms trotter_heat_tendsto
+#audit_axioms trotterStepCoefficient
+#audit_axioms trotterErrorConstant
+#audit_axioms trotter_product_norm_le
+#audit_axioms trotter_heat_norm_le
+#audit_axioms norm_pow_sub_pow_le_of_contraction
+#audit_axioms trotter_strong_of_contraction
+
+/-! ## H3: the Strang-weighted `N`-slice measure is reflection positive -/
+
+#audit_axioms fkWeightedMeasure
+#audit_axioms measurable_fkWeight
+#audit_axioms fkWeighted_reflectionPositive
+#audit_axioms strangWeight_reverse
+#audit_axioms strangWeight_even_split
+#audit_axioms strangWeight_reflection_factor

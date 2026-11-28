@@ -722,8 +722,8 @@ into **C0–C10** below and targets the three continuum reference contracts expl
 | --- | --- | --- | --- |
 | **H0** | `ChapterOuterSemigroupFactorization` (Stone flow on tensor sectors, vacuum fixed); `ChapterYangMillsGaussHamiltonianClosure` / `Domain` / `Generator` / `Flow` (closed `[H, 𝒢_d] = 0` on core, skew-adjoint Gauss Stone flow); `ContinuumManifest` | Prove $e^{-\tau d\Gamma(h)} = \Gamma(e^{-\tau h})$ on $L^2$; discharge joint-core graph-norm regularity and local colour-rotation covariance (`softmodes.md`) | [WilsonBridge](../OpenAI-YM-20261028/WilsonBridge.lean), [PerturbativeMatching](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching.lean) (`MatchedRun.realizes`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`) |
 | **H1** | `ChapterMehlerTransitionDensity` (1D Lebesgue Mehler density, `freeTransferKernel` bridge, `mehlerKernel_detailedBalance`, `mehlerKernel_stationary`); `ChapterMehlerKernelSemigroup` (exact convolution composition & Euler limit); `ChapterYangMillsMehlerBridge`, `GaussianMehlerControl`, `EuclideanMehlerCalibration` | Pass to the finite mode-product kernel with detailed balance in the stationary Gaussian $\gamma$-convention and calibrate physical field normalizations | [Calibration](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Calibration.lean) (`SourceRead`, `TaperHol.Matches`), [NativeLattice](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/NativeLattice.lean) (`NativeCoordinates`) |
-| **H2** | `ChapterSymmetricTimeStepOrdering` (Heisenberg/BCH Strang midpoint cancellation vs. Lie endpoint error); `ChapterQuantizationWeyl`; `ChapterNonnegSemigroup`; **`ChapterTrotterProduct`** (bounded Euclidean Lie–Trotter product formula `(e^{(T/N)a} e^{(T/N)b})^N → e^{T(a+b)}` with the telescoping rate, its heat-sign form and the commuting exactness check) | Bounded Lie–Trotter **done**; open: unbounded form-sum convergence, the Strang `O(ε²)` step estimate, and stress Ward conservation for cross-term splittings | [VacuumReconstruction](../OpenAI-YM-20261104/lean/YangMills/VacuumReconstruction.lean) (`ContinuedStress`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`stressExpansion`), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Physics.Stress`) |
-| **H3** | `ChapterMehlerSliceReflectionPositivity`, `ChapterFinitePathMeasure`, `ChapterPathMeasureInduction`, `ChapterPathMeasureMarginal`, `ChapterMehlerTrajMeasure` (Ionescu–Tulcea, `mehlerPathMeasure_history`, `mehlerPathMeasure_history_projective`), `ChapterWeightedPathMeasure` (`partition_mass_of_action_event`, `normalized_insertion_error`/`limit`), `ChapterContinuousTimeWeight`, `GaussianChainScales` (all-order cumulants $\ge 3$ vanish) | Identify the history marginals of `mehlerPathMeasure` with the $L$-indexed `pathMeasure` family; prove $Z \ge z > 0$, $N \to \infty$ interacting Feynman–Kac weight convergence, full positive-time RP and `Fields.Slabs` Gram bounds | [Euclidean](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Euclidean.lean) (`Fields.gram`, `Fields.Slabs`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`), [VolumeLimits](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/VolumeLimits.lean) (`SmoothMeshLimit`) |
+| **H2** | `ChapterSymmetricTimeStepOrdering` (Heisenberg/BCH Strang midpoint cancellation vs. Lie endpoint error); `ChapterQuantizationWeyl`; `ChapterNonnegSemigroup`; **`ChapterTrotterProduct`** (bounded Euclidean Lie–Trotter product formula `(e^{(T/N)a} e^{(T/N)b})^N → e^{T(a+b)}`, its heat-sign form, the commuting exactness check, and the explicit rate `‖·‖ ≤ trotterErrorConstant a b T · T²/N`); **`ChapterTrotterStrong`** (Chernoff/strong product formula for contraction semigroups, `(E (T/N))^N x → S T x`) | Bounded Lie–Trotter with its `C T²/N` constant **done**; strong semigroup form **done** (one-step `O(s²)` estimate is the hypothesis); open: the form-sum one-step Duhamel estimate and Kato generator identification, the Strang `O(ε²)` step estimate, and stress Ward conservation for cross-term splittings | [VacuumReconstruction](../OpenAI-YM-20261104/lean/YangMills/VacuumReconstruction.lean) (`ContinuedStress`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`stressExpansion`), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Physics.Stress`) |
+| **H3** | `ChapterMehlerSliceReflectionPositivity`, **`ChapterStrangWeightedSliceRP`** (factorized-weight FK reflection positivity `fkWeighted_reflectionPositive`; exact Strang split `strangWeight_even_split`/`strangWeight_reflection_factor`), `ChapterFinitePathMeasure`, `ChapterPathMeasureInduction`, `ChapterPathMeasureMarginal`, `ChapterMehlerTrajMeasure` (Ionescu–Tulcea, `mehlerPathMeasure_history`, `mehlerPathMeasure_history_projective`), `ChapterWeightedPathMeasure` (`partition_mass_of_action_event`, `normalized_insertion_error`/`limit`), `ChapterContinuousTimeWeight`, `GaussianChainScales` (all-order cumulants $\ge 3$ vanish) | Identify the history marginals of `mehlerPathMeasure` with the $L$-indexed `pathMeasure` family; prove $Z \ge z > 0$, $N \to \infty$ interacting Feynman–Kac weight convergence, full positive-time RP and `Fields.Slabs` Gram bounds | [Euclidean](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Euclidean.lean) (`Fields.gram`, `Fields.Slabs`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`), [VolumeLimits](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/VolumeLimits.lean) (`SmoothMeshLimit`) |
 | **H4** | `ChapterSirkSingleTimeShift`, `ChapterHashimotoShiftInvert` (`hashimoto_shiftInvert_selects_friedrichs`), `ChapterCrouzeixSelfAdjoint`, `ChapterSirkTruncation`, `ChapterHeatSemigroupBoundedTransfer`, `ChapterResolventToHeatSemigroup` | Prove unbounded strong-resolvent-to-heat Trotter–Kato transfer ($e^{-\tau K_n} \to e^{-\tau K}$) and pay regulator/SIRK budgets per selected character before continuum closure | [Massive](../OpenAI-QCD-20261104/proof/YM/Plata/Massive.lean) (`interacting_six` budget order) |
 | **H5** | `ChapterOverlapCollapse` ($\exp(-N v^2/2) \to 0$); `ChapterSymmetrizedGaussianMean` (all odd moments zero); `MultiplierSelfAdjoint`, `ChapterSmHiggsVacuum`, `ChapterScalarMehler`, `ChapterGaugeVariantVanishing` | Lift overlap collapse and symmetric-average $\langle\phi\rangle = 0$ to physical Higgs/$\phi^4$ ground states; prove $T \to \infty$ projection with $\langle\Omega_v|\Psi_a\rangle \neq 0$ | [Phases](../OpenAI-YM-20261104/lean/YangMills/Phases.lean) (`ObservablePhases.Law.trains`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`phaseAgreement`), [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (`Vacua.Decomposes`) |
 | **H6** | `ChapterShiftedVacuumEquivalence`, `ChapterDisplacedMehlerMean` (Route A); `ChapterExternalSourceLimitOrder`, `ChapterGaussianSourceExpectation` (Route B); `PriorRefinement` (`SpatialPrior.cond`) | Weyl-conjugate the interacting Hamiltonian $D(v)^\dagger h_\sigma D(v)$ (Route A) and lift the $V_3 \to \infty$-before-$J \to 0^+$ limit order to the interacting nested-Fock measure (Route B) | [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (bare-torus BC caveat), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Signals.PCAC`, `Signals.Masses`) |
@@ -4352,3 +4352,61 @@ ledger). `lake build BookProof` succeeds (9135 jobs). `./patches/build-book.sh` 
 `nix-shell -p python3` renders the book and asserts `OK: no <base>; fragment links present`.
 `scripts/health.sh` reports 3 pass, 0 warn, 0 gap, 0 fail; `check-links` resolves the corpus
 links and the doc index is fresh.
+
+**Landed 2026-11-27, twenty-third slice: the explicit `C T²/N` constant, the strong (Chernoff)
+product formula, and the Strang-weighted `N`-slice reflection-positivity lift.** Three follow-up
+requests were answered in two new modules and one extension; twelve declarations were added to
+the audit, all resting on standard axioms.
+
+* **The explicit constant (`ChapterTrotterProduct`).** `trotterStepCoefficient a b T` is the sum
+  of the seven terms produced by expanding both sides through `exp z = 1 + z + R z`: the product
+  defect `x y`, the remainders `R x`, `R y`, the cross terms `x R y`, `R x y`, `R x R y`, and the
+  remainder of the sum, each carrying its `T`-dependent factor. `norm_step_sub_le` proves
+  `‖e^{εa} e^{εb} − e^{ε(a+b)}‖ ≤ trotterStepCoefficient a b T · ε²` for `0 ≤ ε ≤ T` — the
+  estimate the previous slice only asserted to be `o(ε)`. `trotterErrorConstant a b T` multiplies
+  it by the uniform power bound `exp (T (‖a‖ + ‖b‖ + ‖a+b‖))`, and `trotter_product_norm_le`
+  states the rate in the form the plan asks for:
+  `‖(e^{(T/N)a} e^{(T/N)b})^N − e^{T(a+b)}‖ ≤ trotterErrorConstant a b T · T²/N` for `N ≥ 1`.
+  `trotter_heat_norm_le` is the heat sign. The argument is the previous telescoping bound plus
+  `N · (T/N)² = T²/N`: no new analysis, but the constant is now a named object rather than a
+  claim of existence.
+* **The strong form (`ChapterTrotterStrong`).** `norm_pow_sub_pow_le_of_contraction` gives the
+  operator-norm telescoping `‖P^n − Q^n‖ ≤ n‖P − Q‖` for contractions on a real Banach space, and
+  `trotter_strong_of_contraction` is Chernoff's product formula: for a contraction semigroup `S`
+  (`S 0 = 1`, `S(s+t) = S s * S t`, `‖S t‖ ≤ 1`) and any family `E` of contractions with
+  `‖S s x − E s x‖ ≤ C s² ‖x‖`, the products `(E (T/N))^N x` converge to `S T x` with
+  `‖·‖ ≤ C T²/N ‖x‖`. Nothing in the proof uses a bounded generator: the semigroup may be that
+  of an unbounded nonnegative operator (`ChapterNonnegSemigroup.semigroupS`), so this is the exact
+  interface into which the form-sum estimate plugs.
+* **The Strang-weighted slice lift (`ChapterStrangWeightedSliceRP`).** Two facts. First,
+  `fkWeightedMeasure ρ ν g` reweights the free Feynman–Kac measure `ρ ⊗ ν ⊗ ν` by
+  `g z y₋ · g z y₊` (the Dyson–Lieb–Simon density of `V = V₊ + θV₊`), and
+  `fkWeighted_reflectionPositive` proves the reweighted measure is reflection positive by
+  absorbing `g` into the observable. Second, `strangWeight_even_split` proves the exact
+  factorization `strangWeight ε V (2M) q = strangWeight ε V M q · strangWeight ε V M (j ↦ q(M+j))`
+  with no symmetry hypothesis — the boundary weight `ε/2 V(q M)` appears once in each factor —
+  and `strangWeight_reverse` plus `strangWeight_reflection_factor` rewrite the second factor over
+  the reflected half, so that the Strang weight is literally `g(past) · θg(past)`. Together they
+  say the interacting Strang-weighted `N`-slice measure is reflection positive.
+
+Boundary of this twenty-third slice: **the unbounded form-sum theorem is not proved.** What is
+proved is the strong product formula *given* a one-step second-order estimate; for the form sum
+`h₀ \dot+ V` that estimate is the Duhamel bound on `u ↦ e^{-(s-u)h₀} e^{-u(h₀+V)}`, and the
+identification of the limit's generator with the form sum is Kato's theorem — neither is
+formalized, and no `sorry`-free statement of `(e^{-(T/N)h₀} e^{-(T/N)V})^N → e^{-T(h₀ \dot+ V)}`
+is claimed. The Strang lift is a lift of the *factorized-weight* mechanism: the free half-space
+law is `ν` on both halves, `g` is bounded and measurable, the identification of the weighted
+measure with a Gibbs measure after integrating out the kinetic factor is not redone, the
+`N → ∞` limit is untouched, and no `Fields.Slabs` Gram bound is proved. The symmetric Strang
+`O(ε²)` step estimate is also still open: `strangWeight_even_split` is the algebra of the weight,
+not the operator estimate. Midpoint/Weyl ordering, stress Ward conservation and the C3 moment
+chain are unchanged.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterTrotterStrong` succeeds
+(8029 jobs) and `...ChapterStrangWeightedSliceRP` succeeds (8028 jobs), both with no warnings.
+`lake env lean Work/EuclideanMomentAudit.lean` reports `[propext, Classical.choice, Quot.sound]`
+for all twelve new declarations (402 rows in the ledger). `lake build BookProof` succeeds
+(9137 jobs). `./patches/build-book.sh` under `nix-shell -p python3` renders the book and asserts
+`OK: no <base>; fragment links present`. `scripts/health.sh` reports 2 pass, 1 warn (the known
+import-components baseline), 0 gap, 0 fail; `check-links` resolves 402 relative links over 88
+documents.

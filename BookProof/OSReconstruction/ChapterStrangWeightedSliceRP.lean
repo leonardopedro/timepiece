@@ -129,7 +129,6 @@ theorem strangWeight_reverse (ε : ℝ) (V : ℝ → ℝ) {N : ℕ} (q : ℕ →
       · simp only [Finset.mem_Icc]; omega
       · show N - (N - b) = b; omega
     · intro a ha
-      show ε * V (q a) = ε * V (q (M + a))
       rfl
   simp only [Nat.sub_zero, Nat.sub_self]
   linarith [hsum]
@@ -163,24 +162,27 @@ theorem strangWeight_even_split (ε : ℝ) (V : ℝ → ℝ) {M : ℕ} (hM : 1 �
     omega
   have hreindex : (Finset.Icc (M + 1) (M + (M - 1))).sum (fun j => ε * V (q j)) =
       (Finset.Icc 1 (M - 1)).sum (fun j => ε * V (q (M + j))) := by
-    refine Finset.sum_bij (fun a _ => M + a) ?_ ?_ ?_ ?_
+    refine Finset.sum_bij (fun a _ => a - M) ?_ ?_ ?_ ?_
     · intro a ha
       simp only [Finset.mem_Icc] at ha ⊢
-      exact ⟨le_trans ha.1 (Nat.le_add_left a M), Nat.add_le_add_left ha.2 M⟩
+      omega
     · intro a1 ha1 a2 ha2 h
-      exact Nat.add_left_cancel h
+      simp only [Finset.mem_Icc] at ha1 ha2
+      change a1 - M = a2 - M at h
+      omega
     · intro b hb
       simp only [Finset.mem_Icc] at hb
-      have hMb : M ≤ b := by omega
-      refine ⟨b - M, ?_, ?_⟩
+      refine ⟨M + b, ?_, ?_⟩
       · simp only [Finset.mem_Icc]; omega
-      · exact Nat.add_sub_of_le hMb
+      · change M + b - M = b
+        rw [Nat.add_comm M b, Nat.add_sub_cancel]
     · intro a ha
-      show ε * V (q a) = ε * V (q (M + a))
-      rfl
+      simp only [Finset.mem_Icc] at ha
+      change ε * V (q a) = ε * V (q (M + (a - M)))
+      rw [Nat.add_sub_of_le (by omega : M ≤ a)]
   rw [hsplit, Finset.sum_union hdisj, Finset.sum_insert hnotmem, hreindex]
   rw [show 2 * M = M + M by ring]
-  ring
+  ring_nf
 
 /-- The Strang weight of the doubled path in Dyson–Lieb–Simon form: the second factor is the
 weight of the **reflected** half-path `j ↦ q (M + (M - j))`, whose value at each slice of the
