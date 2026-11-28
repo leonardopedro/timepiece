@@ -29244,7 +29244,9 @@ clearance check or the ceiling weight; the Wintner–Wielandt boundary is not ab
 The annihilation complement is also proved: `hermAnnOp_iterate_apply` gives the exact
 rising-factorial coefficient for `d` annihilations from grade `k`, and `hermAnnOp_ceiling_zero`
 shows annihilation at grade `M` vanishes.  Hence creations are the only ceiling-leak channel for
-ladder words.
+ladder words.  `hermAnnOp_support_clear` and `hermCreOp_support_clear` supply the one-step support
+induction for mixed words (annihilation preserves a `K`-bound; creation turns a `K−1`-bound into
+a `K`-bound).
 
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside

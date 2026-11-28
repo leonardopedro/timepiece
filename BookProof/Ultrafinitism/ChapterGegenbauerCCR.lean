@@ -1184,4 +1184,30 @@ theorem hermAnnOp_ceiling_zero (M : ℕ) (v : Fin (M + 1) → ℚ) :
   rw [hermAnnOp]
   simp
 
+/-- One-step support preservation under annihilation: a vector vanishing strictly above grade
+    `K` stays so after `a_M`.  This is the induction step for mixed ladder words. -/
+theorem hermAnnOp_support_clear {M K : ℕ} (v : Fin (M + 1) → ℚ)
+    (hv : ∀ k : Fin (M + 1), K < (k : ℕ) → v k = 0) :
+    ∀ k : Fin (M + 1), K < (k : ℕ) → hermAnnOp M v k = 0 := by
+  intro k hk
+  rw [hermAnnOp]
+  split_ifs with hklt
+  · have hk1 : K < (k : ℕ) + 1 := by omega
+    rw [mul_eq_zero_of_right]
+    exact hv ⟨(k : ℕ) + 1, by omega⟩ hk1
+  · rfl
+
+/-- One-step support preservation under creation: vanishing above `K − 1` becomes vanishing
+    above `K`.  Setting `K = M` is the ceiling-clearance condition for one creation. -/
+theorem hermCreOp_support_clear {M K : ℕ} (hK : 0 < K) (v : Fin (M + 1) → ℚ)
+    (hv : ∀ k : Fin (M + 1), K - 1 < (k : ℕ) → v k = 0) :
+    ∀ k : Fin (M + 1), K < (k : ℕ) → hermCreOp M v k = 0 := by
+  intro k hk
+  rw [hermCreOp]
+  have hk0 : (k : ℕ) ≠ 0 := by omega
+  simp [hk0]
+  have hk1lt : (k : ℕ) - 1 < M + 1 := by omega
+  have hlt : K - 1 < (k : ℕ) - 1 := by omega
+  exact hv ⟨(k : ℕ) - 1, hk1lt⟩ hlt
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

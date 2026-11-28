@@ -274,7 +274,10 @@ an empty target grade — the operator-level form of $L_{\mathrm{occ}}+\deg(H)\l
 words (the nonlinear/iterated case still needs the Mehler ceiling weight or its own clearance
 check).  On the annihilation side, `hermAnnOp_iterate_apply` reads grade $k+d$ with the exact
 rising-factorial coefficient and `hermAnnOp_ceiling_zero` shows annihilation at grade $M$ is
-identically zero — so **creations are the only ceiling-leak channel** for ladder words.
+identically zero — so **creations are the only ceiling-leak channel** for ladder words.  For mixed
+words, `hermAnnOp_support_clear` and `hermCreOp_support_clear` give the one-step induction:
+vanishing above `K` survives annihilation, and vanishing above `K−1` survives creation as
+vanishing above `K`.
 
 ## Three-profile execution record · 2026-11-26
 
