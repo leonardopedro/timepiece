@@ -261,4 +261,54 @@ theorem mehlerProductKernel_stationary {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀
   rw [mehlerProductKernel_integral ρ hρ y]
   ring
 
+/-- Symmetry of the Mehler operator on `L²(γ)`, in the weighted pairing with density
+    `exp(−x²)`.  Under the explicit Fubini integrability hypothesis on the joint integrand,
+    `∫ γ(dx) (Tf)(x) g(x) = ∫ γ(dx) f(x) (Tg)(x)`.  The proof is Fubini plus the pointwise
+    detailed balance `mehlerKernel_detailedBalance`; no spectral assumption is used.  This is the
+    operator-symmetry half of H1's `L²(γ)` convention, stated conditionally because Bochner
+    Fubini needs integrability of the joint product. -/
+theorem mehlerOp_inner_symm (ρ : ℝ) (hρ : ρ ^ 2 < 1) (f g : ℝ → ℝ)
+    (hint : MeasureTheory.Integrable (fun p : ℝ × ℝ =>
+      Real.exp (-(p.1 ^ 2)) * mehlerKernel ρ p.1 p.2 * f p.2 * g p.1)
+      (MeasureTheory.volume.prod MeasureTheory.volume)) :
+    (∫ x : ℝ, Real.exp (-(x ^ 2)) * (∫ y : ℝ, mehlerKernel ρ x y * f y) * g x) =
+      ∫ x : ℝ, Real.exp (-(x ^ 2)) * f x * (∫ y : ℝ, mehlerKernel ρ x y * g y) := by
+  have hswap := MeasureTheory.integral_integral_swap (μ := MeasureTheory.volume)
+    (ν := MeasureTheory.volume)
+    (f := fun x y : ℝ => Real.exp (-(x ^ 2)) * mehlerKernel ρ x y * f y * g x) hint
+  calc
+    (∫ x : ℝ, Real.exp (-(x ^ 2)) * (∫ y : ℝ, mehlerKernel ρ x y * f y) * g x) =
+        ∫ x : ℝ, ∫ y : ℝ, Real.exp (-(x ^ 2)) * mehlerKernel ρ x y * f y * g x := by
+          congr 1
+          funext x
+          have h1 : (Real.exp (-(x ^ 2)) * (∫ y : ℝ, mehlerKernel ρ x y * f y)) * g x =
+              Real.exp (-(x ^ 2)) * ((∫ y : ℝ, mehlerKernel ρ x y * f y) * g x) := by ring
+          rw [h1]
+          rw [← MeasureTheory.integral_mul_const]
+          rw [← MeasureTheory.integral_const_mul]
+          congr 1
+          funext y
+          ring
+    _ = ∫ y : ℝ, ∫ x : ℝ, Real.exp (-(x ^ 2)) * mehlerKernel ρ x y * f y * g x := hswap
+    _ = ∫ y : ℝ, ∫ x : ℝ, Real.exp (-(y ^ 2)) * mehlerKernel ρ y x * f y * g x := by
+          congr 1
+          funext y
+          congr 1
+          funext x
+          calc
+            Real.exp (-(x ^ 2)) * mehlerKernel ρ x y * f y * g x =
+                (Real.exp (-(x ^ 2)) * mehlerKernel ρ x y) * f y * g x := by ring
+            _ = (Real.exp (-(y ^ 2)) * mehlerKernel ρ y x) * f y * g x := by
+                rw [mehlerKernel_detailedBalance ρ x y hρ]
+            _ = Real.exp (-(y ^ 2)) * mehlerKernel ρ y x * f y * g x := by ring
+    _ = ∫ y : ℝ, Real.exp (-(y ^ 2)) * f y * (∫ x : ℝ, mehlerKernel ρ y x * g x) := by
+          congr 1
+          funext y
+          have h1 : Real.exp (-(y ^ 2)) * f y * (∫ x : ℝ, mehlerKernel ρ y x * g x) =
+              (Real.exp (-(y ^ 2)) * f y) * (∫ x : ℝ, mehlerKernel ρ y x * g x) := by ring
+          rw [h1, ← MeasureTheory.integral_const_mul]
+          congr 1
+          funext x
+          ring
+
 end BookProof.MehlerTransitionDensity
