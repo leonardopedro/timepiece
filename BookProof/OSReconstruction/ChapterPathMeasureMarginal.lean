@@ -129,4 +129,71 @@ theorem pathMeasure_marginal {N : ℕ} (ρ : Fin (N + 1) → ℝ)
   dsimp [pathMeasure, ρ']
   rw [withDensity_apply _ hs]
 
+/-- The marginal at the first time slice is the starting Dirac mass.  Together with
+    `pathMeasure_marginal` at the last slice, this pins both ends of the projective family:
+    all finite-slice path measures start at `x`, and marginalizing the final time removes its
+    transition kernel. -/
+theorem pathMeasure_eval_zero (x : ℝ) {N : ℕ} (ρ : Fin N → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) :
+    (pathMeasure x ρ).map (fun z => z 0) = Measure.dirac x := by
+  classical
+  ext s hs
+  rw [Measure.map_apply (by fun_prop) hs]
+  dsimp [pathMeasure]
+  change ((pathBase x N).withDensity (pathDensity ρ)) {z : Fin (N + 1) → ℝ | z 0 ∈ s} = _
+  have hpre : MeasurableSet {z : Fin (N + 1) → ℝ | z 0 ∈ s} :=
+    hs.preimage (by fun_prop)
+  rw [withDensity_apply _ hpre]
+  letI : ∀ i : Fin (N + 1), SigmaFinite (if i = 0 then Measure.dirac x else volume) := by
+    intro i
+    by_cases hi : i = 0 <;> simp [hi] <;> infer_instance
+  have hae0 : ∀ᵐ z : Fin (N + 1) → ℝ ∂pathBase x N, z 0 = x := by
+    dsimp [pathBase]
+    have hdirac : (fun z : ℝ => z) =ᵐ[Measure.dirac x] (fun _ : ℝ => x) := by
+      rw [ae_dirac_eq]
+      change ∀ᶠ z : ℝ in pure x, z = x
+      rw [Filter.eventually_pure]
+    have h : ∀ i : Fin (N + 1), (fun z : ℝ => z) =ᵐ[(if i = 0 then Measure.dirac x else volume)]
+        (if i = 0 then (fun _ : ℝ => x) else (fun z : ℝ => z)) := by
+      intro i
+      by_cases hi : i = 0
+      · subst hi
+        simpa using hdirac
+      · simp [hi]
+    have hae := MeasureTheory.Measure.ae_eq_pi h
+    filter_upwards [hae] with z hz
+    exact congrFun hz 0
+  have hmass : (∫⁻ z : Fin (N + 1) → ℝ, pathDensity ρ z ∂pathBase x N) = 1 := by
+    have h := pathMeasure_univ N ρ hρ x
+    dsimp [pathMeasure] at h
+    rw [withDensity_apply _ MeasurableSet.univ] at h
+    simpa using h
+  by_cases hxs : x ∈ s
+  · have haeS : ∀ᵐ z : Fin (N + 1) → ℝ ∂pathBase x N, z 0 ∈ s := by
+      filter_upwards [hae0] with z hz
+      simpa [hz] using hxs
+    have hind : {z : Fin (N + 1) → ℝ | z 0 ∈ s}.indicator (pathDensity ρ)
+        =ᵐ[pathBase x N] pathDensity ρ := by
+      filter_upwards [haeS] with z hz
+      change (if z ∈ {z : Fin (N + 1) → ℝ | z 0 ∈ s} then pathDensity ρ z else 0) =
+        pathDensity ρ z
+      simp [hz]
+    rw [← lintegral_indicator hpre (pathDensity ρ)]
+    rw [lintegral_congr_ae hind]
+    rw [hmass]
+    rw [Measure.dirac_apply' x hs]
+    simp [hxs]
+  · have haeS : ∀ᵐ z : Fin (N + 1) → ℝ ∂pathBase x N, z 0 ∉ s := by
+      filter_upwards [hae0] with z hz
+      simpa [hz] using hxs
+    have hind : {z : Fin (N + 1) → ℝ | z 0 ∈ s}.indicator (pathDensity ρ)
+        =ᵐ[pathBase x N] 0 := by
+      filter_upwards [haeS] with z hz
+      change (if z ∈ {z : Fin (N + 1) → ℝ | z 0 ∈ s} then pathDensity ρ z else 0) = 0
+      simp [hz]
+    rw [← lintegral_indicator hpre (pathDensity ρ)]
+    rw [lintegral_congr_ae hind]
+    rw [Measure.dirac_apply' x hs]
+    simp [hxs]
+
 end BookProof.PathMeasureMarginal

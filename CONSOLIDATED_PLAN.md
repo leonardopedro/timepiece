@@ -29264,6 +29264,13 @@ polynomial algebra still need their own check or the Mehler ceiling weight.
 full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms stay inside
 `[propext, Classical.choice, Quot.sound]`.
 
+**H3 finite-slice start marginal.** `ChapterPathMeasureMarginal.pathMeasure_eval_zero` proves
+that the marginal of every finite-slice `pathMeasure x ρ` at time `0` is `Measure.dirac x`.  The
+proof uses `Measure.pi` a.e. evaluation (the start coordinate is a Dirac factor),
+`pathMeasure_univ` for the weighted mass, and the indicator integral split.  Together with
+`pathMeasure_marginal` at the last slice, this pins both ends of the projective family;
+identifying these marginals with the `mehlerPathMeasure` history laws remains open.
+
 **H5 explicit overlap threshold.** `ChapterOverlapCollapse.coherentOverlap_const_lt_of_large`
 gives the quantitative threshold `N > 2·log(1/ε)/v² ⇒ coherentOverlap(exp(−Nv²/2)) < ε` for
 `v ≠ 0`, complementing finite-`N` strict positivity and the `N → ∞` collapse.  This is still the
