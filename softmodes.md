@@ -288,8 +288,11 @@ polynomials exactly (`polyComp_apply`) with additive production degree (`polyCom
 `polyIter` / `polyIter_degree` / `polyIter_ceiling_clear` show that `K + d·deg(H) < M` rules out
 ceiling amplitude after $d$ iterations.  At the horizon level, `ladderWordApply_embedHorizon`
 lifts the one-step embedding intertwinings to arbitrary words: a word with $c$ creations commutes
-with `embedHorizon` once the source vanishes above grade $M_1-c$.  Operators outside the finite
-ladder-polynomial algebra still need their own support check or the Mehler ceiling weight.
+with `embedHorizon` once the source vanishes above grade $M_1-c$; `ladderPolyApply_embedHorizon_aux`
+lifts this to a finite `ℚ`-linear combination of words whose production degree is at most $c$,
+using the pointwise additivity and homogeneity of the zero-padded embedding.  Operators outside
+the finite ladder-polynomial algebra still need their own support check or the Mehler ceiling
+weight.
 
 ## Three-profile execution record · 2026-11-26
 

@@ -1617,4 +1617,58 @@ theorem ladderWordApply_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
       embedHorizon hM (ladderWordApply M₁ w v) := by
   exact ladderWordApply_embedHorizon_aux hM w v (w.count true) hcM (le_refl _) hsupp
 
+/-! ## Ladder polynomials and horizon embedding
+
+The word-level embedding intertwining lifts to finite `ℚ`-linear combinations of words: with a
+creation budget `c` and source clearance above grade `M₁ − c`, a ladder polynomial commutes with
+`embedHorizon`.  The two elementary facts used are the pointwise additivity and `ℚ`-homogeneity
+of the zero-padded embedding. -/
+
+/-- The zero-padded embedding is additive pointwise. -/
+lemma embedHorizon_add {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (u v : Fin (M₁ + 1) → ℚ) :
+    embedHorizon hM (fun k => u k + v k) =
+      fun k => embedHorizon hM u k + embedHorizon hM v k := by
+  ext k
+  by_cases hk : (k : ℕ) ≤ M₁
+  · rw [embedHorizon_apply_le _ hk, embedHorizon_apply_le _ hk, embedHorizon_apply_le _ hk]
+  · rw [embedHorizon_apply_gt _ (by omega : M₁ < (k : ℕ)),
+        embedHorizon_apply_gt _ (by omega : M₁ < (k : ℕ)),
+        embedHorizon_apply_gt _ (by omega : M₁ < (k : ℕ))]
+    ring
+
+/-- The zero-padded embedding is `ℚ`-homogeneous pointwise. -/
+lemma embedHorizon_smul {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (a : ℚ) (v : Fin (M₁ + 1) → ℚ) :
+    embedHorizon hM (fun k => a * v k) = fun k => a * embedHorizon hM v k := by
+  ext k
+  by_cases hk : (k : ℕ) ≤ M₁
+  · rw [embedHorizon_apply_le _ hk, embedHorizon_apply_le _ hk]
+  · rw [embedHorizon_apply_gt _ (by omega : M₁ < (k : ℕ)),
+        embedHorizon_apply_gt _ (by omega : M₁ < (k : ℕ))]
+    ring
+
+/-- A ladder polynomial whose words each use at most `c` creations intertwines `embedHorizon`
+    exactly, provided the source vanishes above grade `M₁ − c`.  This is the polynomial-level
+    counterpart of `ladderWordApply_embedHorizon_aux`. -/
+theorem ladderPolyApply_embedHorizon_aux {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (p : List (ℚ × List Bool)) (v : Fin (M₁ + 1) → ℚ) (c : ℕ)
+    (hcM : c ≤ M₁) (hp : ∀ x ∈ p, x.2.count true ≤ c)
+    (hsupp : ∀ k : Fin (M₁ + 1), M₁ - c < (k : ℕ) → v k = 0) :
+    ladderPolyApply M₂ p (embedHorizon hM v) =
+      embedHorizon hM (ladderPolyApply M₁ p v) := by
+  induction p with
+  | nil =>
+      have hzero : embedHorizon hM (0 : Fin (M₁ + 1) → ℚ) = 0 := by
+        simpa using (embedHorizon_smul hM 0 (0 : Fin (M₁ + 1) → ℚ))
+      simpa [ladderPolyApply] using hzero.symm
+  | cons x p ih =>
+      have hx : x.2.count true ≤ c := hp x (by simp)
+      have hp' : ∀ y ∈ p, y.2.count true ≤ c := by
+        intro y hy
+        exact hp y (by simp [hy])
+      have hword := ladderWordApply_embedHorizon_aux hM x.2 v c hcM hx hsupp
+      have hrest := ih hp'
+      simp only [ladderPolyApply]
+      rw [hword, hrest]
+      rw [embedHorizon_add, embedHorizon_smul]
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

@@ -29980,3 +29980,9 @@ ladder-polynomial algebra still need their own support check or the Mehler ceili
 
 **Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
 `#print axioms` on `ladderWordApply_embedHorizon` gives `[propext, Classical.choice, Quot.sound]`.
+
+The polynomial-level counterpart is also proved: `embedHorizon_add` and `embedHorizon_smul` give
+pointwise additivity/homogeneity of the zero-padded embedding, and
+`ladderPolyApply_embedHorizon_aux` shows a finite `ℚ`-linear combination of ladder words with
+production degree at most `c` intertwines `embedHorizon` under the same clearance
+`M₁ − c`.  Axioms stay in `[propext, Classical.choice, Quot.sound]`.
