@@ -7,6 +7,11 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-28k):** "2026-11-28k — QYM: the off-pair part of the magnetic half is the zero
+> sum" (end of file).  Packages §2026-11-28j's component-level vanishing as the sum over
+> `Finset.univ.erase (matchSpace p q)`: `magPoly_sq_offPair_coeff_eq_zero` for the coefficients and
+> `ymHermCol_magHalf_offPair_eq_zero` for the matrix elements.  Nothing new is proved beyond 28j.
+>
 > **QYM entry (2026-11-28j):** "2026-11-28j — QYM: the other `23` magnetic components vanish at the
 > quartic row, and the entry is exact" (end of file).  Closes the entry computation of §2026-11-28g:
 > a component whose quartic pair is not the row's pair has a monomial that misses one of the row's
@@ -30068,3 +30073,23 @@ book chapter's prose and `#check`s, and the boundary notes of
 `BookProof.Toolbox.ChapterFockWeightedGateSharpness` and `BookProof.YangMillsQuartic`, are updated
 to the closed form; the superseded sentences named the momentum half and the off-pair components as
 unbounded.  No `sorry`, no `admit`, no `set_option linter.*` suppression.
+
+### 2026-11-28k — QYM: the off-pair part of the magnetic half is the zero sum
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean`.  §2026-11-28j proved the vanishing component by
+component (`coeff_magPoly_sq_eq_zero_of_slot_free`, `magPoly_sq_entry_eq_zero_of_slot_free`); this
+entry states it the way the half is actually summed, i.e. restricted to the off-pair components
+`Finset.univ.erase (matchSpace p q)`, and adds nothing new mathematically.  It is recorded because
+the half-level form is what a reader of the magnetic square wants, and because it is the honest
+statement of "the magnetic half has zero coefficient in the components whose pair is not the row's
+pair".
+
+* **`magPoly_sq_offPair_coeff_eq_zero`** — `Σ_{i ≠ matchSpace p q} Σ_a coeff (2x_{A(p,b₀)} +
+  2x_{A(q,c₀)}) ((B_{ia})²) = 0` at every quartic row.
+* **`ymHermCol_magHalf_offPair_eq_zero`** — the same sum in matrix elements: the magnetic half
+  restricted to the off-pair components is the zero sum.
+
+`exists_slot_free` supplies the free row slot for each term, and the per-component lemmas do the
+rest.  `#print axioms` on both gives `propext, Classical.choice, Quot.sound`; both are audited in
+`Work/YangMillsBandGhostAudit.lean`.  Boundary unchanged: the gate is a weighted commutator, and no
+gate claim is made.

@@ -111,6 +111,8 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsQuarticEntry.magPair_matchSpace
 #audit_axioms BookProof.YangMillsQuarticEntry.exists_slot_free
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_entry_quartic
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_offPair_coeff_eq_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_offPair_eq_zero
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_quartic
 
 -- The ghost sector.

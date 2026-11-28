@@ -84,6 +84,9 @@ This module puts the two together.
   `(f_{ab₀c₀} − f_{ac₀b₀})²` at that row;
 * `matchSpace`, `magPair_matchSpace`, `exists_slot_free` — the matching component and the free
   slot of every other one;
+* **`magPoly_sq_offPair_coeff_eq_zero`**, **`ymHermCol_magHalf_offPair_eq_zero`** — the same
+  statement summed over the off-pair components: the magnetic half has zero coefficient (and zero
+  entry, `Finset.univ.erase (matchSpace p q)`) in every component whose pair is not the row's;
 * **`ymHermCol_magHalf_entry_quartic`** — the magnetic half at a quartic row is
   `Σ_a (f_{ab₀c₀} − f_{ac₀b₀})²` times the row's Hermite weight;
 * **`ymHermCol_entry_quartic`** — the exact column entry: half of that sum.
@@ -986,6 +989,33 @@ theorem ymHermCol_magHalf_entry_quartic (e : ℕ ≃ (Fin 99 →₀ ℕ))
     exact magPoly_sq_entry_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀ (e k)
   · intro hmem
     exact absurd (Finset.mem_univ _) hmem
+
+/-- **The magnetic half has zero coefficient in the off-pair components.**  Summing the quartic
+coefficient of every component whose pair is not the row's pair — i.e. everything except
+`matchSpace p q` — gives zero. -/
+theorem magPoly_sq_offPair_coeff_eq_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {p q : Fin 3}
+    (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    (∑ i ∈ (Finset.univ.erase (matchSpace p q)), ∑ a : Fin 8,
+        coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc i a) ^ 2)) = 0 := by
+  refine Finset.sum_eq_zero fun i hi => ?_
+  obtain ⟨l, hl, h₁, h₂⟩ := exists_slot_free hpq (Finset.ne_of_mem_erase hi)
+  exact Finset.sum_eq_zero fun a _ =>
+    coeff_magPoly_sq_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀
+
+/-- **The off-pair part of the magnetic half vanishes at the quartic row.**  The same statement one
+level up, in matrix elements: the magnetic half restricted to the components whose pair is not the
+row's pair is the zero sum. -/
+theorem ymHermCol_magHalf_offPair_eq_zero (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) (k : ℕ) :
+    (∑ i ∈ (Finset.univ.erase (matchSpace p q)), ∑ a : Fin 8, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + twoTwoAt p q b₀ c₀))))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k))))) = 0 := by
+  refine Finset.sum_eq_zero fun i hi => ?_
+  obtain ⟨l, hl, h₁, h₂⟩ := exists_slot_free hpq (Finset.ne_of_mem_erase hi)
+  refine Finset.sum_eq_zero fun a _ => ?_
+  rw [Equiv.apply_symm_apply]
+  exact magPoly_sq_entry_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀ (e k)
 
 /-- **The column entry of `ymHermCol` at a quartic row, exactly.**  The momentum half vanishes
 (`ymHermCol_entry_eq_half_magnetic`) and the magnetic half is the matching component's quartic
