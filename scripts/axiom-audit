@@ -13,7 +13,17 @@
 #             built, not that it is clean;
 #   3. [FAIL] an axiom ADDED to a declaration against the committed ledger,
 #             unless it is one of the allowed three ([warn] then);
-#   4. [note] declarations added or removed, and axioms removed.
+#   4. [note] declarations added or removed, and axioms removed;
+#   5. [warn] tracked modules in the gated namespaces (BookProof/PnpProof/
+#             UsedRoute/UnusedRoute/RandomMap) that the cone never reaches,
+#             tallied per sector (`BookProof/Qym`) rather than listed by name,
+#             and the count of those that nothing imports at all.  A module
+#             nobody imports is not "clean", it is unmeasured — this is how the
+#             Phi4 sector and the `idxD` chapter sat outside the gate while the
+#             ledger read green.  It reports rather than fails: a chapter may
+#             legitimately land before it is wired in, and most of the tracked
+#             modules are outside the cone today.  The share the cone does cover
+#             rides on the ledger's pass line.
 #
 # The committed ledger is the baseline, so a diff survives across sessions and
 # is visible in review rather than only in a CI log.  Refresh it with `--write`
@@ -58,6 +68,212 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
       BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision
       # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
+      # The Ns, Qg and Sm sectors (76, 54 and 74 tracked top-level modules), for
+      # the same reason as the Phi4 chain: they are work-order tracks, not extras.
+      BookProof.Ns.ChapterNavierStokesAffineBlockEsa
+      BookProof.Ns.ChapterNavierStokesAffineFiberEsa
+      BookProof.Ns.ChapterNavierStokesBilinearEsa
+      BookProof.Ns.ChapterNavierStokesCanonicalVector
+      BookProof.Ns.ChapterNavierStokesCarleman
+      BookProof.Ns.ChapterNavierStokesCauchy
+      BookProof.Ns.ChapterNavierStokesDeficiency
+      BookProof.Ns.ChapterNavierStokesDifferentialL2
+      BookProof.Ns.ChapterNavierStokesDiffFarisLavine
+      BookProof.Ns.ChapterNavierStokesDiffHashimoto
+      BookProof.Ns.ChapterNavierStokesEsa
+      BookProof.Ns.ChapterNavierStokesEsaConsolidation
+      BookProof.Ns.ChapterNavierStokesEulerian
+      BookProof.Ns.ChapterNavierStokesFarisLavineLift
+      BookProof.Ns.ChapterNavierStokesFiberGap
+      BookProof.Ns.ChapterNavierStokesFlow
+      BookProof.Ns.ChapterNavierStokesFockCanonical
+      BookProof.Ns.ChapterNavierStokesFockContinuum
+      BookProof.Ns.ChapterNavierStokesFockEsa
+      BookProof.Ns.ChapterNavierStokesFockFarisLavine
+      BookProof.Ns.ChapterNavierStokesFockLagrangian
+      BookProof.Ns.ChapterNavierStokesFockManyMode
+      BookProof.Ns.ChapterNavierStokesFockParcels
+      BookProof.Ns.ChapterNavierStokesFockSpace
+      BookProof.Ns.ChapterNavierStokesFullEsa
+      BookProof.Ns.ChapterNavierStokesFullEulerianFock
+      BookProof.Ns.ChapterNavierStokesFullLagrangianFock
+      BookProof.Ns.ChapterNavierStokesGaugeY
+      BookProof.Ns.ChapterNavierStokesGaugeY2
+      BookProof.Ns.ChapterNavierStokesHashimoto
+      BookProof.Ns.ChapterNavierStokesHermiteCanonical
+      BookProof.Ns.ChapterNavierStokesHermiteFarisLavine
+      BookProof.Ns.ChapterNavierStokesIkebeKato
+      BookProof.Ns.ChapterNavierStokesLagrangianCanonical
+      BookProof.Ns.ChapterNavierStokesLagrangianEsa
+      BookProof.Ns.ChapterNavierStokesLagrangianKatoRellich
+      BookProof.Ns.ChapterNavierStokesMomentumEsa
+      BookProof.Ns.ChapterNavierStokesMomentumPerturbation
+      BookProof.Ns.ChapterNavierStokesSecondQuant
+      BookProof.Ns.ChapterNavierStokesShiftHamiltonian
+      BookProof.Ns.ChapterNavierStokesSignedShift
+      BookProof.Ns.ChapterNavierStokesSignFlip
+      BookProof.Ns.ChapterNavierStokesThreeComponent
+      BookProof.Ns.ChapterNsBrstDerivativeGauge
+      BookProof.Ns.ChapterNsComparisonEsa
+      BookProof.Ns.ChapterNsCutoffUniformity
+      BookProof.Ns.ChapterNsEnergySurjectivityObstruction
+      BookProof.Ns.ChapterNsFieldMomentumInverse
+      BookProof.Ns.ChapterNsFourierElimination
+      BookProof.Ns.ChapterNsFullLagrangianFockEsa
+      BookProof.Ns.ChapterNsGradDomCoercive
+      BookProof.Ns.ChapterNsKoopman
+      BookProof.Ns.ChapterNsKoopman.Part1
+      BookProof.Ns.ChapterNsKoopman.Part2
+      BookProof.Ns.ChapterNsLagrangianComparisonEsa
+      BookProof.Ns.ChapterNsLagrangianDetConvolution
+      BookProof.Ns.ChapterNsLagrangianDetFarisLavine
+      BookProof.Ns.ChapterNsLagrangianFourierElimination
+      BookProof.Ns.ChapterNsLagrangianOuterFockEsa
+      BookProof.Ns.ChapterNsLinearKoopmanEsa
+      BookProof.Ns.ChapterNsNonlinearFarisLavine
+      BookProof.Ns.ChapterNsOneBodyDGamma
+      BookProof.Ns.ChapterNsOuterFockFarisLavine
+      BookProof.Ns.ChapterNsOuterFockSingleTime
+      BookProof.Ns.ChapterNsPartialFourier
+      BookProof.Ns.ChapterNsReducedCoreEsa
+      BookProof.Ns.ChapterNsScalarFourier
+      BookProof.Ns.ChapterNsScalarVectorCurry
+      BookProof.Ns.ChapterNsSpatialMomentumMultiplier
+      BookProof.Ns.ChapterNsSymmetricSector
+      BookProof.Ns.ChapterNsTimeIndependentFlow
+      BookProof.Ns.ChapterNsVolDomExpansion
+      BookProof.Ns.ChapterNsVolDomMuLagrangian
+      BookProof.Ns.ChapterNsVolDomMuRepair
+      BookProof.Ns.ChapterNsVolDomReconstruction
+      BookProof.Ns.ChapterNsVolDomShear
+      BookProof.Qg.ChapterQg3DCrossTermEsa
+      BookProof.Qg.ChapterQg3DDensityEsa
+      BookProof.Qg.ChapterQg3DGaugeEsa
+      BookProof.Qg.ChapterQg3DGaugeFarisLavine
+      BookProof.Qg.ChapterQgAssembledFlatTransfer
+      BookProof.Qg.ChapterQgAssembledTransfer
+      BookProof.Qg.ChapterQgBrstCompleted
+      BookProof.Qg.ChapterQgBrstDerivativeGauge
+      BookProof.Qg.ChapterQgContinuumModeInstance
+      BookProof.Qg.ChapterQgCouplingDGammaSum
+      BookProof.Qg.ChapterQgDerivativeRealization
+      BookProof.Qg.ChapterQgFlatContinuumEsa
+      BookProof.Qg.ChapterQgFourierElimination
+      BookProof.Qg.ChapterQgFullEliminated
+      BookProof.Qg.ChapterQgHermiteCore
+      BookProof.Qg.ChapterQgHermiteFriedrichs
+      BookProof.Qg.ChapterQgHermiteOscillatorEsa
+      BookProof.Qg.ChapterQgManifoldModeInstance
+      BookProof.Qg.ChapterQgMultiHalfDensity
+      BookProof.Qg.ChapterQgOneParticleCcEsa
+      BookProof.Qg.ChapterQgOuterFockCoreFL
+      BookProof.Qg.ChapterQgOuterFockEllipticFL
+      BookProof.Qg.ChapterQgOuterFockEsa
+      BookProof.Qg.ChapterQgOuterFockFarisLavine
+      BookProof.Qg.ChapterQgOuterFockFlow
+      BookProof.Qg.ChapterQgOuterFockFullFL
+      BookProof.Qg.ChapterQgOuterFockInteractionFL
+      BookProof.Qg.ChapterQgOuterFockOneParticle
+      BookProof.Qg.ChapterQgPhysicalSectorIdentity
+      BookProof.Qg.ChapterQgSymmetricSector
+      BookProof.Qg.ChapterQgTimeIndependentFlow
+      BookProof.Qg.ChapterQgTimeStepping
+      BookProof.Qg.ChapterQgTruncationResolvent
+      BookProof.Qg.ChapterQgVielbeinModeInstance
+      BookProof.Qg.ChapterQgVielbeinScalaronGaugeFL
+      BookProof.Qg.ChapterQgVielbeinScalaronGaugeFL.Part1
+      BookProof.Qg.ChapterQgVielbeinScalaronGaugeFL.Part2
+      BookProof.Qg.ChapterQuantumGravity3DGauge
+      BookProof.Qg.ChapterQuantumGravityBrstCharge
+      BookProof.Qg.ChapterQuantumGravityDensitized
+      BookProof.Qg.ChapterQuantumGravityFock
+      BookProof.Qg.ChapterQuantumGravityHalfDensity
+      BookProof.Qg.ChapterScalaronCoreEsa
+      BookProof.Qg.ChapterScalaronDensitizedTransfer
+      BookProof.Qg.ChapterScalaronEdge
+      BookProof.Qg.ChapterScalaronFiberFL
+      BookProof.Qg.ChapterScalaronFockEsa
+      BookProof.Qg.ChapterScalaronFockGapChain
+      BookProof.Qg.ChapterScalaronHermiteEsa
+      BookProof.Qg.ChapterScalaronNotQuadratic
+      BookProof.Qg.ChapterScalaronOuterFockFL
+      BookProof.Qg.ChapterScalaronWallEsa
+      BookProof.Qg.ChapterStarobinskyPotential
+      BookProof.Qg.ChapterVielbeinFiberFock
+      BookProof.Sm.ChapterElectroweakFieldStrength
+      BookProof.Sm.ChapterParity
+      BookProof.Sm.ChapterParityChirality
+      BookProof.Sm.ChapterParityCustodial
+      BookProof.Sm.ChapterParityHiggs
+      BookProof.Sm.ChapterParityHypercharge
+      BookProof.Sm.ChapterParityQL
+      BookProof.Sm.ChapterParitySU2
+      BookProof.Sm.ChapterParitySU3
+      BookProof.Sm.ChapterParityZ4
+      BookProof.Sm.ChapterSmBghostFormula
+      BookProof.Sm.ChapterSmBrstGhost
+      BookProof.Sm.ChapterSmBrstQuotient
+      BookProof.Sm.ChapterSmCarAlgebra
+      BookProof.Sm.ChapterSmCarContinuum
+      BookProof.Sm.ChapterSmComparison
+      BookProof.Sm.ChapterSmComparisonEsa
+      BookProof.Sm.ChapterSmComparisonFull
+      BookProof.Sm.ChapterSmCrossTermHessian
+      BookProof.Sm.ChapterSmDegenerateDoubletConstant
+      BookProof.Sm.ChapterSmDegenerateDoubletSharp
+      BookProof.Sm.ChapterSmDiracSpinor
+      BookProof.Sm.ChapterSmDiracYukawa
+      BookProof.Sm.ChapterSmFarisLavine
+      BookProof.Sm.ChapterSmFieldStrengthSplit
+      BookProof.Sm.ChapterSmFockBasisNormalised
+      BookProof.Sm.ChapterSmFockEsa
+      BookProof.Sm.ChapterSmFormDomainComparison
+      BookProof.Sm.ChapterSmFreeModeExclusion
+      BookProof.Sm.ChapterSmFullCommFormBlock
+      BookProof.Sm.ChapterSmFullCommFormBlockGeneral
+      BookProof.Sm.ChapterSmFullCommFormBlockHermitian
+      BookProof.Sm.ChapterSmFullCommFormBlockP1
+      BookProof.Sm.ChapterSmFullCommFormBlockP1OpNorm
+      BookProof.Sm.ChapterSmFullCommFormBlockP1Schur
+      BookProof.Sm.ChapterSmFullCommFormBlockYukawaMixing
+      BookProof.Sm.ChapterSmFullCommFormDiagonal
+      BookProof.Sm.ChapterSmFullComparisonEsa
+      BookProof.Sm.ChapterSmFullCoupledCore
+      BookProof.Sm.ChapterSmFullEnclosure
+      BookProof.Sm.ChapterSmFullFamilyBounds
+      BookProof.Sm.ChapterSmFullMatterHamiltonian
+      BookProof.Sm.ChapterSmFullNormalFormBounds
+      BookProof.Sm.ChapterSmFullYukawaCoeffs
+      BookProof.Sm.ChapterSmFullYukawaData
+      BookProof.Sm.ChapterSmGaugeConnection
+      BookProof.Sm.ChapterSmGaugeRepresentation
+      BookProof.Sm.ChapterSmGaussWeightedIbp
+      BookProof.Sm.ChapterSmGradDomStructural
+      BookProof.Sm.ChapterSmGradDomTransfer
+      BookProof.Sm.ChapterSmGradInterpolation
+      BookProof.Sm.ChapterSmGradTable
+      BookProof.Sm.ChapterSmHamiltonian
+      BookProof.Sm.ChapterSmHarmonicReverseEstimate
+      BookProof.Sm.ChapterSmIndexGhostDerivation
+      BookProof.Sm.ChapterSmIndexGhostFock
+      BookProof.Sm.ChapterSmIndexGhostQuartet
+      BookProof.Sm.ChapterSmIndexGhostRemainder
+      BookProof.Sm.ChapterSmIndexGhostSectors
+      BookProof.Sm.ChapterSmKineticElliptic
+      BookProof.Sm.ChapterSmKineticGarding
+      BookProof.Sm.ChapterSmMatterRepresentation
+      BookProof.Sm.ChapterSmOneParticle
+      BookProof.Sm.ChapterSmOuterFock
+      BookProof.Sm.ChapterSmP1BlockStructure
+      BookProof.Sm.ChapterSmPhysicalData
+      BookProof.Sm.ChapterSmPhysicalReductionEsa
+      BookProof.Sm.ChapterSmQuadraticWeightLemmas
+      BookProof.Sm.ChapterSmQuartet
+      BookProof.Sm.ChapterSmQuarticUncertainty
+      BookProof.Sm.ChapterSmReverseEllipticQuartic
+      BookProof.Sm.ChapterSmReverseEllipticResidual
+      BookProof.Sm.ChapterSmSectorFormDomain
+      BookProof.Sm.ChapterSmYukawaCoupling
       # belong in the cone it builds: otherwise `--skip-build` callers (the CI
       # job) hand `lake env lean` modules whose oleans do not exist.
       BookProof.MCMC.SatisficingTarget BookProof.MCMC.PriorRefreshDoeblin
@@ -65,6 +281,26 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
       BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
       BookProof.MCMC.ApproximateKernelError
+      # The `BookProof.Phi4` scalar-field chapters (all 17 tracked top-level
+      # modules).  The sector is gated whole so the packet-family certificate is
+      # not measured on top of an unmeasured chain.
+      BookProof.Phi4.ChapterScalarEnergy
+      BookProof.Phi4.ChapterScalarFourierIntegral
+      BookProof.Phi4.ChapterScalarJet
+      BookProof.Phi4.ChapterScalarMehler
+      BookProof.Phi4.ChapterScalarMomentum
+      BookProof.Phi4.ChapterScalarMomentumGap
+      BookProof.Phi4.ChapterScalarMomOrbit
+      BookProof.Phi4.ChapterScalarMomRankTwo
+      BookProof.Phi4.ChapterScalarOuter
+      BookProof.Phi4.ChapterScalarPacketFamily
+      BookProof.Phi4.ChapterScalarPacketForm
+      BookProof.Phi4.ChapterScalarRankTwo
+      BookProof.Phi4.ChapterScalarRankTwoOrbit
+      BookProof.Phi4.ChapterScalarSectorOps
+      BookProof.Phi4.ChapterScalarSirk
+      BookProof.Phi4.ChapterScalarTwoSite
+      BookProof.Phi4.ChapterScalarWindows
       # The `BookProof.Qym` Yang-Mills chapters (all tracked top-level
       # modules).  `axiom_ledger.lean` imports every one of them; keeping this
       # list in step with those imports is what makes `lake env lean` find the
@@ -122,10 +358,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsResolventBudget
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
-      BookProof.Qym.ChapterYangMillsWeightedGates
-      # The first `BookProof.Phi4` entry: the general finite-packet-family block
-      # certificate.  The rest of the Φ4 sector is still outside the cone.
-      BookProof.Phi4.ChapterScalarPacketFamily)
+      BookProof.Qym.ChapterYangMillsWeightedGates)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then
@@ -154,6 +387,77 @@ if [[ "$n_decls" -lt "$MIN_DECLS" ]]; then
     exit 1
 fi
 
+# --- cone coverage, computed here because the pass summary counts it -------
+# The ledger measures the import cone of `axiom_ledger.lean`, so a tracked
+# module that nothing in the cone imports contributes no rows: it is unmeasured,
+# not clean.  Walk the imports of the tracked sources and tally, per sector, the
+# modules the cone never reaches.  This reports rather than fails: a chapter may
+# legitimately land before it is wired in.
+n_total=0
+n_missing=0
+n_orphans=0
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git ls-files BookProof PnpProof UsedRoute UnusedRoute RandomMap \
+        | grep '\.lean$' > "$TMP/tracked" || true
+    # `<module> <TAB> <sector>`, the sector being the first two path components
+    # (`BookProof/Qym`): a chapter is gated as part of one of those units, so a
+    # per-sector tally is the actionable form of the gap.
+    awk '{ p = $0; sub(/\.lean$/, "", p); m = p; gsub(/\//, ".", m)
+           n = split(p, part, "/")
+           printf "%s\t%s\n", m, (n > 2 ? part[1] "/" part[2] : part[1] "/") }' \
+        "$TMP/tracked" | sort -u > "$TMP/modules"
+    # The two root aggregators live outside the gated trees but import into
+    # them, so they are import *sources* and not coverage targets: without them
+    # every chapter that only `BookProof.lean` pulls in would read as having no
+    # importer.
+    cp "$TMP/tracked" "$TMP/sources"
+    for agg in BookProof.lean RiemannProof.lean; do
+        [[ -f $agg ]] && echo "$agg" >> "$TMP/sources"
+    done
+    # `<from> <TAB> <to>` over the tracked sources only; Mathlib edges are
+    # irrelevant to a comparison against tracked modules.
+    awk 'FNR == 1 && FILENAME == ARGV[1] { nextfile }
+         FNR == 1 { m = FILENAME; sub(/\.lean$/, "", m); gsub(/\//, ".", m) }
+         /^import / { print m "\t" $2 }' \
+        "$TMP/sources" $(cat "$TMP/sources") > "$TMP/edges"
+    awk -F '\t' -v roots="${CONE[*]}" -v modfile="$TMP/modules" '
+        { adj[$1] = adj[$1] " " $2; indeg[$2]++ }
+        END {
+            n = split(roots, r, " ")
+            for (i = 1; i <= n; i++)
+                if (r[i] != "" && !(r[i] in seen)) {
+                    seen[r[i]] = 1; root[r[i]] = 1; q[++tail] = r[i]
+                }
+            for (head = 1; head <= tail; head++) {
+                k = split(adj[q[head]], to, " ")
+                for (i = 1; i <= k; i++)
+                    if (to[i] != "" && !(to[i] in seen)) { seen[to[i]] = 1; q[++tail] = to[i] }
+            }
+            total = 0; missing = 0; orphans = 0
+            while ((getline line < modfile) > 0) {
+                split(line, f, "\t")
+                total++; sectTotal[f[2]]++
+                if (!(f[1] in seen)) {
+                    missing++; sectMissing[f[2]]++
+                    # No tracked module imports it and it is not a cone root:
+                    # nothing builds it, so it is neither measured nor reachable.
+                    if (!(f[1] in indeg) && !(f[1] in root)) orphans++
+                }
+            }
+            printf "%d %d %d\n", total, missing, orphans
+            for (s in sectTotal)
+                printf "%d\t%s\t%d\n", sectMissing[s] + 0, s, sectTotal[s]
+        }' "$TMP/edges" > "$TMP/coverage"
+    read -r n_total n_missing n_orphans < "$TMP/coverage"
+fi
+n_covered=$(( n_total - n_missing ))
+if [[ $n_total -gt 0 ]]; then
+    covered_pct=$(awk -v a="$n_covered" -v b="$n_total" 'BEGIN { printf "%.1f", 100 * a / b }')
+    coverage="cone covers $n_covered/$n_total gated-namespace modules (${covered_pct}%)"
+else
+    coverage="cone coverage not compared (no git work tree)"
+fi
+
 FAILED=0
 foreign=$(awk -F '\t' '
     BEGIN { split("propext Classical.choice Quot.sound", a, " "); for (i in a) ok[a[i]] = 1 }
@@ -165,7 +469,8 @@ if [[ -n "$foreign" ]]; then
     echo "$foreign" >&2
     FAILED=1
 else
-    echo "[pass] $n_decls declarations, all closures inside the allowed three axioms"
+    echo "[pass] $n_decls declarations, all closures inside the allowed three axioms;" \
+        "$coverage"
 fi
 
 # --- 3/4. drift against the committed ledger -------------------------------
@@ -208,6 +513,24 @@ if [[ $write_only -eq 0 ]] && git cat-file -e "HEAD:evidence/axiom-ledger.tsv" 2
     [[ $FAILED -eq 0 ]] && echo "[pass] no declaration gained an axiom outside the allowed three"
 elif [[ $write_only -eq 0 ]]; then
     echo "[gap]  no committed ledger at HEAD; drift not compared (this run wrote the baseline)"
+fi
+
+# --- 5. cone coverage, reported per sector --------------------------------
+if [[ $n_total -eq 0 ]]; then
+    echo "[gap]  no git work tree; cone coverage not compared"
+elif [[ $n_missing -eq 0 ]]; then
+    echo "[pass] all $n_total tracked modules in the gated namespaces sit inside the cone"
+else
+    echo "[warn] $n_missing of $n_total tracked modules in the gated namespaces are outside"
+    echo "       the cone (unmeasured by this ledger, not clean), by sector:"
+    tail -n +2 "$TMP/coverage" | sort -k1,1nr \
+        | awk -F '\t' '{ printf "         %-30s %4d of %4d outside\n", $2, $1, $3 }'
+    if [[ ${n_orphans:-0} -gt 0 ]]; then
+        echo "       $n_orphans of them are imported by nothing at all: no tracked module imports"
+        echo "       them and no cone entry names them, so they are unreachable rather than merely"
+        echo "       unmeasured.  They stay tracked and outside the gate rather than deleted: each"
+        echo "       is the top of a tree that nothing else imports."
+    fi
 fi
 
 [[ $FAILED -eq 0 ]] || exit 1
