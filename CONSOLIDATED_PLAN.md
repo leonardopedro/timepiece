@@ -29271,3 +29271,10 @@ polynomial-level field redefinition `φ = v + h` that `cft_path.md` uses to rest
 a broken-symmetry sector.  It is not the Weyl conjugation of the interacting Hamiltonian, and no
 nested-Fock vacuum or infinite-volume sector result is claimed.  Axioms:
 `[propext, Classical.choice, Quot.sound]`.
+
+**H6 radial fluctuation positivity.** `ChapterShiftedVacuumEquivalence` adds
+`radial_factor_sq` (`1+t+t²/4 = (1+t/2)²`), `radial_factor_pos_of_ne` (positive except at the
+opposite vacuum `t = −2`), `higgs_radial_nonneg` and `higgs_radial_pos` (strict away from `t = 0`
+and `t = −2`).  This makes the shifted fluctuation sit strictly above the vacuum along the radial
+direction while remaining flat along Goldstone directions, at finite volume.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.

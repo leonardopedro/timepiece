@@ -845,8 +845,11 @@ matched.
 **Status (2026-11-26): H6 Route A finite-volume shift.**
 `BookProof/Qym/ChapterShiftedVacuumEquivalence.lean` proves the algebraic input: at a Higgs
 vacuum `v`, the radial curvature `μ²‖v‖²` is strictly positive and a transverse shift has no
-quadratic term.  The field redefinition at the Mehler/SIRK level and the infinite-volume sector
-inequivalence remain open.
+quadratic term.  It now also proves that the radial factor is an exact square
+(`1 + t + t²/4 = (1 + t/2)²`), hence the radial fluctuation never lowers the potential and
+strictly raises it away from the two vacua `t = 0, −2` — the massive radial mode versus flat
+Goldstone directions at finite volume.  The field redefinition at the Mehler/SIRK level and the
+infinite-volume sector inequivalence remain open.
 
 **Status (2026-11-26): H6 Route A Gaussian reference.**
 `BookProof/OSReconstruction/ChapterDisplacedMehlerMean.lean` proves the Gaussian-reference
