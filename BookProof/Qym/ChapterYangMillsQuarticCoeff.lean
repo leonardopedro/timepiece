@@ -51,8 +51,9 @@ two colour indices the coefficient is zero, so the frequently quoted form “non
 carries `f_{abc} ≠ f_{acb}`.
 
 What this does *not* do is refute the commutator gate for `ymHermCol`: the gate reads a whole
-column entry of the Hamiltonian, which also contains the momentum half and the other `23`
-magnetic components, so one non-zero coefficient is a necessary ingredient, not a sufficient one.
+column entry of the Hamiltonian, which is half the magnetic half at the quartic row (the momentum
+half vanishes there, `ymHermCol_momentum_half_eq_zero`) but also contains the other `23` magnetic
+components, so one non-zero coefficient is a necessary ingredient, not a sufficient one.
 The entry of `(B_{ia})²` itself is computed exactly in `BookProof.YangMillsQuarticEntry`: at the
 quartic row it is *exactly* the coefficient found here times the Hermite weight
 (`magPoly_sq_entry_eq_coeff_mul_weight` — every other monomial of the square has zero weight by

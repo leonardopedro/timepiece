@@ -17,6 +17,14 @@
 > `ymHermCol_magHalf_diagonal`).  Still open: the momentum half and the other `23` components.
 > Audited in `Work/YangMillsBandGhostAudit.lean`.
 >
+> **QYM entry (2026-11-28g):** "2026-11-28g — QYM: the momentum half of a column entry vanishes
+> at the quartic row" (end of file).  Supersedes only the clause of §2026-11-28f's boundary that
+> called the momentum half an unbounded part of the entry: `momOp i ∘ momOp i` moves one coordinate
+> by at most two, so it cannot raise the two distinct coordinates of a quartic row, and the momentum
+> half is **zero** there (`ymHermCol_momentum_half_eq_zero`) — at the quartic row the column entry is
+> `½` the magnetic half (`ymHermCol_entry_eq_half_magnetic`).  Still open: the magnetic components
+> whose pair is not the row's pair.  Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
 > **QYM entry (2026-11-27e, correction):** “2026-11-27e — correction: the estimate runs the
 > other way; the `a²b²` term; the packet certificate” (end of file).  §2026-11-27d's
 > `CoreChargeControlsHam` is **false** — `H` is second order and `𝒢_d` first order, so the
@@ -29649,3 +29657,67 @@ gives `propext, Classical.choice, Quot.sound` for each.  The coefficient and mat
 theorems are audited in `Work/YangMillsBandGhostAudit.lean`, which builds clean (its `#audit_axioms`
 block prints only the allowed three axioms for every declaration).  No `sorry`, no `admit`, no
 `set_option linter.*` suppression.
+### 2026-11-28g — QYM: the momentum half of a column entry vanishes at the quartic row
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean` (namespace `BookProof.YangMillsQuarticEntry`).
+§2026-11-28f left two pieces of a `ymHermCol` column entry unbounded at the quartic row: the
+momentum half and the other `23` magnetic components.  This entry closes the first: the momentum
+half is **zero** there.  Supersedes the clause of §2026-11-28f's boundary that names the momentum
+half as an unbounded part of the entry; the rest of that boundary stands.
+
+#### Why it vanishes
+
+The momentum is a ladder operator per coordinate: `momOp i = (I/2)·crePoly i + (−I/2)·annPoly i`
+(`momPoly_eq`), so on a basis vector it moves the `i`-th exponent by `+1` or `−1` with weights
+`√(α i+1)` and `√(α i)` (`momPoly_hpsi`).  Squaring therefore moves that one coordinate by `−2`,
+`0` or `+2` and leaves every other exponent alone.  A quartic row `β + 2e_p + 2e_q` with `p ≠ q`
+raises **two distinct** coordinates by two, so no term of `momOp i ∘ momOp i` can reach it: each
+of the four ladder terms either leaves one of those coordinates untouched or moves it by an odd
+step.
+
+#### What is proved
+
+* `momPoly_hpsi` — the two-term ladder form of `momOp i` on `hpsi α`, with the exact weights
+  `(I/2)√(α i+1)` and `(−I/2)√(α i)`.
+* `inner_smul_hpsi_eq_zero` — a shifted basis vector is orthogonal to a different one, so the
+  `c • hpsi γ` term of the inner product vanishes when `γ ≠ α`.  (`pgLp_smul` is qualified: two
+  toolbox namespaces declare it.)
+* **`momPoly_sq_entry_eq_zero_of_two_support`** — the general vanishing lemma: if `m` is supported
+  on two distinct coordinates `j ≠ k` (`m j ≠ 0`, `m k ≠ 0`), then
+  `⟪hpsi (α + m), momPoly i (momPoly i (hpsi α))⟫ = 0` for **every** `i` and `α`.  The proof is the
+  ladder expansion above plus four `Finsupp` index computations (`single_eq_of_ne` at a coordinate
+  the row moves), which is where the support hypothesis enters.
+* `idxA_ne_of_ne` — `idxA p b₀ ≠ idxA q c₀` for distinct spatial slots, from injectivity of `idxA`.
+* `momOp_sq_quartic_entry_eq_zero` — the same statement in the matrix-element vocabulary:
+  `⟪ψ_{α + 2e_p + 2e_q}, momOp i² ψ_α⟫ = 0` for `p ≠ q`, every `i`, every `α`, via
+  `momPoly_eq_ymMomOp`.
+* **`ymHermCol_momentum_half_eq_zero`** — the momentum half of the column entry at the quartic row
+  is zero: the sum over the `24` momentum directions of the entries above.
+* **`ymHermCol_entry_eq_half_magnetic`** — hence at the quartic row the column entry of `ymHermCol`
+  is exactly `½` times the magnetic half; `ymHermCol_entry_at_magPair_row` is the same statement at
+  a magnetic component's own quartic row (`magPair_ne`).
+
+#### Boundary
+
+The entry at the quartic row is **not** yet identified with a number.  What the two entries of this
+wave give is: entry `=` `½`·(magnetic half) `=` `½`·(the diagonal summand of the matching component
+`+` the other components of the half).  The components whose quartic pair is not the row's pair
+contribute coefficients that this module does not evaluate, so no lower bound on the column entry is
+proved, and `WCommBound (ymW e) (ymHermCol e fabc) B` remains open — as does `¬ WCommBound`, which
+needs such a lower bound (`not_wCommBound_of_entry`).  The next step is arithmetic, not analysis: a
+support/case analysis over the three pairs `{1,2}`, `{0,2}`, `{0,1}` showing that a monomial
+`x_{A(p,b₀)}²x_{A(q,c₀)}²` has zero coefficient in `(B_{ia})²` unless `i` is the component whose
+pair is `{p,q}` — after which the half is the single summand already computed in §2026-11-28f/28d.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsQuarticEntry.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsQuarticEntry` green (8167 jobs).  `#print axioms` on
+`momPoly_hpsi`, `inner_smul_hpsi_eq_zero`, `momPoly_sq_entry_eq_zero_of_two_support`,
+`idxA_ne_of_ne`, `momOp_sq_quartic_entry_eq_zero`, `ymHermCol_momentum_half_eq_zero`,
+`ymHermCol_entry_eq_half_magnetic` and `ymHermCol_entry_at_magPair_row` gives
+`propext, Classical.choice, Quot.sound` (and only `propext, Quot.sound` for `idxA_ne_of_ne`), which
+`Work/YangMillsBandGhostAudit.lean` re-checks with 8 new `#audit_axioms` lines.  The toolbox module
+is not opened wholesale (it also declares `pgLp_smul`, which would make the existing uses
+ambiguous); a file-local `local notation "momPoly"` aliases the operator instead.  No `sorry`, no
+`admit`, no `set_option linter.*` suppression.

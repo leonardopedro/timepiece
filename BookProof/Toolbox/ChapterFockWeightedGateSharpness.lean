@@ -59,10 +59,11 @@ Two further ingredients of that comparison are theorems rather than hypotheses:
   its summand.
 
 What remains open is the step *after* the diagonal term: `not_wCommBound_quartic` concerns the
-one-entry model column `quarticCol`, and the entry of `ymHermCol` also carries the other `23`
-magnetic components and the momentum half of the Hamiltonian, which can still cancel the diagonal
-term.  An upper band estimate cannot settle that cancellation, and no lower bound on the entry is
-proved.  See `CONSOLIDATED_PLAN.md` §2026-11-28f.
+one-entry model column `quarticCol`, while at the quartic row the entry of `ymHermCol` is half the
+magnetic half (`ymHermCol_entry_eq_half_magnetic`) — the momentum half vanishes there
+(`ymHermCol_momentum_half_eq_zero`) — and the magnetic half still carries the components whose
+quartic pair is not the row's pair.  An upper band estimate cannot settle that remainder, and no
+lower bound on the entry is proved.  See `CONSOLIDATED_PLAN.md` §2026-11-28g.
 
 ## What this does *not* say
 
@@ -73,13 +74,14 @@ statement about `ymHermCol`, and the distinction matters — the Yang–Mills en
 coefficient is now identified as *one summand* of a genuine column entry of `ymHermCol`
 (`BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal`), and the entry of the magnetic
 square is that summand with no remainder (`magPoly_sq_entry_eq_coeff_mul_weight`).  But the column
-entry of the Hamiltonian is more than the magnetic square: it also contains the other `23`
-magnetic components and the momentum half, which may cancel the diagonal term.
+entry of the Hamiltonian is more than the magnetic square: the momentum half vanishes at the
+quartic row (`ymHermCol_momentum_half_eq_zero`), but the *other* magnetic components of the half
+may still cancel the diagonal term.
 `not_wCommBound_quartic` settles the *magnitude* question — a unit quartic coefficient is already
 enough to defeat the gate — the *coefficient* question is settled for nonsymmetric structure
 constants by `BookProof.YangMillsQuartic.exists_quartic_coeff` (for all three components), and the
-*identification* question is settled for one component of one square.  What is left is an
-estimate on the momentum half and the other components.
+*identification* question is settled for one component of one square.  What is left is the entry
+of the magnetic half at that row, i.e. the coefficients of the components whose pair differs.
 -/
 import Mathlib
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa

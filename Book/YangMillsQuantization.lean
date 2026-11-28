@@ -194,10 +194,15 @@ half of a column entry by the three spatial components at each colour, and
 `ymHermCol_magHalf_diagonal` exhibits the diagonal term of a component as its
 summand inside that half.
 
-What is still open is no longer the square but the rest of the Hamiltonian: a
-column entry of `ymHermCol` also carries the momentum half and the other
-$`23` magnetic components, which can still cancel the diagonal term, and an
-upper band estimate cannot establish the resulting lower bound.
+The momentum half of the column entry provably does not interfere at that
+row: $`\operatorname{mom}` squared moves a single coordinate by at most two
+steps, so it cannot raise the two distinct coordinates of a quartic row, and
+`ymHermCol_momentum_half_eq_zero` vanishes there
+(`ymHermCol_entry_eq_half_magnetic` then states the entry as half the magnetic
+half). What is still open is the rest of the magnetic half: the components
+whose quartic pair is not the row's pair contribute coefficients that are not
+evaluated here, and an upper band estimate cannot establish the resulting lower
+bound.
 
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
@@ -206,6 +211,7 @@ upper band estimate cannot establish the resulting lower bound.
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_zero
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_two
 #check @BookProof.YangMillsQuartic.exists_quartic_coeff
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_eq_half_magnetic
 #check @BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight

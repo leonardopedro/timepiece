@@ -14,7 +14,9 @@ It also audits the 2026-11-28 quartic wave of `BookProof/Qym/ChapterYangMillsQua
 and `BookProof/Qym/ChapterYangMillsQuarticEntry.lean`: the **quartic coefficient** of the squared
 magnetic field for all three spatial components, the **matrix element** of that square in the
 product Hermite basis, the exactness of the diagonal summand (its complement is zero), and the
-summation of the three components into the magnetic half of a column of `ymHermCol`.
+summation of the three components into the magnetic half of a column of `ymHermCol`; and the
+vanishing of the **momentum half** at the quartic row, which leaves the entry as half the magnetic
+half.
 
 Every result below must report only `propext`, `Classical.choice` and `Quot.sound`.
 -/
@@ -77,6 +79,16 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_three_components
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_three_diagonal
+
+-- The momentum half vanishes at the quartic row.
+#audit_axioms BookProof.YangMillsQuarticEntry.momPoly_hpsi
+#audit_axioms BookProof.YangMillsQuarticEntry.inner_smul_hpsi_eq_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.momPoly_sq_entry_eq_zero_of_two_support
+#audit_axioms BookProof.YangMillsQuarticEntry.idxA_ne_of_ne
+#audit_axioms BookProof.YangMillsQuarticEntry.momOp_sq_quartic_entry_eq_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_momentum_half_eq_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_eq_half_magnetic
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_at_magPair_row
 
 -- The ghost sector.
 #audit_axioms BookProof.YangMillsGhost.ghostCore_dense

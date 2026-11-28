@@ -55,13 +55,28 @@ This module puts the two together.
   component (resp. of the three components) is the corresponding summand of the magnetic half,
   with the other spatial components as the explicit complement.
 
+### The momentum half is zero at the quartic row
+
+* `momPoly_hpsi`, `inner_smul_hpsi_eq_zero` — the ladder form of `momOp` and the orthogonality
+  of a shifted `hpsi` against a different row;
+* **`momPoly_sq_entry_eq_zero_of_two_support`** — a square of one momentum direction changes only
+  that coordinate (by `−2`, `0` or `+2`), so its entry vanishes at any row that raises two
+  distinct coordinates;
+* `momOp_sq_quartic_entry_eq_zero`, **`ymHermCol_momentum_half_eq_zero`** — every term of the
+  momentum half vanishes at the quartic row `β + 2e_p + 2e_q`, hence so does the sum;
+* **`ymHermCol_entry_eq_half_magnetic`**, `ymHermCol_entry_at_magPair_row` — at the quartic row
+  the column entry of `ymHermCol` is exactly half the magnetic half.
+
 ## Honest boundary
 The decomposition is exact and unconditional: the magnetic square's entry at the quartic row has
-**no** complement, by `magPoly_sq_entry_eq_coeff_mul_weight`.  What is *not* decided is the
-commutator gate for `ymHermCol`: a column entry of the Hamiltonian also contains the momentum
-half and the other `23` magnetic components, which can still cancel the diagonal summand.  The
-gate therefore needs an estimate on that remainder (the momentum sum and the other components,
-not the other monomials of one square).  See `CONSOLIDATED_PLAN.md` §2026-11-28f.
+**no** complement (`magPoly_sq_entry_eq_coeff_mul_weight`), and the momentum half of the column
+entry is **zero** there (`ymHermCol_momentum_half_eq_zero`).  What is *not* decided is the
+commutator gate for `ymHermCol`: at the quartic row the column entry is half the magnetic half
+(`ymHermCol_entry_eq_half_magnetic`), and the components whose quartic pair is not the row's pair
+still contribute a coefficient that this module does not evaluate to zero.  The gate therefore
+needs the entry of the magnetic half at that row (the coefficient sum over the matching component
+and the other colours), not an estimate on the momentum sum.  See `CONSOLIDATED_PLAN.md`
+§2026-11-28g.
 -/
 
 namespace BookProof.YangMillsQuarticEntry
@@ -554,6 +569,125 @@ theorem ymHermCol_three_diagonal (e : ℕ ≃ (Fin 99 →₀ ℕ))
               * ((e k (idxA (magPair i).2 c₀) : ℝ) + 2)) : ℝ) : ℂ) := by
   rw [← magPoly_sq_entry_three fabc a b₀ c₀ (e k)]
   exact Finset.sum_congr rfl fun i _ => by rw [Equiv.apply_symm_apply]
+
+-- `momPoly` is the same operator as `momOp` (`momPoly_eq_ymMomOp`), used below for the ladder
+-- form; the toolbox module is not opened wholesale because it also declares `pgLp_smul`.
+local notation "momPoly" => BookProof.NavierStokesFlow.DifferentialL2.momPoly
+
+/-! ## The momentum half vanishes at the quartic row
+
+`momOp i ∘ momOp i` is the square of the momentum in one coordinate, so it changes only that
+coordinate — by `−2`, `0` or `+2`.  A quartic row `β + 2e_p + 2e_q` raises *two* distinct
+coordinates, so every term of the momentum half vanishes there.  This closes the last piece of the
+column entry that §2026-11-28f left open: at the quartic row the entry is half the magnetic half.
+-/
+
+theorem momPoly_hpsi (i : Fin 99) (α : Fin 99 →₀ ℕ) :
+    momPoly i (hpsi α)
+      = ((Complex.I / 2) * ((Real.sqrt ((α i : ℝ) + 1) : ℝ) : ℂ)) • hpsi (α + Finsupp.single i 1)
+        + ((-Complex.I / 2) * ((Real.sqrt (α i : ℝ) : ℝ) : ℂ)) • hpsi (α - Finsupp.single i 1) := by
+  rw [momPoly_eq]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, crePoly_hpsi, annPoly_hpsi, smul_smul]
+  congr 1
+  ring_nf
+
+theorem inner_smul_hpsi_eq_zero {γ α : Fin 99 →₀ ℕ} (c : ℂ) (h : γ ≠ α) :
+    inner ℂ (hermiteMvLp γ) (pgLp (c • hpsi α)) = 0 := by
+  rw [BookProof.HermiteMvMatrixElement.pgLp_smul, pgLp_hpsi, inner_smul_right,
+    inner_hermiteMvLp]
+  simp [h]
+
+theorem momPoly_sq_entry_eq_zero_of_two_support {m : Fin 99 →₀ ℕ} {j k : Fin 99} (hjk : j ≠ k)
+    (hj : m j ≠ 0) (hk : m k ≠ 0) (i : Fin 99) (α : Fin 99 →₀ ℕ) :
+    inner ℂ (hermiteMvLp (α + m)) (pgLp (momPoly i (momPoly i (hpsi α)))) = 0 := by
+  set t : Fin 99 := if i = j then k else j with htdef
+  have ht : t ≠ i := by
+    by_cases hi : i = j
+    · rw [htdef, if_pos hi, hi]; exact Ne.symm hjk
+    · rw [htdef, if_neg hi]; exact Ne.symm hi
+  have hmt : m t ≠ 0 := by
+    by_cases hi : i = j
+    · rw [htdef, if_pos hi]; exact hk
+    · rw [htdef, if_neg hi]; exact hj
+  have h1 : (α + Finsupp.single i (1 : ℕ) + Finsupp.single i (1 : ℕ)) t = α t := by
+    rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_eq_of_ne ht, add_zero, add_zero]
+  have h2 : (α + Finsupp.single i (1 : ℕ) - Finsupp.single i (1 : ℕ)) t = α t := by
+    rw [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_eq_of_ne ht, Nat.add_sub_cancel]
+  have h3 : (α - Finsupp.single i (1 : ℕ) + Finsupp.single i (1 : ℕ)) t = α t := by
+    rw [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_eq_of_ne ht, Nat.sub_zero, add_zero]
+  have h4 : (α - Finsupp.single i (1 : ℕ) - Finsupp.single i (1 : ℕ)) t = α t := by
+    rw [Finsupp.tsub_apply, Finsupp.tsub_apply, Finsupp.single_eq_of_ne ht, Nat.sub_zero,
+      Nat.sub_zero]
+  have hrow : (α + m) t = α t + m t := Finsupp.add_apply α m t
+  have hne : ∀ {γ : Fin 99 →₀ ℕ}, γ t = α t → α + m ≠ γ := by
+    intro γ hγ heq
+    have hv := congrArg (fun v : Fin 99 →₀ ℕ => v t) heq
+    change (α + m) t = γ t at hv
+    rw [hrow, hγ] at hv
+    have hpos : 0 < m t := Nat.pos_of_ne_zero hmt
+    omega
+  rw [momPoly_hpsi i α, LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul,
+    momPoly_hpsi, momPoly_hpsi, smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul]
+  simp only [BookProof.HermiteMvMatrixElement.pgLp_add,
+    BookProof.HermiteMvMatrixElement.pgLp_smul, pgLp_hpsi, inner_add_right, inner_smul_right,
+    inner_hermiteMvLp]
+  rw [if_neg (hne h1), if_neg (hne h2), if_neg (hne h3), if_neg (hne h4)]
+  ring
+
+/-- `idxA p b₀ ≠ idxA q c₀` for distinct spatial slots. -/
+theorem idxA_ne_of_ne {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    idxA p b₀ ≠ idxA q c₀ := by
+  intro h
+  exact hpq (congrArg Prod.fst (idxA_injective (a₁ := (p, b₀)) (a₂ := (q, c₀)) h))
+
+/-- **The momentum square kills the quartic row.**  `momOp i ∘ momOp i` changes only coordinate
+`i`, by `−2`, `0` or `+2`, so it cannot raise two distinct coordinates by `2`. -/
+theorem momOp_sq_quartic_entry_eq_zero (i : Fin 99) (α : Fin 99 →₀ ℕ) {p q : Fin 3}
+    (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    inner ℂ (hermiteMvLp (α + twoTwoAt p q b₀ c₀))
+      (pgLp (momOp i (momOp i (hpsi α)))) = 0 := by
+  rw [← BookProof.HermiteRelative.momPoly_eq_ymMomOp]
+  refine momPoly_sq_entry_eq_zero_of_two_support (idxA_ne_of_ne hpq b₀ c₀) ?_ ?_ i α
+  · rw [twoTwoAt_eq_singles, Finsupp.add_apply, Finsupp.single_eq_same,
+      Finsupp.single_eq_of_ne (idxA_ne_of_ne hpq b₀ c₀)]
+    norm_num
+  · rw [twoTwoAt_eq_singles, Finsupp.add_apply, Finsupp.single_eq_of_ne
+      (Ne.symm (idxA_ne_of_ne hpq b₀ c₀)), Finsupp.single_eq_same]
+    norm_num
+
+/-- **The momentum half of a `ymHermCol` column entry at the quartic row is zero.** -/
+theorem ymHermCol_momentum_half_eq_zero (e : ℕ ≃ (Fin 99 →₀ ℕ)) (k : ℕ) {p q : Fin 3}
+    (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    (∑ m : Fin 24, inner ℂ (hermiteMvLp (e (e.symm (e k + twoTwoAt p q b₀ c₀))))
+        (pgLp (momOp (ymMomIdx m) (momOp (ymMomIdx m) (hpsi (e k)))))) = 0 := by
+  refine Finset.sum_eq_zero (M := ℂ) fun m _ => ?_
+  rw [Equiv.apply_symm_apply]
+  exact momOp_sq_quartic_entry_eq_zero (ymMomIdx m) (e k) hpq b₀ c₀
+
+/-- **At the quartic row the column entry of `ymHermCol` is half the magnetic half.**  The
+momentum half vanishes (`ymHermCol_momentum_half_eq_zero`), so what is left is the magnetic sum. -/
+theorem ymHermCol_entry_eq_half_magnetic (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (k : ℕ) {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    ymHermCol e fabc k (e.symm (e k + twoTwoAt p q b₀ c₀))
+      = ((1 / 2 : ℝ) : ℂ) *
+          (∑ i : Fin 3, ∑ a : Fin 8, inner ℂ
+            (hermiteMvLp (e (e.symm (e k + twoTwoAt p q b₀ c₀))))
+            (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+              pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k))))) := by
+  rw [ymHermCol_entry_three_components e fabc k (e.symm (e k + twoTwoAt p q b₀ c₀)),
+    ymHermCol_momentum_half_eq_zero e k hpq b₀ c₀, zero_add]
+
+/-- **The quartic row of a magnetic component**: the column entry is half its magnetic half. -/
+theorem ymHermCol_entry_at_magPair_row (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (b₀ c₀ : Fin 8) (k : ℕ) :
+    ymHermCol e fabc k (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))
+      = ((1 / 2 : ℝ) : ℂ) *
+          (∑ i' : Fin 3, ∑ a' : Fin 8, inner ℂ
+            (hermiteMvLp (e (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))))
+            (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+              pgLp (mulOp ((magPoly fabc i' a') ^ 2) (hermiteMv (e k))))) :=
+  ymHermCol_entry_eq_half_magnetic e fabc k (magPair_ne i) b₀ c₀
+
 
 end
 
