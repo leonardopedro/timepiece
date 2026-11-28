@@ -67,6 +67,7 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsQuarticEntry.eq_of_le_of_degree_le
 #audit_axioms BookProof.YangMillsQuarticEntry.neighbor_weight_eq_zero
 #audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_rest_eq_zero
 #audit_axioms BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_decomposition
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand

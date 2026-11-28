@@ -29613,6 +29613,8 @@ vanishing one-dimensional factor, and the *total* degree bound rules out the onl
   `β + 2e_p + 2e_q` the matrix element of `(B_{ia})²` is
   `coeff (2e_p+2e_q) · √((β_p+1)(β_p+2)) · √((β_q+1)(β_q+2))`, with no remainder, no membership
   hypothesis and no support condition;
+* `magPoly_sq_rest_eq_zero` — the rest of §2026-11-28d's split `…_add_rest` is the zero sum, which
+  is the complement bound in the vocabulary of that split;
 * `magPair`, `magPair_ne`, **`magPoly_sq_entry_three`** — the three spatial components of one
   colour, summed at their own quartic rows, give `Σᵢ (f_{ab₀c₀} − f_{ac₀b₀})² · weightᵢ`;
 * `sum_fin24_decode` — the `24` magnetic components are the three spatial components at each of

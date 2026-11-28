@@ -38,7 +38,9 @@ This module puts the two together.
   monomial that dominates the row coordinatewise *is* the row, so every other monomial of the
   square has a coordinate gap and zero weight;
 * **`magPoly_sq_entry_eq_coeff_mul_weight`** — hence the entry of `(B_{ia})²` at the quartic row
-  is *exactly* the quartic coefficient times the Hermite weight: no rest, no remainder.
+  is *exactly* the quartic coefficient times the Hermite weight: no rest, no remainder;
+* `magPoly_sq_rest_eq_zero` — the rest of the split `…_add_rest` is the zero sum, i.e. the bound
+  on the complement in the vocabulary of that split.
 
 ### The three components and the magnetic half
 
@@ -386,6 +388,22 @@ theorem magPoly_sq_entry_eq_coeff_mul_weight (fabc : Fin 8 → Fin 8 → Fin 8 �
       exact hmem ((MvPolynomial.mem_support_iff).mpr h)
     rw [hc]
     simp
+
+/-- **The complement bound.**  The rest of the split of
+`magPoly_sq_entry_eq_coeff_mul_weight_add_rest` is not merely estimated: it is the zero sum.  This
+is the statement "bound the complement of the quartic diagonal summand" in the vocabulary of that
+split. -/
+theorem magPoly_sq_rest_eq_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8)
+    {j k : Fin 3} (hjk : j ≠ k) (b₀ c₀ : Fin 8) (β : Fin 99 →₀ ℕ) :
+    (∑ m' ∈ (((magPoly fabc i a) ^ 2).support.erase (twoTwoAt j k b₀ c₀)),
+        coeff m' ((magPoly fabc i a) ^ 2) *
+          ((∏ t, gint (hermiteR ((β + twoTwoAt j k b₀ c₀) t)
+              * (Polynomial.X ^ (m' t) * hermiteR (β t)))
+            / (hermiteNorm ((β + twoTwoAt j k b₀ c₀) t) * hermiteNorm (β t)) : ℝ) : ℂ)) = 0 := by
+  refine Finset.sum_eq_zero fun m' hm' => ?_
+  rw [neighbor_weight_eq_zero fabc i a hjk b₀ c₀ β (Finset.mem_of_mem_erase hm')
+    (Finset.ne_of_mem_erase hm')]
+  simp
 
 /-! ## The three magnetic components of one colour -/
 
