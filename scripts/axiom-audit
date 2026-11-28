@@ -65,7 +65,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
       BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
       BookProof.MCMC.ApproximateKernelError
-      # The `BookProof.Qym` Yang-Mills chapters (all 52 tracked top-level
+      # The `BookProof.Qym` Yang-Mills chapters (all tracked top-level
       # modules).  `axiom_ledger.lean` imports every one of them; keeping this
       # list in step with those imports is what makes `lake env lean` find the
       # oleans on a fresh runner.
@@ -121,7 +121,10 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsResolventBudget
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
-      BookProof.Qym.ChapterYangMillsWeightedGates)
+      BookProof.Qym.ChapterYangMillsWeightedGates
+      # The first `BookProof.Phi4` entry: the general finite-packet-family block
+      # certificate.  The rest of the Φ4 sector is still outside the cone.
+      BookProof.Phi4.ChapterScalarPacketFamily)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then

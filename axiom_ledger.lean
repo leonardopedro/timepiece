@@ -94,6 +94,7 @@ import BookProof.Qym.ChapterYangMillsResolventBudget
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3
 import BookProof.Qym.ChapterYangMillsWeightedGates
+import BookProof.Phi4.ChapterScalarPacketFamily
 
 open Lean
 
