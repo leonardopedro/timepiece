@@ -29224,3 +29224,23 @@ signatures are those of `packetKinetic_diagonal_re_nonneg`,
 `packetBlockPSD_of_kineticGramPSD`, and
 `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`, all still in
 `Work/Phi4Audit`.
+
+## State of the project — 2026-11-28: U-SIRK ceiling support clearance
+
+This entry adds the exact support-clearance half of the 2026-11-28 `softmodes.md` update; it
+supersedes nothing.  The update's new `ChapterGegenbauerCCR` claims (`embedHorizon`,
+`constant_ccr_horizon_invariant`, `constant_ccr_ceiling_mehler_suppressed`,
+`uSirk_constant_ccr_c6_bound`, `uSirk_constant_ccr_U4_stopping`) were verified from the tree: all
+exist, are `sorry`-free, build, and audit to `[propext, Classical.choice, Quot.sound]`.
+
+**Exact creation-word clearance.** `ChapterGegenbauerCCR` now proves
+`hermCreOp_iterate_apply` — `d` applications of `a_M†` send grade `k` to grade `k−d` with no
+coefficient and no ceiling wrap — and `hermCreOp_iterate_clearance` — an empty source grade `k−d`
+gives an empty target grade `k`.  This is the operator-level form of the update's interior
+condition `L_occ + deg(H) ≤ M` for creation words, complementary to the Mehler ceiling damping of
+`constant_ccr_ceiling_mehler_suppressed`.  The nonlinear/iterated operator case still needs its own
+clearance check or the ceiling weight; the Wintner–Wielandt boundary is not abolished.
+
+**Verification.** `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` green at 3106 jobs;
+full `BookProof` green at 9144 jobs; health 3 pass / 0 warn / 0 fail.  Axioms on the two new
+theorems: `[propext, Quot.sound]` (no choice — pure `ℚ` arithmetic).

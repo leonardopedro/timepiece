@@ -267,7 +267,12 @@ full-operator-norm convergence of finite-rank matrices to a non-compact resolven
 constant-in-$M$ interior CCR (`ChapterGegenbauerCCR`) as abolishing Wintner–Wielandt or ignores the
 concentrated $-M\Pi_M$ ceiling spike whenever an iterated nonlinear operator leaks amplitude up to
 grade $k = M$ without explicit support clearance (`v (Fin.last M) = 0`) or Mehler damping
-(`constant_ccr_ceiling_mehler_suppressed`).
+(`constant_ccr_ceiling_mehler_suppressed`).  The support-clearance side of (iv) is now exact:
+`hermCreOp_iterate_apply` shows $d$ creations shift a vector from grade $k-d$ to grade $k$ with
+no coefficient or ceiling wrap, and `hermCreOp_iterate_clearance` turns an empty source grade into
+an empty target grade — the operator-level form of $L_{\mathrm{occ}}+\deg(H)\le M$ for creation
+words (the nonlinear/iterated case still needs the Mehler ceiling weight or its own clearance
+check).
 
 ## Three-profile execution record · 2026-11-26
 

@@ -1123,4 +1123,40 @@ theorem constant_ccr_ceiling_mehler_suppressed (M : ℕ) {β : ℝ} (h0 : 0 ≤ 
   rw [mehlerFeas_grade]
   exact one_sub_pow_le_inv h0 h1 M
 
+/-! ## Support clearance at the constant-CCR ceiling
+
+`softmodes.md` (2026-11-28 update) records the interior condition `L_occ + deg(H) ≤ M` as the
+alternative to Mehler ceiling damping.  These two lemmas make it exact for creation words: `d`
+applications of `a_M†` shift every grade up by exactly `d`, so a vector with no amplitude at
+grade `k − d` has no amplitude at grade `k` after the word.  In particular a word of length
+`d ≤ M` cannot leak into the ceiling grade `M` from an empty source grade. -/
+
+/-- `d` applications of the creation operator shift grade `k` to grade `k − d` with no
+    coefficient and no ceiling wrap, whenever `d ≤ k`. -/
+theorem hermCreOp_iterate_apply {M d : ℕ} (hd : d ≤ M) (v : Fin (M + 1) → ℚ)
+    (k : Fin (M + 1)) (hdk : d ≤ (k : ℕ)) :
+    ((hermCreOp M)^[d]) v k = v ⟨(k : ℕ) - d, by omega⟩ := by
+  induction d generalizing k with
+  | zero => simp
+  | succ d ih =>
+      rw [Function.iterate_succ_apply']
+      rw [hermCreOp]
+      have hk0 : (k : ℕ) ≠ 0 := by omega
+      simp [hk0]
+      have hk1lt : (k : ℕ) - 1 < M + 1 := by omega
+      have hkle : d ≤ (k : ℕ) - 1 := by omega
+      rw [ih (by omega) ⟨(k : ℕ) - 1, hk1lt⟩ hkle]
+      congr 1
+      apply Fin.ext
+      simp
+      omega
+
+/-- Interior support clearance: if grade `k − d` is empty, `d` creations leave grade `k` empty.
+    This is the operator-level form of `L_occ + deg(H) ≤ M`, complementary to
+    `constant_ccr_ceiling_mehler_suppressed`. -/
+theorem hermCreOp_iterate_clearance {M d : ℕ} (hd : d ≤ M) (v : Fin (M + 1) → ℚ)
+    (k : Fin (M + 1)) (hdk : d ≤ (k : ℕ)) (hv : v ⟨(k : ℕ) - d, by omega⟩ = 0) :
+    ((hermCreOp M)^[d]) v k = 0 := by
+  rw [hermCreOp_iterate_apply hd v k hdk, hv]
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR
