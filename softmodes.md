@@ -293,8 +293,11 @@ lifts this to a finite `ℚ`-linear combination of words whose production degree
 using the pointwise additivity and homogeneity of the zero-padded embedding.  For a composition
 of two such polynomials with budgets $c_p+c_q$, `ladderPolyComp_embedHorizon` intertwines the
 embedding once the source is cleared above grade $M_1-(c_p+c_q)$; the intermediate support needed
-by the second factor is supplied by `ladderPoly_support`.  Operators outside the finite
-ladder-polynomial algebra still need their own support check or the Mehler ceiling weight.
+by the second factor is supplied by `ladderPoly_support`.  `polyIter_embedHorizon` extends this to
+$d$ iterations: with clearance $M_1-d\,c$ the iterated polynomial intertwines `embedHorizon`,
+embedding one factor at a time and using `ladderPoly_support` for the remaining clearance.
+Operators outside the finite ladder-polynomial algebra still need their own support check or the
+Mehler ceiling weight.
 
 ## Three-profile execution record · 2026-11-26
 

@@ -29992,3 +29992,8 @@ production degree at most `c` intertwines `embedHorizon` under the same clearanc
 `embedHorizon`.  The intermediate support needed by the second factor comes from
 `ladderPoly_support`, and the proof is `polyComp_apply` plus the two embedding steps.  Axioms:
 `[propext, Classical.choice, Quot.sound]`.
+
+`polyIter_embedHorizon` closes the iteration: `d` iterations of a degree-`c` ladder polynomial
+intertwine `embedHorizon` when the source is cleared above `M₁ − d·c`.  The induction embeds the
+first factor, obtains the remaining clearance from `ladderPoly_support`, and applies the IH.
+Axioms: `[propext, Classical.choice, Quot.sound]`.

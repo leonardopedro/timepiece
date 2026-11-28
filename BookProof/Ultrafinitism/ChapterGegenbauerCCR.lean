@@ -1699,4 +1699,42 @@ theorem ladderPolyComp_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
   have hqemb := ladderPolyApply_embedHorizon_aux hM q (ladderPolyApply M₁ p v) cq hcqM hq hsuppq
   rw [hpemb, hqemb]
 
+/-- Iteration capstone: `d` iterations of a production-degree-`c` ladder polynomial intertwine
+    `embedHorizon` when the source is cleared above grade `M₁ − d·c`.  The induction embeds the
+    first factor, uses `ladderPoly_support` to obtain the clearance needed by the remaining `d−1`
+    iterations, and applies the IH. -/
+theorem polyIter_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (p : List (ℚ × List Bool)) (c d : ℕ) (hp : ∀ x ∈ p, x.2.count true ≤ c)
+    (v : Fin (M₁ + 1) → ℚ) (hclear : d * c ≤ M₁)
+    (hsupp : ∀ k : Fin (M₁ + 1), M₁ - d * c < (k : ℕ) → v k = 0) :
+    ladderPolyApply M₂ (polyIter p d) (embedHorizon hM v) =
+      embedHorizon hM (ladderPolyApply M₁ (polyIter p d) v) := by
+  induction d generalizing v with
+  | zero =>
+      ext k
+      simp [polyIter, ladderPolyApply, ladderWordApply]
+  | succ d ih =>
+      have htotal : (d + 1) * c = c + d * c := by
+        rw [Nat.succ_mul, Nat.add_comm]
+      have hclear' : c + d * c ≤ M₁ := by rwa [← htotal]
+      have hcM : c ≤ M₁ := by omega
+      have hclear_d : d * c ≤ M₁ := by omega
+      have hsupp_p : ∀ k : Fin (M₁ + 1), M₁ - c < (k : ℕ) → v k = 0 := by
+        intro k hk
+        exact hsupp k (by omega)
+      have hpemb := ladderPolyApply_embedHorizon_aux hM p v c hcM hp hsupp_p
+      have hK : M₁ - (d + 1) * c + c ≤ M₁ := by omega
+      have hpsupp0 := ladderPoly_support M₁ (M₁ - (d + 1) * c) c p v hp hsupp hK
+      have hk_le : M₁ - (d + 1) * c + c ≤ M₁ - d * c := by
+        rw [htotal]
+        omega
+      have hpsupp : ∀ k : Fin (M₁ + 1), M₁ - d * c < (k : ℕ) →
+          ladderPolyApply M₁ p v k = 0 := by
+        intro k hk
+        exact hpsupp0 k (lt_of_le_of_lt hk_le hk)
+      unfold polyIter
+      rw [polyComp_apply, polyComp_apply]
+      rw [hpemb]
+      exact ih (v := ladderPolyApply M₁ p v) hclear_d hpsupp
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR
