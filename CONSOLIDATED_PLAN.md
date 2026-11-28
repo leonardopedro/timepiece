@@ -29796,3 +29796,76 @@ pair is `{p,q}` — after which the half is the single summand already computed 
 is not opened wholesale (it also declares `pgLp_smul`, which would make the existing uses
 ambiguous); a file-local `local notation "momPoly"` aliases the operator instead.  No `sorry`, no
 `admit`, no `set_option linter.*` suppression.
+
+## 2026-11-28h — QYM: the `idxD` counterexample is formalized (`¬ MonomialDomination`)
+
+Closes the five debts of §2026-11-28c.  `BookProof/Qym/ChapterYangMillsIdxDBound.lean` now proves
+
+```text
+not_monomialDomination (G : GaugeAlgebra 8) (hG : G.f 0 1 2 = 1) (C : ℝ) :
+    ¬ MonomialDomination G 2 C
+```
+
+with no `sorry`, no `admit`, and the axiom footprint `propext, Classical.choice, Quot.sound`.
+The statement is exactly §2026-11-28c's: for every `G` with `f₀₁₂ = 1` and every constant `C`, the
+per-monomial bound fails for the jet direction `idxD 0 0 1` at `d = 2`.  (Antisymmetry gives
+`f₁₀₂ = −f₀₁₂ = −1`, which is what makes the Gauss coefficient nonzero.)
+
+### The five debts, and what each became
+
+1. **Fubini** — `gaussInt_X_pow_mul_of_indep` and `norm_pgLp_mul_of_indep` (landed in §2026-11-28e)
+   are used in three places: the charge block, the momentum half and the magnetic half of `H`.
+2. **The two vanishing derivatives** — `pderiv_idxDOne_magPoly` (the jet coordinate occurs in
+   `magPoly` only at `(j,k,a) = (0,0,1)`, where `ε_{i 0 0} = 0`; the `A`-block does not involve it)
+   and `pderiv_idxDOne_ymGaussVec` (the `g = 1` colour term carries `f₁₁₂ = 0` by antisymmetry).
+   Supporting index lemmas: `pderiv_idxDOne_X_idxA`, `pderiv_idxDOne_X_idxD`.
+3. **The Hamiltonian's action on the family** — *not* via the polynomial-level `T = ½Σπ² + ½ΣB²`
+   and a commutation theorem for `T ∘ mulOp (X i)`, which §2026-11-28c proposed.  The bound only
+   needs `H` on the single family `x_N = X i ^ N`, and that is computed directly:
+   `momOp_eq` writes `π_a` with explicit coefficients, `momOp_mul_of_indep` is the product rule for
+   a factor independent of `x_a`, and `momOp_sq_X_pow_of_ne` evaluates
+   `π_a² (X i ^ N) = X i ^ N · (i/2)(−i + (i/2) X_a²) =: X i ^ N · shiftPoly a` for `a ≠ i`.
+   Together with `B_m² x_N = X i ^ N · (magPoly_m)²` (`pderiv_magPoly_sq`), the triangle
+   inequality and Fubini give the `N`-uniform bound `ham_pow` with the explicit constant
+   `hamConst G = ½ (Σ_m ‖shiftPoly (idxA ·)‖ + Σ_m ‖magPoly_m²‖)`:
+   `‖H x_N‖ · ‖1‖ ≤ hamConst G · ‖X i ^ N‖`.
+   The general commutation statement is therefore **not** proved — it is not needed, and this entry
+   records the substitution rather than claiming the stronger fact.
+4. **The exact monomial norms** — `gaussInt_X_pow_eq` and `norm_pgLp_X_pow_sq`
+   (`‖X i ^ k‖² = M_{2k} · M_0 ^ (d−1)`), the recurrence `gaussMoment_two_mul`
+   (`M_{2N} = (2N−1) M_{2N−2}`, from `gaussMoment_succ`), and positivity of the norms of nonzero
+   core vectors (`pgLp_ne_zero`, `norm_pgLp_pos`).
+5. **The divergence** — `tendsto_nat_div_sqrt_atTop` (landed in §2026-11-28e), plus
+   `tendsto_sq_div_atTop` (`N²/(2N−1) → ∞`, from `N²/(2N−1) ≥ N/2`).
+
+### The two estimates, exactly as stated in Lean
+
+* `monoBlock_pow`: `‖v_i ∂_i x_N‖ · ‖1‖ = N · ‖X i ^ (N−1)‖ · ‖v_i‖` — from
+  `pderiv_X_self_pow` (`∂_i (X i ^ N) = N · X i ^ (N−1)`), the independence `pderiv_idxDOne_ymGaussVec`
+  and Fubini.  No orthogonality of distinct monomials is used or needed; the module's earlier
+  correction of §2026-11-28c's "pairwise orthogonal" prose (see §2026-11-28e) stands, and the
+  Fubini factorization makes the point moot.
+* `ham_pow`: `‖H x_N‖ · ‖1‖ ≤ hamConst G · ‖X i ^ N‖`.
+* The contradiction: a domination with constant `C` gives
+  `N · ‖X i ^ (N−1)‖ · ‖v_i‖ ≤ C (hamConst G / ‖1‖ + 1) ‖X i ^ N‖ ‖1‖`; squaring, using
+  `‖X i ^ N‖² = (2N−1)‖X i ^ (N−1)‖²` and cancelling `‖X i ^ (N−1)‖² > 0`, leaves
+  `N² ‖v_i‖² ≤ C² (K+1)² (2N−1) ‖1‖²` with `K = hamConst G / ‖1‖` for every `N ≥ 1`, which
+  `tendsto_sq_div_atTop` forbids.
+
+### Boundary
+
+* The abelian algebra is untouched by this theorem: at `ymGaussVec G d i = 0` the block is zero and
+  `MonomialDomination` holds with any positive constant, which is why the hypothesis is on `f₀₁₂`
+  and not a general non-abelian claim.
+* Nothing here bounds, or claims anything about, `¬ HamControlsChargeOnCore`.  What the entry
+  settles is the *route*: `hamControlsChargeOnCore_of_monomial_domination` can no longer be fed for
+  a non-abelian `G` with `f₀₁₂ ≠ 0`, exactly as §2026-11-28c concluded on paper.
+* The `a†²b²` exchange term of the λφ⁴ packet family and the two-parameter Clairaut/Stone
+  development remain queued; neither is touched here.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsIdxDBound` green (8146 jobs); `lake env lean` on the
+module silent — no errors, no warnings, no line over 100 characters, no trailing whitespace.
+`#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
+`pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.

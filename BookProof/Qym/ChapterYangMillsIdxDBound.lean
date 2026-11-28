@@ -1,16 +1,40 @@
 import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
 
 /-!
-# The `idxD` counterexample, part 1: polynomial independence and Fubini
+# The `idxD` counterexample: `MonomialDomination` is false
 
 `CONSOLIDATED_PLAN.md` §2026-11-28c records that the per-monomial bound `MonomialDomination` is
-false for every non-abelian `GaugeAlgebra 8`.  The argument needs three polynomial/analytic inputs
-before any operator transport; this module supplies them.
+false for every non-abelian `GaugeAlgebra 8`.  This module gives the Lean proof of that
+statement (`not_monomialDomination`), closing all five debts the plan entry lists.
+
+## The argument
+
+At the jet direction `i = idxD 0 0 1` and `d = 2`, the mixed monomial block is
+`v_i ∂_i` with `v_i = ymGaussVec G 2 i = Σ_g (G.f 1 g 2) • X (idxD 0 0 g)`.  On the family
+`x_N = X i ^ N`:
+
+* **`v_i ∂_i x_N` grows like `N`.**  `∂_i (X i ^ N) = N · X i ^ (N-1)`
+  (`pderiv_X_self_pow`), and `v_i` is independent of `X i` (`pderiv_idxDOne_ymGaussVec`), so the
+  Fubini factorization gives the exact value `monoBlock_pow`:
+  `‖v_i ∂_i x_N‖ · ‖1‖ = N · ‖X i ^ (N−1)‖ · ‖v_i‖`.
+* **The Hamiltonian stays bounded.**  Every ingredient of `H` is independent of `X i`:
+  `π_m` involves only `A`-coordinates, `B_m = magPoly` only `A`- and jet coordinates outside
+  `idxD 0 0 1` (`pderiv_idxDOne_magPoly`), and the `idxD 0 0 1` jet coordinate occurs in `B_m`
+  only with the vanishing Levi-Civita coefficient `ε_{· 0 0}`.  Hence `π_m² x_N = X i ^ N · s_m`
+  (`momOp_sq_X_pow_of_ne`) and `B_m² x_N = X i ^ N · (B_m)²`, both with the second factor
+  independent of `X i`; Fubini again gives the `N`-uniform bound `ham_pow`.
+* **`‖x_N‖` grows like `√(2N)`.**  `‖X i ^ k‖² = M_{2k} · M_0 ^ 98`
+  (`norm_pgLp_X_pow_sq`), and `M_{2N} = (2N−1) M_{2N−2}` (`gaussMoment_two_mul`), so the ratio
+  `‖v_i ∂_i x_N‖ / ‖x_N‖` behaves like `N / √(2N−1) → ∞` (`tendsto_sq_div_atTop`).
+
+A domination `‖v_i ∂_i x‖ ≤ C (‖H x‖ + ‖x‖)` would therefore force `N²/(2N−1)` to stay bounded,
+which it does not.
+
+## Supporting lemmas
 
 * **Independence of a polynomial from one coordinate.**  `coeff_pderiv` computes the coefficients
-  of `pderiv i p`, and `coeff_eq_zero_of_pderiv_eq_zero` draws the consequence the counterexample
-  uses: if `pderiv i s = 0` then every monomial of `s` has exponent `0` at `i`.  Without it the
-  Gaussian factorization below would have nothing to factor.
+  of `pderiv i p`, and `coeff_eq_zero_of_pderiv_eq_zero` draws the consequence the argument uses:
+  if `pderiv i s = 0` then every monomial of `s` has exponent `0` at `i`.
 * **The Fubini factorization** (`gaussInt_X_pow_mul_of_indep`, `norm_pgLp_mul_of_indep`).  For a
   power `X_i ^ k` of the `i`-th coordinate and a polynomial `s` independent of that coordinate,
 
@@ -19,16 +43,20 @@ before any operator transport; this module supplies them.
   and in `L²` form `‖pgLp (X_i ^ k * s)‖ * ‖pgLp 1‖ = ‖pgLp (X_i ^ k)‖ * ‖pgLp s‖`.  This is
   Fubini on monomials: `gaussInt_monomial` already factors the integral over the `d` coordinates,
   and independence says the `i`-th one-dimensional factor is `M k` in the first integral and
-  `M 0` in the second.  Debt 1 of §2026-11-28c.
-* **The divergence** (`tendsto_nat_div_sqrt_atTop`): `N / √(2N − 1) → ∞`, which turns the two
-  estimates of §2026-11-28c into the contradiction.  Debt 5.
+  `M 0` in the second.
+* **The momentum operator on a coordinate power.**  `momOp_eq` writes `π_a` with explicit
+  coefficients, `momOp_mul_of_indep` is the product rule for an independent factor, and
+  `momOp_X_pow_of_ne`/`momOp_sq_X_pow_of_ne` are the two evaluations on `X i ^ N` for `a ≠ i`.
 
 ## Boundary
 
-Not here, and recorded as the remaining debts of §2026-11-28c: the vanishing
-`pderiv i (magPoly …) = 0` and `pderiv i (ymGaussVec G 2 i) = 0` at `i = idxD 0 0 1` (debt 2), the
-polynomial-level operator `T = ½Σ π² + ½Σ B²` and its commutation with `mulOp (X i)` (debt 3),
-and the transport through `coreRepPoly 99` that yields the final `¬ MonomialDomination G 2 C`.
+The orthogonality of distinct monomials is *not* asserted as a hypothesis anywhere: the
+`gaussInt` of a product of two monomials with a coordinate of exponent `1` vanishes because the
+one-dimensional moment `M_1` does, and the module avoids that step entirely by using the
+Fubini factorization, which needs only `pderiv i s = 0`.  (`§2026-11-28c`'s prose calls the
+monomials "pairwise orthogonal"; the true statement is coordinatewise factorization.)
+Nothing here says the abelian algebra is dominated or not — at `ymGaussVec G d i = 0` the block
+vanishes and `MonomialDomination` holds with any positive constant.
 -/
 
 namespace BookProof.Qym.IdxDBound
@@ -669,7 +697,7 @@ theorem monoBlock_pow (G : GaugeAlgebra 8) (N : ℕ) :
     (pderiv_idxDOne_ymGaussVec G)
   rw [mul_assoc, hfub]
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 2500000 in
 -- the `Fin 24` sums, the coerced norms and the `L²` coercions need a large budget
 /-- **The Hamiltonian is bounded on the family.**  Every ingredient of `H` is independent of
 `X i`, so `π_m²` and `B_m²` both act as `X i ^ N` times a polynomial independent of `X i`, and the
@@ -795,7 +823,7 @@ theorem gaussMoment_two_mul (N : ℕ) (hN : 1 ≤ N) :
     show 2 * N - 1 - 1 = 2 * N - 2 from by omega] at h
   exact h
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 2500000 in
 -- the `N`-indexed norm algebra and the `L²` coercions need a large budget
 /-- **`MonomialDomination` is false for every non-abelian `GaugeAlgebra 8`.**  At the jet
 direction `i = idxD 0 0 1` the mixed block `v_i ∂_i` grows like `N` on `x_N = X i ^ N`, while the
