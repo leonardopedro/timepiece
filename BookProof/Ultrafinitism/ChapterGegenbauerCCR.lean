@@ -1671,4 +1671,32 @@ theorem ladderPolyApply_embedHorizon_aux {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
       rw [hword, hrest]
       rw [embedHorizon_add, embedHorizon_smul]
 
+/-- Composition of ladder polynomials intertwines `embedHorizon` when the total production
+    degree `cp + cq` is cleared below the ceiling: embed the first polynomial, use polynomial
+    support clearance to feed the second its own budget, then embed the second. -/
+theorem ladderPolyComp_embedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (p q : List (ℚ × List Bool)) (cp cq : ℕ) (hcM : cp + cq ≤ M₁)
+    (hp : ∀ x ∈ p, x.2.count true ≤ cp) (hq : ∀ x ∈ q, x.2.count true ≤ cq)
+    (v : Fin (M₁ + 1) → ℚ)
+    (hsupp : ∀ k : Fin (M₁ + 1), M₁ - (cp + cq) < (k : ℕ) → v k = 0) :
+    ladderPolyApply M₂ (polyComp p q) (embedHorizon hM v) =
+      embedHorizon hM (ladderPolyApply M₁ (polyComp p q) v) := by
+  rw [polyComp_apply, polyComp_apply]
+  have hcpM : cp ≤ M₁ := by omega
+  have hcqM : cq ≤ M₁ := by omega
+  have hsuppp : ∀ k : Fin (M₁ + 1), M₁ - cp < (k : ℕ) → v k = 0 := by
+    intro k hk
+    exact hsupp k (by omega)
+  have hpemb := ladderPolyApply_embedHorizon_aux hM p v cp hcpM hp hsuppp
+  have hle : M₁ - (cp + cq) + cp ≤ M₁ := by omega
+  have hpsupp := ladderPoly_support M₁ (M₁ - (cp + cq)) cp p v hp hsupp hle
+  have hk_eq : M₁ - (cp + cq) + cp = M₁ - cq := by omega
+  have hsuppq : ∀ k : Fin (M₁ + 1), M₁ - cq < (k : ℕ) →
+      ladderPolyApply M₁ p v k = 0 := by
+    intro k hk
+    apply hpsupp k
+    rwa [hk_eq]
+  have hqemb := ladderPolyApply_embedHorizon_aux hM q (ladderPolyApply M₁ p v) cq hcqM hq hsuppq
+  rw [hpemb, hqemb]
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

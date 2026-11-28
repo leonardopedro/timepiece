@@ -29986,3 +29986,9 @@ pointwise additivity/homogeneity of the zero-padded embedding, and
 `ladderPolyApply_embedHorizon_aux` shows a finite `ℚ`-linear combination of ladder words with
 production degree at most `c` intertwines `embedHorizon` under the same clearance
 `M₁ − c`.  Axioms stay in `[propext, Classical.choice, Quot.sound]`.
+
+`ladderPolyComp_embedHorizon` extends this to composition: with per-polynomial creation budgets
+`cp, cq` and total clearance `M₁ − (cp + cq)`, the composed polynomial intertwines
+`embedHorizon`.  The intermediate support needed by the second factor comes from
+`ladderPoly_support`, and the proof is `polyComp_apply` plus the two embedding steps.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
