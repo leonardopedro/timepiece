@@ -1,4 +1,5 @@
 import BookProof.Qym.ChapterYangMillsBandBounds
+import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qed.ChapterQedAbelianConsolidation
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -7,8 +8,15 @@ Axiom audit for the 2026-09-07 wave: the **band calculus of arbitrary order** an
 Hermite matrix data (sparsity, band radius, entry bounds) of the **full non-abelian**
 gauge-fixed Yang–Mills Hamiltonian; the **Faddeev–Popov ghost sector** of the gauge-fixed
 Yang–Mills Hamiltonian and its essential self-adjointness in the abelian (QED) case; and the
-abelian/QED consolidation index.  Every result below must report only `propext`,
-`Classical.choice` and `Quot.sound`.
+abelian/QED consolidation index.
+
+It also audits the 2026-11-28 quartic wave of `BookProof/Qym/ChapterYangMillsQuarticCoeff.lean`
+and `BookProof/Qym/ChapterYangMillsQuarticEntry.lean`: the **quartic coefficient** of the squared
+magnetic field for all three spatial components, the **matrix element** of that square in the
+product Hermite basis, the exactness of the diagonal summand (its complement is zero), and the
+summation of the three components into the magnetic half of a column of `ymHermCol`.
+
+Every result below must report only `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
 -- The band calculus of arbitrary order.
@@ -36,6 +44,38 @@ abelian/QED consolidation index.  Every result below must report only `propext`,
 #audit_axioms BookProof.YangMillsBandBounds.isBandR4_ymPoly
 #audit_axioms BookProof.YangMillsBandBounds.gradedBand_of_isBandR
 #audit_axioms BookProof.YangMillsBandBounds.ym_hermCol_band_bounds
+
+-- The quartic coefficient of the squared magnetic field (all three spatial components).
+#audit_axioms BookProof.YangMillsQuartic.coeff_magQuad_sq
+#audit_axioms BookProof.YangMillsQuartic.coeff_magQuad_cross
+#audit_axioms BookProof.YangMillsQuartic.coeff_sq_two_terms
+#audit_axioms BookProof.YangMillsQuartic.coeff_magPoly_sq_one
+#audit_axioms BookProof.YangMillsQuartic.coeff_magPoly_sq_zero
+#audit_axioms BookProof.YangMillsQuartic.coeff_magPoly_sq_two
+#audit_axioms BookProof.YangMillsQuartic.squareCoeff_ne_zero
+#audit_axioms BookProof.YangMillsQuartic.exists_quartic_coeff
+#audit_axioms BookProof.YangMillsQuartic.exists_quartic_coeff_zero
+#audit_axioms BookProof.YangMillsQuartic.exists_quartic_coeff_two
+
+-- The matrix element of the magnetic square, its exact diagonal summand, and the three-component
+-- summation into the magnetic half of `ymHermCol`.
+#audit_axioms BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_matrix_element
+#audit_axioms BookProof.YangMillsQuarticEntry.weight_twoTwoAt
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
+#audit_axioms BookProof.YangMillsQuarticEntry.degree_twoTwoAt
+#audit_axioms BookProof.YangMillsQuarticEntry.eq_of_le_of_degree_le
+#audit_axioms BookProof.YangMillsQuarticEntry.neighbor_weight_eq_zero
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight
+#audit_axioms BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_decomposition
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand
+#audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_entry_three
+#audit_axioms BookProof.YangMillsQuarticEntry.sum_fin24_decode
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magnetic_half_three_components
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_three_components
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal
+#audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_three_diagonal
 
 -- The ghost sector.
 #audit_axioms BookProof.YangMillsGhost.ghostCore_dense

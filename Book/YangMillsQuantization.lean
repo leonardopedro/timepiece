@@ -180,21 +180,24 @@ The matrix element itself is now computed rather than estimated.
 `HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum` writes the entry of an
 arbitrary polynomial as its coefficients against the product-form Hermite
 weights of `entry_hermiteMvLp_prod`, and
-`YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest` splits the
-entry of $`(B_{ia})^2` at the quartic row $`\beta+2e_p+2e_q` into the
+`YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight` shows that at the
+quartic row $`\beta+2e_p+2e_q` the entry of $`(B_{ia})^2` is *exactly* the
 coefficient times the explicit weight
-$`\sqrt{(\beta_p+1)(\beta_p+2)}\sqrt{(\beta_q+1)(\beta_q+2)}` plus the sum over
-the other monomials of the square. On a degree-compatible enumeration the row
-index is strictly beyond the column, with degree gap at most $`4`
-(`ymEnum_quartic_row`), and `ymHermCol_entry_decomposition` writes a column
-entry of `ymHermCol` as half the momentum sum plus half the magnetic sum, so
-the quartic term is a summand of a genuine column entry
-(`ymHermCol_quartic_summand`).
+$`\sqrt{(\beta_p+1)(\beta_p+2)}\sqrt{(\beta_q+1)(\beta_q+2)}`. There is no
+remainder: every other monomial of the square has a coordinate whose exponent
+is below the row's, and the one-dimensional Hermite factor there vanishes by
+orthogonality. On a degree-compatible enumeration the row index is strictly
+beyond the column, with degree gap at most $`4` (`ymEnum_quartic_row`);
+`magPoly_sq_entry_three` sums the three components of one colour at their own
+quartic rows, `ymHermCol_magnetic_half_three_components` groups the magnetic
+half of a column entry by the three spatial components at each colour, and
+`ymHermCol_magHalf_diagonal` exhibits the diagonal term of a component as its
+summand inside that half.
 
-What is still open is a summand, not the entry: nothing here shows that the
-remaining monomials, the other magnetic components and the momentum half do not
-cancel the diagonal term, and an upper band estimate cannot establish the
-resulting lower bound.
+What is still open is no longer the square but the rest of the Hamiltonian: a
+column entry of `ymHermCol` also carries the momentum half and the other
+$`23` magnetic components, which can still cancel the diagonal term, and an
+upper band estimate cannot establish the resulting lower bound.
 
 ```
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
@@ -205,8 +208,12 @@ resulting lower bound.
 #check @BookProof.YangMillsQuartic.exists_quartic_coeff
 #check @BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_three
 #check @BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_magnetic_half_three_components
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal
 #check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
 #check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa
 ```

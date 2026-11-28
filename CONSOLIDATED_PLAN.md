@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-28f):** "2026-11-28f — QYM: the magnetic square's entry is *exactly* its
+> diagonal summand" (end of file).  Supersedes only the *boundary sentence* of §2026-11-28d and
+> §2026-11-28b: the complement of the quartic diagonal summand in `(B_{ia})²` is **zero**
+> (`magPoly_sq_entry_eq_coeff_mul_weight`), by coordinatewise Hermite orthogonality plus the
+> total-degree-`4` bound, so the entry is the coefficient times the weight with no remainder.
+> The three spatial components are summed into the magnetic half of `ymHermCol`
+> (`magPoly_sq_entry_three`, `ymHermCol_magnetic_half_three_components`,
+> `ymHermCol_magHalf_diagonal`).  Still open: the momentum half and the other `23` components.
+> Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
 > **QYM entry (2026-11-27e, correction):** “2026-11-27e — correction: the estimate runs the
 > other way; the `a²b²` term; the packet certificate” (end of file).  §2026-11-27d's
 > `CoreChargeControlsHam` is **false** — `H` is second order and `𝒢_d` first order, so the
@@ -29559,3 +29569,81 @@ green (8194 jobs).  `#print axioms` on `packetFamilyPSD_of_real`, `isPosCol_pack
 `BookProof.lean`.  Not delivered in this entry, and recorded as still open: the Lean formalization
 of §2026-11-28c's `idxD` counterexample, and the two-parameter Clairaut development for the Stone
 groups (§2026-11-27f).
+
+### 2026-11-28f — QYM: the magnetic square's entry is *exactly* its diagonal summand
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean` (namespace `BookProof.YangMillsQuarticEntry`).
+This entry supersedes the **boundary claim** of §2026-11-28d — repeated in §2026-11-28b, in the
+header of `ChapterYangMillsQuarticCoeff.lean`, in `ChapterFockWeightedGateSharpness.lean` and in
+`Book/YangMillsQuantization.lean` — that the other monomials of `(B_{ia})²` "can cancel" the
+quartic diagonal term.  They cannot: at the quartic row the complement of the diagonal summand is
+**zero**, so the entry is the diagonal term itself.  Nothing else in §2026-11-28d is superseded;
+its coefficient theorems, degree bounds, enumeration correspondence and entry decomposition stand
+unchanged, and the theorems added there are kept.
+
+#### Why the complement vanishes
+
+At the row `β + 2e_p + 2e_q` the coefficient of a monomial `m'` of the square is paired with the
+product weight `∏_t ∫ He_{(β+m₀)_t} · x^{m'_t} He_{β_t} e^{-x²/2}` divided by the norms.  The
+one-dimensional factor at a coordinate `t` is an entry of `x^{m'_t}` between `He_{β_t + (m₀)_t}`
+and `He_{β_t}`, so it vanishes as soon as `m'_t + β_t < β_t + (m₀)_t`, i.e. `m'_t < (m₀)_t`
+(`gint_hermiteR_mul_eq_zero` applied to `natDegree (X^k * He_b) = k + b`).
+
+Now `m₀ = twoTwoAt p q b₀ c₀` has total degree `4` (`degree_twoTwoAt`), and every monomial of the
+square has degree at most `4` (§2026-11-28d's `degree_le_four_of_mem_support_magPoly_sq`).  A
+monomial `m'` that does **not** fall below `m₀` in some coordinate dominates it coordinatewise;
+with `deg m' ≤ 4 = deg m₀` that forces `m' = m₀` (`eq_of_le_of_degree_le`, by
+`Finset.sum_eq_sum_iff_of_le` on the degree sums).  Hence every other monomial has such a
+coordinate, and its weight is zero (`prod_weight_eq_zero_of_lt`, `neighbor_weight_eq_zero`).
+
+This is the standard Hermite orthogonality read coordinatewise: `x He_n` is a combination of
+`He_{n±1}`, so a monomial that changes the exponent at *any* coordinate by the wrong amount has a
+vanishing one-dimensional factor, and the *total* degree bound rules out the only alternative
+(`m' > m₀` coordinatewise).
+
+#### What is proved
+
+* `gint_X_pow_mul_hermiteR_eq_zero` — the one-dimensional statement `k + b < n ⟹
+  ∫ He_n · x^k He_b = 0`;
+* `prod_weight_eq_zero_of_lt`, `neighbor_weight_eq_zero` — one coordinate gap kills the product
+  weight, hence every monomial of the square except the quartic one contributes nothing;
+* `degree_twoTwoAt`, `eq_of_le_of_degree_le` — total degree `4` rigidity: a monomial of degree
+  `≤ 4` dominating a degree-`4` monomial is that monomial;
+* **`magPoly_sq_entry_eq_coeff_mul_weight`** — the headline, hypothesis-free: at the row
+  `β + 2e_p + 2e_q` the matrix element of `(B_{ia})²` is
+  `coeff (2e_p+2e_q) · √((β_p+1)(β_p+2)) · √((β_q+1)(β_q+2))`, with no remainder, no membership
+  hypothesis and no support condition;
+* `magPair`, `magPair_ne`, **`magPoly_sq_entry_three`** — the three spatial components of one
+  colour, summed at their own quartic rows, give `Σᵢ (f_{ab₀c₀} − f_{ac₀b₀})² · weightᵢ`;
+* `sum_fin24_decode` — the `24` magnetic components are the three spatial components at each of
+  the eight colours (`(m/8, m%8)` bijection, `Nat.div_add_mod` and `Nat.mul_add_div`);
+* **`ymHermCol_magnetic_half_three_components`** — the magnetic half of a column entry is the sum
+  over colours of the sum over the three spatial components;
+* `ymHermCol_entry_three_components` — the column entry with the magnetic half so grouped;
+* **`ymHermCol_magHalf_diagonal`** — at a component's quartic row the magnetic half is that
+  component's *exact* entry (`magPoly_sq_entry_eq_coeff_mul_weight`) plus the other colours
+  (`Finset.univ.erase a`) plus the other spatial components (`Finset.univ.erase i`);
+* `ymHermCol_three_diagonal` — the same three-component sum at the column `e k`.
+
+#### Boundary
+
+The magnetic square is now closed: its entry at the quartic row is exactly the quartic coefficient
+times the weight, so no cancellation inside `(B_{ia})²` is possible.  What is **not** decided is
+the commutator gate for `ymHermCol`: a column entry of the Hamiltonian is half the momentum sum
+plus half the magnetic sum over all `24` components, and the momentum half and the *other*
+magnetic components are not bounded below (or at all) here.  The earlier phrasing "the remaining
+monomials can cancel the diagonal term" is therefore withdrawn; the remaining cancellation, if any,
+is between components and against the momentum half, not inside one square.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsQuarticEntry.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsQuarticEntry` green (8167 jobs).  `#print axioms` on
+`gint_X_pow_mul_hermiteR_eq_zero`, `prod_weight_eq_zero_of_lt`, `degree_twoTwoAt`,
+`eq_of_le_of_degree_le`, `neighbor_weight_eq_zero`, `magPoly_sq_entry_eq_coeff_mul_weight`,
+`magPoly_sq_entry_three`, `sum_fin24_decode`, `ymHermCol_magnetic_half_three_components`,
+`ymHermCol_entry_three_components`, `ymHermCol_magHalf_diagonal` and `ymHermCol_three_diagonal`
+gives `propext, Classical.choice, Quot.sound` for each.  The coefficient and matrix-element
+theorems are audited in `Work/YangMillsBandGhostAudit.lean`, which builds clean (its `#audit_axioms`
+block prints only the allowed three axioms for every declaration).  No `sorry`, no `admit`, no
+`set_option linter.*` suppression.

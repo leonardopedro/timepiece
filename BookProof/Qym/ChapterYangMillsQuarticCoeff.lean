@@ -50,13 +50,14 @@ two colour indices the coefficient is zero, so the frequently quoted form “non
 `f_{abc} ≠ 0`” is **false** without the antisymmetry hypothesis.  `exists_quartic_coeff` therefore
 carries `f_{abc} ≠ f_{acb}`.
 
-What this does *not* do is refute the commutator gate for `ymHermCol`: the gate reads the whole
-matrix element `⟨ψ_{β+2e_p+2e_q}, B² ψ_β⟩`, which sums the coefficients of *all* quartic monomials
-and carries the Hermite-entry factors of `BookProof.HermiteMvEntries`, so one non-zero coefficient
-is a necessary ingredient, not a sufficient one.  That matrix element is computed exactly in
-`BookProof.YangMillsQuarticEntry`: the coefficient found here is its diagonal summand
-(`magPoly_sq_entry_eq_coeff_mul_weight_add_rest`), and the remaining monomials can cancel it.  See
-the boundary notes there and in `BookProof.Toolbox.ChapterFockWeightedGateSharpness`.
+What this does *not* do is refute the commutator gate for `ymHermCol`: the gate reads a whole
+column entry of the Hamiltonian, which also contains the momentum half and the other `23`
+magnetic components, so one non-zero coefficient is a necessary ingredient, not a sufficient one.
+The entry of `(B_{ia})²` itself is computed exactly in `BookProof.YangMillsQuarticEntry`: at the
+quartic row it is *exactly* the coefficient found here times the Hermite weight
+(`magPoly_sq_entry_eq_coeff_mul_weight` — every other monomial of the square has zero weight by
+orthogonality).  See the boundary notes there and in
+`BookProof.Toolbox.ChapterFockWeightedGateSharpness`.
 -/
 
 namespace BookProof.YangMillsQuartic

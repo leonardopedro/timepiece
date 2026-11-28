@@ -1,5 +1,6 @@
 import Mathlib
 import BookProof.Toolbox.ChapterHermiteMvMatrixElement
+import BookProof.Toolbox.ChapterHermiteQuarticEntry
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsQuarticCoeff
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
@@ -28,13 +29,37 @@ This module puts the two together.
 * **`ymHermCol_entry_decomposition`** — a column entry of `ymHermCol` is `½` (momentum sum +
   magnetic sum), so the matrix element above is a summand of a genuine column entry.
 
-## Honest boundary
+### The complement of the diagonal summand is *zero*
 
-The decomposition is exact and unconditional; it is *not* a lower bound.  The entry is the
-diagonal term **plus** the sum over the other monomials of `(B_{ia})²` (and the other `23`
-magnetic components and the momentum half of `H`), and those terms can cancel the diagonal one.
-Deciding the commutator gate for `ymHermCol` therefore needs an estimate on the complement of the
-diagonal monomial, not only on its coefficient.  See `CONSOLIDATED_PLAN.md` §2026-11-28d.
+* `gint_X_pow_mul_hermiteR_eq_zero`, `prod_weight_eq_zero_of_lt` — one-dimensional orthogonality
+  at an exponent gap: a coordinate where `m'` has a smaller exponent than the row kills the
+  whole product weight;
+* `degree_twoTwoAt`, `eq_of_le_of_degree_le`, `neighbor_weight_eq_zero` — at total degree `4` a
+  monomial that dominates the row coordinatewise *is* the row, so every other monomial of the
+  square has a coordinate gap and zero weight;
+* **`magPoly_sq_entry_eq_coeff_mul_weight`** — hence the entry of `(B_{ia})²` at the quartic row
+  is *exactly* the quartic coefficient times the Hermite weight: no rest, no remainder.
+
+### The three components and the magnetic half
+
+* `magPair`, `magPair_ne` — the ordered spatial pair each component `B_{ia}` uses;
+* **`magPoly_sq_entry_three`** — the three components of one colour at their own quartic rows sum
+  to `Σᵢ (f_{ab₀c₀} − f_{ac₀b₀})² · weightᵢ`;
+* `sum_fin24_decode`, **`ymHermCol_magnetic_half_three_components`** — the `24` magnetic
+  components are the three spatial components at each of the eight colours, so the magnetic half
+  of a column entry is a triple sum over `(colour, space)`;
+* **`ymHermCol_entry_three_components`** — the column entry with the magnetic half so grouped;
+* **`ymHermCol_magHalf_diagonal`**, **`ymHermCol_three_diagonal`** — the diagonal term of one
+  component (resp. of the three components) is the corresponding summand of the magnetic half,
+  with the other spatial components as the explicit complement.
+
+## Honest boundary
+The decomposition is exact and unconditional: the magnetic square's entry at the quartic row has
+**no** complement, by `magPoly_sq_entry_eq_coeff_mul_weight`.  What is *not* decided is the
+commutator gate for `ymHermCol`: a column entry of the Hamiltonian also contains the momentum
+half and the other `23` magnetic components, which can still cancel the diagonal summand.  The
+gate therefore needs an estimate on that remainder (the momentum sum and the other components,
+not the other monomials of one square).  See `CONSOLIDATED_PLAN.md` §2026-11-28f.
 -/
 
 namespace BookProof.YangMillsQuarticEntry
@@ -43,7 +68,7 @@ open MvPolynomial BookProof.HermiteCore BookProof.HermiteProductCore
 open BookProof.HermiteProductBasis BookProof.HermiteMvEntries BookProof.HermiteMvMatrixElement
 open BookProof.HermiteBand BookProof.HermiteBandHigher BookProof.YangMillsHermite
 open BookProof.YangMillsQuartic BookProof.YangMillsBandBounds BookProof.YangMillsAbelianEsa
-open BookProof.QuadFockEsa
+open BookProof.QuadFockEsa BookProof.HermiteQuartic
 
 noncomputable section
 
@@ -270,6 +295,247 @@ theorem ymHermCol_quartic_summand (e : ℕ ≃ (Fin 99 →₀ ℕ))
                   * hermiteNorm (e k t)) : ℝ) : ℂ) := by
   have h := magPoly_sq_entry_eq_coeff_mul_weight_add_rest fabc i a hpq b₀ c₀ (e k) hm
   simpa using h
+
+/-! ## The complement of the diagonal summand vanishes
+
+The split above keeps the other monomials of `(B_{ia})²` as an explicit "rest".  At the quartic
+row that rest is **zero**: a monomial `m' ≠ 2e_p + 2e_q` of the square has a coordinate where
+its exponent is below the row's (`m'` has no larger total degree, and it is not the row), and
+the one-dimensional Hermite factor at that coordinate vanishes by orthogonality
+(`gint_hermiteR_mul_eq_zero`).  So the entry is exactly its diagonal summand.
+-/
+
+/-- **One-dimensional orthogonality at an explicit exponent gap**: `∫ He_n · x^k He_b e^{-x²/2}`
+vanishes when `k + b < n`. -/
+theorem gint_X_pow_mul_hermiteR_eq_zero {b n k : ℕ} (h : k + b < n) :
+    gint (hermiteR n * (Polynomial.X ^ k * hermiteR b)) = 0 := by
+  refine gint_hermiteR_mul_eq_zero ?_
+  have hb : hermiteR b ≠ 0 := (isMonicOfDegree_hermiteR b).ne_zero
+  rw [Polynomial.natDegree_X_pow_mul k hb, natDegree_hermiteR]
+  omega
+
+/-- A Hermite factor whose exponent is below the row's is zero, hence the whole product weight
+is zero. -/
+theorem prod_weight_eq_zero_of_lt {d : ℕ} {m₀ m' β : Fin d →₀ ℕ} {t : Fin d}
+    (h : m' t < m₀ t) :
+    (∏ j, gint (hermiteR ((β + m₀) j) * (Polynomial.X ^ (m' j) * hermiteR (β j)))
+        / (hermiteNorm ((β + m₀) j) * hermiteNorm (β j))) = 0 := by
+  rw [Finset.prod_eq_zero_iff]
+  refine ⟨t, Finset.mem_univ t, ?_⟩
+  have hlt : m' t + β t < (β + m₀) t := by
+    rw [Finsupp.coe_add, Pi.add_apply]
+    omega
+  rw [gint_X_pow_mul_hermiteR_eq_zero hlt, zero_div]
+
+/-- **The quartic monomial has total degree four.** -/
+theorem degree_twoTwoAt {j k : Fin 3} (hjk : j ≠ k) (b c : Fin 8) :
+    (twoTwoAt j k b c).degree = 4 := by
+  have hne : idxA j b ≠ idxA k c := by
+    intro h
+    exact hjk (congrArg Prod.fst (idxA_injective (a₁ := (j, b)) (a₂ := (k, c)) h))
+  rw [twoTwoAt_eq_singles, map_add, Finsupp.degree_single, Finsupp.degree_single]
+
+/-- **Rigidity at total degree four**: a multi-index of degree at most `4` that dominates, in
+every coordinate, a multi-index of degree `4` *is* that multi-index. -/
+theorem eq_of_le_of_degree_le {m₀ m' : Fin 99 →₀ ℕ} (hm₀ : m₀.degree = 4)
+    (h₀ : m'.degree ≤ 4) (hle : ∀ t, m₀ t ≤ m' t) : m' = m₀ := by
+  have hdeg : m₀.degree ≤ m'.degree := by
+    rw [Finsupp.degree_eq_sum, Finsupp.degree_eq_sum]
+    exact Finset.sum_le_sum fun t _ => hle t
+  have hsum : ∑ t, m₀ t = ∑ t, m' t := by
+    rw [← Finsupp.degree_eq_sum, ← Finsupp.degree_eq_sum]
+    omega
+  ext t
+  exact ((Finset.sum_eq_sum_iff_of_le (fun t _ => hle t)).mp hsum t (Finset.mem_univ t)).symm
+
+/-- **Every monomial of the magnetic square except the quartic one has zero weight at the
+quartic row.** -/
+theorem neighbor_weight_eq_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8)
+    {j k : Fin 3} (hjk : j ≠ k) (b₀ c₀ : Fin 8) (β : Fin 99 →₀ ℕ) {m' : Fin 99 →₀ ℕ}
+    (hm' : m' ∈ ((magPoly fabc i a) ^ 2).support) (hne : m' ≠ twoTwoAt j k b₀ c₀) :
+    (∏ t, gint (hermiteR ((β + twoTwoAt j k b₀ c₀) t)
+          * (Polynomial.X ^ (m' t) * hermiteR (β t)))
+        / (hermiteNorm ((β + twoTwoAt j k b₀ c₀) t) * hermiteNorm (β t))) = 0 := by
+  by_contra h
+  have hall : ∀ t, (twoTwoAt j k b₀ c₀) t ≤ m' t := by
+    intro t
+    by_contra ht
+    exact h (prod_weight_eq_zero_of_lt (t := t) (by omega))
+  exact hne (eq_of_le_of_degree_le (degree_twoTwoAt hjk b₀ c₀)
+    (degree_le_four_of_mem_support_magPoly_sq fabc i a hm') hall)
+
+/-- **The matrix element of `(B_{ia})²` at the quartic row is exactly its diagonal summand.**
+No hypothesis and no remainder: at the row `β + 2e_p + 2e_q` every other monomial of the square
+contributes nothing, so the entry is the quartic coefficient times the Hermite weight. -/
+theorem magPoly_sq_entry_eq_coeff_mul_weight (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3)
+    (a : Fin 8) {j k : Fin 3} (hjk : j ≠ k) (b₀ c₀ : Fin 8) (β : Fin 99 →₀ ℕ) :
+    inner ℂ (hermiteMvLp (β + twoTwoAt j k b₀ c₀))
+        (((hermiteMvNorm β : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv β)))
+      = coeff (twoTwoAt j k b₀ c₀) ((magPoly fabc i a) ^ 2) *
+          ((Real.sqrt (((β (idxA j b₀) : ℝ) + 1) * ((β (idxA j b₀) : ℝ) + 2))
+            * Real.sqrt (((β (idxA k c₀) : ℝ) + 1) * ((β (idxA k c₀) : ℝ) + 2)) : ℝ) : ℂ) := by
+  rw [magPoly_sq_matrix_element, ← weight_twoTwoAt β hjk b₀ c₀]
+  refine Finset.sum_eq_single (M := ℂ) (twoTwoAt j k b₀ c₀) ?_ ?_
+  · intro m' hm' hne
+    rw [neighbor_weight_eq_zero fabc i a hjk b₀ c₀ β hm' hne]
+    simp
+  · intro hmem
+    have hc : coeff (twoTwoAt j k b₀ c₀) ((magPoly fabc i a) ^ 2) = 0 := by
+      by_contra h
+      exact hmem ((MvPolynomial.mem_support_iff).mpr h)
+    rw [hc]
+    simp
+
+/-! ## The three magnetic components of one colour -/
+
+/-- The ordered spatial pair each magnetic component uses in its quartic term: `B_{0a}` uses
+`(1, 2)`, `B_{1a}` uses `(0, 2)` and `B_{2a}` uses `(0, 1)` (`magPoly_zero`, `magPoly_one`,
+`magPoly_two`). -/
+def magPair (i : Fin 3) : Fin 3 × Fin 3 :=
+  match i with
+  | 0 => (1, 2)
+  | 1 => (0, 2)
+  | 2 => (0, 1)
+
+/-- The two slots of a magnetic component are distinct, so its quartic monomial has degree `4`. -/
+theorem magPair_ne (i : Fin 3) : (magPair i).1 ≠ (magPair i).2 := by
+  fin_cases i <;> decide
+
+/-- **The three magnetic components of one colour, summed at their own quartic rows.**  The
+quartic diagonal terms add up to `Σᵢ (f_{ab₀c₀} − f_{ac₀b₀})²` times the Hermite weight of the
+`i`-th row.  Each term is exact: by `magPoly_sq_entry_eq_coeff_mul_weight` there is no rest. -/
+theorem magPoly_sq_entry_three (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) (b₀ c₀ : Fin 8)
+    (β : Fin 99 →₀ ℕ) :
+    ∑ i : Fin 3, inner ℂ
+        (hermiteMvLp (β + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))
+        (((hermiteMvNorm β : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv β)))
+      = ∑ i : Fin 3, (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 *
+          ((Real.sqrt (((β (idxA (magPair i).1 b₀) : ℝ) + 1)
+              * ((β (idxA (magPair i).1 b₀) : ℝ) + 2))
+            * Real.sqrt (((β (idxA (magPair i).2 c₀) : ℝ) + 1)
+              * ((β (idxA (magPair i).2 c₀) : ℝ) + 2)) : ℝ) : ℂ) := by
+  rw [Fin.sum_univ_three, Fin.sum_univ_three]
+  simp only [magPair]
+  rw [magPoly_sq_entry_eq_coeff_mul_weight fabc 0 a (j := 1) (k := 2) (by decide) b₀ c₀ β,
+    coeff_magPoly_sq_zero,
+    magPoly_sq_entry_eq_coeff_mul_weight fabc 1 a (j := 0) (k := 2) (by decide) b₀ c₀ β,
+    ← twoTwo_def, coeff_magPoly_sq_one,
+    magPoly_sq_entry_eq_coeff_mul_weight fabc 2 a (j := 0) (k := 1) (by decide) b₀ c₀ β,
+    coeff_magPoly_sq_two]
+
+/-! ## The magnetic half of a column of `ymHermCol` -/
+
+/-- The `24` magnetic components are the three spatial components at each of the eight colours. -/
+theorem sum_fin24_decode {M : Type*} [AddCommMonoid M] (F : Fin 3 → Fin 8 → M) :
+    (∑ m : Fin 24, F (decodeSpace m) (decodeColor m)) = ∑ i : Fin 3, ∑ a : Fin 8, F i a := by
+  rw [← Fintype.sum_prod_type (f := fun p : Fin 3 × Fin 8 => F p.1 p.2)]
+  refine Finset.sum_bij (fun m _ => (decodeSpace m, decodeColor m)) ?_ ?_ ?_ ?_
+  · intro m _
+    exact Finset.mem_univ _
+  · intro m _ n _ hmn
+    have h1 : decodeSpace m = decodeSpace n := congrArg Prod.fst hmn
+    have h2 : decodeColor m = decodeColor n := congrArg Prod.snd hmn
+    have hv : m.val = (decodeSpace m).val * 8 + (decodeColor m).val := by
+      rw [decodeSpace, decodeColor, Nat.mul_comm (m.val / 8) 8]
+      exact (Nat.div_add_mod m.val 8).symm
+    have hv' : n.val = (decodeSpace n).val * 8 + (decodeColor n).val := by
+      rw [decodeSpace, decodeColor, Nat.mul_comm (n.val / 8) 8]
+      exact (Nat.div_add_mod n.val 8).symm
+    have h3 : (decodeSpace m).val = (decodeSpace n).val :=
+      congrArg (fun p : Fin 3 × Fin 8 => p.1.val) hmn
+    have h4 : (decodeColor m).val = (decodeColor n).val :=
+      congrArg (fun p : Fin 3 × Fin 8 => p.2.val) hmn
+    exact Fin.ext (by omega)
+  · rintro ⟨i, a⟩ -
+    refine ⟨⟨i.val * 8 + a.val, by have := i.isLt; have := a.isLt; omega⟩,
+      Finset.mem_univ _, ?_⟩
+    have ha : a.val < 8 := a.isLt
+    ext
+    · simp only [decodeSpace, Fin.val_mk]
+      rw [Nat.mul_comm i.val 8, Nat.mul_add_div (by norm_num), Nat.div_eq_of_lt ha, Nat.add_zero]
+    · simp only [decodeColor, Fin.val_mk]
+      rw [Nat.mul_comm i.val 8, Nat.mul_add_mod, Nat.mod_eq_of_lt ha]
+  · intro m _
+    rfl
+
+/-- **The magnetic half of a column entry, grouped into the three spatial components.**  The sum
+over the `24` components of `½ Σ B_m²` is the sum over the eight colours of the sum over the
+three spatial components of the magnetic field. -/
+theorem ymHermCol_magnetic_half_three_components (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (k j : ℕ) :
+    (∑ m : Fin 24, inner ℂ (hermiteMvLp (e j))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc (decodeSpace m) (decodeColor m)) ^ 2)
+            (hermiteMv (e k)))))
+      = ∑ i : Fin 3, ∑ a : Fin 8, inner ℂ (hermiteMvLp (e j))
+          (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+            pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k)))) :=
+  sum_fin24_decode fun i a => inner ℂ (hermiteMvLp (e j))
+    (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+      pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k))))
+
+/-- **The column entry of `ymHermCol` with its magnetic half split by component.** -/
+theorem ymHermCol_entry_three_components (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (k j : ℕ) :
+    ymHermCol e fabc k j
+      = ((1 / 2 : ℝ) : ℂ) *
+          ((∑ m : Fin 24, inner ℂ (hermiteMvLp (e j))
+              (pgLp (momOp (ymMomIdx m) (momOp (ymMomIdx m) (hpsi (e k))))))
+            + ∑ i : Fin 3, ∑ a : Fin 8, inner ℂ (hermiteMvLp (e j))
+                (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+                  pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k))))) := by
+  rw [ymHermCol_entry_decomposition, ymHermCol_magnetic_half_three_components]
+
+/-- **The diagonal term of one component inside the magnetic half.**  At `B_{ia}`'s quartic row
+the magnetic half of the column entry is the component's exact entry plus the sum over the other
+spatial components (`Finset.univ.erase i`).  The component term is the coefficient times the
+explicit Hermite weight, with no remainder, by
+`magPoly_sq_entry_eq_coeff_mul_weight`. -/
+theorem ymHermCol_magHalf_diagonal (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) (b₀ c₀ : Fin 8) (k : ℕ) :
+    (∑ i' : Fin 3, ∑ a' : Fin 8, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i' a') ^ 2) (hermiteMv (e k)))))
+      = coeff (twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀) ((magPoly fabc i a) ^ 2) *
+          ((Real.sqrt (((e k (idxA (magPair i).1 b₀) : ℝ) + 1)
+              * ((e k (idxA (magPair i).1 b₀) : ℝ) + 2))
+            * Real.sqrt (((e k (idxA (magPair i).2 c₀) : ℝ) + 1)
+              * ((e k (idxA (magPair i).2 c₀) : ℝ) + 2)) : ℝ) : ℂ)
+        + ∑ a' ∈ (Finset.univ.erase a), inner ℂ
+            (hermiteMvLp (e (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))))
+            (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+              pgLp (mulOp ((magPoly fabc i a') ^ 2) (hermiteMv (e k))))
+        + ∑ i' ∈ (Finset.univ.erase i), ∑ a' : Fin 8, inner ℂ
+            (hermiteMvLp (e (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))))
+            (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+              pgLp (mulOp ((magPoly fabc i' a') ^ 2) (hermiteMv (e k)))) := by
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+  rw [← Finset.add_sum_erase (Finset.univ : Finset (Fin 8))
+    (fun a' => inner ℂ
+      (hermiteMvLp (e (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))))
+      (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+        pgLp (mulOp ((magPoly fabc i a') ^ 2) (hermiteMv (e k))))) (Finset.mem_univ a)]
+  rw [Equiv.apply_symm_apply, magPoly_sq_entry_eq_coeff_mul_weight fabc i a (magPair_ne i) b₀ c₀
+    (e k)]
+
+/-- **The three components' diagonal terms at the column `e k`.**  The sum of the three exact
+matrix elements is the sum of the three coefficients times their weights. -/
+theorem ymHermCol_three_diagonal (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) (b₀ c₀ : Fin 8) (k : ℕ) :
+    ∑ i : Fin 3, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + twoTwoAt (magPair i).1 (magPair i).2 b₀ c₀))))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k))))
+      = ∑ i : Fin 3, (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 *
+          ((Real.sqrt (((e k (idxA (magPair i).1 b₀) : ℝ) + 1)
+              * ((e k (idxA (magPair i).1 b₀) : ℝ) + 2))
+            * Real.sqrt (((e k (idxA (magPair i).2 c₀) : ℝ) + 1)
+              * ((e k (idxA (magPair i).2 c₀) : ℝ) + 2)) : ℝ) : ℂ) := by
+  rw [← magPoly_sq_entry_three fabc a b₀ c₀ (e k)]
+  exact Finset.sum_congr rfl fun i _ => by rw [Equiv.apply_symm_apply]
 
 end
 
