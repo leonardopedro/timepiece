@@ -170,10 +170,24 @@ run_meta do
   -- One row per declaration, name first, axioms after a tab.  A clean
   -- declaration gets an empty second field, so the file has one line per
   -- theorem regardless of its footprint and a diff is a line-for-line change.
-  let rows := pairs.map fun (n, ax) =>
-    let userName := ((privateToUserName? n).getD n).toString
-    s!"{userName}\t{",".intercalate (ax.map (·.toString))}"
-  let nDecl := pairs.length
+  --
+  -- Rendering is not injective: distinct internal names can print the same
+  -- user name — the equation lemmas of a `match` (`pow.match_1.eq_1`) are
+  -- generated per wrapper module, and a `_private` name renders as its public
+  -- one.  Collisions are merged, not dropped: the row keeps the position of
+  -- its first occurrence and the *union* of the closures, so deduplication
+  -- can never hide an axiom that one of the colliding names depends on.
+  let userOf (n : Name) : String := ((privateToUserName? n).getD n).toString
+  let merged : Std.HashMap String (List Name) := pairs.foldl
+    (fun m (n, ax) =>
+      let un := userOf n
+      m.insert un ((((m.get? un).getD []) ++ ax).eraseDups.mergeSort
+        (fun a b => a.toString < b.toString)))
+    {}
+  let names := (pairs.map fun (n, _) => userOf n).eraseDups
+  let rows := names.map fun un =>
+    s!"{un}\t{",".intercalate (((merged.get? un).getD []).map (·.toString))}"
+  let nDecl := names.length
   let nForeign := pairs.foldl (fun k (_, ax) => k + if ax.all allowedAxiom then 0 else 1) 0
   let body := String.intercalate "\n" rows ++ "\n"
   let target ← match ← IO.getEnv "AXIOM_LEDGER_OUT" with
