@@ -29257,7 +29257,6 @@ signatures are those of `packetKinetic_diagonal_re_nonneg`,
 `packetQuantumOpOfPackets_isPositiveSelfAdjointExtension_of_kinetic`, all still in
 `Work/Phi4Audit`.
 
-<<<<<<< HEAD
 ## State of the project — 2026-11-28: U-SIRK ceiling support clearance
 
 This entry adds the exact support-clearance half of the 2026-11-28 `softmodes.md` update; it
@@ -29347,7 +29346,7 @@ opposite vacuum `t = −2`), `higgs_radial_nonneg` and `higgs_radial_pos` (stric
 and `t = −2`).  This makes the shifted fluctuation sit strictly above the vacuum along the radial
 direction while remaining flat along Goldstone directions, at finite volume.  Axioms:
 `[propext, Classical.choice, Quot.sound]`.
-=======
+
 ## 2026-11-28b — the `d`-dimensional Hermite entries by Fubini, and the quartic coefficient of the
 magnetic square
 
@@ -29968,4 +29967,3 @@ per-monomial bound fails for the jet direction `idxD 0 0 1` at `d = 2`.  (Antisy
 module silent — no errors, no warnings, no line over 100 characters, no trailing whitespace.
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
->>>>>>> ef85aeb7a476c3c75e02d761dfe39025065d0a9d
