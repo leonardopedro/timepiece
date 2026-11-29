@@ -301,6 +301,8 @@ probe comes out of it.
 #check @BookProof.YangMillsAbelianGate.wCommBound_of_symm
 #check @BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero_of_band
 #check @BookProof.YangMillsAbelianGate.ymHermCol_zero_row_gate
+#check @BookProof.YangMillsAbelianGate.band_num_ymPoly_zero
+#check @BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero_explicit
 ```
 
 ## The symmetric case is the abelian case
@@ -333,7 +335,10 @@ the symmetric case follows (`wCommBound_of_symm`). The constant is not a black
 box: `wCommBound_ymHermCol_zero_of_band` gives it as `M·1024·C` in the band data,
 and with the sharpened entry bound the *row* gate of the abelian column improves
 from `49·M·C` to `M·C` (`ymHermCol_zero_row_gate`) — the column gate keeps the
-`49`, which is the reversed weight ratio.
+`49`, which is the reversed weight ratio. The band data itself can be reduced to
+numbers: replaying the band calculus with `Band` instead of the existential
+`IsBandR` gives `M = 7872`, `C = 144096` (`band_num_ymPoly_zero`), so the gate
+holds with `B = 1161547481088` (`wCommBound_ymHermCol_zero_explicit`).
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no

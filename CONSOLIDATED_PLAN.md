@@ -7,6 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29m):** "2026-11-29m — QYM: the abelian band constants are now numbers, and
+> what is left in the track" (end of file).  `band_num_ymPoly_zero` gives `Band (ymPoly 0) 2 7872
+> 144096 (gpow 2)` and `wCommBound_ymHermCol_zero_explicit` states the gate with
+> `B = 1161547481088`; the entry carries the per-combinator table and notes the numbers are bounds,
+> not optima.  It also records the three remaining QYM items: discharge the transported `hBg` in
+> `ChapterYangMillsCoreBasisGates` on the symmetric branch, decide the asymmetric branch (the gate
+> is refuted there, so downstream conditional theorems cannot be instantiated at the physical
+> Hamiltonian), and cite the numeral where a constant is wanted.
+>
 > **QYM entry (2026-11-29l):** "2026-11-29l — QYM: the gate constant made explicit, the row gate
 > sharpened, and the abelian chapter points here" (end of file).  `wCommBound_ymHermCol_zero_of_band`
 > states the gate with the bound `M·1024·C` as a term instead of an existence claim, and
@@ -30896,3 +30905,73 @@ cone: N`) because the old sentence read “1 tracked modules” for a single exc
 `CURRENT_WORK_ORDER.md` gains an **axiom audit** row: the completed cone (35,081 declarations,
 `1144/1144 expected gated-namespace modules (100.0%)`), the 17 reviewed parked route proofs and
 their list, and the three cone-widening waves it supersedes as a reading guide.
+
+## 2026-11-29m — QYM: the abelian band constants are now numbers, and what is left in the track
+
+§2026-11-29l stopped at "`M` and `C` stay the band data, because the combinators only combine
+existential constants".  This entry removes that boundary for the abelian Hamiltonian.
+
+**The numbers.**  `band_num_ymPoly_zero : Band (ymPoly 0) 2 7872 144096 (gpow 2)`, hence
+`gradedBand_of_band` gives the Hermite matrix the same `M = 7872`, `C = 144096`, and
+`wCommBound_ymHermCol_zero_explicit` states the gate with
+
+`B = 7872 · 144096 · 1024 = 1161547481088`
+
+as a numeral.  Nothing existential is left in that statement.
+
+**How.**  The leaves of the calculus already carry numerals: `band_crePoly`/`band_annPoly` are
+`Band _ 1 1 1 g1`, and `momPoly i = (I/2) • crePoly i + (-(I/2)) • annPoly i` has coefficient norm
+`1/2` (`band_num_momPoly`).  The chain is then replayed with `Band` instead of `IsBandR`:
+
+| operator | radius | order | `M` | `C` |
+| :--- | :---: | :---: | ---: | ---: |
+| `mulXPoly i` | 1 | 1 | 2 | 2 |
+| `momPoly i` | 1 | 1 | 2 | 1 |
+| `mulOp (magPoly 0 i a)` (the curl) | 1 | 1 | 18 | 18 |
+| `momOp²` | 2 | 2 | 4 | 8 (`2√2`) |
+| `mulOp (magPoly 0 m)²` | 2 | 2 | 324 | 12000 (`18·18·18·√2`) |
+| `Σ_{24} momOp²` | 2 | 2 | 96 | 192 |
+| `Σ_{24} mulOp²` | 2 | 2 | 7776 | 288000 |
+| sum of the two, then `½ •` | 2 | 2 | 7872 | 144096 |
+
+Two new general lemmas carry the sum steps: `band_sum_card` (a sum of `s.card` terms with uniform
+`M`, `C` is band with `s.card * M`, `s.card * C`) and `gradedBand_of_band` (the `Band`-level form of
+`gradedBand_of_isBandR`, which starts from an existential and so cannot hand the same constants on).
+`abs_levi_le_one` is what lets each Levi-Civita factor cost nothing.
+
+**These are bounds, not optima.**  `√2` is rounded up at both composition steps (`8` for `2√2`,
+`12000` for `5832√2`), and the `49` of `ymW_le_of_band` is not needed in the row gate any more
+(§2026-11-29l), so a sharper `C` is available for the cost of more bookkeeping.  The numbers are
+large because the route is the generic band calculus, not because the operator is large: `7872` is
+`24 · 18 · 18 · 2 / 2 + 24 · 2 · 2`, i.e. the cardinalities of the two coordinate sums times the
+per-factor count, with `M` deliberately chosen as a *single* constant valid for all columns.
+
+## What is left in the QYM track
+
+The commutator gate row is closed (§2026-11-29k, l, m): the gate is **false** for general `fabc`
+(`not_wCommBound_ymHermCol`) and **true** for symmetric `fabc` (`wCommBound_of_symm`, now with a
+numeral).  That leaves three things, in the order they unblock each other:
+
+1. **Discharge the transported gate on the symmetric branch.**  `ChapterYangMillsCoreBasisGates`
+   takes `WCommBound (ymW e) (ymHermCol e fabc) B` as a hypothesis (`hBg`) and transports it to
+   the `coreBasis` coordinates (`ymCoreCol`).  On the symmetric branch `hBg` is now a theorem, so
+   composing `wCommBound_of_symm` with `WCommBound.phase` (or the enumeration instances
+   `ym_hBg_*`) gives the `coreBasis` gate *unconditionally* for symmetric `fabc`.  This is the one
+   step that turns the closed gate into a closed hypothesis somewhere else; it should be a few
+   corollaries in that module, no new estimate.
+2. **Decide the asymmetric branch.**  The downstream consumers of the gate — the weighted Schur /
+   essential-self-adjointness chain of `ChapterFockWeightedSchurEsa` and the QYM
+   time-independent-flow chapter — were proved *conditionally* on `WCommBound`.  With the gate
+   refuted for asymmetric `fabc` those theorems are not false, but they cannot be instantiated at
+   the physical non-abelian Hamiltonian through this route.  The corpus needs a written decision:
+   either those statements are explicitly restricted to symmetric `fabc`, or a *different*
+   sufficient condition (not the weighted row sum) is proved for the asymmetric case.  This is a
+   scope decision, not a proof obligation, and it is the QYM analogue of the RH route's parked
+   question.
+3. **Propagate the number where a number is wanted.**  `B = 1161547481088` and the sharpened
+   `M · C` row gate are now available to any statement that wants an explicit constant (gap
+   estimates, certified enclosures).  No such statement exists yet; when one is written, it should
+   cite `wCommBound_ymHermCol_zero_explicit` rather than re-deriving a bound.
+
+Item 1 is the natural next packet; item 2 is a decision that should be recorded before more QYM
+proof work is queued.
