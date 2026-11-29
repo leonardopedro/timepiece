@@ -30082,6 +30082,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29x: U3 envelope scale monotonicity
+
+`uniformGapError_mono_s` proves the uniform energy-error envelope is monotone in the scale `s`.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29w: Temple correction monotonicity
 
 `temple_correction_mono_resid` and `temple_correction_antitone_c` show the Temple correction

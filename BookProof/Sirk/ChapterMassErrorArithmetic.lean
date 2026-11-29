@@ -370,4 +370,16 @@ theorem energy_interval_width {s κ muhat e : ℝ} (he : 0 < e)
       s * (1 / (muhat - e) - 1 / (muhat + e)) by ring]
   rw [resolvent_inv_interval_width he hehat]
 
+/-- The uniform envelope is monotone in the energy scale `s`. -/
+theorem uniformGapError_mono_s {s₁ s₂ e u0 : ℝ} (hs : s₁ ≤ s₂) (he : 0 ≤ e)
+    (hu0 : e < u0) :
+    uniformGapError s₁ e u0 ≤ uniformGapError s₂ e u0 := by
+  have hu0pos : 0 < u0 := lt_of_le_of_lt he hu0
+  have hden : 0 < u0 * (u0 - e) := mul_pos hu0pos (by linarith)
+  have hmul : s₁ * e ≤ s₂ * e := mul_le_mul_of_nonneg_right hs he
+  have hdiv : s₁ * e / (u0 * (u0 - e)) ≤ s₂ * e / (u0 * (u0 - e)) :=
+    div_le_div_of_nonneg_right hmul hden.le
+  dsimp [uniformGapError]
+  linarith
+
 end BookProof.ChapterMassErrorArithmetic
