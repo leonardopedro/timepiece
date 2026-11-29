@@ -29996,6 +29996,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29h: translated Dirichlet operator
+
+`derivative_translatePoly` and `dirichletPoly_translatePoly` restate the drift shift in
+`translatePoly` notation: differentiation commutes with translation, and the Dirichlet operator
+becomes the translated Dirichlet operator minus `v` times the translated derivative.  Polynomial
+calculus only.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29g: translation action on polynomials
 
 `ChapterYangMillsHermiteAnalytic.translatePoly v p = p.comp (X + C v)` formalizes the field

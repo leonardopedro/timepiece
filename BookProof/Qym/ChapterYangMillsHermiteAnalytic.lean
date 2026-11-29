@@ -218,4 +218,16 @@ theorem translatePoly_eval (v : ℝ) (p : Polynomial ℝ) (x : ℝ) :
     (translatePoly v p).eval x = p.eval (x + v) := by
   simp [translatePoly]
 
+/-- Polynomial differentiation commutes with translation of the argument. -/
+theorem derivative_translatePoly (v : ℝ) (p : Polynomial ℝ) :
+    Polynomial.derivative (translatePoly v p) = translatePoly v (Polynomial.derivative p) := by
+  simp [translatePoly, Polynomial.derivative_comp]
+
+/-- The conjugation identity in `translatePoly` notation: the drift becomes `X − v`. -/
+theorem dirichletPoly_translatePoly (v : ℝ) (p : Polynomial ℝ) :
+    dirichletPoly (translatePoly v p) =
+      translatePoly v (dirichletPoly p) -
+        Polynomial.C v * translatePoly v (Polynomial.derivative p) := by
+  simpa [translatePoly] using dirichletPoly_translate p v
+
 end BookProof.YangMillsHermiteAnalytic

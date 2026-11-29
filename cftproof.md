@@ -866,7 +866,7 @@ and its density is strictly positive at nonzero variance.  `integral_displaced` 
 change of variables `∫ f dγ_v = ∫ f(·+v) dγ_0`, and `displaced_reference_second_moment` gives
 `∫ φ² dγ_v = σ + v²`.  The operator half of the redefinition is now exact on polynomials:
 `ChapterYangMillsHermiteAnalytic.dirichletPoly_translate` (with `translatePoly` forming an additive
-one-parameter action) gives
+one-parameter action, with derivative commutation and the `translatePoly` form of the drift shift) gives
 `dirichletPoly(p(·+v)) = (dirichletPoly p)(·+v) − v·(p'(·+v))`, i.e. the drift `X` becomes
 `X − v` under translation — the algebraic counterpart of setting `φ = v + h`.  There is still no
 Weyl conjugation of the interacting Hamiltonian, no nested-Fock vacuum `Ω_v` and no
