@@ -29996,6 +29996,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29n: finite-mode kernel convolution
+
+`ChapterMehlerKernelSemigroup.mehlerProductKernel_integral_mul` proves the finite-mode
+convolution law: integrating product kernels at `ρ` and `σ` over the intermediate configuration
+gives the product kernel at `ρᵢσᵢ`, by the one-dimensional convolution law applied coordinatewise
+and Fubini over `Fin d`.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29m: ladder-polynomial adjoint involution
 
 `word_flip_flip`, `flipPoly_flip` and `gaussDot_ladderPolyApply_flip_flip` prove that reversing and

@@ -337,4 +337,20 @@ theorem tendsto_pathIntegral_linear {T : ℝ} (hT : 0 < T) (x y : ℝ) :
   rw [pathIntegral_eq (List.replicate N (1 - T / N)) hne hmem x y]
   rfl
 
+/-- Finite-mode convolution: integrating the product kernel at `ρ` followed by the product
+    kernel at `σ` over the intermediate configuration gives the product kernel at `ρᵢσᵢ`.
+    This is the one-dimensional convolution law applied coordinatewise with Fubini over `Fin d`. -/
+theorem mehlerProductKernel_integral_mul {d : ℕ} (ρ σ : Fin d → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (hσ : ∀ i, (σ i) ^ 2 < 1)
+    (x z : Fin d → ℝ) :
+    (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * mehlerProductKernel σ y z) =
+      mehlerProductKernel (fun i => ρ i * σ i) x z := by
+  unfold mehlerProductKernel
+  simp_rw [← Finset.prod_mul_distrib]
+  rw [MeasureTheory.integral_fintype_prod_volume_eq_prod
+    (fun i : Fin d => fun y : ℝ => mehlerKernel (ρ i) (x i) y * mehlerKernel (σ i) y (z i))]
+  congr 1
+  funext i
+  exact mehlerKernel_integral_mul (hρ i) (hσ i)
+
 end BookProof.MehlerKernelSemigroup
