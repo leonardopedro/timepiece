@@ -39,4 +39,15 @@ theorem heatSemigroup_tendsto {A : ℕ → E →L[ℂ] E} {A₀ : E →L[ℂ] E}
   apply (NormedSpace.exp_continuous.tendsto _).comp
   exact (continuous_const_smul (-τ : ℂ)).tendsto _ |>.comp hA
 
+omit [CompleteSpace E] in
+/-- The bounded heat semigroup at time zero is the identity. -/
+theorem heatSemigroup_zero (A : E →L[ℂ] E) : heatSemigroup 0 A = 1 := by
+  simp [heatSemigroup]
+
+/-- The bounded heat semigroup is continuous in the time parameter at a fixed generator. -/
+theorem heatSemigroup_continuous_time (A : E →L[ℂ] E) :
+    Continuous (fun τ : ℝ => heatSemigroup τ A) := by
+  dsimp [heatSemigroup]
+  fun_prop
+
 end BookProof.HeatSemigroupBoundedTransfer

@@ -906,8 +906,10 @@ the symmetric-average / tachyonic failure modes remain open.
 `BookProof/Sirk/ChapterHeatSemigroupBoundedTransfer.lean` proves the bounded-generator half of
 the missing Euclidean transfer: operator-norm convergence `A_n → A₀` implies convergence of the
 heat semigroups `exp(−τ A_n) → exp(−τ A₀)` at every fixed time, via continuity of
-`NormedSpace.exp` with the `NormedAlgebra ℚ` restriction instance for `E →L[ℂ] E`.  The
-unbounded strong-resolvent-to-heat theorem is still open; the bounded result does not replace it.
+`NormedSpace.exp` with the `NormedAlgebra ℚ` restriction instance for `E →L[ℂ] E`.  `heatSemigroup_zero` and
+`heatSemigroup_continuous_time` record the identity at time zero and continuity in the time
+parameter at a fixed generator.  The unbounded strong-resolvent-to-heat theorem is still open;
+the bounded result does not replace it.
 
 **Status (2026-11-26): H4 resolvent-to-heat bridge (bounded).**
 `BookProof/Sirk/ChapterResolventToHeatSemigroup.lean` connects H4's resolvent hypothesis to the

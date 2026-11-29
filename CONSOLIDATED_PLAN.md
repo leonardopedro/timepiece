@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29af: bounded semigroup time facts
+
+`heatSemigroup_zero` identifies the bounded heat semigroup at time zero with the identity, and
+`heatSemigroup_continuous_time` gives continuity in the time parameter at a fixed generator.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29ae: adjoint degree bound
 
 `flipPoly_degree` shows the `gaussDot` adjoint of a ladder polynomial has production degree
