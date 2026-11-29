@@ -109,6 +109,20 @@ theorem resolventEdge_strictMonoOn {γ : ℝ} (hγ : 0 < γ) :
 @[simp] theorem resolventEdge_zero (γ : ℝ) : resolventEdge γ 0 = 0 := by
   simp [resolventEdge_def]
 
+/-- The reflected edge of a nonnegative eigenvalue is nonnegative. -/
+theorem resolventEdge_nonneg {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
+    0 ≤ resolventEdge γ e := by
+  rw [resolventEdge_def]
+  exact div_nonneg he (mul_nonneg hγ.le (by linarith))
+
+/-- The reflected edge stays strictly below `γ⁻¹`. -/
+theorem resolventEdge_lt_inv_gamma {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
+    resolventEdge γ e < γ⁻¹ := by
+  rw [resolventEdge_def]
+  rw [div_lt_iff₀ (mul_pos hγ (by linarith : 0 < e + γ))]
+  field_simp [ne_of_gt hγ]
+  nlinarith
+
 /-- **Read the edge back.**  `λ = e/(γ(e+γ))` is inverted by
 `e = λ γ² / (1 − λ γ)`; the denominator is positive precisely because
 `λ < γ⁻¹`. -/

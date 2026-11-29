@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29aa: reflected-edge range arithmetic
+
+`resolventEdge_nonneg` and `resolventEdge_lt_inv_gamma` place the reflected edge of a
+nonnegative eigenvalue in `[0, γ⁻¹)`, the range needed for the Temple denominator.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29z: coherent overlap antitone in distance
 
 `ChapterCoherentOverlap.coherentOverlap_antitone_dist` proves the Gaussian overlap is

@@ -2735,6 +2735,8 @@ subspace the approximation is not an eigenpair and the seam gives nothing.
   is exactly what a bottom-edge (Temple) certificate needs.
 * `gap_transfer`: `γ² (λ'₁ − λ'₀) ≤ e₁ − e₀`, i.e. `g ≥ γ² g_X`, and `resolventEdge_inv`
   reads the edge back as `e = λ' γ²/(1 − λ' γ)`.
+* `resolventEdge_nonneg` and `resolventEdge_lt_inv_gamma`: a nonnegative edge reflects into
+  `[0, γ⁻¹)`, the range needed for the Temple denominator.
 
 Together: with `X_γ` bounded (`ChapterHashimotoShiftInvert.exists_isShiftInvert`, `‖R‖ ≤ 1/γ`),
 the SIRK error bound on `R`, and `sirk_ritz_resid_le` run on `A'`, Temple's inequality yields
