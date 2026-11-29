@@ -304,11 +304,12 @@ theorem strang_local_le (a b : F →L[ℂ] F) {T ε : ℝ} (hε0 : 0 ≤ ε) (h�
       Real.exp_le_exp.mpr (by linarith)
     have he2 : Real.exp (ε * c) ≤ Real.exp (T * c) := Real.exp_le_exp.mpr hle
     have h10 : (0 : ℝ) ≤ 10 * c ^ 2 := by positivity
-    calc 10 * c ^ 2 * (1 + ε * c) ^ 2 * Real.exp (2 * (ε * c)) * Real.exp (ε * c)
-        ≤ 10 * c ^ 2 * (1 + T * c) ^ 2 * Real.exp (2 * (T * c)) * Real.exp (T * c) := by
-            exact mul_le_mul (mul_le_mul (mul_le_mul (le_refl (10 * c ^ 2)) hp
-              (by positivity) h10) he1 (Real.exp_pos _).le (by positivity)) he2
-              (Real.exp_pos _).le (by positivity)
+    have hstep1 : 10 * c ^ 2 * (1 + ε * c) ^ 2 ≤ 10 * c ^ 2 * (1 + T * c) ^ 2 :=
+      mul_le_mul_of_nonneg_left hp h10
+    have hstep2 : 10 * c ^ 2 * (1 + ε * c) ^ 2 * Real.exp (2 * (ε * c))
+        ≤ 10 * c ^ 2 * (1 + T * c) ^ 2 * Real.exp (2 * (T * c)) :=
+      mul_le_mul hstep1 he1 (Real.exp_pos _).le (by positivity)
+    exact mul_le_mul hstep2 he2 (Real.exp_pos _).le (by positivity)
   have hcoef2 : 40 * c ^ 2 * (1 + 2 * (ε * c)) ^ 2 * Real.exp (4 * (ε * c))
       ≤ 40 * c ^ 2 * (1 + 2 * (T * c)) ^ 2 * Real.exp (4 * (T * c)) := by
     have hp : (1 + 2 * (ε * c)) ^ 2 ≤ (1 + 2 * (T * c)) ^ 2 :=
@@ -316,10 +317,9 @@ theorem strang_local_le (a b : F →L[ℂ] F) {T ε : ℝ} (hε0 : 0 ≤ ε) (h�
     have he : Real.exp (4 * (ε * c)) ≤ Real.exp (4 * (T * c)) :=
       Real.exp_le_exp.mpr (by linarith)
     have h40 : (0 : ℝ) ≤ 40 * c ^ 2 := by positivity
-    calc 40 * c ^ 2 * (1 + 2 * (ε * c)) ^ 2 * Real.exp (4 * (ε * c))
-        ≤ 40 * c ^ 2 * (1 + 2 * (T * c)) ^ 2 * Real.exp (4 * (T * c)) := by
-            exact mul_le_mul (mul_le_mul (le_refl (40 * c ^ 2)) hp (by positivity) h40)
-              he (Real.exp_pos _).le (by positivity)
+    have hstep : 40 * c ^ 2 * (1 + 2 * (ε * c)) ^ 2 ≤ 40 * c ^ 2 * (1 + 2 * (T * c)) ^ 2 :=
+      mul_le_mul_of_nonneg_left hp h40
+    exact mul_le_mul hstep he (Real.exp_pos _).le (by positivity)
   have hmid : 10 * (2 * (ε * c)) ^ 2 * (1 + 2 * (ε * c)) ^ 2 * Real.exp (2 * (2 * (ε * c)))
       = 40 * c ^ 2 * (1 + 2 * (ε * c)) ^ 2 * Real.exp (4 * (ε * c)) * ε ^ 2 := by
     rw [show 2 * (2 * (ε * c)) = 4 * (ε * c) by ring]
@@ -364,9 +364,9 @@ semigroup of `a + b`. -/
 theorem strang_product_tendsto (a b : F →L[ℂ] F) (ha : 0 ≤ a) (hb : 0 ≤ b)
     {T : ℝ} (hT : 0 ≤ T) (x : F) :
     Tendsto (fun n : ℕ =>
-        ((BookProof.DuhamelEstimate.expNegR a (T / (2 * (n : ℝ)))
+        ((BookProof.DuhamelEstimate.expNegR a (T / (n : ℝ) / 2)
           * BookProof.DuhamelEstimate.expNegR b (T / (n : ℝ))
-          * BookProof.DuhamelEstimate.expNegR a (T / (2 * (n : ℝ)))) ^ n) x)
+          * BookProof.DuhamelEstimate.expNegR a (T / (n : ℝ) / 2)) ^ n) x)
       atTop (𝓝 (BookProof.DuhamelEstimate.expNegR (a + b) T x)) := by
   have hSmul : ∀ s t : ℝ, 0 ≤ s → 0 ≤ t →
       BookProof.DuhamelEstimate.expNegR (a + b) (s + t)
@@ -409,11 +409,10 @@ theorem strang_product_tendsto (a b : F →L[ℂ] F) (ha : 0 ≤ a) (hb : 0 ≤ 
           - (BookProof.DuhamelEstimate.expNegR a (t / 2)
             * BookProof.DuhamelEstimate.expNegR b t
             * BookProof.DuhamelEstimate.expNegR a (t / 2)) y
-        = (BookProof.NonnegSemigroup.expNeg a (t / 2) * BookProof.NonnegSemigroup.expNeg b t
+        = -((BookProof.NonnegSemigroup.expNeg a (t / 2) * BookProof.NonnegSemigroup.expNeg b t
             * BookProof.NonnegSemigroup.expNeg a (t / 2)
-            - BookProof.NonnegSemigroup.expNeg (a + b) t) y := by
-      simp [BookProof.DuhamelEstimate.expNegR, ContinuousLinearMap.mul_apply]
-      abel
+            - BookProof.NonnegSemigroup.expNeg (a + b) t) y) := by
+      simp [BookProof.DuhamelEstimate.expNegR, ContinuousLinearMap.mul_apply, neg_sub]
     have hnorm : ‖BookProof.NonnegSemigroup.expNeg a (t / 2)
         * BookProof.NonnegSemigroup.expNeg b t
         * BookProof.NonnegSemigroup.expNeg a (t / 2)
