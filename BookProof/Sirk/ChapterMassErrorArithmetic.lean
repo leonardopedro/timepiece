@@ -382,4 +382,39 @@ theorem uniformGapError_mono_s {s₁ s₂ e u0 : ℝ} (hs : s₁ ≤ s₂) (he :
   dsimp [uniformGapError]
   linarith
 
+/-- The level error is monotone in the error bound `e` below the resolvent scale. -/
+theorem levelError_mono_e {s e₁ e₂ muhat : ℝ} (hs : 0 ≤ s) (he₁ : 0 ≤ e₁)
+    (hle : e₁ ≤ e₂) (he2 : e₂ < muhat) :
+    levelError s e₁ muhat ≤ levelError s e₂ muhat := by
+  dsimp [levelError]
+  have he₂ : 0 ≤ e₂ := le_trans he₁ hle
+  have hmu : 0 < muhat := lt_of_le_of_lt he₂ he2
+  have hlow₁ : 0 < muhat - e₁ := by linarith
+  have hlow₂ : 0 < muhat - e₂ := by linarith
+  have hden₁ : 0 < muhat * (muhat - e₁) := mul_pos hmu hlow₁
+  have hden₂ : 0 < muhat * (muhat - e₂) := mul_pos hmu hlow₂
+  have hnum₁ : s * e₁ ≤ s * e₂ := mul_le_mul_of_nonneg_left hle hs
+  have hden_le : muhat * (muhat - e₂) ≤ muhat * (muhat - e₁) := by
+    nlinarith
+  calc
+    s * e₁ / (muhat * (muhat - e₁)) ≤ s * e₂ / (muhat * (muhat - e₁)) :=
+      div_le_div_of_nonneg_right hnum₁ hden₁.le
+    _ ≤ s * e₂ / (muhat * (muhat - e₂)) :=
+      div_le_div_of_nonneg_left (mul_nonneg hs he₂) hden₂ hden_le
+
+/-- The level error is antitone in the resolvent scale `muhat`. -/
+theorem levelError_antitone_muhat {s e muhat₁ muhat₂ : ℝ} (hs : 0 ≤ s) (he : 0 ≤ e)
+    (hle : muhat₁ ≤ muhat₂) (he1 : e < muhat₁) :
+    levelError s e muhat₂ ≤ levelError s e muhat₁ := by
+  dsimp [levelError]
+  have hmu₁ : 0 < muhat₁ := lt_of_le_of_lt he he1
+  have hmu₂ : 0 < muhat₂ := lt_of_lt_of_le hmu₁ hle
+  have hlow₁ : 0 < muhat₁ - e := by linarith
+  have hlow₂ : 0 < muhat₂ - e := by linarith
+  have hden₁ : 0 < muhat₁ * (muhat₁ - e) := mul_pos hmu₁ hlow₁
+  have hden₂ : 0 < muhat₂ * (muhat₂ - e) := mul_pos hmu₂ hlow₂
+  have hden_le : muhat₁ * (muhat₁ - e) ≤ muhat₂ * (muhat₂ - e) := by
+    nlinarith
+  exact div_le_div_of_nonneg_left (mul_nonneg hs he) hden₁ hden_le
+
 end BookProof.ChapterMassErrorArithmetic

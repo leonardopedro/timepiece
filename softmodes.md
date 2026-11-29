@@ -241,8 +241,9 @@ $m$ or $M$ alone.
   rational budget monotonicity proved by `uSirkBudget_antitone_m` and `uSirkBudget_log_antitone_M`, with monotonicity in the tail and horizon defect recorded by
 `uSirkBudget_mono_tail` and `uSirkBudget_mono_Chor`, and the Temple correction `η²/c` is
 monotone in the residual and antitone in the margin (`temple_correction_mono_resid`,
-`temple_correction_antitone_c`), and the uniform envelope grows with the energy scale
-(`uniformGapError_mono_s`).
+`temple_correction_antitone_c`), the uniform envelope grows with the energy scale
+(`uniformGapError_mono_s`), and the level error grows with the bound `e` and falls with the
+resolvent scale (`levelError_mono_e`, `levelError_antitone_muhat`).
 * **`U-S2` (`U2` Crouzeix-free shift-transfer layer):** the rational full-space block
   decomposition `‖R - V Bhat Vᵀ‖ ≤ δ_B + 2 δ_QP + δ_QQ` and shift-transfer error are now
   **proved** via `uSirk_fullSpace_block_bound` (using `opBound_transpose`), `uSirk_error_bound`,
