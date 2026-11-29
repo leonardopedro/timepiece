@@ -31972,3 +31972,31 @@ gate thread ends at symmetric constants — and not a claim that the two routes 
 Checks: the two `#check`s of part 3 are in `Book/YangMillsQuantization.lean`; the module builds in
 the tree-wide `lake build BookProof`; both theorems are `sorry`-free with axioms
 `propext, Classical.choice, Quot.sound`.
+
+## 2026-11-29aj — axiom ledger: regenerated at `078a012` from a detached worktree
+
+The committed baseline was last written during the Stone landings (`9afd498`).  Three commits
+later, `144419c`–`078a012` added the ultrafinitist packet (`ChapterGegenbauerCCR`, 606 lines) and
+touched a handful of single chapters, none of them in that baseline.  Running the gate on the tree
+therefore reported 148 `[note] new declaration` lines — 120 of them `BookProof.Ultrafinitism.*`,
+the rest one to five declarations each in `YangMillsAbelianGate`, `MehlerTransitionDensity`,
+`PathMeasureMarginal`, `HeatSemigroupBoundedTransfer` and similar.  The baseline described an older
+commit; nothing was wrong with the tree.
+
+Regenerated exactly as `AGENTS.md` requires: a detached worktree at `078a012` with its own `.lake`.
+The first attempt under `/tmp` was OOM-killed — `/tmp` is a 16 G tmpfs here, so that worktree's
+9.6 G `.lake` was resident memory competing with the writer's book build.  The run that counts sits
+on disk-backed `$HOME/audit-stone`, took 1,800 s cold (cache fetch plus the full cone) and 54 s for
+each warm re-run.
+
+Result at `078a012`: `[pass] 35,475 declarations, all closures inside the allowed three axioms;
+cone covers 1149/1151 expected gated-namespace modules (99.8%), 17 parked route proofs excluded`.
+Re-running against the committed file reports zero new and zero removed declarations, so the
+baseline is the commit's own.
+
+One coverage warning is now on the pass line, and it is the writer's: `BookProof.Phi4.
+ChapterScalarExchangeChain` and `BookProof.Phi4.ChapterScalarExchangeNegativity` (committed in
+`685f6ce`, both `sorry`-free, both imported by `BookProof.lean`) are outside `axiom-audit`'s
+`CONE`.  They are not parked proofs, so they read as unmeasured rather than excluded.  The fix is
+to add the two imports to the cone and regenerate; it is left for the change that owns those
+chapters, not folded into a baseline refresh.
