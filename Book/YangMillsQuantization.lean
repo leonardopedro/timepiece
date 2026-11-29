@@ -194,19 +194,70 @@ half of a column entry by the three spatial components at each colour, and
 `ymHermCol_magHalf_diagonal` exhibits the diagonal term of a component as its
 summand inside that half.
 
-Neither the momentum half nor the other magnetic components interfere at that
-row. The momentum is a ladder operator per coordinate, so its square moves a
-single coordinate by at most two steps and cannot raise the two distinct
-coordinates of a quartic row (`ymHermCol_momentum_half_eq_zero`); and a
-component whose quartic pair is not the row's pair has a monomial with an
-exponent on a slot it never uses, so its coefficient there is zero
-(`magPoly_sq_entry_eq_zero_of_slot_free`) — the bookkeeping is the total
-exponent carried by one spatial slot (`slotDeg`). Hence the whole column entry
-is a closed form (`ymHermCol_entry_quartic`): one half of
-$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times the Hermite weight of the row.
-The weighted commutator the gate asks about — where this entry enters with
-the difference of the row and column weights — is settled below, and the
-answer is that it fails.
+A column entry is one half of a momentum sum plus one half of a magnetic sum
+(`ymHermCol_entry_decomposition`). At such a row the momentum sum vanishes, and
+the reason deserves separating from the magnetic computation because it uses no
+magnetic information at all. The electric part is $`\frac12\sum_m \pi_m^2`$ over the $`24`$ directions
+$`\mathrm{ymMomIdx}\,m = A(i,a)`$ — exactly the slots the field strength
+occupies, one per space and colour. On a core state a momentum polynomial at
+one slot is a two-term ladder operator: `momPoly_hpsi` writes
+$`\pi_i\,\psi_\alpha`$ as $`\sqrt{\alpha_i+1}\,\psi_{\alpha+e_i}`$ minus
+$`\sqrt{\alpha_i}\,\psi_{\alpha-e_i}`$, up to the fixed factor $`i/2`$. Its
+square therefore stays inside that single slot: it moves the exponent at $`i`$
+by $`-2`, $`0`$ or $`+2`$ and leaves every other coordinate untouched.
+`momPoly_sq_entry_eq_zero_of_two_support` states the consequence with no
+ladder algebra left in it. If a row $`m`$ raises two distinct coordinates
+$`j \ne k`$, and $`i`$ is any single direction, then the entry of
+$`\pi_i^2\psi_\alpha`$ against $`\psi_{\alpha+m}`$ is zero: the row must
+raise whichever of $`j, k`$ is not $`i`$, and $`\pi_i^2`$ cannot, so
+orthogonality of the product Hermite basis (`inner_hermiteMvLp`) finishes it.
+At the quartic row the two raised coordinates are $`A(p,b_0)`$ and
+$`A(q,c_0)`$ — distinct for $`p \ne q`$ (`idxA_ne_of_ne`) and each raised by
+exactly two (`twoTwoAt_eq_singles`) — so all $`24`$ terms vanish, and so does
+the sum (`ymHermCol_momentum_half_eq_zero`). What is left is one half of the
+magnetic half (`ymHermCol_entry_eq_half_magnetic`). Notice the scope of the
+argument: it is a statement about rows that raise two distinct coordinates, and
+it says nothing about the momentum half at a row that raises one coordinate —
+which is the shape a square of a single field component produces.
+
+The magnetic half is then cut down the same way, once. A component whose
+quartic pair is not the row's pair has a monomial with an exponent on a slot it
+never uses, so its coefficient at that row is zero
+(`magPoly_sq_entry_eq_zero_of_slot_free`, summed over the off-pair components
+in `ymHermCol_magHalf_offPair_eq_zero`); the bookkeeping is `slotDeg`, the
+total exponent a monomial carries on one spatial slot, with a single $`X`$
+putting $`1`$ on its own slot and the quartic row putting $`2`$ on each of its
+two. Only the matching component survives, and there it is the coefficient
+times the Hermite weight. Hence the whole column entry is a closed form
+(`ymHermCol_entry_quartic`): one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times the weight of the row.
+
+*The remaining magnetic gap.* After these two deletions one object is left,
+the magnetic half, and it is worth stating exactly how much of it this buys.
+Every column entry of `ymHermCol` evaluated anywhere in the corpus has the
+quartic row shape $`e^{-1}(e k + 2e_{A(p,b_0)} + 2e_{A(q,c_0)})`$ with
+$`p \ne q`$; at that shape the magnetic half is a closed form, while the
+rest of the square — the degree-two and degree-three monomials of the sum of a
+linear and a quadratic part, and the degree-four monomials other than the row's
+— is known only as far as its vanishing at that row. Two specific things are therefore still
+open, and neither is a bookkeeping detail:
+
+* *Rows of other shapes.* No row that raises one coordinate, or three, or
+  raises two by different amounts, has its magnetic half evaluated in closed
+  form, and the quartic coefficient carries no information about them. The
+  gate is a statement about _every_ column, so this is exactly where a
+  single-entry computation stops short of a description of the operator.
+* *Symmetric structure constants.* The surviving coefficient is
+  $`(f_{ab_0c_0} - f_{ac_0b_0})^2`$, which is $`0`$ when the constants are
+  symmetric in their last two colour slots — the abelian case included. There
+  the quartic entry is zero, the probe column of the refutation below has
+  nothing to say, and the gate is not decided by this mechanism at all.
+
+The weighted commutator the gate asks about — where this entry enters with the
+difference of the row and column weights — is settled below for structure
+constants that are _not_ symmetric in their last two colour slots: for those it
+fails, and the failure is driven by the very entry just computed. For symmetric
+constants it stays open, which is the magnetic gap in its honest form.
 
 On a component's *own* quartic row the same computation reads as a diagonal
 entry. Take $`(p,q)` to be the component's own pair, the one `magPair` names;
