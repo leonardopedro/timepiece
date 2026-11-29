@@ -609,6 +609,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsQuarticEntry
       BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
+      BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
       # The OS-reconstruction sector (78 tracked top-level modules): the Osterwalder-Schrader
