@@ -351,4 +351,23 @@ theorem gapError_pos {s e mu0hat mu1hat : ℝ} (hs : 0 < s) (he : 0 < e)
   exact add_pos_of_pos_of_nonneg (levelError_pos hs he hmu0 he0)
     (levelError_nonneg hs.le he.le hmu1 he1)
 
+/-- Width of the resolvent inverse interval: `2e/(muhat² − e²)`. -/
+theorem resolvent_inv_interval_width {muhat e : ℝ} (he : 0 < e) (hehat : e < muhat) :
+    1 / (muhat - e) - 1 / (muhat + e) = 2 * e / (muhat ^ 2 - e ^ 2) := by
+  have hlow : muhat - e ≠ 0 := by linarith
+  have hhigh : muhat + e ≠ 0 := by linarith
+  have hden : muhat ^ 2 - e ^ 2 ≠ 0 := by
+    nlinarith [sq_pos_of_ne_zero hlow, sq_pos_of_ne_zero hhigh]
+  field_simp [hlow, hhigh, hden]
+  ring
+
+/-- The shift `κ` cancels in the energy window width, giving `s·2e/(muhat² − e²)`. -/
+theorem energy_interval_width {s κ muhat e : ℝ} (he : 0 < e)
+    (hehat : e < muhat) :
+    s * (1 / (muhat - e) - κ) - s * (1 / (muhat + e) - κ) =
+      s * (2 * e / (muhat ^ 2 - e ^ 2)) := by
+  rw [show s * (1 / (muhat - e) - κ) - s * (1 / (muhat + e) - κ) =
+      s * (1 / (muhat - e) - 1 / (muhat + e)) by ring]
+  rw [resolvent_inv_interval_width he hehat]
+
 end BookProof.ChapterMassErrorArithmetic
