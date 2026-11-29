@@ -415,21 +415,23 @@ theorem ymHermCol_zero_row_col_gates (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
 `isBandR2_ymPoly_zero` produces the band data existentially.  The leaves of the calculus already
 carry numerals — `band_crePoly`/`band_annPoly` are `Band _ 1 1 1 g1`, and `momPoly i` is
 `(I/2) • crePoly i + (-(I/2)) • annPoly i` with coefficient norm `1/2` — so the combination chain
-can be replayed with numbers attached.  The result is `M = 7872`, `C = 99072` for the abelian
-Hamiltonian, hence `B = 798612258816` for the gate.
+can be replayed with numbers attached.  The result is `M = 7872`, `C = 99012` for the abelian
+Hamiltonian, hence `B = 798128603136` for the gate.
 
 The arithmetic, one line per combinator (`M` and `C`):
 
 * `mulXPoly` `(2, 2)`; `momPoly` `(2, 1)` — both radius `1`, order `1`;
-* `momOp² ` `(4, 8)`, i.e. `2·2·1·1·√2 = 2√2 ≤ 8`, and the magnetic
+* `momOp² ` `(4, 3)`, i.e. `2·2·1·1·√2 = 2√2 ≤ 3`, and the magnetic
   `mulOp²` `(18·18 = 324, 18·18·18·√2 = 5832√2 ≤ 8248)`, both radius `2`, order `2`;
-* the sums over the `24` field coordinates `(96, 192)` and `(7776, 197952)`;
-* adding, then the outer `1/2`: `M = 7872`, `C = 198144/2 = 99072`.
+* the sums over the `24` field coordinates `(96, 72)` and `(7776, 197952)`;
+* adding, then the outer `1/2`: `M = 7872`, `C = 198024/2 = 99012`.
 
-These numbers are bounds, not optima: the two `√2` factors are rounded up, and the two are the
-only places where slack remains (`2√2` is kept at `8` for a round numeral, and `5832√2 = 8247.69…`
-is kept at `8248`) — a sharper `C` would have to come from a sharper composition bound than
-`Band.compGen`'s `M₁·C₁·C₂·√((r₁+1)^m₂)`, not from these roundings. -/
+These numbers are bounds, not optima: both `√2` factors are rounded up (`2√2 = 2.828… ≤ 3` and
+`5832√2 = 8247.69… ≤ 8248`), and the `2√2` rounding is exact enough that the previous round
+numeral `8` is gone — the momentum half now contributes `72` instead of `192`, which is what
+brings `C` from `99072` to `99012`.  The remaining slack is the `5832√2` rounding alone; a
+further drop would have to come from a sharper composition bound than `Band.compGen`'s
+`M₁·C₁·C₂·√((r₁+1)^m₂)`. -/
 
 /-- The zero operator is band with constants `0` and `0`, for every radius and order. -/
 theorem band_zero_op (r m : ℕ) :
@@ -517,14 +519,16 @@ theorem band_num_magMulOp_zero (i : Fin 3) (a : Fin 8) :
         (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ)))
       (fun k _ => band_num_mag_term i j k a))
 
-/-- The squared momentum: band of radius `2`, order `2`, with `M = 4` and `C = 2√2 ≤ 8`. -/
+/-- The squared momentum: band of radius `2`, order `2`, with `M = 4` and `C = 2√2 ≤ 3`.
+The bound is `3` rather than `8` because `2√2 = 2.828…`, and the composition only needs
+`√2 ≤ 3/2`. -/
 theorem band_num_momOp_sq (m : Fin 24) :
     Band (YangMillsHermite.momOp (ymMomIdx m) ∘ₗ YangMillsHermite.momOp (ymMomIdx m))
-      2 4 8 (gpow 2) := by
+      2 4 3 (gpow 2) := by
   rw [← momPoly_eq_ymMomOp]
   refine Band.mono (gpow_nonneg 2) (by norm_num) ?_ (Band.compGen (by norm_num) (by norm_num)
     (band_num_momPoly _) (band_num_momPoly _))
-  have h2 : Real.sqrt 2 ≤ 2 := by
+  have h2 : Real.sqrt 2 ≤ 3 / 2 := by
     nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
   have hsq : Real.sqrt (((1 : ℕ) : ℝ) + 1) ^ 1 = Real.sqrt 2 := by norm_num
   rw [hsq]
@@ -548,9 +552,9 @@ theorem band_num_magOp_sq (m : Fin 24) :
   nlinarith [h2]
 
 /-- **The abelian Hamiltonian is band of radius `2`, order `2`, with `M = 7872` and
-`C = 99072`** — the existential data of `isBandR2_ymPoly_zero`, with numbers. -/
+`C = 99012`** — the existential data of `isBandR2_ymPoly_zero`, with numbers. -/
 theorem band_num_ymPoly_zero :
-    Band (ymPoly (fun _ _ _ => 0)) 2 7872 99072 (gpow 2) := by
+    Band (ymPoly (fun _ _ _ => 0)) 2 7872 99012 (gpow 2) := by
   have hhalf : ‖((1 / 2 : ℝ) : ℂ)‖ = 1 / 2 := by
     rw [Complex.norm_real]
     norm_num
@@ -558,10 +562,10 @@ theorem band_num_ymPoly_zero :
       YangMillsHermite.momOp (ymMomIdx m) ∘ₗ YangMillsHermite.momOp (ymMomIdx m))
       + ∑ m : Fin 24, (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))) ∘ₗ
         (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))))
-      2 7872 198144 (gpow 2) := by
+      2 7872 198024 (gpow 2) := by
     refine Band.mono (gpow_nonneg 2) (by norm_num) (by norm_num)
       (Band.add
-        (band_sum_card (M := 4) (C := 8) Finset.univ
+        (band_sum_card (M := 4) (C := 3) Finset.univ
           (fun m => YangMillsHermite.momOp (ymMomIdx m) ∘ₗ
             YangMillsHermite.momOp (ymMomIdx m)) (fun m _ => band_num_momOp_sq m))
         (band_sum_card (M := 324) (C := 8248) Finset.univ
@@ -601,10 +605,10 @@ theorem gradedBand_of_band {d r m : ℕ} (e : ℕ ≃ (Fin d →₀ ℕ)) {M : �
     rw [hermCol_eq_coef e (hFrep (e k)) j]
     exact hFcoef (e k) (e j)
 
-/-- **The abelian gate with no existential left**: `B = 7872 · 99072 · 1024`. -/
+/-- **The abelian gate with no existential left**: `B = 7872 · 99012 · 1024`. -/
 theorem wCommBound_ymHermCol_zero_explicit (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
-    WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) (798612258816 : ℝ) := by
-  obtain ⟨hcard, hband, hent⟩ := gradedBand_of_band e (M := 7872) (C := 99072)
+    WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) (798128603136 : ℝ) := by
+  obtain ⟨hcard, hband, hent⟩ := gradedBand_of_band e (M := 7872) (C := 99012)
     band_num_ymPoly_zero
   have hcard' : ∀ k, (ymHermCol e (fun _ _ _ => 0) k).support.card ≤ 7872 := by
     intro k
@@ -616,7 +620,7 @@ theorem wCommBound_ymHermCol_zero_explicit (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
     rw [ymHermCol_eq] at hj
     exact hband k j hj
   have hent' : ∀ k j, ‖ymHermCol e (fun _ _ _ => 0) k j‖
-      ≤ (99072 : ℝ) * (((e k).degree : ℝ) + 1) := by
+      ≤ (99012 : ℝ) * (((e k).degree : ℝ) + 1) := by
     intro k j
     have h := hent k j
     rw [ymHermCol_eq]
@@ -624,9 +628,9 @@ theorem wCommBound_ymHermCol_zero_explicit (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
       Real.sq_sqrt (by positivity)
     rw [hsq] at h
     exact h
-  have hgate := wCommBound_ymHermCol_zero_of_band (e := e) (M := 7872) (C := 99072)
+  have hgate := wCommBound_ymHermCol_zero_of_band (e := e) (M := 7872) (C := 99012)
     (by norm_num) hcard' hband' hent'
-  have hval : (798612258816 : ℝ) = 7872 * 99072 * 1024 := by norm_num
+  have hval : (798128603136 : ℝ) = 7872 * 99012 * 1024 := by norm_num
   rw [hval]
   exact hgate
 
@@ -656,7 +660,7 @@ theorem ymCoreCol_eq_zero_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ))
 `wCommBound_ymHermCol_zero_explicit`.  Only phases differ, so the constant is the same. -/
 theorem wCommBound_ymCoreCol_zero (e : ℕ ≃ (Fin 99 →₀ ℕ))
     (hdeg : BookProof.HermiteBridgePhases.DegreeCompatible e) :
-    WCommBound (ymW e) (ymCoreCol e (fun _ _ _ => 0)) 798612258816 :=
+    WCommBound (ymW e) (ymCoreCol e (fun _ _ _ => 0)) 798128603136 :=
   WCommBound.phase (fun _ => by simp)
     (ymCoreCol_eq_phase e (fun _ _ _ => 0) (bridgePhases_one e hdeg))
     (wCommBound_ymHermCol_zero_explicit e)
@@ -665,7 +669,7 @@ theorem wCommBound_ymCoreCol_zero (e : ℕ ≃ (Fin 99 →₀ ℕ))
 theorem wCommBound_ymCoreCol_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ))
     (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hdeg : BookProof.HermiteBridgePhases.DegreeCompatible e)
     (hsym : ∀ a b c, fabc a b c = fabc a c b) :
-    WCommBound (ymW e) (ymCoreCol e fabc) 798612258816 := by
+    WCommBound (ymW e) (ymCoreCol e fabc) 798128603136 := by
   rw [ymCoreCol_eq_zero_of_symm e fabc hsym]
   exact wCommBound_ymCoreCol_zero e hdeg
 

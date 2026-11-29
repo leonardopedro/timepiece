@@ -306,10 +306,10 @@ probe comes out of it.
 ```
 
 Those two numerals are the abelian Hamiltonian's band data `M = 7872`,
-`C = 99072` and the gate constant `B = 7872·99072·1024`. They are *bounds*: the
-only slack left is the deliberate rounding of the two `√2` factors, and a
-sharper `C` would need a sharper composition bound than
-`M₁·C₁·C₂·√((r₁+1)^{m₂})`, not a sharper rounding.
+`C = 99012` and the gate constant `B = 7872·99012·1024`. They are *bounds*: the
+only slack left is the rounding of `5832√2` to `8248`, and a sharper `C` would
+need a sharper composition bound than `M₁·C₁·C₂·√((r₁+1)^{m₂})`, not a sharper
+rounding.
 
 ## The symmetric case is the abelian case
 
@@ -343,12 +343,13 @@ and with the sharpened entry bound the *row* gate of the abelian column improves
 from `49·M·C` to `M·C` (`ymHermCol_zero_row_gate`) — the column gate keeps the
 `49`, which is the reversed weight ratio. The band data itself can be reduced to
 numbers: replaying the band calculus with `Band` instead of the existential
-`IsBandR` gives `M = 7872`, `C = 99072` (`band_num_ymPoly_zero`), so the gate
-holds with `B = 798612258816` (`wCommBound_ymHermCol_zero_explicit`). The chain
+`IsBandR` gives `M = 7872`, `C = 99012` (`band_num_ymPoly_zero`), so the gate
+holds with `B = 798128603136` (`wCommBound_ymHermCol_zero_explicit`). The chain
 is replayed one combinator at a time, and each step's slack is visible: the
-momentum square costs `2√2` but is kept at `8`, and the magnetic square costs
-`5832√2 = 8247.69…` but is kept at `8248`, so `C = (24·8 + 24·8248)/2 = 99072`.
-These are bounds, not optima.
+momentum square costs `2√2` and is kept at `3`, and the magnetic square costs
+`5832√2 = 8247.69…` and is kept at `8248`, so
+`C = (24·3 + 24·8248)/2 = 99012`. These are bounds, not optima; tightening the
+momentum rounding from its earlier `8` is what moved `C` below the old `99072`.
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no
