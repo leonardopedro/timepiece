@@ -629,6 +629,9 @@ import BookProof.OSReconstruction.ChapterTrotterProduct
 -- H2/H3: the strong (Chernoff) product formula for contraction semigroups, and the
 -- Strang-weighted N-slice reflection-positivity lift.
 import BookProof.OSReconstruction.ChapterTrotterStrong
+-- H2 of `cftproof.md`: the symmetric Strang step `e^{-εa/2} e^{-εb} e^{-εa/2}`, its
+-- `O(ε²)` operator error, and the Chernoff instantiation of the sliced product.
+import BookProof.OSReconstruction.ChapterStrangOperator
 import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.YangMillsBridge
 import BookProof.OSReconstruction.FockIntertwining

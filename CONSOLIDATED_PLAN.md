@@ -30297,3 +30297,44 @@ cannot occur), *both* routes recorded in 29g are withdrawn, and the symmetric-`f
 has no proposed attack.  The next concrete step is the degree-three coefficient — the only degree at
 which a symmetric structure constant survives in the magnetic half — and, on the evidence of items 1
 and 2, it is also the only place a row sum could be bounded from.
+
+## 2026-11-29j — axiom audit: the Sirk, OS-reconstruction, Attention, Textbook, MCMC and QG sectors enter the cone
+
+The gate measured part of every track: `scripts/axiom-audit`'s cone reached two Sirk modules,
+77 of 78 OS-reconstruction chapters, no Attention or Textbook chapter, 9 of 36 MCMC modules, and
+none of the quantum-gravity-adjacent sectors. A chapter outside the cone is not clean, it is
+unmeasured, and the ledger's pass line could say so only as a percentage. This entry records the
+widening and the two policy rules the refresh had to apply.
+
+**Sectors gated.** `BookProof/Sirk` 46 of 46, the mass-gap solver track.
+`BookProof/OSReconstruction` 78 of 78, including the repaired `ChapterStrangOperator`, which
+`BookProof.lean` now imports — it had been an orphan since it landed. `BookProof/Attention` 51 of
+51, the transformer/softmax chapters
+behind the BayesianTransformer and pCNL rows, and `BookProof/Textbook` 51 of 51. `BookProof/MCMC` 36
+of 36 (9 were already in) plus the QG-adjacent `Realification` 22, `InducedSystems` 20 and
+`ReflectionPositivity` 18. That is 186 modules, every one of them already compiled, so each gate
+is an import in `axiom_ledger.lean` with the matching `CONE` entry — not a new proof obligation.
+The two lists stay in step because `lake build` of the cone hands `lake env lean` the oleans it
+reads.
+
+**Ledger and coverage.** 27,749 rows, none with a closure outside `{propext, Classical.choice,
+Quot.sound}`. Cone coverage is 799 of 1160 gated-namespace modules (68.9%), from 593 of 1159 (51.2%)
+before the wave. What remains outside is `Toolbox` (20), `RoadmapAudit` (11), `HarmonicAnalysis`
+(10), `GravityAlgebra` (9), `Ultrafinitism` (7) and the tails of the smaller sectors — with the
+`Toolbox` remainder in flight on the Stone chain, which is why this entry does not claim that
+sector.
+
+**Policy, and why the refresh is not a straight rerun.** The ledger is a baseline for committed
+`HEAD`, so the working tree is not automatically the right input. (a) Sixteen rows come from an
+uncommitted `ChapterScalarPacketFamily` edit that adds a `packetExchangeFam` family; they are held
+back, so no declaration without a committed source enters the baseline. (b) The converse case: six
+rows for `packetExchangeOp` and its inner-product theorems, committed in `ChapterScalarPacketForm`,
+were missing from the old baseline and are now present. Both facts are recorded because a
+hand-filtered ledger is otherwise indistinguishable from a stale one.
+
+**Verification.** `lake build` of the Attention/Textbook set (8140 jobs) and of the MCMC/QG
+set (8175 jobs), both replayed; `axiom_ledger.lean` reports `0 with axioms outside the allowed
+three`; the per-sector tally reports `0 of 46`, `0 of 78`, `0 of 51` (twice), `0 of 36` and
+`0 of 22/20/18` outside for the gated sectors. Coverage recomputed independently from the
+committed `CONE` and the import graph agrees at 799/1160. Lines ≤ 100, no trailing whitespace.
+The book is not rebuilt here.

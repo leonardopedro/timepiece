@@ -226,6 +226,99 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Textbook.ChapterH7
       BookProof.Textbook.ChapterH8
       BookProof.Textbook.ChapterH9
+      # The `BookProof.MCMC` sector (all 36 tracked modules; 9 were already in the
+      # cone). This is the pCNL/Bayesian sampler track: its convergence, gap
+      # and Doeblin results are the work-order rows, so they are measured here.
+      BookProof.MCMC.CoeffMap
+      BookProof.MCMC.ConvergenceTheorem
+      BookProof.MCMC.FockLangevinOperator
+      BookProof.MCMC.GaussianARBenchmark
+      BookProof.MCMC.GaussianARIterated
+      BookProof.MCMC.GaussianKernelBridge
+      BookProof.MCMC.GaussianPCNCompleteness
+      BookProof.MCMC.GaussianPCNGap
+      BookProof.MCMC.GaussianPCNL2
+      BookProof.MCMC.GaussianPCNSpectrum
+      BookProof.MCMC.GaussianReversibility
+      BookProof.MCMC.GaussianStein
+      BookProof.MCMC.GaussianSteinLemma
+      BookProof.MCMC.GegenbauerEigenvalue
+      BookProof.MCMC.GeometricErgodicity
+      BookProof.MCMC.GroundStateConjugation
+      BookProof.MCMC.KernelContract
+      BookProof.MCMC.LpDescent
+      BookProof.MCMC.LpKernelOperator
+      BookProof.MCMC.LpMarkovOperator
+      BookProof.MCMC.MarkovOperatorCondExp
+      BookProof.MCMC.MehlerEigenfunction
+      BookProof.MCMC.MehlerEigenvalueAffine
+      BookProof.MCMC.MehlerEigenvalueReal
+      BookProof.MCMC.PCNGaussianFloor
+      BookProof.MCMC.PositivityCone
+      BookProof.MCMC.UnadjustedPCNGap
+      # The quantum-gravity-adjacent sectors below (22, 20 and 18 tracked
+      # modules) are the harmonic-analysis, induced-system and reflection-
+      # positivity inputs the QG and OS rows cite; none were in the cone.
+      BookProof.Realification.ChapterA
+      BookProof.Realification.ChapterA1
+      BookProof.Realification.ChapterA1b
+      BookProof.Realification.ChapterA1c
+      BookProof.Realification.ChapterA1d
+      BookProof.Realification.ChapterA1e
+      BookProof.Realification.ChapterA1f
+      BookProof.Realification.ChapterA1g
+      BookProof.Realification.ChapterA1h
+      BookProof.Realification.ChapterA1Prop5
+      BookProof.Realification.ChapterA2
+      BookProof.Realification.ChapterA2b
+      BookProof.Realification.ChapterA2c
+      BookProof.Realification.ChapterA2d
+      BookProof.Realification.ChapterA2e
+      BookProof.Realification.ChapterSchurFiniteDim
+      BookProof.Realification.ChapterSchurFiniteDimensional
+      BookProof.Realification.ChapterSchurFullFiniteDim
+      BookProof.Realification.ChapterSchurIrreducible
+      BookProof.Realification.ChapterSchurRepresentation
+      BookProof.Realification.ChapterSchurTrichotomy
+      BookProof.Realification.Complexification
+      BookProof.InducedSystems.ChapterHilbertSumIntertwine
+      BookProof.InducedSystems.ChapterL2FibreSum
+      BookProof.InducedSystems.ChapterMackeyCocycle
+      BookProof.InducedSystems.ChapterMackeyConverse
+      BookProof.InducedSystems.ChapterMackeyGeneralBase
+      BookProof.InducedSystems.ChapterMackeyImprimitivity
+      BookProof.InducedSystems.ChapterMackeyInducedSystem
+      BookProof.InducedSystems.ChapterMackeyQuasiInvariant
+      BookProof.InducedSystems.ChapterMackeyQuasiInvariantSigma
+      BookProof.InducedSystems.ChapterMackeyTranslation
+      BookProof.InducedSystems.ChapterOrthogonalSums
+      BookProof.InducedSystems.ChapterPvmCyclicDecomposition
+      BookProof.InducedSystems.ChapterPvmCyclicUnitary
+      BookProof.InducedSystems.ChapterPvmFibreInducedSystem
+      BookProof.InducedSystems.ChapterPvmInducedSystem
+      BookProof.InducedSystems.ChapterPvmMeasure
+      BookProof.InducedSystems.ChapterPvmScalarMeasure
+      BookProof.InducedSystems.ChapterWignerSymmetry
+      BookProof.InducedSystems.ChapterWignerSymmetryInfinite
+      BookProof.InducedSystems.ChapterWignerSymmetryUniqueness
+      BookProof.ReflectionPositivity.BlockCommute
+      BookProof.ReflectionPositivity.ChainPartition
+      BookProof.ReflectionPositivity.ChapterMehlerKernelSemigroup
+      BookProof.ReflectionPositivity.ChapterMehlerSliceReflectionPositivity
+      BookProof.ReflectionPositivity.ChapterMehlerTransitionDensity
+      BookProof.ReflectionPositivity.FeynmanKac
+      BookProof.ReflectionPositivity.GFFNormalization
+      BookProof.ReflectionPositivity.HaarReference
+      BookProof.ReflectionPositivity.HalfSpaceAlgebra
+      BookProof.ReflectionPositivity.HalfSpaceSplit
+      BookProof.ReflectionPositivity.Involution
+      BookProof.ReflectionPositivity.LatticeFreeField
+      BookProof.ReflectionPositivity.Proof
+      BookProof.ReflectionPositivity.QuadraticWick
+      BookProof.ReflectionPositivity.WilsonLattice
+      BookProof.ReflectionPositivity.WilsonLinkLattice
+      BookProof.ReflectionPositivity.WilsonPartition
+      BookProof.ReflectionPositivity.WilsonPastClass
       # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
       # The Ns, Qg and Sm sectors (76, 54 and 74 tracked top-level modules), for
       # the same reason as the Phi4 chain: they are work-order tracks, not extras.
