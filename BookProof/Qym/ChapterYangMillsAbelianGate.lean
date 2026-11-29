@@ -242,4 +242,171 @@ theorem wCommBound_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ)) (fabc : Fin 8 → F
   rw [ymHermCol_eq_ymHermCol_zero_of_symm e fabc hsym]
   exact hB
 
+/-- **The gate with an explicit constant.**  No existential remains: the bound is
+`M · 1024 · C`, read off the three pieces of band data — the row cardinality `M`, the band radius
+`2`, and the coefficient bound `C` of the abelian Hamiltonian's order-`2` band representation. -/
+theorem wCommBound_ymHermCol_zero_of_band {M : ℕ} {C : ℝ} (hC : 0 ≤ C)
+    (hcard : ∀ k, (ymHermCol e (fun _ _ _ => 0) k).support.card ≤ M)
+    (hband : ∀ k, ∀ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+      (((e j).degree : ℤ) - ((e k).degree : ℤ)).natAbs ≤ 2)
+    (hent : ∀ k j, ‖ymHermCol e (fun _ _ _ => 0) k j‖ ≤ C * (((e k).degree : ℝ) + 1)) :
+    WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) ((M : ℝ) * C * 1024) := by
+  intro k
+  have hdeg : 0 < ((e k).degree : ℝ) + 1 := by positivity
+  have hrow : ∀ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+      ‖ymHermCol e (fun _ _ _ => 0) k j‖ *
+          |ymW e j ^ 2 - ymW e k ^ 2| / (ymW e k * ymW e j)
+        ≤ C * 1024 := by
+    intro j hj
+    have h1 := hent k j
+    have h2 := ymW_factor_le (e := e) (hband k j hj)
+    have hden : 0 < ymW e k * ymW e j := by
+      have hk := ymW_one_le e k
+      have hj' := ymW_one_le e j
+      nlinarith
+    have hfac : 0 ≤ |ymW e j ^ 2 - ymW e k ^ 2| / (ymW e k * ymW e j) :=
+      div_nonneg (abs_nonneg _) (le_of_lt hden)
+    have hCa : 0 ≤ C * (((e k).degree : ℝ) + 1) := mul_nonneg hC (by linarith)
+    have h4 : ‖ymHermCol e (fun _ _ _ => 0) k j‖ *
+          (|ymW e j ^ 2 - ymW e k ^ 2| / (ymW e k * ymW e j))
+        ≤ (C * (((e k).degree : ℝ) + 1)) * (1024 / (((e k).degree : ℝ) + 1)) :=
+      mul_le_mul h1 h2 hfac hCa
+    have h5 : (C * (((e k).degree : ℝ) + 1)) * (1024 / (((e k).degree : ℝ) + 1))
+        = C * 1024 := by
+      field_simp
+    rw [h5] at h4
+    rw [mul_div_assoc]
+    exact h4
+  calc ∑ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+        ‖ymHermCol e (fun _ _ _ => 0) k j‖ *
+          |ymW e j ^ 2 - ymW e k ^ 2| / (ymW e k * ymW e j)
+      ≤ ∑ _j ∈ (ymHermCol e (fun _ _ _ => 0) k).support, C * 1024 :=
+        Finset.sum_le_sum hrow
+    _ = ((ymHermCol e (fun _ _ _ => 0) k).support.card : ℝ) * (C * 1024) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (M : ℝ) * (C * 1024) := by
+        have hcard' : ((ymHermCol e (fun _ _ _ => 0) k).support.card : ℝ) ≤ (M : ℝ) := by
+          exact_mod_cast hcard k
+        exact mul_le_mul_of_nonneg_right hcard' (by positivity)
+    _ = (M : ℝ) * C * 1024 := by ring
+
+/-- **The abelian gate with a non-negative constant**, so the gate's `B` in
+`wCommBound_ymHermCol_zero` can be taken non-negative (as `wcomm_nonneg` would allow for a
+non-negative weight anyway). -/
+theorem wCommBound_ymHermCol_zero_nonneg (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    ∃ B : ℝ, 0 ≤ B ∧ WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) B := by
+  obtain ⟨M, C, hC, hcard, hband, hent⟩ := ymHermCol_zero_graded e
+  refine ⟨(M : ℝ) * C * 1024, by positivity, ?_⟩
+  exact wCommBound_ymHermCol_zero_of_band hC hcard hband hent
+
+/-- **The row gate of the abelian column, sharpened by a factor `49`.**  `ymHermCol_row_col_gates`
+gets `49 · M · C` for the rows because it shares one constant with the columns; with the `O(deg)`
+entry bound the row sum is at most `M · C · w_k` directly. -/
+theorem ymHermCol_zero_row_gate (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    ∃ K : ℝ, 0 ≤ K ∧ WRowBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) K := by
+  obtain ⟨M, C, hC, hcard, hband, hent⟩ := ymHermCol_zero_graded e
+  refine ⟨(M : ℝ) * C, by positivity, fun k => ?_⟩
+  have hwit : ymW e k = (((e k).degree : ℝ) + 1) ^ 2 := rfl
+  have hd1 : (1 : ℝ) ≤ ((e k).degree : ℝ) + 1 := by
+    have h0 : (0 : ℝ) ≤ ((e k).degree : ℝ) := Nat.cast_nonneg _
+    linarith
+  have hb : ∀ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+      ‖ymHermCol e (fun _ _ _ => 0) k j‖ ≤ C * (((e k).degree : ℝ) + 1) :=
+    fun j _ => hent k j
+  have hcard' : ((ymHermCol e (fun _ _ _ => 0) k).support.card : ℝ) ≤ (M : ℝ) := by
+    exact_mod_cast hcard k
+  calc ∑ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+        ‖ymHermCol e (fun _ _ _ => 0) k j‖
+      ≤ ∑ _j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+          C * (((e k).degree : ℝ) + 1) := Finset.sum_le_sum hb
+    _ = ((ymHermCol e (fun _ _ _ => 0) k).support.card : ℝ)
+          * (C * (((e k).degree : ℝ) + 1)) := by
+        rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (M : ℝ) * (C * (((e k).degree : ℝ) + 1)) :=
+        mul_le_mul_of_nonneg_right hcard' (mul_nonneg hC (by linarith))
+    _ ≤ (M : ℝ) * C * ymW e k := by
+        rw [hwit]
+        have hsq : (((e k).degree : ℝ) + 1) ≤ (((e k).degree : ℝ) + 1) ^ 2 := by
+          nlinarith [hd1]
+        have hMC : 0 ≤ (M : ℝ) * C := by positivity
+        nlinarith [hsq, hMC]
+
+/-- **Both gates of the abelian column**, with the sharp entry bound: the row gate through `M · C`
+and the column gate through `49 · M · C`, the `49` being exactly the ratio bound of
+`ymW_le_of_band` for the reversed weight. -/
+theorem ymHermCol_zero_row_col_gates (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    ∃ K : ℝ, 0 ≤ K ∧ WRowBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) K ∧
+      WColBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) K := by
+  obtain ⟨M, C, hC, hcard, hband, hent⟩ := ymHermCol_zero_graded e
+  refine ⟨49 * ((M : ℝ) * C), by positivity, ?_, ?_⟩
+  · intro k
+    have hwit : ymW e k = (((e k).degree : ℝ) + 1) ^ 2 := rfl
+    have hd1 : (1 : ℝ) ≤ ((e k).degree : ℝ) + 1 := by
+      have h0 : (0 : ℝ) ≤ ((e k).degree : ℝ) := Nat.cast_nonneg _
+      linarith
+    have hb : ∀ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+        ‖ymHermCol e (fun _ _ _ => 0) k j‖ ≤ C * (((e k).degree : ℝ) + 1) :=
+      fun j _ => hent k j
+    have hcard' : ((ymHermCol e (fun _ _ _ => 0) k).support.card : ℝ) ≤ (M : ℝ) := by
+      exact_mod_cast hcard k
+    calc ∑ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+          ‖ymHermCol e (fun _ _ _ => 0) k j‖
+        ≤ ∑ _j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+            C * (((e k).degree : ℝ) + 1) := Finset.sum_le_sum hb
+      _ = ((ymHermCol e (fun _ _ _ => 0) k).support.card : ℝ)
+            * (C * (((e k).degree : ℝ) + 1)) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (M : ℝ) * (C * (((e k).degree : ℝ) + 1)) :=
+          mul_le_mul_of_nonneg_right hcard' (mul_nonneg hC (by linarith))
+      _ ≤ 49 * ((M : ℝ) * C) * ymW e k := by
+          rw [hwit]
+          have hsq : (((e k).degree : ℝ) + 1) ≤ (((e k).degree : ℝ) + 1) ^ 2 := by
+            nlinarith [hd1]
+          have hMC : 0 ≤ (M : ℝ) * C := mul_nonneg (Nat.cast_nonneg _) hC
+          have hw1 : (1 : ℝ) ≤ (((e k).degree : ℝ) + 1) ^ 2 := by nlinarith [hd1]
+          nlinarith [hsq, hMC, hw1]
+  · intro j
+    have hwj : ymW e j = (((e j).degree : ℝ) + 1) ^ 2 := rfl
+    have hb : ∀ k ∈ (ymHermCol e (fun _ _ _ => 0) j).support,
+        ‖ymHermCol e (fun _ _ _ => 0) j k‖ ≤ C * (((e j).degree : ℝ) + 1) :=
+      fun k _ => hent j k
+    have hsplit : ∀ k ∈ (ymHermCol e (fun _ _ _ => 0) j).support,
+        ‖ymHermCol e (fun _ _ _ => 0) j k‖ / ymW e k ≤ 49 * C := by
+      intro k hk
+      have h1 := hb k hk
+      have hle := ymW_le_of_band (e := e) (j := j) (k := k)
+        (by have := hband j k hk; omega : (((e k).degree : ℤ) - ((e j).degree : ℤ)).natAbs ≤ 4)
+      have hwk : 0 < ymW e k := by
+        have := ymW_one_le e k
+        linarith
+      have h1' : ‖ymHermCol e (fun _ _ _ => 0) j k‖ * ymW e j
+          ≤ (C * (((e j).degree : ℝ) + 1)) * ymW e j :=
+        mul_le_mul_of_nonneg_right h1 (ymW_nonneg e j)
+      have hd1 : (1 : ℝ) ≤ ((e j).degree : ℝ) + 1 := by
+        have h0 : (0 : ℝ) ≤ ((e j).degree : ℝ) := Nat.cast_nonneg _
+        linarith
+      have hwe : ymW e j = (((e j).degree : ℝ) + 1) ^ 2 := rfl
+      have hsq : (((e j).degree : ℝ) + 1) ≤ ymW e j := by
+        rw [hwe]
+        nlinarith [hd1]
+      have hb1 : C * (((e j).degree : ℝ) + 1) ≤ C * ymW e j :=
+        mul_le_mul_of_nonneg_left hsq hC
+      have hb2 : C * ymW e j ≤ 49 * C * ymW e k := by
+        nlinarith [hle, hC]
+      have hbound : ‖ymHermCol e (fun _ _ _ => 0) j k‖ ≤ 49 * C * ymW e k := by
+        linarith [h1, hb1, hb2]
+      rw [div_le_iff₀ hwk]
+      linarith [hbound]
+    have hcard' : ((ymHermCol e (fun _ _ _ => 0) j).support.card : ℝ) ≤ (M : ℝ) := by
+      exact_mod_cast hcard j
+    calc ∑ k ∈ (ymHermCol e (fun _ _ _ => 0) j).support,
+          ‖ymHermCol e (fun _ _ _ => 0) j k‖ / ymW e k
+        ≤ ∑ _k ∈ (ymHermCol e (fun _ _ _ => 0) j).support, 49 * C :=
+          Finset.sum_le_sum hsplit
+      _ = ((ymHermCol e (fun _ _ _ => 0) j).support.card : ℝ) * (49 * C) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (M : ℝ) * (49 * C) :=
+          mul_le_mul_of_nonneg_right hcard' (by positivity)
+      _ = 49 * ((M : ℝ) * C) := by ring
+
 end BookProof.YangMillsAbelianGate

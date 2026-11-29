@@ -192,3 +192,9 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsAbelianGate.ymHermCol_zero_graded
 #audit_axioms BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero
 #audit_axioms BookProof.YangMillsAbelianGate.wCommBound_of_symm
+
+-- The explicit constant and the sharpened row/column gates.
+#audit_axioms BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero_of_band
+#audit_axioms BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero_nonneg
+#audit_axioms BookProof.YangMillsAbelianGate.ymHermCol_zero_row_gate
+#audit_axioms BookProof.YangMillsAbelianGate.ymHermCol_zero_row_col_gates

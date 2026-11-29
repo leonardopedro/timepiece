@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29l):** "2026-11-29l — QYM: the gate constant made explicit, the row gate
+> sharpened, and the abelian chapter points here" (end of file).  `wCommBound_ymHermCol_zero_of_band`
+> states the gate with the bound `M·1024·C` as a term instead of an existence claim, and
+> `..._nonneg` adds `0 ≤ B`; the entry records why `M` and `C` are *not* reduced to numerals
+> (`IsBandR.smul/.add/.sum/.comp` combine existential constants, so numerals need not be produced for
+> the gate).  `ymHermCol_zero_row_gate` sharpens the row gate from `49·M·C` to `M·C`, while the column
+> gate keeps the `49` from `ymW_le_of_band` — the band-order argument helps the rows only.  And
+> `ChapterYangMillsAbelianNoGap`'s header now names the gate module in a docstring (no import: it is
+> upstream, so an import would cycle).
+>
 > **QYM entry (2026-11-29k):** "2026-11-29k — QYM: the abelian gate is **true**, hence so is the
 > symmetric gate" (end of file).  `BookProof/Qym/ChapterYangMillsAbelianGate.lean` proves both inputs
 > 29j named: the abelian magnetic factor is band of order `1` so squaring gives order `2` and
@@ -30577,3 +30587,40 @@ bound — turned out to be a *consequence* of the symmetric reduction, not an ex
 **Boundary.**  Both cases are stated for the one enumeration `e` and the weight `ymW e` with
 `w_k = (deg + 1)²`; the constant `B` is not optimized, and the entry bound is uniform but not
 explicit in the sense of a computed constant.
+
+## 2026-11-29l — QYM: the gate constant made explicit, the row gate sharpened, and the abelian chapter points here
+
+Three follow-ups to §2026-11-29k, all in `BookProof/Qym/ChapterYangMillsAbelianGate.lean`.
+
+**1. No existential constant.**  `wCommBound_ymHermCol_zero_of_band` states the gate with the
+bound `M · 1024 · C` as a *term*:
+
+`∀ k, Σ_j ‖col_kj‖ · |w_j² − w_k²|/(w_k w_j) ≤ M · 1024 · C`
+
+given `0 ≤ C`, the row cardinality bound `M`, the band radius `2` and the entry bound
+`‖col_kj‖ ≤ C·(deg k + 1)`.  Its companion `wCommBound_ymHermCol_zero_nonneg` records
+`∃ B, 0 ≤ B ∧ WCommBound … B`, which the previous entry left as `∃ B` alone.  So the unbounded
+choices are gone from the conclusion; what remains existential is the *band data* itself.
+
+**Boundary of the unwinding.**  I did not reduce `M` and `C` to numerals, and that is a deliberate
+stop rather than an oversight: `isBandR2_ymPoly_zero` is built from `IsBandR.smul`, `.add`, `.sum`
+and `.comp`, each of which *combines* existential constants (`M₁ + M₂`, `C₁ + C₂`, `‖c‖·C`); the
+leaf constants come from `isBandR1_momPoly` and `isBandR1_mulXPoly`, whose `M` is a cardinality
+bound for a finite support set and whose `C` is a norm bound for Hermite matrix elements.  Producing
+numerals would mean re-deriving those leaves' data explicitly — a separate computation with no
+bearing on the gate, which is why the constant is left as the band data.
+
+**2. The row gate improves by `49`.**  `ymHermCol_row_col_gates` (ChapterYangMillsWeightedGates)
+proves both gates with one constant `49 · M · C`, the `49` being the ratio `w_j/w_k ≤ 49` of
+`ymW_le_of_band`.  With the `O(deg)` entry bound the row gate does not need it:
+`ymHermCol_zero_row_gate` gives `WRowBound (ymW e) (ymHermCol e 0) (M · C)`, since
+`C(deg+1) ≤ C·w_k` directly.  The column gate does need the ratio — reversing it is exactly what
+`w_j/w_k ≤ 49` provides — so `ymHermCol_zero_row_col_gates` keeps `49 · M · C` for both and the
+sharpening is the row one.  (Answer to the question that prompted this: the band-order argument
+sharpens the *rows* of the abelian column, not the columns.)
+
+**3. The abelian chapter points at the gate.**  `ChapterYangMillsAbelianNoGap`'s header now has a
+short "weighted commutator at the abelian column" section naming `ChapterYangMillsAbelianGate` and
+the four theorem names.  It is a docstring cross-reference with **no import** — the chapter is
+upstream of the gate module, and naming an import there would create a cycle.  The reference is one
+hop in the other direction, which is the direction a reader arrives from.

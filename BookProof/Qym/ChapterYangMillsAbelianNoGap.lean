@@ -36,6 +36,18 @@ couples the two groups of coordinates and the above cancellation is destroyed.  
 result does show is that no proof of the one-particle form gap can be uniform in `fabc`: the
 structure constants are *essential*, and the abelian instance of the conditional chain is
 vacuous.
+
+## The weighted commutator at the abelian column
+
+The magnetic field being a *pure curl* here is also what makes the weighted commutator gate hold.
+`BookProof.Qym.ChapterYangMillsAbelianGate` proves `WCommBound (ymW e) (ymHermCol e 0) B` for this
+column: the curl is a band operator of order `1` (`isBandR1_magMulOp_zero`), so squaring it keeps
+order `2` (`isBandR2_ymPoly_zero`) and the entries are `O(deg)` rather than `O(deg²)`
+(`ymHermCol_zero_graded`), which the weight ratio turns into a uniform bound
+(`wCommBound_ymHermCol_zero`).  Since symmetric structure constants give *this* column
+(`ymHermCol_eq_ymHermCol_zero_of_symm`), the same module settles their gate too
+(`wCommBound_of_symm`), while `ChapterYangMillsQuarticGateRefutation` refutes it for the asymmetric
+ones.  This chapter imports none of that — the reference is one hop, not a dependency.
 -/
 
 namespace BookProof.YangMillsAbelianNoGap
