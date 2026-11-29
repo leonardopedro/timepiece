@@ -359,6 +359,86 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsResolventBudget
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
+      # The OS-reconstruction sector (78 tracked top-level modules): the Osterwalder-Schrader
+      # half-space chain, its path measures and the contraction-semigroup bridge.  No `sorry`
+      # and no new axiom in any of them; gated as a work-order track.
+      BookProof.OSReconstruction.ChapterBridgeGapInvariance
+      BookProof.OSReconstruction.ChapterContinuousTimeWeight
+      BookProof.OSReconstruction.ChapterDisplacedMehlerMean
+      BookProof.OSReconstruction.ChapterDuhamelEstimate
+      BookProof.OSReconstruction.ChapterEquivalenceNoGap
+      BookProof.OSReconstruction.ChapterFinitePathMeasure
+      BookProof.OSReconstruction.ChapterGaussianSourceExpectation
+      BookProof.OSReconstruction.ChapterGeneratorTransport
+      BookProof.OSReconstruction.ChapterMehlerTrajMeasure
+      BookProof.OSReconstruction.ChapterOuterSemigroupFactorization
+      BookProof.OSReconstruction.ChapterOverlapCollapse
+      BookProof.OSReconstruction.ChapterPairingCount
+      BookProof.OSReconstruction.ChapterPathMeasureInduction
+      BookProof.OSReconstruction.ChapterPathMeasureMarginal
+      BookProof.OSReconstruction.ChapterStrangPotentialWeight
+      BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
+      BookProof.OSReconstruction.ChapterSymmetrizedGaussianMean
+      BookProof.OSReconstruction.ChapterThreeSlicePathMeasure
+      BookProof.OSReconstruction.ChapterTrotterProduct
+      BookProof.OSReconstruction.ChapterTrotterStrong
+      BookProof.OSReconstruction.ChapterTwoSlicePathMeasure
+      BookProof.OSReconstruction.ChapterWeightedPathMeasure
+      BookProof.OSReconstruction.Clustering
+      BookProof.OSReconstruction.ContinuumManifest
+      BookProof.OSReconstruction.ContinuumPrior
+      BookProof.OSReconstruction.EuclideanMehlerCalibration
+      BookProof.OSReconstruction.EuclideanMomentHierarchy
+      BookProof.OSReconstruction.FiniteVolumeGibbsBridge
+      BookProof.OSReconstruction.FockIntertwining
+      BookProof.OSReconstruction.GaussianBlockCoarseDensity
+      BookProof.OSReconstruction.GaussianChainScales
+      BookProof.OSReconstruction.GaussianMehlerControl
+      BookProof.OSReconstruction.GaussianMehlerCylinderRP
+      BookProof.OSReconstruction.GaussianMoments
+      BookProof.OSReconstruction.Generator
+      BookProof.OSReconstruction.GeneratorClosed
+      BookProof.OSReconstruction.HalfSpaceChainBandCovariance
+      BookProof.OSReconstruction.HalfSpaceChainBandHSNorm
+      BookProof.OSReconstruction.HalfSpaceChainBandReflectionPositivity
+      BookProof.OSReconstruction.HalfSpaceChainCovariance
+      BookProof.OSReconstruction.HalfSpaceComplex
+      BookProof.OSReconstruction.HalfSpaceCovariancePushforward
+      BookProof.OSReconstruction.HalfSpaceCovariantReflectionPositivity
+      BookProof.OSReconstruction.HalfSpaceCovStateCovariance
+      BookProof.OSReconstruction.HalfSpaceDiscreteSemigroup
+      BookProof.OSReconstruction.HalfSpaceExpIdentification
+      BookProof.OSReconstruction.HalfSpaceExponential
+      BookProof.OSReconstruction.HalfSpaceFlowMatrixElement
+      BookProof.OSReconstruction.HalfSpaceFreeState
+      BookProof.OSReconstruction.HalfSpaceGenerator
+      BookProof.OSReconstruction.HalfSpaceHilbert
+      BookProof.OSReconstruction.HalfSpaceInfiniteBandedCovariance
+      BookProof.OSReconstruction.HalfSpaceInfiniteVolumeGaussian
+      BookProof.OSReconstruction.HalfSpaceInfiniteVolumePositivity
+      BookProof.OSReconstruction.HalfSpaceInteractingReflectionPositivity
+      BookProof.OSReconstruction.HalfSpaceLatticeShiftSemigroup
+      BookProof.OSReconstruction.HalfSpaceLatticeTranslation
+      BookProof.OSReconstruction.HalfSpaceMultiplierAdjoint
+      BookProof.OSReconstruction.HalfSpaceState
+      BookProof.OSReconstruction.HalfSpaceUnboundedExp
+      BookProof.OSReconstruction.Hamiltonian
+      BookProof.OSReconstruction.HilbertSpace
+      BookProof.OSReconstruction.KallenLehmannModel
+      BookProof.OSReconstruction.L2Multiplier
+      BookProof.OSReconstruction.MomentumBasis
+      BookProof.OSReconstruction.MultiplierGenerator
+      BookProof.OSReconstruction.MultiplierSelfAdjoint
+      BookProof.OSReconstruction.ObservablePrior
+      BookProof.OSReconstruction.OneParticleBridge
+      BookProof.OSReconstruction.PhysicalSpace
+      BookProof.OSReconstruction.PriorRefinement
+      BookProof.OSReconstruction.ReflectionKernel
+      BookProof.OSReconstruction.SemigroupContinuity
+      BookProof.OSReconstruction.SemigroupGenerator
+      BookProof.OSReconstruction.TransferSelfAdjoint
+      BookProof.OSReconstruction.TransferSemigroupRight
+      BookProof.OSReconstruction.YangMillsBridge
       BookProof.Qym.ChapterYangMillsWeightedGates)
 
 if [[ $skip_build -eq 0 ]]; then
