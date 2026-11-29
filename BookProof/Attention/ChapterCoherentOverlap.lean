@@ -142,6 +142,15 @@ theorem coherentOverlap_eq_one_iff (q k : EuclideanSpace ℝ (Fin n)) :
   · rintro rfl
     simp
 
+
+/-- Translation invariance of the coherent overlap: shifting both configurations by the same
+    vector leaves the Gaussian overlap unchanged. -/
+theorem coherentOverlap_add_right {n : ℕ} (q k u : EuclideanSpace ℝ (Fin n)) :
+    coherentOverlap (q + u) (k + u) = coherentOverlap q k := by
+  rw [coherentOverlap_eq_gaussian, coherentOverlap_eq_gaussian]
+  congr 2
+  abel
+
 end BookProof.ChapterCoherentOverlap
 
 end

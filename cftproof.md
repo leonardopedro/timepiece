@@ -895,7 +895,8 @@ Kakutani bound.  The quantitative threshold is also proved: for `ε > 0`, once
 `N` it is strictly positive.  `coherentOverlap_tendsto_zero_of_norm_sq_tendsto_atTop` removes the
 constant-shift restriction: any sequence of shifts whose squared norm diverges has vanishing
 overlap, by the Gaussian form alone.  For two constant shifts `q, k` the overlap is
-`exp(−N(q−k)²/2)` and collapses whenever `q ≠ k`.  The lift to the physical Higgs/φ⁴ ground states and
+`exp(−N(q−k)²/2)` and collapses whenever `q ≠ k`; `coherentOverlap_add_right` records the
+translation invariance that reduces the two-shift case to the one-shift case.  The lift to the physical Higgs/φ⁴ ground states and
 the symmetric-average / tachyonic failure modes remain open.
 
 **Status (2026-11-26): H4 bounded transfer.**
