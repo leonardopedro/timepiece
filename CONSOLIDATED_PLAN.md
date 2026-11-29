@@ -29996,6 +29996,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29d: Gaussian benchmark bounds
+
+`ChapterGaussianSourceExpectation` lifts the finite-volume benchmark bounds to the measure level:
+for nonnegative source and shift the expectation of `sourceGaussian V J v σ` lies in `[0, v]` and
+is monotone in `V`, because its mean is exactly `finiteMagnet V J v`.  This is a measure-valued
+benchmark, not the physical Higgs/φ⁴ expectation.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29c: U3 envelope arithmetic
 
 `ChapterMassErrorArithmetic` adds the elementary arithmetic of the dimension-independent

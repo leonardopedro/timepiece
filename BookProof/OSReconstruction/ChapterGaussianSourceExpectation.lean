@@ -50,4 +50,28 @@ theorem sourceGaussian_limit_order_noncommute {v : ℝ} (hv : v ≠ 0) (σ : NNR
   exact ⟨fun J hJ => sourceGaussian_tendsto_volume hJ σ,
     fun V => sourceGaussian_tendsto_source V v σ, hv.symm⟩
 
+/-- The benchmark bounds lift to the Gaussian expectation, since its mean is exactly the
+    benchmark magnetization. -/
+theorem sourceGaussian_expectation_nonneg {V : ℕ} {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v)
+    (σ : NNReal) :
+    0 ≤ ∫ x : ℝ, x ∂sourceGaussian V J v σ := by
+  rw [sourceGaussian_expectation]
+  exact finiteMagnet_nonneg hJ hv
+
+/-- The Gaussian expectation never exceeds the shift `v`. -/
+theorem sourceGaussian_expectation_le_v {V : ℕ} {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v)
+    (σ : NNReal) :
+    (∫ x : ℝ, x ∂sourceGaussian V J v σ) ≤ v := by
+  rw [sourceGaussian_expectation]
+  exact finiteMagnet_le_v hJ hv
+
+/-- The Gaussian expectation is monotone in the volume parameter. -/
+theorem sourceGaussian_expectation_mono_V {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v)
+    (σ : NNReal) :
+    Monotone (fun V : ℕ => ∫ x : ℝ, x ∂sourceGaussian V J v σ) := by
+  intro V₁ V₂ hV
+  change (∫ x : ℝ, x ∂sourceGaussian V₁ J v σ) ≤ (∫ x : ℝ, x ∂sourceGaussian V₂ J v σ)
+  rw [sourceGaussian_expectation, sourceGaussian_expectation]
+  exact finiteMagnet_mono_V hJ hv hV
+
 end BookProof.GaussianSourceExpectation
