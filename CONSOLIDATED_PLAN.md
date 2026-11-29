@@ -30227,6 +30227,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29aj: certified separation identity
+
+`certified_gap_eq` shows the difference of the two comparison thresholds is exactly `c₁·refGap`,
+with the additive shift `c₂` cancelling.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29ai: insertion error bar monotonicity
 
 `insertion_error_mono_eps` and `insertion_error_antitone_z` show the normalized insertion error
