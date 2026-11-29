@@ -1632,4 +1632,21 @@ theorem uSirk_constant_ccr_c6_bound (n : ℕ) (S S_hat ε : ℕ → ℚ)
   simpa using uSirk_c6_telescoping_bound n S S_hat ε hq0 hq_half (le_rfl : (0 : ℚ) ≤ 0)
     hε hcauchy
 
+/-- The rational U2 budget is monotone in the omitted-space tail. -/
+theorem uSirkBudget_mono_tail (M m : ℕ) {qSirk Chor tail₁ tail₂ : ℚ}
+    (ht : tail₁ ≤ tail₂) :
+    uSirkBudget M m qSirk Chor tail₁ ≤ uSirkBudget M m qSirk Chor tail₂ := by
+  unfold uSirkBudget
+  linarith
+
+/-- The rational U2 budget is monotone in the horizon defect `Chor`. -/
+theorem uSirkBudget_mono_Chor (M m : ℕ) {qSirk Chor₁ Chor₂ tail : ℚ}
+    (hM : 0 < M) (hChor : Chor₁ ≤ Chor₂) :
+    uSirkBudget M m qSirk Chor₁ tail ≤ uSirkBudget M m qSirk Chor₂ tail := by
+  unfold uSirkBudget
+  have hMpos : (0 : ℚ) < (M : ℚ) := Nat.cast_pos.mpr hM
+  have hdiv : Chor₁ / (M : ℚ) ≤ Chor₂ / (M : ℚ) :=
+    div_le_div_of_nonneg_right hChor hMpos.le
+  linarith
+
 end BookProof.Ultrafinitism.ChapterUltrafinitistSirk
