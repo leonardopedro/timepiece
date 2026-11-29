@@ -237,4 +237,15 @@ theorem normalized_insertion_diff_le
           exact add_le_add (add_le_add h1 (le_refl _)) h2'
     _ = |c₁ - c₂| + ε₁ / z₁ + ε₂ / z₂ := by ring
 
+/-- The insertion error bar is monotone in the residual bound. -/
+theorem insertion_error_mono_eps {ε₁ ε₂ z : ℝ} (hε : ε₁ ≤ ε₂) (hz : 0 < z) :
+    ε₁ / z ≤ ε₂ / z := by
+  exact div_le_div_of_nonneg_right hε hz.le
+
+/-- The insertion error bar is antitone in the mass lower bound. -/
+theorem insertion_error_antitone_z {ε z₁ z₂ : ℝ} (hε : 0 ≤ ε) (hz₁ : 0 < z₁)
+    (hz : z₁ ≤ z₂) :
+    ε / z₂ ≤ ε / z₁ := by
+  exact div_le_div_of_nonneg_left hε hz₁ hz
+
 end BookProof.WeightedPathMeasure

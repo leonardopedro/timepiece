@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29ai: insertion error bar monotonicity
+
+`insertion_error_mono_eps` and `insertion_error_antitone_z` show the normalized insertion error
+bar `ε/z` grows with the residual bound and shrinks with a stronger mass lower bound.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29ah: iterated dropping preserves coordinates
 
 `dropLastIter_apply` shows iterated last-slice dropping preserves every retained coordinate, the

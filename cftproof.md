@@ -25,7 +25,9 @@ phase. For the nested finite-slice measure write $Z=\int w\,d\mu$ and
 $A=\int wF\,d\mu$. For an archive value $c$, a bound
 $|\int w(F-c)\,d\mu|\le\epsilon$ and a lower bound $Z\ge z>0$ give
 $|A/Z-c|\le\epsilon/z$. The new `normalized_insertion_error` proves this estimate
-for integrable weights and weighted tests. `normalized_insertion_limit` allows a common
+for integrable weights and weighted tests. `insertion_error_mono_eps` and
+`insertion_error_antitone_z` record that the error bar `ε/z` grows with the residual bound and
+shrinks with a stronger mass lower bound. `normalized_insertion_limit` allows a common
 regulator filter when both integrals converge and the limiting mass is positive.
 If the unnormalized mass decays in growing volume, rescale numerator and denominator
 by the same known factor or estimate the residual relative to $Z$. The existing
