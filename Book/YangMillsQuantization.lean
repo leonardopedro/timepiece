@@ -288,7 +288,32 @@ probe comes out of it.
 #check @BookProof.YangMillsSingleSlotRow.sum_magPoly_sq_entry_single
 #check @BookProof.YangMillsSingleSlotRow.ymHermCol_magHalf_single_slot
 #check @BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_eq_zero_of_degree_ge_five
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_momentum_half_eq_zero_single
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_entry_single_slot
+#check @BookProof.YangMillsSingleSlotRow.magQuad_swap
+#check @BookProof.YangMillsSingleSlotRow.magPoly_eq_curl_of_symm
+#check @BookProof.YangMillsSingleSlotRow.magPoly_eq_magPoly_zero_of_symm
 ```
+
+## The symmetric case is the abelian case
+
+The quadratic part of $`B_{ia}`$ is $`\sum_{jk}\varepsilon_{ijk}
+Q_{jk}`$ with $`Q_{jk} = \sum_{bc} f_{abc} A_{jb}A_{kc}`$. If $`f`$ is
+symmetric in its last two colour slots then $`Q_{jk} = Q_{kj}`$, and a
+symmetric matrix contracted with $`\varepsilon`$ gives zero. So for symmetric
+structure constants *the quadratic part of every magnetic component
+vanishes*, and the magnetic field is the pure curl
+$`\sum_{jk}\varepsilon_{ijk}\partial_j A_{k,a}`$ — literally the abelian field
+with $`f_{abc} = 0`$. Every coefficient of the magnetic half that depends on
+$`f_{abc}`$ is therefore zero, at every degree: the degree-three row, whose
+mixed term is $`2\varepsilon_{ijk}\varepsilon_{ipq}(f_{abc} - f_{acb})`$, is not
+a surviving probe after all, and neither is any other.
+
+Consequently the gate splits in two, and neither half is a magnetic gap. For
+asymmetric constants it is false, refuted on the quartic row. For symmetric
+constants it *is* the abelian gate, because the column entry — magnetic
+polynomials and momentum half alike — coincides with the abelian one. What is
+left is to state and prove that abelian gate.
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no
@@ -301,7 +326,8 @@ The weighted commutator the gate asks about — where this entry enters with the
 difference of the row and column weights — is settled below for structure
 constants that are _not_ symmetric in their last two colour slots: for those it
 fails, and the failure is driven by the very entry just computed. For symmetric
-constants it stays open, which is the magnetic gap in its honest form.
+constants the gate is a different problem than it looks, because of the next
+theorem: the quadratic part of the magnetic field disappears.
 
 On a component's *own* quartic row the same computation reads as a diagonal
 entry. Take $`(p,q)` to be the component's own pair, the one `magPair` names;

@@ -172,3 +172,10 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 -- The magnetic half over the full `Fin 24`, and the degree ceiling of the square.
 #audit_axioms BookProof.YangMillsSingleSlotRow.ymHermCol_magHalf_single_slot
 #audit_axioms BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_eq_zero_of_degree_ge_five
+
+-- The full column entry at the single-coordinate row, and the symmetric-fabc cancellation.
+#audit_axioms BookProof.YangMillsSingleSlotRow.ymHermCol_momentum_half_eq_zero_single
+#audit_axioms BookProof.YangMillsSingleSlotRow.ymHermCol_entry_single_slot
+#audit_axioms BookProof.YangMillsSingleSlotRow.magQuad_swap
+#audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_eq_curl_of_symm
+#audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_eq_magPoly_zero_of_symm

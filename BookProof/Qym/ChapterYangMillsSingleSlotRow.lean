@@ -41,15 +41,28 @@ and `0` otherwise.  Components of any other colour contribute nothing
 (`magPoly_sq_entry_single_ne_col`): their derivative slots carry that colour, so the linear slot
 never matches the row.
 
+## The whole column entry
+
+`Fin 24` is `3 × 8`, and every colour other than the row's vanishes, so the per-colour sum *is* the
+whole magnetic half (`ymHermCol_magHalf_single_slot`).  The momentum half vanishes at this row
+(`ymHermCol_momentum_half_eq_zero_single`): `momOp ∘ momOp` changes one coordinate by `±2` or `0`,
+and the momentum directions are the *field* slots `idxA`, which the row does not raise
+(`momPoly_sq_entry_eq_zero_of_single_two`).  Hence the column entry itself is in closed form
+(`ymHermCol_entry_single_slot`), half the magnetic number above.
+
+## The symmetric case: the quadratic part cancels
+
+The quadratic part of `B_ia` is `Σ_j Σ_k ε_{ijk} magQuad_{jk}`, and symmetric structure constants
+make `magQuad` symmetric in `(j, k)` (`magQuad_swap`).  A symmetric matrix contracted with `ε` is
+zero, so for symmetric `fabc` every magnetic component is a **pure curl**
+(`magPoly_eq_curl_of_symm`) — exactly the abelian field (`magPoly_eq_magPoly_zero_of_symm`).  Every
+`fabc`-dependent coefficient of the magnetic half therefore vanishes in that case, at every degree.
+
 ## Boundary
 
-* **Scope.**  This is a statement about rows of the shape `2e_d` with `d` a *derivative* slot.
-  Such a row is invisible to the momentum half, since the momentum directions are the field slots
-  `idxA` (`ymMomIdx`), but that step is not needed here and is not formalized in this module: only
-  the magnetic half is evaluated.
-* **Not the whole half.**  The magnetic half of `ymHermCol` sums over `Fin 24` components
-  (`decodeSpace`, `decodeColor`).  The passage from the per-colour sum proved here to that `Fin 24`
-  sum is a reindexing, not a new estimate; it is left to the caller.
+* **Scope.**  The rows are `β + 2e_d` with `d` a *derivative* slot.  Nothing here bounds the
+  weighted commutator at such a row, and nothing here says the symmetric-`fabc` gate holds: the
+  reduction above says that gate *is* the abelian one, which is not stated in this module.
 * **Why it matters.**  The quartic-row mechanism of `ChapterYangMillsQuarticGateRefutation` needs a
   row weight growing with the exponent.  A single-coordinate row gives the same kind of growth
   (`√((β_d+1)(β_d+2))`), so the magnetic half is nontrivial at these rows; the coefficient `1`
@@ -68,6 +81,7 @@ open BookProof.HermiteBand BookProof.HermiteBandHigher BookProof.HermiteCore
 open BookProof.HermiteMvEntries BookProof.HermiteMvMatrixElement BookProof.HermiteProductBasis
 open BookProof.HermiteProductCore BookProof.HermiteQuartic
 open BookProof.YangMillsHermite BookProof.YangMillsQuartic BookProof.YangMillsQuarticEntry
+open BookProof.YangMillsAbelianEsa BookProof.YangMillsBandBounds
 
 open BookProof.HermiteProductBasis BookProof.HermiteMvEntries BookProof.HermiteMvMatrixElement
 open BookProof.HermiteBand BookProof.HermiteBandHigher BookProof.HermiteQuartic
@@ -799,5 +813,170 @@ theorem coeff_magPoly_sq_eq_zero_of_degree_ge_five (fabc : Fin 8 → Fin 8 → F
   have hmem : m ∈ ((magPoly fabc i a) ^ 2).support := (MvPolynomial.mem_support_iff).mpr hc
   have h4 := degree_le_four_of_mem_support_magPoly_sq fabc i a hmem
   omega
+
+/-! ## The momentum half vanishes at the single-coordinate row
+
+`momOp i ∘ momOp i` changes only coordinate `i`, by `−2`, `0` or `+2`.  The momentum directions are
+the field slots `idxA` (`ymMomIdx`), so a row that raises a *derivative* slot by two cannot be
+reached: each of the four terms of the double expansion is `hpsi` at `α + 2·1_i`, `α` or
+`α − 2·1_i`, all of which have the row's derivative coordinate equal to `α d`, while the row has
+`α d + 2` there. -/
+
+local notation "momPoly" => BookProof.NavierStokesFlow.DifferentialL2.momPoly
+
+/-- **The momentum square kills a row that raises one coordinate by two.** -/
+theorem momPoly_sq_entry_eq_zero_of_single_two (i d : Fin 99) (hid : i ≠ d)
+    (α : Fin 99 →₀ ℕ) :
+    inner ℂ (hermiteMvLp (α + Finsupp.single d 2)) (pgLp (momPoly i (momPoly i (hpsi α))))
+      = 0 := by
+  have hd : d ≠ i := Ne.symm hid
+  have h1 : ((α + Finsupp.single i (1 : ℕ) + Finsupp.single i (1 : ℕ)) : Fin 99 →₀ ℕ) d
+      = α d := by
+    rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_eq_of_ne hd, add_zero, add_zero]
+  have h2 : ((α + Finsupp.single i (1 : ℕ) - Finsupp.single i (1 : ℕ)) : Fin 99 →₀ ℕ) d
+      = α d := by
+    rw [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_eq_of_ne hd, Nat.add_sub_cancel]
+  have h3 : ((α - Finsupp.single i (1 : ℕ) + Finsupp.single i (1 : ℕ)) : Fin 99 →₀ ℕ) d
+      = α d := by
+    rw [Finsupp.add_apply, Finsupp.tsub_apply, Finsupp.single_eq_of_ne hd, Nat.sub_zero,
+      add_zero]
+  have h4 : ((α - Finsupp.single i (1 : ℕ) - Finsupp.single i (1 : ℕ)) : Fin 99 →₀ ℕ) d
+      = α d := by
+    rw [Finsupp.tsub_apply, Finsupp.tsub_apply, Finsupp.single_eq_of_ne hd, Nat.sub_zero,
+      Nat.sub_zero]
+  have hrow : (α + (Finsupp.single d (2 : ℕ) : Fin 99 →₀ ℕ)) d = α d + 2 := by
+    rw [Finsupp.add_apply, Finsupp.single_eq_same]
+  have hne : ∀ {γ : Fin 99 →₀ ℕ}, γ d = α d →
+      α + (Finsupp.single d (2 : ℕ) : Fin 99 →₀ ℕ) ≠ γ := by
+    intro γ hγ heq
+    have hv := congrArg (fun v : Fin 99 →₀ ℕ => v d) heq
+    change (α + (Finsupp.single d (2 : ℕ) : Fin 99 →₀ ℕ)) d = γ d at hv
+    rw [hrow, hγ] at hv
+    omega
+  rw [momPoly_hpsi i α, LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul,
+    momPoly_hpsi, momPoly_hpsi, smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul]
+  simp only [BookProof.HermiteMvMatrixElement.pgLp_add,
+    BookProof.HermiteMvMatrixElement.pgLp_smul, pgLp_hpsi, inner_add_right, inner_smul_right,
+    inner_hermiteMvLp]
+  rw [if_neg (hne h1), if_neg (hne h2), if_neg (hne h3), if_neg (hne h4)]
+  ring
+
+/-- **The momentum half of the column entry at the single-coordinate row is zero.** -/
+theorem ymHermCol_momentum_half_eq_zero_single (e : ℕ ≃ (Fin 99 →₀ ℕ)) (k : ℕ)
+    (j k₀ : Fin 3) (a : Fin 8) :
+    (∑ m : Fin 24, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + (Finsupp.single (idxD j k₀ a) 2 : Fin 99 →₀ ℕ)))))
+        (pgLp (momOp (ymMomIdx m) (momOp (ymMomIdx m) (hpsi (e k)))))) = 0 := by
+  refine Finset.sum_eq_zero (M := ℂ) fun m _ => ?_
+  rw [Equiv.apply_symm_apply, ← BookProof.HermiteRelative.momPoly_eq_ymMomOp]
+  refine momPoly_sq_entry_eq_zero_of_single_two (ymMomIdx m) (idxD j k₀ a) ?_ (e k)
+  rw [ymMomIdx]
+  exact idxA_ne_idxD _ _ j k₀ a
+
+/-- **The column entry of `ymHermCol` at the single-coordinate row, in closed form.**  The momentum
+half vanishes (`ymHermCol_momentum_half_eq_zero_single`), so the entry is half the magnetic half
+(`ymHermCol_magHalf_single_slot`). -/
+theorem ymHermCol_entry_single_slot (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (k : ℕ) (j k₀ : Fin 3) (a : Fin 8) :
+    ymHermCol e fabc k (e.symm (e k + (Finsupp.single (idxD j k₀ a) 2 : Fin 99 →₀ ℕ)))
+      = ((1 / 2 : ℝ) : ℂ) *
+          ((if j = k₀ then 0 else 1) *
+            ((Real.sqrt (((e k (idxD j k₀ a) : ℝ) + 1)
+              * ((e k (idxD j k₀ a) : ℝ) + 2)) : ℝ) : ℂ)) := by
+  rw [ymHermCol_entry_decomposition e fabc k
+    (e.symm (e k + (Finsupp.single (idxD j k₀ a) 2 : Fin 99 →₀ ℕ))),
+    ymHermCol_momentum_half_eq_zero_single e k j k₀ a, zero_add,
+    ymHermCol_magHalf_single_slot]
+
+/-! ## The symmetric case: the quadratic part of the magnetic field cancels
+
+This closes the question the degree-three row was meant to answer.  The quadratic part of `B_ia` is
+`Σ_j Σ_k ε_{ijk} magQuad_{jk}`, and symmetric structure constants make `magQuad_{jk}` symmetric in
+`(j, k)` (`magQuad_swap`).  A symmetric matrix contracted with the totally antisymmetric symbol is
+zero, so for symmetric `fabc` **the whole quadratic part of every magnetic component vanishes
+identically** (`magPoly_eq_curl_of_symm`): the magnetic field is a pure curl,
+`B_ia = Σ_j Σ_k ε_{ijk} ∂_j A_{k,a}`.
+
+Consequently every `fabc`-dependent coefficient of the magnetic half vanishes in the symmetric
+case — including the degree-three one, whose coefficient is `2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})`
+and hence zero exactly when `f` is symmetric in its last two slots.  There is no degree at which a
+symmetric coefficient survives. -/
+
+/-- **Symmetric structure constants make the quadratic part symmetric in its spatial slots.**
+`magQuad_{jk} = Σ_{bc} f_{abc} A_{jb} A_{kc}`, so swapping `(j, b) ↔ (k, c)` and using the symmetry
+of `f` in its last two slots gives `magQuad_{jk} = magQuad_{kj}`. -/
+theorem levi_swap_neg (i j k : Fin 3) : levi i k j = -levi i j k := by
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> simp [levi]
+
+/-- **Symmetric structure constants make the quadratic part symmetric in its spatial slots.**
+`magQuad_{jk} = Σ_{bc} f_{abc} A_{jb} A_{kc}`, so swapping `(j, b) ↔ (k, c)` and using the symmetry
+of `f` in its last two slots gives `magQuad_{jk} = magQuad_{kj}`. -/
+theorem magQuad_swap (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) (j k : Fin 3) (a : Fin 8) :
+    magQuad fabc j k a = magQuad fabc k j a := by
+  have hB : (∑ b : Fin 8, ∑ c : Fin 8,
+        ((fabc a b c : ℝ) : ℂ) • ((X (idxA k b) * X (idxA j c) : MvPolynomial (Fin 99) ℂ)))
+      = ∑ b : Fin 8, ∑ c : Fin 8,
+          ((fabc a c b : ℝ) : ℂ) • ((X (idxA j c) * X (idxA k b) : MvPolynomial (Fin 99) ℂ)) := by
+    refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
+    rw [hsym a c b, mul_comm (X (idxA k b) : MvPolynomial (Fin 99) ℂ)]
+  have hswap : (∑ b : Fin 8, ∑ c : Fin 8,
+        ((fabc a b c : ℝ) : ℂ) • ((X (idxA j b) * X (idxA k c) : MvPolynomial (Fin 99) ℂ)))
+      = ∑ b : Fin 8, ∑ c : Fin 8,
+          ((fabc a c b : ℝ) : ℂ) • ((X (idxA j c) * X (idxA k b) : MvPolynomial (Fin 99) ℂ)) := by
+    simpa using (Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
+      (f := fun (b c : Fin 8) =>
+        ((fabc a b c : ℝ) : ℂ) • ((X (idxA j b) * X (idxA k c) : MvPolynomial (Fin 99) ℂ))))
+  simp only [magQuad]
+  rw [hB, ← hswap]
+
+/-- **For symmetric structure constants the magnetic field is a pure curl.**  The quadratic part
+contributes `Σ_{jk} ε_{ijk} magQuad_{jk}`, which vanishes because `magQuad` is symmetric in `(j, k)`
+while `ε_{ijk}` is antisymmetric. -/
+theorem magPoly_eq_curl_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) (i : Fin 3) (a : Fin 8) :
+    magPoly fabc i a
+      = ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • X (idxD j k a) := by
+  have hzero : (∑ j : Fin 3, ∑ k : Fin 3,
+      ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a) = 0 := by
+    have hS1 : (∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a)
+        = ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc k j a := by
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+      rw [magQuad_swap fabc hsym j k a]
+    have hS2 : (∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc k j a)
+        = ∑ j : Fin 3, ∑ k : Fin 3, ((levi i k j : ℝ) : ℂ) • magQuad fabc j k a :=
+      Finset.sum_comm (f := fun x y => ((levi i x y : ℝ) : ℂ) • magQuad fabc y x a)
+    have hS3 : (∑ j : Fin 3, ∑ k : Fin 3, ((levi i k j : ℝ) : ℂ) • magQuad fabc j k a)
+        = -(∑ j : Fin 3, ∑ k : Fin 3,
+            ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a) := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [levi_swap_neg i j k, Complex.ofReal_neg, neg_smul]
+    have hneg : (∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a)
+        = -(∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a) :=
+      hS1.trans (hS2.trans hS3)
+    have hsum : (∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a)
+        + (∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a) = 0 := by
+      nth_rewrite 1 [hneg]
+      exact neg_add_cancel _
+    have h4 : (2 : ℂ) • (∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a) = 0 := by
+      rw [two_smul]
+      exact hsum
+    exact (smul_eq_zero.mp h4).resolve_left two_ne_zero
+  rw [magPoly_eq_sum]
+  simp only [smul_add, Finset.sum_add_distrib, hzero, add_zero]
+
+/-- **Symmetric structure constants give exactly the abelian magnetic field.**  Since the quadratic
+part vanishes (`magPoly_eq_curl_of_symm`) and the abelian field `fabc = 0` is the pure curl of the
+same derivative slots, the two polynomials are identical — so the symmetric-`fabc` column entry is
+the abelian one, and no structure-constant-dependent analysis is needed for it. -/
+theorem magPoly_eq_magPoly_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) (i : Fin 3) (a : Fin 8) :
+    magPoly fabc i a = magPoly (fun _ _ _ => 0) i a := by
+  rw [magPoly_eq_curl_of_symm fabc hsym, magPoly_eq_sum]
+  simp [magQuad]
 
 end BookProof.YangMillsSingleSlotRow

@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29i):** "2026-11-29i — QYM: the whole entry at a single-coordinate row, and
+> the symmetric case is abelian" (end of file).  With the momentum half shown to vanish at those
+> rows (every momentum direction is a field slot, the row raises a derivative slot),
+> `ymHermCol_entry_single_slot` gives the whole column entry: half the magnetic number.  Then the
+> structural turn: symmetric `fabc` makes the quadratic part of `B_ia` cancel identically
+> (`magQuad_swap`, `magPoly_eq_curl_of_symm`), so the field is the abelian curl
+> (`magPoly_eq_magPoly_zero_of_symm`).  Hence the degree-three coefficient is zero, correcting 29h,
+> and the gate splits: asymmetric → false; symmetric → *the abelian gate*, which the corpus has not
+> stated.  No `fabc`-dependent work remains.
+>
 > **QYM entry (2026-11-29h):** "2026-11-29h — QYM: the magnetic half over all 24 components, the
 > Schur attempt, and no degree-six row" (end of file).  `ymHermCol_magHalf_single_slot` lifts 29g's
 > per-colour closed form to the whole `Fin 24` magnetic half (`sum_fin24_decode`, every other colour
@@ -30365,3 +30375,57 @@ fresh run reports `0 with axioms outside the allowed three`. The remaining outsi
 `Toolbox` (20 modules, the Stone chain in flight), then the tails: `RoadmapAudit` 11,
 `Ultrafinitism` 7, `Definability` 5, `Reconstruction` 5 and the small two-and-three-module
 sectors.
+
+## 2026-11-29i — QYM: the whole entry at a single-coordinate row, and the symmetric case is abelian
+
+Three items asked for after §2026-11-29h: the momentum half at the single-coordinate row, the
+degree-three coefficient, and a statement of what the symmetric-`fabc` gate now needs.  The middle
+one comes back **zero**, and the reason is structural: for symmetric `fabc` the magnetic field has no
+quadratic part at all.
+
+**1. The whole column entry.**  `ymHermCol_entry_single_slot`
+(`BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`): at the row `β + 2e_{idxD j k₀ a}`,
+
+`ymHermCol e fabc k (β + 2e_d) = ½ · (if j = k₀ then 0 else 1) · √((β_d+1)(β_d+2))`.
+
+Two steps.  The magnetic half is 29h's `ymHermCol_magHalf_single_slot`.  The momentum half is zero
+(`ymHermCol_momentum_half_eq_zero_single`) because `momOp i ∘ momOp i` changes only coordinate `i`,
+by `−2`, `0` or `+2`, and every momentum direction is a **field** slot `idxA` (`ymMomIdx`) while the
+row raises a **derivative** slot; the underlying pointwise statement is
+`momPoly_sq_entry_eq_zero_of_single_two`, the single-coordinate analogue of the quartic row's
+`momPoly_sq_entry_eq_zero_of_two_support`.  So the entry is half the magnetic number, not a partial
+answer.
+
+**2. The degree-three coefficient is zero — and so is every `fabc`-dependent coefficient.**  The
+quadratic part of `B_ia` is `Σ_{jk} ε_{ijk} magQuad_{jk}` with
+`magQuad_{jk} = Σ_{bc} f_{abc} A_{jb} A_{kc}`.  Symmetry of `f` in its last two slots gives
+`magQuad_{jk} = magQuad_{kj}` (`magQuad_swap`), and a symmetric matrix contracted with `ε` vanishes,
+so `Σ_{jk} ε_{ijk} magQuad_{jk} = 0` (`magPoly_eq_curl_of_symm`):
+for symmetric `fabc` the magnetic field is the **pure curl** `Σ_{jk} ε_{ijk} ∂_j A_{k,a}`, and
+`magPoly_eq_magPoly_zero_of_symm` says it is *literally* the abelian field `fabc = 0`.
+
+Consequently the degree-three coefficient vanishes, and not by accident.  Written out, the coefficient
+of `(B_ia)²` at `e_{idxD j k a} + e_{A(p,b)} + e_{A(q,c)}` (all slots distinct) is the mixed
+`linear × quadratic` term of the two copies,
+`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})` — a hand computation on the definitions, *not* a theorem in
+the corpus — and it is zero exactly when `f_{ab₀c₀} = f_{ac₀b₀}`.  The structural theorem above is
+the formal version of that vanishing, and it is stronger: no degree and no row survives, because the
+`fabc`-dependent part of the field is gone.
+
+**3. Correction to 29h, and what the symmetric gate now needs.**  29h said "the lowest degree at
+which a symmetric-`fabc` coefficient survives is three"; that is **wrong** — the mixed term is
+antisymmetrized in the colour slots and vanishes for symmetric `f` exactly as the quartic row's
+`(f_{ab₀c₀} − f_{ac₀b₀})²` does.  With item 2 the symmetric case is not a residual case of the
+non-abelian gate at all: the column entry is the abelian one.  So the gate splits cleanly and
+completely:
+
+* asymmetric `fabc` — **false** (`not_wCommBound_ymHermCol`, 29a), on the quartic row;
+* symmetric `fabc` — `WCommBound (ymW e) (ymHermCol e fabc) B` is *the same statement* as
+  `WCommBound (ymW e) (ymHermCol e 0) B`, the **abelian gate**, because the two columns have the same
+  magnetic polynomials and the same momentum half.
+
+What is still missing is therefore exactly one thing: the abelian gate is not stated anywhere in the
+corpus.  The abelian chapters (`ChapterYangMillsAbelianEsa`, `ChapterYangMillsAbelianNoGap`) treat
+that operator, but not `WCommBound` for it.  Nothing `fabc`-dependent remains to be done: the
+non-abelian gate is settled in the negative, and the symmetric case is an abelian problem, not a
+magnetic gap.
