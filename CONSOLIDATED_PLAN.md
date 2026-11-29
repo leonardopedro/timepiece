@@ -29996,6 +29996,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29o: finite-mode operator semigroup
+
+`mehlerProductOp` is the finite-mode Mehler operator acting on observables by the product kernel
+density.  It preserves constants, and under an explicit integrability hypothesis for the joint
+double integral, `mehlerProductOp_comp` proves
+`T_ρ(T_σ f) = T_{ρᵢσᵢ} f`.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29n: finite-mode kernel convolution
 
 `ChapterMehlerKernelSemigroup.mehlerProductKernel_integral_mul` proves the finite-mode

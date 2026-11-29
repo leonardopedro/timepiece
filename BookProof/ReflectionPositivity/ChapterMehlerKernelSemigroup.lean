@@ -25,6 +25,7 @@ namespace BookProof.MehlerKernelSemigroup
 
 open BookProof.MehlerTransitionDensity
 open Filter Topology
+open MeasureTheory
 
 /-- The convolution of two Mehler steps is the Mehler step at the product parameter. -/
 theorem mehlerKernel_integral_mul {ρ σ x y : ℝ} (hρ : ρ ^ 2 < 1) (hσ : σ ^ 2 < 1) :
@@ -353,4 +354,48 @@ theorem mehlerProductKernel_integral_mul {d : ℕ} (ρ σ : Fin d → ℝ)
   funext i
   exact mehlerKernel_integral_mul (hρ i) (hσ i)
 
+/-- The finite-mode Mehler operator on observables, acting by the product kernel density. -/
+noncomputable def mehlerProductOp {d : ℕ} (ρ : Fin d → ℝ)
+    (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
+  ∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * f y
+
+/-- The operator preserves constants, by product kernel normalization. -/
+theorem mehlerProductOp_const {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (x : Fin d → ℝ) :
+    mehlerProductOp ρ (fun _ => (1 : ℝ)) x = 1 := by
+  simp [mehlerProductOp, mehlerProductKernel_integral ρ hρ x]
+
+/-- Conditional operator semigroup law: the composition of the Mehler operators at `ρ` and `σ`
+    is the operator at `ρᵢσᵢ`, under integrability of the joint double integral. -/
+theorem mehlerProductOp_comp {d : ℕ} (ρ σ : Fin d → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (hσ : ∀ i, (σ i) ^ 2 < 1)
+    (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ)
+    (hInt : Integrable (Function.uncurry (fun y z : Fin d → ℝ =>
+      mehlerProductKernel ρ x y * (mehlerProductKernel σ y z * f z)))
+      (volume.prod volume)) :
+    mehlerProductOp ρ (mehlerProductOp σ f) x = mehlerProductOp (fun i => ρ i * σ i) f x := by
+  unfold mehlerProductOp
+  have hswap := integral_integral_swap hInt
+  calc
+    (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y *
+        (∫ z : Fin d → ℝ, mehlerProductKernel σ y z * f z))
+        = ∫ y : Fin d → ℝ, ∫ z : Fin d → ℝ,
+            mehlerProductKernel ρ x y * (mehlerProductKernel σ y z * f z) := by
+          congr 1
+          funext y
+          rw [MeasureTheory.integral_const_mul]
+    _ = ∫ z : Fin d → ℝ, ∫ y : Fin d → ℝ,
+            mehlerProductKernel ρ x y * (mehlerProductKernel σ y z * f z) := hswap
+    _ = ∫ z : Fin d → ℝ,
+          (∫ y : Fin d → ℝ, mehlerProductKernel ρ x y * mehlerProductKernel σ y z) * f z := by
+          congr 1
+          funext z
+          rw [← MeasureTheory.integral_mul_const]
+          congr 1
+          funext y
+          ring
+    _ = ∫ z : Fin d → ℝ, mehlerProductKernel (fun i => ρ i * σ i) x z * f z := by
+          congr 1
+          funext z
+          rw [mehlerProductKernel_integral_mul ρ σ hρ hσ]
 end BookProof.MehlerKernelSemigroup
