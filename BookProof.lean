@@ -1279,6 +1279,7 @@ import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsMagneticPacket
+import BookProof.Qym.ChapterYangMillsPacketBracket
 import BookProof.Qym.ChapterYangMillsResolventBudget
 -- Part F.11: the *second quantization* of that one-particle Hamiltonian on the
 -- finite-occupation states over the core: the Fock space `ℓ²(ℕ →₀ ℕ)`, the

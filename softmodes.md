@@ -20,12 +20,51 @@ For the rotation part, the first colour component of the difference in the order
 These are moments of the scalar profile. The transverse profiles below have different moments.
 The defect survives an increase of Krylov rank on this same spatial span.
 
-**Next proof.** Evaluate the *full affine* commutator on the two smearings, including
-the gradient of their bracket. Compare with projection after the full action, allowing
-the product profile and its gradient in the comparison space. Bound the residual with
-both profiles refined at fixed physical scale. A mass witness then needs an independently
-bounded absolute edge on the physical one-outer-particle form and an error budget uniform
-in the claimed ranks and spatial limits. The three archival targets and their quantifiers
+### Current proof order · implementation review, 2026-11-29
+
+**First deliverable — the projected Lie bracket at unit width.** Fix the two parameters
+$wT^1,wT^2$ and declare the sign convention. Write their affine Gauss tangents as
+$F_i(A)=t_i+L_i A$. The theorem `affine_commutator_eq_of_amplitudes` computes
+$F_2(F_1(A))-F_1(F_2(A))$. For the vector-field bracket in that order the expression is
+$L_2 F_1(A)-L_1 F_2(A)$, since $DF_i=L_i$. Subtracting $t_2-t_1$ from the implemented
+composition formula leaves the bracket gradient $g\,\partial(w^2)T^3$ and the colour
+rotation by the bracket. At $g=0$ the two constant translations must have zero bracket.
+The existing `affine_defect_norm_sq` gives the squared residual for supplied moments.
+[Affine formulas and moment records](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+
+1. Define the spatial $L^2$ projector $P$ for a named orthonormal packet family. Use the
+   integrals in `translation` and `rotation` to identify $PF_i$ on its range. For $A=PA$
+   and $Q=I-P$, prove that projecting the bracket after acting, minus taking the bracket
+   of the projected fields, gives $P L_2 Q F_1(A)-P L_1 Q F_2(A)$. Test the sign against
+   the scalar two-colour calculation and the translation term at $A=0$. Keep $w^2$ and
+   $\nabla(w^2)$ available in the comparison space.
+   [Schwartz packet coefficients](BookProof/Qym/ChapterYangMillsPacketCharge.lean)
+2. Evaluate the signed overlaps for the transverse packets. The record
+   `transverseAffineMoments` assigns $v=5/64$, and `transU_gradW_integral` computes
+   $\int |u\times\nabla w|^2=5/64$. Identifying a *linear* bracket-gradient coefficient
+   requires pairing $\nabla(w^2)$ with the specified output packet and its normalization.
+   In particular, its pairing with a divergence-free packet vanishes by integration by parts.
+   Check the longitudinal output separately. Compare the resulting coefficients with
+   `affine_defect_eq` before interpreting the record as a projected field calculation.
+   [Transverse integrals](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+3. Choose nested spatial spans $P_n$ at the same width and specify the input fields covered.
+   Bound the residual by
+   $\|L_2\|\|(I-P_n)F_1(A)\|+\|L_1\|\|(I-P_n)F_2(A)\|$ and evaluate the two omitted norms
+   for that family. State whether the bound holds on a trial, a finite input span, or the
+   entire form domain. `scale_moment_gap_constant` already handles dilation of the gradient
+   profile. `affine_residual_uniform_at_scale` gives a lower bound **if** a moment gap
+   persists at every rank. Spatial refinement requires its own estimates in $n$.
+   [Dilation and conditional rank bounds](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+
+Use the [finite packet checks](#finite-packet-checks-before-the-spectral-certificate) below to
+test the transverse interaction and the solver while deriving the signed spatial overlaps.
+
+**From the packet calculation to a mass witness.** Identify the measure and closed kinetic
+form on the physical quotient. For the outer vacuum, U4 needs an absolute form floor on
+the whole physical one-particle space. For an inner excitation, U3 needs the edge above
+the entire ground space. Supply spectral coverage and an error budget uniform in the
+claimed ranks and spatial limits before applying the U5 margin test.
+The three archival targets and their quantifiers
 are listed in the [continuum work order](cftproof.md#three-continuum-reference-constructions).
 At a proposed coupling, if the estimator $θ$ has total error at most $ε$, then
 $θ>ε$ certifies positivity. To certify the stronger claim that the true mass exceeds
@@ -114,12 +153,81 @@ The lower bound of 18.5 below applies to the original three fixed profiles.
 
 ## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-11-28)
 
+### Finite packet checks before the spectral certificate
+
+The book places finite channels and Gaussian wave functions **inside the one-particle space**.
+This gives two finite calculations to run alongside the projected-bracket proof. Their expected
+answers and their uses in U0–U4 are specified below.
+[Solovay tensor construction](Book/SolovayTensor.lean) ·
+[Ultrafinitist construction](Book/UltrafinitistSMK.lean)
+
+1. **Check the transverse interaction at unit width (U0).** Give the six standardized
+   amplitudes $X,Y\in\mathbb R^3$ independent dyadic coordinates on six blocks of $M=4^q$
+   bits. Each has mean zero and variance one. For $i\ne j$, independence gives
+   $\mathbb E[(X_iY_j-X_jY_i)^2]=1+1-0=2$. Summing the three components gives
+   $\mathbb E|X\times Y|^2=6$ at **every** horizon. Thus the amplitude factor in the
+   magnetic half square gives $3g^2W$ as soon as the spatial integral $W$ is supplied.
+   As a control, the same law has $\mathbb E X_1^4=3-2/M$. Exact enumeration gives
+   $(6,1)$ at $M=1$ and $(6,5/2)$ at $M=4$ for the two observables. The Lean deliverable
+   is the six-block identity from `dyadicGauss_variance`, `dyadicGauss_mean` and product
+   expectation. Keep the electric term and the signed spatial derivative pairings as
+   separate calculations. [Finite moments](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
+   [Product expectations](BookProof/Ultrafinitism/ChapterUltrafinitistTensor.lean)
+
+2. **Expose one longitudinal coordinate in the same finite law (U0–U1).** Start with the
+   six amplitudes as the observed coordinates and reserve one independent block for the
+   longitudinal amplitude. Apply `ultra_enlarge_expect_eq` with $k=1$ to move that
+   block into the observed coordinates. Verify that the old quartic still has mean six.
+   Then include the new coordinate when computing the translated trial's charge, using
+   the actual normalized gradient pairing. The regrouping preserves expectations exactly.
+   The translation generator acts on the Hermite core and needs its own identification.
+   For a polynomial comparison, record the input grade and the maximum number of creations
+   before evaluating the matrix element. Check clearance at every intermediate grade.
+   For an observable smoothed by the discrete Mehler channel, a Krawtchouk component of
+   degree $j$ is multiplied by $\rho^j$. Any use of that damping in a physical error bound
+   must identify where the channel acts and bound the change to the unsmoothed observable.
+   [Finite tensor enlargement and Mehler action](Book/UltrafinitistSMK.lean) ·
+   [Translation on the packet core](BookProof/Qym/ChapterYangMillsPacketCharge.lean)
+
+3. **Replay SIRK where the omitted block is known exactly (U2–U3).** Use the book's
+   number Hamiltonian $N_M=\operatorname{diag}(0,\ldots,M)$ with $M=16$. Choose
+   $X=(N_M+2I)^{-1}$, $\tau=1$, the seed $e_0+e_1$ and the rational isometry
+   $V=[e_0,e_1]$. The contraction is $1/2$. Every Krylov iterate stays in these two
+   columns, including all seven orders requested by the logarithmic schedule. The shifted
+   target $(I-X)^{-1}X=(N_M+I)^{-1}$ has retained diagonal $(1,1/2)$. With $P=VV^\top$
+   and $Q=I-P$, the seed error and cross block vanish, while the omitted block has norm
+   $1/3$, attained at $e_2$. Require the rational replay to recover all three numbers.
+   For an interacting packet, assemble the inner magnetic square and pair terms before
+   compression. In unnormalized Hermite coordinates the inner product has factorial Gram
+   weights. Exhibit the isometry into the metric used by the solver, or prove the
+   corresponding weighted compression bound. Enclose the spatial integral coefficients
+   when passing from the physical form to a rational matrix.
+   [Finite shift transfer and block estimate](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+   [Hermite pairing](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
+   [Solver and physical projectors](Book/SirkReliability.lean)
+
+4. **Test the outer lift on that same example (U4).** For $N_M$ the first inner excitation
+   lies one unit above grade zero. A single outer particle in inner state $e_0$ has energy
+   zero. A correct certificate therefore reports inner separation one and absolute
+   one-particle floor zero, even with an exact solve. For QYM, first identify the inner
+   form and its domain with the ones used in the lift. Supply an absolute bound
+   $h\ge\mu I$, $\mu>0$, including the omitted physical directions. Only then apply
+   the sector bound $d\Gamma(h)|_n\ge n\mu I$. The implemented QYM theorem takes its
+   form hypothesis on the 99-coordinate core. Using it for a spatially refined Gauss
+   quotient also requires a form identification or a lift on that quotient.
+   [One-particle restriction](Book/YangMillsQuantization.lean) ·
+   [Sector bound](Book/SecondQuantizationEsa.lean) ·
+   [QYM lift signature](BookProof/Qym/ChapterYangMillsFockGapChain.lean)
+
 ### 1. Four-stage spectral ascent: from truncated SIRK gaps to Kopperman $L_{\omega_1,\omega_1}$
 
-When a Hamiltonian or SIRK expansion is truncated at finite horizon $(D, M, L_{\mathrm{occ}}, m)$,
-strictly positive spectral gaps can be certified in pure rational arithmetic (for example, the
-two-block inertia gap $[77/64, 79/64]$ in [ChapterFiniteModelWitness](BookProof/Sirk/ChapterFiniteModelWitness.lean)
-and the three-profile floor $37/2$ in [ChapterYangMillsPacketFloor](BookProof/Qym/ChapterYangMillsPacketFloor.lean)).
+The occupation-10 reflection model has a two-block inertia interval $[77/64,79/64]$.
+The $37/2$ estimate is an oscillator form bound at every Hermite
+degree on three fixed spatial profiles. Use the former to test a finite count and the latter
+to test an inner form comparison.
+[Two-block count](BookProof/Sirk/ChapterFiniteModelWitness.lean) ·
+[Three-profile form floor](BookProof/Qym/ChapterYangMillsPacketFloor.lean)
+
 Following the repository's verified four-stage ascent (`BookProof/Ultrafinitism/` $\to$
 [ChapterEll2Separable](BookProof/Definability/ChapterEll2Separable.lean) $\to$
 [ChapterRieszFischer](BookProof/Definability/ChapterRieszFischer.lean) $\to$
@@ -129,7 +237,7 @@ distinct from the next:
 
 | Ascent stage | Foundational realization (`U-SMK` $\to$ Kopperman) | Spectral-gap counterpart in `softmodes.md` (`U0–U6`) | Explicit gap/honesty boundary |
 |---|---|---|---|
-| **Stage 0: Ultrafinitist / truncated finite SIRK model** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `ChapterDeformedCCR` (`BitCube M` companion), `ChapterGegenbauerCCR` (López–Temme Gegenbauer→Hermite & constant-in-$M$ interior CCR either in `(M + 1)` sharp-ceiling form $a_M^\dagger a_M = \hat{N}$, $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ or `2M` mirrored-tent form $[a_M,a_M^\dagger]=\pm I$ with $\|[a_M,a_M^\dagger]\|_{\mathrm{op}}=1$ and `C_hor = 0` on $k < M$), `ChapterMehlerFeasibility`, `ChapterGramPolyDecision`, and Crouzeix-free `ChapterUltrafinitistSirk` (`uSirk_converges_to_M_tol_log_steps`, `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `krawtchoukNumMat_eq_hermCre_hermAnn`) | Fixed finite packet span ($D$ modes), finite Krawtchouk/Hermite occupation horizon ($M$ or $L_{\mathrm{occ}}$), and logarithmic Krylov subspace size $m(M) = \lfloor\log_2 M\rfloor + 3 \ll M$ verifying a rational positive margin over $\mathbb{Q}$ | Driving $m \to M + 1$ only eliminates Krylov truncation error inside that fixed finite operator; ceiling $k=M$ / mirror $k \ge M$ closure effects, omitted spatial modes, and `two_colour_projection_defect` ($-g^2(b-a^2)$) remain untouched |
+| **Stage 0: Ultrafinitist / truncated finite SIRK model** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `ChapterDeformedCCR` (`BitCube M` companion), `ChapterGegenbauerCCR` (López–Temme Gegenbauer→Hermite & constant-in-$M$ interior CCR either in `(M + 1)` sharp-ceiling form $a_M^\dagger a_M = \hat{N}$, $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ or `2M` mirrored-tent form $[a_M,a_M^\dagger]=\pm I$ with $\|[a_M,a_M^\dagger]\|_{\mathrm{op}}=1$ and `C_hor = 0` on $k < M$), `ChapterMehlerFeasibility`, `ChapterGramPolyDecision`, and Crouzeix-free `ChapterUltrafinitistSirk` (`uSirk_converges_to_M_tol_log_steps`, `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `krawtchoukNumMat_eq_hermCre_hermAnn`) | Fixed finite packet span ($D$ modes), finite Krawtchouk/Hermite occupation horizon ($M$ or $L_{\mathrm{occ}}$), and scheduled Krylov order $m(M) = \lfloor\log_2 M\rfloor + 3 \ll M$ for a seed with verified Krylov coverage | Driving $m \to M + 1$ only eliminates Krylov truncation error inside that fixed finite operator; ceiling $k=M$ / mirror $k \ge M$ closure effects, omitted spatial modes, and `two_colour_projection_defect` ($-g^2(b-a^2)$) remain untouched |
 | **Stage 1: Countable dense computable core** | Removing $M \to \infty$ at fixed $D$: under `ChapterGegenbauerCCR`, enlarging $M_1 \le M_2$ is an **exact isometric inclusion** (`embedHorizon`, `gaussDot_embedHorizon`, `constant_ccr_horizon_invariant`) rather than an $O(1/M)$ matrix deformation, while keeping `ChapterKrawtchoukTail` as the literal $2^M$-outcome finite probability companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Removing occupation cutoffs ($M, L_{\mathrm{occ}} \to \infty$) at fixed spatial profiles / fixed volume $L_{\mathrm{box}}$ (as proved at all Hermite degrees for three fixed profiles in `ChapterYangMillsPacketFloor`), with $\sum_q 4^{-(q+2)}$ uniformly $\le 1/6$ (`uSirk_constant_ccr_c6_bound`) along $M_q = 4^{q+2}$, $m_q = 2q + 7$ | Widening unreduced profiles ($x \mapsto x/L_{\mathrm{box}}$) drops the fixed-profile energy as $E_1/L_{\mathrm{box}} \to 0$; Stage 1 cannot bound soft modes without local Gauss reduction and spatial refinement |
 | **Stage 2: Complete separable infinite-dimensional Hilbert space** | Riesz–Fischer completion via summable series `completeSpace_iff_summable_norm` (`ChapterRieszFischer`) and summable multiscale increments (`cftproof.md` **U-C3**) | Complete separable physical (Gauss-reduced) continuous-momentum Hilbert space: **U2** full-space block bound $\|R_g - V\widehat{B}V^*\| \le \|V^*R_g V - \widehat{B}\| + 2\|QR_g P\| + \|QR_g Q\|$ and **U4** Schur-complement form split $b^2 < a_{\mathrm{head}} d_{\mathrm{tail}}$ | [ChapterFiniteRankObstructions](BookProof/Sirk/ChapterFiniteRankObstructions.lean) forbids full-norm convergence of finite-rank $m$ to a unitary or non-compact resolvent: finite $m(M)$ certifies the head, while an analytic coercivity bound covers the orthogonal tail |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & continuum gap transfer** | Diffuse product Gaussian tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`: completeness $\neq$ uniqueness/decidability) | Uniform-in-$(a, L_{\mathrm{box}})$ physical gap transfer along $(a \to 0, M(a,L_{\mathrm{box}},L_{\mathrm{occ}}) \to \infty)$ then $L_{\mathrm{box}} \to \infty$, matched phase/coupling $g_\star(a)$ (`cftproof.md` **H7 / C9**), `ChapterBridgeGapInvariance` (`ground_projection_error_eq`), and `ChapterEquivalenceNoGap` | Continuum existence / Hilbert completeness certifies no IR gap (`ChapterEquivalenceNoGap`), and a fixed strong bare coupling cannot substitute for a matched renormalized trajectory |
@@ -154,21 +262,21 @@ Reference links:
 [Budget envelope](BookProof/Sirk/ChapterBudgetEnvelope.lean) ·
 [Resolvent budget](BookProof/Qym/ChapterYangMillsResolventBudget.lean).
 
-### 2. Horizon–Krylov dictionary: relating $M$ and Krylov subspace size $m$
+### 2. Horizon, Krylov order and retained dimension
 
-Inside `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` and
-[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean), the ultrafinitist
-Hermite/Krawtchouk horizon $M = 4^q = 2^{2q}$ and the Krylov subspace dimension $m$ obey three exact
-bidirectional laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m$ imported from
-[cftproof.md](cftproof.md):
+Use $k$ for the number of Krylov powers required by the error theorem and $m$ for the
+number of columns of $V$. The proof requires $X^jv\in\operatorname{ran}V$ for $0\le j<k$.
+A run can choose $m=k$ when those powers are independent. Early closure can give $m<k$,
+as in the two-column replay above. The notation $m(M)$ below denotes the scheduled order.
+[Finite SIRK hypotheses](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
 
-1. **Sub-horizon logarithmic scaling (optimal shift $q_{\mathrm{sirk}} = \tau r \le 1/2$, $M = 4^q \ge 8$).**
+1. **Logarithmic schedule for $q_{\mathrm{sirk}}=\tau r\le1/2$ and $M=4^q\ge8$.**
    By `uSirk_converges_to_M_tol_log_steps`, matching the Krylov truncation error
    $2 q_{\mathrm{sirk}}^m / (1 - q_{\mathrm{sirk}}) \le 4 \cdot 2^{-m}$ to the $1/M$ horizon
-   resolution gives the sharp logarithmic correspondence:
+   resolution gives the following sufficient schedule on dyadic horizons:
    $$m(M) = \lfloor \log_2 M \rfloor + 3 = 2q + 3 \qquad \Longleftrightarrow \qquad M_{\mathrm{eff}}(m) = 2^{m - 3} \quad (\text{dyadic } 4^{\lfloor (m-3)/2 \rfloor}).$$
-   At this pairing, $m(M) \le M$ strictly (`log_krylov_order_bound`), the rational U-SIRK error
-   satisfies $\varepsilon_{\mathrm{SIRK}} \le 1/M = 2^{-(m-3)}$ over $\mathbb{Q}$ with zero
+   At this pairing, $m(M) \le M$ (`log_krylov_order_bound`), the rational U-SIRK error
+   for a unit seed satisfying the Krylov-range hypothesis obeys $\varepsilon_{\mathrm{SIRK}} \le 1/M = 2^{-(m-3)}$ over $\mathbb{Q}$ with zero
    Crouzeix hypotheses, and `uSirk_order_mehler_feasible` guarantees that grade $m(M)$ remains
    Mehler-feasible under `mehlerFeasEffect M (1 - 1/M)` with truth value $\ge 1 - m(M)/M \to 1$.
 
@@ -180,8 +288,8 @@ bidirectional laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m
      (slower $O(1/M)$ Krylov efficiency, zero transcendental functions).
 
 3. **Full-horizon ceiling (`uSirk_exact_at_full_horizon`) & multi-mode capacity (`uSirk_isometry_decideGram`).**
-   On a single $(M+1)$-dimensional Hermite/Krawtchouk coordinate space, setting $m = M + 1$
-   eliminates Krylov error identically ($\varepsilon_{\mathrm{SIRK}} = 0$). On $D$ active
+   On a single $(M+1)$-dimensional Hermite/Krawtchouk coordinate space, a full orthonormal basis at $m=M+1$
+   with exact shifted inverses eliminates Krylov error identically ($\varepsilon_{\mathrm{SIRK}} = 0$). On $D$ active
    spatial/field modes up to total degree $L_{\mathrm{occ}}$, any isometric Krylov basis of rank
    $m$ embeds inside ambient capacity $R_{\mathrm{amb}} \le \binom{D + L_{\mathrm{occ}}}{L_{\mathrm{occ}}}$,
    verified in $O(m^3)$ rational Schur operations by `decideGram (Vᵀ * V) R_amb = true`
@@ -191,8 +299,8 @@ bidirectional laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m
    Composing $M(a)$ from [cftproof.md](cftproof.md#2-horizonlattice-dictionary-relating-m-and-a-quantitatively)
    with $m(M) = \lfloor\log_2 M\rfloor + 3$:
    * *Regime A ($M = (a_0/a)^2 = 4^q$):* under `ChapterGegenbauerCCR` ($C_{\mathrm{hor}} = 0$ on
-     interior grades $k < M$), Regime A requires only interior support clearance
-     $L_{\mathrm{occ}} + \deg(H) \le M$ plus $M = (a_0/a)^2 = 4^q$ (removing bulk CCR inflation),
+     interior grades $k < M$), Regime A uses the sufficient interior support clearance
+     $L_{\mathrm{occ}} + \deg(H) < M$ plus $M = (a_0/a)^2 = 4^q$ (removing bulk CCR inflation),
      giving $m(a) = 2\log_2(a_0/a) + 3 = 2q + 3 \iff a(m) = a_0\, 2^{-(m-3)/2}$;
    * *Regime B (ceiling-leakage damping / extensive lattice $M_{\mathrm{ext}} \asymp C L_{\mathrm{box}}^3 a_0^2 L_{\mathrm{occ}}^2 / a^5$ in 3D, or $a^{-6}$ in 4D):*
      governs ceiling-leakage damping across $D(a, L)$ modes in `ChapterGegenbauerCCR` alongside
@@ -201,16 +309,20 @@ bidirectional laws, plus the triple chain $a \leftrightarrow M \leftrightarrow m
 
 ### 3. Plugging $m(M)$ into `U2–U5` and the finite-$(M_\star, m_\star)$ stopping rule
 
-Substituting `uSirk_horizon_total_tolerance` and the **proved** rational budget API in
-[ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) (`uSirkBudget`,
-`uSirkBudget_antitone_m`, `uSirkBudget_log_le`, `uSirkBudget_log_antitone_M`) — paired with
-[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean), where López–Temme
-Gegenbauer→Hermite ladders give constant-in-$M$ interior CCR (`C_hor = 0` on all grades $k < M$
-and `krawtchoukNumMat_eq_hermCre_hermAnn`, leaving only `C_hor > 0` in the `BitCube M` Krawtchouk
-companion) — splits the resolvent error in **U2** into the horizon-controlled `U-SIRK` +
-optional deformed-CCR budget and the physical omitted-space tail:
+The following inequality is the **target physical budget** for the positive shifted resolvent. The rational theorem
+`uSirk_converges_to_M_tol_log_steps` bounds the error on a seed $v$ satisfying
+`InKrylovRange V X m v`. To enter U2, certify the compressed block in operator norm
+for the chosen reconstruction and bound both omitted blocks on the same physical space.
+Then `uSirk_fullSpace_block_bound` combines the three estimates in the rational model.
+For a horizon perturbation, `uSirk_horizon_total_tolerance` also takes a Hamiltonian
+difference bound and shift-inverse hypotheses. Its seed estimate concerns a second inverse
+$(I-\tau R)^{-1}$. Identify the estimated operator and include the shift amplification
+$\tau/[(1-\tau r)^2(e+\gamma)^2]$ in the effective $C_{\mathrm{hor}}$ when using that estimate. Setting it to zero requires checking clearance for the
+operators and inputs used in the estimate.
+[Finite rational estimates](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+[Hilbert-space block and edge estimates](BookProof/Qym/ChapterYangMillsResolventBudget.lean)
 
-$$e_R(g, L_{\mathrm{occ}}, M, m) \le \underbrace{\frac{2 q_{\mathrm{sirk}}^m}{1 - q_{\mathrm{sirk}}}}_{\le\, 1/M\text{ at } m(M)} + \underbrace{\frac{C_{\mathrm{hor}}(g, L_{\mathrm{occ}})}{M}}_{=\,0\text{ on interior Hermite } k < M} + \underbrace{T(g, L_{\mathrm{occ}}) + S(g, L_{\mathrm{occ}}) + O(g, L_{\mathrm{occ}}) + F(g, L_{\mathrm{occ}})}_{\text{omitted space, solves, leakage, rounding}}.$$
+$$e_R(g, L_{\mathrm{occ}}, M, m) \le \underbrace{\frac{2 q_{\mathrm{sirk}}^m}{1 - q_{\mathrm{sirk}}}}_{\le\, 1/M\text{ at } m(M)} + \underbrace{\frac{C_{\mathrm{hor}}(g, L_{\mathrm{occ}})}{M}}_{=\,0\text{ with verified clearance and exact horizon action}} + \underbrace{T(g, L_{\mathrm{occ}}) + S(g, L_{\mathrm{occ}}) + O(g, L_{\mathrm{occ}}) + F(g, L_{\mathrm{occ}})}_{\text{omitted space, solves, leakage, rounding}}.$$
 
 Along $m(M) = \lfloor\log_2 M\rfloor + 3$, `uSirkBudget_log_le` collapses the first two terms to
 $\le (1 + C_{\mathrm{hor}})/M$ ($\le 1/M$ under the constant-in-$M$ interior CCR), while
@@ -233,7 +345,7 @@ $m$ or $M$ alone.
 
 * **`U-S1` (`U0` / `ChapterBudgetEnvelope` coupling):** record $M = 4^q$,
   $m(M) = \lfloor\log_2 M\rfloor + 3$, and the interior ceiling-clearance check
-  $L_{\mathrm{occ}} + \deg(H) \le M$ (or Mehler ceiling/mirror weight $(1 - \beta)^M$ via
+  $L_{\mathrm{occ}} + \deg(H) < M$ (or Mehler ceiling/mirror weight $(1 - \beta)^M$ via
   `constant_ccr_ceiling_mehler_suppressed` or `tent_mirror_mehler_suppressed`) inside the
   witness manifest alongside $(g, L_{\mathrm{occ}}, m, q)$, keeping solver rank $m$, bit/degree
   horizon $M$, and physical cutoffs $(a, L_{\mathrm{box}}, L_{\mathrm{occ}})$ strictly separated;
@@ -280,10 +392,8 @@ $a_M^\dagger a_M$ folds back to $2M - k$ on $M \le k < 2M$ (`tentCreOp_tentAnnOp
 monotone grade number `tentNumOp` plus interior clearance or Mehler damping (`tent_mirror_mehler_suppressed`).  The support-clearance side of (iv) is now exact:
 `hermCreOp_iterate_apply` shows $d$ creations shift a vector from grade $k-d$ to grade $k$ with
 no coefficient or ceiling wrap, and `hermCreOp_iterate_clearance` turns an empty source grade into
-an empty target grade — the operator-level form of $L_{\mathrm{occ}}+\deg(H)\le M$ for creation
-words (the nonlinear/iterated case still needs the Mehler ceiling weight or its own clearance
-check).  On the annihilation side, `hermAnnOp_iterate_apply` reads grade $k+d$ with the exact
-rising-factorial coefficient and `hermAnnOp_ceiling_zero` shows annihilation at grade $M$ is
+an empty target grade. On the annihilation side, `hermAnnOp_iterate_apply` reads grade $k+d$
+with the exact rising-factorial coefficient and `hermAnnOp_ceiling_zero` shows annihilation at grade $M$ is
 identically zero — so **creations are the only ceiling-leak channel** for ladder words.  For mixed
 words, `hermAnnOp_support_clear` and `hermCreOp_support_clear` give the one-step induction:
 vanishing above `K` survives annihilation, and vanishing above `K−1` survives creation as
@@ -292,8 +402,8 @@ vanishing above `K`.  Assembling them, `ladderWordApply` acts on a `List Bool` w
 vector empty above $K$ to one empty above $K+c$ (hence empty at grade $M$ when $K+c<M$).  At the
 polynomial level, `ladderPolyApply` is a finite $\mathbb{Q}$-linear combination of words and
 `ladderPoly_support` / `ladderPoly_ceiling_clear` carry the same bound when every word has at most
-$c$ creations — the exact form of $L_{\mathrm{occ}}+\deg(H)\le M$ for a polynomial of ladder
-operators.  The iterated case is now covered for this model: `polyComp` composes two ladder
+$c$ creations. The strict bound $L_{\mathrm{occ}}+c<M$ gives zero ceiling amplitude after the
+polynomial acts.  The iterated case is now covered for this model: `polyComp` composes two ladder
 polynomials exactly (`polyComp_apply`) with additive production degree (`polyComp_degree`), and
 `polyIter` / `polyIter_degree` / `polyIter_ceiling_clear` show that `K + d·deg(H) < M` rules out
 ceiling amplitude after $d$ iterations.  At the horizon level, `ladderWordApply_embedHorizon`
@@ -463,17 +573,13 @@ sector splitting cannot supply an absolute lower bound for the outer-vacuum gap.
    [Local charge](BookProof/Qym/ChapterYangMillsPacketCharge.lean) ·
    [Exact spatial projection defect](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
 
-   The separately implemented 99-coordinate colour rotation has a skew-symmetric
-   core generator and a closed skew extension. Skew-adjointness of that closure is
-   proved from an all-time contraction flow preserving the core with the stated
-   derivative. That flow is now explicit: the Gauss field's matrix is antisymmetric,
-   its exponential is an orthogonal one-parameter group, and composition with it is a
-   linear isometry of $L^2(\mathbb R^{99})$ of norm $\le 1$, the identity at $0$, acting
-   as the polynomial substitution on the core and preserving it. The one input still
-   assumed is the generator identity $\tfrac{d}{dt}(U_t v) = \mathcal G_d (U_t v)$ in
-   $L^2$. Extending Hamiltonian commutation from the core to unbounded domains also
-   requires the two Hamiltonian graph limits in the domain theorem. The projected local
-   charge above has an additional translation, and requires its own physical reduction.
+   For the 99-coordinate residual colour rotation, `hasDerivAt_gaussFlowOp_gaussCharge`
+   proves the generator equation on the polynomial core and `gaussFlowOp_eq_stoneU`
+   identifies the explicit rotation with the Stone flow. For unbounded Hamiltonian-domain
+   commutation, `hamClosure_comm_gaussClosure_of_core_seq` takes joint graph convergence
+   hypotheses. Spatially varying parameters additionally require the translation and
+   projected-bracket calculation in the current proof order above.
+   [Generator and flow identification](BookProof/Qym/ChapterYangMillsGaussGenerator.lean) ·
    [Adjoint-domain theorem](BookProof/Qym/ChapterYangMillsGaussSkewAdjointDomain.lean) ·
    [Rotation flow](BookProof/Qym/ChapterYangMillsGaussRotationFlow.lean) ·
    [Hamiltonian domain theorem](BookProof/Qym/ChapterYangMillsGaussHamiltonianDomain.lean) ·
@@ -511,7 +617,8 @@ sector splitting cannot supply an absolute lower bound for the outer-vacuum gap.
    An inner splitting requires coverage above the entire ground space. An outer-vacuum
    claim requires the absolute bottom of the unchanged inner operator. Try a specified
    strong coupling only with these estimates in hand. Bałaban transfer additionally
-   needs the positive-time generator and phase identification in item 4 below.
+   needs the positive-time generator and phase identification along a matched trajectory.
+   [Continuum work order](cftproof.md)
 
 ## Continuous-momentum Hamiltonian and spectral target
 
@@ -889,10 +996,9 @@ couplings or removal of spatial/ultraviolet/infrared regulators without the stat
    Report any remaining hypothesis explicitly; do not claim the mass gap from an
    uninstantiated `UniformError` or a named `StrongCouplingWitness` assumption.
 
-The next useful deliverable is **U2's full-space error budget and U3/U4's non-circular
-spectral test**, followed by the concrete U5 witness. The existing basis bridge,
-enumeration, ESA, residual seam and second-edge example need reuse, not reimplementation.
-No new source theorem, coupling witness or mass-gap proof is asserted by this plan.
+Start with the projected Lie bracket and fixed-width refinement in the current proof order.
+Identify the physical form for U2 and the chosen U3 or U4 spectral test. Reuse the basis
+bridge, enumeration, ESA, residual seam and second-edge example for their stated operators.
 
 ## External-source audit for the nested Hamiltonian (2026-11-11)
 
@@ -5655,11 +5761,12 @@ on the five main theorems gives `[propext, Classical.choice, Quot.sound]`.
 `BookProof/Sirk/ChapterStrongCouplingWitness.lean` (namespace
 `BookProof.SirkStrongCouplingWitness`) defines **`StrongCouplingWitness`**: the declared
 threshold `g_sc`, the coupling `g_star ≥ g_sc`, the four distinct parameters
-`L, m, q, N_shift`, scale `s > 0` and shift `κ > 0`, the whole-space error `e`, the
-uniform denominator margin `u0`, the certified and true ordered resolvent values, and a
-positive rational margin `η`.  Its `Prop` fields are exactly U5's obligations: the
-spectral-count ordering and level errors, `e_R ≤ e`, `e < u0 ≤ muhat₁ ≤ muhat₀`, and
-`η ≤ Mhat − Ebar_gap`.
+`L, m, q, N_shift`, scale `s > 0` and shift `κ > 0`, the scalar error allowance `e`,
+the denominator margin `u0`, the estimated and true resolvent values, and a
+positive real margin `η`. Its fields include the two scalar level errors,
+`e < u0 ≤ muhat₁ ≤ muhat₀` and `η ≤ Mhat − Ebar_gap`. An operator-backed instance
+must derive those errors from spectral coverage and the whole-space estimate. Record the
+rational certificate margin and its cast to ℝ when supplying numerical data.
 
 Soundness composes with the 2026-11-24 arithmetic packet: `certifiedMass_pos`,
 `uniform_error`, `certifiedMass_le_mass`, **`mass_positive`** (also via
