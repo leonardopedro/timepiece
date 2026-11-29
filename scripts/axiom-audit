@@ -118,6 +118,114 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Sirk.ChapterTempleSeparationBound
       BookProof.Sirk.ChapterTempleSeparationNecessary
       BookProof.Sirk.ChapterWitnessCensus
+      # The `BookProof.Attention` sector (51 tracked top-level modules): the
+      # transformer/softmax chapters behind the BayesianTransformer and pCNL
+      # work-order rows, so those rows can be read as measured.
+      BookProof.Attention.ChapterAttentionCalibration
+      BookProof.Attention.ChapterAttentionCapacity
+      BookProof.Attention.ChapterAttentionCoarseGrain
+      BookProof.Attention.ChapterAttentionCollision
+      BookProof.Attention.ChapterAttentionConcentration
+      BookProof.Attention.ChapterAttentionEntropy
+      BookProof.Attention.ChapterAttentionEquivariance
+      BookProof.Attention.ChapterAttentionFactorization
+      BookProof.Attention.ChapterAttentionFreeEnergy
+      BookProof.Attention.ChapterAttentionLocality
+      BookProof.Attention.ChapterAttentionLowRank
+      BookProof.Attention.ChapterAttentionMarkov
+      BookProof.Attention.ChapterAttentionMasking
+      BookProof.Attention.ChapterAttentionMixing
+      BookProof.Attention.ChapterAttentionMixture
+      BookProof.Attention.ChapterAttentionOutput
+      BookProof.Attention.ChapterAttentionOutputVariance
+      BookProof.Attention.ChapterAttentionOVCircuit
+      BookProof.Attention.ChapterAttentionPrior
+      BookProof.Attention.ChapterAttentionQKCircuit
+      BookProof.Attention.ChapterAttentionResponse
+      BookProof.Attention.ChapterAttentionRetrieval
+      BookProof.Attention.ChapterAttentionSaturation
+      BookProof.Attention.ChapterAttentionSink
+      BookProof.Attention.ChapterAttentionSparse
+      BookProof.Attention.ChapterAttentionStreaming
+      BookProof.Attention.ChapterAttentionTemperature
+      BookProof.Attention.ChapterAttentionTopK
+      BookProof.Attention.ChapterCoherentDynamics
+      BookProof.Attention.ChapterCoherentFidelity
+      BookProof.Attention.ChapterCoherentGeometry
+      BookProof.Attention.ChapterCoherentOccupation
+      BookProof.Attention.ChapterCoherentOverlap
+      BookProof.Attention.ChapterCoherentOverlapComplex
+      BookProof.Attention.ChapterCoherentPositionSpace
+      BookProof.Attention.ChapterCoherentTemperature
+      BookProof.Attention.ChapterCoherentThermalFidelity
+      BookProof.Attention.ChapterDeepLearningEnsemble
+      BookProof.Attention.ChapterDeepLearningMAP
+      BookProof.Attention.ChapterDeepLearningSampling
+      BookProof.Attention.ChapterLayerNorm
+      BookProof.Attention.ChapterSoftmaxBorn
+      BookProof.Attention.ChapterSoftmaxDivergence
+      BookProof.Attention.ChapterSoftmaxFluctuation
+      BookProof.Attention.ChapterSoftmaxJacobian
+      BookProof.Attention.ChapterSoftmaxMaxEntropy
+      BookProof.Attention.ChapterSoftmaxOrder
+      BookProof.Attention.ChapterSoftmaxSharpness
+      BookProof.Attention.ChapterSoftmaxStability
+      BookProof.Attention.ChapterSoftmaxTemperatureMonotone
+      BookProof.Attention.ChapterThermalMaxEntropy
+      # The `BookProof.Textbook` sector (51 tracked top-level modules): the
+      # pedagogical chapter set, gated for the same reason as the sector
+      # lists below - a chapter that is not in the cone is unmeasured.
+      BookProof.Textbook.ChapterA3
+      BookProof.Textbook.ChapterA3b
+      BookProof.Textbook.ChapterA3c
+      BookProof.Textbook.ChapterA3d
+      BookProof.Textbook.ChapterA3e
+      BookProof.Textbook.ChapterA3f
+      BookProof.Textbook.ChapterA3g
+      BookProof.Textbook.ChapterA3h
+      BookProof.Textbook.ChapterA3i
+      BookProof.Textbook.ChapterA3j
+      BookProof.Textbook.ChapterA3k
+      BookProof.Textbook.ChapterA3l
+      BookProof.Textbook.ChapterA3m
+      BookProof.Textbook.ChapterA3n
+      BookProof.Textbook.ChapterA3o
+      BookProof.Textbook.ChapterA3p
+      BookProof.Textbook.ChapterA3q
+      BookProof.Textbook.ChapterA3r
+      BookProof.Textbook.ChapterA3s
+      BookProof.Textbook.ChapterA3t
+      BookProof.Textbook.ChapterA3u
+      BookProof.Textbook.ChapterA3v
+      BookProof.Textbook.ChapterA3w
+      BookProof.Textbook.ChapterA3x
+      BookProof.Textbook.ChapterA4c
+      BookProof.Textbook.ChapterA4d
+      BookProof.Textbook.ChapterA4e
+      BookProof.Textbook.ChapterA4f
+      BookProof.Textbook.ChapterA4g
+      BookProof.Textbook.ChapterA4h
+      BookProof.Textbook.ChapterA5
+      BookProof.Textbook.ChapterB
+      BookProof.Textbook.ChapterB4
+      BookProof.Textbook.ChapterB7
+      BookProof.Textbook.ChapterF1
+      BookProof.Textbook.ChapterF2
+      BookProof.Textbook.ChapterF3
+      BookProof.Textbook.ChapterF4
+      BookProof.Textbook.ChapterF8
+      BookProof.Textbook.ChapterG
+      BookProof.Textbook.ChapterG2
+      BookProof.Textbook.ChapterG3
+      BookProof.Textbook.ChapterH1
+      BookProof.Textbook.ChapterH2
+      BookProof.Textbook.ChapterH3
+      BookProof.Textbook.ChapterH4
+      BookProof.Textbook.ChapterH5
+      BookProof.Textbook.ChapterH6
+      BookProof.Textbook.ChapterH7
+      BookProof.Textbook.ChapterH8
+      BookProof.Textbook.ChapterH9
       # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
       # The Ns, Qg and Sm sectors (76, 54 and 74 tracked top-level modules), for
       # the same reason as the Phi4 chain: they are work-order tracks, not extras.
