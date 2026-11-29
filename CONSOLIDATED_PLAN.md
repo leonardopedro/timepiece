@@ -30429,3 +30429,25 @@ corpus.  The abelian chapters (`ChapterYangMillsAbelianEsa`, `ChapterYangMillsAb
 that operator, but not `WCommBound` for it.  Nothing `fabc`-dependent remains to be done: the
 non-abelian gate is settled in the negative, and the symmetric case is an abelian problem, not a
 magnetic gap.
+## 2026-11-29o — axiom audit: the cone reaches every sector except `Toolbox` and the parked routes
+
+Closing the remainder list of §2026-11-29m. The 227 top-level `BookProof` chapters that no
+sector folder lists, the small sector tails (`RoadmapAudit` 11, `Ultrafinitism` 7,
+`Definability` 5, `Reconstruction` 5 and the two-and-three-module sectors) and the route
+wrappers (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`) were all unmeasured. 304 of them
+are now in `CONE` and `axiom_ledger.lean`.
+
+**What stays outside, and why.** Seven further candidates were dropped after the first ledger
+run: they transitively import one of the ten route modules whose proofs are parked on a literal
+`sorry` (`Legacy`, `RcpEuler`, `SchoenfeldPRA`, `ContourStrategy`, `EtaStrategy`,
+`GaussianEuler`, `MultiplicityOne`, `RectangleStrategy`, `SimplifiedStrategy`, `TwoLimits`).
+Importing one would put `sorryAx` in the ledger, which the gate correctly reads as a foreign
+axiom, so the seventeen-module `sorry` cluster is out of scope by construction rather than by
+oversight. The other remainder is `BookProof.Toolbox` (7 modules still outside), in flight on the
+Stone chain.
+
+**Checks.** All 311 candidates compile (`lake build`, 8736 jobs); a fresh ledger over the committed
+cone reports 34,856 declarations, `0 with axioms outside the allowed three`, with 6,581 rows added
+and none dropped against the previous baseline. Cone coverage is 1136 of 1160 modules (97.9%),
+the outside being the 17 parked route modules and the 7 in-flight `Toolbox` ones; the `CONE` and
+`axiom_ledger.lean` module sets are equal at 928 committed roots.
