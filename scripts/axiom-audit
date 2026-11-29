@@ -341,6 +341,17 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.GravityAlgebra.ChapterGravityRankSplit
       BookProof.GravityAlgebra.ChapterGravitySplit
       BookProof.GravityAlgebra.ChapterGravityTimeProj
+      # The seven `Toolbox` modules no gated chapter imports (the resolvent, min-max and
+      # Weyl-Cauchy-Riemann carriers plus the substrate root).  The in-flight Stone chain
+      # imports them only from the uncommitted chapters, so listing them here is what
+      # puts them under the ledger without waiting for that work.
+BookProof.Toolbox.ChapterComparisonCoreEsa
+BookProof.Toolbox.ChapterResolventCorrespondence
+BookProof.Toolbox.ChapterResolventMinMaxEquality
+BookProof.Toolbox.ChapterResolventMinMaxLadder
+BookProof.Toolbox.ChapterUnboundedSpectrum
+BookProof.Toolbox.ChapterWeylCauchyRiemann
+BookProof.Toolbox.Substrate
       # The remainder of the gated namespaces (311 modules): the top-level `BookProof`
       # chapters no sector folder lists, the small sector tails, and the route wrappers
       # (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`).  Seventeen route modules

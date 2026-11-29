@@ -30504,3 +30504,17 @@ matrix-element estimate for the abelian column and is not in the corpus.
 separate case at all — it is the abelian column, by item 1.  So the whole remaining question is one
 statement about one column, `WCommBound (ymW e) (ymHermCol e 0) B`, and its evidence is the sharp
 `O(deg)` entry bound of item 2.  No `fabc`-dependent work remains anywhere in this thread.
+## 2026-11-29p — axiom audit: the last seven `Toolbox` modules enter the cone
+
+§2026-11-29o left `BookProof.Toolbox` as the one open sector, assuming its seven outside modules
+were the in-flight Stone chapters. They are not: they are the resolvent, min-max and
+Weyl-Cauchy-Riemann carriers (`ChapterResolventCorrespondence`, `ChapterResolventMinMaxEquality`,
+`ChapterResolventMinMaxLadder`, `ChapterUnboundedSpectrum`, `ChapterWeylCauchyRiemann`,
+`ChapterComparisonCoreEsa`, `Substrate`), all tracked and already compiled. Listing them in `CONE`
+and `axiom_ledger.lean` puts them under the ledger without waiting for the Stone commit; the
+uncommitted Stone chapters are separate and still outside.
+
+The ledger grows from 34,856 to 35,058 rows, again with none dropped and `0 with axioms outside
+the allowed three`. Coverage is 1143 of 1160 modules (98.5%), and the 17 remaining are exactly the
+route modules whose proofs are parked on a literal `sorry`. What is left for the gate is the
+Stone/Toolbox baseline refresh, which needs that work committed first.

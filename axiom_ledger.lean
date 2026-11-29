@@ -588,6 +588,17 @@ import BookProof.GravityAlgebra.ChapterGravityProjector
 import BookProof.GravityAlgebra.ChapterGravityRankSplit
 import BookProof.GravityAlgebra.ChapterGravitySplit
 import BookProof.GravityAlgebra.ChapterGravityTimeProj
+-- The seven `Toolbox` modules no gated chapter imports (the resolvent, min-max and
+-- Weyl-Cauchy-Riemann carriers plus the substrate root).  The in-flight Stone chain
+-- imports them only from the uncommitted chapters, so listing them here is what puts
+-- them under the ledger without waiting for that work.
+import BookProof.Toolbox.ChapterComparisonCoreEsa
+import BookProof.Toolbox.ChapterResolventCorrespondence
+import BookProof.Toolbox.ChapterResolventMinMaxEquality
+import BookProof.Toolbox.ChapterResolventMinMaxLadder
+import BookProof.Toolbox.ChapterUnboundedSpectrum
+import BookProof.Toolbox.ChapterWeylCauchyRiemann
+import BookProof.Toolbox.Substrate
 -- The remainder of the gated namespaces (311 modules): the top-level `BookProof`
 -- chapters no sector folder lists, the small sector tails, and the route wrappers
 -- (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`).  Seventeen route modules
