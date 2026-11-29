@@ -1859,4 +1859,21 @@ lemma gaussDot_ladderPolyApply_flip_flip (M : ℕ) (p : List (ℚ × List Bool))
       gaussDot (ladderPolyApply M p u) v := by
   rw [flipPoly_flip]
 
+/-- The adjoint polynomial's production degree is bounded by the annihilation degree of the
+    original: flipping a word turns `false`s into `true`s. -/
+lemma flipPoly_degree (p : List (ℚ × List Bool)) (c : ℕ)
+    (hp : ∀ x ∈ p, x.2.count false ≤ c) :
+    ∀ x ∈ flipPoly p, x.2.count true ≤ c := by
+  intro x hx
+  rw [flipPoly] at hx
+  rcases List.mem_map.mp hx with ⟨y, hyp, rfl⟩
+  have hcnt : (y.2.reverse.map Bool.not).count true = y.2.count false := by
+    rw [show (y.2.reverse.map Bool.not).count true = y.2.reverse.count false by
+      induction y.2.reverse with
+      | nil => rfl
+      | cons b tl ih => cases b <;> simp [ih]]
+    simp
+  rw [hcnt]
+  exact hp y hyp
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

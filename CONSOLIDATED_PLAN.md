@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29ae: adjoint degree bound
+
+`flipPoly_degree` shows the `gaussDot` adjoint of a ladder polynomial has production degree
+bounded by the original's annihilation degree, extending support clearance to adjoints.
+Axioms: `[propext, Quot.sound]`.
+
 ## State of the project — 2026-11-29ad: Trotter rate vanishes
 
 `trotter_bound_tendsto_zero` proves the explicit `C T²/N` rate bound tends to zero as the step
