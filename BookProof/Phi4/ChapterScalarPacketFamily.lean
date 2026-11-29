@@ -28,7 +28,19 @@ This module replaces the pair `(χ₀, χ₁)` by an arbitrary finite family `χ
 * **`packetFamilyPSD_of_real`** — the certificate, with only `λ ≥ 0` and reality as hypotheses;
 * **`packetFamily_quadForm_nonneg`**, **`packetFamily_friedrichs_extension`** — the ordered
   operator of the family is positive on the finite-occupation domain and has a positive
-  self-adjoint (Friedrichs) extension, with no analytic input left open.
+  self-adjoint (Friedrichs) extension, with no analytic input left open;
+* `packetExchangeTerm`, `packetExchangeFam` — the **number-changing exchange term**
+  `T = Σ_{j ≠ k} a†_k a†_k a_j a_j` of the family: it moves two quanta from packet mode `j` to
+  packet mode `k`, so it changes the occupation numbers by `(−2, +2)`;
+* **`inner_packetExchangeFam_symm`**, **`packetExchangeOpFam_symmetricOn`** — the exchange term
+  is symmetric: the adjoint of the summand `a†_k²a_j²` is the summand `a†_j²a_k²`, and swapping
+  the two modes is a bijection of the ordered pairs of *distinct* modes onto themselves.  No
+  individual summand is symmetric (each is the adjoint of another); only the sum is;
+* `packetFamilyOpWithExchange` — the family operator with the exchange term added at the
+  `λ/4` coupling of the classical both-occupations-by-two term, with
+  **`inner_packetFamilyOpWithExchange_symm`**;
+* **`packetExchangeFam_two`** — at `n = 2` the family exchange term is exactly the symmetrized
+  `packetExchangeOp + packetExchangeOpAdjoint` of the two-packet chapter.
 
 ## Relation to the `Fin 2` chapter
 
@@ -37,7 +49,13 @@ This module replaces the pair `(χ₀, χ₁)` by an arbitrary finite family `χ
 `n = 2` is the matrix form of `PacketBlockPSD`.
 
 As in the two-packet chapter, no convergence of the finite model to the continuum theory is
-claimed, and the number-changing `a²b²` exchange term is not included.
+claimed.
+
+The exchange term is added, but its **positivity is not claimed and does not follow from the
+block certificate**: `T` changes the occupation numbers, so `dΓ(B) + (λ/4)T` is not a
+second-quantized one-particle operator, and the Friedrichs extension theorems above are stated
+for `dΓ(B)` alone.  The operator with the exchange term is registered here as a symmetric
+operator on the finite-occupation domain, which is what the finite model asserts.
 -/
 
 namespace BookProof.Phi4
@@ -452,6 +470,121 @@ theorem packetFamily_friedrichs_extension_of_real {ι : Type*} [Fintype ι]
         (dGammaOp (packetModeColFam (packetBlockFam b lam v Φ χ))) A :=
   packetFamily_friedrichs_extension b lam v Φ χ
     (packetFamilyPSD_of_real b lam v Φ χ hlam hΦ hχ)
+
+/-! ## The number-changing `a†²b²` exchange term of the family
+
+The classical both-occupations-by-two term has an ordered quantum counterpart: for each ordered
+pair of *distinct* packet modes `(j, k)`, the operator `a†_k a†_k a_j a_j` annihilates two quanta
+in mode `j` and creates two in mode `k`.  Its adjoint is `a†_j a†_j a_k a_k`, the summand of the
+pair `(k, j)`, so no single summand is symmetric; the sum over all ordered pairs of distinct
+modes is.  This section is the `n`-family form of `packetExchangeOp` /
+`inner_packetExchange_symm` of `ChapterScalarPacketForm`. -/
+
+/-- `toLp` is additive, as a rewrite rule. -/
+theorem toLp_add_eq (u v : FockAlg) : toLp (u + v) = toLp u + toLp v :=
+  map_add toLpL u v
+
+/-- `toLp` commutes with scalar multiplication, as a rewrite rule. -/
+theorem toLp_smul_eq (c : ℂ) (u : FockAlg) : toLp (c • u) = c • toLp u :=
+  map_smul toLpL c u
+
+/-- The exchange summand `a†_k a†_k a_j a_j`: two quanta are removed from mode `j` and two are
+created in mode `k`. -/
+def packetExchangeTerm (j k : ℕ) : FockAlg →ₗ[ℂ] FockAlg :=
+  (creA k).comp ((creA k).comp ((annA j).comp (annA j)))
+
+/-- The ordered pairs of distinct modes of the family of size `n`: the index set of the
+exchange term. -/
+def packetExchangeIdx (n : ℕ) : Finset (Fin n × Fin n) :=
+  (Finset.univ.product Finset.univ).filter (fun p => p.1 ≠ p.2)
+
+/-- **The number-changing exchange term of the family**: `Σ_{j ≠ k} a†_k a†_k a_j a_j`. -/
+def packetExchangeFam (n : ℕ) : FockAlg →ₗ[ℂ] FockAlg :=
+  ∑ p ∈ packetExchangeIdx n, packetExchangeTerm (p.1 : ℕ) (p.2 : ℕ)
+
+/-- Swapping the two modes preserves the exchange index set. -/
+theorem packetExchangeIdx_swap {n : ℕ} {p : Fin n × Fin n} (hp : p ∈ packetExchangeIdx n) :
+    (p.2, p.1) ∈ packetExchangeIdx n := by
+  simp only [packetExchangeIdx, Finset.mem_filter] at hp ⊢
+  exact ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, Ne.symm hp.2⟩
+
+/-- **One summand's adjoint, read on the left**: `a†_k a†_k a_j a_j` has adjoint
+`a†_j a†_j a_k a_k`. -/
+theorem inner_packetExchangeTerm_left (j k : ℕ) (u v : FockAlg) :
+    (inner ℂ (toLp (packetExchangeTerm j k u)) (toLp v) : ℂ)
+      = inner ℂ (toLp u) (toLp (packetExchangeTerm k j v)) := by
+  simp only [packetExchangeTerm, LinearMap.comp_apply]
+  rw [inner_creA_left, inner_creA_left, inner_annA_left, inner_annA_left]
+
+/-- **The exchange term of the family is symmetric.**  Each summand's adjoint is the summand of
+the swapped pair, and the swap is a bijection of the ordered pairs of distinct modes onto
+itself, so the sum is self-adjoint even though its terms are not. -/
+theorem inner_packetExchangeFam_symm (n : ℕ) (u v : FockAlg) :
+    (inner ℂ (toLp (packetExchangeFam n u)) (toLp v) : ℂ)
+      = inner ℂ (toLp u) (toLp (packetExchangeFam n v)) := by
+  have hsum : ∀ w : FockAlg,
+      toLp (packetExchangeFam n w)
+        = ∑ p ∈ packetExchangeIdx n, toLp (packetExchangeTerm (p.1 : ℕ) (p.2 : ℕ) w) := by
+    intro w
+    rw [packetExchangeFam, LinearMap.sum_apply]
+    exact map_sum toLpL _ _
+  rw [hsum u, sum_inner, hsum v, inner_sum]
+  refine Eq.trans (Finset.sum_congr rfl fun p _ =>
+    inner_packetExchangeTerm_left _ _ u v) ?_
+  refine Finset.sum_bij (i := fun p (_ : p ∈ packetExchangeIdx n) => (p.2, p.1))
+    (fun p hp => packetExchangeIdx_swap hp)
+    (fun p _ q _ hpq => by
+      have hs := congrArg Prod.swap hpq
+      simpa using hs)
+    (fun q hq => ⟨(q.2, q.1), packetExchangeIdx_swap hq, rfl⟩)
+    (fun p _ => rfl)
+
+/-- The exchange term on the finite-occupation domain. -/
+def packetExchangeOpFam (n : ℕ) : lpFiniteModes Conf →ₗ[ℂ] Fock :=
+  (lpFiniteModes Conf).subtype.comp (fockEquiv.conj (packetExchangeFam n))
+
+theorem coe_packetExchangeOpFam (n : ℕ) (x : lpFiniteModes Conf) :
+    packetExchangeOpFam n x = toLp (packetExchangeFam n (fockEquiv.symm x)) := by
+  simp [packetExchangeOpFam, LinearEquiv.conj_apply, coe_fockEquiv]
+
+/-- **The exchange term is symmetric on the finite-occupation domain.** -/
+theorem packetExchangeOpFam_symmetricOn (n : ℕ) :
+    SymmetricOn (lpFiniteModes Conf) (packetExchangeOpFam n) := by
+  intro x y
+  rw [coe_packetExchangeOpFam, coe_packetExchangeOpFam, coe_fockEquiv_symm x,
+    coe_fockEquiv_symm y]
+  exact inner_packetExchangeFam_symm n _ _
+
+/-- **The family operator with the exchange term**: the second quantization of the block plus
+the number-changing term at the `λ/4` coupling of the classical both-occupations-by-two
+quartic. -/
+def packetFamilyOpWithExchange {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (lam v : ℝ)
+    (Φ : 𝓢(V, ℂ)) (χ : Fin n → 𝓢(V, ℂ)) : FockAlg →ₗ[ℂ] FockAlg :=
+  packetFamilyOp b lam v Φ χ + (((lam / 4 : ℝ)) : ℂ) • packetExchangeFam n
+
+/-- **The family operator with the exchange term is symmetric.**  Both pieces are: `dΓ(B)`
+because the block is symmetric, and the exchange sum because each summand's adjoint is another
+summand. -/
+theorem inner_packetFamilyOpWithExchange_symm {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ V) (lam v : ℝ) (Φ : 𝓢(V, ℂ)) (χ : Fin n → 𝓢(V, ℂ))
+    (h : packetFamilyPSD b lam v Φ χ) (x y : FockAlg) :
+    (inner ℂ (toLp (packetFamilyOpWithExchange b lam v Φ χ x)) (toLp y) : ℂ)
+      = inner ℂ (toLp x) (toLp (packetFamilyOpWithExchange b lam v Φ χ y)) := by
+  have hadd : ∀ w : FockAlg, toLp (packetFamilyOpWithExchange b lam v Φ χ w)
+      = toLp (dGamma (packetModeColFam (packetBlockFam b lam v Φ χ)) w)
+        + (((lam / 4 : ℝ)) : ℂ) • toLp (packetExchangeFam n w) := fun w => by
+    rw [packetFamilyOpWithExchange, packetFamilyOp, LinearMap.add_apply, LinearMap.smul_apply,
+      toLp_add_eq, toLp_smul_eq]
+  rw [hadd x, hadd y, inner_add_left, inner_add_right, inner_smul_left, inner_smul_right,
+    inner_dGamma_symm (isHermCol_packetFamily b lam v Φ χ h) x y,
+    inner_packetExchangeFam_symm n x y, Complex.conj_ofReal]
+
+/-- **At `n = 2` the family exchange term is the symmetrized two-packet exchange term.** -/
+theorem packetExchangeFam_two :
+    packetExchangeFam 2 = packetExchangeOp + packetExchangeOpAdjoint := by
+  have hidx : packetExchangeIdx 2 = {((0 : Fin 2), 1), (1, 0)} := by decide
+  rw [packetExchangeFam, hidx, Finset.sum_insert (by decide), Finset.sum_singleton]
+  rfl
 
 /-! ## Agreement with the two-packet chapter -/
 

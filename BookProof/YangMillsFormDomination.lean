@@ -127,6 +127,14 @@ theorem certified_separation [Nonempty (Fin d)] {ω : Fin d → ℝ} {q : CoreCo
       = D.c₁ * (refEnergy ω 0 + refGap ω) - D.c₂ := by
   ring
 
+/-- The difference of comparison thresholds is exactly `c₁ · refGap`; the additive shift `c₂`
+    cancels. -/
+theorem certified_gap_eq [Nonempty (Fin d)] {ω : Fin d → ℝ} {q : CoreCoeff d → ℝ}
+    (D : FormDomination ω q) :
+    (D.c₁ * (refEnergy ω 0 + refGap ω) - D.c₂) -
+        (D.c₁ * refEnergy ω 0 - D.c₂) = D.c₁ * refGap ω := by
+  ring
+
 /-- The difference of comparison thresholds is positive whenever the reference gap is. -/
 theorem certified_gap_pos [Nonempty (Fin d)] {ω : Fin d → ℝ} (hω : ∀ i, 0 < ω i)
     {q : CoreCoeff d → ℝ} (D : FormDomination ω q) :

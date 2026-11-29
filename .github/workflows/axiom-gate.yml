@@ -42,6 +42,11 @@ on:
       # was the one change that could not turn it red.
       - 'scripts/axiom-audit'
       - 'evidence/axiom-ledger.tsv'
+      # The parked-exception list and its test move modules in and out of the
+      # coverage denominator, so editing either changes what the gate calls
+      # clean without touching a `.lean` file — a list-only PR must run it.
+      - 'scripts/parked-route-modules.txt'
+      - 'scripts/test_cone_coverage.py'
   pull_request:
     paths:
       - '**/*.lean'
@@ -50,6 +55,8 @@ on:
       - '.github/workflows/axiom-gate.yml'
       - 'scripts/axiom-audit'
       - 'evidence/axiom-ledger.tsv'
+      - 'scripts/parked-route-modules.txt'
+      - 'scripts/test_cone_coverage.py'
   schedule:
     # Monday 05:43 UTC — weekly, deliberately off the hour and clear of the
     # H1 job's Monday 04:17 slot (same queue reasoning as that job's comment).

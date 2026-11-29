@@ -971,6 +971,49 @@ theorem magPoly_eq_curl_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
   rw [magPoly_eq_sum]
   simp only [smul_add, Finset.sum_add_distrib, hzero, add_zero]
 
+/-- **The symmetric magnetic field has degree at most one.**  By
+`magPoly_eq_curl_of_symm` it is a sum of single derivative coordinates, so its total degree is
+`≤ 1`; its square therefore has degree `≤ 2`. -/
+theorem totalDegree_magPoly_le_one_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) (i : Fin 3) (a : Fin 8) :
+    (magPoly fabc i a).totalDegree ≤ 1 := by
+  rw [magPoly_eq_curl_of_symm fabc hsym]
+  refine MvPolynomial.totalDegree_finsetSum_le fun j _ => ?_
+  refine MvPolynomial.totalDegree_finsetSum_le fun k _ => ?_
+  exact (MvPolynomial.totalDegree_smul_le _ _).trans (by rw [MvPolynomial.totalDegree_X])
+
+/-- **The degree-three mixed `linear × quadratic` coefficient vanishes for symmetric structure
+constants.**  At the row
+`e_{idxD j k a} + e_{idxA p b} + e_{idxA q c}` — one derivative slot and two field slots, i.e.
+exactly the mixed `∂A · AA` term of `(B_{ia})²` — the coefficient of the magnetic square is zero.
+
+The reason is structural rather than a cancellation of the hand-computed value
+`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})`: for symmetric `fabc` the quadratic part of the field is
+absent (`magPoly_eq_curl_of_symm`), so `B_{ia}` has degree `≤ 1`, its square degree `≤ 2`, and no
+support element of degree `3` can occur. -/
+theorem coeff_magPoly_sq_mixed_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) (i : Fin 3) (a : Fin 8)
+    (j k p q : Fin 3) (b c : Fin 8) :
+    coeff (Finsupp.single (idxD j k a) 1 + Finsupp.single (idxA p b) 1
+        + Finsupp.single (idxA q c) 1) ((magPoly fabc i a) ^ 2) = 0 := by
+  by_contra hc
+  have hmem : (Finsupp.single (idxD j k a) 1 + Finsupp.single (idxA p b) 1
+      + Finsupp.single (idxA q c) 1) ∈ ((magPoly fabc i a) ^ 2).support :=
+    (MvPolynomial.mem_support_iff).mpr hc
+  have hmdeg : (Finsupp.single (idxD j k a) 1 + Finsupp.single (idxA p b) 1
+      + Finsupp.single (idxA q c) 1 : Fin 99 →₀ ℕ).degree = 3 := by
+    rw [map_add, map_add, Finsupp.degree_single]
+    norm_num
+  have hsq : ((magPoly fabc i a) ^ 2).totalDegree ≤ 2 := by
+    rw [pow_two]
+    have hmul := MvPolynomial.totalDegree_mul (magPoly fabc i a) (magPoly fabc i a)
+    have h1 := totalDegree_magPoly_le_one_of_symm fabc hsym i a
+    omega
+  have hle : (Finsupp.single (idxD j k a) 1 + Finsupp.single (idxA p b) 1
+      + Finsupp.single (idxA q c) 1 : Fin 99 →₀ ℕ).degree ≤ 2 :=
+    (MvPolynomial.le_totalDegree hmem).trans hsq
+  omega
+
 /-- **Symmetric structure constants give exactly the abelian magnetic field.**  Since the quadratic
 part vanishes (`magPoly_eq_curl_of_symm`) and the abelian field `fabc = 0` is the pure curl of the
 same derivative slots, the two polynomials are identical — so the symmetric-`fabc` column entry is

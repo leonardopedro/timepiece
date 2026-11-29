@@ -48,6 +48,18 @@ obstruction to the full QYM matrix still needs a coefficient and non-cancellatio
 What is established is the weaker, still useful statement: the three gates are not all
 derivable from the band bounds, and the missing one is the commutator gate.
 
+**Resolution (2026-11-29aa).**  Both directions are now decided, and neither is the conditional
+theorem above.  `BookProof.YangMillsQuarticGateRefutation.not_wCommBound_ymHermCol` transfers the
+obstruction to the full matrix: at the probe column the exact quartic entry grows like `(m+1)²`
+while the weight factor only decays like `1/m`, so for structure constants not symmetric in their
+last two colour slots **no** bound `B` exists.  `BookProof.YangMillsAbelianGate.wCommBound_of_symm`
+proves the gate for structure constants symmetric in their last two slots, with the numeral
+`B = 798612258816` (`wCommBound_ymHermCol_zero_explicit`), and
+`ymHermCol_essentiallySelfAdjointOn_core_of_symm` there is this module's theorem with the
+hypothesis discharged.  The two theorems below therefore mark a *boundary*, not an open problem:
+the implication is what is proved, the symmetric special case is closed outright, and the
+asymmetric case is not reachable through this gate at all.
+
 Everything is `sorry`-free and `axiom`-free.
 -/
 

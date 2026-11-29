@@ -25,6 +25,16 @@
 #             modules are outside the cone today.  The share the cone does cover
 #             rides on the ledger's pass line.
 #
+#             The exception is a proof parked on `sorry`, or on a module that
+#             imports one: `sorryAx` would read as an axiom outside the allowed
+#             three, so such a module cannot enter the cone at all.  Those
+#             modules are named in `scripts/parked-route-modules.txt`, and a
+#             listed module the cone does not reach is reported by name as a
+#             reviewed exception and excluded from the coverage share instead of
+#             counting as a permanent warning.  A listed module that is no
+#             longer outside is [stale]: remove it in the change that lands the
+#             proof, together with its import in `axiom_ledger.lean`.
+#
 # The committed ledger is the baseline, so a diff survives across sessions and
 # is visible in review rather than only in a CI log.  Refresh it with `--write`
 # (the default run already writes the file; `--write` only skips the diff, for
@@ -345,13 +355,17 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       # Weyl-Cauchy-Riemann carriers plus the substrate root).  The in-flight Stone chain
       # imports them only from the uncommitted chapters, so listing them here is what
       # puts them under the ledger without waiting for that work.
-BookProof.Toolbox.ChapterComparisonCoreEsa
-BookProof.Toolbox.ChapterResolventCorrespondence
-BookProof.Toolbox.ChapterResolventMinMaxEquality
-BookProof.Toolbox.ChapterResolventMinMaxLadder
-BookProof.Toolbox.ChapterUnboundedSpectrum
-BookProof.Toolbox.ChapterWeylCauchyRiemann
-BookProof.Toolbox.Substrate
+      BookProof.Toolbox.ChapterComparisonCoreEsa
+      BookProof.Toolbox.ChapterResolventCorrespondence
+      BookProof.Toolbox.ChapterResolventMinMaxEquality
+      BookProof.Toolbox.ChapterResolventMinMaxLadder
+      BookProof.Toolbox.ChapterUnboundedSpectrum
+      BookProof.Toolbox.ChapterWeylCauchyRiemann
+      BookProof.Toolbox.Substrate
+      # The abelian-gate chapter.  Committed in 8344a97 and reaching no gated module
+      # from there, then repaired in 25e1745; it was the one module the coverage leg
+      # named as unmeasured and not a parked proof.
+      BookProof.Qym.ChapterYangMillsAbelianGate
       # The remainder of the gated namespaces (311 modules): the top-level `BookProof`
       # chapters no sector folder lists, the small sector tails, and the route wrappers
       # (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`).  Seventeen route modules
@@ -1035,7 +1049,27 @@ BookProof.Toolbox.Substrate
       BookProof.OSReconstruction.TransferSelfAdjoint
       BookProof.OSReconstruction.TransferSemigroupRight
       BookProof.OSReconstruction.YangMillsBridge
-      BookProof.Qym.ChapterYangMillsWeightedGates)
+      BookProof.Qym.ChapterYangMillsWeightedGates
+      # The `BookProof.Toolbox` Stone chain (17 modules): the shared substrate of
+      # every sector's flow argument.  `axiom_ledger.lean` imports each one, so
+      # they belong here for the same reason as the sector lists above.
+      BookProof.Toolbox.ChapterStoneResolvent
+      BookProof.Toolbox.ChapterStoneGroup
+      BookProof.Toolbox.ChapterStoneUnitary
+      BookProof.Toolbox.ChapterStoneGenerator
+      BookProof.Toolbox.ChapterStoneMeasurable
+      BookProof.Toolbox.ChapterStoneConverse
+      BookProof.Toolbox.ChapterStoneTheorem
+      BookProof.Toolbox.ChapterStoneSeparable
+      BookProof.Toolbox.ChapterStoneBridge
+      BookProof.Toolbox.ChapterStoneEvolution
+      BookProof.Toolbox.ChapterStoneFlows
+      BookProof.Toolbox.ChapterStoneEigenflow
+      BookProof.Toolbox.ChapterStoneTwoParameter
+      BookProof.Toolbox.ChapterStoneResolventCommute
+      BookProof.Toolbox.ChapterStoneEigenCore
+      BookProof.Toolbox.ChapterStoneEigenInstance
+      BookProof.Toolbox.ChapterStoneTwoParamFlow)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then
@@ -1097,7 +1131,8 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
          FNR == 1 { m = FILENAME; sub(/\.lean$/, "", m); gsub(/\//, ".", m) }
          /^import / { print m "\t" $2 }' \
         "$TMP/sources" $(cat "$TMP/sources") > "$TMP/edges"
-    awk -F '\t' -v roots="${CONE[*]}" -v modfile="$TMP/modules" '
+    awk -F '\t' -v roots="${CONE[*]}" -v modfile="$TMP/modules" \
+        -v missfile="$TMP/missing" '
         { adj[$1] = adj[$1] " " $2; indeg[$2]++ }
         END {
             n = split(roots, r, " ")
@@ -1118,19 +1153,52 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
                     missing++; sectMissing[f[2]]++
                     # No tracked module imports it and it is not a cone root:
                     # nothing builds it, so it is neither measured nor reachable.
-                    if (!(f[1] in indeg) && !(f[1] in root)) orphans++
+                    orphan = !(f[1] in indeg) && !(f[1] in root)
+                    if (orphan) orphans++
+                    print f[1] "\t" (orphan ? 1 : 0) > missfile
                 }
             }
             printf "%d %d %d\n", total, missing, orphans
+            close(missfile)
             for (s in sectTotal)
                 printf "%d\t%s\t%d\n", sectMissing[s] + 0, s, sectTotal[s]
         }' "$TMP/edges" > "$TMP/coverage"
     read -r n_total n_missing n_orphans < "$TMP/coverage"
 fi
 n_covered=$(( n_total - n_missing ))
+# Reviewed parked exceptions: tracked modules whose proof is parked on a
+# literal `sorry` (or imports one), and which therefore cannot enter the cone.
+n_parked=0
+n_unreviewed=$n_missing
+n_expected=$n_total
+: > "$TMP/parked"
+: > "$TMP/parked.missing"
+: > "$TMP/parked.stale"
+if [[ -f "$TMP/missing" ]]; then
+    cut -f1 "$TMP/missing" | sort -u > "$TMP/missing.names"
+else
+    : > "$TMP/missing.names"
+fi
+if [[ -f scripts/parked-route-modules.txt ]]; then
+    grep -v '^[[:space:]]*#' scripts/parked-route-modules.txt \
+        | tr -d '[:blank:]' | grep -v '^$' | sort -u > "$TMP/parked" || true
+    if [[ -s "$TMP/parked" ]]; then
+        comm -12 "$TMP/parked" "$TMP/missing.names" > "$TMP/parked.missing"
+        comm -23 "$TMP/parked" "$TMP/missing.names" > "$TMP/parked.stale"
+        n_parked=$(wc -l < "$TMP/parked.missing")
+        n_unreviewed=$(( n_missing - n_parked ))
+        n_expected=$(( n_total - n_parked ))
+    fi
+fi
 if [[ $n_total -gt 0 ]]; then
-    covered_pct=$(awk -v a="$n_covered" -v b="$n_total" 'BEGIN { printf "%.1f", 100 * a / b }')
-    coverage="cone covers $n_covered/$n_total gated-namespace modules (${covered_pct}%)"
+    covered_pct=$(awk -v a="$n_covered" -v b="$n_expected" \
+        'BEGIN { printf "%.1f", (b > 0 ? 100 * a / b : 0) }')
+    if [[ $n_parked -gt 0 ]]; then
+        coverage="cone covers $n_covered/$n_expected expected gated-namespace modules"
+        coverage+=" (${covered_pct}%), $n_parked parked route proofs excluded"
+    else
+        coverage="cone covers $n_covered/$n_total gated-namespace modules (${covered_pct}%)"
+    fi
 else
     coverage="cone coverage not compared (no git work tree)"
 fi
@@ -1195,18 +1263,55 @@ fi
 # --- 5. cone coverage, reported per sector --------------------------------
 if [[ $n_total -eq 0 ]]; then
     echo "[gap]  no git work tree; cone coverage not compared"
-elif [[ $n_missing -eq 0 ]]; then
-    echo "[pass] all $n_total tracked modules in the gated namespaces sit inside the cone"
 else
-    echo "[warn] $n_missing of $n_total tracked modules in the gated namespaces are outside"
-    echo "       the cone (unmeasured by this ledger, not clean), by sector:"
-    tail -n +2 "$TMP/coverage" | sort -k1,1nr \
-        | awk -F '\t' '{ printf "         %-30s %4d of %4d outside\n", $2, $1, $3 }'
-    if [[ ${n_orphans:-0} -gt 0 ]]; then
-        echo "       $n_orphans of them are imported by nothing at all: no tracked module imports"
-        echo "       them and no cone entry names them, so they are unreachable rather than merely"
-        echo "       unmeasured.  They stay tracked and outside the gate rather than deleted: each"
-        echo "       is the top of a tree that nothing else imports."
+    if [[ $n_parked -gt 0 ]]; then
+        echo "[note] reviewed parked route proofs outside the cone: $n_parked"
+        echo "       (scripts/parked-route-modules.txt).  Each entry is removed in the"
+        echo "       change that lands the proof:"
+        while IFS= read -r m; do
+            f="${m//.//}.lean"
+            if grep -qE '(^|[^[:alnum:]_`])sorry([^[:alnum:]_`]|$)' "$f" 2>/dev/null; then
+                printf '         %-42s %s\n' "$m" 'literal `sorry`'
+            else
+                printf '         %-42s %s\n' "$m" 'imports a parked proof'
+            fi
+        done < "$TMP/parked.missing"
+    fi
+    while IFS= read -r m; do
+        [[ -n $m ]] || continue
+        echo "[stale] $m is listed in scripts/parked-route-modules.txt but is no longer"
+        echo "        outside the cone; remove the entry in the change that landed the proof"
+    done < "$TMP/parked.stale"
+    if [[ $n_unreviewed -eq 0 && $n_parked -gt 0 ]]; then
+        echo "[pass] every other tracked module in the gated namespaces sits inside the cone"
+    elif [[ $n_unreviewed -eq 0 ]]; then
+        echo "[pass] all $n_total tracked modules in the gated namespaces sit inside the cone"
+    else
+        comm -23 "$TMP/missing.names" "$TMP/parked" > "$TMP/missing.unreviewed"
+        n_orphans_u=$(awk -F '\t' 'NR == FNR { orph[$1] = $2; next }
+            ($1 in orph) && orph[$1] == 1 { n++ } END { print n + 0 }' \
+            "$TMP/missing" "$TMP/missing.unreviewed")
+        echo "[warn] unmeasured modules outside the cone, not reviewed parked proofs:"
+        echo "       $n_unreviewed of $n_expected expected, by name:"
+        head -20 "$TMP/missing.unreviewed" | sed 's/^/         /'
+        if [[ $n_unreviewed -gt 20 ]]; then
+            echo "         ... and $(( n_unreviewed - 20 )) more"
+        fi
+        echo "       by sector:"
+        awk -F '\t' '
+            NR == FNR { sect[$1] = $2; tot[$2]++; next }
+            { miss[sect[$1]]++ }
+            END { for (s in tot) printf "%d\t%s\t%d\n", miss[s] + 0, s, tot[s] }' \
+            "$TMP/modules" "$TMP/missing.unreviewed" \
+            | sort -k1,1nr \
+            | awk -F '\t' '$1 > 0 { printf "         %-30s %4d of %4d outside\n", $2, $1, $3 }'
+        if [[ ${n_orphans_u:-0} -gt 0 ]]; then
+            echo "       $n_orphans_u of them are imported by nothing at all: no"
+            echo "       tracked module imports them and no cone entry names them, so they are"
+            echo "       unreachable rather than merely unmeasured.  They stay tracked and"
+            echo "       outside the gate rather than deleted: each is the top of a tree that"
+            echo "       nothing else imports."
+        fi
     fi
 fi
 

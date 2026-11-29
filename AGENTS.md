@@ -70,6 +70,33 @@ lake exe cache get
 lake build
 ```
 
+### Regenerating the axiom ledger (committed HEAD only)
+
+`scripts/axiom-audit` writes one row per declaration in its import cone and
+compares that with the committed baseline, `evidence/axiom-ledger.tsv`. The
+baseline describes a **commit**, not a working tree: the ledger run reads the
+`.lean` files on disk, so a dirty tree credits untracked chapters and records
+axiom sets that no commit contains. Generate it from a detached worktree at the
+commit the ledger will ship with:
+
+```bash
+export PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.28.0/bin:$PATH"
+git worktree add --detach /tmp/audit-head HEAD
+(cd /tmp/audit-head && lake exe cache get && bash scripts/axiom-audit)
+cp /tmp/audit-head/evidence/axiom-ledger.tsv evidence/axiom-ledger.tsv
+git worktree remove --force /tmp/audit-head && git worktree prune
+```
+
+Let the worktree build its own cone. Pointing it at the main tree's `.lake`
+looks like a free warm build, but the ledger reads oleans from there, and a
+concurrent build in the working tree overwrites them with the working tree's
+semantics — observed as a `[note] new declaration` for a theorem no commit
+contains. The cold cone costs ~14 minutes (821 s measured) and buys a baseline
+that is actually HEAD's.
+
+Commit the copied ledger together with the `CONE` change it belongs to. A
+dirty-tree run is a preview only — never commit its output.
+
 ### Building the Verso book (single-page HTML)
 
 The root manual `Book.lean` includes 47 chapters. Stock Verso v4.28.0 needs two

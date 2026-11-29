@@ -1,0 +1,40 @@
+# Parked route modules — reviewed coverage exceptions.
+#
+# Every module below is a tracked `UsedRoute`/`UnusedRoute` proof whose axiom
+# closure contains `sorryAx`, either its own literal `sorry` or one it imports.
+# Such a module cannot enter the axiom cone at all: the gate would read
+# `sorryAx` as an axiom outside {propext, Classical.choice, Quot.sound} and
+# fail.  Keeping it outside is a decision, not an oversight, and this file is
+# the record of that decision.
+#
+# The contract with scripts/axiom-audit:
+#   * a module listed here that the cone does not reach is reported as a
+#     reviewed parked exception — by name, with its reason — and is excluded
+#     from the coverage numerator and denominator instead of counting as a
+#     permanent coverage warning;
+#   * a module outside the cone and NOT listed here is still a warning
+#     (unmeasured, not clean) and is tallied by sector as before;
+#   * a listed module that the cone now reaches, or that is no longer tracked,
+#     is reported as [stale] — remove it in the change that lands the proof,
+#     which is also the change that adds its import to `axiom_ledger.lean`.
+#
+# Removing an entry without landing the proof puts the module back in the
+# coverage warning, so the gate cannot silently forget a `sorry`.  One module
+# name per line; '#' starts a comment.
+UnusedRoute.Legacy
+UnusedRoute.RandomMap2Phase7
+UnusedRoute.RcpEuler
+UnusedRoute.RcpRandomMap2Bridge
+UnusedRoute.SchoenfeldPRA
+UsedRoute.ConjugateReflection
+UsedRoute.ContourStrategy
+UsedRoute.EtaConvergence
+UsedRoute.EtaConvergenceExtended
+UsedRoute.EtaStrategy
+UsedRoute.GaussianEuler
+UsedRoute.Helpers
+UsedRoute.MultiplicityOne
+UsedRoute.RectangleStrategy
+UsedRoute.ShiftedEta
+UsedRoute.SimplifiedStrategy
+UsedRoute.TwoLimits

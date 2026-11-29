@@ -3,6 +3,7 @@ Copyright (c) 2026.  All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
+import BookProof.Qym.ChapterYangMillsCoreBasisGates
 
 /-!
 # The abelian commutator gate
@@ -45,7 +46,7 @@ open BookProof.YangMillsBandBounds BookProof.YangMillsHermite BookProof.YangMill
 open BookProof.YangMillsAbelianEsa BookProof.YangMillsSingleSlotRow
 open BookProof.HermiteBand BookProof.HermiteBandHigher BookProof.HermiteProductCore
 open BookProof.HermiteProductBasis BookProof.FarisLavine BookProof.NavierStokesFlow
-open BookProof.HermiteRelative
+open BookProof.HermiteRelative BookProof.QuadFockEsa
 
 /-! ## The weight ratio inside the band -/
 
@@ -408,5 +409,291 @@ theorem ymHermCol_zero_row_col_gates (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
       _ ≤ (M : ℝ) * (49 * C) :=
           mul_le_mul_of_nonneg_right hcard' (by positivity)
       _ = 49 * ((M : ℝ) * C) := by ring
+
+/-! ## The explicit band constants
+
+`isBandR2_ymPoly_zero` produces the band data existentially.  The leaves of the calculus already
+carry numerals — `band_crePoly`/`band_annPoly` are `Band _ 1 1 1 g1`, and `momPoly i` is
+`(I/2) • crePoly i + (-(I/2)) • annPoly i` with coefficient norm `1/2` — so the combination chain
+can be replayed with numbers attached.  The result is `M = 7872`, `C = 99072` for the abelian
+Hamiltonian, hence `B = 798612258816` for the gate.
+
+The arithmetic, one line per combinator (`M` and `C`):
+
+* `mulXPoly` `(2, 2)`; `momPoly` `(2, 1)` — both radius `1`, order `1`;
+* `momOp² ` `(4, 8)`, i.e. `2·2·1·1·√2 = 2√2 ≤ 8`, and the magnetic
+  `mulOp²` `(18·18 = 324, 18·18·18·√2 = 5832√2 ≤ 8248)`, both radius `2`, order `2`;
+* the sums over the `24` field coordinates `(96, 192)` and `(7776, 197952)`;
+* adding, then the outer `1/2`: `M = 7872`, `C = 198144/2 = 99072`.
+
+These numbers are bounds, not optima: the two `√2` factors are rounded up, and the two are the
+only places where slack remains (`2√2` is kept at `8` for a round numeral, and `5832√2 = 8247.69…`
+is kept at `8248`) — a sharper `C` would have to come from a sharper composition bound than
+`Band.compGen`'s `M₁·C₁·C₂·√((r₁+1)^m₂)`, not from these roundings. -/
+
+/-- The zero operator is band with constants `0` and `0`, for every radius and order. -/
+theorem band_zero_op (r m : ℕ) :
+    Band (0 : MvPolynomial (Fin 99) ℂ →ₗ[ℂ] MvPolynomial (Fin 99) ℂ) r 0 0 (gpow m) := by
+  intro α
+  refine ⟨0, ?_, ?_, ?_, ?_⟩ <;> simp [hcomb]
+
+/-- **Bands add up with their constants shown**: a sum of `s.card` terms that are each band with the
+same `M` and `C` is band with `s.card * M` and `s.card * C`. -/
+theorem band_sum_card {ι : Type*} (s : Finset ι)
+    (F : ι → MvPolynomial (Fin 99) ℂ →ₗ[ℂ] MvPolynomial (Fin 99) ℂ) {r m M : ℕ} {C : ℝ}
+    (h : ∀ i ∈ s, Band (F i) r M C (gpow m)) :
+    Band (∑ i ∈ s, F i) r (s.card * M) (s.card * C) (gpow m) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using band_zero_op r m
+  | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.card_insert_of_notMem ha]
+      have hsum := Band.add (h a (Finset.mem_insert_self a s))
+        (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
+      have hC : C + (s.card : ℝ) * C = ((s.card + 1 : ℕ) : ℝ) * C := by
+        push_cast
+        ring
+      rw [hC] at hsum
+      refine Band.mono (gpow_nonneg m) ?_ (le_refl _) hsum
+      rw [Nat.succ_mul]
+      omega
+
+/-- The Levi-Civita symbol has norm at most `1`. -/
+theorem abs_levi_le_one (i j k : Fin 3) : ‖((levi i j k : ℝ) : ℂ)‖ ≤ 1 := by
+  fin_cases i <;> fin_cases j <;> fin_cases k <;>
+    norm_num [levi, Complex.norm_real, Real.norm_eq_abs]
+
+/-- Multiplication by a coordinate is band of radius `1`, order `1`, with `M = C = 2`. -/
+theorem band_num_mulXPoly (i : Fin 99) :
+    Band (DifferentialL2.mulXPoly i) 1 2 2 (gpow 1) := by
+  rw [mulXPoly_eq]
+  have h := Band.add
+    (Band.monoG (g' := gpow 1) (by norm_num) (fun n => by rw [gpow_one]) (band_crePoly i))
+    (Band.monoG (g' := gpow 1) (by norm_num) (fun n => by rw [gpow_one]) (band_annPoly i))
+  have hC : (1 : ℝ) + 1 = 2 := by norm_num
+  rw [hC] at h
+  simpa using h
+
+/-- The momentum is band of radius `1`, order `1`, with `M = 2` and `C = 1`: its two ladders carry
+coefficients of norm `1/2`. -/
+theorem band_num_momPoly (i : Fin 99) :
+    Band (DifferentialL2.momPoly i) 1 2 1 (gpow 1) := by
+  have hI : ‖(Complex.I / 2 : ℂ)‖ = 1 / 2 := by
+    rw [norm_div]
+    norm_num
+  rw [momPoly_eq]
+  refine Band.monoG (g' := gpow 1) (by norm_num) (fun n => by rw [gpow_one]) ?_
+  refine Band.mono (fun n => g1_nonneg n) (le_refl _) ?_
+    (Band.add (Band.smul (Complex.I / 2) (band_crePoly i))
+      (Band.smul (-(Complex.I / 2)) (band_annPoly i)))
+  rw [norm_neg, hI]
+  norm_num
+
+/-- A magnetic factor of the abelian field: band of radius `1`, order `1`, with `M = C = 2`. -/
+theorem band_num_mag_term (i : Fin 3) (j k : Fin 3) (a : Fin 8) :
+    Band (mulOp (((levi i j k : ℝ) : ℂ) • (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ)))
+      1 2 2 (gpow 1) := by
+  rw [mulOp_smul, mulOp_eq_mulXPoly]
+  refine Band.mono (gpow_nonneg 1) (le_refl _) ?_
+    (Band.smul _ (band_num_mulXPoly (idxD j k a)))
+  nlinarith [abs_levi_le_one i j k]
+
+/-- **The abelian magnetic factor is band of radius `1`, order `1`, with `M = C = 18`** — the `9`
+Levi-Civita terms times the `2` of each single coordinate. -/
+theorem band_num_magMulOp_zero (i : Fin 3) (a : Fin 8) :
+    Band (mulOp (magPoly (fun _ _ _ => 0) i a)) 1 18 18 (gpow 1) := by
+  rw [magPoly_eq_curl_of_symm (fun _ _ _ => 0) (fun _ _ _ => rfl)]
+  rw [mulOp_sum]
+  refine Band.mono (gpow_nonneg 1) (by norm_num) (by norm_num)
+    (band_sum_card (M := 6) (C := 6) Finset.univ (fun j => mulOp (∑ k ∈ Finset.univ,
+      ((levi i j k : ℝ) : ℂ) •
+        (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ))) (fun j _ => ?_))
+  show Band (mulOp (∑ k ∈ Finset.univ, ((levi i j k : ℝ) : ℂ) •
+    (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ))) 1 6 6 (gpow 1)
+  rw [mulOp_sum]
+  refine Band.mono (gpow_nonneg 1) (by norm_num) (by norm_num)
+    (band_sum_card (M := 2) (C := 2) Finset.univ
+      (fun k => mulOp (((levi i j k : ℝ) : ℂ) •
+        (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ)))
+      (fun k _ => band_num_mag_term i j k a))
+
+/-- The squared momentum: band of radius `2`, order `2`, with `M = 4` and `C = 2√2 ≤ 8`. -/
+theorem band_num_momOp_sq (m : Fin 24) :
+    Band (YangMillsHermite.momOp (ymMomIdx m) ∘ₗ YangMillsHermite.momOp (ymMomIdx m))
+      2 4 8 (gpow 2) := by
+  rw [← momPoly_eq_ymMomOp]
+  refine Band.mono (gpow_nonneg 2) (by norm_num) ?_ (Band.compGen (by norm_num) (by norm_num)
+    (band_num_momPoly _) (band_num_momPoly _))
+  have h2 : Real.sqrt 2 ≤ 2 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
+  have hsq : Real.sqrt (((1 : ℕ) : ℝ) + 1) ^ 1 = Real.sqrt 2 := by norm_num
+  rw [hsq]
+  norm_num
+  nlinarith [h2]
+
+/-- The squared abelian magnetic factor: band of radius `2`, order `2`, with `M = 324` and
+`C = 18·18·18·√2 = 5832√2 ≤ 8248`. -/
+theorem band_num_magOp_sq (m : Fin 24) :
+    Band ((mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))) ∘ₗ
+        (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m)))) 2 324 8248
+      (gpow 2) := by
+  refine Band.mono (gpow_nonneg 2) (by norm_num) ?_ (Band.compGen (by norm_num) (by norm_num)
+    (band_num_magMulOp_zero (decodeSpace m) (decodeColor m))
+    (band_num_magMulOp_zero (decodeSpace m) (decodeColor m)))
+  have h2 : Real.sqrt 2 ≤ 8248 / 5832 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
+  have hsq : Real.sqrt (((1 : ℕ) : ℝ) + 1) ^ 1 = Real.sqrt 2 := by norm_num
+  rw [hsq]
+  norm_num
+  nlinarith [h2]
+
+/-- **The abelian Hamiltonian is band of radius `2`, order `2`, with `M = 7872` and
+`C = 99072`** — the existential data of `isBandR2_ymPoly_zero`, with numbers. -/
+theorem band_num_ymPoly_zero :
+    Band (ymPoly (fun _ _ _ => 0)) 2 7872 99072 (gpow 2) := by
+  have hhalf : ‖((1 / 2 : ℝ) : ℂ)‖ = 1 / 2 := by
+    rw [Complex.norm_real]
+    norm_num
+  have h_in : Band ((∑ m : Fin 24,
+      YangMillsHermite.momOp (ymMomIdx m) ∘ₗ YangMillsHermite.momOp (ymMomIdx m))
+      + ∑ m : Fin 24, (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))) ∘ₗ
+        (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))))
+      2 7872 198144 (gpow 2) := by
+    refine Band.mono (gpow_nonneg 2) (by norm_num) (by norm_num)
+      (Band.add
+        (band_sum_card (M := 4) (C := 8) Finset.univ
+          (fun m => YangMillsHermite.momOp (ymMomIdx m) ∘ₗ
+            YangMillsHermite.momOp (ymMomIdx m)) (fun m _ => band_num_momOp_sq m))
+        (band_sum_card (M := 324) (C := 8248) Finset.univ
+          (fun m => (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))) ∘ₗ
+            (mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m))))
+          (fun m _ => band_num_magOp_sq m)))
+  rw [ymPoly]
+  refine Band.mono (gpow_nonneg 2) (le_refl _) ?_ (Band.smul ((1 / 2 : ℝ) : ℂ) h_in)
+  rw [hhalf]
+  norm_num
+
+/-- **The matrix seam with the constants visible.**  `gradedBand_of_isBandR` read off the
+existential band data; this version takes `Band` directly, so the same `M` and `C` reach the
+matrix. -/
+theorem gradedBand_of_band {d r m : ℕ} (e : ℕ ≃ (Fin d →₀ ℕ)) {M : ℕ} {C : ℝ}
+    {T : MvPolynomial (Fin d) ℂ →ₗ[ℂ] MvPolynomial (Fin d) ℂ} (hB : Band T r M C (gpow m)) :
+    (∀ k, (hermCol e T k).support.card ≤ M) ∧
+      (∀ k, ∀ j ∈ (hermCol e T k).support,
+        (((e j).degree : ℤ) - ((e k).degree : ℤ)).natAbs ≤ r) ∧
+      (∀ k j, ‖hermCol e T k j‖ ≤ C * Real.sqrt (((e k).degree : ℝ) + 1) ^ m) := by
+  classical
+  choose F hFrep hFcard hFband hFcoef using fun α => hB α
+  refine ⟨?_, ?_, ?_⟩
+  · intro k
+    have hsub : ∀ j ∈ (hermCol e T k).support, e j ∈ (F (e k)).support := by
+      intro j hj
+      have hne : hermCol e T k j ≠ 0 := Finsupp.mem_support_iff.mp hj
+      rw [hermCol_eq_coef e (hFrep (e k)) j] at hne
+      exact Finsupp.mem_support_iff.mpr hne
+    refine le_trans (Finset.card_le_card_of_injOn e hsub ?_) (hFcard (e k))
+    exact fun a _ b _ hab => e.injective hab
+  · intro k j hj
+    have hne : hermCol e T k j ≠ 0 := Finsupp.mem_support_iff.mp hj
+    rw [hermCol_eq_coef e (hFrep (e k)) j] at hne
+    exact hFband (e k) (e j) (Finsupp.mem_support_iff.mpr hne)
+  · intro k j
+    rw [hermCol_eq_coef e (hFrep (e k)) j]
+    exact hFcoef (e k) (e j)
+
+/-- **The abelian gate with no existential left**: `B = 7872 · 99072 · 1024`. -/
+theorem wCommBound_ymHermCol_zero_explicit (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) (798612258816 : ℝ) := by
+  obtain ⟨hcard, hband, hent⟩ := gradedBand_of_band e (M := 7872) (C := 99072)
+    band_num_ymPoly_zero
+  have hcard' : ∀ k, (ymHermCol e (fun _ _ _ => 0) k).support.card ≤ 7872 := by
+    intro k
+    rw [ymHermCol_eq]
+    exact hcard k
+  have hband' : ∀ k, ∀ j ∈ (ymHermCol e (fun _ _ _ => 0) k).support,
+      (((e j).degree : ℤ) - ((e k).degree : ℤ)).natAbs ≤ 2 := by
+    intro k j hj
+    rw [ymHermCol_eq] at hj
+    exact hband k j hj
+  have hent' : ∀ k j, ‖ymHermCol e (fun _ _ _ => 0) k j‖
+      ≤ (99072 : ℝ) * (((e k).degree : ℝ) + 1) := by
+    intro k j
+    have h := hent k j
+    rw [ymHermCol_eq]
+    have hsq : Real.sqrt (((e k).degree : ℝ) + 1) ^ 2 = ((e k).degree : ℝ) + 1 :=
+      Real.sq_sqrt (by positivity)
+    rw [hsq] at h
+    exact h
+  have hgate := wCommBound_ymHermCol_zero_of_band (e := e) (M := 7872) (C := 99072)
+    (by norm_num) hcard' hband' hent'
+  have hval : (798612258816 : ℝ) = 7872 * 99072 * 1024 := by norm_num
+  rw [hval]
+  exact hgate
+
+/-! ## The `coreBasis` gate on the symmetric branch
+
+`ChapterYangMillsCoreBasisGates` transports a gate from the Hermite coordinates to the `coreBasis`
+coordinates, and its end-to-end theorem `ymCoreCol_essentiallySelfAdjointOn_core` still takes
+`WCommBound (ymW ymEnum) (ymHermCol ymEnum fabc) B` as a hypothesis (`hBg`).  On the symmetric
+branch that hypothesis is a theorem (`wCommBound_ymHermCol_zero_explicit` plus
+`ymHermCol_eq_ymHermCol_zero_of_symm`), so the `coreBasis` statement becomes unconditional there —
+no estimate is needed, only the phase transport the other module already provides.
+
+These corollaries live here rather than in `ChapterYangMillsCoreBasisGates` because the dependency
+runs the other way: `ChapterYangMillsQuarticEntry` imports the `coreBasis` module, so an import back
+from it would cycle. -/
+
+open BookProof.YangMillsCoreBasisGates BookProof.FockGatePhaseInvariance
+  BookProof.FockSecondQuantization
+
+/-- **The `coreBasis` matrix of the abelian Hamiltonian.** -/
+theorem ymCoreCol_eq_zero_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    ymCoreCol e fabc = ymCoreCol e (fun _ _ _ => 0) := by
+  simp only [ymCoreCol, ymPoly_eq_zero_of_symm fabc hsym]
+
+/-- **The `coreBasis` gate for the abelian Hamiltonian**, with the numeral of
+`wCommBound_ymHermCol_zero_explicit`.  Only phases differ, so the constant is the same. -/
+theorem wCommBound_ymCoreCol_zero (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (hdeg : BookProof.HermiteBridgePhases.DegreeCompatible e) :
+    WCommBound (ymW e) (ymCoreCol e (fun _ _ _ => 0)) 798612258816 :=
+  WCommBound.phase (fun _ => by simp)
+    (ymCoreCol_eq_phase e (fun _ _ _ => 0) (bridgePhases_one e hdeg))
+    (wCommBound_ymHermCol_zero_explicit e)
+
+/-- **The `coreBasis` gate for symmetric `fabc`.** -/
+theorem wCommBound_ymCoreCol_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hdeg : BookProof.HermiteBridgePhases.DegreeCompatible e)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    WCommBound (ymW e) (ymCoreCol e fabc) 798612258816 := by
+  rw [ymCoreCol_eq_zero_of_symm e fabc hsym]
+  exact wCommBound_ymCoreCol_zero e hdeg
+
+/-- **The Hermite-coordinate statement on the symmetric branch**: the same discharge at the module
+that introduced the gate hypothesis. -/
+theorem ymHermCol_essentiallySelfAdjointOn_core_of_symm
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    EssentiallySelfAdjointOn (lpFiniteModes Conf)
+      (dGammaOp (ymHermCol BookProof.YangMillsCoreBasisGates.ymEnum fabc)) :=
+  ymHermCol_essentiallySelfAdjointOn_core_of_commBound
+    BookProof.YangMillsCoreBasisGates.ymEnum fabc
+    (by
+      rw [ymHermCol_eq_ymHermCol_zero_of_symm BookProof.YangMillsCoreBasisGates.ymEnum fabc hsym]
+      exact wCommBound_ymHermCol_zero_explicit _)
+
+/-- **End to end on the symmetric branch.**  The bridge is proved, the enumeration is constructed,
+and the commutator gate is now a theorem, so for structure constants symmetric in the last two
+colour slots the second quantization of the Yang–Mills Hamiltonian in `coreBasis` coordinates is
+essentially self-adjoint on the finite-occupation core with **no hypothesis at all**. -/
+theorem ymCoreCol_essentiallySelfAdjointOn_core_of_symm
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    EssentiallySelfAdjointOn (lpFiniteModes Conf)
+      (dGammaOp (ymCoreCol BookProof.YangMillsCoreBasisGates.ymEnum fabc)) :=
+  ymCoreCol_essentiallySelfAdjointOn_core_of_degreeCompatible
+    BookProof.YangMillsCoreBasisGates.ymEnum fabc
+    BookProof.YangMillsCoreBasisGates.ymEnum_degreeCompatible
+    (by
+      rw [ymHermCol_eq_ymHermCol_zero_of_symm BookProof.YangMillsCoreBasisGates.ymEnum fabc hsym]
+      exact wCommBound_ymHermCol_zero_explicit _)
 
 end BookProof.YangMillsAbelianGate

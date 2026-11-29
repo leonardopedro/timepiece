@@ -97,6 +97,14 @@ theorem quarticSum_pos (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {a₀ : Fin 8}
     sq_pos_of_ne_zero (sub_ne_zero.mpr h)
   exact lt_of_lt_of_le hsq (term_le_quarticSum fabc a₀ b₀ c₀)
 
+/-- **Symmetric structure constants make the probe sum vanish.**  If `fabc` is symmetric in its last
+two colour slots, every term of `quarticSum` is `(x - x)² = 0`, so the probe entry below is zero and
+the refutation's hypothesis `quarticSum ≠ 0` fails: the gate is not refuted for such constants. -/
+theorem quarticSum_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsymm : ∀ a b c : Fin 8, fabc a b c = fabc a c b) (b₀ c₀ : Fin 8) :
+    quarticSum fabc b₀ c₀ = 0 :=
+  Finset.sum_eq_zero fun a _ => by rw [hsymm a b₀ c₀, sub_self]; simp
+
 theorem twoTwoAt_degree (j k : Fin 3) (b c : Fin 8) : (twoTwoAt j k b c).degree = 4 := by
   rw [twoTwoAt, map_add, map_add, Finsupp.degree_single]
   norm_num
@@ -144,6 +152,14 @@ theorem ymHermCol_entry_probe (e : ℕ ≃ (Fin 99 →₀ ℕ)) (fabc : Fin 8 �
   congr 1
   rw [quarticSum, ← Finset.sum_mul]
   ring
+
+theorem ymHermCol_entry_probe_eq_zero_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsymm : ∀ a b c : Fin 8, fabc a b c = fabc a c b) (b₀ c₀ : Fin 8) (m : ℕ) :
+    ymHermCol e fabc (e.symm (probeIndex b₀ c₀ m))
+        (e.symm (probeIndex b₀ c₀ m + twoTwoAt 0 1 b₀ c₀)) = 0 := by
+  rw [ymHermCol_entry_probe, quarticSum_eq_zero_of_symm fabc hsymm]
+  norm_num
 
 theorem probe_value_pos (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {a₀ : Fin 8} {b₀ c₀ : Fin 8}
     (h : fabc a₀ b₀ c₀ ≠ fabc a₀ c₀ b₀) (m : ℕ) :

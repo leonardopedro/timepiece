@@ -44,6 +44,18 @@ that hypothesis using the constructed degree-compatible enumeration:
 * `ymCoreCol_essentiallySelfAdjointOn_core` — the end-to-end theorem with **no** basis
   hypothesis: the commutator gate is its only input.
 
+## The symmetric branch is closed here
+
+The remaining input of `ymCoreCol_essentiallySelfAdjointOn_core`, the gate
+`WCommBound (ymW ymEnum) (ymHermCol ymEnum fabc) B`, is a theorem for structure constants symmetric
+in the last two colour slots (§`ChapterYangMillsAbelianGate`), so the `coreBasis` statement needs no
+hypothesis at all there.  The corollaries that discharge it are `wCommBound_ymCoreCol_of_symm` and,
+end to end, `ymCoreCol_essentiallySelfAdjointOn_core_of_symm`; they are *stated in the gate module*
+because `ChapterYangMillsQuarticEntry` imports this one, so an import back would cycle.  For
+structure constants that are not symmetric the gate is **refuted**
+(`not_wCommBound_ymHermCol`), so no theorem stated here can be instantiated in that case through
+this gate; see `BookProof.YangMillsWeightedGates` for the recorded decision.
+
 ## The bridge is discharged for degree-compatible enumerations
 
 `BridgePhases` is no longer an open hypothesis.  `BookProof.HermiteBridgePhases` proves the

@@ -833,8 +833,6 @@ Since `‖x_N‖` grows like `√(2N)`, the ratio `‖v_i ∂_i x_N‖ / ‖H x_
 theorem not_monomialDomination (G : GaugeAlgebra 8) (hG : G.f 0 1 2 = 1) (C : ℝ) :
     ¬ MonomialDomination G 2 C := by
   rintro ⟨hCpos, hC⟩
-  have hvindep : MvPolynomial.pderiv (idxD 0 0 1) (ymGaussVec G 2 (idxD 0 0 1)) = 0 :=
-    pderiv_idxDOne_ymGaussVec G
   have hvne : ymGaussVec G 2 (idxD 0 0 1) ≠ 0 := ymGaussVec_idxDOne_ne_zero G hG
   have hvpos : 0 < ‖pgLp (ymGaussVec G 2 (idxD 0 0 1))‖ ^ 2 := by
     have h := norm_pgLp_pos hvne

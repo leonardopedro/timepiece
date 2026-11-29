@@ -284,6 +284,60 @@ theorem measurable_inner_stoneU (x y : H) :
     Measurable (fun t : ℝ => ⟪ y, T.stoneU t x ⟫_ℂ) :=
   (continuous_const.inner (T.continuous_stoneU_apply x)).measurable
 
+/-! ## A closed resolvent-invariant subspace is group-invariant -/
+
+/-- **A closed resolvent-invariant subspace is invariant under the group.**  If a closed submodule
+`S` is sent into itself by every resolvent `T.resCLM l` (`l ≠ 0`), then `e^{-itT}` sends `S` into
+itself.  The Yosida generators are combinations of resolvents, so each approximating group is a
+strong limit of polynomials in a resolvent combination, all of which map `S` into `S`; closedness
+is what lets the limit stay in `S`.
+
+This is why the group-invariance fields of `GeneratorPairCore` are *not* independent data in the
+closed case: they follow from resolvent invariance.  For a dense proper core the hypothesis below
+is the open one, so the reduction there cannot use this. -/
+theorem stoneU_mem_of_closed {S : Submodule ℂ H} (hS : IsClosed (S : Set H))
+    (hres : ∀ (l : ℝ), l ≠ 0 → ∀ x : H, x ∈ S → T.resCLM l x ∈ S)
+    (t : ℝ) {x : H} (hx : x ∈ S) : T.stoneU t x ∈ S := by
+  have hresAll : ∀ (l : ℝ) (y : H), y ∈ S → T.resCLM l y ∈ S := by
+    intro l y hy
+    rcases eq_or_ne l 0 with rfl | hl
+    · simp
+    · exact hres l hl y hy
+  have happroxU : ∀ n : ℝ, T.approxU n t x ∈ S := by
+    intro n
+    have hyos : ∀ y : H, y ∈ S → T.yosida n y ∈ S := by
+      intro y hy
+      rw [T.yosida_apply]
+      exact S.add_mem (S.smul_mem _ (hresAll (-n) y hy))
+        (S.smul_mem _ (hresAll n _ (hresAll (-n) y hy)))
+    have hBmem : ∀ y : H, y ∈ S → (t • T.yosidaGen n) y ∈ S := by
+      intro y hy
+      have hcoe : (t • T.yosidaGen n) y = t • ((-Complex.I) • T.yosida n y) := by
+        simp [yosidaGen, ContinuousLinearMap.smul_apply]
+      rw [hcoe]
+      exact S.smul_mem _ (S.smul_mem _ (hyos y hy))
+    have hpow : ∀ m : ℕ, (((t • T.yosidaGen n) ^ m) x) ∈ S := by
+      intro m
+      induction m with
+      | zero => simpa using hx
+      | succ k ih =>
+        rw [pow_succ']
+        exact hBmem _ ih
+    have hser := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) (t • T.yosidaGen n)
+    have hmap := hser.map ((ContinuousLinearMap.apply ℂ H) x)
+      ((ContinuousLinearMap.apply ℂ H) x).continuous
+    have hs : HasSum (fun m : ℕ => ((m.factorial : ℂ)⁻¹) •
+        (((t • T.yosidaGen n) ^ m) x)) (T.approxU n t x) := by
+      simpa [approxU, ContinuousLinearMap.smul_apply] using hmap
+    exact hS.mem_of_tendsto hs.tendsto_sum_nat
+      (Eventually.of_forall fun m => S.sum_mem fun k _ => S.smul_mem _ (hpow k))
+  have hstone : Tendsto (fun k : ℕ => T.approxU ((k : ℝ) + 1) t x) atTop (𝓝 (T.stoneU t x)) := by
+    have hfun : T.stoneU t x = T.stoneFun t x := rfl
+    rw [hfun]
+    exact T.tendsto_stoneFun t x
+  exact hS.mem_of_tendsto hstone (Eventually.of_forall fun k => happroxU ((k : ℝ) + 1))
+
+
 end UnboundedSelfAdjoint
 
 end BookProof.ChapterStoneResolvent
