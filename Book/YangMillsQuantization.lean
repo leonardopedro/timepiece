@@ -204,9 +204,9 @@ exponent on a slot it never uses, so its coefficient there is zero
 exponent carried by one spatial slot (`slotDeg`). Hence the whole column entry
 is a closed form (`ymHermCol_entry_quartic`): one half of
 $`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times the Hermite weight of the row.
-What is still open is not an entry but the weighted commutator the gate asks
-about, where this entry enters with the difference of the row and column
-weights.
+The weighted commutator the gate asks about — where this entry enters with
+the difference of the row and column weights — is settled below, and the
+answer is that it fails.
 
 On a component's *own* quartic row the same computation reads as a diagonal
 entry. Take $`(p,q)` to be the component's own pair, the one `magPair` names;
@@ -222,7 +222,32 @@ written out — the component's exact term, then the other colours
 (`Finset.univ.erase i`) — and `ymHermCol_three_diagonal` sums the three
 components' diagonal terms at the column $`e k`.
 
+Since the entry is exact, the gate itself can be decided. Take the probe
+column $`k_m = e^{-1}(m\,e_{A(0,b_0)} + m\,e_{A(1,c_0)})`$, whose quartic row
+$`e^{-1}(e(k_m) + 2e_{A(0,b_0)} + 2e_{A(1,c_0)})`$ is four degrees higher.
+`ymHermCol_entry_probe` evaluates the entry there: exactly one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times $`(m+1)(m+2)`$, so
+`probe_entry_norm_ge` bounds its norm below by $`c(m+1)^2/2`$ with
+$`c = (f_{ab_0c_0} - f_{ac_0b_0})^2`$. The weight factor at that pair of
+indices (`probe_weight_factor`) is a ratio of fourth powers of $`2m+1`$ and
+$`2m+5`$, which decays only like $`1/m`$ (`probe_weight_factor_ge`), so the
+weighted entry grows like $`m`$: `exists_probe_entry_gt` finds, for every
+$`B`$, a single entry that exceeds it, and `not_wCommBound_ymHermCol` concludes
+$`\neg\,\mathrm{WCommBound}\,(\mathrm{ymW}\,e)\,(\mathrm{ymHermCol}\,e\,f)\,B`$
+whenever some $`f_{abc} \ne f_{acb}`$. The row and column gates are not
+affected (`ymHermCol_row_col_gates`): it is the doubly weighted commutator that
+a quadratic degree weight cannot support, and every theorem that consumes it is
+vacuous on asymmetric structure constants. For structure constants symmetric in
+the last two slots this argument gives no obstruction, and the gate stays open
+there.
+
 ```
+#check @BookProof.YangMillsQuarticGate.ymHermCol_entry_probe
+#check @BookProof.YangMillsQuarticGate.probe_entry_norm_ge
+#check @BookProof.YangMillsQuarticGate.probe_weight_factor
+#check @BookProof.YangMillsQuarticGate.probe_weight_factor_ge
+#check @BookProof.YangMillsQuarticGate.exists_probe_entry_gt
+#check @BookProof.YangMillsQuarticGate.not_wCommBound_ymHermCol
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
 #check @BookProof.FockWeightedGateSharpness.not_wCommBound_quartic
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_one

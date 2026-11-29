@@ -7,6 +7,21 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29a):** "2026-11-29a — QYM: the quartic column entry makes the weighted
+> commutator gate **false** for `ymHermCol`" (end of file).  This *settles* the gate the whole
+> quartic thread was building towards, and the answer is negative: at the probe column
+> `m·e_{A(0,b₀)} + m·e_{A(1,c₀)}` the entry is exactly `½ (Σ_a (f_ab₀c₀ − f_ac₀b₀)²)(m+1)(m+2)`
+> (`ymHermCol_entry_probe`), so its norm is `≥ ½c(m+1)²`, while the gate's weight factor at the
+> four-degree-higher row decays only like `1/(2m)` (`probe_weight_factor_ge`); the product grows
+> like `m`, hence `not_wCommBound_ymHermCol`: `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for every
+> `B`, whenever the structure constants are **not symmetric** in their last two colour slots.
+> The symmetric case (in particular `fabc = 0`) is untouched and stays open; the row and column
+> gates still hold; the physical ESA/gap statements are not refuted, only this sufficient
+> condition is (so `ymHermCol_essentiallySelfAdjointOn_core_of_commBound` is vacuous for
+> asymmetric `fabc`).  Supersedes the "cannot refute it either / no lower bound on any entry"
+> clause of §2026-11-13d and the "not decided" line of §2026-11-28j/§2026-11-28k.  Audited in
+> `Work/YangMillsBandGhostAudit.lean`; stated in the book chapter `Book/YangMillsQuantization.lean`.
+>
 > **QYM entry (2026-11-28k):** "2026-11-28k — QYM: the off-pair part of the magnetic half is the zero
 > sum" (end of file).  Packages §2026-11-28j's component-level vanishing as the sum over
 > `Finset.univ.erase (matchSpace p q)`: `magPoly_sq_offPair_coeff_eq_zero` for the coefficients and
@@ -30093,3 +30108,58 @@ pair".
 rest.  `#print axioms` on both gives `propext, Classical.choice, Quot.sound`; both are audited in
 `Work/YangMillsBandGhostAudit.lean`.  Boundary unchanged: the gate is a weighted commutator, and no
 gate claim is made.
+
+## 2026-11-29a — QYM: the quartic column entry makes the weighted commutator gate **false** for `ymHermCol`
+
+`BookProof/Qym/ChapterYangMillsQuarticGateRefutation.lean` settles the question §2026-11-13d, §2026-11-13k
+and §2026-11-28j all left open: the gate `WCommBound (ymW e) (ymHermCol e fabc) B` is **false** whenever
+the structure constants are not symmetric in their last two colour slots.  For such `fabc` there is no
+`B`, so `ymHermCol_essentiallySelfAdjointOn_core_of_commBound` (and the `ymCoreCol` variant of
+§2026-11-13j) cannot be fed for those structure constants — its hypothesis is refuted, it is not.
+
+**The probe column.**  Fix colours `b₀ c₀` and `m : ℕ`, and let
+
+  `probeIndex b₀ c₀ m = m · e_{A(0,b₀)} + m · e_{A(1,c₀)}`,
+
+the column `k_m = e.symm (probeIndex b₀ c₀ m)` and the row `j_m = e.symm (probeIndex b₀ c₀ m + twoTwoAt 0 1 b₀ c₀)`.
+`probeIndex_degree` gives `deg k_m = 2m` and `twoTwoAt_degree` gives `deg j_m = 2m + 4`, so the row is four
+degrees above the column; `ymW_probe`/`ymW_probe_row` read the weights as `(2m+1)²` and `(2m+5)²`.
+
+**The entry is exact and quadratic in `m`.**  `ymHermCol_entry_probe` specialises §2026-11-28j's
+`ymHermCol_entry_quartic` to the probe column (`probeIndex_left`/`probeIndex_right` evaluate the two slot
+counts, `Real.mul_self_sqrt` collapses the Hermite weight): the entry is exactly the real number
+`½ · quarticSum fabc b₀ c₀ · (m+1)(m+2)` with `quarticSum fabc b₀ c₀ = Σ_a (f_ab₀c₀ − f_ac₀b₀)²`.  Hence
+`probe_entry_norm_ge`: `‖entry‖ ≥ ½ c (m+1)²` where `c = (f_a₀b₀c₀ − f_a₀c₀b₀)² > 0` is a single summand
+(`term_le_quarticSum`, `quarticSum_pos`).  `probe_entry_ne_zero`/`probe_entry_mem_support` put the row in the
+column's support, so the term really occurs in the gate's sum.
+
+**The weight factor decays only like `1/m`.**  `probe_weight_factor` computes the factor
+`|w_j² − w_k²| / (w_k w_j)` at the probe pair as `((2m+5)⁴ − (2m+1)⁴) / ((2m+1)²(2m+5)²)`; since the degree
+gap is exactly `4` and `w` is quadratic in the degree, `probe_weight_factor_ge` bounds it below by `1/(2m)`.
+
+**Conclusion.**  `exists_probe_entry_gt`: for every real `B` some single weighted entry exceeds `B`, because
+`½ c (m+1)² · 1/(2m) ≥ c·m/4` and `m` is chosen past `4B/c` (`exists_nat_gt`).  `not_wCommBound_ymHermCol`
+then feeds that entry to `not_wCommBound_of_entry` (§2026-11-13j's intended interface, in
+`ChapterFockWeightedGateSharpness`) and concludes `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for **every**
+`B`, under the sole hypothesis that some `fabc a₀ b₀ c₀ ≠ fabc a₀ c₀ b₀`.  `#print axioms` on every
+declaration of the module gives `propext, Classical.choice, Quot.sound`; all are audited in
+`Work/YangMillsBandGhostAudit.lean`; the book chapter `Book/YangMillsQuantization.lean` states the
+refutation next to the entry computation and checks the six new declarations.
+
+**Boundary — what is *not* claimed.**
+* The **symmetric case is untouched**.  Every theorem here carries `fabc a₀ b₀ c₀ ≠ fabc a₀ c₀ b₀`; for
+  structure constants symmetric in the last two slots (in particular the abelian `fabc = 0`) the probe
+  entry vanishes and this argument gives no obstruction.  The gate stays *open* there — the refutation is
+  one-sided, exactly as the corpus expected ("expected false for `f_abc ≠ 0`").
+* The **row and column gates are not affected**: `ymHermCol_row_col_gates` (§2026-11-13b) still holds.  It is
+  the doubly weighted commutator that a quadratic degree weight cannot support.
+* Nothing is claimed about `ymFockCol`; the refutation is stated for `ymHermCol` only, and the `ymCoreCol`
+  transfer of §2026-11-13j inherits it only through the same `WCommBound` hypothesis (which is now
+  refuted for asymmetric `fabc`, so those conditionals are vacuous there rather than false).
+* The physical statements (ESA of the flow, gaps) are **not** refuted — only this sufficient condition is.
+
+**Supersedes** exactly the clause of §2026-11-13d that says the band calculus "cannot refute it either …
+no lower bound on any entry is proved, so the gate is open, not false" (a lower bound on this entry is now
+proved, and it refutes the gate), and the "not decided" sentence of §2026-11-28j/§2026-11-28k and the
+"still unproved for every `fabc`" clause of §2026-11-13k, for asymmetric `fabc`.  It supersedes nothing
+else: the entry computation, the off-pair vanishing, the row/column gates and the symmetric case all stand.

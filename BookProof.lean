@@ -1514,6 +1514,12 @@ import BookProof.Qym.ChapterYangMillsQuarticCoeff
 -- (`ymEnum_quartic_row`), and a column entry of `ymHermCol` is `½`(momentum + magnetic) sums
 -- (`ymHermCol_entry_decomposition`), so the term is a summand of a genuine column entry.
 import BookProof.Qym.ChapterYangMillsQuarticEntry
+-- **The exact quartic entry fails the weighted commutator gate**: at the probe column the entry is
+-- exactly `½ (Σ_a (f_ab₀c₀ − f_ac₀b₀)²)(m+1)(m+2)`, while the gate's weight factor is `≥ 1/(2m)`,
+-- so the product is unbounded and `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for every `B` when
+-- the structure constants are not symmetric in their last two colour slots
+-- (`not_wCommBound_ymHermCol`).
+import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa
 -- The **graded band calculus** of the product Hermite basis: the ladder operators are
 -- first-order band operators, a product of two of them is second order, and therefore the

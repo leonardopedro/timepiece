@@ -1,5 +1,6 @@
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsQuarticEntry
+import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qed.ChapterQedAbelianConsolidation
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -114,6 +115,23 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsQuarticEntry.magPoly_sq_offPair_coeff_eq_zero
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_offPair_eq_zero
 #audit_axioms BookProof.YangMillsQuarticEntry.ymHermCol_entry_quartic
+
+-- The **refutation of the weighted commutator gate** for `ymHermCol`
+-- (`ChapterYangMillsQuarticGateRefutation`): the exact quartic entry at a probe column is
+-- `½ (Σ_a (f_ab₀c₀ − f_ac₀b₀)²)(m+1)(m+2)`, the gate's weight factor there is `≥ 1/(2m)`, and the
+-- product is unbounded, so `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for every `B` as soon as the
+-- structure constants are not symmetric in their last two colour slots.
+#audit_axioms BookProof.YangMillsQuarticGate.probeIndex_degree
+#audit_axioms BookProof.YangMillsQuarticGate.quarticSum_pos
+#audit_axioms BookProof.YangMillsQuarticGate.ymW_probe
+#audit_axioms BookProof.YangMillsQuarticGate.ymW_probe_row
+#audit_axioms BookProof.YangMillsQuarticGate.ymHermCol_entry_probe
+#audit_axioms BookProof.YangMillsQuarticGate.probe_entry_mem_support
+#audit_axioms BookProof.YangMillsQuarticGate.probe_entry_norm_ge
+#audit_axioms BookProof.YangMillsQuarticGate.probe_weight_factor
+#audit_axioms BookProof.YangMillsQuarticGate.probe_weight_factor_ge
+#audit_axioms BookProof.YangMillsQuarticGate.exists_probe_entry_gt
+#audit_axioms BookProof.YangMillsQuarticGate.not_wCommBound_ymHermCol
 
 -- The ghost sector.
 #audit_axioms BookProof.YangMillsGhost.ghostCore_dense
