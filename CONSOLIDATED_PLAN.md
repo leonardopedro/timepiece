@@ -29996,6 +29996,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29u: Trotter rate antitone in step count
+
+`trotter_bound_antitone_N` proves the explicit `C T²/N` bound is non-increasing in `N ≥ 1`.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29t: rational budget monotonicity
 
 `uSirkBudget_mono_tail` and `uSirkBudget_mono_Chor` show the rational U2 budget is monotone in

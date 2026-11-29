@@ -632,4 +632,15 @@ lemma trotterErrorConstant_nonneg (a b : A) {T : ℝ} (hT : 0 ≤ T) :
   unfold trotterErrorConstant
   exact mul_nonneg (trotterStepCoefficient_nonneg a b hT) (by positivity)
 
+omit [NormOneClass A] [NormedAlgebra ℝ A] [CompleteSpace A] in
+/-- The explicit `C T²/N` rate bound is non-increasing in the step count `N`. -/
+theorem trotter_bound_antitone_N (a b : A) {T : ℝ} (hT : 0 ≤ T)
+    {N₁ N₂ : ℕ} (hN₁ : 1 ≤ N₁) (hN : N₁ ≤ N₂) :
+    trotterErrorConstant a b T * T ^ 2 / (N₂ : ℝ) ≤
+      trotterErrorConstant a b T * T ^ 2 / (N₁ : ℝ) := by
+  have hN₁pos : (0 : ℝ) < (N₁ : ℝ) := by exact_mod_cast (by omega : 0 < N₁)
+  have hNle : (N₁ : ℝ) ≤ (N₂ : ℝ) := by exact_mod_cast hN
+  exact div_le_div_of_nonneg_left
+    (mul_nonneg (trotterErrorConstant_nonneg a b hT) (sq_nonneg T)) hN₁pos hNle
+
 end BookProof.TrotterProduct
