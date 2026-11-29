@@ -1151,6 +1151,7 @@ n_covered=$(( n_total - n_missing ))
 n_parked=0
 n_unreviewed=$n_missing
 n_expected=$n_total
+: > "$TMP/parked"
 : > "$TMP/parked.missing"
 : > "$TMP/parked.stale"
 if [[ -f "$TMP/missing" ]]; then
@@ -1244,9 +1245,9 @@ if [[ $n_total -eq 0 ]]; then
     echo "[gap]  no git work tree; cone coverage not compared"
 else
     if [[ $n_parked -gt 0 ]]; then
-        echo "[note] $n_parked tracked modules sit outside the cone as reviewed parked"
-        echo "       route proofs (scripts/parked-route-modules.txt); each entry is removed"
-        echo "       in the change that lands the proof:"
+        echo "[note] reviewed parked route proofs outside the cone: $n_parked"
+        echo "       (scripts/parked-route-modules.txt).  Each entry is removed in the"
+        echo "       change that lands the proof:"
         while IFS= read -r m; do
             f="${m//.//}.lean"
             if grep -qE '(^|[^[:alnum:]_`])sorry([^[:alnum:]_`]|$)' "$f" 2>/dev/null; then

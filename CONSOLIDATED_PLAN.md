@@ -30878,3 +30878,21 @@ the 17 reviewed parked route proofs.  The gated chapter contributes 45 of those 
 the previous baseline carried from the modified Phi4 file are gone, so this is the first baseline
 reproducible from committed sources alone.  The working-tree-only `BookProof.Toolbox` Stone block
 stayed out of it for the same reason.
+
+## 2026-11-29s — axiom audit: the parked-exception branches get a gate
+
+`scripts/test_cone_coverage.py` (CI job G8) now drives the reviewed parked list instead of only
+the bare coverage arithmetic: listed-and-outside is named with its reason and excluded from the
+share, a literal `sorry` and `imports a parked proof` are told apart, listed-but-inside and
+listed-but-gone are `[stale]`, an unlisted unmeasured module still warns next to parked ones, and
+an absent list keeps the plain share line.
+
+Writing those cases found a real bug. With no `scripts/parked-route-modules.txt`, the coverage leg
+ran `comm` against a temp file it had never created, so a tree without the list printed
+`comm: … No such file or directory` and lost its by-name and by-sector breakdown. The temp list is
+now always created. The `[note]` line was also reworded (`reviewed parked route proofs outside the
+cone: N`) because the old sentence read “1 tracked modules” for a single exception.
+
+`CURRENT_WORK_ORDER.md` gains an **axiom audit** row: the completed cone (35,081 declarations,
+`1144/1144 expected gated-namespace modules (100.0%)`), the 17 reviewed parked route proofs and
+their list, and the three cone-widening waves it supersedes as a reading guide.

@@ -13,10 +13,22 @@ git repository next to a stub `lake` that reports a ledger and builds nothing,
 so the coverage arithmetic is exercised on a graph whose answer is known:
 
   * fully covered     -> `[pass] all N …`, `(100.0%)`, exit 0
-  * partly covered    -> `[warn] 1 of 3 …`, one line for `BookProof/`, `(66.7%)`
+  * partly covered    -> `[warn] … 1 of 3 expected …`, `(66.7%)`
   * nested sector     -> the line names `BookProof/Qym`, not `BookProof/`
   * unreachable       -> counted separately from merely unmeasured
   * not a git repo    -> `[gap]`, exit 0 (never a false pass)
+
+The reviewed parked list (`scripts/parked-route-modules.txt`) is driven the
+same way, one branch per case:
+
+  * listed and outside -> `[note]` names it with its reason, excluded from the
+                          share, `[pass]` and no warning
+  * listed reason      -> a literal `sorry` and `imports a parked proof` are
+                          told apart
+  * listed but inside  -> `[stale]`, and still counted as covered
+  * listed but gone    -> `[stale]` for a module no longer tracked
+  * unlisted outside   -> still `[warn]`, named, one over the expected share
+  * list absent        -> the old plain-share line, no `comm` on a missing file
 
 Usage:  python3 scripts/test_cone_coverage.py
 """
@@ -70,9 +82,20 @@ class ConeCoverageTest(unittest.TestCase):
         lake.chmod(0o755)
 
     def write_module(self, rel: str, imports: tuple[str, ...] = ()) -> None:
+        self.write_source(rel, "".join("import %s\n" % m for m in imports))
+
+    def write_source(self, rel: str, body: str) -> None:
         path = self.repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("".join("import %s\n" % m for m in imports))
+        path.write_text(body)
+
+    def write_parked(self, *modules: str) -> None:
+        body = "# reviewed parked route proofs\n" + "".join(m + "\n" for m in modules)
+        self.write_source("scripts/parked-route-modules.txt", body)
+
+    def commit(self) -> None:
+        self.git("init")
+        self.git("add", "-A")
 
     def git(self, *args: str) -> None:
         subprocess.run(
@@ -131,7 +154,9 @@ class ConeCoverageTest(unittest.TestCase):
         code, out = self.run_audit()
         self.assertEqual(code, 0, out)
         self.assertIn("cone covers 2/3 gated-namespace modules (66.7%)", out)
-        self.assertIn("[warn] 1 of 3 tracked modules", out)
+        self.assertIn("[warn] unmeasured modules outside the cone", out)
+        self.assertIn("1 of 3 expected", out)
+        self.assertIn("BookProof.Gamma", out)
         self.assertIn("BookProof/", out)
 
     def test_sector_line_names_the_subdirectory(self) -> None:
@@ -144,7 +169,7 @@ class ConeCoverageTest(unittest.TestCase):
         self.git("add", "-A")
         code, out = self.run_audit()
         self.assertEqual(code, 0, out)
-        self.assertIn("2 of 3 tracked modules", out)
+        self.assertIn("2 of 3 expected", out)
         self.assertRegex(out, r"BookProof/Qym\s+2 of\s+2 outside")
 
     # -- unreachable is not the same finding as unmeasured ------------------
@@ -161,6 +186,74 @@ class ConeCoverageTest(unittest.TestCase):
         # Gamma1 is imported by nothing; Gamma is imported only by Gamma1, so it
         # is unreachable from the cone without being unreferenced as well.
         self.assertIn("1 of them are imported by nothing at all", out)
+
+    # -- the reviewed parked exceptions ------------------------------------
+
+    def parked_repo(self) -> None:
+        """Two parked modules: one with a literal `sorry`, one importing it."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.write_source("UsedRoute/ParkedSorry.lean", "theorem t : True := by sorry\n")
+        self.write_module("UsedRoute/ParkedImport.lean", ("UsedRoute.ParkedSorry",))
+        self.write_parked("UsedRoute.ParkedImport", "UsedRoute.ParkedSorry")
+
+    def test_parked_modules_are_named_and_excluded_from_the_share(self) -> None:
+        self.parked_repo()
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[note] reviewed parked route proofs outside the cone: 2", out)
+        self.assertIn("UsedRoute.ParkedSorry", out)
+        self.assertIn("literal `sorry`", out)
+        self.assertIn("UsedRoute.ParkedImport", out)
+        self.assertIn("imports a parked proof", out)
+        self.assertIn("cone covers 2/2 expected gated-namespace modules (100.0%)", out)
+        self.assertIn(", 2 parked route proofs excluded", out)
+        self.assertIn("[pass] every other tracked module", out)
+        self.assertNotIn("[warn]", out)
+
+    def test_unlisted_unmeasured_module_still_warns_next_to_parked_ones(self) -> None:
+        self.parked_repo()
+        self.write_module("UsedRoute/Stray.lean")
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("cone covers 2/3 expected gated-namespace modules (66.7%)", out)
+        self.assertIn("1 of 3 expected", out)
+        self.assertIn("UsedRoute.Stray", out)
+        self.assertNotIn("every other tracked module", out)
+
+    def test_parked_module_the_cone_reaches_is_stale(self) -> None:
+        self.parked_repo()
+        self.write_parked("BookProof.Alpha", "UsedRoute.ParkedSorry", "UsedRoute.ParkedImport")
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[stale] BookProof.Alpha is listed", out)
+        self.assertIn("remove the entry in the change that landed the proof", out)
+        self.assertIn("cone covers 2/2 expected", out)
+
+    def test_parked_module_no_longer_tracked_is_stale(self) -> None:
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.write_parked("UsedRoute.Gone")
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[stale] UsedRoute.Gone is listed", out)
+        self.assertIn("cone covers 2/2 gated-namespace modules (100.0%)", out)
+
+    def test_absent_list_keeps_plain_coverage_and_does_not_fail(self) -> None:
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.write_module("BookProof/Gamma.lean")
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("cone covers 2/3 gated-namespace modules (66.7%)", out)
+        self.assertIn("1 of 3 expected", out)
+        self.assertNotIn("No such file or directory", out)
+        self.assertNotIn("parked route proofs excluded", out)
 
     # -- a missing git tree is a gap, never a pass --------------------------
 
