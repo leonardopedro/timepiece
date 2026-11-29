@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29z: coherent overlap antitone in distance
+
+`ChapterCoherentOverlap.coherentOverlap_antitone_dist` proves the Gaussian overlap is
+antitone in `‖q − k‖`, so a larger separation gives a smaller overlap.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29y: shift monotonicity of the benchmark
 
 `finiteMagnet_mono_v` and `sourceGaussian_expectation_mono_v` show the finite-volume response and

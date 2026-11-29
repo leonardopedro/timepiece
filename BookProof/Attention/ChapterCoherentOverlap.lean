@@ -151,6 +151,17 @@ theorem coherentOverlap_add_right {n : ℕ} (q k u : EuclideanSpace ℝ (Fin n))
   congr 2
   abel
 
+/-- The Gaussian overlap is antitone in the separation distance `‖q − k‖`. -/
+theorem coherentOverlap_antitone_dist {n : ℕ}
+    {q k q' k' : EuclideanSpace ℝ (Fin n)}
+    (h : ‖q - k‖ ≤ ‖q' - k'‖) :
+    coherentOverlap q' k' ≤ coherentOverlap q k := by
+  rw [coherentOverlap_eq_gaussian, coherentOverlap_eq_gaussian]
+  apply Real.exp_le_exp.mpr
+  have hsq : ‖q - k‖ ^ 2 ≤ ‖q' - k'‖ ^ 2 := by
+    nlinarith [norm_nonneg (q - k), norm_nonneg (q' - k')]
+  nlinarith
+
 end BookProof.ChapterCoherentOverlap
 
 end
