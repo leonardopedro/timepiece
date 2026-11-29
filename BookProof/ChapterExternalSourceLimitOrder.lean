@@ -144,4 +144,12 @@ theorem finiteMagnet_lt_v {V : ℕ} {J v : ℝ} (hJ : 0 < J) (hv : 0 < v) :
     linarith
   exact mul_lt_of_lt_one_right hv hfrac
 
+/-- The response is monotone in the shift parameter `v` for a nonnegative source. -/
+theorem finiteMagnet_mono_v {V : ℕ} {J : ℝ} (hJ : 0 ≤ J) {v₁ v₂ : ℝ}
+    (hv : v₁ ≤ v₂) :
+    finiteMagnet V J v₁ ≤ finiteMagnet V J v₂ := by
+  unfold finiteMagnet
+  have hfrac : 0 ≤ (V : ℝ) * J / (1 + (V : ℝ) * J) := by positivity
+  exact mul_le_mul_of_nonneg_right hv hfrac
+
 end BookProof.ExternalSourceLimitOrder

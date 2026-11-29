@@ -89,4 +89,12 @@ theorem sourceGaussian_expectation_lt_v {V : ℕ} {J v : ℝ} (hJ : 0 < J) (hv :
   rw [sourceGaussian_expectation]
   exact finiteMagnet_lt_v hJ hv
 
+/-- The Gaussian expectation is monotone in the shift parameter. -/
+theorem sourceGaussian_expectation_mono_v {V : ℕ} {J : ℝ} (hJ : 0 ≤ J)
+    {v₁ v₂ : ℝ} (hv : v₁ ≤ v₂) (σ : NNReal) :
+    (∫ x : ℝ, x ∂sourceGaussian V J v₁ σ) ≤
+      (∫ x : ℝ, x ∂sourceGaussian V J v₂ σ) := by
+  rw [sourceGaussian_expectation, sourceGaussian_expectation]
+  exact finiteMagnet_mono_v hJ hv
+
 end BookProof.GaussianSourceExpectation

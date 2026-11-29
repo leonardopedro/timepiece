@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29y: shift monotonicity of the benchmark
+
+`finiteMagnet_mono_v` and `sourceGaussian_expectation_mono_v` show the finite-volume response and
+its Gaussian expectation are monotone in the shift parameter for a nonnegative source.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29x: U3 envelope scale monotonicity
 
 `uniformGapError_mono_s` proves the uniform energy-error envelope is monotone in the scale `s`.
