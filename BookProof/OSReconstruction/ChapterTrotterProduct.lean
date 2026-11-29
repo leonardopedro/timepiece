@@ -643,4 +643,13 @@ theorem trotter_bound_antitone_N (a b : A) {T : ℝ} (hT : 0 ≤ T)
   exact div_le_div_of_nonneg_left
     (mul_nonneg (trotterErrorConstant_nonneg a b hT) (sq_nonneg T)) hN₁pos hNle
 
+omit [NormOneClass A] [NormedAlgebra ℝ A] [CompleteSpace A] in
+/-- The explicit `C T²/N` rate bound tends to zero as the step count grows. -/
+theorem trotter_bound_tendsto_zero (a b : A) (T : ℝ) :
+    Tendsto (fun N : ℕ => trotterErrorConstant a b T * T ^ 2 / (N : ℝ)) atTop (𝓝 0) := by
+  simpa [div_eq_mul_inv, mul_assoc] using
+    (tendsto_const_nhds.mul (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop) :
+      Tendsto (fun N : ℕ => (trotterErrorConstant a b T * T ^ 2) * (N : ℝ)⁻¹) atTop
+        (𝓝 ((trotterErrorConstant a b T * T ^ 2) * 0)))
+
 end BookProof.TrotterProduct
