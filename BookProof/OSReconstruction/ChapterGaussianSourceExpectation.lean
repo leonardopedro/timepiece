@@ -82,4 +82,11 @@ theorem sourceGaussian_expectation_mono_J (V : ℕ) {v : ℝ} (hv : 0 ≤ v) (σ
   rw [sourceGaussian_expectation, sourceGaussian_expectation]
   exact finiteMagnet_mono_J V hv hJ₁ hJ₂ hle
 
+/-- The Gaussian expectation is strictly below `v` at positive source. -/
+theorem sourceGaussian_expectation_lt_v {V : ℕ} {J v : ℝ} (hJ : 0 < J) (hv : 0 < v)
+    (σ : NNReal) :
+    (∫ x : ℝ, x ∂sourceGaussian V J v σ) < v := by
+  rw [sourceGaussian_expectation]
+  exact finiteMagnet_lt_v hJ hv
+
 end BookProof.GaussianSourceExpectation

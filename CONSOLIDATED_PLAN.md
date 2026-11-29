@@ -29996,6 +29996,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29j: strict benchmark bound
+
+`finiteMagnet_lt_v` and `sourceGaussian_expectation_lt_v` make the upper bound strict at positive
+source and positive shift: the finite-volume response approaches `v` from below.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29i: two-shift overlap
 
 `ChapterOverlapCollapse.coherentOverlap_const_const` computes the overlap of two spatially

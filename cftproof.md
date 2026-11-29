@@ -835,7 +835,7 @@ a mass gap.  This is a negative control; no no-gap theorem for the physical theo
 **Status (2026-11-26): H6 Route B limit order.**
 `BookProof/ChapterExternalSourceLimitOrder.lean` proves the non-commuting limit order and the
 bounded response monotone in both volume and source (`finiteMagnet_nonneg`, `finiteMagnet_le_v`,
-`finiteMagnet_mono_V`, `finiteMagnet_mono_J`) on the
+`finiteMagnet_mono_V`, `finiteMagnet_mono_J`, and `finiteMagnet_lt_v`) on the
 finite-volume benchmark `m_V(J) = v·VJ/(1+VJ)`: the source removed after the volume limit leaves
 `v ≠ 0`, while the volume limit after removing the source leaves `0`.  The lift to the physical
 nested-Fock measure is open.
@@ -843,7 +843,7 @@ nested-Fock measure is open.
 **Status (2026-11-26): H6 Route B Gaussian expectation.**
 `BookProof/OSReconstruction/ChapterGaussianSourceExpectation.lean` lifts the benchmark and its
 bounds and source monotonicity (`sourceGaussian_expectation_nonneg`, `_le_v`, `_mono_V`,
-`_mono_J`) to a
+`_mono_J`, `_lt_v`) to a
 measure: `sourceGaussian V J v σ` is the Gaussian with mean `m_V(J)`, its expectation is exactly
 `m_V(J)`, and it inherits both limit orders.  This is a measure-valued benchmark, not the
 physical infinite-volume Higgs/φ⁴ expectation; no conditional prior or phase disintegration is

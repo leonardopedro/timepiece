@@ -133,4 +133,15 @@ theorem finiteMagnet_mono_J (V : ℕ) {v : ℝ} (hv : 0 ≤ v) :
     nlinarith
   exact mul_le_mul_of_nonneg_left hfrac hv
 
+/-- At positive source the response is strictly below the shift, so the volume limit approaches
+    `v` from below. -/
+theorem finiteMagnet_lt_v {V : ℕ} {J v : ℝ} (hJ : 0 < J) (hv : 0 < v) :
+    finiteMagnet V J v < v := by
+  unfold finiteMagnet
+  have hden : 0 < 1 + (V : ℝ) * J := by positivity
+  have hfrac : (V : ℝ) * J / (1 + (V : ℝ) * J) < 1 := by
+    rw [div_lt_one hden]
+    linarith
+  exact mul_lt_of_lt_one_right hv hfrac
+
 end BookProof.ExternalSourceLimitOrder
