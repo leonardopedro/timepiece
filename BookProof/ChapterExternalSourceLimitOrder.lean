@@ -116,4 +116,21 @@ theorem finiteMagnet_mono_V {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v) :
     nlinarith
   exact mul_le_mul_of_nonneg_left hfrac hv
 
+/-- The response is monotone in the source strength on the nonnegative half-line. -/
+theorem finiteMagnet_mono_J (V : ℕ) {v : ℝ} (hv : 0 ≤ v) :
+    MonotoneOn (fun J : ℝ => finiteMagnet V J v) (Set.Ici 0) := by
+  intro J₁ hJ₁ J₂ hJ₂ hle
+  unfold finiteMagnet
+  have hVJ₁ : 0 ≤ (V : ℝ) * J₁ := mul_nonneg (Nat.cast_nonneg V) hJ₁
+  have hden1 : 0 < 1 + (V : ℝ) * J₁ := by linarith
+  have hVJ₂ : 0 ≤ (V : ℝ) * J₂ := mul_nonneg (Nat.cast_nonneg V) hJ₂
+  have hden2 : 0 < 1 + (V : ℝ) * J₂ := by linarith
+  have hmul : (V : ℝ) * J₁ ≤ (V : ℝ) * J₂ :=
+    mul_le_mul_of_nonneg_left hle (Nat.cast_nonneg V)
+  have hfrac : (V : ℝ) * J₁ / (1 + (V : ℝ) * J₁) ≤
+      (V : ℝ) * J₂ / (1 + (V : ℝ) * J₂) := by
+    field_simp [hden1.ne', hden2.ne']
+    nlinarith
+  exact mul_le_mul_of_nonneg_left hfrac hv
+
 end BookProof.ExternalSourceLimitOrder

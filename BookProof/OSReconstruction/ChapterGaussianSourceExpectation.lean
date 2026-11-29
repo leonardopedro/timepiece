@@ -74,4 +74,12 @@ theorem sourceGaussian_expectation_mono_V {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤
   rw [sourceGaussian_expectation, sourceGaussian_expectation]
   exact finiteMagnet_mono_V hJ hv hV
 
+/-- The Gaussian expectation is monotone in the source on the nonnegative half-line. -/
+theorem sourceGaussian_expectation_mono_J (V : ℕ) {v : ℝ} (hv : 0 ≤ v) (σ : NNReal) :
+    MonotoneOn (fun J : ℝ => ∫ x : ℝ, x ∂sourceGaussian V J v σ) (Set.Ici 0) := by
+  intro J₁ hJ₁ J₂ hJ₂ hle
+  change (∫ x : ℝ, x ∂sourceGaussian V J₁ v σ) ≤ (∫ x : ℝ, x ∂sourceGaussian V J₂ v σ)
+  rw [sourceGaussian_expectation, sourceGaussian_expectation]
+  exact finiteMagnet_mono_J V hv hJ₁ hJ₂ hle
+
 end BookProof.GaussianSourceExpectation
