@@ -29996,6 +29996,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29i: two-shift overlap
+
+`ChapterOverlapCollapse.coherentOverlap_const_const` computes the overlap of two spatially
+constant shifts `q, k` over `N` modes as `exp(−N(q−k)²/2)`, and
+`coherentOverlap_const_const_tendsto_zero` proves it collapses for `q ≠ k`.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29h: translated Dirichlet operator
 
 `derivative_translatePoly` and `dirichletPoly_translatePoly` restate the drift shift in

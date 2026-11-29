@@ -150,4 +150,42 @@ theorem coherentOverlap_tendsto_zero_of_norm_sq_tendsto_atTop
   have hexp := Real.tendsto_exp_atBot.comp hneg
   simpa only [norm_zero, zero_sub, norm_neg] using hexp
 
+/-- The overlap of two spatially constant shifts `q, k` over `N` modes is
+    `exp(−N(q−k)²/2)`; only their separation matters. -/
+theorem coherentOverlap_const_const (N : ℕ) (q k : ℝ) :
+    coherentOverlap
+      (WithLp.toLp 2 (fun _ : Fin N => q) : EuclideanSpace ℝ (Fin N))
+      (WithLp.toLp 2 (fun _ : Fin N => k) : EuclideanSpace ℝ (Fin N)) =
+      Real.exp (-(N : ℝ) * (q - k) ^ 2 / 2) := by
+  rw [coherentOverlap_eq_gaussian]
+  congr 1
+  have hnorm :
+      ‖(WithLp.toLp 2 (fun _ : Fin N => q) : EuclideanSpace ℝ (Fin N)) -
+          (WithLp.toLp 2 (fun _ : Fin N => k) : EuclideanSpace ℝ (Fin N))‖ ^ 2 =
+        (N : ℝ) * (q - k) ^ 2 := by
+    simp [EuclideanSpace.norm_eq, mul_pow, Real.sq_sqrt, Real.norm_eq_abs, sq_abs,
+      Real.sqrt_sq_eq_abs]
+  rw [hnorm]
+  ring
+
+/-- Distinct constant shifts become orthogonal as the mode count grows. -/
+theorem coherentOverlap_const_const_tendsto_zero {q k : ℝ} (hqk : q ≠ k) :
+    Tendsto (fun N : ℕ =>
+      coherentOverlap
+        (WithLp.toLp 2 (fun _ : Fin N => q) : EuclideanSpace ℝ (Fin N))
+        (WithLp.toLp 2 (fun _ : Fin N => k) : EuclideanSpace ℝ (Fin N)))
+      atTop (𝓝 0) := by
+  simp_rw [coherentOverlap_const_const]
+  have hd : (q - k) ^ 2 > 0 := sq_pos_of_ne_zero (sub_ne_zero.mpr hqk)
+  have hscale : Tendsto (fun N : ℕ => (N : ℝ) * ((q - k) ^ 2 / 2)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.atTop_mul_const (by positivity)
+  have hneg0 := tendsto_neg_atTop_atBot.comp hscale
+  change Tendsto (fun N : ℕ => -((N : ℝ) * ((q - k) ^ 2 / 2))) atTop atBot at hneg0
+  have heq : (fun N : ℕ => -((N : ℝ) * ((q - k) ^ 2 / 2))) =
+      fun N : ℕ => -(N : ℝ) * (q - k) ^ 2 / 2 := by
+    funext N
+    ring
+  rw [heq] at hneg0
+  exact Real.tendsto_exp_atBot.comp hneg0
+
 end BookProof.OverlapCollapse
