@@ -25,6 +25,54 @@ import BookProof.ChapterMassGap
 import BookProof.ChapterGhostField
 import BookProof.FieldStrength.ChapterYangMillsFieldStrength
 import BookProof.Sirk.ChapterSirkFinitePrecision
+-- The rest of the `BookProof.Sirk` sector (44 more modules; 46 in total).  SIRK
+-- is the mass-gap row's solver track, so the whole chapter set is gated rather
+-- than the two leaves the cone happened to reach.
+import BookProof.Sirk.ChapterAbsoluteFormBound
+import BookProof.Sirk.ChapterBudgetEnvelope
+import BookProof.Sirk.ChapterCrouzeixSelfAdjoint
+import BookProof.Sirk.ChapterFiniteModelWitness
+import BookProof.Sirk.ChapterFiniteRankObstructions
+import BookProof.Sirk.ChapterHashimotoComplexShifts
+import BookProof.Sirk.ChapterHashimotoShiftInvert
+import BookProof.Sirk.ChapterHeatSemigroupBoundedTransfer
+import BookProof.Sirk.ChapterKrylovShiftSpan
+import BookProof.Sirk.ChapterMassErrorArithmetic
+import BookProof.Sirk.ChapterMinMaxCount
+import BookProof.Sirk.ChapterResolventToHeatSemigroup
+import BookProof.Sirk.ChapterResolventTransfer
+import BookProof.Sirk.ChapterRitzCertificate
+import BookProof.Sirk.ChapterShiftInvertBookkeeping
+import BookProof.Sirk.ChapterSirkBandLedger
+import BookProof.Sirk.ChapterSirkCertificateReader
+import BookProof.Sirk.ChapterSirkCertifiedGap
+import BookProof.Sirk.ChapterSirkCrouzeixNumericalRange
+import BookProof.Sirk.ChapterSirkDiffusiveDecay
+import BookProof.Sirk.ChapterSirkEndToEnd
+import BookProof.Sirk.ChapterSirkGapTable
+import BookProof.Sirk.ChapterSirkGramCutoff
+import BookProof.Sirk.ChapterSirkGramWhitening
+import BookProof.Sirk.ChapterSirkGroupTransfer
+import BookProof.Sirk.ChapterSirkLagrangianCanonical
+import BookProof.Sirk.ChapterSirkMultiShift
+import BookProof.Sirk.ChapterSirkPerSystem
+import BookProof.Sirk.ChapterSirkPerSystemFlowBound
+import BookProof.Sirk.ChapterSirkRestart
+import BookProof.Sirk.ChapterSirkRitzMinMax
+import BookProof.Sirk.ChapterSirkRitzPerturbation
+import BookProof.Sirk.ChapterSirkRitzSpectrum
+import BookProof.Sirk.ChapterSirkSingleTimeShift
+import BookProof.Sirk.ChapterSirkSpectralGeometry
+import BookProof.Sirk.ChapterSirkTrotterKato
+import BookProof.Sirk.ChapterSirkTrotterKatoGalerkin
+import BookProof.Sirk.ChapterSirkTruncation
+import BookProof.Sirk.ChapterSirkWhitening
+import BookProof.Sirk.ChapterSpectralSplitting
+import BookProof.Sirk.ChapterStrongCouplingWitness
+import BookProof.Sirk.ChapterTempleContinuumGap
+import BookProof.Sirk.ChapterTempleSeparationBound
+import BookProof.Sirk.ChapterTempleSeparationNecessary
+import BookProof.Sirk.ChapterWitnessCensus
 -- The Navier-Stokes, quantum-gravity and Standard-Model sectors (all 76, 54
 -- and 74 tracked top-level modules).  Gated as sectors because the work order
 -- treats them as tracks: "the NS row is green" should mean these were measured.
@@ -338,6 +386,7 @@ import BookProof.OSReconstruction.ChapterOverlapCollapse
 import BookProof.OSReconstruction.ChapterPairingCount
 import BookProof.OSReconstruction.ChapterPathMeasureInduction
 import BookProof.OSReconstruction.ChapterPathMeasureMarginal
+import BookProof.OSReconstruction.ChapterStrangOperator
 import BookProof.OSReconstruction.ChapterStrangPotentialWeight
 import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.ChapterSymmetrizedGaussianMean

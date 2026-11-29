@@ -67,6 +67,57 @@ done
 CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
       BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision
+      # The `BookProof.Sirk` sector (all 46 tracked top-level modules; the two
+      # above were the first two).  SIRK is the mass-gap row's solver track, so
+      # "the SIRK lane is green" should mean its whole chapter set was measured,
+      # not the two leaves the cone reached first.  Every module here was already
+      # built when it was added: gating a sector is an import edit, not a proof
+      # rewrite.
+      BookProof.Sirk.ChapterAbsoluteFormBound
+      BookProof.Sirk.ChapterBudgetEnvelope
+      BookProof.Sirk.ChapterCrouzeixSelfAdjoint
+      BookProof.Sirk.ChapterFiniteModelWitness
+      BookProof.Sirk.ChapterFiniteRankObstructions
+      BookProof.Sirk.ChapterHashimotoComplexShifts
+      BookProof.Sirk.ChapterHashimotoShiftInvert
+      BookProof.Sirk.ChapterHeatSemigroupBoundedTransfer
+      BookProof.Sirk.ChapterKrylovShiftSpan
+      BookProof.Sirk.ChapterMassErrorArithmetic
+      BookProof.Sirk.ChapterMinMaxCount
+      BookProof.Sirk.ChapterResolventToHeatSemigroup
+      BookProof.Sirk.ChapterResolventTransfer
+      BookProof.Sirk.ChapterRitzCertificate
+      BookProof.Sirk.ChapterShiftInvertBookkeeping
+      BookProof.Sirk.ChapterSirkBandLedger
+      BookProof.Sirk.ChapterSirkCertificateReader
+      BookProof.Sirk.ChapterSirkCertifiedGap
+      BookProof.Sirk.ChapterSirkCrouzeixNumericalRange
+      BookProof.Sirk.ChapterSirkDiffusiveDecay
+      BookProof.Sirk.ChapterSirkEndToEnd
+      BookProof.Sirk.ChapterSirkGapTable
+      BookProof.Sirk.ChapterSirkGramCutoff
+      BookProof.Sirk.ChapterSirkGramWhitening
+      BookProof.Sirk.ChapterSirkGroupTransfer
+      BookProof.Sirk.ChapterSirkLagrangianCanonical
+      BookProof.Sirk.ChapterSirkMultiShift
+      BookProof.Sirk.ChapterSirkPerSystem
+      BookProof.Sirk.ChapterSirkPerSystemFlowBound
+      BookProof.Sirk.ChapterSirkRestart
+      BookProof.Sirk.ChapterSirkRitzMinMax
+      BookProof.Sirk.ChapterSirkRitzPerturbation
+      BookProof.Sirk.ChapterSirkRitzSpectrum
+      BookProof.Sirk.ChapterSirkSingleTimeShift
+      BookProof.Sirk.ChapterSirkSpectralGeometry
+      BookProof.Sirk.ChapterSirkTrotterKato
+      BookProof.Sirk.ChapterSirkTrotterKatoGalerkin
+      BookProof.Sirk.ChapterSirkTruncation
+      BookProof.Sirk.ChapterSirkWhitening
+      BookProof.Sirk.ChapterSpectralSplitting
+      BookProof.Sirk.ChapterStrongCouplingWitness
+      BookProof.Sirk.ChapterTempleContinuumGap
+      BookProof.Sirk.ChapterTempleSeparationBound
+      BookProof.Sirk.ChapterTempleSeparationNecessary
+      BookProof.Sirk.ChapterWitnessCensus
       # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
       # The Ns, Qg and Sm sectors (76, 54 and 74 tracked top-level modules), for
       # the same reason as the Phi4 chain: they are work-order tracks, not extras.
@@ -376,6 +427,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.OSReconstruction.ChapterPairingCount
       BookProof.OSReconstruction.ChapterPathMeasureInduction
       BookProof.OSReconstruction.ChapterPathMeasureMarginal
+      BookProof.OSReconstruction.ChapterStrangOperator
       BookProof.OSReconstruction.ChapterStrangPotentialWeight
       BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
       BookProof.OSReconstruction.ChapterSymmetrizedGaussianMean
