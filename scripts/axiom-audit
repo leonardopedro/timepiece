@@ -319,6 +319,28 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ReflectionPositivity.WilsonLinkLattice
       BookProof.ReflectionPositivity.WilsonPartition
       BookProof.ReflectionPositivity.WilsonPastClass
+      # The harmonic-analysis and gravity-algebra sectors (10 and 9 tracked
+      # modules): the spherical/Bessel chain the QG chapters cite and the
+      # projector split the gravity row builds on.  Neither was in the cone.
+      BookProof.HarmonicAnalysis.ChapterBesselHarmonic
+      BookProof.HarmonicAnalysis.ChapterLaplacianProduct
+      BookProof.HarmonicAnalysis.ChapterLegendrePolynomial
+      BookProof.HarmonicAnalysis.ChapterNote68AllModes
+      BookProof.HarmonicAnalysis.ChapterRadialLaplacian
+      BookProof.HarmonicAnalysis.ChapterSolidHarmonic
+      BookProof.HarmonicAnalysis.ChapterSolidHarmonicTools
+      BookProof.HarmonicAnalysis.ChapterSphericalBessel
+      BookProof.HarmonicAnalysis.ChapterSphericalBesselODE
+      BookProof.HarmonicAnalysis.ChapterSphericalPlancherel
+      BookProof.GravityAlgebra.ChapterGravityGenInverse
+      BookProof.GravityAlgebra.ChapterGravityInvMetric
+      BookProof.GravityAlgebra.ChapterGravityMetric
+      BookProof.GravityAlgebra.ChapterGravityPolymomentum
+      BookProof.GravityAlgebra.ChapterGravityProjDirectSum
+      BookProof.GravityAlgebra.ChapterGravityProjector
+      BookProof.GravityAlgebra.ChapterGravityRankSplit
+      BookProof.GravityAlgebra.ChapterGravitySplit
+      BookProof.GravityAlgebra.ChapterGravityTimeProj
       # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
       # The Ns, Qg and Sm sectors (76, 54 and 74 tracked top-level modules), for
       # the same reason as the Phi4 chain: they are work-order tracks, not extras.

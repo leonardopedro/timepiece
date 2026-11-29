@@ -30338,3 +30338,30 @@ three`; the per-sector tally reports `0 of 46`, `0 of 78`, `0 of 51` (twice), `0
 `0 of 22/20/18` outside for the gated sectors. Coverage recomputed independently from the
 committed `CONE` and the import graph agrees at 799/1160. Lines ≤ 100, no trailing whitespace.
 The book is not rebuilt here.
+## 2026-11-29l — axiom audit: the Qym sector is whole, one chapter later
+
+Follow-up to §2026-11-29j, recorded because that entry's sector list said "Qym 0 outside" while
+one chapter was still landing. `BookProof/Qym/ChapterYangMillsSingleSlotRow.lean` arrived in
+the same change window as the j commit and was not in either list; gating it adds its 86
+declarations to the ledger and lifts cone coverage from 799 to 800 of 1160 (69.0%).
+
+Nothing else moved: the ledger is 27,835 rows, none with a closure outside
+`{propext, Classical.choice, Quot.sound}`, and every `BookProof/Qym` module is now in both
+`CONE` and `axiom_ledger.lean`. No proof changed — this is an import edit and a baseline refresh,
+and the chapter had already compiled, so the gate is a measurement rather than a new obligation.
+The `Toolbox` Stone chain stays outside the committed baseline until that work is committed, as
+§2026-11-29j's policy note requires.
+
+## 2026-11-29m — axiom audit: the harmonic-analysis and gravity-algebra sectors enter the cone
+
+Follow-up to §2026-11-29j's remainder list. `BookProof/HarmonicAnalysis` 10 of 10 (the
+Bessel/Legendre/spherical-harmonic and Laplacian chapters) and `BookProof/GravityAlgebra` 9 of 9
+(the projector, rank-split and metric chapters) were outside the cone; both are now imported in
+`axiom_ledger.lean` with the matching `CONE` lines. All 19 modules already compiled, so this is an
+import edit, not a proof change.
+
+The ledger grows from 27,835 to 28,275 rows and cone coverage from 800 to 819 of 1160 (70.6%); a
+fresh run reports `0 with axioms outside the allowed three`. The remaining outside sector is
+`Toolbox` (20 modules, the Stone chain in flight), then the tails: `RoadmapAudit` 11,
+`Ultrafinitism` 7, `Definability` 5, `Reconstruction` 5 and the small two-and-three-module
+sectors.
