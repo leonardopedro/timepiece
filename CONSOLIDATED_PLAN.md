@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29h):** "2026-11-29h — QYM: the magnetic half over all 24 components, the
+> Schur attempt, and no degree-six row" (end of file).  `ymHermCol_magHalf_single_slot` lifts 29g's
+> per-colour closed form to the whole `Fin 24` magnetic half (`sum_fin24_decode`, every other colour
+> vanishing), so the one-coordinate rows are now complete.  The Schur row-sum attempt ends where it
+> started: `WCommBound` *is* the weighted row sum, so that route is the gate, not a step towards it;
+> for symmetric constants the quartic summands vanish and only degree-`≤ 3` rows remain.  And 29g's
+> degree-`≥ 6` route is withdrawn as vacuous (`coeff_magPoly_sq_eq_zero_of_degree_ge_five`: the
+> square has degree `≤ 4`), leaving degree three as the lowest degree at which a symmetric structure
+> constant survives.
+>
 > **QYM entry (2026-11-29g):** "2026-11-29g — QYM: the magnetic half at a single-coordinate row,
 > and what the symmetric case needs" (end of file).  `BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`
 > closes the one-coordinate rows: at `β + 2e_{idxD j k a}` the entry of `(B_{ia'})²` is the square of
@@ -30239,3 +30249,51 @@ the gate can still be decided by, in the order this plan would accept:
 Until one of those lands, the symmetric-`fabc` gate stays open and the quartic-row mechanism of
 §2026-11-29a should be treated as exhausted. The book chapter (`Book/YangMillsQuantization.lean`)
 now states the single-coordinate closed form and the two bullets above, with the six new `#check`s.
+
+## 2026-11-29h — QYM: the magnetic half over all 24 components, the Schur attempt, and no degree-six row
+
+Three items, in the order §2026-11-29g left them: the `Fin 24` lift, the Schur certificate, and the
+degree-`≥ 6` route.  The third comes back **negative**, and correcting it also corrects 29g.
+
+**1. The magnetic half, not just one colour.** `ymHermCol_magHalf_single_slot`
+(`BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`): at the row
+`β + 2e_{idxD j k₀ a}` the whole `Fin 24` magnetic half of the column entry is
+`(if j = k₀ then 0 else 1) * √((β_d+1)(β_d+2))`.  The two steps are `sum_fin24_decode` (the `24`
+components are `3 × 8`, so the sum is a double sum) and `magPoly_sq_entry_single_ne_col` (every
+colour other than `a` contributes nothing).  So 29g's per-colour result *is* the complete magnetic
+half: the `Fin 24` step needs no complement, no cancellation and no reindexing subtlety beyond the
+`3 × 8` split.
+
+**2. The Schur row-sum attempt: it is not a route to the gate, it *is* the gate.**  `WCommBound`
+(`ChapterFockWeightedSchurEsa`) is defined as
+`∀ k, ∑ j ∈ (col k).support, ‖(col k) j‖ * |w j ^ 2 − w k ^ 2| / (w k * w j) ≤ B` — the weighted
+row sum of the commutator matrix.  "Attempt a Schur row-sum certificate at `w_k = (deg k + 1)²`" is
+therefore not a sufficient condition for `WCommBound (ymW e) (ymHermCol e fabc) B`; it is that
+statement.  Consequences, both already determined:
+
+* for asymmetric `fabc` there is no certificate at any `B`, and the obstruction is a **single
+  summand**: at the probe column of 29a the quartic entry alone gives
+  `‖entry‖ * |w_j² − w_k²| / (w_k w_j) ≥ ½c(m+1)² · 2/(2m+1) ~ m/2 → ∞`, so the row sum diverges
+  (`not_wCommBound_ymHermCol`, restated as an unboundedness rather than a failed inequality);
+* for symmetric `fabc` the quartic summands vanish identically (29a) and what is left is the row sum
+  over the degree-`≤ 3` summands.  The single-coordinate rows are harmless: entry
+  `√((β_d+1)(β_d+2))` against weight factor `((n+3)⁴ − (n+1)⁴)/((n+1)²(n+3)²) ≈ 8/n` (row two
+  degrees above the column, `n = deg k`) gives a contribution `→ 8`.  This is arithmetic on the
+  closed forms, not a theorem, and it does **not** produce a certificate: bounding the row sum needs
+  the degree-three and lower coefficients, which nothing in the corpus has.
+
+**3. Correction to 29g: there is no degree-six row.**  29g listed, as an acceptable route, "a
+degree-`≥ 6` row with a coefficient nonzero for symmetric structure constants".  That route is
+vacuous.  Every monomial of `(B_{ia})²` has total degree at most `4`
+(`degree_le_four_of_mem_support_magPoly_sq`), and
+`coeff_magPoly_sq_eq_zero_of_degree_ge_five` states the consequence for coefficients: a row five or
+more degrees above the column carries **no** coefficient, so there is no degree-six coefficient in
+`ymHermCol` to be nonzero.  The lowest degree at which a symmetric-`fabc` coefficient survives is
+**three**, from the mixed `linear × quadratic` term `X(idxD) · X(idxA) X(idxA)`, whose coefficient is
+linear in `fabc` and hence does not vanish when `f_{ab₀c₀} = f_{ac₀b₀}`.
+
+**Net effect on the gate.**  With item 2 (the Schur row sum is the gate) and item 3 (degree six
+cannot occur), *both* routes recorded in 29g are withdrawn, and the symmetric-`fabc` gate currently
+has no proposed attack.  The next concrete step is the degree-three coefficient — the only degree at
+which a symmetric structure constant survives in the magnetic half — and, on the evidence of items 1
+and 2, it is also the only place a row sum could be bounded from.

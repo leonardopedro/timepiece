@@ -764,4 +764,40 @@ theorem sum_magPoly_sq_entry_single (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (
     magPoly_sq_entry_single_col]
   all_goals (fin_cases j <;> fin_cases k <;> simp [levi])
 
+/-- **The whole magnetic half of a column entry at the single-coordinate row.**  This is the
+`Fin 24` sum of `ymHermCol_entry_decomposition`, not just one colour: the reindexing is
+`sum_fin24_decode`, and every colour other than the row's vanishes, so the closed form of
+`sum_magPoly_sq_entry_single` lifts unchanged. -/
+theorem ymHermCol_magHalf_single_slot (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (k : ℕ) (j k₀ : Fin 3) (a : Fin 8) :
+    (∑ m : Fin 24, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + (Finsupp.single (idxD j k₀ a) 2 : Fin 99 →₀ ℕ)))))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc (decodeSpace m) (decodeColor m)) ^ 2) (hermiteMv (e k)))))
+      = (if j = k₀ then 0 else 1) *
+          ((Real.sqrt (((e k (idxD j k₀ a) : ℝ) + 1) * ((e k (idxD j k₀ a) : ℝ) + 2)) : ℝ)
+            : ℂ) := by
+  rw [ymHermCol_magnetic_half_three_components e fabc k
+    (e.symm (e k + (Finsupp.single (idxD j k₀ a) 2 : Fin 99 →₀ ℕ))), Finset.sum_comm]
+  rw [Finset.sum_eq_single a]
+  · rw [Equiv.apply_symm_apply, sum_magPoly_sq_entry_single]
+  · intro a' _ hne
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [Equiv.apply_symm_apply]
+    exact magPoly_sq_entry_single_ne_col fabc i a a' hne j k₀ (e k)
+  · intro hmem
+    exact absurd (Finset.mem_univ a) hmem
+
+/-- **There is no coefficient above degree four.**  Every monomial of `(B_{ia})²` has total degree
+at most `4` (`degree_le_four_of_mem_support_magPoly_sq`), so a row more than four degrees above the
+column carries no coefficient at all — in particular there is no degree-six coefficient in
+`ymHermCol` to compute, and the magnetic half can only see rows within that band. -/
+theorem coeff_magPoly_sq_eq_zero_of_degree_ge_five (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3)
+    (a : Fin 8) {m : Fin 99 →₀ ℕ} (hm : 5 ≤ m.degree) :
+    coeff m ((magPoly fabc i a) ^ 2) = 0 := by
+  by_contra hc
+  have hmem : m ∈ ((magPoly fabc i a) ^ 2).support := (MvPolynomial.mem_support_iff).mpr hc
+  have h4 := degree_le_four_of_mem_support_magPoly_sq fabc i a hmem
+  omega
+
 end BookProof.YangMillsSingleSlotRow

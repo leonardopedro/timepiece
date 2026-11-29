@@ -168,3 +168,7 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_col
 #audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_ne_col
 #audit_axioms BookProof.YangMillsSingleSlotRow.sum_magPoly_sq_entry_single
+
+-- The magnetic half over the full `Fin 24`, and the degree ceiling of the square.
+#audit_axioms BookProof.YangMillsSingleSlotRow.ymHermCol_magHalf_single_slot
+#audit_axioms BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_eq_zero_of_degree_ge_five

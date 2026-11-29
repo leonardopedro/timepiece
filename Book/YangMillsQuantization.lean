@@ -268,7 +268,11 @@ $`(B_{ia'})^2`$ is again one monomial times one weight
 for $`a' = a`$ and $`0`$ otherwise; summing the three spatial components of the
 colour $`a`$ gives `sum_magPoly_sq_entry_single`, namely $`1`$ (and $`0`$ when
 $`j = k_0`$) times $`\sqrt{(\beta_d+1)(\beta_d+2)}`$, while every other colour
-contributes nothing (`magPoly_sq_entry_single_ne_col`). The coefficient is a
+contributes nothing (`magPoly_sq_entry_single_ne_col`). Reindexing the `24`
+magnetic components as three colours times eight spatial directions
+(`sum_fin24_decode`) turns the per-colour sum into the whole magnetic half of
+the column entry (`ymHermCol_magHalf_single_slot`), with no complement and no
+cancellation. The coefficient is a
 pure number, so this row is a lower bound that needs no nonsymmetry of
 $`f_{abc}`$ — but it is also the wrong tool for the gate: the row raises a
 single coordinate, so the growth $`\sqrt{(\beta_d+1)(\beta_d+2)}`$ of the
@@ -282,7 +286,16 @@ probe comes out of it.
 #check @BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_col
 #check @BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_ne_col
 #check @BookProof.YangMillsSingleSlotRow.sum_magPoly_sq_entry_single
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_magHalf_single_slot
+#check @BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_eq_zero_of_degree_ge_five
 ```
+
+The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
+degree at most `4`, so a row more than four degrees above the column carries no
+coefficient at all. The magnetic half cannot see a degree-six row, and the
+lowest degree at which a coefficient depends on $`f_{abc}`$ in a way that
+survives symmetric structure constants is three, from the mixed
+linear-times-quadratic term.
 
 The weighted commutator the gate asks about — where this entry enters with the
 difference of the row and column weights — is settled below for structure
