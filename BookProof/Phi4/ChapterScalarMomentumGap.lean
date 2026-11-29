@@ -231,6 +231,36 @@ open BookProof.YangMillsHermite BookProof.YangMillsNonAbelianEsa BookProof.Faris
 open ChapterStoneResolvent EsaClosure ChapterSirkTrotterKato YangMillsFriedrichs
 open BookProof.QuadraticRotation
 
+/-! ## Square completion for the double well -/
+
+/-- **General square completion** (`Q1`).  For an arbitrary completion centre `m`, the
+half-square of the wall `√(λ/2)(φ² − v²)` is a quadratic piece plus a completed square:
+`½ (√(λ/2)(φ² − v²))² = (λ(m − v²)/2) φ² + λ(v⁴ − m²)/4 + (λ/4)(φ² − m)²`.
+
+The identity is algebraic: it holds for every `m`, and the choice `m = 5v²/4` is the one the
+coercivity estimate needs (it makes the quadratic coefficient positive). -/
+theorem wall_completion (p : Parameters) (m : ℝ) (q : MvPolynomial (Fin 4) ℂ) :
+    (1 / 2 : ℂ) • (wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2) *
+        (wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2) * q)) =
+      C (p.coupling * (m - p.vev ^ 2) / 2 : ℂ) * (X 0 * (X 0 * q)) +
+        C (p.coupling * (p.vev ^ 4 - m ^ 2) / 4 : ℂ) * q +
+        C (p.coupling / 4 : ℂ) * ((X 0 ^ 2 - C (m : ℂ)) *
+          ((X 0 ^ 2 - C (m : ℂ)) * q)) := by
+  apply MvPolynomial.funext
+  intro x
+  simp only [wall, smul_eq_C_mul, MvPolynomial.eval_add, MvPolynomial.eval_mul,
+    MvPolynomial.eval_C, MvPolynomial.eval_X, MvPolynomial.eval_pow, MvPolynomial.eval_sub]
+  push_cast
+  ring_nf
+  have hs2 : (((Real.sqrt (p.coupling * (1 / 2)) : ℝ)) : ℂ) ^ 2 =
+      (p.coupling * (1 / 2) : ℂ) := by
+    rw [sq, ← Complex.ofReal_mul,
+      Real.mul_self_sqrt (le_of_lt (mul_pos p.coupling_pos (by norm_num)))]
+    push_cast
+    ring
+  rw [hs2]
+  ring
+
 /-! ## Square completion for the unit double well -/
 
 /-- The unit wall form is the completed square

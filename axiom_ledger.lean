@@ -991,6 +991,29 @@ import BookProof.OSReconstruction.SemigroupGenerator
 import BookProof.OSReconstruction.TransferSelfAdjoint
 import BookProof.OSReconstruction.TransferSemigroupRight
 import BookProof.OSReconstruction.YangMillsBridge
+-- The `BookProof.Toolbox` Stone chain (17 modules).  `Toolbox` was outside the
+-- cone: its chapters are the shared substrate every sector's flow argument
+-- rests on, so an axiom introduced there propagated into all of them without a
+-- row here.  The four leaves at the bottom of the chain are listed with the
+-- rest rather than only themselves, so the coverage tally in
+-- `scripts/axiom-audit` names the modules it means to gate.
+import BookProof.Toolbox.ChapterStoneResolvent
+import BookProof.Toolbox.ChapterStoneGroup
+import BookProof.Toolbox.ChapterStoneUnitary
+import BookProof.Toolbox.ChapterStoneGenerator
+import BookProof.Toolbox.ChapterStoneMeasurable
+import BookProof.Toolbox.ChapterStoneConverse
+import BookProof.Toolbox.ChapterStoneTheorem
+import BookProof.Toolbox.ChapterStoneSeparable
+import BookProof.Toolbox.ChapterStoneBridge
+import BookProof.Toolbox.ChapterStoneEvolution
+import BookProof.Toolbox.ChapterStoneFlows
+import BookProof.Toolbox.ChapterStoneEigenflow
+import BookProof.Toolbox.ChapterStoneTwoParameter
+import BookProof.Toolbox.ChapterStoneResolventCommute
+import BookProof.Toolbox.ChapterStoneEigenCore
+import BookProof.Toolbox.ChapterStoneEigenInstance
+import BookProof.Toolbox.ChapterStoneTwoParamFlow
 
 open Lean
 

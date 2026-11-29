@@ -7,6 +7,116 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **Newest entries (2026-11-29w/x/y, end of file):** "2026-11-29w — QYM: the degree-three mixed
+> coefficient is zero for symmetric structure constants" (`totalDegree_magPoly_le_one_of_symm`,
+> `coeff_magPoly_sq_mixed_eq_zero_of_symm`); "2026-11-29x — λφ⁴: the general-parameter wall
+> completion (`Q1`, item 1)" (`wall_completion`); "2026-11-29y — build and axiom gate green after
+> the `ChapterYangMillsAbelianGate` repair" (35,327 declarations, 1144/1144 cone, full build).
+>
+> **λφ⁴ entry (2026-11-29b):** "2026-11-29b — λφ⁴: the exchange term is unbounded below on the
+> fixed-total-number chain" (end of file).  The `N²` growth that §2026-11-28l could only argue is
+> now a theorem: on `ψ_m = |2m, 2m⟩ − |2m − 2, 2m + 2⟩` (total occupation `4m`) the exchange form is
+> `⟪ψ_m, T ψ_m⟫ = −2 chainCoef m` with `chainCoef m ≥ m²` (`inner_chainTrial`, `chainCoef_ge`), so
+> the form is unbounded below (`packetExchangeFam_two_unbounded_below`).
+>
+> **λφ⁴ entry (2026-11-28l, superseded as the entry point by 29b):** "2026-11-28l — λφ⁴: the
+> `a†²b²` exchange term is **not** a positive form (an explicit negative state)" (end of file).
+> `T ψ = −2 ψ` and `⟪ψ, T ψ⟫ = −4` for `ψ = |2,0⟩ − |0,2⟩`, so `dΓ(B) + (λ/4)T` is not positive
+> and the Friedrichs extension of `dΓ(B)` does not apply to it.  Its boundary sentence (the
+> `N²`-growth "is the argument, not a theorem") is superseded by 29b.
+>
+> **QYM entry (2026-11-29f):** "2026-11-29f — QYM: the resolvent-invariance hypothesis is free for a
+> bounded pair" (end of file).  A pair of commuting **bounded** self-adjoint operators has the whole
+> space as a common core, so `BoundedPair.resolventsCommute_of_bounded_commute` needs no extra
+> hypothesis and `BoundedPair.stoneU_mul_comm_of_bounded_commute` is the end-to-end group
+> commutation — the 29e implication is non-vacuous.  Its boundary, invariance for an *unbounded*
+> pair, stays open.
+>
+> **QYM entry (2026-11-29e, superseded as the entry point by 29f):** "2026-11-29e — QYM: resolvent
+> commutation from a resolvent-invariant common core" (end of file).  `resolventsCommute_of_commutesOnCore` derives
+> `ResolventsCommute A B` from `GeneratorPairCore.commutesOnCore` plus invariance of the core
+> under both resolvents, by the elementary core computation (`coreComp`, `coreComp_comm`,
+> `coreComp_injective`, `resCLM_comm_on_core`) and `ContinuousLinearMap.ext_on` — no spectral
+> theorem.  Boundary: **resolvent invariance of the core is an extra hypothesis**, not implied by
+> `commutesOnCore`.
+>
+> **QYM entry (2026-11-29d, superseded as the entry point by 29e):** "2026-11-29d — QYM: commuting
+> resolvents give commuting Stone groups" (end of file).
+> `BookProof/Toolbox/ChapterStoneResolventCommute.lean` proves the missing step of
+> the Stone route: from `ResolventsCommute A B` (all `A`-resolvents commute with all
+> `B`-resolvents) the Yosida chain gives `yosida_commute_of_resolvents`,
+> `yosidaGen_commute_of_resolvents`, `approxU_commute_of_resolvents`, and the strong limits give
+> `stoneU_mul_comm_of_resolvents`: `e^{-itA} e^{-isB} = e^{-isB} e^{-itA}`.  Its "open above it"
+> clause (deriving `ResolventsCommute` from `commutesOnCore` by a commutant/spectral argument) is
+> now answered by 29e under the resolvent-invariance hypothesis.
+>
+> **Audit entry (2026-11-29c):** "2026-11-29c — axiom audit: the idxD rows are in the regenerated
+> ledger, no new foreign axiom" (end of file).  `bash scripts/axiom-audit` passes with 18501
+> declarations inside `{propext, Classical.choice, Quot.sound}`; the `BookProof.Qym.IdxDBound.*`
+> rows (70, incl. `not_monomialDomination`) are present, and the only ledger additions are two
+> allowed rows of the parallel writer's `YangMillsQuarticEntry` module.
+>
+> **QYM entry (2026-11-29v, same day; symmetric constants):** "2026-11-29v — QYM: symmetric
+> structure constants *do* make the probe entry vanish" (end of file).  `quarticSum_eq_zero_of_symm`
+> and `ymHermCol_entry_probe_eq_zero_of_symm` turn §29a's prose boundary into theorems: for `fabc`
+> symmetric in the last two slots the probe entry is `0`, so `not_wCommBound_ymHermCol`'s hypothesis
+> fails and the gate stays open there.
+>
+> **Stone/Toolbox entry (2026-11-29u, same operator thread; the hypotheses audited):**
+> "2026-11-29u — Stone: every hypothesis audited; which are derivable and which are data" (end of
+> file).  Per-field verdict on `GeneratorPairCore`; `stoneU_mem_of_closed` derives the two
+> group-invariance fields for a **closed** core, and a closed dense submodule is the whole space, so
+> for a dense proper core they remain independent — for a proved reason now, not an assertion.
+>
+> **Stone/Toolbox entry (2026-11-29t, same operator thread; the instance completes):** "2026-11-29t —
+> Stone: the oscillator pair solves both Schrödinger equations" (end of file).
+> `exists_eigenPairData_quadOp_pair` factors out the shared eigenbasis, and
+> `exists_twoParamFlow_quadOp_schrodinger` gives the joint flow with both Schrödinger equations on
+> the Hermite core.  The oscillator pair is now a complete instantiation of the whole chain.
+>
+> **Stone/Toolbox entry (2026-11-29s, same operator thread; the invariance hypothesis, characterized):**
+> "2026-11-29s — Stone: the invariance hypothesis has an exact shift form" (end of file).
+> `resCLM_mem_iff_shift_mem` shows `res l '' core ⊆ core` for all `l ≠ 0` *is* surjectivity of
+> `A - il` on the core, and `resolventsCommute_of_commutesOnCore_shift` re-states the reduction
+> theorem in that form, so the remaining hypothesis is a solvability statement about `A` itself.
+>
+> **Stone/Toolbox entry (2026-11-29r, same operator thread; joint continuity and the packaged
+> oscillator flow):** "2026-11-29r — Stone: joint continuity, and the oscillator flow packaged" (end
+> of file).  `continuous_twoParamFlow` states continuity in the pair `(t, s)` (the frozen factor is
+> isometric, so the two one-variable limits add), and `exists_twoParamFlow_quadOp` gives the
+> oscillator pair a full two-parameter group of unitaries.
+>
+> **Stone/Toolbox entry (2026-11-29q, same operator thread; the flow itself):** "2026-11-29q —
+> Stone: the joint two-parameter flow exists" (end of file).
+> `BookProof/Toolbox/ChapterStoneTwoParamFlow.lean` builds `twoParamFlow A B t s = e^{-itA}e^{-isB}`
+> and proves the group law (`twoParamFlow_add`, where commutation is spent), unitarity, continuity in
+> each variable and both Schrödinger equations (`hasDerivAt_twoParamFlow_t`/`_s`).  Combined with
+> §29n this is a genuine two-parameter evolution for two distinct oscillator Hamiltonians.
+>
+> **Stone/Toolbox entry (2026-11-29n, same operator thread; closes the instance):** "2026-11-29n —
+> Stone: the eigenvector instance exists (two oscillator Hamiltonians)" (end of file).
+> `BookProof/Toolbox/ChapterStoneEigenInstance.lean` instantiates the schema on the anisotropic
+> oscillators `H_c = ∑ᵢ cᵢ(−∂ᵢ² + xᵢ²/4)`: `exists_eigenPairData_quadOp` produces a genuine
+> `EigenPairData` from the product Hermite basis, and `exists_stone_group_comm_quadOp` gives
+> `e^{-itA}e^{-isB} = e^{-isB}e^{-itA}` for two different weight vectors with **no hypothesis**.
+> The realizations are existential; an unbounded core not spanned by eigenvectors stays open.
+>
+> **Stone/Toolbox entry (2026-11-29k, same operator thread; completes 29i):** "2026-11-29k — Stone:
+> the eigenvector core is unconditional (commutation on the core derived)" (end of file).
+> `commute_on_span` shows both composites act on a generator as the product of its two eigenvalues,
+> so `EigenPairData.commutesOnCore` is derived too and `EigenPairData.resolventsCommute` /
+> `EigenPairData.stoneU_mul_comm` take **no hypothesis at all**: group commutation follows from a
+> total family of shared eigenvectors alone.  The only remaining obligation is the instance (no
+> bundled `UnboundedSelfAdjoint` exists to feed the schema).
+>
+> **Stone/Toolbox entry (2026-11-29i, operator thread — not a successor to the QYM magnetic entry of
+> 29h):** "2026-11-29i — Stone: the Toolbox chain enters the axiom gate, the eigenvector core, and a
+> book chapter" (end of file).  The fifteen `BookProof.Toolbox` Stone modules are now in the audit cone
+> (ledger 23,480 declarations, 190 `ChapterStoneResolvent.*` rows, cone 638/1160 gated modules);
+> `ChapterStoneEigenCore` discharges the `hresL`/`hresR` invariance hypothesis for an **unbounded** pair
+> on a shared-eigenbasis core — as a schema only, since no bundled `UnboundedSelfAdjoint` is constructed
+> anywhere in the corpus — and `Book/StoneResolventChain.lean` presents the chain and both instances.
+>
 > **QYM entry (2026-11-29m):** "2026-11-29m — QYM: the abelian band constants are now numbers, and
 > what is left in the track" (end of file).  `band_num_ymPoly_zero` gives `Band (ymPoly 0) 2 7872
 > 144096 (gpow 2)` and `wCommBound_ymHermCol_zero_explicit` states the gate with
@@ -30385,6 +30495,197 @@ rest.  `#print axioms` on both gives `propext, Classical.choice, Quot.sound`; bo
 `Work/YangMillsBandGhostAudit.lean`.  Boundary unchanged: the gate is a weighted commutator, and no
 gate claim is made.
 
+## 2026-11-28i — λφ⁴: the number-changing exchange term of the finite packet family
+
+Adds the `a†²b²` term that §2026-11-28d deliberately left out.  The family module's header used to
+end with "the number-changing `a²b²` exchange term is not included"; it now includes it.
+`BookProof/Phi4/ChapterScalarPacketFamily.lean` gains, with no `sorry` and axiom footprint
+`propext, Classical.choice, Quot.sound`:
+
+* `packetExchangeTerm (j k) = a†_k a†_k a_j a_j` — two quanta removed from packet mode `j`, two
+  created in mode `k`, so the occupation numbers change by `(−2, +2)`;
+* `packetExchangeIdx n = {(j, k) : j ≠ k}` as a filtered product `Finset (Fin n × Fin n)`;
+* **`packetExchangeFam n = Σ_{j ≠ k} a†_k a†_k a_j a_j`** — the family form of `packetExchangeOp`;
+* **`inner_packetExchangeFam_symm`** — the sum is symmetric;
+* `packetExchangeOpFam` / **`packetExchangeOpFam_symmetricOn`** — the same operator on the
+  finite-occupation domain `lpFiniteModes Conf`, where `SymmetricOn` is stated;
+* `packetFamilyOpWithExchange = dΓ(B) + (λ/4)·T` and **`inner_packetFamilyOpWithExchange_symm`**;
+* **`packetExchangeFam_two`** — at `n = 2` the family sum is *definitionally* the symmetrized
+  `packetExchangeOp + packetExchangeOpAdjoint` of the two-packet chapter.
+
+### Why the sum, and not a summand
+
+No single summand is symmetric: `(a†_k a†_k a_j a_j)^* = a†_j a†_j a_k a_k`, the summand of the
+swapped pair `(k, j)`.  The sum over *all ordered pairs of distinct modes* is self-adjoint because
+`Prod.swap` is an involutive bijection of the index set onto itself — `packetExchangeIdx_swap` is
+that membership statement, and the symmetry proof reindexes with `Finset.sum_bij` (whose argument
+order is `i`, `hi`, `i_inj`, `i_surj`, `h` — the equality `f a = g (i a)` comes *last*, which is
+easy to get wrong) after `inner_packetExchangeTerm_left` — the four-step `inner_creA_left`,
+`inner_annA_left` chain — is applied summand by summand.  Restricting to `j ≠ k` rather than summing
+over all pairs `(j, k)` keeps the term exactly the number-changing one: the diagonal summands
+`a†_j²a_j²` are self-adjoint and number-*preserving*, so including them would silently add a
+quartic diagonal to the operator.
+
+### Boundary
+
+Positivity is **not** claimed and does not follow from the block certificate: `T` does not conserve
+the occupation number, so `dΓ(B) + (λ/4)T` is not the second quantization of a one-particle
+operator, and `packetFamily_friedrichs_extension` remains a statement about `dΓ(B)` alone.  What is
+proved here is the symmetry that any self-adjoint realization must have; whether the exchange term
+destroys the gap (or the quadratic-form lower bound) is not addressed, and the finite-model
+statement is only the symmetric operator on the finite-occupation domain.  The `(λ/4)` coupling is
+the classical both-occupations-by-two normalisation of `PHI4_IMPROVEMENT_PLAN.md`; this is the
+*inner* packet-mode exchange, not an outer number-changing vertex, which the same plan forbids.
+
+### Verification
+
+`lake env lean BookProof/Phi4/ChapterScalarPacketFamily.lean` silent — no errors, no warnings, no
+line over 100 characters, no trailing whitespace.  `lake build BookProof.Phi4.ChapterScalarPacketFamily`
+green (8194 jobs); the module is imported at `BookProof.lean:4382`.  `#print axioms` on
+`packetExchangeFam_two`, `inner_packetExchangeFam_symm`, `packetExchangeOpFam_symmetricOn`,
+`inner_packetFamilyOpWithExchange_symm` and `inner_packetExchangeTerm_left` gives
+`propext, Classical.choice, Quot.sound`.
+
+Still open from the same queue: the two-parameter Clairaut/Stone redo with the generator pair and
+common core stated explicitly, and the axiom-ledger rows for
+`BookProof/Qym/ChapterYangMillsIdxDBound.lean`.
+
+## 2026-11-28k — QYM: the two-parameter Clairaut development, with the generator pair and common core explicit
+
+Answers the request §2026-11-27f declined ("the two-parameter Clairaut development for the Stone
+groups").  It is now a chapter, `BookProof/Toolbox/ChapterStoneTwoParameter.lean`, with the pair
+and the core as **data** rather than as prose hypotheses, and with a negative finding that closes
+off the route the plan proposed.
+
+### The generator pair and the common core
+
+```lean
+structure GeneratorPairCore (A B : UnboundedSelfAdjoint H) where
+  core : Submodule ℂ H
+  le_left : core ≤ A.domain
+  le_right : core ≤ B.domain
+  dense : Dense (core : Set H)
+  op_left_mem : ∀ x : core, A.op ⟨(x : H), le_left x.2⟩ ∈ core
+  op_right_mem : ∀ y : core, B.op ⟨(y : H), le_right y.2⟩ ∈ core
+  group_left_mem : ∀ (t : ℝ) (x : H), x ∈ core → A.stoneU t x ∈ core
+  group_right_mem : ∀ (t : ℝ) (y : H), y ∈ core → B.stoneU t y ∈ core
+```
+
+The two `group_*_mem` fields are the *group*-invariance half of the hypothesis, which is not
+implied by generator-invariance alone; separating them is what makes the hypothesis honest.  On top
+of the record: `stoneU_left_mem_domain`, `stoneU_right_mem_domain`, `op_left_mem_domain`,
+`op_right_mem_domain` (the generator of one member lands in the domain of the other, which is what
+a commutator on the core needs) and **`commutesOnCore`** — the hypothesis a *sound* proof would
+consume.
+
+### The two-variable calculus
+
+* `twoParamPair A B x y t s = ⟪A.stoneU t x, B.stoneU s y⟫_ℂ` (`noncomputable`);
+* **`hasDerivAt_twoParamPair_s`** — `∂_s = ⟪e^{-itA} x, e^{-isB}(-i B y)⟫`, obtained from
+  `hasDerivAt_stoneU_op` and pushed through the group with `stoneU_op` and `map_smul`;
+* **`hasDerivAt_twoParamPair_t`** — the same in `t`;
+* **`hasDerivAt_twoParamPair_s_in_t`**, **`hasDerivAt_twoParamPair_t_in_s`** — the two *iterated*
+  mixed partials, each `HasDerivAt.inner` applied a second time (one slot constant);
+* **`twoParamPair_mixed_partials_eq`** — Clairaut: the two iterated mixed partials exist and are
+  the same complex number, `⟪e^{-itA}(-iA x), e^{-isB}(-iB y)⟫`.
+
+This is the "`C²`-in-two-variables development, `HasDerivAt` in one variable twice, and a
+Clairaut/symmetry step" that §27f recorded as missing.
+
+### The finding: the constancy step is vacuous, and this is now a theorem
+
+The plan's argument was: equal mixed partials ⟹ `f(t,s) = f(t,0) + f(0,s) - f(0,0)` ⟹ the groups
+commute.  The first arrow needs the mixed partial to *vanish*; it does not:
+
+* `inner_negIKsmul_negIKsmul` — `⟪(-i)u, (-i)u⟫_ℂ = ‖u‖²`;
+* **`twoParamPair_mixed_partial_self_ne_zero`** — at `t = s = 0`, with `A = B` and `x = y`,
+  the mixed partial is `‖A x‖² ≠ 0` whenever `A x ≠ 0`.
+
+So the mixed partial is nonzero even for a *single* generator, where the groups commute by
+construction: the Clairaut computation is correct and, precisely because it is, it carries no
+information about commutation.  The step that would need `[A, B] = 0` is the identification of
+`⟪e^{-itA}(-iAx), e^{-isB}(-iBy)⟫` with a *second* order quantity that vanishes — and no such
+identity exists in this framework.
+
+### Boundary
+
+`e^{-itĀ} e^{-isH̄} = e^{-isH̄} e^{-itĀ}` is **still not proved**, and this entry's contribution is
+to say why the proposed proof cannot be repaired: the correct route from `AB = BA` on a core is
+through the resolvents (commuting resolvents give commuting spectral projections, and Stone's
+groups are functions of the operator), and the corpus has no
+"commuting resolvents ⇒ commuting groups" lemma — `stoneU_commute_resCLM` is the *one-sided*
+statement (a group commutes with *its own* resolvent) and does not give the pair theorem.
+`GeneratorPairCore.commutesOnCore` names the hypothesis that route needs; nothing consumes it yet.
+
+### Verification
+
+`lake env lean BookProof/Toolbox/ChapterStoneTwoParameter.lean` silent — no errors, no warnings,
+no line over 100 characters, no trailing whitespace.  `lake build
+BookProof.Toolbox.ChapterStoneTwoParameter` green (8034 jobs); the module is imported in
+`BookProof.lean` just after `ChapterStoneTheorem`/`ChapterStoneSeparable`.  `#print axioms` on
+`twoParamPair_mixed_partials_eq`, `hasDerivAt_twoParamPair_s`, `hasDerivAt_twoParamPair_s_in_t`,
+`twoParamPair_mixed_partial_self_ne_zero` and `GeneratorPairCore.commutesOnCore` gives
+`propext, Classical.choice, Quot.sound`.
+
+Still open from the same queue: the axiom-ledger rows for
+`BookProof/Qym/ChapterYangMillsIdxDBound.lean`.
+
+## 2026-11-28l — λφ⁴: the `a†²b²` exchange term is **not** a positive form (an explicit negative state)
+
+Answers the question §2026-11-28i left open ("positivity is not claimed").  It is now settled in the
+negative, by an explicit state: `BookProof/Phi4/ChapterScalarExchangeNegativity.lean`.
+
+### The trial state
+
+With `|a, b⟩` the two-mode Fock state (`a` quanta in packet mode `0`, `b` in mode `1`) and
+`ψ = |2, 0⟩ − |0, 2⟩`, the exchange term acts on the span of `|2, 0⟩, |0, 2⟩` as `[[0, 2], [2, 0]]`:
+
+* `twoModeConf`, `twoModeState` — the configuration and basis state, with
+  `twoModeConf_inj` (`|a,b⟩` determines `(a,b)`), `support_twoModeState`;
+* `annA_zero_twoModeState`, `annA_one_twoModeState`, `creA_zero_twoModeState`,
+  `creA_one_twoModeState` — the ladder operators on `|a,b⟩`, obtained from `annA_single`/`creA_single`
+  and the `dn`/`up` identities `dn_zero_twoModeConf`, `dn_one_twoModeConf`, `up_zero_twoModeConf`,
+  `up_one_twoModeConf`;
+* `inner_twoModeState` — the basis is orthonormal;
+* `packetExchangeTerm_apply_two_zero` : `a†₁a†₁a₀a₀|2,0⟩ = 2|0,2⟩` and
+  `packetExchangeTerm_apply_zero_two` : `a†₀a†₀a₁a₁|0,2⟩ = 2|2,0⟩` (the coefficients are
+  `√2·√2 = 2`), with `packetExchangeTerm_apply_zero_two_zero` and
+  `packetExchangeTerm_apply_two_zero_zero` giving `0` where two quanta are missing;
+* **`packetExchangeFam_two_trial_eigen`** : `T ψ = −2 ψ`;
+* **`inner_exchangeTrial_neg`** : `⟪ψ, T ψ⟫ = −4` while `‖ψ‖² = 2`;
+* **`packetExchangeFam_two_not_nonneg`** : `¬ ∀ u, 0 ≤ ⟪u, T u⟫`, i.e. `T` is not a nonnegative
+  form on the finite-occupation core.
+
+### Consequence
+
+`packetFamilyOpWithExchange = dΓ(B) + (λ/4)·T` is **not** a positive operator for `λ > 0`, so the
+Friedrichs extension theorems of `ChapterScalarPacketFamily` (which are stated for `dΓ(B)` alone)
+cannot be applied to it.  This is not an artefact of the two-mode truncation: `T` commutes with the
+total occupation number, so on the sector of fixed total `N` it acts as a hopping operator along
+`|N,0⟩, |N−2,2⟩, …` with amplitudes `√((N−2j)(N−2j−1)(2j+1)(2j+2))` of order `N²` and `N/2 + 1`
+sites; the alternating superposition therefore has expectation of order `−N²`, i.e. the term is
+**unbounded below**, while `dΓ(B)` grows only like `N`.  The general-`N` family is *not* formalized
+here — only the `N = 2` instance is — and the `N²` growth is the argument, not a theorem.
+
+**Reading.**  The `λ/4 (a†²b² + b†²a²)` piece cannot be added to `dΓ(B)` as an operator with a
+quadratic-form lower bound; the bounded-below quartic is the normal-ordered `:Φ⁴:`, which carries
+the number-preserving `a†²a²` pieces this term omits.  Adding the exchange term alone therefore
+does not model the `λφ⁴` interaction of `PHI4_IMPROVEMENT_PLAN.md`; it models its number-changing
+half with the compensating diagonal missing.
+
+### Verification
+
+`lake env lean BookProof/Phi4/ChapterScalarExchangeNegativity.lean` silent — no errors, no warnings,
+no line over 100 characters, no trailing whitespace.  `lake build
+BookProof.Phi4.ChapterScalarExchangeNegativity` green (8195 jobs); imported in `BookProof.lean` right
+after `ChapterScalarPacketFamily`.  `#print axioms` on `packetExchangeFam_two_trial_eigen`,
+`inner_exchangeTrial_neg`, `packetExchangeFam_two_not_nonneg` and `packetExchangeTerm_apply_two_zero`
+gives `propext, Classical.choice, Quot.sound`.
+
+Still open from the same queue: the axiom-ledger rows for
+`BookProof/Qym/ChapterYangMillsIdxDBound.lean`, and the resolvent route from `AB = BA` on a core to
+the commutation of the Stone groups (§2026-11-28k).
+
 ## 2026-11-29a — QYM: the quartic column entry makes the weighted commutator gate **false** for `ymHermCol`
 
 `BookProof/Qym/ChapterYangMillsQuarticGateRefutation.lean` settles the question §2026-11-13d, §2026-11-13k
@@ -30439,6 +30740,149 @@ no lower bound on any entry is proved, so the gate is open, not false" (a lower 
 proved, and it refutes the gate), and the "not decided" sentence of §2026-11-28j/§2026-11-28k and the
 "still unproved for every `fabc`" clause of §2026-11-13k, for asymmetric `fabc`.  It supersedes nothing
 else: the entry computation, the off-pair vanishing, the row/column gates and the symmetric case all stand.
+
+## 2026-11-29b — λφ⁴: the exchange term is unbounded below on the fixed-total-number chain
+
+`BookProof/Phi4/ChapterScalarExchangeChain.lean` turns §2026-11-28l's boundary sentence ("the `N²`
+growth is the argument, not a theorem; `N = 2` is what is formalized") into the theorem it was
+standing in for.  The exchange term of `ChapterScalarPacketFamily` is
+`T = Σ_{j ≠ k} a†_k a†_k a_j a_j`; it commutes with the total occupation, so on the sector of total
+`4m` it acts along the chain `|2m, 2m⟩, |2m − 2, 2m + 2⟩, …`.  The probe is the two-site state
+
+  `ψ_m = |2m, 2m⟩ − |2m − 2, 2m + 2⟩`   (`chainHead`, `chainNext`, `chainTrial`),
+
+and `chainTrial_total` records that both terms have total occupation `4m`.
+
+**The hopping amplitudes are derived, not assumed.**  `annA_zero_annA_zero_twoModeState`,
+`creA_one_creA_one_twoModeState` and their mode-swapped siblings compute the two-quantum ladder
+operators on a two-mode state, so `packetExchangeTerm_zero_one_twoModeState` and
+`packetExchangeTerm_one_zero_twoModeState` give the exact exchange action: two quanta are moved
+from one mode to the other, with the coefficient
+`√(a(a−1)) √((b+1)(b+2))`.  At `a = b = 2m` both orderings have the same coefficient
+`chainCoef m = √(2m)·√(2m−1)·√(2m+1)·√(2m+2)`, and `packetExchangeFam_two_chainHead` is
+`T |2m, 2m⟩ = chainCoef m · (|2m − 2, 2m + 2⟩ + |2m + 2, 2m − 2⟩)`.
+
+**The quadratic form is negative and grows quadratically.**  The orthonormality lemmas
+`inner_twoModeState_self`/`inner_twoModeState_of_ne` and `inner_twoModeState_packetExchangeFam_two_self`
+(the exchange term has no diagonal in the two-mode basis) reduce the form to two matrix elements,
+and `inner_chainTrial` proves
+
+  `⟪ψ_m, T ψ_m⟫ = −2 chainCoef m`.
+
+`chainCoef_ge` bounds the amplitude below, `m² ≤ chainCoef m`, by comparing the four factors with
+`√m` (`Real.sqrt_le_sqrt`) and multiplying; hence `⟪ψ_m, T ψ_m⟫ ≤ −2m²`.  Finally
+`packetExchangeFam_two_unbounded_below`: for every real `B` there is a state `u` with
+`Re ⟪u, T u⟫ ≤ B`, choosing `m > max 1 (−B)` (`exists_nat_gt`).
+
+**Boundary.**  The statement is for the two-mode exchange `packetExchangeFam 2`; the two-site probe
+needs only those two channels, so this is the whole unboundedness claim (a larger mode family adds
+nonnegligible further channels, not a cancellation).  The one-particle part is not considered here:
+`dΓ(B)` grows linearly in the total number while this form grows like `N²`, so the coupled operator
+`packetFamilyOpWithExchange` is unbounded below for `λ > 0` whenever the exchange term is present
+with its classical `λ/4` sign.  Every declaration is `sorry`-free and `#print axioms` gives
+`propext, Classical.choice, Quot.sound`.
+
+## 2026-11-29c — axiom audit: the idxD rows are in the regenerated ledger, no new foreign axiom
+
+Ran `bash scripts/axiom-audit` (full cone build, exit `0`).  Result:
+`[pass] 18501 declarations, all closures inside the allowed three axioms; cone covers 485/1159
+gated-namespace modules (41.8%)`, `[pass] no declaration gained an axiom outside the allowed
+three`, and the per-sector coverage warning (674 of 1159 outside, `1 of 57` in `BookProof/Qym`;
+that one is `ChapterYangMillsQuarticGateRefutation`, which is not a cone entry).  The
+`BookProof/Qym/ChapterYangMillsIdxDBound.lean` counterexample declarations are the
+`BookProof.Qym.IdxDBound.*` rows — 70 of them, including `not_monomialDomination`, `ham_pow` and
+`tendsto_sq_div_atTop`, each with closure `propext, Classical.choice, Quot.sound` — so the
+requested rows are present and were already covered by the cone import at `axiom_ledger.lean:303`.
+The run rewrote `evidence/axiom-ledger.tsv` with two rows the previous baseline did not have,
+both belonging to the parallel writer's `BookProof.YangMillsQuarticEntry`
+(`ymHermCol_magHalf_offPair_eq_zero`, `magPoly_sq_offPair_coeff_eq_zero`); both are inside the
+allowed three.
+
+## 2026-11-29d — QYM: commuting resolvents give commuting Stone groups
+
+`BookProof/Toolbox/ChapterStoneResolventCommute.lean` closes the step §2026-11-28k and
+§2026-11-29b's sibling note both named as missing: the corpus now has the
+resolvent-commutation-to-group-commutation lemma.  The hypothesis is explicit,
+
+  `ResolventsCommute A B := ∀ l m, Commute (A.resCLM l) (B.resCLM m)`,
+
+with `ResolventsCommute.symm` and `commute_res_product` (products of resolvents commute).  The
+proof rides the existing Yosida chain, which is written in resolvents:
+
+* `yosida_commute_of_resolvents` — `A.yosida n` commutes with `B.yosida m` (each Yosida
+  approximation is a sum of a resolvent and a product of two resolvents, and each piece commutes
+  with its counterpart);
+* `yosidaGen_commute_of_resolvents` — the skew-adjoint generators `−i A_n`, `−i B_m` commute;
+* `approxU_commute_of_resolvents` — `exp (t · A_n)` and `exp (s · B_m)` commute;
+* `tendsto_approxU_apply_of_tendsto` — the approximating groups are isometries, so they carry a
+  convergent sequence to its limit (via `tendsto_zero_iff_norm_tendsto_zero` and `map_sub`);
+* **`stoneU_commute_of_resolvents`** — the strong limits commute on every vector, and
+  **`stoneU_mul_comm_of_resolvents`** is the operator identity
+  `e^{-itA} e^{-isB} = e^{-isB} e^{-itA}`.
+
+The chapter's docstring, and the closing paragraph of `ChapterStoneTwoParameter` (updated in the
+same change), record the remaining boundary: deriving `ResolventsCommute A B` from
+`GeneratorPairCore.commutesOnCore` is **not** done — that is the commutant/spectral argument, and
+it is the new front of the route, not a corollary of this chapter.  Every declaration is
+`sorry`-free; `#print axioms` on the three main theorems gives `propext, Classical.choice,
+Quot.sound`, and `lake build BookProof` completes (9155 jobs).
+
+## 2026-11-29e — QYM: resolvent commutation from a resolvent-invariant common core
+
+§2026-11-29d left one input open above the Yosida chain: `ResolventsCommute A B` was assumed.
+`BookProof/Toolbox/ChapterStoneResolventCommute.lean` now derives it from commutation on the
+common core, under the precise extra hypothesis that the core is invariant under the resolvents:
+
+  `resolventsCommute_of_commutesOnCore (hcomm : C.commutesOnCore)
+     (hresL : ∀ l z, A.resCLM l z ∈ C.core) (hresR : ∀ m z, B.resCLM m z ∈ C.core) :
+     ResolventsCommute A B`
+
+The proof is the elementary core computation, with no spectral theorem.  `coreComp l m z` is
+`(A − il)(B − im) z` for a core vector and `coreComp_comm` proves its two orderings agree by
+`commutesOnCore`.  For nonzero `l`, `m` the composite is injective on the core
+(`coreComp_injective`, from `shift_injective` twice), and for `x` in the core the two composites
+applied to `u = (A − il)⁻¹(B − im)⁻¹x` and `v = (B − im)⁻¹(A − il)⁻¹x` — both again in the core by
+`hresL`/`hresR` — both equal `x` (`resCLM_comm_on_core`).  The core is dense, so
+`ContinuousLinearMap.ext_on` upgrades equality on the core to equality of the bounded operators;
+`l = 0` or `m = 0` is the zero operator (`resCLM_zero`).
+
+Boundary: **invariance of the core under the two resolvents is an extra hypothesis, not a
+corollary of `commutesOnCore`.**  Commutation of two operators on a common dense core neither
+returns the resolvents to that core nor makes it a core for either operator, so supplying the
+invariance for a concrete pair remains open; the commutant/spectral framing of §2026-11-29d stays
+one route to it.  Every declaration is `sorry`-free; `#print axioms` on the four new declarations
+(`coreComp_comm`, `coreComp_injective`, `resCLM_comm_on_core`,
+`resolventsCommute_of_commutesOnCore`) gives `propext, Classical.choice, Quot.sound`, and
+`lake build BookProof` completes (9155 jobs).
+
+## 2026-11-29f — QYM: the resolvent-invariance hypothesis is free for a bounded pair
+
+§2026-11-29e derived `ResolventsCommute A B` from `commutesOnCore` **plus** invariance of the core
+under both resolvents, and left that invariance open for a concrete pair.  This entry discharges it
+for the bounded case, which makes the 29e implication visibly non-vacuous.  The whole change is in
+`BookProof/Toolbox/ChapterStoneResolventCommute.lean`, section `BoundedPair`:
+
+* **`BoundedPair.fullCore`** — the common core of `(ofBounded A hA, ofBounded B hB)` (`ofBounded`
+  from `BookProof/Sirk/ChapterSirkTrotterKatoGalerkin.lean`) is the **whole space**: dense, inside
+  both (full) domains, and invariant under both generators, both groups and both resolvents — every
+  invariance field is `Submodule.mem_top`.  So `hresL`/`hresR` are not hypotheses here, they are
+  `fun _ _ => Submodule.mem_top`;
+* `BoundedPair.commutesOnCore_of_commute` — on that core `commutesOnCore` **is** `Commute A B`
+  (`change A (B x) = B (A x)`, then `congrArg` of `h.eq`);
+* **`BoundedPair.resolventsCommute_of_bounded_commute`** — hence `ResolventsCommute` for a commuting
+  bounded self-adjoint pair, unconditionally;
+* **`BoundedPair.stoneU_mul_comm_of_bounded_commute`** — the chain
+  `commutesOnCore → ResolventsCommute → stoneU_mul_comm` is now unconditional on this class:
+  commuting bounded self-adjoint operators generate commuting Stone groups.
+
+Boundary: this is the case where the invariance is *free* (full core), not a proof that
+`commutesOnCore` implies invariance in general — that implication remains false as stated, so the
+unbounded `GeneratorPairCore` input of 29e is still open, and the commutant/spectral framing of 29d
+remains one route to it.  The new section imports
+`BookProof.Sirk.ChapterSirkTrotterKatoGalerkin` rather than restating `ofBounded`, so there is one
+copy of that construction.  Every declaration is `sorry`-free; `#print axioms` on the three new
+theorems gives `propext, Classical.choice, Quot.sound`; the module builds clean with no warnings of
+its own, and `lake build BookProof.Toolbox.ChapterStoneResolventCommute` completes (8062 jobs).
 
 ## 2026-11-29g — QYM: the magnetic half at a single-coordinate row, and what the symmetric case needs
 
@@ -30555,6 +30999,63 @@ has no proposed attack.  The next concrete step is the degree-three coefficient 
 which a symmetric structure constant survives in the magnetic half — and, on the evidence of items 1
 and 2, it is also the only place a row sum could be bounded from.
 
+## 2026-11-29i — Stone: the Toolbox chain enters the axiom gate, the eigenvector core, and a book chapter
+
+This entry is on the operator/`Toolbox` thread, not on the QYM magnetic thread of §2026-11-29g–h; it
+neither supersedes nor is superseded by those, and the QYM row's current *analytic* input is unchanged.
+Three changes, each verified.
+
+**1. The `BookProof.Toolbox` Stone chain is inside the axiom-audit cone (was: outside it).** The audit
+measures the import cone of `axiom_ledger.lean`, and no `Toolbox` module was imported there: the shared
+operator layer every sector's flow argument rests on was unmeasured, so an axiom introduced in it would
+have reached every sector without a ledger row. `axiom_ledger.lean` now imports the fifteen Stone
+modules (`ChapterStoneResolvent` … `ChapterStoneResolventCommute`, `ChapterStoneEigenCore`), and the
+`CONE` array of `scripts/axiom-audit` names the same sixteen so `lake build` produces their oleans on a
+fresh runner. Effect on the committed baseline: **23,480 declarations** (21,739 at HEAD), with **190**
+`BookProof.ChapterStoneResolvent.*` rows now present — including `stoneU_mul_comm_of_resolvents`,
+`GeneratorPairCore.resolventsCommute_of_commutesOnCore`, `BoundedPair.resolventsCommute_of_bounded_commute`
+and the new `EigenPairData.*` — every one inside `propext, Classical.choice, Quot.sound`. Cone coverage
+rose to **638/1160** gated-namespace modules (55.0%), and the `BookProof/Toolbox` sector from 32 to **18
+of 100 outside** the cone. **Boundary:** `Toolbox` is 100 tracked modules; the 18 still outside are the
+Carleman/Fock/Hermite chapters that are not on this chain, and they stay reported as unmeasured rather
+than clean.
+
+**2. `BookProof/Toolbox/ChapterStoneEigenCore.lean` — the eigenvector case of the core-invariance
+hypothesis.** §2026-11-29f discharged `hresL`/`hresR` of `resolventsCommute_of_commutesOnCore` for a pair
+of *bounded* operators and left the unbounded case open. This module closes a second, unbounded case: a
+core **spanned by shared eigenvectors**. Two computations supply it and neither uses the spectral
+theorem: `resCLM_apply_eigenvector` — on `T ψ = λψ` the resolvent is the scalar `(λ − il)⁻¹`, since `ψ`
+is the resolvent applied to `(λ − il)ψ` and `res_shift` inverts the shift; and `stoneU_apply_eigenvector`
+— the Stone flow multiplies `ψ` by `e^{−iλt}`, which is `StoneEigenflow.stoneFlow_apply_eigenvector`
+applied to `isStoneFlow_stoneU`. Both are linear, so they extend to the span (`op_mem_span` for the
+generator, `span_mem_of_generators` for a continuous linear map, and the instances `resCLM_mem_span`,
+`stoneU_mem_span`), and since an eigenvector lies in the domain the span is contained in both domains.
+`EigenPairData` therefore stores only the shared eigenvectors and the density of their span;
+`EigenPairData.toGeneratorPairCore` **derives** every field of the record from that data, and
+`EigenPairData.resolventsCommute` / `stoneU_mul_comm` are the chain with `hresL`/`hresR` discharged.
+**Boundary, stated in the module's docstring and in the book chapter:** `commutesOnCore` remains an input
+(it is a statement about the two operators, not about the core); and *no concrete instance* is produced —
+the corpus contains no bundled `UnboundedSelfAdjoint` constructor at all (every sector obtains one as an
+`∃`-statement from essential-self-adjointness data), so the module is a schema awaiting an operator with
+a total eigenbasis, **not** a theorem about a named Hamiltonian. The requested "one unbounded
+`GeneratorPairCore` in the corpus" is therefore **C**, not **U**: what is unconditional is that a
+shared-eigenbasis core needs no invariance hypothesis.
+
+**3. `Book/StoneResolventChain.lean` — a book chapter for the chain.** It presents the single-generator
+resolvent, the Yosida chain from `ResolventsCommute` to `e^{-itA}e^{-isB} = e^{-isB}e^{-itA}`, the
+`GeneratorPairCore` reduction, and both instances in which the invariance hypothesis is free (bounded
+pair; shared eigenbasis), each section closing with the `#check`s of the declarations it names, and a
+final honest-boundary section that says which of the three is still open. It is registered in `Book.lean`
+in the field-theory part, after the SIRK chapter, with a prose pointer placed before that part's includes
+(Verso rejects blocks after a sub-part).
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneEigenCore` succeeds (8073 jobs, no warnings from the new
+module); `#print axioms` on `resCLM_apply_eigenvector`, `stoneU_apply_eigenvector`,
+`toGeneratorPairCore`, `resolventsCommute`, `stoneU_mul_comm` gives `propext, Classical.choice,
+Quot.sound`; `./patches/build-book.sh` builds the book (no `<base>`, fragment links present) and
+`./patches/check-katex.sh` reports 5327 snippets, 0 failures; `bash scripts/axiom-audit` exits 0 at 23,480
+declarations. Lines ≤ 100, no trailing whitespace.
+
 ## 2026-11-29j — axiom audit: the Sirk, OS-reconstruction, Attention, Textbook, MCMC and QG sectors enter the cone
 
 The gate measured part of every track: `scripts/axiom-audit`'s cone reached two Sirk modules,
@@ -30595,6 +31096,46 @@ three`; the per-sector tally reports `0 of 46`, `0 of 78`, `0 of 51` (twice), `0
 `0 of 22/20/18` outside for the gated sectors. Coverage recomputed independently from the
 committed `CONE` and the import graph agrees at 799/1160. Lines ≤ 100, no trailing whitespace.
 The book is not rebuilt here.
+
+## 2026-11-29k — Stone: the eigenvector core is unconditional (commutation on the core derived)
+
+Follow-up to §2026-11-29i, on the same operator thread. That entry closed the two invariance
+hypotheses of `resolventsCommute_of_commutesOnCore` for a shared-eigenbasis core but left
+`commutesOnCore` as an input, i.e. the statement that `A B x = B A x` on the core. It is also free,
+and `BookProof/Toolbox/ChapterStoneEigenCore.lean` now derives it.
+
+**The theorem.** `commute_on_span`: if every generator is an eigenvector of both `A` and `B` with real
+eigenvalues, then on the span of the generators
+`A (B x) = B (A x)`. The proof is a two-line computation per generator — both composites send `ψ` to
+`μλ ψ` and to `λμ ψ`, and scalars commute — together with linearity. The two composites are packaged
+as linear maps on the span (`Submodule.inclusion` into each domain, `LinearMap.codRestrict` back into
+the span using the generator invariance of §29i), which agree on the generators and hence on the span
+by `Submodule.span_induction`; the arbitrary membership proofs the record carries are then recovered
+by `op_congr` (`Subtype.ext` of the proof-independent value of `T.op`). No spectral theorem is used,
+and no hypothesis beyond the eigenvalue data enters.
+
+**Consequence.** `EigenPairData.commutesOnCore` is `commute_on_span` at the record's memberships, and
+`EigenPairData.resolventsCommute` / `EigenPairData.stoneU_mul_comm` **now take no hypothesis at all**:
+`e^{-itA} e^{-isB} = e^{-isB} e^{-itA}` follows from a total family of shared eigenvectors alone. The
+API was strengthened rather than duplicated (the previous `hcomm` argument is gone from the new
+module, which is untracked, so no caller breaks).
+
+**Boundary, unchanged and now the only one.** The instance: the corpus still contains no bundled
+`UnboundedSelfAdjoint` constructor, so no named pair can be fed to `EigenPairData`. The schema is
+complete — record, invariance, commutation, resolvents, group — and what is missing is an operator
+with a total eigenbasis, not a hypothesis. Separately, the core-invariance hypothesis for an
+unbounded pair whose core is *not* spanned by eigenvectors stays open (commutant or spectral
+identification; neither is formalized).
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneEigenCore` succeeds (8073 jobs, no warnings from the
+module; the `show` linter forced `change` at four restatements); `#print axioms` on `commute_on_span`,
+`EigenPairData.commutesOnCore`, `EigenPairData.resolventsCommute`, `EigenPairData.stoneU_mul_comm`
+gives `propext, Classical.choice, Quot.sound`; the book chapter
+(`Book/StoneResolventChain.lean`, §“The Eigenvector Instance”) now states the commutation as derived
+and its open section says the remaining obligation is the instance; `./patches/build-book.sh` and
+`./patches/check-katex.sh` (5331 snippets, 0 failures) pass; `bash scripts/axiom-audit` exits 0 with
+`EigenPairData.commutesOnCore` and `commute_on_span` as ledger rows.
+
 ## 2026-11-29l — axiom audit: the Qym sector is whole, one chapter later
 
 Follow-up to §2026-11-29j, recorded because that entry's sector list said "Qym 0 outside" while
@@ -30676,6 +31217,51 @@ corpus.  The abelian chapters (`ChapterYangMillsAbelianEsa`, `ChapterYangMillsAb
 that operator, but not `WCommBound` for it.  Nothing `fabc`-dependent remains to be done: the
 non-abelian gate is settled in the negative, and the symmetric case is an abelian problem, not a
 magnetic gap.
+
+## 2026-11-29n — Stone: the eigenvector instance exists (two oscillator Hamiltonians)
+
+Closes the one item §2026-11-29i/29k left open — “no bundled `UnboundedSelfAdjoint` in the corpus, so
+the eigenvector schema is uninstantiated”. It is instantiated, on the anisotropic oscillators of
+`BookProof/ChapterHyperbolicQuadraticEsa.lean`.
+
+**The module.** `BookProof/Toolbox/ChapterStoneEigenInstance.lean`:
+* `exists_eigenPairData_quadOp` — for every real `c : Fin d → ℝ` there is a self-adjoint realization
+  `T` of `H_c = ∑ᵢ cᵢ(−∂ᵢ² + xᵢ²/4)` with `IsSelfAdjointExtension (quadOp c) T.op` and a genuine
+  `EigenPairData T T`; the shared family is the product Hermite basis `hermiteMvBasis`, whose span is
+  dense (`HilbertBasis.dense_span` through `Submodule.dense_iff_topologicalClosure_eq_top`), each basis
+  vector is an eigenvector of the core with the real eigenvalue `quadSymbol c a`
+  (`quadOp_hermiteMvLp` + `isSelfAdjointExtension_eigenvector`), and the realization comes from
+  `exists_stone_flow_of_esa` applied to `quadOp_essentiallySelfAdjoint`.
+* `exists_stone_group_comm_quadOp` — **the end-to-end statement**: for any two real weight vectors
+  `c`, `c'` there are realizations `A`, `B` of `H_c`, `H_{c'}` with
+  `∀ t s, e^{-itA} e^{-isB} = e^{-isB} e^{-itA}`. Nothing is assumed: the eigenbasis supplies the core,
+  its invariance under both resolvents (`resCLM_mem_core`) and the commutation of the two operators on
+  it (`commutesOnCore`, §29k), so `EigenPairData.stoneU_mul_comm` applies outright.
+
+**Why this is the right instance.** The two operators are different (different weight vectors, so
+different diagonal symbols), genuinely unbounded, and defined by the corpus's own quadratic-operator
+machinery rather than by a bespoke construction. It is the first place in the corpus where the
+resolvent → Yosida → Stone chain is *used to conclude* something about a named family of Hamiltonians
+rather than only being proved as a chain.
+
+**Boundary.** The realizations are existential (`exists_stone_flow_of_esa` returns
+`∃ T U, IsSelfAdjointExtension … ∧ IsStoneFlow T U`), so the theorem states commutation of *some*
+self-adjoint realizations of the two cores; essential self-adjointness makes them unique, but uniqueness
+is not needed and is not invoked. The potentials are the diagonal quadratics `∑ᵢ cᵢxᵢ²/4` — the
+bounded-potential widening of `quadOp_add_realBoundedPotential_essentiallySelfAdjoint` would extend the
+same argument and is not done here. An unbounded pair whose common core is *not* spanned by
+eigenvectors (commutant or spectral route) remains open, unchanged — and a scale is one thing this
+chapter never assumes: the same theorem holds for the bounded case (`BoundedPair`, §29f) as a separate
+instance, not as a limit of this one.
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneEigenInstance` succeeds (8091 jobs, no warnings from
+the module, no line over 100 characters); `#print axioms` on `exists_eigenPairData_quadOp` and
+`exists_stone_group_comm_quadOp` gives `propext, Classical.choice, Quot.sound`; the module is imported by
+`BookProof.lean` and by `axiom_ledger.lean` (Stone chain now 16 modules, also named in
+`scripts/axiom-audit`'s `CONE`); the book chapter `Book/StoneResolventChain.lean` gains the section “The
+Instance: Two Oscillator Hamiltonians”; `./patches/build-book.sh` and `./patches/check-katex.sh`
+(5344 snippets, 0 failures) pass.
+
 ## 2026-11-29o — axiom audit: the cone reaches every sector except `Toolbox` and the parked routes
 
 Closing the remainder list of §2026-11-29m. The 227 top-level `BookProof` chapters that no
@@ -30742,6 +31328,41 @@ matrix-element estimate for the abelian column and is not in the corpus.
 separate case at all — it is the abelian column, by item 1.  So the whole remaining question is one
 statement about one column, `WCommBound (ymW e) (ymHermCol e 0) B`, and its evidence is the sharp
 `O(deg)` entry bound of item 2.  No `fabc`-dependent work remains anywhere in this thread.
+
+## 2026-11-29q — Stone: the joint two-parameter flow exists
+
+The chain of §2026-11-29d–n ends in an operator identity, `e^{-itA}e^{-isB} = e^{-isB}e^{-itA}`.
+An identity is not an evolution: the products have to compose for the pair to define a joint
+dynamics. `BookProof/Toolbox/ChapterStoneTwoParamFlow.lean` supplies that object, so the chapter's
+title (“two commuting flows”) is now backed by a flow.
+
+* `twoParamFlow A B t s = A.stoneU t * B.stoneU s`;
+* `twoParamFlow_zero` (`U(0,0) = 1`) and **`twoParamFlow_add`** — the group law
+  `U(t+t', s+s') = U(t,s) U(t',s')`, which is exactly where the commutation hypothesis is spent: the
+  later `A`-factor has to pass the earlier `B`-factor (proof: `stoneU_add` twice, one application of
+  `hcomm t' s`, reassociation);
+* `twoParamFlow_mem_unitary`, `norm_twoParamFlow_apply` — unitary, hence isometric;
+* `continuous_twoParamFlow_t`, `continuous_twoParamFlow_s` — strong continuity in each variable, from
+  `IsStoneFlow.continuous` and the boundedness of the frozen factor. Joint continuity is not stated (it
+  follows from these plus isometry; the two-variable statement is not needed by anything here);
+* **`hasDerivAt_twoParamFlow_t`**, **`hasDerivAt_twoParamFlow_s`** — the two Schrödinger equations
+  `∂ₜU = −iA U` and `∂ₛU = −iB U` with Stone's `-i`, the `t`-derivative requiring `e^{-isB}x ∈ dom A`
+  and the `s`-derivative composing `−iB` with the frozen `e^{-itA}` (through
+  `HasFDerivAt.comp_hasDerivAt` at the real scalar field, which is where the `restrictScalars ℝ` of the
+  frozen unitary appears).
+
+The module takes commutation as a hypothesis `∀ t s, A.stoneU t * B.stoneU s = B.stoneU s * A.stoneU t`,
+so it composes with either source: `stoneU_mul_comm_of_resolvents` (Yosida chain) or
+`EigenPairData.stoneU_mul_comm` (eigenbasis core, §29k) — and with the oscillator instance of §29n it
+yields an actual two-parameter evolution generated by two distinct Hamiltonians. No spectral theorem.
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneTwoParamFlow` succeeds (8072 jobs, no warnings, no line
+over 100 characters); `#print axioms` on `twoParamFlow_add`, `twoParamFlow_mem_unitary` and both
+`hasDerivAt_twoParamFlow_*` gives `propext, Classical.choice, Quot.sound`; imported by `BookProof.lean`
+and `axiom_ledger.lean` (Stone chain now 17 modules, named in `scripts/axiom-audit`'s `CONE`); the book
+chapter gains the section “The Joint Flow”; `./patches/build-book.sh` and `./patches/check-katex.sh`
+(5346 snippets, 0 failures) pass.
+
 ## 2026-11-29p — axiom audit: the last seven `Toolbox` modules enter the cone
 
 §2026-11-29o left `BookProof.Toolbox` as the one open sector, assuming its seven outside modules
@@ -30756,6 +31377,41 @@ The ledger grows from 34,856 to 35,058 rows, again with none dropped and `0 with
 the allowed three`. Coverage is 1143 of 1160 modules (98.5%), and the 17 remaining are exactly the
 route modules whose proofs are parked on a literal `sorry`. What is left for the gate is the
 Stone/Toolbox baseline refresh, which needs that work committed first.
+
+## 2026-11-29r — Stone: joint continuity, and the oscillator flow packaged
+
+Two small closures on the operator thread, both consequences of §2026-11-29q.
+
+**1. Joint strong continuity.** §2026-11-29q stated continuity in each variable and said joint
+continuity follows. It does, and it is now `continuous_twoParamFlow`:
+`Continuous fun p : ℝ × ℝ => twoParamFlow A B p.1 p.2 x`. The proof is the standard one — write
+`U(t,s)x − U(t₀,s₀)x = (U(t,s)x − U(t,s₀)x) + (U(t,s₀)x − U(t₀,s₀)x)`; the first difference has
+norm `‖e^{-isB}x − e^{-is₀B}x‖` because the frozen `e^{-itA}` is isometric, so it tends to `0`
+uniformly in `t`, and the second is the one-variable limit. In Lean the two tendsto statements are
+added, with the abelian-group rewrite `abel` handling the comparison of the two decompositions.
+
+**2. The oscillator flow, packaged.** `exists_twoParamFlow_quadOp` (`ChapterStoneEigenInstance`)
+composes §2026-11-29n with §2026-11-29q: for any two real weight vectors `c`, `c'` there are
+realizations `A`, `B` of `H_c`, `H_{c'}` for which `twoParamFlow A B` is a two-parameter group
+(`twoParamFlow A B 0 0 = 1`, `U(t+t', s+s') = U(t,s) U(t',s')`) of unitaries, jointly strongly
+continuous in the pair. That is the full §2026-11-29d–q chain instantiated on a named family: no
+invariance hypothesis, no commutation hypothesis, no spectral theorem.
+
+The module imports `ChapterStoneTwoParamFlow` (so the instance's dependency direction is
+instance → flow → core), and `exists_stone_group_comm_quadOp` is unchanged.
+
+**Boundary.** The realizations remain existential, as in §2026-11-29n, and the flow's derivative
+statements are not repeated at the instance level (`hasDerivAt_twoParamFlow_t`/`_s` are the general
+form; specializing them needs only the two domain memberships). An unbounded pair with a common core
+that is *not* spanned by eigenvectors is still the open item, unchanged.
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneTwoParamFlow` (8072 jobs) and
+`lake build BookProof.Toolbox.ChapterStoneEigenInstance` (8092 jobs) succeed with no warnings from
+either module and no line over 100 characters; `#print axioms` on `continuous_twoParamFlow` and
+`exists_twoParamFlow_quadOp` gives `propext, Classical.choice, Quot.sound`; the book chapter's flow
+and instance sections cite both; `./patches/build-book.sh` and `./patches/check-katex.sh` (5346
+snippets, 0 failures) pass. *Numbering note:* §2026-11-29q was renumbered from 29p because a parallel
+entry claimed 29p in the same session; the operator thread's numbering is 29i, 29k, 29n, 29q, 29r.
 
 ## 2026-11-29k — QYM: the abelian gate is **true**, hence so is the symmetric gate
 
@@ -30808,6 +31464,41 @@ bound — turned out to be a *consequence* of the symmetric reduction, not an ex
 `w_k = (deg + 1)²`; the constant `B` is not optimized, and the entry bound is uniform but not
 explicit in the sense of a computed constant.
 
+## 2026-11-29s — Stone: the invariance hypothesis has an exact shift form
+
+Every instance note on this thread has had to say *how* the resolvent-invariance hypothesis
+`∀ l ≠ 0, res l '' core ⊆ core` is discharged: `Submodule.mem_top` for a bounded pair, eigenvector
+arithmetic for the oscillator pair. That hypothesis is not an extra analytic input — it is an
+algebraic statement about `A` and the core, and it now has that form:
+
+`resCLM_mem_iff_shift_mem : (∀ l ≠ 0, ∀ x ∈ S, A.resCLM l x ∈ S) ↔ ∀ l ≠ 0, ∀ y ∈ S, ∃ x : S,
+A.shift l x = y`
+
+i.e. **the resolvent returns the core to itself exactly when the shifted operator `A - il` maps the
+core onto the core**. The proof is two applications of the resolvent identities — `shift_res` for
+`→` (the preimage of `y` is `res l y`, which by hypothesis lies in `S`) and `res_shift` for `←`
+(`res l x = ζ` when `x = (A - il)ζ`). The statement quantifies over the subtype `S` on the right so
+that the membership proof travels with the witness.
+
+With that, `resolventsCommute_of_commutesOnCore_shift` states the reduction theorem entirely in shift
+terms — `commutesOnCore` plus surjectivity of `A - il` and `B - im` on the core — so a concrete model
+verifies invariance by *solving* the shifted equation inside the core (which is what one actually does)
+rather than by computing resolvents. `l = 0` is handled by `map_zero`, where the invariance is
+automatic.
+
+**What this does and does not settle.** It turns the remaining hypothesis into a checkable
+surjectivity statement, and it explains why the eigenvector core is the easy case: there the shift is
+simply `λ - il` on each eigenvector, invertible because `λ` is real, so surjectivity is immediate.
+For a general unbounded pair with a core that is not spanned by eigenvectors, surjectivity of `A - il`
+on a *dense proper* subspace is not automatic, and this equivalence is the sharp form of the open
+item: the gap is exactly "is `A - il` onto the core at every `l`", nothing more.
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneResolventCommute` succeeds (8062 jobs), no warnings
+from the module, no line over 100 characters; both declarations enter `evidence/axiom-ledger.tsv` via
+the existing cone (no cone change needed) with closures inside `propext, Classical.choice, Quot.sound`;
+the book section "Reducing the Hypothesis" now cites both and states the shifted-equation criterion;
+`./patches/build-book.sh` and `./patches/check-katex.sh` (5346 snippets, 0 failures) pass.
+
 ## 2026-11-29l — QYM: the gate constant made explicit, the row gate sharpened, and the abelian chapter points here
 
 Three follow-ups to §2026-11-29k, all in `BookProof/Qym/ChapterYangMillsAbelianGate.lean`.
@@ -30845,66 +31536,95 @@ the four theorem names.  It is a docstring cross-reference with **no import** �
 upstream of the gate module, and naming an import there would create a cycle.  The reference is one
 hop in the other direction, which is the direction a reader arrives from.
 
-## 2026-11-29q — axiom audit: the 17 parked route proofs become named exceptions
+## 2026-11-29t — Stone: the oscillator pair solves both Schrödinger equations
 
-The coverage leg of `scripts/axiom-audit` ended every run with the same `[warn]`: 17 tracked route
-modules outside the cone.  None of them can enter it — each is a proof parked on a literal `sorry`
-or one that imports such a proof, so `sorryAx` would read as a fourth axiom — so the line reported
-a standing decision rather than a finding, and a real regression would have had to be read against
-that noise.
+§2026-11-29r left one caveat: the flow's derivative theorems were general and "not repeated at the
+instance level". They now are, and the instance file was refactored so the two uses share one
+construction.
 
-`scripts/parked-route-modules.txt` now records the decision in the same form as
-`pending-lemmas.txt`.  A listed module outside the cone is `[note]`d by name with its reason
-(literal `sorry`, or imports a parked proof) and is excluded from the coverage share; a listed
-module the cone now reaches is `[stale]` and is removed in the change that lands the proof; an
-unmeasured module that is not listed still warns, now by name as well as by sector.  The pass line
-reads `cone covers 1143/1144 expected gated-namespace modules (99.9%), 17 parked route proofs
-excluded`, and the one module it names is `BookProof.Qym.ChapterYangMillsAbelianGate`: committed in
-8344a97, imported by nothing in the committed tree, and not compilable when this was checked
-(`IsOrderedRing ?m` stuck at 330, a `Finsupp.degree` j/k mismatch at 337, `linarith` short at
-348), which is why it is not gated here; 25e1745 repaired it.
+**Refactor.** `exists_stone_group_comm_quadOp` used to build the shared Hermite eigenbasis inline and
+throw the `EigenPairData` away. That construction is now `exists_eigenPairData_quadOp_pair c c'`
+(`∃ A B, ext A ∧ ext B ∧ Nonempty (EigenPairData A B)`), and the commutation theorem is one line from
+it (`EigenPairData.stoneU_mul_comm`). No statement changed; the eigenbasis work is done once.
 
-No import was added, so the ledger is unchanged.  Checked on the committed cone with the gate's
-own code path: 17 exceptions named, no `[stale]`, the list absent reproducing the old
-`1143/1161 (98.4%)` line, and a covered module appended to the list reported as `[stale]`.
+**`exists_twoParamFlow_quadOp_schrodinger c c'`** returns `A`, `B` *and* the `EigenPairData D`, and
+states that for `x` in the core `D.toGeneratorPairCore.core` the joint flow satisfies
 
-## 2026-11-29r — axiom audit: the abelian-gate chapter enters the cone
+* `∂ₜ U = (-i) • A.op` at `A.stoneU t (B.stoneU s x)`, with `B.stoneU s x ∈ A.domain` supplied by
+  `le_left (group_right_mem s x hx)`;
+* `∂ₛ U = (-i) • A.stoneU t (B.op …)`, with `x ∈ B.domain` supplied by `le_right hx`.
 
-`BookProof.Qym.ChapterYangMillsAbelianGate` was the single module §2026-11-29q's coverage leg named
-as unmeasured and not a parked proof.  25e1745 repaired it (it now builds: 8169 jobs), so gating it
-is an import edit.  The ledger is now measured from a detached worktree at HEAD, because the ledger
-run reads whatever `.lean` sources are on disk and the main working tree carries in-flight Phi4
-packet-exchange edits whose 22 declarations are not in HEAD.  The baseline is 35,081 rows, all
-closures inside the allowed three axioms, and the coverage leg reads
+Both are the general `hasDerivAt_twoParamFlow_t`/`_s` applied to those two membership proofs, so the
+content is the record's invariance fields doing their job at the level of equations. With §29q/r this
+makes the oscillator pair a complete instantiation: two unbounded self-adjoint operators, a shared
+eigenbasis, commuting Stone groups, a joint two-parameter unitary flow, and both Schrödinger equations
+on the core — no hypothesis, no spectral theorem.
 
-```text
-[pass] 35081 declarations, all closures inside the allowed three axioms; cone covers
-       1144/1144 expected gated-namespace modules (100.0%), 17 parked route proofs excluded
-```
+Checks: `lake build BookProof.Toolbox.ChapterStoneEigenInstance` succeeds (8092 jobs), no warnings from
+the module, no line over 100 characters, no trailing whitespace; `#print axioms` on
+`exists_eigenPairData_quadOp_pair` and `exists_twoParamFlow_quadOp_schrodinger` gives
+`propext, Classical.choice, Quot.sound` (no cone change needed); the book instance section cites both;
+`./patches/build-book.sh` and `./patches/check-katex.sh` (5348 snippets, 0 failures) pass.
 
-with no per-sector warning left: every tracked module in the gated namespaces is measured except
-the 17 reviewed parked route proofs.  The gated chapter contributes 45 of those rows; the 22 that
-the previous baseline carried from the modified Phi4 file are gone, so this is the first baseline
-reproducible from committed sources alone.  The working-tree-only `BookProof.Toolbox` Stone block
-stayed out of it for the same reason.
+**Boundary.** The realizations are still existential — the theorem says such a pair *exists*, not which
+one. And the open item is unchanged: an unbounded pair whose common core is not spanned by
+eigenvectors, now sharpened by §29s to the question whether `A - il` maps that core onto itself.
 
-## 2026-11-29s — axiom audit: the parked-exception branches get a gate
+## 2026-11-29u — Stone: every hypothesis audited; which are derivable and which are data
 
-`scripts/test_cone_coverage.py` (CI job G8) now drives the reviewed parked list instead of only
-the bare coverage arithmetic: listed-and-outside is named with its reason and excluded from the
-share, a literal `sorry` and `imports a parked proof` are told apart, listed-but-inside and
-listed-but-gone are `[stale]`, an unlisted unmeasured module still warns next to parked ones, and
-an absent list keeps the plain share line.
+The chain has one record of hypotheses, `GeneratorPairCore` (fields `core`, `le_left`, `le_right`,
+`dense`, `op_left_mem`, `op_right_mem`, `group_left_mem`, `group_right_mem`) plus the two theorems'
+own hypotheses.  Auditing them one by one against the modules:
 
-Writing those cases found a real bug. With no `scripts/parked-route-modules.txt`, the coverage leg
-ran `comm` against a temp file it had never created, so a tree without the list printed
-`comm: … No such file or directory` and lost its by-name and by-sector breakdown. The temp list is
-now always created. The `[note]` line was also reworded (`reviewed parked route proofs outside the
-cone: N`) because the old sentence read “1 tracked modules” for a single exception.
+* `core`, `dense`, `le_left`, `le_right` — a choice.  No operator determines its core.
+* `op_left_mem`/`op_right_mem` — independent: `A x = shift (res l x) + il·res l x`, so deriving
+  `core → core` for `A` needs the shift to preserve the core, which is the same kind of statement.
+* `group_left_mem`/`group_right_mem` — **derivable when the core is closed**, and not otherwise.
+  New: `UnboundedSelfAdjoint.stoneU_mem_of_closed` (in `ChapterStoneUnitary`) proves that a closed
+  submodule `S` with `res l '' S ⊆ S` for all `l ≠ 0` is invariant under `stoneU t`, by expanding
+  `approxU n t x` as the exponential series `Σ m!⁻¹ (t A_n)^m x`: each `A_n` is a combination of
+  resolvents, each monomial keeps `x ∈ S` in `S`, and closedness passes the sum through.  The record
+  form is `GeneratorPairCore.group_left_mem_of_closed` / `group_right_mem_of_closed`.
+  **The boundary is what makes this not a discharge in general:** a closed *dense* submodule is the
+  whole space, so for a dense proper core — the only interesting case — the closedness hypothesis is
+  precisely false, and the Yosida limit only gives membership of the closure.  The two record fields
+  therefore stay independent data, now for a proved reason rather than an assertion.
+* `commutesOnCore` — derived for an eigenbasis core (§29k) and for a bounded pair (§29f); open in
+  general.
+* resolvent invariance — not extra structure: equivalent to `A - il` mapping the core onto itself
+  (§29s).
+* the group commutation itself — derived by the chain.
 
-`CURRENT_WORK_ORDER.md` gains an **axiom audit** row: the completed cone (35,081 declarations,
-`1144/1144 expected gated-namespace modules (100.0%)`), the 17 reviewed parked route proofs and
-their list, and the three cone-widening waves it supersedes as a reading guide.
+Verdict: the remaining content is exactly one analytic statement (`A - il` onto the core) plus the
+choice of core; everything else in the record is either structural or irreducible.
+
+Checks: `lake build BookProof.Toolbox.ChapterStoneUnitary` (8032 jobs) and
+`...ChapterStoneResolventCommute` (8062 jobs) succeed with no warnings from either module and no line
+over 100 characters; `#print axioms` on `stoneU_mem_of_closed`, `group_left_mem_of_closed` and
+`group_right_mem_of_closed` gives `propext, Classical.choice, Quot.sound`; the summary document
+`STONE_RESOLVENT_CHAIN.md` (new, reader-level, linked from `CURRENT_WORK_ORDER.md`) carries the
+per-hypothesis table.
+
+## 2026-11-29v — QYM: symmetric structure constants *do* make the probe entry vanish
+
+§2026-11-29a's refutation was stated conditionally on `Σ_a (f_ab₀c₀ − f_ac₀b₀)² ≠ 0`, and the entry
+said in prose that for structure constants symmetric in the last two colour slots the probe entry
+vanishes so the gate stays open.  That prose is now Lean:
+
+* `quarticSum_eq_zero_of_symm` — if `∀ a b c, fabc a b c = fabc a c b` then the summed antisymmetric
+  square is `0`, term by term (`(x − x)² = 0`);
+* `ymHermCol_entry_probe_eq_zero_of_symm` — consequently the probe entry
+  `ymHermCol e fabc k (k + twoTwoAt 0 1 b₀ c₀)` is exactly `0` for every `m`, since
+  `ymHermCol_entry_probe` writes it as `½ · quarticSum fabc b₀ c₀ · (m+1)(m+2)`.
+
+So `not_wCommBound_ymHermCol` cannot be applied when `fabc` is symmetric in its last two slots: its
+hypothesis fails.  The gate remains **open** there, which is the boundary §29a already recorded —
+this entry makes the reason a theorem rather than a remark, and it is the statement any future
+symmetric-case attempt has to start from (with the vanishing entry, the probe carries no
+information and the degree-three mixed `linear × quadratic` coefficient is the next object).
+
+Checks: `lake env lean BookProof/Qym/ChapterYangMillsQuarticGateRefutation.lean` reports nothing;
+`lake build` of the module and the axiom audit are run with the rest of the tree.
 
 ## 2026-11-29m — QYM: the abelian band constants are now numbers, and what is left in the track
 
@@ -30975,3 +31695,73 @@ numeral).  That leaves three things, in the order they unblock each other:
 
 Item 1 is the natural next packet; item 2 is a decision that should be recorded before more QYM
 proof work is queued.
+
+## 2026-11-29w — QYM: the degree-three mixed coefficient is zero for symmetric structure constants
+
+§2026-11-29i computed the coefficient of `(B_{ia})²` at a degree-three row —
+`e_{idxD j k a} + e_{idxA p b} + e_{idxA q c}`, the mixed `linear × quadratic` term — by hand as
+`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})` and recorded that it is *not* a theorem in the corpus. It is
+now one, in the symmetric case the hand computation was about.
+
+**The proof is structural, not a cancellation.** `totalDegree_magPoly_le_one_of_symm` reads the
+symmetric field off `magPoly_eq_curl_of_symm`: the quadratic part is gone, so `B_{ia}` is a sum of
+single derivative coordinates and has total degree `≤ 1`; its square has total degree `≤ 2` by
+`totalDegree_mul`. Then `coeff_magPoly_sq_mixed_eq_zero_of_symm` shows the row multi-index has degree
+exactly `3` (`map_add` twice and `Finsupp.degree_single`; the derivative and field slot ranges are
+disjoint, so no coincidence can lower it), and `MvPolynomial.le_totalDegree` together with the degree
+bound gives a contradiction with a nonzero coefficient. So the coefficient vanishes because the row
+is three degrees high, not because two terms cancel: the `f`-dependent quadratic part of the field
+was already absent.
+
+**Boundary.** The general antisymmetrized value `2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})` for arbitrary
+`fabc` is *not* formalized; what is formalized is its consequence when `f` is symmetric in its last
+two slots, which is the case the gate reduces to (`wCommBound_symm_iff_abelian`). Proving the general
+formula would need the antidiagonal decomposition of `coeff` at the mixed row (the two cross terms
+`L·Q` and `Q·L`), which is a separate computation and not needed by any current statement.
+
+Checks: `lake build BookProof.Qym.ChapterYangMillsSingleSlotRow` succeeds with no warning from the
+module; `#print axioms` on `totalDegree_magPoly_le_one_of_symm` and
+`coeff_magPoly_sq_mixed_eq_zero_of_symm` gives `propext, Classical.choice, Quot.sound`; lines ≤ 100,
+no trailing whitespace.
+
+## 2026-11-29x — λφ⁴: the general-parameter wall completion (`Q1`, item 1)
+
+`PHI4_IMPROVEMENT_PLAN.md` `Q1` asked first for `wall_completion`, the general-parameter version of
+`unit_wall_completion`. It is in `BookProof/Phi4/ChapterScalarMomentumGap.lean`:
+
+`½ (√(λ/2)(φ² − v²))² = (λ(m − v²)/2) φ² + λ(v⁴ − m²)/4 + (λ/4)(φ² − m)²`
+
+for an arbitrary completion centre `m`. The identity is algebraic and holds for every `m`; the choice
+`m = 5v²/4` — the one the unit proof uses at `λ = v = 1` — is what makes the quadratic coefficient
+`λv²/8` positive, and it is the choice the coercivity estimate will take.
+
+**Boundary.** This is `Q1` item 1 only. Items 2–4 (`momCont_inner_gap`, `momCont_closure_floor`, and
+the parity commutation lemmas at general `(λ, v)`) are not started; they still need the private unit
+helpers (`uFactor`, `unit_inner_pair`, `unit_field_norm`) generalized from `unitMomCont` to
+`momContModel p`, which is a larger edit than this first step.
+
+Checks: `lake build BookProof.Phi4.ChapterScalarMomentumGap` succeeds (8190 jobs, no error);
+`#print axioms wall_completion` gives `propext, Classical.choice, Quot.sound`; lines ≤ 100.
+
+## 2026-11-29y — build and axiom gate green after the `ChapterYangMillsAbelianGate` repair
+
+The working-tree edit of `BookProof/Qym/ChapterYangMillsAbelianGate.lean` that was failing the gate
+(`whnf` timeout in `band_num_ymPoly_zero`, a parse error around the `set_option … in` / docstring
+order, and a recursion-depth failure in the explicit-constant theorem) is repaired in the file: the
+`Band.mono` step now carries an explicit `hC : ‖(1/2 : ℂ)‖ * 288192 ≤ 144096` before the `Band.smul`
+argument so no metavariable is left for the tactics, the docstring sits before `set_option`, and the
+explicit theorem carries `maxRecDepth` together with the row-support bridge `hcard'`.
+
+**Attribution, stated because it matters for a shared working tree:** the file was being rewritten by
+the concurrent writer while this session watched it (mtime moved twice inside one minute), so the
+edits on disk are theirs; this session's contribution was the diagnosis (`?_` elaborated before
+`Band.smul`, hence the unsolved `Band … ?m` goal) and the verification. The module now builds.
+
+**Gate results.** `bash scripts/axiom-audit` exits `0` at **35,327 declarations**, all closures inside
+`{propext, Classical.choice, Quot.sound}`, cone coverage **1144/1144 (100.0%)** with the 17 parked
+route proofs named. `taskset -c 0-3 lake build` completes successfully (9384 jobs). The two new
+theorems of §29w are in the regenerated ledger.
+
+**Boundary.** `evidence/axiom-ledger.tsv` was regenerated by this run, so it reflects the whole
+working tree at that moment (including the concurrent writer's QYM/Φ⁴ edits), not only this session's
+three modules.

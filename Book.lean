@@ -25,6 +25,7 @@ import Book.Starobinsky
 import Book.NavierStokesHashimoto
 import Book.CarlemanFlux
 import Book.SirkReliability
+import Book.StoneResolventChain
 import Book.Numerics
 import Book.NsNumerics
 import Book.ConsciousnessBayesianPrior
@@ -353,6 +354,16 @@ convention to a single scalar field, where the one-particle gap is unconditional
 the continuous Fourier identities are proved for Schwartz data, and the outer
 shift law $`d\Gamma(h + c) = d\Gamma(h) + cN_{\rm out}` is proved outright.
 
+The operator-theoretic substrate of that reliability argument is its own chapter.
+{ref "stone-resolvent-chain"}[Two commuting flows] follows a self-adjoint generator to its
+resolvent and its unitary group, propagates commutation of the resolvents along the Yosida
+chain to $`e^{-itA}e^{-isB}=e^{-isB}e^{-itA}`, and records the two cases in which the
+core-invariance hypothesis behind that propagation is discharged: a pair of bounded
+operators, and an unbounded pair with a total family of shared eigenvectors. It is the one
+chapter of the book that is about the shared `Toolbox` operator layer rather than about a
+sector, and it is the right place to read before the two-parameter flows of the sector
+chapters.
+
 {include 0 Book.GaugeSymmetry}
 
 {include 0 Book.FreeField}
@@ -390,6 +401,8 @@ shift law $`d\Gamma(h + c) = d\Gamma(h) + cN_{\rm out}` is proved outright.
 {include 0 Book.CarlemanFlux}
 
 {include 0 Book.SirkReliability}
+
+{include 0 Book.StoneResolventChain}
 
 {include 0 Book.Numerics}
 

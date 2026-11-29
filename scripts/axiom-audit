@@ -1049,7 +1049,27 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.OSReconstruction.TransferSelfAdjoint
       BookProof.OSReconstruction.TransferSemigroupRight
       BookProof.OSReconstruction.YangMillsBridge
-      BookProof.Qym.ChapterYangMillsWeightedGates)
+      BookProof.Qym.ChapterYangMillsWeightedGates
+      # The `BookProof.Toolbox` Stone chain (17 modules): the shared substrate of
+      # every sector's flow argument.  `axiom_ledger.lean` imports each one, so
+      # they belong here for the same reason as the sector lists above.
+      BookProof.Toolbox.ChapterStoneResolvent
+      BookProof.Toolbox.ChapterStoneGroup
+      BookProof.Toolbox.ChapterStoneUnitary
+      BookProof.Toolbox.ChapterStoneGenerator
+      BookProof.Toolbox.ChapterStoneMeasurable
+      BookProof.Toolbox.ChapterStoneConverse
+      BookProof.Toolbox.ChapterStoneTheorem
+      BookProof.Toolbox.ChapterStoneSeparable
+      BookProof.Toolbox.ChapterStoneBridge
+      BookProof.Toolbox.ChapterStoneEvolution
+      BookProof.Toolbox.ChapterStoneFlows
+      BookProof.Toolbox.ChapterStoneEigenflow
+      BookProof.Toolbox.ChapterStoneTwoParameter
+      BookProof.Toolbox.ChapterStoneResolventCommute
+      BookProof.Toolbox.ChapterStoneEigenCore
+      BookProof.Toolbox.ChapterStoneEigenInstance
+      BookProof.Toolbox.ChapterStoneTwoParamFlow)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then

@@ -1294,6 +1294,36 @@ import BookProof.Toolbox.ChapterFockSecondQuantization
 import BookProof.Toolbox.ChapterStoneTheorem
 import BookProof.Toolbox.ChapterStoneSeparable
 
+-- The two-parameter development for a *pair* of generators (`ChapterStoneTwoParameter`): the
+-- two-parameter matrix element `(t, s) ↦ ⟪e^{-itA} x, e^{-isB} y⟫` with the generator pair and
+-- the common core as explicit data (`GeneratorPairCore`), its two partial derivatives, both
+-- iterated mixed partials and their equality (Clairaut), and the sharp negative result that the
+-- mixed partial is `‖A x‖²` — nonzero — even for one generator, so the Clairaut/constancy step
+-- cannot yield the commutation of the two groups.
+import BookProof.Toolbox.ChapterStoneTwoParameter
+
+-- The resolvent route to the commutation of two Stone groups (`ChapterStoneResolventCommute`):
+-- commuting resolvents `R_A(l) R_B(m) = R_B(m) R_A(l)` propagate along the Yosida chain
+-- (`yosida_commute_of_resolvents`, `approxU_commute_of_resolvents`) and pass to the strong
+-- limits, giving `e^{-itA} e^{-isB} = e^{-isB} e^{-itA}` (`stoneU_mul_comm_of_resolvents`).
+import BookProof.Toolbox.ChapterStoneResolventCommute
+
+-- The eigenvector case of the common-core hypothesis (`ChapterStoneEigenCore`): on a core
+-- spanned by shared eigenvectors of an unbounded pair the two resolvents return the core to
+-- itself, so the invariance side conditions of `resolventsCommute_of_commutesOnCore` are
+-- discharged (`EigenPairData.resolventsCommute`, `EigenPairData.stoneU_mul_comm`).
+import BookProof.Toolbox.ChapterStoneEigenCore
+
+-- The concrete instance of that schema (`ChapterStoneEigenInstance`): two anisotropic oscillator
+-- Hamiltonians `quadOp c`, `quadOp c'` share the product-Hermite eigenbasis, so
+-- `exists_stone_group_comm_quadOp` gives commuting Stone groups with no hypothesis.
+import BookProof.Toolbox.ChapterStoneEigenInstance
+
+-- The joint two-parameter flow (`ChapterStoneTwoParamFlow`): `twoParamFlow A B t s` composes the
+-- two groups, and `twoParamFlow_add` turns the commutation identity into the group law; the two
+-- Schrödinger equations are `hasDerivAt_twoParamFlow_t` / `_s`.
+import BookProof.Toolbox.ChapterStoneTwoParamFlow
+
 -- The Stone bridge and the concrete flows: `ChapterStoneBridge` packages a
 -- selected self-adjoint extension (`IsSelfAdjointExtension` /
 -- `IsPositiveSelfAdjointExtension`) into the bundled `UnboundedSelfAdjoint`
@@ -4395,6 +4425,14 @@ import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
 import BookProof.Phi4.ChapterScalarPacketForm
 import BookProof.Phi4.ChapterScalarPacketFamily
+-- The exchange term of the packet family is symmetric but **not positive**: on the explicit state
+-- `ψ = |2, 0⟩ − |0, 2⟩` the form of `T` is `−4` while `‖ψ‖² = 2`, so `T ψ = −2 ψ` and
+-- `dΓ(B) + (λ/4) T` cannot inherit the Friedrichs extension of `dΓ(B)`.
+import BookProof.Phi4.ChapterScalarExchangeNegativity
+-- The fixed-total-number chain: the exchange form is unbounded below, not just non-positive.
+-- On `ψ_m = |2m, 2m⟩ − |2m − 2, 2m + 2⟩` (total occupation `4m`) it equals `−2 chainCoef m`
+-- with `chainCoef m ≥ m²`.
+import BookProof.Phi4.ChapterScalarExchangeChain
 import BookProof.Phi4.ChapterScalarOuter
 import BookProof.Phi4.ChapterScalarEnergy
 import BookProof.Phi4.ChapterScalarTwoSite
