@@ -319,6 +319,7 @@ import BookProof.Qym.ChapterYangMillsPolySelfAdjoint
 import BookProof.Qym.ChapterYangMillsPolyTail
 import BookProof.Qym.ChapterYangMillsQuarticCoeff
 import BookProof.Qym.ChapterYangMillsQuarticEntry
+import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qym.ChapterYangMillsResolventBudget
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3

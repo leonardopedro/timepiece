@@ -355,6 +355,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsPolyTail
       BookProof.Qym.ChapterYangMillsQuarticCoeff
       BookProof.Qym.ChapterYangMillsQuarticEntry
+      BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
