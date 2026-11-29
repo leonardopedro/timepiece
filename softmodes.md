@@ -239,7 +239,9 @@ $m$ or $M$ alone.
   keep the two-module division of labor explicit (`ChapterGegenbauerCCR` exact rational
   moment/operator algebra vs. `ChapterKrawtchoukTail` literal $2^M$-outcome sample space), with
   rational budget monotonicity proved by `uSirkBudget_antitone_m` and `uSirkBudget_log_antitone_M`, with monotonicity in the tail and horizon defect recorded by
-`uSirkBudget_mono_tail` and `uSirkBudget_mono_Chor`.
+`uSirkBudget_mono_tail` and `uSirkBudget_mono_Chor`, and the Temple correction `η²/c` is
+monotone in the residual and antitone in the margin (`temple_correction_mono_resid`,
+`temple_correction_antitone_c`).
 * **`U-S2` (`U2` Crouzeix-free shift-transfer layer):** the rational full-space block
   decomposition `‖R - V Bhat Vᵀ‖ ≤ δ_B + 2 δ_QP + δ_QQ` and shift-transfer error are now
   **proved** via `uSirk_fullSpace_block_bound` (using `opBound_transpose`), `uSirk_error_bound`,

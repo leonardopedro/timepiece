@@ -222,4 +222,16 @@ theorem continuum_gap_positive {A : F →L[ℂ] F} (hA : IsSelfAdjoint A) {l_odd
   have hgap := continuum_gap_unconditional hA hx hc hΔ hsep hres heven
   linarith
 
+/-- The Temple correction `η²/c` is monotone in a nonnegative residual bound. -/
+theorem temple_correction_mono_resid {η₁ η₂ c : ℝ} (hη₁ : 0 ≤ η₁) (hη : η₁ ≤ η₂)
+    (hc : 0 < c) :
+    η₁ ^ 2 / c ≤ η₂ ^ 2 / c := by
+  apply div_le_div_of_nonneg_right _ hc.le
+  nlinarith
+
+/-- The Temple correction is antitone in the separation constant. -/
+theorem temple_correction_antitone_c {η c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc : c₁ ≤ c₂) :
+    η ^ 2 / c₂ ≤ η ^ 2 / c₁ := by
+  exact div_le_div_of_nonneg_left (sq_nonneg η) hc₁ hc
+
 end BookProof.TempleSeparationBound

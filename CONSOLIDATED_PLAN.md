@@ -29996,6 +29996,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29w: Temple correction monotonicity
+
+`temple_correction_mono_resid` and `temple_correction_antitone_c` show the Temple correction
+`η²/c` grows with a nonnegative residual bound and shrinks with a larger separation constant.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29v: weakening form-domination certificates
 
 `FormDomination.weaken` constructs a new certificate with a smaller positive ratio and a larger
