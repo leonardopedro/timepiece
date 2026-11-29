@@ -387,4 +387,28 @@ theorem magneticColFormT4_nonneg (F : Torus4 (n := n) → ℝ)
 
 end MagneticMomentumColumn
 
+/-- Weakening a form-domination certificate: a smaller positive ratio and a larger additive
+    shift still give a certificate when the reference form is nonnegative. -/
+def FormDomination.weaken (ω : Fin d → ℝ) (hω : ∀ i, 0 < ω i)
+    {q : CoreCoeff d → ℝ} (D : FormDomination ω q)
+    {c₁' c₂' : ℝ} (hc₁' : 0 < c₁') (hc₁le : c₁' ≤ D.c₁) (hc₂le : D.c₂ ≤ c₂') :
+    FormDomination ω q where
+  c₁ := c₁'
+  c₂ := c₂'
+  hc₁ := hc₁'
+  dom := by
+    intro c
+    have hcore : 0 ≤ coreForm ω c := by
+      rw [coreForm]
+      exact Finset.sum_nonneg fun n hn =>
+        mul_nonneg (refEnergy_nonneg ω hω n) (sq_nonneg _)
+    have hnorm : 0 ≤ coreNormSq c := by
+      rw [coreNormSq]
+      exact Finset.sum_nonneg fun n hn => sq_nonneg _
+    have h1 : c₁' * coreForm ω c ≤ D.c₁ * coreForm ω c :=
+      mul_le_mul_of_nonneg_right hc₁le hcore
+    have h2 : -c₂' * coreNormSq c ≤ -D.c₂ * coreNormSq c := by
+      nlinarith
+    linarith [D.dom c, h1, h2]
+
 end BookProof.YangMillsFormDomination

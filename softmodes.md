@@ -1074,6 +1074,8 @@ $h_{\rm ref}=\operatorname{diag}(0,1)$ and $h=\operatorname{diag}(M,M+\varepsilo
 with $M\ge1$, $0<\varepsilon<1$ satisfy $h\ge h_{\rm ref}$ but have gap $\varepsilon$.
 In `BookProof/YangMillsFormDomination.lean`, `certified_separation` is an algebraic equality
 between comparison thresholds and `certified_gap_pos` proves positivity of their difference.
+`FormDomination.weaken` allows lowering the ratio and raising the additive shift while keeping a
+certificate.
 Neither identifies the actual interacting ground level or its orthogonal complement.
 
 Valid alternatives are: an absolute bound $L_0>0$ for target 1; a min–max lower bound $L_1$
