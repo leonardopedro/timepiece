@@ -599,6 +599,10 @@ import BookProof.Toolbox.ChapterResolventMinMaxLadder
 import BookProof.Toolbox.ChapterUnboundedSpectrum
 import BookProof.Toolbox.ChapterWeylCauchyRiemann
 import BookProof.Toolbox.Substrate
+-- The abelian-gate chapter.  Committed in 8344a97 and reaching no gated module from
+-- there, then repaired in 25e1745; it was the one module the coverage leg named as
+-- unmeasured and not a parked proof.
+import BookProof.Qym.ChapterYangMillsAbelianGate
 -- The remainder of the gated namespaces (311 modules): the top-level `BookProof`
 -- chapters no sector folder lists, the small sector tails, and the route wrappers
 -- (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`).  Seventeen route modules

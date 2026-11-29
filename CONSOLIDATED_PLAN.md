@@ -30835,3 +30835,46 @@ short "weighted commutator at the abelian column" section naming `ChapterYangMil
 the four theorem names.  It is a docstring cross-reference with **no import** — the chapter is
 upstream of the gate module, and naming an import there would create a cycle.  The reference is one
 hop in the other direction, which is the direction a reader arrives from.
+
+## 2026-11-29q — axiom audit: the 17 parked route proofs become named exceptions
+
+The coverage leg of `scripts/axiom-audit` ended every run with the same `[warn]`: 17 tracked route
+modules outside the cone.  None of them can enter it — each is a proof parked on a literal `sorry`
+or one that imports such a proof, so `sorryAx` would read as a fourth axiom — so the line reported
+a standing decision rather than a finding, and a real regression would have had to be read against
+that noise.
+
+`scripts/parked-route-modules.txt` now records the decision in the same form as
+`pending-lemmas.txt`.  A listed module outside the cone is `[note]`d by name with its reason
+(literal `sorry`, or imports a parked proof) and is excluded from the coverage share; a listed
+module the cone now reaches is `[stale]` and is removed in the change that lands the proof; an
+unmeasured module that is not listed still warns, now by name as well as by sector.  The pass line
+reads `cone covers 1143/1144 expected gated-namespace modules (99.9%), 17 parked route proofs
+excluded`, and the one module it names is `BookProof.Qym.ChapterYangMillsAbelianGate`: committed in
+8344a97, imported by nothing in the committed tree, and not compilable when this was checked
+(`IsOrderedRing ?m` stuck at 330, a `Finsupp.degree` j/k mismatch at 337, `linarith` short at
+348), which is why it is not gated here; 25e1745 repaired it.
+
+No import was added, so the ledger is unchanged.  Checked on the committed cone with the gate's
+own code path: 17 exceptions named, no `[stale]`, the list absent reproducing the old
+`1143/1161 (98.4%)` line, and a covered module appended to the list reported as `[stale]`.
+
+## 2026-11-29r — axiom audit: the abelian-gate chapter enters the cone
+
+`BookProof.Qym.ChapterYangMillsAbelianGate` was the single module §2026-11-29q's coverage leg named
+as unmeasured and not a parked proof.  25e1745 repaired it (it now builds: 8169 jobs), so gating it
+is an import edit.  The ledger is now measured from a detached worktree at HEAD, because the ledger
+run reads whatever `.lean` sources are on disk and the main working tree carries in-flight Phi4
+packet-exchange edits whose 22 declarations are not in HEAD.  The baseline is 35,081 rows, all
+closures inside the allowed three axioms, and the coverage leg reads
+
+```text
+[pass] 35081 declarations, all closures inside the allowed three axioms; cone covers
+       1144/1144 expected gated-namespace modules (100.0%), 17 parked route proofs excluded
+```
+
+with no per-sector warning left: every tracked module in the gated namespaces is measured except
+the 17 reviewed parked route proofs.  The gated chapter contributes 45 of those rows; the 22 that
+the previous baseline carried from the modified Phi4 file are gone, so this is the first baseline
+reproducible from committed sources alone.  The working-tree-only `BookProof.Toolbox` Stone block
+stayed out of it for the same reason.
