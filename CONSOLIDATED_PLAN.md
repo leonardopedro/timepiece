@@ -29302,6 +29302,12 @@ the last `d` Mehler kernels — the full induction of which `pathMeasure_margina
 `pathMeasure_marginal_two` (two steps) are instances.  Together with `pathMeasure_eval_zero` this
 pins the initial coordinate for every horizon.
 
+**H3 first pair for the infinite path measure.** `ChapterMehlerTrajMeasure.mehlerPathMeasure_first_pair`
+identifies the first two coordinates of the Ionescu–Tulcea path measure with the same
+Dirac-start times first-kernel law proved for finite slices.  It uses the `n = 0` step theorem,
+the pinned initial history law, and Fubini over the Dirac–kernel product.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 **H3 first pair at arbitrary horizon.** `ChapterPathMeasureMarginal.pathMeasure_first_pair`
 identifies the first two coordinates of `pathMeasure x ρ` at any horizon `M + 1` with
 `(dirac x).prod (volume.withDensity (ofReal ∘ mehlerKernel (ρ 0) x))`.  The proof drops the last

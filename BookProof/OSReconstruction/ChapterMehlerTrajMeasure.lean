@@ -281,4 +281,60 @@ theorem mehlerPathMeasure_history_projective (ρ : ℕ → ℝ) (hρ : ∀ n, (�
   rw [← frestrictLe₂_comp_frestrictLe (π := fun _ : ℕ => ℝ) hmn]
   rw [Measure.map_map (measurable_frestrictLe₂ hmn) (by fun_prop)]
 
+/-- The first two coordinates of the Ionescu–Tulcea Mehler path measure are the same
+    Dirac-start times first-kernel law proved for the finite-slice family.  This uses the `n = 0`
+    step theorem, the pinned initial history law, and Fubini over the Dirac–kernel product. -/
+theorem mehlerPathMeasure_first_pair (ρ : ℕ → ℝ) (hρ : ∀ n, (ρ n) ^ 2 < 1) (x : ℝ) :
+    (mehlerPathMeasure ρ hρ x).map (fun ω => (ω 0, ω 1)) =
+      (Measure.dirac x).prod (volume.withDensity
+        (fun y : ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) x y))) := by
+  classical
+  let P := mehlerPathMeasure ρ hρ x
+  let g : ((Π i : Finset.Iic 0, ℝ) × ℝ) → ℝ × ℝ :=
+    fun p => (p.1 ⟨0, by simp⟩, p.2)
+  have hg_meas : Measurable g := by fun_prop
+  have hstep0 : P.map (fun ω => (frestrictLe 0 ω, ω 1)) =
+      (P.map (frestrictLe 0)).compProd (mehlerStep ρ hρ 0) := by
+    simpa using mehlerPathMeasure_step ρ hρ x 0
+  have hmapped := congrArg (fun μ : Measure ((Π i : Finset.Iic 0, ℝ) × ℝ) => μ.map g) hstep0
+  change Measure.map g (P.map (fun ω => (frestrictLe 0 ω, ω 1))) =
+    Measure.map g ((P.map (frestrictLe 0)).compProd (mehlerStep ρ hρ 0)) at hmapped
+  have hfirst : Measurable (fun ω : ℕ → ℝ => frestrictLe 0 ω) := measurable_frestrictLe 0
+  have hsecond : Measurable (fun ω : ℕ → ℝ => ω 1) := measurable_pi_apply 1
+  have hpair : Measurable (fun ω : ℕ → ℝ => (frestrictLe 0 ω, ω 1)) := hfirst.prod hsecond
+  have hlhs : (P.map (fun ω => (frestrictLe 0 ω, ω 1))).map g =
+      P.map (fun ω => (ω 0, ω 1)) := by
+    rw [Measure.map_map hg_meas hpair]
+    rfl
+  rw [hlhs] at hmapped
+  have hhist : P.map (frestrictLe 0) = Measure.dirac (fun _ : Finset.Iic 0 => x) := by
+    dsimp [P, mehlerPathMeasure]
+    rw [trajMeasure_eval_zero_history]
+    rw [Measure.map_dirac (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 => ℝ)).symm.measurable]
+    congr
+  rw [hhist] at hmapped
+  have hright :
+      (Measure.compProd (Measure.dirac (fun _ : Finset.Iic 0 => x)) (mehlerStep ρ hρ 0)).map g =
+      (Measure.dirac x).prod (volume.withDensity
+        (fun y : ℝ => ENNReal.ofReal (mehlerKernel (ρ 0) x y))) := by
+    ext s hs
+    rw [Measure.map_apply hg_meas hs]
+    rw [Measure.compProd_apply (hs.preimage hg_meas)]
+    rw [lintegral_dirac]
+    have hsec : MeasurableSet {y : ℝ | (x, y) ∈ s} := by
+      exact hs.preimage (by fun_prop : Measurable (Prod.mk x : ℝ → ℝ × ℝ))
+    have hset : (Prod.mk (fun _ : Finset.Iic 0 => x)) ⁻¹' (g ⁻¹' s) =
+        {y : ℝ | (x, y) ∈ s} := by
+      ext y
+      simp [g]
+    rw [hset]
+    rw [Measure.prod_apply hs]
+    dsimp [mehlerStep]
+    rw [lintegral_dirac]
+    rw [Kernel.withDensity_apply _ (mehlerStep_meas ρ hρ 0)]
+    rw [Kernel.const_apply]
+    rw [show Prod.mk x ⁻¹' s = {y : ℝ | (x, y) ∈ s} by rfl]
+  rw [hright] at hmapped
+  exact hmapped
+
 end BookProof.MehlerTrajMeasure
