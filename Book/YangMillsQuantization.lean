@@ -295,6 +295,10 @@ probe comes out of it.
 #check @BookProof.YangMillsSingleSlotRow.magPoly_eq_magPoly_zero_of_symm
 #check @BookProof.YangMillsSingleSlotRow.ymHermCol_eq_ymHermCol_zero_of_symm
 #check @BookProof.YangMillsSingleSlotRow.wCommBound_symm_iff_abelian
+#check @BookProof.YangMillsAbelianGate.ymHermCol_zero_graded
+#check @BookProof.YangMillsAbelianGate.ymW_factor_le
+#check @BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero
+#check @BookProof.YangMillsAbelianGate.wCommBound_of_symm
 ```
 
 ## The symmetric case is the abelian case
@@ -316,8 +320,14 @@ asymmetric constants it is false, refuted on the quartic row. For symmetric
 constants it *is* the abelian gate: the polynomial Hamiltonians coincide
 (`ymPoly_eq_zero_of_symm`), so the Hermite matrices do
 (`ymHermCol_eq_ymHermCol_zero_of_symm`), and the two gates are equivalent
-(`wCommBound_symm_iff_abelian`). What is left is one statement about one
-column, the abelian gate itself.
+(`wCommBound_symm_iff_abelian`). And that gate is true, by a sharper count
+than the quartic row allows: the abelian magnetic field is a pure curl, so each
+magnetic factor is a band operator of order one rather than two, and the entry
+bound is `C(deg + 1)` (`ymHermCol_zero_graded`) instead of `C(deg + 1)²`; at a
+degree distance of at most two the weight ratio is at most
+`1024/(deg + 1)` (`ymW_factor_le`); and a row carries boundedly many entries, so
+the row sum is bounded (`wCommBound_ymHermCol_zero`). With the column identity
+the symmetric case follows (`wCommBound_of_symm`).
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no

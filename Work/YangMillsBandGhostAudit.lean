@@ -2,6 +2,7 @@ import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
+import BookProof.Qym.ChapterYangMillsAbelianGate
 import BookProof.Qed.ChapterQedAbelianConsolidation
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -184,3 +185,10 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsSingleSlotRow.ymPoly_eq_zero_of_symm
 #audit_axioms BookProof.YangMillsSingleSlotRow.ymHermCol_eq_ymHermCol_zero_of_symm
 #audit_axioms BookProof.YangMillsSingleSlotRow.wCommBound_symm_iff_abelian
+
+-- The abelian gate and the symmetric case.
+#audit_axioms BookProof.YangMillsAbelianGate.ymW_factor_le
+#audit_axioms BookProof.YangMillsAbelianGate.isBandR2_ymPoly_zero
+#audit_axioms BookProof.YangMillsAbelianGate.ymHermCol_zero_graded
+#audit_axioms BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero
+#audit_axioms BookProof.YangMillsAbelianGate.wCommBound_of_symm

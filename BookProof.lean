@@ -1524,6 +1524,7 @@ import BookProof.Qym.ChapterYangMillsQuarticEntry
 -- (`not_wCommBound_ymHermCol`).
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
+import BookProof.Qym.ChapterYangMillsAbelianGate
 -- **The magnetic half at a single-coordinate row**: at the derivative-slot row `2e_{idxD j k a}`
 -- the entry of `(B_ia')²` is the square of the Levy-Civita entry (zero for `a' ≠ a`) times the
 -- weight `√((β_d+1)(β_d+2))`; the three spatial components of one colour sum to `1` (`0` for

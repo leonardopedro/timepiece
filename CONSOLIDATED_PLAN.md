@@ -7,6 +7,14 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29k):** "2026-11-29k — QYM: the abelian gate is **true**, hence so is the
+> symmetric gate" (end of file).  `BookProof/Qym/ChapterYangMillsAbelianGate.lean` proves both inputs
+> 29j named: the abelian magnetic factor is band of order `1` so squaring gives order `2` and
+> `‖col_kj‖ ≤ C(deg k + 1)` (`ymHermCol_zero_graded`), and at band distance `≤ 2` the weight ratio is
+> `≤ 1024/(deg k + 1)` (`ymW_factor_le`).  Hence `wCommBound_ymHermCol_zero` (`B = M·1024·C`) and, by
+> the column identity, `wCommBound_of_symm`.  **The gate question is closed:** false for asymmetric
+> `fabc` (29a), true for symmetric `fabc`.  The 29g–29j talk of an open “magnetic gap” is superseded.
+>
 > **QYM entry (2026-11-29j):** "2026-11-29j — QYM: the symmetric column *is* the abelian column; the
 > abelian gate is the open target" (end of file).  `ymPoly_eq_zero_of_symm` and
 > `ymHermCol_eq_ymHermCol_zero_of_symm` turn 29i's polynomial-level reduction into an identity of
@@ -30518,3 +30526,54 @@ The ledger grows from 34,856 to 35,058 rows, again with none dropped and `0 with
 the allowed three`. Coverage is 1143 of 1160 modules (98.5%), and the 17 remaining are exactly the
 route modules whose proofs are parked on a literal `sorry`. What is left for the gate is the
 Stone/Toolbox baseline refresh, which needs that work committed first.
+
+## 2026-11-29k — QYM: the abelian gate is **true**, hence so is the symmetric gate
+
+§2026-11-29j left one statement open and named its two missing inputs: the sharp entry bound
+`‖col_kj‖ ≤ C·(deg k + 1)` and band confinement `≤ 2`.  Both are now proved, and with them the gate.
+New module: `BookProof/Qym/ChapterYangMillsAbelianGate.lean`.
+
+**1. The band order is one, not two.**  `isBandR1_magMulOp_zero`: for `fabc = 0` each magnetic
+factor `mulOp (magPoly 0 i a)` is a band operator of radius `1` **and order `1`** — the pure curl of
+`magPoly_eq_curl_of_symm`, with no quadratic part to raise the order.  Squaring
+(`isBandR2_ymPoly_zero`) gives `IsBandR 2 2 (ymPoly 0)`: radius `2`, order `2`.  The general
+band-to-matrix seam `gradedBand_of_isBandR` then turns the order `2` coefficient bound
+`C·√(deg+1)²` into
+
+`ymHermCol_zero_graded : ‖ymHermCol e 0 k j‖ ≤ C·(deg k + 1)`,
+
+one power sharper than the quartic-row regime's `C·(deg+1)²`, together with the row cardinality bound
+`M` and the band radius `2` (`natAbs ((deg j) − (deg k)) ≤ 2`) — the confinement 29j asked for, now
+derived rather than assumed.
+
+**2. The weight ratio.**  `ymW_factor_le`: at degree distance at most `2`, writing
+`a = deg k + 1`, `b = deg j + 1`,
+
+`|w_j² − w_k²| / (w_k w_j) = |b⁴ − a⁴| / (a² b²) ≤ 1024 / a`
+
+(`factor_aux` is the real-arithmetic core: for `a ≥ 3` via `b ≥ a/3` and `|b − a| ≤ 2`, which gives
+`≤ 1024a⁴/27 ≤ 1024 a²b²`; for `a < 3` crudely, since then `b < 5` and `|b⁴ − a⁴| ≤ 625 ≤ 1024·a·b²`).
+
+**3. The gate.**  `wCommBound_ymHermCol_zero`:
+
+`∃ B, WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) B`,  explicitly `B = M · 1024 · C`,
+
+because each of the at most `M` summands of a row is at most
+`(C·a)·(1024/a) = 1024·C`.  And with 29j's column identity,
+
+`wCommBound_of_symm : fabc` symmetric in its last two colour slots `→ ∃ B, WCommBound (ymW e) (ymHermCol e fabc) B`.
+
+**4. The gate question is closed.**  This is the end of the thread that started at 29a:
+
+* `fabc` not symmetric in its last two slots — **false** (`not_wCommBound_ymHermCol`, 29a), on the
+  quartic row;
+* `fabc` symmetric — **true** (`wCommBound_of_symm`, here), because the column *is* the abelian one
+  and the abelian column's entries are one band order lower than the quartic row's.
+
+The earlier plan language about "the magnetic gap in its honest form" (29g–29j) should be read as
+superseded: there is no open magnetic gap in this thread.  What the gate needs — the `O(deg)` entry
+bound — turned out to be a *consequence* of the symmetric reduction, not an extra analytic input.
+
+**Boundary.**  Both cases are stated for the one enumeration `e` and the weight `ymW e` with
+`w_k = (deg + 1)²`; the constant `B` is not optimized, and the entry bound is uniform but not
+explicit in the sense of a computed constant.
