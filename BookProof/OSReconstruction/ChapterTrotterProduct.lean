@@ -618,4 +618,18 @@ theorem trotter_heat_norm_le (a b : A) {T : ℝ} (hT : 0 ≤ T) {N : ℕ} (hN : 
     rw [← neg_add, smul_neg, neg_smul, neg_neg]
   simpa [h1, h2] using h
 
+omit [NormOneClass A] [NormedAlgebra ℝ A] [CompleteSpace A] in
+/-- The explicit one-step defect constant is nonnegative for nonnegative time. -/
+lemma trotterStepCoefficient_nonneg (a b : A) {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ trotterStepCoefficient a b T := by
+  unfold trotterStepCoefficient
+  repeat positivity
+
+omit [NormOneClass A] [NormedAlgebra ℝ A] [CompleteSpace A] in
+/-- The explicit `C T²/N` rate constant is nonnegative. -/
+lemma trotterErrorConstant_nonneg (a b : A) {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ trotterErrorConstant a b T := by
+  unfold trotterErrorConstant
+  exact mul_nonneg (trotterStepCoefficient_nonneg a b hT) (by positivity)
+
 end BookProof.TrotterProduct
