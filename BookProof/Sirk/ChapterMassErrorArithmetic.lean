@@ -276,4 +276,19 @@ theorem uniformGapError_antitone_u0 {s e u₁ u₂ : ℝ} (hs : 0 ≤ s) (he : 0
   exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left
     (mul_nonneg hs he) hd1 hdenle) (by norm_num)
 
+/-- The dimension-independent stopping rule: if the certified mass exceeds the uniform
+    envelope, the true two-level mass is strictly positive.  This is `positive_margin`
+    composed with `mass_error_bound` and `gapError_uniform`. -/
+theorem mass_pos_of_uniform {s e mu0 mu1 mu0hat mu1hat u0 Mhat : ℝ}
+    (hs : 0 ≤ s) (he : 0 < e) (he1 : e < mu1hat) (hord : mu1hat ≤ mu0hat)
+    (h0 : |mu0 - mu0hat| ≤ e) (h1 : |mu1 - mu1hat| ≤ e)
+    (hu0 : e < u0) (hu0le : u0 ≤ mu1hat)
+    (hMhat : Mhat = massHat s mu0hat mu1hat)
+    (hmargin : uniformGapError s e u0 < Mhat) :
+    0 < mass s mu0 mu1 := by
+  have hclose := mass_error_bound hs he he1 hord h0 h1
+  have hEg := gapError_uniform hs he hu0 hu0le hord
+  rw [hMhat] at hmargin
+  exact positive_margin (le_trans hclose hEg) hmargin
+
 end BookProof.ChapterMassErrorArithmetic

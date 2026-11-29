@@ -29996,6 +29996,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29e: uniform stopping rule
+
+`ChapterMassErrorArithmetic.mass_pos_of_uniform` composes `mass_error_bound`,
+`gapError_uniform` and `positive_margin`: when the certified mass exceeds the uniform envelope
+`uniformGapError s e u0`, the true two-level mass is strictly positive.  Conditional arithmetic
+only; no claim that the ordered spectral bounds or margin are established.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29d: Gaussian benchmark bounds
 
 `ChapterGaussianSourceExpectation` lifts the finite-volume benchmark bounds to the measure level:
