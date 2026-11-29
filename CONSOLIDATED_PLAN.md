@@ -30227,6 +30227,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30a: bracket algebra and bracket-module repair
+
+`tangentBracket_self` and `tangentBracket_smul` record the vanishing self-bracket and the
+quadratic scaling of the affine bracket.  The continuity proofs for the transverse packets in the
+same module were repaired (componentwise `simp` before `fun_prop`), since the merged version did
+not compile from source.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29aj: certified separation identity
 
 `certified_gap_eq` shows the difference of the two comparison thresholds is exactly `c₁·refGap`,

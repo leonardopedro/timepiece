@@ -169,6 +169,17 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 def tangentBracket (t₁ t₂ : E) (L₁ L₂ : E →L[ℝ] E) (A : E) : E :=
   L₂ (t₁ + L₁ A) - L₁ (t₂ + L₂ A)
 
+/-- The bracket of a field with itself vanishes. -/
+theorem tangentBracket_self (t : E) (L : E →L[ℝ] E) (A : E) :
+    tangentBracket t t L L A = 0 := by
+  simp [tangentBracket]
+
+/-- The bracket is quadratic under a common scalar rescaling of both fields. -/
+theorem tangentBracket_smul (c : ℝ) (t₁ t₂ : E) (L₁ L₂ : E →L[ℝ] E) (A : E) :
+    tangentBracket (c • t₁) (c • t₂) (c • L₁) (c • L₂) A =
+      c ^ 2 • tangentBracket t₁ t₂ L₁ L₂ A := by
+  simp [tangentBracket, map_add, map_smul, smul_add, smul_sub, pow_two, smul_smul]
+
 /-- Difference between projecting the bracket and bracketing the projected fields,
 evaluated at a retained input. -/
 noncomputable def packetBracketDefect (K : Submodule ℝ E) [K.HasOrthogonalProjection]
@@ -352,9 +363,7 @@ private theorem transU_memLp : MemLp (fun x => WithLp.toLp 2 (transU x)) 2 volum
   · apply (PiLp.continuous_toLp 2 _).comp
     apply continuous_pi
     intro i
-    fin_cases i <;> change Continuous _ <;> unfold transU gaugeProfile <;>
-      simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        smul_eq_mul] <;> fun_prop
+    fin_cases i <;> simp [transU, gaugeProfile] <;> fun_prop
   · rw [transU_normSq_eq]
     positivity
 
@@ -363,9 +372,7 @@ private theorem transV_memLp : MemLp (fun x => WithLp.toLp 2 (transV x)) 2 volum
   · apply (PiLp.continuous_toLp 2 _).comp
     apply continuous_pi
     intro i
-    fin_cases i <;> change Continuous _ <;> unfold transV gaugeProfile <;>
-      simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        smul_eq_mul] <;> fun_prop
+    fin_cases i <;> simp [transV, gaugeProfile] <;> fun_prop
   · rw [transV_normSq_eq]
     positivity
 

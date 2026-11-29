@@ -28,7 +28,9 @@ translation $g\nabla(w^2)T^3$. For an orthogonal spatial projector $P$, $Q=I-P$,
 difference between projecting the bracket and bracketing the projected fields on a
 retained input $A$ is $PL_2QF_1(A)-PL_1QF_2(A)$. Its norm is at most
 $\|L_2\|\|QF_1(A)\|+\|L_1\|\|QF_2(A)\|$. For a fixed input the defect tends to zero
-along nested subspaces with dense union. [Spatial bracket proofs](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
+along nested subspaces with dense union. `tangentBracket_self` records that a field brackets to
+zero with itself, and `tangentBracket_smul` that a common rescaling makes the bracket quadratic.
+[Spatial bracket proofs](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
 
 1. **The signed output on the three packets is now computed.** Write $d=\nabla w$,
    $J=\|d\|^2$, $a=\int w|d|^2/J$ and $b=\int w^2|d|^2/J$. Both transverse
