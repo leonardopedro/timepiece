@@ -956,7 +956,9 @@ kernel, using `mehlerProductKernel_detailedBalance` and Fubini over the two prod
 order half to the finite-mode product kernel.  `mehlerOp_nonneg_of_nonneg` and
 `mehlerOp_weighted_inner_nonneg` give the Markov/order half of
 the same operator convention, and `mehlerProductKernel_pos` lifts kernel positivity to the finite
-mode product.  `mehlerOp_inner_symm` lifts the pointwise balance to the `L²(γ)` pairing
+mode product.  At stationarity `mehlerProductKernel_zero_indep_start` makes the product kernel
+independent of the start and `mehlerProductKernel_zero_eq` writes it as the product Gaussian
+density.  `mehlerOp_inner_symm` lifts the pointwise balance to the `L²(γ)` pairing
 `∫ γ·(Tf)·g = ∫ γ·f·(Tg)`, by Fubini plus detailed balance, **conditionally** on integrability of
 the joint product integrand; an unconditional statement for all `L²(γ)` classes needs the
 boundedness of `T` on that space.  The physical field normalization remains open.

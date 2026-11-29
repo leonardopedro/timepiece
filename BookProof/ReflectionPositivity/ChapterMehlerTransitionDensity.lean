@@ -335,6 +335,21 @@ theorem mehlerProductKernel_pos {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ
   dsimp [mehlerProductKernel]
   exact Finset.prod_pos (fun i hi => mehlerKernel_pos (hρ i) (x i) (y i))
 
+/-- At the stationary parameter `ρ = 0` the product kernel does not depend on the starting
+    configuration. -/
+theorem mehlerProductKernel_zero_indep_start {d : ℕ} (x x' y : Fin d → ℝ) :
+    mehlerProductKernel (fun _ : Fin d => 0) x y =
+      mehlerProductKernel (fun _ : Fin d => 0) x' y := by
+  simp [mehlerProductKernel, mehlerKernel_zero]
+
+/-- The stationary product kernel is the product Gaussian density in the final configuration,
+    with no dependence on the start. -/
+theorem mehlerProductKernel_zero_eq {d : ℕ} (x y : Fin d → ℝ) :
+    mehlerProductKernel (fun _ : Fin d => 0) x y =
+      (Real.sqrt Real.pi) ^ (-d : ℤ) * Real.exp (-(∑ i : Fin d, y i ^ 2)) := by
+  simp [mehlerProductKernel, mehlerKernel_zero, Finset.prod_mul_distrib, Finset.prod_const,
+    ← Real.exp_sum, ← Finset.sum_neg_distrib]
+
 /-- Symmetry of the finite-mode product Mehler operator in the product-Gaussian pairing,
     conditional on the same Fubini integrability hypothesis as `mehlerOp_inner_symm`.  The
     weighted density is `exp(−Σ x_i²)`, the product kernel is `mehlerProductKernel`, and the
