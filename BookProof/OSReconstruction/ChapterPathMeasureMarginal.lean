@@ -231,6 +231,19 @@ lemma measurable_dropLastIter {N : ℕ} (d : ℕ) : Measurable (dropLastIter (N 
       change Measurable (fun z => dropLastIter (N := N) d (dropLast (N := N + d) z))
       exact ih.comp (measurable_dropLast (N := N + d))
 
+/-- Iterated last-slice dropping preserves every retained coordinate. -/
+lemma dropLastIter_apply {N d : ℕ} (z : Fin (N + d + 1) → ℝ) (j : Fin (N + 1)) :
+    dropLastIter (N := N) d z j =
+      z (Fin.castLE (by omega : N + 1 ≤ N + d + 1) j) := by
+  induction d with
+  | zero =>
+      simp [dropLastIter]
+  | succ d ih =>
+      change dropLastIter (N := N) d (dropLast (N := N + d) z) j =
+        z (Fin.castLE (by omega : N + 1 ≤ N + (d + 1) + 1) j)
+      rw [ih]
+      simp [dropLast]
+
 /-- General projectivity: marginalizing away the last `d` time slices removes the last `d`
     Mehler kernels.  This is the `N`-step version of `pathMeasure_marginal` and
     `pathMeasure_marginal_two`, obtained by induction with `Measure.map_map`. -/

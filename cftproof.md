@@ -1036,7 +1036,8 @@ dropping the final time slice of `pathMeasure x ρ` by the coordinate projection
 `pathMeasure x (fun j => ρ j.castSucc)`, the measure with the final Mehler kernel removed.
 This is the consistency relation the Ionescu–Tulcea extension needs to pass from the finite
 family to a measure on infinite paths; it does not construct that limit measure or prove
-convergence to continuous time.
+convergence to continuous time.  `dropLastIter_apply` records that iterated dropping preserves
+every retained coordinate, the pointwise counterpart of `pathMeasure_marginal_iter`.
 
 **Status (2026-11-25): H1 landed (one-slice density).**
 `BookProof/ReflectionPositivity/ChapterMehlerTransitionDensity.lean` defines
