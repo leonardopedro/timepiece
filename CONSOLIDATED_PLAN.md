@@ -29996,6 +29996,15 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29c: U3 envelope arithmetic
+
+`ChapterMassErrorArithmetic` adds the elementary arithmetic of the dimension-independent
+energy-error envelope `Ebar_gap = 2·s·e/(u0(u0−e))`: nonnegativity and strict positivity under
+positive scale/error/margin, monotonicity in the error bound `e`, and antitonicity in the uniform
+denominator margin `u0`.  These are conditional arithmetic lemmas, not claims that the ordered
+spectral bounds or the margin itself are established.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-11-29b: finite-volume magnetization monotonicity
 
 `ChapterExternalSourceLimitOrder` adds three benchmark facts about `finiteMagnet V J v`: it is

@@ -227,4 +227,53 @@ theorem gapError_uniform {s mu0hat mu1hat e u0 : ℝ}
 
 end
 
+/-! ## Positivity and monotonicity of the dimension-independent envelope -/
+
+/-- The U3 envelope is nonnegative when the scale and error are nonnegative and the margin
+    is positive. -/
+theorem uniformGapError_nonneg {s e u0 : ℝ} (hs : 0 ≤ s) (he : 0 ≤ e)
+    (hu0 : e < u0) :
+    0 ≤ uniformGapError s e u0 := by
+  have hu0pos : 0 < u0 := lt_of_le_of_lt he hu0
+  have hden : 0 < u0 * (u0 - e) := mul_pos hu0pos (by linarith)
+  dsimp [uniformGapError]
+  positivity
+
+/-- The envelope is strictly positive when the scale, error and margin are all positive. -/
+theorem uniformGapError_pos {s e u0 : ℝ} (hs : 0 < s) (he : 0 < e)
+    (hu0 : e < u0) :
+    0 < uniformGapError s e u0 := by
+  have hu0pos : 0 < u0 := lt_trans he hu0
+  have hden : 0 < u0 * (u0 - e) := mul_pos hu0pos (by linarith)
+  dsimp [uniformGapError]
+  positivity
+
+/-- Tightening the error bound does not increase the envelope. -/
+theorem uniformGapError_mono_e {s e₁ e₂ u0 : ℝ} (hs : 0 ≤ s)
+    (he₁ : 0 ≤ e₁) (hle : e₁ ≤ e₂) (he2u : e₂ < u0) :
+    uniformGapError s e₁ u0 ≤ uniformGapError s e₂ u0 := by
+  have hu0pos : 0 < u0 := lt_of_le_of_lt he₁ (lt_of_le_of_lt hle he2u)
+  have hd1 : 0 < u0 * (u0 - e₁) := mul_pos hu0pos (by linarith)
+  have hd2 : 0 < u0 * (u0 - e₂) := mul_pos hu0pos (by linarith)
+  have hdenle : u0 * (u0 - e₂) ≤ u0 * (u0 - e₁) := by nlinarith
+  dsimp [uniformGapError]
+  have hnum : 0 ≤ s * e₁ := mul_nonneg hs he₁
+  have hfrac := div_le_div_of_nonneg_left hnum hd2 hdenle
+  have hnumle : s * e₁ ≤ s * e₂ := mul_le_mul_of_nonneg_left hle hs
+  have hfrac2 := div_le_div_of_nonneg_right hnumle hd2.le
+  nlinarith
+
+/-- Raising the uniform denominator margin does not increase the envelope. -/
+theorem uniformGapError_antitone_u0 {s e u₁ u₂ : ℝ} (hs : 0 ≤ s) (he : 0 ≤ e)
+    (hu₁ : e < u₁) (hu12 : u₁ ≤ u₂) :
+    uniformGapError s e u₂ ≤ uniformGapError s e u₁ := by
+  have hu1pos : 0 < u₁ := lt_of_le_of_lt he hu₁
+  have hu2pos : 0 < u₂ := lt_of_lt_of_le hu1pos hu12
+  have hd1 : 0 < u₁ * (u₁ - e) := mul_pos hu1pos (by linarith)
+  have hd2 : 0 < u₂ * (u₂ - e) := mul_pos hu2pos (by linarith)
+  have hdenle : u₁ * (u₁ - e) ≤ u₂ * (u₂ - e) := by nlinarith
+  dsimp [uniformGapError]
+  exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left
+    (mul_nonneg hs he) hd1 hdenle) (by norm_num)
+
 end BookProof.ChapterMassErrorArithmetic

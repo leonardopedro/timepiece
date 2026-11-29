@@ -753,6 +753,9 @@ Then both level errors are bounded by
 `Ebar_gap=2 s(g) Ebar_R/[u0(u0-Ebar_R)]`. A uniform resolvent error without this
 inverse-map margin can still give an unbounded energy uncertainty. The direct interval
 formula can give a sharper individual certificate than this common envelope.
+`ChapterMassErrorArithmetic` now records the envelope's elementary arithmetic:
+`uniformGapError_nonneg`/`_pos`, monotonicity in the error `e` (`uniformGapError_mono_e`)
+and antitonicity in the margin `u0` (`uniformGapError_antitone_u0`).
 
 These formulas are targets for short Lean arithmetic lemmas after the ordered spectral
 bounds, not claims that existing finite certificates already establish those bounds.
