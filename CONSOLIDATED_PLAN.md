@@ -29996,6 +29996,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29m: ladder-polynomial adjoint involution
+
+`word_flip_flip`, `flipPoly_flip` and `gaussDot_ladderPolyApply_flip_flip` prove that reversing and
+flipping twice is the identity, so the ladder-polynomial adjoint is involutive.  Axioms:
+`[propext, Quot.sound]`.
+
 ## State of the project — 2026-11-29l: Lie-versus-Strang defect
 
 `endpoint_minus_strang` and `endpoint_minus_strang_norm_le` record that, because the symmetric

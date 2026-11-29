@@ -1838,4 +1838,25 @@ lemma gaussDot_ladderPolyApply_flip (M : ℕ) (p : List (ℚ × List Bool))
       rw [gaussDot_add_right, gaussDot_smul_right]
       simp [flipPoly]
 
+/-! ## Involution of the adjoint map
+
+Reversing and flipping a word twice is the identity, hence `flipPoly` is an involution and the
+`gaussDot` adjoint of a ladder polynomial is involutive. -/
+
+/-- Reversing and flipping a `List Bool` twice is the identity. -/
+lemma word_flip_flip (w : List Bool) :
+    (w.reverse.map Bool.not).reverse.map Bool.not = w := by
+  simp [Function.comp_def]
+
+/-- `flipPoly` is an involution on ladder polynomials. -/
+lemma flipPoly_flip (p : List (ℚ × List Bool)) : flipPoly (flipPoly p) = p := by
+  simp [flipPoly, Function.comp_def]
+
+/-- Taking the `gaussDot` adjoint twice returns the original polynomial. -/
+lemma gaussDot_ladderPolyApply_flip_flip (M : ℕ) (p : List (ℚ × List Bool))
+    (u v : Fin (M + 1) → ℚ) :
+    gaussDot (ladderPolyApply M (flipPoly (flipPoly p)) u) v =
+      gaussDot (ladderPolyApply M p u) v := by
+  rw [flipPoly_flip]
+
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

@@ -300,7 +300,8 @@ level of the `gaussDot` pairing, `gaussDot_ladderWordApply_flip` lifts the one-s
 relation: the adjoint of a ladder word is the reversed word with creation and annihilation
 swapped.  Bilinearity of `gaussDot` over `ℚ` lifts this to finite linear combinations:
 `flipPoly` reverses and flips every word while keeping its coefficient, and
-`gaussDot_ladderPolyApply_flip` gives the polynomial adjoint.
+`gaussDot_ladderPolyApply_flip` gives the polynomial adjoint, and `flipPoly_flip` shows that
+adjoint is involutive.
 Operators outside the finite ladder-polynomial algebra still need their own support check or the
 Mehler ceiling weight.
 
