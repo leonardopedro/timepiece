@@ -194,17 +194,201 @@ half of a column entry by the three spatial components at each colour, and
 `ymHermCol_magHalf_diagonal` exhibits the diagonal term of a component as its
 summand inside that half.
 
-The momentum half of the column entry provably does not interfere at that
-row: $`\operatorname{mom}` squared moves a single coordinate by at most two
-steps, so it cannot raise the two distinct coordinates of a quartic row, and
-`ymHermCol_momentum_half_eq_zero` vanishes there
-(`ymHermCol_entry_eq_half_magnetic` then states the entry as half the magnetic
-half). What is still open is the rest of the magnetic half: the components
-whose quartic pair is not the row's pair contribute coefficients that are not
-evaluated here, and an upper band estimate cannot establish the resulting lower
-bound.
+A column entry is one half of a momentum sum plus one half of a magnetic sum
+(`ymHermCol_entry_decomposition`). At such a row the momentum sum vanishes, and
+the reason deserves separating from the magnetic computation because it uses no
+magnetic information at all. The electric part is $`\frac12\sum_m \pi_m^2`$ over the $`24`$ directions
+$`\mathrm{ymMomIdx}\,m = A(i,a)`$ — exactly the slots the field strength
+occupies, one per space and colour. On a core state a momentum polynomial at
+one slot is a two-term ladder operator: `momPoly_hpsi` writes
+$`\pi_i\,\psi_\alpha`$ as $`\sqrt{\alpha_i+1}\,\psi_{\alpha+e_i}`$ minus
+$`\sqrt{\alpha_i}\,\psi_{\alpha-e_i}`$, up to the fixed factor $`i/2`$. Its
+square therefore stays inside that single slot: it moves the exponent at $`i`$
+by $`-2`, $`0`$ or $`+2`$ and leaves every other coordinate untouched.
+`momPoly_sq_entry_eq_zero_of_two_support` states the consequence with no
+ladder algebra left in it. If a row $`m`$ raises two distinct coordinates
+$`j \ne k`$, and $`i`$ is any single direction, then the entry of
+$`\pi_i^2\psi_\alpha`$ against $`\psi_{\alpha+m}`$ is zero: the row must
+raise whichever of $`j, k`$ is not $`i`$, and $`\pi_i^2`$ cannot, so
+orthogonality of the product Hermite basis (`inner_hermiteMvLp`) finishes it.
+At the quartic row the two raised coordinates are $`A(p,b_0)`$ and
+$`A(q,c_0)`$ — distinct for $`p \ne q`$ (`idxA_ne_of_ne`) and each raised by
+exactly two (`twoTwoAt_eq_singles`) — so all $`24`$ terms vanish, and so does
+the sum (`ymHermCol_momentum_half_eq_zero`). What is left is one half of the
+magnetic half (`ymHermCol_entry_eq_half_magnetic`). Notice the scope of the
+argument: it is a statement about rows that raise two distinct coordinates, and
+it says nothing about the momentum half at a row that raises one coordinate —
+which is the shape a square of a single field component produces.
+
+The magnetic half is then cut down the same way, once. A component whose
+quartic pair is not the row's pair has a monomial with an exponent on a slot it
+never uses, so its coefficient at that row is zero
+(`magPoly_sq_entry_eq_zero_of_slot_free`, summed over the off-pair components
+in `ymHermCol_magHalf_offPair_eq_zero`); the bookkeeping is `slotDeg`, the
+total exponent a monomial carries on one spatial slot, with a single $`X`$
+putting $`1`$ on its own slot and the quartic row putting $`2`$ on each of its
+two. Only the matching component survives, and there it is the coefficient
+times the Hermite weight. Hence the whole column entry is a closed form
+(`ymHermCol_entry_quartic`): one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times the weight of the row.
+
+*The remaining magnetic gap.* After these two deletions one object is left,
+the magnetic half, and it is worth stating exactly how much of it this buys.
+Every column entry of `ymHermCol` evaluated anywhere in the corpus has the
+quartic row shape $`e^{-1}(e k + 2e_{A(p,b_0)} + 2e_{A(q,c_0)})`$ with
+$`p \ne q`$; at that shape the magnetic half is a closed form, while the
+rest of the square — the degree-two and degree-three monomials of the sum of a
+linear and a quadratic part, and the degree-four monomials other than the row's
+— is known only as far as its vanishing at that row. Two specific things are therefore still
+open, and neither is a bookkeeping detail:
+
+* *Rows of other shapes.* Rows that raise three coordinates, or raise two by
+  different amounts, have no closed form of their magnetic half anywhere in the
+  corpus, and the quartic coefficient carries no information about them. The
+  gate is a statement about _every_ column, so this is where a single-entry
+  computation still stops short of a description of the operator.
+* *Symmetric structure constants.* The surviving coefficient is
+  $`(f_{ab_0c_0} - f_{ac_0b_0})^2`$, which is $`0`$ when the constants are
+  symmetric in their last two colour slots — the abelian case included. There
+  the quartic entry is zero, the probe column of the refutation below has
+  nothing to say, and the gate is not decided by this mechanism at all.
+
+One family of one-coordinate rows *is* closed, and it is worth separating from
+the rows above because it needs no structure constants at all. The linear part
+of $`B_{ia}`$ uses only the derivative slots $`\partial_jA_{k,a}`$ and the
+quadratic part only the field slots $`A_{j,b}`$, and the two index ranges are
+disjoint (`idxA_ne_idxD`). So a monomial of $`B_{ia}`$ is either a single
+derivative slot or a field-slot pair (`mem_support_magPoly_elim`), it never
+raises a derivative slot twice (`exp_le_one_of_mem_support_magPoly`), and a
+monomial of the square that raises one derivative slot twice is exactly the row
+`coeff_magPoly_sq_single_two_col` computes. At the row
+$`e k + 2e_d`$, $`d = \mathrm{idxD}\,j\,k_0\,a`$, the entry of
+$`(B_{ia'})^2`$ is again one monomial times one weight
+(`magPoly_sq_entry_single_col`), the coefficient being $`\varepsilon_{ijk}^2`$
+for $`a' = a`$ and $`0`$ otherwise; summing the three spatial components of the
+colour $`a`$ gives `sum_magPoly_sq_entry_single`, namely $`1`$ (and $`0`$ when
+$`j = k_0`$) times $`\sqrt{(\beta_d+1)(\beta_d+2)}`$, while every other colour
+contributes nothing (`magPoly_sq_entry_single_ne_col`). Reindexing the `24`
+magnetic components as three colours times eight spatial directions
+(`sum_fin24_decode`) turns the per-colour sum into the whole magnetic half of
+the column entry (`ymHermCol_magHalf_single_slot`), with no complement and no
+cancellation. The coefficient is a
+pure number, so this row is a lower bound that needs no nonsymmetry of
+$`f_{abc}`$ — but it is also the wrong tool for the gate: the row raises a
+single coordinate, so the growth $`\sqrt{(\beta_d+1)(\beta_d+2)}`$ of the
+entry is matched by the ratio of the row and column weights, and no unbounded
+probe comes out of it.
 
 ```
+#check @BookProof.YangMillsSingleSlotRow.mem_support_magPoly_elim
+#check @BookProof.YangMillsSingleSlotRow.exp_le_one_of_mem_support_magPoly
+#check @BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_single_two_col
+#check @BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_col
+#check @BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_ne_col
+#check @BookProof.YangMillsSingleSlotRow.sum_magPoly_sq_entry_single
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_magHalf_single_slot
+#check @BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_eq_zero_of_degree_ge_five
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_momentum_half_eq_zero_single
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_entry_single_slot
+#check @BookProof.YangMillsSingleSlotRow.magQuad_swap
+#check @BookProof.YangMillsSingleSlotRow.magPoly_eq_curl_of_symm
+#check @BookProof.YangMillsSingleSlotRow.magPoly_eq_magPoly_zero_of_symm
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_eq_ymHermCol_zero_of_symm
+#check @BookProof.YangMillsSingleSlotRow.wCommBound_symm_iff_abelian
+#check @BookProof.YangMillsAbelianGate.ymHermCol_zero_graded
+#check @BookProof.YangMillsAbelianGate.ymW_factor_le
+#check @BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero
+#check @BookProof.YangMillsAbelianGate.wCommBound_of_symm
+#check @BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero_of_band
+#check @BookProof.YangMillsAbelianGate.ymHermCol_zero_row_gate
+```
+
+## The symmetric case is the abelian case
+
+The quadratic part of $`B_{ia}`$ is $`\sum_{jk}\varepsilon_{ijk}
+Q_{jk}`$ with $`Q_{jk} = \sum_{bc} f_{abc} A_{jb}A_{kc}`$. If $`f`$ is
+symmetric in its last two colour slots then $`Q_{jk} = Q_{kj}`$, and a
+symmetric matrix contracted with $`\varepsilon`$ gives zero. So for symmetric
+structure constants *the quadratic part of every magnetic component
+vanishes*, and the magnetic field is the pure curl
+$`\sum_{jk}\varepsilon_{ijk}\partial_j A_{k,a}`$ — literally the abelian field
+with $`f_{abc} = 0`$. Every coefficient of the magnetic half that depends on
+$`f_{abc}`$ is therefore zero, at every degree: the degree-three row, whose
+mixed term is $`2\varepsilon_{ijk}\varepsilon_{ipq}(f_{abc} - f_{acb})`$, is not
+a surviving probe after all, and neither is any other.
+
+Consequently the gate splits in two, and neither half is a magnetic gap. For
+asymmetric constants it is false, refuted on the quartic row. For symmetric
+constants it *is* the abelian gate: the polynomial Hamiltonians coincide
+(`ymPoly_eq_zero_of_symm`), so the Hermite matrices do
+(`ymHermCol_eq_ymHermCol_zero_of_symm`), and the two gates are equivalent
+(`wCommBound_symm_iff_abelian`). And that gate is true, by a sharper count
+than the quartic row allows: the abelian magnetic field is a pure curl, so each
+magnetic factor is a band operator of order one rather than two, and the entry
+bound is `C(deg + 1)` (`ymHermCol_zero_graded`) instead of `C(deg + 1)²`; at a
+degree distance of at most two the weight ratio is at most
+`1024/(deg + 1)` (`ymW_factor_le`); and a row carries boundedly many entries, so
+the row sum is bounded (`wCommBound_ymHermCol_zero`). With the column identity
+the symmetric case follows (`wCommBound_of_symm`). The constant is not a black
+box: `wCommBound_ymHermCol_zero_of_band` gives it as `M·1024·C` in the band data,
+and with the sharpened entry bound the *row* gate of the abelian column improves
+from `49·M·C` to `M·C` (`ymHermCol_zero_row_gate`) — the column gate keeps the
+`49`, which is the reversed weight ratio.
+
+The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
+degree at most `4`, so a row more than four degrees above the column carries no
+coefficient at all. The magnetic half cannot see a degree-six row, and the
+lowest degree at which a coefficient depends on $`f_{abc}`$ in a way that
+survives symmetric structure constants is three, from the mixed
+linear-times-quadratic term.
+
+The weighted commutator the gate asks about — where this entry enters with the
+difference of the row and column weights — is settled below for structure
+constants that are _not_ symmetric in their last two colour slots: for those it
+fails, and the failure is driven by the very entry just computed. For symmetric
+constants the gate is a different problem than it looks, because of the next
+theorem: the quadratic part of the magnetic field disappears.
+
+On a component's *own* quartic row the same computation reads as a diagonal
+entry. Take $`(p,q)` to be the component's own pair, the one `magPair` names;
+then `ymHermCol_entry_at_magPair_row` states the entry at that row
+as half the magnetic half, and `ymHermCol_entry_quartic` turns it into the
+closed form: exactly one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times
+$`\sqrt{(\beta_{j_i}+1)(\beta_{j_i}+2)}\sqrt{(\beta_{k_i}+1)(\beta_{k_i}+2)}`$,
+with no remainder and no estimate. Inside the half,
+`ymHermCol_magHalf_diagonal` is the same statement with the complement
+written out — the component's exact term, then the other colours
+(`Finset.univ.erase a`) and the other spatial components
+(`Finset.univ.erase i`) — and `ymHermCol_three_diagonal` sums the three
+components' diagonal terms at the column $`e k`.
+
+Since the entry is exact, the gate itself can be decided. Take the probe
+column $`k_m = e^{-1}(m\,e_{A(0,b_0)} + m\,e_{A(1,c_0)})`$, whose quartic row
+$`e^{-1}(e(k_m) + 2e_{A(0,b_0)} + 2e_{A(1,c_0)})`$ is four degrees higher.
+`ymHermCol_entry_probe` evaluates the entry there: exactly one half of
+$`\sum_a (f_{ab_0c_0} - f_{ac_0b_0})^2`$ times $`(m+1)(m+2)`$, so
+`probe_entry_norm_ge` bounds its norm below by $`c(m+1)^2/2`$ with
+$`c = (f_{ab_0c_0} - f_{ac_0b_0})^2`$. The weight factor at that pair of
+indices (`probe_weight_factor`) is a ratio of fourth powers of $`2m+1`$ and
+$`2m+5`$, which decays only like $`1/m`$ (`probe_weight_factor_ge`), so the
+weighted entry grows like $`m`$: `exists_probe_entry_gt` finds, for every
+$`B`$, a single entry that exceeds it, and `not_wCommBound_ymHermCol` concludes
+$`\neg\,\mathrm{WCommBound}\,(\mathrm{ymW}\,e)\,(\mathrm{ymHermCol}\,e\,f)\,B`$
+whenever some $`f_{abc} \ne f_{acb}`$. The row and column gates are not
+affected (`ymHermCol_row_col_gates`): it is the doubly weighted commutator that
+a quadratic degree weight cannot support, and every theorem that consumes it is
+vacuous on asymmetric structure constants. For structure constants symmetric in
+the last two slots this argument gives no obstruction, and the gate stays open
+there.
+
+```
+#check @BookProof.YangMillsQuarticGate.ymHermCol_entry_probe
+#check @BookProof.YangMillsQuarticGate.probe_entry_norm_ge
+#check @BookProof.YangMillsQuarticGate.probe_weight_factor
+#check @BookProof.YangMillsQuarticGate.probe_weight_factor_ge
+#check @BookProof.YangMillsQuarticGate.exists_probe_entry_gt
+#check @BookProof.YangMillsQuarticGate.not_wCommBound_ymHermCol
 #check @BookProof.HermiteQuartic.quartic_hermite_entry
 #check @BookProof.FockWeightedGateSharpness.not_wCommBound_quartic
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_one
@@ -212,6 +396,8 @@ bound.
 #check @BookProof.YangMillsQuartic.coeff_magPoly_sq_two
 #check @BookProof.YangMillsQuartic.exists_quartic_coeff
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_eq_half_magnetic
+#check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_zero_of_slot_free
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_quartic
 #check @BookProof.HermiteMvMatrixElement.inner_mulOp_hermiteMv_eq_sum
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight_add_rest
 #check @BookProof.YangMillsQuarticEntry.magPoly_sq_entry_eq_coeff_mul_weight
@@ -219,6 +405,8 @@ bound.
 #check @BookProof.YangMillsQuarticEntry.ymEnum_quartic_row
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_quartic_summand
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_magnetic_half_three_components
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_entry_at_magPair_row
+#check @BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_entry_quartic
 #check @BookProof.YangMillsQuarticEntry.ymHermCol_magHalf_diagonal
 #check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
 #check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa

@@ -7,6 +7,92 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29l):** "2026-11-29l — QYM: the gate constant made explicit, the row gate
+> sharpened, and the abelian chapter points here" (end of file).  `wCommBound_ymHermCol_zero_of_band`
+> states the gate with the bound `M·1024·C` as a term instead of an existence claim, and
+> `..._nonneg` adds `0 ≤ B`; the entry records why `M` and `C` are *not* reduced to numerals
+> (`IsBandR.smul/.add/.sum/.comp` combine existential constants, so numerals need not be produced for
+> the gate).  `ymHermCol_zero_row_gate` sharpens the row gate from `49·M·C` to `M·C`, while the column
+> gate keeps the `49` from `ymW_le_of_band` — the band-order argument helps the rows only.  And
+> `ChapterYangMillsAbelianNoGap`'s header now names the gate module in a docstring (no import: it is
+> upstream, so an import would cycle).
+>
+> **QYM entry (2026-11-29k):** "2026-11-29k — QYM: the abelian gate is **true**, hence so is the
+> symmetric gate" (end of file).  `BookProof/Qym/ChapterYangMillsAbelianGate.lean` proves both inputs
+> 29j named: the abelian magnetic factor is band of order `1` so squaring gives order `2` and
+> `‖col_kj‖ ≤ C(deg k + 1)` (`ymHermCol_zero_graded`), and at band distance `≤ 2` the weight ratio is
+> `≤ 1024/(deg k + 1)` (`ymW_factor_le`).  Hence `wCommBound_ymHermCol_zero` (`B = M·1024·C`) and, by
+> the column identity, `wCommBound_of_symm`.  **The gate question is closed:** false for asymmetric
+> `fabc` (29a), true for symmetric `fabc`.  The 29g–29j talk of an open “magnetic gap” is superseded.
+>
+> **QYM entry (2026-11-29j):** "2026-11-29j — QYM: the symmetric column *is* the abelian column; the
+> abelian gate is the open target" (end of file).  `ymPoly_eq_zero_of_symm` and
+> `ymHermCol_eq_ymHermCol_zero_of_symm` turn 29i's polynomial-level reduction into an identity of
+> columns, so `wCommBound_symm_iff_abelian` makes the symmetric gate *equivalent* to the abelian one
+> `WCommBound (ymW e) (ymHermCol e 0) B`.  That statement is now the only open item in the thread, and
+> the entry states what it needs: the sharp entry bound `‖col_kj‖ ≤ C (deg k + 1)`, one power
+> sharper than the corpus's `C (deg+1)²`, plus band confinement `≤ 2` — the weight arithmetic then
+> gives `B = M·C·O(1)`.
+>
+> **QYM entry (2026-11-29i):** "2026-11-29i — QYM: the whole entry at a single-coordinate row, and
+> the symmetric case is abelian" (end of file).  With the momentum half shown to vanish at those
+> rows (every momentum direction is a field slot, the row raises a derivative slot),
+> `ymHermCol_entry_single_slot` gives the whole column entry: half the magnetic number.  Then the
+> structural turn: symmetric `fabc` makes the quadratic part of `B_ia` cancel identically
+> (`magQuad_swap`, `magPoly_eq_curl_of_symm`), so the field is the abelian curl
+> (`magPoly_eq_magPoly_zero_of_symm`).  Hence the degree-three coefficient is zero, correcting 29h,
+> and the gate splits: asymmetric → false; symmetric → *the abelian gate*, which the corpus has not
+> stated.  No `fabc`-dependent work remains.
+>
+> **QYM entry (2026-11-29h):** "2026-11-29h — QYM: the magnetic half over all 24 components, the
+> Schur attempt, and no degree-six row" (end of file).  `ymHermCol_magHalf_single_slot` lifts 29g's
+> per-colour closed form to the whole `Fin 24` magnetic half (`sum_fin24_decode`, every other colour
+> vanishing), so the one-coordinate rows are now complete.  The Schur row-sum attempt ends where it
+> started: `WCommBound` *is* the weighted row sum, so that route is the gate, not a step towards it;
+> for symmetric constants the quartic summands vanish and only degree-`≤ 3` rows remain.  And 29g's
+> degree-`≥ 6` route is withdrawn as vacuous (`coeff_magPoly_sq_eq_zero_of_degree_ge_five`: the
+> square has degree `≤ 4`), leaving degree three as the lowest degree at which a symmetric structure
+> constant survives.
+>
+> **QYM entry (2026-11-29g):** "2026-11-29g — QYM: the magnetic half at a single-coordinate row,
+> and what the symmetric case needs" (end of file).  `BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`
+> closes the one-coordinate rows: at `β + 2e_{idxD j k a}` the entry of `(B_{ia'})²` is the square of
+> the Levy-Civita entry (zero for `a' ≠ a`) times `√((β_d+1)(β_d+2))`, with no complement, and the
+> three spatial components of one colour sum to `1` (`0` for `j = k`) times that weight.  The same
+> entry records the **decision** that the symmetric-`fabc` gate will not be attacked by single-entry
+> bounds any further: the two acceptable routes are a Schur row-sum certificate at
+> `w_k = (deg k + 1)²` or a degree-`≥ 6` row with a coefficient nonzero for symmetric constants.
+>
+> **QYM entry (2026-11-29a):** "2026-11-29a — QYM: the quartic column entry makes the weighted
+> commutator gate **false** for `ymHermCol`" (end of file).  This *settles* the gate the whole
+> quartic thread was building towards, and the answer is negative: at the probe column
+> `m·e_{A(0,b₀)} + m·e_{A(1,c₀)}` the entry is exactly `½ (Σ_a (f_ab₀c₀ − f_ac₀b₀)²)(m+1)(m+2)`
+> (`ymHermCol_entry_probe`), so its norm is `≥ ½c(m+1)²`, while the gate's weight factor at the
+> four-degree-higher row decays only like `1/(2m)` (`probe_weight_factor_ge`); the product grows
+> like `m`, hence `not_wCommBound_ymHermCol`: `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for every
+> `B`, whenever the structure constants are **not symmetric** in their last two colour slots.
+> The symmetric case (in particular `fabc = 0`) is untouched and stays open; the row and column
+> gates still hold; the physical ESA/gap statements are not refuted, only this sufficient
+> condition is (so `ymHermCol_essentiallySelfAdjointOn_core_of_commBound` is vacuous for
+> asymmetric `fabc`).  Supersedes the "cannot refute it either / no lower bound on any entry"
+> clause of §2026-11-13d and the "not decided" line of §2026-11-28j/§2026-11-28k.  Audited in
+> `Work/YangMillsBandGhostAudit.lean`; stated in the book chapter `Book/YangMillsQuantization.lean`.
+>
+> **QYM entry (2026-11-28k):** "2026-11-28k — QYM: the off-pair part of the magnetic half is the zero
+> sum" (end of file).  Packages §2026-11-28j's component-level vanishing as the sum over
+> `Finset.univ.erase (matchSpace p q)`: `magPoly_sq_offPair_coeff_eq_zero` for the coefficients and
+> `ymHermCol_magHalf_offPair_eq_zero` for the matrix elements.  Nothing new is proved beyond 28j.
+>
+> **QYM entry (2026-11-28j):** "2026-11-28j — QYM: the other `23` magnetic components vanish at the
+> quartic row, and the entry is exact" (end of file).  Closes the entry computation of §2026-11-28g:
+> a component whose quartic pair is not the row's pair has a monomial that misses one of the row's
+> spatial slots, and `slotDeg` (the total exponent a multi-index puts on one slot) turns that into a
+> contradiction, so its coefficient — hence its matrix element — is zero there
+> (`magPoly_sq_entry_eq_zero_of_slot_free`).  The magnetic half at a quartic row is
+> `Σ_a (f_{ab₀c₀} − f_{ac₀b₀})²` times the row's Hermite weight (`ymHermCol_magHalf_entry_quartic`),
+> so `ymHermCol_entry_quartic` is exactly half of it.  Not decided: the weighted commutator of the
+> gate.  Audited in `Work/YangMillsBandGhostAudit.lean`.
+>
 > **QYM entry (2026-11-28g):** "2026-11-28g — QYM: the momentum half of a column entry vanishes
 > at the quartic row" (end of file).  Supersedes only the clause of §2026-11-28f's boundary that
 > called the momentum half an unbounded part of the entry: `momOp i ∘ momOp i` moves one coordinate
@@ -30191,3 +30277,556 @@ production degree at most `c` intertwines `embedHorizon` under the same clearanc
 intertwine `embedHorizon` when the source is cleared above `M₁ − d·c`.  The induction embeds the
 first factor, obtains the remaining clearance from `ladderPoly_support`, and applies the IH.
 Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+### 2026-11-28j — QYM: the other `23` magnetic components vanish at the quartic row, and the entry is exact
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean`.  §2026-11-28g left the column entry at a quartic
+row as `½` of the magnetic half.  This entry evaluates the magnetic half: **only the component
+whose quartic pair is the row's pair contributes**, and its coefficient is the antisymmetric square
+of §2026-11-28d/28f.  The column entry at every quartic row is therefore a closed form.  Supersedes
+the clause of §2026-11-28g's boundary that names "the components whose quartic pair is not the
+row's pair" as unevaluated.
+
+#### Why the off-pair components vanish
+
+`(B_{ia})²` is a polynomial in four `X`-factors, two from each of the two quadratic slots of the
+component, plus linear `idxD` factors.  The row monomial `2x_{A(p,b₀)} + 2x_{A(q,c₀)}` carries
+exponent `2` on each of the slots `p` and `q`.  If one of those slots is *not* a slot of component
+`i`, then no monomial of the square can equal the row: the four factors would put nothing on that
+slot, and a monomial equality would force its exponent to be `2` there.  The bookkeeping that makes
+this a one-line contradiction is `slotDeg l m = Σ_a m (idxA l a)`, the total exponent a multi-index
+puts on one spatial slot: it is additive (`slotDeg_add`), a single `X (idxA j b)` puts `1` on its
+own slot and `0` elsewhere (`slotDeg_single_zero`, `slotDeg_single_self`), and the row puts `2` on
+each of its two slots (`slotDeg_twoTwoAt`).
+
+#### What is proved
+
+* `slotDeg`, `slotDeg_add`, `slotDeg_single_zero`, `slotDeg_single_self`,
+  `slotDeg_twoTwoAt_left`, `slotDeg_twoTwoAt` — the slot bookkeeping above.
+* **`mono_ne_twoTwoAt_of_slot_free`** — a four-factor monomial that misses a row slot is not the
+  row: evaluating `slotDeg l` gives `0` on one side and `2` on the other.
+* `coeff_X_four_eq_zero_of_slot_free`, `coeff_magQuad_mul_eq_zero_of_slot_free` — consequently the
+  products of the quadratic parts have no coefficient at the row; the argument is `coeff_X_four`
+  plus that monomial lemma, not an expansion over the `64` colour pairs.
+* **`coeff_pairForm_sq_eq_zero`** — the linear part drops out (`coeff_mul_lin_zero` on
+  `p * (X d₁ − X d₂)` and `coeff_lin_sq_zero` on the square), so
+  `((Q_{jk} − Q_{kj}) + (X d₁ − X d₂))²` has zero coefficient at the row when a row slot is free.
+* `coeff_magPoly_zero_sq_eq_zero_of_slot_free`, `..._one_...`, `..._two_...` and
+  **`coeff_magPoly_sq_eq_zero_of_slot_free`** — the same statement for `(B_{ia})²`, by the three
+  closed forms `magPoly_zero/one/two`.
+* **`magPoly_sq_entry_eq_zero_of_slot_free`** — the *matrix element* of every off-pair component at
+  that row is zero: `magPoly_sq_entry_eq_coeff_mul_weight` is hypothesis-free, so entry `=` coeff
+  `×` weight, and the coefficient is zero.
+* `coeff_magPoly_sq_of_magPair_left`, `..._right` — the matching component has coefficient
+  `(f_{ab₀c₀} − f_{ac₀b₀})²` at that row, in either order of the pair (the swapped case is
+  `twoTwoAt_swap` plus the antisymmetric square's symmetry).
+* `matchSpace` (the third spatial slot), `magPair_matchSpace`, `exists_slot_free` — the matching
+  component and, for every other one, a row slot it does not use.  Both are `Fin 3` computations
+  closed by `fin_cases … <;> simp_all`.
+* **`ymHermCol_magHalf_entry_quartic`** — the magnetic half at a quartic row is
+  `Σ_{a : Fin 8} (f_{ab₀c₀} − f_{ac₀b₀})² · √((β_p+1)(β_p+2))√((β_q+1)(β_q+2))`: the outer sum
+  collapses to `matchSpace p q` by `Finset.sum_eq_single`.
+* **`ymHermCol_entry_quartic`** — the column entry of `ymHermCol` at that row is exactly one half
+  of that sum (`ymHermCol_entry_eq_half_magnetic` + the half computation).
+
+#### Boundary
+
+The quartic-row entry is now closed.  The commutator gate
+`WCommBound (ymW e) (ymHermCol e fabc) B` is **not** decided by it, and this entry makes no gate
+claim: the gate reads the weighted commutator, in which this entry enters with the weight
+difference `w_row − w_col`, so the closed form is an input to that question rather than an answer.
+The growth in `deg` of the closed form — quartic, since the two square roots contribute
+`deg_p · deg_q` — is exactly the magnitude that `not_wCommBound_quartic` uses for the one-entry
+model, so the remaining question is a genuinely weighted one.  Nothing here is a gap or a `sorry`:
+every declaration is proved.
+
+#### Verification
+
+`lake env lean BookProof/Qym/ChapterYangMillsQuarticEntry.lean` silent (no errors, no warnings);
+`lake build BookProof.Qym.ChapterYangMillsQuarticEntry` green (8167 jobs).  `#print axioms` on all
+`20` new declarations reports only `propext, Classical.choice, Quot.sound`.
+`Work/YangMillsBandGhostAudit.lean` carries `20` new `#audit_axioms` lines and builds clean.  The
+book chapter's prose and `#check`s, and the boundary notes of
+`BookProof.Toolbox.ChapterFockWeightedGateSharpness` and `BookProof.YangMillsQuartic`, are updated
+to the closed form; the superseded sentences named the momentum half and the off-pair components as
+unbounded.  No `sorry`, no `admit`, no `set_option linter.*` suppression.
+
+### 2026-11-28k — QYM: the off-pair part of the magnetic half is the zero sum
+
+`BookProof/Qym/ChapterYangMillsQuarticEntry.lean`.  §2026-11-28j proved the vanishing component by
+component (`coeff_magPoly_sq_eq_zero_of_slot_free`, `magPoly_sq_entry_eq_zero_of_slot_free`); this
+entry states it the way the half is actually summed, i.e. restricted to the off-pair components
+`Finset.univ.erase (matchSpace p q)`, and adds nothing new mathematically.  It is recorded because
+the half-level form is what a reader of the magnetic square wants, and because it is the honest
+statement of "the magnetic half has zero coefficient in the components whose pair is not the row's
+pair".
+
+* **`magPoly_sq_offPair_coeff_eq_zero`** — `Σ_{i ≠ matchSpace p q} Σ_a coeff (2x_{A(p,b₀)} +
+  2x_{A(q,c₀)}) ((B_{ia})²) = 0` at every quartic row.
+* **`ymHermCol_magHalf_offPair_eq_zero`** — the same sum in matrix elements: the magnetic half
+  restricted to the off-pair components is the zero sum.
+
+`exists_slot_free` supplies the free row slot for each term, and the per-component lemmas do the
+rest.  `#print axioms` on both gives `propext, Classical.choice, Quot.sound`; both are audited in
+`Work/YangMillsBandGhostAudit.lean`.  Boundary unchanged: the gate is a weighted commutator, and no
+gate claim is made.
+
+## 2026-11-29a — QYM: the quartic column entry makes the weighted commutator gate **false** for `ymHermCol`
+
+`BookProof/Qym/ChapterYangMillsQuarticGateRefutation.lean` settles the question §2026-11-13d, §2026-11-13k
+and §2026-11-28j all left open: the gate `WCommBound (ymW e) (ymHermCol e fabc) B` is **false** whenever
+the structure constants are not symmetric in their last two colour slots.  For such `fabc` there is no
+`B`, so `ymHermCol_essentiallySelfAdjointOn_core_of_commBound` (and the `ymCoreCol` variant of
+§2026-11-13j) cannot be fed for those structure constants — its hypothesis is refuted, it is not.
+
+**The probe column.**  Fix colours `b₀ c₀` and `m : ℕ`, and let
+
+  `probeIndex b₀ c₀ m = m · e_{A(0,b₀)} + m · e_{A(1,c₀)}`,
+
+the column `k_m = e.symm (probeIndex b₀ c₀ m)` and the row `j_m = e.symm (probeIndex b₀ c₀ m + twoTwoAt 0 1 b₀ c₀)`.
+`probeIndex_degree` gives `deg k_m = 2m` and `twoTwoAt_degree` gives `deg j_m = 2m + 4`, so the row is four
+degrees above the column; `ymW_probe`/`ymW_probe_row` read the weights as `(2m+1)²` and `(2m+5)²`.
+
+**The entry is exact and quadratic in `m`.**  `ymHermCol_entry_probe` specialises §2026-11-28j's
+`ymHermCol_entry_quartic` to the probe column (`probeIndex_left`/`probeIndex_right` evaluate the two slot
+counts, `Real.mul_self_sqrt` collapses the Hermite weight): the entry is exactly the real number
+`½ · quarticSum fabc b₀ c₀ · (m+1)(m+2)` with `quarticSum fabc b₀ c₀ = Σ_a (f_ab₀c₀ − f_ac₀b₀)²`.  Hence
+`probe_entry_norm_ge`: `‖entry‖ ≥ ½ c (m+1)²` where `c = (f_a₀b₀c₀ − f_a₀c₀b₀)² > 0` is a single summand
+(`term_le_quarticSum`, `quarticSum_pos`).  `probe_entry_ne_zero`/`probe_entry_mem_support` put the row in the
+column's support, so the term really occurs in the gate's sum.
+
+**The weight factor decays only like `1/m`.**  `probe_weight_factor` computes the factor
+`|w_j² − w_k²| / (w_k w_j)` at the probe pair as `((2m+5)⁴ − (2m+1)⁴) / ((2m+1)²(2m+5)²)`; since the degree
+gap is exactly `4` and `w` is quadratic in the degree, `probe_weight_factor_ge` bounds it below by `1/(2m)`.
+
+**Conclusion.**  `exists_probe_entry_gt`: for every real `B` some single weighted entry exceeds `B`, because
+`½ c (m+1)² · 1/(2m) ≥ c·m/4` and `m` is chosen past `4B/c` (`exists_nat_gt`).  `not_wCommBound_ymHermCol`
+then feeds that entry to `not_wCommBound_of_entry` (§2026-11-13j's intended interface, in
+`ChapterFockWeightedGateSharpness`) and concludes `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for **every**
+`B`, under the sole hypothesis that some `fabc a₀ b₀ c₀ ≠ fabc a₀ c₀ b₀`.  `#print axioms` on every
+declaration of the module gives `propext, Classical.choice, Quot.sound`; all are audited in
+`Work/YangMillsBandGhostAudit.lean`; the book chapter `Book/YangMillsQuantization.lean` states the
+refutation next to the entry computation and checks the six new declarations.
+
+**Boundary — what is *not* claimed.**
+* The **symmetric case is untouched**.  Every theorem here carries `fabc a₀ b₀ c₀ ≠ fabc a₀ c₀ b₀`; for
+  structure constants symmetric in the last two slots (in particular the abelian `fabc = 0`) the probe
+  entry vanishes and this argument gives no obstruction.  The gate stays *open* there — the refutation is
+  one-sided, exactly as the corpus expected ("expected false for `f_abc ≠ 0`").
+* The **row and column gates are not affected**: `ymHermCol_row_col_gates` (§2026-11-13b) still holds.  It is
+  the doubly weighted commutator that a quadratic degree weight cannot support.
+* Nothing is claimed about `ymFockCol`; the refutation is stated for `ymHermCol` only, and the `ymCoreCol`
+  transfer of §2026-11-13j inherits it only through the same `WCommBound` hypothesis (which is now
+  refuted for asymmetric `fabc`, so those conditionals are vacuous there rather than false).
+* The physical statements (ESA of the flow, gaps) are **not** refuted — only this sufficient condition is.
+
+**Supersedes** exactly the clause of §2026-11-13d that says the band calculus "cannot refute it either …
+no lower bound on any entry is proved, so the gate is open, not false" (a lower bound on this entry is now
+proved, and it refutes the gate), and the "not decided" sentence of §2026-11-28j/§2026-11-28k and the
+"still unproved for every `fabc`" clause of §2026-11-13k, for asymmetric `fabc`.  It supersedes nothing
+else: the entry computation, the off-pair vanishing, the row/column gates and the symmetric case all stand.
+
+## 2026-11-29g — QYM: the magnetic half at a single-coordinate row, and what the symmetric case needs
+
+This entry carries a result and, because the result narrows the remaining work, a **decision** about
+the symmetric-`fabc` side of the commutator gate. The result is
+`BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`; every declaration is `sorry`-free with axioms
+`propext, Classical.choice, Quot.sound`, audited in `Work/YangMillsBandGhostAudit.lean`.
+
+**1. The magnetic half at a row that raises one coordinate.** `ChapterYangMillsQuarticEntry`
+evaluates column entries at the *quartic* row `2e_{A(p,b₀)} + 2e_{A(q,c₀)}`, which raises two
+distinct **field** slots. §2026-11-29a observed that the remaining magnetic gap includes rows of
+other shapes and named the one-coordinate rows first. Those are now closed, for the derivative
+slots:
+
+* the linear part of `B_{ia}` uses only the derivative slots `idxD j k a` (indices `27…98`) and the
+  quadratic part only the field slots `idxA j b` (indices `3…26`), and the ranges are disjoint
+  (`idxA_ne_idxD`). Hence a monomial of `B_{ia}` is either a single derivative slot or a field-slot
+  pair (`mem_support_magPoly_elim`) and never raises a derivative slot twice
+  (`exp_le_one_of_mem_support_magPoly`); a monomial of `(B_{ia})²` that does raise one twice is
+  exactly the row (`eq_single_two_of_mem_support_sq`);
+* so the coefficient of `(B_{ia'})²` at `2e_{idxD j k a}` has exactly one source, the product of the
+  two linear monomials: it is `ε_{ijk}²` for `a' = a` and `0` otherwise
+  (`coeff_magPoly_sq_single_two_col`);
+* the matrix element at that row is then one monomial times one explicit weight
+  (`magPoly_sq_entry_single`, `magPoly_sq_entry_single_col`), with **no complement** — the
+  single-coordinate analogue of `magPoly_sq_entry_eq_coeff_mul_weight`, resting on a new one-slot
+  entry `entry_two_pow` and weight `weight_single_two` (`√((β_d+1)(β_d+2))`);
+* summing the three spatial components of one colour: `sum_magPoly_sq_entry_single` gives `1` when
+  `j ≠ k` and `0` when `j = k`, times that weight, because `Σ_i ε_{ijk}²` is `1` for distinct
+  `j, k`; components of any other colour contribute nothing
+  (`magPoly_sq_entry_single_ne_col`), their derivative slots carrying that colour.
+
+Boundary: the magnetic half of `ymHermCol` sums over `Fin 24` components (`decodeSpace`,
+`decodeColor`); the passage from the per-colour sum proved here to that reindexing is left to the
+caller and the momentum half is not touched — a derivative-slot row is invisible to the momentum
+directions `idxA` anyway, but that step is not in the module.
+
+**2. Decision: the symmetric-`fabc` gate is not to be attacked by single-entry computations.** The
+gate `WCommBound (ymW e) (ymHermCol e fabc) B` is **false** for structure constants not symmetric in
+their last two colour slots (§2026-11-29a) and **open** for the symmetric ones. The corpus now has
+two evaluated row shapes, and neither can decide the symmetric case:
+
+* at quartic rows the coefficient is `(f_{ab₀c₀} − f_{ac₀b₀})²`, which is zero for symmetric
+  constants — the entry, and with it the probe, vanishes;
+* at the derivative-slot one-coordinate rows of part 1 the coefficient is `1`, so the entry is a
+  genuine lower bound needing no nonsymmetry — but the growth `√((β_d+1)(β_d+2))` is matched by the
+  ratio of the row and column weights (the row sits two degrees above the column on a
+  degree-compatible enumeration), so the weighted commutator entry stays bounded and no probe comes
+  out. *(This second bullet is reasoning checked on the exact formulas, not a theorem; formalizing
+  the boundedness is not in this packet.)*
+
+The decision: **do not spend further work on single-entry lower bounds for the symmetric case.** What
+the gate can still be decided by, in the order this plan would accept:
+
+1. **the positive route** — a Schur row-sum certificate at `w_k = (deg k + 1)²`, i.e. an upper bound
+   `Σ_j ‖col_{kj}‖ w_j / w_k ≤ C` for all `k`. Nothing in the corpus attempts it: the band calculus
+   of §2026-11-13d bounds entries from above by `C(deg+1)²` per entry, not the weighted row sum, so
+   this is a new estimate, and the quartic entry's unbounded growth is precisely what makes it
+   delicate even for asymmetric constants (it must fail there, so any such certificate has to carry
+   the antisymmetry of `fabc` explicitly);
+2. **a row shape of degree ≥ 6 with a coefficient nonzero for symmetric constants** — e.g. products
+   using `f_{abc}f_{acb}`-type contractions, which are the symmetric invariants. No such
+   coefficient is computed anywhere; producing one is a research step, not a bookkeeping one.
+
+Until one of those lands, the symmetric-`fabc` gate stays open and the quartic-row mechanism of
+§2026-11-29a should be treated as exhausted. The book chapter (`Book/YangMillsQuantization.lean`)
+now states the single-coordinate closed form and the two bullets above, with the six new `#check`s.
+
+## 2026-11-29h — QYM: the magnetic half over all 24 components, the Schur attempt, and no degree-six row
+
+Three items, in the order §2026-11-29g left them: the `Fin 24` lift, the Schur certificate, and the
+degree-`≥ 6` route.  The third comes back **negative**, and correcting it also corrects 29g.
+
+**1. The magnetic half, not just one colour.** `ymHermCol_magHalf_single_slot`
+(`BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`): at the row
+`β + 2e_{idxD j k₀ a}` the whole `Fin 24` magnetic half of the column entry is
+`(if j = k₀ then 0 else 1) * √((β_d+1)(β_d+2))`.  The two steps are `sum_fin24_decode` (the `24`
+components are `3 × 8`, so the sum is a double sum) and `magPoly_sq_entry_single_ne_col` (every
+colour other than `a` contributes nothing).  So 29g's per-colour result *is* the complete magnetic
+half: the `Fin 24` step needs no complement, no cancellation and no reindexing subtlety beyond the
+`3 × 8` split.
+
+**2. The Schur row-sum attempt: it is not a route to the gate, it *is* the gate.**  `WCommBound`
+(`ChapterFockWeightedSchurEsa`) is defined as
+`∀ k, ∑ j ∈ (col k).support, ‖(col k) j‖ * |w j ^ 2 − w k ^ 2| / (w k * w j) ≤ B` — the weighted
+row sum of the commutator matrix.  "Attempt a Schur row-sum certificate at `w_k = (deg k + 1)²`" is
+therefore not a sufficient condition for `WCommBound (ymW e) (ymHermCol e fabc) B`; it is that
+statement.  Consequences, both already determined:
+
+* for asymmetric `fabc` there is no certificate at any `B`, and the obstruction is a **single
+  summand**: at the probe column of 29a the quartic entry alone gives
+  `‖entry‖ * |w_j² − w_k²| / (w_k w_j) ≥ ½c(m+1)² · 2/(2m+1) ~ m/2 → ∞`, so the row sum diverges
+  (`not_wCommBound_ymHermCol`, restated as an unboundedness rather than a failed inequality);
+* for symmetric `fabc` the quartic summands vanish identically (29a) and what is left is the row sum
+  over the degree-`≤ 3` summands.  The single-coordinate rows are harmless: entry
+  `√((β_d+1)(β_d+2))` against weight factor `((n+3)⁴ − (n+1)⁴)/((n+1)²(n+3)²) ≈ 8/n` (row two
+  degrees above the column, `n = deg k`) gives a contribution `→ 8`.  This is arithmetic on the
+  closed forms, not a theorem, and it does **not** produce a certificate: bounding the row sum needs
+  the degree-three and lower coefficients, which nothing in the corpus has.
+
+**3. Correction to 29g: there is no degree-six row.**  29g listed, as an acceptable route, "a
+degree-`≥ 6` row with a coefficient nonzero for symmetric structure constants".  That route is
+vacuous.  Every monomial of `(B_{ia})²` has total degree at most `4`
+(`degree_le_four_of_mem_support_magPoly_sq`), and
+`coeff_magPoly_sq_eq_zero_of_degree_ge_five` states the consequence for coefficients: a row five or
+more degrees above the column carries **no** coefficient, so there is no degree-six coefficient in
+`ymHermCol` to be nonzero.  The lowest degree at which a symmetric-`fabc` coefficient survives is
+**three**, from the mixed `linear × quadratic` term `X(idxD) · X(idxA) X(idxA)`, whose coefficient is
+linear in `fabc` and hence does not vanish when `f_{ab₀c₀} = f_{ac₀b₀}`.
+
+**Net effect on the gate.**  With item 2 (the Schur row sum is the gate) and item 3 (degree six
+cannot occur), *both* routes recorded in 29g are withdrawn, and the symmetric-`fabc` gate currently
+has no proposed attack.  The next concrete step is the degree-three coefficient — the only degree at
+which a symmetric structure constant survives in the magnetic half — and, on the evidence of items 1
+and 2, it is also the only place a row sum could be bounded from.
+
+## 2026-11-29j — axiom audit: the Sirk, OS-reconstruction, Attention, Textbook, MCMC and QG sectors enter the cone
+
+The gate measured part of every track: `scripts/axiom-audit`'s cone reached two Sirk modules,
+77 of 78 OS-reconstruction chapters, no Attention or Textbook chapter, 9 of 36 MCMC modules, and
+none of the quantum-gravity-adjacent sectors. A chapter outside the cone is not clean, it is
+unmeasured, and the ledger's pass line could say so only as a percentage. This entry records the
+widening and the two policy rules the refresh had to apply.
+
+**Sectors gated.** `BookProof/Sirk` 46 of 46, the mass-gap solver track.
+`BookProof/OSReconstruction` 78 of 78, including the repaired `ChapterStrangOperator`, which
+`BookProof.lean` now imports — it had been an orphan since it landed. `BookProof/Attention` 51 of
+51, the transformer/softmax chapters
+behind the BayesianTransformer and pCNL rows, and `BookProof/Textbook` 51 of 51. `BookProof/MCMC` 36
+of 36 (9 were already in) plus the QG-adjacent `Realification` 22, `InducedSystems` 20 and
+`ReflectionPositivity` 18. That is 186 modules, every one of them already compiled, so each gate
+is an import in `axiom_ledger.lean` with the matching `CONE` entry — not a new proof obligation.
+The two lists stay in step because `lake build` of the cone hands `lake env lean` the oleans it
+reads.
+
+**Ledger and coverage.** 27,749 rows, none with a closure outside `{propext, Classical.choice,
+Quot.sound}`. Cone coverage is 799 of 1160 gated-namespace modules (68.9%), from 593 of 1159 (51.2%)
+before the wave. What remains outside is `Toolbox` (20), `RoadmapAudit` (11), `HarmonicAnalysis`
+(10), `GravityAlgebra` (9), `Ultrafinitism` (7) and the tails of the smaller sectors — with the
+`Toolbox` remainder in flight on the Stone chain, which is why this entry does not claim that
+sector.
+
+**Policy, and why the refresh is not a straight rerun.** The ledger is a baseline for committed
+`HEAD`, so the working tree is not automatically the right input. (a) Sixteen rows come from an
+uncommitted `ChapterScalarPacketFamily` edit that adds a `packetExchangeFam` family; they are held
+back, so no declaration without a committed source enters the baseline. (b) The converse case: six
+rows for `packetExchangeOp` and its inner-product theorems, committed in `ChapterScalarPacketForm`,
+were missing from the old baseline and are now present. Both facts are recorded because a
+hand-filtered ledger is otherwise indistinguishable from a stale one.
+
+**Verification.** `lake build` of the Attention/Textbook set (8140 jobs) and of the MCMC/QG
+set (8175 jobs), both replayed; `axiom_ledger.lean` reports `0 with axioms outside the allowed
+three`; the per-sector tally reports `0 of 46`, `0 of 78`, `0 of 51` (twice), `0 of 36` and
+`0 of 22/20/18` outside for the gated sectors. Coverage recomputed independently from the
+committed `CONE` and the import graph agrees at 799/1160. Lines ≤ 100, no trailing whitespace.
+The book is not rebuilt here.
+## 2026-11-29l — axiom audit: the Qym sector is whole, one chapter later
+
+Follow-up to §2026-11-29j, recorded because that entry's sector list said "Qym 0 outside" while
+one chapter was still landing. `BookProof/Qym/ChapterYangMillsSingleSlotRow.lean` arrived in
+the same change window as the j commit and was not in either list; gating it adds its 86
+declarations to the ledger and lifts cone coverage from 799 to 800 of 1160 (69.0%).
+
+Nothing else moved: the ledger is 27,835 rows, none with a closure outside
+`{propext, Classical.choice, Quot.sound}`, and every `BookProof/Qym` module is now in both
+`CONE` and `axiom_ledger.lean`. No proof changed — this is an import edit and a baseline refresh,
+and the chapter had already compiled, so the gate is a measurement rather than a new obligation.
+The `Toolbox` Stone chain stays outside the committed baseline until that work is committed, as
+§2026-11-29j's policy note requires.
+
+## 2026-11-29m — axiom audit: the harmonic-analysis and gravity-algebra sectors enter the cone
+
+Follow-up to §2026-11-29j's remainder list. `BookProof/HarmonicAnalysis` 10 of 10 (the
+Bessel/Legendre/spherical-harmonic and Laplacian chapters) and `BookProof/GravityAlgebra` 9 of 9
+(the projector, rank-split and metric chapters) were outside the cone; both are now imported in
+`axiom_ledger.lean` with the matching `CONE` lines. All 19 modules already compiled, so this is an
+import edit, not a proof change.
+
+The ledger grows from 27,835 to 28,275 rows and cone coverage from 800 to 819 of 1160 (70.6%); a
+fresh run reports `0 with axioms outside the allowed three`. The remaining outside sector is
+`Toolbox` (20 modules, the Stone chain in flight), then the tails: `RoadmapAudit` 11,
+`Ultrafinitism` 7, `Definability` 5, `Reconstruction` 5 and the small two-and-three-module
+sectors.
+
+## 2026-11-29i — QYM: the whole entry at a single-coordinate row, and the symmetric case is abelian
+
+Three items asked for after §2026-11-29h: the momentum half at the single-coordinate row, the
+degree-three coefficient, and a statement of what the symmetric-`fabc` gate now needs.  The middle
+one comes back **zero**, and the reason is structural: for symmetric `fabc` the magnetic field has no
+quadratic part at all.
+
+**1. The whole column entry.**  `ymHermCol_entry_single_slot`
+(`BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`): at the row `β + 2e_{idxD j k₀ a}`,
+
+`ymHermCol e fabc k (β + 2e_d) = ½ · (if j = k₀ then 0 else 1) · √((β_d+1)(β_d+2))`.
+
+Two steps.  The magnetic half is 29h's `ymHermCol_magHalf_single_slot`.  The momentum half is zero
+(`ymHermCol_momentum_half_eq_zero_single`) because `momOp i ∘ momOp i` changes only coordinate `i`,
+by `−2`, `0` or `+2`, and every momentum direction is a **field** slot `idxA` (`ymMomIdx`) while the
+row raises a **derivative** slot; the underlying pointwise statement is
+`momPoly_sq_entry_eq_zero_of_single_two`, the single-coordinate analogue of the quartic row's
+`momPoly_sq_entry_eq_zero_of_two_support`.  So the entry is half the magnetic number, not a partial
+answer.
+
+**2. The degree-three coefficient is zero — and so is every `fabc`-dependent coefficient.**  The
+quadratic part of `B_ia` is `Σ_{jk} ε_{ijk} magQuad_{jk}` with
+`magQuad_{jk} = Σ_{bc} f_{abc} A_{jb} A_{kc}`.  Symmetry of `f` in its last two slots gives
+`magQuad_{jk} = magQuad_{kj}` (`magQuad_swap`), and a symmetric matrix contracted with `ε` vanishes,
+so `Σ_{jk} ε_{ijk} magQuad_{jk} = 0` (`magPoly_eq_curl_of_symm`):
+for symmetric `fabc` the magnetic field is the **pure curl** `Σ_{jk} ε_{ijk} ∂_j A_{k,a}`, and
+`magPoly_eq_magPoly_zero_of_symm` says it is *literally* the abelian field `fabc = 0`.
+
+Consequently the degree-three coefficient vanishes, and not by accident.  Written out, the coefficient
+of `(B_ia)²` at `e_{idxD j k a} + e_{A(p,b)} + e_{A(q,c)}` (all slots distinct) is the mixed
+`linear × quadratic` term of the two copies,
+`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})` — a hand computation on the definitions, *not* a theorem in
+the corpus — and it is zero exactly when `f_{ab₀c₀} = f_{ac₀b₀}`.  The structural theorem above is
+the formal version of that vanishing, and it is stronger: no degree and no row survives, because the
+`fabc`-dependent part of the field is gone.
+
+**3. Correction to 29h, and what the symmetric gate now needs.**  29h said "the lowest degree at
+which a symmetric-`fabc` coefficient survives is three"; that is **wrong** — the mixed term is
+antisymmetrized in the colour slots and vanishes for symmetric `f` exactly as the quartic row's
+`(f_{ab₀c₀} − f_{ac₀b₀})²` does.  With item 2 the symmetric case is not a residual case of the
+non-abelian gate at all: the column entry is the abelian one.  So the gate splits cleanly and
+completely:
+
+* asymmetric `fabc` — **false** (`not_wCommBound_ymHermCol`, 29a), on the quartic row;
+* symmetric `fabc` — `WCommBound (ymW e) (ymHermCol e fabc) B` is *the same statement* as
+  `WCommBound (ymW e) (ymHermCol e 0) B`, the **abelian gate**, because the two columns have the same
+  magnetic polynomials and the same momentum half.
+
+What is still missing is therefore exactly one thing: the abelian gate is not stated anywhere in the
+corpus.  The abelian chapters (`ChapterYangMillsAbelianEsa`, `ChapterYangMillsAbelianNoGap`) treat
+that operator, but not `WCommBound` for it.  Nothing `fabc`-dependent remains to be done: the
+non-abelian gate is settled in the negative, and the symmetric case is an abelian problem, not a
+magnetic gap.
+## 2026-11-29o — axiom audit: the cone reaches every sector except `Toolbox` and the parked routes
+
+Closing the remainder list of §2026-11-29m. The 227 top-level `BookProof` chapters that no
+sector folder lists, the small sector tails (`RoadmapAudit` 11, `Ultrafinitism` 7,
+`Definability` 5, `Reconstruction` 5 and the two-and-three-module sectors) and the route
+wrappers (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`) were all unmeasured. 304 of them
+are now in `CONE` and `axiom_ledger.lean`.
+
+**What stays outside, and why.** Seven further candidates were dropped after the first ledger
+run: they transitively import one of the ten route modules whose proofs are parked on a literal
+`sorry` (`Legacy`, `RcpEuler`, `SchoenfeldPRA`, `ContourStrategy`, `EtaStrategy`,
+`GaussianEuler`, `MultiplicityOne`, `RectangleStrategy`, `SimplifiedStrategy`, `TwoLimits`).
+Importing one would put `sorryAx` in the ledger, which the gate correctly reads as a foreign
+axiom, so the seventeen-module `sorry` cluster is out of scope by construction rather than by
+oversight. The other remainder is `BookProof.Toolbox` (7 modules still outside), in flight on the
+Stone chain.
+
+**Checks.** All 311 candidates compile (`lake build`, 8736 jobs); a fresh ledger over the committed
+cone reports 34,856 declarations, `0 with axioms outside the allowed three`, with 6,581 rows added
+and none dropped against the previous baseline. Cone coverage is 1136 of 1160 modules (97.9%),
+the outside being the 17 parked route modules and the 7 in-flight `Toolbox` ones; the `CONE` and
+`axiom_ledger.lean` module sets are equal at 928 committed roots.
+
+## 2026-11-29j — QYM: the symmetric column *is* the abelian column; the abelian gate is the open target
+
+§2026-11-29i reduced the symmetric-`fabc` gate to the abelian gate at the level of the magnetic
+polynomials.  This entry closes the gap between "the polynomials coincide" and "the columns
+coincide", and states the one remaining target precisely.
+
+**1. The column identity (proved).**  `ymPoly_eq_zero_of_symm`: symmetric `fabc` gives
+`ymPoly fabc = ymPoly (fun _ _ _ => 0)`, because the only `fabc`-dependent pieces of the polynomial
+Hamiltonian are the `24` magnetic squares, each of which is the abelian one
+(`magPoly_eq_magPoly_zero_of_symm`).  Transporting along the Hermite matrix
+(`ymHermCol_eq`) gives the column identity
+`ymHermCol_eq_ymHermCol_zero_of_symm : ymHermCol e fabc = ymHermCol e (fun _ _ _ => 0)`, and with it
+`wCommBound_symm_iff_abelian`: for symmetric `fabc` the gate is *equivalent* to
+`WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) B`.  The reduction is now exact, not per
+polynomial.
+
+**2. The abelian gate: stated, not proved.**  The target is
+
+`∃ B, WCommBound (ymW e) (ymHermCol e 0) B`, i.e. `∀ k, Σ_j ‖col_kj‖ · |w_j² − w_k²|/(w_k w_j) ≤ B`
+with `w_k = ((deg (e k) : ℝ) + 1)²`.
+
+What the corpus already gives is `ymHermCol_row_col_gates`: a uniform cardinality bound `M` on each
+row's support and the entry bound `‖col_kj‖ ≤ C · w_k = C (deg+1)²`.  That is **one power too
+weak**: with entries `O((deg+1)²)` the row sum is `O(deg)` and the gate needs `O(1)`.
+
+What a proof needs is the sharp estimate `‖col_kj‖ ≤ C · (deg (e k) + 1)`, together with the band
+confinement of the abelian column (row-gap `≤ 2`: the abelian magnetic polynomial is a pure curl, so
+its square has degree `2`, and the momentum square moves one coordinate by at most `2`).  With those
+two inputs the arithmetic closes: at a gap `g ≤ 2`, writing `a = deg k + 1`, `b = deg j + 1` with
+`|b − a| ≤ 2`,
+
+`|w_j² − w_k²| / (w_k w_j) = |b⁴ − a⁴| / (a² b²) = |b − a|·(a + b)·(a² + b²) / (a² b²)`
+`≤ 2·(8a/3)·(8a/3)² / (a²/9) / a = O(1/a)`,
+
+so each of the at most `M` terms is `O(1)` and `B = M · C · O(1)` works.  The `O(1/a)` factor is
+routine real arithmetic (I worked it out to `1024/a` with `a ≥ 3`, the finitely many small `a` being
+absorbed by the band factor `49`); the real input is the **sharp entry bound**, which is a Hermite
+matrix-element estimate for the abelian column and is not in the corpus.
+
+**3. Where that leaves the track.**  The non-abelian gate is false (29a).  The symmetric case is not a
+separate case at all — it is the abelian column, by item 1.  So the whole remaining question is one
+statement about one column, `WCommBound (ymW e) (ymHermCol e 0) B`, and its evidence is the sharp
+`O(deg)` entry bound of item 2.  No `fabc`-dependent work remains anywhere in this thread.
+## 2026-11-29p — axiom audit: the last seven `Toolbox` modules enter the cone
+
+§2026-11-29o left `BookProof.Toolbox` as the one open sector, assuming its seven outside modules
+were the in-flight Stone chapters. They are not: they are the resolvent, min-max and
+Weyl-Cauchy-Riemann carriers (`ChapterResolventCorrespondence`, `ChapterResolventMinMaxEquality`,
+`ChapterResolventMinMaxLadder`, `ChapterUnboundedSpectrum`, `ChapterWeylCauchyRiemann`,
+`ChapterComparisonCoreEsa`, `Substrate`), all tracked and already compiled. Listing them in `CONE`
+and `axiom_ledger.lean` puts them under the ledger without waiting for the Stone commit; the
+uncommitted Stone chapters are separate and still outside.
+
+The ledger grows from 34,856 to 35,058 rows, again with none dropped and `0 with axioms outside
+the allowed three`. Coverage is 1143 of 1160 modules (98.5%), and the 17 remaining are exactly the
+route modules whose proofs are parked on a literal `sorry`. What is left for the gate is the
+Stone/Toolbox baseline refresh, which needs that work committed first.
+
+## 2026-11-29k — QYM: the abelian gate is **true**, hence so is the symmetric gate
+
+§2026-11-29j left one statement open and named its two missing inputs: the sharp entry bound
+`‖col_kj‖ ≤ C·(deg k + 1)` and band confinement `≤ 2`.  Both are now proved, and with them the gate.
+New module: `BookProof/Qym/ChapterYangMillsAbelianGate.lean`.
+
+**1. The band order is one, not two.**  `isBandR1_magMulOp_zero`: for `fabc = 0` each magnetic
+factor `mulOp (magPoly 0 i a)` is a band operator of radius `1` **and order `1`** — the pure curl of
+`magPoly_eq_curl_of_symm`, with no quadratic part to raise the order.  Squaring
+(`isBandR2_ymPoly_zero`) gives `IsBandR 2 2 (ymPoly 0)`: radius `2`, order `2`.  The general
+band-to-matrix seam `gradedBand_of_isBandR` then turns the order `2` coefficient bound
+`C·√(deg+1)²` into
+
+`ymHermCol_zero_graded : ‖ymHermCol e 0 k j‖ ≤ C·(deg k + 1)`,
+
+one power sharper than the quartic-row regime's `C·(deg+1)²`, together with the row cardinality bound
+`M` and the band radius `2` (`natAbs ((deg j) − (deg k)) ≤ 2`) — the confinement 29j asked for, now
+derived rather than assumed.
+
+**2. The weight ratio.**  `ymW_factor_le`: at degree distance at most `2`, writing
+`a = deg k + 1`, `b = deg j + 1`,
+
+`|w_j² − w_k²| / (w_k w_j) = |b⁴ − a⁴| / (a² b²) ≤ 1024 / a`
+
+(`factor_aux` is the real-arithmetic core: for `a ≥ 3` via `b ≥ a/3` and `|b − a| ≤ 2`, which gives
+`≤ 1024a⁴/27 ≤ 1024 a²b²`; for `a < 3` crudely, since then `b < 5` and `|b⁴ − a⁴| ≤ 625 ≤ 1024·a·b²`).
+
+**3. The gate.**  `wCommBound_ymHermCol_zero`:
+
+`∃ B, WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) B`,  explicitly `B = M · 1024 · C`,
+
+because each of the at most `M` summands of a row is at most
+`(C·a)·(1024/a) = 1024·C`.  And with 29j's column identity,
+
+`wCommBound_of_symm : fabc` symmetric in its last two colour slots `→ ∃ B, WCommBound (ymW e) (ymHermCol e fabc) B`.
+
+**4. The gate question is closed.**  This is the end of the thread that started at 29a:
+
+* `fabc` not symmetric in its last two slots — **false** (`not_wCommBound_ymHermCol`, 29a), on the
+  quartic row;
+* `fabc` symmetric — **true** (`wCommBound_of_symm`, here), because the column *is* the abelian one
+  and the abelian column's entries are one band order lower than the quartic row's.
+
+The earlier plan language about "the magnetic gap in its honest form" (29g–29j) should be read as
+superseded: there is no open magnetic gap in this thread.  What the gate needs — the `O(deg)` entry
+bound — turned out to be a *consequence* of the symmetric reduction, not an extra analytic input.
+
+**Boundary.**  Both cases are stated for the one enumeration `e` and the weight `ymW e` with
+`w_k = (deg + 1)²`; the constant `B` is not optimized, and the entry bound is uniform but not
+explicit in the sense of a computed constant.
+
+## 2026-11-29l — QYM: the gate constant made explicit, the row gate sharpened, and the abelian chapter points here
+
+Three follow-ups to §2026-11-29k, all in `BookProof/Qym/ChapterYangMillsAbelianGate.lean`.
+
+**1. No existential constant.**  `wCommBound_ymHermCol_zero_of_band` states the gate with the
+bound `M · 1024 · C` as a *term*:
+
+`∀ k, Σ_j ‖col_kj‖ · |w_j² − w_k²|/(w_k w_j) ≤ M · 1024 · C`
+
+given `0 ≤ C`, the row cardinality bound `M`, the band radius `2` and the entry bound
+`‖col_kj‖ ≤ C·(deg k + 1)`.  Its companion `wCommBound_ymHermCol_zero_nonneg` records
+`∃ B, 0 ≤ B ∧ WCommBound … B`, which the previous entry left as `∃ B` alone.  So the unbounded
+choices are gone from the conclusion; what remains existential is the *band data* itself.
+
+**Boundary of the unwinding.**  I did not reduce `M` and `C` to numerals, and that is a deliberate
+stop rather than an oversight: `isBandR2_ymPoly_zero` is built from `IsBandR.smul`, `.add`, `.sum`
+and `.comp`, each of which *combines* existential constants (`M₁ + M₂`, `C₁ + C₂`, `‖c‖·C`); the
+leaf constants come from `isBandR1_momPoly` and `isBandR1_mulXPoly`, whose `M` is a cardinality
+bound for a finite support set and whose `C` is a norm bound for Hermite matrix elements.  Producing
+numerals would mean re-deriving those leaves' data explicitly — a separate computation with no
+bearing on the gate, which is why the constant is left as the band data.
+
+**2. The row gate improves by `49`.**  `ymHermCol_row_col_gates` (ChapterYangMillsWeightedGates)
+proves both gates with one constant `49 · M · C`, the `49` being the ratio `w_j/w_k ≤ 49` of
+`ymW_le_of_band`.  With the `O(deg)` entry bound the row gate does not need it:
+`ymHermCol_zero_row_gate` gives `WRowBound (ymW e) (ymHermCol e 0) (M · C)`, since
+`C(deg+1) ≤ C·w_k` directly.  The column gate does need the ratio — reversing it is exactly what
+`w_j/w_k ≤ 49` provides — so `ymHermCol_zero_row_col_gates` keeps `49 · M · C` for both and the
+sharpening is the row one.  (Answer to the question that prompted this: the band-order argument
+sharpens the *rows* of the abelian column, not the columns.)
+
+**3. The abelian chapter points at the gate.**  `ChapterYangMillsAbelianNoGap`'s header now has a
+short "weighted commutator at the abelian column" section naming `ChapterYangMillsAbelianGate` and
+the four theorem names.  It is a docstring cross-reference with **no import** — the chapter is
+upstream of the gate module, and naming an import there would create a cycle.  The reference is one
+hop in the other direction, which is the direction a reader arrives from.

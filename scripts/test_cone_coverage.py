@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""test_cone_coverage — regression tests for `scripts/axiom-audit`'s coverage leg.
+
+The audit's coverage leg answers a question the ledger cannot: the ledger only
+measures the import cone of `axiom_ledger.lean`, so a tracked module that
+nothing in the cone imports contributes no rows and reads as "clean".  The leg
+walks the imports of the tracked sources and reports, per sector, how many
+modules the cone never reaches, how many of those nothing imports at all, and
+what share of the gated namespaces the cone covers (on the ledger's pass line).
+
+The tests do not run Lean.  They copy `scripts/axiom-audit` into a temporary
+git repository next to a stub `lake` that reports a ledger and builds nothing,
+so the coverage arithmetic is exercised on a graph whose answer is known:
+
+  * fully covered     -> `[pass] all N …`, `(100.0%)`, exit 0
+  * partly covered    -> `[warn] 1 of 3 …`, one line for `BookProof/`, `(66.7%)`
+  * nested sector     -> the line names `BookProof/Qym`, not `BookProof/`
+  * unreachable       -> counted separately from merely unmeasured
+  * not a git repo    -> `[gap]`, exit 0 (never a false pass)
+
+Usage:  python3 scripts/test_cone_coverage.py
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AUDIT = ROOT / "scripts" / "axiom-audit"
+
+# Stands in for the real lake: the build is a no-op, and the ledger run writes a
+# file with more rows than MIN_DECLS so the no-op guard is satisfied.
+LAKE_STUB = """#!/usr/bin/env bash
+if [[ "${1:-}" == "env" ]]; then
+    out="${AXIOM_LEDGER_OUT:-ledger.tsv}"
+    for ((i = 0; i < ${STUB_LEDGER_ROWS:-100}; i++)); do
+        printf 'Stub.decl%d\\tpropext\\n' "$i"
+    done > "$out"
+    echo "LEDGER: wrote ${STUB_LEDGER_ROWS:-100} declarations"
+    exit 0
+fi
+exit 0
+"""
+
+
+class ConeCoverageTest(unittest.TestCase):
+    """Each test drives one branch of the coverage report."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="cone-coverage-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.repo = self.tmp / "repo"
+        (self.repo / "scripts").mkdir(parents=True)
+        (self.repo / "evidence").mkdir()
+        (self.repo / "bin").mkdir()
+        # The audit prepends `$HOME/.elan/...` to PATH when it finds an elan
+        # install.  An empty HOME keeps that from shadowing the `lake` stub.
+        self.home = self.tmp / "home"
+        self.home.mkdir()
+        shutil.copy(AUDIT, self.repo / "scripts" / "axiom-audit")
+        (self.repo / "axiom_ledger.lean").write_text("import BookProof.ChapterMassGap\n")
+        lake = self.repo / "bin" / "lake"
+        lake.write_text(LAKE_STUB)
+        lake.chmod(0o755)
+
+    def write_module(self, rel: str, imports: tuple[str, ...] = ()) -> None:
+        path = self.repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join("import %s\n" % m for m in imports))
+
+    def git(self, *args: str) -> None:
+        subprocess.run(
+            ["git", *args],
+            cwd=self.repo,
+            check=True,
+            capture_output=True,
+            env={
+                **os.environ,
+                "GIT_AUTHOR_NAME": "test",
+                "GIT_AUTHOR_EMAIL": "test@example.com",
+                "GIT_COMMITTER_NAME": "test",
+                "GIT_COMMITTER_EMAIL": "test@example.com",
+            },
+        )
+
+    def run_audit(self) -> tuple[int, str]:
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("AXIOM_", "STUB_"))
+        }
+        env["PATH"] = f"{self.repo / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
+        env["HOME"] = str(self.home)
+        proc = subprocess.run(
+            ["bash", str(self.repo / "scripts" / "axiom-audit")],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        return proc.returncode, proc.stdout + proc.stderr
+
+    # -- the closed case ----------------------------------------------------
+
+    def test_fully_covered_reports_hundred_percent(self) -> None:
+        # `BookProof.ChapterMassGap` is a real CONE entry, so it is a root; the
+        # module it imports is reached through it.
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.git("init")
+        self.git("add", "-A")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("cone covers 2/2 gated-namespace modules (100.0%)", out)
+        self.assertIn("[pass] all 2 tracked modules", out)
+        self.assertNotIn("[warn]", out)
+
+    # -- an unmeasured module is a warning, not a failure -------------------
+
+    def test_uncovered_module_is_warned_and_counted(self) -> None:
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.write_module("BookProof/Gamma.lean")
+        self.git("init")
+        self.git("add", "-A")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("cone covers 2/3 gated-namespace modules (66.7%)", out)
+        self.assertIn("[warn] 1 of 3 tracked modules", out)
+        self.assertIn("BookProof/", out)
+
+    def test_sector_line_names_the_subdirectory(self) -> None:
+        self.write_module("BookProof/ChapterMassGap.lean")
+        # Not a CONE entry, so it is unmeasured; the tally has to name the
+        # directory it lives in, not the top-level one.
+        self.write_module("BookProof/Qym/ChapterNotInTheCone.lean")
+        self.write_module("BookProof/Qym/ChapterAlsoNotInTheCone.lean")
+        self.git("init")
+        self.git("add", "-A")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("2 of 3 tracked modules", out)
+        self.assertRegex(out, r"BookProof/Qym\s+2 of\s+2 outside")
+
+    # -- unreachable is not the same finding as unmeasured ------------------
+
+    def test_module_no_import_reaches_is_counted_separately(self) -> None:
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.write_module("BookProof/Gamma.lean")
+        self.write_module("BookProof/Gamma1.lean", ("BookProof.Gamma",))
+        self.git("init")
+        self.git("add", "-A")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        # Gamma1 is imported by nothing; Gamma is imported only by Gamma1, so it
+        # is unreachable from the cone without being unreferenced as well.
+        self.assertIn("1 of them are imported by nothing at all", out)
+
+    # -- a missing git tree is a gap, never a pass --------------------------
+
+    def test_no_git_repository_is_a_gap(self) -> None:
+        self.write_module("BookProof/ChapterMassGap.lean")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[gap]  no git work tree; cone coverage not compared", out)
+        self.assertIn("cone coverage not compared (no git work tree)", out)
+
+
+if __name__ == "__main__":
+    sys.exit(unittest.main())

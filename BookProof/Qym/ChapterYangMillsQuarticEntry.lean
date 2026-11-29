@@ -67,16 +67,43 @@ This module puts the two together.
 * **`ymHermCol_entry_eq_half_magnetic`**, `ymHermCol_entry_at_magPair_row` — at the quartic row
   the column entry of `ymHermCol` is exactly half the magnetic half.
 
+### The other components contribute nothing at that row
+
+* `slotDeg`, `slotDeg_add`, `slotDeg_single_zero`, `slotDeg_twoTwoAt` — how much exponent a
+  monomial puts on one spatial slot: a single `X` puts `1` on its own slot and `0` elsewhere, and
+  the quartic row puts `2` on each of its two slots;
+* `mono_ne_twoTwoAt_of_slot_free` — hence a monomial of four `X`-factors that uses neither of the
+  row's slots for one of those slots cannot *be* the row (the two sides disagree on `slotDeg`);
+* `coeff_X_four_eq_zero_of_slot_free`, `coeff_magQuad_mul_eq_zero_of_slot_free` — the products of
+  quadratic parts have no coefficient at the row when a row slot is missing;
+* `coeff_pairForm_sq_eq_zero` — the linear (`idxD`) parts drop out, so the square of a component
+  whose slots miss one of the row's slots has zero coefficient there;
+* **`coeff_magPoly_sq_eq_zero_of_slot_free`** — the same for `(B_{ia})²`, and
+  **`magPoly_sq_entry_eq_zero_of_slot_free`** — its matrix element at that row is **zero**;
+* `coeff_magPoly_sq_of_magPair_left`, `..._right` — the matching component has the coefficient
+  `(f_{ab₀c₀} − f_{ac₀b₀})²` at that row;
+* `matchSpace`, `magPair_matchSpace`, `exists_slot_free` — the matching component and the free
+  slot of every other one;
+* **`magPoly_sq_offPair_coeff_eq_zero`**, **`ymHermCol_magHalf_offPair_eq_zero`** — the same
+  statement summed over the off-pair components: the magnetic half has zero coefficient (and zero
+  entry, `Finset.univ.erase (matchSpace p q)`) in every component whose pair is not the row's;
+* **`ymHermCol_magHalf_entry_quartic`** — the magnetic half at a quartic row is
+  `Σ_a (f_{ab₀c₀} − f_{ac₀b₀})²` times the row's Hermite weight;
+* **`ymHermCol_entry_quartic`** — the exact column entry: half of that sum.
+
 ## Honest boundary
 The decomposition is exact and unconditional: the magnetic square's entry at the quartic row has
 **no** complement (`magPoly_sq_entry_eq_coeff_mul_weight`), and the momentum half of the column
-entry is **zero** there (`ymHermCol_momentum_half_eq_zero`).  What is *not* decided is the
-commutator gate for `ymHermCol`: at the quartic row the column entry is half the magnetic half
-(`ymHermCol_entry_eq_half_magnetic`), and the components whose quartic pair is not the row's pair
-still contribute a coefficient that this module does not evaluate to zero.  The gate therefore
-needs the entry of the magnetic half at that row (the coefficient sum over the matching component
-and the other colours), not an estimate on the momentum sum.  See `CONSOLIDATED_PLAN.md`
-§2026-11-28g.
+entry is **zero** there (`ymHermCol_momentum_half_eq_zero`).  Nor is anything left undecided
+inside the quartic row: all `24` magnetic components are evaluated there — the matching one by its
+coefficient, the other `23` by `magPoly_sq_entry_eq_zero_of_slot_free` — so the magnetic half, and
+hence the whole column entry, is the closed form `ymHermCol_entry_quartic`.  What the gate
+`WCommBound (ymW e) (ymHermCol e fabc) B` still needs is not an entry computation at all: it is a
+statement about the *weighted commutator*, in which this entry appears with a weight difference
+`w_row − w_col` (the growth in `deg` of the closed form is exactly the quartic term that
+`not_wCommBound_quartic` uses for the one-entry model), together with the entries away from the
+quartic rows.  No bound on the commutator is proved here, and no gate claim is made.  See
+`CONSOLIDATED_PLAN.md` §2026-11-28j.
 -/
 
 namespace BookProof.YangMillsQuarticEntry
@@ -688,6 +715,323 @@ theorem ymHermCol_entry_at_magPair_row (e : ℕ ≃ (Fin 99 →₀ ℕ))
               pgLp (mulOp ((magPoly fabc i' a') ^ 2) (hermiteMv (e k))))) :=
   ymHermCol_entry_eq_half_magnetic e fabc k (magPair_ne i) b₀ c₀
 
+
+/-! ## How much exponent a monomial puts on one spatial slot -/
+
+/-- The total exponent a multi-index puts on the `8` colour coordinates of one spatial slot. -/
+def slotDeg (l : Fin 3) (m : Fin 99 →₀ ℕ) : ℕ := ∑ a : Fin 8, m (idxA l a)
+
+theorem slotDeg_add (l : Fin 3) (m m' : Fin 99 →₀ ℕ) :
+    slotDeg l (m + m') = slotDeg l m + slotDeg l m' := by
+  simp only [slotDeg, Finsupp.coe_add, Pi.add_apply, Finset.sum_add_distrib]
+
+/-- A monomial carrying no exponent on slot `l` contributes nothing to `slotDeg l`. -/
+theorem slotDeg_single_zero (l j : Fin 3) (h : l ≠ j) (b : Fin 8) :
+    slotDeg l (Finsupp.single (idxA j b) (1 : ℕ)) = 0 := by
+  refine Finset.sum_eq_zero fun a _ => ?_
+  by_cases hab : a = b
+  · subst hab
+    rw [Finsupp.single_eq_of_ne]
+    intro hh
+    exact h ((idxA_eq_iff.mp hh).1)
+  · rw [Finsupp.single_eq_of_ne]
+    intro hh
+    exact hab ((idxA_eq_iff.mp hh).2)
+
+theorem slotDeg_single_self (l : Fin 3) (b : Fin 8) :
+    slotDeg l (Finsupp.single (idxA l b) (1 : ℕ)) = 1 := by
+  refine (Finset.sum_eq_single b ?_ ?_).trans ?_
+  · intro a _ hab
+    rw [Finsupp.single_eq_of_ne]
+    intro hh
+    exact hab ((idxA_eq_iff.mp hh).2)
+  · intro hb
+    exact absurd (Finset.mem_univ b) hb
+  · rw [Finsupp.single_eq_same]
+
+/-- The quartic monomial puts exponent `2` on each of the two slots it names. -/
+theorem slotDeg_twoTwoAt_left {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    slotDeg p (twoTwoAt p q b₀ c₀) = 2 := by
+  have hne : idxA p b₀ ≠ idxA q c₀ := idxA_ne_of_ne hpq b₀ c₀
+  refine (Finset.sum_eq_single b₀ ?_ ?_).trans ?_
+  · intro a _ hab
+    rw [twoTwoAt_eq_singles, Finsupp.add_apply, Finsupp.single_eq_of_ne, Finsupp.single_eq_of_ne,
+      add_zero]
+    · intro hh
+      exact hpq ((idxA_eq_iff.mp hh).1)
+    · intro hh
+      exact hab ((idxA_eq_iff.mp hh).2)
+  · intro hb
+    exact absurd (Finset.mem_univ b₀) hb
+  · rw [twoTwoAt_eq_singles, Finsupp.add_apply, Finsupp.single_eq_same,
+      Finsupp.single_eq_of_ne hne, add_zero]
+
+theorem slotDeg_twoTwoAt {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (b₀ c₀ : Fin 8) :
+    slotDeg l (twoTwoAt p q b₀ c₀) = 2 := by
+  rcases hl with rfl | rfl
+  · exact slotDeg_twoTwoAt_left hpq b₀ c₀
+  · rw [twoTwoAt_swap]
+    exact slotDeg_twoTwoAt_left (Ne.symm hpq) c₀ b₀
+
+/-- **No monomial of four `X`-factors can miss a slot the row carries.**  If a slot `l` of the row
+`2x_{A(p,b₀)} + 2x_{A(q,c₀)}` appears in none of the four factors, the two sides disagree on
+`slotDeg l`. -/
+theorem mono_ne_twoTwoAt_of_slot_free {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q)
+    {j k j' k' : Fin 3} (hlj : l ≠ j) (hlk : l ≠ k) (hlj' : l ≠ j') (hlk' : l ≠ k')
+    {b c b' c' b₀ c₀ : Fin 8} :
+    (Finsupp.single (idxA j b) (1 : ℕ) + Finsupp.single (idxA k c) (1 : ℕ)
+        + (Finsupp.single (idxA j' b') (1 : ℕ) + Finsupp.single (idxA k' c') (1 : ℕ)))
+      ≠ twoTwoAt p q b₀ c₀ := by
+  intro h
+  have hd := congrArg (slotDeg l) h
+  simp only [slotDeg_add, slotDeg_single_zero l j hlj, slotDeg_single_zero l k hlk,
+    slotDeg_single_zero l j' hlj', slotDeg_single_zero l k' hlk', slotDeg_twoTwoAt hpq hl,
+    add_zero] at hd
+  omega
+
+theorem coeff_X_four_eq_zero_of_slot_free {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q)
+    {j k j' k' : Fin 3} (hlj : l ≠ j) (hlk : l ≠ k) (hlj' : l ≠ j') (hlk' : l ≠ k')
+    {b c b' c' b₀ c₀ : Fin 8} :
+    coeff (twoTwoAt p q b₀ c₀)
+      ((X (idxA j b) * X (idxA k c)) * (X (idxA j' b') * X (idxA k' c'))
+        : MvPolynomial (Fin 99) ℂ) = 0 := by
+  rw [coeff_X_four, if_neg]
+  intro hcon
+  exact mono_ne_twoTwoAt_of_slot_free hpq hl hlj hlk hlj' hlk' hcon
+
+theorem coeff_magQuad_mul_eq_zero_of_slot_free (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8)
+    {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) {j k j' k' : Fin 3} (hlj : l ≠ j)
+    (hlk : l ≠ k) (hlj' : l ≠ j') (hlk' : l ≠ k') (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt p q b₀ c₀) (magQuad fabc j k a * magQuad fabc j' k' a) = 0 := by
+  rw [magQuad, magQuad,
+    ← Finset.sum_product (f := fun x : Fin 8 × Fin 8 => ((fabc a x.1 x.2 : ℝ) : ℂ) •
+      (X (idxA j x.1) * X (idxA k x.2))),
+    ← Finset.sum_product (f := fun x : Fin 8 × Fin 8 => ((fabc a x.1 x.2 : ℝ) : ℂ) •
+      (X (idxA j' x.1) * X (idxA k' x.2))),
+    Finset.sum_mul_sum]
+  simp only [Finset.univ_product_univ, coeff_sum]
+  refine Finset.sum_eq_zero fun x _ => Finset.sum_eq_zero fun y _ => ?_
+  rw [smul_mul_smul, coeff_smul, smul_eq_mul,
+    coeff_X_four_eq_zero_of_slot_free hpq hl hlj hlk hlj' hlk', mul_zero]
+
+/-! ## The slot-free pair form -/
+
+/-- **A slot of the row that the component does not use kills the square.**  If `l` is one of the
+row's two slots but sits in neither of the component's slots, then every monomial of
+`((Q_{jk} − Q_{kj}) + (X d₁ − X d₂))²` misses `l`'s coordinates and so is not the row. -/
+theorem coeff_pairForm_sq_eq_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) {j k : Fin 3}
+    {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (hlj : l ≠ j) (hlk : l ≠ k)
+    (b₀ c₀ : Fin 8) {d₁ d₂ : Fin 99} (hd₁ : (twoTwoAt p q b₀ c₀) d₁ = 0)
+    (hd₂ : (twoTwoAt p q b₀ c₀) d₂ = 0) :
+    coeff (twoTwoAt p q b₀ c₀)
+      (((magQuad fabc j k a - magQuad fabc k j a) + (X d₁ - X d₂)) ^ 2) = 0 := by
+  have hA : coeff (twoTwoAt p q b₀ c₀) ((magQuad fabc j k a - magQuad fabc k j a) ^ 2) = 0 := by
+    have h2 : ((2 : MvPolynomial (Fin 99) ℂ) * magQuad fabc j k a * magQuad fabc k j a)
+        = magQuad fabc j k a * magQuad fabc k j a
+          + magQuad fabc j k a * magQuad fabc k j a := by
+      rw [two_mul, add_mul]
+    rw [sub_sq, h2, pow_two (magQuad fabc j k a), pow_two (magQuad fabc k j a), coeff_add,
+      coeff_sub, coeff_add,
+      coeff_magQuad_mul_eq_zero_of_slot_free fabc a hpq hl (j := j) (k := k) (j' := j) (k' := k)
+        hlj hlk hlj hlk b₀ c₀,
+      coeff_magQuad_mul_eq_zero_of_slot_free fabc a hpq hl (j := j) (k := k) (j' := k) (k' := j)
+        hlj hlk hlk hlj b₀ c₀,
+      coeff_magQuad_mul_eq_zero_of_slot_free fabc a hpq hl (j := k) (k := j) (j' := k) (k' := j)
+        hlk hlj hlk hlj b₀ c₀]
+    ring
+  have hAL : coeff (twoTwoAt p q b₀ c₀)
+      (((2 : MvPolynomial (Fin 99) ℂ) * (magQuad fabc j k a - magQuad fabc k j a))
+        * (X d₁ - X d₂)) = 0 := by
+    rw [two_mul, add_mul, coeff_add,
+      coeff_mul_lin_zero (twoTwoAt p q b₀ c₀) hd₁ hd₂ (magQuad fabc j k a - magQuad fabc k j a),
+      add_zero]
+  rw [add_sq, coeff_add, coeff_add, hA, hAL,
+    coeff_lin_sq_zero (twoTwoAt p q b₀ c₀) hd₁ hd₂]
+  ring
+
+/-- **The coefficient of an off-slot component is zero, `i = 0`.**  The row's quartic monomial is
+not a monomial of `(B_{0a})²` when one of the row's slots is unused by that component. -/
+theorem coeff_magPoly_zero_sq_eq_zero_of_slot_free (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8)
+    {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (h₁ : l ≠ 1) (h₂ : l ≠ 2)
+    (b₀ c₀ : Fin 8) : coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc 0 a) ^ 2) = 0 := by
+  have hp : magPoly fabc 0 a
+      = (magQuad fabc 1 2 a - magQuad fabc 2 1 a)
+        + (X (idxD 1 2 a) - X (idxD 2 1 a)) := by
+    rw [magPoly_zero]
+    ring
+  have hd₁ : (twoTwoAt p q b₀ c₀) (idxD 1 2 a) = 0 := twoTwoAt_idxD p q b₀ c₀ 1 2 a
+  have hd₂ : (twoTwoAt p q b₀ c₀) (idxD 2 1 a) = 0 := twoTwoAt_idxD p q b₀ c₀ 2 1 a
+  rw [hp]
+  exact coeff_pairForm_sq_eq_zero (j := 1) (k := 2) fabc a hpq hl h₁ h₂ b₀ c₀ hd₁ hd₂
+
+/-- **The coefficient of an off-slot component is zero, `i = 1`.** -/
+theorem coeff_magPoly_one_sq_eq_zero_of_slot_free (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8)
+    {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (h₁ : l ≠ 0) (h₂ : l ≠ 2)
+    (b₀ c₀ : Fin 8) : coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc 1 a) ^ 2) = 0 := by
+  have hp : magPoly fabc 1 a
+      = (magQuad fabc 2 0 a - magQuad fabc 0 2 a)
+        + (X (idxD 2 0 a) - X (idxD 0 2 a)) := by
+    rw [magPoly_one]
+    ring
+  have hd₁ : (twoTwoAt p q b₀ c₀) (idxD 2 0 a) = 0 := twoTwoAt_idxD p q b₀ c₀ 2 0 a
+  have hd₂ : (twoTwoAt p q b₀ c₀) (idxD 0 2 a) = 0 := twoTwoAt_idxD p q b₀ c₀ 0 2 a
+  rw [hp]
+  exact coeff_pairForm_sq_eq_zero (j := 2) (k := 0) fabc a hpq hl h₂ h₁ b₀ c₀ hd₁ hd₂
+
+/-- **The coefficient of an off-slot component is zero, `i = 2`.** -/
+theorem coeff_magPoly_two_sq_eq_zero_of_slot_free (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8)
+    {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (h₁ : l ≠ 0) (h₂ : l ≠ 1)
+    (b₀ c₀ : Fin 8) : coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc 2 a) ^ 2) = 0 := by
+  have hp : magPoly fabc 2 a
+      = (magQuad fabc 0 1 a - magQuad fabc 1 0 a)
+        + (X (idxD 0 1 a) - X (idxD 1 0 a)) := by
+    rw [magPoly_two]
+    ring
+  have hd₁ : (twoTwoAt p q b₀ c₀) (idxD 0 1 a) = 0 := twoTwoAt_idxD p q b₀ c₀ 0 1 a
+  have hd₂ : (twoTwoAt p q b₀ c₀) (idxD 1 0 a) = 0 := twoTwoAt_idxD p q b₀ c₀ 1 0 a
+  rw [hp]
+  exact coeff_pairForm_sq_eq_zero (j := 0) (k := 1) fabc a hpq hl h₁ h₂ b₀ c₀ hd₁ hd₂
+
+/-- **The coefficient of an off-slot component is zero.**  The row's quartic monomial is not a
+monomial of `(B_{ia})²` when one of the row's slots is unused by component `i`. -/
+theorem coeff_magPoly_sq_eq_zero_of_slot_free (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3)
+    (a : Fin 8) {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (h₁ : l ≠ (magPair i).1)
+    (h₂ : l ≠ (magPair i).2) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc i a) ^ 2) = 0 := by
+  fin_cases i
+  · exact coeff_magPoly_zero_sq_eq_zero_of_slot_free fabc a hpq hl (by simpa [magPair] using h₁)
+      (by simpa [magPair] using h₂) b₀ c₀
+  · exact coeff_magPoly_one_sq_eq_zero_of_slot_free fabc a hpq hl (by simpa [magPair] using h₁)
+      (by simpa [magPair] using h₂) b₀ c₀
+  · exact coeff_magPoly_two_sq_eq_zero_of_slot_free fabc a hpq hl (by simpa [magPair] using h₁)
+      (by simpa [magPair] using h₂) b₀ c₀
+
+/-- **The matrix element of an off-slot component vanishes at the quartic row.**  With no
+remainder anywhere (`magPoly_sq_entry_eq_coeff_mul_weight`) the entry *is* the coefficient times
+the weight, and the coefficient is zero. -/
+theorem magPoly_sq_entry_eq_zero_of_slot_free (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3)
+    (a : Fin 8) {p q l : Fin 3} (hpq : p ≠ q) (hl : l = p ∨ l = q) (h₁ : l ≠ (magPair i).1)
+    (h₂ : l ≠ (magPair i).2) (b₀ c₀ : Fin 8) (β : Fin 99 →₀ ℕ) :
+    inner ℂ (hermiteMvLp (β + twoTwoAt p q b₀ c₀))
+        (((hermiteMvNorm β : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv β))) = 0 := by
+  rw [magPoly_sq_entry_eq_coeff_mul_weight fabc i a hpq b₀ c₀ β,
+    coeff_magPoly_sq_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀]
+  simp
+
+/-! ## The matching component -/
+
+/-- **The component whose pair matches the row has the quartic coefficient** (same order). -/
+theorem coeff_magPoly_sq_of_magPair_left (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8)
+    {p q : Fin 3} (h : magPair i = (p, q)) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc i a) ^ 2)
+      = (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 := by
+  fin_cases i
+  · obtain ⟨rfl, rfl⟩ := h
+    exact coeff_magPoly_sq_zero fabc a b₀ c₀
+  · obtain ⟨rfl, rfl⟩ := h
+    exact coeff_magPoly_sq_one fabc a b₀ c₀
+  · obtain ⟨rfl, rfl⟩ := h
+    exact coeff_magPoly_sq_two fabc a b₀ c₀
+
+/-- **The component whose pair matches the row has the quartic coefficient** (swapped order). -/
+theorem coeff_magPoly_sq_of_magPair_right (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3)
+    (a : Fin 8) {p q : Fin 3} (h : magPair i = (q, p)) (b₀ c₀ : Fin 8) :
+    coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc i a) ^ 2)
+      = (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 := by
+  rw [twoTwoAt_swap p q b₀ c₀,
+    coeff_magPoly_sq_of_magPair_left fabc i a (p := q) (q := p) h c₀ b₀]
+  ring
+
+/-! ## The matching component at an arbitrary quartic row -/
+
+/-- The spatial component whose pair is the row's pair `{p, q}` (for `p ≠ q`). -/
+def matchSpace (p q : Fin 3) : Fin 3 :=
+  if p = 0 then (if q = 1 then 2 else if q = 2 then 1 else 0)
+  else if p = 1 then (if q = 0 then 2 else if q = 2 then 0 else 0)
+  else (if q = 0 then 1 else if q = 1 then 0 else 0)
+
+theorem magPair_matchSpace {p q : Fin 3} (hpq : p ≠ q) :
+    magPair (matchSpace p q) = (p, q) ∨ magPair (matchSpace p q) = (q, p) := by
+  fin_cases p <;> fin_cases q <;> simp_all [matchSpace, magPair]
+
+theorem exists_slot_free {p q : Fin 3} (hpq : p ≠ q) {i : Fin 3} (h : i ≠ matchSpace p q) :
+    ∃ l : Fin 3, (l = p ∨ l = q) ∧ l ≠ (magPair i).1 ∧ l ≠ (magPair i).2 := by
+  fin_cases p <;> fin_cases q <;> fin_cases i <;> simp_all [matchSpace, magPair]
+
+/-- **The magnetic half at a quartic row, exactly.**  Of the `24` magnetic components only the one
+whose quartic pair is the row's pair contributes; every other coefficient at that monomial is zero
+(`coeff_magPoly_sq_eq_zero_of_slot_free`). -/
+theorem ymHermCol_magHalf_entry_quartic (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) (k : ℕ) :
+    (∑ i : Fin 3, ∑ a : Fin 8, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + twoTwoAt p q b₀ c₀))))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k)))))
+      = ∑ a : Fin 8,
+          (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 *
+            ((Real.sqrt ((((e k) (idxA p b₀) : ℝ) + 1) * (((e k) (idxA p b₀) : ℝ) + 2))
+              * Real.sqrt ((((e k) (idxA q c₀) : ℝ) + 1)
+                * (((e k) (idxA q c₀) : ℝ) + 2)) : ℝ) : ℂ) := by
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_eq_single (matchSpace p q)]
+  · rcases magPair_matchSpace hpq with hm | hm
+    · rw [Equiv.apply_symm_apply,
+        magPoly_sq_entry_eq_coeff_mul_weight fabc (matchSpace p q) a hpq b₀ c₀ (e k),
+        coeff_magPoly_sq_of_magPair_left fabc (matchSpace p q) a hm b₀ c₀]
+    · rw [Equiv.apply_symm_apply,
+        magPoly_sq_entry_eq_coeff_mul_weight fabc (matchSpace p q) a hpq b₀ c₀ (e k),
+        coeff_magPoly_sq_of_magPair_right fabc (matchSpace p q) a hm b₀ c₀]
+  · intro i _ hne
+    obtain ⟨l, hl, h₁, h₂⟩ := exists_slot_free hpq hne
+    rw [Equiv.apply_symm_apply]
+    exact magPoly_sq_entry_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀ (e k)
+  · intro hmem
+    exact absurd (Finset.mem_univ _) hmem
+
+/-- **The magnetic half has zero coefficient in the off-pair components.**  Summing the quartic
+coefficient of every component whose pair is not the row's pair — i.e. everything except
+`matchSpace p q` — gives zero. -/
+theorem magPoly_sq_offPair_coeff_eq_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {p q : Fin 3}
+    (hpq : p ≠ q) (b₀ c₀ : Fin 8) :
+    (∑ i ∈ (Finset.univ.erase (matchSpace p q)), ∑ a : Fin 8,
+        coeff (twoTwoAt p q b₀ c₀) ((magPoly fabc i a) ^ 2)) = 0 := by
+  refine Finset.sum_eq_zero fun i hi => ?_
+  obtain ⟨l, hl, h₁, h₂⟩ := exists_slot_free hpq (Finset.ne_of_mem_erase hi)
+  exact Finset.sum_eq_zero fun a _ =>
+    coeff_magPoly_sq_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀
+
+/-- **The off-pair part of the magnetic half vanishes at the quartic row.**  The same statement one
+level up, in matrix elements: the magnetic half restricted to the components whose pair is not the
+row's pair is the zero sum. -/
+theorem ymHermCol_magHalf_offPair_eq_zero (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) (k : ℕ) :
+    (∑ i ∈ (Finset.univ.erase (matchSpace p q)), ∑ a : Fin 8, inner ℂ
+        (hermiteMvLp (e (e.symm (e k + twoTwoAt p q b₀ c₀))))
+        (((hermiteMvNorm (e k) : ℝ) : ℂ)⁻¹ •
+          pgLp (mulOp ((magPoly fabc i a) ^ 2) (hermiteMv (e k))))) = 0 := by
+  refine Finset.sum_eq_zero fun i hi => ?_
+  obtain ⟨l, hl, h₁, h₂⟩ := exists_slot_free hpq (Finset.ne_of_mem_erase hi)
+  refine Finset.sum_eq_zero fun a _ => ?_
+  rw [Equiv.apply_symm_apply]
+  exact magPoly_sq_entry_eq_zero_of_slot_free fabc i a hpq hl h₁ h₂ b₀ c₀ (e k)
+
+/-- **The column entry of `ymHermCol` at a quartic row, exactly.**  The momentum half vanishes
+(`ymHermCol_entry_eq_half_magnetic`) and the magnetic half is the matching component's quartic
+term (`ymHermCol_magHalf_entry_quartic`), so the entry is one half of
+`Σ_a (f_{ab₀c₀} − f_{ac₀b₀})²` times the Hermite weight of the row. -/
+theorem ymHermCol_entry_quartic (e : ℕ ≃ (Fin 99 →₀ ℕ)) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {p q : Fin 3} (hpq : p ≠ q) (b₀ c₀ : Fin 8) (k : ℕ) :
+    ymHermCol e fabc k (e.symm (e k + twoTwoAt p q b₀ c₀))
+      = ((1 / 2 : ℝ) : ℂ) *
+          (∑ a : Fin 8,
+            (((fabc a b₀ c₀ : ℝ) : ℂ) - ((fabc a c₀ b₀ : ℝ) : ℂ)) ^ 2 *
+              ((Real.sqrt ((((e k) (idxA p b₀) : ℝ) + 1) * (((e k) (idxA p b₀) : ℝ) + 2))
+                * Real.sqrt ((((e k) (idxA q c₀) : ℝ) + 1)
+                  * (((e k) (idxA q c₀) : ℝ) + 2)) : ℝ) : ℂ)) := by
+  rw [ymHermCol_entry_eq_half_magnetic e fabc k hpq b₀ c₀,
+    ymHermCol_magHalf_entry_quartic e fabc hpq b₀ c₀ k]
 
 end
 

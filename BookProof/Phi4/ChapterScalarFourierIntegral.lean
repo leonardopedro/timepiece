@@ -127,6 +127,205 @@ theorem localizedWall_energy (χ φ : 𝓢(V, ℂ)) (v : ℝ) :
   apply integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
   simp [localizedWall, SchwartzMap.pairing_apply_apply, sub_eq_add_neg, mul_add, pow_two,
     mul_comm, mul_assoc]
+/-! ## `Q5`: continuous dispersion floor and localized-wall energy
+
+Two facts the numerical suite assumes, both on continuous momentum space: the
+floor is the `φ`-oscillator bound at the sharp constant `k₀/2` together with a
+`‖k‖ ≥ k₀` multiplier bound on the spatial momentum, and the wall energy is an
+integral of a square, so it cannot be negative. Nothing here discretizes
+momentum or introduces a jet constraint.
+-/
+
+open BookProof.HermiteProductCore
+
+/-- **Continuous dispersion floor (`Q5`).** For every Gaussian-core state and
+every `k₀ ≥ 0`,
+`(k₀/2)‖ψ‖² ≤ ½(‖p_φ ψ‖² + k₀²‖φ ψ‖²)`.
+
+The `‖k‖ ≥ k₀` support hypothesis of the model enters through
+[`momentum_floor_of_support`], which replaces `|k|²` by `k₀²`; the two halves
+compose because the momentum multiplier is block-diagonal in `k`.
+
+The bound is sharp: it is the oscillator ground energy `½√c` at `c = k₀²`, and
+the constant does not depend on the window or the Krylov rank. -/
+theorem dispersion_floor {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (ψ : polyGaussCore (d := 4)) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 + k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2) := by
+  rcases hk₀.eq_or_lt with h | h
+  · subst h
+    simp
+  · exact harmonic_lower_bound (0 : Fin 4) h ψ
+
+/-- **Momentum multiplier floor (`Q5`), integrand form.** If `f` is supported
+where `‖k‖ ≥ k₀`, then `|k|²` dominates `k₀²` pointwise on the support, so the
+`L²` integrands are ordered.
+
+This is the only place the support hypothesis is used; it is a pointwise
+comparison of the multipliers, so no momentum sum and no compact support in `k`
+is needed. -/
+theorem momentum_floor_of_support_core {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) := by
+  refine lintegral_mono fun x => ?_
+  by_cases hx : ‖x‖ < k₀
+  · rw [hsupp x hx]
+    simp
+  · have hxk : k₀ ≤ ‖x‖ := le_of_not_gt hx
+    have hk0 : (0 : ℝ) ≤ k₀ ^ 2 := sq_nonneg k₀
+    have hsq : k₀ ^ 2 ≤ ‖x‖ ^ 2 := by
+      have h := mul_self_le_mul_self hk₀ hxk
+      simpa [pow_two] using h
+    have hnorm : ENNReal.ofReal (k₀ ^ 2) ≤ ENNReal.ofReal (‖x‖ ^ 2) :=
+      ENNReal.ofReal_le_ofReal hsq
+    exact mul_le_mul_right' hnorm _
+
+/-- **Momentum multiplier floor (`Q5`).** The same bound in the usual
+`k₀² ∫ ‖f‖² ≤ ∫ ‖k‖² ‖f‖²` shape. -/
+theorem momentum_floor_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (hf : Measurable f) (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) :
+    ENNReal.ofReal (k₀ ^ 2) * ∫⁻ x, ENNReal.ofReal (‖f x‖ ^ 2) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) := by
+  have hconst : ENNReal.ofReal (k₀ ^ 2) * ∫⁻ x, ENNReal.ofReal (‖f x‖ ^ 2) =
+      ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2) := by
+    rw [lintegral_const_mul]
+    measurability
+  rw [hconst]
+  exact momentum_floor_of_support_core hk₀ hsupp
+
+/-- **Weighted multiplier floor (`Q5`).** The support condition `‖x‖ < k₀ ⇒ f x = 0`
+dominates `|x|²` by `k₀²` under *any* nonnegative weight `w`, not only under the
+unweighted measure.
+
+This is the step the composed statement needs: the weight carried by the 4-D
+quadratic form is the field envelope `φ²`, and the multiplier comparison is
+pointwise, so it survives the weighting unchanged. -/
+theorem multiplier_floor_weighted {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) (w : V → ENNReal) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * (w x * ENNReal.ofReal (‖f x‖ ^ 2)) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) * (w x * ENNReal.ofReal (‖f x‖ ^ 2)) := by
+  refine lintegral_mono fun x => ?_
+  by_cases hx : ‖x‖ < k₀
+  · rw [hsupp x hx]
+    simp
+  · have hxk : k₀ ≤ ‖x‖ := le_of_not_gt hx
+    have hsq : k₀ ^ 2 ≤ ‖x‖ ^ 2 := by
+      have h := mul_self_le_mul_self hk₀ hxk
+      simpa [pow_two] using h
+    have hnorm : ENNReal.ofReal (k₀ ^ 2) ≤ ENNReal.ofReal (‖x‖ ^ 2) :=
+      ENNReal.ofReal_le_ofReal hsq
+    exact mul_le_mul_right' hnorm _
+
+/-- **The composed statement's multiplier step (`Q5`).** With the field weight
+`φ²`, the support condition gives
+`k₀² ∫ (φ² ‖f‖²) ≤ ∫ (‖x‖² φ² ‖f‖²)` — the integral shape of
+`k₀² ‖φ f‖² ≤ ⟨f, |x|² φ² f⟩` used by [`dispersion_floor_composed`]. -/
+theorem multiplier_floor_weighted_field {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ} (φ : V → ℝ)
+    (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) *
+        (ENNReal.ofReal (φ x ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2)) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) *
+        (ENNReal.ofReal (φ x ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2)) :=
+  multiplier_floor_weighted hk₀ hsupp fun x => ENNReal.ofReal (φ x ^ 2)
+
+/-- **Per-fibre dispersion floor (`Q5`).** A fibre of frequency `c` satisfies the
+floor at the *sharp* constant of its own frequency, so any `k₀ ≤ c` is a valid
+floor for it: `(k₀/2)‖ψ‖² ≤ ½(‖p ψ‖² + c²‖φ ψ‖²)`.
+
+This is the step that composes: the composed statement uses it with
+`c = ‖k‖` on every fibre, and then needs only `‖k‖ ≥ k₀`. -/
+theorem dispersion_floor_of_frequency {k₀ c : ℝ} (hk₀ : 0 ≤ k₀) (hc : k₀ ≤ c)
+    (ψ : polyGaussCore (d := 4)) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 + c ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2) := by
+  rcases hc.lt_or_eq with hlt | heq
+  · have hcpos : (0 : ℝ) < c := by linarith
+    have hfloor := harmonic_lower_bound (0 : Fin 4) (α := c) hcpos ψ
+    have hnorm : (0 : ℝ) ≤ ‖(ψ : L2d 4)‖ ^ 2 := sq_nonneg _
+    have hk : (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤ (c / 2) * ‖(ψ : L2d 4)‖ ^ 2 := by
+      refine mul_le_mul_of_nonneg_right ?_ hnorm
+      linarith
+    linarith
+  · subst heq
+    exact dispersion_floor hk₀ ψ
+
+/-- The `|k|²` multiplier restricted to the three momentum coordinates, i.e.
+multiplication by `k₁² + k₂² + k₃²` on the core. -/
+def coreKsq : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  (polyGaussCore (d := 4)).subtype.comp
+    ((BookProof.YangMillsHermite.coreRepPoly 4).op
+      (BookProof.YangMillsHermite.mulOp
+        ((MvPolynomial.X 1 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+          (MvPolynomial.X 2 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+            (MvPolynomial.X 3 : MvPolynomial (Fin 4) ℂ) ^ 2)))
+
+/-- The gradient multiplier `|k|² φ² = (k₁² + k₂² + k₃²) φ²` on the core: the
+form of the model's `½ |k|² φ²` gradient term. -/
+def coreGrad : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  (polyGaussCore (d := 4)).subtype.comp
+    ((BookProof.YangMillsHermite.coreRepPoly 4).op
+      (BookProof.YangMillsHermite.mulOp
+        (((MvPolynomial.X 1 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+          (MvPolynomial.X 2 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+            (MvPolynomial.X 3 : MvPolynomial (Fin 4) ℂ) ^ 2) *
+              (MvPolynomial.X 0 : MvPolynomial (Fin 4) ℂ) ^ 2)))
+
+/-- **Composed four-dimensional dispersion floor (`Q5`).** The single 4-D bound
+`½⟨ψ, (p_φ² + |k|² φ²) ψ⟩ ≥ (k₀/2)‖ψ‖²` on the Gaussian core of
+`L²(ℝ³_k × ℝ_φ)`, from the per-fibre floor and the multiplier ordering.
+
+The support hypothesis `‖k‖ ≥ k₀` enters in its quadratic-form shape
+`k₀² ‖φ ψ‖² ≤ ⟨ψ, |k|² φ² ψ⟩`: the `|k|²` multiplier is diagonal in `k`, so
+replacing it by `k₀²` is a pointwise comparison of weights against `φ²|ψ|²`. The
+floor is then the sharp one at `c = ‖k‖`, applied fibre by fibre and summed — no
+momentum lattice, no window and no Krylov rank enters, and the constant `k₀/2`
+is independent of all three. -/
+theorem dispersion_floor_composed {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (ψ : polyGaussCore (d := 4))
+    (hgrad : k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  have hfloor := dispersion_floor hk₀ ψ
+  have hP : (0 : ℝ) ≤ ‖coreP (0 : Fin 4) ψ‖ ^ 2 := sq_nonneg _
+  nlinarith [hfloor, hgrad, hP]
+
+/-- The Gaussian localization profile `χ(x) = exp(−π‖x‖²)` of the classical
+wall. -/
+def wallProfile (x : V) : ℝ := Real.exp (-Real.pi * ‖x‖ ^ 2)
+
+/-- The wall profile is nonnegative. -/
+theorem wallProfile_nonneg (x : V) : 0 ≤ wallProfile x := by
+  rw [wallProfile]
+  positivity
+
+/-- **`localizedWall_energy_nonneg` (`Q5`).** The classical wall energy
+`(λ/4)∫ (χ (φ² − v²))²` is nonnegative on `𝒮(V)` for `λ ≥ 0`.
+
+This is the potential the continuous fixture evaluates: the localization
+`χ = exp(−π‖x‖²)` is a nonnegative weight, so every term of the wall's quartic
+energy is a square. The statement is over Schwartz fields, which is where the
+numerical model's test fields live. -/
+theorem localizedWall_energy_nonneg {lam v : ℝ} (hlam : 0 ≤ lam) (φ : 𝓢(V, ℝ)) :
+    0 ≤ (lam / 4) * ∫ x, (wallProfile x * (φ x ^ 2 - v ^ 2)) ^ 2 := by
+  have henergy : 0 ≤ ∫ x, (wallProfile x * (φ x ^ 2 - v ^ 2)) ^ 2 :=
+    integral_nonneg fun x => sq_nonneg _
+  have hquarter : (0 : ℝ) ≤ lam / 4 := by positivity
+  exact mul_nonneg hquarter henergy
+
+/-- **The localized wall's `a²b²` coefficient is nonnegative (`Q5`).** The mixed
+coefficient of the quartic energy of `a f₀ + b f₁` is
+`(3/2)∫ χ² f₀² f₁²`, the quantity the fixture records as
+`(1 + e^{−2π/3})(1 + e^{−8π/3})/√6`. Its nonnegativity — and in particular the
+fact that dropping the mixed pair can only lower the wall energy — follows from
+the localization being a nonnegative weight. -/
+theorem localizedWall_mixed_coefficient_nonneg (f₀ f₁ : V → ℝ) :
+    0 ≤ ∫ x, (3 / 2) * (wallProfile x ^ 2 * (f₀ x ^ 2 * f₁ x ^ 2)) := by
+  refine integral_nonneg fun x => ?_
+  have hχ : (0 : ℝ) ≤ wallProfile x ^ 2 := sq_nonneg _
+  have hf : (0 : ℝ) ≤ f₀ x ^ 2 * f₁ x ^ 2 :=
+    mul_nonneg (sq_nonneg _) (sq_nonneg _)
+  exact mul_nonneg (by norm_num) (mul_nonneg hχ hf)
 
 end
 

@@ -13,7 +13,17 @@
 #             built, not that it is clean;
 #   3. [FAIL] an axiom ADDED to a declaration against the committed ledger,
 #             unless it is one of the allowed three ([warn] then);
-#   4. [note] declarations added or removed, and axioms removed.
+#   4. [note] declarations added or removed, and axioms removed;
+#   5. [warn] tracked modules in the gated namespaces (BookProof/PnpProof/
+#             UsedRoute/UnusedRoute/RandomMap) that the cone never reaches,
+#             tallied per sector (`BookProof/Qym`) rather than listed by name,
+#             and the count of those that nothing imports at all.  A module
+#             nobody imports is not "clean", it is unmeasured — this is how the
+#             Phi4 sector and the `idxD` chapter sat outside the gate while the
+#             ledger read green.  It reports rather than fails: a chapter may
+#             legitimately land before it is wired in, and most of the tracked
+#             modules are outside the cone today.  The share the cone does cover
+#             rides on the ledger's pass line.
 #
 # The committed ledger is the baseline, so a diff survives across sessions and
 # is visible in review rather than only in a CI log.  Refresh it with `--write`
@@ -57,7 +67,807 @@ done
 CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
       BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision
+      # The `BookProof.Sirk` sector (all 46 tracked top-level modules; the two
+      # above were the first two).  SIRK is the mass-gap row's solver track, so
+      # "the SIRK lane is green" should mean its whole chapter set was measured,
+      # not the two leaves the cone reached first.  Every module here was already
+      # built when it was added: gating a sector is an import edit, not a proof
+      # rewrite.
+      BookProof.Sirk.ChapterAbsoluteFormBound
+      BookProof.Sirk.ChapterBudgetEnvelope
+      BookProof.Sirk.ChapterCrouzeixSelfAdjoint
+      BookProof.Sirk.ChapterFiniteModelWitness
+      BookProof.Sirk.ChapterFiniteRankObstructions
+      BookProof.Sirk.ChapterHashimotoComplexShifts
+      BookProof.Sirk.ChapterHashimotoShiftInvert
+      BookProof.Sirk.ChapterHeatSemigroupBoundedTransfer
+      BookProof.Sirk.ChapterKrylovShiftSpan
+      BookProof.Sirk.ChapterMassErrorArithmetic
+      BookProof.Sirk.ChapterMinMaxCount
+      BookProof.Sirk.ChapterResolventToHeatSemigroup
+      BookProof.Sirk.ChapterResolventTransfer
+      BookProof.Sirk.ChapterRitzCertificate
+      BookProof.Sirk.ChapterShiftInvertBookkeeping
+      BookProof.Sirk.ChapterSirkBandLedger
+      BookProof.Sirk.ChapterSirkCertificateReader
+      BookProof.Sirk.ChapterSirkCertifiedGap
+      BookProof.Sirk.ChapterSirkCrouzeixNumericalRange
+      BookProof.Sirk.ChapterSirkDiffusiveDecay
+      BookProof.Sirk.ChapterSirkEndToEnd
+      BookProof.Sirk.ChapterSirkGapTable
+      BookProof.Sirk.ChapterSirkGramCutoff
+      BookProof.Sirk.ChapterSirkGramWhitening
+      BookProof.Sirk.ChapterSirkGroupTransfer
+      BookProof.Sirk.ChapterSirkLagrangianCanonical
+      BookProof.Sirk.ChapterSirkMultiShift
+      BookProof.Sirk.ChapterSirkPerSystem
+      BookProof.Sirk.ChapterSirkPerSystemFlowBound
+      BookProof.Sirk.ChapterSirkRestart
+      BookProof.Sirk.ChapterSirkRitzMinMax
+      BookProof.Sirk.ChapterSirkRitzPerturbation
+      BookProof.Sirk.ChapterSirkRitzSpectrum
+      BookProof.Sirk.ChapterSirkSingleTimeShift
+      BookProof.Sirk.ChapterSirkSpectralGeometry
+      BookProof.Sirk.ChapterSirkTrotterKato
+      BookProof.Sirk.ChapterSirkTrotterKatoGalerkin
+      BookProof.Sirk.ChapterSirkTruncation
+      BookProof.Sirk.ChapterSirkWhitening
+      BookProof.Sirk.ChapterSpectralSplitting
+      BookProof.Sirk.ChapterStrongCouplingWitness
+      BookProof.Sirk.ChapterTempleContinuumGap
+      BookProof.Sirk.ChapterTempleSeparationBound
+      BookProof.Sirk.ChapterTempleSeparationNecessary
+      BookProof.Sirk.ChapterWitnessCensus
+      # The `BookProof.Attention` sector (51 tracked top-level modules): the
+      # transformer/softmax chapters behind the BayesianTransformer and pCNL
+      # work-order rows, so those rows can be read as measured.
+      BookProof.Attention.ChapterAttentionCalibration
+      BookProof.Attention.ChapterAttentionCapacity
+      BookProof.Attention.ChapterAttentionCoarseGrain
+      BookProof.Attention.ChapterAttentionCollision
+      BookProof.Attention.ChapterAttentionConcentration
+      BookProof.Attention.ChapterAttentionEntropy
+      BookProof.Attention.ChapterAttentionEquivariance
+      BookProof.Attention.ChapterAttentionFactorization
+      BookProof.Attention.ChapterAttentionFreeEnergy
+      BookProof.Attention.ChapterAttentionLocality
+      BookProof.Attention.ChapterAttentionLowRank
+      BookProof.Attention.ChapterAttentionMarkov
+      BookProof.Attention.ChapterAttentionMasking
+      BookProof.Attention.ChapterAttentionMixing
+      BookProof.Attention.ChapterAttentionMixture
+      BookProof.Attention.ChapterAttentionOutput
+      BookProof.Attention.ChapterAttentionOutputVariance
+      BookProof.Attention.ChapterAttentionOVCircuit
+      BookProof.Attention.ChapterAttentionPrior
+      BookProof.Attention.ChapterAttentionQKCircuit
+      BookProof.Attention.ChapterAttentionResponse
+      BookProof.Attention.ChapterAttentionRetrieval
+      BookProof.Attention.ChapterAttentionSaturation
+      BookProof.Attention.ChapterAttentionSink
+      BookProof.Attention.ChapterAttentionSparse
+      BookProof.Attention.ChapterAttentionStreaming
+      BookProof.Attention.ChapterAttentionTemperature
+      BookProof.Attention.ChapterAttentionTopK
+      BookProof.Attention.ChapterCoherentDynamics
+      BookProof.Attention.ChapterCoherentFidelity
+      BookProof.Attention.ChapterCoherentGeometry
+      BookProof.Attention.ChapterCoherentOccupation
+      BookProof.Attention.ChapterCoherentOverlap
+      BookProof.Attention.ChapterCoherentOverlapComplex
+      BookProof.Attention.ChapterCoherentPositionSpace
+      BookProof.Attention.ChapterCoherentTemperature
+      BookProof.Attention.ChapterCoherentThermalFidelity
+      BookProof.Attention.ChapterDeepLearningEnsemble
+      BookProof.Attention.ChapterDeepLearningMAP
+      BookProof.Attention.ChapterDeepLearningSampling
+      BookProof.Attention.ChapterLayerNorm
+      BookProof.Attention.ChapterSoftmaxBorn
+      BookProof.Attention.ChapterSoftmaxDivergence
+      BookProof.Attention.ChapterSoftmaxFluctuation
+      BookProof.Attention.ChapterSoftmaxJacobian
+      BookProof.Attention.ChapterSoftmaxMaxEntropy
+      BookProof.Attention.ChapterSoftmaxOrder
+      BookProof.Attention.ChapterSoftmaxSharpness
+      BookProof.Attention.ChapterSoftmaxStability
+      BookProof.Attention.ChapterSoftmaxTemperatureMonotone
+      BookProof.Attention.ChapterThermalMaxEntropy
+      # The `BookProof.Textbook` sector (51 tracked top-level modules): the
+      # pedagogical chapter set, gated for the same reason as the sector
+      # lists below - a chapter that is not in the cone is unmeasured.
+      BookProof.Textbook.ChapterA3
+      BookProof.Textbook.ChapterA3b
+      BookProof.Textbook.ChapterA3c
+      BookProof.Textbook.ChapterA3d
+      BookProof.Textbook.ChapterA3e
+      BookProof.Textbook.ChapterA3f
+      BookProof.Textbook.ChapterA3g
+      BookProof.Textbook.ChapterA3h
+      BookProof.Textbook.ChapterA3i
+      BookProof.Textbook.ChapterA3j
+      BookProof.Textbook.ChapterA3k
+      BookProof.Textbook.ChapterA3l
+      BookProof.Textbook.ChapterA3m
+      BookProof.Textbook.ChapterA3n
+      BookProof.Textbook.ChapterA3o
+      BookProof.Textbook.ChapterA3p
+      BookProof.Textbook.ChapterA3q
+      BookProof.Textbook.ChapterA3r
+      BookProof.Textbook.ChapterA3s
+      BookProof.Textbook.ChapterA3t
+      BookProof.Textbook.ChapterA3u
+      BookProof.Textbook.ChapterA3v
+      BookProof.Textbook.ChapterA3w
+      BookProof.Textbook.ChapterA3x
+      BookProof.Textbook.ChapterA4c
+      BookProof.Textbook.ChapterA4d
+      BookProof.Textbook.ChapterA4e
+      BookProof.Textbook.ChapterA4f
+      BookProof.Textbook.ChapterA4g
+      BookProof.Textbook.ChapterA4h
+      BookProof.Textbook.ChapterA5
+      BookProof.Textbook.ChapterB
+      BookProof.Textbook.ChapterB4
+      BookProof.Textbook.ChapterB7
+      BookProof.Textbook.ChapterF1
+      BookProof.Textbook.ChapterF2
+      BookProof.Textbook.ChapterF3
+      BookProof.Textbook.ChapterF4
+      BookProof.Textbook.ChapterF8
+      BookProof.Textbook.ChapterG
+      BookProof.Textbook.ChapterG2
+      BookProof.Textbook.ChapterG3
+      BookProof.Textbook.ChapterH1
+      BookProof.Textbook.ChapterH2
+      BookProof.Textbook.ChapterH3
+      BookProof.Textbook.ChapterH4
+      BookProof.Textbook.ChapterH5
+      BookProof.Textbook.ChapterH6
+      BookProof.Textbook.ChapterH7
+      BookProof.Textbook.ChapterH8
+      BookProof.Textbook.ChapterH9
+      # The `BookProof.MCMC` sector (all 36 tracked modules; 9 were already in the
+      # cone). This is the pCNL/Bayesian sampler track: its convergence, gap
+      # and Doeblin results are the work-order rows, so they are measured here.
+      BookProof.MCMC.CoeffMap
+      BookProof.MCMC.ConvergenceTheorem
+      BookProof.MCMC.FockLangevinOperator
+      BookProof.MCMC.GaussianARBenchmark
+      BookProof.MCMC.GaussianARIterated
+      BookProof.MCMC.GaussianKernelBridge
+      BookProof.MCMC.GaussianPCNCompleteness
+      BookProof.MCMC.GaussianPCNGap
+      BookProof.MCMC.GaussianPCNL2
+      BookProof.MCMC.GaussianPCNSpectrum
+      BookProof.MCMC.GaussianReversibility
+      BookProof.MCMC.GaussianStein
+      BookProof.MCMC.GaussianSteinLemma
+      BookProof.MCMC.GegenbauerEigenvalue
+      BookProof.MCMC.GeometricErgodicity
+      BookProof.MCMC.GroundStateConjugation
+      BookProof.MCMC.KernelContract
+      BookProof.MCMC.LpDescent
+      BookProof.MCMC.LpKernelOperator
+      BookProof.MCMC.LpMarkovOperator
+      BookProof.MCMC.MarkovOperatorCondExp
+      BookProof.MCMC.MehlerEigenfunction
+      BookProof.MCMC.MehlerEigenvalueAffine
+      BookProof.MCMC.MehlerEigenvalueReal
+      BookProof.MCMC.PCNGaussianFloor
+      BookProof.MCMC.PositivityCone
+      BookProof.MCMC.UnadjustedPCNGap
+      # The quantum-gravity-adjacent sectors below (22, 20 and 18 tracked
+      # modules) are the harmonic-analysis, induced-system and reflection-
+      # positivity inputs the QG and OS rows cite; none were in the cone.
+      BookProof.Realification.ChapterA
+      BookProof.Realification.ChapterA1
+      BookProof.Realification.ChapterA1b
+      BookProof.Realification.ChapterA1c
+      BookProof.Realification.ChapterA1d
+      BookProof.Realification.ChapterA1e
+      BookProof.Realification.ChapterA1f
+      BookProof.Realification.ChapterA1g
+      BookProof.Realification.ChapterA1h
+      BookProof.Realification.ChapterA1Prop5
+      BookProof.Realification.ChapterA2
+      BookProof.Realification.ChapterA2b
+      BookProof.Realification.ChapterA2c
+      BookProof.Realification.ChapterA2d
+      BookProof.Realification.ChapterA2e
+      BookProof.Realification.ChapterSchurFiniteDim
+      BookProof.Realification.ChapterSchurFiniteDimensional
+      BookProof.Realification.ChapterSchurFullFiniteDim
+      BookProof.Realification.ChapterSchurIrreducible
+      BookProof.Realification.ChapterSchurRepresentation
+      BookProof.Realification.ChapterSchurTrichotomy
+      BookProof.Realification.Complexification
+      BookProof.InducedSystems.ChapterHilbertSumIntertwine
+      BookProof.InducedSystems.ChapterL2FibreSum
+      BookProof.InducedSystems.ChapterMackeyCocycle
+      BookProof.InducedSystems.ChapterMackeyConverse
+      BookProof.InducedSystems.ChapterMackeyGeneralBase
+      BookProof.InducedSystems.ChapterMackeyImprimitivity
+      BookProof.InducedSystems.ChapterMackeyInducedSystem
+      BookProof.InducedSystems.ChapterMackeyQuasiInvariant
+      BookProof.InducedSystems.ChapterMackeyQuasiInvariantSigma
+      BookProof.InducedSystems.ChapterMackeyTranslation
+      BookProof.InducedSystems.ChapterOrthogonalSums
+      BookProof.InducedSystems.ChapterPvmCyclicDecomposition
+      BookProof.InducedSystems.ChapterPvmCyclicUnitary
+      BookProof.InducedSystems.ChapterPvmFibreInducedSystem
+      BookProof.InducedSystems.ChapterPvmInducedSystem
+      BookProof.InducedSystems.ChapterPvmMeasure
+      BookProof.InducedSystems.ChapterPvmScalarMeasure
+      BookProof.InducedSystems.ChapterWignerSymmetry
+      BookProof.InducedSystems.ChapterWignerSymmetryInfinite
+      BookProof.InducedSystems.ChapterWignerSymmetryUniqueness
+      BookProof.ReflectionPositivity.BlockCommute
+      BookProof.ReflectionPositivity.ChainPartition
+      BookProof.ReflectionPositivity.ChapterMehlerKernelSemigroup
+      BookProof.ReflectionPositivity.ChapterMehlerSliceReflectionPositivity
+      BookProof.ReflectionPositivity.ChapterMehlerTransitionDensity
+      BookProof.ReflectionPositivity.FeynmanKac
+      BookProof.ReflectionPositivity.GFFNormalization
+      BookProof.ReflectionPositivity.HaarReference
+      BookProof.ReflectionPositivity.HalfSpaceAlgebra
+      BookProof.ReflectionPositivity.HalfSpaceSplit
+      BookProof.ReflectionPositivity.Involution
+      BookProof.ReflectionPositivity.LatticeFreeField
+      BookProof.ReflectionPositivity.Proof
+      BookProof.ReflectionPositivity.QuadraticWick
+      BookProof.ReflectionPositivity.WilsonLattice
+      BookProof.ReflectionPositivity.WilsonLinkLattice
+      BookProof.ReflectionPositivity.WilsonPartition
+      BookProof.ReflectionPositivity.WilsonPastClass
+      # The harmonic-analysis and gravity-algebra sectors (10 and 9 tracked
+      # modules): the spherical/Bessel chain the QG chapters cite and the
+      # projector split the gravity row builds on.  Neither was in the cone.
+      BookProof.HarmonicAnalysis.ChapterBesselHarmonic
+      BookProof.HarmonicAnalysis.ChapterLaplacianProduct
+      BookProof.HarmonicAnalysis.ChapterLegendrePolynomial
+      BookProof.HarmonicAnalysis.ChapterNote68AllModes
+      BookProof.HarmonicAnalysis.ChapterRadialLaplacian
+      BookProof.HarmonicAnalysis.ChapterSolidHarmonic
+      BookProof.HarmonicAnalysis.ChapterSolidHarmonicTools
+      BookProof.HarmonicAnalysis.ChapterSphericalBessel
+      BookProof.HarmonicAnalysis.ChapterSphericalBesselODE
+      BookProof.HarmonicAnalysis.ChapterSphericalPlancherel
+      BookProof.GravityAlgebra.ChapterGravityGenInverse
+      BookProof.GravityAlgebra.ChapterGravityInvMetric
+      BookProof.GravityAlgebra.ChapterGravityMetric
+      BookProof.GravityAlgebra.ChapterGravityPolymomentum
+      BookProof.GravityAlgebra.ChapterGravityProjDirectSum
+      BookProof.GravityAlgebra.ChapterGravityProjector
+      BookProof.GravityAlgebra.ChapterGravityRankSplit
+      BookProof.GravityAlgebra.ChapterGravitySplit
+      BookProof.GravityAlgebra.ChapterGravityTimeProj
+      # The seven `Toolbox` modules no gated chapter imports (the resolvent, min-max and
+      # Weyl-Cauchy-Riemann carriers plus the substrate root).  The in-flight Stone chain
+      # imports them only from the uncommitted chapters, so listing them here is what
+      # puts them under the ledger without waiting for that work.
+BookProof.Toolbox.ChapterComparisonCoreEsa
+BookProof.Toolbox.ChapterResolventCorrespondence
+BookProof.Toolbox.ChapterResolventMinMaxEquality
+BookProof.Toolbox.ChapterResolventMinMaxLadder
+BookProof.Toolbox.ChapterUnboundedSpectrum
+BookProof.Toolbox.ChapterWeylCauchyRiemann
+BookProof.Toolbox.Substrate
+      # The remainder of the gated namespaces (311 modules): the top-level `BookProof`
+      # chapters no sector folder lists, the small sector tails, and the route wrappers
+      # (`UsedRoute`, `UnusedRoute`, `RandomMap`, `PnpProof`).  Seventeen route modules
+      # whose proofs are parked on a literal `sorry`, or which import one of those, stay
+      # outside the cone, so the ledger never has to read `sorryAx` as a foreign axiom.
+      BookProof.BrstLongitudinalExact
+      BookProof.ChapterA4
+      BookProof.ChapterA4b
+      BookProof.ChapterAbelianAtomicCondensation
+      BookProof.ChapterAbelianClassificationList
+      BookProof.ChapterAbelianCyclicCommutant
+      BookProof.ChapterAbelianCyclicModel
+      BookProof.ChapterAbelianDiagonal
+      BookProof.ChapterAbelianDiagonalCountable
+      BookProof.ChapterAbelianDirectSum
+      BookProof.ChapterAbelianMixture
+      BookProof.ChapterAbelianVonNeumannFinite
+      BookProof.ChapterAngularMomentum
+      BookProof.ChapterAtomicDecomposition
+      BookProof.ChapterAtomicDiagonalModel
+      BookProof.ChapterB3
+      BookProof.ChapterB3b
+      BookProof.ChapterBaryonAsymmetry
+      BookProof.ChapterBddBelowFiberSumEsa
+      BookProof.ChapterBddBelowWallEsa
+      BookProof.ChapterBijectionProbability
+      BookProof.ChapterBookBrstInstances
+      BookProof.ChapterBornMeasure
+      BookProof.ChapterBornPhaseFiber
+      BookProof.ChapterBosonicCCR
+      BookProof.ChapterBrstLongitudinal
+      BookProof.ChapterC
+      BookProof.ChapterCPTPT
+      BookProof.ChapterCPTParity
+      BookProof.ChapterCayleyInverse
+      BookProof.ChapterCayleySpectralModel
+      BookProof.ChapterCayleyTransform
+      BookProof.ChapterCcrNoBounded
+      BookProof.ChapterClassicalLimit
+      BookProof.ChapterCollapseDiagonal
+      BookProof.ChapterCompactCompleteReducibility
+      BookProof.ChapterComputableScarcity
+      BookProof.ChapterConformalFiberDeficiency
+      BookProof.ChapterConsciousnessNullMeasure
+      BookProof.ChapterConservativeDiagonal
+      BookProof.ChapterCountablePartition
+      BookProof.ChapterCrossEntropyGradient
+      BookProof.ChapterD
+      BookProof.ChapterDampedOscillatorEnergy
+      BookProof.ChapterDiffuseCdfModel
+      BookProof.ChapterDiffuseUnitaryModel
+      BookProof.ChapterDirectSumEdge
+      BookProof.ChapterDisplacedThermalMulti
+      BookProof.ChapterDutchBook
+      BookProof.ChapterE
+      BookProof.ChapterE2
+      BookProof.ChapterE3
+      BookProof.ChapterE4
+      BookProof.ChapterEntropy
+      BookProof.ChapterErrorNorms
+      BookProof.ChapterEsaFarisLavineIndex
+      BookProof.ChapterEulerComplexQuat
+      BookProof.ChapterEulerCountableChain
+      BookProof.ChapterEulerDensityMatrix
+      BookProof.ChapterEulerGenericDensity
+      BookProof.ChapterEulerNState
+      BookProof.ChapterEulerStochastic
+      BookProof.ChapterExpPotentialEsa
+      BookProof.ChapterF5
+      BookProof.ChapterF6
+      BookProof.ChapterF7
+      BookProof.ChapterFiniteArithmeticPrior
+      BookProof.ChapterFiniteBayesHierarchy
+      BookProof.ChapterFockDegreesOfFreedom
+      BookProof.ChapterFreeFieldBorn
+      BookProof.ChapterFreeFieldBornCont
+      BookProof.ChapterFreeFieldBornFiberBounds
+      BookProof.ChapterFreeFieldBornFiberCard
+      BookProof.ChapterFreeFieldBornFiberCardGeneral
+      BookProof.ChapterFreeFieldBornFiberDeterministic
+      BookProof.ChapterFreeFieldBornFiberInterior
+      BookProof.ChapterFreeFieldBornFiberSpectrum
+      BookProof.ChapterFreeFieldBornFiberStabilizer
+      BookProof.ChapterFreeFieldBornFiberTwo
+      BookProof.ChapterFreeFieldBornGauge
+      BookProof.ChapterFreeFieldBornHomeo
+      BookProof.ChapterFreeFieldBornQuotient
+      BookProof.ChapterFreeFieldBornSectionBij
+      BookProof.ChapterFreeFieldBornSignAction
+      BookProof.ChapterFreeFieldBornSignFiber
+      BookProof.ChapterFreeFieldBornSignGauge
+      BookProof.ChapterFreeFieldBornSignHom
+      BookProof.ChapterFreeFieldBornSignMatrix
+      BookProof.ChapterFreeFieldBornSignOrientation
+      BookProof.ChapterFreeFieldBornSignOrientationCard
+      BookProof.ChapterFreeFieldBornSignOrientationKernel
+      BookProof.ChapterFreeFieldBornSignOrientationQuotient
+      BookProof.ChapterFreeFieldBornSignOrientationSubgroup
+      BookProof.ChapterFreeFieldBornSignRepresentation
+      BookProof.ChapterFreeFieldBornSurj
+      BookProof.ChapterFreeFieldGaussian
+      BookProof.ChapterFreeFieldSphere
+      BookProof.ChapterFreeFieldSphereFixpoint
+      BookProof.ChapterFreeFieldSphereSupport
+      BookProof.ChapterGammaCommutant
+      BookProof.ChapterGaugeAdjointAlgebra
+      BookProof.ChapterGaugeCasimirAverage
+      BookProof.ChapterGaugeComprehensiveFixing
+      BookProof.ChapterGaugeIncompleteFixing
+      BookProof.ChapterGaugeMechanicsCharge
+      BookProof.ChapterGaugeParametrization
+      BookProof.ChapterGaugeShiftExample
+      BookProof.ChapterGaugeUnconstrainedSpectrum
+      BookProof.ChapterGaugeVariantVanishing
+      BookProof.ChapterGaugeWeylResidual
+      BookProof.ChapterGhostMajoranaRep
+      BookProof.ChapterGleason2D
+      BookProof.ChapterGleasonPureMixed
+      BookProof.ChapterGradedFock
+      BookProof.ChapterGradedFriedrichs
+      BookProof.ChapterGradedHashimoto
+      BookProof.ChapterGravityIrrep
+      BookProof.ChapterHalfLineLimitCircle
+      BookProof.ChapterHierarchicalBayes
+      BookProof.ChapterHierarchicalBayesComposition
+      BookProof.ChapterHolomorphic
+      BookProof.ChapterHowlandAutonomization
+      BookProof.ChapterIPin
+      BookProof.ChapterIrreversible
+      BookProof.ChapterIrreversibleDynamics
+      BookProof.ChapterKernelBound
+      BookProof.ChapterKernelTransport
+      BookProof.ChapterKopperman
+      BookProof.ChapterLiftedComparisonEsa
+      BookProof.ChapterLimitCircleExample
+      BookProof.ChapterLinftyMaximalAbelian
+      BookProof.ChapterLittleGroup
+      BookProof.ChapterLocalOperators
+      BookProof.ChapterLocalityConstraintNull
+      BookProof.ChapterLocalization
+      BookProof.ChapterLogPartitionConvex
+      BookProof.ChapterLorentzRealRep
+      BookProof.ChapterLorentzRealRepDirect
+      BookProof.ChapterLorentzRealRepFull
+      BookProof.ChapterLorentzRealRepSum
+      BookProof.ChapterLorentzTranslation
+      BookProof.ChapterLpRestrictSplit
+      BookProof.ChapterLpScaleMeasure
+      BookProof.ChapterMAPNull
+      BookProof.ChapterMajoranaClifford
+      BookProof.ChapterMajoranaFourier
+      BookProof.ChapterMajoranaProp61
+      BookProof.ChapterMajoranaProp74
+      BookProof.ChapterMajoranaProp76
+      BookProof.ChapterMaschkeFiniteGroup
+      BookProof.ChapterMaxEntropy
+      BookProof.ChapterMeasureAtomicDiffuse
+      BookProof.ChapterMeasurementLLN
+      BookProof.ChapterMehlerOrthogonalInvariance
+      BookProof.ChapterMehlerUniqueness
+      BookProof.ChapterMinMaxSpectrum
+      BookProof.ChapterMixedLinearEsa
+      BookProof.ChapterMixedPrior
+      BookProof.ChapterNoBestPrior
+      BookProof.ChapterNoLebesgue
+      BookProof.ChapterNoUniformCountable
+      BookProof.ChapterNonnegSemigroupGenerator
+      BookProof.ChapterNumericalRangeSemigroup
+      BookProof.ChapterObservableOperator
+      BookProof.ChapterOdeComplexification
+      BookProof.ChapterPaleyWienerSampling
+      BookProof.ChapterParityMajoranaQuant
+      BookProof.ChapterPauliCommutant
+      BookProof.ChapterPauliConsequences
+      BookProof.ChapterPauliFundamental
+      BookProof.ChapterPinDoubleCover
+      BookProof.ChapterPinOmega
+      BookProof.ChapterPolarPartialIsometry
+      BookProof.ChapterPriorDependence
+      BookProof.ChapterPriorOdds
+      BookProof.ChapterProbabilityClockStochastic
+      BookProof.ChapterProbabilityInterface
+      BookProof.ChapterProve2meReuse
+      BookProof.ChapterQuadraticOrdering
+      BookProof.ChapterQuadraticRotationPerturbed
+      BookProof.ChapterQuantizationWeyl
+      BookProof.ChapterRadialMollifier
+      BookProof.ChapterRelationShiftInvert
+      BookProof.ChapterResidualStream
+      BookProof.ChapterRotaryPosition
+      BookProof.ChapterSE2
+      BookProof.ChapterScaledDotProduct
+      BookProof.ChapterSelectingEvents
+      BookProof.ChapterSelfAdjointCoreEsa
+      BookProof.ChapterSeparableL2Model
+      BookProof.ChapterSeparableSpectrum
+      BookProof.ChapterSequentialBayes
+      BookProof.ChapterShannonSampling
+      BookProof.ChapterShiftedHermiteCore
+      BookProof.ChapterShiftedQuadraticDegenerate
+      BookProof.ChapterShiftedQuadraticEsa
+      BookProof.ChapterShiftedQuadraticMatrixEsa
+      BookProof.ChapterSinusoidalPosition
+      BookProof.ChapterSolovay
+      BookProof.ChapterSolovayCoordinates
+      BookProof.ChapterSolovayCrossDim
+      BookProof.ChapterSolovayHilbertTensor
+      BookProof.ChapterSolovaySeparableExistence
+      BookProof.ChapterSolovayTailDimension
+      BookProof.ChapterSpectralCommutant
+      BookProof.ChapterSpectralEnergyBound
+      BookProof.ChapterSpinStatistics
+      BookProof.ChapterSqSumFockEsa
+      BookProof.ChapterStandardBorelClassification
+      BookProof.ChapterStatementOperator
+      BookProof.ChapterStatisticalModelTheory
+      BookProof.ChapterSternGerlach
+      BookProof.ChapterSuperBracket
+      BookProof.ChapterSymmetricTimeStepOrdering
+      BookProof.ChapterTotalVariance
+      BookProof.ChapterUniformPrior
+      BookProof.ChapterUniformPriorPosterior
+      BookProof.ChapterUnitaryCompleteReducibility
+      BookProof.ChapterWallDeficiencyObstruction
+      BookProof.ChapterWeakValue
+      BookProof.ChapterYangMillsBianchi
+      BookProof.RandomMap2Audit
+      BookProof.YangMillsFieldStrength
+      BookProof.YangMillsFormKLMN
+      BookProof.YangMillsLadderL2
+      BookProof.YangMillsLadderOperator
+      BookProof.YangMillsLadderTransport
+      BookProof.Bell.ChapterBell
+      BookProof.Bell.ChapterTsirelson
+      BookProof.Causality.ChapterCausality
+      BookProof.Causality.ChapterInverseTransform
+      BookProof.Conservative.ChapterConservative
+      BookProof.Conservative.ChapterSymmetryRep
+      BookProof.Definability.ChapterCountableDefinability
+      BookProof.Definability.ChapterDefinabilityFragment
+      BookProof.Definability.ChapterEll2Separable
+      BookProof.Definability.ChapterPaFreeCompletion
+      BookProof.Definability.ChapterRieszFischer
+      BookProof.Density.ChapterDensityMarginalConditional
+      BookProof.Density.ChapterDensitySpectral
+      BookProof.EnergyBand.ChapterEnergyBandDecomposition
+      BookProof.EnergyBand.ChapterEnergyBoundedEvolution
+      BookProof.FieldStrength.ChapterFreeEMField
+      BookProof.Lorentz.ChapterLorentzDecomp
+      BookProof.Lorentz.ChapterLorentzGroup
+      BookProof.Lorentz.ChapterLorentzOrthochronous
+      BookProof.Ode.ChapterOdeSampling
+      BookProof.Pauli.ChapterPauliLorentz
+      BookProof.Pauli.ChapterPauliSU2
+      BookProof.PauliGrover.ChapterConditional
+      BookProof.PauliGrover.ChapterPauliGrover
+      BookProof.Qed.ChapterQedAbelianConsolidation
+      BookProof.Qed.ChapterQedFockGapChain
+      BookProof.Reconstruction.ChapterDeterministic
+      BookProof.Reconstruction.ChapterMarkovEntropy
+      BookProof.Reconstruction.ChapterReconstruct
+      BookProof.Reconstruction.ChapterSymmetryEntropy
+      BookProof.Reconstruction.ChapterTimeTranslation
+      BookProof.RoadmapAudit.AxiomAudit
+      BookProof.RoadmapAudit.ChapterRoadmapAudit
+      BookProof.RoadmapAudit.ChapterRoadmapAuditImports
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart1
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart2
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart3
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart4
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart5
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart6
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart7
+      BookProof.RoadmapAudit.ChapterRoadmapAuditPart8
+      BookProof.Ultrafinitism.ChapterDeformedCCR
+      BookProof.Ultrafinitism.ChapterGegenbauerCCR
+      BookProof.Ultrafinitism.ChapterGramPolyDecision
+      BookProof.Ultrafinitism.ChapterKrawtchoukTail
+      BookProof.Ultrafinitism.ChapterMehlerFeasibility
+      BookProof.Ultrafinitism.ChapterUltrafinitistSirk
+      BookProof.Ultrafinitism.ChapterUltrafinitistTensor
+      BookProof.WeylSL2.ChapterWeylSL2Algebra
+      BookProof.WeylSL2.ChapterWeylSL2Group
+      BookProof.WeylSL2.ChapterWeylSL2Unipotent
+      BookProof.WignerOrbit.ChapterWignerLittleGroup
+      BookProof.WignerOrbit.ChapterWignerLittleGroupOrbits
+      BookProof.WignerOrbit.ChapterWignerOrbitClassification
+      PnpProof.Comparator
+      PnpProof.Counting
+      PnpProof.Foundations
+      PnpProof.FunctionSpace
+      PnpProof.GeometricTruth
+      PnpProof.Kopperman
+      PnpProof.Main
+      PnpProof.Model
+      PnpProof.NPComplete
+      PnpProof.Skeleton
+      PnpProof.SphereGaussian
+      RandomMap.RandomMap2
+      RandomMap.RandomMap2InfiniteWalk
+      RandomMap.RandomMap2Moments
+      RandomMap.RandomMap2RH
+      RandomMap.RandomMap2Structural
+      RandomMap.RandomMap2Walk
+      UnusedRoute.RcpRandomMapBridge
+      UnusedRoute.SchoenfeldMatrix
+      UsedRoute.Basic
+      UsedRoute.RectangleWinding
+      UsedRoute.SolovayHilbert
       # Waves S0-S6 of `pcnl.md`.  `axiom_ledger.lean` imports these, so they
+      # The Ns, Qg and Sm sectors (76, 54 and 74 tracked top-level modules), for
+      # the same reason as the Phi4 chain: they are work-order tracks, not extras.
+      BookProof.Ns.ChapterNavierStokesAffineBlockEsa
+      BookProof.Ns.ChapterNavierStokesAffineFiberEsa
+      BookProof.Ns.ChapterNavierStokesBilinearEsa
+      BookProof.Ns.ChapterNavierStokesCanonicalVector
+      BookProof.Ns.ChapterNavierStokesCarleman
+      BookProof.Ns.ChapterNavierStokesCauchy
+      BookProof.Ns.ChapterNavierStokesDeficiency
+      BookProof.Ns.ChapterNavierStokesDifferentialL2
+      BookProof.Ns.ChapterNavierStokesDiffFarisLavine
+      BookProof.Ns.ChapterNavierStokesDiffHashimoto
+      BookProof.Ns.ChapterNavierStokesEsa
+      BookProof.Ns.ChapterNavierStokesEsaConsolidation
+      BookProof.Ns.ChapterNavierStokesEulerian
+      BookProof.Ns.ChapterNavierStokesFarisLavineLift
+      BookProof.Ns.ChapterNavierStokesFiberGap
+      BookProof.Ns.ChapterNavierStokesFlow
+      BookProof.Ns.ChapterNavierStokesFockCanonical
+      BookProof.Ns.ChapterNavierStokesFockContinuum
+      BookProof.Ns.ChapterNavierStokesFockEsa
+      BookProof.Ns.ChapterNavierStokesFockFarisLavine
+      BookProof.Ns.ChapterNavierStokesFockLagrangian
+      BookProof.Ns.ChapterNavierStokesFockManyMode
+      BookProof.Ns.ChapterNavierStokesFockParcels
+      BookProof.Ns.ChapterNavierStokesFockSpace
+      BookProof.Ns.ChapterNavierStokesFullEsa
+      BookProof.Ns.ChapterNavierStokesFullEulerianFock
+      BookProof.Ns.ChapterNavierStokesFullLagrangianFock
+      BookProof.Ns.ChapterNavierStokesGaugeY
+      BookProof.Ns.ChapterNavierStokesGaugeY2
+      BookProof.Ns.ChapterNavierStokesHashimoto
+      BookProof.Ns.ChapterNavierStokesHermiteCanonical
+      BookProof.Ns.ChapterNavierStokesHermiteFarisLavine
+      BookProof.Ns.ChapterNavierStokesIkebeKato
+      BookProof.Ns.ChapterNavierStokesLagrangianCanonical
+      BookProof.Ns.ChapterNavierStokesLagrangianEsa
+      BookProof.Ns.ChapterNavierStokesLagrangianKatoRellich
+      BookProof.Ns.ChapterNavierStokesMomentumEsa
+      BookProof.Ns.ChapterNavierStokesMomentumPerturbation
+      BookProof.Ns.ChapterNavierStokesSecondQuant
+      BookProof.Ns.ChapterNavierStokesShiftHamiltonian
+      BookProof.Ns.ChapterNavierStokesSignedShift
+      BookProof.Ns.ChapterNavierStokesSignFlip
+      BookProof.Ns.ChapterNavierStokesThreeComponent
+      BookProof.Ns.ChapterNsBrstDerivativeGauge
+      BookProof.Ns.ChapterNsComparisonEsa
+      BookProof.Ns.ChapterNsCutoffUniformity
+      BookProof.Ns.ChapterNsEnergySurjectivityObstruction
+      BookProof.Ns.ChapterNsFieldMomentumInverse
+      BookProof.Ns.ChapterNsFourierElimination
+      BookProof.Ns.ChapterNsFullLagrangianFockEsa
+      BookProof.Ns.ChapterNsGradDomCoercive
+      BookProof.Ns.ChapterNsKoopman
+      BookProof.Ns.ChapterNsKoopman.Part1
+      BookProof.Ns.ChapterNsKoopman.Part2
+      BookProof.Ns.ChapterNsLagrangianComparisonEsa
+      BookProof.Ns.ChapterNsLagrangianDetConvolution
+      BookProof.Ns.ChapterNsLagrangianDetFarisLavine
+      BookProof.Ns.ChapterNsLagrangianFourierElimination
+      BookProof.Ns.ChapterNsLagrangianOuterFockEsa
+      BookProof.Ns.ChapterNsLinearKoopmanEsa
+      BookProof.Ns.ChapterNsNonlinearFarisLavine
+      BookProof.Ns.ChapterNsOneBodyDGamma
+      BookProof.Ns.ChapterNsOuterFockFarisLavine
+      BookProof.Ns.ChapterNsOuterFockSingleTime
+      BookProof.Ns.ChapterNsPartialFourier
+      BookProof.Ns.ChapterNsReducedCoreEsa
+      BookProof.Ns.ChapterNsScalarFourier
+      BookProof.Ns.ChapterNsScalarVectorCurry
+      BookProof.Ns.ChapterNsSpatialMomentumMultiplier
+      BookProof.Ns.ChapterNsSymmetricSector
+      BookProof.Ns.ChapterNsTimeIndependentFlow
+      BookProof.Ns.ChapterNsVolDomExpansion
+      BookProof.Ns.ChapterNsVolDomMuLagrangian
+      BookProof.Ns.ChapterNsVolDomMuRepair
+      BookProof.Ns.ChapterNsVolDomReconstruction
+      BookProof.Ns.ChapterNsVolDomShear
+      BookProof.Qg.ChapterQg3DCrossTermEsa
+      BookProof.Qg.ChapterQg3DDensityEsa
+      BookProof.Qg.ChapterQg3DGaugeEsa
+      BookProof.Qg.ChapterQg3DGaugeFarisLavine
+      BookProof.Qg.ChapterQgAssembledFlatTransfer
+      BookProof.Qg.ChapterQgAssembledTransfer
+      BookProof.Qg.ChapterQgBrstCompleted
+      BookProof.Qg.ChapterQgBrstDerivativeGauge
+      BookProof.Qg.ChapterQgContinuumModeInstance
+      BookProof.Qg.ChapterQgCouplingDGammaSum
+      BookProof.Qg.ChapterQgDerivativeRealization
+      BookProof.Qg.ChapterQgFlatContinuumEsa
+      BookProof.Qg.ChapterQgFourierElimination
+      BookProof.Qg.ChapterQgFullEliminated
+      BookProof.Qg.ChapterQgHermiteCore
+      BookProof.Qg.ChapterQgHermiteFriedrichs
+      BookProof.Qg.ChapterQgHermiteOscillatorEsa
+      BookProof.Qg.ChapterQgManifoldModeInstance
+      BookProof.Qg.ChapterQgMultiHalfDensity
+      BookProof.Qg.ChapterQgOneParticleCcEsa
+      BookProof.Qg.ChapterQgOuterFockCoreFL
+      BookProof.Qg.ChapterQgOuterFockEllipticFL
+      BookProof.Qg.ChapterQgOuterFockEsa
+      BookProof.Qg.ChapterQgOuterFockFarisLavine
+      BookProof.Qg.ChapterQgOuterFockFlow
+      BookProof.Qg.ChapterQgOuterFockFullFL
+      BookProof.Qg.ChapterQgOuterFockInteractionFL
+      BookProof.Qg.ChapterQgOuterFockOneParticle
+      BookProof.Qg.ChapterQgPhysicalSectorIdentity
+      BookProof.Qg.ChapterQgSymmetricSector
+      BookProof.Qg.ChapterQgTimeIndependentFlow
+      BookProof.Qg.ChapterQgTimeStepping
+      BookProof.Qg.ChapterQgTruncationResolvent
+      BookProof.Qg.ChapterQgVielbeinModeInstance
+      BookProof.Qg.ChapterQgVielbeinScalaronGaugeFL
+      BookProof.Qg.ChapterQgVielbeinScalaronGaugeFL.Part1
+      BookProof.Qg.ChapterQgVielbeinScalaronGaugeFL.Part2
+      BookProof.Qg.ChapterQuantumGravity3DGauge
+      BookProof.Qg.ChapterQuantumGravityBrstCharge
+      BookProof.Qg.ChapterQuantumGravityDensitized
+      BookProof.Qg.ChapterQuantumGravityFock
+      BookProof.Qg.ChapterQuantumGravityHalfDensity
+      BookProof.Qg.ChapterScalaronCoreEsa
+      BookProof.Qg.ChapterScalaronDensitizedTransfer
+      BookProof.Qg.ChapterScalaronEdge
+      BookProof.Qg.ChapterScalaronFiberFL
+      BookProof.Qg.ChapterScalaronFockEsa
+      BookProof.Qg.ChapterScalaronFockGapChain
+      BookProof.Qg.ChapterScalaronHermiteEsa
+      BookProof.Qg.ChapterScalaronNotQuadratic
+      BookProof.Qg.ChapterScalaronOuterFockFL
+      BookProof.Qg.ChapterScalaronWallEsa
+      BookProof.Qg.ChapterStarobinskyPotential
+      BookProof.Qg.ChapterVielbeinFiberFock
+      BookProof.Sm.ChapterElectroweakFieldStrength
+      BookProof.Sm.ChapterParity
+      BookProof.Sm.ChapterParityChirality
+      BookProof.Sm.ChapterParityCustodial
+      BookProof.Sm.ChapterParityHiggs
+      BookProof.Sm.ChapterParityHypercharge
+      BookProof.Sm.ChapterParityQL
+      BookProof.Sm.ChapterParitySU2
+      BookProof.Sm.ChapterParitySU3
+      BookProof.Sm.ChapterParityZ4
+      BookProof.Sm.ChapterSmBghostFormula
+      BookProof.Sm.ChapterSmBrstGhost
+      BookProof.Sm.ChapterSmBrstQuotient
+      BookProof.Sm.ChapterSmCarAlgebra
+      BookProof.Sm.ChapterSmCarContinuum
+      BookProof.Sm.ChapterSmComparison
+      BookProof.Sm.ChapterSmComparisonEsa
+      BookProof.Sm.ChapterSmComparisonFull
+      BookProof.Sm.ChapterSmCrossTermHessian
+      BookProof.Sm.ChapterSmDegenerateDoubletConstant
+      BookProof.Sm.ChapterSmDegenerateDoubletSharp
+      BookProof.Sm.ChapterSmDiracSpinor
+      BookProof.Sm.ChapterSmDiracYukawa
+      BookProof.Sm.ChapterSmFarisLavine
+      BookProof.Sm.ChapterSmFieldStrengthSplit
+      BookProof.Sm.ChapterSmFockBasisNormalised
+      BookProof.Sm.ChapterSmFockEsa
+      BookProof.Sm.ChapterSmFormDomainComparison
+      BookProof.Sm.ChapterSmFreeModeExclusion
+      BookProof.Sm.ChapterSmFullCommFormBlock
+      BookProof.Sm.ChapterSmFullCommFormBlockGeneral
+      BookProof.Sm.ChapterSmFullCommFormBlockHermitian
+      BookProof.Sm.ChapterSmFullCommFormBlockP1
+      BookProof.Sm.ChapterSmFullCommFormBlockP1OpNorm
+      BookProof.Sm.ChapterSmFullCommFormBlockP1Schur
+      BookProof.Sm.ChapterSmFullCommFormBlockYukawaMixing
+      BookProof.Sm.ChapterSmFullCommFormDiagonal
+      BookProof.Sm.ChapterSmFullComparisonEsa
+      BookProof.Sm.ChapterSmFullCoupledCore
+      BookProof.Sm.ChapterSmFullEnclosure
+      BookProof.Sm.ChapterSmFullFamilyBounds
+      BookProof.Sm.ChapterSmFullMatterHamiltonian
+      BookProof.Sm.ChapterSmFullNormalFormBounds
+      BookProof.Sm.ChapterSmFullYukawaCoeffs
+      BookProof.Sm.ChapterSmFullYukawaData
+      BookProof.Sm.ChapterSmGaugeConnection
+      BookProof.Sm.ChapterSmGaugeRepresentation
+      BookProof.Sm.ChapterSmGaussWeightedIbp
+      BookProof.Sm.ChapterSmGradDomStructural
+      BookProof.Sm.ChapterSmGradDomTransfer
+      BookProof.Sm.ChapterSmGradInterpolation
+      BookProof.Sm.ChapterSmGradTable
+      BookProof.Sm.ChapterSmHamiltonian
+      BookProof.Sm.ChapterSmHarmonicReverseEstimate
+      BookProof.Sm.ChapterSmIndexGhostDerivation
+      BookProof.Sm.ChapterSmIndexGhostFock
+      BookProof.Sm.ChapterSmIndexGhostQuartet
+      BookProof.Sm.ChapterSmIndexGhostRemainder
+      BookProof.Sm.ChapterSmIndexGhostSectors
+      BookProof.Sm.ChapterSmKineticElliptic
+      BookProof.Sm.ChapterSmKineticGarding
+      BookProof.Sm.ChapterSmMatterRepresentation
+      BookProof.Sm.ChapterSmOneParticle
+      BookProof.Sm.ChapterSmOuterFock
+      BookProof.Sm.ChapterSmP1BlockStructure
+      BookProof.Sm.ChapterSmPhysicalData
+      BookProof.Sm.ChapterSmPhysicalReductionEsa
+      BookProof.Sm.ChapterSmQuadraticWeightLemmas
+      BookProof.Sm.ChapterSmQuartet
+      BookProof.Sm.ChapterSmQuarticUncertainty
+      BookProof.Sm.ChapterSmReverseEllipticQuartic
+      BookProof.Sm.ChapterSmReverseEllipticResidual
+      BookProof.Sm.ChapterSmSectorFormDomain
+      BookProof.Sm.ChapterSmYukawaCoupling
       # belong in the cone it builds: otherwise `--skip-build` callers (the CI
       # job) hand `lake env lean` modules whose oleans do not exist.
       BookProof.MCMC.SatisficingTarget BookProof.MCMC.PriorRefreshDoeblin
@@ -65,6 +875,26 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
       BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
       BookProof.MCMC.ApproximateKernelError
+      # The `BookProof.Phi4` scalar-field chapters (all 17 tracked top-level
+      # modules).  The sector is gated whole so the packet-family certificate is
+      # not measured on top of an unmeasured chain.
+      BookProof.Phi4.ChapterScalarEnergy
+      BookProof.Phi4.ChapterScalarFourierIntegral
+      BookProof.Phi4.ChapterScalarJet
+      BookProof.Phi4.ChapterScalarMehler
+      BookProof.Phi4.ChapterScalarMomentum
+      BookProof.Phi4.ChapterScalarMomentumGap
+      BookProof.Phi4.ChapterScalarMomOrbit
+      BookProof.Phi4.ChapterScalarMomRankTwo
+      BookProof.Phi4.ChapterScalarOuter
+      BookProof.Phi4.ChapterScalarPacketFamily
+      BookProof.Phi4.ChapterScalarPacketForm
+      BookProof.Phi4.ChapterScalarRankTwo
+      BookProof.Phi4.ChapterScalarRankTwoOrbit
+      BookProof.Phi4.ChapterScalarSectorOps
+      BookProof.Phi4.ChapterScalarSirk
+      BookProof.Phi4.ChapterScalarTwoSite
+      BookProof.Phi4.ChapterScalarWindows
       # The `BookProof.Qym` Yang-Mills chapters (all tracked top-level
       # modules).  `axiom_ledger.lean` imports every one of them; keeping this
       # list in step with those imports is what makes `lake env lean` find the
@@ -119,13 +949,93 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsPolyTail
       BookProof.Qym.ChapterYangMillsQuarticCoeff
       BookProof.Qym.ChapterYangMillsQuarticEntry
+      BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
+      BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
-      BookProof.Qym.ChapterYangMillsWeightedGates
-      # The first `BookProof.Phi4` entry: the general finite-packet-family block
-      # certificate.  The rest of the Φ4 sector is still outside the cone.
-      BookProof.Phi4.ChapterScalarPacketFamily)
+      # The OS-reconstruction sector (78 tracked top-level modules): the Osterwalder-Schrader
+      # half-space chain, its path measures and the contraction-semigroup bridge.  No `sorry`
+      # and no new axiom in any of them; gated as a work-order track.
+      BookProof.OSReconstruction.ChapterBridgeGapInvariance
+      BookProof.OSReconstruction.ChapterContinuousTimeWeight
+      BookProof.OSReconstruction.ChapterDisplacedMehlerMean
+      BookProof.OSReconstruction.ChapterDuhamelEstimate
+      BookProof.OSReconstruction.ChapterEquivalenceNoGap
+      BookProof.OSReconstruction.ChapterFinitePathMeasure
+      BookProof.OSReconstruction.ChapterGaussianSourceExpectation
+      BookProof.OSReconstruction.ChapterGeneratorTransport
+      BookProof.OSReconstruction.ChapterMehlerTrajMeasure
+      BookProof.OSReconstruction.ChapterOuterSemigroupFactorization
+      BookProof.OSReconstruction.ChapterOverlapCollapse
+      BookProof.OSReconstruction.ChapterPairingCount
+      BookProof.OSReconstruction.ChapterPathMeasureInduction
+      BookProof.OSReconstruction.ChapterPathMeasureMarginal
+      BookProof.OSReconstruction.ChapterStrangOperator
+      BookProof.OSReconstruction.ChapterStrangPotentialWeight
+      BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
+      BookProof.OSReconstruction.ChapterSymmetrizedGaussianMean
+      BookProof.OSReconstruction.ChapterThreeSlicePathMeasure
+      BookProof.OSReconstruction.ChapterTrotterProduct
+      BookProof.OSReconstruction.ChapterTrotterStrong
+      BookProof.OSReconstruction.ChapterTwoSlicePathMeasure
+      BookProof.OSReconstruction.ChapterWeightedPathMeasure
+      BookProof.OSReconstruction.Clustering
+      BookProof.OSReconstruction.ContinuumManifest
+      BookProof.OSReconstruction.ContinuumPrior
+      BookProof.OSReconstruction.EuclideanMehlerCalibration
+      BookProof.OSReconstruction.EuclideanMomentHierarchy
+      BookProof.OSReconstruction.FiniteVolumeGibbsBridge
+      BookProof.OSReconstruction.FockIntertwining
+      BookProof.OSReconstruction.GaussianBlockCoarseDensity
+      BookProof.OSReconstruction.GaussianChainScales
+      BookProof.OSReconstruction.GaussianMehlerControl
+      BookProof.OSReconstruction.GaussianMehlerCylinderRP
+      BookProof.OSReconstruction.GaussianMoments
+      BookProof.OSReconstruction.Generator
+      BookProof.OSReconstruction.GeneratorClosed
+      BookProof.OSReconstruction.HalfSpaceChainBandCovariance
+      BookProof.OSReconstruction.HalfSpaceChainBandHSNorm
+      BookProof.OSReconstruction.HalfSpaceChainBandReflectionPositivity
+      BookProof.OSReconstruction.HalfSpaceChainCovariance
+      BookProof.OSReconstruction.HalfSpaceComplex
+      BookProof.OSReconstruction.HalfSpaceCovariancePushforward
+      BookProof.OSReconstruction.HalfSpaceCovariantReflectionPositivity
+      BookProof.OSReconstruction.HalfSpaceCovStateCovariance
+      BookProof.OSReconstruction.HalfSpaceDiscreteSemigroup
+      BookProof.OSReconstruction.HalfSpaceExpIdentification
+      BookProof.OSReconstruction.HalfSpaceExponential
+      BookProof.OSReconstruction.HalfSpaceFlowMatrixElement
+      BookProof.OSReconstruction.HalfSpaceFreeState
+      BookProof.OSReconstruction.HalfSpaceGenerator
+      BookProof.OSReconstruction.HalfSpaceHilbert
+      BookProof.OSReconstruction.HalfSpaceInfiniteBandedCovariance
+      BookProof.OSReconstruction.HalfSpaceInfiniteVolumeGaussian
+      BookProof.OSReconstruction.HalfSpaceInfiniteVolumePositivity
+      BookProof.OSReconstruction.HalfSpaceInteractingReflectionPositivity
+      BookProof.OSReconstruction.HalfSpaceLatticeShiftSemigroup
+      BookProof.OSReconstruction.HalfSpaceLatticeTranslation
+      BookProof.OSReconstruction.HalfSpaceMultiplierAdjoint
+      BookProof.OSReconstruction.HalfSpaceState
+      BookProof.OSReconstruction.HalfSpaceUnboundedExp
+      BookProof.OSReconstruction.Hamiltonian
+      BookProof.OSReconstruction.HilbertSpace
+      BookProof.OSReconstruction.KallenLehmannModel
+      BookProof.OSReconstruction.L2Multiplier
+      BookProof.OSReconstruction.MomentumBasis
+      BookProof.OSReconstruction.MultiplierGenerator
+      BookProof.OSReconstruction.MultiplierSelfAdjoint
+      BookProof.OSReconstruction.ObservablePrior
+      BookProof.OSReconstruction.OneParticleBridge
+      BookProof.OSReconstruction.PhysicalSpace
+      BookProof.OSReconstruction.PriorRefinement
+      BookProof.OSReconstruction.ReflectionKernel
+      BookProof.OSReconstruction.SemigroupContinuity
+      BookProof.OSReconstruction.SemigroupGenerator
+      BookProof.OSReconstruction.TransferSelfAdjoint
+      BookProof.OSReconstruction.TransferSemigroupRight
+      BookProof.OSReconstruction.YangMillsBridge
+      BookProof.Qym.ChapterYangMillsWeightedGates)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then
@@ -154,6 +1064,77 @@ if [[ "$n_decls" -lt "$MIN_DECLS" ]]; then
     exit 1
 fi
 
+# --- cone coverage, computed here because the pass summary counts it -------
+# The ledger measures the import cone of `axiom_ledger.lean`, so a tracked
+# module that nothing in the cone imports contributes no rows: it is unmeasured,
+# not clean.  Walk the imports of the tracked sources and tally, per sector, the
+# modules the cone never reaches.  This reports rather than fails: a chapter may
+# legitimately land before it is wired in.
+n_total=0
+n_missing=0
+n_orphans=0
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git ls-files BookProof PnpProof UsedRoute UnusedRoute RandomMap \
+        | grep '\.lean$' > "$TMP/tracked" || true
+    # `<module> <TAB> <sector>`, the sector being the first two path components
+    # (`BookProof/Qym`): a chapter is gated as part of one of those units, so a
+    # per-sector tally is the actionable form of the gap.
+    awk '{ p = $0; sub(/\.lean$/, "", p); m = p; gsub(/\//, ".", m)
+           n = split(p, part, "/")
+           printf "%s\t%s\n", m, (n > 2 ? part[1] "/" part[2] : part[1] "/") }' \
+        "$TMP/tracked" | sort -u > "$TMP/modules"
+    # The two root aggregators live outside the gated trees but import into
+    # them, so they are import *sources* and not coverage targets: without them
+    # every chapter that only `BookProof.lean` pulls in would read as having no
+    # importer.
+    cp "$TMP/tracked" "$TMP/sources"
+    for agg in BookProof.lean RiemannProof.lean; do
+        [[ -f $agg ]] && echo "$agg" >> "$TMP/sources"
+    done
+    # `<from> <TAB> <to>` over the tracked sources only; Mathlib edges are
+    # irrelevant to a comparison against tracked modules.
+    awk 'FNR == 1 && FILENAME == ARGV[1] { nextfile }
+         FNR == 1 { m = FILENAME; sub(/\.lean$/, "", m); gsub(/\//, ".", m) }
+         /^import / { print m "\t" $2 }' \
+        "$TMP/sources" $(cat "$TMP/sources") > "$TMP/edges"
+    awk -F '\t' -v roots="${CONE[*]}" -v modfile="$TMP/modules" '
+        { adj[$1] = adj[$1] " " $2; indeg[$2]++ }
+        END {
+            n = split(roots, r, " ")
+            for (i = 1; i <= n; i++)
+                if (r[i] != "" && !(r[i] in seen)) {
+                    seen[r[i]] = 1; root[r[i]] = 1; q[++tail] = r[i]
+                }
+            for (head = 1; head <= tail; head++) {
+                k = split(adj[q[head]], to, " ")
+                for (i = 1; i <= k; i++)
+                    if (to[i] != "" && !(to[i] in seen)) { seen[to[i]] = 1; q[++tail] = to[i] }
+            }
+            total = 0; missing = 0; orphans = 0
+            while ((getline line < modfile) > 0) {
+                split(line, f, "\t")
+                total++; sectTotal[f[2]]++
+                if (!(f[1] in seen)) {
+                    missing++; sectMissing[f[2]]++
+                    # No tracked module imports it and it is not a cone root:
+                    # nothing builds it, so it is neither measured nor reachable.
+                    if (!(f[1] in indeg) && !(f[1] in root)) orphans++
+                }
+            }
+            printf "%d %d %d\n", total, missing, orphans
+            for (s in sectTotal)
+                printf "%d\t%s\t%d\n", sectMissing[s] + 0, s, sectTotal[s]
+        }' "$TMP/edges" > "$TMP/coverage"
+    read -r n_total n_missing n_orphans < "$TMP/coverage"
+fi
+n_covered=$(( n_total - n_missing ))
+if [[ $n_total -gt 0 ]]; then
+    covered_pct=$(awk -v a="$n_covered" -v b="$n_total" 'BEGIN { printf "%.1f", 100 * a / b }')
+    coverage="cone covers $n_covered/$n_total gated-namespace modules (${covered_pct}%)"
+else
+    coverage="cone coverage not compared (no git work tree)"
+fi
+
 FAILED=0
 foreign=$(awk -F '\t' '
     BEGIN { split("propext Classical.choice Quot.sound", a, " "); for (i in a) ok[a[i]] = 1 }
@@ -165,7 +1146,8 @@ if [[ -n "$foreign" ]]; then
     echo "$foreign" >&2
     FAILED=1
 else
-    echo "[pass] $n_decls declarations, all closures inside the allowed three axioms"
+    echo "[pass] $n_decls declarations, all closures inside the allowed three axioms;" \
+        "$coverage"
 fi
 
 # --- 3/4. drift against the committed ledger -------------------------------
@@ -208,6 +1190,24 @@ if [[ $write_only -eq 0 ]] && git cat-file -e "HEAD:evidence/axiom-ledger.tsv" 2
     [[ $FAILED -eq 0 ]] && echo "[pass] no declaration gained an axiom outside the allowed three"
 elif [[ $write_only -eq 0 ]]; then
     echo "[gap]  no committed ledger at HEAD; drift not compared (this run wrote the baseline)"
+fi
+
+# --- 5. cone coverage, reported per sector --------------------------------
+if [[ $n_total -eq 0 ]]; then
+    echo "[gap]  no git work tree; cone coverage not compared"
+elif [[ $n_missing -eq 0 ]]; then
+    echo "[pass] all $n_total tracked modules in the gated namespaces sit inside the cone"
+else
+    echo "[warn] $n_missing of $n_total tracked modules in the gated namespaces are outside"
+    echo "       the cone (unmeasured by this ledger, not clean), by sector:"
+    tail -n +2 "$TMP/coverage" | sort -k1,1nr \
+        | awk -F '\t' '{ printf "         %-30s %4d of %4d outside\n", $2, $1, $3 }'
+    if [[ ${n_orphans:-0} -gt 0 ]]; then
+        echo "       $n_orphans of them are imported by nothing at all: no tracked module imports"
+        echo "       them and no cone entry names them, so they are unreachable rather than merely"
+        echo "       unmeasured.  They stay tracked and outside the gate rather than deleted: each"
+        echo "       is the top of a tree that nothing else imports."
+    fi
 fi
 
 [[ $FAILED -eq 0 ]] || exit 1

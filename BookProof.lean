@@ -629,6 +629,9 @@ import BookProof.OSReconstruction.ChapterTrotterProduct
 -- H2/H3: the strong (Chernoff) product formula for contraction semigroups, and the
 -- Strang-weighted N-slice reflection-positivity lift.
 import BookProof.OSReconstruction.ChapterTrotterStrong
+-- H2 of `cftproof.md`: the symmetric Strang step `e^{-εa/2} e^{-εb} e^{-εa/2}`, its
+-- `O(ε²)` operator error, and the Chernoff instantiation of the sliced product.
+import BookProof.OSReconstruction.ChapterStrangOperator
 import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.YangMillsBridge
 import BookProof.OSReconstruction.FockIntertwining
@@ -1514,6 +1517,18 @@ import BookProof.Qym.ChapterYangMillsQuarticCoeff
 -- (`ymEnum_quartic_row`), and a column entry of `ymHermCol` is `½`(momentum + magnetic) sums
 -- (`ymHermCol_entry_decomposition`), so the term is a summand of a genuine column entry.
 import BookProof.Qym.ChapterYangMillsQuarticEntry
+-- **The exact quartic entry fails the weighted commutator gate**: at the probe column the entry is
+-- exactly `½ (Σ_a (f_ab₀c₀ − f_ac₀b₀)²)(m+1)(m+2)`, while the gate's weight factor is `≥ 1/(2m)`,
+-- so the product is unbounded and `¬ WCommBound (ymW e) (ymHermCol e fabc) B` for every `B` when
+-- the structure constants are not symmetric in their last two colour slots
+-- (`not_wCommBound_ymHermCol`).
+import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
+import BookProof.Qym.ChapterYangMillsSingleSlotRow
+import BookProof.Qym.ChapterYangMillsAbelianGate
+-- **The magnetic half at a single-coordinate row**: at the derivative-slot row `2e_{idxD j k a}`
+-- the entry of `(B_ia')²` is the square of the Levy-Civita entry (zero for `a' ≠ a`) times the
+-- weight `√((β_d+1)(β_d+2))`; the three spatial components of one colour sum to `1` (`0` for
+-- `j = k`) times that weight (`sum_magPoly_sq_entry_single`).
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa
 -- The **graded band calculus** of the product Hermite basis: the ladder operators are
 -- first-order band operators, a product of two of them is second order, and therefore the
