@@ -129,7 +129,7 @@ distinct from the next:
 
 | Ascent stage | Foundational realization (`U-SMK` $\to$ Kopperman) | Spectral-gap counterpart in `softmodes.md` (`U0–U6`) | Explicit gap/honesty boundary |
 |---|---|---|---|
-| **Stage 0: Ultrafinitist / truncated finite SIRK model** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `ChapterDeformedCCR` (`BitCube M` companion), `ChapterGegenbauerCCR` (López–Temme Gegenbauer→Hermite & constant-in-$M$ interior CCR $a_M^\dagger a_M = \hat{N}$, $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ with $C_{\mathrm{hor}}=0$ on $k<M$), `ChapterMehlerFeasibility`, `ChapterGramPolyDecision`, and Crouzeix-free `ChapterUltrafinitistSirk` (`uSirk_converges_to_M_tol_log_steps`, `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `krawtchoukNumMat_eq_hermCre_hermAnn`) | Fixed finite packet span ($D$ modes), finite Krawtchouk/Hermite occupation horizon ($M$ or $L_{\mathrm{occ}}$), and logarithmic Krylov subspace size $m(M) = \lfloor\log_2 M\rfloor + 3 \ll M$ verifying a rational positive margin over $\mathbb{Q}$ | Driving $m \to M + 1$ only eliminates Krylov truncation error inside that fixed finite operator; ceiling $k=M$ effects, omitted spatial modes, and `two_colour_projection_defect` ($-g^2(b-a^2)$) remain untouched |
+| **Stage 0: Ultrafinitist / truncated finite SIRK model** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `ChapterDeformedCCR` (`BitCube M` companion), `ChapterGegenbauerCCR` (López–Temme Gegenbauer→Hermite & constant-in-$M$ interior CCR either in `(M + 1)` sharp-ceiling form $a_M^\dagger a_M = \hat{N}$, $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ or `2M` mirrored-tent form $[a_M,a_M^\dagger]=\pm I$ with $\|[a_M,a_M^\dagger]\|_{\mathrm{op}}=1$ and `C_hor = 0` on $k < M$), `ChapterMehlerFeasibility`, `ChapterGramPolyDecision`, and Crouzeix-free `ChapterUltrafinitistSirk` (`uSirk_converges_to_M_tol_log_steps`, `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `krawtchoukNumMat_eq_hermCre_hermAnn`) | Fixed finite packet span ($D$ modes), finite Krawtchouk/Hermite occupation horizon ($M$ or $L_{\mathrm{occ}}$), and logarithmic Krylov subspace size $m(M) = \lfloor\log_2 M\rfloor + 3 \ll M$ verifying a rational positive margin over $\mathbb{Q}$ | Driving $m \to M + 1$ only eliminates Krylov truncation error inside that fixed finite operator; ceiling $k=M$ / mirror $k \ge M$ closure effects, omitted spatial modes, and `two_colour_projection_defect` ($-g^2(b-a^2)$) remain untouched |
 | **Stage 1: Countable dense computable core** | Removing $M \to \infty$ at fixed $D$: under `ChapterGegenbauerCCR`, enlarging $M_1 \le M_2$ is an **exact isometric inclusion** (`embedHorizon`, `gaussDot_embedHorizon`, `constant_ccr_horizon_invariant`) rather than an $O(1/M)$ matrix deformation, while keeping `ChapterKrawtchoukTail` as the literal $2^M$-outcome finite probability companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Removing occupation cutoffs ($M, L_{\mathrm{occ}} \to \infty$) at fixed spatial profiles / fixed volume $L_{\mathrm{box}}$ (as proved at all Hermite degrees for three fixed profiles in `ChapterYangMillsPacketFloor`), with $\sum_q 4^{-(q+2)}$ uniformly $\le 1/6$ (`uSirk_constant_ccr_c6_bound`) along $M_q = 4^{q+2}$, $m_q = 2q + 7$ | Widening unreduced profiles ($x \mapsto x/L_{\mathrm{box}}$) drops the fixed-profile energy as $E_1/L_{\mathrm{box}} \to 0$; Stage 1 cannot bound soft modes without local Gauss reduction and spatial refinement |
 | **Stage 2: Complete separable infinite-dimensional Hilbert space** | Riesz–Fischer completion via summable series `completeSpace_iff_summable_norm` (`ChapterRieszFischer`) and summable multiscale increments (`cftproof.md` **U-C3**) | Complete separable physical (Gauss-reduced) continuous-momentum Hilbert space: **U2** full-space block bound $\|R_g - V\widehat{B}V^*\| \le \|V^*R_g V - \widehat{B}\| + 2\|QR_g P\| + \|QR_g Q\|$ and **U4** Schur-complement form split $b^2 < a_{\mathrm{head}} d_{\mathrm{tail}}$ | [ChapterFiniteRankObstructions](BookProof/Sirk/ChapterFiniteRankObstructions.lean) forbids full-norm convergence of finite-rank $m$ to a unitary or non-compact resolvent: finite $m(M)$ certifies the head, while an analytic coercivity bound covers the orthogonal tail |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & continuum gap transfer** | Diffuse product Gaussian tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`: completeness $\neq$ uniqueness/decidability) | Uniform-in-$(a, L_{\mathrm{box}})$ physical gap transfer along $(a \to 0, M(a,L_{\mathrm{box}},L_{\mathrm{occ}}) \to \infty)$ then $L_{\mathrm{box}} \to \infty$, matched phase/coupling $g_\star(a)$ (`cftproof.md` **H7 / C9**), `ChapterBridgeGapInvariance` (`ground_projection_error_eq`), and `ChapterEquivalenceNoGap` | Continuum existence / Hilbert completeness certifies no IR gap (`ChapterEquivalenceNoGap`), and a fixed strong bare coupling cannot substitute for a matched renormalized trajectory |
@@ -233,11 +233,13 @@ $m$ or $M$ alone.
 
 * **`U-S1` (`U0` / `ChapterBudgetEnvelope` coupling):** record $M = 4^q$,
   $m(M) = \lfloor\log_2 M\rfloor + 3$, and the interior ceiling-clearance check
-  $L_{\mathrm{occ}} + \deg(H) \le M$ (or Mehler ceiling weight $(1 - \beta)^M$) inside the
+  $L_{\mathrm{occ}} + \deg(H) \le M$ (or Mehler ceiling/mirror weight $(1 - \beta)^M$ via
+  `constant_ccr_ceiling_mehler_suppressed` or `tent_mirror_mehler_suppressed`) inside the
   witness manifest alongside $(g, L_{\mathrm{occ}}, m, q)$, keeping solver rank $m$, bit/degree
   horizon $M$, and physical cutoffs $(a, L_{\mathrm{box}}, L_{\mathrm{occ}})$ strictly separated;
-  keep the two-module division of labor explicit (`ChapterGegenbauerCCR` exact rational
-  moment/operator algebra vs. `ChapterKrawtchoukTail` literal $2^M$-outcome sample space), with
+  keep the module split explicit (`ChapterGegenbauerCCR` exact rational moment/operator algebra in
+  either $(M+1)$ sharp-ceiling or $2M$ mirrored-tent form vs. `ChapterKrawtchoukTail` literal
+  $2^M$-outcome sample space), with
   rational budget monotonicity proved by `uSirkBudget_antitone_m` and `uSirkBudget_log_antitone_M`, with monotonicity in the tail and horizon defect recorded by
 `uSirkBudget_mono_tail` and `uSirkBudget_mono_Chor`, and the Temple correction `η²/c` is
 monotone in the residual and antitone in the margin (`temple_correction_mono_resid`,
@@ -267,11 +269,14 @@ monotone in the residual and antitone in the margin (`temple_correction_mono_res
 $(M, m)$ to the continuum theory without pricing $E_{\mathrm{tail}}$, local Gauss reduction, and
 $1/L_{\mathrm{box}}$ widening; (ii) treats $m \to M + 1$ or $M \to \infty$ at fixed spatial span
 as continuum or IR gap removal; (iii) conflates `m(M)`'s Krylov-subspace tolerance with
-full-operator-norm convergence of finite-rank matrices to a non-compact resolvent; or (iv) treats
-constant-in-$M$ interior CCR (`ChapterGegenbauerCCR`) as abolishing Wintner–Wielandt or ignores the
-concentrated $-M\Pi_M$ ceiling spike whenever an iterated nonlinear operator leaks amplitude up to
-grade $k = M$ without explicit support clearance (`v (Fin.last M) = 0`) or Mehler damping
-(`constant_ccr_ceiling_mehler_suppressed`).  The support-clearance side of (iv) is now exact:
+full-operator-norm convergence of finite-rank matrices to a non-compact resolvent; or (iv) treats constant-in-$M$ interior CCR (`ChapterGegenbauerCCR`) as abolishing Wintner–Wielandt or
+ignores boundary/closure control — in the `(M + 1)` sharp-ceiling realization, the $-M\Pi_M$ spike at
+$k = M$ is damped only when weight leaking to $k = M$ satisfies support clearance (`v (Fin.last M) = 0`)
+or `constant_ccr_ceiling_mehler_suppressed`; in the `2M` mirrored-tent realization
+(`tent_ccr_full`, $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$, $\operatorname{Tr} = 0$),
+$P_{M+1},\dots,P_{2M-1}$ are mirror closure modes rather than Gegenbauer/Hermite polynomials and
+$a_M^\dagger a_M$ folds back to $2M - k$ on $M \le k < 2M$ (`tentCreOp_tentAnnOp_mirror`), requiring
+monotone grade number `tentNumOp` plus interior clearance or Mehler damping (`tent_mirror_mehler_suppressed`).  The support-clearance side of (iv) is now exact:
 `hermCreOp_iterate_apply` shows $d$ creations shift a vector from grade $k-d$ to grade $k$ with
 no coefficient or ceiling wrap, and `hermCreOp_iterate_clearance` turns an empty source grade into
 an empty target grade — the operator-level form of $L_{\mathrm{occ}}+\deg(H)\le M$ for creation

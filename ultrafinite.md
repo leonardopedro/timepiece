@@ -91,6 +91,9 @@ Below is a mathematical derivation of an Ultrafinitist Solovay–Mehler–Kopper
   • Creation automatically halts at the degree horizon n = M.
   • The trace vanishes identically, bypassing BookProof/ChapterCcrNoBounded.lean: the entire object theory lives in bounded finite-dimensional linear algebra, needing no unbounded-operator ESA theory.
   • On feasible modes n ≪ M, the CCR defect is 2n/M → 0.
+  • Gegenbauer→Hermite constant-in-M alternatives (BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean): via the O(1/λ) López–Temme Gegenbauer→Hermite limit, one can alternatively eliminate the −(2/M)N̂ bulk slope entirely in either of two zero-trace rational constructions:
+    (a) (M + 1)-dim sharp ceiling: [a_M, a_M†] = I − (M + 1)Π_M with a_M† a_M = N̂ (`constant_ccr_full`), concentrating the trace-zero boundary term into the Mehler-damped grade-M spike (`constant_ccr_ceiling_mehler_suppressed`); or
+    (b) 2M-dim mirrored tent (Section 6): symmetric tent weights w_k = min(k + 1, 2M − 1 − k) (w_{2M−1} = 0) give [a_M, a_M†] = +I on 0 ≤ k < M and −I on mirror closure modes M ≤ k < 2M (`tent_ccr_full`), eliminating the −M spike (`‖[a_M, a_M†]‖_op = 1`, Tr = 0, `‖a_M‖_op² ≤ M`), matching `probHermiteQ k` for 0 ≤ k ≤ M (`tentPoly_eq_probHermiteQ`), and damping mirror modes k ≥ M as (1 + Mβ)⁻¹ (`tent_mirror_mehler_suppressed`); because P_{M+1}, …, P_{2M−1} are mirror closure modes and a_M† a_M folds back as 2M − k on M ≤ k < 2M (`tentCreOp_tentAnnOp_mirror`), Hamiltonians use monotone `tentNumOp` with interior clearance or Mehler damping.
   6. Exact discrete Mehler semigroup: The Bonami–Beckner bit-flip channel Tᵨ (retaining each bit with probability (1 + ρ)/2 and flipping with (1 - ρ)/2) is a self-adjoint Markov contraction with the exact Mehler
   spectrum (Book/FreeField.lean:65-68):
 
@@ -223,8 +226,8 @@ Below is a mathematical derivation of an Ultrafinitist Solovay–Mehler–Kopper
   ──────────────────────────────────────────────────────┼─────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────
    Tail carrier & prior                                 │ ℝ^ℕ, γ = ⨂_{j∈ℕ} 𝒩(0, 1)                            │ Ω_{D,M} = {-1, +1}ᴰᴹ, uniform ν_{D,M} (M = 2^{2q})
    Scalars & completion                                 │ ℝ, full Cauchy completion SolovayHilbertSpace       │ Exact dyadic rationals 𝔻_{p,B}, no completion
-   Orthogonal basis                                     │ Hermite Hₙ / Gegenbauer Cₙ^{(λ)} (unbounded n)      │ Unnormalized Krawtchouk eₙ (0 ≤ n ≤ M, exact integer algebra)
-   Ladder algebra                                       │ Unbounded [a, a^†] = I (needs ESA)                  │ Bounded [a_M, a_M^†] = I - 2/M N̂, Tr = 0, a_M^†φ_M = 0
+   Orthogonal basis                                     │ Hermite Hₙ / Gegenbauer Cₙ^{(λ)} (unbounded n)      │ Unnormalized Krawtchouk eₙ (0 ≤ n ≤ M) + Gegenbauer→Hermite physical/tent closure (0 ≤ n ≤ M or 2M)
+   Ladder algebra                                       │ Unbounded [a, a^†] = I (needs ESA)                  │ Bounded [a_M, a_M^†]: Krawtchouk I - 2/M N̂, sharp I - (M+1)Π_M, or 2M tent ±I (Tr = 0)
    Mehler semigroup                                     │ Continuous Mᵨ on L²(γ)                              │ Exact discrete Bonami–Beckner Tᵨeₙ = ρⁿeₙ
    Tensor & enlargement                                 │ Hilbert's Hotel (γ ⊗ γ ≅ γ, unbounded k)            │ Resource-accounting: (N, R) → (N + k, R - k) (k ≤ R); additive budgets
    Decision complexity                                  │ Decidable (RCF: 2^{2^{Ω(q)}}, non-elementary)       │ Feasibly decidable (P-time): LDLᵀ rank-≤ R Gram test + sparse Krawtchouk moments

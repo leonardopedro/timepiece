@@ -28,6 +28,15 @@ Passing directly to the discrete Hermite basis on `Fin (M + 1) → ℚ` weighted
   zero trace `[a_M, a_M†] = I - (M + 1) Π_M` and horizon invariance under `embedHorizon`.
 * `constant_ccr_ceiling_mehler_suppressed` — the sole ceiling projector `Π_M` at grade `M` is
   Mehler-damped by `(1 - β)^M ≤ 1 / (1 + M β)`.
+* `tentGegenbauerCommDiag_trace_zero`, `tentGegenbauerCommDiag_tendsto_pm_one`,
+  `tentPoly_eq_probHermiteQ`, `tentCreOp_tentAnnOp_physical`, `tentCreOp_tentAnnOp_mirror`,
+  `tent_ccr_full`, `tent_ccr_involution`, `trace_tent_ccr_eq_zero`,
+  `tentCreOp_norm_sq_le`, `tentAnnOp_norm_sq_le`, `tent_mirror_mehler_suppressed` —
+  the `2M`-dimensional **mirrored-tent** Gegenbauer–Hermite ladder where `[a_M, a_M†]` equals
+  `+1` on the physical sector `0 ≤ k < M` and `-1` on the mirror closure sector
+  `M ≤ k < 2M`, with global trace `0`, bounded operator norm `‖a_M‖_op^2 ≤ M`, exact
+  `probHermiteQ` match for `k ≤ M`, and `(1 + M β)^{-1}` Mehler suppression of all mirror
+  modes `k ≥ M`.
 -/
 
 namespace BookProof.Ultrafinitism.ChapterGegenbauerCCR
@@ -1858,5 +1867,602 @@ lemma gaussDot_ladderPolyApply_flip_flip (M : ℕ) (p : List (ℚ × List Bool))
     gaussDot (ladderPolyApply M (flipPoly (flipPoly p)) u) v =
       gaussDot (ladderPolyApply M p u) v := by
   rw [flipPoly_flip]
+
+/-! ## Section 6: 2M-Dimensional Mirrored-Tent Gegenbauer–Hermite Ladder -/
+
+/-- Symmetric tent transition weights on `0, …, 2M - 1`: ascending `k + 1` on `k < M`
+and descending `2M - 1 - k` on `M ≤ k < 2M - 1`, terminating with `0` at `2M - 1`. -/
+def tentWeight (M k : ℕ) : ℕ :=
+  if k < 2 * M - 1 then min (k + 1) (2 * M - 1 - k) else 0
+
+lemma tentWeight_physical {M k : ℕ} (hk : k < M) :
+    tentWeight M k = k + 1 := by
+  unfold tentWeight
+  rw [if_pos (by omega)]
+  exact min_eq_left (by omega)
+
+lemma tentWeight_mirror {M k : ℕ} (hM : M ≤ k) (hk : k < 2 * M - 1) :
+    tentWeight M k = 2 * M - 1 - k := by
+  unfold tentWeight
+  rw [if_pos hk]
+  exact min_eq_right (by omega)
+
+lemma tentWeight_top (M : ℕ) :
+    tentWeight M (2 * M - 1) = 0 := by
+  unfold tentWeight
+  simp
+
+lemma tentWeight_symm {M k : ℕ} (hk : k < 2 * M - 1) :
+    tentWeight M (2 * M - 2 - k) = tentWeight M k := by
+  unfold tentWeight
+  rw [if_pos (by omega), if_pos hk]
+  have h1 : 2 * M - 2 - k + 1 = 2 * M - 1 - k := by omega
+  have h2 : 2 * M - 1 - (2 * M - 2 - k) = k + 1 := by omega
+  rw [h1, h2, min_comm]
+
+lemma tentWeight_le (M k : ℕ) : tentWeight M k ≤ M := by
+  unfold tentWeight
+  split_ifs with hk
+  · omega
+  · omega
+
+lemma tentWeight_pos {M k : ℕ} (hk : k < 2 * M - 1) : 0 < tentWeight M k := by
+  unfold tentWeight
+  rw [if_pos hk]
+  omega
+
+/-- Mirrored Gegenbauer squared ladder weights on `0, …, 2M - 1`: exact
+`gegenbauerLadderSq lam k` on `k < M` and mirrored `2M - 2 - k` on `M ≤ k < 2M - 1`. -/
+def tentGegenbauerLadderSq (lam : ℚ) (M k : ℕ) : ℚ :=
+  if k < M then gegenbauerLadderSq lam k
+  else if k < 2 * M - 1 then gegenbauerLadderSq lam (2 * M - 2 - k)
+  else 0
+
+/-- Diagonal of the mirrored finite-sphere Gegenbauer commutator `[a_{λ,M}, a_{λ,M}†]`
+on `Fin (2 * M)`. -/
+def tentGegenbauerCommDiag (lam : ℚ) (M : ℕ) : ℕ → ℚ
+  | 0 => tentGegenbauerLadderSq lam M 0
+  | k + 1 => tentGegenbauerLadderSq lam M (k + 1) - tentGegenbauerLadderSq lam M k
+
+theorem tentGegenbauerCommDiag_physical {lam : ℚ} {M k : ℕ} (hk : k < M) :
+    tentGegenbauerCommDiag lam M k = gegenbauerCommDiag lam k := by
+  cases k with
+  | zero =>
+      simp [tentGegenbauerCommDiag, tentGegenbauerLadderSq, gegenbauerCommDiag, hk]
+  | succ k =>
+      have hk1 : k < M := by omega
+      simp [tentGegenbauerCommDiag, tentGegenbauerLadderSq, gegenbauerCommDiag, hk, hk1]
+
+theorem tentGegenbauerCommDiag_mirror {lam : ℚ} {M k : ℕ} (hM : M ≤ k) (hk : k < 2 * M) :
+    tentGegenbauerCommDiag lam M k = -gegenbauerCommDiag lam (2 * M - 1 - k) := by
+  have hposk : 0 < k := by omega
+  rcases Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hposk) with ⟨j, rfl⟩
+  change tentGegenbauerLadderSq lam M (j + 1) - tentGegenbauerLadderSq lam M j =
+    -gegenbauerCommDiag lam (2 * M - 1 - (j + 1))
+  have hnot : ¬ (j + 1 < M) := by omega
+  by_cases hjlt : j < M
+  · have hjeq : j = M - 1 := by omega
+    have hidx : 2 * M - 1 - (j + 1) = M - 1 := by omega
+    rw [hidx]
+    by_cases hm1 : M = 1
+    · subst hm1
+      have hj0 : j = 0 := by omega
+      subst hj0
+      simp [tentGegenbauerLadderSq, gegenbauerCommDiag]
+    · have h3 : j + 1 < 2 * M - 1 := by omega
+      have hidx2 : 2 * M - 2 - (j + 1) = M - 2 := by omega
+      have hjprev : j = (M - 2) + 1 := by omega
+      simp only [tentGegenbauerLadderSq, hjlt, hnot, h3, hidx2, ↓reduceIte]
+      rw [hjprev]
+      have hmr : M - 1 = (M - 2) + 1 := by omega
+      rw [hmr, gegenbauerCommDiag]
+      ring
+  · have hj_lt2 : j < 2 * M - 1 := by omega
+    by_cases htop : j + 1 < 2 * M - 1
+    · have hidx : 2 * M - 1 - (j + 1) = (2 * M - 2 - (j + 1)) + 1 := by omega
+      have hj_idx : 2 * M - 2 - j = (2 * M - 2 - (j + 1)) + 1 := by omega
+      simp only [tentGegenbauerLadderSq, hnot, hjlt, htop, hj_lt2, ↓reduceIte]
+      rw [hidx, hj_idx, gegenbauerCommDiag]
+      ring
+    · have hidx : 2 * M - 1 - (j + 1) = 0 := by omega
+      have hj_idx : 2 * M - 2 - j = 0 := by omega
+      simp only [tentGegenbauerLadderSq, hnot, hjlt, htop, hj_lt2, ↓reduceIte]
+      rw [hidx, hj_idx, gegenbauerCommDiag]
+      ring
+
+private lemma sum_tentGegenbauerCommDiag (lam : ℚ) (M n : ℕ) :
+    ∑ k : Fin (n + 1), tentGegenbauerCommDiag lam M k =
+      tentGegenbauerLadderSq lam M n := by
+  induction n with
+  | zero =>
+      simp [tentGegenbauerCommDiag]
+  | succ n ih =>
+      rw [Fin.sum_univ_castSucc]
+      simp only [Fin.val_castSucc, Fin.val_last]
+      rw [ih]
+      simp [tentGegenbauerCommDiag]
+
+theorem tentGegenbauerCommDiag_trace_zero (lam : ℚ) (M : ℕ) :
+    ∑ k : Fin (2 * M), tentGegenbauerCommDiag lam M k = 0 := by
+  cases M with
+  | zero => simp
+  | succ m =>
+      have hsum := sum_tentGegenbauerCommDiag lam (m + 1) (2 * m + 1)
+      have h2m : 2 * (m + 1) = (2 * m + 1) + 1 := by ring
+      rw [h2m, hsum]
+      unfold tentGegenbauerLadderSq
+      have h1 : ¬ (2 * m + 1 < m + 1) := by omega
+      have h2 : ¬ (2 * m + 1 < 2 * (m + 1) - 1) := by omega
+      simp [h1, h2]
+
+theorem tentGegenbauerCommDiag_tendsto_pm_one {lam : ℚ} (hlam : 0 < lam)
+    {M : ℕ} (k : Fin (2 * M)) :
+    ((k : ℕ) < M →
+      |tentGegenbauerCommDiag lam M k - 1| ≤ 4 * (((k : ℕ) + 2 : ℕ) : ℚ) ^ 2 / lam) ∧
+    (M ≤ (k : ℕ) →
+      |tentGegenbauerCommDiag lam M k + 1| ≤
+        4 * ((2 * M - (k : ℕ) + 1 : ℕ) : ℚ) ^ 2 / lam) := by
+  constructor
+  · intro hk
+    rw [tentGegenbauerCommDiag_physical hk]
+    exact gegenbauerCommDiag_sub_one_bound hlam (k : ℕ)
+  · intro hM
+    rw [tentGegenbauerCommDiag_mirror hM k.isLt]
+    have hsub : |-gegenbauerCommDiag lam (2 * M - 1 - (k : ℕ)) + 1| =
+        |gegenbauerCommDiag lam (2 * M - 1 - (k : ℕ)) - 1| := by
+      have h : -gegenbauerCommDiag lam (2 * M - 1 - (k : ℕ)) + 1 =
+          -(gegenbauerCommDiag lam (2 * M - 1 - (k : ℕ)) - 1) := by ring
+      rw [h, abs_neg]
+    rw [hsub]
+    have hnat : 2 * M - 1 - (k : ℕ) + 2 = 2 * M - (k : ℕ) + 1 := by
+      have hklt : (k : ℕ) < 2 * M := k.isLt
+      omega
+    simpa [hnat] using gegenbauerCommDiag_sub_one_bound hlam (2 * M - 1 - (k : ℕ))
+
+/-- Jacobi closure polynomials associated with the `2M`-dimensional mirrored-tent ladder.
+For `0 ≤ k ≤ M`, these coincide identically with `probHermiteQ k x`; for `k > M`,
+they are mirror closure modes governed by the descending tent weights `tentWeight M`. -/
+def tentPoly (M : ℕ) : ℕ → ℚ → ℚ
+  | 0, _ => 1
+  | 1, x => x
+  | k + 2, x => x * tentPoly M (k + 1) x - (tentWeight M k : ℚ) * tentPoly M k x
+
+theorem tentPoly_three_term (M k : ℕ) (x : ℚ) :
+    x * tentPoly M (k + 1) x =
+      tentPoly M (k + 2) x + (tentWeight M k : ℚ) * tentPoly M k x := by
+  simp [tentPoly]
+
+theorem tentPoly_eq_probHermiteQ :
+    ∀ k M : ℕ, k ≤ M → ∀ x : ℚ, tentPoly M k x = probHermiteQ k x
+  | 0, _, _, _ => rfl
+  | 1, _, _, _ => rfl
+  | k + 2, M, hk, x => by
+      have hk1 : k + 1 ≤ M := by omega
+      have hk0 : k ≤ M := by omega
+      have hw : tentWeight M k = k + 1 := tentWeight_physical (by omega)
+      simp only [tentPoly, probHermiteQ]
+      rw [tentPoly_eq_probHermiteQ (k + 1) M hk1 x,
+          tentPoly_eq_probHermiteQ k M hk0 x, hw]
+
+/-- Rational squared norms of the `2M`-dimensional mirrored-tent basis vectors:
+`tentNormSq M 0 = 1` and `tentNormSq M (k + 1) = tentWeight M k * tentNormSq M k`. -/
+def tentNormSq (M : ℕ) : ℕ → ℚ
+  | 0 => 1
+  | k + 1 => (tentWeight M k : ℚ) * tentNormSq M k
+
+lemma tentNormSq_eq_factorial :
+    ∀ k M : ℕ, k ≤ M → tentNormSq M k = ((k.factorial : ℕ) : ℚ)
+  | 0, _, _ => by simp [tentNormSq]
+  | k + 1, M, hk => by
+      have hw : tentWeight M k = k + 1 := tentWeight_physical (by omega)
+      simp only [tentNormSq]
+      rw [tentNormSq_eq_factorial k M (by omega), hw, Nat.factorial_succ]
+      push_cast
+      ring
+
+lemma tentNormSq_pos {M : ℕ} :
+    ∀ k : ℕ, k < 2 * M → 0 < tentNormSq M k
+  | 0, _ => by simp [tentNormSq]
+  | k + 1, hk => by
+      have hw : (0 : ℚ) < (tentWeight M k : ℚ) :=
+        Nat.cast_pos.mpr (tentWeight_pos (by omega))
+      have hprev : 0 < tentNormSq M k := tentNormSq_pos k (by omega)
+      simpa [tentNormSq] using mul_pos hw hprev
+
+/-- Weighted inner product on the `2M`-dimensional mirrored-tent space `Fin (2 * M) → ℚ`. -/
+def tentDot {M : ℕ} (u v : Fin (2 * M) → ℚ) : ℚ :=
+  ∑ k : Fin (2 * M), tentNormSq M k * u k * v k
+
+theorem tentDot_symm {M : ℕ} (u v : Fin (2 * M) → ℚ) :
+    tentDot u v = tentDot v u := by
+  refine Finset.sum_congr rfl fun k _ => by ring
+
+theorem tentDot_self_nonneg {M : ℕ} (v : Fin (2 * M) → ℚ) :
+    0 ≤ tentDot v v := by
+  refine Finset.sum_nonneg fun k _ => ?_
+  have hpos : 0 ≤ tentNormSq M k := le_of_lt (tentNormSq_pos k k.isLt)
+  have hsq : 0 ≤ v k * v k := mul_self_nonneg (v k)
+  nlinarith
+
+theorem tentDot_self_eq_zero_iff {M : ℕ} (v : Fin (2 * M) → ℚ) :
+    tentDot v v = 0 ↔ v = 0 := by
+  constructor
+  · intro h
+    ext k
+    have hnonneg : ∀ j ∈ (Finset.univ : Finset (Fin (2 * M))),
+        0 ≤ tentNormSq M j * v j * v j := fun j _ => by
+      have hp : 0 ≤ tentNormSq M j := le_of_lt (tentNormSq_pos j j.isLt)
+      nlinarith [mul_self_nonneg (v j)]
+    have hk0 : tentNormSq M k * v k * v k = 0 :=
+      (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp h k (Finset.mem_univ k)
+    have hp : 0 < tentNormSq M k := tentNormSq_pos k k.isLt
+    have hsq : v k * v k = 0 := by nlinarith
+    exact mul_self_eq_zero.mp hsq
+  · rintro rfl
+    simp [tentDot]
+
+/-- Pure-`ℚ` `2M`-dimensional mirrored-tent creation operator `a_M†` on `Fin (2 * M) → ℚ`. -/
+def tentCreOp (M : ℕ) (v : Fin (2 * M) → ℚ) : Fin (2 * M) → ℚ :=
+  fun k => if h : (k : ℕ) = 0 then 0 else v ⟨(k : ℕ) - 1, by omega⟩
+
+/-- Pure-`ℚ` `2M`-dimensional mirrored-tent annihilation operator `a_M` on `Fin (2 * M) → ℚ`. -/
+def tentAnnOp (M : ℕ) (v : Fin (2 * M) → ℚ) : Fin (2 * M) → ℚ :=
+  fun k =>
+    if h : (k : ℕ) < 2 * M - 1 then
+      (tentWeight M k : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩
+    else 0
+
+/-- Grade number operator `N̂` (`k ↦ k v_k`) on the `2M`-dimensional tent space. -/
+def tentNumOp (M : ℕ) (v : Fin (2 * M) → ℚ) : Fin (2 * M) → ℚ :=
+  fun k => (k : ℚ) * v k
+
+/-- Symmetric quadrature operator `a_M† + a_M` on the `2M`-dimensional tent space. -/
+def tentPosOp (M : ℕ) (v : Fin (2 * M) → ℚ) : Fin (2 * M) → ℚ :=
+  fun k => tentCreOp M v k + tentAnnOp M v k
+
+/-- Commutator `[a_M, a_M†] = a_M ∘ a_M† - a_M† ∘ a_M` on `Fin (2 * M) → ℚ`. -/
+def tentCommOp (M : ℕ) (v : Fin (2 * M) → ℚ) : Fin (2 * M) → ℚ :=
+  fun k => tentAnnOp M (tentCreOp M v) k - tentCreOp M (tentAnnOp M v) k
+
+/-- Mirror involution `|k⟩ ↔ |2M - 1 - k⟩` on `Fin (2 * M) → ℚ`. -/
+def tentFlip (M : ℕ) (v : Fin (2 * M) → ℚ) : Fin (2 * M) → ℚ :=
+  fun k => v ⟨2 * M - 1 - (k : ℕ), by omega⟩
+
+private lemma sum_fin_two_mul_succ_front {α : Type*} [AddCommMonoid α] (m : ℕ)
+    (f : Fin (2 * (m + 1)) → α) :
+    ∑ k : Fin (2 * (m + 1)), f k =
+      f ⟨0, by omega⟩ + ∑ k : Fin (2 * m + 1), f ⟨(k : ℕ) + 1, by omega⟩ := by
+  have h2m : 2 * (m + 1) = (2 * m + 1) + 1 := by ring
+  rw [← Equiv.sum_comp (finCongr h2m.symm) f, Fin.sum_univ_succ]
+  congr 1
+
+private lemma sum_fin_two_mul_succ_back {α : Type*} [AddCommMonoid α] (m : ℕ)
+    (f : Fin (2 * (m + 1)) → α) :
+    ∑ k : Fin (2 * (m + 1)), f k =
+      (∑ k : Fin (2 * m + 1), f ⟨(k : ℕ), by omega⟩) + f ⟨2 * m + 1, by omega⟩ := by
+  have h2m : 2 * (m + 1) = (2 * m + 1) + 1 := by ring
+  rw [← Equiv.sum_comp (finCongr h2m.symm) f, Fin.sum_univ_castSucc]
+  congr 1
+
+theorem tentDot_tentCreOp_eq_tentAnnOp {M : ℕ} (u v : Fin (2 * M) → ℚ) :
+    tentDot (tentCreOp M u) v = tentDot u (tentAnnOp M v) := by
+  cases M with
+  | zero => simp [tentDot]
+  | succ m =>
+      let lhsF : Fin (2 * (m + 1)) → ℚ := fun k =>
+        tentNormSq (m + 1) k * tentCreOp (m + 1) u k * v k
+      let rhsF : Fin (2 * (m + 1)) → ℚ := fun k =>
+        tentNormSq (m + 1) k * u k * tentAnnOp (m + 1) v k
+      change (∑ k : Fin (2 * (m + 1)), lhsF k) = ∑ k : Fin (2 * (m + 1)), rhsF k
+      rw [sum_fin_two_mul_succ_front, sum_fin_two_mul_succ_back]
+      have h0 : lhsF ⟨0, by omega⟩ = 0 := by
+        dsimp only [lhsF, tentCreOp]
+        simp
+      have hlast : rhsF ⟨2 * m + 1, by omega⟩ = 0 := by
+        dsimp only [rhsF, tentAnnOp]
+        have hlt : ¬ (2 * m + 1 < 2 * (m + 1) - 1) := by omega
+        simp [hlt]
+      rw [h0, zero_add, hlast, add_zero]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      have hk1 : ((⟨(k : ℕ) + 1, by omega⟩ : Fin (2 * (m + 1))) : ℕ) ≠ 0 := by simp
+      have hklt : ((⟨(k : ℕ), by omega⟩ : Fin (2 * (m + 1))) : ℕ) < 2 * (m + 1) - 1 := by
+        dsimp; omega
+      dsimp only [lhsF, rhsF]
+      unfold tentCreOp tentAnnOp
+      rw [dif_neg hk1, dif_pos hklt]
+      have hidx1 : (⟨((⟨(k : ℕ) + 1, by omega⟩ : Fin (2 * (m + 1))) : ℕ) - 1, by omega⟩ :
+          Fin (2 * (m + 1))) = ⟨(k : ℕ), by omega⟩ := by
+        ext; dsimp
+      have hidx2 : (⟨((⟨(k : ℕ), by omega⟩ : Fin (2 * (m + 1))) : ℕ) + 1, by omega⟩ :
+          Fin (2 * (m + 1))) = ⟨(k : ℕ) + 1, by omega⟩ := by
+        ext; dsimp
+      rw [hidx1, hidx2]
+      change tentNormSq (m + 1) ((k : ℕ) + 1) * u ⟨(k : ℕ), by omega⟩ *
+          v ⟨(k : ℕ) + 1, by omega⟩ =
+        tentNormSq (m + 1) k * u ⟨(k : ℕ), by omega⟩ *
+          ((tentWeight (m + 1) k : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩)
+      simp only [tentNormSq]
+      ring
+
+theorem tentCreOp_tentAnnOp_physical {M : ℕ} (v : Fin (2 * M) → ℚ) (k : Fin (2 * M))
+    (hk : (k : ℕ) ≤ M) :
+    tentCreOp M (tentAnnOp M v) k = (k : ℚ) * v k := by
+  unfold tentCreOp
+  split_ifs with h0
+  · simp [h0]
+  · have hlt : (k : ℕ) - 1 < 2 * M - 1 := by omega
+    unfold tentAnnOp
+    rw [dif_pos hlt]
+    have hw : tentWeight M ((k : ℕ) - 1) = (k : ℕ) := by
+      rw [tentWeight_physical (by omega)]
+      omega
+    have hidx : (⟨(k : ℕ) - 1 + 1, by omega⟩ : Fin (2 * M)) = k := by
+      ext; dsimp; omega
+    rw [hw, hidx]
+
+theorem tentCreOp_tentAnnOp_mirror {M : ℕ} (v : Fin (2 * M) → ℚ) (k : Fin (2 * M))
+    (hk : M ≤ (k : ℕ)) :
+    tentCreOp M (tentAnnOp M v) k = ((2 * M - (k : ℕ) : ℕ) : ℚ) * v k := by
+  have hkpos : 0 < (k : ℕ) := by omega
+  have hne : (k : ℕ) ≠ 0 := Nat.ne_of_gt hkpos
+  unfold tentCreOp
+  rw [dif_neg hne]
+  have hlt : (k : ℕ) - 1 < 2 * M - 1 := by omega
+  unfold tentAnnOp
+  rw [dif_pos hlt]
+  have hw : tentWeight M ((k : ℕ) - 1) = 2 * M - (k : ℕ) := by
+    by_cases heq : (k : ℕ) = M
+    · have hphys : (k : ℕ) - 1 < M := by omega
+      rw [tentWeight_physical hphys]
+      omega
+    · have hmir : M ≤ (k : ℕ) - 1 := by omega
+      rw [tentWeight_mirror hmir hlt]
+      omega
+  have hidx : (⟨(k : ℕ) - 1 + 1, by omega⟩ : Fin (2 * M)) = k := by
+    ext; dsimp; omega
+  rw [hw, hidx]
+
+theorem tent_ccr_full (M : ℕ) (v : Fin (2 * M) → ℚ) (k : Fin (2 * M)) :
+    tentCommOp M v k = (if (k : ℕ) < M then (1 : ℚ) else -1) * v k := by
+  have hAC : tentAnnOp M (tentCreOp M v) k = (tentWeight M k : ℚ) * v k := by
+    unfold tentAnnOp
+    split_ifs with hlt
+    · have hne : (⟨(k : ℕ) + 1, by omega⟩ : Fin (2 * M)).val ≠ 0 := by simp
+      unfold tentCreOp
+      rw [dif_neg hne]
+      have hidx : (⟨(k : ℕ) + 1 - 1, by omega⟩ : Fin (2 * M)) = k := by
+        ext; simp
+      rw [hidx]
+    · have hk_eq : (k : ℕ) = 2 * M - 1 := by omega
+      rw [hk_eq, tentWeight_top]
+      simp
+  unfold tentCommOp
+  rw [hAC]
+  by_cases hk : (k : ℕ) < M
+  · rw [if_pos hk, tentWeight_physical hk]
+    rw [tentCreOp_tentAnnOp_physical v k (le_of_lt hk)]
+    push_cast
+    ring
+  · have hge : M ≤ (k : ℕ) := Nat.le_of_not_lt hk
+    rw [if_neg hk, tentCreOp_tentAnnOp_mirror v k hge]
+    by_cases hlt : (k : ℕ) < 2 * M - 1
+    · rw [tentWeight_mirror hge hlt]
+      have hsub1 : (2 * M - 1 - (k : ℕ) : ℕ) + 1 = 2 * M - (k : ℕ) := by omega
+      have hsub : ((2 * M - 1 - (k : ℕ) : ℕ) : ℚ) = ((2 * M - (k : ℕ) : ℕ) : ℚ) - 1 := by
+        have : ((2 * M - (k : ℕ) : ℕ) : ℚ) = ((2 * M - 1 - (k : ℕ) : ℕ) : ℚ) + 1 := by
+          exact_mod_cast hsub1.symm
+        linarith
+      rw [hsub]
+      ring
+    · have htop : (k : ℕ) = 2 * M - 1 := by omega
+      have hsub1 : 2 * M - (k : ℕ) = 1 := by omega
+      rw [htop, tentWeight_top, ← htop, hsub1]
+      norm_num
+
+theorem tent_ccr_involution (M : ℕ) (v : Fin (2 * M) → ℚ) :
+    tentCommOp M (tentFlip M v) = -(tentFlip M (tentCommOp M v)) := by
+  ext k
+  change tentCommOp M (tentFlip M v) k = -tentFlip M (tentCommOp M v) k
+  rw [tent_ccr_full]
+  unfold tentFlip
+  rw [tent_ccr_full]
+  have hklt : (k : ℕ) < 2 * M := k.isLt
+  by_cases hk : (k : ℕ) < M
+  · have hm : ¬ (2 * M - 1 - (k : ℕ) < M) := by omega
+    simp [hk, hm]
+  · have hm : 2 * M - 1 - (k : ℕ) < M := by omega
+    simp [hk, hm]
+
+theorem trace_tent_ccr_eq_zero (M : ℕ) :
+    ∑ k : Fin (2 * M), tentCommOp M (Pi.single k 1) k = 0 := by
+  cases M with
+  | zero => simp
+  | succ m =>
+      let f : Fin (2 * (m + 1)) → ℚ := fun k => tentCommOp (m + 1) (Pi.single k 1) k
+      have hf : ∀ k : Fin (2 * (m + 1)),
+          f k = if (k : ℕ) < m + 1 then (1 : ℚ) else -1 := fun k => by
+        simp [f, tent_ccr_full]
+      change ∑ k : Fin (2 * (m + 1)), f k = 0
+      have hcongr : ∑ k : Fin (2 * (m + 1)), f k =
+          ∑ k : Fin (2 * (m + 1)), (if (k : ℕ) < m + 1 then (1 : ℚ) else -1) :=
+        Finset.sum_congr rfl fun k _ => hf k
+      rw [hcongr]
+      have hsplit : ∑ k : Fin (2 * (m + 1)), (if (k : ℕ) < m + 1 then (1 : ℚ) else -1) =
+          (∑ k : Fin (2 * (m + 1)), if (k : ℕ) < m + 1 then (1 : ℚ) else 0) +
+          (∑ k : Fin (2 * (m + 1)), if (k : ℕ) < m + 1 then 0 else (-1 : ℚ)) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun k _ => by split_ifs <;> ring
+      rw [hsplit]
+      let fwd : Fin (2 * (m + 1)) → Fin (2 * (m + 1)) := fun k => ⟨2 * (m + 1) - 1 - k, by omega⟩
+      have hinv : Function.Involutive fwd := fun k => by
+        ext; dsimp [fwd]; omega
+      have hswap : (∑ k : Fin (2 * (m + 1)), if (k : ℕ) < m + 1 then 0 else (-1 : ℚ)) =
+          ∑ k : Fin (2 * (m + 1)), if (k : ℕ) < m + 1 then (-1 : ℚ) else 0 := by
+        rw [← Equiv.sum_comp hinv.toPerm]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        have hklt : (k : ℕ) < 2 * (m + 1) := k.isLt
+        by_cases hk : (k : ℕ) < m + 1
+        · have hm : ¬ (2 * (m + 1) - 1 - (k : ℕ) < m + 1) := by omega
+          simp [fwd, hk, hm]
+        · have hm : 2 * (m + 1) - 1 - (k : ℕ) < m + 1 := by omega
+          simp [fwd, hk, hm]
+      rw [hswap, ← Finset.sum_add_distrib]
+      refine Finset.sum_eq_zero fun k _ => by split_ifs <;> ring
+
+theorem tentCreOp_norm_sq_le (M : ℕ) (v : Fin (2 * M) → ℚ) :
+    tentDot (tentCreOp M v) (tentCreOp M v) ≤ (M : ℚ) * tentDot v v := by
+  cases M with
+  | zero => simp [tentDot]
+  | succ m =>
+      let g : Fin (2 * (m + 1)) → ℚ := fun k =>
+        tentNormSq (m + 1) k * tentCreOp (m + 1) v k * tentCreOp (m + 1) v k
+      have h0 : g ⟨0, by omega⟩ = 0 := by
+        dsimp only [g, tentCreOp]
+        simp
+      have hg : ∑ k : Fin (2 * (m + 1)), g k =
+          ∑ k : Fin (2 * m + 1), g ⟨(k : ℕ) + 1, by omega⟩ := by
+        rw [sum_fin_two_mul_succ_front, h0, zero_add]
+      have hbound : ∑ k : Fin (2 * m + 1), g ⟨(k : ℕ) + 1, by omega⟩ ≤
+          ∑ k : Fin (2 * m + 1),
+            ((m + 1 : ℕ) : ℚ) * (tentNormSq (m + 1) k *
+              v ⟨(k : ℕ), by omega⟩ * v ⟨(k : ℕ), by omega⟩) := by
+        refine Finset.sum_le_sum fun k _ => ?_
+        have hne : ((⟨(k : ℕ) + 1, by omega⟩ : Fin (2 * (m + 1))) : ℕ) ≠ 0 := by simp
+        dsimp only [g]
+        unfold tentCreOp
+        rw [dif_neg hne]
+        have hidx : (⟨((⟨(k : ℕ) + 1, by omega⟩ : Fin (2 * (m + 1))) : ℕ) - 1, by omega⟩ :
+            Fin (2 * (m + 1))) = ⟨(k : ℕ), by omega⟩ := by
+          ext; dsimp
+        rw [hidx]
+        change tentNormSq (m + 1) ((k : ℕ) + 1) * v ⟨(k : ℕ), by omega⟩ *
+            v ⟨(k : ℕ), by omega⟩ ≤
+          ((m + 1 : ℕ) : ℚ) * (tentNormSq (m + 1) k * v ⟨(k : ℕ), by omega⟩ *
+            v ⟨(k : ℕ), by omega⟩)
+        have hnorm : tentNormSq (m + 1) ((k : ℕ) + 1) =
+            (tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k := rfl
+        rw [hnorm]
+        have hw : (tentWeight (m + 1) k : ℚ) ≤ ((m + 1 : ℕ) : ℚ) := by
+          exact_mod_cast tentWeight_le (m + 1) k
+        have hn : 0 ≤ tentNormSq (m + 1) k := le_of_lt (tentNormSq_pos k (by omega))
+        have hsq : 0 ≤ v ⟨(k : ℕ), by omega⟩ * v ⟨(k : ℕ), by omega⟩ := mul_self_nonneg _
+        have hmul : (tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k ≤
+            ((m + 1 : ℕ) : ℚ) * tentNormSq (m + 1) k :=
+          mul_le_mul_of_nonneg_right hw hn
+        have hfinal : ((tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k) *
+            (v ⟨(k : ℕ), by omega⟩ * v ⟨(k : ℕ), by omega⟩) ≤
+            (((m + 1 : ℕ) : ℚ) * tentNormSq (m + 1) k) *
+              (v ⟨(k : ℕ), by omega⟩ * v ⟨(k : ℕ), by omega⟩) :=
+          mul_le_mul_of_nonneg_right hmul hsq
+        linarith
+      have hfull : ∑ k : Fin (2 * m + 1),
+            ((m + 1 : ℕ) : ℚ) * (tentNormSq (m + 1) k *
+              v ⟨(k : ℕ), by omega⟩ * v ⟨(k : ℕ), by omega⟩) ≤
+          ((m + 1 : ℕ) : ℚ) * tentDot v v := by
+        rw [← Finset.mul_sum]
+        refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+        unfold tentDot
+        let h : Fin (2 * (m + 1)) → ℚ := fun k => tentNormSq (m + 1) k * v k * v k
+        change (∑ k : Fin (2 * m + 1), h ⟨(k : ℕ), by omega⟩) ≤
+          ∑ k : Fin (2 * (m + 1)), h k
+        rw [sum_fin_two_mul_succ_back]
+        have hlast : 0 ≤ h ⟨2 * m + 1, by omega⟩ := by
+          have hn : 0 ≤ tentNormSq (m + 1) (2 * m + 1) :=
+            le_of_lt (tentNormSq_pos (2 * m + 1) (by omega))
+          have hsq : 0 ≤ v ⟨2 * m + 1, by omega⟩ * v ⟨2 * m + 1, by omega⟩ := mul_self_nonneg _
+          dsimp only [h]
+          nlinarith
+        linarith
+      exact le_trans (by simpa [tentDot, g] using hg.le) (le_trans hbound hfull)
+
+theorem tentAnnOp_norm_sq_le (M : ℕ) (v : Fin (2 * M) → ℚ) :
+    tentDot (tentAnnOp M v) (tentAnnOp M v) ≤ (M : ℚ) * tentDot v v := by
+  cases M with
+  | zero => simp [tentDot]
+  | succ m =>
+      let g : Fin (2 * (m + 1)) → ℚ := fun k =>
+        tentNormSq (m + 1) k * tentAnnOp (m + 1) v k * tentAnnOp (m + 1) v k
+      have hlast : g ⟨2 * m + 1, by omega⟩ = 0 := by
+        dsimp only [g, tentAnnOp]
+        have hlt : ¬ (2 * m + 1 < 2 * (m + 1) - 1) := by omega
+        simp [hlt]
+      have hg : ∑ k : Fin (2 * (m + 1)), g k =
+          ∑ k : Fin (2 * m + 1), g ⟨(k : ℕ), by omega⟩ := by
+        rw [sum_fin_two_mul_succ_back, hlast, add_zero]
+      have hbound : ∑ k : Fin (2 * m + 1), g ⟨(k : ℕ), by omega⟩ ≤
+          ∑ k : Fin (2 * m + 1), ((m + 1 : ℕ) : ℚ) *
+            (tentNormSq (m + 1) ((k : ℕ) + 1) * v ⟨(k : ℕ) + 1, by omega⟩ *
+              v ⟨(k : ℕ) + 1, by omega⟩) := by
+        refine Finset.sum_le_sum fun k _ => ?_
+        have hlt : ((⟨(k : ℕ), by omega⟩ : Fin (2 * (m + 1))) : ℕ) < 2 * (m + 1) - 1 := by
+          dsimp; omega
+        dsimp only [g]
+        unfold tentAnnOp
+        rw [dif_pos hlt]
+        have hidx : (⟨((⟨(k : ℕ), by omega⟩ : Fin (2 * (m + 1))) : ℕ) + 1, by omega⟩ :
+            Fin (2 * (m + 1))) = ⟨(k : ℕ) + 1, by omega⟩ := by
+          ext; dsimp
+        rw [hidx]
+        change tentNormSq (m + 1) k * ((tentWeight (m + 1) k : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩) *
+            ((tentWeight (m + 1) k : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩) ≤
+          ((m + 1 : ℕ) : ℚ) * (tentNormSq (m + 1) ((k : ℕ) + 1) *
+            v ⟨(k : ℕ) + 1, by omega⟩ * v ⟨(k : ℕ) + 1, by omega⟩)
+        have hnorm : tentNormSq (m + 1) ((k : ℕ) + 1) =
+            (tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k := rfl
+        rw [hnorm]
+        have hw : (tentWeight (m + 1) k : ℚ) ≤ ((m + 1 : ℕ) : ℚ) := by
+          exact_mod_cast tentWeight_le (m + 1) k
+        have hn0 : 0 ≤ tentNormSq (m + 1) k := le_of_lt (tentNormSq_pos k (by omega))
+        have hw0 : (0 : ℚ) ≤ (tentWeight (m + 1) k : ℚ) := Nat.cast_nonneg _
+        have hsq : 0 ≤ v ⟨(k : ℕ) + 1, by omega⟩ * v ⟨(k : ℕ) + 1, by omega⟩ := mul_self_nonneg _
+        have hcoef : (tentWeight (m + 1) k : ℚ) * (tentWeight (m + 1) k : ℚ) *
+            tentNormSq (m + 1) k ≤
+            ((m + 1 : ℕ) : ℚ) * ((tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k) := by
+          have hmul := mul_le_mul_of_nonneg_right hw (mul_nonneg hw0 hn0)
+          linarith
+        have hfinal : tentNormSq (m + 1) k *
+            ((tentWeight (m + 1) k : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩) *
+            ((tentWeight (m + 1) k : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩) =
+            ((tentWeight (m + 1) k : ℚ) * (tentWeight (m + 1) k : ℚ) *
+              tentNormSq (m + 1) k) * (v ⟨(k : ℕ) + 1, by omega⟩ *
+              v ⟨(k : ℕ) + 1, by omega⟩) := by ring
+        have hfinal2 : ((m + 1 : ℕ) : ℚ) * (((tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k) *
+            v ⟨(k : ℕ) + 1, by omega⟩ * v ⟨(k : ℕ) + 1, by omega⟩) =
+            (((m + 1 : ℕ) : ℚ) * ((tentWeight (m + 1) k : ℚ) * tentNormSq (m + 1) k)) *
+            (v ⟨(k : ℕ) + 1, by omega⟩ * v ⟨(k : ℕ) + 1, by omega⟩) := by ring
+        rw [hfinal, hfinal2]
+        exact mul_le_mul_of_nonneg_right hcoef hsq
+      have hfull : ∑ k : Fin (2 * m + 1), ((m + 1 : ℕ) : ℚ) *
+            (tentNormSq (m + 1) ((k : ℕ) + 1) * v ⟨(k : ℕ) + 1, by omega⟩ *
+              v ⟨(k : ℕ) + 1, by omega⟩) ≤
+          ((m + 1 : ℕ) : ℚ) * tentDot v v := by
+        rw [← Finset.mul_sum]
+        refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
+        unfold tentDot
+        let h : Fin (2 * (m + 1)) → ℚ := fun k => tentNormSq (m + 1) k * v k * v k
+        change (∑ k : Fin (2 * m + 1), h ⟨(k : ℕ) + 1, by omega⟩) ≤
+          ∑ k : Fin (2 * (m + 1)), h k
+        rw [sum_fin_two_mul_succ_front]
+        have h0 : 0 ≤ h ⟨0, by omega⟩ := by
+          have hn : 0 ≤ tentNormSq (m + 1) 0 := le_of_lt (tentNormSq_pos 0 (by omega))
+          have hsq : 0 ≤ v ⟨0, by omega⟩ * v ⟨0, by omega⟩ := mul_self_nonneg _
+          dsimp only [h]
+          nlinarith
+        linarith
+      exact le_trans (by simpa [tentDot, g] using hg.le) (le_trans hbound hfull)
+
+/-- Every mirror closure mode `M ≤ k` (`k ∈ Fin ((2 * M - 1) + 1)`) is suppressed by at least
+`(1 + M β)⁻¹` under Mehler damping with step `β ∈ [0, 1)`. -/
+theorem tent_mirror_mehler_suppressed (M : ℕ) {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (k : Fin ((2 * M - 1) + 1)) (hk : M ≤ (k : ℕ)) :
+    (BookProof.Ultrafinitism.ChapterMehlerFeasibility.mehlerFeasEffect
+        (2 * M - 1) (1 - β) (sub_nonneg.mpr hβ1.le) (by linarith)).truthVal
+        (Pi.single k 1) ≤
+      1 / (1 + (M : ℝ) * β) := by
+  rw [BookProof.Ultrafinitism.ChapterMehlerFeasibility.mehlerFeas_grade]
+  have hpow : (1 - β) ^ (k : ℕ) ≤ (1 - β) ^ M :=
+    pow_le_pow_of_le_one (by linarith) (by linarith) hk
+  exact le_trans hpow
+    (BookProof.Ultrafinitism.ChapterMehlerFeasibility.one_sub_pow_le_inv hβ0 hβ1 M)
 
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

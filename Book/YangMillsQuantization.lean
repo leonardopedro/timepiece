@@ -305,6 +305,12 @@ probe comes out of it.
 #check @BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero_explicit
 ```
 
+Those two numerals are the abelian Hamiltonian's band data `M = 7872`,
+`C = 99072` and the gate constant `B = 7872·99072·1024`. They are *bounds*: the
+only slack left is the deliberate rounding of the two `√2` factors, and a
+sharper `C` would need a sharper composition bound than
+`M₁·C₁·C₂·√((r₁+1)^{m₂})`, not a sharper rounding.
+
 ## The symmetric case is the abelian case
 
 The quadratic part of $`B_{ia}`$ is $`\sum_{jk}\varepsilon_{ijk}
@@ -337,8 +343,12 @@ and with the sharpened entry bound the *row* gate of the abelian column improves
 from `49·M·C` to `M·C` (`ymHermCol_zero_row_gate`) — the column gate keeps the
 `49`, which is the reversed weight ratio. The band data itself can be reduced to
 numbers: replaying the band calculus with `Band` instead of the existential
-`IsBandR` gives `M = 7872`, `C = 144096` (`band_num_ymPoly_zero`), so the gate
-holds with `B = 1161547481088` (`wCommBound_ymHermCol_zero_explicit`).
+`IsBandR` gives `M = 7872`, `C = 99072` (`band_num_ymPoly_zero`), so the gate
+holds with `B = 798612258816` (`wCommBound_ymHermCol_zero_explicit`). The chain
+is replayed one combinator at a time, and each step's slack is visible: the
+momentum square costs `2√2` but is kept at `8`, and the magnetic square costs
+`5832√2 = 8247.69…` but is kept at `8248`, so `C = (24·8 + 24·8248)/2 = 99072`.
+These are bounds, not optima.
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no
@@ -384,8 +394,8 @@ whenever some $`f_{abc} \ne f_{acb}`$. The row and column gates are not
 affected (`ymHermCol_row_col_gates`): it is the doubly weighted commutator that
 a quadratic degree weight cannot support, and every theorem that consumes it is
 vacuous on asymmetric structure constants. For structure constants symmetric in
-the last two slots this argument gives no obstruction, and the gate stays open
-there.
+the last two slots this argument gives no obstruction — there the gate is not
+open but *proved*, which is the subject of the next section.
 
 ```
 #check @BookProof.YangMillsQuarticGate.ymHermCol_entry_probe
@@ -422,6 +432,46 @@ nonabelian magnetic square, including the cubic cross and quartic terms,
 are formed before $`H=d\Gamma(h)` is constructed. A failed weighted gate
 would rule out that estimate; it would establish neither failure of ESA nor
 absence of a gap for the physical operator.
+
+## The gate closes in both directions, and what that settles
+
+The two halves now meet. For structure constants symmetric in the last two
+colour slots the gate is a theorem — with the numeral just quoted — so the whole
+chain becomes unconditional: the `coreBasis` matrix of the Hamiltonian is related
+to the Hermite one by the diagonal phase `1` (`ymCoreCol_eq_phase` with
+`bridgePhases_one`), and the phase changes neither the gates nor their constants
+(`WCommBound.phase`). Hence `wCommBound_ymCoreCol_of_symm` states the gate in the
+coordinates the finite-mode theorems use, and
+`ymCoreCol_essentiallySelfAdjointOn_core_of_symm` states essential
+self-adjointness on the finite-occupation core with no hypothesis at all; the
+Hermite-coordinate version is `ymHermCol_essentiallySelfAdjointOn_core_of_symm`.
+Nothing in those statements is conditional, and no new estimate enters: the
+transport was already proved, only the hypothesis is gone.
+
+For asymmetric structure constants the gate is refuted, so this route stops
+there by theorem rather than by omission. That is a boundary of the *weighted
+row-sum method with weight* $`(\deg+1)^2`$, not of the Yang–Mills operator: the
+physical non-abelian one-particle Hamiltonian is already essentially
+self-adjoint for **arbitrary** real structure constants by a different argument,
+`ym_h_esa` and its second quantization `ym_dGamma_esa`, which write
+$`2H+1 = -\Delta_S + W`$ with $`W = \sum_{i,a} B_{ia}^2 + 1`$ of total degree at
+most four and apply the Kato-type criterion on the Gauss–polynomial core. The
+two routes differ in the core they use — the polynomial (Gauss) core there, the
+finite-occupation core over `coreBasis` here — and it is the comparison of those
+cores, not the gate, that the asymmetric case would still need. The corpus
+records that as the decision for this track: the weighted-gate chain is closed
+at symmetric constants and is not a route to the asymmetric physical case, so no
+proof work is queued against it.
+
+```
+#check @BookProof.YangMillsAbelianGate.ymCoreCol_eq_zero_of_symm
+#check @BookProof.YangMillsAbelianGate.wCommBound_ymCoreCol_zero
+#check @BookProof.YangMillsAbelianGate.wCommBound_ymCoreCol_of_symm
+#check @BookProof.YangMillsAbelianGate.ymHermCol_essentiallySelfAdjointOn_core_of_symm
+#check @BookProof.YangMillsAbelianGate.ymCoreCol_essentiallySelfAdjointOn_core_of_symm
+#check @BookProof.YangMillsNonAbelianEsa.ym_h_esa
+#check @BookProof.YangMillsNonAbelianEsa.ym_dGamma_esa
+```
 
 # The Problem
 
