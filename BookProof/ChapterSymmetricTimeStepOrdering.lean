@@ -200,4 +200,27 @@ theorem endpoint_defect_norm_le (a b : ℝ) :
         rw [abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
       simp [norm_smul, Real.norm_eq_abs, habs]
 
+/-- In the Heisenberg model the symmetric step is exactly the Weyl exponential, so the Lie step
+    differs from it by the same central defect that separates it from the Weyl exponential. -/
+theorem endpoint_minus_strang (a b : ℝ) :
+    NormedSpace.exp (a • Xgen) * NormedSpace.exp (b • Ygen) -
+      (NormedSpace.exp ((a / 2) • Xgen) * NormedSpace.exp (b • Ygen) *
+        NormedSpace.exp ((a / 2) • Xgen)) =
+      NormedSpace.exp (a • Xgen + b • Ygen) *
+        (NormedSpace.exp ((a * b / 2) • Zgen) - 1) := by
+  rw [symmetric_time_step]
+  rw [endpoint_defect]
+  noncomm_ring
+
+/-- Norm bound for the Lie-versus-Strang defect, inherited from the endpoint defect bound. -/
+theorem endpoint_minus_strang_norm_le (a b : ℝ) :
+    ‖NormedSpace.exp (a • Xgen) * NormedSpace.exp (b • Ygen) -
+      (NormedSpace.exp ((a / 2) • Xgen) * NormedSpace.exp (b • Ygen) *
+        NormedSpace.exp ((a / 2) • Xgen))‖ ≤
+      ‖NormedSpace.exp (a • Xgen + b • Ygen)‖ *
+        (|a * b / 2| * ‖Zgen‖ +
+          (|a * b / 2| * ‖Zgen‖) ^ 2 * Real.exp (|a * b / 2| * ‖Zgen‖)) := by
+  rw [symmetric_time_step]
+  exact endpoint_defect_norm_le a b
+
 end BookProof.SymmetricTimeStepOrdering

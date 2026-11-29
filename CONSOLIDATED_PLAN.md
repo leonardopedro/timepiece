@@ -29996,6 +29996,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29l: Lie-versus-Strang defect
+
+`endpoint_minus_strang` and `endpoint_minus_strang_norm_le` record that, because the symmetric
+step is exactly the Weyl exponential in the Heisenberg model, the Lie step differs from Strang by
+the same central defect; the norm bound is inherited from `endpoint_defect_norm_le`.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29k: certified mass positivity
 
 `ChapterMassErrorArithmetic.massHat_pos` and `massHat_nonneg` prove positivity/nonnegativity of
