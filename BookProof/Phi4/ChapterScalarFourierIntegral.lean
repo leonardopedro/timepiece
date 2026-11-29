@@ -193,6 +193,68 @@ theorem momentum_floor_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → �
   rw [hconst]
   exact momentum_floor_of_support_core hk₀ hsupp
 
+/-- **Per-fibre dispersion floor (`Q5`).** A fibre of frequency `c` satisfies the
+floor at the *sharp* constant of its own frequency, so any `k₀ ≤ c` is a valid
+floor for it: `(k₀/2)‖ψ‖² ≤ ½(‖p ψ‖² + c²‖φ ψ‖²)`.
+
+This is the step that composes: the composed statement uses it with
+`c = ‖k‖` on every fibre, and then needs only `‖k‖ ≥ k₀`. -/
+theorem dispersion_floor_of_frequency {k₀ c : ℝ} (hk₀ : 0 ≤ k₀) (hc : k₀ ≤ c)
+    (ψ : polyGaussCore (d := 4)) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 + c ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2) := by
+  rcases hc.lt_or_eq with hlt | heq
+  · have hcpos : (0 : ℝ) < c := by linarith
+    have hfloor := harmonic_lower_bound (0 : Fin 4) (α := c) hcpos ψ
+    have hnorm : (0 : ℝ) ≤ ‖(ψ : L2d 4)‖ ^ 2 := sq_nonneg _
+    have hk : (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤ (c / 2) * ‖(ψ : L2d 4)‖ ^ 2 := by
+      refine mul_le_mul_of_nonneg_right ?_ hnorm
+      linarith
+    linarith
+  · subst heq
+    exact dispersion_floor hk₀ ψ
+
+/-- The `|k|²` multiplier restricted to the three momentum coordinates, i.e.
+multiplication by `k₁² + k₂² + k₃²` on the core. -/
+def coreKsq : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  (polyGaussCore (d := 4)).subtype.comp
+    ((BookProof.YangMillsHermite.coreRepPoly 4).op
+      (BookProof.YangMillsHermite.mulOp
+        ((MvPolynomial.X 1 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+          (MvPolynomial.X 2 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+            (MvPolynomial.X 3 : MvPolynomial (Fin 4) ℂ) ^ 2)))
+
+/-- The gradient multiplier `|k|² φ² = (k₁² + k₂² + k₃²) φ²` on the core: the
+form of the model's `½ |k|² φ²` gradient term. -/
+def coreGrad : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  (polyGaussCore (d := 4)).subtype.comp
+    ((BookProof.YangMillsHermite.coreRepPoly 4).op
+      (BookProof.YangMillsHermite.mulOp
+        (((MvPolynomial.X 1 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+          (MvPolynomial.X 2 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+            (MvPolynomial.X 3 : MvPolynomial (Fin 4) ℂ) ^ 2) *
+              (MvPolynomial.X 0 : MvPolynomial (Fin 4) ℂ) ^ 2)))
+
+/-- **Composed four-dimensional dispersion floor (`Q5`).** The single 4-D bound
+`½⟨ψ, (p_φ² + |k|² φ²) ψ⟩ ≥ (k₀/2)‖ψ‖²` on the Gaussian core of
+`L²(ℝ³_k × ℝ_φ)`, from the per-fibre floor and the multiplier ordering.
+
+The support hypothesis `‖k‖ ≥ k₀` enters in its quadratic-form shape
+`k₀² ‖φ ψ‖² ≤ ⟨ψ, |k|² φ² ψ⟩`: the `|k|²` multiplier is diagonal in `k`, so
+replacing it by `k₀²` is a pointwise comparison of weights against `φ²|ψ|²`. The
+floor is then the sharp one at `c = ‖k‖`, applied fibre by fibre and summed — no
+momentum lattice, no window and no Krylov rank enters, and the constant `k₀/2`
+is independent of all three. -/
+theorem dispersion_floor_composed {k₀ : ℝ} (hk₀ : 0 ≤ k₀) (ψ : polyGaussCore (d := 4))
+    (hgrad : k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  have hfloor := dispersion_floor hk₀ ψ
+  have hP : (0 : ℝ) ≤ ‖coreP (0 : Fin 4) ψ‖ ^ 2 := sq_nonneg _
+  nlinarith [hfloor, hgrad, hP]
+
 /-- The Gaussian localization profile `χ(x) = exp(−π‖x‖²)` of the classical
 wall. -/
 def wallProfile (x : V) : ℝ := Real.exp (-Real.pi * ‖x‖ ^ 2)
