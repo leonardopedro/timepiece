@@ -179,3 +179,8 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.YangMillsSingleSlotRow.magQuad_swap
 #audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_eq_curl_of_symm
 #audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_eq_magPoly_zero_of_symm
+
+-- The symmetric column is the abelian column.
+#audit_axioms BookProof.YangMillsSingleSlotRow.ymPoly_eq_zero_of_symm
+#audit_axioms BookProof.YangMillsSingleSlotRow.ymHermCol_eq_ymHermCol_zero_of_symm
+#audit_axioms BookProof.YangMillsSingleSlotRow.wCommBound_symm_iff_abelian

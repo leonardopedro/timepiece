@@ -7,6 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29j):** "2026-11-29j — QYM: the symmetric column *is* the abelian column; the
+> abelian gate is the open target" (end of file).  `ymPoly_eq_zero_of_symm` and
+> `ymHermCol_eq_ymHermCol_zero_of_symm` turn 29i's polynomial-level reduction into an identity of
+> columns, so `wCommBound_symm_iff_abelian` makes the symmetric gate *equivalent* to the abelian one
+> `WCommBound (ymW e) (ymHermCol e 0) B`.  That statement is now the only open item in the thread, and
+> the entry states what it needs: the sharp entry bound `‖col_kj‖ ≤ C (deg k + 1)`, one power
+> sharper than the corpus's `C (deg+1)²`, plus band confinement `≤ 2` — the weight arithmetic then
+> gives `B = M·C·O(1)`.
+>
 > **QYM entry (2026-11-29i):** "2026-11-29i — QYM: the whole entry at a single-coordinate row, and
 > the symmetric case is abelian" (end of file).  With the momentum half shown to vanish at those
 > rows (every momentum direction is a field slot, the row raises a derivative slot),
@@ -30451,3 +30460,47 @@ cone reports 34,856 declarations, `0 with axioms outside the allowed three`, wit
 and none dropped against the previous baseline. Cone coverage is 1136 of 1160 modules (97.9%),
 the outside being the 17 parked route modules and the 7 in-flight `Toolbox` ones; the `CONE` and
 `axiom_ledger.lean` module sets are equal at 928 committed roots.
+
+## 2026-11-29j — QYM: the symmetric column *is* the abelian column; the abelian gate is the open target
+
+§2026-11-29i reduced the symmetric-`fabc` gate to the abelian gate at the level of the magnetic
+polynomials.  This entry closes the gap between "the polynomials coincide" and "the columns
+coincide", and states the one remaining target precisely.
+
+**1. The column identity (proved).**  `ymPoly_eq_zero_of_symm`: symmetric `fabc` gives
+`ymPoly fabc = ymPoly (fun _ _ _ => 0)`, because the only `fabc`-dependent pieces of the polynomial
+Hamiltonian are the `24` magnetic squares, each of which is the abelian one
+(`magPoly_eq_magPoly_zero_of_symm`).  Transporting along the Hermite matrix
+(`ymHermCol_eq`) gives the column identity
+`ymHermCol_eq_ymHermCol_zero_of_symm : ymHermCol e fabc = ymHermCol e (fun _ _ _ => 0)`, and with it
+`wCommBound_symm_iff_abelian`: for symmetric `fabc` the gate is *equivalent* to
+`WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) B`.  The reduction is now exact, not per
+polynomial.
+
+**2. The abelian gate: stated, not proved.**  The target is
+
+`∃ B, WCommBound (ymW e) (ymHermCol e 0) B`, i.e. `∀ k, Σ_j ‖col_kj‖ · |w_j² − w_k²|/(w_k w_j) ≤ B`
+with `w_k = ((deg (e k) : ℝ) + 1)²`.
+
+What the corpus already gives is `ymHermCol_row_col_gates`: a uniform cardinality bound `M` on each
+row's support and the entry bound `‖col_kj‖ ≤ C · w_k = C (deg+1)²`.  That is **one power too
+weak**: with entries `O((deg+1)²)` the row sum is `O(deg)` and the gate needs `O(1)`.
+
+What a proof needs is the sharp estimate `‖col_kj‖ ≤ C · (deg (e k) + 1)`, together with the band
+confinement of the abelian column (row-gap `≤ 2`: the abelian magnetic polynomial is a pure curl, so
+its square has degree `2`, and the momentum square moves one coordinate by at most `2`).  With those
+two inputs the arithmetic closes: at a gap `g ≤ 2`, writing `a = deg k + 1`, `b = deg j + 1` with
+`|b − a| ≤ 2`,
+
+`|w_j² − w_k²| / (w_k w_j) = |b⁴ − a⁴| / (a² b²) = |b − a|·(a + b)·(a² + b²) / (a² b²)`
+`≤ 2·(8a/3)·(8a/3)² / (a²/9) / a = O(1/a)`,
+
+so each of the at most `M` terms is `O(1)` and `B = M · C · O(1)` works.  The `O(1/a)` factor is
+routine real arithmetic (I worked it out to `1024/a` with `a ≥ 3`, the finitely many small `a` being
+absorbed by the band factor `49`); the real input is the **sharp entry bound**, which is a Hermite
+matrix-element estimate for the abelian column and is not in the corpus.
+
+**3. Where that leaves the track.**  The non-abelian gate is false (29a).  The symmetric case is not a
+separate case at all — it is the abelian column, by item 1.  So the whole remaining question is one
+statement about one column, `WCommBound (ymW e) (ymHermCol e 0) B`, and its evidence is the sharp
+`O(deg)` entry bound of item 2.  No `fabc`-dependent work remains anywhere in this thread.

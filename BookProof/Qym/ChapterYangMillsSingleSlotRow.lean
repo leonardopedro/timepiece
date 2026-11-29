@@ -3,6 +3,7 @@ Copyright (c) 2026.  All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import BookProof.Qym.ChapterYangMillsQuarticEntry
+import BookProof.Qym.ChapterYangMillsWeightedGates
 
 /-!
 # The magnetic half at a row that raises a single coordinate
@@ -82,6 +83,7 @@ open BookProof.HermiteMvEntries BookProof.HermiteMvMatrixElement BookProof.Hermi
 open BookProof.HermiteProductCore BookProof.HermiteQuartic
 open BookProof.YangMillsHermite BookProof.YangMillsQuartic BookProof.YangMillsQuarticEntry
 open BookProof.YangMillsAbelianEsa BookProof.YangMillsBandBounds
+open BookProof.YangMillsWeightedGates BookProof.FockWeightedSchur
 
 open BookProof.HermiteProductBasis BookProof.HermiteMvEntries BookProof.HermiteMvMatrixElement
 open BookProof.HermiteBand BookProof.HermiteBandHigher BookProof.HermiteQuartic
@@ -978,5 +980,30 @@ theorem magPoly_eq_magPoly_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → �
     magPoly fabc i a = magPoly (fun _ _ _ => 0) i a := by
   rw [magPoly_eq_curl_of_symm fabc hsym, magPoly_eq_sum]
   simp [magQuad]
+
+/-- **Symmetric structure constants give the abelian polynomial Hamiltonian.**  Only the magnetic
+squares see `fabc`, and each of them is the abelian one (`magPoly_eq_magPoly_zero_of_symm`). -/
+theorem ymPoly_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    ymPoly fabc = ymPoly (fun _ _ _ => 0) := by
+  have h : ∀ m : Fin 24, mulOp (magPoly fabc (decodeSpace m) (decodeColor m))
+      = mulOp (magPoly (fun _ _ _ => 0) (decodeSpace m) (decodeColor m)) := fun m => by
+    rw [magPoly_eq_magPoly_zero_of_symm fabc hsym]
+  simp only [ymPoly, h]
+
+/-- **The whole column of a symmetric case is the abelian column.**  The Hamiltonian polynomials
+coincide (`ymPoly_eq_zero_of_symm`), so their Hermite matrices do. -/
+theorem ymHermCol_eq_ymHermCol_zero_of_symm (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    ymHermCol e fabc = ymHermCol e (fun _ _ _ => 0) := by
+  rw [ymHermCol_eq e fabc, ymHermCol_eq e (fun _ _ _ => 0),
+    ymPoly_eq_zero_of_symm fabc hsym]
+
+/-- **The symmetric gate is the abelian gate.** -/
+theorem wCommBound_symm_iff_abelian (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (hsym : ∀ a b c, fabc a b c = fabc a c b) (B : ℝ) :
+    WCommBound (ymW e) (ymHermCol e fabc) B
+      ↔ WCommBound (ymW e) (ymHermCol e (fun _ _ _ => 0)) B := by
+  rw [ymHermCol_eq_ymHermCol_zero_of_symm e fabc hsym]
 
 end BookProof.YangMillsSingleSlotRow

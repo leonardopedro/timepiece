@@ -293,6 +293,8 @@ probe comes out of it.
 #check @BookProof.YangMillsSingleSlotRow.magQuad_swap
 #check @BookProof.YangMillsSingleSlotRow.magPoly_eq_curl_of_symm
 #check @BookProof.YangMillsSingleSlotRow.magPoly_eq_magPoly_zero_of_symm
+#check @BookProof.YangMillsSingleSlotRow.ymHermCol_eq_ymHermCol_zero_of_symm
+#check @BookProof.YangMillsSingleSlotRow.wCommBound_symm_iff_abelian
 ```
 
 ## The symmetric case is the abelian case
@@ -311,9 +313,11 @@ a surviving probe after all, and neither is any other.
 
 Consequently the gate splits in two, and neither half is a magnetic gap. For
 asymmetric constants it is false, refuted on the quartic row. For symmetric
-constants it *is* the abelian gate, because the column entry — magnetic
-polynomials and momentum half alike — coincides with the abelian one. What is
-left is to state and prove that abelian gate.
+constants it *is* the abelian gate: the polynomial Hamiltonians coincide
+(`ymPoly_eq_zero_of_symm`), so the Hermite matrices do
+(`ymHermCol_eq_ymHermCol_zero_of_symm`), and the two gates are equivalent
+(`wCommBound_symm_iff_abelian`). What is left is one statement about one
+column, the abelian gate itself.
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no
