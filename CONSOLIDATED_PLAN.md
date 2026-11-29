@@ -7,6 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-29g):** "2026-11-29g — QYM: the magnetic half at a single-coordinate row,
+> and what the symmetric case needs" (end of file).  `BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`
+> closes the one-coordinate rows: at `β + 2e_{idxD j k a}` the entry of `(B_{ia'})²` is the square of
+> the Levy-Civita entry (zero for `a' ≠ a`) times `√((β_d+1)(β_d+2))`, with no complement, and the
+> three spatial components of one colour sum to `1` (`0` for `j = k`) times that weight.  The same
+> entry records the **decision** that the symmetric-`fabc` gate will not be attacked by single-entry
+> bounds any further: the two acceptable routes are a Schur row-sum certificate at
+> `w_k = (deg k + 1)²` or a degree-`≥ 6` row with a coefficient nonzero for symmetric constants.
+>
 > **QYM entry (2026-11-29a):** "2026-11-29a — QYM: the quartic column entry makes the weighted
 > commutator gate **false** for `ymHermCol`" (end of file).  This *settles* the gate the whole
 > quartic thread was building towards, and the answer is negative: at the probe column
@@ -30163,3 +30172,70 @@ no lower bound on any entry is proved, so the gate is open, not false" (a lower 
 proved, and it refutes the gate), and the "not decided" sentence of §2026-11-28j/§2026-11-28k and the
 "still unproved for every `fabc`" clause of §2026-11-13k, for asymmetric `fabc`.  It supersedes nothing
 else: the entry computation, the off-pair vanishing, the row/column gates and the symmetric case all stand.
+
+## 2026-11-29g — QYM: the magnetic half at a single-coordinate row, and what the symmetric case needs
+
+This entry carries a result and, because the result narrows the remaining work, a **decision** about
+the symmetric-`fabc` side of the commutator gate. The result is
+`BookProof/Qym/ChapterYangMillsSingleSlotRow.lean`; every declaration is `sorry`-free with axioms
+`propext, Classical.choice, Quot.sound`, audited in `Work/YangMillsBandGhostAudit.lean`.
+
+**1. The magnetic half at a row that raises one coordinate.** `ChapterYangMillsQuarticEntry`
+evaluates column entries at the *quartic* row `2e_{A(p,b₀)} + 2e_{A(q,c₀)}`, which raises two
+distinct **field** slots. §2026-11-29a observed that the remaining magnetic gap includes rows of
+other shapes and named the one-coordinate rows first. Those are now closed, for the derivative
+slots:
+
+* the linear part of `B_{ia}` uses only the derivative slots `idxD j k a` (indices `27…98`) and the
+  quadratic part only the field slots `idxA j b` (indices `3…26`), and the ranges are disjoint
+  (`idxA_ne_idxD`). Hence a monomial of `B_{ia}` is either a single derivative slot or a field-slot
+  pair (`mem_support_magPoly_elim`) and never raises a derivative slot twice
+  (`exp_le_one_of_mem_support_magPoly`); a monomial of `(B_{ia})²` that does raise one twice is
+  exactly the row (`eq_single_two_of_mem_support_sq`);
+* so the coefficient of `(B_{ia'})²` at `2e_{idxD j k a}` has exactly one source, the product of the
+  two linear monomials: it is `ε_{ijk}²` for `a' = a` and `0` otherwise
+  (`coeff_magPoly_sq_single_two_col`);
+* the matrix element at that row is then one monomial times one explicit weight
+  (`magPoly_sq_entry_single`, `magPoly_sq_entry_single_col`), with **no complement** — the
+  single-coordinate analogue of `magPoly_sq_entry_eq_coeff_mul_weight`, resting on a new one-slot
+  entry `entry_two_pow` and weight `weight_single_two` (`√((β_d+1)(β_d+2))`);
+* summing the three spatial components of one colour: `sum_magPoly_sq_entry_single` gives `1` when
+  `j ≠ k` and `0` when `j = k`, times that weight, because `Σ_i ε_{ijk}²` is `1` for distinct
+  `j, k`; components of any other colour contribute nothing
+  (`magPoly_sq_entry_single_ne_col`), their derivative slots carrying that colour.
+
+Boundary: the magnetic half of `ymHermCol` sums over `Fin 24` components (`decodeSpace`,
+`decodeColor`); the passage from the per-colour sum proved here to that reindexing is left to the
+caller and the momentum half is not touched — a derivative-slot row is invisible to the momentum
+directions `idxA` anyway, but that step is not in the module.
+
+**2. Decision: the symmetric-`fabc` gate is not to be attacked by single-entry computations.** The
+gate `WCommBound (ymW e) (ymHermCol e fabc) B` is **false** for structure constants not symmetric in
+their last two colour slots (§2026-11-29a) and **open** for the symmetric ones. The corpus now has
+two evaluated row shapes, and neither can decide the symmetric case:
+
+* at quartic rows the coefficient is `(f_{ab₀c₀} − f_{ac₀b₀})²`, which is zero for symmetric
+  constants — the entry, and with it the probe, vanishes;
+* at the derivative-slot one-coordinate rows of part 1 the coefficient is `1`, so the entry is a
+  genuine lower bound needing no nonsymmetry — but the growth `√((β_d+1)(β_d+2))` is matched by the
+  ratio of the row and column weights (the row sits two degrees above the column on a
+  degree-compatible enumeration), so the weighted commutator entry stays bounded and no probe comes
+  out. *(This second bullet is reasoning checked on the exact formulas, not a theorem; formalizing
+  the boundedness is not in this packet.)*
+
+The decision: **do not spend further work on single-entry lower bounds for the symmetric case.** What
+the gate can still be decided by, in the order this plan would accept:
+
+1. **the positive route** — a Schur row-sum certificate at `w_k = (deg k + 1)²`, i.e. an upper bound
+   `Σ_j ‖col_{kj}‖ w_j / w_k ≤ C` for all `k`. Nothing in the corpus attempts it: the band calculus
+   of §2026-11-13d bounds entries from above by `C(deg+1)²` per entry, not the weighted row sum, so
+   this is a new estimate, and the quartic entry's unbounded growth is precisely what makes it
+   delicate even for asymmetric constants (it must fail there, so any such certificate has to carry
+   the antisymmetry of `fabc` explicitly);
+2. **a row shape of degree ≥ 6 with a coefficient nonzero for symmetric constants** — e.g. products
+   using `f_{abc}f_{acb}`-type contractions, which are the symmetric invariants. No such
+   coefficient is computed anywhere; producing one is a research step, not a bookkeeping one.
+
+Until one of those lands, the symmetric-`fabc` gate stays open and the quartic-row mechanism of
+§2026-11-29a should be treated as exhausted. The book chapter (`Book/YangMillsQuantization.lean`)
+now states the single-coordinate closed form and the two bullets above, with the six new `#check`s.

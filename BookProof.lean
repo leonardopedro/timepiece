@@ -1520,6 +1520,11 @@ import BookProof.Qym.ChapterYangMillsQuarticEntry
 -- the structure constants are not symmetric in their last two colour slots
 -- (`not_wCommBound_ymHermCol`).
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
+import BookProof.Qym.ChapterYangMillsSingleSlotRow
+-- **The magnetic half at a single-coordinate row**: at the derivative-slot row `2e_{idxD j k a}`
+-- the entry of `(B_ia')²` is the square of the Levy-Civita entry (zero for `a' ≠ a`) times the
+-- weight `√((β_d+1)(β_d+2))`; the three spatial components of one colour sum to `1` (`0` for
+-- `j = k`) times that weight (`sum_magPoly_sq_entry_single`).
 import BookProof.Toolbox.ChapterFockWeightedSchurEsa
 -- The **graded band calculus** of the product Hermite basis: the ladder operators are
 -- first-order band operators, a product of two of them is second order, and therefore the

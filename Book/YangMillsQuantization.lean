@@ -242,16 +242,47 @@ linear and a quadratic part, and the degree-four monomials other than the row's
 — is known only as far as its vanishing at that row. Two specific things are therefore still
 open, and neither is a bookkeeping detail:
 
-* *Rows of other shapes.* No row that raises one coordinate, or three, or
-  raises two by different amounts, has its magnetic half evaluated in closed
-  form, and the quartic coefficient carries no information about them. The
-  gate is a statement about _every_ column, so this is exactly where a
-  single-entry computation stops short of a description of the operator.
+* *Rows of other shapes.* Rows that raise three coordinates, or raise two by
+  different amounts, have no closed form of their magnetic half anywhere in the
+  corpus, and the quartic coefficient carries no information about them. The
+  gate is a statement about _every_ column, so this is where a single-entry
+  computation still stops short of a description of the operator.
 * *Symmetric structure constants.* The surviving coefficient is
   $`(f_{ab_0c_0} - f_{ac_0b_0})^2`$, which is $`0`$ when the constants are
   symmetric in their last two colour slots — the abelian case included. There
   the quartic entry is zero, the probe column of the refutation below has
   nothing to say, and the gate is not decided by this mechanism at all.
+
+One family of one-coordinate rows *is* closed, and it is worth separating from
+the rows above because it needs no structure constants at all. The linear part
+of $`B_{ia}`$ uses only the derivative slots $`\partial_jA_{k,a}`$ and the
+quadratic part only the field slots $`A_{j,b}`$, and the two index ranges are
+disjoint (`idxA_ne_idxD`). So a monomial of $`B_{ia}`$ is either a single
+derivative slot or a field-slot pair (`mem_support_magPoly_elim`), it never
+raises a derivative slot twice (`exp_le_one_of_mem_support_magPoly`), and a
+monomial of the square that raises one derivative slot twice is exactly the row
+`coeff_magPoly_sq_single_two_col` computes. At the row
+$`e k + 2e_d`$, $`d = \mathrm{idxD}\,j\,k_0\,a`$, the entry of
+$`(B_{ia'})^2`$ is again one monomial times one weight
+(`magPoly_sq_entry_single_col`), the coefficient being $`\varepsilon_{ijk}^2`$
+for $`a' = a`$ and $`0`$ otherwise; summing the three spatial components of the
+colour $`a`$ gives `sum_magPoly_sq_entry_single`, namely $`1`$ (and $`0`$ when
+$`j = k_0`$) times $`\sqrt{(\beta_d+1)(\beta_d+2)}`$, while every other colour
+contributes nothing (`magPoly_sq_entry_single_ne_col`). The coefficient is a
+pure number, so this row is a lower bound that needs no nonsymmetry of
+$`f_{abc}`$ — but it is also the wrong tool for the gate: the row raises a
+single coordinate, so the growth $`\sqrt{(\beta_d+1)(\beta_d+2)}`$ of the
+entry is matched by the ratio of the row and column weights, and no unbounded
+probe comes out of it.
+
+```
+#check @BookProof.YangMillsSingleSlotRow.mem_support_magPoly_elim
+#check @BookProof.YangMillsSingleSlotRow.exp_le_one_of_mem_support_magPoly
+#check @BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_single_two_col
+#check @BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_col
+#check @BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_ne_col
+#check @BookProof.YangMillsSingleSlotRow.sum_magPoly_sq_entry_single
+```
 
 The weighted commutator the gate asks about — where this entry enters with the
 difference of the row and column weights — is settled below for structure

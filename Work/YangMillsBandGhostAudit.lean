@@ -1,6 +1,7 @@
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
+import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qed.ChapterQedAbelianConsolidation
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -153,3 +154,17 @@ Every result below must report only `propext`, `Classical.choice` and `Quot.soun
 #audit_axioms BookProof.QedConsolidation.qed_photon_no_one_particle_gap
 #audit_axioms BookProof.QedConsolidation.qed_ghost_esa
 #audit_axioms BookProof.QedConsolidation.qed_ghost_vacuum_decouples
+
+-- The single-coordinate-row wave (`ChapterYangMillsSingleSlotRow`): the coefficient of
+-- `(B_{ia'})²` at `2e_{idxD j k a}` is the square of the Levy-Civita entry (zero for `a' ≠ a`), a
+-- monomial of the square raising a derivative slot twice is that row itself, and the magnetic
+-- half's three spatial components sum to `1` (or `0` if `j = k`) times `√((β_d+1)(β_d+2))`.
+#audit_axioms BookProof.YangMillsSingleSlotRow.mem_support_magPoly_elim
+#audit_axioms BookProof.YangMillsSingleSlotRow.exp_le_one_of_mem_support_magPoly
+#audit_axioms BookProof.YangMillsSingleSlotRow.eq_single_two_of_mem_support_sq
+#audit_axioms BookProof.YangMillsSingleSlotRow.coeff_magPoly_sq_single_two_col
+#audit_axioms BookProof.YangMillsSingleSlotRow.entry_two_pow
+#audit_axioms BookProof.YangMillsSingleSlotRow.weight_single_two
+#audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_col
+#audit_axioms BookProof.YangMillsSingleSlotRow.magPoly_sq_entry_single_ne_col
+#audit_axioms BookProof.YangMillsSingleSlotRow.sum_magPoly_sq_entry_single
