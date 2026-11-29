@@ -1,4 +1,5 @@
 import BookProof.Qym.ChapterYangMillsMagneticPacket
+import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 
@@ -7,7 +8,8 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 The orthogonal projection error is controlled by the omitted first tangents. At fixed
 width a finite enlargement captures the full bracket on a given trial space. For the
 Gaussian pair the signed gradient and its best longitudinal approximation can be
-computed directly in the spatial measure.
+computed directly in the spatial measure. Repeating the multiplier on the gradient
+generates infinitely many independent directions.
 -/
 
 namespace BookProof.YangMillsMagneticPacket
@@ -81,7 +83,7 @@ theorem hasDerivAt_colourBracket (W : E →L[ℝ] E) (d : E) (z : Fin 3 → E) (
       (((hasDerivAt_id s).smul_const (colourBracket W d z)).const_add (F₂ z - F₁ z))
   convert h using 1
   ext t i
-  fin_cases i <;> simp [F₁, F₂, colourBracket, rotateFirst, rotateSecond, smul_sub,
+  fin_cases i <;> simp [F₁, F₂, colourBracket, rotateFirst, rotateSecond,
     Matrix.vecHead, Matrix.vecTail] <;> abel
 
 /-- Compress the two vector fields to a common spatial span in every colour. -/
@@ -210,14 +212,21 @@ end ProjectedLieBracket
 theorem hasDerivAt_gaugeProfile_sq_update (x : Fin 3 → ℝ) (i : Fin 3) :
     HasDerivAt (fun s => gaugeProfile (Function.update x i s) ^ 2)
       (2 * gaugeProfile x * gradW x i) (x i) := by
-  have hi := ((hasDerivAt_id (x i)).pow 2).const_mul (-Real.pi)
-  have h := hi.exp
-  fin_cases i <;>
-    simp [gaugeProfile, gradW, Fin.prod_univ_three, Function.update] at h ⊢ <;>
-    first
-    | convert (((h.mul_const _).mul_const _).pow 2) using 1 <;> ring
-    | convert (((h.const_mul _).mul_const _).pow 2) using 1 <;> ring
-    | convert ((h.const_mul _).pow 2) using 1; ring
+  let C := ∏ j ∈ Finset.univ.erase i, Real.exp (-Real.pi * x j ^ 2)
+  have factor (t : ℝ) : gaugeProfile (Function.update x i t) = C * Real.exp (-Real.pi * t^2) := by
+    unfold gaugeProfile
+    rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i), Function.update_self]
+    congr 1
+    apply Finset.prod_congr rfl
+    intro j hj
+    rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+  have hx : gaugeProfile x = C * Real.exp (-Real.pi * (x i)^2) := by simpa using factor (x i)
+  simp_rw [factor]
+  have ht := ((((hasDerivAt_id (x i)).pow 2).const_mul (-Real.pi)).exp.const_mul C).pow 2
+  convert ht using 1
+  simp [gradW, hx]
+  ring_nf
+  simp
 
 /-- Signed colour bracket of the two actual Gaussian smearings at any field value. -/
 theorem gaussian_tangent_lie_bracket (g : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) (z : Fin 3 → ℝ) :
@@ -327,5 +336,185 @@ theorem gaussian_colourBracket_finite_refinement (U : Submodule ℝ SpatialL2)
   intro W d
   exact ⟨bracketSpan U W d, le_trans le_sup_left le_sup_left, inferInstance,
     finrank_bracketSpan U W d, fun J _ hJ z hz => colourBracket_exact_on_enrichment U J W d hJ z hz⟩
+
+private theorem spatial_memLp_of_mass {f : (Fin 3 → ℝ) → Fin 3 → ℝ}
+    (hc : Continuous fun x => WithLp.toLp 2 (f x))
+    (hm : (∫ x, ∑ i, (f x i) ^ 2) ≠ 0) :
+    MemLp (fun x => WithLp.toLp 2 (f x)) 2 volume := by
+  apply (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).2
+  by_contra h
+  apply hm
+  apply integral_undef
+  simpa [EuclideanSpace.norm_sq_eq, Real.norm_eq_abs, sq_abs] using h
+
+private theorem transU_memLp : MemLp (fun x => WithLp.toLp 2 (transU x)) 2 volume := by
+  apply spatial_memLp_of_mass
+  · apply (PiLp.continuous_toLp 2 _).comp
+    apply continuous_pi
+    intro i
+    fin_cases i <;> change Continuous _ <;> unfold transU gaugeProfile <;>
+      simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        smul_eq_mul] <;> fun_prop
+  · rw [transU_normSq_eq]
+    positivity
+
+private theorem transV_memLp : MemLp (fun x => WithLp.toLp 2 (transV x)) 2 volume := by
+  apply spatial_memLp_of_mass
+  · apply (PiLp.continuous_toLp 2 _).comp
+    apply continuous_pi
+    intro i
+    fin_cases i <;> change Continuous _ <;> unfold transV gaugeProfile <;>
+      simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        smul_eq_mul] <;> fun_prop
+  · rw [transV_normSq_eq]
+    positivity
+
+/-- The three spatial output packets u, v and ∇w. -/
+noncomputable def transverseLongitudinalSpan : Submodule ℝ SpatialL2 :=
+  (ℝ ∙ transU_memLp.toLp _) ⊔ (ℝ ∙ transV_memLp.toLp _) ⊔ (ℝ ∙ gradW_memLp.toLp _)
+
+instance : FiniteDimensional ℝ transverseLongitudinalSpan := by
+  unfold transverseLongitudinalSpan
+  infer_instance
+
+private theorem spatial_inner_toLp {f h : (Fin 3 → ℝ) → Fin 3 → ℝ}
+    (hf : MemLp (fun x => WithLp.toLp 2 (f x)) 2 volume)
+    (hh : MemLp (fun x => WithLp.toLp 2 (h x)) 2 volume) :
+    inner ℝ (hf.toLp _) (hh.toLp _) = ∫ x, ∑ i, f x i * h x i := by
+  rw [MeasureTheory.L2.inner_def]
+  apply integral_congr_ae
+  filter_upwards [hf.coeFn_toLp, hh.coeFn_toLp] with x hx hy
+  rw [hx, hy, PiLp.inner_apply]
+  simp [mul_comm]
+
+private theorem weighted_grad_inner {f : (Fin 3 → ℝ) → Fin 3 → ℝ}
+    (hf : MemLp (fun x => WithLp.toLp 2 (f x)) 2 volume) :
+    inner ℝ (hf.toLp _) (gaussianMultiplier (gradW_memLp.toLp _)) =
+      ∫ x, gaugeProfile x * ∑ i, f x i * gradW x i := by
+  rw [MeasureTheory.L2.inner_def]
+  apply integral_congr_ae
+  filter_upwards [hf.coeFn_toLp, gradW_memLp.coeFn_toLp,
+    gaussianMultiplier_apply_ae (gradW_memLp.toLp _)] with x hx hd hw
+  rw [hx, hw, hd, real_inner_smul_right, PiLp.inner_apply]
+  simp [mul_comm]
+
+/-- Projecting the true product gradient onto all three output packets retains exactly
+twice the longitudinal first moment along ∇w. -/
+theorem bracketGradient_three_packet_projection :
+    let d := gradW_memLp.toLp (fun x => WithLp.toLp 2 (gradW x))
+    transverseLongitudinalSpan.starProjection ((2 : ℝ) • gaussianMultiplier d) =
+      (2 * longitudinalA) • d := by
+  intro d
+  apply Submodule.eq_starProjection_of_mem_orthogonal
+  · apply transverseLongitudinalSpan.smul_mem
+    exact (le_sup_right : ℝ ∙ d ≤ transverseLongitudinalSpan) (Submodule.mem_span_singleton_self d)
+  unfold transverseLongitudinalSpan
+  simp only [← Submodule.inf_orthogonal, Submodule.mem_inf,
+    Submodule.mem_orthogonal_singleton_iff_inner_right, inner_sub_right, real_inner_smul_right]
+  dsimp only [d]
+  rw [weighted_grad_inner transU_memLp, weighted_grad_inner transV_memLp,
+    weighted_grad_inner gradW_memLp, spatial_inner_toLp transU_memLp gradW_memLp,
+    spatial_inner_toLp transV_memLp gradW_memLp, spatial_inner_toLp gradW_memLp gradW_memLp]
+  have hu (x : Fin 3 → ℝ) : ∑ i, transU x i * gradW x i = 0 := by
+    simp [transU, gradW, Fin.sum_univ_three]
+    ring
+  have hv (x : Fin 3 → ℝ) : ∑ i, transV x i * gradW x i = 0 := by
+    simp [transV, gradW, Fin.sum_univ_three]
+    ring
+  simp only [hu, hv, mul_zero, integral_zero, sub_self, true_and, ← sq]
+  simp_rw [gradW_sq]
+  have h0 : gradProfileMass 0 ≠ 0 := by rw [gradProfileMass_zero]; positivity
+  have h1 : (∫ x, gaugeProfile x * gradProfileSq x) = gradProfileMass 1 := by
+    simp [gradProfileMass]
+  have hm : (∫ x, gradProfileSq x) = gradProfileMass 0 := by simp [gradProfileMass]
+  rw [h1, hm, longitudinalA]
+  field_simp
+  ring
+
+section RepeatedRotations
+
+open Polynomial
+
+private theorem multiplier_polynomial_ae (p : ℝ[X]) (v : SpatialL2) :
+    ((aeval gaussianMultiplier.toLinearMap p v : SpatialL2) : _ → SpatialVector) =ᵐ[volume]
+      fun x => p.eval (gaugeProfile x) • v x := by
+  induction p using Polynomial.induction_on with
+  | C a =>
+    simpa using Lp.coeFn_smul a v
+  | add p q hp hq =>
+    simp only [map_add, LinearMap.add_apply, eval_add, add_smul]
+    filter_upwards [Lp.coeFn_add (aeval gaussianMultiplier.toLinearMap p v)
+      (aeval gaussianMultiplier.toLinearMap q v), hp, hq] with x hx hpx hqx
+    exact hx.trans (congrArg₂ (· + ·) hpx hqx)
+  | monomial n a ih =>
+    let q : ℝ[X] := C a * X^n
+    rw [show C a * X^(n+1) = X * q by dsimp [q]; ring]
+    rw [map_mul, aeval_X, Module.End.mul_apply]
+    filter_upwards [gaussianMultiplier_apply_ae (aeval gaussianMultiplier.toLinearMap q v),
+      ih] with x hx hi
+    change gaussianMultiplier (aeval gaussianMultiplier.toLinearMap q v) x = _
+    rw [hx, show (aeval gaussianMultiplier.toLinearMap q v : SpatialL2) x =
+      q.eval (gaugeProfile x) • v x from hi, smul_smul]
+    simp only [eval_mul, eval_X]
+
+/-- Repeated Gaussian multiplication of the longitudinal translation generates infinitely
+many independent spatial directions at fixed width. -/
+theorem gaussian_gradient_powers_independent :
+    let d := gradW_memLp.toLp (fun x => WithLp.toLp 2 (gradW x))
+    LinearIndependent ℝ (fun n : ℕ => (gaussianMultiplier.toLinearMap ^ n) d) := by
+  intro d
+  rw [Polynomial.linearIndependent_powers_iff_aeval]
+  intro p hp
+  have hae := multiplier_polynomial_ae p d
+  rw [hp] at hae
+  have hz : (fun x => p.eval (gaugeProfile x) • WithLp.toLp 2 (gradW x)) =ᵐ[volume]
+      (0 : (Fin 3 → ℝ) → SpatialVector) := by
+    filter_upwards [hae, gradW_memLp.coeFn_toLp,
+      Lp.coeFn_zero SpatialVector 2 volume] with x h hd h0
+    rw [← hd]
+    exact h.symm.trans h0
+  have hall := Measure.eq_of_ae_eq hz (by unfold gradW gaugeProfile; fun_prop)
+    continuous_const
+  let values (n : ℕ) := Real.exp (-Real.pi * ((n : ℝ) + 1)^2)
+  have hinj : Function.Injective values := by
+    intro n m hn
+    have he := Real.exp_injective hn
+    have hs : ((n : ℝ) + 1)^2 = ((m : ℝ) + 1)^2 :=
+      mul_left_cancel₀ (neg_ne_zero.mpr Real.pi_ne_zero) he
+    have heq : (n : ℝ) + 1 = (m : ℝ) + 1 := (sq_eq_sq₀ (by positivity) (by positivity)).mp hs
+    exact_mod_cast (add_right_cancel heq)
+  apply p.eq_zero_of_infinite_isRoot
+  apply (Set.infinite_range_of_injective hinj).mono
+  rintro _ ⟨n, rfl⟩
+  let x : Fin 3 → ℝ := ![(n : ℝ) + 1, 0, 0]
+  have hw : gaugeProfile x = values n := by simp [gaugeProfile, values, x, Fin.prod_univ_three]
+  have he := congrArg (fun v : SpatialVector => v 0) (congrFun hall x)
+  change p.eval (gaugeProfile x) * gradW x 0 = 0 at he
+  have hne : gradW x 0 ≠ 0 := by
+    simp only [gradW, hw]
+    change -2 * Real.pi * ((n : ℝ) + 1) * Real.exp _ ≠ 0
+    exact mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero)
+      (by positivity)) (Real.exp_pos _).ne'
+  exact hw ▸ (mul_eq_zero.mp he).resolve_right hne
+
+/-- At nonzero coupling, any finite spatial span containing the longitudinal translation
+loses some direction under multiplication by the smearing. -/
+theorem gaussian_rotation_leaves_finite_span (K : Submodule ℝ SpatialL2)
+    [FiniteDimensional ℝ K] (g : ℝ) (hg : g ≠ 0)
+    (hd : gradW_memLp.toLp (fun x => WithLp.toLp 2 (gradW x)) ∈ K) :
+    ∃ v ∈ K, g • gaussianMultiplier v ∉ K := by
+  by_contra! h
+  have hW (v : SpatialL2) (hv : v ∈ K) : gaussianMultiplier v ∈ K := by
+    simpa [smul_smul, hg] using K.smul_mem g⁻¹ (h v hv)
+  let d := gradW_memLp.toLp (fun x => WithLp.toLp 2 (gradW x))
+  have hpow (n : ℕ) : (gaussianMultiplier.toLinearMap ^ n) d ∈ K := by
+    induction n with
+    | zero => simpa [d] using hd
+    | succ n ih => simpa [pow_succ', Module.End.mul_apply] using hW _ ih
+  let v (n : ℕ) : K := ⟨_, hpow n⟩
+  exact Module.Finite.not_linearIndependent_of_infinite v
+    (LinearIndependent.of_comp K.subtype gaussian_gradient_powers_independent)
+
+end RepeatedRotations
 
 end BookProof.YangMillsMagneticPacket

@@ -22,45 +22,47 @@ The defect survives an increase of Krylov rank on this same spatial span.
 
 ### Current proof order · implementation review, 2026-11-29
 
-**First deliverable — the projected Lie bracket at unit width.** Fix the two parameters
-$wT^1,wT^2$ and declare the sign convention. Write their affine Gauss tangents as
-$F_i(A)=t_i+L_i A$. The theorem `affine_commutator_eq_of_amplitudes` computes
-$F_2(F_1(A))-F_1(F_2(A))$. For the vector-field bracket in that order the expression is
-$L_2 F_1(A)-L_1 F_2(A)$, since $DF_i=L_i$. Subtracting $t_2-t_1$ from the implemented
-composition formula leaves the bracket gradient $g\,\partial(w^2)T^3$ and the colour
-rotation by the bracket. At $g=0$ the two constant translations must have zero bracket.
-The existing `affine_defect_norm_sq` gives the squared residual for supplied moments.
-[Affine formulas and moment records](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+**Proved at fixed width for $wT^1,wT^2$.** The bracket convention is $DF_2F_1-DF_1F_2$.
+Differentiating the two affine fields gives a rotation by the product profile and the
+translation $g\nabla(w^2)T^3$. For an orthogonal spatial projector $P$, $Q=I-P$, the
+difference between projecting the bracket and bracketing the projected fields on a
+retained input $A$ is $PL_2QF_1(A)-PL_1QF_2(A)$. Its norm is at most
+$\|L_2\|\|QF_1(A)\|+\|L_1\|\|QF_2(A)\|$. For a fixed input the defect tends to zero
+along nested subspaces with dense union. [Spatial bracket proofs](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
 
-1. Define the spatial $L^2$ projector $P$ for a named orthonormal packet family. Use the
-   integrals in `translation` and `rotation` to identify $PF_i$ on its range. For $A=PA$
-   and $Q=I-P$, prove that projecting the bracket after acting, minus taking the bracket
-   of the projected fields, gives $P L_2 Q F_1(A)-P L_1 Q F_2(A)$. Test the sign against
-   the scalar two-colour calculation and the translation term at $A=0$. Keep $w^2$ and
-   $\nabla(w^2)$ available in the comparison space.
-   [Schwartz packet coefficients](BookProof/Qym/ChapterYangMillsPacketCharge.lean)
-2. Evaluate the signed overlaps for the transverse packets. The record
-   `transverseAffineMoments` assigns $v=5/64$, and `transU_gradW_integral` computes
-   $\int |u\times\nabla w|^2=5/64$. Identifying a *linear* bracket-gradient coefficient
-   requires pairing $\nabla(w^2)$ with the specified output packet and its normalization.
-   In particular, its pairing with a divergence-free packet vanishes by integration by parts.
-   Check the longitudinal output separately. Compare the resulting coefficients with
-   `affine_defect_eq` before interpreting the record as a projected field calculation.
-   [Transverse integrals](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
-3. Choose nested spatial spans $P_n$ at the same width and specify the input fields covered.
-   Bound the residual by
-   $\|L_2\|\|(I-P_n)F_1(A)\|+\|L_1\|\|(I-P_n)F_2(A)\|$ and evaluate the two omitted norms
-   for that family. State whether the bound holds on a trial, a finite input span, or the
-   entire form domain. `scale_moment_gap_constant` already handles dilation of the gradient
-   profile. `affine_residual_uniform_at_scale` gives a lower bound **if** a moment gap
-   persists at every rank. Spatial refinement requires its own estimates in $n$.
-   [Dilation and conditional rank bounds](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+1. **The signed output on the three packets is now computed.** Write $d=\nabla w$,
+   $J=\|d\|^2$, $a=\int w|d|^2/J$ and $b=\int w^2|d|^2/J$. Both transverse
+   pairings of $\nabla(w^2)$ vanish pointwise. Its orthogonal projection onto
+   $\operatorname{span}(u,v,d)$ is $2a d$, with $2a=(8/9)\sqrt{2/3}$. The squared error
+   per unit $J$ at a candidate $c d$ is $4(b-a^2)+(c-2a)^2$. The earlier $5/64$ is the
+   curvature-energy integral $\int|u\times d|^2$. Use the signed projection for the
+   charge calculation. [Three-packet projection](BookProof/Qym/ChapterYangMillsPacketBracket.lean) ·
+   [Curvature integral](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+2. **One bracket is exact after finite spatial refinement.** Let $W$ multiply a spatial
+   vector field by $gw$. Given a $D$-dimensional real trial space $U$, take
+   $S=WU+\operatorname{span}(d)$ and $K=U+S+WS$. Then $\dim K\le3D+2$. Compress both
+   tangents to $K$, or to any larger closed space. Their bracket agrees with the full
+   field for every three-colour input over $U$. The bound counts spatial vector profiles
+   per colour. For the two transverse profiles it gives at most eight. This is exact
+   simultaneously on the fixed trial, independently of its Hermite occupation or SIRK rank.
+   [Finite enrichment theorem](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
+3. **Repeated rotations require new spatial directions.** The fields $w^n d$, $n\ge0$,
+   are linearly independent in spatial $L^2$. A polynomial relation would hold pointwise
+   by continuity, and on the positive coordinate axis it forces the polynomial to vanish
+   at infinitely many distinct values of $w$. Consequently, for $g\ne0$, every finite span
+   containing $d$ loses some direction under $W$. Use the finite enrichment to evaluate a
+   specified bracket. Control repeated actions by approximation on a stated domain.
+   [Finite-span obstruction](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
 
-Use the [finite packet checks](#finite-packet-checks-before-the-spectral-certificate) below to
-test the transverse interaction and the solver while deriving the signed spatial overlaps.
+**Next analytic dependency.** Identify the physical quotient measure and the associated closed
+kinetic form. To use a sequence of packets there, bound the omitted action in the norm of that
+form on its proposed core and identify the reconstructed charge with the Schwartz packet
+coefficients. A spatial $L^2$ estimate on a fixed input supplies only the field-level part.
+The finite moment and diagonal SIRK replays below are independent checks.
+[Packet charge](BookProof/Qym/ChapterYangMillsPacketCharge.lean) ·
+[Finite packet checks](#finite-packet-checks-before-the-spectral-certificate)
 
-**From the packet calculation to a mass witness.** Identify the measure and closed kinetic
-form on the physical quotient. For the outer vacuum, U4 needs an absolute form floor on
+**From the physical form to a mass witness.** For the outer vacuum, U4 needs an absolute floor on
 the whole physical one-particle space. For an inner excitation, U3 needs the edge above
 the entire ground space. Supply spectral coverage and an error budget uniform in the
 claimed ranks and spatial limits before applying the U5 margin test.
@@ -146,8 +148,8 @@ quantum kinetic form. With $S=J+M(b-a^2)g^2r^2$, the orbit-chart volume density
 per unit Haar parameter $d\tau$ is $M^3\sqrt S$; the horizontal Riemannian
 density is $M^3\sqrt{S/D}$. Their ratio $\sqrt D$ is the orbit speed.
 Identify the measure dictated by the physical Gauss construction and prove
-the corresponding closed kinetic form. Then add a second noncommuting
-smearing, estimate the omitted field directions, and test the energy there.
+the corresponding closed kinetic form. Use the two-smearing bracket above to test the energy on the enlarged span
+and estimate the tails of further actions in the physical form norm.
 The lower bound of 18.5 below applies to the original three fixed profiles.
 [Metric bounds](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
 
@@ -996,7 +998,7 @@ couplings or removal of spatial/ultraviolet/infrared regulators without the stat
    Report any remaining hypothesis explicitly; do not claim the mass gap from an
    uninstantiated `UniformError` or a named `StrongCouplingWitness` assumption.
 
-Start with the projected Lie bracket and fixed-width refinement in the current proof order.
+Use the proved two-smearing refinement and its finite-span obstruction.
 Identify the physical form for U2 and the chosen U3 or U4 spectral test. Reuse the basis
 bridge, enumeration, ESA, residual seam and second-edge example for their stated operators.
 
