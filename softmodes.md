@@ -759,7 +759,8 @@ formula can give a sharper individual certificate than this common envelope.
 and antitonicity in the margin `u0` (`uniformGapError_antitone_u0`), and `mass_pos_of_uniform` composes them with
 `mass_error_bound` and `positive_margin` into the dimension-independent stopping rule, and
 `massHat_pos`/`massHat_nonneg` record positivity of the certified mass from ordered resolvent
-values.
+values, and `levelError_nonneg`/`_pos` and `gapError_nonneg`/`_pos` record positivity of the
+per-level and total error budgets.
 
 These formulas are targets for short Lean arithmetic lemmas after the ordered spectral
 bounds, not claims that existing finite certificates already establish those bounds.

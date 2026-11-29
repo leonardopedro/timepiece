@@ -29996,6 +29996,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29p: U3 error positivity
+
+`levelError_nonneg`, `levelError_pos`, `gapError_nonneg` and `gapError_pos` record positivity of
+the per-level and total energy-error budgets under a positive denominator margin.  Conditional
+arithmetic only.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29o: finite-mode operator semigroup
 
 `mehlerProductOp` is the finite-mode Mehler operator acting on observables by the product kernel

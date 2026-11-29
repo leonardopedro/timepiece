@@ -317,4 +317,38 @@ theorem massHat_nonneg {s mu0hat mu1hat : ℝ} (hs : 0 ≤ s) (hmu1 : 0 < mu1hat
       simp [massHat]
     · exact (massHat_pos hsp hmu1 h).le
 
+/-- A single level error is nonnegative when the scale and error are nonnegative and the
+    denominator margin is positive. -/
+theorem levelError_nonneg {s e muhat : ℝ} (hs : 0 ≤ s) (he : 0 ≤ e)
+    (hmuhat : 0 < muhat) (hemu : e < muhat) :
+    0 ≤ levelError s e muhat := by
+  dsimp [levelError]
+  have hden : 0 < muhat * (muhat - e) := mul_pos hmuhat (by linarith)
+  positivity
+
+/-- Strict version of `levelError_nonneg`. -/
+theorem levelError_pos {s e muhat : ℝ} (hs : 0 < s) (he : 0 < e)
+    (hmuhat : 0 < muhat) (hemu : e < muhat) :
+    0 < levelError s e muhat := by
+  dsimp [levelError]
+  have hden : 0 < muhat * (muhat - e) := mul_pos hmuhat (by linarith)
+  positivity
+
+/-- The total two-level error budget is nonnegative. -/
+theorem gapError_nonneg {s e mu0hat mu1hat : ℝ} (hs : 0 ≤ s) (he : 0 ≤ e)
+    (hmu0 : 0 < mu0hat) (hmu1 : 0 < mu1hat)
+    (he0 : e < mu0hat) (he1 : e < mu1hat) :
+    0 ≤ gapError s e mu0hat mu1hat := by
+  dsimp [gapError]
+  exact add_nonneg (levelError_nonneg hs he hmu0 he0) (levelError_nonneg hs he hmu1 he1)
+
+/-- The total two-level error budget is strictly positive when both level errors are. -/
+theorem gapError_pos {s e mu0hat mu1hat : ℝ} (hs : 0 < s) (he : 0 < e)
+    (hmu0 : 0 < mu0hat) (hmu1 : 0 < mu1hat)
+    (he0 : e < mu0hat) (he1 : e < mu1hat) :
+    0 < gapError s e mu0hat mu1hat := by
+  dsimp [gapError]
+  exact add_pos_of_pos_of_nonneg (levelError_pos hs he hmu0 he0)
+    (levelError_nonneg hs.le he.le hmu1 he1)
+
 end BookProof.ChapterMassErrorArithmetic
