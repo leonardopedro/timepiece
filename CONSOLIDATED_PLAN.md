@@ -31925,6 +31925,11 @@ for symmetric constants (§29k closed it); it now carries a resolution paragraph
 `ChapterYangMillsCoreBasisGates` names the corollaries, and `Book/YangMillsQuantization.lean` gains
 a section stating both directions and printing the seven new `#check`s.
 
+Also removed: the module's one style warning (`band_num_magMulOp_zero` used `show` where the goal is
+only definitionally equal, so the `linter.style.show` check fired).  It is pre-existing at
+`f1f84fa`, not introduced here; `change` is the sanctioned spelling and the module now builds with
+no warning from its own file.
+
 Checks: `lake build BookProof.Qym.ChapterYangMillsAbelianGate` (8169 jobs) succeeds; `#print axioms`
 on all five declarations gives `propext, Classical.choice, Quot.sound`; lines ≤ 100, no trailing
 whitespace.
