@@ -77,4 +77,43 @@ theorem limit_order_noncommute {v : ℝ} (hv : v ≠ 0) :
   · intro V
     exact tendsto_finiteMagnet_nhdsWithin_zero V v
 
+/-! ## Monotonicity and bounds of the benchmark response
+
+For a nonnegative field shift the saturated magnetization stays between `0` and `v` and
+increases monotonically with the volume parameter.  These are finite-volume benchmark facts, not
+physical Higgs/φ⁴ expectations. -/
+
+/-- The benchmark response is nonnegative when the source and shift are nonnegative. -/
+theorem finiteMagnet_nonneg {V : ℕ} {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v) :
+    0 ≤ finiteMagnet V J v := by
+  unfold finiteMagnet
+  have hden : 0 < 1 + (V : ℝ) * J := by positivity
+  positivity
+
+/-- The response never exceeds the shift `v`. -/
+theorem finiteMagnet_le_v {V : ℕ} {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v) :
+    finiteMagnet V J v ≤ v := by
+  unfold finiteMagnet
+  have hden : 0 < 1 + (V : ℝ) * J := by positivity
+  have hfrac : (V : ℝ) * J / (1 + (V : ℝ) * J) ≤ 1 := by
+    rw [div_le_one hden]
+    linarith
+  exact mul_le_of_le_one_right hv hfrac
+
+/-- The response is monotone in the volume parameter, approaching `v` from below. -/
+theorem finiteMagnet_mono_V {J v : ℝ} (hJ : 0 ≤ J) (hv : 0 ≤ v) :
+    Monotone (fun V : ℕ => finiteMagnet V J v) := by
+  intro V₁ V₂ hV
+  unfold finiteMagnet
+  have hden1 : 0 < 1 + (V₁ : ℝ) * J := by positivity
+  have hden2 : 0 < 1 + (V₂ : ℝ) * J := by positivity
+  have hcast : (V₁ : ℝ) ≤ V₂ := by exact_mod_cast hV
+  have hfrac : (V₁ : ℝ) * J / (1 + (V₁ : ℝ) * J) ≤
+      (V₂ : ℝ) * J / (1 + (V₂ : ℝ) * J) := by
+    have hJ0 : 0 ≤ J := hJ
+    have h1 := mul_le_mul_of_nonneg_right hcast hJ0
+    field_simp [hden1.ne', hden2.ne']
+    nlinarith
+  exact mul_le_mul_of_nonneg_left hfrac hv
+
 end BookProof.ExternalSourceLimitOrder

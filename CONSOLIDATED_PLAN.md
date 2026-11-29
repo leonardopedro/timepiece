@@ -29996,6 +29996,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29b: finite-volume magnetization monotonicity
+
+`ChapterExternalSourceLimitOrder` adds three benchmark facts about `finiteMagnet V J v`: it is
+nonnegative and bounded above by `v` for `J, v ≥ 0`, and monotone in the volume parameter `V`.
+Together with the earlier limit theorems this shows the volume limit approaches `v` from below
+for a nonnegative shift.  These are finite-volume benchmark statements, not the physical Higgs/φ⁴
+expectation.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29: endpoint defect norm bound
 
 `ChapterSymmetricTimeStepOrdering` now pairs the exact Heisenberg endpoint defect with a norm

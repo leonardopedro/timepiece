@@ -833,7 +833,8 @@ the ground projection, so the Hamiltonian ↔ Euclidean equivalence data by itse
 a mass gap.  This is a negative control; no no-gap theorem for the physical theory is claimed.
 
 **Status (2026-11-26): H6 Route B limit order.**
-`BookProof/ChapterExternalSourceLimitOrder.lean` proves the non-commuting limit order on the
+`BookProof/ChapterExternalSourceLimitOrder.lean` proves the non-commuting limit order and the
+bounded monotone response (`finiteMagnet_nonneg`, `finiteMagnet_le_v`, `finiteMagnet_mono_V`) on the
 finite-volume benchmark `m_V(J) = v·VJ/(1+VJ)`: the source removed after the volume limit leaves
 `v ≠ 0`, while the volume limit after removing the source leaves `0`.  The lift to the physical
 nested-Fock measure is open.
