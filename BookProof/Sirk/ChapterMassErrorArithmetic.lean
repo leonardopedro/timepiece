@@ -291,4 +291,30 @@ theorem mass_pos_of_uniform {s e mu0 mu1 mu0hat mu1hat u0 Mhat : ℝ}
   rw [hMhat] at hmargin
   exact positive_margin (le_trans hclose hEg) hmargin
 
+/-! ## Positivity of the certified mass -/
+
+/-- The certified excitation mass is positive when the scale is positive and the first two
+    resolvent values are strictly ordered. -/
+theorem massHat_pos {s mu0hat mu1hat : ℝ} (hs : 0 < s) (hmu1 : 0 < mu1hat)
+    (hord : mu1hat < mu0hat) :
+    0 < massHat s mu0hat mu1hat := by
+  dsimp [massHat]
+  have hrecip : 1 / mu0hat < 1 / mu1hat := by
+    exact one_div_lt_one_div_of_lt hmu1 hord
+  have hdiff : 0 < 1 / mu1hat - 1 / mu0hat := sub_pos.mpr hrecip
+  exact mul_pos hs hdiff
+
+/-- The certified mass is nonnegative with a nonnegative scale and weakly ordered values. -/
+theorem massHat_nonneg {s mu0hat mu1hat : ℝ} (hs : 0 ≤ s) (hmu1 : 0 < mu1hat)
+    (hord : mu1hat ≤ mu0hat) :
+    0 ≤ massHat s mu0hat mu1hat := by
+  by_cases hs0 : s = 0
+  · subst s
+    simp [massHat]
+  · have hsp : 0 < s := lt_of_le_of_ne hs (Ne.symm hs0)
+    rcases hord.eq_or_lt with h | h
+    · subst h
+      simp [massHat]
+    · exact (massHat_pos hsp hmu1 h).le
+
 end BookProof.ChapterMassErrorArithmetic
