@@ -30082,6 +30082,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29ab: two-shift overlap strict antitone
+
+`coherentOverlap_const_const_strictAnti` makes the overlap of two distinct constant shifts
+strictly decrease with the mode count, the two-shift analogue of the one-shift collapse.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29aa: reflected-edge range arithmetic
 
 `resolventEdge_nonneg` and `resolventEdge_lt_inv_gamma` place the reflected edge of a

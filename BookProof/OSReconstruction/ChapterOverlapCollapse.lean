@@ -188,4 +188,18 @@ theorem coherentOverlap_const_const_tendsto_zero {q k : ℝ} (hqk : q ≠ k) :
   rw [heq] at hneg0
   exact Real.tendsto_exp_atBot.comp hneg0
 
+/-- For two distinct constant shifts the overlap strictly decreases with the number of modes,
+    the two-shift analogue of `coherentOverlap_const_strictAnti`. -/
+theorem coherentOverlap_const_const_strictAnti {q k : ℝ} (hqk : q ≠ k) :
+    StrictAnti (fun N : ℕ =>
+      coherentOverlap
+        (WithLp.toLp 2 (fun _ : Fin N => q) : EuclideanSpace ℝ (Fin N))
+        (WithLp.toLp 2 (fun _ : Fin N => k) : EuclideanSpace ℝ (Fin N))) := by
+  intro m n hmn
+  simp_rw [coherentOverlap_const_const]
+  apply Real.exp_lt_exp.mpr
+  have hd : 0 < (q - k) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hqk)
+  have hmn' : (m : ℝ) < n := by exact_mod_cast hmn
+  nlinarith
+
 end BookProof.OverlapCollapse
