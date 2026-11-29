@@ -508,7 +508,7 @@ theorem band_num_magMulOp_zero (i : Fin 3) (a : Fin 8) :
     (band_sum_card (M := 6) (C := 6) Finset.univ (fun j => mulOp (∑ k ∈ Finset.univ,
       ((levi i j k : ℝ) : ℂ) •
         (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ))) (fun j _ => ?_))
-  show Band (mulOp (∑ k ∈ Finset.univ, ((levi i j k : ℝ) : ℂ) •
+  change Band (mulOp (∑ k ∈ Finset.univ, ((levi i j k : ℝ) : ℂ) •
     (MvPolynomial.X (idxD j k a) : MvPolynomial (Fin 99) ℂ))) 1 6 6 (gpow 1)
   rw [mulOp_sum]
   refine Band.mono (gpow_nonneg 1) (by norm_num) (by norm_num)

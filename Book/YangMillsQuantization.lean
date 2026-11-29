@@ -452,7 +452,7 @@ For asymmetric structure constants the gate is refuted, so this route stops
 there by theorem rather than by omission. That is a boundary of the *weighted
 row-sum method with weight* $`(\deg+1)^2`$, not of the Yang–Mills operator: the
 physical non-abelian one-particle Hamiltonian is already essentially
-self-adjoint for **arbitrary** real structure constants by a different argument,
+self-adjoint for *arbitrary* real structure constants by a different argument,
 `ym_h_esa` and its second quantization `ym_dGamma_esa`, which write
 $`2H+1 = -\Delta_S + W`$ with $`W = \sum_{i,a} B_{ia}^2 + 1`$ of total degree at
 most four and apply the Kato-type criterion on the Gauss–polynomial core. The
