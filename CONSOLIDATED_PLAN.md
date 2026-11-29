@@ -29996,6 +29996,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-29g: translation action on polynomials
+
+`ChapterYangMillsHermiteAnalytic.translatePoly v p = p.comp (X + C v)` formalizes the field
+redefinition `φ = v + h` at the polynomial level.  It satisfies `translatePoly_zero` and
+`translatePoly_add` (an additive one-parameter action), with `translatePoly_eval` giving the
+evaluation shift, complementing `dirichletPoly_translate`.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-29f: source monotonicity
 
 `finiteMagnet_mono_J` makes the benchmark response monotone in the source on `Set.Ici 0`, and

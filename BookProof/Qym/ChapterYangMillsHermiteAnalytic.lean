@@ -193,4 +193,29 @@ theorem dirichletPoly_translate_zero (p : Polynomial ℝ) :
     dirichletPoly (p.comp Polynomial.X) = dirichletPoly p := by
   simp
 
+/-- Translation of a polynomial's argument by `v`, the field redefinition `φ = v + h` at the
+    polynomial level. `dirichletPoly_translate` is the corresponding conjugation statement. -/
+noncomputable def translatePoly (v : ℝ) (p : Polynomial ℝ) : Polynomial ℝ :=
+  p.comp (Polynomial.X + Polynomial.C v)
+
+/-- A zero shift is the identity. -/
+theorem translatePoly_zero (p : Polynomial ℝ) : translatePoly 0 p = p := by
+  simp [translatePoly]
+
+/-- Translations form an additive one-parameter action: shifting by `w` then by `v` is shifting
+    once by `v + w`. -/
+theorem translatePoly_add (v w : ℝ) (p : Polynomial ℝ) :
+    translatePoly v (translatePoly w p) = translatePoly (v + w) p := by
+  simp only [translatePoly, Polynomial.comp_assoc]
+  have h : (Polynomial.X + Polynomial.C w).comp (Polynomial.X + Polynomial.C v) =
+      Polynomial.X + Polynomial.C (v + w) := by
+    simp
+    ring
+  rw [h]
+
+/-- Evaluation of a translated polynomial at `x` is the original at `x + v`. -/
+theorem translatePoly_eval (v : ℝ) (p : Polynomial ℝ) (x : ℝ) :
+    (translatePoly v p).eval x = p.eval (x + v) := by
+  simp [translatePoly]
+
 end BookProof.YangMillsHermiteAnalytic
