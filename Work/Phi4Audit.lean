@@ -87,6 +87,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.dispersion_floor_composed
 #audit_axioms BookProof.Phi4.momentum_floor_of_support_core
 #audit_axioms BookProof.Phi4.momentum_floor_of_support
+#audit_axioms BookProof.Phi4.multiplier_floor_weighted
+#audit_axioms BookProof.Phi4.multiplier_floor_weighted_field
 #audit_axioms BookProof.Phi4.localizedWall_energy_nonneg
 #audit_axioms BookProof.Phi4.localizedWall_mixed_coefficient_nonneg
 

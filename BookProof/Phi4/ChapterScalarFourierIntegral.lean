@@ -193,6 +193,41 @@ theorem momentum_floor_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → �
   rw [hconst]
   exact momentum_floor_of_support_core hk₀ hsupp
 
+/-- **Weighted multiplier floor (`Q5`).** The support condition `‖x‖ < k₀ ⇒ f x = 0`
+dominates `|x|²` by `k₀²` under *any* nonnegative weight `w`, not only under the
+unweighted measure.
+
+This is the step the composed statement needs: the weight carried by the 4-D
+quadratic form is the field envelope `φ²`, and the multiplier comparison is
+pointwise, so it survives the weighting unchanged. -/
+theorem multiplier_floor_weighted {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) (w : V → ENNReal) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * (w x * ENNReal.ofReal (‖f x‖ ^ 2)) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) * (w x * ENNReal.ofReal (‖f x‖ ^ 2)) := by
+  refine lintegral_mono fun x => ?_
+  by_cases hx : ‖x‖ < k₀
+  · rw [hsupp x hx]
+    simp
+  · have hxk : k₀ ≤ ‖x‖ := le_of_not_gt hx
+    have hsq : k₀ ^ 2 ≤ ‖x‖ ^ 2 := by
+      have h := mul_self_le_mul_self hk₀ hxk
+      simpa [pow_two] using h
+    have hnorm : ENNReal.ofReal (k₀ ^ 2) ≤ ENNReal.ofReal (‖x‖ ^ 2) :=
+      ENNReal.ofReal_le_ofReal hsq
+    exact mul_le_mul_right' hnorm _
+
+/-- **The composed statement's multiplier step (`Q5`).** With the field weight
+`φ²`, the support condition gives
+`k₀² ∫ (φ² ‖f‖²) ≤ ∫ (‖x‖² φ² ‖f‖²)` — the integral shape of
+`k₀² ‖φ f‖² ≤ ⟨f, |x|² φ² f⟩` used by [`dispersion_floor_composed`]. -/
+theorem multiplier_floor_weighted_field {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ} (φ : V → ℝ)
+    (hsupp : ∀ x, ‖x‖ < k₀ → f x = 0) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) *
+        (ENNReal.ofReal (φ x ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2)) ≤
+      ∫⁻ x, ENNReal.ofReal (‖x‖ ^ 2) *
+        (ENNReal.ofReal (φ x ^ 2) * ENNReal.ofReal (‖f x‖ ^ 2)) :=
+  multiplier_floor_weighted hk₀ hsupp fun x => ENNReal.ofReal (φ x ^ 2)
+
 /-- **Per-fibre dispersion floor (`Q5`).** A fibre of frequency `c` satisfies the
 floor at the *sharp* constant of its own frequency, so any `k₀ ≤ c` is a valid
 floor for it: `(k₀/2)‖ψ‖² ≤ ½(‖p ψ‖² + c²‖φ ψ‖²)`.
