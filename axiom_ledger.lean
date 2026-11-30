@@ -555,6 +555,8 @@ import BookProof.Qym.ChapterYangMillsMehlerLp
 import BookProof.Qym.ChapterYangMillsMehlerProduct
 import BookProof.Qym.ChapterYangMillsNonAbelianEsa
 import BookProof.Qym.ChapterYangMillsOuterFockFL
+import BookProof.Qym.ChapterYangMillsOccupationGeneral
+import BookProof.Qym.ChapterYangMillsOccupationToy
 import BookProof.Qym.ChapterYangMillsPacketBracket
 import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor
@@ -570,6 +572,7 @@ import BookProof.Qym.ChapterYangMillsQuarticCoeff
 import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qym.ChapterYangMillsResolventBudget
+import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3

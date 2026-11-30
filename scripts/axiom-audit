@@ -961,6 +961,8 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsMehlerProduct
       BookProof.Qym.ChapterYangMillsNonAbelianEsa
       BookProof.Qym.ChapterYangMillsOuterFockFL
+      BookProof.Qym.ChapterYangMillsOccupationGeneral
+      BookProof.Qym.ChapterYangMillsOccupationToy
       BookProof.Qym.ChapterYangMillsPacketBracket
       BookProof.Qym.ChapterYangMillsPacketCharge
       BookProof.Qym.ChapterYangMillsPacketFloor
@@ -976,6 +978,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsQuarticEntry
       BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
+      BookProof.Qym.ChapterYangMillsSecondQuantizationToy
       BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
