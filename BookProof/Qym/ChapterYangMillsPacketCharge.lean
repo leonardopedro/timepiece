@@ -27,6 +27,13 @@ theorem tangent_real (t : Fin d → ℝ) (m : Fin d → Fin d → ℝ) (j : Fin 
     RealCoeff (tangent t m j) :=
   RealCoeff.add (by simp [RealCoeff]) (RealCoeff.sum fun k _ => (realCoeff_X k).smul)
 
+/-- The classical tangent is additive in its translation and rotation coefficients. -/
+theorem tangent_add (t₁ t₂ : Fin d → ℝ) (m₁ m₂ : Fin d → Fin d → ℝ) (j : Fin d) :
+    tangent (t₁ + t₂) (m₁ + m₂) j = tangent t₁ m₁ j + tangent t₂ m₂ j := by
+  simp [tangent, Pi.add_apply, add_smul]
+  rw [Finset.sum_add_distrib]
+  abel
+
 /-- Sum of Weyl-ordered tangent times momentum on the polynomial factor. -/
 def charge (t : Fin d → ℝ) (m : Fin d → Fin d → ℝ) : Module.End ℂ (Poly d) :=
   ∑ j, weylProd (mulOp (tangent t m j)) (momOp j)
@@ -43,6 +50,11 @@ private theorem polySym_sum {ι : Type*} (s : Finset ι) (f : ι → Module.End 
 theorem charge_polySym (t : Fin d → ℝ) (m : Fin d → Fin d → ℝ) : PolySym (charge t m) :=
   polySym_sum _ _ fun j _ =>
     weylProd_polySym (mulOp_polySym (tangent_real t m j)) (momOp_polySym j)
+
+/-- The charge with zero translation and rotation coefficients is the zero map. -/
+theorem charge_zero : charge (0 : Fin d → ℝ) (0 : Fin d → Fin d → ℝ) = 0 := by
+  ext p k
+  simp [charge, tangent, BookProof.YangMillsHermite.weylProd]
 
 /-- All projected charges preserve the common polynomial-Gaussian core and act
 symmetrically in its ambient Hilbert space. -/
