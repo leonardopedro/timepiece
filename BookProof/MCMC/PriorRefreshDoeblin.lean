@@ -1,5 +1,6 @@
 import Mathlib
 import BookProof.MCMC.SatisficingTarget
+import BookProof.MCMC.KernelContract
 
 /-!
 # Chapter PriorRefreshDoeblin — the prior-refresh independence sampler's Doeblin minorisation
@@ -30,6 +31,16 @@ rejection atom at `x` gives `indStep`.
 * **§3, the Doeblin consequence** — `priorTarget_univ`, `indStep_univ`, and the set-level
   contraction **`indStep_tv_bound`**: for every measurable `A`,
   `|K(x,A) − π(A)| ≤ 1 − Z/M`;
+* **§2b–§2c, the kernel and its stationarity** — the sampler as a Markov `Kernel`
+  (`indStepKernel`, fibers `indStep`), and **`indStepKernel_invariant`**: `π.bind K = π`.  The
+  proof is a detailed-balance telescoping — `ofReal_mul_indAccept`
+  (`L x · min 1 (L y / L x) = min (L x) (L y)`, valid also at `L x = 0`) makes the accepted
+  flow into `A` the symmetric `∫_{y∈A} L y · K_ind(y, Ω)`, which cancels the rejection flow
+  `∫_{x∈A} (L x − L x · K_ind(x, Ω))` in `lintegral_indStep`.  Stationarity needs no bound on
+  `L` and no positivity of `Z`, because `Z` is never cancelled;
+* **§5, the centred `L²(π)` contraction** — **`indStepKernel_l2_contraction`**: for a centred
+  bounded observable, `‖P f‖₂ ≤ (1 − Z/M)‖f‖₂` on `L²(π)`, via the a.e. minorisation and
+  `BookProof.MCMC.doeblin_l2_contraction_ae`;
 * **§4, the S0 bridge** — `minorant_coefficient_pos`, recording that with S0's lower bound
   `Z ≥ P₀(A) e^{−b}` the coefficient `Z/M` is the same number that S0 certifies positive;
   `coefficient_le_one` (`Z/M ≤ 1`) and **`coefficient_le_of_ceiling_le`**: if the likelihood
@@ -48,11 +59,15 @@ with `L x > 0` exactly as Q1 requires.
 `BookProof.MCMC.doeblin_l2_contraction` in [KernelContract.lean](KernelContract.lean).  For a
 Markov `Kernel` with invariant `π` and fiberwise minorant `c • π`, a centred bounded observable
 satisfies `∫ ‖P f‖² dπ ≤ (1 − c)² ∫ ‖f‖² dπ`, which is `‖P f‖₂ ≤ (1 − c)‖f‖₂`; the proof is the
-residual-measure decomposition `κ x = c • π + ν x` with `ν x` normalised to a probability.  This
-module states the same minorisation for the concrete `indStep`; packaging `indStep` as a `Kernel`
-(kernel measurability in the start point) is the remaining step before that theorem applies here
-directly.  What is proved unconditionally here is the set-level total-variation contraction
-`indStep_tv_bound`.
+residual-measure decomposition `κ x = c • π + ν x` with `ν x` normalised to a probability.  Its
+a.e. form `doeblin_l2_contraction_ae` needs the minorant only `π`-a.e.; the repair replaces the
+kernel by `π` on a measurable null superset of the bad set, which is Markov, pointwise
+minorising, and still invariant, and the null set does not change the `L²` norms.  That is the
+theorem `indStepKernel_l2_contraction` instantiates with `c = Z/M`.  The only extra hypothesis is
+`Z/M < 1` (`Z < M`), the non-degeneracy that the likelihood is not `π`-a.e. at its ceiling; when
+it fails the target is the prior and the step is the constant kernel at `μ0`, so centred
+observables are killed and the bound is trivial.  The set-level total-variation contraction
+`indStep_tv_bound` remains available without that hypothesis for starts with `0 < L x`.
 -/
 
 namespace BookProof.MCMC.PriorRefreshDoeblin
@@ -382,6 +397,189 @@ instance indStepKernel_isMarkov {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
     [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) :
     IsMarkovKernel (indStepKernel μ0 L) :=
   ⟨fun x => ⟨by rw [indStepKernel_apply hL x]; exact indStep_univ μ0 L x⟩⟩
+
+/-! ## §2c. Stationarity of the independence step -/
+
+open scoped ENNReal
+
+omit [MeasurableSpace Ω] in
+/-- **Detailed balance in `ℝ≥0∞`**: the likelihood weight of an accepted move,
+`L x · min 1 (L y / L x)`, is the symmetric `min (L x) (L y)`.  The identity survives
+`L x = 0` because Lean's real division by zero yields `0`, so both sides vanish. -/
+theorem ofReal_mul_indAccept {L : Ω → ℝ} (hLnn : ∀ y, 0 ≤ L y) (x y : Ω) :
+    ENNReal.ofReal (L x) * ENNReal.ofReal (indAccept L x y)
+      = ENNReal.ofReal (min (L x) (L y)) := by
+  have hx : 0 ≤ L x := hLnn x
+  have hy : 0 ≤ L y := hLnn y
+  rw [← ENNReal.ofReal_mul hx]
+  congr 1
+  unfold indAccept
+  rcases eq_or_lt_of_le hx with h0 | hpos
+  · rw [← h0, zero_mul, min_eq_left hy]
+  · calc L x * min 1 (L y / L x) = min (L x * 1) (L x * (L y / L x)) :=
+          mul_min_of_nonneg _ _ hx
+      _ = min (L x) (L y) := by rw [mul_one, mul_div_cancel₀ (L y) (ne_of_gt hpos)]
+
+/-- The accepted mass at a general set, as a `withDensity` integral. -/
+theorem indKernel_apply_eq_lintegral {μ0 : Measure Ω} {L : Ω → ℝ} (x : Ω) {t : Set Ω}
+    (ht : MeasurableSet t) :
+    indKernel μ0 L x t = ∫⁻ y in t, ENNReal.ofReal (indAccept L x y) ∂μ0 := by
+  unfold indKernel
+  exact withDensity_apply _ ht
+
+/-- The accepted mass is measurable in the start point for every measurable target set. -/
+theorem indKernel_apply_measurable {μ0 : Measure Ω} [IsProbabilityMeasure μ0] {L : Ω → ℝ}
+    (hL : Measurable L) {s : Set Ω} (hs : MeasurableSet s) :
+    Measurable fun x => indKernel μ0 L x s := by
+  have hdens : Measurable (Function.uncurry fun x y => ENNReal.ofReal (indAccept L x y)) :=
+    ENNReal.measurable_ofReal.comp (indAccept_uncurry_measurable hL)
+  have hmeas := Kernel.measurable_coe
+    (Kernel.withDensity (Kernel.const Ω μ0) fun x y => ENNReal.ofReal (indAccept L x y)) hs
+  simpa [indKernel, Kernel.withDensity_apply _ hdens, Kernel.const_apply] using hmeas
+
+/-- **The step's mass identity.**  Weighting the step's mass by the likelihood and integrating
+against the prior gives `∫_s L dμ0`: the accepted flow into `s` is the symmetric
+`∫_{y∈s} L y · K_ind(y, Ω)`, and the rejection flow out of `s` is the difference from
+`∫_s L`.  Their sum telescopes to `∫_s L`. -/
+theorem lintegral_indStep {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) (hLnn : ∀ y, 0 ≤ L y)
+    {s : Set Ω} (hs : MeasurableSet s) :
+    ∫⁻ x, ENNReal.ofReal (L x) * indStep μ0 L x s ∂μ0
+      = ∫⁻ x in s, ENNReal.ofReal (L x) ∂μ0 := by
+  have hLmeas : Measurable fun x => ENNReal.ofReal (L x) :=
+    ENNReal.measurable_ofReal.comp hL
+  have hKmeas : Measurable fun x => indKernel μ0 L x s :=
+    indKernel_apply_measurable (μ0 := μ0) hL hs
+  have hacc_meas : ∀ x, Measurable fun y => ENNReal.ofReal (indAccept L x y) := by
+    intro x
+    refine ENNReal.measurable_ofReal.comp ?_
+    exact measurable_const.min (hL.div measurable_const)
+  -- the accepted part
+  have hAcc : ∫⁻ x, ENNReal.ofReal (L x) * indKernel μ0 L x s ∂μ0
+      = ∫⁻ y in s, ENNReal.ofReal (L y) * indKernel μ0 L y Set.univ ∂μ0 := by
+    have h2 : ∀ x, ENNReal.ofReal (L x)
+        * (∫⁻ y in s, ENNReal.ofReal (indAccept L x y) ∂μ0)
+        = ∫⁻ y in s, ENNReal.ofReal (L x) * ENNReal.ofReal (indAccept L x y) ∂μ0 :=
+      fun x => (lintegral_const_mul (ENNReal.ofReal (L x)) (hacc_meas x)).symm
+    calc ∫⁻ x, ENNReal.ofReal (L x) * indKernel μ0 L x s ∂μ0
+        = ∫⁻ x, ENNReal.ofReal (L x)
+            * (∫⁻ y in s, ENNReal.ofReal (indAccept L x y) ∂μ0) ∂μ0 :=
+          lintegral_congr fun x => by rw [indKernel_apply_eq_lintegral x hs]
+      _ = ∫⁻ x, ∫⁻ y in s, ENNReal.ofReal (L x)
+            * ENNReal.ofReal (indAccept L x y) ∂μ0 ∂μ0 :=
+          lintegral_congr h2
+      _ = ∫⁻ x, ∫⁻ y in s, ENNReal.ofReal (min (L x) (L y)) ∂μ0 ∂μ0 :=
+          lintegral_congr fun x =>
+            lintegral_congr fun y => ofReal_mul_indAccept hLnn x y
+      _ = ∫⁻ y in s, ∫⁻ x, ENNReal.ofReal (min (L x) (L y)) ∂μ0 ∂μ0 := by
+          refine lintegral_lintegral_swap ?_
+          have hg : Measurable fun p : Ω × Ω => ENNReal.ofReal (min (L p.1) (L p.2)) :=
+            ENNReal.measurable_ofReal.comp
+              ((hL.comp measurable_fst).min (hL.comp measurable_snd))
+          simpa [Function.uncurry] using hg.aemeasurable
+      _ = ∫⁻ y in s, ENNReal.ofReal (L y) * indKernel μ0 L y Set.univ ∂μ0 := by
+          refine lintegral_congr fun y => ?_
+          have hsym : ∀ x, ENNReal.ofReal (min (L x) (L y))
+              = ENNReal.ofReal (L y) * ENNReal.ofReal (indAccept L y x) := by
+            intro x
+            rw [ofReal_mul_indAccept hLnn y x, min_comm]
+          calc ∫⁻ x, ENNReal.ofReal (min (L x) (L y)) ∂μ0
+              = ∫⁻ x, ENNReal.ofReal (L y) * ENNReal.ofReal (indAccept L y x) ∂μ0 :=
+                lintegral_congr hsym
+            _ = ENNReal.ofReal (L y) * ∫⁻ x, ENNReal.ofReal (indAccept L y x) ∂μ0 :=
+                lintegral_const_mul _ (hacc_meas y)
+            _ = ENNReal.ofReal (L y) * indKernel μ0 L y Set.univ := by
+                rw [indKernel_apply_eq_lintegral y MeasurableSet.univ, Measure.restrict_univ]
+  -- the rejection part
+  have hRej : ∫⁻ x, ENNReal.ofReal (L x)
+      * ((1 - indKernel μ0 L x Set.univ) * (Measure.dirac x) s) ∂μ0
+      = ∫⁻ x in s,
+          (ENNReal.ofReal (L x) - ENNReal.ofReal (L x) * indKernel μ0 L x Set.univ) ∂μ0 := by
+    have hpt : ∀ x, ENNReal.ofReal (L x)
+        * ((1 - indKernel μ0 L x Set.univ) * (Measure.dirac x) s)
+        = s.indicator (fun x => ENNReal.ofReal (L x)
+            * (1 - indKernel μ0 L x Set.univ)) x := by
+      intro x
+      classical
+      have hd : (Measure.dirac x) s = if x ∈ s then 1 else 0 := by
+        rw [Measure.dirac_apply]
+        by_cases h : x ∈ s
+        · rw [Set.indicator_of_mem h, Pi.one_apply, if_pos h]
+        · rw [Set.indicator_apply, if_neg h, if_neg h]
+      rw [hd]
+      by_cases h : x ∈ s
+      · rw [if_pos h, mul_one, Set.indicator_of_mem h]
+      · rw [if_neg h]
+        simp [h]
+    have hsub : ∀ x, ENNReal.ofReal (L x) * (1 - indKernel μ0 L x Set.univ)
+        = ENNReal.ofReal (L x) - ENNReal.ofReal (L x) * indKernel μ0 L x Set.univ := by
+      intro x
+      rw [ENNReal.mul_sub (fun _ _ => ENNReal.ofReal_ne_top), mul_one]
+    calc ∫⁻ x, ENNReal.ofReal (L x)
+          * ((1 - indKernel μ0 L x Set.univ) * (Measure.dirac x) s) ∂μ0
+        = ∫⁻ x, s.indicator (fun x => ENNReal.ofReal (L x)
+            * (1 - indKernel μ0 L x Set.univ)) x ∂μ0 := lintegral_congr hpt
+      _ = ∫⁻ x in s, ENNReal.ofReal (L x)
+            * (1 - indKernel μ0 L x Set.univ) ∂μ0 := lintegral_indicator hs _
+      _ = ∫⁻ x in s,
+            (ENNReal.ofReal (L x) - ENNReal.ofReal (L x) * indKernel μ0 L x Set.univ) ∂μ0 :=
+          lintegral_congr hsub
+  -- assemble
+  have hsplit : ∫⁻ x, ENNReal.ofReal (L x) * indStep μ0 L x s ∂μ0
+      = ∫⁻ x, ENNReal.ofReal (L x) * indKernel μ0 L x s ∂μ0
+        + ∫⁻ x, ENNReal.ofReal (L x)
+            * ((1 - indKernel μ0 L x Set.univ) * (Measure.dirac x) s) ∂μ0 := by
+    have hstep : ∀ x, ENNReal.ofReal (L x) * indStep μ0 L x s
+        = ENNReal.ofReal (L x) * indKernel μ0 L x s
+          + ENNReal.ofReal (L x)
+            * ((1 - indKernel μ0 L x Set.univ) * (Measure.dirac x) s) := by
+      intro x
+      unfold indStep
+      rw [Measure.add_apply, Measure.smul_apply, smul_eq_mul, mul_add]
+    rw [show (fun x => ENNReal.ofReal (L x) * indStep μ0 L x s) = (fun x =>
+        ENNReal.ofReal (L x) * indKernel μ0 L x s
+        + ENNReal.ofReal (L x)
+          * ((1 - indKernel μ0 L x Set.univ) * (Measure.dirac x) s)) from funext hstep]
+    exact lintegral_add_left (hLmeas.mul hKmeas) _
+  rw [hsplit, hAcc, hRej, ← lintegral_add_left
+    (hLmeas.mul (indKernel_univ_measurable (μ0 := μ0) hL))]
+  refine lintegral_congr fun x => ?_
+  have hle : ENNReal.ofReal (L x) * indKernel μ0 L x Set.univ ≤ ENNReal.ofReal (L x) :=
+    mul_le_of_le_one_right (zero_le _) (indKernel_univ_le_one μ0 L x)
+  rw [add_comm]
+  exact tsub_add_cancel_of_le hle
+
+/-- **Stationarity of the independence sampler.**  The target `π = Z⁻¹ L μ0` is invariant for
+the packaged independence step: `π.bind K = π`.  The proof is the detailed-balance telescoping
+of `lintegral_indStep` written through `Measure.bind_apply`; no bound on `L` and no positivity of
+`Z` is needed, because `Z` never has to be cancelled. -/
+theorem indStepKernel_invariant {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) (hLnn : ∀ y, 0 ≤ L y) :
+    Kernel.Invariant (indStepKernel μ0 L) (priorTarget μ0 L) := by
+  unfold Kernel.Invariant
+  refine Measure.ext fun s hs => ?_
+  have hstepmeas : Measurable fun x => indStep μ0 L x s := by
+    simpa [indStepKernel_apply hL] using Kernel.measurable_coe (indStepKernel μ0 L) hs
+  calc (priorTarget μ0 L).bind (indStepKernel μ0 L) s
+      = ∫⁻ x, indStepKernel μ0 L x s ∂(priorTarget μ0 L) :=
+        Measure.bind_apply hs (Kernel.aemeasurable _)
+    _ = ∫⁻ x, indStep μ0 L x s ∂(priorTarget μ0 L) :=
+        lintegral_congr fun x => by rw [indStepKernel_apply hL x]
+    _ = ∫⁻ x, indStep μ0 L x s
+          ∂((priorZ μ0 L)⁻¹ • μ0.withDensity fun y => ENNReal.ofReal (L y)) := rfl
+    _ = (priorZ μ0 L)⁻¹
+          • ∫⁻ x, indStep μ0 L x s ∂(μ0.withDensity fun y => ENNReal.ofReal (L y)) :=
+        lintegral_smul_measure _ _
+    _ = (priorZ μ0 L)⁻¹ * ∫⁻ x, ENNReal.ofReal (L x) * indStep μ0 L x s ∂μ0 := by
+        rw [smul_eq_mul]
+        congr 1
+        simpa [Pi.mul_apply] using lintegral_withDensity_eq_lintegral_mul μ0
+          (ENNReal.measurable_ofReal.comp hL) hstepmeas
+    _ = (priorZ μ0 L)⁻¹ * ∫⁻ x in s, ENNReal.ofReal (L x) ∂μ0 := by
+        rw [lintegral_indStep hL hLnn hs]
+    _ = priorTarget μ0 L s := by
+        rw [priorTarget, Measure.smul_apply, smul_eq_mul, withDensity_apply _ hs]
+
 /-- The Doeblin coefficient is positive whenever `Z > 0`. -/
 theorem minorant_coefficient_pos {Z : ENNReal} {M : ℝ} (hM : 0 < M) (hZ0 : Z ≠ 0) :
     0 < Z * ENNReal.ofReal M⁻¹ :=
@@ -394,5 +592,43 @@ theorem coefficient_le_of_ceiling_le {Z : ENNReal} {M C : ℝ} (hM : 0 < M) (hMC
     Z * ENNReal.ofReal C⁻¹ ≤ Z * ENNReal.ofReal M⁻¹ := by
   refine mul_le_mul_right ?_ Z
   exact ENNReal.ofReal_le_ofReal (inv_anti₀ hM hMC)
+
+/-! ## §5. The centred `L²(π)` contraction -/
+
+/-- **The centred `L²(π)` contraction of the independence sampler.**  With the Doeblin
+coefficient `c = Z/M`, a centred bounded observable contracts: `‖P f‖₂ ≤ (1 − c)‖f‖₂` on
+`L²(π)`, which is S1's advertised rate `1 − Z/M`.
+
+The strictness hypothesis `c < 1` is the non-degeneracy `Z < M`, i.e. the likelihood is not
+`π`-a.e. equal to its ceiling.  When it fails the target is the prior and the step is the
+constant kernel at `μ0`, so the operator kills centred observables and the bound holds
+trivially for any coefficient; the strict form below is the one the general theorem accepts.
+The minorisation enters only a.e. (`indStep_minorant_ae`), which is why the contraction is
+split through `doeblin_l2_contraction_ae`. -/
+theorem indStepKernel_l2_contraction {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} {M : ℝ} (hM : 0 < M) (hL : Measurable L)
+    (hLnn : ∀ y, 0 ≤ L y) (hLbdd : ∀ y, L y ≤ M) (hZ0 : priorZ μ0 L ≠ 0)
+    (hZtop : priorZ μ0 L ≠ ⊤)
+    (hlt : (priorZ μ0 L * ENNReal.ofReal M⁻¹).toReal < 1)
+    {f : Ω → ℂ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C)
+    (hcenter : ∫ y, f y ∂(priorTarget μ0 L) = 0) :
+    ∫ x, ‖kernelOp (indStepKernel μ0 L) f x‖ ^ 2 ∂(priorTarget μ0 L)
+      ≤ (1 - (priorZ μ0 L * ENNReal.ofReal M⁻¹).toReal) ^ 2
+        * ∫ x, ‖f x‖ ^ 2 ∂(priorTarget μ0 L) := by
+  have hZMtop : priorZ μ0 L * ENNReal.ofReal M⁻¹ ≠ ⊤ :=
+    ENNReal.mul_ne_top
+      (ne_of_lt (lt_of_le_of_lt (priorZ_le_of_bdd hLbdd) ENNReal.ofReal_lt_top))
+      ENNReal.ofReal_ne_top
+  have hc0 : 0 < (priorZ μ0 L * ENNReal.ofReal M⁻¹).toReal :=
+    ENNReal.toReal_pos (ne_of_gt (minorant_coefficient_pos hM hZ0)) hZMtop
+  haveI : IsProbabilityMeasure (priorTarget μ0 L) := ⟨priorTarget_univ hZ0 hZtop⟩
+  haveI := indStepKernel_isMarkov (μ0 := μ0) (L := L) hL
+  have hminor : ∀ᵐ x ∂(priorTarget μ0 L),
+      ENNReal.ofReal (priorZ μ0 L * ENNReal.ofReal M⁻¹).toReal • priorTarget μ0 L
+        ≤ indStepKernel μ0 L x := by
+    filter_upwards [indStep_minorant_ae (μ0 := μ0) hM hL hLnn hLbdd hZ0 hZtop] with x hx
+    rwa [ENNReal.ofReal_toReal hZMtop, indStepKernel_apply hL x]
+  exact doeblin_l2_contraction_ae (κ := indStepKernel μ0 L)
+    (indStepKernel_invariant hL hLnn) hc0 hlt hminor hf hC hcenter
 
 end BookProof.MCMC.PriorRefreshDoeblin

@@ -102,12 +102,21 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      Note explicitly how S0's $O(1)$ plateau avoids sharp Gibbs's $e^{-O(10^4)}$ collapse on
      low-dimensional and product benchmarks.
      **Executed (2026-11-30):** the centred $L^2(\pi)$ contraction is
-     `BookProof.MCMC.doeblin_l2_contraction` ([KernelContract.lean](BookProof/MCMC/KernelContract.lean)),
-     for any Markov kernel that dominates $c\cdot\pi$.  The independence step reaches the
-     hypothesis only a.e. — `priorTarget_ae_pos` and `indStep_minorant_ae` supply exactly that —
-     and the step is now a Markov `Kernel` (`indStepKernel`, with fibers `indStep`).  What remains
-     is its stationarity (detailed balance $L x\,\min(1, L y/L x) = \min(L x, L y)$) and an
-     a.e.-minorisation version of the contraction; the minorisation is not the gap.
+     `BookProof.MCMC.doeblin_l2_contraction`
+     ([KernelContract.lean](BookProof/MCMC/KernelContract.lean)),
+     for any Markov kernel that dominates $c\cdot\pi$, with the a.e. form
+     `doeblin_l2_contraction_ae` beside it.  The independence step reaches the hypothesis only
+     a.e. — `priorTarget_ae_pos` and `indStep_minorant_ae` supply exactly that — and the step is a
+     Markov `Kernel` (`indStepKernel`, fibers `indStep`) that is **stationary**:
+     `indStepKernel_invariant`, by detailed balance
+     $L x\,\min(1, L y/L x) = \min(L x, L y)$ and a telescoping of the accepted and rejection
+     flows (`lintegral_indStep`).  The contraction is therefore instantiated for the sampler:
+     `indStepKernel_l2_contraction` gives $\|Pf\|_2 \le (1 - Z/M)\|f\|_2$ for centred bounded
+     observables, with $Z/M < 1$ (i.e. $Z < M$, the likelihood not a.e. at its ceiling) as the
+     only non-degeneracy; that $c$ is small is a property of S0's plateau, not a proof gap.
+     The mixture form
+     `K_ω = (1−ω)K_local + ω K_ind` reduces to the same theorem through `mixture_minorant` once
+     `K_ω` is packaged as a `Kernel` the way `indStepKernel` is.
    - Lift [GaussianPCNGap.lean](BookProof/MCMC/GaussianPCNGap.lean) to product targets
      $\pi_r \otimes \mu_n$ ($\Phi(z,w)=\Phi_r(z)$) with complement-dimension-independent absolute
      gap $\min(\gamma_r, 1-|\rho|)$, and complete T3's bounded-oscillation lazy MH-pCN bound

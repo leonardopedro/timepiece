@@ -32489,3 +32489,62 @@ only `propext, Classical.choice, Quot.sound`.  Both modules are imported by `Boo
 `evidence/axiom-ledger.cone` would otherwise stop matching without a fresh 35k-declaration run,
 so the coning and the regeneration are deferred to one step.  Until then the gate reports the two
 modules as tracked-but-unreached (a warning, not a failure).
+
+## 2026-11-30j — S1: the independence step is stationary, and its L²(π) rate `1 − Z/M`
+
+The instance step the `2026-11-30h` entry left open is closed, and the S1 centred contraction now
+exists for this sampler rather than only for an abstract kernel.
+
+**Stationarity** (`BookProof/MCMC/PriorRefreshDoeblin.lean`, §2c).  `indStepKernel_invariant`:
+`Kernel.Invariant (indStepKernel μ0 L) (priorTarget μ0 L)`, i.e. `π.bind K = π`.  The ingredients
+are:
+
+* `ofReal_mul_indAccept` — `L x · min 1 (L y / L x) = min (L x) (L y)` in `ℝ≥0∞`, for `L ≥ 0`.
+  The identity survives `L x = 0`: Lean's real `a / 0 = 0` makes both sides vanish, so no
+  positivity hypothesis on the start point is needed (the a.e. form of the *minorisation* needs
+  one; detailed balance does not);
+* `indKernel_apply_eq_lintegral` / `indKernel_apply_measurable` — the accepted mass at an
+  arbitrary measurable set and its measurability in the start (`Kernel.measurable_coe` of the
+  constant kernel with the acceptance density);
+* `lintegral_indStep` — `∫ L x · K(x, s) dμ0 = ∫_s L dμ0`.  The accepted part becomes
+  `∫_{y∈s} L y · K_ind(y, Ω)` after `lintegral_const_mul` and Tonelli
+  (`lintegral_lintegral_swap` on `μ0 ⊗ μ0|_s`, with the symmetric `min`), and the rejection part
+  becomes `∫_{x∈s} L x − ∫_{x∈s} L x · K_ind(x, Ω)`; the two `K_ind` integrals are the same term,
+  so `tsub_add_cancel_of_le` cancels them.  Neither a bound on `L` nor positivity of `Z` is used,
+  because `Z` never has to be cancelled: the last step of the stationarity proof is
+  `Z⁻¹ * ∫_s L = (Z⁻¹ • L μ0)(s)` by definition.
+
+**The contraction.**  `BookProof/MCMC/KernelContract.lean` gains
+`doeblin_l2_contraction_ae`: the fibrewise minorant `c • π ≤ κ x` of `doeblin_l2_contraction` is
+needed only `π`-a.e.  The repair is explicit: `exists_measurable_superset_of_null` puts the bad
+set inside a measurable null `T`, the kernel is replaced by the constant kernel `π` on `T`
+(a `Kernel` literal, `Measurable.ite`), which is Markov, minorises `c • π` everywhere (on `T` it
+*is* `π`, and `c < 1`), and stays `π`-invariant because `T` is null
+(`Measure.bind_apply` + `lintegral_congr_ae`).  The pointwise theorem applies to the repaired
+kernel, and since `T` is null `kernelOp` agrees a.e., so `integral_congr_ae` transfers the bound.
+No reversibility, spectral input or change of hypothesis.
+
+`indStepKernel_l2_contraction` (§5 of the module) instantiates it with `c = (Z/M).toReal`:
+`∫ ‖P f‖² dπ ≤ (1 − Z/M)² ∫ ‖f‖² dπ` for bounded measurable `f` with `∫ f dπ = 0`, from the a.e.
+minorisation `indStep_minorant_ae`, stationarity, and `ENNReal.ofReal_toReal` (`Z/M` is finite by
+`priorZ_le_of_bdd`).  The one extra hypothesis is `(Z/M).toReal < 1`, the non-degeneracy
+`Z < M` that the likelihood is not `π`-a.e. at its ceiling; when it fails the target *is* the
+prior and the step is the constant kernel at `μ0`, so centred observables are killed and any
+coefficient would do — the strictness is a property of the theorem's normalisation, not of the
+statistics.  Whether `Z/M` is small is S0's plateau question, not a proof gap.
+
+Checks: `lake build BookProof.MCMC.PriorRefreshDoeblin` and
+`lake build BookProof.MCMC.KernelContract` pass; `#print axioms` on
+`indStepKernel_invariant`, `lintegral_indStep`, `doeblin_l2_contraction_ae` and
+`indStepKernel_l2_contraction` reports exactly `[propext, Classical.choice, Quot.sound]`.  The
+seven pre-existing `simp`/unused-variable warnings in `KernelContract.lean` (lines 240–258) are
+untouched and none is in the new code.  `evidence/axiom-ledger.tsv` is deliberately *not*
+refreshed in this commit: the concurrent writer's working-tree copy carries their in-flight Phi4
+and QYM rows, and regenerating here would overwrite them; the gate reports the seven new
+declarations as `note new declaration` (not a failure), and their next refresh — or mine — picks
+them up from the tree.
+
+Still open in S1: the product-gap module (`BookProof/MCMC/GaussianProductGap.lean`), the
+complement-dimension-independent `min (γ_r, 1 − |ρ|)` lift and T3's bounded-oscillation bound;
+and packaging the local/independence mixture `K_ω` as a `Kernel` so `mixture_minorant` reaches
+`doeblin_l2_contraction_ae` the same way.

@@ -657,4 +657,77 @@ theorem doeblin_l2_contraction {κ : Kernel α α} [IsMarkovKernel κ]
     _ = (1 - c) * ((1 - c) * ∫ y, ‖f y‖ ^ 2 ∂π) := by rw [hFubini]
     _ = (1 - c) ^ 2 * ∫ y, ‖f y‖ ^ 2 ∂π := by ring
 
+/-! ## 7. A.e. minorisation: the contraction after a null-set repair -/
+
+/-- **The Doeblin `L²` contraction from an a.e. minorisation.**
+
+The fibrewise hypothesis `c • π ≤ κ x` of `doeblin_l2_contraction` need only hold `π`-almost
+everywhere.  The bad set `{x | ¬ c • π ≤ κ x}` is contained in a measurable `π`-null set `T`
+(`exists_measurable_superset_of_null`); replacing the kernel by `π` on `T` gives a Markov
+kernel `κ'` that is `π`-a.e. equal to `κ`, minorises `c • π` at *every* point (on `T` it *is*
+`π`), and remains `π`-invariant because `T` is null.  The pointwise theorem therefore applies
+to `κ'`, and since `T` is null the observables' `L²` norms agree a.e., so the bound transfers
+back to `κ`.
+
+This is the form an independence sampler supplies: its minorant holds only off `{L = 0}`, a
+set the target `Z^{-1} L μ0` does not charge. -/
+theorem doeblin_l2_contraction_ae {κ : Kernel α α} [IsMarkovKernel κ]
+    {π : Measure α} [IsProbabilityMeasure π] (hκ : Kernel.Invariant κ π)
+    {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
+    (hminor : ∀ᵐ x ∂π, ENNReal.ofReal c • π ≤ κ x)
+    {f : α → ℂ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C)
+    (hcenter : ∫ y, f y ∂π = 0) :
+    ∫ x, ‖kernelOp κ f x‖ ^ 2 ∂π ≤ (1 - c) ^ 2 * ∫ x, ‖f x‖ ^ 2 ∂π := by
+  classical
+  -- a measurable null set containing the bad set
+  obtain ⟨T, hTsub, hTmeas, hTnull⟩ :=
+    exists_measurable_superset_of_null (ae_iff.mp hminor)
+  have hTae : ∀ᵐ x ∂π, x ∉ T := by
+    have h : Tᶜ ∈ ae π := by
+      rw [compl_mem_ae_iff]
+      exact hTnull
+    exact h
+  have hminorT : ∀ x ∉ T, ENNReal.ofReal c • π ≤ κ x := fun x hx =>
+    of_not_not fun h => hx (hTsub h)
+  -- the repaired kernel: `π` on the null set, `κ` elsewhere
+  set κ' : Kernel α α :=
+    { toFun := fun x => if x ∈ T then π else κ x
+      measurable' := Measurable.ite hTmeas measurable_const (Kernel.measurable κ) }
+  have hκ'apply : ∀ x, κ' x = if x ∈ T then π else κ x := fun _ => rfl
+  have hκ'ae : ⇑κ' =ᵐ[π] ⇑κ := by
+    filter_upwards [hTae] with x hx
+    rw [hκ'apply, if_neg hx]
+  haveI : IsMarkovKernel κ' := ⟨fun x => by
+    rw [hκ'apply]
+    by_cases h : x ∈ T
+    · rw [if_pos h]; infer_instance
+    · rw [if_neg h]; infer_instance⟩
+  have hκ'inv : Kernel.Invariant κ' π := by
+    rw [Kernel.Invariant]
+    refine Measure.ext fun s hs => ?_
+    have hfun : (fun x => κ' x s) =ᵐ[π] fun x => κ x s :=
+      hκ'ae.mono fun x hx => by simp only [hx]
+    calc (κ' ∘ₘ π) s = ∫⁻ x, κ' x s ∂π := Measure.bind_apply hs (Kernel.aemeasurable κ')
+      _ = ∫⁻ x, κ x s ∂π := lintegral_congr_ae hfun
+      _ = (κ ∘ₘ π) s := (Measure.bind_apply hs (Kernel.aemeasurable κ)).symm
+      _ = π s := by rw [hκ]
+  have hminor' : ∀ x, ENNReal.ofReal c • π ≤ κ' x := by
+    intro x
+    rw [hκ'apply]
+    by_cases h : x ∈ T
+    · rw [if_pos h]
+      refine Measure.le_iff.mpr fun s _ => ?_
+      rw [Measure.smul_apply, smul_eq_mul]
+      calc ENNReal.ofReal c * π s ≤ 1 * π s :=
+            mul_le_mul' (ENNReal.ofReal_le_one.mpr hc1.le) le_rfl
+        _ = π s := one_mul _
+    · rw [if_neg h]
+      exact hminorT x h
+  refine le_trans (le_of_eq ?_) (doeblin_l2_contraction (κ := κ') hκ'inv hc0 hc1
+    hminor' hf hC hcenter)
+  refine integral_congr_ae ?_
+  filter_upwards [hTae] with x hx
+  simp only [kernelOp]
+  rw [hκ'apply, if_neg hx]
+
 end BookProof.MCMC
