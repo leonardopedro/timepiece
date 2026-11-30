@@ -7,6 +7,12 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **Axiom gate (2026-11-30b):** "2026-11-30b — axiom ledger: byte-identical at `46ed325`, one
+> coverage warning left" (end of file).  Two clean-worktree runs: `f3ca1c2` passes with
+> 35,481 declarations and reproduces every declaration of `46ed325`'s ledger, whose 35,540
+> entries are that commit's own (the regeneration is byte-identical); one module,
+> `ChapterYangMillsPacketBracket`, remains outside the cone.
+>
 > **QYM entry (2026-11-30a):** "2026-11-30a — QYM: `C` drops to `99012`, and the core comparison
 > is a Fock-space gap" (end of file).  The momentum square's `2√2` rounding is tightened from `8`
 > to `3`, so the band chain is `(24·3 + 24·8248)/2 = 99012` and the gate constant is
@@ -32098,3 +32104,36 @@ imported by `BookProof.lean`). It does not build — `fun_prop` cannot prove con
 `Matrix.vecCons` rows at lines 357 and 368 — so it cannot enter the cone, `sorry`-free or
 otherwise. The warning names it until its build is fixed; it is the writer's in-flight module, not
 a parked proof, so it is not in `scripts/parked-route-modules.txt`.
+
+## 2026-11-30b — axiom ledger: byte-identical at `46ed325`, one coverage warning left
+
+Two clean-tree runs, both in a detached worktree with its own `.lake` (the 29aj worktree at
+`$HOME/audit-stone` is gone; this one sits at `$HOME/audit-corecmp` and is warm for re-runs:
+`git -C $HOME/audit-corecmp checkout -q <commit> && bash scripts/axiom-audit`).
+
+**1. At `f3ca1c2`** (this writer's module, before the Phi4 gating): `[pass] 35,481 declarations,
+all closures inside the allowed three axioms; cone 1150/1153 (99.7%), 17 parked excluded`.  The
+only new declarations relative to the `078a012` baseline were the six in
+`BookProof.YangMillsCoreComparison` (five named declarations plus one `_simp_1_1`).  So none of the
+commits between `078a012` and `f3ca1c2` had added a declaration — they were repairs and prose.
+
+**2. At `46ed325`** (the other writer's Phi4 cone gating plus its own ledger regeneration):
+`[pass] 35,540 declarations, all closures inside the allowed three axioms; cone 1152/1153
+(99.9%), 17 parked excluded`, and `[pass] no declaration gained an axiom outside the allowed
+three`.  Re-running the gate in the worktree **rewrites the ledger to byte-identical content**, so
+the committed baseline is that commit's own — zero new, zero removed.  This is also the check that
+the two runs agree: the `f3ca1c2` ledger is a strict subset of the `46ed325` one, the difference
+being exactly the 59 declarations of the two newly gated Phi4 chapters
+(`ChapterScalarExchangeChain`, `ChapterScalarExchangeNegativity`) that §2026-11-29aj had to leave
+unmeasured.
+
+**3. What is still outside the cone.**  `BookProof.Qym.ChapterYangMillsPacketBracket` — committed,
+imported, and not a parked proof — is now the single unmeasured module (1 of 1153).  It is the
+QYM writer's current work, so it is flagged here rather than gated from this entry; the fix is the
+one line in `scripts/axiom-audit`'s `CONE` plus its import in `axiom_ledger.lean`, then a
+regeneration, in the change that finishes that module.
+
+Note for whoever regenerates next: a ledger produced from a **dirty** tree silently absorbs the
+uncommitted declarations (an in-progress regeneration in this session contained a
+`YangMillsSingleSlotRow` table that exists only in the working copy).  Run it in a worktree at a
+commit, not in a shared working tree.
