@@ -7,6 +7,12 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **Axiom gate (2026-11-30d):** "2026-11-30d — the `eb87002` ledger reproduced independently,
+> byte for byte" (end of file).  Two independent clean-worktree measurements of one commit:
+> 35,621 declarations, all closures inside the allowed three, cone `1153/1153` (100%), 17
+> parked proofs excluded, and the regenerated `evidence/axiom-ledger.tsv` plus its
+> `evidence/axiom-ledger.cone` fingerprint are byte-identical to the committed ones.
+>
 > **Axiom gate (2026-11-30b):** "2026-11-30b — axiom ledger: byte-identical at `46ed325`, one
 > coverage warning left" (end of file).  Two clean-worktree runs: `f3ca1c2` passes with
 > 35,481 declarations and reproduces every declaration of `46ed325`'s ledger, whose 35,540
@@ -32168,3 +32174,29 @@ The book needs no edit: both exchange chapters are already imported by `BookProo
 4439 and 4443), `ChapterScalarExchangeChain` is a `lakefile.toml` component root and
 `ChapterScalarExchangeNegativity` is imported by it (so listing it as a root would be wrong), and
 the manual's Phi4 prose chapter is `Book/Lambda4Scalar.lean`, which includes its sections.
+
+## 2026-11-30d — the `eb87002` ledger reproduced independently, byte for byte
+
+This writer ran the same gate at `eb87002` in its own detached worktree (`$HOME/audit-corecmp`,
+warm) while the QYM writer's `a498da1` was committing that run's table, so there are two
+independent measurements of one commit rather than one measurement reported twice:
+
+    [pass] 35,621 declarations, all closures inside the allowed three axioms;
+           cone covers 1153/1153 expected gated-namespace modules (100.0%),
+           17 parked route proofs excluded
+    [pass] no declaration gained an axiom outside the allowed three
+
+The outputs agree **byte for byte** — `evidence/axiom-ledger.tsv` (35,621 rows) and the fingerprint
+`evidence/axiom-ledger.cone` (`a359de6d…`) — so the committed baseline at `a498da1` is that
+commit's own table, and not merely a table that looks plausible.  The coverage warning of §30b is closed: `ChapterYangMillsPacketBracket` is inside the cone, `1 of 1153` outside has become
+`0 of 1153`, and the only exclusions left are the 17 reviewed parked route proofs.
+
+The fingerprint read also carried a defect worth naming, repaired in `e7a4b53`: on a worktree where
+`evidence/axiom-ledger.cone` has never been written, `tr -d '[:space:]' < "$CONE_FINGERPRINT"`
+printed a bash `No such file or directory` line on stderr, because bash reports a failed input
+redirect before it applies that command's `2>/dev/null`.  The test is now guarded by
+`[[ ! -f "$CONE_FINGERPRINT" || … ]]`; the rerun is silent on stderr and prints the same pass line.
+
+Reading note: §30b and §30d are runs of one gate at successive commits (`46ed325`, then `eb87002`
+after the Phi4 Fourier-integral and packet-bracket landings).  The later numbers supersede the
+earlier, and the audit row of `CURRENT_WORK_ORDER.md` carries the later ones.
