@@ -136,4 +136,32 @@ theorem not_tendsto_finiteRank_to_identity (hInf : ¬ FiniteDimensional 𝕜 E)
     ¬ Tendsto H l (𝓝 (1 : E →L[𝕜] E)) := by
   exact not_tendsto_finiteRank_to_isometry hInf 1 (by simp) H hH
 
+omit [LocallyCompactSpace 𝕜] in
+/-- A scalar multiple of a finite-rank operator has finite-dimensional range. -/
+theorem finiteRank_smul (c : 𝕜) (F : E →L[𝕜] E)
+    (hF : FiniteDimensional 𝕜 F.range) : FiniteDimensional 𝕜 (c • F).range := by
+  have hsub : (c • F).range ≤ F.range := by
+    rintro y ⟨x, rfl⟩
+    change c • F x ∈ F.range
+    exact F.range.smul_mem c ⟨x, rfl⟩
+  letI := hF
+  exact FiniteDimensional.of_injective
+    (Submodule.inclusion hsub : (c • F).range →ₗ[𝕜] F.range)
+    (Submodule.inclusion_injective hsub)
+
+omit [LocallyCompactSpace 𝕜] in
+/-- The sum of two finite-rank operators has finite-dimensional range. -/
+theorem finiteRank_add (F G : E →L[𝕜] E)
+    (hF : FiniteDimensional 𝕜 F.range) (hG : FiniteDimensional 𝕜 G.range) :
+    FiniteDimensional 𝕜 (F + G).range := by
+  have hsub : (F + G).range ≤ (F.range ⊔ G.range : Submodule 𝕜 E) := by
+    rintro y ⟨x, rfl⟩
+    exact Submodule.add_mem _ (Submodule.mem_sup_left ⟨x, rfl⟩)
+      (Submodule.mem_sup_right ⟨x, rfl⟩)
+  letI := hF
+  letI := hG
+  exact FiniteDimensional.of_injective
+    (Submodule.inclusion hsub : (F + G).range →ₗ[𝕜] (F.range ⊔ G.range : Submodule 𝕜 E))
+    (Submodule.inclusion_injective hsub)
+
 end BookProof.FiniteRankObstructions
