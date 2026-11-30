@@ -50,4 +50,13 @@ theorem heatSemigroup_continuous_time (A : E →L[ℂ] E) :
   dsimp [heatSemigroup]
   fun_prop
 
+/-- The bounded heat semigroup of a sum of commuting generators is the product of the heat
+    semigroups, by `NormedSpace.exp_add_of_commute`. -/
+theorem heatSemigroup_add_of_commute (A B : E →L[ℂ] E) (h : Commute A B) (τ : ℝ) :
+    heatSemigroup τ (A + B) = heatSemigroup τ A * heatSemigroup τ B := by
+  dsimp [heatSemigroup]
+  have hcomm : Commute ((-τ : ℂ) • A) ((-τ : ℂ) • B) := (h.smul_left _).smul_right _
+  rw [smul_add]
+  rw [NormedSpace.exp_add_of_commute hcomm]
+
 end BookProof.HeatSemigroupBoundedTransfer
