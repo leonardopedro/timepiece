@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30h: both reflections commute
+
+`rotPoly_one` makes substitution by the identity matrix the identity; `coreRot_involutive`
+generalizes §2026-11-30g's field involution, giving `spatialParity_involutive`. Both reflections
+are diagonal, so `fieldParity_spatialParity_comm` shows they commute on the Gaussian core. This
+is the `ℤ₂ × ℤ₂` algebra for Q1 item 4, not yet commutation with the interacting Hamiltonian.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30g: reflection involution toward Q1 parity
 
 `coreRot_mul` composes core orthogonal substitutions by matrix product, and

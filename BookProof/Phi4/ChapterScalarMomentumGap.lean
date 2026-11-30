@@ -243,37 +243,50 @@ theorem spatialParity_inner (x y : polyGaussCore (d := 4)) :
     inner ℂ (spatialParity x) (spatialParity y) = inner ℂ x y :=
   coreRot_inner spatialReflMatrix_orth x y
 
+/-- Any core rotation by an involutive matrix is itself involutive. -/
+theorem coreRot_involutive {d : ℕ} {O : Matrix (Fin d) (Fin d) ℝ}
+    (hO : O * O = 1) (x : polyGaussCore (d := d)) :
+    coreRot O (coreRot O x) = x := by
+  rw [coreRot_mul, hO]
+  let p := (coreRepPoly d).equiv.symm x
+  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ := by
+    rw [← equiv_pgLp_d p, LinearEquiv.apply_symm_apply]
+  rw [hx, coreRot_pgLp]
+  rw [show rotPoly (1 : Matrix (Fin d) (Fin d) ℝ) p = p from
+    congrArg (fun f : MvPolynomial (Fin d) ℂ →ₐ[ℂ] MvPolynomial (Fin d) ℂ => f p)
+      (rotPoly_one d)]
+
 /-- Field reflection is an involution on the Gaussian core. -/
 theorem fieldParity_involutive (x : polyGaussCore (d := 4)) :
-    fieldParity (fieldParity x) = x := by
-  change coreRot fieldReflMatrix (coreRot fieldReflMatrix x) = x
-  rw [coreRot_mul]
-  have h : fieldReflMatrix * fieldReflMatrix = 1 := by
+    fieldParity (fieldParity x) = x :=
+  coreRot_involutive (by
     rw [fieldReflMatrix, Matrix.diagonal_mul_diagonal]
     rw [show (fun i : Fin 4 =>
         (if i = 0 then (-1 : ℝ) else 1) * (if i = 0 then (-1 : ℝ) else 1)) = 1 by
       funext i; fin_cases i <;> norm_num]
-    exact Matrix.diagonal_one
-  rw [h]
-  let p := (coreRepPoly 4).equiv.symm x
-  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ := by
-    rw [← equiv_pgLp_d p, LinearEquiv.apply_symm_apply]
-  rw [hx, coreRot_pgLp]
-  have halt : rotPoly (1 : Matrix (Fin 4) (Fin 4) ℝ) =
-      AlgHom.id ℂ (MvPolynomial (Fin 4) ℂ) := by
-    apply MvPolynomial.algHom_ext
-    intro i
-    classical
-    simp only [rotPoly_X, Matrix.one_apply]
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hji
-      simp [hji]
-    · intro hi
-      simp at hi
-  have hrot : rotPoly (1 : Matrix (Fin 4) (Fin 4) ℝ) p = p :=
-    congrArg (fun f : MvPolynomial (Fin 4) ℂ →ₐ[ℂ] MvPolynomial (Fin 4) ℂ => f p) halt
-  rw [hrot]
+    exact Matrix.diagonal_one) x
+
+/-- Spatial parity is an involution on the Gaussian core. -/
+theorem spatialParity_involutive (x : polyGaussCore (d := 4)) :
+    spatialParity (spatialParity x) = x :=
+  coreRot_involutive (by
+    rw [spatialReflMatrix, Matrix.diagonal_mul_diagonal]
+    rw [show (fun i : Fin 4 =>
+        (if i = 0 then (1 : ℝ) else -1) * (if i = 0 then 1 else -1)) = 1 by
+      funext i; fin_cases i <;> norm_num]
+    exact Matrix.diagonal_one) x
+
+/-- Field reflection and spatial parity commute, since both are diagonal substitutions. -/
+theorem fieldParity_spatialParity_comm (x : polyGaussCore (d := 4)) :
+    fieldParity (spatialParity x) = spatialParity (fieldParity x) := by
+  change coreRot fieldReflMatrix (coreRot spatialReflMatrix x) =
+    coreRot spatialReflMatrix (coreRot fieldReflMatrix x)
+  rw [coreRot_mul, coreRot_mul]
+  have hmat : fieldReflMatrix * spatialReflMatrix = spatialReflMatrix * fieldReflMatrix := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [fieldReflMatrix, spatialReflMatrix, Matrix.mul_apply, Matrix.diagonal_apply]
+  rw [hmat]
 
 
 end

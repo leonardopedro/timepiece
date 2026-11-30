@@ -137,6 +137,20 @@ theorem rotPoly_mul (A B : Matrix (Fin d) (Fin d) ℝ) (p : MvPolynomial (Fin d)
     rw [← map_mul, ← Complex.ofReal_mul, mul_comm (B j i) (A k j)]
   exact congrArg (fun f => f p) h
 
+/-- Substitution by the identity matrix is the identity substitution. -/
+theorem rotPoly_one (d : ℕ) :
+    rotPoly (1 : Matrix (Fin d) (Fin d) ℝ) = AlgHom.id ℂ (MvPolynomial (Fin d) ℂ) := by
+  apply MvPolynomial.algHom_ext
+  intro i
+  classical
+  simp only [rotPoly_X, Matrix.one_apply]
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j _ hji
+    simp [hji]
+  · intro hi
+    simp at hi
+
 /-- The substitutions by `O` and by `Oᵀ` are mutually inverse. -/
 theorem rotPoly_rotPoly_transpose {O : Matrix (Fin d) (Fin d) ℝ} (hO : Oᵀ * O = 1)
     (p : MvPolynomial (Fin d) ℂ) : rotPoly O (rotPoly Oᵀ p) = p := by
