@@ -33467,3 +33467,45 @@ Checks: `lake build BookProof.MCMC.ProductPCNKernel` and
 `gaussianProdPCNOp_hermiteBasis` reports exactly `[propext, Classical.choice, Quot.sound]`;
 the module is `sorry`-free and `axiom`-free.  The ledger refresh still lags behind the staged
 `axiom_ledger.lean`/`scripts/axiom-audit` pair, so no `evidence/` row is added here.
+## 2026-11-30r — the axiom ledger refreshed for the product-kernel declarations
+
+The gate's committed baseline still described the cone before `ProductPCNKernel` existed, so
+the product-kernel declarations had no rows.  This entry adds them: 14 rows, from 35,880 to
+35,894.
+
+**What was added.**  Every ledger-visible declaration of
+`BookProof/MCMC/ProductPCNKernel.lean` (the theorems plus the equation lemmas and proof
+auxiliaries the driver emits): `prodKernel`'s `eq_1`, `prodKernel_apply`,
+`prodKernel_isMarkovKernel`,
+`kernelIntegral_prodKernel`, `kernelIntegral.eq_1`, `prodMk_smul_smul`,
+`markovOpLp_prodKernel_prodMk`, `markovOpLp_prodBasis_diagonal`,
+`markovOpLp_prodBasis_repr_diagonal`, `repr_of_diagonal`, `gaussianProdPCNOp` (with `eq_1`,
+`_proof_1`, `_proof_2`) and `gaussianProdPCNOp_hermiteBasis`.  All 14 carry exactly
+`Classical.choice, Quot.sound, propext`; the three headline theorems are
+`markovOpLp_prodBasis_diagonal`, `markovOpLp_prodBasis_repr_diagonal` and
+`gaussianProdPCNOp_hermiteBasis`.  The measurement was taken from a fresh
+`AXIOM_LEDGER_OUT=… lake env lean axiom_ledger.lean` run over the imported cone; the rows for
+declarations that existed at `HEAD` were left byte-identical (0 changed, 0 removed), so the
+addition carries no other writer's measurement.
+
+**No cone change.**  `evidence/axiom-ledger.cone` stays `47b9001…`: the fingerprint is
+`sha256` of the sorted `CONE` array plus the sorted `^import` lines of `axiom_ledger.lean`, and
+neither changed.  The two new modules enter the cone transitively, through
+`GaussianProductGap`'s imports.
+
+**A gap in the gate this exposes.**  Because the fingerprint covers `CONE` and
+`axiom_ledger.lean`'s own imports but not the transitive imports of a `CONE` module, adding an
+import to a module inside `CONE` widens the measured set *without* changing the recorded
+fingerprint.  That is exactly how `GaussianProductBasis` and `ProductPCNKernel` entered the
+cone in `290c1a5`/`f1c55a2` while the ledger stayed at the pre-module baseline: the cone record
+said nothing had changed.  The fingerprint was consistent at `HEAD` (recomputed here and equal
+to the committed `.cone`), so this is a blind spot of the check, not a stale record.  Recording
+it here rather than widening the check, which is the gate owner's call.
+
+Checks: the recomputed fingerprint from `HEAD`'s `CONE` and `axiom_ledger.lean` equals the
+committed `.cone` (`47b9001…`); the refreshed ledger has 35,894 rows with no duplicate names and
+no row outside the allowed three axioms; `lake build BookProof.MCMC.ProductPCNKernel` passes;
+`#print axioms` on the 14 declarations reports the allowed three.  The full gate run is still
+blocked by the other writer's uncommitted cone widening (their `CONE` adds two Phi4 modules and
+drops three Qym ones), so `evidence/axiom-ledger.tsv` in the work tree remains theirs; this
+entry commits only the baseline rows this corpus can justify.

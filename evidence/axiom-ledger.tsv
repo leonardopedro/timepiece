@@ -35878,3 +35878,17 @@ BookProof.NsComparisonEsa.lagConstrData._proof_7	Classical.choice,Quot.sound,pro
 BookProof.YangMillsSingleSlotRow.ymHermCol_entry_single_slot	Classical.choice,Quot.sound,propext
 BookProof.ChapterFreeFieldSphere.sphereGaussian_map_linearIsometryEquiv	Classical.choice,Quot.sound,propext
 BookProof.ChapterUniformPrior.uniform_prior_isMAP_iff_isMLE	Classical.choice,Quot.sound,propext
+BookProof.MCMC.gaussianProdPCNOp.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.gaussianProdPCNOp_hermiteBasis	Classical.choice,Quot.sound,propext
+BookProof.MCMC.gaussianProdPCNOp._proof_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.gaussianProdPCNOp._proof_2	Classical.choice,Quot.sound,propext
+BookProof.MCMC.kernelIntegral.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.kernelIntegral_prodKernel	Classical.choice,Quot.sound,propext
+BookProof.MCMC.markovOpLp_prodBasis_diagonal	Classical.choice,Quot.sound,propext
+BookProof.MCMC.markovOpLp_prodBasis_repr_diagonal	Classical.choice,Quot.sound,propext
+BookProof.MCMC.markovOpLp_prodKernel_prodMk	Classical.choice,Quot.sound,propext
+BookProof.MCMC.prodKernel_apply	Classical.choice,Quot.sound,propext
+BookProof.MCMC.prodKernel.eq_1	Classical.choice,Quot.sound,propext
+BookProof.MCMC.prodKernel_isMarkovKernel	Classical.choice,Quot.sound,propext
+BookProof.MCMC.prodMk_smul_smul	Classical.choice,Quot.sound,propext
+BookProof.MCMC.repr_of_diagonal	Classical.choice,Quot.sound,propext
