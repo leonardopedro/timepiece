@@ -175,6 +175,18 @@ def weylProd (S T : Module.End ℂ (MvPolynomial (Fin d) ℂ)) :
     Module.End ℂ (MvPolynomial (Fin d) ℂ) :=
   ((1 / 2 : ℝ) : ℂ) • (S.comp T + T.comp S)
 
+/-- Weyl ordering is additive in the left factor. -/
+theorem weylProd_add_left (S₁ S₂ T : Module.End ℂ (MvPolynomial (Fin d) ℂ)) :
+    weylProd (S₁ + S₂) T = weylProd S₁ T + weylProd S₂ T := by
+  simp [weylProd, LinearMap.add_comp, LinearMap.comp_add]
+  abel
+
+/-- Weyl ordering is additive in the right factor. -/
+theorem weylProd_add_right (S T₁ T₂ : Module.End ℂ (MvPolynomial (Fin d) ℂ)) :
+    weylProd S (T₁ + T₂) = weylProd S T₁ + weylProd S T₂ := by
+  simp [weylProd, LinearMap.add_comp, LinearMap.comp_add]
+  abel
+
 /-- **The Weyl-ordered product of two symmetric operators is symmetric** (F.5). -/
 theorem weylProd_polySym {S T : Module.End ℂ (MvPolynomial (Fin d) ℂ)}
     (hS : PolySym S) (hT : PolySym T) : PolySym (weylProd S T) :=
@@ -187,6 +199,11 @@ def mulOp (f : MvPolynomial (Fin d) ℂ) : Module.End ℂ (MvPolynomial (Fin d) 
   LinearMap.mulLeft ℂ f
 
 @[simp] theorem mulOp_apply (f p : MvPolynomial (Fin d) ℂ) : mulOp f p = f * p := rfl
+
+/-- Multiplication operators are additive in the multiplier. -/
+theorem mulOp_add (f g : MvPolynomial (Fin d) ℂ) : mulOp (f + g) = mulOp f + mulOp g := by
+  ext p
+  simp [mulOp, add_mul]
 
 /-- **Multiplication by a real polynomial is Gauss symmetric.** -/
 theorem mulOp_polySym {f : MvPolynomial (Fin d) ℂ} (hf : RealCoeff f) : PolySym (mulOp f) := by

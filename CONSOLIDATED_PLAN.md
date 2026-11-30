@@ -30227,11 +30227,19 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30e: Weyl additivity closes the charge boundary
+
+`weylProd_add_left`/`weylProd_add_right` and `mulOp_add` make Weyl ordering and multiplication
+additive, so `charge_add` upgrades yesterday's `tangent_add`/`charge_zero` to additivity of the
+Weyl-ordered charge itself.  This supersedes the "not claimed" caveat of §2026-11-30d; that
+caveat lasted one day.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30d: packet-charge coefficient algebra
 
 `tangent_add` shows the classical Gauss tangent is additive in its translation and rotation
 coefficients, and `charge_zero` that zero coefficients give the zero charge. Additivity of the
-Weyl-ordered charge itself is **not** claimed.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+Weyl-ordered charge itself was **not** claimed here — see §2026-11-30e, which closes it.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
 
 ## State of the project — 2026-11-30c: three-packet error minimizer
 

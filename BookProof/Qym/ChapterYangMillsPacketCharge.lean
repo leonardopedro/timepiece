@@ -56,6 +56,13 @@ theorem charge_zero : charge (0 : Fin d → ℝ) (0 : Fin d → Fin d → ℝ) =
   ext p k
   simp [charge, tangent, BookProof.YangMillsHermite.weylProd]
 
+/-- The Weyl-ordered charge is additive in its translation and rotation coefficients, by
+    additivity of the tangent, of `mulOp`, and of Weyl ordering in its left factor. -/
+theorem charge_add (t₁ t₂ : Fin d → ℝ) (m₁ m₂ : Fin d → Fin d → ℝ) :
+    charge (t₁ + t₂) (m₁ + m₂) = charge t₁ m₁ + charge t₂ m₂ := by
+  simp [charge, tangent_add, BookProof.YangMillsHermite.mulOp_add,
+    BookProof.YangMillsHermite.weylProd_add_left, Finset.sum_add_distrib]
+
 /-- All projected charges preserve the common polynomial-Gaussian core and act
 symmetrically in its ambient Hilbert space. -/
 theorem charge_dense_symmetric (t : Fin d → ℝ) (m : Fin d → Fin d → ℝ) :

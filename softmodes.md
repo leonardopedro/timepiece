@@ -64,8 +64,8 @@ when the projection defect vanishes: exactly when the refinement retains both ta
 kinetic form. To use a sequence of packets there, bound the omitted action in the norm of that
 form on its proposed core and identify the reconstructed charge with the Schwartz packet
 coefficients. At the algebraic level `tangent_add` shows the classical tangent is additive in
-its coefficients and `charge_zero` that the zero coefficients give the zero charge; Weyl ordering
-of a sum is a separate (not yet proved) step. A spatial $L^2$ estimate on a fixed input supplies
+its coefficients, `mulOp`/`weylProd` are additive, and `charge_add`/`charge_zero` make the
+Weyl-ordered charge additive with zero case. A spatial $L^2$ estimate on a fixed input supplies
 only the field-level part. The finite moment and diagonal SIRK replays below are independent checks.
 [Packet charge](BookProof/Qym/ChapterYangMillsPacketCharge.lean) ·
 [Finite packet checks](#finite-packet-checks-before-the-spectral-certificate)
