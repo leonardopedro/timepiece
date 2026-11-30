@@ -245,6 +245,36 @@ theorem spatialParityL2_clExt_vacuumCore (p : Parameters) :
   rw [hfix] at h
   exact h.symm
 
+set_option maxHeartbeats 800000 in
+/-- Field reflection is an involution on the whole `L²` space, not only the core. -/
+theorem fieldParityL2_involutive (ψ : L2d 4) :
+    fieldParityL2 (fieldParityL2 ψ) = ψ := by
+  have heq : (fun v : L2d 4 => fieldParityL2 (fieldParityL2 v)) = fun v => v := by
+    apply Continuous.ext_on polyGaussCore_dense
+    · fun_prop
+    · fun_prop
+    · intro v hv
+      let w : polyGaussCore (d := 4) := ⟨v, hv⟩
+      change fieldParityL2 (fieldParityL2 (w : L2d 4)) = (w : L2d 4)
+      rw [fieldParityL2_extends, fieldParityL2_extends]
+      rw [fieldParity_involutive]
+  exact congrFun heq ψ
+
+set_option maxHeartbeats 800000 in
+/-- Spatial parity is an involution on the whole `L²` space. -/
+theorem spatialParityL2_involutive (ψ : L2d 4) :
+    spatialParityL2 (spatialParityL2 ψ) = ψ := by
+  have heq : (fun v : L2d 4 => spatialParityL2 (spatialParityL2 v)) = fun v => v := by
+    apply Continuous.ext_on polyGaussCore_dense
+    · fun_prop
+    · fun_prop
+    · intro v hv
+      let w : polyGaussCore (d := 4) := ⟨v, hv⟩
+      change spatialParityL2 (spatialParityL2 (w : L2d 4)) = (w : L2d 4)
+      rw [spatialParityL2_extends, spatialParityL2_extends]
+      rw [spatialParity_involutive]
+  exact congrFun heq ψ
+
 end
 
 end BookProof.Phi4
