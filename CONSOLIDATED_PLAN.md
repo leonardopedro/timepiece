@@ -32147,8 +32147,9 @@ then `fin_cases i` with one `change` per coordinate — leaves scalar goals (`fu
 projection, a constant) that `fun_prop` closes. The module is `sorry`-free and now sits in `CONE`
 and in `axiom_ledger.lean`'s imports; the Qym list is 59 top-level modules.
 
-Ledger regenerated at the merged `3af79e5` in a detached worktree, after the writer's `3cebf00`
-added 285 lines to `ChapterScalarFourierIntegral`. Result:
+Ledger regenerated at `eb87002` in a detached worktree (the writer's automation linearized the
+local merge into that commit), after their `3cebf00` added 285 lines to
+`ChapterScalarFourierIntegral`. Result:
 
 `[pass] 35,621 declarations, all closures inside the allowed three axioms; cone covers 1153/1153
 expected gated-namespace modules (100.0%), 17 parked route proofs excluded`
