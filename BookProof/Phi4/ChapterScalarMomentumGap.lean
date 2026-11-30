@@ -358,6 +358,29 @@ theorem momContForm_sq_spatialParity (p : Parameters) (j : Fin 4)
   rw [map_mul, map_mul, momContForm_spatialParity]
   split_ifs <;> simp
 
+/-- Under the product of both reflections every Hamiltonian form is even. -/
+theorem momContForm_bothParity (p : Parameters) (j : Fin 4) :
+    rotPoly (fieldReflMatrix * spatialReflMatrix) ((momContModel p).form j) =
+      (momContModel p).form j := by
+  rw [← rotPoly_mul]
+  rw [momContForm_spatialParity]
+  split_ifs with h
+  · rw [momContForm_fieldParity]
+    simp [h]
+  · rw [map_neg, momContForm_fieldParity]
+    simp [h]
+
+/-- The full sum of squared form terms is invariant under the product of both reflections. -/
+theorem momContFormSumSq_bothParity (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly (fieldReflMatrix * spatialReflMatrix)
+        (∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * q)) =
+      ∑ j : Fin 4, (momContModel p).form j *
+        ((momContModel p).form j * rotPoly (fieldReflMatrix * spatialReflMatrix) q) := by
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [map_mul, map_mul, momContForm_bothParity]
+
 
 end
 end BookProof.Phi4

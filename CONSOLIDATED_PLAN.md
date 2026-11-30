@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30k: full polynomial parity invariance
+
+`momContForm_bothParity` shows every Hamiltonian form is even under the product of field reflection
+and spatial parity (field flips the scalar, spatial flips the three momenta, so each cross term
+picks up two signs), and `momContFormSumSq_bothParity` lifts this to the whole sum of squared form
+terms. Still polynomial-level: operator/Hamiltonian commutation is open.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30j: form terms commute with spatial parity
 
 The spatial mirror of §2026-11-30i: `spatialRefl_X_zero`/`_ne_zero` give the coordinate action,
