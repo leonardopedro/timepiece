@@ -487,11 +487,13 @@ import BookProof.MCMC.PosteriorDistillation
 import BookProof.MCMC.PolicyDistillationReturn
 import BookProof.MCMC.PredictiveErrorFromGap
 import BookProof.MCMC.ApproximateKernelError
--- The `BookProof.Phi4` scalar-field chapters (all 17 tracked top-level
+-- The `BookProof.Phi4` scalar-field chapters (all 19 tracked top-level
 -- modules).  Gated as a sector: the packet-family certificate is the last of
 -- them and it imports the packet form, so leaving the rest out would have
 -- measured the top of the Phi4 chain while the chain itself stayed unmeasured.
 import BookProof.Phi4.ChapterScalarEnergy
+import BookProof.Phi4.ChapterScalarExchangeChain
+import BookProof.Phi4.ChapterScalarExchangeNegativity
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarMehler

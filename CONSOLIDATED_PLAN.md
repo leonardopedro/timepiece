@@ -32068,3 +32068,33 @@ Checks: `lake build BookProof.Qym.ChapterYangMillsCoreComparison` is clean (no w
 module); the four declarations depend only on `propext, Classical.choice, Quot.sound`; the
 tightened gate module rebuilds (`lake build BookProof.Qym.ChapterYangMillsAbelianGate`, 8169
 jobs).
+
+
+## 2026-11-30b — axiom ledger: Phi4 exchange chapters in the cone, regenerated at `f3ca1c2`
+
+The 2026-11-29aj entry left one coverage warning. `BookProof.Phi4.ChapterScalarExchangeChain`
+and `BookProof.Phi4.ChapterScalarExchangeNegativity` were tracked, `sorry`-free, and imported by
+`BookProof.lean`, but outside `axiom-audit`'s cone, so they read as unmeasured. Both are now in
+`CONE` and in `axiom_ledger.lean`'s import list; the Phi4 sector is gated whole again, 19 top-level
+modules.
+
+The baseline was regenerated at `f3ca1c2` in a detached worktree with its own disk-backed `.lake`
+(`$HOME/audit-phi4`). Two earlier attempts were discarded on purpose. The first ran in the shared
+tree while `ChapterYangMillsSingleSlotRow.lean` and `Probe.lean` were modified, and picked up 14
+uncommitted `BookProof.YangMillsSingleSlotRow.*` declarations. The second ran at `e2d0c1b`; the
+writer then landed `f3ca1c2`, which gates the core-comparison module, so that baseline was already
+behind HEAD. The ledger describes the commit it ships with, so it was rebuilt at the new HEAD.
+Result:
+
+`[pass] 35,540 declarations, all closures inside the allowed three axioms; cone covers 1152/1153
+expected gated-namespace modules (99.9%), 17 parked route proofs excluded`
+
+That is `f3ca1c2`'s ledger plus 59 `BookProof.Phi4.*` rows and the 6 declarations of the new
+`BookProof.YangMillsCoreComparison` module, with no removals. Committing the file in the worktree
+and re-running the gate there reports zero new and zero dropped declarations.
+
+One module remains outside: `BookProof.Qym.ChapterYangMillsPacketBracket` (added by `e2d0c1b`,
+imported by `BookProof.lean`). It does not build — `fun_prop` cannot prove continuity of the
+`Matrix.vecCons` rows at lines 357 and 368 — so it cannot enter the cone, `sorry`-free or
+otherwise. The warning names it until its build is fixed; it is the writer's in-flight module, not
+a parked proof, so it is not in `scripts/parked-route-modules.txt`.

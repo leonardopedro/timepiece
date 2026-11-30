@@ -889,10 +889,12 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
       BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
       BookProof.MCMC.ApproximateKernelError
-      # The `BookProof.Phi4` scalar-field chapters (all 17 tracked top-level
+      # The `BookProof.Phi4` scalar-field chapters (all 19 tracked top-level
       # modules).  The sector is gated whole so the packet-family certificate is
       # not measured on top of an unmeasured chain.
       BookProof.Phi4.ChapterScalarEnergy
+      BookProof.Phi4.ChapterScalarExchangeChain
+      BookProof.Phi4.ChapterScalarExchangeNegativity
       BookProof.Phi4.ChapterScalarFourierIntegral
       BookProof.Phi4.ChapterScalarJet
       BookProof.Phi4.ChapterScalarMehler
