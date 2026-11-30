@@ -520,6 +520,7 @@ import BookProof.Qym.ChapterYangMillsAbelianNoGap
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsCertificateSeam
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
+import BookProof.Qym.ChapterYangMillsCoreComparison
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
 import BookProof.Qym.ChapterYangMillsFockGapChain

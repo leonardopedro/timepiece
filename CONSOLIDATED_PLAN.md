@@ -7,6 +7,18 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **QYM entry (2026-11-30a):** "2026-11-30a — QYM: `C` drops to `99012`, and the core comparison
+> is a Fock-space gap" (end of file).  The momentum square's `2√2` rounding is tightened from `8`
+> to `3`, so the band chain is `(24·3 + 24·8248)/2 = 99012` and the gate constant is
+> `B = 798128603136`.  The successor the 29ab entry called "an inclusion of cores, or a comparison
+> of graph norms" is re-diagnosed: the one-particle cores already coincide
+> (`finiteModeDomain (coreBasis e) = polyGaussCore`), and the two matrices are now proved equal
+> (`ymCoreCol_eq_ymFockCol`); what is missing is a **Fock-space** unitary between the
+> occupation-number Fock space `ℓ²(Conf)` and the symmetric Fock space of
+> `BookProof.FockStatistics.bosonicFock_esa`, because `dGammaOp` and the existing lift live on
+> symmetric and full tensor Fock respectively.  The asymmetric `lpFiniteModes Conf` statement is
+> not proved.
+>
 > **Newest entries (2026-11-29z/aa/ab, end of file):** "2026-11-29z — QYM: the abelian band
 > constant `C` is `99072`, not `144096`" (`band_num_ymPoly_zero`, `B = 798612258816`);
 > "2026-11-29aa — QYM: the `coreBasis` gate is unconditional on the symmetric branch"
@@ -32005,3 +32017,54 @@ ChapterScalarExchangeChain` and `BookProof.Phi4.ChapterScalarExchangeNegativity`
 `CONE`.  They are not parked proofs, so they read as unmeasured rather than excluded.  The fix is
 to add the two imports to the cone and regenerate; it is left for the change that owns those
 chapters, not folded into a baseline refresh.
+
+## 2026-11-30a — QYM: `C` drops to `99012`, and the core comparison is a Fock-space gap
+
+**1. The abelian band constant is `99012`.**  §2026-11-29z rounded the momentum square's
+`2√2 = 2.828…` up to `8`; the composition only needs `√2 ≤ 3/2`, so `band_num_momOp_sq` now
+carries `C = 3` instead of `8`.  The chain becomes `(24·3 + 24·8248)/2 = 99012`:
+`band_num_ymPoly_zero : Band … 2 7872 99012`, and
+`wCommBound_ymHermCol_zero_explicit : WCommBound … 798128603136`, since
+`7872 · 99012 · 1024 = 798128603136`.  The only slack left is the `5832√2 ≤ 8248` rounding;
+moving it would need a sharper `Band.compGen` bound, not a sharper numeral.  The `coreBasis`
+corollaries and the book numerals are updated with the theorem.
+
+**2. The core-comparison theorem was attempted and split into its two halves.**  The plan
+(§2026-11-29ab, part 4) described the successor as "an inclusion of cores, or a comparison of
+graph norms", between `polyGaussCore` and `lpFiniteModes Conf`.  That framing is wrong, and the
+new module `BookProof/Qym/ChapterYangMillsCoreComparison.lean` records why:
+
+* the **one-particle** cores coincide already — `finiteModeDomain (coreBasis e) = polyGaussCore`
+  is the existing `finiteModeDomain_coreBasis` — so there is nothing to compare at that level.
+  What was missing was only the identification of the two operators, and that is now a theorem:
+  `ymHamiltonian_eq_subtype_comp_op` (`½ Σ π² + ½ Σ B²` is the `coreRep` transport of `ymPoly`),
+  `ymOnePart_eq_op` (`ymOnePart e fabc = (coreRepBasis e).op (ymPoly fabc)`), and
+  **`ymCoreCol_eq_ymFockCol`** — the gate matrix of `ChapterYangMillsCoreBasisGates` and the
+  `F.11` Fock matrix are the same matrix for every enumeration and every `fabc`;
+* the **Fock** cores do not live in one space.  `ym_h_esa` is a statement in `L²(ℝ⁹⁹)`;
+  `dGammaOp` lives on `Fock = ℓ²(Conf)`, the bosonic occupation-number Fock space; and the
+  existing lift `EsaOneParticle.dGamma_essentiallySelfAdjointOn_of_esa` (which `ym_dGamma_esa`
+  uses) lives on `dsCore (fockSectorCore …)`, the ℓ²-direct sum of the **full** tensor powers
+  `L²(ℝ⁹⁹)^{⊗n}`.  Symmetric and full tensor Fock are different spaces, so no domain inclusion
+  and no graph-norm comparison can transport between them.
+
+**3. What is missing, named exactly.**  The remaining step is the standard unitary
+`ℓ²(ℕ →₀ ℕ) ≃ₗᵢ bosonicFock (L2dSpace 99)` together with the statement that it carries
+`dGammaOp (ymFockCol e fabc)` to `bosonicFockOp (L2dSpace 99) D (ymHamiltonian … fabc)`.  With
+that, `BookProof.FockStatistics.bosonicFock_esa` (one-particle ESA on a dense core, already
+proved for symmetric Fock) plus `essentiallySelfAdjointOn_of_pushOp` finish the argument for
+**arbitrary** `fabc` — asymmetric included — because the hypothesis is `ym_h_esa`, not the gate.
+That unitary is not constructed anywhere in the tree; it is the honest open step, and the module
+header says so rather than assuming it.  The weighted gate cannot substitute: for asymmetric
+`fabc` it is false (`not_wCommBound_ymHermCol`).
+
+**4. What the module does prove unconditionally.**  The matrix identity above, and its use:
+`ymFockCol_essentiallySelfAdjointOn_core_of_symm` restates the symmetric-branch theorem of
+§2026-11-29aa in the `ymFockCol` vocabulary of the Friedrichs and gap chains, so the two
+naming conventions now provably describe one operator on one core.  The asymmetric
+`lpFiniteModes Conf` statement is **not** proved, and is not claimed.
+
+Checks: `lake build BookProof.Qym.ChapterYangMillsCoreComparison` is clean (no warnings from the
+module); the four declarations depend only on `propext, Classical.choice, Quot.sound`; the
+tightened gate module rebuilds (`lake build BookProof.Qym.ChapterYangMillsAbelianGate`, 8169
+jobs).

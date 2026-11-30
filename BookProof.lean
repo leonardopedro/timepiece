@@ -3293,6 +3293,13 @@ import BookProof.Qym.ChapterYangMillsWeightedGates
 -- three gates and the essential self-adjointness conclusion transfer unchanged.
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
 
+-- **The one-particle core comparison behind the Yang–Mills Fock Hamiltonian.**  The Weyl
+-- operator is the `coreRep` transport of `ymPoly`, so `ymOnePart` is the `coreRepBasis`
+-- transport, hence the gate matrix `ymCoreCol` and the `F.11` Fock matrix `ymFockCol` are the
+-- same matrix; the module header records that the asymmetric finite-occupation statement needs
+-- a symmetric-Fock unitary, not a core inclusion.
+import BookProof.Qym.ChapterYangMillsCoreComparison
+
 -- `ChapterYangMillsGhostSector` (2026-09-07 wave): the Faddeev–Popov ghost sector of the 3D
 -- gauge-fixed Yang–Mills Hamiltonian, as the orthogonal direct sum over ghost configurations
 -- of copies of `L²(ℝ⁹⁹)`.  Symmetry, ghost-number conservation and the decoupling of the

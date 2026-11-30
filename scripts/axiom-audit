@@ -920,6 +920,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsBandBounds
       BookProof.Qym.ChapterYangMillsCertificateSeam
       BookProof.Qym.ChapterYangMillsCoreBasisGates
+      BookProof.Qym.ChapterYangMillsCoreComparison
       BookProof.Qym.ChapterYangMillsFieldStrengthSplit
       BookProof.Qym.ChapterYangMillsFockFriedrichs
       BookProof.Qym.ChapterYangMillsFockGapChain
