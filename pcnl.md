@@ -131,9 +131,19 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      $\prod_j |\rho|^{\alpha_j} = |\rho|^{\sum_j \alpha_j}$: `complement_mode_le_one`,
      `complement_mode_le_abs_rho` (any $\alpha \ne 0$ contracts by at most $|\rho|$) and
      `product_eigenvalue_bound_fin`, which states the gap for every $n$ with no $n$ in the bound.
-     T3's lazy bound is `lazy_absolute_gap_*`.  **B:** the product Hilbert basis is not rebuilt
-     here, so the operator norm is deduced from the mode bounds rather than from a constructed
-     orthonormal basis of $L^2(\pi_r \otimes \mu_n)$.
+     T3's lazy bound is `lazy_absolute_gap_*`.  The mode bound is lifted to an operator norm in
+     §1b: `tsum_norm_repr_sq` is Parseval in the coordinates of a Hilbert basis,
+     `norm_apply_le_of_repr_diagonal` bounds a map that is diagonal on a Hilbert basis by its
+     eigenvalues, and `productBasis_norm_le` gives the product instance — on a basis indexed by
+     the product modes $\iota \times (\mathrm{Fin}\,n \to \mathbb{N})$ and diagonal with the
+     product eigenvalues $a_i \prod_j |\rho|^{\alpha_j}$, $T$ contracts the orthogonal complement
+     of the constant mode by $1 - \min(\gamma, 1-|\rho|)$, for every $n$.  **B:** the basis
+     vectors are an input: Mathlib has neither an `Lp` product map nor a tensor-product Hilbert
+     basis for general index types, so the identification
+     $L^2(\pi_r \otimes \mu_n) \cong L^2(\pi_r) \otimes L^2(\mu_n)$ is not available.  The bound
+     uses only the eigenvalue structure, so it does not depend on that choice; the product
+     Hermite functions (orthonormality by Fubini, completeness from density) and the concrete
+     product kernel are the remaining pieces.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

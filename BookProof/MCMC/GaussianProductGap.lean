@@ -32,6 +32,24 @@ construction of the product Hilbert basis.  The concrete Gaussian product measur
 Hermite basis are not rebuilt here; the `z`-block spectrum `a` is an explicit input, exactly
 as the plan's `γ_r` is.
 
+## §1b. From the mode bound to an operator norm
+
+The mode bound is a statement about numbers.  `tsum_norm_repr_sq` (Parseval in the coordinates
+of a Hilbert basis, `b.repr` being a linear isometry to `lp 2`) and
+`norm_apply_le_of_repr_diagonal` (a map that is diagonal on a Hilbert basis with `|λ i| ≤ c` off
+an index set `S` contracts vectors vanishing on `S` by `c`) turn it into one about norms.
+`productBasis_norm_le` is the product instance: on a Hilbert basis indexed by the product modes
+`ι × (Fin n → ℕ)` and diagonal with the product eigenvalues `a i · ∏ j, |ρ| ^ (α j)`, `T`
+contracts the orthogonal complement of the constant mode by `1 − min (γ, 1 − |ρ|)`.
+
+**B:** the basis vectors themselves are an input, not constructed: Mathlib has no map
+`Lp 2 (μ.prod ν)` from the two factors and no tensor-product Hilbert basis for general index
+types, so the identification `L²(π_r ⊗ μ_n) ≅ L²(π_r) ⊗ L²(μ_n)` is not available and building
+the product Hermite functions (orthonormality by Fubini, completeness from density) is the
+remaining piece.  The bound itself does not depend on that choice: it uses only the eigenvalue
+structure `a i · ∏ j, |ρ| ^ (α j)` on the product index set, which is what
+`product_eigenvalue_bound_fin` supplies.  The concrete product kernel is likewise still open.
+
 ## §2. T3's bounded-oscillation comparison
 
 With `osc Φ ≤ B`, the Gibbs density ratios obey `q(y)/q(x) ≤ e^B` (`gibbs_ratio_le_exp`).  The
@@ -48,7 +66,7 @@ algebraic transfer and the density bound, not the two form/variance comparisons 
 
 namespace BookProof.MCMC.GaussianProductGap
 
-open Filter
+open Filter MeasureTheory
 
 /-! ## §1. The product gap -/
 
@@ -145,6 +163,88 @@ theorem product_eigenvalue_bound_fin {ρ s γ : ℝ} (hρs : ρ ^ 2 + s ^ 2 = 1)
     exact complement_mode_le_one (abs_rho_lt_one hρs hs).le j
   · intro j hj
     exact complement_mode_le_abs_rho (abs_rho_lt_one hρs hs).le hj
+
+/-! ## §1b. From a diagonalised product to an operator norm
+
+The mode bound above is a statement about numbers.  Turning it into an operator-norm statement
+needs one Hilbert-space step: on a Hilbert basis, a bounded linear map whose coordinates are
+diagonal is controlled by its eigenvalues.  The two lemmas here are general; the third is the
+product-target instance, whose index type `ι × (Fin n → ℕ)` is exactly the product mode set of
+`π_r ⊗ μ_n` (`ι` for the tilted `z`-block, `Fin n → ℕ` for the complement). -/
+
+/-- **Parseval in coordinates.**  For a Hilbert basis `b` of `E`, the coordinate family of `y`
+has squared norm summing to `‖y‖ ^ 2`.  (`b.repr` is a linear isometry to `lp 2`, and the `lp`
+norm is the `2`-power sum, so this is `lp.norm_eq_tsum_rpow` read backwards.) -/
+theorem tsum_norm_repr_sq {ι : Type*} {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
+    (b : HilbertBasis ι 𝕜 E) (y : E) :
+    ∑' i, ‖b.repr y i‖ ^ 2 = ‖y‖ ^ 2 := by
+  have hp : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  have h := lp.norm_eq_tsum_rpow (p := (2 : ENNReal)) hp (b.repr y)
+  rw [show (2 : ENNReal).toReal = 2 by norm_num] at h
+  rw [← b.repr.norm_map y, h, ← Real.sqrt_eq_rpow, Real.sq_sqrt (by positivity)]
+  exact tsum_congr fun i => (Real.rpow_two (‖b.repr y i‖)).symm
+
+/-- **A diagonal operator is bounded by its eigenvalues.**  If `T` multiplies the `i`-th
+coordinate by `lam i`, and `|lam i| ≤ c` off a set `S` of indices, then on vectors whose `S`
+coordinates vanish `T` contracts by `c`.  This is the step that converts `prod_eigen_le` into a
+statement about norms; nothing here depends on the dimension or on the cardinality of `S`. -/
+theorem norm_apply_le_of_repr_diagonal {ι : Type*} {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
+    (b : HilbertBasis ι 𝕜 E) (T : E →L[𝕜] E) (lam : ι → ℝ)
+    (hdiag : ∀ (x : E) (i : ι), b.repr (T x) i = (lam i : 𝕜) * b.repr x i)
+    {c : ℝ} (hc : 0 ≤ c) {S : ι → Prop} (hS : ∀ i, ¬ S i → |lam i| ≤ c)
+    {x : E} (hx : ∀ i, S i → b.repr x i = 0) : ‖T x‖ ≤ c * ‖x‖ := by
+  have h2 : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  have hterm : ∀ i, ‖b.repr (T x) i‖ ^ 2 ≤ c ^ 2 * ‖b.repr x i‖ ^ 2 := by
+    intro i
+    rw [hdiag x i, norm_mul, mul_pow, RCLike.norm_ofReal]
+    by_cases hi : S i
+    · simp [hx i hi]
+    · exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) (hS i hi) 2)
+        (by positivity)
+  have hsq : ‖T x‖ ^ 2 ≤ c ^ 2 * ‖x‖ ^ 2 := by
+    calc ‖T x‖ ^ 2 = ∑' i, ‖b.repr (T x) i‖ ^ 2 := (tsum_norm_repr_sq b (T x)).symm
+      _ ≤ ∑' i, c ^ 2 * ‖b.repr x i‖ ^ 2 :=
+          Summable.tsum_le_tsum hterm (by simpa using (lp.memℓp (b.repr (T x))).summable h2)
+            (by simpa using (((lp.memℓp (b.repr x)).summable h2).mul_left _))
+      _ = c ^ 2 * ‖x‖ ^ 2 := by rw [tsum_mul_left, tsum_norm_repr_sq b x]
+  rw [show c ^ 2 * ‖x‖ ^ 2 = (c * ‖x‖) ^ 2 by ring] at hsq
+  have := sq_le_sq.mp hsq
+  simpa [abs_of_nonneg hc, abs_of_nonneg (norm_nonneg x)] using this
+
+/-- **The product gap as an operator norm.**  Let `b` be a Hilbert basis of the product target's
+space indexed by the product modes `ι × (Fin n → ℕ)` — the tilted `z`-block's modes and the
+`n`-dimensional complement's modes — and suppose `T` is diagonal on it with the product
+eigenvalues `a i · ∏ j, |ρ| ^ (α j)`.  Then every vector orthogonal to the constant mode `(0, 0)`
+contracted by `T` by at most
+
+`1 − min (γ, 1 − |ρ|)`,
+
+independently of `n`.  The mode set grows with `n`, but `complement_mode_le_abs_rho` bounds every
+non-constant complement mode by `|ρ|`, so no additional coordinate can beat the two factors. -/
+theorem productBasis_norm_le {ι : Type*} [Zero ι] {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E] {n : ℕ}
+    (b : HilbertBasis (ι × (Fin n → ℕ)) 𝕜 E) (T : E →L[𝕜] E) (a : ι → ℝ)
+    {ρ s γ : ℝ} (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    (ha0 : a 0 = 1) (ha : ∀ i, i ≠ 0 → |a i| ≤ 1 - γ) (hγ1 : γ ≤ 1)
+    (hdiag : ∀ (x : E) (p : ι × (Fin n → ℕ)),
+      b.repr (T x) p = ((a p.1 * ∏ j, |ρ| ^ (p.2 j) : ℝ) : 𝕜) * b.repr x p)
+    {x : E} (hx : b.repr x (0, 0) = 0) :
+    ‖T x‖ ≤ (1 - min γ (1 - |ρ|)) * ‖x‖ := by
+  have hρ1 : |ρ| < 1 := abs_rho_lt_one hρs hs
+  have hc : 0 ≤ 1 - min γ (1 - |ρ|) := by
+    have h1 := min_le_right γ (1 - |ρ|)
+    have h2 := abs_nonneg ρ
+    linarith
+  refine norm_apply_le_of_repr_diagonal b T
+    (fun p : ι × (Fin n → ℕ) => a p.1 * ∏ j, |ρ| ^ (p.2 j)) hdiag hc
+    (S := fun p => p = (0, 0)) ?_ (x := x) ?_
+  · intro p hp
+    exact product_eigenvalue_bound_fin hρs hs ha0 ha hγ1 hp
+  · intro p hp
+    rw [hp]
+    exact hx
 
 /-! ## §2. The bounded-oscillation comparison -/
 

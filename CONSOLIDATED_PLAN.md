@@ -32780,3 +32780,44 @@ modules (each also built alone); `#print axioms` on `exists_perm_comp`, `sum_occ
 `mem_span_orbitSum`, `inner_orbitSum`, `prod_diagWeight`, `dGammaDiag_occVec`,
 `sectorIsometry_dGamma`, `sectorIsometry_numberOp` — only the allowed three; the audit gate
 itself, as above.
+
+## 2026-11-30n — the product gap as an operator norm: the diagonal-basis step
+
+The 30k entry left the product gap as a statement about modes.  §1b of `GaussianProductGap`
+closes the spectral half of that gap: a mode bound on a Hilbert basis is now an operator-norm
+bound.
+
+Three lemmas, the first two general:
+
+* `tsum_norm_repr_sq` — Parseval in coordinates, `∑' i, ‖b.repr y i‖ ^ 2 = ‖y‖ ^ 2`.  `b.repr` is
+  a `LinearIsometryEquiv` to `lp 2`, so this is `b.repr.norm_map` composed with
+  `lp.norm_eq_tsum_rpow` at `p = 2`, with `Real.sq_sqrt` removing the square root;
+* `norm_apply_le_of_repr_diagonal` — a map `T` that multiplies the `i`-th coordinate by `lam i`
+  contracts by `c` on vectors whose coordinates vanish off `|lam i| ≤ c`.  Stating it on `repr`
+  avoids any adjoint theory: no self-adjointness of `T` is needed, only the coordinate relation.
+  The proof compares the two coordinate families with `Summable.tsum_le_tsum`, the summability
+  side goals coming from `Memℓp.summable` for `b.repr x` (a member of `lp 2`) and squaring on the
+  real axis;
+* `productBasis_norm_le` — the product instance.  On a Hilbert basis indexed by the product modes
+  `ι × (Fin n → ℕ)` and diagonal with the product eigenvalues `a i · ∏ j, |ρ| ^ (α j)`, `T`
+  contracts the orthogonal complement of the constant mode `(0, 0)` by `1 − min (γ, 1 − |ρ|)`, for
+  every `n`.  `product_eigenvalue_bound_fin` supplies the per-mode bound; no `n` appears in the
+  conclusion.
+
+**B:** the basis vectors are an input, not constructed.  Mathlib has neither an `Lp` product map
+(`Lp 2 (μ.prod ν)` from the two factors) nor a tensor-product Hilbert basis for general index
+types — the repo's `BookProof/Toolbox/ChapterTensorPowerOnb.lean` builds one for **finite**
+`Fintype` index sets over `IPSpace.pow`, which the infinite Hermite index of `L²(π_r)` is not —
+so the identification `L²(π_r ⊗ μ_n) ≅ L²(π_r) ⊗ L²(μ_n)` is unavailable.  That is why the
+statement takes the basis as a hypothesis.  It is not a weakening of the arithmetic: the bound
+uses only the eigenvalue structure on the product index set, so any product basis with those
+eigenvalues gives the same norm bound.  What remains is the concrete product Hermite functions
+(orthonormality by Fubini, completeness from the density of the one-dimensional span) and the
+concrete product kernel.
+
+Checks: `lake build BookProof.MCMC.GaussianProductGap` passes; `#print axioms` on
+`tsum_norm_repr_sq`, `norm_apply_le_of_repr_diagonal` and `productBasis_norm_le` reports exactly
+`[propext, Classical.choice, Quot.sound]`; no line exceeds 100 characters.  The ledger refresh of
+`e9cecb4` predates these three declarations, so the next `scripts/axiom-audit` run will add three
+rows; the gate treats them as new declarations, not as a failure.
+
