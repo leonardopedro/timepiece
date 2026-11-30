@@ -30227,6 +30227,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30q: mass-estimate resolvent monotonicity
+
+`massHat_antitone_mu1` and `massHat_mono_mu0` show the certified mass estimate falls with the
+excited resolvent value and grows with the ground resolvent value.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30p: joint parity at the inner-Hamiltonian level
 
 `momOp_sq_bothParity` and `momCont_innerHam_bothParity_poly` combine the field and spatial

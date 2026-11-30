@@ -317,6 +317,22 @@ theorem massHat_nonneg {s mu0hat mu1hat : ℝ} (hs : 0 ≤ s) (hmu1 : 0 < mu1hat
       simp [massHat]
     · exact (massHat_pos hsp hmu1 h).le
 
+/-- The mass estimate is antitone in the excited resolvent value. -/
+theorem massHat_antitone_mu1 {s mu0 mu1₁ mu1₂ : ℝ} (hs : 0 ≤ s)
+    (h1 : 0 < mu1₁) (hle : mu1₁ ≤ mu1₂) :
+    massHat s mu0 mu1₂ ≤ massHat s mu0 mu1₁ := by
+  dsimp [massHat]
+  have hinv : 1 / mu1₂ ≤ 1 / mu1₁ := one_div_le_one_div_of_le h1 hle
+  exact mul_le_mul_of_nonneg_left (by linarith) hs
+
+/-- The mass estimate is monotone in the ground resolvent value. -/
+theorem massHat_mono_mu0 {s mu0₁ mu0₂ mu1 : ℝ} (hs : 0 ≤ s)
+    (h0 : 0 < mu0₁) (hle : mu0₁ ≤ mu0₂) :
+    massHat s mu0₁ mu1 ≤ massHat s mu0₂ mu1 := by
+  dsimp [massHat]
+  have h : 1 / mu0₂ ≤ 1 / mu0₁ := one_div_le_one_div_of_le h0 hle
+  exact mul_le_mul_of_nonneg_left (by linarith) hs
+
 /-- A single level error is nonnegative when the scale and error are nonnegative and the
     denominator margin is positive. -/
 theorem levelError_nonneg {s e muhat : ℝ} (hs : 0 ≤ s) (he : 0 ≤ e)
