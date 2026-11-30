@@ -30227,6 +30227,15 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30n: field parity at the inner-Hamiltonian level
+
+`momCont_innerHam_mem_core` records that the inner Hamiltonian maps the polynomial-Gaussian core
+into itself. `momCont_innerHam_fieldParity_poly` lifts field-reflection equivariance from the
+polynomial expressions to the operator applied after reflection, stated through `pgLp` (the
+reflection can only be applied to a core input, so the output is represented by its polynomial).
+A reflection on arbitrary output vectors is not defined here; full Q1 item 4 remains open.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30m: momentum parity closes at polynomial level
 
 Using §2026-11-30l, `momOp_fieldRefl` sends the scalar momentum to its negative and fixes the

@@ -405,6 +405,36 @@ theorem momOp_sq_fieldRefl (p : MvPolynomial (Fin 4) ℂ) :
   rw [momOp_fieldRefl, momOp_fieldRefl]
   simp
 
+/-- The inner Hamiltonian maps the polynomial-Gaussian core into itself: its value is the `pgLp`
+    image of another polynomial. -/
+theorem momCont_innerHam_mem_core (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    (momContModel p).innerHam ⟨pgLp q, pgLp_mem_core q⟩ ∈ polyGaussCore := by
+  rw [Model.innerHam_pgLp]
+  exact pgLp_mem_core _
+
+/-- Operator-level field-reflection equivariance, expressed through `pgLp`: applying the inner
+    Hamiltonian after field reflection is the `pgLp` image of reflecting the Hamiltonian's
+    polynomial. -/
+theorem momCont_innerHam_fieldParity_poly (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    (momContModel p).innerHam (fieldParity ⟨pgLp q, pgLp_mem_core q⟩) =
+      pgLp (rotPoly fieldReflMatrix
+        ((((1 / 2 : ℝ)) : ℂ) •
+          ((∑ _i : Fin 1, momOp 0 (momOp 0 q)) +
+            ∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * q)))) := by
+  unfold fieldParity
+  rw [coreRot_pgLp, Model.innerHam_pgLp]
+  congr 1
+  rw [map_smul, map_add, map_sum, map_sum]
+  congr 1
+  apply congrArg₂ (· + ·)
+  · apply Finset.sum_congr rfl
+    intro i hi
+    change momOp 0 (momOp 0 (rotPoly fieldReflMatrix q)) = _
+    exact (momOp_sq_fieldRefl q).symm
+  · apply Finset.sum_congr rfl
+    intro j hj
+    rw [momContForm_sq_fieldParity]
+
 
 end
 end BookProof.Phi4
