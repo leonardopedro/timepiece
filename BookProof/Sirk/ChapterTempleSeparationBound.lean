@@ -134,6 +134,11 @@ constant, is bounded below by `c₁ Δ_ref`. -/
 theorem gap_scaled_ge {c₁ Δ μ₀ μ₁ : ℝ} (hc : 0 ≤ c₁) (hΔ : Δ ≤ μ₁ - μ₀) :
     c₁ * Δ ≤ c₁ * (μ₁ - μ₀) := mul_le_mul_of_nonneg_left hΔ hc
 
+/-- A positive domination ratio preserves strict reference-gap separation. -/
+theorem gap_scaled_gt {c₁ Δ μ₀ μ₁ : ℝ} (hc : 0 < c₁) (hΔ : Δ < μ₁ - μ₀) :
+    c₁ * Δ < c₁ * (μ₁ - μ₀) := by
+  exact mul_lt_mul_of_pos_left hΔ hc
+
 /-- **Phase 5 of `softmodes.md`: the certified edge with the analytic constant.**
 
 Let `A` be bounded self-adjoint with its spectrum separated at the edge `l` by
