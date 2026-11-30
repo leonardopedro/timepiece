@@ -32370,3 +32370,25 @@ supply that: `indAccept L x y = min 1 (L y / L x)` degenerates to `0` when `L x 
 So the instance step is now exactly two things: the `Kernel` packaging of `indStep` and its
 stationarity (detailed balance through `L x · min (1) (L y / L x) = min (L x) (L y)`), followed by
 an a.e.-minorisation version of the contraction.  The minorisation itself is no longer a gap.
+
+## 2026-11-30h — S1: `indStep` is now a `Kernel`, so only stationarity is missing
+
+`PriorRefreshDoeblin` now packages the sampler itself, which was the other half of the instance
+step for `doeblin_l2_contraction`:
+
+* `indAccept_uncurry_measurable` — `(x, y) ↦ min 1 (L y / L x)` is jointly measurable
+  (`Measurable.div` with the two projections, then `Measurable.min` against the constant one);
+* `indKernel_univ_measurable` — the accepted mass `x ↦ K_ind(x, Ω)` is measurable, read off
+  `Kernel.measurable_coe` of the constant kernel with the acceptance density;
+* `indStepKernel` — accepted part `const μ0` weighted by the acceptance density, plus the
+  identity kernel weighted by the missing mass `1 − K_ind(x, Ω)`; this is the rejection atom;
+* `indStepKernel_apply` — every fiber is `indStep μ0 L x` (`Kernel.withDensity_apply` twice and
+  `dirac_withDensity`), so all earlier statements transfer;
+* `indStepKernel_isMarkov` — the packaged kernel is Markov (`indStep_univ`).
+
+The definition deliberately takes no measurability hypothesis: `Kernel.withDensity` returns the
+zero kernel when the density is not jointly measurable, and `indStepKernel_apply` is what
+certifies the intended fibers, under `Measurable L`.  What remains for the instance is
+`Kernel.Invariant (indStepKernel μ0 L) (priorTarget μ0 L)` — detailed balance through
+`L x · min 1 (L y / L x) = min (L x) (L y)` — and then an a.e.-minorisation version of the
+contraction, since the sampler reaches `c • π ≤ κ x` only a.e. (`indStep_minorant_ae`).

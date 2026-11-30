@@ -105,8 +105,9 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      `BookProof.MCMC.doeblin_l2_contraction` ([KernelContract.lean](BookProof/MCMC/KernelContract.lean)),
      for any Markov kernel that dominates $c\cdot\pi$.  The independence step reaches the
      hypothesis only a.e. — `priorTarget_ae_pos` and `indStep_minorant_ae` supply exactly that —
-     so the remaining instance step is the `Kernel` packaging plus stationarity of `indStep`
-     (detailed balance $L x\,\min(1, L y/L x) = \min(L x, L y)$), not the minorisation.
+     and the step is now a Markov `Kernel` (`indStepKernel`, with fibers `indStep`).  What remains
+     is its stationarity (detailed balance $L x\,\min(1, L y/L x) = \min(L x, L y)$) and an
+     a.e.-minorisation version of the contraction; the minorisation is not the gap.
    - Lift [GaussianPCNGap.lean](BookProof/MCMC/GaussianPCNGap.lean) to product targets
      $\pi_r \otimes \mu_n$ ($\Phi(z,w)=\Phi_r(z)$) with complement-dimension-independent absolute
      gap $\min(\gamma_r, 1-|\rho|)$, and complete T3's bounded-oscillation lazy MH-pCN bound

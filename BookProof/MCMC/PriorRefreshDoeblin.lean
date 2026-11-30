@@ -330,6 +330,58 @@ theorem indStep_tv_bound {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
   exact doeblin_tv_bound (priorTarget_univ hZ0 hZtop) (indStep_univ μ0 L x) hZM
     (indStep_minorant (μ0 := μ0) hM hLmeas hLnn hLbdd hZ0 hZtop hxpos hxM) hA
 
+/-! ## §2b. The independence step as a `Kernel` -/
+
+open ProbabilityTheory
+
+/-- Joint measurability of the acceptance density `(x, y) ↦ min 1 (L y / L x)`. -/
+theorem indAccept_uncurry_measurable {L : Ω → ℝ} (hL : Measurable L) :
+    Measurable (Function.uncurry fun x y => indAccept L x y) := by
+  have hdiv : Measurable fun p : Ω × Ω => L p.2 / L p.1 :=
+    (hL.comp measurable_snd).div (hL.comp measurable_fst)
+  simpa [Function.uncurry, indAccept] using measurable_const.min hdiv
+
+/-- The accepted mass `x ↦ K_ind(x, Ω)` is measurable in the start. -/
+theorem indKernel_univ_measurable {μ0 : Measure Ω} [IsProbabilityMeasure μ0] {L : Ω → ℝ}
+    (hL : Measurable L) :
+    Measurable fun x => indKernel μ0 L x Set.univ := by
+  have hdens : Measurable (Function.uncurry fun x y => ENNReal.ofReal (indAccept L x y)) :=
+    ENNReal.measurable_ofReal.comp (indAccept_uncurry_measurable hL)
+  have hmeas := Kernel.measurable_coe
+    (Kernel.withDensity (Kernel.const Ω μ0) fun x y => ENNReal.ofReal (indAccept L x y))
+    MeasurableSet.univ
+  simpa [indKernel, Kernel.withDensity_apply _ hdens, Kernel.const_apply,
+    withDensity_apply _ MeasurableSet.univ] using hmeas
+
+/-- **The independence step as a Markov kernel.**  The accepted part is the constant kernel at
+`μ0` weighted by the acceptance density, and the rejection atom is the identity kernel weighted
+by the missing mass `1 − K_ind(x, Ω)`. -/
+noncomputable def indStepKernel (μ0 : Measure Ω) [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] (L : Ω → ℝ) : Kernel Ω Ω :=
+  Kernel.withDensity (Kernel.const Ω μ0) (fun x y => ENNReal.ofReal (indAccept L x y))
+    + Kernel.withDensity (Kernel.deterministic id measurable_id)
+        fun x _ => 1 - indKernel μ0 L x Set.univ
+
+/-- Its fibers are the step's measures, so every statement about `indStep` transfers. -/
+theorem indStepKernel_apply {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) (x : Ω) :
+    indStepKernel μ0 L x = indStep μ0 L x := by
+  have hdens : Measurable (Function.uncurry fun x y => ENNReal.ofReal (indAccept L x y)) :=
+    ENNReal.measurable_ofReal.comp (indAccept_uncurry_measurable hL)
+  have hrej : Measurable (Function.uncurry fun x (_ : Ω) =>
+      1 - indKernel μ0 L x Set.univ) := by
+    simpa [Function.uncurry] using
+      measurable_const.sub ((indKernel_univ_measurable (μ0 := μ0) hL).comp measurable_fst)
+  rw [indStepKernel, Kernel.add_apply, Kernel.withDensity_apply _ hdens,
+    Kernel.withDensity_apply _ hrej, Kernel.const_apply, Kernel.deterministic_apply,
+    dirac_withDensity]
+  rfl
+
+/-- The packaged step is Markov: each fiber is the probability `indStep x`. -/
+instance indStepKernel_isMarkov {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) :
+    IsMarkovKernel (indStepKernel μ0 L) :=
+  ⟨fun x => ⟨by rw [indStepKernel_apply hL x]; exact indStep_univ μ0 L x⟩⟩
 /-- The Doeblin coefficient is positive whenever `Z > 0`. -/
 theorem minorant_coefficient_pos {Z : ENNReal} {M : ℝ} (hM : 0 < M) (hZ0 : Z ≠ 0) :
     0 < Z * ENNReal.ofReal M⁻¹ :=
