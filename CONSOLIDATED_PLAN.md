@@ -30291,6 +30291,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01i: quadratic magnetic polynomial linear in constants
+
+`magQuad_add` and `magQuad_neg` show the quadratic part of the magnetic component is additive and
+odd in the structure constants — the polynomial counterpart of §2026-12-01h.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01h: magnetic commutator linear in structure constants
 
 `magBilin_add` and `magComm_neg` show the quadratic commutator part of the Yang–Mills magnetic

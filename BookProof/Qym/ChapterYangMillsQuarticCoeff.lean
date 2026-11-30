@@ -111,6 +111,16 @@ def magQuad (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) (a : Fin 8)
     MvPolynomial (Fin 99) ℂ :=
   ∑ b : Fin 8, ∑ c : Fin 8, ((fabc a b c : ℝ) : ℂ) • (X (idxA j b) * X (idxA k c))
 
+/-- The quadratic magnetic polynomial is additive in the structure constants. -/
+theorem magQuad_add (f g : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) (a : Fin 8) :
+    magQuad (f + g) j k a = magQuad f j k a + magQuad g j k a := by
+  simp [magQuad, Pi.add_apply, add_smul, Finset.sum_add_distrib]
+
+/-- The quadratic magnetic polynomial is odd in the structure constants. -/
+theorem magQuad_neg (f : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) (a : Fin 8) :
+    magQuad (-f) j k a = -magQuad f j k a := by
+  simp [magQuad, Pi.neg_apply]
+
 theorem magPoly_eq_sum (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
     magPoly fabc i a
       = ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) •
