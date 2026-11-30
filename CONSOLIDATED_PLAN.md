@@ -32339,3 +32339,18 @@ weighted ratio grows like `deg k` regardless of `p`.
 Checks: the module builds clean (no warnings); `ym_bosonicFock_esa` and
 `ymFockCol_esa_of_bridge` depend only on `propext, Classical.choice, Quot.sound`; the module is
 imported by `BookProof.lean`, `axiom_ledger.lean` and the `CONE` list of `scripts/axiom-audit`.
+
+## 2026-11-30f — axiom ledger refreshed after `51906fe` gates a new QYM module
+
+`51906fe` added `ChapterYangMillsFockSymmetric` to `CONE` and to `axiom_ledger.lean` and edited
+`ChapterYangMillsAbelianGate`, `CoreComparison` and `WeightedGates`, but left
+`evidence/axiom-ledger.{tsv,cone}` alone.  The cone fingerprint therefore stopped matching, and
+the gate failed exactly as the 2026-11-30c assertion intends:
+
+`[FAIL] the gated cone changed since the ledger was regenerated: committed a359de6d…, current
+7970a227…`
+
+The tree itself was clean: `[pass] 35,632 declarations ... cone covers 1154/1154 expected
+gated-namespace modules (100.0%), 17 parked route proofs excluded`.  Refreshed at `51906fe` in a
+detached worktree; re-running against the canary commit that ships the files reports zero new and
+zero dropped declarations.  This is also the first live failure the fingerprint check has caught.

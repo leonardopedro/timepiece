@@ -9547,6 +9547,7 @@ BookProof.YangMillsFormClosure.closedForm_ge_of_le_symbol	Classical.choice,Quot.
 BookProof.YangMillsPolyAnnulus.approximable_polyLp._simp_1_1	propext
 BookProof.SmFullCoupledCore.smCoupledFullComparisonComparison._proof_1	Classical.choice,Quot.sound,propext
 BookProof.YangMillsResolventBudget.uniform_mass_error	Classical.choice,Quot.sound,propext
+BookProof.YangMillsFockSymmetric.ym_bosonicFock_esa	Classical.choice,Quot.sound,propext
 BookProof.ChapterAbelianMixture.mixtureMeasure_diffuse_point	Classical.choice,Quot.sound,propext
 BookProof.FockSchur.dGammaOp_coreRelBound	Classical.choice,Quot.sound,propext
 BookProof.MCMC.FockLangevin.coreNorm_zero	Classical.choice,Quot.sound,propext
@@ -20153,6 +20154,7 @@ BookProof.MCMC.FockLangevin.raiseIdx_ne_lowerIdx._proof_1_1	Quot.sound,propext
 BookProof.OSReconstruction.bandCov_eq_zero._proof_1_3	Quot.sound,propext
 BookProof.ChapterAbelianCyclicModel.gelfandRep._proof_4	Classical.choice,Quot.sound,propext
 BookProof.DegSchrodinger.continuous_polyW	Classical.choice,Quot.sound,propext
+BookProof.YangMillsFockSymmetric.ymFockCol_esa_of_bridge	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrengthSplit.pairRep_commutator._simp_1_2	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFormClosure.closedForm_const	Classical.choice,Quot.sound,propext
 BookProof.YangMillsMagneticPacket.transV_normSq_eq	Classical.choice,Quot.sound,propext
@@ -34461,6 +34463,7 @@ BookProof.YangMillsQuartic.coeff_magQuad_sq	Classical.choice,Quot.sound,propext
 E_add	Classical.choice,Quot.sound,propext
 BookProof.ChapterSoftmaxMaxEntropy.shannonEntropy_le_crossEntropy._simp_1_3	propext
 BookProof.OSReconstruction.covMatrix_hsNormSq	Classical.choice,Quot.sound,propext
+BookProof.YangMillsFockSymmetric.instCompleteSpaceCarrierHs99	Classical.choice,Quot.sound,propext
 BookProof.ChapterWignerOrbitClassification.exists_boost_spacelike_of_zero._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrengthSplit.rootPlus.eq_1	Classical.choice,Quot.sound,propext
 BookProof.UnboundedSpectralModel.cayleyFn_apply	Classical.choice,Quot.sound,propext
