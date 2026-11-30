@@ -373,6 +373,16 @@ theorem mehlerProductOp_const_scale {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i,
   rw [MeasureTheory.integral_mul_const]
   simp [mehlerProductKernel_integral ρ hρ x]
 
+/-- The Mehler operator is homogeneous in the observable (no integrability hypothesis). -/
+theorem mehlerProductOp_smul_const {d : ℕ} (ρ : Fin d → ℝ)
+    (c : ℝ) (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) :
+    mehlerProductOp ρ (fun y => c * f y) x = c * mehlerProductOp ρ f x := by
+  unfold mehlerProductOp
+  rw [← MeasureTheory.integral_const_mul]
+  congr 1
+  funext y
+  ring
+
 /-- Conditional operator semigroup law: the composition of the Mehler operators at `ρ` and `σ`
     is the operator at `ρᵢσᵢ`, under integrability of the joint double integral. -/
 theorem mehlerProductOp_comp {d : ℕ} (ρ σ : Fin d → ℝ)
