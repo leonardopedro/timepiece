@@ -30227,6 +30227,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30y: heat limit at zero and reflected-edge bound
+
+`heatSemigroup_tendsto_zero` makes the bounded heat semigroup tend to the identity at time zero,
+and `resolventEdge_le_div_sq` bounds the reflected edge by `e/γ²` for nonnegative eigenvalues.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30x: bounded heat semigroup of commuting generators
 
 `heatSemigroup_add_of_commute` factors the bounded heat semigroup of a sum of commuting

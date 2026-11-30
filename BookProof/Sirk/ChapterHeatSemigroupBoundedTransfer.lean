@@ -59,4 +59,9 @@ theorem heatSemigroup_add_of_commute (A B : E →L[ℂ] E) (h : Commute A B) (τ
   rw [smul_add]
   rw [NormedSpace.exp_add_of_commute hcomm]
 
+/-- The bounded heat semigroup tends to the identity as time tends to zero. -/
+theorem heatSemigroup_tendsto_zero (A : E →L[ℂ] E) :
+    Tendsto (fun τ : ℝ => heatSemigroup τ A) (𝓝 0) (𝓝 1) := by
+  simpa [heatSemigroup_zero] using (heatSemigroup_continuous_time A).tendsto (0 : ℝ)
+
 end BookProof.HeatSemigroupBoundedTransfer

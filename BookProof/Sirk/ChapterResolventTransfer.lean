@@ -115,6 +115,13 @@ theorem resolventEdge_nonneg {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
   rw [resolventEdge_def]
   exact div_nonneg he (mul_nonneg hγ.le (by linarith))
 
+/-- The reflected edge is at most `e / γ²` for a nonnegative eigenvalue. -/
+theorem resolventEdge_le_div_sq {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
+    resolventEdge γ e ≤ e / γ ^ 2 := by
+  rw [resolventEdge_def]
+  have hden : γ * (e + γ) ≥ γ ^ 2 := by nlinarith
+  apply div_le_div_of_nonneg_left he (sq_pos_of_pos hγ) hden
+
 /-- The reflected edge stays strictly below `γ⁻¹`. -/
 theorem resolventEdge_lt_inv_gamma {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
     resolventEdge γ e < γ⁻¹ := by
