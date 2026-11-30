@@ -3394,6 +3394,28 @@ import BookProof.Qym.ChapterYangMillsFockSymmetric
 -- statement must reduce to.
 import BookProof.Qym.ChapterYangMillsOccupationToy
 
+-- **The occupation counting over an abstract Hilbert basis.**
+-- `ChapterYangMillsOccupationGeneral` redoes the occupation bookkeeping of the toy for an
+-- arbitrary finite index type `ι`: the occupation function `occFun` of a label family, the
+-- fact that its values sum to the particle number (`sum_occFun`), the transitivity of the
+-- permutation action on families of equal occupation (`exists_perm_comp`, built from
+-- `Equiv.ofFiberEquiv` label by label), the orthogonality of the orbit sums with the fibre
+-- cardinality as the squared norm (`inner_orbitSum`), and the spanning of the symmetric
+-- sector by the orbit sums (`mem_span_orbitSum`).  The normalisation is *not* repeated: it
+-- needs the multinomial count `#fibre = Nat.multinomial univ k`, which is recorded as open.
+import BookProof.Qym.ChapterYangMillsOccupationGeneral
+
+-- **Second quantization and the occupation-number operator in the toy.**
+-- `ChapterYangMillsSecondQuantizationToy` shows that `sectorIsometry` is not merely an
+-- isometry: the product-type second quantization `dGammaDiag` of a diagonal one-particle
+-- operator is diagonal on the occupation states with eigenvalue `lam 0 ^ k * lam 1 ^ (n-k)`
+-- (`dGammaDiag_occVec`), and the isometry `sectorIsometry_dGamma` conjugates that operator
+-- into the occupation-diagonal operator `occDiag` of the model `ℓ²(Fin (n+1))`; the
+-- occupation-number weight `k + (n - k) = n` (`occNumber_eq`) makes the number operator on
+-- the model correspond to the degree operator `n • id` on the sector
+-- (`sectorIsometry_numberOp`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal
@@ -3768,6 +3790,7 @@ import BookProof.ChapterGraphCoreTransfer
 -- for `A`, then `D^{⊗n}` is a core for `dΓ(A)⁽ⁿ⁾`.  `derPow_symm` proves the sector derivation
 -- symmetric whenever `A` is.
 import BookProof.Toolbox.ChapterTensorGraphCore
+import BookProof.Toolbox.ChapterTensorLowerBound
 
 -- `ChapterSecondQuantizationCoreEsa` (2026-09-20): the assembly.  The Fock space is the
 -- ℓ²-direct sum of the completed sectors, `dGammaCoreOp` is `dΓ(A)` on the finite-particle
