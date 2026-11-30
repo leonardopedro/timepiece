@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30j: form terms commute with spatial parity
+
+The spatial mirror of §2026-11-30i: `spatialRefl_X_zero`/`_ne_zero` give the coordinate action,
+`momContForm_spatialParity` makes the wall form even and the momentum–field forms odd, and
+`momContForm_sq_spatialParity` makes the squared form terms commute. Polynomial level only;
+the operator Hamiltonian commutation is still open.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-11-30i: form terms commute with field reflection
 
 `rotPoly_diagonal_X` computes a diagonal substitution on a coordinate; at field reflection the

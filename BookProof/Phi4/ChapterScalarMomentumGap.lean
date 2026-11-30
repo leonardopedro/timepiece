@@ -323,6 +323,41 @@ theorem momContForm_sq_fieldParity (p : Parameters) (j : Fin 4)
   rw [map_mul, map_mul, momContForm_fieldParity]
   split_ifs <;> simp
 
+/-- Spatial parity fixes the scalar coordinate. -/
+theorem spatialRefl_X_zero :
+    rotPoly spatialReflMatrix (X 0 : MvPolynomial (Fin 4) ℂ) = X 0 := by
+  rw [spatialReflMatrix, rotPoly_diagonal_X]
+  simp
+
+/-- Spatial parity negates each non-scalar coordinate. -/
+theorem spatialRefl_X_ne_zero (i : Fin 4) (hi : i ≠ 0) :
+    rotPoly spatialReflMatrix (X i : MvPolynomial (Fin 4) ℂ) = -X i := by
+  rw [spatialReflMatrix, rotPoly_diagonal_X]
+  simp [hi]
+
+/-- The wall form is even under spatial parity, each momentum–field form is odd. -/
+theorem momContForm_spatialParity (p : Parameters) (j : Fin 4) :
+    rotPoly spatialReflMatrix ((momContModel p).form j) =
+      if j = 0 then (momContModel p).form j else - (momContModel p).form j := by
+  fin_cases j
+  · simp [momContModel, wall, spatialRefl_X_zero]
+  · change rotPoly spatialReflMatrix (X 1 * X 0 : MvPolynomial (Fin 4) ℂ) = -(X 1 * X 0)
+    simp [spatialRefl_X_zero, spatialRefl_X_ne_zero]
+  · change rotPoly spatialReflMatrix (X 2 * X 0 : MvPolynomial (Fin 4) ℂ) = -(X 2 * X 0)
+    simp [spatialRefl_X_zero, spatialRefl_X_ne_zero]
+  · change rotPoly spatialReflMatrix (X 3 * X 0 : MvPolynomial (Fin 4) ℂ) = -(X 3 * X 0)
+    simp [spatialRefl_X_zero, spatialRefl_X_ne_zero]
+
+/-- The squared form terms commute with spatial parity. -/
+theorem momContForm_sq_spatialParity (p : Parameters) (j : Fin 4)
+    (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly spatialReflMatrix
+        ((momContModel p).form j * ((momContModel p).form j * q)) =
+      (momContModel p).form j *
+        ((momContModel p).form j * rotPoly spatialReflMatrix q) := by
+  rw [map_mul, map_mul, momContForm_spatialParity]
+  split_ifs <;> simp
+
 
 end
 end BookProof.Phi4
