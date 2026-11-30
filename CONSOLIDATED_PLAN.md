@@ -32853,3 +32853,56 @@ declarations (`stickyPrior`, `priorZ_stickyPrior`, `stickyMixture_coefficient`,
 `stickyMixture_apply`, `stickyMixture_contraction`) reports exactly
 `[propext, Classical.choice, Quot.sound]`; no line exceeds 100 characters.  As with the previous
 landings, the ledger refresh lags these five rows.
+
+## 2026-11-30p — QYM: the multinomial count of an occupation fibre, and the normalised basis
+
+`BookProof/Qym/ChapterYangMillsOccupationBasis.lean` closes the count that
+`ChapterYangMillsOccupationGeneral` (§2026-11-30m's predecessor entry) recorded as open, and with it
+the Hilbert-space identification the QYM row has carried since §2026-11-30e.
+
+**The count.** `card_fib` proves `#(fib n k) = Nat.multinomial univ k` for every occupation vector
+`k` with `∑ i, k i = n`. The proof counts the orbit `{f₀ ∘ τ | τ : Perm (Fin n)}` of a
+representative rather than counting functions: `fiberPermEquiv` identifies the stabiliser of `f₀`
+with the product of the permutation groups of its label classes
+(`Fintype.card_pi` over `Equiv.Perm` of each `k i`-element class), so `card_stabilizer` gives
+`∏ i, (k i)!` fixes and `card_fib_mul_prod_factorial` gives
+`#(fib n k) * ∏ i, (k i)! = n!` by the coset count `Finset.card_bij` on
+`τ ↦ τ * σ.symm`. `Nat.multinomial_spec` supplies the same product as
+`(∏ i, (k i)!) * multinomial = n!`, and cancelling the positive product yields the count. The
+supporting glue is `exists_occFun_eq`, `sigmaFiberEquiv_symm_apply`, `glue`/`glue_apply`, `f_glue`
+and `fiberPermEquiv`.
+
+**The normalisation.** `occIndex n` is the type of occupation vectors of degree `n`, finite because
+it injects into `ι → Fin (n+1)` (`instFintypeOccIndex`; `DecidableEq ι` is needed only to make that
+function space finite). `multinom` and `occWeightGen = (√(multinom))⁻¹` give the normalising scalar,
+with `occWeightGen_ne_zero`, `occWeightGen_conj` and `occWeightGen_sq_mul` supplying the algebra.
+`occVecGen` is the normalised orbit sum inside the sector, and **`inner_occVecGen`** is the payoff:
+the inner product of two occupation states is `if k = k' then 1 else 0`, because `inner_orbitSum`
+gives the fibre cardinality as the squared norm and `card_fib` rewrites it to the multinomial the
+normaliser cancels. Hence `orthonormal_occVecGen`, `span_occVecGen` (via
+`span_orbitSum_occIndex`, which drops the orbit sums whose occupations do not sum to `n` because
+their fibre is empty), the basis `occOnbGen` and the isometry
+
+  `sectorIsometryGen n : EuclideanSpace ℂ (occIndex n) ≃ₗᵢ[ℂ] sector (bosonicProj Hs n)`
+
+for an **arbitrary** finite index type `ι` and an **arbitrary** one-particle orthonormal basis
+`b : OrthonormalBasis ι ℂ Hs.carrier`. That is the `ℓ²(Conf) ≃ₗᵢ bosonicFock` identification the
+row calls for, stated basis-generically: nothing in it refers to the 99-mode space, so the previous
+blocker — "the corpus has no Hilbert tensor-power basis" — no longer applies to the *statement*.
+
+**What this does not do.** It does not instantiate at `Conf`/`L2dSpace 99`, because that still needs
+an orthonormal basis of the one-particle space (a `Fintype` index with a Hilbert basis), which the
+corpus does not construct; it also does not give a basis-free finite-support description of the
+sector — `occIndex` and `occVecGen` still take `b`. Both remain open. The sum-form second
+quantization `dΓ(A)` for a non-diagonal one-particle operator is likewise untouched: the landed
+`ChapterYangMillsSecondQuantizationToy` covers the product form `dGammaDiag` and the number
+operator, and `sectorIsometry_dGamma` intertwines the diagonal case only.
+
+Checks: `lake build BookProof` passes (9172 jobs) with no warning on the new lines; `#print axioms`
+on `card_fib`, `orthonormal_occVecGen`, `span_occVecGen` and `sectorIsometryGen` reports exactly
+`[propext, Classical.choice, Quot.sound]`; the module is 397 lines, `sorry`-free and `axiom`-free.
+Landed as `fac9d30`. The axiom ledger refresh **lags** this row: the cone widening for
+`BookProof.Qym.ChapterYangMillsOccupationBasis` and the regenerated baseline are deferred, as in the
+neighbouring entries of this day, because the shared working tree currently holds another writer's
+in-flight `axiom_ledger.lean`, `scripts/axiom-audit`, `evidence/axiom-ledger.tsv` and
+`evidence/axiom-ledger.cone` changes.
