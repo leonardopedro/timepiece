@@ -30227,6 +30227,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30w: commuting Strang defect vanishes
+
+`exp_mul_exp_sub_exp_add_eq_zero_of_commute` shows the exact one-step defect of the Lie product
+vanishes when the two generators commute.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30v: two-shift overlap positivity and equality
 
 `coherentOverlap_const_const_pos` makes the two-shift Gaussian overlap strictly positive at every

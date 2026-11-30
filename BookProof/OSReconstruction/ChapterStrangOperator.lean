@@ -84,6 +84,13 @@ theorem exp_mul_exp_sub_exp_add_eq (P Q : A) :
   rw [hP, hQ, hPQ]
   noncomm_ring
 
+omit [NormOneClass A] in
+/-- The one-step defect vanishes when the two generators commute. -/
+theorem exp_mul_exp_sub_exp_add_eq_zero_of_commute (P Q : A) (h : Commute P Q) :
+    NormedSpace.exp P * NormedSpace.exp Q - NormedSpace.exp (P + Q) = 0 := by
+  rw [← NormedSpace.exp_add_of_commute h]
+  simp
+
 omit [NormOneClass A] [NormedAlgebra ℝ A] [CompleteSpace A] in
 /-- Triangle inequality for six additions and one subtraction. -/
 private lemma norm_six_add_sub_le (a1 a2 a3 a4 a5 a6 a7 : A) :
