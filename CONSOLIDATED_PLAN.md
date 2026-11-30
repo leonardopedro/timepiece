@@ -32821,3 +32821,35 @@ Checks: `lake build BookProof.MCMC.GaussianProductGap` passes; `#print axioms` o
 `e9cecb4` predates these three declarations, so the next `scripts/axiom-audit` run will add three
 rows; the gate treats them as new declarations, not as a failure.
 
+
+## 2026-11-30o — the mixture contraction at a concrete kernel: an `ω Z/M = 3/8` rate
+
+The 30k/30j entries proved the mixture contraction for abstract data; this landing instantiates it
+with numbers, in §7 of `PriorRefreshDoeblin`, so the general theorem is known to be reachable end
+to end rather than only up to its hypotheses.
+
+The data: `Ω = Bool`, the uniform prior `stickyPrior = ½ δ_false + ½ δ_true`, the likelihood
+`stickyL = (1, 2)`, and `M = 2`.  Then
+
+* `priorZ_stickyPrior` — `Z = ½·1 + ½·2 = 3/2` (`lintegral_add_measure` over the two Dirac
+  masses, the weights moved out as `lintegral_smul_measure`, then `ENNReal.ofReal` arithmetic);
+* `stickyMixture_coefficient` — `ω Z/M = ½ · (3/2) · ½ = 3/8`, which is also the strictness
+  hypothesis `ω Z/M < 1` of the general theorem;
+* `stickyMixture_apply` — the fiber reading: with local kernel `Kernel.id` the mixture is
+  `(1 − ω) δ_x + ω K_ind(x)`, the *sticky* independence sampler that stays put with weight
+  `1 − ω`.  `Kernel.id` is the local kernel because its invariance is `Measure.bind_dirac` and its
+  Markov property is an instance, so nothing else has to be constructed;
+* `stickyMixture_contraction` — the general theorem at this data: for every bounded measurable
+  centred `f : Bool → ℂ`,
+
+  `∫ ‖P f‖² dπ ≤ (5/8)² ∫ ‖f‖² dπ`,   `1 − 3/8 = 5/8`.
+
+So the contraction is a quarter-sharp number (`25/64` on the squared scale) rather than a schema:
+`ω = 1/2` covers half the moves with the independence sampler and the target's `Z/M = 3/4` leaves
+`3/8` of the mass as a common component.
+
+Checks: `lake build BookProof.MCMC.PriorRefreshDoeblin` passes; `#print axioms` on the five new
+declarations (`stickyPrior`, `priorZ_stickyPrior`, `stickyMixture_coefficient`,
+`stickyMixture_apply`, `stickyMixture_contraction`) reports exactly
+`[propext, Classical.choice, Quot.sound]`; no line exceeds 100 characters.  As with the previous
+landings, the ledger refresh lags these five rows.

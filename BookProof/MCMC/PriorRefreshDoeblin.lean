@@ -46,6 +46,10 @@ rejection atom at `x` gives `indStep`.
   fibers (`mixtureStepKernel_apply`, the measure-level `mixtureKernel`), Markovness for `ω ≤ 1`,
   stationarity from the two factors, the a.e. minorant `ω Z/M`, and the resulting contraction
   **`mixtureStepKernel_l2_contraction`** at `1 − ω Z/M`;
+* **§7, a numeric instantiation** — `Ω = Bool` with the uniform prior and likelihood `1, 2`
+  (`priorZ_stickyPrior` gives `Z = 3/2`), local kernel `Kernel.id`, mixture weight `ω = 1/2`:
+  `stickyMixture_apply` reads `K_ω` as the sticky independence sampler and
+  `stickyMixture_contraction` gives the concrete rate `(5/8)²` per step (`ω Z/M = 3/8`);
 * **§4, the S0 bridge** — `minorant_coefficient_pos`, recording that with S0's lower bound
   `Z ≥ P₀(A) e^{−b}` the coefficient `Z/M` is the same number that S0 certifies positive;
   `coefficient_le_one` (`Z/M ≤ 1`) and **`coefficient_le_of_ceiling_le`**: if the likelihood
@@ -796,5 +800,92 @@ theorem mixtureStepKernel_l2_contraction {μ0 : Measure Ω} [IsProbabilityMeasur
     rwa [ENNReal.ofReal_toReal hctop]
   exact doeblin_l2_contraction_ae (κ := mixtureStepKernel ω Kloc μ0 L) hinv hc0 hlt hminor hf hC
     hcenter
+
+/-! ## §7. A concrete instantiation: a sticky independence sampler on two points
+
+Everything above is stated for an abstract prior `μ0`, likelihood `L` and local kernel.  Here is
+one instantiation with closed-form numbers: `Ω = Bool` with the uniform prior and likelihood
+`1, 2` (so `Z = 3/2`), bound `M = 2`, and the local kernel `Kernel.id`.  The mixture
+`K_ω = (1 − ω) · id + ω · K_ind` is then the **sticky independence sampler**: with weight `ω` it
+makes an independence move, otherwise it stays put.  At `ω = 1/2` the Doeblin coefficient is
+`ω Z/M = 3/8`, so the centred `L²(π)` rate is `1 − 3/8 = 5/8`.
+
+The point of the section is that the general theorem runs end to end: `priorZ` is computed from
+the two-point measure, `Kernel.id` supplies the invariant local kernel (its invariance is
+`Measure.bind_dirac`), and the strictness hypothesis `ω Z/M < 1` becomes the number `3/8 < 1`. -/
+
+/-- The concrete two-point prior: the uniform probability on `Bool`. -/
+noncomputable def stickyPrior : Measure Bool :=
+  ENNReal.ofReal (1 / 2) • Measure.dirac false + ENNReal.ofReal (1 / 2) • Measure.dirac true
+
+instance : IsProbabilityMeasure stickyPrior := by
+  refine ⟨?_⟩
+  unfold stickyPrior
+  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply, measure_univ, measure_univ]
+  simp only [smul_eq_mul, mul_one]
+  rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+  norm_num
+
+/-- The concrete likelihood: `1` at `false` and `2` at `true`. -/
+def stickyL : Bool → ℝ := fun b => if b then 2 else 1
+
+theorem measurable_stickyL : Measurable stickyL := measurable_of_finite _
+
+/-- **`Z = 3/2`.**  The unnormalised target mass is the prior average of the likelihood. -/
+theorem priorZ_stickyPrior : priorZ stickyPrior stickyL = ENNReal.ofReal (3 / 2) := by
+  unfold priorZ stickyPrior
+  rw [lintegral_add_measure, lintegral_smul_measure, lintegral_smul_measure, lintegral_dirac,
+    lintegral_dirac]
+  simp only [stickyL, smul_eq_mul]
+  rw [← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 1 / 2),
+    ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 1 / 2),
+    ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+  norm_num
+
+/-- **The Doeblin coefficient is `3/8`:** `ω Z/M = (1/2) · (3/2) / 2`. -/
+theorem stickyMixture_coefficient :
+    ((ENNReal.ofReal (1 / 2)) * (priorZ stickyPrior stickyL * ENNReal.ofReal (2⁻¹))).toReal
+      = 3 / 8 := by
+  rw [priorZ_stickyPrior, ENNReal.toReal_mul, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (by norm_num), ENNReal.toReal_ofReal (by norm_num),
+    ENNReal.toReal_ofReal (by norm_num)]
+  norm_num
+
+/-- **The mixture is sticky:** with local kernel `Kernel.id` its fiber at `x` is
+`(1 − ω) δ_x + ω K_ind(x)` — the chain stays at `x` with weight `1 − ω`. -/
+theorem stickyMixture_apply (ω : ENNReal) (x : Bool) :
+    mixtureStepKernel ω (Kernel.id : Kernel Bool Bool) stickyPrior stickyL x
+      = (1 - ω) • Measure.dirac x + ω • indStep stickyPrior stickyL x := by
+  rw [mixtureStepKernel_apply measurable_stickyL x, Kernel.id_apply]
+  rfl
+
+/-- **The numeric rate.**  For the two-point target above, the sticky independence sampler at
+`ω = 1/2` contracts every bounded centred `L²(π)` observable by `5/8` per step:
+`∫‖Pf‖² dπ ≤ (5/8)² ∫‖f‖² dπ`. -/
+theorem stickyMixture_contraction (f : Bool → ℂ) (hf : Measurable f) {C : ℝ}
+    (hC : ∀ x, ‖f x‖ ≤ C) (hcenter : ∫ y, f y ∂(priorTarget stickyPrior stickyL) = 0) :
+    ∫ x, ‖kernelOp (mixtureStepKernel (ENNReal.ofReal (1 / 2)) Kernel.id stickyPrior stickyL)
+        f x‖ ^ 2 ∂(priorTarget stickyPrior stickyL)
+      ≤ (5 / 8) ^ 2 * ∫ x, ‖f x‖ ^ 2 ∂(priorTarget stickyPrior stickyL) := by
+  have hLnn : ∀ y, 0 ≤ stickyL y := by
+    intro y; unfold stickyL; split <;> norm_num
+  have hLbdd : ∀ y, stickyL y ≤ 2 := by
+    intro y; unfold stickyL; split <;> norm_num
+  have hZ0 : priorZ stickyPrior stickyL ≠ 0 := by rw [priorZ_stickyPrior]; norm_num
+  have hZtop : priorZ stickyPrior stickyL ≠ ⊤ := by
+    rw [priorZ_stickyPrior]; exact ENNReal.ofReal_ne_top
+  have hinv : Kernel.Invariant (Kernel.id : Kernel Bool Bool)
+      (priorTarget stickyPrior stickyL) := by
+    rw [Kernel.Invariant]
+    exact Measure.bind_dirac
+  have hlt : ((ENNReal.ofReal (1 / 2)) *
+      (priorZ stickyPrior stickyL * ENNReal.ofReal (2⁻¹))).toReal < 1 := by
+    rw [stickyMixture_coefficient]; norm_num
+  have hmain := mixtureStepKernel_l2_contraction (μ0 := stickyPrior) (L := stickyL) (M := 2)
+    (Kloc := Kernel.id) (ω := ENNReal.ofReal (1 / 2)) (by norm_num) measurable_stickyL hLnn hLbdd
+    hZ0 hZtop hinv (by simp) (by rw [ENNReal.ofReal_le_one]; norm_num) hlt hf hC hcenter
+  convert hmain using 2
+  rw [stickyMixture_coefficient]
+  norm_num
 
 end BookProof.MCMC.PriorRefreshDoeblin

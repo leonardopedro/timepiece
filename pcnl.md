@@ -120,7 +120,12 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      stationarity of the two factors, `mixtureStepKernel_isMarkov` needs $\omega \le 1$, and
      `mixtureStepKernel_minorant_ae` carries $\omega Z/M$ as the a.e. minorant.  The contraction
      is therefore instantiated at the mixture as well: `mixtureStepKernel_l2_contraction` gives
-     $\|Pf\|_2 \le (1 - \omega Z/M)\|f\|_2$ for centred bounded observables.
+     $\|Pf\|_2 \le (1 - \omega Z/M)\|f\|_2$ for centred bounded observables.  §7 makes the rate
+     numeric: the uniform prior on `Bool` with likelihood `1, 2` has $Z = 3/2$
+     (`priorZ_stickyPrior`), and the sticky sampler — local kernel `Kernel.id`, so with weight
+     $1-\omega$ the chain stays put (`stickyMixture_apply`) — at $\omega = 1/2$ has coefficient
+     $\omega Z/M = 3/8$ and rate $5/8$ per step (`stickyMixture_contraction`:
+     $\int\|Pf\|^2 \le (5/8)^2 \int\|f\|^2$).
    - Lift [GaussianPCNGap.lean](BookProof/MCMC/GaussianPCNGap.lean) to product targets
      $\pi_r \otimes \mu_n$ ($\Phi(z,w)=\Phi_r(z)$) with complement-dimension-independent absolute
      gap $\min(\gamma_r, 1-|\rho|)$, and complete T3's bounded-oscillation lazy MH-pCN bound
