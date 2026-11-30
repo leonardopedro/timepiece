@@ -30,6 +30,8 @@ retained input $A$ is $PL_2QF_1(A)-PL_1QF_2(A)$. Its norm is at most
 $\|L_2\|\|QF_1(A)\|+\|L_1\|\|QF_2(A)\|$. For a fixed input the defect tends to zero
 along nested subspaces with dense union. `tangentBracket_self` records that a field brackets to
 zero with itself, and `tangentBracket_smul` that a common rescaling makes the bracket quadratic.
+`packetBracketDefect_eq_zero_of_mem` (and its whole-space case `packetBracketDefect_top`) identify
+when the projection defect vanishes: exactly when the refinement retains both tangents.
 [Spatial bracket proofs](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
 
 1. **The signed output on the three packets is now computed.** Write $d=\nabla w$,

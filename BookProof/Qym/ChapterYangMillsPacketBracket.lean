@@ -196,6 +196,25 @@ theorem packetBracketDefect_eq (K : Submodule ℝ E) [K.HasOrthogonalProjection]
   simp only [packetBracketDefect, tangentBracket, ContinuousLinearMap.comp_apply, map_sub, map_add]
   abel
 
+/-- On the whole space there is no projected bracket defect. -/
+theorem packetBracketDefect_top (t₁ t₂ : E) (L₁ L₂ : E →L[ℝ] E) (A : E) :
+    packetBracketDefect (⊤ : Submodule ℝ E) t₁ t₂ L₁ L₂ A = 0 := by
+  rw [packetBracketDefect_eq]
+  have hP (v : E) : (⊤ : Submodule ℝ E).starProjection v = v :=
+    (⊤ : Submodule ℝ E).starProjection_eq_self_iff.mpr trivial
+  simp [hP]
+
+/-- The bracket defect vanishes whenever the refinement retains both tangents. -/
+theorem packetBracketDefect_eq_zero_of_mem (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (t₁ t₂ : E) (L₁ L₂ : E →L[ℝ] E) (A : E)
+    (h₁ : t₁ + L₁ A ∈ K) (h₂ : t₂ + L₂ A ∈ K) :
+    packetBracketDefect K t₁ t₂ L₁ L₂ A = 0 := by
+  have hP₁ := K.starProjection_eq_self_iff.mpr h₁
+  have hP₂ := K.starProjection_eq_self_iff.mpr h₂
+  rw [packetBracketDefect_eq]
+  rw [hP₁, hP₂]
+  simp
+
 theorem packetBracketDefect_bound (K : Submodule ℝ E) [K.HasOrthogonalProjection]
     (t₁ t₂ : E) (L₁ L₂ : E →L[ℝ] E) (A : E) :
     ‖packetBracketDefect K t₁ t₂ L₁ L₂ A‖ ≤
