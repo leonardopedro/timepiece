@@ -143,12 +143,21 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      the product modes $\iota \times (\mathrm{Fin}\,n \to \mathbb{N})$ and diagonal with the
      product eigenvalues $a_i \prod_j |\rho|^{\alpha_j}$, $T$ contracts the orthogonal complement
      of the constant mode by $1 - \min(\gamma, 1-|\rho|)$, for every $n$.  **B:** the basis
-     vectors are an input: Mathlib has neither an `Lp` product map nor a tensor-product Hilbert
-     basis for general index types, so the identification
-     $L^2(\pi_r \otimes \mu_n) \cong L^2(\pi_r) \otimes L^2(\mu_n)$ is not available.  The bound
-     uses only the eigenvalue structure, so it does not depend on that choice; the product
-     Hermite functions (orthonormality by Fubini, completeness from density) and the concrete
-     product kernel are the remaining pieces.
+     vectors are an input to that bound; the bound uses only the eigenvalue structure, so it does
+     not depend on the choice.  **Built (2026-11-30):**
+     [GaussianProductBasis.lean](BookProof/MCMC/GaussianProductBasis.lean) supplies the basis.
+     `norm_prodMk` ($\|a \otimes c\| = \|a\|\,\|c\|$, from the Fubini identity `inner_prodMk`),
+     `continuous_prodMk_left`/`_right`, `orthonormal_prodMk_family`, and `prodBasis_dense_span`,
+     whose span is dense because generators with factors in the two dense spans are dense and
+     `denseRange_prodTensor` closes the argument; `prodBasis` is the resulting
+     `HilbertBasis (ι × κ)` of $L^2(\mu \otimes \nu)$, with `coeFn_prodBasis` (each basis vector
+     is a.e. the pointwise product) and `gaussianProdHermiteBasis`, the two-variable product
+     Hermite basis of $L^2(\gamma \otimes \gamma)$ with orthonormality
+     (`inner_gaussianProdHermiteBasis`).  **B:** $\mu_n$ has $n$ coordinates, so the
+     $n$-coordinate complement still needs this construction iterated along `Measure.prod` (or
+     the `piMeasure` tensor-power basis transported through `tensorPowUnitary`); the
+     orthonormality and density argument above is reused unchanged.  The concrete product
+     kernel remains the other open piece.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

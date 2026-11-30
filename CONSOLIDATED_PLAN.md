@@ -32906,3 +32906,46 @@ Landed as `fac9d30`. The axiom ledger refresh **lags** this row: the cone wideni
 neighbouring entries of this day, because the shared working tree currently holds another writer's
 in-flight `axiom_ledger.lean`, `scripts/axiom-audit`, `evidence/axiom-ledger.tsv` and
 `evidence/axiom-ledger.cone` changes.
+## 2026-11-30p — the product Hermite basis of `L²(π ⊗ μ)` built
+
+2026-11-30k recorded the product-gap `B:` as "Mathlib has neither an `Lp` product map nor a
+tensor-product Hilbert basis for general index types".  The first half was already false inside
+this corpus (`BookProof.Ns.ChapterNsScalarVectorCurry` has `prodMk` and the Fubini inner product
+`inner_prodMk`), and the second half is not needed: the basis of `L²(μ ⊗ ν)` is built directly
+from bases of the two factors, so `productBasis_norm_le`'s basis hypothesis is no longer an
+unmet assumption for a product measure.
+
+**The module.**  `BookProof/MCMC/GaussianProductBasis.lean`:
+
+* `norm_prodMk` — `‖prodMk a c‖ = ‖a‖ ‖c‖`: `inner_prodMk`'s identity turned into a norm
+  identity (the complex square is compared through `Complex.ofReal_pow` on both sides, which are
+  nonnegative); `continuous_prodMk_left`/`_right` from the bounds `‖a‖`/`‖c‖` via `prodMkLeft`/
+  `prodMkRight`; `prodMk_zero_left`/`_right` for the zero cases.
+* `orthonormal_prodMk_family` — products of two Hilbert bases are orthonormal.
+* `prodBasis_dense_span` — their span is dense: linearity in each variable inside the two spans
+  puts every generator in the closure, continuity in the second and then in the first variable
+  (using `dense_span` of each basis) extends it to all generators, and `denseRange_prodTensor`
+  (already in the corpus, from rectangle indicators and Fubini) closes the argument.  No new
+  analytic input and no `Measure.pi`/tensor-product identification.
+* **`prodBasis`** — `HilbertBasis (ι × κ) ℂ (Lp ℂ 2 (μ.prod ν))`, with `prodBasis_apply` and
+  `coeFn_prodBasis` (each basis vector is a.e. the pointwise product `b p.1 x * c p.2 y`).
+* **`gaussianProdHermiteBasis`** — the two-variable product Hermite basis of `L²(γ ⊗ γ)` from
+  `gaussianPCNHilbertBasis`, with `gaussianProdHermiteBasis_apply`
+  (`prodMk (hermiteLpNorm m) (hermiteLpNorm n)`) and `inner_gaussianProdHermiteBasis`.
+
+**What this does not do.**  The complement `μ_n` has `n` coordinates, so `π ⊗ μ_n` is the
+two-factor product `π.prod μ_n` only once `L²(μ_n)` has its own basis; iterating `prodBasis`
+along `Measure.prod` (or transporting `piMeasure`'s tensor-power basis through
+`tensorPowUnitary`) is the remaining step for the `n`-coordinate complement.  The concrete
+product kernel is unchanged and still open.  `GaussianProductGap` imports the new module so the
+gate sees it; `BookProof.lean` was left untouched because it carries another writer's staged
+import.
+
+Checks: `lake build BookProof.MCMC.GaussianProductBasis` and
+`lake build BookProof.MCMC.GaussianProductGap` pass with no warning on the new lines;
+`#print axioms` on `norm_prodMk`, `orthonormal_prodMk_family`, `prodBasis_dense_span`,
+`coeFn_prodBasis`, `gaussianProdHermiteBasis_apply` and `inner_gaussianProdHermiteBasis` reports
+exactly `[propext, Classical.choice, Quot.sound]`, and the module is `sorry`-free and
+`axiom`-free; `import_components.py BookProof --check` passes.  The ledger refresh still lags
+behind the staged `axiom_ledger.lean`/`scripts/axiom-audit` pair, so no `evidence/` row is added
+here.
