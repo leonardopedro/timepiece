@@ -114,13 +114,26 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      `indStepKernel_l2_contraction` gives $\|Pf\|_2 \le (1 - Z/M)\|f\|_2$ for centred bounded
      observables, with $Z/M < 1$ (i.e. $Z < M$, the likelihood not a.e. at its ceiling) as the
      only non-degeneracy; that $c$ is small is a property of S0's plateau, not a proof gap.
-     The mixture form
-     `K_ω = (1−ω)K_local + ω K_ind` reduces to the same theorem through `mixture_minorant` once
-     `K_ω` is packaged as a `Kernel` the way `indStepKernel` is.
+     The mixture $K_\omega = (1-\omega)K_{\text{local}} + \omega K_{\text{ind}}$ is packaged as a
+     `Kernel` too (`mixtureStepKernel`, built as the sum of two `withDensity` kernels so the
+     measurability field is automatic): `mixtureStepKernel_invariant` gives stationarity from
+     stationarity of the two factors, `mixtureStepKernel_isMarkov` needs $\omega \le 1$, and
+     `mixtureStepKernel_minorant_ae` carries $\omega Z/M$ as the a.e. minorant.  The contraction
+     is therefore instantiated at the mixture as well: `mixtureStepKernel_l2_contraction` gives
+     $\|Pf\|_2 \le (1 - \omega Z/M)\|f\|_2$ for centred bounded observables.
    - Lift [GaussianPCNGap.lean](BookProof/MCMC/GaussianPCNGap.lean) to product targets
      $\pi_r \otimes \mu_n$ ($\Phi(z,w)=\Phi_r(z)$) with complement-dimension-independent absolute
      gap $\min(\gamma_r, 1-|\rho|)$, and complete T3's bounded-oscillation lazy MH-pCN bound
-     $\frac{1}{2}e^{-B}(1-\rho)$.
+     $\frac{1}{2}e^{-B}(1-\rho)$.  **Started (2026-11-30):**
+     [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean) has the mode arithmetic
+     (`prod_eigen_le`, `product_gap_eq_one_sub_min`) and, for the complement itself, the
+     $n$-coordinate modes $\alpha : \mathrm{Fin}\,n \to \mathbb{N}$ with eigenvalue
+     $\prod_j |\rho|^{\alpha_j} = |\rho|^{\sum_j \alpha_j}$: `complement_mode_le_one`,
+     `complement_mode_le_abs_rho` (any $\alpha \ne 0$ contracts by at most $|\rho|$) and
+     `product_eigenvalue_bound_fin`, which states the gap for every $n$ with no $n$ in the bound.
+     T3's lazy bound is `lazy_absolute_gap_*`.  **B:** the product Hilbert basis is not rebuilt
+     here, so the operator norm is deduced from the mode bounds rather than from a constructed
+     orthonormal basis of $L^2(\pi_r \otimes \mu_n)$.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

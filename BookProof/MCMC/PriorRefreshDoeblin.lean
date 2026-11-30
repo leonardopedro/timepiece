@@ -41,6 +41,11 @@ rejection atom at `x` gives `indStep`.
 * **§5, the centred `L²(π)` contraction** — **`indStepKernel_l2_contraction`**: for a centred
   bounded observable, `‖P f‖₂ ≤ (1 − Z/M)‖f‖₂` on `L²(π)`, via the a.e. minorisation and
   `BookProof.MCMC.doeblin_l2_contraction_ae`;
+* **§6, the mixture** — `mixtureStepKernel`: the local/independence mixture `K_ω` as a `Kernel`
+  (two `withDensity` kernels and `Kernel.add`, so the measurability field is automatic), its
+  fibers (`mixtureStepKernel_apply`, the measure-level `mixtureKernel`), Markovness for `ω ≤ 1`,
+  stationarity from the two factors, the a.e. minorant `ω Z/M`, and the resulting contraction
+  **`mixtureStepKernel_l2_contraction`** at `1 − ω Z/M`;
 * **§4, the S0 bridge** — `minorant_coefficient_pos`, recording that with S0's lower bound
   `Z ≥ P₀(A) e^{−b}` the coefficient `Z/M` is the same number that S0 certifies positive;
   `coefficient_le_one` (`Z/M ≤ 1`) and **`coefficient_le_of_ceiling_le`**: if the likelihood
@@ -398,6 +403,22 @@ instance indStepKernel_isMarkov {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
     IsMarkovKernel (indStepKernel μ0 L) :=
   ⟨fun x => ⟨by rw [indStepKernel_apply hL x]; exact indStep_univ μ0 L x⟩⟩
 
+/-- The packaged step is `σ`-finite as a kernel.  This needs no measurability of `L`: each
+factor is a `withDensity` of a `σ`-finite kernel by a finite density, and
+`Kernel.withDensity` falls back to the zero kernel when the density is not jointly
+measurable.  Registering it lets the mixture kernel use `Kernel.withDensity` on `indStepKernel`
+as a value, without threading an instance hypothesis through every statement. -/
+instance indStepKernel_isSFinite (μ0 : Measure Ω) [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] (L : Ω → ℝ) : IsSFiniteKernel (indStepKernel μ0 L) := by
+  haveI h1 : IsSFiniteKernel (Kernel.withDensity (Kernel.const Ω μ0)
+      fun x y => ENNReal.ofReal (indAccept L x y)) :=
+    Kernel.IsSFiniteKernel.withDensity _ fun _ _ => ENNReal.ofReal_ne_top
+  haveI h2 : IsSFiniteKernel (Kernel.withDensity (Kernel.deterministic id measurable_id)
+      fun x _ => 1 - indKernel μ0 L x Set.univ) :=
+    Kernel.IsSFiniteKernel.withDensity _ fun _ _ => ENNReal.sub_ne_top ENNReal.one_ne_top
+  unfold indStepKernel
+  infer_instance
+
 /-! ## §2c. Stationarity of the independence step -/
 
 open scoped ENNReal
@@ -630,5 +651,150 @@ theorem indStepKernel_l2_contraction {μ0 : Measure Ω} [IsProbabilityMeasure μ
     rwa [ENNReal.ofReal_toReal hZMtop, indStepKernel_apply hL x]
   exact doeblin_l2_contraction_ae (κ := indStepKernel μ0 L)
     (indStepKernel_invariant hL hLnn) hc0 hlt hminor hf hC hcenter
+
+/-! ## §6. The local/independence mixture as a `Kernel` -/
+
+/-- Scaling a measure by a constant is `withDensity` by that constant, so the kernel mixture
+`K_ω = (1 − ω) K_local + ω K_ind` is the sum of two `withDensity` kernels; building it this way
+keeps the `Kernel` measurability field automatic. -/
+noncomputable def mixtureStepKernel (ω : ENNReal) (Kloc : Kernel Ω Ω) [IsSFiniteKernel Kloc]
+    (μ0 : Measure Ω) [IsProbabilityMeasure μ0] [MeasurableSingletonClass Ω] (L : Ω → ℝ) :
+    Kernel Ω Ω :=
+  Kernel.withDensity Kloc (fun _ _ => 1 - ω)
+    + Kernel.withDensity (indStepKernel μ0 L) (fun _ _ => ω)
+
+/-- A constant density is jointly measurable. -/
+private theorem uncurry_const_measurable (c : ENNReal) :
+    Measurable (Function.uncurry fun (_ _ : Ω) => c) :=
+  measurable_const
+
+/-- The mixture's fibers are the measure-level `mixtureKernel` of the two steps. -/
+theorem mixtureStepKernel_apply {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) {ω : ENNReal}
+    {Kloc : Kernel Ω Ω} [IsSFiniteKernel Kloc] (x : Ω) :
+    mixtureStepKernel ω Kloc μ0 L x = mixtureKernel ω (Kloc x) (indStep μ0 L x) := by
+  rw [mixtureStepKernel, Kernel.add_apply,
+    Kernel.withDensity_apply _ (uncurry_const_measurable (1 - ω)),
+    Kernel.withDensity_apply _ (uncurry_const_measurable ω),
+    withDensity_const, withDensity_const, indStepKernel_apply hL x]
+  rfl
+
+/-- Fiber masses of the mixture. -/
+theorem mixtureStepKernel_apply_apply {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) {ω : ENNReal}
+    {Kloc : Kernel Ω Ω} [IsSFiniteKernel Kloc] (x : Ω) {s : Set Ω} :
+    mixtureStepKernel ω Kloc μ0 L x s
+      = (1 - ω) * (Kloc x) s + ω * (indStep μ0 L x) s := by
+  rw [mixtureStepKernel_apply hL x, mixtureKernel, Measure.add_apply, Measure.smul_apply,
+    Measure.smul_apply, smul_eq_mul, smul_eq_mul]
+
+/-- **A mixture of Markov kernels is Markov** for weights `1 − ω` and `ω` with `ω ≤ 1`. -/
+theorem mixtureStepKernel_isMarkov {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) {ω : ENNReal}
+    {Kloc : Kernel Ω Ω} [IsMarkovKernel Kloc] (hω : ω ≤ 1) :
+    IsMarkovKernel (mixtureStepKernel ω Kloc μ0 L) := by
+  refine ⟨fun x => ⟨?_⟩⟩
+  rw [mixtureStepKernel_apply_apply hL x]
+  have h1 : (Kloc x) Set.univ = 1 := measure_univ
+  have h2 : (indStep μ0 L x) Set.univ = 1 := indStep_univ μ0 L x
+  rw [h1, h2, mul_one, mul_one]
+  exact tsub_add_cancel_of_le hω
+
+/-- **The mixture is invariant** whenever both factors are: `π` is a probability, so the two
+masses `(1 − ω) π` and `ω π` add up to `π`. -/
+theorem mixtureStepKernel_invariant {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} (hL : Measurable L) {ω : ENNReal} (hω : ω ≤ 1)
+    {Kloc : Kernel Ω Ω} [IsMarkovKernel Kloc] {π : Measure Ω} [IsProbabilityMeasure π]
+    (hKloc : Kernel.Invariant Kloc π) (hκ : Kernel.Invariant (indStepKernel μ0 L) π) :
+    Kernel.Invariant (mixtureStepKernel ω Kloc μ0 L) π := by
+  rw [Kernel.Invariant] at hKloc hκ ⊢
+  refine Measure.ext fun s hs => ?_
+  have hKlmeas : Measurable fun x => (Kloc x) s := Kernel.measurable_coe Kloc hs
+  have hκmeas : Measurable fun x => (indStep μ0 L x) s := by
+    simpa [indStepKernel_apply hL] using Kernel.measurable_coe (indStepKernel μ0 L) hs
+  have hKlintegral : ∫⁻ x, (Kloc x) s ∂π = π s := by
+    rw [← Measure.bind_apply hs (Kernel.aemeasurable Kloc), hKloc]
+  have hκlintegral : ∫⁻ x, (indStep μ0 L x) s ∂π = π s := by
+    calc ∫⁻ x, (indStep μ0 L x) s ∂π
+        = ∫⁻ x, (indStepKernel μ0 L x) s ∂π :=
+          lintegral_congr fun x => by rw [indStepKernel_apply hL x]
+      _ = ((indStepKernel μ0 L) ∘ₘ π) s :=
+          (Measure.bind_apply hs (Kernel.aemeasurable _)).symm
+      _ = π s := by rw [hκ]
+  rw [Measure.bind_apply hs (Kernel.aemeasurable _)]
+  calc ∫⁻ x, mixtureStepKernel ω Kloc μ0 L x s ∂π
+      = ∫⁻ x, ((1 - ω) * (Kloc x) s + ω * (indStep μ0 L x) s) ∂π :=
+        lintegral_congr fun x => mixtureStepKernel_apply_apply hL x
+    _ = ∫⁻ x, (1 - ω) * (Kloc x) s ∂π + ∫⁻ x, ω * (indStep μ0 L x) s ∂π :=
+        lintegral_add_left (measurable_const.mul hKlmeas) _
+    _ = (1 - ω) * ∫⁻ x, (Kloc x) s ∂π + ω * ∫⁻ x, (indStep μ0 L x) s ∂π := by
+        rw [lintegral_const_mul _ hKlmeas, lintegral_const_mul _ hκmeas]
+    _ = (1 - ω) * π s + ω * π s := by rw [hKlintegral, hκlintegral]
+    _ = ((1 - ω) + ω) * π s := (add_mul _ _ _).symm
+    _ = π s := by rw [tsub_add_cancel_of_le hω, one_mul]
+
+/-- **The mixture inherits `ω Z/M` as an a.e. minorant.**  The local branch contributes nothing,
+so the coefficient is `ω` times the independence one: `indStep_minorant_ae` supplies `Z/M` on the
+target's support, and the step dominates its accepted part because it carries the rejection atom. -/
+theorem mixtureStepKernel_minorant_ae {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} {M : ℝ} (hM : 0 < M) (hL : Measurable L)
+    (hLnn : ∀ y, 0 ≤ L y) (hLbdd : ∀ y, L y ≤ M) (hZ0 : priorZ μ0 L ≠ 0)
+    (hZtop : priorZ μ0 L ≠ ⊤) (ω : ENNReal) (Kloc : Kernel Ω Ω) [IsSFiniteKernel Kloc] :
+    ∀ᵐ x ∂(priorTarget μ0 L),
+      (ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹)) • priorTarget μ0 L
+        ≤ mixtureStepKernel ω Kloc μ0 L x := by
+  filter_upwards [priorTarget_ae_pos hL hLnn] with x hx
+  have hbase : (ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹)) • priorTarget μ0 L
+      ≤ (1 - ω) • (Kloc x) + ω • indKernel μ0 L x :=
+    mixture_minorant (μ0 := μ0) hM hL hLnn hLbdd hZ0 hZtop hx (hLbdd x) (Kloc x)
+  rw [mixtureStepKernel_apply hL x]
+  unfold mixtureKernel
+  refine le_trans hbase (add_le_add le_rfl ?_)
+  have hKG : indKernel μ0 L x ≤ indStep μ0 L x := by
+    unfold indStep
+    exact Measure.le_add_right le_rfl
+  refine Measure.le_iff.mpr fun s hs => ?_
+  rw [Measure.smul_apply, Measure.smul_apply, smul_eq_mul, smul_eq_mul]
+  exact mul_le_mul' le_rfl ((Measure.le_iff.mp hKG) s hs)
+
+/-- **The mixture's centred `L²(π)` contraction at `ω Z/M`.**  This is
+`doeblin_l2_contraction_ae` at the packaged mixture: invariant by
+`mixtureStepKernel_invariant`, Markov by `mixtureStepKernel_isMarkov` (`ω ≤ 1`), and
+minorising `ω Z/M` a.e. by `mixtureStepKernel_minorant_ae`. -/
+theorem mixtureStepKernel_l2_contraction {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} {M : ℝ} (hM : 0 < M) (hL : Measurable L)
+    (hLnn : ∀ y, 0 ≤ L y) (hLbdd : ∀ y, L y ≤ M) (hZ0 : priorZ μ0 L ≠ 0)
+    (hZtop : priorZ μ0 L ≠ ⊤) {Kloc : Kernel Ω Ω} [IsMarkovKernel Kloc]
+    (hKloc : Kernel.Invariant Kloc (priorTarget μ0 L)) {ω : ENNReal} (hω0 : ω ≠ 0)
+    (hω1 : ω ≤ 1) (hlt : (ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹)).toReal < 1)
+    {f : Ω → ℂ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C)
+    (hcenter : ∫ y, f y ∂(priorTarget μ0 L) = 0) :
+    ∫ x, ‖kernelOp (mixtureStepKernel ω Kloc μ0 L) f x‖ ^ 2 ∂(priorTarget μ0 L)
+      ≤ (1 - (ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹)).toReal) ^ 2
+        * ∫ x, ‖f x‖ ^ 2 ∂(priorTarget μ0 L) := by
+  have hZMtop : priorZ μ0 L * ENNReal.ofReal M⁻¹ ≠ ⊤ :=
+    ENNReal.mul_ne_top
+      (ne_of_lt (lt_of_le_of_lt (priorZ_le_of_bdd hLbdd) ENNReal.ofReal_lt_top))
+      ENNReal.ofReal_ne_top
+  have hωtop : ω ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top hω1
+  have hctop : ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹) ≠ ⊤ :=
+    ENNReal.mul_ne_top hωtop hZMtop
+  have hc0 : 0 < (ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹)).toReal :=
+    ENNReal.toReal_pos
+      (ne_of_gt (ENNReal.mul_pos hω0 (ne_of_gt (minorant_coefficient_pos hM hZ0)))) hctop
+  haveI : IsProbabilityMeasure (priorTarget μ0 L) := ⟨priorTarget_univ hZ0 hZtop⟩
+  haveI : IsMarkovKernel (mixtureStepKernel ω Kloc μ0 L) :=
+    mixtureStepKernel_isMarkov (μ0 := μ0) (L := L) (Kloc := Kloc) (ω := ω) hL hω1
+  have hinv : Kernel.Invariant (mixtureStepKernel ω Kloc μ0 L) (priorTarget μ0 L) :=
+    mixtureStepKernel_invariant (μ0 := μ0) (L := L) (Kloc := Kloc) (ω := ω) hL hω1 hKloc
+      (indStepKernel_invariant (μ0 := μ0) (L := L) hL hLnn)
+  have hminor : ∀ᵐ x ∂(priorTarget μ0 L),
+      ENNReal.ofReal (ω * (priorZ μ0 L * ENNReal.ofReal M⁻¹)).toReal • priorTarget μ0 L
+        ≤ mixtureStepKernel ω Kloc μ0 L x := by
+    filter_upwards [mixtureStepKernel_minorant_ae (μ0 := μ0) hM hL hLnn hLbdd hZ0 hZtop
+      ω Kloc] with x hx
+    rwa [ENNReal.ofReal_toReal hctop]
+  exact doeblin_l2_contraction_ae (κ := mixtureStepKernel ω Kloc μ0 L) hinv hc0 hlt hminor hf hC
+    hcenter
 
 end BookProof.MCMC.PriorRefreshDoeblin

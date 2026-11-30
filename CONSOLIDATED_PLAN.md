@@ -32548,3 +32548,57 @@ Still open in S1: the product-gap module (`BookProof/MCMC/GaussianProductGap.lea
 complement-dimension-independent `min (γ_r, 1 − |ρ|)` lift and T3's bounded-oscillation bound;
 and packaging the local/independence mixture `K_ω` as a `Kernel` so `mixture_minorant` reaches
 `doeblin_l2_contraction_ae` the same way.
+
+## 2026-11-30k — S1: the mixture as a `Kernel`, and the product gap for `Fin n`
+
+Two follow-ups to the `2026-11-30j` landing.
+
+**The mixture, packaged.**  `PriorRefreshDoeblin` §6 has `mixtureStepKernel`,
+`K_ω = (1 − ω) K_local + ω K_ind` at the level of `Kernel`s.  Pointwise scaling of a measure is
+`withDensity` by a constant, so the mixture is the sum of the two `withDensity` kernels.  That
+keeps the measurability field automatic, but `Kernel.withDensity` requires `IsSFiniteKernel`, and
+the existing Markov instance for `indStepKernel` is keyed on `Measurable L`, so instance search
+cannot find it.  Adding `indStepKernel_isSFinite` (each factor is a `withDensity` of a σ-finite
+kernel by a finite density; `Kernel.withDensity` falls back to the zero kernel when the density is
+not jointly measurable, so this needs no measurability hypothesis) removes that friction from
+every later statement, as usual for a typeclass instance.
+
+Then:
+
+* `mixtureStepKernel_apply` — the fibers are the measure-level `mixtureKernel`
+  (`withDensity_const`, `indStepKernel_apply`);
+* `mixtureStepKernel_isMarkov` — needs `ω ≤ 1`, because the fiber masses are `(1−ω) + ω = 1`
+  (`tsub_add_cancel_of_le`);
+* `mixtureStepKernel_invariant` — `π`-invariance of both factors gives it, by
+  `Measure.bind_apply` and `∫((1−ω) f + ω g) = (1−ω)∫f + ω∫g`; `π` being a probability is what
+  makes `(1−ω) π + ω π = π`;
+* `mixtureStepKernel_minorant_ae` — the coefficient is `ω Z/M`, the local branch contributing
+  nothing and the independence branch `Z/M` on the target's support; the step dominates its
+  accepted part through the rejection atom;
+* `mixtureStepKernel_l2_contraction` — `doeblin_l2_contraction_ae` at the mixture:
+  `∫‖Pf‖² dπ ≤ (1 − ω Z/M)² ∫‖f‖² dπ` for bounded measurable centred `f`, with `ω ≠ 0`,
+  `ω ≤ 1` and the strictness `ω Z/M < 1`.
+
+**The product gap's complement dimension.**  `GaussianProductGap` already had the mode
+arithmetic (`prod_eigen_le`, `product_eigenvalue_bound`, `product_gap_eq_one_sub_min`) and T3.
+What it was missing is the place where "independent of the complement dimension" actually bites:
+the complement's modes are indexed by a *type that mentions `n`*.  `complement_mode_le_one` and
+`complement_mode_le_abs_rho` bound the mode `∏ j, |ρ| ^ (α j)` of `α : Fin n → ℕ` by `1`, and by
+`|ρ|` whenever `α ≠ 0` (`∏ j, |ρ| ^ (α j) = |ρ| ^ (∑ j, α j)` via `Finset.prod_pow_eq_pow_sum`,
+some `α j > 0` forces the exponent to be at least one, and `x ↦ x^m` is decreasing on `[0,1]`);
+neither statement names `n`, so `product_eigenvalue_bound_fin` gives
+
+`|a p.1 · ∏ j, |ρ| ^ (p.2 j)| ≤ 1 − min (γ, 1 − |ρ|)`  for every `n` and every `p ≠ (0,0)`.
+
+So the gap is `min (γ_r, 1 − |ρ|)` with no `n` in it, including `n = 0` (where the only mode is
+the constant one).  **B:** the bound is the *mode* statement.  The product Hilbert basis and the
+concrete product kernel are not rebuilt, so the operator-norm statement still has to be read off
+these mode bounds by the spectral argument rather than from a constructed orthonormal basis of
+`L²(π_r ⊗ μ_n)`; that remains the open half of S1's second module.
+
+Checks: `lake build BookProof.MCMC.PriorRefreshDoeblin` and
+`lake build BookProof.MCMC.GaussianProductGap` pass; `#print axioms` on all eight new
+declarations (`mixtureStepKernel_apply`, `_isMarkov`, `_invariant`, `_minorant_ae`,
+`_l2_contraction`, `indStepKernel_isSFinite`, `complement_mode_le_one`,
+`complement_mode_le_abs_rho`, `product_eigenvalue_bound_fin`) reports exactly
+`[propext, Classical.choice, Quot.sound]`; no new lines exceed 100 characters.

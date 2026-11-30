@@ -22,6 +22,11 @@ supremum, `product_eigenvalue_bound` instantiates the complement factors at the 
 modes `|ρ|^j` (using `abs_rho_pow_le` from `GaussianPCNGap`), and
 `product_gap_eq_one_sub_min` rewrites the contraction as `1 − min(γ_r, 1 − |ρ|)`.
 
+The complement's actual dimension enters through its index type, and that is where
+independence has to be shown: `complement_mode_le_one` and `complement_mode_le_abs_rho` bound the
+mode `α : Fin n → ℕ` by `1` and, unless `α = 0`, by `|ρ|` — `n` is absent from both bounds — so
+`product_eigenvalue_bound_fin` states the gap for every `n` at once.
+
 **B:** this is the spectrum/contraction arithmetic of the product factorisation, not a new
 construction of the product Hilbert basis.  The concrete Gaussian product measure and its
 Hermite basis are not rebuilt here; the `z`-block spectrum `a` is an explicit input, exactly
@@ -96,6 +101,50 @@ theorem product_gap_eq_one_sub_min {γ ρ : ℝ} :
     have hle : 1 - γ ≤ |ρ| := by linarith
     rw [max_eq_right hle]
     ring
+
+/-- **The complement is `n` pCN coordinates.**  A product of `n` Gaussian coordinates has modes
+indexed by `α : Fin n → ℕ`, with eigenvalue `∏ j, |ρ| ^ (α j) = |ρ| ^ (∑ j, α j)`.  Every mode
+contracts by at most `1`.  At `n = 0` the only mode is `α = 0`, the constant one. -/
+theorem complement_mode_le_one {ρ : ℝ} (hρ : |ρ| ≤ 1) {n : ℕ} (α : Fin n → ℕ) :
+    |∏ j, |ρ| ^ (α j)| ≤ 1 := by
+  rw [Finset.abs_prod]
+  simp only [abs_pow, abs_abs]
+  exact Finset.prod_le_one (fun i _ => pow_nonneg (abs_nonneg ρ) _) fun i _ =>
+    pow_le_one₀ (abs_nonneg ρ) hρ
+
+/-- **No non-constant complement mode beats `|ρ|`.**  A multiindex `α ≠ 0` has some `α j > 0`, so
+the eigenvalue `|ρ| ^ (∑ j, α j)` has exponent at least one; with `|ρ| ≤ 1`, that is at most
+`|ρ|` itself.  The number `n` of coordinates does not enter the bound. -/
+theorem complement_mode_le_abs_rho {ρ : ℝ} (hρ : |ρ| ≤ 1) {n : ℕ} {α : Fin n → ℕ}
+    (hα : α ≠ 0) : |∏ j, |ρ| ^ (α j)| ≤ |ρ| := by
+  rw [Finset.abs_prod]
+  simp only [abs_pow, abs_abs]
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp hα
+  have hpos : 0 < α j := Nat.pos_of_ne_zero hj
+  have hsum : 1 ≤ ∑ i, α i :=
+    le_trans hpos (Finset.single_le_sum (fun i _ => Nat.zero_le _) (Finset.mem_univ j))
+  have hrewrite : ∏ i, |ρ| ^ (α i) = |ρ| ^ (∑ i, α i) := Finset.prod_pow_eq_pow_sum _ _ _
+  rw [hrewrite]
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hsum
+  rw [hk, pow_add, pow_one]
+  exact mul_le_of_le_one_right (abs_nonneg ρ) (pow_le_one₀ (abs_nonneg ρ) hρ)
+
+/-- **The product gap with an `n`-coordinate complement.**  With the `z`-block contracting at
+`1 − γ` off its constant mode and the complement's `n` coordinates contributing the modes
+`∏ j, |ρ| ^ (α j)`, every non-constant product mode contracts by at most
+`max (1 − γ) |ρ| = 1 − min (γ, 1 − |ρ|)`, for every `n`.  The bound contains no `n`: additional
+untouched coordinates only add multiindices, and none of them beats `|ρ|`. -/
+theorem product_eigenvalue_bound_fin {ρ s γ : ℝ} (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    {ι : Type*} [Zero ι] {a : ι → ℝ} (ha0 : a 0 = 1)
+    (ha : ∀ i, i ≠ 0 → |a i| ≤ 1 - γ) (hγ1 : γ ≤ 1) {n : ℕ} {p : ι × (Fin n → ℕ)}
+    (hp : p ≠ (0, 0)) :
+    |a p.1 * ∏ j, |ρ| ^ (p.2 j)| ≤ 1 - min γ (1 - |ρ|) := by
+  rw [← product_gap_eq_one_sub_min]
+  refine prod_eigen_le (b := fun α : Fin n → ℕ => ∏ j, |ρ| ^ (α j)) ha0 ha ?_ ?_ hγ1 hp
+  · intro j
+    exact complement_mode_le_one (abs_rho_lt_one hρs hs).le j
+  · intro j hj
+    exact complement_mode_le_abs_rho (abs_rho_lt_one hρs hs).le hj
 
 /-! ## §2. The bounded-oscillation comparison -/
 
