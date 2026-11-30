@@ -31,7 +31,7 @@
 >
 > **QYM entry (2026-11-30i):** "2026-11-30i — QYM: the tensor-power basis, and the occupation/Fock
 > identification in the two-dimensional toy case" (end of file).  Two new modules, both
-> `sorry`-free and coned at the next ledger refresh.  `ChapterTensorPowerOnb` proves that the
+> `sorry`-free and coned by the 30m refresh.  `ChapterTensorPowerOnb` proves that the
 > pure tensors `purePow (b ∘ f)` of an orthonormal basis of the one-particle space are an
 > orthonormal basis of `E^{⊗n}` indexed by `f : Fin n → ι` (built directly from `inner_purePow`
 > and multilinearity, because transporting bases along `IPSpace.pow`'s recursion hits
@@ -43,6 +43,21 @@
 > (`sectorOnb`) and `sectorIsometry` identifies `EuclideanSpace ℂ (Fin (n+1))` with
 > `sector (bosonicProj Hs n)`.  The `99`-mode space has no orthonormal basis, so the general
 > occupation/Fock isometry is still open.
+>
+> **QYM entry (2026-11-30m):** "2026-11-30m — QYM: the occupation sector over any Hilbert basis,
+> the second quantization, and the widened axiom baseline" (end of file).  The toy spanning
+> argument is carried to an arbitrary finite label type and an arbitrary Hilbert basis
+> (`ChapterYangMillsOccupationGeneral`: `sum_occFun`, `exists_perm_comp` label by label via
+> `Equiv.ofFiberEquiv`, `inner_orbitSum` with the fibre cardinality as the squared norm, and
+> `mem_span_orbitSum`), with the multinomial normalisation left as the recorded open step;
+> `ChapterYangMillsSecondQuantizationToy` shows `sectorIsometry` intertwines the product-type
+> second quantization `dGammaDiag` with the occupation-diagonal operator
+> (`sectorIsometry_dGamma`, `sectorIsometry_intertwines`) and that the occupation-number
+> operator `k + (n - k) = n` corresponds to the degree operator `n • id`
+> (`sectorIsometry_numberOp`).  The three occupation modules are now imported by
+> `axiom_ledger.lean` and listed in the audit `CONE`, and the baseline was regenerated in a
+> clean detached worktree: **35,778 declarations** at the allowed three axioms, cone
+> **1158/1158** expected modules, fingerprint `7970a227… → d670dba2…`.
 >
 > **QYM entry (2026-11-30a):** "2026-11-30a — QYM: `C` drops to `99012`, and the core comparison
 > is a Fock-space gap" (end of file).  The momentum square's `2√2` rounding is tightened from `8`
@@ -32628,3 +32643,140 @@ Nothing of theirs was lost: the regenerated file is a superset of their uncommit
 The `[warn]` about unmeasured modules is the writer's, not a regression: two of 1156 expected
 modules sit outside the cone (`BookProof.Qym.ChapterYangMillsOccupationToy`,
 `BookProof.Toolbox.ChapterTensorPowerOnb`), which the gate reports rather than fails by design.
+
+## 2026-11-30m — QYM: the occupation sector over any Hilbert basis, the second quantization, and the widened axiom baseline
+
+**Requested, two proofs.**  (i) Generalise the orbit-sum spanning argument to an abstract
+symmetric Fock space built from a Hilbert basis.  (ii) Prove that `sectorIsometry`
+intertwines the second quantization with the occupation-number operator.  **Requested, one
+baseline refresh.**  Put the two new modules into the axiom cone and regenerate the ledger.
+All three landed.  The refresh was done **once, after the proofs** (commit order `64aabdc`,
+then `10f6aa6`): the ledger is computed from the declarations of the coned modules, so a
+refresh before the proofs would have been invalidated by them, and the cone edit cannot be
+committed separately from a fresh baseline without failing the gate's own fingerprint check.
+
+### The general occupation sector — `BookProof/Qym/ChapterYangMillsOccupationGeneral.lean`
+
+The toy module of §2026-11-30i proved the spanning of the symmetric sector for a
+two-dimensional one-particle space with an explicit two-element basis.  Nothing in that
+argument used the dimension: it used that the label families `Fin n → ι` are finite and that
+an occupation can be counted.  The general module is that argument over an arbitrary finite
+`ι` and an arbitrary Hilbert basis `b` of the one-particle space:
+
+* `occFun f i = #{j | f j = i}` — the occupation function of a label family;
+* `sum_occFun` — the occupations of `n` positions sum to `n` (double counting: every
+  position contributes one to exactly one label);
+* `occFun_comp`, `mem_fib_comp`, `fib k = {f | occFun f = k}` with `mem_fib_iff`;
+* `card_fiber_eq_occFun` — the subtype card of a fibre of the label map is its occupation;
+* **`exists_perm_comp`** — `occFun f = occFun g` implies `g = f ∘ σ` for some `σ`.  This is
+  the one place where the abstract index type costs real work: the toy matches two subsets
+  of `Fin n` (zero sets and one sets), which does not produce a *permutation* when there are
+  more than two labels.  The general proof matches the fibres of `g` to those of `f` one
+  label at a time, assembles them with `Equiv.sigmaCongrRight`, and reads the total space as
+  `Fin n` through `Equiv.sigmaFiberEquiv` — packaged by Mathlib as `Equiv.ofFiberEquiv`, with
+  `ofFiberEquiv_map` giving the defining equation;
+* `coeff`, `sum_coeff` (the coordinate expansion in the label-family basis of
+  `powOnb`), `coeff_comp` (the coefficients of a symmetric tensor are orbit-invariant);
+* `orbitSum k = ∑ f ∈ fib k, powVec f`; `inner_orbitSum` — distinct orbit sums are
+  orthogonal and `⟪orbitSum k, orbitSum k⟫` is the **fibre cardinality** `(fib k).card`;
+  `mem_sector_orbitSum` (each orbit sum is symmetric); and **`mem_span_orbitSum`** — the
+  symmetric sector is spanned by the orbit sums, regrouping `sum_coeff` by `occFun` and
+  using `coeff_comp` plus `exists_perm_comp` to make each block one scalar times one orbit
+  sum.
+
+**Honest boundary, recorded in the module header.**  The normalisation is *not* repeated:
+turning the orbit sums into an orthonormal basis needs
+`#{f | occFun f = k} = Nat.multinomial univ k` for `∑ i, k i = n`.  That count is proved in
+the toy (`card_fiber`, where the fibre is the `k`-element subsets) via
+`Fintype.card_finset_len`; in general it is an orbit-stabiliser computation
+(`n! = #fibre · ∏ i, (k i)!`).  So the abstract sector currently has a spanning family of
+orthogonal vectors whose norms are known only up to the fibre cardinality, not an orthonormal
+basis, and **no general occupation/Fock isometry is claimed**.  Nothing is assumed: no
+`axiom`, no `sorry`.
+
+**Toolchain notes for the next agent**, both found by hitting them: `λ` cannot be used as an
+identifier at all (it is the lambda token), and this toolchain does **not** parse
+`omit [inst] in theorem …` (it wants `lemma`, and even then fails here), so instance scoping
+has to be done by `variable` placement — `occFun` needs `[DecidableEq ι]`, `fib` and the
+orbit-sum lemmas need `[Fintype ι]` as well, and the two lemmas that need neither were moved
+ahead of the `variable` that introduces it.
+
+### Second quantization and the number operator — `BookProof/Qym/ChapterYangMillsSecondQuantizationToy.lean`
+
+The toy identification is now shown to be an identification of *dynamics*, not only of
+Hilbert spaces:
+
+* `diagWeight lam f = ∏ j, lam (f j)` for a diagonal one-particle operator with eigenvalues
+  `lam : Fin 2 → ℂ`, and **`prod_diagWeight`**: grouping the factors by label via
+  `Finset.prod_fiberwise` gives `lam 0 ^ occ f * lam 1 ^ (n - occ f)`, the second exponent
+  from `card_oneSet_add_occ`;
+* `dGammaDiag lam` — the product-type second quantization on the `n`-particle tensor power,
+  defined by prescribing its eigenvalues on the tensor-power basis with
+  `Module.Basis.constr` on `(powOnb …).toBasis` (no transport of operators along
+  `IPSpace.pow`, for the same instance-path reasons as the basis itself);
+  `dGammaDiag_powVec`; and **`dGammaDiag_occVec`** — it is diagonal on the occupation states
+  with eigenvalue `lam 0 ^ k * lam 1 ^ (n - k)`, which is `prod_diagWeight` plus the
+  constancy of `occ` on the fibre;
+* `occWeightFun`, and `occDiag` on the occupation model `ℓ²(Fin (n+1))` — multiplication by
+  `D k` on the `k`-th coordinate basis vector, defined with `Module.Basis.constr` on
+  `EuclideanSpace.basisFun.toBasis` (`occDiag_basisFun`);
+* `sectorIsometry_single` — `sectorIsometry` sends the `k`-th coordinate basis vector to the
+  occupation state `occVec k` (`OrthonormalBasis.repr_symm_single`);
+* **`sectorIsometry_dGamma`** — as linear maps into the tensor power, `sectorIsometry`
+  conjugates `occDiag` into `dGammaDiag`, proved by `Module.Basis.ext` on the coordinate basis
+  and closed on each basis vector by `occDiag_basisFun`, `sectorIsometry_single` and
+  `dGammaDiag_occVec`; **`sectorIsometry_intertwines`** is the pointwise form;
+* `occNumber k = k + (n - k)` with **`occNumber_eq`** (`= n`), `occDiag_const` (a constant
+  diagonal weight is `c • id`), and **`sectorIsometry_numberOp`** — the occupation-number
+  operator of the model is carried to the particle-number (degree) operator `n • id` on the
+  `n`-particle sector, which is what `dΓ(1)` is there.
+
+**Honest boundary.**  What is quantised is the *product* form `Γ(A)`, whose eigenvalue on a
+label family is the product of the one-particle eigenvalues over its labels.  The *sum* form
+`dΓ(A) = ∑ᵢ A` acting in one slot at a time is **not** formalised for the nested presentation
+`E ⊗ (E ⊗ (⋯ ⊗ ℂ))`; the number operator is therefore identified with the degree operator,
+not with a slot-sum operator, and the entry does not claim the two agree by construction.
+Nothing instantiates at the `99`-mode QYM space (no orthonormal basis there), so the general
+`ℓ²(Conf) ≃ₗᵢ bosonicFock (L2dSpace 99)` remains **absent** and `lpFiniteModes Conf` remains
+**not proved**.
+
+### The cone widening and the regenerated baseline
+
+`axiom_ledger.lean` now imports the three Qym occupation modules (`ChapterYangMillsOccupationToy`,
+`ChapterYangMillsOccupationGeneral`, `ChapterYangMillsSecondQuantizationToy`; 962 imports) and
+`scripts/axiom-audit`'s `CONE` lists them, so the toy's row is no longer a coverage warning and
+`BookProof/Toolbox/ChapterTensorPowerOnb` is reached transitively through the toy (the 30l
+entry's remaining `[warn]` pair is thereby closed).
+
+The measurement was taken in the **clean detached worktree** `$HOME/audit-corecmp` at the
+committed tree, not in the working tree: the working tree carries the concurrent writer's
+in-flight edits to coned modules (`Phi4/ChapterScalarEnergy`, `Phi4/ChapterScalarMomentumGap`,
+`Qym/ChapterYangMillsSingleSlotRow`) and to `evidence/axiom-ledger.tsv`, so a run there would
+have described a tree that is not the commit — exactly the confusion §2026-11-30l records for
+the opposite direction.  Result of `bash scripts/axiom-audit --write` at `8b8c6f7` + this
+packet:
+
+* **[pass] 35,778 declarations**, every closure inside `propext, Classical.choice,
+  Quot.sound` (the previous baseline was 35,665 rows; +113 rows, no removals — the new rows
+  are the three modules' declarations and the generated `eq_1`/`congr_simp`/`_proof_`
+  auxiliaries, e.g. `OccupationGeneral.exists_perm_comp`,
+  `SecondQuantToy.prod_diagWeight`, `SecondQuantToy.dGammaDiag_occVec`, each at the allowed
+  three);
+* **cone `1158/1158`** expected gated-namespace modules (100.0%), 17 reviewed parked route
+  proofs excluded, `[pass] every other tracked module in the gated namespaces sits inside
+  the cone`;
+* `evidence/axiom-ledger.cone` fingerprint `7970a227…` → **`d670dba25fd0…`**, which is the
+  change that makes the gate fail if anyone widens the cone without regenerating.
+
+Left in place deliberately: the audit worktree's pre-existing uncommitted changes
+(`evidence/axiom-ledger.tsv` from its 08:19 run and a `-f` guard in `scripts/axiom-audit`) were
+**stashed, not discarded** ("audit-corecmp leftover before the occupation ledger refresh") so
+nothing of anyone else's was thrown away; the main working tree's `evidence/axiom-ledger.tsv`
+still holds the concurrent writer's in-flight rows and needs a pull once their edits land —
+this entry's refresh covers the committed tree only, which is what the gate compares against.
+
+**Checks run.**  `lake build BookProof` — 9170 jobs, success, zero warnings from the two new
+modules (each also built alone); `#print axioms` on `exists_perm_comp`, `sum_occFun`,
+`mem_span_orbitSum`, `inner_orbitSum`, `prod_diagWeight`, `dGammaDiag_occVec`,
+`sectorIsometry_dGamma`, `sectorIsometry_numberOp` — only the allowed three; the audit gate
+itself, as above.
