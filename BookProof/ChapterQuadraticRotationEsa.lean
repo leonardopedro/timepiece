@@ -247,6 +247,25 @@ theorem rotPoly_momPoly {O : Matrix (Fin d) (Fin d) ℝ} (hO : Oᵀ * O = 1) (i 
   simp only [momPoly_apply, MvPolynomial.smul_eq_C_mul]
   ring
 
+/-- For a diagonal sign matrix the momentum substitution keeps the same coordinate. -/
+theorem rotPoly_diagonal_momPoly {d : ℕ} (f : Fin d → ℝ)
+    (hf : ∀ i, f i ^ 2 = 1) (i : Fin d) (p : MvPolynomial (Fin d) ℂ) :
+    rotPoly (Matrix.diagonal f) (momPoly i p) =
+      (f i : ℂ) • momPoly i (rotPoly (Matrix.diagonal f) p) := by
+  have hO : (Matrix.transpose (Matrix.diagonal f) : Matrix (Fin d) (Fin d) ℝ) *
+      Matrix.diagonal f = 1 := by
+    rw [Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal]
+    rw [show (fun i : Fin d => f i * f i) = 1 by funext i; simpa [pow_two] using hf i]
+    exact Matrix.diagonal_one
+  rw [rotPoly_momPoly hO]
+  simp only [Matrix.diagonal_apply]
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j _ hji
+    simp [hji]
+  · intro hi
+    simp at hi
+
 /-! ## 3. The general quadratic operator and the conjugation identity -/
 
 /-- The general quadratic Hamiltonian `∑_{k,l} A_{kl}(π_k π_l + x_k x_l/4)` in polynomial

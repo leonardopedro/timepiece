@@ -30227,6 +30227,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30l: diagonal momentum substitution
+
+`rotPoly_diagonal_momPoly` specializes the orthogonal momentum-substitution rule to a diagonal
+sign matrix: the substitution keeps the same coordinate and picks up that coordinate's sign.
+This is the bounded momentum half needed to lift the φ⁴ form-sum parity to the operator
+Hamiltonian; that lift is still open.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30k: full polynomial parity invariance
 
 `momContForm_bothParity` shows every Hamiltonian form is even under the product of field reflection
