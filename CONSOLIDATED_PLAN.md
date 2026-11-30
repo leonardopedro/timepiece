@@ -30227,6 +30227,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01c: constant Strang weight antitone in potential
+
+`strangWeight_const_time_antitone_c` shows the constant-potential Strang weight at fixed total
+time decreases as the potential grows.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01b: strict scaled gap separation
 
 `gap_scaled_gt` is the strict counterpart of `gap_scaled_ge`: a positive domination ratio

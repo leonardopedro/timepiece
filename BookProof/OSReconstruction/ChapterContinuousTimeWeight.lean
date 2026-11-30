@@ -24,4 +24,13 @@ theorem strangWeight_const_time {T c : ℝ} {N : ℕ} (hN : 0 < N) (z : ℕ → 
   have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (ne_of_gt hN)
   field_simp [hN0]
 
+/-- At fixed nonnegative total time, the constant-potential Strang weight decreases with the
+    potential. -/
+theorem strangWeight_const_time_antitone_c {T c₁ c₂ : ℝ} (hT : 0 ≤ T)
+    (hc : c₁ ≤ c₂) {N : ℕ} (hN : 0 < N) (z : ℕ → ℝ) :
+    strangWeight (T / N) (fun _ => c₂) N z ≤ strangWeight (T / N) (fun _ => c₁) N z := by
+  rw [strangWeight_const_time hN z, strangWeight_const_time hN z]
+  apply Real.exp_le_exp.mpr
+  nlinarith
+
 end BookProof.ContinuousTimeWeight
