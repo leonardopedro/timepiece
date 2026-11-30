@@ -409,6 +409,12 @@ theorem streamCovariance_closed_form (n : ℕ) (c : ℝ) :
   | succ n ih =>
     rw [streamCovariance_succ, ih, sum_range_pow_succ]
 
+/-- The accumulated covariance is monotone in the squared coupling. -/
+theorem streamCovariance_mono_sq {c₁ c₂ : ℝ} (hc : c₁ ^ 2 ≤ c₂ ^ 2) (n : ℕ) :
+    streamCovariance n c₁ ≤ streamCovariance n c₂ := by
+  rw [streamCovariance_closed_form, streamCovariance_closed_form]
+  exact Finset.sum_le_sum fun j hj => pow_le_pow_left₀ (sq_nonneg _) hc j
+
 /-- In the small-field regime `c² ≤ 1` the accumulated covariance is at most one unit per
 scale. -/
 theorem streamCovariance_le_card (n : ℕ) (c : ℝ) (hc : c ^ 2 ≤ 1) :

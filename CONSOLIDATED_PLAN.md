@@ -30291,6 +30291,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01e: accumulated covariance monotone in coupling
+
+`streamCovariance_mono_sq` shows the scale-indexed accumulated covariance is monotone in the
+squared coupling, from its closed geometric-sum form.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-12-01d: Strang weight bounded by one
 
 `strangWeight_le_one` bounds the Strang potential weight by one for nonnegative time and a
