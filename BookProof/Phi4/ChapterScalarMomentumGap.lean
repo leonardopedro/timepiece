@@ -198,6 +198,16 @@ theorem coreRot_pgLp {d : ℕ} (O : Matrix (Fin d) (Fin d) ℝ)
       ⟨pgLp (rotPoly O p), pgLp_mem_core _⟩ :=
   op_pgLp_d (rotPoly O).toLinearMap p
 
+/-- Composition of core orthogonal substitutions is substitution by the matrix product. -/
+theorem coreRot_mul {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ)
+    (x : polyGaussCore (d := d)) :
+    coreRot A (coreRot B x) = coreRot (A * B) x := by
+  let p := (coreRepPoly d).equiv.symm x
+  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ := by
+    rw [← equiv_pgLp_d p, LinearEquiv.apply_symm_apply]
+  rw [hx, coreRot_pgLp, coreRot_pgLp, coreRot_pgLp]
+  rw [rotPoly_mul]
+
 set_option maxHeartbeats 1000000 in
 theorem coreRot_inner {d : ℕ} {O : Matrix (Fin d) (Fin d) ℝ}
     (hO : Oᵀ * O = 1) (x y : polyGaussCore (d := d)) :
@@ -232,6 +242,38 @@ theorem fieldParity_inner (x y : polyGaussCore (d := 4)) :
 theorem spatialParity_inner (x y : polyGaussCore (d := 4)) :
     inner ℂ (spatialParity x) (spatialParity y) = inner ℂ x y :=
   coreRot_inner spatialReflMatrix_orth x y
+
+/-- Field reflection is an involution on the Gaussian core. -/
+theorem fieldParity_involutive (x : polyGaussCore (d := 4)) :
+    fieldParity (fieldParity x) = x := by
+  change coreRot fieldReflMatrix (coreRot fieldReflMatrix x) = x
+  rw [coreRot_mul]
+  have h : fieldReflMatrix * fieldReflMatrix = 1 := by
+    rw [fieldReflMatrix, Matrix.diagonal_mul_diagonal]
+    rw [show (fun i : Fin 4 =>
+        (if i = 0 then (-1 : ℝ) else 1) * (if i = 0 then (-1 : ℝ) else 1)) = 1 by
+      funext i; fin_cases i <;> norm_num]
+    exact Matrix.diagonal_one
+  rw [h]
+  let p := (coreRepPoly 4).equiv.symm x
+  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ := by
+    rw [← equiv_pgLp_d p, LinearEquiv.apply_symm_apply]
+  rw [hx, coreRot_pgLp]
+  have halt : rotPoly (1 : Matrix (Fin 4) (Fin 4) ℝ) =
+      AlgHom.id ℂ (MvPolynomial (Fin 4) ℂ) := by
+    apply MvPolynomial.algHom_ext
+    intro i
+    classical
+    simp only [rotPoly_X, Matrix.one_apply]
+    rw [Finset.sum_eq_single i]
+    · simp
+    · intro j _ hji
+      simp [hji]
+    · intro hi
+      simp at hi
+  have hrot : rotPoly (1 : Matrix (Fin 4) (Fin 4) ℝ) p = p :=
+    congrArg (fun f : MvPolynomial (Fin 4) ℂ →ₐ[ℂ] MvPolynomial (Fin 4) ℂ => f p) halt
+  rw [hrot]
 
 
 end

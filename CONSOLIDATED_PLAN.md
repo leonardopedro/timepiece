@@ -30227,6 +30227,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30g: reflection involution toward Q1 parity
+
+`coreRot_mul` composes core orthogonal substitutions by matrix product, and
+`fieldParity_involutive` shows field reflection is a `ℤ₂` involution on the Gaussian core — a
+bounded algebraic step toward Q1 item 4 (parity commutation), not that commutation itself.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30f: gap-scale monotonicity toward Q1
 
 `contGap_mono_coupling` and `contGap_antitone_vev_sq` show the candidate general-parameter gap
