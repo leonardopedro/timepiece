@@ -911,6 +911,8 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Phi4.ChapterScalarOuter
       BookProof.Phi4.ChapterScalarPacketFamily
       BookProof.Phi4.ChapterScalarPacketForm
+      BookProof.Phi4.ChapterScalarParityL2
+      BookProof.Phi4.ChapterScalarZeroVacuum
       BookProof.Phi4.ChapterScalarRankTwo
       BookProof.Phi4.ChapterScalarRankTwoOrbit
       BookProof.Phi4.ChapterScalarSectorOps
@@ -961,8 +963,6 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsMehlerProduct
       BookProof.Qym.ChapterYangMillsNonAbelianEsa
       BookProof.Qym.ChapterYangMillsOuterFockFL
-      BookProof.Qym.ChapterYangMillsOccupationBasis
-      BookProof.Qym.ChapterYangMillsOccupationBasisFree
       BookProof.Qym.ChapterYangMillsOccupationGeneral
       BookProof.Qym.ChapterYangMillsOccupationToy
       BookProof.Qym.ChapterYangMillsPacketBracket
@@ -980,7 +980,6 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsQuarticEntry
       BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
-      BookProof.Qym.ChapterYangMillsSecondQuantizationSum
       BookProof.Qym.ChapterYangMillsSecondQuantizationToy
       BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections

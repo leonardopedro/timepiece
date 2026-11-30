@@ -901,8 +901,8 @@ identically** (`magPoly_eq_curl_of_symm`): the magnetic field is a pure curl,
 
 Consequently every `fabc`-dependent coefficient of the magnetic half vanishes in the symmetric
 case — including the degree-three one, whose coefficient is `2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})`
-and hence zero exactly when `f` is symmetric in its last two slots.  There is no degree at which a
-symmetric coefficient survives. -/
+(`coeff_magPoly_sq_mixed_eq`) and hence zero exactly when `f` is symmetric in its last two slots.
+There is no degree at which a symmetric coefficient survives. -/
 
 /-- **Symmetric structure constants make the quadratic part symmetric in its spatial slots.**
 `magQuad_{jk} = Σ_{bc} f_{abc} A_{jb} A_{kc}`, so swapping `(j, b) ↔ (k, c)` and using the symmetry
@@ -987,10 +987,10 @@ constants.**  At the row
 `e_{idxD j k a} + e_{idxA p b} + e_{idxA q c}` — one derivative slot and two field slots, i.e.
 exactly the mixed `∂A · AA` term of `(B_{ia})²` — the coefficient of the magnetic square is zero.
 
-The reason is structural rather than a cancellation of the hand-computed value
-`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})`: for symmetric `fabc` the quadratic part of the field is
-absent (`magPoly_eq_curl_of_symm`), so `B_{ia}` has degree `≤ 1`, its square degree `≤ 2`, and no
-support element of degree `3` can occur. -/
+The reason is structural rather than a cancellation of the general value
+`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})` (`coeff_magPoly_sq_mixed_eq`): for symmetric `fabc` the
+quadratic part of the field is absent (`magPoly_eq_curl_of_symm`), so `B_{ia}` has degree `≤ 1`,
+its square degree `≤ 2`, and no support element of degree `3` can occur. -/
 theorem coeff_magPoly_sq_mixed_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
     (hsym : ∀ a b c, fabc a b c = fabc a c b) (i : Fin 3) (a : Fin 8)
     (j k p q : Fin 3) (b c : Fin 8) :
@@ -1013,6 +1013,308 @@ theorem coeff_magPoly_sq_mixed_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8
       + Finsupp.single (idxA q c) 1 : Fin 99 →₀ ℕ).degree ≤ 2 :=
     (MvPolynomial.le_totalDegree hmem).trans hsq
   omega
+
+/-- The linear (derivative) half of the magnetic component `B_{ia}`. -/
+def magLin (i : Fin 3) (a : Fin 8) : MvPolynomial (Fin 99) ℂ :=
+  ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • X (idxD j k a)
+
+/-- The quadratic (structure-constant) half of the magnetic component `B_{ia}`. -/
+def magQuadSum (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
+    MvPolynomial (Fin 99) ℂ :=
+  ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magQuad fabc j k a
+
+theorem magPoly_eq_lin_add_quad (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
+    magPoly fabc i a = magLin i a + magQuadSum fabc i a := by
+  rw [magPoly_eq_sum, magLin, magQuadSum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [smul_add]
+
+theorem isHomogeneous_magLin (i : Fin 3) (a : Fin 8) : (magLin i a).IsHomogeneous 1 := by
+  refine IsHomogeneous.sum _ _ 1 fun j _ => ?_
+  refine IsHomogeneous.sum _ _ 1 fun k _ => ?_
+  rw [smul_eq_C_mul]
+  exact (isHomogeneous_X ℂ (idxD j k a)).C_mul _
+
+theorem isHomogeneous_magQuad (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) (a : Fin 8) :
+    (magQuad fabc j k a).IsHomogeneous 2 := by
+  refine IsHomogeneous.sum _ _ 2 fun b _ => ?_
+  refine IsHomogeneous.sum _ _ 2 fun c _ => ?_
+  rw [smul_eq_C_mul]
+  exact ((isHomogeneous_X ℂ (idxA j b)).mul (isHomogeneous_X ℂ (idxA k c))).C_mul _
+
+theorem isHomogeneous_magQuadSum (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
+    (magQuadSum fabc i a).IsHomogeneous 2 := by
+  refine IsHomogeneous.sum _ _ 2 fun j _ => ?_
+  refine IsHomogeneous.sum _ _ 2 fun k _ => ?_
+  rw [smul_eq_C_mul]
+  exact (isHomogeneous_magQuad fabc j k a).C_mul _
+
+/-- The two single-coordinate multi-indices add up to `e_{A(p,b)} + e_{A(q,c)}` exactly in the
+two orders one expects. -/
+theorem single_add_single_two_field {p q : Fin 3} {b c : Fin 8} {u v : Fin 99}
+    (hpq : p ≠ q) :
+    (Finsupp.single u (1 : ℕ) + Finsupp.single v (1 : ℕ)
+        = Finsupp.single (idxA p b) (1 : ℕ) + Finsupp.single (idxA q c) (1 : ℕ))
+      ↔ ((u = idxA p b ∧ v = idxA q c) ∨ (u = idxA q c ∧ v = idxA p b)) := by
+  have hne : idxA p b ≠ idxA q c := idxA_ne_of_ne hpq b c
+  constructor
+  · intro h
+    have hsupp : ∀ w : Fin 99, w ≠ idxA p b → w ≠ idxA q c → w ≠ u ∧ w ≠ v := by
+      intro w hw1 hw2
+      have hw := congrArg (fun m : Fin 99 →₀ ℕ => m w) h
+      change ((Finsupp.single u (1 : ℕ) + Finsupp.single v (1 : ℕ)) : Fin 99 →₀ ℕ) w
+        = (Finsupp.single (idxA p b) (1 : ℕ) + Finsupp.single (idxA q c) (1 : ℕ)) w at hw
+      rw [Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_eq_of_ne hw1,
+        Finsupp.single_eq_of_ne hw2, add_zero] at hw
+      constructor
+      · intro hwu
+        rw [hwu, Finsupp.single_eq_same] at hw
+        omega
+      · intro hwv
+        rw [hwv, Finsupp.single_eq_same] at hw
+        omega
+    have hu : u = idxA p b ∨ u = idxA q c := by
+      by_contra hc
+      push_neg at hc
+      exact (hsupp u hc.1 hc.2).1 rfl
+    have hv : v = idxA p b ∨ v = idxA q c := by
+      by_contra hc
+      push_neg at hc
+      exact (hsupp v hc.1 hc.2).2 rfl
+    rcases hu with hu | hu <;> rcases hv with hv | hv
+    · subst hu; subst hv
+      have h1 := congrArg (fun m : Fin 99 →₀ ℕ => m (idxA q c)) h
+      simp [hne.symm] at h1
+    · exact Or.inl ⟨hu, hv⟩
+    · exact Or.inr ⟨hu, hv⟩
+    · subst hu; subst hv
+      have h1 := congrArg (fun m : Fin 99 →₀ ℕ => m (idxA p b)) h
+      simp [hne] at h1
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · rfl
+    · rw [add_comm]
+
+/-- The coefficient of `X u * X v` at a row with two distinct field slots, as an indicator. -/
+theorem coeff_X_mul_X_field {u v : Fin 99} {p q : Fin 3} {b c : Fin 8} (hpq : p ≠ q) :
+    coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+        (X u * X v : MvPolynomial (Fin 99) ℂ)
+      = if (u = idxA p b ∧ v = idxA q c) ∨ (u = idxA q c ∧ v = idxA p b) then 1 else 0 := by
+  rw [coeff_X_mul_X]
+  by_cases h : (u = idxA p b ∧ v = idxA q c) ∨ (u = idxA q c ∧ v = idxA p b)
+  · rw [if_pos ((single_add_single_two_field hpq).mpr h), if_pos h]
+  · rw [if_neg (fun hc => h ((single_add_single_two_field hpq).mp hc)), if_neg h]
+
+/-- A non-matching quadratic monomial has zero coefficient at the row. -/
+theorem coeff_smul_X_mul_X_field_eq_zero {p q : Fin 3} (hpq : p ≠ q) {b c : Fin 8}
+    {u v : Fin 99} (r : ℂ)
+    (h : ¬((u = idxA p b ∧ v = idxA q c) ∨ (u = idxA q c ∧ v = idxA p b))) :
+    coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+      (r • (X u * X v : MvPolynomial (Fin 99) ℂ)) = 0 := by
+  rw [coeff_smul, smul_eq_mul, coeff_X_mul_X_field hpq, if_neg h, mul_zero]
+
+/-- A matching quadratic monomial has coefficient equal to its scalar. -/
+theorem coeff_smul_X_mul_X_field_eq {p q : Fin 3} (hpq : p ≠ q) {b c : Fin 8}
+    {u v : Fin 99} (r : ℂ)
+    (h : (u = idxA p b ∧ v = idxA q c) ∨ (u = idxA q c ∧ v = idxA p b)) :
+    coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+      (r • (X u * X v : MvPolynomial (Fin 99) ℂ)) = r := by
+  rw [coeff_smul, smul_eq_mul, coeff_X_mul_X_field hpq, if_pos h, mul_one]
+
+/-- Coefficient of a four-fold quadratic sum at a row with two distinct field slots. -/
+theorem coeff_four_sum_two_field (g : Fin 3 → Fin 3 → Fin 8 → Fin 8 → ℂ) {p q : Fin 3}
+    (hpq : p ≠ q) (b c : Fin 8) :
+    coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+      (∑ j : Fin 3, ∑ k : Fin 3, ∑ b' : Fin 8, ∑ c' : Fin 8,
+        g j k b' c' • (X (idxA j b') * X (idxA k c') : MvPolynomial (Fin 99) ℂ))
+      = g p q b c + g q p c b := by
+  have hP : coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+      (∑ k : Fin 3, ∑ b' : Fin 8, ∑ c' : Fin 8,
+        g p k b' c' • (X (idxA p b') * X (idxA k c') : MvPolynomial (Fin 99) ℂ))
+      = g p q b c := by
+    rw [coeff_sum, Finset.sum_eq_single_of_mem (s := Finset.univ) q (Finset.mem_univ _)]
+    · rw [coeff_sum, Finset.sum_eq_single_of_mem (s := Finset.univ) b (Finset.mem_univ _)]
+      · rw [coeff_sum, Finset.sum_eq_single_of_mem (s := Finset.univ) c (Finset.mem_univ _)]
+        · exact coeff_smul_X_mul_X_field_eq hpq (g p q b c) (Or.inl ⟨rfl, rfl⟩)
+        · intro c' _ hc'
+          exact coeff_smul_X_mul_X_field_eq_zero hpq (g p q b c') (by
+            intro hcon
+            rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+            · exact hc' (idxA_eq_iff.mp hx2).2
+            · exact hpq (idxA_eq_iff.mp hx1).1)
+      · intro b' _ hb'
+        rw [coeff_sum]
+        refine Finset.sum_eq_zero fun c' _ => ?_
+        exact coeff_smul_X_mul_X_field_eq_zero hpq (g p q b' c') (by
+          intro hcon
+          rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+          · exact hb' (idxA_eq_iff.mp hx1).2
+          · exact hpq (idxA_eq_iff.mp hx1).1)
+    · intro k' _ hk'
+      rw [coeff_sum]
+      refine Finset.sum_eq_zero fun b' _ => ?_
+      rw [coeff_sum]
+      refine Finset.sum_eq_zero fun c' _ => ?_
+      exact coeff_smul_X_mul_X_field_eq_zero hpq (g p k' b' c') (by
+        intro hcon
+        rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+        · exact hk' (idxA_eq_iff.mp hx2).1
+        · exact hpq (idxA_eq_iff.mp hx1).1)
+  have hQ : coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+      (∑ k : Fin 3, ∑ b' : Fin 8, ∑ c' : Fin 8,
+        g q k b' c' • (X (idxA q b') * X (idxA k c') : MvPolynomial (Fin 99) ℂ))
+      = g q p c b := by
+    rw [coeff_sum, Finset.sum_eq_single_of_mem (s := Finset.univ) p (Finset.mem_univ _)]
+    · rw [coeff_sum, Finset.sum_eq_single_of_mem (s := Finset.univ) c (Finset.mem_univ _)]
+      · rw [coeff_sum, Finset.sum_eq_single_of_mem (s := Finset.univ) b (Finset.mem_univ _)]
+        · exact coeff_smul_X_mul_X_field_eq hpq (g q p c b) (Or.inr ⟨rfl, rfl⟩)
+        · intro c' _ hc'
+          exact coeff_smul_X_mul_X_field_eq_zero hpq (g q p c c') (by
+            intro hcon
+            rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+            · exact hpq (idxA_eq_iff.mp hx1).1.symm
+            · exact hc' (idxA_eq_iff.mp hx2).2)
+      · intro b' _ hb'
+        rw [coeff_sum]
+        refine Finset.sum_eq_zero fun c' _ => ?_
+        exact coeff_smul_X_mul_X_field_eq_zero hpq (g q p b' c') (by
+          intro hcon
+          rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+          · exact hpq (idxA_eq_iff.mp hx1).1.symm
+          · exact hb' (idxA_eq_iff.mp hx1).2)
+    · intro k' _ hk'
+      rw [coeff_sum]
+      refine Finset.sum_eq_zero fun b' _ => ?_
+      rw [coeff_sum]
+      refine Finset.sum_eq_zero fun c' _ => ?_
+      exact coeff_smul_X_mul_X_field_eq_zero hpq (g q k' b' c') (by
+        intro hcon
+        rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+        · exact hpq (idxA_eq_iff.mp hx1).1.symm
+        · exact hk' (idxA_eq_iff.mp hx2).1)
+  have hzero : ∀ j ∈ (Finset.univ : Finset (Fin 3)), j ≠ p ∧ j ≠ q →
+      coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+        (∑ k : Fin 3, ∑ b' : Fin 8, ∑ c' : Fin 8,
+          g j k b' c' • (X (idxA j b') * X (idxA k c') : MvPolynomial (Fin 99) ℂ)) = 0 := by
+    intro j _ hj
+    rw [coeff_sum]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    rw [coeff_sum]
+    refine Finset.sum_eq_zero fun b' _ => ?_
+    rw [coeff_sum]
+    refine Finset.sum_eq_zero fun c' _ => ?_
+    exact coeff_smul_X_mul_X_field_eq_zero hpq (g j k b' c') (by
+      intro hcon
+      rcases hcon with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
+      · exact hj.1 (idxA_eq_iff.mp hx1).1
+      · exact hj.2 (idxA_eq_iff.mp hx1).1)
+  have hsum := Finset.sum_eq_add p q hpq hzero
+    (fun h => absurd (Finset.mem_univ _) h) (fun h => absurd (Finset.mem_univ _) h)
+  rw [coeff_sum, hsum, hP, hQ]
+
+/-- Coefficient of `e_d`-shifted product of `X d`. -/
+theorem coeff_X_mul_add (n : Fin 99 →₀ ℕ) (d : Fin 99) (p : MvPolynomial (Fin 99) ℂ) :
+    coeff (Finsupp.single d 1 + n) (X d * p) = coeff n p := by
+  rw [show (X d : MvPolynomial (Fin 99) ℂ) = monomial (Finsupp.single d 1) 1 from by
+    rw [← pow_one (X d), X_pow_eq_monomial]]
+  rw [coeff_monomial_mul, one_mul]
+
+/-- A scaled non-matching product has zero coefficient. -/
+theorem coeff_smul_X_mul_eq_zero (m : Fin 99 →₀ ℕ) (d : Fin 99) (r : ℂ)
+    (p : MvPolynomial (Fin 99) ℂ) (hd : m d = 0) :
+    coeff m (r • (X d * p)) = 0 := by
+  rw [coeff_smul, smul_eq_mul, coeff_X_mul_eq_zero m d p hd, mul_zero]
+
+/-- Coefficient of the quadratic magnetic half at a row with two distinct field slots. -/
+theorem coeff_magQuadSum_two_field (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8)
+    {p q : Fin 3} (hpq : p ≠ q) (b c : Fin 8) :
+    coeff (Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1)
+      (magQuadSum fabc i a)
+      = ((levi i p q : ℝ) : ℂ) * (((fabc a b c - fabc a c b : ℝ)) : ℂ) := by
+  have hpoly : magQuadSum fabc i a
+      = ∑ j : Fin 3, ∑ k : Fin 3, ∑ b' : Fin 8, ∑ c' : Fin 8,
+          (((levi i j k : ℝ) : ℂ) * ((fabc a b' c' : ℝ) : ℂ)) •
+            (X (idxA j b') * X (idxA k c') : MvPolynomial (Fin 99) ℂ) := by
+    simp only [magQuadSum, magQuad, Finset.smul_sum, smul_smul]
+  rw [hpoly, coeff_four_sum_two_field (fun j k b' c' =>
+    ((levi i j k : ℝ) : ℂ) * ((fabc a b' c' : ℝ) : ℂ)) hpq b c,
+    levi_swap_neg i p q]
+  push_cast
+  ring
+
+/-- Coefficient of the `linear × quadratic` product at a mixed row. -/
+theorem coeff_magLin_mul_magQuadSum (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i j k : Fin 3)
+    (a : Fin 8) (n : Fin 99 →₀ ℕ) (hn : ∀ j' k' : Fin 3, n (idxD j' k' a) = 0) :
+    coeff (Finsupp.single (idxD j k a) 1 + n) (magLin i a * magQuadSum fabc i a)
+      = ((levi i j k : ℝ) : ℂ) * coeff n (magQuadSum fabc i a) := by
+  rw [magLin, Finset.sum_mul, coeff_sum,
+    Finset.sum_eq_single_of_mem (s := Finset.univ) j (Finset.mem_univ _)]
+  · rw [Finset.sum_mul, coeff_sum,
+      Finset.sum_eq_single_of_mem (s := Finset.univ) k (Finset.mem_univ _)]
+    · rw [smul_mul_assoc, coeff_smul, smul_eq_mul, coeff_X_mul_add]
+    · intro k' _ hk'
+      have hd : (Finsupp.single (idxD j k a) (1 : ℕ) + n : Fin 99 →₀ ℕ) (idxD j k' a) = 0 := by
+        rw [Finsupp.add_apply,
+          Finsupp.single_eq_of_ne (fun h => hk' (idxD_inj h).2.1), hn j k', add_zero]
+      rw [smul_mul_assoc]
+      exact coeff_smul_X_mul_eq_zero (Finsupp.single (idxD j k a) 1 + n)
+        (idxD j k' a) ((levi i j k' : ℝ) : ℂ) (magQuadSum fabc i a) hd
+  · intro j' _ hj'
+    rw [Finset.sum_mul, coeff_sum]
+    refine Finset.sum_eq_zero fun k' _ => ?_
+    have hd : (Finsupp.single (idxD j k a) (1 : ℕ) + n : Fin 99 →₀ ℕ) (idxD j' k' a) = 0 := by
+      rw [Finsupp.add_apply,
+        Finsupp.single_eq_of_ne (fun h => hj' (idxD_inj h).1), hn j' k', add_zero]
+    rw [smul_mul_assoc]
+    exact coeff_smul_X_mul_eq_zero (Finsupp.single (idxD j k a) 1 + n)
+      (idxD j' k' a) ((levi i j' k' : ℝ) : ℂ) (magQuadSum fabc i a) hd
+
+/-- **The general antisymmetrized degree-three mixed coefficient.**  For arbitrary structure
+constants, the coefficient of `(B_{ia})²` at the mixed row
+`e_{idxD j k a} + e_{A(p,b)} + e_{A(q,c)}` with `p ≠ q` is
+`2 ε_{ijk} ε_{ipq} (f_{abc} − f_{acb})`. -/
+theorem coeff_magPoly_sq_mixed_eq (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i j k p q : Fin 3)
+    (a b c : Fin 8) (hpq : p ≠ q) :
+    coeff (Finsupp.single (idxD j k a) 1 + Finsupp.single (idxA p b) 1
+        + Finsupp.single (idxA q c) 1) ((magPoly fabc i a) ^ 2)
+      = 2 * (((levi i j k : ℝ) : ℂ) * ((levi i p q : ℝ) : ℂ)
+          * (((fabc a b c - fabc a c b : ℝ)) : ℂ)) := by
+  set n : Fin 99 →₀ ℕ := Finsupp.single (idxA p b) 1 + Finsupp.single (idxA q c) 1 with hn_def
+  set m : Fin 99 →₀ ℕ := Finsupp.single (idxD j k a) 1 + n with hm_def
+  have hmn : Finsupp.single (idxD j k a) 1 + Finsupp.single (idxA p b) 1
+      + Finsupp.single (idxA q c) 1 = m := by
+    rw [hm_def, hn_def, add_assoc]
+  have hnD : ∀ j' k' : Fin 3, n (idxD j' k' a) = 0 := by
+    intro j' k'
+    rw [hn_def, Finsupp.add_apply,
+      Finsupp.single_eq_of_ne (Ne.symm (idxA_ne_idxD p b j' k' a)),
+      Finsupp.single_eq_of_ne (Ne.symm (idxA_ne_idxD q c j' k' a)), add_zero]
+  have hmdeg : m.degree = 3 := by
+    rw [hm_def, map_add, Finsupp.degree_single, hn_def, map_add, Finsupp.degree_single,
+      Finsupp.degree_single]
+  have hL2 : coeff m (magLin i a * magLin i a) = 0 :=
+    IsHomogeneous.coeff_eq_zero ((isHomogeneous_magLin i a).mul (isHomogeneous_magLin i a))
+      (by rw [hmdeg]; norm_num)
+  have hQ2 : coeff m (magQuadSum fabc i a * magQuadSum fabc i a) = 0 :=
+    IsHomogeneous.coeff_eq_zero
+      ((isHomogeneous_magQuadSum fabc i a).mul (isHomogeneous_magQuadSum fabc i a))
+      (by rw [hmdeg]; norm_num)
+  have hLQ : coeff m (magLin i a * magQuadSum fabc i a)
+      = ((levi i j k : ℝ) : ℂ) * coeff n (magQuadSum fabc i a) := by
+    rw [hm_def]
+    exact coeff_magLin_mul_magQuadSum fabc i j k a n hnD
+  have hQn : coeff n (magQuadSum fabc i a)
+      = ((levi i p q : ℝ) : ℂ) * (((fabc a b c - fabc a c b : ℝ)) : ℂ) := by
+    rw [hn_def]
+    exact coeff_magQuadSum_two_field fabc i a hpq b c
+  rw [magPoly_eq_lin_add_quad, hmn]
+  have hexp : (magLin i a + magQuadSum fabc i a) ^ 2
+      = magLin i a * magLin i a + (magLin i a * magQuadSum fabc i a
+          + magLin i a * magQuadSum fabc i a)
+        + magQuadSum fabc i a * magQuadSum fabc i a := by ring
+  rw [hexp, coeff_add, coeff_add, coeff_add, hL2, hQ2, hLQ, hQn]
+  ring
 
 /-- **Symmetric structure constants give exactly the abelian magnetic field.**  Since the quadratic
 part vanishes (`magPoly_eq_curl_of_symm`) and the abelian field `fabc = 0` is the pure curl of the

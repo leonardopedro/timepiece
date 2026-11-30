@@ -504,6 +504,8 @@ import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarOuter
 import BookProof.Phi4.ChapterScalarPacketFamily
 import BookProof.Phi4.ChapterScalarPacketForm
+import BookProof.Phi4.ChapterScalarParityL2
+import BookProof.Phi4.ChapterScalarZeroVacuum
 import BookProof.Phi4.ChapterScalarRankTwo
 import BookProof.Phi4.ChapterScalarRankTwoOrbit
 import BookProof.Phi4.ChapterScalarSectorOps
@@ -555,8 +557,6 @@ import BookProof.Qym.ChapterYangMillsMehlerLp
 import BookProof.Qym.ChapterYangMillsMehlerProduct
 import BookProof.Qym.ChapterYangMillsNonAbelianEsa
 import BookProof.Qym.ChapterYangMillsOuterFockFL
-import BookProof.Qym.ChapterYangMillsOccupationBasis
-import BookProof.Qym.ChapterYangMillsOccupationBasisFree
 import BookProof.Qym.ChapterYangMillsOccupationGeneral
 import BookProof.Qym.ChapterYangMillsOccupationToy
 import BookProof.Qym.ChapterYangMillsPacketBracket
@@ -574,7 +574,6 @@ import BookProof.Qym.ChapterYangMillsQuarticCoeff
 import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qym.ChapterYangMillsResolventBudget
-import BookProof.Qym.ChapterYangMillsSecondQuantizationSum
 import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
