@@ -79,6 +79,18 @@ theorem isClosed_zeroVacuumSubspace (d : ℕ) :
     IsClosed (zeroVacuumSubspace d : Set (hbosonicFock (L2dSpace d))) := by
   exact ContinuousLinearMap.isClosed_ker (fockEval d 0)
 
+/-- The zero-vacuum subspace is proper if the degree-zero evaluation is nonzero somewhere. -/
+theorem zeroVacuumSubspace_ne_top_of_exists (d : ℕ)
+    (h : ∃ x, fockEval d 0 x ≠ 0) :
+    zeroVacuumSubspace d ≠ ⊤ := by
+  rintro ht
+  rcases h with ⟨x, hx⟩
+  apply hx
+  have hxmem : x ∈ zeroVacuumSubspace d := by
+    rw [ht]
+    trivial
+  exact mem_zeroVacuumSubspace.mp hxmem
+
 /-- **The gap on the zero-vacuum core.**  The form-level outer gate, restricted to the core
 domain of the zero-vacuum subspace. -/
 theorem momCont_outer_gap_zeroVacuum (p : Parameters)

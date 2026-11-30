@@ -30291,6 +30291,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01g: zero-vacuum subspace is proper
+
+`zeroVacuumSubspace_ne_top_of_exists` shows the closed degree-zero-free subspace is proper when
+the degree-zero evaluation is nonzero somewhere.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01f: L² parities are involutions
 
 `fieldParityL2_involutive` and `spatialParityL2_involutive` lift the core involutions to the whole
