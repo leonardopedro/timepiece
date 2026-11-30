@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30m: momentum parity closes at polynomial level
+
+Using §2026-11-30l, `momOp_fieldRefl` sends the scalar momentum to its negative and fixes the
+others, so `momOp_sq_fieldRefl` makes the doubled scalar momentum term commute with field
+reflection. Together with §2026-11-30i/k this covers both halves of the polynomial Hamiltonian
+under field reflection; the operator-level lift is still open.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30l: diagonal momentum substitution
 
 `rotPoly_diagonal_momPoly` specializes the orthogonal momentum-substitution rule to a diagonal

@@ -381,6 +381,30 @@ theorem momContFormSumSq_bothParity (p : Parameters) (q : MvPolynomial (Fin 4) �
   intro j hj
   rw [map_mul, map_mul, momContForm_bothParity]
 
+private theorem momPoly_eq_momOp {d : ℕ} (i : Fin d) (p : MvPolynomial (Fin d) ℂ) :
+    BookProof.NavierStokesFlow.DifferentialL2.momPoly i p = momOp i p := by
+  rw [BookProof.NavierStokesFlow.DifferentialL2.momPoly_apply, momOp_apply]
+  simp [MvPolynomial.smul_eq_C_mul]
+
+/-- Field reflection sends the scalar momentum to its negative and fixes the others. -/
+theorem momOp_fieldRefl (i : Fin 4) (p : MvPolynomial (Fin 4) ℂ) :
+    rotPoly fieldReflMatrix (momOp i p) =
+      (if i = 0 then (-1 : ℝ) else 1) • momOp i (rotPoly fieldReflMatrix p) := by
+  change rotPoly (Matrix.diagonal (fun j : Fin 4 => if j = 0 then (-1 : ℝ) else 1))
+      (momOp i p) = _
+  rw [← momPoly_eq_momOp, ← momPoly_eq_momOp]
+  rw [rotPoly_diagonal_momPoly]
+  · simp [fieldReflMatrix]
+  · intro j
+    fin_cases j <;> norm_num
+
+/-- The squared scalar momentum term commutes with field reflection. -/
+theorem momOp_sq_fieldRefl (p : MvPolynomial (Fin 4) ℂ) :
+    rotPoly fieldReflMatrix (momOp 0 (momOp 0 p)) =
+      momOp 0 (momOp 0 (rotPoly fieldReflMatrix p)) := by
+  rw [momOp_fieldRefl, momOp_fieldRefl]
+  simp
+
 
 end
 end BookProof.Phi4
