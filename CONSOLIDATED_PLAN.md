@@ -33618,91 +33618,51 @@ both modules are `sorry`-free with no line over 100 characters and no trailing w
 `scripts/axiom-audit --write` regenerates `evidence/axiom-ledger.tsv` and
 `evidence/axiom-ledger.cone`; the new module is registered in `BookProof.lean`,
 `axiom_ledger.lean` and the script's `CONE`.
-## 2026-11-30q — the product pCN kernel, diagonal on the product modes
 
-2026-11-30p built the product Hermite basis but left the product operator to the bound's
-hypothesis; the S1 bullet in `pcnl.md` named "the concrete product kernel" as the other open
-piece.  This entry supplies it, at the kernel level and at the `L²` level.
+## 2026-11-30s — λφ⁴: invariance, vacuum uniqueness, and the norm gap on the closed zero-vacuum subspace
 
-**The product kernel.**  `BookProof/MCMC/ProductPCNKernel.lean`:
+§2026-11-30r named the closed zero-vacuum subspace and the gap on it, but listed invariance under
+the closed operator and `momCont_vacuum_unique_ground` as open.  Both now follow from the same
+structure, in `BookProof/Phi4/ChapterScalarZeroVacuum.lean`.
 
-* `prodKernel κ η` — the product of two Markov kernels on the product space, built as
-  `(κ.comap Prod.fst) ×ₖ (η.comap Prod.snd)`, with `prodKernel_apply` (the state is the
-  product of the two states) and the `IsMarkovKernel` instance.
-* `kernelIntegral_prodKernel` — **the product kernel acts coordinatewise**: the integral of
-  `a (z.1) * c (z.2)` is `kernelIntegral κ a z.1 * kernelIntegral η c z.2`
-  (`integral_prod_mul`).  This is the content of "the product pCN kernel on the product
-  target".
-* `prodMk_smul_smul` — `prodMk (r • a) (t • c) = (r * t) • prodMk a c`.
-* `markovOpLp_prodKernel_prodMk` — the product Markov operator sends the generator
-  `prodMk a c` to `prodMk (P a) (Q c)`; the one-dimensional a.e. actions are transported to
-  the product measure with `Measure.quasiMeasurePreserving_fst/snd`, so no new Fubini
-  argument on sets is needed.
-* **`markovOpLp_prodBasis_diagonal`** — if `P` scales the basis `b` by `lam` and `Q` scales
-  `c` by `gam`, the product operator scales `prodBasis b c p` by `lam p.1 * gam p.2`: diagonal
-  on the product modes.
-* `repr_of_diagonal` — a map diagonal on a Hilbert basis scales every coordinate (expansion
-  through `hasSum_repr`, `HasSum.map` with `innerSL`, and `tsum_ite_eq`);
-  **`markovOpLp_prodBasis_repr_diagonal`** is then the coordinate form
-  `b.repr (T x) p = (lam p.1 * gam p.2) * b.repr x p`, exactly the `hdiag` hypothesis of
-  `productBasis_norm_le`.
-* `gaussianProdPCNOp` and `gaussianProdPCNOp_hermiteBasis` — the two-coordinate Gaussian
-  instance, with eigenvalue `ρ ^ m * ρ ^ n` on the product Hermite modes.
+**Invariance.**  The degree-zero block of the nested Hamiltonian is the zero operator
+(`Model.outer_zero_sector`), so *every* point of the closed graph has vanishing degree-zero second
+component: `fockEval_zero_clFun` applies `clGraph_subset_of_isClosed` to the closed set
+`{q | (fockEval 4 0) q.2 = 0}`, and **`zeroVacuumSubspace_clExt_mem`** is invariance of
+`zeroVacuumSubspace` under `clExt outerHam`.  The hypothesis that the input already lies in the
+subspace is kept for the statement but is not needed: the whole range of the closed operator lies
+there.
 
-**What this does not do.**  `markovOpLp` needs the product measure invariant for the product
-kernel and each product state absolutely continuous with respect to it.  Both are parameters
-(`hπ`, `hac`) here: deriving them needs "two σ-finite measures that agree on measurable
-rectangles are equal", which Mathlib does not have, and a second Fubini-on-sets argument.
-The `n`-coordinate complement iteration recorded in 2026-11-30p is unchanged.  The concrete
-Gaussian instance is therefore conditional on those two inputs, not a closed statement about
-`γ ⊗ γ` invariance.
+**The vacuum line.**  `sectorZero_smul_vacuum` closes the degree-zero occupation sector: every
+`y : sector (cbosonicProj (L2dSpace d) 0)` is `c • (vacuum d) 0`.  The proof uses only that
+`sectorEmb d 0` is the completion map (`DenseRange` by `Completion.denseRange_coe`), that its range
+is `ℂ ∙ 1` mapped through it (`Submodule.map_span`), and that the span of the resulting vector is
+closed (`Submodule.closed_of_finiteDimensional`); dense plus closed gives the whole completion.
+`vacuumClm` puts the vacuum in `clDom outerHam`, and `clExt_vacuumClm` records that the closed
+operator annihilates it (`clExt_extends` + `vacuum_energy_zero`).
 
-Checks: `lake build BookProof.MCMC.ProductPCNKernel` and
-`lake build BookProof.MCMC.GaussianProductGap` pass with no warning on the new lines;
-`#print axioms` on `kernelIntegral_prodKernel`, `markovOpLp_prodKernel_prodMk`,
-`repr_of_diagonal`, `markovOpLp_prodBasis_diagonal`, `markovOpLp_prodBasis_repr_diagonal` and
-`gaussianProdPCNOp_hermiteBasis` reports exactly `[propext, Classical.choice, Quot.sound]`;
-the module is `sorry`-free and `axiom`-free.  The ledger refresh still lags behind the staged
-`axiom_ledger.lean`/`scripts/axiom-audit` pair, so no `evidence/` row is added here.
-## 2026-11-30r — the axiom ledger refreshed for the product-kernel declarations
+**Vacuum uniqueness.**  **`momCont_vacuum_unique_ground`**: a zero-energy state
+`x ∈ clDom outerHam` with `clExt outerHam x = 0` is `c • vacuumClm`.  The scalar `c` is read off the
+degree-zero component (`sectorZero_smul_vacuum`); the difference `y = x - c • vacuumClm` stays in
+the closed domain, lies in `zeroVacuumSubspace` by construction, and has `clExt y = 0`
+(`map_sub`, `map_smul`, `clExt_vacuumClm`).  The gap on the invariant subspace then gives
+`contGap p * ‖y‖² ≤ 0`, so `y = 0`.
 
-The gate's committed baseline still described the cone before `ProductPCNKernel` existed, so
-the product-kernel declarations had no rows.  This entry adds them: 14 rows, from 35,880 to
-35,894.
+**Norm form of the gap.**  **`momCont_zeroVacuum_norm_gap`**:
+`contGap p * ‖x‖ ≤ ‖clExt outerHam x‖` for `x` in the subspace, by
+`Re ⟪x, Ax⟫ ≤ ‖⟪x, Ax⟫‖ ≤ ‖x‖ ‖Ax‖` on top of `momCont_zeroVacuum_closure_gap`.  This is the
+graph/bounded-below reading of the form bound.
 
-**What was added.**  Every ledger-visible declaration of
-`BookProof/MCMC/ProductPCNKernel.lean` (the theorems plus the equation lemmas and proof
-auxiliaries the driver emits): `prodKernel`'s `eq_1`, `prodKernel_apply`,
-`prodKernel_isMarkovKernel`,
-`kernelIntegral_prodKernel`, `kernelIntegral.eq_1`, `prodMk_smul_smul`,
-`markovOpLp_prodKernel_prodMk`, `markovOpLp_prodBasis_diagonal`,
-`markovOpLp_prodBasis_repr_diagonal`, `repr_of_diagonal`, `gaussianProdPCNOp` (with `eq_1`,
-`_proof_1`, `_proof_2`) and `gaussianProdPCNOp_hermiteBasis`.  All 14 carry exactly
-`Classical.choice, Quot.sound, propext`; the three headline theorems are
-`markovOpLp_prodBasis_diagonal`, `markovOpLp_prodBasis_repr_diagonal` and
-`gaussianProdPCNOp_hermiteBasis`.  The measurement was taken from a fresh
-`AXIOM_LEDGER_OUT=… lake env lean axiom_ledger.lean` run over the imported cone; the rows for
-declarations that existed at `HEAD` were left byte-identical (0 changed, 0 removed), so the
-addition carries no other writer's measurement.
+**Boundary.**  The form bound and its norm form are statements on
+`zeroVacuumSubspace ∩ clDom outerHam`.  A spectral-measure statement would additionally require
+`F = span(vacuum) ⊕ zeroVacuumSubspace` as an invariant decomposition of the closed (essentially
+self-adjoint) operator; that decomposition is not built here.  Parity-evenness
+(§2026-11-30r) identifies the vacuum's parity but is not used in the uniqueness proof: with the
+subspace invariant, the gap itself selects the ground line.
 
-**No cone change.**  `evidence/axiom-ledger.cone` stays `47b9001…`: the fingerprint is
-`sha256` of the sorted `CONE` array plus the sorted `^import` lines of `axiom_ledger.lean`, and
-neither changed.  The two new modules enter the cone transitively, through
-`GaussianProductGap`'s imports.
-
-**A gap in the gate this exposes.**  Because the fingerprint covers `CONE` and
-`axiom_ledger.lean`'s own imports but not the transitive imports of a `CONE` module, adding an
-import to a module inside `CONE` widens the measured set *without* changing the recorded
-fingerprint.  That is exactly how `GaussianProductBasis` and `ProductPCNKernel` entered the
-cone in `290c1a5`/`f1c55a2` while the ledger stayed at the pre-module baseline: the cone record
-said nothing had changed.  The fingerprint was consistent at `HEAD` (recomputed here and equal
-to the committed `.cone`), so this is a blind spot of the check, not a stale record.  Recording
-it here rather than widening the check, which is the gate owner's call.
-
-Checks: the recomputed fingerprint from `HEAD`'s `CONE` and `axiom_ledger.lean` equals the
-committed `.cone` (`47b9001…`); the refreshed ledger has 35,894 rows with no duplicate names and
-no row outside the allowed three axioms; `lake build BookProof.MCMC.ProductPCNKernel` passes;
-`#print axioms` on the 14 declarations reports the allowed three.  The full gate run is still
-blocked by the other writer's uncommitted cone widening (their `CONE` adds two Phi4 modules and
-drops three Qym ones), so `evidence/axiom-ledger.tsv` in the work tree remains theirs; this
-entry commits only the baseline rows this corpus can justify.
+Checks: `lake build BookProof.Phi4.ChapterScalarZeroVacuum` passes (8193 jobs) with no warning on
+the module; `#print axioms` on `zeroVacuumSubspace_clExt_mem`, `clExt_vacuumClm`,
+`sectorZero_smul_vacuum`, `momCont_vacuum_unique_ground` and `momCont_zeroVacuum_norm_gap` reports
+exactly `[propext, Classical.choice, Quot.sound]`; the module is `sorry`-free with no line over 100
+characters and no trailing whitespace.  `scripts/axiom-audit --write` refreshes
+`evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` (cone unchanged: no new module).

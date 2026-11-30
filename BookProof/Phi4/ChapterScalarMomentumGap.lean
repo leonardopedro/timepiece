@@ -808,4 +808,577 @@ theorem shifted_well_comparison_false (p : Parameters) :
   have hpos : 0 < p.coupling * p.vev ^ 4 := mul_pos p.coupling_pos (pow_pos p.vev_pos 4)
   linarith
 
+
+/-! ## General-parameter inner gap
+
+The unit estimate `unitMomCont_inner_gap` extends to every admissible parameter pair, using the
+completion centre `contCentre p = v² + α²/λ` (which specialises to the unit centre `5/4`). -/
+
+/-- The completion centre of the general-parameter coercivity estimate. -/
+noncomputable def contCentre (p : Parameters) : ℝ :=
+  p.vev ^ 2 + contAlpha p ^ 2 / p.coupling
+
+theorem contAlpha_pos (p : Parameters) : 0 < contAlpha p := by
+  have hv : 0 < p.vev ^ 2 := pow_pos p.vev_pos 2
+  have hvev : 0 < 1 / (2 * p.vev ^ 2) :=
+    one_div_pos.mpr (by positivity)
+  have hcoupling : 0 < p.coupling / 2 := half_pos p.coupling_pos
+  exact lt_min hvev (lt_min (by norm_num) hcoupling)
+
+private noncomputable def pFactor (p : Parameters) : Fin 1 ⊕ Fin 4 →
+    polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  Sum.elim (fun i => polyGaussCore.subtype.comp
+      ((coreRepPoly 4).op (momOp ((momContModel p).momentum i))))
+    (fun j => polyGaussCore.subtype.comp
+      ((coreRepPoly 4).op (mulOp ((momContModel p).form j))))
+
+set_option maxHeartbeats 1000000 in
+-- the five-summand Weyl decomposition unifies through the core coercions
+private theorem pInner_pair (p : Parameters) (x y : polyGaussCore (d := 4)) :
+    inner ℂ (x : L2d 4) (Model.innerHam (momContModel p) y) = (1 / 2 : ℂ) *
+      ∑ i, inner ℂ (pFactor p i x) (pFactor p i y) := by
+  rw [Model.innerHam, weylPoly, weylOp_apply, inner_smul_right, inner_add_right, inner_sum,
+    inner_sum]
+  conv_rhs => arg 2; rw [Fintype.sum_sum_type]
+  have hpi (i : Fin 1) := (coreRepPoly 4).symmetricOn_op
+    (momOp_polySym ((momContModel p).momentum i)) x
+    ((coreRepPoly 4).op (momOp ((momContModel p).momentum i)) y)
+  have hf (j : Fin 4) := (coreRepPoly 4).symmetricOn_op
+    (mulOp_polySym ((momContModel p).real_form j)) x
+    ((coreRepPoly 4).op (mulOp ((momContModel p).form j)) y)
+  simp only [LinearMap.comp_apply, Submodule.subtype_apply] at hpi hf
+  simp only [pFactor, Sum.elim_inl, Sum.elim_inr, LinearMap.comp_apply,
+    Submodule.subtype_apply, hpi, hf, Complex.ofReal_div, Complex.ofReal_one,
+    Complex.ofReal_ofNat]
+
+private noncomputable def pField0c (p : Parameters) :
+    polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp ((momContModel p).form 0))
+
+private noncomputable def pField0 (p : Parameters) : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  polyGaussCore.subtype.comp (pField0c p)
+
+private noncomputable def pFieldQc (p : Parameters) :
+    polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp (X 0 * X 0 - C (contCentre p : ℂ) :
+    MvPolynomial (Fin 4) ℂ))
+
+private noncomputable def pFieldQ (p : Parameters) :
+    polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  polyGaussCore.subtype.comp (pFieldQc p)
+
+private noncomputable def pCoreXc : polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp (X 0))
+
+private theorem pField0_symmetric (p : Parameters) :
+    SymmetricOn (polyGaussCore (d := 4)) (pField0 p) :=
+  (coreRepPoly 4).symmetricOn_op (mulOp_polySym ((momContModel p).real_form 0))
+
+set_option maxHeartbeats 1000000 in
+-- the `starP` unfolding of the centred square exceeds the default budget
+private theorem pFieldQ_symmetric (p : Parameters) :
+    SymmetricOn (polyGaussCore (d := 4)) (pFieldQ p) := by
+  refine (coreRepPoly 4).symmetricOn_op (mulOp_polySym ?_)
+  change starP (X 0 * X 0 - C (contCentre p : ℂ) : MvPolynomial (Fin 4) ℂ) =
+    X 0 * X 0 - C (contCentre p : ℂ)
+  simp [starP_mul, starP_C, Complex.conj_ofReal]
+
+set_option maxHeartbeats 1000000 in
+-- the `MvPolynomial`-level completion unifies through the 4-variable core coercions
+/-- The completed-square identity transported to the Gaussian core. -/
+private theorem pWall_completion_core (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+    ((1 / 2 : ℝ) : ℂ) • pField0c p (pField0c p ψ) =
+      ((p.coupling * (contCentre p - p.vev ^ 2) / 2 : ℝ) : ℂ) •
+          pCoreXc (pCoreXc ψ) +
+        ((p.coupling * (p.vev ^ 4 - contCentre p ^ 2) / 4 : ℝ) : ℂ) • ψ +
+        ((p.coupling / 4 : ℝ) : ℂ) • pFieldQc p (pFieldQc p ψ) := by
+  let q := (coreRepPoly 4).equiv.symm ψ
+  have hψ : (coreRepPoly 4).equiv q = ψ := LinearEquiv.apply_symm_apply _ _
+  have hC (c : ℂ) (r : MvPolynomial (Fin 4) ℂ) :
+      (coreRepPoly 4).equiv (C c * r) = c • (coreRepPoly 4).equiv r := by
+    apply Subtype.ext
+    rw [CoreRep.coe_equiv, Submodule.coe_smul, CoreRep.coe_equiv]
+    rw [← smul_eq_C_mul]
+    rw [← HermiteProductCore.pgMap_apply, map_smul, HermiteProductCore.pgMap_apply]
+  have hform : (momContModel p).form 0 =
+      wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2) := rfl
+  have h := congrArg (fun r => (coreRepPoly 4).equiv r)
+    (wall_completion p (contCentre p) q)
+  simp only [map_smul, map_add, hC, hψ] at h
+  simpa [q, pField0c, pFieldQc, pCoreXc, CoreRep.op_apply, mulOp, hψ, mul_assoc,
+    pow_two, hform] using h
+
+set_option maxHeartbeats 4000000 in
+-- the inner-product rewrites over the five `pFactor` summands exceed the default budget
+/-- The field part of the general energy is the completed square `½ V²`, with the
+completion centre `contCentre p`. -/
+private theorem pField_norm (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+    ‖pField0 p ψ‖ ^ 2 =
+      p.coupling * (contCentre p - p.vev ^ 2) * ‖coreX 0 ψ‖ ^ 2 +
+        p.coupling * (p.vev ^ 4 - contCentre p ^ 2) / 2 * ‖(ψ : L2d 4)‖ ^ 2 +
+        p.coupling / 2 * ‖pFieldQ p ψ‖ ^ 2 := by
+  have hcore := pWall_completion_core p ψ
+  have h0 : inner ℂ (ψ : L2d 4) ((pField0c p (pField0c p ψ) : L2d 4)) =
+      ‖pField0 p ψ‖ ^ 2 := by
+    have hs := pField0_symmetric p ψ (pField0c p ψ)
+    change inner ℂ (pField0 p ψ) ((pField0c p ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((pField0c p (pField0c p ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (pField0 p ψ)
+  have hX : inner ℂ (ψ : L2d 4) ((pCoreXc (pCoreXc ψ) : L2d 4)) =
+      ‖coreX 0 ψ‖ ^ 2 := by
+    have hs := coreX_symmetric 0 ψ (pCoreXc ψ)
+    change inner ℂ (coreX 0 ψ) ((pCoreXc ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((pCoreXc (pCoreXc ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (coreX 0 ψ)
+  have hQ : inner ℂ (ψ : L2d 4) ((pFieldQc p (pFieldQc p ψ) : L2d 4)) =
+      ‖pFieldQ p ψ‖ ^ 2 := by
+    have hs := pFieldQ_symmetric p ψ (pFieldQc p ψ)
+    change inner ℂ (pFieldQ p ψ) ((pFieldQc p ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((pFieldQc p (pFieldQc p ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (pFieldQ p ψ)
+  have hψn : inner ℂ (ψ : L2d 4) (ψ : L2d 4) = ‖(ψ : L2d 4)‖ ^ 2 := by
+    exact_mod_cast inner_self_eq_norm_sq_to_K (ψ : L2d 4)
+  have h2 := congrArg (fun z : polyGaussCore (d := 4) => inner ℂ (ψ : L2d 4) (z : L2d 4))
+    hcore
+  simp only [Submodule.coe_smul, Submodule.coe_add] at h2
+  simp only [inner_add_right, inner_smul_right] at h2
+  rw [h0, hX, hQ, hψn] at h2
+  have h2r := congrArg Complex.re h2
+  simp only [Complex.mul_re, Complex.add_re, ← Complex.ofReal_pow, Complex.ofReal_re,
+    Complex.ofReal_im] at h2r
+  norm_num at h2r
+  linear_combination 2 * h2r
+
+set_option maxHeartbeats 4000000 in
+-- the ten-hypothesis arithmetic at the end is nonlinear in `contAlpha p` and `p.vev`
+/-- **The general-parameter inner gap.**  For every admissible parameter pair `(λ, v)` and every
+Gaussian-core vector, `contGap p ‖ψ‖² ≤ Re ⟨ψ, h_cont ψ⟩`, with
+`contGap p = (7/32) contAlpha p`. -/
+theorem momCont_inner_gap (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+    contGap p * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  have hpair := congrArg Complex.re (pInner_pair p ψ ψ)
+  simp only [Complex.mul_re, Complex.re_sum] at hpair
+  norm_num at hpair
+  simp only [← Complex.ofReal_pow, Complex.ofReal_re] at hpair
+  have hnonneg : ∀ i, 0 ≤ (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re := fun i => by
+    have h := inner_self_nonneg (𝕜 := ℂ) (x := pFactor p i ψ)
+    exact h
+  have hsum : (∑ i, (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re) =
+      (inner ℂ (pFactor p (Sum.inl 0) ψ) (pFactor p (Sum.inl 0) ψ)).re +
+        (inner ℂ (pFactor p (Sum.inr 0) ψ) (pFactor p (Sum.inr 0) ψ)).re +
+        ∑ i : Fin 3, (inner ℂ (pFactor p (Sum.inr i.succ) ψ)
+          (pFactor p (Sum.inr i.succ) ψ)).re := by
+    rw [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_succ]
+    abel
+  have hdrop : (∑ i, (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re) ≥
+      (inner ℂ (pFactor p (Sum.inl 0) ψ) (pFactor p (Sum.inl 0) ψ)).re +
+        (inner ℂ (pFactor p (Sum.inr 0) ψ) (pFactor p (Sum.inr 0) ψ)).re := by
+    rw [hsum]
+    exact le_add_of_nonneg_right (Finset.sum_nonneg fun i _ => hnonneg _)
+  have hP : pFactor p (Sum.inl 0) ψ = coreP 0 ψ := rfl
+  have hF : pFactor p (Sum.inr 0) ψ = pField0 p ψ := rfl
+  have hnorm_i : ∀ i, (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re =
+      ‖pFactor p i ψ‖ ^ 2 := fun i =>
+    (by simpa only [RCLike.re_to_complex] using
+      (inner_self_eq_norm_sq (𝕜 := ℂ) (x := pFactor p i ψ)))
+  have hPnorm : (inner ℂ (coreP 0 ψ) (coreP 0 ψ)).re = ‖coreP 0 ψ‖ ^ 2 := by
+    simpa [hP] using hnorm_i (Sum.inl 0)
+  have hFnorm : (inner ℂ (pField0 p ψ) (pField0 p ψ)).re = ‖pField0 p ψ‖ ^ 2 := by
+    simpa [hF] using hnorm_i (Sum.inr 0)
+  have hdrop_norm : (∑ i, ‖pFactor p i ψ‖ ^ 2) ≥
+      ‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2 := by
+    calc
+      (∑ i, ‖pFactor p i ψ‖ ^ 2) =
+          ∑ i, (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re :=
+        Finset.sum_congr rfl fun i _ => (hnorm_i i).symm
+      _ ≥ (inner ℂ (pFactor p (Sum.inl 0) ψ) (pFactor p (Sum.inl 0) ψ)).re +
+            (inner ℂ (pFactor p (Sum.inr 0) ψ) (pFactor p (Sum.inr 0) ψ)).re := hdrop
+      _ = ‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2 := by rw [hP, hF, hPnorm, hFnorm]
+  have hsum_norm : (∑ i, ‖pFactor p i ψ‖ ^ 2) =
+      ‖coreP 0 ψ‖ ^ 2 + ∑ x, ‖pFactor p (Sum.inr x) ψ‖ ^ 2 := by
+    calc
+      (∑ i, ‖pFactor p i ψ‖ ^ 2) =
+          ∑ i, (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re :=
+        Finset.sum_congr rfl fun i _ => (hnorm_i i).symm
+      _ = (inner ℂ (pFactor p (Sum.inl 0) ψ) (pFactor p (Sum.inl 0) ψ)).re +
+            (inner ℂ (pFactor p (Sum.inr 0) ψ) (pFactor p (Sum.inr 0) ψ)).re +
+            ∑ i : Fin 3, (inner ℂ (pFactor p (Sum.inr i.succ) ψ)
+              (pFactor p (Sum.inr i.succ) ψ)).re := hsum
+      _ = ‖coreP 0 ψ‖ ^ 2 + ∑ x, ‖pFactor p (Sum.inr x) ψ‖ ^ 2 := by
+        conv_rhs => rw [Fin.sum_univ_succ]
+        rw [hP, hF, hPnorm, hFnorm]
+        rw [show (∑ i : Fin 3, (inner ℂ (pFactor p (Sum.inr i.succ) ψ)
+              (pFactor p (Sum.inr i.succ) ψ)).re) =
+            ∑ i : Fin 3, ‖pFactor p (Sum.inr i.succ) ψ‖ ^ 2 from
+          Finset.sum_congr rfl fun i _ => hnorm_i _]
+        abel
+  rw [hP] at hpair
+  have henergy : (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2) ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+    rw [hpair]
+    nlinarith [hdrop_norm, hsum_norm]
+  have hc : p.coupling ≠ 0 := ne_of_gt p.coupling_pos
+  have hm1 : p.coupling * (contCentre p - p.vev ^ 2) = contAlpha p ^ 2 := by
+    rw [contCentre]
+    have hsub : p.vev ^ 2 + contAlpha p ^ 2 / p.coupling - p.vev ^ 2 =
+        contAlpha p ^ 2 / p.coupling := by ring
+    rw [hsub, div_eq_mul_inv]
+    field_simp
+  have hm2 : p.coupling * (p.vev ^ 4 - contCentre p ^ 2) / 2 =
+      -(contAlpha p ^ 2 * p.vev ^ 2 + contAlpha p ^ 4 / (2 * p.coupling)) := by
+    rw [contCentre]
+    field_simp
+    ring
+  have hfield := pField_norm p ψ
+  rw [hm1, hm2] at hfield
+  have hharm := harmonic_lower_bound (d := 4) 0 (α := contAlpha p) (contAlpha_pos p) ψ
+  have hnnQ : 0 ≤ ‖pFieldQ p ψ‖ ^ 2 := sq_nonneg _
+  have hαv : contAlpha p ≤ 1 / (2 * p.vev ^ 2) := min_le_left _ _
+  have hα2 : contAlpha p ≤ 1 / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hαc : contAlpha p ≤ p.coupling / 2 := (min_le_right _ _).trans (min_le_right _ _)
+  have hv : 0 < p.vev ^ 2 := pow_pos p.vev_pos 2
+  have hb1 : contAlpha p ^ 2 * p.vev ^ 2 / 2 ≤ contAlpha p / 4 := by
+    have hα0 := contAlpha_pos p
+    have h1 : contAlpha p * p.vev ^ 2 ≤ 1 / 2 := by
+      have h2 : contAlpha p * p.vev ^ 2 ≤ (1 / (2 * p.vev ^ 2)) * p.vev ^ 2 :=
+        mul_le_mul_of_nonneg_right hαv (le_of_lt hv)
+      have h3 : (1 / (2 * p.vev ^ 2)) * p.vev ^ 2 = 1 / 2 := by
+        have hvne : p.vev ≠ 0 := ne_of_gt p.vev_pos
+        field_simp
+      rw [h3] at h2
+      exact h2
+    nlinarith [hα0, h1]
+  have hb2 : contAlpha p ^ 4 / (4 * p.coupling) ≤ contAlpha p / 32 := by
+    have hα0 := contAlpha_pos p
+    have h1 : contAlpha p / p.coupling ≤ 1 / 2 := by
+      rw [div_le_iff₀ p.coupling_pos]
+      linarith [hαc]
+    have h3 : contAlpha p ^ 3 / 8 ≤ contAlpha p / 32 := by
+      nlinarith [hα0, hα2]
+    have h4 : contAlpha p ^ 4 / (4 * p.coupling) ≤ contAlpha p ^ 3 / 8 := by
+      calc
+        contAlpha p ^ 4 / (4 * p.coupling) =
+            (contAlpha p ^ 3 / 4) * (contAlpha p / p.coupling) := by
+          field_simp
+        _ ≤ (contAlpha p ^ 3 / 4) * (1 / 2) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = contAlpha p ^ 3 / 8 := by ring
+    linarith
+  have hQ : 0 ≤ p.coupling / 4 * ‖pFieldQ p ψ‖ ^ 2 := by
+    have := p.coupling_pos
+    positivity
+  have hmain : (contAlpha p / 2) * ‖(ψ : L2d 4)‖ ^ 2 +
+      (-(contAlpha p ^ 2 * p.vev ^ 2 / 2 + contAlpha p ^ 4 / (4 * p.coupling))) *
+        ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+    have he : 1 / 2 * (‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2) =
+        1 / 2 * (‖coreP 0 ψ‖ ^ 2 + contAlpha p ^ 2 * ‖(coreX 0) ψ‖ ^ 2) +
+          (-(contAlpha p ^ 2 * p.vev ^ 2 / 2 + contAlpha p ^ 4 / (4 * p.coupling))) *
+            ‖(ψ : L2d 4)‖ ^ 2 +
+          p.coupling / 4 * ‖pFieldQ p ψ‖ ^ 2 := by
+      rw [hfield]
+      ring
+    rw [he] at henergy
+    linarith [henergy, hharm, hQ]
+  have hcoef : (7 / 32) * contAlpha p ≤
+      contAlpha p / 2 - contAlpha p ^ 2 * p.vev ^ 2 / 2 -
+        contAlpha p ^ 4 / (4 * p.coupling) := by
+    linarith [hb1, hb2]
+  have hgap : contGap p = (7 / 32) * contAlpha p := rfl
+  rw [hgap]
+  nlinarith [hmain, hcoef, sq_nonneg ‖(ψ : L2d 4)‖]
+
+/-- The general core estimate passes to every vector in the closed operator domain. -/
+theorem momCont_closure_floor (p : Parameters) (x : clDom (momContModel p).innerHam) :
+    contGap p * ‖(x : L2d 4)‖ ^ 2 ≤ FarisLavine.quadForm
+      (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+        (momContModel p).symmetric) x :=
+  floor_on_closure (momContModel p).innerHam polyGaussCore_dense (momContModel p).symmetric
+    (contGap p) (momCont_inner_gap p) x
+
+/-- **The model form in norm shape.**  `momCont_inner_gap` rewritten through the pairing
+identity: the column of factor maps dominates `2 contGap` in squared norm. -/
+private theorem momCont_factor_norm (p : Parameters) (u : polyGaussCore (d := 4)) :
+    2 * contGap p * ‖(u : L2d 4)‖ ^ 2 ≤ ∑ i, ‖(pFactor p i u : L2d 4)‖ ^ 2 := by
+  have h := momCont_inner_gap p u
+  rw [pInner_pair p u u, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num,
+    Complex.re_ofReal_mul, Complex.re_sum] at h
+  have h2 : ∑ i, ‖(pFactor p i u : L2d 4)‖ ^ 2 =
+      ∑ i, (inner ℂ (pFactor p i u) (pFactor p i u)).re :=
+    Finset.sum_congr rfl fun i _ => (inner_self_eq_norm_sq (𝕜 := ℂ) _).symm
+  rw [h2]
+  nlinarith [h]
+
+/-- **The continuous-momentum outer gap.**  On the part of the Fock domain whose vacuum
+component vanishes, `contGap p` is a lower bound for the nested Hamiltonian: the sectorwise gap
+`Model.sector_gap` supplies the per-sector edge, and `outer_gap_of_sector_gap` glues the sectors.
+No gap can hold on the full domain, since the outer vacuum sits in it with energy zero. -/
+theorem momCont_outer_gap (p : Parameters)
+    (x : FockStatistics.hbosonicFockDom (L2dSpace 4) polyGaussCore)
+    (hx0 : (x : FockStatistics.hbosonicFock (L2dSpace 4)) 0 = 0) :
+    contGap p * ‖(x : FockStatistics.hbosonicFock (L2dSpace 4))‖ ^ 2 ≤
+      quadForm (momContModel p).outerHam x :=
+  Model.outer_gap_of_sector_gap (momContModel p) (contGap_pos p).le
+    (Model.sector_gap (momContModel p) (momCont_factor_norm p)) x hx0
+
+/-- **The outer form bound off the vacuum.**  The same sectorwise edge bounds the nested
+Hamiltonian by `contGap p` times the squared norm of the zero-vacuum part
+`‖x‖² − ‖x 0‖²`, with no hypothesis on the vacuum component: the vacuum sector contributes a
+nonnegative term.  This is the core-form statement a gap on the zero-vacuum subspace passes
+through the graph closure (`momCont_zeroVacuum_closure_gap`). -/
+theorem momCont_outer_gap_sub (p : Parameters)
+    (x : FockStatistics.hbosonicFockDom (L2dSpace 4) polyGaussCore) :
+    contGap p * (‖(x : FockStatistics.hbosonicFock (L2dSpace 4))‖ ^ 2 -
+      ‖(x : FockStatistics.hbosonicFock (L2dSpace 4)) 0‖ ^ 2) ≤
+      quadForm (momContModel p).outerHam x :=
+  Model.outer_gap_of_sector_gap_sub (momContModel p) (contGap_pos p).le
+    (Model.sector_gap (momContModel p) (momCont_factor_norm p)) x
+
+/-- The continuous gradient form `X (r+1) · X 0` of the model. -/
+noncomputable def momContGrad (r : Fin 3) : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  polyGaussCore.subtype.comp ((coreRepPoly 4).op (mulOp (X r.succ * X 0)))
+
+private theorem pFactor_inr_succ (p : Parameters) (r : Fin 3) :
+    pFactor p (Sum.inr r.succ) = momContGrad r := rfl
+
+set_option maxHeartbeats 2000000 in
+-- the five-summand energy and the two sum decompositions exceed the default budget
+/-- **The continuous dispersion floor.**  If the continuous gradient energy dominates
+`k₀²/2 ‖X₀ψ‖²` — the `‖k‖ ≥ k₀` support condition written on the core — then the inner Hamiltonian
+has the gap `k₀/2` on `ψ`.  Only `p_φ` and the gradient rows enter; the wall is nonnegative. -/
+theorem momCont_dispersion_floor (p : Parameters) {k₀ : ℝ} (hk : 0 ≤ k₀)
+    (ψ : polyGaussCore (d := 4))
+    (hgrad : (1 / 2) * k₀ ^ 2 * ‖coreX 0 ψ‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  rcases lt_or_eq_of_le hk with hkpos | hk0
+  · have hpair := congrArg Complex.re (pInner_pair p ψ ψ)
+    simp only [Complex.mul_re, Complex.re_sum] at hpair
+    norm_num at hpair
+    simp only [← Complex.ofReal_pow, Complex.ofReal_re] at hpair
+    have hP : pFactor p (Sum.inl 0) ψ = coreP 0 ψ := rfl
+    have hF : pFactor p (Sum.inr 0) ψ = pField0 p ψ := rfl
+    have hsplit : (∑ x : Fin 4, ‖pFactor p (Sum.inr x) ψ‖ ^ 2) =
+        ‖pField0 p ψ‖ ^ 2 + ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2 := by
+      rw [Fin.sum_univ_succ, hF]
+      congr 1
+    rw [hP] at hpair
+    have henergy : (1 / 2) * (‖coreP 0 ψ‖ ^ 2 +
+        ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2) ≤
+        (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+      rw [hpair, hsplit]
+      nlinarith [sq_nonneg ‖pField0 p ψ‖]
+    have hharm := harmonic_lower_bound (d := 4) 0 (α := k₀) hkpos ψ
+    linarith [henergy, hgrad, hharm]
+  · subst hk0
+    rw [zero_div, zero_mul]
+    exact Model.nonneg (M := momContModel p) ψ
+
+
+/-! ## Parity commutation
+
+Field reflection `φ ↦ −φ` and spatial parity `k ↦ −k` commute with the inner Hamiltonian on the
+Gaussian core.  Each is a diagonal sign rotation, so every form of the model is carried to `±`
+itself and the squared occurrences in the Weyl operator are invariant. -/
+
+open scoped Matrix
+
+private theorem momOp_eq_momPoly (j : Fin 4) (q : MvPolynomial (Fin 4) ℂ) :
+    momOp j q = BookProof.NavierStokesFlow.DifferentialL2.momPoly j q := by
+  rw [momOp_apply, BookProof.NavierStokesFlow.DifferentialL2.momPoly_apply, smul_eq_C_mul,
+    smul_eq_C_mul]
+  congr 2
+  norm_num
+
+private theorem rotPoly_X_diag {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hdiag : ∀ i j, i ≠ j → O i j = 0) (i : Fin 4) :
+    rotPoly O (X i) = C ((O i i : ℝ) : ℂ) * X i := by
+  rw [rotPoly_X]
+  refine Finset.sum_eq_single_of_mem i (Finset.mem_univ i) ?_
+  intro j _ hj
+  rw [hdiag j i hj]
+  simp
+
+private theorem rotPoly_mul_self_invariant {O : Matrix (Fin 4) (Fin 4) ℝ}
+    {f : MvPolynomial (Fin 4) ℂ} {c : ℂ} (hf : rotPoly O f = C c * f)
+    (hc : C c * C c = (1 : MvPolynomial (Fin 4) ℂ)) (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly O (f * (f * q)) = f * (f * rotPoly O q) := by
+  rw [map_mul, map_mul, hf]
+  calc (C c * f) * ((C c * f) * rotPoly O q) =
+      (C c * C c) * (f * (f * rotPoly O q)) := by ring
+    _ = f * (f * rotPoly O q) := by rw [hc, one_mul]
+
+private theorem rotPoly_coord_sq {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hdiag : ∀ i j, i ≠ j → O i j = 0) (i : Fin 4)
+    (hss : ((O i i : ℝ) : ℂ) * ((O i i : ℝ) : ℂ) = 1) :
+    rotPoly O (X i * X i) = X i * X i := by
+  have hc : C ((O i i : ℝ) : ℂ) * C ((O i i : ℝ) : ℂ) =
+      (1 : MvPolynomial (Fin 4) ℂ) := by
+    rw [← map_mul, hss, map_one]
+  rw [map_mul, rotPoly_X_diag hdiag]
+  calc (C ((O i i : ℝ) : ℂ) * X i) * (C ((O i i : ℝ) : ℂ) * X i) =
+      (C ((O i i : ℝ) : ℂ) * C ((O i i : ℝ) : ℂ)) * (X i * X i) := by ring
+    _ = X i * X i := by rw [hc, one_mul]
+
+private theorem rotPoly_wall_invariant {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hdiag : ∀ i j, i ≠ j → O i j = 0) (s : Fin 4) (scale offset : ℝ)
+    (hss : ((O s s : ℝ) : ℂ) * ((O s s : ℝ) : ℂ) = 1) :
+    rotPoly O (wall s scale offset) = wall s scale offset := by
+  simp only [wall]
+  rw [map_smul, map_sub, rotPoly_coord_sq hdiag s hss, rotPoly_C]
+
+private theorem rotPoly_prod_invariant {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hdiag : ∀ i j, i ≠ j → O i j = 0) (a b : Fin 4)
+    (ha : ((O a a : ℝ) : ℂ) * ((O a a : ℝ) : ℂ) = 1)
+    (hb : ((O b b : ℝ) : ℂ) * ((O b b : ℝ) : ℂ) = 1) (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly O ((X a * X b) * ((X a * X b) * q)) =
+      (X a * X b) * ((X a * X b) * rotPoly O q) := by
+  have hf : rotPoly O (X a * X b) =
+      C (((O a a : ℝ) : ℂ) * ((O b b : ℝ) : ℂ)) * (X a * X b) := by
+    rw [map_mul, rotPoly_X_diag hdiag]
+    rw [rotPoly_X_diag hdiag]
+    rw [map_mul]
+    ring
+  have hc : C (((O a a : ℝ) : ℂ) * ((O b b : ℝ) : ℂ)) *
+      C (((O a a : ℝ) : ℂ) * ((O b b : ℝ) : ℂ)) = (1 : MvPolynomial (Fin 4) ℂ) := by
+    rw [← map_mul]
+    have hsplit : (((O a a : ℝ) : ℂ) * ((O b b : ℝ) : ℂ)) *
+        (((O a a : ℝ) : ℂ) * ((O b b : ℝ) : ℂ)) =
+        (((O a a : ℝ) : ℂ) * ((O a a : ℝ) : ℂ)) *
+          (((O b b : ℝ) : ℂ) * ((O b b : ℝ) : ℂ)) := by ring
+    rw [hsplit, ha, hb, mul_one, map_one]
+  exact rotPoly_mul_self_invariant hf hc q
+
+private theorem rotPoly_momPoly_sq {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hO : Oᵀ * O = 1) (hdiag : ∀ i j, i ≠ j → O i j = 0)
+    (hsign : ∀ i : Fin 4, ((O i i : ℝ) : ℂ) * ((O i i : ℝ) : ℂ) = 1)
+    (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly O (BookProof.NavierStokesFlow.DifferentialL2.momPoly (0 : Fin 4)
+        (BookProof.NavierStokesFlow.DifferentialL2.momPoly (0 : Fin 4) q)) =
+      BookProof.NavierStokesFlow.DifferentialL2.momPoly (0 : Fin 4)
+        (BookProof.NavierStokesFlow.DifferentialL2.momPoly (0 : Fin 4) (rotPoly O q)) := by
+  rw [rotPoly_momPoly hO 0 (BookProof.NavierStokesFlow.DifferentialL2.momPoly 0 q),
+    rotPoly_momPoly hO 0 q]
+  rw [Finset.sum_eq_single (0 : Fin 4)]
+  · rw [Finset.sum_eq_single (0 : Fin 4)]
+    · rw [map_smul, smul_smul, hsign 0, one_smul]
+    · intro l _ hl
+      simp [hdiag l 0 hl]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  · intro k _ hk
+    simp [hdiag k 0 hk]
+  · intro h
+    exact absurd (Finset.mem_univ _) h
+
+private theorem rotPoly_momOp_sq {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hO : Oᵀ * O = 1) (hdiag : ∀ i j, i ≠ j → O i j = 0)
+    (hsign : ∀ i : Fin 4, ((O i i : ℝ) : ℂ) * ((O i i : ℝ) : ℂ) = 1)
+    (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly O (momOp (0 : Fin 4) (momOp (0 : Fin 4) q)) =
+      momOp (0 : Fin 4) (momOp (0 : Fin 4) (rotPoly O q)) := by
+  simp only [momOp_eq_momPoly]
+  exact rotPoly_momPoly_sq hO hdiag hsign q
+
+/-- The polynomial energy of the continuous-momentum model, before the half. -/
+private noncomputable def contEnergyPoly (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    MvPolynomial (Fin 4) ℂ :=
+  momOp (0 : Fin 4) (momOp (0 : Fin 4) q) +
+    ∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * q)
+
+set_option maxHeartbeats 2000000 in
+-- the four form summands and the polynomial rewrite exceed the default budget
+private theorem rotPoly_contEnergyPoly (p : Parameters) {O : Matrix (Fin 4) (Fin 4) ℝ}
+    (hO : Oᵀ * O = 1) (hdiag : ∀ i j, i ≠ j → O i j = 0)
+    (hsign : ∀ i : Fin 4, ((O i i : ℝ) : ℂ) * ((O i i : ℝ) : ℂ) = 1)
+    (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly O (contEnergyPoly p q) = contEnergyPoly p (rotPoly O q) := by
+  have hmom := rotPoly_momOp_sq hO hdiag hsign q
+  have hterm : ∀ j : Fin 4,
+      rotPoly O ((momContModel p).form j * ((momContModel p).form j * q)) =
+        (momContModel p).form j * ((momContModel p).form j * rotPoly O q) := by
+    intro j
+    refine Fin.cases ?_ (fun i => ?_) j
+    · rw [show (momContModel p).form 0 = wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2)
+        from rfl]
+      refine rotPoly_mul_self_invariant (f := wall 0 (Real.sqrt (p.coupling / 2))
+        (p.vev ^ 2)) (c := 1) ?_ ?_ q
+      · rw [rotPoly_wall_invariant hdiag 0 _ _ (hsign 0), map_one, one_mul]
+      · rw [map_one, one_mul]
+    · rw [show (momContModel p).form i.succ = X i.succ * X 0 from rfl]
+      exact rotPoly_prod_invariant hdiag i.succ 0 (hsign i.succ) (hsign 0) q
+  have hsum : rotPoly O (∑ j : Fin 4, (momContModel p).form j *
+      ((momContModel p).form j * q)) =
+      ∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * rotPoly O q) := by
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun j _ => hterm j
+  simp only [contEnergyPoly, map_add]
+  rw [hmom, hsum]
+
+/-- The core-level inner Hamiltonian of the continuous-momentum model. -/
+noncomputable def momContInnerDom (p : Parameters) :
+    polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  weylOpDom (fun _ : Fin 1 => (coreRepPoly 4).op (momOp (0 : Fin 4)))
+    (fun j : Fin 4 => (coreRepPoly 4).op (mulOp ((momContModel p).form j)))
+
+private theorem innerHam_eq_subtype (p : Parameters) :
+    (momContModel p).innerHam = polyGaussCore.subtype.comp (momContInnerDom p) := rfl
+
+set_option maxHeartbeats 2000000 in
+-- the substitution `contEnergyPoly` unifies through the core coercions
+private theorem momContInnerDom_pgLp (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    momContInnerDom p ⟨pgLp q, pgLp_mem_core q⟩ =
+      ⟨pgLp (((1 / 2 : ℝ) : ℂ) • contEnergyPoly p q), pgLp_mem_core _⟩ := by
+  refine Subtype.ext ?_
+  have h := Model.innerHam_pgLp (M := momContModel p) q
+  simpa only [contEnergyPoly, momContModel, Fin.sum_univ_one] using h
+
+set_option maxHeartbeats 2000000 in
+-- the polynomial identity is chased through four `coreRot`/`pgLp` rewrites
+/-- A diagonal sign rotation commutes with the continuous-momentum inner Hamiltonian. -/
+private theorem rotPoly_innerHam_comm (p : Parameters) (O : Matrix (Fin 4) (Fin 4) ℝ)
+    (hO : Oᵀ * O = 1) (hdiag : ∀ i j, i ≠ j → O i j = 0)
+    (hsign : ∀ i : Fin 4, ((O i i : ℝ) : ℂ) * ((O i i : ℝ) : ℂ) = 1)
+    (ψ : polyGaussCore (d := 4)) :
+    momContInnerDom p (coreRot O ψ) = coreRot O (momContInnerDom p ψ) := by
+  set q := (coreRepPoly 4).equiv.symm ψ with hq
+  have hψ : (coreRepPoly 4).equiv q = ψ := LinearEquiv.apply_symm_apply _ _
+  rw [← hψ, equiv_pgLp_d q, momContInnerDom_pgLp, coreRot_pgLp, momContInnerDom_pgLp,
+    coreRot_pgLp, map_smul, rotPoly_contEnergyPoly p hO hdiag hsign]
+
+private theorem fieldReflMatrix_diag : ∀ i j : Fin 4, i ≠ j → fieldReflMatrix i j = 0 := by
+  intro i j hij
+  simp [fieldReflMatrix, Matrix.diagonal, hij]
+
+private theorem fieldReflMatrix_sign : ∀ i : Fin 4,
+    ((fieldReflMatrix i i : ℝ) : ℂ) * ((fieldReflMatrix i i : ℝ) : ℂ) = 1 := by
+  intro i
+  fin_cases i <;> norm_num [fieldReflMatrix, Matrix.diagonal]
+
+private theorem spatialReflMatrix_diag : ∀ i j : Fin 4, i ≠ j → spatialReflMatrix i j = 0 := by
+  intro i j hij
+  simp [spatialReflMatrix, Matrix.diagonal, hij]
+
+private theorem spatialReflMatrix_sign : ∀ i : Fin 4,
+    ((spatialReflMatrix i i : ℝ) : ℂ) * ((spatialReflMatrix i i : ℝ) : ℂ) = 1 := by
+  intro i
+  fin_cases i <;> norm_num [spatialReflMatrix, Matrix.diagonal]
+
+/-- Field reflection `φ ↦ −φ` commutes with the continuous-momentum inner Hamiltonian. -/
+theorem fieldParity_comm_innerHam (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+    momContInnerDom p (fieldParity ψ) = fieldParity (momContInnerDom p ψ) :=
+  rotPoly_innerHam_comm p fieldReflMatrix fieldReflMatrix_orth
+    fieldReflMatrix_diag fieldReflMatrix_sign ψ
+
+/-- Spatial parity `k ↦ −k` commutes with the continuous-momentum inner Hamiltonian. -/
+theorem spatialParity_comm_innerHam (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+    momContInnerDom p (spatialParity ψ) = spatialParity (momContInnerDom p ψ) :=
+  rotPoly_innerHam_comm p spatialReflMatrix spatialReflMatrix_orth
+    spatialReflMatrix_diag spatialReflMatrix_sign ψ
+
 end BookProof.Phi4

@@ -3429,34 +3429,6 @@ import BookProof.Qym.ChapterYangMillsOccupationBasis
 -- (`sectorIsometry_numberOp`).
 import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
 
--- **The sum form of second quantization on the nested tensor presentation.**
--- `ChapterYangMillsSecondQuantizationSum` formalises `dΓ(A) = Σⱼ A` — the form the number
--- operator and the free Hamiltonian are written in, as opposed to the toy's product form
--- `Γ(A)` — on the whole `n`-particle space `E ⊗ (E ⊗ (⋯ ⊗ ℂ))` by the Leibniz recursion
--- `dΓ⁽ⁿ⁺¹⁾ = A ⊗ 1 + 1 ⊗ dΓ⁽ⁿ⁾`.  On a pure tensor it is the sum over slots
--- (`dGammaSum_purePow`); on a basis tensor of a *non-diagonal* one-particle operator with
--- matrix `M` it is `Σⱼ Σᵢ' M i' (f j) • (label `f j` replaced by `i'`)`
--- (`dGammaSum_powVec_matrix`), while a diagonal operator acts with the *sum* of eigenvalues
--- over the labels (`dGammaSum_powVec_diag`).  The sum form commutes with the permutation
--- action for every `A` (`dGammaSum_permOp`), so it preserves the symmetric sector
--- (`dGammaSum_mem_sector`) and descends to `dGammaSector`; `dΓ(1)` is the degree operator
--- (`dGammaSum_id_apply`), and on the occupation basis the diagonal action is the weight
--- `Σᵢ kᵢ λᵢ` (`dGammaSector_occVecGen`).  It restricts to the core-level `derPow`
--- (`dGammaSum_inclPow`).
-import BookProof.Qym.ChapterYangMillsSecondQuantizationSum
-
--- **A basis-free finite-support occupation sector.**
--- `ChapterYangMillsOccupationBasisFree` removes the last dependence of the occupation
--- construction on a one-particle Hilbert basis: the symmetriser needs none, so the
--- symmetrised pure tensors `symPure f = P (x₀ ⊗ ⋯ ⊗ xₙ₋₁)` are available for every finite
--- family, and they span the sector (`span_symPure_eq_sector`).  Since a span is the set of
--- finite linear combinations, this is the finite-support construction of the occupation
--- sector (`finiteSupport`), which the sum-form second quantization preserves
--- (`dGammaSum_finiteSupport_mapsTo`).  With a basis present, the symmetrised basis tensors
--- are finite combinations of the orbit sums (`symPure_powVec_mem_span_orbitSum`), so the two
--- descriptions agree.
-import BookProof.Qym.ChapterYangMillsOccupationBasisFree
-
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal
@@ -3831,6 +3803,7 @@ import BookProof.ChapterGraphCoreTransfer
 -- for `A`, then `D^{⊗n}` is a core for `dΓ(A)⁽ⁿ⁾`.  `derPow_symm` proves the sector derivation
 -- symmetric whenever `A` is.
 import BookProof.Toolbox.ChapterTensorGraphCore
+import BookProof.Toolbox.ChapterTensorLowerBound
 
 -- `ChapterSecondQuantizationCoreEsa` (2026-09-20): the assembly.  The Fock space is the
 -- ℓ²-direct sum of the completed sectors, `dGammaCoreOp` is `dΓ(A)` on the finite-particle
@@ -4522,6 +4495,8 @@ import BookProof.Phi4.ChapterScalarSirk
 import BookProof.Phi4.ChapterScalarMehler
 import BookProof.Phi4.ChapterScalarMomentum
 import BookProof.Phi4.ChapterScalarMomentumGap
+import BookProof.Phi4.ChapterScalarParityL2
+import BookProof.Phi4.ChapterScalarZeroVacuum
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
