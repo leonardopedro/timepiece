@@ -115,6 +115,17 @@ theorem resolventEdge_nonneg {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
   rw [resolventEdge_def]
   exact div_nonneg he (mul_nonneg hγ.le (by linarith))
 
+/-- The reflected edge is antitone in the shift `γ` for a fixed nonnegative eigenvalue. -/
+theorem resolventEdge_antitone_gamma {γ₁ γ₂ e : ℝ} (hγ₁ : 0 < γ₁)
+    (hle : γ₁ ≤ γ₂) (he : 0 ≤ e) :
+    resolventEdge γ₂ e ≤ resolventEdge γ₁ e := by
+  rw [resolventEdge_def, resolventEdge_def]
+  have hγ₂ : 0 < γ₂ := lt_of_lt_of_le hγ₁ hle
+  have hd₁ : 0 < γ₁ * (e + γ₁) := mul_pos hγ₁ (by linarith)
+  have hd₂ : 0 < γ₂ * (e + γ₂) := mul_pos hγ₂ (by linarith)
+  have hdle : γ₁ * (e + γ₁) ≤ γ₂ * (e + γ₂) := by nlinarith
+  exact div_le_div_of_nonneg_left he hd₁ hdle
+
 /-- The reflected edge is at most `e / γ²` for a nonnegative eigenvalue. -/
 theorem resolventEdge_le_div_sq {γ e : ℝ} (hγ : 0 < γ) (he : 0 ≤ e) :
     resolventEdge γ e ≤ e / γ ^ 2 := by

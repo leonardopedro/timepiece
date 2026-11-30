@@ -30227,6 +30227,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30z: reflected edge antitone in the shift
+
+`resolventEdge_antitone_gamma` shows the reflected edge decreases as the resolvent shift `γ`
+grows, at a fixed nonnegative eigenvalue.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30y: heat limit at zero and reflected-edge bound
 
 `heatSemigroup_tendsto_zero` makes the bounded heat semigroup tend to the identity at time zero,
