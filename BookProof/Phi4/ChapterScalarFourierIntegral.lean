@@ -216,6 +216,23 @@ theorem multiplier_floor_weighted {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → �
       ENNReal.ofReal_le_ofReal hsq
     exact mul_le_mul_right' hnorm _
 
+/-- **Weighted multiplier floor, general multiplier (`Q5`).** The support condition
+is stated on an arbitrary multiplier `m ≥ 0` instead of on `‖x‖²`: wherever `m`
+has already reached `k₀²` nothing is assumed, and wherever it has not the integrand
+vanishes. This is the form the 4-D statement needs, where the multiplier is the
+spatial `|k|² = k₁² + k₂² + k₃²` and the weight is the field envelope `φ²`. -/
+theorem multiplier_floor_weighted_of_le {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {f : V → ℂ}
+    (w : V → ENNReal) (m : V → ℝ) (hm : ∀ x, 0 ≤ m x)
+    (hsupp : ∀ x, m x < k₀ ^ 2 → f x = 0) :
+    ∫⁻ x, ENNReal.ofReal (k₀ ^ 2) * (w x * ENNReal.ofReal (‖f x‖ ^ 2)) ≤
+      ∫⁻ x, ENNReal.ofReal (m x) * (w x * ENNReal.ofReal (‖f x‖ ^ 2)) := by
+  refine lintegral_mono fun x => ?_
+  by_cases hx : m x < k₀ ^ 2
+  · rw [hsupp x hx]
+    simp
+  · have hmk : k₀ ^ 2 ≤ m x := le_of_not_gt hx
+    exact mul_le_mul_right' (ENNReal.ofReal_le_ofReal hmk) _
+
 /-- **The composed statement's multiplier step (`Q5`).** With the field weight
 `φ²`, the support condition gives
 `k₀² ∫ (φ² ‖f‖²) ≤ ∫ (‖x‖² φ² ‖f‖²)` — the integral shape of
@@ -326,6 +343,274 @@ theorem localizedWall_mixed_coefficient_nonneg (f₀ f₁ : V → ℝ) :
   have hf : (0 : ℝ) ≤ f₀ x ^ 2 * f₁ x ^ 2 :=
     mul_nonneg (sq_nonneg _) (sq_nonneg _)
   exact mul_nonneg (by norm_num) (mul_nonneg hχ hf)
+
+/-! ## The core pairing as a weighted integral
+
+The composed floor above assumes `k₀²‖φ ψ‖² ≤ ⟨ψ, |k|² φ² ψ⟩`. Below that
+hypothesis is *identified*: the core pairing against the `|k|² φ²` multiplier is
+the Lebesgue integral of `‖k‖² φ² |ψ|²`. Nothing here uses a momentum lattice;
+the identification is the statement that the Gaussian core is `L²(ℝ³ × ℝ)` and
+the core operators are multiplication there.
+-/
+
+/-- The `|k|² φ²` multiplier polynomial: multiplication by `(k₁² + k₂² + k₃²)·φ²`. -/
+def gradPoly : MvPolynomial (Fin 4) ℂ :=
+  (((MvPolynomial.X 1 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+      (MvPolynomial.X 2 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+        (MvPolynomial.X 3 : MvPolynomial (Fin 4) ℂ) ^ 2) *
+          (MvPolynomial.X 0 : MvPolynomial (Fin 4) ℂ) ^ 2)
+
+/-- The spatial-square polynomial `|k|² = k₁² + k₂² + k₃²`. -/
+def kSqPoly : MvPolynomial (Fin 4) ℂ :=
+  ((MvPolynomial.X 1 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+    (MvPolynomial.X 2 : MvPolynomial (Fin 4) ℂ) ^ 2 +
+      (MvPolynomial.X 3 : MvPolynomial (Fin 4) ℂ) ^ 2)
+
+/-- `pgFun` of a product is the first polynomial evaluated against `pgFun` of the
+second: `p·q·e^{-‖x‖²/4} = p · (q·e^{-‖x‖²/4})`. -/
+theorem pgFun_mul_eval (p q : MvPolynomial (Fin 4) ℂ) (x : Vd 4) :
+    pgFun (p * q) x = MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) p * pgFun q x := by
+  rw [pgFun, map_mul, pgFun]
+  ring
+
+/-- The multiplier polynomial evaluates to a real number: `(|k|² φ²)(x)`. -/
+theorem gradPoly_eval (x : Vd 4) :
+    MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) gradPoly =
+      (((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2 : ℝ) := by
+  rw [gradPoly, map_mul, map_add, map_add, map_pow, map_pow, map_pow, map_pow,
+    MvPolynomial.eval_X, MvPolynomial.eval_X, MvPolynomial.eval_X, MvPolynomial.eval_X]
+  push_cast
+  ring
+
+/-- The spatial polynomial evaluates to `‖k‖²` as a real number. -/
+theorem kSqPoly_eval (x : Vd 4) :
+    MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) kSqPoly =
+      (((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 : ℝ) : ℂ) := by
+  rw [kSqPoly, map_add, map_add, map_pow, map_pow, map_pow,
+    MvPolynomial.eval_X, MvPolynomial.eval_X, MvPolynomial.eval_X]
+  push_cast
+  ring
+
+/-- **Pointwise core-pairing computation.** Against a real multiplier, the
+ingredient `conj ψ · (P·ψ)` is the multiplier times `|ψ|²`. -/
+theorem conj_pgFun_mul_ofReal (p q : MvPolynomial (Fin 4) ℂ) (c : Vd 4 → ℝ)
+    (hc : ∀ x, MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) p = ((c x : ℝ) : ℂ))
+    (x : Vd 4) :
+    (starRingEnd ℂ) (pgFun q x) * pgFun (p * q) x =
+      ((c x * ‖pgFun q x‖ ^ 2 : ℝ) : ℂ) := by
+  rw [pgFun_mul_eval, hc x]
+  have hz : (starRingEnd ℂ) (pgFun q x) * pgFun q x =
+      ((‖pgFun q x‖ ^ 2 : ℝ) : ℂ) := by
+    have h := (Complex.normSq_eq_conj_mul_self (z := pgFun q x)).symm
+    rw [Complex.normSq_eq_norm_sq] at h
+    simpa [RCLike.star_def] using h
+  calc (starRingEnd ℂ) (pgFun q x) * (((c x : ℝ) : ℂ) * pgFun q x)
+      = ((c x : ℝ) : ℂ) * ((starRingEnd ℂ) (pgFun q x) * pgFun q x) := by ring
+    _ = ((c x : ℝ) : ℂ) * ((‖pgFun q x‖ ^ 2 : ℝ) : ℂ) := by rw [hz]
+    _ = ((c x * ‖pgFun q x‖ ^ 2 : ℝ) : ℂ) := by push_cast; ring
+
+/-- **The pairing against a real multiplier is a weighted integral.** For a
+polynomial whose value at every point is a real number `c`, the core pairing
+`⟨q, p·q⟩` is `∫ c ‖q‖²`. -/
+theorem pgLp_inner_eq_integral (p : MvPolynomial (Fin 4) ℂ) (c : Vd 4 → ℝ)
+    (hc : ∀ x, MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) p = ((c x : ℝ) : ℂ))
+    (q : MvPolynomial (Fin 4) ℂ) :
+    (inner ℂ (pgLp q) (pgLp (p * q))).re = ∫ x : Vd 4, c x * ‖pgFun q x‖ ^ 2 := by
+  have hint : Integrable (fun a : Vd 4 =>
+      inner ℂ ((pgLp q : Vd 4 → ℂ) a) ((pgLp (p * q) : Vd 4 → ℂ) a)) :=
+    L2.integrable_inner (pgLp q) (pgLp (p * q))
+  rw [L2.inner_def]
+  change RCLike.re (∫ a : Vd 4,
+      inner ℂ ((pgLp q : Vd 4 → ℂ) a) ((pgLp (p * q) : Vd 4 → ℂ) a)) =
+    ∫ x : Vd 4, c x * ‖pgFun q x‖ ^ 2
+  rw [← integral_re hint]
+  refine integral_congr_ae ?_
+  filter_upwards [pgLp_coeFn q, pgLp_coeFn (p * q)] with x h1 h2
+  rw [h1, h2, RCLike.inner_apply', conj_pgFun_mul_ofReal p q c hc x]
+  exact Complex.ofReal_re _
+
+/-- **Pointwise norm of a multiplied Gaussian.** A real multiplier scales the
+norm squared: `‖p·q·e^{-‖x‖²/4}‖² = c² ‖q·e^{-‖x‖²/4}‖²`. -/
+theorem norm_pgFun_mul_ofReal (p q : MvPolynomial (Fin 4) ℂ) (c : Vd 4 → ℝ)
+    (hc : ∀ x, MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) p = ((c x : ℝ) : ℂ))
+    (x : Vd 4) :
+    ‖pgFun (p * q) x‖ ^ 2 = c x ^ 2 * ‖pgFun q x‖ ^ 2 := by
+  rw [pgFun_mul_eval, hc x, norm_mul]
+  rw [Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+
+/-- The real part of a complex self-pairing is the squared norm. -/
+theorem re_inner_self_eq_norm_sq (u : L2d 4) : (inner ℂ u u).re = ‖u‖ ^ 2 := by
+  rw [inner_self_eq_norm_sq_to_K]
+  norm_cast
+
+/-- **The core norm as a weighted integral.** `‖p·q‖² = ∫ c²‖q‖²`. -/
+theorem pgLp_norm_sq_eq_integral (p : MvPolynomial (Fin 4) ℂ) (c : Vd 4 → ℝ)
+    (hc : ∀ x, MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) p = ((c x : ℝ) : ℂ))
+    (q : MvPolynomial (Fin 4) ℂ) :
+    ‖pgLp (p * q)‖ ^ 2 = ∫ x : Vd 4, c x ^ 2 * ‖pgFun q x‖ ^ 2 := by
+  have hint : Integrable (fun a : Vd 4 =>
+      inner ℂ ((pgLp (p * q) : Vd 4 → ℂ) a) ((pgLp (p * q) : Vd 4 → ℂ) a)) :=
+    L2.integrable_inner (pgLp (p * q)) (pgLp (p * q))
+  have hnorm : ‖pgLp (p * q)‖ ^ 2 =
+      (inner ℂ (pgLp (p * q)) (pgLp (p * q))).re :=
+    (re_inner_self_eq_norm_sq _).symm
+  rw [hnorm, L2.inner_def]
+  change RCLike.re (∫ a : Vd 4,
+      inner ℂ ((pgLp (p * q) : Vd 4 → ℂ) a) ((pgLp (p * q) : Vd 4 → ℂ) a)) =
+    ∫ x : Vd 4, c x ^ 2 * ‖pgFun q x‖ ^ 2
+  rw [← integral_re hint]
+  refine integral_congr_ae ?_
+  filter_upwards [pgLp_coeFn (p * q)] with x h1
+  have hsq : (starRingEnd ℂ) (pgFun (p * q) x) * pgFun (p * q) x =
+      ((‖pgFun (p * q) x‖ ^ 2 : ℝ) : ℂ) := by
+    have h := (Complex.normSq_eq_conj_mul_self (z := pgFun (p * q) x)).symm
+    rw [Complex.normSq_eq_norm_sq] at h
+    simpa [RCLike.star_def] using h
+  rw [h1, RCLike.inner_apply', hsq, norm_pgFun_mul_ofReal p q c hc x]
+  exact Complex.ofReal_re _
+
+set_option maxHeartbeats 2000000 in
+-- the `L²` coercions in this integral chain exceed the default budget, as elsewhere
+-- in this development (compare `CoreRep.symmetricOn_op`).
+/-- **`⟨ψ, |k|² φ² ψ⟩` is the weighted integral.** The core pairing against the
+`|k|² φ²` multiplier equals `∫ ‖k‖² φ² |ψ|²`. -/
+theorem coreGrad_inner_eq_integral (ψ : polyGaussCore (d := 4)) :
+    (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re =
+      ∫ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2 *
+        ‖(ψ : L2d 4) x‖ ^ 2 := by
+  set q := (BookProof.YangMillsHermite.coreRepPoly 4).equiv.symm ψ with hq
+  have hψ : (ψ : L2d 4) = pgLp q :=
+    (BookProof.YangMillsHermite.coreRepPoly 4).coe_symm ψ
+  have hgrad : (coreGrad ψ : L2d 4) = pgLp (gradPoly * q) := by
+    rw [coreGrad, LinearMap.comp_apply]
+    simpa [BookProof.YangMillsHermite.mulOp_apply, hq] using
+      (BookProof.YangMillsHermite.coreRepPoly 4).coe_op
+        (BookProof.YangMillsHermite.mulOp gradPoly) ψ
+  rw [hψ, hgrad, pgLp_inner_eq_integral gradPoly
+    (fun x => ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2) gradPoly_eval q]
+  refine integral_congr_ae ?_
+  filter_upwards [pgLp_coeFn q] with x h1
+  rw [h1]
+
+set_option maxHeartbeats 2000000 in
+-- the `L²` coercions in this integral chain exceed the default budget, as elsewhere
+-- in this development (compare `CoreRep.symmetricOn_op`).
+/-- **`‖φ ψ‖²` is the `φ²`-weighted integral.** With `φ = k₀`, the core norm of
+`coreX 0 ψ` is `∫ φ² |ψ|²`. -/
+theorem coreX_zero_norm_sq_eq_integral (ψ : polyGaussCore (d := 4)) :
+    ‖coreX (0 : Fin 4) ψ‖ ^ 2 =
+      ∫ x : Vd 4, (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2 := by
+  set q := (BookProof.YangMillsHermite.coreRepPoly 4).equiv.symm ψ with hq
+  have hψ : (ψ : L2d 4) = pgLp q :=
+    (BookProof.YangMillsHermite.coreRepPoly 4).coe_symm ψ
+  have hX : (coreX (0 : Fin 4) ψ : L2d 4) =
+      pgLp ((MvPolynomial.X 0 : MvPolynomial (Fin 4) ℂ) * q) := by
+    rw [coreX, LinearMap.comp_apply]
+    simpa [BookProof.YangMillsHermite.mulOp_apply, hq] using
+      (BookProof.YangMillsHermite.coreRepPoly 4).coe_op
+        (BookProof.YangMillsHermite.mulOp (MvPolynomial.X 0)) ψ
+  have hc : ∀ x : Vd 4,
+      MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ))
+          (MvPolynomial.X 0) = ((x 0 : ℝ) : ℂ) := by
+    intro x
+    rw [MvPolynomial.eval_X]
+  rw [hX, hψ, pgLp_norm_sq_eq_integral (MvPolynomial.X 0) (fun x => x 0) hc q]
+  refine integral_congr_ae ?_
+  filter_upwards [pgLp_coeFn q] with x h1
+  rw [h1]
+
+set_option maxHeartbeats 2000000 in
+-- the `L²` coercions in this integral chain exceed the default budget, as elsewhere
+-- in this development.
+/-- The weighted integrand `c ‖ψ‖²` is integrable: it is the real part of an `L²`
+inner product. -/
+theorem integrable_mul_weight (p : MvPolynomial (Fin 4) ℂ) (c : Vd 4 → ℝ)
+    (hc : ∀ x, MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) p = ((c x : ℝ) : ℂ))
+    (ψ : polyGaussCore (d := 4)) :
+    Integrable (fun x : Vd 4 => c x * ‖(ψ : L2d 4) x‖ ^ 2) := by
+  set q := (BookProof.YangMillsHermite.coreRepPoly 4).equiv.symm ψ with hq
+  have hψ : (ψ : L2d 4) = pgLp q :=
+    (BookProof.YangMillsHermite.coreRepPoly 4).coe_symm ψ
+  have hint : Integrable (fun a : Vd 4 =>
+      inner ℂ ((pgLp q : Vd 4 → ℂ) a) ((pgLp (p * q) : Vd 4 → ℂ) a)) :=
+    L2.integrable_inner (pgLp q) (pgLp (p * q))
+  refine (hint.re).congr ?_
+  filter_upwards [pgLp_coeFn q, pgLp_coeFn (p * q)] with x h1 h2
+  rw [hψ, h1, h2, RCLike.inner_apply', conj_pgFun_mul_ofReal p q c hc x]
+  norm_cast
+
+/-- The field weight `φ² |ψ|²` is integrable. -/
+theorem integrable_field_weight (ψ : polyGaussCore (d := 4)) :
+    Integrable (fun x : Vd 4 => (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) :=
+  integrable_mul_weight ((MvPolynomial.X 0 : MvPolynomial (Fin 4) ℂ) ^ 2)
+    (fun x => (x 0) ^ 2) (by
+      intro x
+      rw [map_pow, MvPolynomial.eval_X]
+      push_cast
+      ring) ψ
+
+/-- The gradient weight `‖k‖² φ² |ψ|²` is integrable. -/
+theorem integrable_grad_weight (ψ : polyGaussCore (d := 4)) :
+    Integrable (fun x : Vd 4 =>
+      ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) :=
+  integrable_mul_weight gradPoly
+    (fun x => ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2) gradPoly_eval ψ
+
+/-!
+
+### The floor from a support condition
+
+The composed floor can be stated with the *support* condition instead of the
+quadratic-form one.
+-/
+
+set_option maxHeartbeats 2000000 in
+-- the `L²` integral chain here needs more than the default budget, as above.
+/-- **Composed 4-D dispersion floor from the Fourier support condition (`Q5`).**
+The floor now has the *support* hypothesis rather than the quadratic-form one: if
+`ψ` vanishes wherever `‖k‖ < k₀`, then
+`½⟨ψ, (p_φ² + |k|² φ²) ψ⟩ ≥ (k₀/2)‖ψ‖²`.
+
+The multiplier step is [`multiplier_floor_weighted_of_le`] applied to the identified
+weighted integral ([`coreGrad_inner_eq_integral`], [`coreX_zero_norm_sq_eq_integral`]):
+the support condition dominates `‖k‖²` by `k₀²` pointwise against `φ²|ψ|²`, which is
+exactly the multiplier inequality the raw composed floor assumed. No momentum lattice,
+window or Krylov rank enters. -/
+theorem dispersion_floor_composed_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
+    (ψ : polyGaussCore (d := 4))
+    (hsupp : ∀ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2 →
+      (ψ : L2d 4) x = 0) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  set m : Vd 4 → ℝ := fun x => (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 with hm_def
+  have hgint : Integrable (fun x : Vd 4 => m x * ((x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2)) :=
+    (integrable_grad_weight ψ).congr (Filter.Eventually.of_forall fun x => by
+      rw [hm_def]
+      ring)
+  have hmono : ∫ x : Vd 4, k₀ ^ 2 * ((x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) ≤
+      ∫ x : Vd 4, m x * ((x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) := by
+    refine integral_mono_ae ((integrable_field_weight ψ).const_mul (k₀ ^ 2)) hgint ?_
+    filter_upwards with x
+    by_cases hx : m x < k₀ ^ 2
+    · rw [hsupp x (by rw [hm_def] at hx; exact hx)]
+      simp
+    · have hmk : k₀ ^ 2 ≤ m x := le_of_not_gt hx
+      exact mul_le_mul_of_nonneg_right hmk (by positivity)
+  have hleft : k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 =
+      ∫ x : Vd 4, k₀ ^ 2 * ((x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) := by
+    rw [coreX_zero_norm_sq_eq_integral ψ, ← integral_const_mul]
+  have hright : (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re =
+      ∫ x : Vd 4, m x * ((x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) := by
+    rw [coreGrad_inner_eq_integral ψ]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    rw [hm_def]
+    ring
+  have hgrad : k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
+    rw [hleft, hright]
+    exact hmono
+  exact dispersion_floor_composed hk₀ ψ hgrad
 
 end
 
