@@ -1341,7 +1341,10 @@ else
 fi
 
 # --- 5. the gated cone is the one the ledger was measured over ---------------
-if [[ "$(tr -d '[:space:]' < "$CONE_FINGERPRINT" 2>/dev/null)" != "$fingerprint_now" ]]; then
+# `-f` first: bash reports a failed `<` redirect before it applies `2>/dev/null`, so a
+# bare read of a fingerprint that has never been written prints a shell error on stderr.
+if [[ ! -f "$CONE_FINGERPRINT" ||
+      "$(tr -d '[:space:]' < "$CONE_FINGERPRINT")" != "$fingerprint_now" ]]; then
     printf '%s\n' "$fingerprint_now" > "$CONE_FINGERPRINT"
 fi
 if [[ $write_only -eq 0 ]] && git cat-file -e "HEAD:evidence/axiom-ledger.cone" 2>/dev/null; then
