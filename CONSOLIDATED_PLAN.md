@@ -19,6 +19,16 @@
 > entries are that commit's own (the regeneration is byte-identical); one module,
 > `ChapterYangMillsPacketBracket`, remains outside the cone.
 >
+> **QYM entries (2026-11-30e/30f):** "2026-11-30f — QYM: the symmetric-Fock second quantization
+> of `ym_h_esa`, and the isometry that is still missing" and "2026-11-30e — QYM: `C` is
+> `99007`, by rounding `√2` once instead of three times" (end of file).  The numeral: the two
+> squared band terms are exactly `2√2` and `5832√2`, so `C = 70008√2 = 99006.26…` and one
+> rounding at the end gives `C = 99007`, `B = 798088298496`.  The Fock lift:
+> `ym_bosonicFock_esa` proves `dΓ(H₁)` essentially self-adjoint on the *symmetric* Fock space
+> for arbitrary `fabc` with no gate, and `ymFockCol_esa_of_bridge` is the transfer from an
+> intertwining occupation/Fock isometry to the finite-occupation statement; that isometry
+> (Hilbert tensor-power basis, symmetrization, `lp` reindexing) is still absent.
+>
 > **QYM entry (2026-11-30a):** "2026-11-30a — QYM: `C` drops to `99012`, and the core comparison
 > is a Fock-space gap" (end of file).  The momentum square's `2√2` rounding is tightened from `8`
 > to `3`, so the band chain is `(24·3 + 24·8248)/2 = 99012` and the gate constant is
@@ -32201,6 +32211,48 @@ Reading note: §30b and §30d are runs of one gate at successive commits (`46ed3
 after the Phi4 Fourier-integral and packet-bracket landings).  The later numbers supersede the
 earlier, and the audit row of `CURRENT_WORK_ORDER.md` carries the later ones.
 
+## 2026-11-30e — λφ⁴: the general-parameter inner gap (`Q1`, item 2)
+
+`Q1` item 2 is closed in `BookProof/Phi4/ChapterScalarMomentumGap.lean`:
+
+    momCont_inner_gap (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+      contGap p * ‖(ψ : L2d 4)‖ ^ 2 ≤
+        (inner ℂ (ψ : L2d 4) ((momContModel p).innerHam ψ)).re
+
+**Correction to §2026-11-29x.**  The centre the estimate needs is not `m = 5v²/4` but
+
+    contCentre p = v² + α²/λ,     α = contAlpha p,
+
+i.e. `5/4` only at the unit point `λ = v = 1`.  The square completion gives
+`½‖Vψ‖² = [λ(m − v²)/2]‖X₀ψ‖² + [λ(v⁴ − m²)/4]‖ψ‖² + (λ/4)‖(φ² − m)ψ‖²`, so the quadratic
+coefficient cancels the harmonic bound's `α²/2` exactly when `λ(m − v²)/2 = α²/2`; any other
+centre leaves a `‖X₀ψ‖²` term of unknown sign.  With `δ = m − v² = α²/λ` the `‖ψ‖²` coefficient
+becomes `−α²v²/2 − α⁴/(4λ)`, and the gap is
+
+    Re⟨ψ, hψ⟩ ≥ (α/2 − α²v²/2 − α⁴/(4λ))‖ψ‖² + (λ/4)‖(φ² − m)ψ‖² ≥ (7/32)α ‖ψ‖²,
+
+using `α ≤ 1/(2v²)` (so `α²v²/2 ≤ α/4`) and `α ≤ λ/2, α ≤ 1/2` (so `α⁴/(4λ) ≤ α/32`).  The
+`3` continuous momentum–field cross terms `kᵣφ` are not needed: dropping the positive
+`‖pFactor‖²` summands down to the `k₀` and field rows already loses only nonnegative energy.
+
+**What landed.**  Private generalisations of the unit helpers: `pFactor`, `pInner_pair`,
+`pField0c`/`pField0`, `pFieldQc`/`pFieldQ`, `pCoreXc`, `pField0_symmetric`, `pFieldQ_symmetric`,
+`pWall_completion_core` (the completion transported to the core, scalars cast as real numbers so the
+`polyGaussCore`-scalar multiplication resolves), and `pField_norm` — the field norm
+`‖pField0 p ψ‖²` as `λ(m − v²)‖X₀ψ‖² + λ(v⁴ − m²)/2 ‖ψ‖² + (λ/2)‖Qψ‖²`.  That norm carries a
+factor `2` relative to the half-square identity, which is what an earlier draft of this proof got
+wrong; the final step is `linear_combination 2 * h2r`.  Public: `contCentre`, `contAlpha_pos`,
+`momCont_inner_gap`.
+
+**Checks.**  `lake build BookProof.Phi4.ChapterScalarMomentumGap` — 8190 jobs, success; no warning
+from any line this entry added (the file's pre-existing warnings below line 526 are untouched).
+`#print axioms` on `momCont_inner_gap`, `contAlpha_pos`, `unitMomCont_inner_gap`:
+`propext, Classical.choice, Quot.sound`.  Lines ≤ 100, no trailing whitespace.
+
+**Boundary.**  `Q1` items 3–4 remain: `momCont_closure_floor` (now a direct `floor_on_closure`
+application at `momContModel p`) and the parity commutation lemmas
+`fieldParity_comm_innerHam`/`spatialParity_comm_innerHam`.  Nothing here is committed.
+
 ## 2026-11-30d — pcnl S1: the centred L²(π) contraction is proved
 
 The active `pcnl.md` work order lists one item the S1 module marked `C`: the centred `L²(π)`
@@ -32223,3 +32275,67 @@ the plan's S1 bullet carries the same status line.
 Ledger regenerated at `b3d186a`: `[pass] 35,629 declarations ... cone covers 1153/1153 (100.0%),
 17 parked route proofs excluded`, the 8 new rows being the theorem and its `simp` auxiliaries;
 re-running against the canary commit that ships the file reports zero new and zero dropped rows.
+
+## 2026-11-30e — QYM: `C` is `99007`, by rounding `√2` once instead of three times
+
+§2026-11-30a tightened the momentum square and left the magnetic rounding alone, with the note
+that `5832√2 = 8247.69…` cannot be rounded to a smaller *integer*.  That is true and was the wrong
+place to look: the loss is not in the numeral, it is in rounding at each step of a sum.
+
+`Band.compGen`'s constant is exactly `M₁·C₁·C₂·√((r₁+1)^m₂)`, so the two squared terms are exactly
+`2√2` (momentum) and `18·18·18·√2 = 5832√2` (magnetic).  Summing over the 24 field coordinates and
+multiplying by the outer `1/2` gives `C = (24·2√2 + 24·5832√2)/2 = 70008√2 = 99006.26…`, so a
+single rounding at the end suffices: `70008√2 ≤ 99007`.  Rounding the magnetic step to `8248`
+first costs `24·(8248 − 8247.694…) = 7.4` in `C` before the outer half, i.e. `3.7` after it — and
+that is exactly the `99012 − 99007` gap.
+
+Implementation: `band_num_momOp_sq` carries `2 * Real.sqrt 2` and `band_num_magOp_sq` carries
+`5832 * Real.sqrt 2`; `band_num_ymPoly_zero` sums them symbolically and closes with
+`Real.sqrt 2 ≤ 99007/70008`.  Consequences: `C = 99007`, `B = 7872·99007·1024 = 798088298496`
+(`wCommBound_ymHermCol_zero_explicit`, `wCommBound_ymCoreCol_zero` and
+`wCommBound_ymCoreCol_of_symm`), and the book chapter and `ChapterYangMillsWeightedGates` header
+carry the new numerals.  A smaller `C` would need a sharper composition law than `Band.compGen`'s
+or a smaller `18` for the magnetic factor — not a sharper rounding.
+
+Checks: `lake build BookProof.Qym.ChapterYangMillsAbelianGate` and
+`Work.YangMillsBandGhostAudit` green; `#print axioms` on `band_num_ymPoly_zero`,
+`wCommBound_ymHermCol_zero_explicit` and `ymCoreCol_essentiallySelfAdjointOn_core_of_symm` gives
+`propext, Classical.choice, Quot.sound` only.
+
+## 2026-11-30f — QYM: the symmetric-Fock second quantization of `ym_h_esa`, and the isometry that is still missing
+
+`BookProof/Qym/ChapterYangMillsFockSymmetric.lean` proves the one-part of the Fock reduction that
+does not need the missing identification, and states the rest as a transfer rather than a claim:
+
+* **`ym_bosonicFock_esa`** — for **every** real `fabc`, asymmetric included,
+  `EssentiallySelfAdjointOn (bosonicFockDom Hs99 D99) (bosonicFockOp Hs99 D99 (A99 fabc))`:
+  the second quantization of `ym_h_esa` on the finite-particle domain of the *symmetric* Fock
+  space over `L²(ℝ⁹⁹)`.  The proof is the instantiation of `BookProof.FockStatistics.bosonicFock_esa`
+  at `Hs99 = L2dSpace 99`, `D99 = polyGaussCore 99`, `A99 fabc = ymHamiltonian (coreRepPoly 99)
+  fabc`, with `ym_h_esa`, `ymHamiltonian_symmetricOn` and `polyGaussCore_dense` as the
+  one-particle inputs.  No gate, no symmetry, no positivity beyond the one-particle statement.
+* **`ymFockCol_esa_of_bridge`** — if an isometric isomorphism `ℓ²(Conf) ≃ₗᵢ bosonicFock Hs99`
+  pushes `lpFiniteModes Conf` to a domain on which the pushed `dGammaOp (ymFockCol e fabc)` is
+  that symmetric-Fock operator, then `EssentiallySelfAdjointOn (lpFiniteModes Conf)
+  (dGammaOp (ymFockCol e fabc))` — via `essentiallySelfAdjointOn_of_pushOp`.
+
+**What is still missing, and why it is not a formality.**  The isometry itself.  Three distinct
+Hilbert spaces are in play: `ℓ²(Conf)` (occupation numbers, where `dGammaOp` and all the gate
+chapters live), `dsCore (fockSectorCore …)` (the full tensor-power direct sum, where the existing
+lift `EsaOneParticle.dGamma_essentialSelfAdjointOn_of_esa` lives), and the symmetric sectors of
+`bosonicFock`.  A domain inclusion or a graph-norm comparison cannot move between different
+Hilbert spaces, so the identification is necessary and not merely convenient.  It needs three
+pieces absent from the corpus: an orthonormal basis of `H^{⊗n}` indexed by `Fin n → modes` (in the
+tree `IPSpace.pow` is the *algebraic* tensor power carrying a norm), the symmetrization that
+quotients it to multisets, and the `lp` reindexing `Conf ≃ Σ n, {α // α.degree = n}`.  This entry
+does not claim any of them.
+
+**Why the gate cannot substitute.**  For asymmetric `fabc` the weighted commutator gate is the
+negation of a theorem (`not_wCommBound_ymHermCol`), and no choice of monomial weight repairs it:
+at band distance `D` and weight `w_k = (deg k+1)^p` the gate's factor is
+`≈ 2Dp/(deg k+1)` for every `p`, while the quartic entry grows like `(deg k+1)²`, so the doubly
+weighted ratio grows like `deg k` regardless of `p`.
+
+Checks: the module builds clean (no warnings); `ym_bosonicFock_esa` and
+`ymFockCol_esa_of_bridge` depend only on `propext, Classical.choice, Quot.sound`; the module is
+imported by `BookProof.lean`, `axiom_ledger.lean` and the `CONE` list of `scripts/axiom-audit`.

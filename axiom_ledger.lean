@@ -525,6 +525,7 @@ import BookProof.Qym.ChapterYangMillsCoreBasisGates
 import BookProof.Qym.ChapterYangMillsCoreComparison
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
+import BookProof.Qym.ChapterYangMillsFockSymmetric
 import BookProof.Qym.ChapterYangMillsFockGapChain
 import BookProof.Qym.ChapterYangMillsFriedrichs
 import BookProof.Qym.ChapterYangMillsFriedrichsLimit

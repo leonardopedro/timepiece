@@ -3373,6 +3373,13 @@ import BookProof.Qg.ChapterScalaronNotQuadratic
 -- Hamiltonian conserves the particle number.
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
 
+-- **The symmetric-Fock second quantization of the one-particle Yang–Mills Hamiltonian.**  For
+-- arbitrary `fabc`, including asymmetric structure constants, `dΓ(H₁)` is essentially
+-- self-adjoint on the symmetric Fock space (`ym_bosonicFock_esa`), and
+-- `ymFockCol_esa_of_bridge` is the transfer from an intertwining occupation/Fock isometry —
+-- the piece the module header names as missing — to the finite-occupation statement.
+import BookProof.Qym.ChapterYangMillsFockSymmetric
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal

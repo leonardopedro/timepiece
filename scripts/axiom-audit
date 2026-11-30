@@ -931,6 +931,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsCoreComparison
       BookProof.Qym.ChapterYangMillsFieldStrengthSplit
       BookProof.Qym.ChapterYangMillsFockFriedrichs
+      BookProof.Qym.ChapterYangMillsFockSymmetric
       BookProof.Qym.ChapterYangMillsFockGapChain
       BookProof.Qym.ChapterYangMillsFriedrichs
       BookProof.Qym.ChapterYangMillsFriedrichsLimit

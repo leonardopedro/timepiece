@@ -48,12 +48,18 @@ cores already coincide.  `finiteModeDomain (coreBasis e) = polyGaussCore (d := 9
 (`finiteModeDomain_coreBasis`), and `ymOnePart_eq_op` below identifies the `F.11` operator with
 the `coreRepBasis` transport of `ymPoly`.  So the whole content of the missing step is the Fock
 identification: the standard unitary `ℓ²(ℕ →₀ ℕ) ≃ₗᵢ bosonicFock (L2dSpace 99)` together with
-the statement that it carries `dGammaOp` to `bosonicFockOp`.  The theorem
-`BookProof.FockStatistics.bosonicFock_esa` would then finish the argument from `ym_h_esa` and
-`essentiallySelfAdjointOn_of_pushOp`.  That
-unitary is not constructed anywhere in the tree, and this module records it as the open step
-rather than assuming it.  For asymmetric `fabc` the weighted commutator gate is *false*
-(`not_wCommBound_ymHermCol`), so the gate route cannot substitute for it.
+the statement that it carries `dGammaOp` to `bosonicFockOp`.
+
+Since this module was written the symmetric-Fock half of that has become a theorem:
+`BookProof.YangMillsFockSymmetric.ym_bosonicFock_esa` proves, for **arbitrary** `fabc`,
+`EssentiallySelfAdjointOn (bosonicFockDom Hs99 D99) (bosonicFockOp Hs99 D99 (A99 fabc))` — the
+second quantization of `ym_h_esa` in the symmetric Fock space — and
+`ymFockCol_esa_of_bridge` is the transfer from an intertwining isometry to the occupation
+statement.  What is still missing is that isometry and its intertwining law, which needs a
+Hilbert tensor-power basis, its symmetrization and an `lp` reindexing that the corpus does not
+have; the header of `ChapterYangMillsFockSymmetric` records the three pieces.  For asymmetric
+`fabc` the weighted commutator gate is *false* (`not_wCommBound_ymHermCol`), so the gate route
+cannot substitute for it.
 -/
 
 namespace BookProof.YangMillsCoreComparison
