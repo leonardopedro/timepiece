@@ -28,6 +28,18 @@ theorem strangWeight_pos (ε : ℝ) (V : ℝ → ℝ) (N : ℕ) (q : ℕ → ℝ
   dsimp [strangWeight]
   exact Real.exp_pos _
 
+/-- For nonnegative time and potential the Strang weight is at most one. -/
+theorem strangWeight_le_one {ε : ℝ} (hε : 0 ≤ ε) {V : ℝ → ℝ}
+    (hV : ∀ q : ℝ, 0 ≤ V q) (N : ℕ) (q : ℕ → ℝ) :
+    strangWeight ε V N q ≤ 1 := by
+  dsimp [strangWeight]
+  apply Real.exp_le_one_iff.mpr
+  have h0 : 0 ≤ ε / 2 * V (q 0) := mul_nonneg (by positivity) (hV _)
+  have hN : 0 ≤ ε / 2 * V (q N) := mul_nonneg (by positivity) (hV _)
+  have hi : 0 ≤ (Finset.Icc 1 (N - 1)).sum (fun j => ε * V (q j)) := by
+    exact Finset.sum_nonneg fun j hj => mul_nonneg hε (hV _)
+  linarith
+
 /-- The weight factorizes into the endpoint half-steps and the interior product. -/
 theorem strangWeight_factor (ε : ℝ) (V : ℝ → ℝ) (N : ℕ) (q : ℕ → ℝ) :
     strangWeight ε V N q =
