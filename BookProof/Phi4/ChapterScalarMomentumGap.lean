@@ -146,6 +146,19 @@ theorem contGap_pos (p : Parameters) : 0 < contGap p := by
     lt_min (by norm_num) hcoupling
   exact mul_pos (by norm_num) (lt_min hvev hmin)
 
+/-- The candidate gap scale is monotone in the coupling at fixed squared vev. -/
+theorem contGap_mono_coupling {c₁ c₂ v : ℝ} (hc : c₁ ≤ c₂) :
+    (7 / 32) * min (1 / (2 * v ^ 2)) (min (1 / 2) (c₁ / 2)) ≤
+      (7 / 32) * min (1 / (2 * v ^ 2)) (min (1 / 2) (c₂ / 2)) := by
+  gcongr
+
+/-- The candidate gap scale is antitone in the squared vev at fixed coupling. -/
+theorem contGap_antitone_vev_sq {v₁₂ v₂₂ c : ℝ} (hv : 0 < v₁₂) (hvle : v₁₂ ≤ v₂₂) :
+    (7 / 32) * min (1 / (2 * v₂₂)) (min (1 / 2) (c / 2)) ≤
+      (7 / 32) * min (1 / (2 * v₁₂)) (min (1 / 2) (c / 2)) := by
+  have hinv : 1 / (2 * v₂₂) ≤ 1 / (2 * v₁₂) := by
+    gcongr
+  gcongr
 
 /-! ## `ℤ₂` field reflection and spatial parity -/
 

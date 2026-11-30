@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30f: gap-scale monotonicity toward Q1
+
+`contGap_mono_coupling` and `contGap_antitone_vev_sq` show the candidate general-parameter gap
+`(7/32)·contAlpha` grows with the coupling and falls with the squared vev.  This is bounded
+arithmetic only: Q1 items 2–4 (general `momCont_inner_gap`/`closure_floor`, parity commutation)
+remain open, and no general-parameter gap is claimed.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-11-30e: Weyl additivity closes the charge boundary
 
 `weylProd_add_left`/`weylProd_add_right` and `mulOp_add` make Weyl ordering and multiplication
