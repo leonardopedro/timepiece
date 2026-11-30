@@ -30227,6 +30227,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30u: Mehler operator additivity
+
+`mehlerProductOp_add` completes the observable-linearity trio (constants, homogeneity, additivity)
+for the finite-mode Mehler operator, under integrability of both observables.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30t: Mehler operator homogeneity
 
 `mehlerProductOp_smul_const` shows the finite-mode Mehler operator is homogeneous in the

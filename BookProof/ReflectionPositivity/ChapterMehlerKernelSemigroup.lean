@@ -383,6 +383,19 @@ theorem mehlerProductOp_smul_const {d : ℕ} (ρ : Fin d → ℝ)
   funext y
   ring
 
+/-- The Mehler operator is additive in the observable under integrability of both terms. -/
+theorem mehlerProductOp_add {d : ℕ} (ρ : Fin d → ℝ)
+    (f g : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ)
+    (hf : Integrable (fun y => mehlerProductKernel ρ x y * f y))
+    (hg : Integrable (fun y => mehlerProductKernel ρ x y * g y)) :
+    mehlerProductOp ρ (fun y => f y + g y) x =
+      mehlerProductOp ρ f x + mehlerProductOp ρ g x := by
+  unfold mehlerProductOp
+  rw [← MeasureTheory.integral_add hf hg]
+  congr 1
+  funext y
+  ring
+
 /-- Conditional operator semigroup law: the composition of the Mehler operators at `ρ` and `σ`
     is the operator at `ρᵢσᵢ`, under integrability of the joint double integral. -/
 theorem mehlerProductOp_comp {d : ℕ} (ρ σ : Fin d → ℝ)
