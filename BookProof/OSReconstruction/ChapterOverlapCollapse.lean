@@ -202,4 +202,27 @@ theorem coherentOverlap_const_const_strictAnti {q k : ℝ} (hqk : q ≠ k) :
   have hmn' : (m : ℝ) < n := by exact_mod_cast hmn
   nlinarith
 
+/-- The overlap of two constant shifts is strictly positive at every finite mode count. -/
+theorem coherentOverlap_const_const_pos (N : ℕ) (q k : ℝ) :
+    0 < coherentOverlap
+      (WithLp.toLp 2 (fun _ : Fin N => q) : EuclideanSpace ℝ (Fin N))
+      (WithLp.toLp 2 (fun _ : Fin N => k) : EuclideanSpace ℝ (Fin N)) := by
+  rw [coherentOverlap_const_const]
+  exact Real.exp_pos _
+
+/-- At positive mode count the two-shift overlap equals one exactly when the shifts agree. -/
+theorem coherentOverlap_const_const_eq_one_iff {N : ℕ} (hN : 0 < N) (q k : ℝ) :
+    coherentOverlap
+      (WithLp.toLp 2 (fun _ : Fin N => q) : EuclideanSpace ℝ (Fin N))
+      (WithLp.toLp 2 (fun _ : Fin N => k) : EuclideanSpace ℝ (Fin N)) = 1 ↔ q = k := by
+  rw [coherentOverlap_const_const, Real.exp_eq_one_iff]
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+  constructor
+  · intro h
+    have hsq : (q - k) ^ 2 = 0 := by nlinarith
+    exact sub_eq_zero.mp (sq_eq_zero_iff.mp hsq)
+  · intro h
+    subst h
+    ring
+
 end BookProof.OverlapCollapse
