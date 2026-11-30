@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30o: spatial parity at the inner-Hamiltonian level
+
+The spatial mirror of §2026-11-30n: `momOp_spatialRefl`/`momOp_sq_spatialRefl` handle the momentum
+half and `momCont_innerHam_spatialParity_poly` lifts spatial-reflection equivariance to the inner
+Hamiltonian through `pgLp`. Both individual reflections are now equivariant at the operator level;
+their joint action and full Q1 item 4 remain open.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-11-30n: field parity at the inner-Hamiltonian level
 
 `momCont_innerHam_mem_core` records that the inner Hamiltonian maps the polynomial-Gaussian core

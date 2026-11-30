@@ -435,6 +435,46 @@ theorem momCont_innerHam_fieldParity_poly (p : Parameters) (q : MvPolynomial (Fi
     intro j hj
     rw [momContForm_sq_fieldParity]
 
+/-- Spatial parity fixes the scalar momentum and negates the other three. -/
+theorem momOp_spatialRefl (i : Fin 4) (p : MvPolynomial (Fin 4) ℂ) :
+    rotPoly spatialReflMatrix (momOp i p) =
+      (if i = 0 then (1 : ℝ) else -1) • momOp i (rotPoly spatialReflMatrix p) := by
+  change rotPoly (Matrix.diagonal (fun j : Fin 4 => if j = 0 then (1 : ℝ) else -1))
+      (momOp i p) = _
+  rw [← momPoly_eq_momOp, ← momPoly_eq_momOp]
+  rw [rotPoly_diagonal_momPoly]
+  · simp [spatialReflMatrix]
+  · intro j
+    fin_cases j <;> norm_num
+
+/-- The squared scalar momentum term commutes with spatial parity. -/
+theorem momOp_sq_spatialRefl (p : MvPolynomial (Fin 4) ℂ) :
+    rotPoly spatialReflMatrix (momOp 0 (momOp 0 p)) =
+      momOp 0 (momOp 0 (rotPoly spatialReflMatrix p)) := by
+  rw [momOp_spatialRefl, momOp_spatialRefl]
+  simp
+
+/-- Spatial-reflection equivariance of the inner Hamiltonian, expressed through `pgLp`. -/
+theorem momCont_innerHam_spatialParity_poly (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    (momContModel p).innerHam (spatialParity ⟨pgLp q, pgLp_mem_core q⟩) =
+      pgLp (rotPoly spatialReflMatrix
+        ((((1 / 2 : ℝ)) : ℂ) •
+          ((∑ _i : Fin 1, momOp 0 (momOp 0 q)) +
+            ∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * q)))) := by
+  unfold spatialParity
+  rw [coreRot_pgLp, Model.innerHam_pgLp]
+  congr 1
+  rw [map_smul, map_add, map_sum, map_sum]
+  congr 1
+  apply congrArg₂ (· + ·)
+  · apply Finset.sum_congr rfl
+    intro i hi
+    change momOp 0 (momOp 0 (rotPoly spatialReflMatrix q)) = _
+    exact (momOp_sq_spatialRefl q).symm
+  · apply Finset.sum_congr rfl
+    intro j hj
+    rw [momContForm_sq_spatialParity]
+
 
 end
 end BookProof.Phi4
