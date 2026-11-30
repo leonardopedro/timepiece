@@ -350,22 +350,42 @@ private theorem spatial_memLp_of_mass {f : (Fin 3 → ℝ) → Fin 3 → ℝ}
 private theorem transU_memLp : MemLp (fun x => WithLp.toLp 2 (transU x)) 2 volume := by
   apply spatial_memLp_of_mass
   · apply (PiLp.continuous_toLp 2 _).comp
-    apply continuous_pi
-    intro i
-    fin_cases i <;> change Continuous _ <;> unfold transU gaugeProfile <;>
-      simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        smul_eq_mul] <;> fun_prop
+    unfold transU
+    have hg : Continuous gaugeProfile := by
+      unfold gaugeProfile
+      exact continuous_finset_prod _ (fun j _ => by fun_prop)
+    have hv : Continuous fun x : Fin 3 → ℝ => (![-x 1, x 0, 0] : Fin 3 → ℝ) := by
+      apply continuous_pi
+      intro i
+      fin_cases i
+      · change Continuous fun x : Fin 3 → ℝ => -x 1
+        fun_prop
+      · change Continuous fun x : Fin 3 → ℝ => x 0
+        fun_prop
+      · change Continuous fun x : Fin 3 → ℝ => (0 : ℝ)
+        fun_prop
+    exact hg.smul hv
   · rw [transU_normSq_eq]
     positivity
 
 private theorem transV_memLp : MemLp (fun x => WithLp.toLp 2 (transV x)) 2 volume := by
   apply spatial_memLp_of_mass
   · apply (PiLp.continuous_toLp 2 _).comp
-    apply continuous_pi
-    intro i
-    fin_cases i <;> change Continuous _ <;> unfold transV gaugeProfile <;>
-      simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        smul_eq_mul] <;> fun_prop
+    unfold transV
+    have hg : Continuous gaugeProfile := by
+      unfold gaugeProfile
+      exact continuous_finset_prod _ (fun j _ => by fun_prop)
+    have hv : Continuous fun x : Fin 3 → ℝ => (![0, -x 2, x 1] : Fin 3 → ℝ) := by
+      apply continuous_pi
+      intro i
+      fin_cases i
+      · change Continuous fun x : Fin 3 → ℝ => (0 : ℝ)
+        fun_prop
+      · change Continuous fun x : Fin 3 → ℝ => -x 2
+        fun_prop
+      · change Continuous fun x : Fin 3 → ℝ => x 1
+        fun_prop
+    exact hg.smul hv
   · rw [transV_normSq_eq]
     positivity
 
