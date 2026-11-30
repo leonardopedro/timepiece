@@ -21,9 +21,13 @@ combinatorics is that of binary strings:
 * `mem_sector_orbitSum` — every orbit sum is a symmetric tensor;
 * admissible permutations move a string to any other string with the same `occ`
   (`exists_perm_comp`), which is what makes the orbit sums span the whole sector
-  (`span_orbitSum`);
-* `sectorOnb` — the normalised orbit sums, an orthonormal basis of the sector;
-* **`sectorIsometry`** — the resulting isometry `ℓ²(occupations of degree n) ≃ sector`.
+  (`mem_span_orbitSum`, with `coeff_comp` showing the coefficients are orbit-invariant);
+* `occVec`, `inner_occVec`, `orthonormal_occVec`, `span_occVec` — the normalised orbit sums
+  `(1/√(n.choose k)) • orbitSum n k` are orthonormal and span the sector;
+* **`sectorOnb`** — those normalised orbit sums as an orthonormal basis of the sector;
+* **`sectorIsometry`** — the resulting identification
+  `EuclideanSpace ℂ (Fin (n+1)) ≃ₗᵢ sector`, i.e. `ℓ²` of the `n + 1` occupation numbers
+  `(k, n - k)`.
 
 ## Honest boundary
 
