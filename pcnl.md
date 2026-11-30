@@ -156,8 +156,21 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      (`inner_gaussianProdHermiteBasis`).  **B:** $\mu_n$ has $n$ coordinates, so the
      $n$-coordinate complement still needs this construction iterated along `Measure.prod` (or
      the `piMeasure` tensor-power basis transported through `tensorPowUnitary`); the
-     orthonormality and density argument above is reused unchanged.  The concrete product
-     kernel remains the other open piece.
+     orthonormality and density argument above is reused unchanged.  **Built (2026-11-30):**
+     [ProductPCNKernel.lean](BookProof/MCMC/ProductPCNKernel.lean) is the product kernel on
+     the product target: `prodKernel κ η` (the first kernel reads only the first coordinate)
+     and `kernelIntegral_prodKernel`, its coordinatewise action (Fubini);
+     `markovOpLp_prodKernel_prodMk` lifts it to `L^{2}`, `markovOpLp_prodBasis_diagonal` shows
+     the product operator scales the product basis vector $p$ by $\lambda_{p_1}\gamma_{p_2}$
+     (**diagonal on the product modes**), and `repr_of_diagonal` with
+     `markovOpLp_prodBasis_repr_diagonal` gives the coordinate form
+     $\llbracket b\rrbracket(Tx)_p = (\lambda_{p_1}\gamma_{p_2})\llbracket b\rrbracket(x)_p$,
+     i.e. exactly the `hdiag` input of `productBasis_norm_le`.  The two-coordinate Gaussian
+     instance is `gaussianProdPCNOp` with `gaussianProdPCNOp_hermiteBasis` (eigenvalue
+     $\rho^m\rho^n$ on the product Hermite modes).  **B:** the invariance of the product kernel
+     for the product measure and its absolute continuity are parameters `hπ`, `hac`; deriving
+     them needs “two σ-finite measures agreeing on measurable rectangles are equal”, which
+     Mathlib lacks.  The $n$-coordinate complement iteration is still the item above.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

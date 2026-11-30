@@ -2,6 +2,8 @@ import Mathlib
 import BookProof.MCMC.GaussianPCNGap
 -- the product basis that discharges `productBasis_norm_le`'s basis hypothesis
 import BookProof.MCMC.GaussianProductBasis
+-- the product pCN kernel, diagonal on the product modes
+import BookProof.MCMC.ProductPCNKernel
 
 /-!
 # Chapter GaussianProductGap — the product gap and the bounded-oscillation comparison

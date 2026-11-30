@@ -32906,119 +32906,564 @@ Landed as `fac9d30`. The axiom ledger refresh **lags** this row: the cone wideni
 neighbouring entries of this day, because the shared working tree currently holds another writer's
 in-flight `axiom_ledger.lean`, `scripts/axiom-audit`, `evidence/axiom-ledger.tsv` and
 `evidence/axiom-ledger.cone` changes.
-## 2026-11-30p — the product Hermite basis of `L²(π ⊗ μ)` built
 
-2026-11-30k recorded the product-gap `B:` as "Mathlib has neither an `Lp` product map nor a
-tensor-product Hilbert basis for general index types".  The first half was already false inside
-this corpus (`BookProof.Ns.ChapterNsScalarVectorCurry` has `prodMk` and the Fubini inner product
-`inner_prodMk`), and the second half is not needed: the basis of `L²(μ ⊗ ν)` is built directly
-from bases of the two factors, so `productBasis_norm_le`'s basis hypothesis is no longer an
-unmet assumption for a product measure.
+## 2026-11-30f — λφ⁴: `Q1` closes; the axiom ledger refreshed at the working tree
 
-**The module.**  `BookProof/MCMC/GaussianProductBasis.lean`:
+`Q1` items 3 and 4 land in `BookProof/Phi4/ChapterScalarMomentumGap.lean`, so the whole `Q1`
+packet is now `sorry`-free.
 
-* `norm_prodMk` — `‖prodMk a c‖ = ‖a‖ ‖c‖`: `inner_prodMk`'s identity turned into a norm
-  identity (the complex square is compared through `Complex.ofReal_pow` on both sides, which are
-  nonnegative); `continuous_prodMk_left`/`_right` from the bounds `‖a‖`/`‖c‖` via `prodMkLeft`/
-  `prodMkRight`; `prodMk_zero_left`/`_right` for the zero cases.
-* `orthonormal_prodMk_family` — products of two Hilbert bases are orthonormal.
-* `prodBasis_dense_span` — their span is dense: linearity in each variable inside the two spans
-  puts every generator in the closure, continuity in the second and then in the first variable
-  (using `dense_span` of each basis) extends it to all generators, and `denseRange_prodTensor`
-  (already in the corpus, from rectangle indicators and Fubini) closes the argument.  No new
-  analytic input and no `Measure.pi`/tensor-product identification.
-* **`prodBasis`** — `HilbertBasis (ι × κ) ℂ (Lp ℂ 2 (μ.prod ν))`, with `prodBasis_apply` and
-  `coeFn_prodBasis` (each basis vector is a.e. the pointwise product `b p.1 x * c p.2 y`).
-* **`gaussianProdHermiteBasis`** — the two-variable product Hermite basis of `L²(γ ⊗ γ)` from
-  `gaussianPCNHilbertBasis`, with `gaussianProdHermiteBasis_apply`
-  (`prodMk (hermiteLpNorm m) (hermiteLpNorm n)`) and `inner_gaussianProdHermiteBasis`.
+**Item 3.** `momCont_closure_floor (p : Parameters) (x : clDom (momContModel p).innerHam)`:
+`contGap p ‖x‖² ≤ quadForm (clExt (momContModel p).innerHam … (momContModel p).symmetric) x`,
+the general lift of `momCont_inner_gap` through the private `floor_on_closure`.
 
-**What this does not do.**  The complement `μ_n` has `n` coordinates, so `π ⊗ μ_n` is the
-two-factor product `π.prod μ_n` only once `L²(μ_n)` has its own basis; iterating `prodBasis`
-along `Measure.prod` (or transporting `piMeasure`'s tensor-power basis through
-`tensorPowUnitary`) is the remaining step for the `n`-coordinate complement.  The concrete
-product kernel is unchanged and still open.  `GaussianProductGap` imports the new module so the
-gate sees it; `BookProof.lean` was left untouched because it carries another writer's staged
-import.
+**Item 4, and why it needs a core-level operator.** `innerHam` is declared with codomain `L2d 4`,
+so `fieldParity (innerHam ψ)` does not typecheck and the commutation has to be stated on the core.
+The file now carries `momContInnerDom p : polyGaussCore →ₗ polyGaussCore` — `weylOpDom` for the
+same momenta and forms — with `innerHam_eq_subtype : (momContModel p).innerHam =
+subtype ∘ momContInnerDom p` (`rfl`).  The two theorems are
 
-Checks: `lake build BookProof.MCMC.GaussianProductBasis` and
+    momContInnerDom p (fieldParity ψ)  = fieldParity  (momContInnerDom p ψ)
+    momContInnerDom p (spatialParity ψ) = spatialParity (momContInnerDom p ψ)
+
+Each parity is a diagonal sign rotation, so a single general lemma suffices: for any
+`O = diagonal`, orthogonal, with every diagonal entry `±1`, `momContInnerDom p (coreRot O ψ) =
+coreRot O (momContInnerDom p ψ)`.  The proof splits as follows.
+
+* `momOp_eq_momPoly` bridges the Yang–Mills polynomial momentum `momOp` (used by `weylPoly`) to the
+  canonical-pair `momPoly` of `ChapterNavierStokesDifferentialL2` (the one `rotPoly_momPoly` speaks
+  about).  The two are the same formula, one written `c •` and the other `C c *`.
+* `rotPoly_X_diag`: on a diagonal `O`, `rotPoly O (X i) = C (O i i) * X i`.
+* `rotPoly_coord_sq`, `rotPoly_prod_invariant`, `rotPoly_wall_invariant` and the generic
+  `rotPoly_mul_self_invariant` (`f ↦ c f` with `c² = 1` gives `f (f q) ↦ f (f (rotPoly q))`): every
+  *squared* occurrence in the Weyl operator is invariant, which is where the signs of `φ ↦ −φ` and
+  `k ↦ −k` cancel — the wall is even in `φ`, and each `X i.succ * X 0` changes sign, so its square
+  does not.
+* `rotPoly_contEnergyPoly` assembles the polynomial energy `contEnergyPoly p q` (momentum square plus
+  four form squares) and `rotPoly_innerHam_comm` transports it through `coreRot_pgLp` /
+  `momContInnerDom_pgLp`.  Summand-by-summand `Fin.cases` splitting replaced a `Fin.sum_univ_succ`
+  rewrite that timed out at 2M heartbeats on the model's `Fin.cases` forms.
+
+Public: `momContInnerDom`, `momCont_closure_floor`, `fieldParity_comm_innerHam`,
+`spatialParity_comm_innerHam`; axioms `propext, Classical.choice, Quot.sound` for all four.
+
+**Item 5, the gate.** `bash scripts/axiom-audit --skip-build` over the working tree:
+
+    [pass] 35,695 declarations, all closures inside the allowed three axioms;
+           cone covers 1154/1154 expected gated-namespace modules (100.0%),
+           17 parked route proofs excluded
+    [pass] no declaration gained an axiom outside the allowed three
+
+The committed ledger had 35,632 rows, so `evidence/axiom-ledger.tsv` gains 63 rows and loses none —
+this session's 24 Phi4 declarations (including the private `…eq_1`/`_simp` auxiliaries that
+`#print axioms` does not reach) and the QYM writer's own recently committed ones.  The cone
+fingerprint is unchanged (`7970a227…`): coverage did not widen, the existing cone already contained
+`BookProof.Phi4.ChapterScalarMomentumGap`.  As before, the ledger here records the *working tree*,
+which is not a commit; §2026-11-29aj records what a clean detached-HEAD baseline means.
+
+**Boundary.** Nothing is committed.  `Q1` is complete; the next `Q2` items are the bosonic sectorwise
+lift `momCont_outer_gap` and `momCont_vacuum_unique_ground`.  The commutation is on the core, not yet
+on the closure; extending it to `clExt` needs the same lift that `floor_on_closure` performs for the
+bound but for an operator identity.
+
+## 2026-11-30g — λφ⁴: the continuous dispersion floor (`Q5`, in the form the plan states)
+
+`momCont_dispersion_floor` lands in `BookProof/Phi4/ChapterScalarMomentumGap.lean`, together with
+the gradient form it quotes:
+
+    momContGrad (r : Fin 3) : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4     -- X (r+1) · X 0
+    momCont_dispersion_floor (p : Parameters) {k₀ : ℝ} (hk : 0 ≤ k₀) (ψ)
+      (hgrad : ½ k₀² ‖X₀ψ‖² ≤ ½ ∑ r : Fin 3, ‖momContGrad r ψ‖²) :
+      (k₀/2) ‖ψ‖² ≤ Re ⟨ψ, h_cont ψ⟩
+
+**What this is, and is not.**  The continuous support condition `‖k‖ ≥ k₀` is taken as the
+*hypothesis* `hgrad` on the core — the gradient energy dominating `k₀²/2 ‖φψ‖²`.  The theorem is the
+implication from that hypothesis to the gap `k₀/2`; it does not construct a multiplication operator
+on a support set, which is what a literal reading of the plan's last clause would need and what no
+current definition in the corpus provides.
+
+**Proof.**  `pInner_pair` writes `Re ⟨ψ, Hψ⟩` as `½` of the sum of the five `pFactor` norms; `Fin.sum_univ_succ`
+splits the four field rows into the wall and the three gradient rows, and the wall is dropped as
+nonnegative (`pFactor_inr_succ` identifies the gradient rows with `momContGrad` definitionally).
+`harmonic_lower_bound` at `α = k₀` then gives `(k₀/2)‖ψ‖² ≤ ½(‖p_φψ‖² + k₀²‖X₀ψ‖²)`, and `hgrad`
+supplies the middle bound.  `k₀ = 0` is the separate branch: the conclusion is `0 ≤ Re ⟨ψ, Hψ⟩`,
+which is `Model.nonneg`.
+
+Checks: `lake build BookProof.Phi4.ChapterScalarMomentumGap` (8190 jobs, success, no warning from the
+new lines); `#print axioms momCont_dispersion_floor`, `momContGrad` → `propext, Classical.choice,
+Quot.sound`; lines ≤ 100.
+
+**Not done, and why (recorded so the next writer does not repeat the attempt).**
+
+* `momCont_outer_gap` (`Q2` item 1–2) is not proved here.  The sectorwise lift the plan asks for is
+  stated through `Model.sector_pair` and its `slot` maps, both **private to
+  `BookProof/Phi4/ChapterScalarEnergy.lean`**, so it cannot be used from
+  `ChapterScalarMomentumGap.lean` as the plan's "Edit" line assumes.  It also needs a
+  tensor-positivity step the corpus does not have: from `m‖u‖² ≤ Re ⟨u, Hu⟩` to
+  `n m‖x‖² ≤ Re ⟨x, dΓ(H)x⟩` on `n`-particle vectors, i.e. that tensoring a bounded-below operator
+  with the identity preserves the bound.  The elementary-tensor induction gives the bound on product
+  vectors only, and passing to all of `D^{⊗n}` needs either an orthonormal-basis decomposition of a
+  finite-dimensional slice of the other factors or a dedicated tensor lower-bound lemma.  Decision
+  required: land the sector lemma in `ChapterScalarEnergy` (next to the privates) or make `slot` /
+  `sector_pair` public; then `dsOp_edge_of_fibre_edges_le` glues it and `momCont_outer_gap` follows
+  with `contGap_pos`.
+* Extending the parity commutation to `clExt` is not done: the statement needs a parity operator on
+  `L2d 4` (a unitary extending `coreRot`), and the corpus has no L2-level rotation unitary — only
+  `rotPoly`/`coreRot` on the core.  Building one is the prerequisite, and then the commutation on the
+  closure is a graph-invariance argument (`clFun_spec`), not a rewrite.
+
+Ledger after this landing: `bash scripts/axiom-audit --skip-build` → `[pass] 35,698 declarations … cone
+covers 1154/1154 … 17 parked route proofs excluded`, `[pass] no declaration gained an axiom outside the
+allowed three`; `evidence/axiom-ledger.tsv` is 35,698 rows, i.e. three more than the §2026-11-30f run
+(`momContGrad`, `pFactor_inr_succ`, `momCont_dispersion_floor` plus its `_simp` auxiliary), none removed.
+
+## 2026-11-30h — λφ⁴ `Q2` item 2: the gluing half of `momCont_outer_gap` is in
+
+`BookProof/Phi4/ChapterScalarEnergy.lean` (namespace `BookProof.Phi4.Model`) gains
+
+```lean
+theorem outer_gap_of_sector_gap {m : ℝ} (hm : 0 ≤ m)
+    (hsector : ∀ n (x : redDom (cbosonicProj (L2dSpace d) n)
+        (fockSectorDom (L2dSpace d) polyGaussCore n)),
+      (n : ℝ) * m * ‖(x : fockSector (L2dSpace d) n)‖ ^ 2 ≤
+        quadForm (cbosonicSectorOp (L2dSpace d) polyGaussCore M.innerHam n) x)
+    (x : hbosonicFockDom (L2dSpace d) polyGaussCore)
+    (hx0 : (x : hbosonicFock (L2dSpace d)) 0 = 0) :
+    m * ‖(x : hbosonicFock (L2dSpace d))‖ ^ 2 ≤ quadForm M.outerHam x
+```
+
+It rewrites with `DirectSumEdge.quadForm_dsOp_eq_sum` and `norm_sq_dsCore_eq_sum`, then compares
+fibre by fibre: `m‖xₙ‖² ≤ n·m‖xₙ‖²` for `n ≥ 1` by `mul_le_mul_of_nonneg_right` of
+`(1:ℝ) ≤ n`, and the `n = 0` fibre vanishes by `hx0`, so `hsector 0` at the zero vector closes it
+(`simpa`), which is why the statement needs the vacuum-component hypothesis rather than a
+`dsOp_edge_of_fibre_edges_le` call: that glue takes one constant edge for every fibre, and the edge
+`n·m` is not bounded below by `m` at `n = 0`.
+
+The file now imports `BookProof.ChapterDirectSumEdge` (the two sum formulas are the only thing taken
+from it; the lemmas are not namespace-`open`ed elsewhere in the Phi4 tree).  Checks: `lake build
+BookProof.Phi4.ChapterScalarEnergy` (8187 jobs) and its dependent
+`BookProof.Phi4.ChapterScalarMomentumGap` (8191 jobs) both succeed, no warning from the new lines,
+lines ≤ 100; `#print axioms BookProof.Phi4.Model.outer_gap_of_sector_gap` → `propext,
+Classical.choice, Quot.sound`.
+
+**What is still missing — one lemma, and it is the same lemma in both readings.**  The hypothesis
+`hsector` is not proved.  `sector_pair` (private, this file) reduces it to
+
+    (n:ℝ) * m * ‖x‖² ≤ ½ ∑ s : Fin n, ∑ j, ‖slot M n s j x‖²,     x ∈ (fieldDom d)^{⊗n},
+
+and each fixed position `s` gives the one-particle operator `H` tensored with the identity on the
+remaining `n-1` factors (`slot` composes `factor`/`polyGaussCore.subtype` with `inclPow`, an
+isometry).  So the whole obligation is:
+
+> **tensor lower bound.**  If `c‖u‖² ≤ Re ⟨u, A u⟩` for all `u` in a one-particle space `E`, then
+> `c‖x‖² ≤ Re ⟨x, (A ⊗ id_F) x⟩` for all `x` in the algebraic tensor product `E ⊗ F`.
+
+Two routes, both real work, neither taken here:
+
+1. *Partial orthonormal basis.*  From `x = ∑ᵢ aᵢ ⊗ bᵢ` build an orthonormal basis of the
+   finite-dimensional span of the `bᵢ` by Gram–Schmidt (Mathlib `gramSchmidt`,
+   `orthonormal_gramSchmidt`, `span_gramSchmidt`), rewrite `x = ∑ₖ cₖ ⊗ eₖ`, and read the bound off
+   `‖x‖² = ∑ₖ ‖cₖ‖²`.  Needs a clean re-expansion lemma for a change of the second factor's spanning
+   family; ~150–250 lines in the nested `IPSpace.pow` presentation.
+2. *Spectral/Cholesky on the finite slice.*  Restrict `A − c` to the span of the finitely many `aᵢ`
+   and factor the finite PSD matrix as `∑ₖ |φₖ⟩⟨φₖ|`; the bound is then a sum of squares.  More
+   Mathlib surface (PosSemidef spectral data) than route 1.
+
+`BookProof/Toolbox/ChapterTensorPowerOnb.lean` (the parallel writer's new module) proves the
+orthonormal-basis statement for a tensor power from a basis of `E`, but indexed by `Fintype ι`: it
+does not apply here, because `L2d 4` and its core have no finite orthonormal basis.  Route 1 above is
+the finite-dimensional-subspace version of the same idea and is the intended next step.
+
+Consequences for the queue: `momCont_outer_gap` = `outer_gap_of_sector_gap` + `hsector` at
+`m = contGap p` (with `Q1`'s `momCont_inner_gap` supplying the one-particle hypothesis and
+`outer_zero_sector` supplying `hx0`); `momCont_outer_closure_gap` then follows from
+`floor_on_closure`; `momCont_vacuum_unique_ground` additionally needs the strictness of the edge on
+the excited sectors, so it inherits this lemma too.  The `clExt` parity commutation does not depend on
+it but does need the L2 parity unitary, which is still absent from the corpus.
+
+Ledger after this landing: `bash scripts/axiom-audit --skip-build` → `[pass] 35,699 declarations …
+cone covers 1154/1154 … 17 parked route proofs excluded`; `evidence/axiom-ledger.tsv` gains exactly
+`BookProof.Phi4.Model.outer_gap_of_sector_gap`.
+
+**API reconnaissance for the tensor lower bound (so it is not redone).**  In this Mathlib checkout,
+`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean` has `inner_tmul` (`@[simp]`) and
+`inner_map_map` (inner products are preserved by `TensorProduct.map` of two *linear isometries* —
+only `ₗᵢ`, so it does not give the lower bound for a general `A`), and
+`TensorProduct.map f g |>.isometryOfInner`.  Grepping `Mathlib/Analysis/Matrix/` and
+`Mathlib/Analysis/InnerProductSpace/` finds no lemma of the form "`A` bounded below ⇒ `A ⊗ id`
+bounded below", so the lemma is genuinely absent and must be built.  Also note `Orthonormal.lean`
+does not export a `sum_repr` under that name in this checkout, so the Parseval step of route 1 needs
+its identifier located first (`OrthonormalBasis.repr`-based expansion) before writing the proof.
+
+## 2026-11-30i — λφ⁴: the finite-slice tensor lower bound is proved (scratch module)
+
+`ScratchTensor.lean` (repo root, untracked, namespace `TensorLB`) proves the barrier lemma of
+§2026-11-30h for a finite orthonormal slice, with no `sorry` and axioms `[propext,
+Classical.choice, Quot.sound]` on all three declarations:
+
+```lean
+theorem norm_sq_sum_tmul_orthonormal {ι} [Fintype ι] [DecidableEq ι] (f : ι → F)
+    (hf : ∀ i j, inner ℂ (f i) (f j) = if i = j then 1 else 0) (u : ι → E) :
+    RCLike.re (inner ℂ (∑ j, u j ⊗ₜ f j) (∑ j, u j ⊗ₜ f j)) = ∑ j, ‖u j‖ ^ 2
+
+theorem inner_sum_tmul_orthonormal {ι} [Fintype ι] [DecidableEq ι] (f : ι → F)
+    (hf : ∀ i j, inner ℂ (f i) (f j) = if i = j then 1 else 0) (u : ι → E) (A : E →ₗ[ℂ] E) :
+    inner ℂ (∑ j, u j ⊗ₜ f j) (TensorProduct.map A LinearMap.id (∑ j, u j ⊗ₜ f j))
+      = ∑ j, inner ℂ (u j) (A (u j))
+
+theorem tensor_lower_bound_orthonormal {c : ℝ} {A : E →ₗ[ℂ] E}
+    (hA : ∀ u : E, c * ‖u‖ ^ 2 ≤ RCLike.re (inner ℂ u (A u)))
+    {ι} [Fintype ι] [DecidableEq ι] (f : ι → F)
+    (hf : ∀ i j, inner ℂ (f i) (f j) = if i = j then 1 else 0) (u : ι → E) :
+    c * ‖(∑ j, u j ⊗ₜ f j : E ⊗[ℂ] F)‖ ^ 2
+      ≤ RCLike.re (inner ℂ (∑ j, u j ⊗ₜ f j)
+          (TensorProduct.map A LinearMap.id (∑ j, u j ⊗ₜ f j)))
+```
+
+The mathematical content is the sum-of-squares step: with `f` orthonormal, the tensor quadratic form
+of `A ⊗ id` is the sum of the *one-particle* forms `⟨u_j, A u_j⟩`, while the norm is the sum of the
+`‖u_j‖²`; the bound follows termwise from `hA`.  Nothing beyond inner-product algebra is used — no
+spectral theory, no matrices, no completeness of `E`/`F`.
+
+Friction worth remembering (each cost a compile round):
+
+* `⟪f i, f j⟫_ℂ` is a parse error in this toolchain inside a `∀ i j : ι,` binder; write
+  `inner ℂ (f i) (f j)`.
+* `.re` dot-notation on a complex inner product elaborates to something that will not unify with
+  `RCLike.re (…)` patterns appearing in goals; state and rewrite with `RCLike.re` explicitly.
+* `theorem sum_inner (s) (f) (x)` needs its `Finset` argument explicitly and is *not* in the
+  `InnerProductSpace` namespace here; the robust route is `rw [← inner_conj_symm (𝕜 := ℂ)]` then
+  `simp only [inner_sum, map_sum, inner_conj_symm]`, which turns a left sum into a right sum.
+* `Finset.sum_eq_single` (not `sum_congr` + `by_cases`) is what collapses the two-index sum to the
+  diagonal; with `inner_tmul` and `if_pos rfl` / `if_neg hij` the summands close in one `rw` each.
+
+**Remaining step to the unconditional tensor lower bound** (still not done): produce the finite
+orthonormal slice for an arbitrary `z : E ⊗[ℂ] F`.  This is exactly Mathlib's own route in
+`Analysis/InnerProductSpace/TensorProduct.lean`: `exists_finite_submodule_of_setFinite {z}
+(Set.finite_singleton z)` gives finite-dimensional `E' ≤ E`, `F' ≤ F` and `y : E' ⊗ F'` with
+`mapIncl E' F' y = z`; `stdOrthonormalBasis` on `F'` turns `y` into `∑ j, u j ⊗ₜ f j` over the
+orthonormal family `f := fun j => (stdOrthonormalBasis ℂ F' j : F)` with
+`u j := ∑ i, (e.toBasis.tensorProduct f₀.toBasis).repr y (i, j) • (e i : E)`, and
+`inner_mapIncl_mapIncl` + linearity of `mapIncl` transport the bound back to `z`.  The private
+`inner_self` in that file is the template for the expansion; `TensorProduct.map_map` (or
+`mapIncl`-specific lemmas) is what remains to be located for transporting `A ⊗ id` across
+`mapIncl E' F'`.
+
+With the reduction in place, `hsector` follows by applying `tensor_lower_bound_orthonormal` at each
+of the `n` positions and summing with `sector_pair`; then `outer_gap_of_sector_gap` (§2026-11-30h)
+gives `momCont_outer_gap` and `floor_on_closure` gives `momCont_outer_closure_gap`.
+
+## 2026-11-30j — λφ⁴: the unconditional tensor lower bound landed as a mandatory module
+
+§2026-11-30i left one reduction open (arbitrary tensors → finite orthonormal slice).  It is now
+proved, and the scratch module is promoted to `BookProof/Toolbox/ChapterTensorLowerBound.lean`, in
+namespace `BookProof.TensorBound`, imported from the root `BookProof.lean` right
+after `ChapterTensorGraphCore` so it sits inside the axiom cone:
+
+```lean
+theorem BookProof.TensorBound.exists_orthonormal_expansion (z : E ⊗[ℂ] F) :
+    ∃ (n : ℕ) (f : Fin n → F) (u : Fin n → E),
+      (∀ i j : Fin n, inner ℂ (f i) (f j) = if i = j then (1 : ℂ) else 0) ∧
+        z = ∑ j, u j ⊗ₜ[ℂ] f j
+
+theorem BookProof.TensorBound.tensor_lower_bound {c : ℝ} {A : E →ₗ[ℂ] E}
+    (hA : ∀ u : E, c * ‖u‖ ^ 2 ≤ RCLike.re (inner ℂ u (A u))) (z : E ⊗[ℂ] F) :
+    c * ‖z‖ ^ 2 ≤ RCLike.re (inner ℂ z (TensorProduct.map A LinearMap.id z))
+```
+
+with `norm_sq_sum_tmul_orthonormal`, `inner_sum_tmul_orthonormal` and
+`tensor_lower_bound_orthonormal` as before.  The reduction goes through
+`TensorProduct.exists_finite_submodule_of_setFinite` (`Module.Finite` on the two submodules, hence
+`CompleteSpace` and `stdOrthonormalBasis` on them), `Module.Basis.sum_repr` for the tensor-product
+basis, and the rearrangement
+
+    ∑ (i,j), c i j • ((e i : E) ⊗ₜ (f j : F)) = ∑ j, (∑ i, c i j • (e i : E)) ⊗ₜ (f j : F)
+
+by `Fintype.sum_prod_type`, `Finset.sum_comm`, `TensorProduct.sum_tmul` and
+`TensorProduct.tmul_smul`; `TensorProduct.mapIncl` transports the expansion back to `E ⊗ F`, and
+`OrthonormalBasis.coe_toBasis` bridges `e.toBasis x` with `e x`.
+
+Checks: `lake build BookProof.Toolbox.ChapterTensorLowerBound` (2404 jobs) and `lake build BookProof`
+(9168 jobs) both succeed; no warning from the new module (the two `longLine` warnings in
+`BookProof.lean` are in its pre-existing prose, not on the added import line, which is 54
+characters); `#print axioms` on all five declarations → `propext, Classical.choice, Quot.sound`;
+`bash scripts/axiom-audit --skip-build` → `[pass] 35,716 declarations … 17 parked route proofs
+excluded`, `[pass] no declaration gained an axiom outside the allowed three`.  The audit's only warn
+is `2 of 1156` modules outside the cone, both the parallel writer's untracked
+`BookProof/Qym/ChapterYangMillsOccupationToy` and `BookProof/Toolbox/ChapterTensorPowerOnb` — not
+this change.  `ScratchTensor.lean` is deleted; the module is the artifact.
+
+**Next** (unchanged in shape, one step shorter): at each of the `n` positions `s`, `slot M n s j` is
+`A` (or `polyGaussCore.subtype`) composed with `inclPow`, so `½ ∑ j ‖slot M n s j x‖²` is the tensor
+quadratic form of the one-particle operator at `s`; apply `tensor_lower_bound` with `c = m` there,
+sum over `s` with `sector_pair`, and `n * m * ‖x‖² ≤ quadForm (sectorOp n) x` follows — that is
+`hsector`.  Then `outer_gap_of_sector_gap` (§2026-11-30h) gives `momCont_outer_gap` and
+`floor_on_closure` gives `momCont_outer_closure_gap`.
+
+### §2026-11-30j addendum — the per-slot norm form, and what `hsector` still needs
+
+`BookProof.TensorBound.tensor_norm_lower_bound` is added (proved, axiom-clean):
+
+```lean
+theorem tensor_norm_lower_bound {G} [NormedAddCommGroup G] [InnerProductSpace ℂ G]
+    {A : E →ₗ[ℂ] G} {m : ℝ} (hA : ∀ u : E, m * ‖u‖ ^ 2 ≤ ‖A u‖ ^ 2) (z : E ⊗[ℂ] F) :
+    m * ‖z‖ ^ 2 ≤ ‖TensorProduct.map A LinearMap.id z‖ ^ 2
+```
+
+This is the exact shape of a *slot*: for a column of one-particle operators `A j : D → Hs` take
+`G := Π j, Hs` (whose squared norm is the sum of the components' squared norms); the one-particle gap
+`½ ∑ j ‖A j u‖² ≥ m ‖u‖²` (`momCont_inner_gap`, with `A j` the `pFactor` maps) becomes
+`‖column u‖² ≥ 2m ‖u‖²`, so the slot edge at `c = 2m` is this lemma at `A := column`.
+
+Two structural facts found while setting up the induction over positions, recorded so the next
+attempt does not start from the wrong end:
+
+* Positions `s = 0` are `A ⊗ id` — done by `tensor_norm_lower_bound` as above.
+* Positions `s ≥ 1` are `id ⊗ B` with `B` the tail slot, and the naive tail induction does **not**
+  work: `B` need not preserve the finite orthonormal slice used to expand the tensor in the second
+  factor, so `‖(id ⊗ B) z‖²` is not `∑ ‖u_i‖² ‖B f_i‖²` for that expansion.  The correct move is to
+  expand in the **first** factor instead: for orthonormal `e` in `E`, `‖∑ i, e i ⊗ g i‖² = ∑ i, ‖g i‖²`
+  for *arbitrary* `g i`, so the tail operates on the coefficients, and the induction hypothesis (in
+  particle number `n`) applies to them.  That requires the mirror of
+  `norm_sq_sum_tmul_orthonormal` and the mirror of `tensor_norm_lower_bound`
+  (`m‖z‖² ≤ ‖(id ⊗ A) z‖²`), both obtainable from the existing proofs by symmetry or through
+  `TensorProduct.comm`.
+* Only then does `sector_pair` close the sum over the `n` positions: its right-hand side is
+  `½ ∑ s ∑ j ‖slot s j x‖²`, and the two families above give `2m‖x‖²` for every `s`, hence
+  `n · m · ‖x‖²` after summing the `n` positions.
+
+## 2026-11-30m — λφ⁴: `hsector` by the slot induction, and `momCont_outer_gap`
+
+`Model.sector_gap` closes the λφ⁴ `Q2` item 1. The proof is the position induction over the `n`
+slots of `derPow`, with `sector_pair` supplying `⟪inclPow z, derPow z⟫ = ½ ∑_s ∑_j ‖slot s j z‖²`.
+Each slot is one factor tensored with an isometric inclusion of the rest, so the new block is:
+
+* `BookProof/Toolbox/ChapterTensorLowerBound.lean`: `sum_tensor_norm_lower_bound` — a family
+  `A : ∀ i, E →ₗ[ℂ] G i` with `c ‖u‖² ≤ ∑ i ‖A i u‖²` keeps that bound after `A i ⊗ S` for any
+  linear isometry `S : F →ₗᵢ[ℂ] F'`; and `sum_tensor_norm_lower_bound_right` — the same with the
+  isometry on the first factor, proved by `TensorProduct.comm` and `TensorProduct.map_comm`
+  (`‖S ⊗ B i‖` becomes `‖B i ⊗ S‖` after commuting).
+* `BookProof/Phi4/ChapterScalarEnergy.lean`: private `slot_edge` (induction on `n`; position `0`
+  is `factor ⊗ inclPow` and position `s.succ` is `subtype ⊗ slot n s`, so the first-factor and
+  right-factor family bounds close the two cases), private `sector_gap_key` (summing the `n`
+  positions), and the public `sector_gap` = `hsector`.
+* `BookProof/Phi4/ChapterScalarMomentumGap.lean`: private `momCont_factor_norm` rewrites
+  `momCont_inner_gap` through `pInner_pair` into the norm shape `2 g ‖u‖² ≤ ∑ ‖pFactor i u‖²`,
+  and `momCont_outer_gap` instantiates `outer_gap_of_sector_gap` with it:
+  `contGap p ‖x‖² ≤ quadForm outerHam x` for every Fock-domain vector with vanishing vacuum
+  component.
+
+`momCont_outer_closure_gap` is **not** proved, and cannot be stated as a floor on all of
+`clDom outerHam`: `vacuum_ground` puts the outer vacuum — energy zero — inside that domain, so
+`{p | m ‖p.1‖² ≤ Re ⟪p.1, p.2⟫}` cannot contain the whole operator graph for `m > 0`, and
+`floor_on_closure`'s closedness argument cannot apply. The honest statement needs an invariant
+zero-vacuum closed subspace, which the corpus does not have yet. `momCont_vacuum_unique_ground`
+and the L2 parity unitary extending `coreRot` remain unattempted.
+
+Checks: `lake build BookProof.Phi4.ChapterScalarEnergy` (8188 jobs) and
+`lake build BookProof.Phi4.ChapterScalarMomentumGap` (8192 jobs) pass with no warning on the new
+lines; `#print axioms` on `sector_gap`, `momCont_outer_gap` and both family tensor bounds reports
+exactly `[propext, Classical.choice, Quot.sound]`.
+
+`BookProof/Toolbox/ChapterTensorLowerBound.lean` was staged (`git add`) so the audit's tracked
+enumeration sees it; `bash scripts/axiom-audit` then lists all eight `BookProof.TensorBound` rows
+(plus `sector_gap`, `sector_gap_key`, `momCont_outer_gap`, `momCont_factor_norm`) at exactly the
+allowed three axioms, with `[pass] every other tracked module in the gated namespaces sits inside
+the cone`. The run regenerated `axiom_ledger.lean`, `scripts/axiom-audit`,
+`evidence/axiom-ledger.tsv` (35,860 declarations, cone `1159/1159` = 100.0%) and
+`evidence/axiom-ledger.cone`, and the gate's last
+step reports `[FAIL] the gated cone changed` (fingerprint `7970a227` at HEAD vs `d670dba2` now) —
+by design it wants the ledger and cone committed in the same change. The fingerprint also moved
+because `BookProof.lean`'s uncommitted edit (the parallel writer's) imports
+`ChapterYangMillsOccupationGeneral`, `...OccupationToy` and `...SecondQuantizationToy`, whose rows
+entered the regenerated ledger; nothing was committed here, so those rows stay the writer's to
+land.
+
+## 2026-11-30n — λφ⁴: the `L²` parity unitary, so the `clExt` commutation is expressible
+
+New module `BookProof/Phi4/ChapterScalarParityL2.lean` (imported from the root `BookProof.lean`).
+The core-level parity commutation of §2026-11-30f could not be compared with `clExt`, because
+`coreRot O` lives on `polyGaussCore` only. The missing object is the unitary on the whole Hilbert
+space `L2d d = Lp ℂ 2 (volume : Measure (Vd d))`:
+
+* `parityL2 hO := Lp.compMeasurePreservingₗᵢ ℂ (rotIso hO) (rotIso hO).measurePreserving`, using
+  the existing measure-preserving isometry `rotIso` of `BookProof.ChapterQuadraticRotationEsa`
+  and `LinearIsometryEquiv.measurePreserving`.
+* `parityL2_pgLp`: on a Gaussian-core vector it acts as `pgLp p ↦ pgLp (rotPoly O p)`, by
+  `Lp.toLp_compMeasurePreserving` plus the pointwise identity `pgFun_rotPoly`.
+* `parityL2_coreRot`: consequently `parityL2 hO (ψ : L2d d) = (coreRot O ψ : L2d d)` on the whole
+  Gaussian core.
+* `fieldParityL2`, `spatialParityL2` and `fieldParityL2_comm_innerHam`,
+  `spatialParityL2_comm_innerHam`: the core commutations read through the extension, i.e. genuine
+  identities in `L²` between `fieldParityL2 ∘ momContInnerDom` and `momContInnerDom ∘ fieldParity`.
+
+What is *not* proved: the closure identity `clExt T (U x) = U (clExt T x)`. It now has a
+well-typed statement (both sides act on `L2d 4`), but it still needs two lemmas that do not exist
+in the corpus — `U` maps `clDom T` into itself, and `U` carries the operator graph onto itself so
+that it passes to the closure. Until those are supplied, `momCont_vacuum_unique_ground` and
+`momCont_outer_closure_gap` remain blocked on the closed-domain structure noted in §2026-11-30m.
+
+Checks: `lake build BookProof.Phi4.ChapterScalarParityL2` (8193 jobs) passes with no warning on the
+new lines; `#print axioms` on `parityL2`, `parityL2_pgLp`, `parityL2_coreRot` and both `L²`
+commutations reports exactly `[propext, Classical.choice, Quot.sound]`.
+
+### §2026-11-30n addendum — the audit measures the new chapters
+
+`BookProof.Phi4.ChapterScalarParityL2` was added to both `CONE` in `scripts/axiom-audit` and the
+imports of `axiom_ledger.lean` (the header's prescribed way to widen the audit), and
+`ChapterTensorLowerBound.lean` plus `ChapterScalarParityL2.lean` were staged. The regenerated
+ledger now has 35,873 rows, including every `BookProof.TensorBound` declaration, `sector_gap`,
+`sector_gap_key`, `momCont_outer_gap`, `momCont_factor_norm`, `parityL2`, `parityL2_pgLp`,
+`parityL2_coreRot` and both `L²` parity commutations, all at exactly
+`[propext, Classical.choice, Quot.sound]`. The gate reports `[pass] 35873 declarations`, cone
+`1160/1160` (100.0%), 17 parked route proofs excluded, and `[pass] no declaration gained an axiom
+outside the allowed three`; only the fingerprint pairing fails
+(`d670dba2` at HEAD vs `aff2bb20` now), which the gate wants resolved by committing
+`evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` together. Nothing is committed here.
+The declaration count supersedes the `35,860` quoted in §“2026-11-30m”, and the cone count
+supersedes its `1159/1159`; both grew because the parity chapter entered the cone.
+
+## 2026-11-30q — λφ⁴: the parity unitaries transport the closed inner Hamiltonian
+
+§2026-11-30n built `BookProof/Phi4/ChapterScalarParityL2.lean`'s `parityL2`, and with it
+`fieldParityL2`/`spatialParityL2`, but its own note said the remaining `clExt` identity needed a
+`clDom`-invariance and graph preservation that did not exist.  This entry supplies both, without a
+new analytic input: the general bounded-intertwining lemma already in the QYM chapter,
+`BookProof.YangMillsNonAbelianEsa.clExt_comp_of_bounded_intertwines`, is exactly the transport the
+`L²` unitaries need once they are known to intertwine the core operator with itself.
+
+**Preservation of the core.**  `fieldParityL2_mem_core` and `spatialParityL2_mem_core` rewrite the
+`L²` parity through `fieldParityL2_extends`/`spatialParityL2_extends` and return the core
+witness.  `fieldParityL2_intertwines` and `spatialParityL2_intertwines` then state
+`U ((momContModel p).innerHam v) = (momContModel p).innerHam ⟨U v, _⟩` for the respective
+unitary `U`: after the definitional unfolding `(momContModel p).innerHam = subtype.comp
+(momContInnerDom p)`, the `L²` commutation of §2026-11-30n reduces it to the core identity
+`fieldParity_comm_innerHam`/`spatialParity_comm_innerHam` plus proof irrelevance of the subtype
+witness.
+
+**Transport of the closure.**  `fieldParityL2_mem_clDom` and `spatialParityL2_mem_clDom` apply
+`mem_clDom_of_bounded_intertwines` with `T = S = (momContModel p).innerHam`, so each parity carries
+the closed domain of the inner Hamiltonian into itself, and **`fieldParityL2_clExt`** /
+**`spatialParityL2_clExt`** apply `clExt_comp_of_bounded_intertwines` to get
+
+  `clExt innerHam ⟨U x, _⟩ = U (clExt innerHam x)`
+
+for every `x` in `clDom innerHam`.  This is the closed-operator parity statement §2026-11-30n could
+only state on the core.
+
+**What this does not do.**  It does not touch the outer gap.  `momCont_outer_closure_gap` still
+cannot be a floor on all of `clDom outerHam`, because `Model.vacuum_ground` places the outer vacuum
+in that domain at energy zero; the sound target is a gap on a closed zero-vacuum subspace, and the
+corpus has no such structure (no vacuum projection with a closed range and a dense vacuum-free
+core), so `momCont_vacuum_unique_ground` is blocked on the same missing object.  The parity
+transport proved here is one of its inputs, not a proof of it.
+
+Checks: `lake build BookProof.Phi4.ChapterScalarParityL2` passes (8193 jobs) with no warning on the
+new lines (`show` was used as `change` where the goal changed); `#print axioms` on
+`fieldParityL2_mem_clDom`, `fieldParityL2_clExt`, `spatialParityL2_mem_clDom` and
+`spatialParityL2_clExt` reports exactly `[propext, Classical.choice, Quot.sound]`; the module is
+`sorry`-free and `axiom`-free.  The ledger refresh still lags: the staged `axiom_ledger.lean`,
+`scripts/axiom-audit`, `evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` must be
+committed together before the fingerprint step passes, as recorded in the neighbouring entries.
+
+## 2026-11-30r — λφ⁴: the vacuum is parity-even, and the closed zero-vacuum subspace carries the gap
+
+Two follow-ups to §2026-11-30q, one a corollary of its closed commutation and one the object its
+own boundary named.
+
+**The vacuum is parity-even.**  `ChapterScalarParityL2` now names the Gaussian (Fock) vacuum
+`vacuumCore = ⟨pgLp 1, pgLp_mem_core 1⟩`.  Both reflection matrices are fixed by `rotPoly` on
+constants (`map_one`), so `coreRot_pgLp` gives `fieldParity_vacuumCore` / `spatialParity_vacuumCore`
+on the core and `fieldParityL2_vacuumCore` / `spatialParityL2_vacuumCore` in `L²`.  The
+closed-domain element is the vacuum itself (`fieldParityL2_vacuumCore_clDom`), and the corollary of
+the new `clExt` commutation is **`fieldParityL2_clExt_vacuumCore`** (and its spatial twin
+`spatialParityL2_clExt_vacuumCore`): substituting `U x = x` into `clExt ∘ U = U ∘ clExt` gives
+
+  `U (clExt innerHam ⟨vacuum, _⟩) = clExt innerHam ⟨vacuum, _⟩`,
+
+that is, the closed extension's value at the vacuum is parity-even.  This is a statement about the
+inner one-particle operator; it does not by itself select the outer ground state, because vacuum
+uniqueness is still the open input (below).
+
+**The closed zero-vacuum subspace.**  `BookProof/Phi4/ChapterScalarZeroVacuum.lean` defines
+`fockEval d i`, evaluation of an outer Fock vector at tensor degree `i` as a bounded linear map
+(bounded by its norm via `lp.norm_apply_le_norm`), and
+`zeroVacuumSubspace d = (fockEval d 0).ker`, the outer vectors whose degree-zero component
+vanishes.  `isClosed_zeroVacuumSubspace` proves it closed in the Fock Hilbert space
+(`ContinuousLinearMap.isClosed_ker`), which is the structure §2026-11-30q recorded as missing.
+
+The gap on it is stated twice.  `momCont_outer_gap_zeroVacuum` is the form-level statement on the
+core domain (a specialization of `momCont_outer_gap`).  **`momCont_zeroVacuum_closure_gap`** is the
+statement on the closed domain: for `x ∈ clDom outerHam` with `x` in the subspace,
+
+  `contGap p * ‖x‖² ≤ quadForm (clExt outerHam …) x`.
+
+The closure step is a graph argument rather than a new estimate.  The core form bound it needs is
+`Model.outer_gap_of_sector_gap_sub` in `ChapterScalarEnergy` (and its nested-model specialization
+`momCont_outer_gap_sub` in `ChapterScalarMomentumGap`): the sectorwise edge bounds
+`m * (‖x‖² − ‖x 0‖²)`, with no hypothesis on the vacuum component, because sector `0` contributes
+only a nonnegative term (`sector_nonneg`).  The set
+`{q | m * (‖q.1‖² − ‖q.1 0‖²) ≤ Re ⟪q.1, q.2⟫}` is closed, contains the operator graph, and hence
+contains every point of the closed graph (`clGraph_subset_of_isClosed`); on the subspace
+`‖q.1 0‖ = 0`, so the bound is the gap.
+
+**What this still does not do.**  The subspace is named and closed, and the gap is a form bound on
+its intersection with the closed domain.  Invariance of the subspace under `clExt outerHam`, and
+the vacuum uniqueness `momCont_vacuum_unique_ground` that would turn the parity corollary into a
+selection of the ground state, are not proved; the parity transport is one input to both.
+
+Checks: `lake build BookProof.Phi4.ChapterScalarParityL2 BookProof.Phi4.ChapterScalarZeroVacuum`
+passes (8194 jobs) with no warning on the new modules; `#print axioms` on
+`fieldParityL2_clExt_vacuumCore`, `spatialParityL2_clExt_vacuumCore`,
+`isClosed_zeroVacuumSubspace`, `momCont_outer_gap_zeroVacuum`,
+`momCont_zeroVacuum_closure_gap`, `momCont_outer_gap_sub` and
+`Model.outer_gap_of_sector_gap_sub` reports exactly `[propext, Classical.choice, Quot.sound]`;
+both modules are `sorry`-free with no line over 100 characters and no trailing whitespace.
+`scripts/axiom-audit --write` regenerates `evidence/axiom-ledger.tsv` and
+`evidence/axiom-ledger.cone`; the new module is registered in `BookProof.lean`,
+`axiom_ledger.lean` and the script's `CONE`.
+## 2026-11-30q — the product pCN kernel, diagonal on the product modes
+
+2026-11-30p built the product Hermite basis but left the product operator to the bound's
+hypothesis; the S1 bullet in `pcnl.md` named "the concrete product kernel" as the other open
+piece.  This entry supplies it, at the kernel level and at the `L²` level.
+
+**The product kernel.**  `BookProof/MCMC/ProductPCNKernel.lean`:
+
+* `prodKernel κ η` — the product of two Markov kernels on the product space, built as
+  `(κ.comap Prod.fst) ×ₖ (η.comap Prod.snd)`, with `prodKernel_apply` (the state is the
+  product of the two states) and the `IsMarkovKernel` instance.
+* `kernelIntegral_prodKernel` — **the product kernel acts coordinatewise**: the integral of
+  `a (z.1) * c (z.2)` is `kernelIntegral κ a z.1 * kernelIntegral η c z.2`
+  (`integral_prod_mul`).  This is the content of "the product pCN kernel on the product
+  target".
+* `prodMk_smul_smul` — `prodMk (r • a) (t • c) = (r * t) • prodMk a c`.
+* `markovOpLp_prodKernel_prodMk` — the product Markov operator sends the generator
+  `prodMk a c` to `prodMk (P a) (Q c)`; the one-dimensional a.e. actions are transported to
+  the product measure with `Measure.quasiMeasurePreserving_fst/snd`, so no new Fubini
+  argument on sets is needed.
+* **`markovOpLp_prodBasis_diagonal`** — if `P` scales the basis `b` by `lam` and `Q` scales
+  `c` by `gam`, the product operator scales `prodBasis b c p` by `lam p.1 * gam p.2`: diagonal
+  on the product modes.
+* `repr_of_diagonal` — a map diagonal on a Hilbert basis scales every coordinate (expansion
+  through `hasSum_repr`, `HasSum.map` with `innerSL`, and `tsum_ite_eq`);
+  **`markovOpLp_prodBasis_repr_diagonal`** is then the coordinate form
+  `b.repr (T x) p = (lam p.1 * gam p.2) * b.repr x p`, exactly the `hdiag` hypothesis of
+  `productBasis_norm_le`.
+* `gaussianProdPCNOp` and `gaussianProdPCNOp_hermiteBasis` — the two-coordinate Gaussian
+  instance, with eigenvalue `ρ ^ m * ρ ^ n` on the product Hermite modes.
+
+**What this does not do.**  `markovOpLp` needs the product measure invariant for the product
+kernel and each product state absolutely continuous with respect to it.  Both are parameters
+(`hπ`, `hac`) here: deriving them needs "two σ-finite measures that agree on measurable
+rectangles are equal", which Mathlib does not have, and a second Fubini-on-sets argument.
+The `n`-coordinate complement iteration recorded in 2026-11-30p is unchanged.  The concrete
+Gaussian instance is therefore conditional on those two inputs, not a closed statement about
+`γ ⊗ γ` invariance.
+
+Checks: `lake build BookProof.MCMC.ProductPCNKernel` and
 `lake build BookProof.MCMC.GaussianProductGap` pass with no warning on the new lines;
-`#print axioms` on `norm_prodMk`, `orthonormal_prodMk_family`, `prodBasis_dense_span`,
-`coeFn_prodBasis`, `gaussianProdHermiteBasis_apply` and `inner_gaussianProdHermiteBasis` reports
-exactly `[propext, Classical.choice, Quot.sound]`, and the module is `sorry`-free and
-`axiom`-free; `import_components.py BookProof --check` passes.  The ledger refresh still lags
-behind the staged `axiom_ledger.lean`/`scripts/axiom-audit` pair, so no `evidence/` row is added
-here.
-
-## 2026-11-30r — QYM: the sum form `dΓ(A)` for a non-diagonal operator, and a basis-free occupation sector
-
-§2026-11-30p closed the multinomial count and gave the sector an orthonormal basis, conditional
-on a one-particle Hilbert basis, and its header recorded two gaps for the nested tensor
-presentation `E ⊗ (E ⊗ (⋯ ⊗ ℂ))`: the sum form `dΓ(A) = Σⱼ A` was not formalised, and the
-occupation sector could not be built without a basis.  This entry closes both, in two modules,
-and finally brings the three occupation modules of the track into the axiom cone.
-
-**The sum form** (`BookProof/Qym/ChapterYangMillsSecondQuantizationSum.lean`).  `dGammaSum` is
-the Leibniz recursion `dΓ⁽⁰⁾ = 0`, `dΓ⁽ⁿ⁺¹⁾ = A ⊗ 1 + 1 ⊗ dΓ⁽ⁿ⁾` on the whole `n`-particle
-space — the recursion of `BookProof.TensorCore.derPow` without the core carried along, so it is
-available for every one-particle operator on `H`.
-
-* `dGammaSum_purePow` — on a pure tensor it is the slot sum `Σⱼ x₀ ⊗ ⋯ ⊗ A xⱼ ⊗ ⋯ ⊗ xₙ₋₁`.
-  This is the identification the toy module's honest boundary recorded as missing; the
-  supporting lemmas (`purePow_update_zero`, `_succ`, `_add`, `_smul_gen`) are the multilinearity
-  of the nested presentation that the statement needs.
-* `dGammaSum_powVec_matrix` — for a **non-diagonal** `A` presented by its matrix in a Hilbert
-  basis (`A (b i) = Σᵢ' M i' i • b i'`) the image of a basis tensor is `Σⱼ Σᵢ' M i' (f j) •`
-  (the tensor with label `f j` replaced by `i'`), so the operator mixes labels across slots.
-  Contrast `dGammaSum_powVec_diag`: a diagonal `A` acts with the *sum* of the one-particle
-  eigenvalues over the labels, while the product form `dGammaDiag` uses their *product*.  The
-  two forms genuinely differ, and before this module only the product form was available.
-* `dGammaSum_permOp` / `dGammaSum_permOp_apply` — the sum form commutes with the permutation
-  action for **every** `A`: every slot is treated in the same way.  Hence
-  `dGammaSum_mem_sector` and the operator `dGammaSector` on `sector (bosonicProj Hs n)`, with
-  no normality hypothesis on `A`.
-* `sum_lam_comp_eq`, `dGammaSum_orbitSum`, `dGammaSector_occVecGen` — for diagonal `A` the
-  weight on the occupation basis is `Σᵢ kᵢ λᵢ` (the double counting rewrites the label sum as
-  an occupation-weighted sum); together with `occOnbGen` this identifies the sum form on
-  `ℓ²(occIndex n)`.
-* `dGammaSum_add`, `dGammaSum_id_apply` — additive in `A`, and `dΓ(1) = n • id`: the number
-  operator is the sum form of the identity.
-* `dGammaSum_inclPow` — on the algebraic tensor power of a core it agrees with `derPow`, so the
-  graph-core and essential-self-adjointness theory of `ChapterPermutationSectorEsa` applies to
-  the total-space operator once an extension `A'` of the core operator is chosen.
-
-**The basis-free sector** (`BookProof/Qym/ChapterYangMillsOccupationBasisFree.lean`).  The
-symmetriser needs no basis, so `symPure f = P (x₀ ⊗ ⋯ ⊗ xₙ₋₁)` is available for every finite
-family of one-particle vectors.
-
-* `sector_le_span_symPure` — every symmetric tensor is a finite combination of them: write it
-  as `P x`, use `span_purePow_eq_top`, and push the linear `P` through the finite combination.
-* **`span_symPure_eq_sector`** — the sector *equals* the span of the symmetrised pure tensors.
-  Since a span is by definition the set of finite linear combinations, this is the
-  finite-support construction (`finiteSupport`, `mem_finiteSupport_iff`); no orthonormal basis
-  and no normalising count enters.
-* `dGammaSum_finiteSupport_mapsTo` — the sum form preserves it, by the sector invariance above.
-* `symPure_powVec_mem_span_orbitSum`, `occVecGen_mem_finiteSupport` — when a basis is present,
-  the basis-free pieces are finite combinations of the orbit sums and the normalised occupation
-  states lie in the finite-support sector, so the two descriptions agree.
-
-**What this does not do.**  Both modules are algebraic.  No boundedness, closedness,
-self-adjointness or Friedrichs extension of `dΓ(A)` on the total space is claimed (that theory
-belongs to `derPow` on the core); the bridge `dΓ(A) = d/dt Γ(e^{tA})|_{t=0}` between the sum and
-the product form is not formalised; and the basis-free module deliberately carries no occupation
-*number*, no `ℓ²` isometry and no diagonalisation of `dΓ(A)`, those being basis-conditional.
-Nothing is instantiated at the `99`-mode space.
-
-**Checks.**  `lake build BookProof` passes (9176 jobs) with no warning on the new lines;
-`#print axioms` on `dGammaSum_purePow`, `dGammaSum_powVec_matrix`, `dGammaSum_orbitSum`,
-`dGammaSector_occVecGen`, `dGammaSum_mem_sector`, `dGammaSum_id_apply`, `dGammaSum_inclPow`,
-`span_symPure_eq_sector`, `dGammaSum_finiteSupport_mapsTo` and
-`symPure_powVec_mem_span_orbitSum` reports exactly `[propext, Classical.choice, Quot.sound]`;
-both modules are `sorry`-free and `axiom`-free.
-
-**Ledger.**  The cone widening the QYM row has carried as lagging is done:
-`BookProof.Qym.ChapterYangMillsOccupationBasis` (never gated),
-`BookProof.Qym.ChapterYangMillsSecondQuantizationSum` and
-`BookProof.Qym.ChapterYangMillsOccupationBasisFree` are added to both `axiom_ledger.lean` and the
-`CONE` list, and the ledger is regenerated — 35,880 declarations, every closure inside the three
-allowed axioms, cone 1162/1162, fingerprint `47b9001a`.
+`#print axioms` on `kernelIntegral_prodKernel`, `markovOpLp_prodKernel_prodMk`,
+`repr_of_diagonal`, `markovOpLp_prodBasis_diagonal`, `markovOpLp_prodBasis_repr_diagonal` and
+`gaussianProdPCNOp_hermiteBasis` reports exactly `[propext, Classical.choice, Quot.sound]`;
+the module is `sorry`-free and `axiom`-free.  The ledger refresh still lags behind the staged
+`axiom_ledger.lean`/`scripts/axiom-audit` pair, so no `evidence/` row is added here.
