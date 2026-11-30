@@ -32949,3 +32949,76 @@ exactly `[propext, Classical.choice, Quot.sound]`, and the module is `sorry`-fre
 `axiom`-free; `import_components.py BookProof --check` passes.  The ledger refresh still lags
 behind the staged `axiom_ledger.lean`/`scripts/axiom-audit` pair, so no `evidence/` row is added
 here.
+
+## 2026-11-30r — QYM: the sum form `dΓ(A)` for a non-diagonal operator, and a basis-free occupation sector
+
+§2026-11-30p closed the multinomial count and gave the sector an orthonormal basis, conditional
+on a one-particle Hilbert basis, and its header recorded two gaps for the nested tensor
+presentation `E ⊗ (E ⊗ (⋯ ⊗ ℂ))`: the sum form `dΓ(A) = Σⱼ A` was not formalised, and the
+occupation sector could not be built without a basis.  This entry closes both, in two modules,
+and finally brings the three occupation modules of the track into the axiom cone.
+
+**The sum form** (`BookProof/Qym/ChapterYangMillsSecondQuantizationSum.lean`).  `dGammaSum` is
+the Leibniz recursion `dΓ⁽⁰⁾ = 0`, `dΓ⁽ⁿ⁺¹⁾ = A ⊗ 1 + 1 ⊗ dΓ⁽ⁿ⁾` on the whole `n`-particle
+space — the recursion of `BookProof.TensorCore.derPow` without the core carried along, so it is
+available for every one-particle operator on `H`.
+
+* `dGammaSum_purePow` — on a pure tensor it is the slot sum `Σⱼ x₀ ⊗ ⋯ ⊗ A xⱼ ⊗ ⋯ ⊗ xₙ₋₁`.
+  This is the identification the toy module's honest boundary recorded as missing; the
+  supporting lemmas (`purePow_update_zero`, `_succ`, `_add`, `_smul_gen`) are the multilinearity
+  of the nested presentation that the statement needs.
+* `dGammaSum_powVec_matrix` — for a **non-diagonal** `A` presented by its matrix in a Hilbert
+  basis (`A (b i) = Σᵢ' M i' i • b i'`) the image of a basis tensor is `Σⱼ Σᵢ' M i' (f j) •`
+  (the tensor with label `f j` replaced by `i'`), so the operator mixes labels across slots.
+  Contrast `dGammaSum_powVec_diag`: a diagonal `A` acts with the *sum* of the one-particle
+  eigenvalues over the labels, while the product form `dGammaDiag` uses their *product*.  The
+  two forms genuinely differ, and before this module only the product form was available.
+* `dGammaSum_permOp` / `dGammaSum_permOp_apply` — the sum form commutes with the permutation
+  action for **every** `A`: every slot is treated in the same way.  Hence
+  `dGammaSum_mem_sector` and the operator `dGammaSector` on `sector (bosonicProj Hs n)`, with
+  no normality hypothesis on `A`.
+* `sum_lam_comp_eq`, `dGammaSum_orbitSum`, `dGammaSector_occVecGen` — for diagonal `A` the
+  weight on the occupation basis is `Σᵢ kᵢ λᵢ` (the double counting rewrites the label sum as
+  an occupation-weighted sum); together with `occOnbGen` this identifies the sum form on
+  `ℓ²(occIndex n)`.
+* `dGammaSum_add`, `dGammaSum_id_apply` — additive in `A`, and `dΓ(1) = n • id`: the number
+  operator is the sum form of the identity.
+* `dGammaSum_inclPow` — on the algebraic tensor power of a core it agrees with `derPow`, so the
+  graph-core and essential-self-adjointness theory of `ChapterPermutationSectorEsa` applies to
+  the total-space operator once an extension `A'` of the core operator is chosen.
+
+**The basis-free sector** (`BookProof/Qym/ChapterYangMillsOccupationBasisFree.lean`).  The
+symmetriser needs no basis, so `symPure f = P (x₀ ⊗ ⋯ ⊗ xₙ₋₁)` is available for every finite
+family of one-particle vectors.
+
+* `sector_le_span_symPure` — every symmetric tensor is a finite combination of them: write it
+  as `P x`, use `span_purePow_eq_top`, and push the linear `P` through the finite combination.
+* **`span_symPure_eq_sector`** — the sector *equals* the span of the symmetrised pure tensors.
+  Since a span is by definition the set of finite linear combinations, this is the
+  finite-support construction (`finiteSupport`, `mem_finiteSupport_iff`); no orthonormal basis
+  and no normalising count enters.
+* `dGammaSum_finiteSupport_mapsTo` — the sum form preserves it, by the sector invariance above.
+* `symPure_powVec_mem_span_orbitSum`, `occVecGen_mem_finiteSupport` — when a basis is present,
+  the basis-free pieces are finite combinations of the orbit sums and the normalised occupation
+  states lie in the finite-support sector, so the two descriptions agree.
+
+**What this does not do.**  Both modules are algebraic.  No boundedness, closedness,
+self-adjointness or Friedrichs extension of `dΓ(A)` on the total space is claimed (that theory
+belongs to `derPow` on the core); the bridge `dΓ(A) = d/dt Γ(e^{tA})|_{t=0}` between the sum and
+the product form is not formalised; and the basis-free module deliberately carries no occupation
+*number*, no `ℓ²` isometry and no diagonalisation of `dΓ(A)`, those being basis-conditional.
+Nothing is instantiated at the `99`-mode space.
+
+**Checks.**  `lake build BookProof` passes (9176 jobs) with no warning on the new lines;
+`#print axioms` on `dGammaSum_purePow`, `dGammaSum_powVec_matrix`, `dGammaSum_orbitSum`,
+`dGammaSector_occVecGen`, `dGammaSum_mem_sector`, `dGammaSum_id_apply`, `dGammaSum_inclPow`,
+`span_symPure_eq_sector`, `dGammaSum_finiteSupport_mapsTo` and
+`symPure_powVec_mem_span_orbitSum` reports exactly `[propext, Classical.choice, Quot.sound]`;
+both modules are `sorry`-free and `axiom`-free.
+
+**Ledger.**  The cone widening the QYM row has carried as lagging is done:
+`BookProof.Qym.ChapterYangMillsOccupationBasis` (never gated),
+`BookProof.Qym.ChapterYangMillsSecondQuantizationSum` and
+`BookProof.Qym.ChapterYangMillsOccupationBasisFree` are added to both `axiom_ledger.lean` and the
+`CONE` list, and the ledger is regenerated — 35,880 declarations, every closure inside the three
+allowed axioms, cone 1162/1162, fingerprint `47b9001a`.
