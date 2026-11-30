@@ -14,6 +14,12 @@
 #   3. [FAIL] an axiom ADDED to a declaration against the committed ledger,
 #             unless it is one of the allowed three ([warn] then);
 #   4. [note] declarations added or removed, and axioms removed;
+#   5. [FAIL] the gated cone (`CONE` plus `axiom_ledger.lean`'s imports) is not
+#             the one recorded in `evidence/axiom-ledger.cone`: the cone was
+#             widened without regenerating the ledger, so the baseline describes
+#             a different measurement than the gate just ran.  The fingerprint
+#             is written next to the ledger on every run; a mismatch against the
+#             committed record is what fails.
 #   5. [warn] tracked modules in the gated namespaces (BookProof/PnpProof/
 #             UsedRoute/UnusedRoute/RandomMap) that the cone never reaches,
 #             tallied per sector (`BookProof/Qym`) rather than listed by name,
@@ -889,10 +895,12 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.MCMC.PacBayesBasin BookProof.MCMC.PosteriorDistillation
       BookProof.MCMC.PolicyDistillationReturn BookProof.MCMC.PredictiveErrorFromGap
       BookProof.MCMC.ApproximateKernelError
-      # The `BookProof.Phi4` scalar-field chapters (all 17 tracked top-level
+      # The `BookProof.Phi4` scalar-field chapters (all 19 tracked top-level
       # modules).  The sector is gated whole so the packet-family certificate is
       # not measured on top of an unmeasured chain.
       BookProof.Phi4.ChapterScalarEnergy
+      BookProof.Phi4.ChapterScalarExchangeChain
+      BookProof.Phi4.ChapterScalarExchangeNegativity
       BookProof.Phi4.ChapterScalarFourierIntegral
       BookProof.Phi4.ChapterScalarJet
       BookProof.Phi4.ChapterScalarMehler
@@ -920,8 +928,10 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsBandBounds
       BookProof.Qym.ChapterYangMillsCertificateSeam
       BookProof.Qym.ChapterYangMillsCoreBasisGates
+      BookProof.Qym.ChapterYangMillsCoreComparison
       BookProof.Qym.ChapterYangMillsFieldStrengthSplit
       BookProof.Qym.ChapterYangMillsFockFriedrichs
+      BookProof.Qym.ChapterYangMillsFockSymmetric
       BookProof.Qym.ChapterYangMillsFockGapChain
       BookProof.Qym.ChapterYangMillsFriedrichs
       BookProof.Qym.ChapterYangMillsFriedrichsLimit
@@ -951,6 +961,11 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsMehlerProduct
       BookProof.Qym.ChapterYangMillsNonAbelianEsa
       BookProof.Qym.ChapterYangMillsOuterFockFL
+      BookProof.Qym.ChapterYangMillsOccupationBasis
+      BookProof.Qym.ChapterYangMillsOccupationBasisFree
+      BookProof.Qym.ChapterYangMillsOccupationGeneral
+      BookProof.Qym.ChapterYangMillsOccupationToy
+      BookProof.Qym.ChapterYangMillsPacketBracket
       BookProof.Qym.ChapterYangMillsPacketCharge
       BookProof.Qym.ChapterYangMillsPacketFloor
       BookProof.Qym.ChapterYangMillsPolyAnnulus
@@ -965,6 +980,8 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsQuarticEntry
       BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
+      BookProof.Qym.ChapterYangMillsSecondQuantizationSum
+      BookProof.Qym.ChapterYangMillsSecondQuantizationToy
       BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
@@ -1070,6 +1087,21 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Toolbox.ChapterStoneEigenCore
       BookProof.Toolbox.ChapterStoneEigenInstance
       BookProof.Toolbox.ChapterStoneTwoParamFlow)
+
+# --- the gated cone's fingerprint --------------------------------------------
+# The ledger answers "did a declaration's axiom set change"; it says nothing
+# about the cone it was measured over.  Widening `CONE` (or the imports of
+# `axiom_ledger.lean`) without regenerating the ledger therefore reads as a
+# clean run whose baseline describes a different cone.  This records the cone
+# next to the ledger and fails when the committed record no longer matches, so
+# the regeneration step cannot be skipped without turning the gate red.
+CONE_FINGERPRINT="$repo_root/evidence/axiom-ledger.cone"
+cone_fingerprint() {
+    { printf '%s\n' "${CONE[@]}" | sort -u
+      grep -E '^import ' "$repo_root/axiom_ledger.lean" | sort -u
+    } | sha256sum | awk '{print $1}'
+}
+fingerprint_now=$(cone_fingerprint)
 
 if [[ $skip_build -eq 0 ]]; then
     if ! lake build "${CONE[@]}" >"$TMP/build.log" 2>&1; then
@@ -1312,6 +1344,24 @@ else
             echo "       outside the gate rather than deleted: each is the top of a tree that"
             echo "       nothing else imports."
         fi
+    fi
+fi
+
+# --- 5. the gated cone is the one the ledger was measured over ---------------
+# `-f` first: bash reports a failed `<` redirect before it applies `2>/dev/null`, so a
+# bare read of a fingerprint that has never been written prints a shell error on stderr.
+if [[ ! -f "$CONE_FINGERPRINT" ||
+      "$(tr -d '[:space:]' < "$CONE_FINGERPRINT")" != "$fingerprint_now" ]]; then
+    printf '%s\n' "$fingerprint_now" > "$CONE_FINGERPRINT"
+fi
+if [[ $write_only -eq 0 ]] && git cat-file -e "HEAD:evidence/axiom-ledger.cone" 2>/dev/null; then
+    committed_fp=$(git show "HEAD:evidence/axiom-ledger.cone" | tr -d '[:space:]')
+    if [[ -n "$committed_fp" && "$committed_fp" != "$fingerprint_now" ]]; then
+        echo "[FAIL] the gated cone changed since the ledger was regenerated:" >&2
+        echo "       committed $committed_fp, current $fingerprint_now" >&2
+        echo "       run scripts/axiom-audit and commit evidence/axiom-ledger.tsv" >&2
+        echo "       together with evidence/axiom-ledger.cone in the same change." >&2
+        FAILED=1
     fi
 fi
 

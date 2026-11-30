@@ -306,8 +306,10 @@ probe comes out of it.
 ```
 
 Those two numerals are the abelian Hamiltonian's band data `M = 7872`,
-`C = 99012` and the gate constant `B = 7872·99012·1024`. They are *bounds*: the
-only slack left is the rounding of `5832√2` to `8248`, and a sharper `C` would
+`C = 99007` and the gate constant `B = 7872·99007·1024`. They are *bounds*, and
+the slack is now a single rounding at the very end: each `√2` in the chain is
+carried symbolically, so `C` is exactly `(24·2√2 + 24·5832√2)/2 = 70008√2`,
+and the one place a numeral appears is `70008√2 ≤ 99007`. A smaller `C` would
 need a sharper composition bound than `M₁·C₁·C₂·√((r₁+1)^{m₂})`, not a sharper
 rounding.
 
@@ -343,13 +345,17 @@ and with the sharpened entry bound the *row* gate of the abelian column improves
 from `49·M·C` to `M·C` (`ymHermCol_zero_row_gate`) — the column gate keeps the
 `49`, which is the reversed weight ratio. The band data itself can be reduced to
 numbers: replaying the band calculus with `Band` instead of the existential
-`IsBandR` gives `M = 7872`, `C = 99012` (`band_num_ymPoly_zero`), so the gate
-holds with `B = 798128603136` (`wCommBound_ymHermCol_zero_explicit`). The chain
-is replayed one combinator at a time, and each step's slack is visible: the
-momentum square costs `2√2` and is kept at `3`, and the magnetic square costs
-`5832√2 = 8247.69…` and is kept at `8248`, so
-`C = (24·3 + 24·8248)/2 = 99012`. These are bounds, not optima; tightening the
-momentum rounding from its earlier `8` is what moved `C` below the old `99072`.
+`IsBandR` gives `M = 7872`, `C = 99007` (`band_num_ymPoly_zero`), so the gate
+holds with `B = 798088298496` (`wCommBound_ymHermCol_zero_explicit`). The chain
+is replayed one combinator at a time, and the `√2`s are not rounded where they
+appear: the momentum square costs `2√2`, the magnetic square `18·18·18·√2 =
+5832√2`, so after the two sums over the `24` field coordinates and the outer
+`1/2` the constant is exactly `(48√2 + 139968√2)/2 = 70008√2 = 99006.2…`, and
+the single rounding is `70008√2 ≤ 99007`. Rounding the magnetic step to the
+integer `8248` — the smallest that works there, since `5832√2 = 8247.69…` — and
+then summing loses `7.4` in `C` before the outer half; carrying the symbol is
+what moves `C` below the old `99012`. These are bounds, not optima: a smaller
+`C` would need a sharper composition bound than `Band.compGen`'s.
 
 The last check is the ceiling: every monomial of $`(B_{ia})^2`$ has total
 degree at most `4`, so a row more than four degrees above the column carries no
@@ -999,6 +1005,31 @@ $`H_1 = \tfrac12\sum \pi^2 + \tfrac12\sum B^2`:
 #check @BookProof.FockSecondQuantization.dGamma_hashimoto_selects
 #check @BookProof.FockSecondQuantization.secondQuantization_hashimoto_selects
 #check @BookProof.FockSecondQuantization.ym_fock_hashimoto_selects
+```
+
+:::paragraph
+The one-particle essential self-adjointness can be second quantized *without any gate* once
+the Fock space is taken to be the symmetric one: `ym_h_esa` holds for arbitrary real
+$`f_{abc}`, including structure constants that are not symmetric in their last two colour
+slots, and `ym_bosonicFock_esa` carries it to $`d\Gamma(H_1)` on the finite-particle domain of
+the symmetric Fock space over $`L^2(\mathbb{R}^{99})`.  Nothing about $`f_{abc}` enters beyond
+the one-particle statement.
+
+The occupation-number picture is a different Hilbert space — $`\ell^2` over
+$`\mathbb{N} \to_0 \mathbb{N}`, where the gate chapters live — so the two statements are not
+the same theorem in different notation.  `ymFockCol_esa_of_bridge` records the exact transfer:
+if an isometric isomorphism carries the finite-occupation domain to the symmetric finite-
+particle domain and intertwines $`d\Gamma` with the symmetric second quantization, the
+occupation statement follows; the isometry itself, which needs a Hilbert-basis theory for
+tensor powers and its symmetrization, is not constructed in the corpus.  Nor is the gap
+closable by the weighted commutator gate: for asymmetric $`f_{abc}` that gate is a theorem's
+negation (`not_wCommBound_ymHermCol`).
+:::
+
+```
+#check @BookProof.YangMillsFockSymmetric.ym_bosonicFock_esa
+#check @BookProof.YangMillsFockSymmetric.ymFockCol_esa_of_bridge
+#check @BookProof.FockStatistics.bosonicFock_esa
 ```
 
 :::paragraph

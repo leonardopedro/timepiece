@@ -101,10 +101,76 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      and mixture contraction $c_\omega = \omega Z/M$ for $K_\omega = (1-\omega)K_{\text{local}} + \omega K_{\text{ind}}$.
      Note explicitly how S0's $O(1)$ plateau avoids sharp Gibbs's $e^{-O(10^4)}$ collapse on
      low-dimensional and product benchmarks.
+     **Executed (2026-11-30):** the centred $L^2(\pi)$ contraction is
+     `BookProof.MCMC.doeblin_l2_contraction`
+     ([KernelContract.lean](BookProof/MCMC/KernelContract.lean)),
+     for any Markov kernel that dominates $c\cdot\pi$, with the a.e. form
+     `doeblin_l2_contraction_ae` beside it.  The independence step reaches the hypothesis only
+     a.e. — `priorTarget_ae_pos` and `indStep_minorant_ae` supply exactly that — and the step is a
+     Markov `Kernel` (`indStepKernel`, fibers `indStep`) that is **stationary**:
+     `indStepKernel_invariant`, by detailed balance
+     $L x\,\min(1, L y/L x) = \min(L x, L y)$ and a telescoping of the accepted and rejection
+     flows (`lintegral_indStep`).  The contraction is therefore instantiated for the sampler:
+     `indStepKernel_l2_contraction` gives $\|Pf\|_2 \le (1 - Z/M)\|f\|_2$ for centred bounded
+     observables, with $Z/M < 1$ (i.e. $Z < M$, the likelihood not a.e. at its ceiling) as the
+     only non-degeneracy; that $c$ is small is a property of S0's plateau, not a proof gap.
+     The mixture $K_\omega = (1-\omega)K_{\text{local}} + \omega K_{\text{ind}}$ is packaged as a
+     `Kernel` too (`mixtureStepKernel`, built as the sum of two `withDensity` kernels so the
+     measurability field is automatic): `mixtureStepKernel_invariant` gives stationarity from
+     stationarity of the two factors, `mixtureStepKernel_isMarkov` needs $\omega \le 1$, and
+     `mixtureStepKernel_minorant_ae` carries $\omega Z/M$ as the a.e. minorant.  The contraction
+     is therefore instantiated at the mixture as well: `mixtureStepKernel_l2_contraction` gives
+     $\|Pf\|_2 \le (1 - \omega Z/M)\|f\|_2$ for centred bounded observables.  §7 makes the rate
+     numeric: the uniform prior on `Bool` with likelihood `1, 2` has $Z = 3/2$
+     (`priorZ_stickyPrior`), and the sticky sampler — local kernel `Kernel.id`, so with weight
+     $1-\omega$ the chain stays put (`stickyMixture_apply`) — at $\omega = 1/2$ has coefficient
+     $\omega Z/M = 3/8$ and rate $5/8$ per step (`stickyMixture_contraction`:
+     $\int\|Pf\|^2 \le (5/8)^2 \int\|f\|^2$).
    - Lift [GaussianPCNGap.lean](BookProof/MCMC/GaussianPCNGap.lean) to product targets
      $\pi_r \otimes \mu_n$ ($\Phi(z,w)=\Phi_r(z)$) with complement-dimension-independent absolute
      gap $\min(\gamma_r, 1-|\rho|)$, and complete T3's bounded-oscillation lazy MH-pCN bound
-     $\frac{1}{2}e^{-B}(1-\rho)$.
+     $\frac{1}{2}e^{-B}(1-\rho)$.  **Started (2026-11-30):**
+     [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean) has the mode arithmetic
+     (`prod_eigen_le`, `product_gap_eq_one_sub_min`) and, for the complement itself, the
+     $n$-coordinate modes $\alpha : \mathrm{Fin}\,n \to \mathbb{N}$ with eigenvalue
+     $\prod_j |\rho|^{\alpha_j} = |\rho|^{\sum_j \alpha_j}$: `complement_mode_le_one`,
+     `complement_mode_le_abs_rho` (any $\alpha \ne 0$ contracts by at most $|\rho|$) and
+     `product_eigenvalue_bound_fin`, which states the gap for every $n$ with no $n$ in the bound.
+     T3's lazy bound is `lazy_absolute_gap_*`.  The mode bound is lifted to an operator norm in
+     §1b: `tsum_norm_repr_sq` is Parseval in the coordinates of a Hilbert basis,
+     `norm_apply_le_of_repr_diagonal` bounds a map that is diagonal on a Hilbert basis by its
+     eigenvalues, and `productBasis_norm_le` gives the product instance — on a basis indexed by
+     the product modes $\iota \times (\mathrm{Fin}\,n \to \mathbb{N})$ and diagonal with the
+     product eigenvalues $a_i \prod_j |\rho|^{\alpha_j}$, $T$ contracts the orthogonal complement
+     of the constant mode by $1 - \min(\gamma, 1-|\rho|)$, for every $n$.  **B:** the basis
+     vectors are an input to that bound; the bound uses only the eigenvalue structure, so it does
+     not depend on the choice.  **Built (2026-11-30):**
+     [GaussianProductBasis.lean](BookProof/MCMC/GaussianProductBasis.lean) supplies the basis.
+     `norm_prodMk` ($\|a \otimes c\| = \|a\|\,\|c\|$, from the Fubini identity `inner_prodMk`),
+     `continuous_prodMk_left`/`_right`, `orthonormal_prodMk_family`, and `prodBasis_dense_span`,
+     whose span is dense because generators with factors in the two dense spans are dense and
+     `denseRange_prodTensor` closes the argument; `prodBasis` is the resulting
+     `HilbertBasis (ι × κ)` of $L^2(\mu \otimes \nu)$, with `coeFn_prodBasis` (each basis vector
+     is a.e. the pointwise product) and `gaussianProdHermiteBasis`, the two-variable product
+     Hermite basis of $L^2(\gamma \otimes \gamma)$ with orthonormality
+     (`inner_gaussianProdHermiteBasis`).  **B:** $\mu_n$ has $n$ coordinates, so the
+     $n$-coordinate complement still needs this construction iterated along `Measure.prod` (or
+     the `piMeasure` tensor-power basis transported through `tensorPowUnitary`); the
+     orthonormality and density argument above is reused unchanged.  **Built (2026-11-30):**
+     [ProductPCNKernel.lean](BookProof/MCMC/ProductPCNKernel.lean) is the product kernel on
+     the product target: `prodKernel κ η` (the first kernel reads only the first coordinate)
+     and `kernelIntegral_prodKernel`, its coordinatewise action (Fubini);
+     `markovOpLp_prodKernel_prodMk` lifts it to `L^{2}`, `markovOpLp_prodBasis_diagonal` shows
+     the product operator scales the product basis vector $p$ by $\lambda_{p_1}\gamma_{p_2}$
+     (**diagonal on the product modes**), and `repr_of_diagonal` with
+     `markovOpLp_prodBasis_repr_diagonal` gives the coordinate form
+     $\llbracket b\rrbracket(Tx)_p = (\lambda_{p_1}\gamma_{p_2})\llbracket b\rrbracket(x)_p$,
+     i.e. exactly the `hdiag` input of `productBasis_norm_le`.  The two-coordinate Gaussian
+     instance is `gaussianProdPCNOp` with `gaussianProdPCNOp_hermiteBasis` (eigenvalue
+     $\rho^m\rho^n$ on the product Hermite modes).  **B:** the invariance of the product kernel
+     for the product measure and its absolute continuity are parameters `hπ`, `hac`; deriving
+     them needs “two σ-finite measures agreeing on measurable rectangles are equal”, which
+     Mathlib lacks.  The $n$-coordinate complement iteration is still the item above.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

@@ -445,4 +445,289 @@ theorem kernelOp_l2_contraction_of_integrable {κ : Kernel α α} [IsMarkovKerne
           hnsm.aestronglyMeasurable).symm
 
 
+/-! ## 6. Doeblin minorisation gives a strict `L²` contraction -/
+
+/-- **The Doeblin minorisation contracts centred observables strictly in `L²(π)`.**
+
+If a Markov kernel `κ` leaves `π` invariant and dominates the minorant `c • π` in
+every fiber (`0 < c < 1`), then for a bounded measurable `f` with `∫ f dπ = 0`,
+`‖P f‖₂ ≤ (1 − c) ‖f‖₂` in squared form.  This is the centred `L²` clause of
+`pcnl.md` S1, which the independence-sampler module states but leaves to the
+residual-kernel construction.
+
+The proof builds the residual measure `ν x = κ x − c • π` (a subprobability of
+mass `1 − c` by the minorisation), writes `P f x = ∫ f dν x` because the mean of
+`f` vanishes, normalises `ν x` to a probability, applies Jensen there, and then
+computes `∫ f dν x dπ = (1 − c) ∫ f dπ` by stationarity.  No reversibility or
+spectral input is used.  The boundedness hypothesis is the same bookkeeping as in
+`kernelOp_l2_contraction`: it supplies all the fiber-wise integrability.
+
+The particular independence-sampler kernel of `PriorRefreshDoeblin` is packaged as
+a `Measure`-valued function rather than a `Kernel`; this theorem is the general
+statement, and instantiation there only needs that packaging. -/
+theorem doeblin_l2_contraction {κ : Kernel α α} [IsMarkovKernel κ]
+    {π : Measure α} [IsProbabilityMeasure π] (hκ : Kernel.Invariant κ π)
+    {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
+    (hminor : ∀ x, ENNReal.ofReal c • π ≤ κ x)
+    {f : α → ℂ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C)
+    (hcenter : ∫ y, f y ∂π = 0) :
+    ∫ x, ‖kernelOp κ f x‖ ^ 2 ∂π ≤ (1 - c) ^ 2 * ∫ x, ‖f x‖ ^ 2 ∂π := by
+  have hcpos : (0 : ℝ) < 1 - c := by linarith
+  have hc0le : (0 : ℝ) ≤ c := hc0.le
+  haveI hfinsmul : IsFiniteMeasure (ENNReal.ofReal c • π) := by
+    constructor
+    simp [Measure.smul_apply, smul_eq_mul]
+  -- residual fiber measure and its mass
+  set ν : α → Measure α := fun x => κ x - ENNReal.ofReal c • π with hν
+  have hνfin : ∀ x, IsFiniteMeasure (ν x) := by
+    intro x
+    have hmass : (ν x) Set.univ ≠ ⊤ := by
+      rw [hν, Measure.sub_apply MeasurableSet.univ (hminor x)]
+      simp [Measure.smul_apply, smul_eq_mul]
+    exact ⟨lt_top_iff_ne_top.mpr hmass⟩
+  have hνmass : ∀ x, (ν x) Set.univ = ENNReal.ofReal (1 - c) := by
+    intro x
+    haveI := hνfin x
+    rw [hν, Measure.sub_apply MeasurableSet.univ (hminor x)]
+    simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 hc0le]
+  -- normalised residual
+  set νp : α → Measure α := fun x => ENNReal.ofReal ((1 - c)⁻¹) • ν x with hνp
+  have hνpmass : ∀ x, (νp x) Set.univ = 1 := by
+    intro x
+    rw [hνp, Measure.smul_apply, hνmass x, smul_eq_mul,
+      ← ENNReal.ofReal_mul (by positivity), mul_comm ((1 - c)⁻¹) (1 - c),
+      mul_inv_cancel₀ (ne_of_gt hcpos), ENNReal.ofReal_one]
+  haveI hνpprob : ∀ x, IsProbabilityMeasure (νp x) := fun x => ⟨hνpmass x⟩
+  -- the squared-norm weight is measurable
+  have hgnorm : StronglyMeasurable fun y => ‖f y‖ ^ 2 := by
+    simpa [pow_two] using (hf.norm.mul hf.norm).stronglyMeasurable
+  -- integrability in the fibers
+  have hfintκ : ∀ x, Integrable f (κ x) := fun x =>
+    Integrable.of_bound hf.aestronglyMeasurable C (Eventually.of_forall hC)
+  have hfintν : ∀ x, Integrable f (ν x) := by
+    intro x
+    haveI := hνfin x
+    exact Integrable.of_bound hf.aestronglyMeasurable C (Eventually.of_forall hC)
+  have hfintp : ∀ x, Integrable f (νp x) := fun x =>
+    Integrable.of_bound hf.aestronglyMeasurable C (Eventually.of_forall hC)
+  have hC2 : ∀ y, ‖‖f y‖ ^ 2‖ ≤ C ^ 2 := fun y => by
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    exact pow_le_pow_left₀ (norm_nonneg _) (hC y) 2
+  have hgintκ : ∀ x, Integrable (fun y => ‖f y‖ ^ 2) (κ x) := fun x =>
+    Integrable.of_bound hgnorm.aestronglyMeasurable (C ^ 2) (Eventually.of_forall hC2)
+  have hgintν : ∀ x, Integrable (fun y => ‖f y‖ ^ 2) (ν x) := by
+    intro x
+    haveI := hνfin x
+    exact Integrable.of_bound hgnorm.aestronglyMeasurable (C ^ 2) (Eventually.of_forall hC2)
+  have hgintp : ∀ x, Integrable (fun y => ‖f y‖ ^ 2) (νp x) := fun x =>
+    Integrable.of_bound hgnorm.aestronglyMeasurable (C ^ 2) (Eventually.of_forall hC2)
+  -- decomposition with the centred mean removed
+  have hdec : ∀ x, kernelOp κ f x = ∫ y, f y ∂(ν x) := by
+    intro x
+    haveI := hνfin x
+    have hadd : ν x + ENNReal.ofReal c • π = κ x := by
+      rw [hν]; exact Measure.sub_add_cancel_of_le (hminor x)
+    calc kernelOp κ f x = ∫ y, f y ∂(κ x) := rfl
+      _ = ∫ y, f y ∂(ν x + ENNReal.ofReal c • π) := by rw [hadd]
+      _ = ∫ y, f y ∂(ν x) + ∫ y, f y ∂(ENNReal.ofReal c • π) :=
+            integral_add_measure (hfintν x) (Integrable.of_bound hf.aestronglyMeasurable C
+              (Eventually.of_forall hC))
+      _ = ∫ y, f y ∂(ν x) + c * ∫ y, f y ∂π := by
+            rw [integral_smul_measure, ENNReal.toReal_ofReal hc0le, Complex.real_smul]
+      _ = ∫ y, f y ∂(ν x) := by rw [hcenter, mul_zero, add_zero]
+  -- scaling from the residual to its normalised probability
+  have hscale : ∀ x, ∫ y, f y ∂(ν x) = (1 - c) * ∫ y, f y ∂(νp x) := by
+    intro x
+    rw [hνp, integral_smul_measure, ENNReal.toReal_ofReal (by positivity), Complex.real_smul]
+    have hne : ((1 : ℂ) - (c : ℂ)) ≠ 0 := by
+      have h : ((1 : ℝ) - c) ≠ 0 := ne_of_gt hcpos
+      exact_mod_cast h
+    push_cast
+    rw [← mul_assoc, mul_inv_cancel₀ hne, one_mul]
+  -- pointwise Jensen against the normalised residual
+  have hjensen : ∀ x, ‖∫ y, f y ∂(νp x)‖ ^ 2 ≤ ∫ y, ‖f y‖ ^ 2 ∂(νp x) := fun x =>
+    norm_integral_sq_le_integral_norm_sq f (hfintp x) (hgintp x)
+  have hpoint : ∀ x, ‖kernelOp κ f x‖ ^ 2 ≤ (1 - c) * ∫ y, ‖f y‖ ^ 2 ∂(ν x) := by
+    intro x
+    have h1 : kernelOp κ f x = (1 - c) * ∫ y, f y ∂(νp x) := by rw [hdec x, hscale x]
+    have hnorm : ‖((1 : ℂ) - (c : ℂ))‖ = 1 - c := by
+      rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos hcpos]
+    have hstep : ‖kernelOp κ f x‖ ^ 2 = (1 - c) ^ 2 * ‖∫ y, f y ∂(νp x)‖ ^ 2 := by
+      rw [h1, norm_mul, hnorm]
+      ring
+    rw [hstep]
+    have h2 : ∫ y, ‖f y‖ ^ 2 ∂(νp x) = (1 - c)⁻¹ * ∫ y, ‖f y‖ ^ 2 ∂(ν x) := by
+      rw [hνp, integral_smul_measure, ENNReal.toReal_ofReal (by positivity), smul_eq_mul]
+    calc (1 - c) ^ 2 * ‖∫ y, f y ∂(νp x)‖ ^ 2
+        ≤ (1 - c) ^ 2 * ∫ y, ‖f y‖ ^ 2 ∂(νp x) :=
+          mul_le_mul_of_nonneg_left (hjensen x) (sq_nonneg _)
+      _ = (1 - c) * ∫ y, ‖f y‖ ^ 2 ∂(ν x) := by
+          rw [h2]
+          field_simp
+  -- the residual mass identity, fiber by fiber
+  have hfiber : ∀ x, ∫ y, ‖f y‖ ^ 2 ∂(ν x) + c * ∫ y, ‖f y‖ ^ 2 ∂π
+      = ∫ y, ‖f y‖ ^ 2 ∂(κ x) := by
+    intro x
+    haveI := hνfin x
+    have hadd : ν x + ENNReal.ofReal c • π = κ x := by
+      rw [hν]; exact Measure.sub_add_cancel_of_le (hminor x)
+    calc ∫ y, ‖f y‖ ^ 2 ∂(ν x) + c * ∫ y, ‖f y‖ ^ 2 ∂π
+        = ∫ y, ‖f y‖ ^ 2 ∂(ν x) + ∫ y, ‖f y‖ ^ 2 ∂(ENNReal.ofReal c • π) := by
+          rw [integral_smul_measure, ENNReal.toReal_ofReal hc0le, smul_eq_mul]
+      _ = ∫ y, ‖f y‖ ^ 2 ∂(ν x + ENNReal.ofReal c • π) :=
+          (integral_add_measure (hgintν x) (Integrable.of_bound hgnorm.aestronglyMeasurable
+            (C ^ 2) (Eventually.of_forall hC2))).symm
+      _ = ∫ y, ‖f y‖ ^ 2 ∂(κ x) := by rw [hadd]
+  have hgintπ : Integrable (fun y => ‖f y‖ ^ 2) π :=
+    Integrable.of_bound hgnorm.aestronglyMeasurable (C ^ 2) (Eventually.of_forall hC2)
+  have hpt : ∀ x, ∫ y, ‖f y‖ ^ 2 ∂(ν x)
+      = ∫ y, ‖f y‖ ^ 2 ∂(κ x) - c * ∫ y, ‖f y‖ ^ 2 ∂π := by
+    intro x; linarith [hfiber x]
+  have hFubini : ∫ x, ∫ y, ‖f y‖ ^ 2 ∂(ν x) ∂π
+      = (1 - c) * ∫ y, ‖f y‖ ^ 2 ∂π := by
+    have hgκ : StronglyMeasurable fun x => ∫ y, ‖f y‖ ^ 2 ∂(κ x) :=
+      hgnorm.integral_kernel
+    have hmax : ∀ x, ∫ y, ‖f y‖ ^ 2 ∂(κ x) ≤ C ^ 2 := by
+      intro x
+      have hmono : ∫ y, ‖f y‖ ^ 2 ∂(κ x) ≤ ∫ _ : α, C ^ 2 ∂(κ x) :=
+        integral_mono (hgintκ x) (integrable_const _) fun y => by
+          have := hC2 y
+          rwa [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)] at this
+      simpa using hmono
+    have hint1 : Integrable (fun x => ∫ y, ‖f y‖ ^ 2 ∂(κ x)) π :=
+      Integrable.of_bound hgκ.aestronglyMeasurable (C ^ 2)
+        (Eventually.of_forall fun x => by
+          have hnn : (0 : ℝ) ≤ ∫ y, ‖f y‖ ^ 2 ∂(κ x) := integral_nonneg fun y => sq_nonneg _
+          rw [Real.norm_eq_abs, abs_of_nonneg hnn]
+          exact hmax x)
+    have hint2 : Integrable (fun x => c * ∫ y, ‖f y‖ ^ 2 ∂π) π := integrable_const _
+    have hbind : Integrable (fun y => ‖f y‖ ^ 2) (κ ∘ₘ π) :=
+      Integrable.of_bound hgnorm.aestronglyMeasurable (C ^ 2) (Eventually.of_forall hC2)
+    calc ∫ x, ∫ y, ‖f y‖ ^ 2 ∂(ν x) ∂π
+        = ∫ x, (∫ y, ‖f y‖ ^ 2 ∂(κ x) - c * ∫ y, ‖f y‖ ^ 2 ∂π) ∂π :=
+          integral_congr_ae (Eventually.of_forall hpt)
+      _ = ∫ x, ∫ y, ‖f y‖ ^ 2 ∂(κ x) ∂π - ∫ x, c * ∫ y, ‖f y‖ ^ 2 ∂π ∂π :=
+          integral_sub hint1 hint2
+      _ = ∫ y, ‖f y‖ ^ 2 ∂π - c * ∫ y, ‖f y‖ ^ 2 ∂π := by
+          rw [← integral_bind_of_kernel hbind, hκ.def, integral_const_mul, integral_const,
+            Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
+      _ = (1 - c) * ∫ y, ‖f y‖ ^ 2 ∂π := by ring
+  -- final assembly
+  have hleft : Integrable (fun x => ‖kernelOp κ f x‖ ^ 2) π :=
+    Integrable.of_bound (by
+        have hfm : StronglyMeasurable fun x => kernelOp κ f x :=
+          hf.stronglyMeasurable.integral_kernel
+        simpa [pow_two] using (hfm.norm.mul hfm.norm).aestronglyMeasurable)
+      (C ^ 2) (Eventually.of_forall fun x => by
+        have h1 : ‖kernelOp κ f x‖ ≤ C := norm_integral_le_of_bound (hfintκ x) hC
+        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+        exact pow_le_pow_left₀ (norm_nonneg _) h1 2)
+  have hνmeas : AEStronglyMeasurable (fun x => ∫ y, ‖f y‖ ^ 2 ∂(ν x)) π := by
+    have hgκ : StronglyMeasurable fun x => ∫ y, ‖f y‖ ^ 2 ∂(κ x) := hgnorm.integral_kernel
+    have hsub : AEStronglyMeasurable
+        ((fun x => ∫ y, ‖f y‖ ^ 2 ∂(κ x)) - fun _ => c * ∫ y, ‖f y‖ ^ 2 ∂π) π :=
+      hgκ.aestronglyMeasurable.sub aestronglyMeasurable_const
+    refine hsub.congr (Eventually.of_forall fun x => ?_)
+    simp only [Pi.sub_apply]
+    linarith [hpt x]
+  have hright : Integrable (fun x => (1 - c) * ∫ y, ‖f y‖ ^ 2 ∂(ν x)) π := by
+    have hb : ∀ x, ∫ y, ‖f y‖ ^ 2 ∂(ν x) ≤ (1 - c) * C ^ 2 := by
+      intro x
+      haveI := hνfin x
+      have hmono : ∫ y, ‖f y‖ ^ 2 ∂(ν x) ≤ ∫ _ : α, C ^ 2 ∂(ν x) :=
+        integral_mono (hgintν x) (integrable_const _) fun y => by
+          have := hC2 y
+          rwa [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)] at this
+      calc ∫ y, ‖f y‖ ^ 2 ∂(ν x) ≤ ∫ _ : α, C ^ 2 ∂(ν x) := hmono
+        _ = (1 - c) * C ^ 2 := by
+            rw [integral_const, smul_eq_mul, Measure.real, hνmass x,
+              ENNReal.toReal_ofReal (by linarith)]
+    have hI := Integrable.of_bound (hνmeas.const_mul (1 - c)) ((1 - c) * ((1 - c) * C ^ 2))
+      (Eventually.of_forall fun x => by
+        rw [Real.norm_eq_abs,
+          abs_of_nonneg (mul_nonneg (by linarith) (integral_nonneg fun y => sq_nonneg _))]
+        exact mul_le_mul_of_nonneg_left (hb x) (by linarith))
+    simpa [mul_assoc] using hI
+  calc ∫ x, ‖kernelOp κ f x‖ ^ 2 ∂π
+      ≤ ∫ x, (1 - c) * ∫ y, ‖f y‖ ^ 2 ∂(ν x) ∂π :=
+        integral_mono_ae hleft hright (Eventually.of_forall hpoint)
+    _ = (1 - c) * ∫ x, ∫ y, ‖f y‖ ^ 2 ∂(ν x) ∂π := integral_const_mul (1 - c) _
+    _ = (1 - c) * ((1 - c) * ∫ y, ‖f y‖ ^ 2 ∂π) := by rw [hFubini]
+    _ = (1 - c) ^ 2 * ∫ y, ‖f y‖ ^ 2 ∂π := by ring
+
+/-! ## 7. A.e. minorisation: the contraction after a null-set repair -/
+
+/-- **The Doeblin `L²` contraction from an a.e. minorisation.**
+
+The fibrewise hypothesis `c • π ≤ κ x` of `doeblin_l2_contraction` need only hold `π`-almost
+everywhere.  The bad set `{x | ¬ c • π ≤ κ x}` is contained in a measurable `π`-null set `T`
+(`exists_measurable_superset_of_null`); replacing the kernel by `π` on `T` gives a Markov
+kernel `κ'` that is `π`-a.e. equal to `κ`, minorises `c • π` at *every* point (on `T` it *is*
+`π`), and remains `π`-invariant because `T` is null.  The pointwise theorem therefore applies
+to `κ'`, and since `T` is null the observables' `L²` norms agree a.e., so the bound transfers
+back to `κ`.
+
+This is the form an independence sampler supplies: its minorant holds only off `{L = 0}`, a
+set the target `Z^{-1} L μ0` does not charge. -/
+theorem doeblin_l2_contraction_ae {κ : Kernel α α} [IsMarkovKernel κ]
+    {π : Measure α} [IsProbabilityMeasure π] (hκ : Kernel.Invariant κ π)
+    {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
+    (hminor : ∀ᵐ x ∂π, ENNReal.ofReal c • π ≤ κ x)
+    {f : α → ℂ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C)
+    (hcenter : ∫ y, f y ∂π = 0) :
+    ∫ x, ‖kernelOp κ f x‖ ^ 2 ∂π ≤ (1 - c) ^ 2 * ∫ x, ‖f x‖ ^ 2 ∂π := by
+  classical
+  -- a measurable null set containing the bad set
+  obtain ⟨T, hTsub, hTmeas, hTnull⟩ :=
+    exists_measurable_superset_of_null (ae_iff.mp hminor)
+  have hTae : ∀ᵐ x ∂π, x ∉ T := by
+    have h : Tᶜ ∈ ae π := by
+      rw [compl_mem_ae_iff]
+      exact hTnull
+    exact h
+  have hminorT : ∀ x ∉ T, ENNReal.ofReal c • π ≤ κ x := fun x hx =>
+    of_not_not fun h => hx (hTsub h)
+  -- the repaired kernel: `π` on the null set, `κ` elsewhere
+  set κ' : Kernel α α :=
+    { toFun := fun x => if x ∈ T then π else κ x
+      measurable' := Measurable.ite hTmeas measurable_const (Kernel.measurable κ) }
+  have hκ'apply : ∀ x, κ' x = if x ∈ T then π else κ x := fun _ => rfl
+  have hκ'ae : ⇑κ' =ᵐ[π] ⇑κ := by
+    filter_upwards [hTae] with x hx
+    rw [hκ'apply, if_neg hx]
+  haveI : IsMarkovKernel κ' := ⟨fun x => by
+    rw [hκ'apply]
+    by_cases h : x ∈ T
+    · rw [if_pos h]; infer_instance
+    · rw [if_neg h]; infer_instance⟩
+  have hκ'inv : Kernel.Invariant κ' π := by
+    rw [Kernel.Invariant]
+    refine Measure.ext fun s hs => ?_
+    have hfun : (fun x => κ' x s) =ᵐ[π] fun x => κ x s :=
+      hκ'ae.mono fun x hx => by simp only [hx]
+    calc (κ' ∘ₘ π) s = ∫⁻ x, κ' x s ∂π := Measure.bind_apply hs (Kernel.aemeasurable κ')
+      _ = ∫⁻ x, κ x s ∂π := lintegral_congr_ae hfun
+      _ = (κ ∘ₘ π) s := (Measure.bind_apply hs (Kernel.aemeasurable κ)).symm
+      _ = π s := by rw [hκ]
+  have hminor' : ∀ x, ENNReal.ofReal c • π ≤ κ' x := by
+    intro x
+    rw [hκ'apply]
+    by_cases h : x ∈ T
+    · rw [if_pos h]
+      refine Measure.le_iff.mpr fun s _ => ?_
+      rw [Measure.smul_apply, smul_eq_mul]
+      calc ENNReal.ofReal c * π s ≤ 1 * π s :=
+            mul_le_mul' (ENNReal.ofReal_le_one.mpr hc1.le) le_rfl
+        _ = π s := one_mul _
+    · rw [if_neg h]
+      exact hminorT x h
+  refine le_trans (le_of_eq ?_) (doeblin_l2_contraction (κ := κ') hκ'inv hc0 hc1
+    hminor' hf hC hcenter)
+  refine integral_congr_ae ?_
+  filter_upwards [hTae] with x hx
+  simp only [kernelOp]
+  rw [hκ'apply, if_neg hx]
+
 end BookProof.MCMC

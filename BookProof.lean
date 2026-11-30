@@ -3293,6 +3293,13 @@ import BookProof.Qym.ChapterYangMillsWeightedGates
 -- three gates and the essential self-adjointness conclusion transfer unchanged.
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
 
+-- **The one-particle core comparison behind the Yang–Mills Fock Hamiltonian.**  The Weyl
+-- operator is the `coreRep` transport of `ymPoly`, so `ymOnePart` is the `coreRepBasis`
+-- transport, hence the gate matrix `ymCoreCol` and the `F.11` Fock matrix `ymFockCol` are the
+-- same matrix; the module header records that the asymmetric finite-occupation statement needs
+-- a symmetric-Fock unitary, not a core inclusion.
+import BookProof.Qym.ChapterYangMillsCoreComparison
+
 -- `ChapterYangMillsGhostSector` (2026-09-07 wave): the Faddeev–Popov ghost sector of the 3D
 -- gauge-fixed Yang–Mills Hamiltonian, as the orthogonal direct sum over ghost configurations
 -- of copies of `L²(ℝ⁹⁹)`.  Symmetry, ghost-number conservation and the decoupling of the
@@ -3365,6 +3372,90 @@ import BookProof.Qg.ChapterScalaronNotQuadratic
 -- space, where the Friedrichs extension and its unitary flow are constructed, and the outer
 -- Hamiltonian conserves the particle number.
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
+
+-- **The symmetric-Fock second quantization of the one-particle Yang–Mills Hamiltonian.**  For
+-- arbitrary `fabc`, including asymmetric structure constants, `dΓ(H₁)` is essentially
+-- self-adjoint on the symmetric Fock space (`ym_bosonicFock_esa`), and
+-- `ymFockCol_esa_of_bridge` is the transfer from an intertwining occupation/Fock isometry —
+-- the piece the module header names as missing — to the finite-occupation statement.
+import BookProof.Qym.ChapterYangMillsFockSymmetric
+
+-- **The occupation description of the symmetric sector, in the two-dimensional toy case.**
+-- `ChapterYangMillsOccupationToy` proves the Hilbert-space identification that
+-- `ChapterYangMillsFockSymmetric` leaves open in general: for a two-dimensional one-particle
+-- space with an explicit basis, the binary strings of length `n` (label families
+-- `Fin n → Fin 2`) are counted by `card_fiber` (`#fiber = n.choose k`), any two with the same
+-- occupation are permutation-related (`exists_perm_comp`), the orbit sums are orthogonal with
+-- squared norms `n.choose k` (`inner_orbitSum`) and span the symmetric sector
+-- (`mem_span_orbitSum`), so the normalised orbit sums `occVec` are an orthonormal basis of the
+-- sector (`sectorOnb`) and `sectorIsometry` is the resulting identification
+-- `EuclideanSpace ℂ (Fin (n+1)) ≃ₗᵢ sector (bosonicProj Hs n)`.  The `99`-mode QYM space has
+-- no orthonormal basis, so this does not instantiate there; it is the toy case the general
+-- statement must reduce to.
+import BookProof.Qym.ChapterYangMillsOccupationToy
+
+-- **The occupation counting over an abstract Hilbert basis.**
+-- `ChapterYangMillsOccupationGeneral` redoes the occupation bookkeeping of the toy for an
+-- arbitrary finite index type `ι`: the occupation function `occFun` of a label family, the
+-- fact that its values sum to the particle number (`sum_occFun`), the transitivity of the
+-- permutation action on families of equal occupation (`exists_perm_comp`, built from
+-- `Equiv.ofFiberEquiv` label by label), the orthogonality of the orbit sums with the fibre
+-- cardinality as the squared norm (`inner_orbitSum`), and the spanning of the symmetric
+-- sector by the orbit sums (`mem_span_orbitSum`).  The normalisation is *not* repeated there:
+-- it needs the multinomial count `#fibre = Nat.multinomial univ k`, proved in the next module.
+import BookProof.Qym.ChapterYangMillsOccupationGeneral
+
+-- **The multinomial count of an occupation fibre, and the normalised occupation basis.**
+-- `ChapterYangMillsOccupationBasis` closes the count the previous module left open, by
+-- counting the orbit `{f₀ ∘ τ}` of a representative as the coset space `Perm (Fin n) / Stab f₀`:
+-- the stabiliser is the product of the permutation groups of the label classes
+-- (`card_stabilizer`), so `#fibre * ∏ i, (k i)! = n!` (`card_fib_mul_prod_factorial`) and
+-- `#fibre = Nat.multinomial univ k` (`card_fib`).  Dividing the orbit sums by `√(multinomial)`
+-- then gives an orthonormal family (`orthonormal_occVecGen`) spanning the `n`-particle sector
+-- (`span_occVecGen`), hence an occupation basis `occOnbGen` and an isometry
+-- `sectorIsometryGen : ℓ²(occIndex n) ≃ₗᵢ sector (bosonicProj Hs n)` for an *arbitrary* finite
+-- one-particle Hilbert basis `b : OrthonormalBasis ι ℂ Hs.carrier` — this is the Hilbert-space
+-- identification `bosonicFock` leaves open, obtained without any basis of the 99-mode space.
+import BookProof.Qym.ChapterYangMillsOccupationBasis
+
+-- **Second quantization and the occupation-number operator in the toy.**
+-- `ChapterYangMillsSecondQuantizationToy` shows that `sectorIsometry` is not merely an
+-- isometry: the product-type second quantization `dGammaDiag` of a diagonal one-particle
+-- operator is diagonal on the occupation states with eigenvalue `lam 0 ^ k * lam 1 ^ (n-k)`
+-- (`dGammaDiag_occVec`), and the isometry `sectorIsometry_dGamma` conjugates that operator
+-- into the occupation-diagonal operator `occDiag` of the model `ℓ²(Fin (n+1))`; the
+-- occupation-number weight `k + (n - k) = n` (`occNumber_eq`) makes the number operator on
+-- the model correspond to the degree operator `n • id` on the sector
+-- (`sectorIsometry_numberOp`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
+
+-- **The sum form of second quantization on the nested tensor presentation.**
+-- `ChapterYangMillsSecondQuantizationSum` formalises `dΓ(A) = Σⱼ A` — the form the number
+-- operator and the free Hamiltonian are written in, as opposed to the toy's product form
+-- `Γ(A)` — on the whole `n`-particle space `E ⊗ (E ⊗ (⋯ ⊗ ℂ))` by the Leibniz recursion
+-- `dΓ⁽ⁿ⁺¹⁾ = A ⊗ 1 + 1 ⊗ dΓ⁽ⁿ⁾`.  On a pure tensor it is the sum over slots
+-- (`dGammaSum_purePow`); on a basis tensor of a *non-diagonal* one-particle operator with
+-- matrix `M` it is `Σⱼ Σᵢ' M i' (f j) • (label `f j` replaced by `i'`)`
+-- (`dGammaSum_powVec_matrix`), while a diagonal operator acts with the *sum* of eigenvalues
+-- over the labels (`dGammaSum_powVec_diag`).  The sum form commutes with the permutation
+-- action for every `A` (`dGammaSum_permOp`), so it preserves the symmetric sector
+-- (`dGammaSum_mem_sector`) and descends to `dGammaSector`; `dΓ(1)` is the degree operator
+-- (`dGammaSum_id_apply`), and on the occupation basis the diagonal action is the weight
+-- `Σᵢ kᵢ λᵢ` (`dGammaSector_occVecGen`).  It restricts to the core-level `derPow`
+-- (`dGammaSum_inclPow`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSum
+
+-- **A basis-free finite-support occupation sector.**
+-- `ChapterYangMillsOccupationBasisFree` removes the last dependence of the occupation
+-- construction on a one-particle Hilbert basis: the symmetriser needs none, so the
+-- symmetrised pure tensors `symPure f = P (x₀ ⊗ ⋯ ⊗ xₙ₋₁)` are available for every finite
+-- family, and they span the sector (`span_symPure_eq_sector`).  Since a span is the set of
+-- finite linear combinations, this is the finite-support construction of the occupation
+-- sector (`finiteSupport`), which the sum-form second quantization preserves
+-- (`dGammaSum_finiteSupport_mapsTo`).  With a basis present, the symmetrised basis tensors
+-- are finite combinations of the orbit sums (`symPure_powVec_mem_span_orbitSum`), so the two
+-- descriptions agree.
+import BookProof.Qym.ChapterYangMillsOccupationBasisFree
 
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
@@ -3929,6 +4020,16 @@ import BookProof.ChapterGroupAverageEsa
 -- `permRep` and `signRep` package the action and its sign twist as unitary representations in
 -- the sense of `ChapterGroupAverageEsa`.
 import BookProof.Toolbox.ChapterTensorPermutation
+
+-- `ChapterTensorPowerOnb` (2026-11-30g): **orthonormal bases of the nested tensor powers**.
+-- If `b` is an orthonormal basis of the one-particle space indexed by `ι`, then the pure
+-- tensors `purePow (fun i => b (f i))`, indexed by the label families `f : Fin n → ι`, are
+-- an orthonormal basis of `E^{⊗n}`, built directly from `inner_purePow` and multilinearity
+-- (`orthonormal_powVec`, `span_powVec`) rather than by transporting bases along the
+-- recursion of `IPSpace.pow`.  `powOnb` is the resulting basis, `powOnb_apply` identifies
+-- its vectors with the pure tensors, and `repr_powOnb` reads off the coordinates.  This is
+-- the missing input for every occupation-number statement about the sectors.
+import BookProof.Toolbox.ChapterTensorPowerOnb
 
 -- `ChapterPermutationSectorEsa` (2026-09-21d): **the bosonic and the fermionic `n`-particle
 -- sector**, for every particle number.  `Good` bundles the three compatibilities of a pair of

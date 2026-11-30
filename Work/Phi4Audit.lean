@@ -89,6 +89,25 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.momentum_floor_of_support
 #audit_axioms BookProof.Phi4.multiplier_floor_weighted
 #audit_axioms BookProof.Phi4.multiplier_floor_weighted_field
+#audit_axioms BookProof.Phi4.multiplier_floor_weighted_of_le
+#audit_axioms BookProof.Phi4.pgFun_mul_eval
+#audit_axioms BookProof.Phi4.gradPoly_eval
+#audit_axioms BookProof.Phi4.kSqPoly_eval
+#audit_axioms BookProof.Phi4.conj_pgFun_mul_ofReal
+#audit_axioms BookProof.Phi4.norm_pgFun_mul_ofReal
+#audit_axioms BookProof.Phi4.pgLp_inner_eq_integral
+#audit_axioms BookProof.Phi4.pgLp_norm_sq_eq_integral
+#audit_axioms BookProof.Phi4.coreGrad_inner_eq_integral
+#audit_axioms BookProof.Phi4.coreX_zero_norm_sq_eq_integral
+#audit_axioms BookProof.Phi4.re_inner_self_eq_norm_sq
+#audit_axioms BookProof.Phi4.integrable_mul_weight
+#audit_axioms BookProof.Phi4.integrable_field_weight
+#audit_axioms BookProof.Phi4.integrable_grad_weight
+#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support
+#audit_axioms BookProof.Phi4.integrable_norm_sq_schwartz
+#audit_axioms BookProof.Phi4.momentum_floor_of_fourier_support
+#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_mono
+#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_zero
 #audit_axioms BookProof.Phi4.localizedWall_energy_nonneg
 #audit_axioms BookProof.Phi4.localizedWall_mixed_coefficient_nonneg
 

@@ -487,11 +487,13 @@ import BookProof.MCMC.PosteriorDistillation
 import BookProof.MCMC.PolicyDistillationReturn
 import BookProof.MCMC.PredictiveErrorFromGap
 import BookProof.MCMC.ApproximateKernelError
--- The `BookProof.Phi4` scalar-field chapters (all 17 tracked top-level
+-- The `BookProof.Phi4` scalar-field chapters (all 19 tracked top-level
 -- modules).  Gated as a sector: the packet-family certificate is the last of
 -- them and it imports the packet form, so leaving the rest out would have
 -- measured the top of the Phi4 chain while the chain itself stayed unmeasured.
 import BookProof.Phi4.ChapterScalarEnergy
+import BookProof.Phi4.ChapterScalarExchangeChain
+import BookProof.Phi4.ChapterScalarExchangeNegativity
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarMehler
@@ -508,7 +510,7 @@ import BookProof.Phi4.ChapterScalarSectorOps
 import BookProof.Phi4.ChapterScalarSirk
 import BookProof.Phi4.ChapterScalarTwoSite
 import BookProof.Phi4.ChapterScalarWindows
--- The `BookProof.Qym` Yang-Mills chapters (all 54 tracked top-level modules;
+-- The `BookProof.Qym` Yang-Mills chapters (all 59 tracked top-level modules;
 -- `ChapterYangMillsOuterFockFL` imports its `Part1`/`Part2` itself).  These
 -- were previously outside the cone: only the magnetic packet was gated, so a
 -- `sorry` or a foreign axiom in any other Qym chapter reached `BookProof`
@@ -520,8 +522,10 @@ import BookProof.Qym.ChapterYangMillsAbelianNoGap
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsCertificateSeam
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
+import BookProof.Qym.ChapterYangMillsCoreComparison
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
+import BookProof.Qym.ChapterYangMillsFockSymmetric
 import BookProof.Qym.ChapterYangMillsFockGapChain
 import BookProof.Qym.ChapterYangMillsFriedrichs
 import BookProof.Qym.ChapterYangMillsFriedrichsLimit
@@ -551,6 +555,11 @@ import BookProof.Qym.ChapterYangMillsMehlerLp
 import BookProof.Qym.ChapterYangMillsMehlerProduct
 import BookProof.Qym.ChapterYangMillsNonAbelianEsa
 import BookProof.Qym.ChapterYangMillsOuterFockFL
+import BookProof.Qym.ChapterYangMillsOccupationBasis
+import BookProof.Qym.ChapterYangMillsOccupationBasisFree
+import BookProof.Qym.ChapterYangMillsOccupationGeneral
+import BookProof.Qym.ChapterYangMillsOccupationToy
+import BookProof.Qym.ChapterYangMillsPacketBracket
 import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor
 import BookProof.Qym.ChapterYangMillsPolyAnnulus
@@ -565,6 +574,8 @@ import BookProof.Qym.ChapterYangMillsQuarticCoeff
 import BookProof.Qym.ChapterYangMillsQuarticEntry
 import BookProof.Qym.ChapterYangMillsQuarticGateRefutation
 import BookProof.Qym.ChapterYangMillsResolventBudget
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSum
+import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3
