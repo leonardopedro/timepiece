@@ -365,6 +365,14 @@ theorem mehlerProductOp_const {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i
     mehlerProductOp ρ (fun _ => (1 : ℝ)) x = 1 := by
   simp [mehlerProductOp, mehlerProductKernel_integral ρ hρ x]
 
+/-- The operator preserves every constant, not only `1`, by product kernel normalization. -/
+theorem mehlerProductOp_const_scale {d : ℕ} (ρ : Fin d → ℝ) (hρ : ∀ i, (ρ i) ^ 2 < 1)
+    (c : ℝ) (x : Fin d → ℝ) :
+    mehlerProductOp ρ (fun _ => c) x = c := by
+  unfold mehlerProductOp
+  rw [MeasureTheory.integral_mul_const]
+  simp [mehlerProductKernel_integral ρ hρ x]
+
 /-- Conditional operator semigroup law: the composition of the Mehler operators at `ρ` and `σ`
     is the operator at `ρᵢσᵢ`, under integrability of the joint double integral. -/
 theorem mehlerProductOp_comp {d : ℕ} (ρ σ : Fin d → ℝ)

@@ -30227,6 +30227,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30s: Mehler operator preserves all constants
+
+`mehlerProductOp_const_scale` generalizes `mehlerProductOp_const`: the finite-mode Mehler
+operator sends every constant observable to that constant, by product-kernel normalization.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30r: finite-rank range closure
 
 `finiteRank_smul` and `finiteRank_add` show finite-rank operators are closed under scalar
