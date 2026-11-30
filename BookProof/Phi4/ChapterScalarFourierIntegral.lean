@@ -612,6 +612,168 @@ theorem dispersion_floor_composed_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
     exact hmono
   exact dispersion_floor_composed hk₀ ψ hgrad
 
+/-!
+
+### The momentum half of the floor
+
+`dispersion_floor_composed_of_support` derives the `|k|²φ²` half of the floor from
+the support condition `‖k‖ ≥ k₀`. The other half, the kinetic term, has the same
+shape with position and momentum exchanged: a support condition on the Fourier
+transform makes the gradient norm dominate `k₀² ‖ψ‖²`. Plancherel carries `‖f‖²`
+to `‖𝓕 f‖²`, `fourier_grad_sq_identity` turns the symbol back into a directional
+derivative, and summing `⟪ξ, b m⟫²` over an orthonormal basis recovers `‖ξ‖²`.
+-/
+
+/-- A Schwartz map's squared norm is integrable. -/
+theorem integrable_norm_sq_schwartz (h : 𝓢(V, ℂ)) :
+    Integrable (fun x : V => ‖(h : V → ℂ) x‖ ^ 2) := by
+  have hm : MemLp (h : V → ℂ) 2 (volume : Measure V) := h.memLp 2 (volume : Measure V)
+  have h2 := hm.integrable_mul hm
+  simpa [norm_mul, pow_two] using h2.norm
+
+set_option maxHeartbeats 4000000 in
+-- the Plancherel/symbol chain over an orthonormal basis needs more than the
+-- default budget
+/-- **Momentum half of the dispersion floor (`Q5`).** If the Fourier transform of
+`f` vanishes below `k₀`, then `k₀² ‖f‖²` is dominated by the gradient norm taken
+over an orthonormal basis: `k₀² ∫ ‖f‖² ≤ ∑_m ∫ ‖∂_{b m} f‖²`.
+
+This is [`momentum_floor_of_support`] with position and momentum exchanged: the
+same support condition that bounds `|k|² φ²` below by `k₀² φ²` bounds the kinetic
+symbol `(2π⟪ξ, b m⟫)²` below by `k₀²` on the support. -/
+theorem momentum_floor_of_fourier_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {ι : Type*}
+    [Fintype ι] (b : OrthonormalBasis ι ℝ V) (f : 𝓢(V, ℂ))
+    (hsupp : ∀ ξ : V, ‖ξ‖ < k₀ → 𝓕 (f : V → ℂ) ξ = 0) :
+    k₀ ^ 2 * ∫ x, ‖f x‖ ^ 2 ≤ ∑ m, ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2 := by
+  set g : V → ℂ := 𝓕 (f : V → ℂ) with hg
+  have hint : Integrable (fun x : V => ‖g x‖ ^ 2) := integrable_norm_sq_schwartz (𝓕 f)
+  -- Plancherel plus the symbol identity: one basis direction
+  have hterm : ∀ m : ι, ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2 =
+      (2 * Real.pi) ^ 2 * ∫ ξ, (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+    intro m
+    calc ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2
+        = ∫ ξ, ‖(𝓕 ((∂_{b m} f : 𝓢(V, ℂ)) : V → ℂ)) ξ‖ ^ 2 :=
+          (SchwartzMap.integral_norm_sq_fourier (f := (∂_{b m} f : 𝓢(V, ℂ)))).symm
+      _ = ∫ ξ, (2 * Real.pi * inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 :=
+          integral_congr_ae (Filter.Eventually.of_forall fun ξ => by
+            simpa [hg] using fourier_grad_sq_identity f (b m) ξ)
+      _ = (2 * Real.pi) ^ 2 * ∫ ξ, (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+          rw [← integral_const_mul]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+          ring
+  -- each symbol term is integrable: it is the squared norm of a Schwartz transform
+  have hterm_int : ∀ m : ι, Integrable (fun ξ : V =>
+      (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2) := by
+    intro m
+    set hF : 𝓢(V, ℂ) := 𝓕 (∂_{b m} f : 𝓢(V, ℂ)) with hFdef
+    have hbase : Integrable (fun ξ : V => ‖(hF : V → ℂ) ξ‖ ^ 2) :=
+      integrable_norm_sq_schwartz hF
+    have hpt : ∀ ξ : V, ((2 * Real.pi) ^ 2)⁻¹ * ‖(hF : V → ℂ) ξ‖ ^ 2 =
+        (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+      intro ξ
+      rw [hFdef, SchwartzMap.fourier_coe]
+      have hid : ‖(𝓕 ((∂_{b m} f : 𝓢(V, ℂ)) : V → ℂ)) ξ‖ ^ 2 =
+          (2 * Real.pi * inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+        simpa [← hg] using fourier_grad_sq_identity f (b m) ξ
+      rw [hid]
+      rw [show (2 * Real.pi * inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 =
+          (2 * Real.pi) ^ 2 * ((inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2) by ring]
+      rw [← mul_assoc, inv_mul_cancel₀ (by positivity : (2 * Real.pi) ^ 2 ≠ 0), one_mul]
+    exact (hbase.const_mul ((2 * Real.pi) ^ 2)⁻¹).congr (Filter.Eventually.of_forall hpt)
+  -- summing the symbol over an orthonormal basis recovers `‖ξ‖²`
+  have hinner : ∀ ξ : V, ∑ m : ι, (inner ℝ ξ (b m)) ^ 2 = ‖ξ‖ ^ 2 := by
+    intro ξ
+    calc ∑ m : ι, (inner ℝ ξ (b m)) ^ 2
+        = ∑ m : ι, inner ℝ ξ (b m) * inner ℝ (b m) ξ := by
+          refine Finset.sum_congr rfl fun m _ => ?_
+          rw [real_inner_comm (b m) ξ]
+          ring
+      _ = inner ℝ ξ ξ := OrthonormalBasis.sum_inner_mul_inner b ξ ξ
+      _ = ‖ξ‖ ^ 2 := real_inner_self_eq_norm_sq ξ
+  have hsum : ∑ m : ι, ∫ ξ, (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 =
+      ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := by
+    rw [← integral_finset_sum Finset.univ (fun m _ => hterm_int m)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+    change (∑ m : ι, inner ℝ ξ (b m) ^ 2 * ‖g ξ‖ ^ 2) = ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2
+    rw [← Finset.sum_mul, hinner]
+  -- the support condition makes the gradient weight dominate `k₀² ‖g‖²`
+  have hweight : k₀ ^ 2 * ∫ ξ, ‖g ξ‖ ^ 2 ≤ ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := by
+    have hright : Integrable (fun ξ : V => ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2) := by
+      refine (integrable_finset_sum Finset.univ (fun m _ => hterm_int m)).congr
+        (Filter.Eventually.of_forall fun ξ => ?_)
+      change (∑ m : ι, inner ℝ ξ (b m) ^ 2 * ‖g ξ‖ ^ 2) = ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2
+      rw [← Finset.sum_mul, hinner]
+    rw [← integral_const_mul]
+    refine integral_mono_ae (hint.const_mul (k₀ ^ 2)) hright ?_
+    filter_upwards with ξ
+    by_cases hξ : ‖ξ‖ < k₀
+    · rw [hsupp ξ hξ]
+      norm_num
+    · have hk : k₀ ≤ ‖ξ‖ := le_of_not_gt hξ
+      have hsq : k₀ ^ 2 ≤ ‖ξ‖ ^ 2 := by nlinarith [norm_nonneg ξ, hk]
+      have hw : 0 ≤ ‖g ξ‖ ^ 2 := by positivity
+      nlinarith [hsq, hw]
+  have hbig : (1 : ℝ) ≤ (2 * Real.pi) ^ 2 := by nlinarith [Real.pi_gt_three]
+  rw [← SchwartzMap.integral_norm_sq_fourier (f := f)]
+  calc k₀ ^ 2 * ∫ ξ, ‖g ξ‖ ^ 2
+      ≤ ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := hweight
+    _ ≤ (2 * Real.pi) ^ 2 * ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := by
+        have hnn : 0 ≤ ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 :=
+          integral_nonneg fun ξ => by positivity
+        nlinarith [hbig, hnn]
+    _ = ∑ m : ι, ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2 := by
+        rw [← hsum, Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun m _ => (hterm m).symm)
+
+/-!
+
+### Instantiating the floor at a declared momentum radius
+
+`dispersion_floor_composed_of_support` takes the support radius `k₀` and the
+floor constant to be the *same* number. A numerical record states the radius at
+which a cell's state is supported and, separately, the floor constant it claims;
+the two need not coincide, because a state supported above `k₁` also lies above
+every `k₀ ≤ k₁`. `dispersion_floor_composed_of_support_mono` is that weakening,
+so a cell's declared `k₀` only has to be bounded by its window radius.
+
+The sweep record `docs/fixtures/phi4_momentum_sirk_sweep.json` carries no such
+radius: its discrete data are the Hermite cutoff, the requested/attained Krylov
+rank and a window-label *count* (occupation labels, not momenta). Its `k₀` is
+therefore the vacuous `0` — `dispersion_floor_composed_of_support_zero`, which
+holds for every state and excludes nothing — and any informative per-cell `k₀`
+would have to come from a momentum-support radius the record does not yet state.
+-/
+
+/-- **Weakening the floor in its radius.** If the state is supported above
+radius `k₁`, the floor holds at every `k₀ ≤ k₁`. This is the interface a cell
+record uses when it declares a window radius and a smaller floor constant. -/
+theorem dispersion_floor_composed_of_support_mono {k₀ k₁ : ℝ} (hk₀ : 0 ≤ k₀)
+    (hle : k₀ ≤ k₁) (ψ : polyGaussCore (d := 4))
+    (hsupp : ∀ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₁ ^ 2 →
+      (ψ : L2d 4) x = 0) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  have hsq : k₀ ^ 2 ≤ k₁ ^ 2 := by
+    simpa [pow_two] using mul_self_le_mul_self hk₀ hle
+  exact dispersion_floor_composed_of_support hk₀ ψ fun x hx =>
+    hsupp x (lt_of_lt_of_le hx hsq)
+
+/-- **The vacuous `k₀ = 0` instantiation.** With no momentum support assumed, the
+floor reduces to the nonnegativity of the quadratic form — what a record that
+states no radius (such as the SIRK sweep, which sweeps Hermite cutoffs and
+Krylov ranks) actually encodes. -/
+theorem dispersion_floor_composed_of_support_zero (ψ : polyGaussCore (d := 4)) :
+    0 ≤ (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  have hempty : ∀ x : Vd 4,
+      ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < (0 : ℝ) ^ 2 → (ψ : L2d 4) x = 0 := by
+    intro x hx
+    exfalso
+    nlinarith [sq_nonneg (x 1), sq_nonneg (x 2), sq_nonneg (x 3)]
+  have h := dispersion_floor_composed_of_support (le_refl (0 : ℝ)) ψ hempty
+  simpa using h
+
 end
 
 end BookProof.Phi4
