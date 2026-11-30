@@ -101,6 +101,10 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      and mixture contraction $c_\omega = \omega Z/M$ for $K_\omega = (1-\omega)K_{\text{local}} + \omega K_{\text{ind}}$.
      Note explicitly how S0's $O(1)$ plateau avoids sharp Gibbs's $e^{-O(10^4)}$ collapse on
      low-dimensional and product benchmarks.
+     **Executed (2026-11-30):** the centred $L^2(\pi)$ contraction is
+     `BookProof.MCMC.doeblin_l2_contraction` ([KernelContract.lean](BookProof/MCMC/KernelContract.lean)),
+     for any Markov kernel that dominates $c\cdot\pi$; packaging the independence `indStep` as a
+     `Kernel` is the remaining instance step.
    - Lift [GaussianPCNGap.lean](BookProof/MCMC/GaussianPCNGap.lean) to product targets
      $\pi_r \otimes \mu_n$ ($\Phi(z,w)=\Phi_r(z)$) with complement-dimension-independent absolute
      gap $\min(\gamma_r, 1-|\rho|)$, and complete T3's bounded-oscillation lazy MH-pCN bound

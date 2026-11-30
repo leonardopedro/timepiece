@@ -44,11 +44,15 @@ accepted-part kernel is a subprobability; `indStep` is the probability kernel.  
 needs `0 < Z < ∞` (proved from the hypotheses here), and the minorisation is stated for starts
 with `L x > 0` exactly as Q1 requires.
 
-`C` (conditional): the **centred `L²(π)` form** of the contraction is not proved here.  It
-proceeds by the decomposition `K = cΠ + (1−c)Q` with `Q` a Markov kernel built from the
-residual `K − cπ`; that construction and the resulting `‖Kf − πf‖₂ ≤ (1−c)‖f − πf‖₂` are
-left for a later wave.  What is proved unconditionally is the set-level total-variation
-contraction `indStep_tv_bound`.
+`U` (elsewhere): the **centred `L²(π)` form** of the contraction is
+`BookProof.MCMC.doeblin_l2_contraction` in [KernelContract.lean](KernelContract.lean).  For a
+Markov `Kernel` with invariant `π` and fiberwise minorant `c • π`, a centred bounded observable
+satisfies `∫ ‖P f‖² dπ ≤ (1 − c)² ∫ ‖f‖² dπ`, which is `‖P f‖₂ ≤ (1 − c)‖f‖₂`; the proof is the
+residual-measure decomposition `κ x = c • π + ν x` with `ν x` normalised to a probability.  This
+module states the same minorisation for the concrete `indStep`; packaging `indStep` as a `Kernel`
+(kernel measurability in the start point) is the remaining step before that theorem applies here
+directly.  What is proved unconditionally here is the set-level total-variation contraction
+`indStep_tv_bound`.
 -/
 
 namespace BookProof.MCMC.PriorRefreshDoeblin
