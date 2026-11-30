@@ -32200,3 +32200,26 @@ redirect before it applies that command's `2>/dev/null`.  The test is now guarde
 Reading note: §30b and §30d are runs of one gate at successive commits (`46ed325`, then `eb87002`
 after the Phi4 Fourier-integral and packet-bracket landings).  The later numbers supersede the
 earlier, and the audit row of `CURRENT_WORK_ORDER.md` carries the later ones.
+
+## 2026-11-30d — pcnl S1: the centred L²(π) contraction is proved
+
+The active `pcnl.md` work order lists one item the S1 module marked `C`: the centred `L²(π)`
+form of the prior-refresh contraction, `‖Kf − πf‖₂ ≤ (1 − Z/M)‖f − πf‖₂`.  It is now
+`BookProof.MCMC.doeblin_l2_contraction` in [KernelContract.lean](BookProof/MCMC/KernelContract.lean),
+stated for any Markov kernel with invariant `π` and fiberwise minorant `c • π`, `0 < c < 1`.
+
+The proof is the residual-measure route.  `ν x = κ x − c • π` is a subprobability of mass
+`1 − c` by the minorisation; for a centred bounded `f`, `P f x = ∫ f dν x`; normalising
+`ν x` to a probability and applying Jensen there gives the pointwise bound; stationarity
+(`κ ∘ₘ π = π`) integrates the residual mass back, so `∫ x, ∫ f dν x dπ = (1 − c) ∫ f dπ`.
+No reversibility, self-adjointness or spectral input is used.  `#print axioms` reports
+`[propext, Classical.choice, Quot.sound]`.
+
+Boundary: the concrete `indStep` of `PriorRefreshDoeblin` is a `Measure`-valued function, not a
+`Kernel`, so the theorem does not apply to it by fiat.  The module's scope note now records the
+general result and names kernel measurability in the start point as the remaining packaging step;
+the plan's S1 bullet carries the same status line.
+
+Ledger regenerated at `b3d186a`: `[pass] 35,629 declarations ... cone covers 1153/1153 (100.0%),
+17 parked route proofs excluded`, the 8 new rows being the theorem and its `simp` auxiliaries;
+re-running against the canary commit that ships the file reports zero new and zero dropped rows.
