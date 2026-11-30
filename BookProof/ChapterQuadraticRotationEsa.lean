@@ -87,6 +87,18 @@ theorem rotPoly_X (O : Matrix (Fin d) (Fin d) ℝ) (i : Fin d) :
 theorem rotPoly_C (O : Matrix (Fin d) (Fin d) ℝ) (z : ℂ) : rotPoly O (C z) = C z := by
   simp [rotPoly]
 
+/-- A diagonal substitution sends `X i` to its `i`-th diagonal entry times `X i`. -/
+theorem rotPoly_diagonal_X (f : Fin d → ℝ) (i : Fin d) :
+    rotPoly (Matrix.diagonal f) (X i : MvPolynomial (Fin d) ℂ) = C (f i : ℂ) * X i := by
+  classical
+  simp only [rotPoly_X, Matrix.diagonal_apply]
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j _ hji
+    simp [hji]
+  · intro hi
+    simp at hi
+
 /-- **The chain rule** for the substitution: `∂_k (p ∘ Oᵀ) = ∑ᵢ O_{ki} (∂ᵢp) ∘ Oᵀ`. -/
 theorem pderiv_rotPoly (O : Matrix (Fin d) (Fin d) ℝ) (k : Fin d)
     (p : MvPolynomial (Fin d) ℂ) :

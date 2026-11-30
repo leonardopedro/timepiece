@@ -288,6 +288,41 @@ theorem fieldParity_spatialParity_comm (x : polyGaussCore (d := 4)) :
       simp [fieldReflMatrix, spatialReflMatrix, Matrix.mul_apply, Matrix.diagonal_apply]
   rw [hmat]
 
+/-- Field reflection sends the scalar coordinate to its negative. -/
+theorem fieldRefl_X_zero :
+    rotPoly fieldReflMatrix (X 0 : MvPolynomial (Fin 4) ℂ) = -X 0 := by
+  rw [fieldReflMatrix, rotPoly_diagonal_X]
+  simp
+
+/-- Field reflection fixes every non-scalar coordinate. -/
+theorem fieldRefl_X_ne_zero (i : Fin 4) (hi : i ≠ 0) :
+    rotPoly fieldReflMatrix (X i : MvPolynomial (Fin 4) ℂ) = X i := by
+  rw [fieldReflMatrix, rotPoly_diagonal_X]
+  simp [hi]
+
+/-- The wall form is even under field reflection, each momentum–field form is odd. -/
+theorem momContForm_fieldParity (p : Parameters) (j : Fin 4) :
+    rotPoly fieldReflMatrix ((momContModel p).form j) =
+      if j = 0 then (momContModel p).form j else - (momContModel p).form j := by
+  fin_cases j
+  · simp [momContModel, wall, fieldRefl_X_zero]
+  · change rotPoly fieldReflMatrix (X 1 * X 0 : MvPolynomial (Fin 4) ℂ) = -(X 1 * X 0)
+    simp [fieldRefl_X_zero, fieldRefl_X_ne_zero]
+  · change rotPoly fieldReflMatrix (X 2 * X 0 : MvPolynomial (Fin 4) ℂ) = -(X 2 * X 0)
+    simp [fieldRefl_X_zero, fieldRefl_X_ne_zero]
+  · change rotPoly fieldReflMatrix (X 3 * X 0 : MvPolynomial (Fin 4) ℂ) = -(X 3 * X 0)
+    simp [fieldRefl_X_zero, fieldRefl_X_ne_zero]
+
+/-- The squared form terms commute with field reflection, since the sign cancels. -/
+theorem momContForm_sq_fieldParity (p : Parameters) (j : Fin 4)
+    (q : MvPolynomial (Fin 4) ℂ) :
+    rotPoly fieldReflMatrix
+        ((momContModel p).form j * ((momContModel p).form j * q)) =
+      (momContModel p).form j *
+        ((momContModel p).form j * rotPoly fieldReflMatrix q) := by
+  rw [map_mul, map_mul, momContForm_fieldParity]
+  split_ifs <;> simp
+
 
 end
 end BookProof.Phi4

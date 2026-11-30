@@ -30227,6 +30227,14 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-11-30i: form terms commute with field reflection
+
+`rotPoly_diagonal_X` computes a diagonal substitution on a coordinate; at field reflection the
+scalar coordinate is negated and the others fixed. Hence `momContForm_fieldParity` makes the wall
+form even and the momentum–field forms odd, and `momContForm_sq_fieldParity` makes their squares
+commute with reflection. This is polynomial-level Q1 item 4 progress, not operator Hamiltonians.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-11-30h: both reflections commute
 
 `rotPoly_one` makes substitution by the identity matrix the identity; `coreRot_involutive`
