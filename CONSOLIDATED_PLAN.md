@@ -32597,8 +32597,34 @@ these mode bounds by the spectral argument rather than from a constructed orthon
 `L²(π_r ⊗ μ_n)`; that remains the open half of S1's second module.
 
 Checks: `lake build BookProof.MCMC.PriorRefreshDoeblin` and
-`lake build BookProof.MCMC.GaussianProductGap` pass; `#print axioms` on all eight new
+`lake build BookProof.MCMC.GaussianProductGap` pass; `#print axioms` on all nine new
 declarations (`mixtureStepKernel_apply`, `_isMarkov`, `_invariant`, `_minorant_ae`,
 `_l2_contraction`, `indStepKernel_isSFinite`, `complement_mode_le_one`,
 `complement_mode_le_abs_rho`, `product_eigenvalue_bound_fin`) reports exactly
 `[propext, Classical.choice, Quot.sound]`; no new lines exceed 100 characters.
+
+## 2026-11-30l — the axiom gate after the S1 landings, and the ledger refresh
+
+`bash scripts/axiom-audit` passes on the working tree: `[pass] 35729 declarations, all closures
+inside the allowed three axioms; cone covers 1154/1156 expected gated-namespace modules (99.8%),
+17 parked route proofs excluded`, with `[pass] no declaration gained an axiom outside the allowed
+three`.  The run took 1m33s warm.
+
+The committed refresh (`e9cecb4`) is the ledger of the *committed* tree: 35,665 rows, of which 21
+are new, all of them this session's S1 declarations (`PriorRefreshDoeblin`'s stationarity,
+contraction, mixture and σ-finiteness lemmas, `BookProof.MCMC.doeblin_l2_contraction_ae`, and
+`GaussianProductGap`'s `Fin n` mode bounds — the extra rows beyond the named theorems are the
+generated `eq_1`/`congr_simp` auxiliaries).  No row was removed, and `evidence/axiom-ledger.cone`
+is unchanged at `7970a227`, so `PriorRefreshDoeblin`'s new `import BookProof.MCMC.KernelContract`
+did not widen the gated cone.
+
+The audit ran in the shared tree (`--skip-build` for the summary re-read), so its output includes
+the concurrent writer's in-flight Phi4/QYM declarations: their working-tree copy holds 35,729
+rows, a strict superset of the committed 35,665.  Committing that file would have put rows for
+uncommitted modules into the baseline ahead of their sources, so the refresh was filtered to the
+declarations that exist at the commit and the writer's rows were left for their own landing.
+Nothing of theirs was lost: the regenerated file is a superset of their uncommitted copy.
+
+The `[warn]` about unmeasured modules is the writer's, not a regression: two of 1156 expected
+modules sit outside the cone (`BookProof.Qym.ChapterYangMillsOccupationToy`,
+`BookProof.Toolbox.ChapterTensorPowerOnb`), which the gate reports rather than fails by design.
