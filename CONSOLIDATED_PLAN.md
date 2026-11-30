@@ -32137,3 +32137,33 @@ Note for whoever regenerates next: a ledger produced from a **dirty** tree silen
 uncommitted declarations (an in-progress regeneration in this session contained a
 `YangMillsSingleSlotRow` table that exists only in the working copy).  Run it in a worktree at a
 commit, not in a shared working tree.
+
+## 2026-11-30c — packet bracket builds and joins the cone; cone fingerprint in CI
+
+`ChapterYangMillsPacketBracket` was the last module outside the cone, and it did not build: the
+transverse-profile proofs asked `fun_prop` to prove continuity of the whole `Matrix.vecCons`
+expression, and `fun_prop` has no `Matrix.vecCons` rule. Splitting the proof — `continuous_pi`,
+then `fin_cases i` with one `change` per coordinate — leaves scalar goals (`fun x => -x 1`, a
+projection, a constant) that `fun_prop` closes. The module is `sorry`-free and now sits in `CONE`
+and in `axiom_ledger.lean`'s imports; the Qym list is 59 top-level modules.
+
+Ledger regenerated at the merged `3af79e5` in a detached worktree, after the writer's `3cebf00`
+added 285 lines to `ChapterScalarFourierIntegral`. Result:
+
+`[pass] 35,621 declarations, all closures inside the allowed three axioms; cone covers 1153/1153
+expected gated-namespace modules (100.0%), 17 parked route proofs excluded`
+
+Re-running against the canary commit that ships the file reports zero new and zero dropped rows.
+
+`evidence/axiom-ledger.cone` records a sha256 of the sorted `CONE` entries plus
+`axiom_ledger.lean`'s sorted import lines. `scripts/axiom-audit` rewrites it each run and, when the
+committed copy differs, prints `[FAIL] the gated cone changed since the ledger was regenerated` and
+exits 1 — so widening the cone without refreshing the baseline can no longer read as a clean run.
+The path is added to both `axiom-gate.yml` trigger lists. Checked both directions in the worktree:
+a matching fingerprint passes (zero notes), and a deliberately wrong committed fingerprint fails
+with the current hash in the message.
+
+The book needs no edit: both exchange chapters are already imported by `BookProof.lean` (lines
+4439 and 4443), `ChapterScalarExchangeChain` is a `lakefile.toml` component root and
+`ChapterScalarExchangeNegativity` is imported by it (so listing it as a root would be wrong), and
+the manual's Phi4 prose chapter is `Book/Lambda4Scalar.lean`, which includes its sections.
