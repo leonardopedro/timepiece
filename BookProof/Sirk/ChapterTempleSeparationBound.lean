@@ -234,4 +234,9 @@ theorem temple_correction_antitone_c {η c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc
     η ^ 2 / c₂ ≤ η ^ 2 / c₁ := by
   exact div_le_div_of_nonneg_left (sq_nonneg η) hc₁ hc
 
+/-- The certified gap lower bound `θ_odd − θ_even − δ` decreases with the correction `δ`. -/
+theorem gapBound_antitone_delta {θ_odd θ_even δ₁ δ₂ : ℝ} (hle : δ₁ ≤ δ₂) :
+    θ_odd - θ_even - δ₂ ≤ θ_odd - θ_even - δ₁ := by
+  linarith
+
 end BookProof.TempleSeparationBound
