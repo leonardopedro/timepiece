@@ -3380,6 +3380,20 @@ import BookProof.Qym.ChapterYangMillsFockFriedrichs
 -- the piece the module header names as missing — to the finite-occupation statement.
 import BookProof.Qym.ChapterYangMillsFockSymmetric
 
+-- **The occupation description of the symmetric sector, in the two-dimensional toy case.**
+-- `ChapterYangMillsOccupationToy` proves the Hilbert-space identification that
+-- `ChapterYangMillsFockSymmetric` leaves open in general: for a two-dimensional one-particle
+-- space with an explicit basis, the binary strings of length `n` (label families
+-- `Fin n → Fin 2`) are counted by `card_fiber` (`#fiber = n.choose k`), any two with the same
+-- occupation are permutation-related (`exists_perm_comp`), the orbit sums are orthogonal with
+-- squared norms `n.choose k` (`inner_orbitSum`) and span the symmetric sector
+-- (`mem_span_orbitSum`), so the normalised orbit sums `occVec` are an orthonormal basis of the
+-- sector (`sectorOnb`) and `sectorIsometry` is the resulting identification
+-- `EuclideanSpace ℂ (Fin (n+1)) ≃ₗᵢ sector (bosonicProj Hs n)`.  The `99`-mode QYM space has
+-- no orthonormal basis, so this does not instantiate there; it is the toy case the general
+-- statement must reduce to.
+import BookProof.Qym.ChapterYangMillsOccupationToy
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal
@@ -3943,6 +3957,16 @@ import BookProof.ChapterGroupAverageEsa
 -- `permRep` and `signRep` package the action and its sign twist as unitary representations in
 -- the sense of `ChapterGroupAverageEsa`.
 import BookProof.Toolbox.ChapterTensorPermutation
+
+-- `ChapterTensorPowerOnb` (2026-11-30g): **orthonormal bases of the nested tensor powers**.
+-- If `b` is an orthonormal basis of the one-particle space indexed by `ι`, then the pure
+-- tensors `purePow (fun i => b (f i))`, indexed by the label families `f : Fin n → ι`, are
+-- an orthonormal basis of `E^{⊗n}`, built directly from `inner_purePow` and multilinearity
+-- (`orthonormal_powVec`, `span_powVec`) rather than by transporting bases along the
+-- recursion of `IPSpace.pow`.  `powOnb` is the resulting basis, `powOnb_apply` identifies
+-- its vectors with the pure tensors, and `repr_powOnb` reads off the coordinates.  This is
+-- the missing input for every occupation-number statement about the sectors.
+import BookProof.Toolbox.ChapterTensorPowerOnb
 
 -- `ChapterPermutationSectorEsa` (2026-09-21d): **the bosonic and the fermionic `n`-particle
 -- sector**, for every particle number.  `Good` bundles the three compatibilities of a pair of

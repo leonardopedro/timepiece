@@ -29,6 +29,21 @@
 > intertwining occupation/Fock isometry to the finite-occupation statement; that isometry
 > (Hilbert tensor-power basis, symmetrization, `lp` reindexing) is still absent.
 >
+> **QYM entry (2026-11-30i):** "2026-11-30i — QYM: the tensor-power basis, and the occupation/Fock
+> identification in the two-dimensional toy case" (end of file).  Two new modules, both
+> `sorry`-free and coned at the next ledger refresh.  `ChapterTensorPowerOnb` proves that the
+> pure tensors `purePow (b ∘ f)` of an orthonormal basis of the one-particle space are an
+> orthonormal basis of `E^{⊗n}` indexed by `f : Fin n → ι` (built directly from `inner_purePow`
+> and multilinearity, because transporting bases along `IPSpace.pow`'s recursion hits
+> instance-path defeq failures).  `ChapterYangMillsOccupationToy` closes the toy case of the
+> gap the 30f entry names: for a two-dimensional one-particle space, `#fiber = n.choose k`
+> (`card_fiber`), equal occupation implies permutation-related (`exists_perm_comp`), the orbit
+> sums are orthogonal with squared norms `n.choose k` (`inner_orbitSum`) and span the symmetric
+> sector (`mem_span_orbitSum`), so the normalised orbit sums are an orthonormal basis
+> (`sectorOnb`) and `sectorIsometry` identifies `EuclideanSpace ℂ (Fin (n+1))` with
+> `sector (bosonicProj Hs n)`.  The `99`-mode space has no orthonormal basis, so the general
+> occupation/Fock isometry is still open.
+>
 > **QYM entry (2026-11-30a):** "2026-11-30a — QYM: `C` drops to `99012`, and the core comparison
 > is a Fock-space gap" (end of file).  The momentum square's `2√2` rounding is tightened from `8`
 > to `3`, so the band chain is `(24·3 + 24·8248)/2 = 99012` and the gate constant is
@@ -32392,3 +32407,85 @@ certifies the intended fibers, under `Measurable L`.  What remains for the insta
 `Kernel.Invariant (indStepKernel μ0 L) (priorTarget μ0 L)` — detailed balance through
 `L x · min 1 (L y / L x) = min (L x) (L y)` — and then an a.e.-minorisation version of the
 contraction, since the sampler reaches `c • π ≤ κ x` only a.e. (`indStep_minorant_ae`).
+
+## 2026-11-30i — QYM: the tensor-power basis, and the occupation/Fock identification in the two-dimensional toy case
+
+Two things the 30f entry named as missing are now proved, one in general and one in the toy
+model where the combinatorics is affordable.  Neither module is in the axiom cone yet: both are
+imported by `BookProof.lean`, and both enter `axiom_ledger.lean`/`CONE` at the next ledger
+regeneration (see the last paragraph).
+
+### `BookProof/Toolbox/ChapterTensorPowerOnb.lean` — an orthonormal basis of `E^{⊗n}`
+
+The nested presentation `IPSpace.pow` (`E ⊗ (E ⊗ (⋯ ⊗ ℂ))`) and `purePow` were in place; what
+was missing is that the pure tensors of one-particle basis vectors are a basis:
+
+* `powVec E b n` — the family `f ↦ purePow E n (fun i => b (f i))` on `Fin n → ι`;
+* `orthonormal_powVec` — it is orthonormal: by `inner_purePow` a product of inner products, each
+  of which is `if f i = g i then 1 else 0` by `orthonormal_iff_ite`;
+* `tmul_basis_mem_span`, `tmul_mem_span`, `span_powVec` — it spans, by two nested
+  `Submodule.span_induction`s (head factor inside `b`'s span, tail factor by the induction
+  hypothesis on the particle number) and `TensorProduct.span_tmul_eq_top`;
+* **`powOnb E b n : OrthonormalBasis (Fin n → ι) ℂ (E.pow n).carrier`**, with
+  `powOnb_apply` reading its vectors back as pure tensors, `inner_powOnb_self` /
+  `inner_powOnb_ne` as the orthogonality form, and `repr_powOnb` / `sum_repr_powOnb` as the
+  coordinate and expansion formulas.
+
+The construction is deliberately *not* by transport: the natural recursion would be
+`b.tensorProduct (powOnb b n)` reindexed along `Fin.consEquiv`, and both `OrthonormalBasis.reindex`
+and `OrthonormalBasis.tensorProduct_apply'` fail to match there, because the instances carried by
+`(E.pow (n+1)).carrier` (synthesized inside the `IPSpace` structure literals at definition time)
+are not syntactically the ones the tensor product of the displayed spaces carries.  Building the
+family first and calling `OrthonormalBasis.mk` avoids that entirely; `IPSpace.pow 0` being `ℂ`
+only definitionally is handled by a `change` in the base case.
+
+### `BookProof/Qym/ChapterYangMillsOccupationToy.lean` — the toy occupation/Fock isometry
+
+Fix a two-dimensional one-particle space `Hs` with an explicit orthonormal basis `b : Fin 2 → _`;
+occupation states of the `n`-particle sector are then indexed by the number `k` of particles in
+`b 0`, and there are `n + 1` of them.  The module proves the identification end to end:
+
+* counting: `occ`, `zeroSet`, `oneSet`, `ofFinset`, the bijection `fiberEquiv` between binary
+  strings with `k` zeroes and `k`-element subsets, and **`card_fiber : #(fiber n k) = n.choose k`**;
+* orbits: `occ_comp` / `mem_fiber_comp` (permutations preserve the occupation) and
+  **`exists_perm_comp`** — two strings with the same occupation differ by a permutation, built by
+  matching zero sets and one sets separately (`Equiv.ofBijective` on the resulting map, with the
+  cardinalities from `card_oneSet_add_occ`);
+* the orbit sums `orbitSum n k` (`∑ f ∈ fiber n k, powVec f`): orthogonal with squared norms
+  `n.choose k` (`inner_orbitSum`, from the orthonormality of the tensor-power basis and the
+  cardinality of the fibre intersection) and each a symmetric tensor (`mem_sector_orbitSum`,
+  reindexing the fibre by `f ↦ f ∘ σ`);
+* spanning: the coefficients `coeff` of a symmetric vector are constant along orbits
+  (`coeff_comp`, using `permOp_inner` and the fact that a vector fixed by the representation has
+  the same pairing against a permuted basis vector), so regrouping the expansion by `occ`
+  (`Finset.sum_fiberwise_of_maps_to`) writes it as a combination of orbit sums
+  (`mem_span_orbitSum`), with the representative of each nonempty fibre supplied by choice and the
+  empty fibres contributing zero;
+* the normalised states `occVec n k = (1/√(n.choose k)) • orbitSum n k` are **orthonormal**
+  (`inner_occVec`, `orthonormal_occVec`) and **span the sector** (`span_occVec`, in the subtype
+  through `Submodule.map` of the subtype), giving
+  **`sectorOnb : OrthonormalBasis (Fin (n+1)) ℂ (sector (bosonicProj Hs n))`** and
+  **`sectorIsometry : EuclideanSpace ℂ (Fin (n+1)) ≃ₗᵢ sector (bosonicProj Hs n)`** — the
+  occupation/Fock identification in the toy case.
+
+### Honest boundary
+
+This is the toy model.  It is *not* the isometry the QYM chain needs: that one is between
+`ℓ²(Conf)` (occupations of the 99 modes) and `bosonicFock (L2dSpace 99)`, whose one-particle
+space has no orthonormal basis, so the route above does not instantiate.  What the toy case pins
+down is the exact shape of the remaining statement — the occupation basis is the normalised orbit
+sum of a tensor-power basis, weighted by `√(multinomial)`, and the only global input is that
+permutations act transitively on strings of fixed occupation — which is what a general proof
+would have to produce for a symmetric Fock space built abstractly rather than from a basis.
+Operator-level transport (that the isometry intertwines the second quantization with the
+occupation-number operator) is not proved here either.
+
+### Checks and the ledger
+
+`lake build BookProof` succeeds (9167 jobs); the two new modules build with no warnings;
+`#print axioms` on `powOnb`, `mem_span_orbitSum`, `inner_occVec` and `sectorIsometry` reports
+only `propext, Classical.choice, Quot.sound`.  Both modules are imported by `BookProof.lean` but
+**not** by `axiom_ledger.lean` or `scripts/axiom-audit`'s `CONE`: the cone fingerprint in
+`evidence/axiom-ledger.cone` would otherwise stop matching without a fresh 35k-declaration run,
+so the coning and the regeneration are deferred to one step.  Until then the gate reports the two
+modules as tracked-but-unreached (a warning, not a failure).
