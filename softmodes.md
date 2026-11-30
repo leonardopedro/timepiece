@@ -38,7 +38,9 @@ when the projection defect vanishes: exactly when the refinement retains both ta
    $J=\|d\|^2$, $a=\int w|d|^2/J$ and $b=\int w^2|d|^2/J$. Both transverse
    pairings of $\nabla(w^2)$ vanish pointwise. Its orthogonal projection onto
    $\operatorname{span}(u,v,d)$ is $2a d$, with $2a=(8/9)\sqrt{2/3}$. The squared error
-   per unit $J$ at a candidate $c d$ is $4(b-a^2)+(c-2a)^2$. The earlier $5/64$ is the
+   per unit $J$ at a candidate $c d$ is $4(b-a^2)+(c-2a)^2$;
+   `longitudinal_bracketGradient_error_min` and `longitudinal_bracketGradient_error_at_min`
+   identify $c=2a$ as the minimizer with residual $4(b-a^2)$. The earlier $5/64$ is the
    curvature-energy integral $\int|u\times d|^2$. Use the signed projection for the
    charge calculation. [Three-packet projection](BookProof/Qym/ChapterYangMillsPacketBracket.lean) ·
    [Curvature integral](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)

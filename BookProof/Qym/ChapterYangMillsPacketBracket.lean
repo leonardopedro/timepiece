@@ -342,6 +342,20 @@ theorem longitudinal_bracketGradient_error (c : ℝ) :
   field_simp
   ring
 
+/-- The squared projection error is minimized at `c = 2·longitudinalA`. -/
+theorem longitudinal_bracketGradient_error_min (c : ℝ) :
+    4 * (longitudinalB - longitudinalA ^ 2) ≤
+      (∫ x, ∑ i, (bracketGradient x i - c * gradW x i) ^ 2) / gradProfileMass 0 := by
+  rw [longitudinal_bracketGradient_error]
+  nlinarith [sq_nonneg (c - 2 * longitudinalA)]
+
+/-- At the minimizer the residual is exactly `4·(longitudinalB − longitudinalA²)`. -/
+theorem longitudinal_bracketGradient_error_at_min :
+    (∫ x, ∑ i, (bracketGradient x i - 2 * longitudinalA * gradW x i) ^ 2) /
+        gradProfileMass 0 = 4 * (longitudinalB - longitudinalA ^ 2) := by
+  rw [longitudinal_bracketGradient_error]
+  ring
+
 /-- The longitudinal translation belongs to the spatial field Hilbert space. -/
 theorem gradW_memLp : MemLp (fun x => WithLp.toLp 2 (gradW x)) 2 volume := by
   have hm : AEStronglyMeasurable (fun x => WithLp.toLp 2 (gradW x)) volume := by
