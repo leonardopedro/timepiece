@@ -3401,9 +3401,22 @@ import BookProof.Qym.ChapterYangMillsOccupationToy
 -- permutation action on families of equal occupation (`exists_perm_comp`, built from
 -- `Equiv.ofFiberEquiv` label by label), the orthogonality of the orbit sums with the fibre
 -- cardinality as the squared norm (`inner_orbitSum`), and the spanning of the symmetric
--- sector by the orbit sums (`mem_span_orbitSum`).  The normalisation is *not* repeated: it
--- needs the multinomial count `#fibre = Nat.multinomial univ k`, which is recorded as open.
+-- sector by the orbit sums (`mem_span_orbitSum`).  The normalisation is *not* repeated there:
+-- it needs the multinomial count `#fibre = Nat.multinomial univ k`, proved in the next module.
 import BookProof.Qym.ChapterYangMillsOccupationGeneral
+
+-- **The multinomial count of an occupation fibre, and the normalised occupation basis.**
+-- `ChapterYangMillsOccupationBasis` closes the count the previous module left open, by
+-- counting the orbit `{f₀ ∘ τ}` of a representative as the coset space `Perm (Fin n) / Stab f₀`:
+-- the stabiliser is the product of the permutation groups of the label classes
+-- (`card_stabilizer`), so `#fibre * ∏ i, (k i)! = n!` (`card_fib_mul_prod_factorial`) and
+-- `#fibre = Nat.multinomial univ k` (`card_fib`).  Dividing the orbit sums by `√(multinomial)`
+-- then gives an orthonormal family (`orthonormal_occVecGen`) spanning the `n`-particle sector
+-- (`span_occVecGen`), hence an occupation basis `occOnbGen` and an isometry
+-- `sectorIsometryGen : ℓ²(occIndex n) ≃ₗᵢ sector (bosonicProj Hs n)` for an *arbitrary* finite
+-- one-particle Hilbert basis `b : OrthonormalBasis ι ℂ Hs.carrier` — this is the Hilbert-space
+-- identification `bosonicFock` leaves open, obtained without any basis of the 99-mode space.
+import BookProof.Qym.ChapterYangMillsOccupationBasis
 
 -- **Second quantization and the occupation-number operator in the toy.**
 -- `ChapterYangMillsSecondQuantizationToy` shows that `sectorIsometry` is not merely an
