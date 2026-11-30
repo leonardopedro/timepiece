@@ -159,6 +159,34 @@ theorem indStep_minorant {μ0 : Measure Ω} {L : Ω → ℝ} {M : ℝ} (hM : 0 <
   unfold indStep
   exact Measure.le_add_right le_rfl
 
+/-- **The target charges only `{L > 0}`.**  `π = Z⁻¹ L μ0` puts no mass where the likelihood
+vanishes, so every a.e. statement about the step may assume `L x > 0`. -/
+theorem priorTarget_ae_pos {μ0 : Measure Ω} [IsProbabilityMeasure μ0] {L : Ω → ℝ}
+    (hLmeas : Measurable L) (hLnn : ∀ y, 0 ≤ L y) :
+    ∀ᵐ x ∂(priorTarget μ0 L), 0 < L x := by
+  rw [ae_iff]
+  have hsmeas : MeasurableSet {x : Ω | ¬ 0 < L x} := (hLmeas measurableSet_Ioi).compl
+  have hzero : ∫⁻ y in {x : Ω | ¬ 0 < L x}, ENNReal.ofReal (L y) ∂μ0 = 0 := by
+    calc ∫⁻ y in {x : Ω | ¬ 0 < L x}, ENNReal.ofReal (L y) ∂μ0
+        = ∫⁻ y in {x : Ω | ¬ 0 < L x}, (0 : ENNReal) ∂μ0 :=
+          setLIntegral_congr_fun hsmeas fun y hy => by
+            have h0 : L y = 0 := le_antisymm (le_of_not_gt hy) (hLnn y)
+            simp [h0]
+      _ = 0 := by simp
+  rw [priorTarget, Measure.smul_apply, smul_eq_mul, withDensity_apply _ hsmeas, hzero, mul_zero]
+
+/-- **The minorisation holds a.e.**  `indStep` dominates `(Z/M) π` at every start with
+`0 < L x`, and the target only sees such starts (`priorTarget_ae_pos`), so the Doeblin
+hypothesis is available in the a.e. form an independence sampler can actually supply. -/
+theorem indStep_minorant_ae {μ0 : Measure Ω} [IsProbabilityMeasure μ0]
+    [MeasurableSingletonClass Ω] {L : Ω → ℝ} {M : ℝ} (hM : 0 < M) (hLmeas : Measurable L)
+    (hLnn : ∀ y, 0 ≤ L y) (hLbdd : ∀ y, L y ≤ M) (hZ0 : priorZ μ0 L ≠ 0)
+    (hZtop : priorZ μ0 L ≠ ⊤) :
+    ∀ᵐ x ∂(priorTarget μ0 L),
+      (priorZ μ0 L * ENNReal.ofReal M⁻¹) • priorTarget μ0 L ≤ indStep μ0 L x := by
+  filter_upwards [priorTarget_ae_pos hLmeas hLnn] with x hx
+  exact indStep_minorant hM hLmeas hLnn hLbdd hZ0 hZtop hx (hLbdd x)
+
 /-! ### The mixture with a local kernel -/
 
 /-- `K_ω = (1−ω) K_local + ω K_ind`, the proposed mixture of Q1. -/

@@ -32354,3 +32354,19 @@ The tree itself was clean: `[pass] 35,632 declarations ... cone covers 1154/1154
 gated-namespace modules (100.0%), 17 parked route proofs excluded`.  Refreshed at `51906fe` in a
 detached worktree; re-running against the canary commit that ships the files reports zero new and
 zero dropped declarations.  This is also the first live failure the fingerprint check has caught.
+
+## 2026-11-30g — S1: the independence minorisation holds a.e., and that is the whole gap
+
+`doeblin_l2_contraction` asks for `c • π ≤ κ x` at *every* start, and no independence sampler can
+supply that: `indAccept L x y = min 1 (L y / L x)` degenerates to `0` when `L x = 0`, so
+`indStep x = δ_x` there, while `π = Z⁻¹ L μ0` puts no mass on `{L = 0}` at all.  Two lemmas in
+`PriorRefreshDoeblin` record the exact form the sampler does supply:
+
+* `priorTarget_ae_pos` — `∀ᵐ x ∂π, 0 < L x`, from `π({L = 0}) = Z⁻¹ ∫⁻_{L=0} L = 0`
+  (`L` nonnegative), with no normalisation hypothesis needed: the inverse is multiplied onto zero;
+* `indStep_minorant_ae` — `∀ᵐ x ∂π, (Z/M) • π ≤ indStep μ0 L x`, by `filter_upwards` from the
+  a.e. positivity and `indStep_minorant`.
+
+So the instance step is now exactly two things: the `Kernel` packaging of `indStep` and its
+stationarity (detailed balance through `L x · min (1) (L y / L x) = min (L x) (L y)`), followed by
+an a.e.-minorisation version of the contraction.  The minorisation itself is no longer a gap.
