@@ -984,6 +984,20 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsQuarticGateRefutation
       BookProof.Qym.ChapterYangMillsResolventBudget
       BookProof.Qym.ChapterYangMillsSecondQuantizationToy
+      # The QYM second-quantization chain: the sum form `dΓ(A)`, its symmetry and
+      # bounds, the 99-mode instantiation, the sum/product bridge (bounded and
+      # Stone), the bundled continuous tensor map and the sharpness of `n ‖A‖`.
+      # Gated as a unit so the sector's operator chapter is measured rather than
+      # reported outside the cone; every module here was already built.
+      BookProof.Qym.ChapterYangMillsOccupationBasis
+      BookProof.Qym.ChapterYangMillsOccupationBasisFree
+      BookProof.Qym.ChapterYangMillsSecondQuantizationSum
+      BookProof.Qym.ChapterYangMillsSecondQuantizationBounded
+      BookProof.Qym.ChapterYangMillsSecondQuantizationBridge
+      BookProof.Qym.ChapterYangMillsSecondQuantization99
+      BookProof.Qym.ChapterYangMillsSecondQuantizationTensorCLM
+      BookProof.Qym.ChapterYangMillsSecondQuantizationStone
+      BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
       BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
