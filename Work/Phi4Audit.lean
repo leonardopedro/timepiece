@@ -31,6 +31,7 @@ import BookProof.Phi4.ChapterScalarZeroVacuum
 import BookProof.Phi4.ChapterScalarSpectral
 import BookProof.Phi4.ChapterScalarInnerSpectral
 import BookProof.Phi4.ChapterScalarSpectralMeasure
+import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Toolbox.ChapterTensorLowerBound
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -563,3 +564,13 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.outerSpectralMeasure_integral
 #audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_cfc
 #audit_axioms BookProof.Phi4.outerSpectralMeasure_resolvent_symbol
+#audit_axioms BookProof.Phi4.spectrumBump_apply
+#audit_axioms BookProof.Phi4.norm_spectrumBump
+#audit_axioms BookProof.Phi4.spectrumBumpR_le_one
+#audit_axioms BookProof.Phi4.spectrumBump_antitone
+#audit_axioms BookProof.Phi4.spectrumBump_support
+#audit_axioms BookProof.Phi4.spectralMeasure_singleton_eq_zero_of_injective
+#audit_axioms BookProof.Phi4.outerCayley_sub_one_injective
+#audit_axioms BookProof.Phi4.outerCayley_spectralMeasure_singleton_one_eq_zero
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_resolvent
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_resolvent_res

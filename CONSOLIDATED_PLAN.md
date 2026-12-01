@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **λφ⁴ entry (2026-12-01h-λφ4):** "2026-12-01h-λφ4 — λφ⁴: no spectral mass at the point at
+> infinity, so the resolvent integral is unconditional" (end of file).  `ChapterScalarResolventIntegral`
+> proves that a normal operator's spectral measure has no atom at a non-eigenvalue
+> (`spectralMeasure_singleton_eq_zero_of_injective`, by bump vectors), applies it to the Cayley
+> transform (`1 − V = −2i(A + i)⁻¹` is injective), and concludes the resolvent identity
+> `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫` without splitting off the point at infinity.  Boundary: the
+> projection-valued measure / Borel functional calculus is *not* built — Mathlib has only the
+> continuous calculus — and the missing steps (polarization, Riesz for the bounded form,
+> multiplicativity of the Borel pairing) are named.
+>
 > **λφ⁴ entry (2026-12-01e-λφ4):** "2026-12-01e-λφ4 — λφ⁴: the Borel spectral measure of the outer
 > Hamiltonian from the Stone flow, and the inner vacuum picture degenerate" (end of file).
 > `BookProof/Phi4/ChapterScalarSpectralMeasure.lean` names the flow and its generator
@@ -34531,6 +34541,58 @@ Classical.choice, Quot.sound` (`#print axioms`, exit 0).  The three modules were
 `BookProof.lean` and in the audit cone (`scripts/axiom-audit`'s `CONE` array and
 `axiom_ledger.lean`'s imports), so no cone or ledger change is due and
 `evidence/axiom-ledger.tsv` is untouched.  No `sorry` was introduced.
+
+## 2026-12-01h-λφ4 — λφ⁴: no spectral mass at the point at infinity, so the resolvent integral is unconditional
+
+**The item §2026-12-01e-λφ4 named as its boundary.**  That entry proved the spectral integral
+`∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫` for continuous symbols `g = f ∘ energy` and matched the resolvent symbol
+`resSymbol z = (1 − z)/(2i)` to `(λ + i)⁻¹` only **off** the point `z = 1` of the Cayley circle.  The
+two integrands also disagree *at* `z = 1` (`resSymbol 1 = 0` but the pushed-forward coordinate sends
+`z = 1` to energy `0`, where `(0 + i)⁻¹ = −i`), so the resolvent identity held only after removing
+the point at infinity.  This entry removes it for real: the Cayley spectral measure charges no mass
+at `1`, so the identity is unconditional.
+
+**The general lemma.**  `BookProof/Phi4/ChapterScalarResolventIntegral.lean` proves
+**`spectralMeasure_singleton_eq_zero_of_injective`**: for a bounded normal `T` on a complex Hilbert
+space, `λ ∈ spectrum ℂ T`, and `ξ`, if `x ↦ T x − λ • x` is injective then
+`(spectralMeasure T hT ξ) {z | (z : ℂ) = λ} = 0`.  Proof, with the bumps
+`bump n w = max 0 (1 − n‖w − λ‖)` (`spectrumBump`, `spectrumBumpR`):
+
+* `‖bump n (T) ξ‖²` is antitone (`spectrumBump_antitone`) and bounded below by the mass at `λ`,
+  because each bump equals `1` at `λ` (`spectrumBump_at`; integrability from `hsq`/`hint`, the
+  `L²`-form of `vectorState_star_mul_self` with `integral_spectralMeasure`);
+* for `n ≤ m` the nested difference bound `‖u n − u m‖² ≤ ‖u n‖² − ‖u m‖²` holds
+  (pointwise `(fₙ − fₘ)² ≤ fₙ² − fₘ²`, then `integral_mono` and `integral_sub`);
+* the symbol `w − λ` is bounded by `1/n` on the support of the bump (`spectrumBump_support`), so
+  `‖(T − λ) u n‖ ≤ C/n` (`hkill`, `norm_cfcHom_apply`, `ContinuousMap.norm_le`);
+* hence `u n` is Cauchy, its limit `u` is nonzero (the squared norms stay above the mass), and
+  `(T − λ)u = 0`; injectivity forces `u = 0`, a contradiction.
+
+**Application to the outer Hamiltonian.**  `1 − V = −2i(A + i)⁻¹` is injective
+(`outerCayley_sub_one_injective`, from `res_neg_one_eq_cayley` and `shift_res`), so
+**`outerCayley_spectralMeasure_singleton_one_eq_zero`** is the point-at-infinity statement, and the
+two symbols agree almost everywhere.  **`outerSpectralMeasure_integral_resolvent`** is
+`∫ t, (t + i)⁻¹ dμ_ξ = ⟪ξ, cfcHom (resSymbol) ξ⟫`, and **`outerSpectralMeasure_integral_resolvent_res`**
+reads it as the requested form `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫` (`cfcHom_resSymbol`).
+
+**Boundary, recorded rather than claimed.**  The request to *extend the scalar measure to a
+projection-valued one* is **not** delivered.  A PVM needs a Borel functional calculus for bounded
+normal operators; Mathlib has only the continuous one (`ContinuousFunctionalCalculus`, and no
+`ProjectionValuedMeasure`), and this corpus's scalar measures are Riesz measures of vector states.
+The missing formal steps are named so the next entry starts from them: polarize
+`(ξ, η) ↦ ¼ Σ iᵏ μ_{ξ + iᵏη}(s)` into a bounded sesquilinear form, obtain `E(s)` by Fréchet–Riesz,
+then prove `E(s)` idempotent and strongly σ-additive — the last two need the multiplicativity of a
+Borel pairing, which is exactly the absent functional calculus.  No half-built calculus is staged.
+
+**State.**  Axioms are the allowed three: `Work/Phi4Audit.lean` gained 10 lines (478 total) and every
+new declaration prints `[propext, Classical.choice, Quot.sound]` (`lake build Work.Phi4Audit`
+succeeds).  `BookProof/Phi4/ChapterScalarResolventIntegral.lean` builds with no warning.  **The full
+gates could not be run**: the working tree carries another writer's uncommitted edits in
+`BookProof/MCMC/PosteriorDistillation.lean` and `BookProof/Qym/ChapterYangMillsSecondQuantizationFock.lean`
+that do not compile, so `lake build BookProof` and `scripts/axiom-audit --write` fail inside those
+modules, and `evidence/axiom-ledger.{tsv,cone}` are therefore **not** regenerated.  The new chapter
+is in the `CONE` list and in `BookProof.lean` / `axiom_ledger.lean`, so the ledger will pick it up on
+the first clean run.
 
 ## 2026-12-01i — pCNL S4: the sharp one-sided Pinsker inequality, and S5's one-sided return bound
 

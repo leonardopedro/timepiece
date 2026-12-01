@@ -113,6 +113,11 @@ Execute in strict numerical order `Q1 → Q8`. Every task keeps momentum space *
   the vacuum-orthogonal part (`momCont_orthogonal_spectral_decomposition`).  No Borel spectral
   measure is claimed; that would need the Stone flow of `Model.outer_flow` and the spectral
   theorem for unbounded self-adjoint operators.
+- **Resolvent integral (closed 2026-12-01h-λφ4):** `BookProof/Phi4/ChapterScalarResolventIntegral.lean`
+  proves a normal operator's spectral measure has no atom at a non-eigenvalue
+  (`spectralMeasure_singleton_eq_zero_of_injective`), applies it to `1 − V = −2i(A + i)⁻¹`, and closes
+  `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫` unconditionally.  Still open: the projection-valued measure —
+  it needs a Borel functional calculus for bounded normal operators, absent from Mathlib.
 - **Borel spectral measure (closed 2026-12-01e-λφ4):** `BookProof/Phi4/ChapterScalarSpectralMeasure.lean`
   names the flow and its generator (`outerSelfAdjoint`, `outerStoneFlow`,
   `outerStoneFlow_eq_stoneU`), proves the Cayley transform unitary

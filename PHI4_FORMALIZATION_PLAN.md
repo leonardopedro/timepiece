@@ -189,6 +189,9 @@ the Mehler / nested-Fock formalism of [`book.tex`](book.tex) in this exact order
    orthogonal eigenprojection at energy zero with `P + (1 − P) = 1` and `A P = 0 = P A` on the
    closed domain, and carries the gap `contGap p * ‖z‖ ≤ ‖A x‖` to the vacuum-orthogonal part.
    No Borel spectral measure is constructed.)*
+   *(Resolvent integral, closed 2026-12-01h-λφ4: [`ChapterScalarResolventIntegral.lean`](BookProof/Phi4/ChapterScalarResolventIntegral.lean)
+   proves the Cayley spectral measure has no atom at the point at infinity and hence
+   `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫`; the PVM remains open.)*
    *(Borel spectral measure, closed 2026-12-01e-λφ4: [`ChapterScalarSpectralMeasure.lean`](BookProof/Phi4/ChapterScalarSpectralMeasure.lean)
    names the Stone flow and its generator, proves the Cayley transform unitary, reads the real
    energy coordinate off the unit circle, and builds the finite Borel measure

@@ -509,6 +509,7 @@ import BookProof.Phi4.ChapterScalarZeroVacuum
 import BookProof.Phi4.ChapterScalarSpectral
 import BookProof.Phi4.ChapterScalarInnerSpectral
 import BookProof.Phi4.ChapterScalarSpectralMeasure
+import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarRankTwo
 import BookProof.Phi4.ChapterScalarRankTwoOrbit
 import BookProof.Phi4.ChapterScalarSectorOps

@@ -918,6 +918,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Phi4.ChapterScalarZeroVacuum
       BookProof.Phi4.ChapterScalarSpectral
       BookProof.Phi4.ChapterScalarSpectralMeasure
+      BookProof.Phi4.ChapterScalarResolventIntegral
       BookProof.Phi4.ChapterScalarInnerSpectral
       BookProof.Phi4.ChapterScalarRankTwo
       BookProof.Phi4.ChapterScalarRankTwoOrbit
