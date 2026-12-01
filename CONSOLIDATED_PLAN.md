@@ -7,6 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **λφ⁴ entry (2026-12-01d-λφ4):** "2026-12-01d-λφ4 — λφ⁴: the spectral side of `clExt outerHam` — the
+> vacuum split is orthogonal, its eigenprojection is explicit, and the gap holds on the
+> orthogonal complement" (end of file).  `BookProof/Phi4/ChapterScalarSpectral.lean` proves
+> `(vacuumLine)ᗮ = zeroVacuumSubspace 4` — the §2026-11-30t direct sum is a Hilbert direct sum —
+> constructs the orthogonal eigenprojection at energy zero (`vacuumProj`, idempotent, symmetric,
+> contractive, with `P + (1 − P) = 1`), and shows `A P = 0 = P A` with `contGap p * ‖z‖ ≤ ‖A x‖`
+> on the vacuum-orthogonal part.  Boundary: this is the `{0} ∪ (0, ∞)` partition only; no Borel
+> spectral measure.  The `../unfer` `Q4`/`Q6`–`Q8` gates were re-run here (cadabra2 from
+> nixpkgs): `PASS 27 FAIL 0 UNAVAILABLE 0 NOTE 4`, cargo 11/11, 11/11, 3/3.
+>
 > **λφ⁴ entry (2026-12-01a):** "2026-12-01a — λφ⁴: `Q3` item 1 is withdrawn, and the track's
 > Lean side is closed" (end of file).  `Q3` item 1 / flag `A2` asked for the deletion of an
 > *untracked* two-mode draft; the chapter is tracked, continuous-`V` (`χ₀ χ₁ : 𝓢(V, ℂ)`), and its
@@ -34051,35 +34061,83 @@ changed here, so the transitive closure is fixed by the eight
 Regenerating `evidence/axiom-ledger.{tsv,cone}` would overwrite that writer's live ledger, so the
 reconciliation waits for their landing, as recorded for Phi4 in §2026-11-30t.
 
-## §2026-12-01c — QYM: the product flow assembled on the tensor Fock space
+## 2026-12-01d-λφ4 — λφ⁴: the spectral side of `clExt outerHam` — the vacuum split is orthogonal, its eigenprojection is explicit, and the gap holds on the orthogonal complement
 
-`ChapterYangMillsSecondQuantizationFock` (new, in the gate) takes the level-`n` bridge of
-§2026-12-01b and puts the levels in one object.  On the tensor Fock space
-`tensorFock H = lp (fun n => H^{⊗n}) 2`:
+**The object §2026-11-30t left as the next item.**  That entry decomposed the symmetric outer Fock
+space into `vacuumLine ⊔ zeroVacuumSubspace = ⊤` with trivial intersection and identified the
+kernel of `clExt (momContModel p).outerHam` with the vacuum line, but closed by naming two
+absences: the split is **internal rather than orthogonal**, and **no spectral object** — no
+projection, distance formula, spectral measure or eigenvalue statement — exists for the closed
+outer Hamiltonian.  `BookProof/Phi4/ChapterScalarSpectral.lean` supplies both.
 
-* `tensorFockFin` is the finite-particle subspace (the algebraic direct sum of the levels) and
-  `gammaFockOp B` is the product form assembled there, with the coordinate formula
-  `gammaFockOp_coe : coords (gammaFockOp B x) n = Γ(B)⁽ⁿ⁾ (coords x n)`;
-* `gammaProdIsometry` / `GammaProd_norm_eq` — **every level of the product form of an isometric
-  one-particle map is an isometry**, `‖Γ(U)⁽ⁿ⁾ x‖ = ‖x‖`, by the recursion `Γ⁽ⁿ⁺¹⁾ = U ⊗ Γ⁽ⁿ⁾` with
-  `TensorProduct.mapIsometry` in place of `TensorProduct.map`;
-* `gammaFockOp_stoneFlow_hasDerivAt` — the bridge on the Fock space: for a Stone flow `U` of `T`
-  extending the core operator `Hc` on `D`, every coordinate of `t ↦ Γ(U t) x` differentiates at
-  `t = 0` to the corresponding coordinate of `dΓ(-iA') x`;
-* `yangMills_fock_gammaBridge` — the same at the `99`-mode Yang–Mills space, from `ym_h_esa`.
+**The split is orthogonal, and the complement is exactly the zero-vacuum subspace.**  The vacuum
+is a pure tensor-degree-zero vector (`vacuum_single`, `inner_vacuum_eq`), so pairing with it reads
+off the degree-zero component; the degree-zero component of the vacuum is a unit vector
+(`norm_vacuum_component`, `inner_vacuum_vacuum`).  Then
 
-Boundaries, recorded in the module header: the assembly is **not** a continuous linear map on all of
-`tensorFock H` — the `ℓ²` bound needs `GammaProd_norm_eq` plus summability, and a *flow* needs
-strong continuity in `ℓ²` (the levelwise convergence must be made uniform by discarding finitely
-many particle numbers, a tail estimate); and the statement is on the **tensor** Fock space, because
-passing to the symmetric one needs `permOp σ ∘ Γ(U)⁽ⁿ⁾ = Γ(U)⁽ⁿ⁾ ∘ permOp σ`, the product-form
-analogue of `dGammaSum_permOp`, which the corpus has only for the sum form.
+* `vacuumLine_orthogonal_zeroVacuum` — a vanishing degree-zero component pairs to zero with the
+  vacuum;
+* `orthogonal_le_zeroVacuumSubspace` — a vector orthogonal to the vacuum line has vanishing
+  degree-zero component: that component is a multiple of the vacuum's (`sectorZero_smul_vacuum`)
+  and orthogonal to it, so the multiple is zero;
+* **`orthogonal_vacuumLine_eq_zeroVacuumSubspace`** — `(vacuumLine)ᗮ = zeroVacuumSubspace 4`
+  exactly, and `orthogonal_isCompl_vacuumLine` — the direct sum is a Hilbert direct sum.  The
+  §2026-11-30t decomposition is therefore orthogonal, not merely internal.
 
-Gate: `BOOKProof` builds 9184 jobs with no new warnings; `#print axioms` on the four new
-declarations gives exactly `[propext, Classical.choice, Quot.sound]`.  `CONE` and
-`axiom_ledger.lean` gained the module, the ledger takes its 64 rows (`[pass] 36,290 declarations`,
-100.0% of the gated namespaces), and the cone record moves to
-`8c8c5d2431828986a3f78259d070306fab5999495b1dade3c58d5a35d7fefac3`.
+**The eigenprojection at zero.**  `vacuumProj` is the rank-one operator `x ↦ ⟪vac, x⟫ • vac`
+(`InnerProductSpace.rankOne`), and it is proved to be the orthogonal projection onto the vacuum
+line: idempotent (`vacuumProj_idem`, `vacuumProj_comp_self`), contractive (`norm_vacuumProj`),
+symmetric (`inner_vacuumProj_left`), with range the vacuum line (`range_vacuumProj`) and kernel
+the zero-vacuum subspace (`mem_ker_vacuumProj`).  `vacuumProj_add_compl` is the resulting
+**two-term resolution of the identity** `P + (1 − P) = 1` for the spectral partition
+`{0} ∪ (0, ∞)`.
+
+**The operator on the two pieces.**  `vacuumProjClm` puts the vacuum component back in the closed
+domain, and the operator annihilates it (`clExt_vacuumProjClm`), while its image lies in the
+complement (`vacuumProj_clExt_eq_zero`, via symmetry and `A vac = 0`): `A P = 0 = P A` on
+`clDom`.  The complement is invariant for **every** vector of the closed domain
+(`orthogonal_clExt_mem`, no orthogonality hypothesis needed), and on it the §2026-11-30s gap
+applies (`momCont_orthogonal_norm_gap`: `contGap p * ‖x‖ ≤ ‖A x‖`).  The projection is the
+projection onto the kernel (`vacuumProj_eq_self_of_clExt_eq_zero`), and the two headline
+statements are **`momCont_orthogonal_spectral_split`** and
+**`momCont_orthogonal_spectral_decomposition`**: every `x` of the closed domain is `w + z` with
+`w` in the vacuum line, `z` in the orthogonal complement, `⟪w, z⟫ = 0`, `A w = 0`, and
+`contGap p * ‖z‖ ≤ ‖A x‖`.
+
+**Boundary, stated plainly.**  This is the spectral content of the two-region partition
+`{0} ∪ (0, ∞)` only.  No Borel spectral measure and no resolution of the identity beyond the two
+projections `P`, `1 − P` is constructed; doing that would need the Stone flow of
+`Model.outer_flow` together with the spectral theorem for unbounded self-adjoint operators, and
+neither is used here.  The eigenvalue statement is the one already proved: the kernel of
+`clExt outerHam` is exactly `vacuumLine` (`momCont_clExt_eq_zero_iff`), i.e. eigenvalue `0` with
+multiplicity one.
+
+**Audit and gates.**  The chapter is wired into `BookProof.lean` and `axiom_ledger.lean`; 27 new
+`#audit_axioms` lines cover it in `Work/Phi4Audit.lean`, which also now audits the
+`ChapterScalarPacketFamily` endpoints (33 lines) and the `ChapterScalarExchangeNegativity` chain
+(22 lines) directly instead of only through `ChapterScalarPacketForm`.  `lake build
+BookProof.Phi4.ChapterScalarSpectral Work.Phi4Audit` completes (8235 jobs) with no `error:` line
+and no `warning:` from any of the three files touched, and every printed closure is exactly
+`[propext, Classical.choice, Quot.sound]` (447 `#audit_axioms` lines, 452 printed closures,
+every one of them the allowed three).  The `../unfer` `Q4`/`Q6`–`Q8`
+gates that §2026-12-01a recorded as not re-runnable here **were** re-run on this host this time,
+with `cadabra2` taken from `nixpkgs` (`cadabra2-2.5.14-p1`, CLI `2.5.15 private`):
+`CADABRA_CLI=cadabra2-cli bash scripts/verify_cdb_modules.sh --strict` reports
+`PASS 27  FAIL 0  UNAVAILABLE 0  NOTE 4` with `phi4_momentum_nested` at its 41 zero-intent
+checks, `cargo test -p nested_fock_algebra --lib phi4_momentum` passes 11/11,
+`cargo test -p fock_sirk --release --test phi4_momentum_sirk` passes 11/11, and
+`cargo test -p fock_sirk --release --test sm_defect` passes 3/3 (the earlier link failures were a
+missing `cc`, supplied by `nix-shell -p gcc cargo rustc`).  The axiom ledger was regenerated for
+the widened cone, and the gate passes: `scripts/axiom-audit` reports
+`[pass] 36316 declarations, all closures inside the allowed three axioms; cone covers 1173/1173
+expected gated-namespace modules (100.0%)`, and `[pass] no declaration gained an axiom outside
+the allowed three`, with the new `BookProof.Phi4.*` rows present and no declaration dropped; the
+cone fingerprint is `8c8c5d2…`.  (A first audit run failed before measuring anything, because the
+parallel writer's in-flight `BookProof.MCMC.ProductPCNKernel` did not build at that moment; it
+builds again, and the rerun above is the measurement.)  Nothing was committed by this work; the
+parallel writer's commits `c56941c0` and `77f75697` swept up the `BookProof.lean` /
+`axiom_ledger.lean` import lines and `evidence/axiom-ledger.cone`, so `evidence/axiom-ledger.tsv`
+is the only piece of the audit pair still uncommitted.
 
 ## 2026-12-01d — pcnl S1: the `n`-coordinate product pCN kernel, and its `n`-independent gap
 

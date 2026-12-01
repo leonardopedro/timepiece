@@ -105,6 +105,14 @@ Execute in strict numerical order `Q1 → Q8`. Every task keeps momentum space *
   2. `outer_gap_of_inner_gap`: sum over `n ≥ 1` on `hbosonicFockDom` when `(x : hbosonicFock (L2dSpace d)) 0 = 0` to obtain `m * ‖(x : hbosonicFock _)‖^2 ≤ quadForm M.outerHam x`, and lift to `clDom M.outerHam` via `floor_on_closure`.
   3. Instantiate `momCont_outer_gap (p : Parameters)` and `momCont_outer_closure_gap (p : Parameters)` with floor `contGap p > 0`, and prove `momCont_vacuum_unique_ground`: any `ψ : clDom (momContModel p).outerHam` satisfying `quadForm (clExt ...) ψ = 0` (or `clExt ... ψ = 0`) vanishes in all `n ≥ 1` sectors, hence lies in the span of `Model.vacuum 4`.
   4. Register all new theorems from `Q1` and `Q2` in `Work/Phi4Audit.lean`.
+- **Spectral side (closed 2026-12-01c):** `BookProof/Phi4/ChapterScalarSpectral.lean` — the
+  vacuum split is orthogonal (`orthogonal_vacuumLine_eq_zeroVacuumSubspace`: `(vacuumLine)ᗮ =
+  zeroVacuumSubspace 4`), with the orthogonal eigenprojection `vacuumProj` at energy zero
+  (`vacuumProj_add_compl`: `P + (1 − P) = 1`), `A P = 0 = P A` on the closed domain
+  (`clExt_vacuumProjClm`, `vacuumProj_clExt_eq_zero`), and the gap `contGap p * ‖z‖ ≤ ‖A x‖` on
+  the vacuum-orthogonal part (`momCont_orthogonal_spectral_decomposition`).  No Borel spectral
+  measure is claimed; that would need the Stone flow of `Model.outer_flow` and the spectral
+  theorem for unbounded self-adjoint operators.
 - **Verify:**
   ```bash
   export PATH="/home/leo/.elan/bin:$PATH"

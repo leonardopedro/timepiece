@@ -184,6 +184,11 @@ the Mehler / nested-Fock formalism of [`book.tex`](book.tex) in this exact order
    Using `Model.sector_pair` (`ChapterScalarEnergy`), prove `outer_gap_of_inner_gap` (so sector `n` carries lower bound `n * μ`),
    instantiate `momCont_outer_gap` and `momCont_outer_closure_gap`, and prove `momCont_vacuum_unique_ground`:
    every zero-energy closure state is a scalar multiple of `Model.vacuum 4`. Audit all new theorems in `Work/Phi4Audit.lean`.
+   *(Spectral side, closed 2026-12-01c: [`ChapterScalarSpectral.lean`](BookProof/Phi4/ChapterScalarSpectral.lean)
+   proves the split is orthogonal — `(vacuumLine)ᗮ = zeroVacuumSubspace 4` — constructs the
+   orthogonal eigenprojection at energy zero with `P + (1 − P) = 1` and `A P = 0 = P A` on the
+   closed domain, and carries the gap `contGap p * ‖z‖ ≤ ‖A x‖` to the vacuum-orthogonal part.
+   No Borel spectral measure is constructed.)*
 3. **Extend continuous [`ChapterScalarFourierIntegral.lean`](BookProof/Phi4/ChapterScalarFourierIntegral.lean) (`Q3`):**
    *The retirement half of this item is withdrawn (2026-12-01): `ChapterScalarPacketForm.lean`
    is tracked, is built on continuous Schwartz packets on `V` rather than on two discrete
