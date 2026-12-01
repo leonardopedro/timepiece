@@ -134,6 +134,11 @@ same shape. -/
 noncomputable def twoParamPair (A B : UnboundedSelfAdjoint H) (x y : H) (t s : ℝ) : ℂ :=
   ⟪A.stoneU t x, B.stoneU s y⟫_ℂ
 
+/-- The two-parameter matrix element at zero times is the original inner product. -/
+theorem twoParamPair_zero_zero (A B : UnboundedSelfAdjoint H) (x y : H) :
+    twoParamPair A B x y 0 0 = inner ℂ x y := by
+  simp [twoParamPair]
+
 /-- The `s`-derivative of the two-parameter matrix element, for `y` in the domain of `B`: the
 derivative is `-i[B]` acting on the second slot, pushed through the group by `stoneU_op`. -/
 theorem hasDerivAt_twoParamPair_s (A B : UnboundedSelfAdjoint H) (x y : H)

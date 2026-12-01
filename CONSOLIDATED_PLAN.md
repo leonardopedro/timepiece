@@ -30299,6 +30299,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01y: two-parameter matrix element at zero
+
+`twoParamPair_zero_zero` shows the two-parameter matrix element reduces to the original inner
+product at zero times.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01x: common core closed under iterated groups
 
 `group_left_mem_twice` and `group_both_mem` show the `GeneratorPairCore` is closed under two
