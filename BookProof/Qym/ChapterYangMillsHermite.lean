@@ -387,6 +387,13 @@ theorem idxA_injective : Function.Injective (fun p : Fin 3 × Fin 8 => idxA p.1 
 def levi (i j k : Fin 3) : ℝ :=
   ((((i : ℤ) - (j : ℤ)) * ((j : ℤ) - (k : ℤ)) * ((k : ℤ) - (i : ℤ)) : ℤ) : ℝ) / 2
 
+/-- The Levi-Civita symbol vanishes when any two indices coincide. -/
+theorem levi_eq_zero_of_fst_snd_eq (i k : Fin 3) : levi i i k = 0 := by
+  simp [levi]
+
+theorem levi_eq_zero_of_fst_thd_eq (i j : Fin 3) : levi i j i = 0 := by
+  simp [levi]
+
 theorem levi_values :
     levi 0 1 2 = 1 ∧ levi 1 2 0 = 1 ∧ levi 2 0 1 = 1 ∧
       levi 0 2 1 = -1 ∧ levi 2 1 0 = -1 ∧ levi 1 0 2 = -1 ∧

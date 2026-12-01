@@ -125,6 +125,16 @@ def magComm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
     MvPolynomial (Fin 99) ℂ :=
   ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • magBilin fabc j k a
 
+/-- The quadratic commutator polynomial is additive in the structure constants. -/
+theorem magBilin_add (f g : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) (a : Fin 8) :
+    magBilin (f + g) j k a = magBilin f j k a + magBilin g j k a := by
+  simp [magBilin, Pi.add_apply, add_smul, Finset.sum_add_distrib]
+
+/-- The commutator polynomial is odd in the structure constants. -/
+theorem magComm_neg (f : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
+    magComm (-f) i a = -magComm f i a := by
+  simp [magComm, magBilin, Pi.neg_apply]
+
 /-- **`F = ∂A + g[A,A]`**: the field strength is the derivative part plus the commutator part.
 No hypothesis on the structure constants `fabc` (not even antisymmetry) is used — the split is
 the definition of `magPoly` regrouped. -/

@@ -95,6 +95,18 @@ theorem commute_res_product {A B : UnboundedSelfAdjoint H} (h : ResolventsCommut
     Commute (A.resCLM a * A.resCLM b) (B.resCLM c * B.resCLM d) :=
   ((h a c).mul_right (h a d)).mul_left ((h b c).mul_right (h b d))
 
+/-- A resolvent of `A` commutes with a product of resolvents of `B`. -/
+theorem commute_res_right_product {A B : UnboundedSelfAdjoint H} (h : ResolventsCommute A B)
+    (a c d : ℝ) :
+    Commute (A.resCLM a) (B.resCLM c * B.resCLM d) := by
+  exact (h a c).mul_right (h a d)
+
+/-- A product of resolvents of `A` commutes with a resolvent of `B`. -/
+theorem commute_res_left_product {A B : UnboundedSelfAdjoint H} (h : ResolventsCommute A B)
+    (a b c : ℝ) :
+    Commute (A.resCLM a * A.resCLM b) (B.resCLM c) := by
+  exact (h a c).mul_left (h b c)
+
 /-! ## Along the Yosida chain -/
 
 /-- **The Yosida approximations commute.**  `yosida n` is a sum of the resolvent `(A + in)⁻¹` and

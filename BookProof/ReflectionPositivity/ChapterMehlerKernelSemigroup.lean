@@ -178,6 +178,15 @@ def paramProd : List ℝ → ℝ
   | [] => 1
   | ρ :: ρs => ρ * paramProd ρs
 
+/-- The product parameter is multiplicative under concatenation of schedules. -/
+theorem paramProd_append (ρs σs : List ℝ) :
+    paramProd (ρs ++ σs) = paramProd ρs * paramProd σs := by
+  induction ρs with
+  | nil => simp [paramProd]
+  | cons ρ ρs ih =>
+      simp [paramProd, ih]
+      ring
+
 /-- The nested path integral over `n` intermediate slices, in path order. -/
 def pathIntegral : List ℝ → ℝ → ℝ → ℝ
   | [], _, _ => 1

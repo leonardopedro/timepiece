@@ -317,6 +317,22 @@ theorem massHat_nonneg {s mu0hat mu1hat : ℝ} (hs : 0 ≤ s) (hmu1 : 0 < mu1hat
       simp [massHat]
     · exact (massHat_pos hsp hmu1 h).le
 
+/-- The actual mass is antitone in the excited resolvent value. -/
+theorem mass_antitone_mu1 {s mu0 mu1₁ mu1₂ : ℝ} (hs : 0 ≤ s)
+    (h1 : 0 < mu1₁) (hle : mu1₁ ≤ mu1₂) :
+    mass s mu0 mu1₂ ≤ mass s mu0 mu1₁ := by
+  dsimp [mass]
+  have hinv : 1 / mu1₂ ≤ 1 / mu1₁ := one_div_le_one_div_of_le h1 hle
+  exact mul_le_mul_of_nonneg_left (by linarith) hs
+
+/-- The actual mass is monotone in the ground resolvent value. -/
+theorem mass_mono_mu0 {s mu0₁ mu0₂ mu1 : ℝ} (hs : 0 ≤ s)
+    (h0 : 0 < mu0₁) (hle : mu0₁ ≤ mu0₂) :
+    mass s mu0₁ mu1 ≤ mass s mu0₂ mu1 := by
+  dsimp [mass]
+  have h : 1 / mu0₂ ≤ 1 / mu0₁ := one_div_le_one_div_of_le h0 hle
+  exact mul_le_mul_of_nonneg_left (by linarith) hs
+
 /-- The mass estimate is antitone in the excited resolvent value. -/
 theorem massHat_antitone_mu1 {s mu0 mu1₁ mu1₂ : ℝ} (hs : 0 ≤ s)
     (h1 : 0 < mu1₁) (hle : mu1₁ ≤ mu1₂) :

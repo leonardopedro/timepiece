@@ -30299,6 +30299,67 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01o: product parameter multiplicative on schedules
+
+`paramProd_append` shows the accumulated Mehler parameter is multiplicative under concatenation
+of time schedules.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01n: quartic Hermite entry monotone in degree
+
+`quarticEntryMag_mono` shows the quartic Hermite matrix entry magnitude grows with the degree.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01m: actual mass resolvent monotonicity
+
+`mass_antitone_mu1` and `mass_mono_mu0` give the actual mass the same resolvent monotonicity as
+the estimated mass (§2026-11-30q).  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01l: occupation normalization weight positive
+
+`occWeightGen_pos` shows the orbit-sum normalization weight has positive real part.  Axioms:
+`[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01k: resolvent commutes with resolvent products
+
+`commute_res_right_product` and `commute_res_left_product` show a resolvent commutes with a
+product of resolvents of the other operator under `ResolventsCommute`.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01j: Levi-Civita vanishes on repeated indices
+
+`levi_eq_zero_of_fst_snd_eq` and `levi_eq_zero_of_fst_thd_eq` record that the Levi-Civita symbol
+is zero when the first index equals the second or third.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
+## State of the project — 2026-12-01i: quadratic magnetic polynomial linear in constants
+
+`magQuad_add` and `magQuad_neg` show the quadratic part of the magnetic component is additive and
+odd in the structure constants — the polynomial counterpart of §2026-12-01h.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01h: magnetic commutator linear in structure constants
+
+`magBilin_add` and `magComm_neg` show the quadratic commutator part of the Yang–Mills magnetic
+field is additive and odd in the structure constants.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
+## State of the project — 2026-12-01g: zero-vacuum subspace is proper
+
+`zeroVacuumSubspace_ne_top_of_exists` shows the closed degree-zero-free subspace is proper when
+the degree-zero evaluation is nonzero somewhere.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01f: L² parities are involutions
+
+`fieldParityL2_involutive` and `spatialParityL2_involutive` lift the core involutions to the whole
+`L²` space by `Continuous.ext_on` over the dense polynomial-Gaussian core.  Axioms: `[propext,
+Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01e: accumulated covariance monotone in coupling
+
+`streamCovariance_mono_sq` shows the scale-indexed accumulated covariance is monotone in the
+squared coupling, from its closed geometric-sum form.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-12-01d: Strang weight bounded by one
 
 `strangWeight_le_one` bounds the Strang potential weight by one for nonnegative time and a
