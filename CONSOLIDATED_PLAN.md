@@ -30291,6 +30291,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01j: Levi-Civita vanishes on repeated indices
+
+`levi_eq_zero_of_fst_snd_eq` and `levi_eq_zero_of_fst_thd_eq` record that the Levi-Civita symbol
+is zero when the first index equals the second or third.  Axioms: `[propext, Classical.choice,
+Quot.sound]`.
+
 ## State of the project — 2026-12-01i: quadratic magnetic polynomial linear in constants
 
 `magQuad_add` and `magQuad_neg` show the quadratic part of the magnetic component is additive and
