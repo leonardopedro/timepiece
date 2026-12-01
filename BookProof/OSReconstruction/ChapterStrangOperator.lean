@@ -252,6 +252,15 @@ noncomputable def strangStepCoefficient (a b : F →L[ℂ] F) (T : ℝ) : ℝ :=
   10 * c ^ 2 * (1 + T * c) ^ 2 * Real.exp (2 * (T * c)) * Real.exp (T * c)
     + 40 * c ^ 2 * (1 + 2 * (T * c)) ^ 2 * Real.exp (4 * (T * c))
 
+omit [CompleteSpace F] in
+/-- The explicit Strang step constant is nonnegative for nonnegative total time. -/
+theorem strangStepCoefficient_nonneg (a b : F →L[ℂ] F) {T : ℝ} (hT : 0 ≤ T) :
+    0 ≤ strangStepCoefficient a b T := by
+  unfold strangStepCoefficient
+  have hc : 0 ≤ ‖a‖ + ‖b‖ + 1 := by positivity
+  have hTc : 0 ≤ T * (‖a‖ + ‖b‖ + 1) := mul_nonneg hT hc
+  positivity
+
 /-- **The Strang operator step estimate**: for `0 ≤ ε ≤ T`, the symmetric product differs from
 the exponential of the full generator by at most `strangStepCoefficient a b T · ε²`. -/
 theorem strang_local_le (a b : F →L[ℂ] F) {T ε : ℝ} (hε0 : 0 ≤ ε) (hεT : ε ≤ T) :

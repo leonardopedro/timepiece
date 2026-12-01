@@ -30299,6 +30299,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01p: Strang step constant nonnegative
+
+`strangStepCoefficient_nonneg` shows the explicit Strang step constant is nonnegative for
+nonnegative total time.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01o: product parameter multiplicative on schedules
 
 `paramProd_append` shows the accumulated Mehler parameter is multiplicative under concatenation
