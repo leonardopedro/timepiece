@@ -310,6 +310,25 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
    - For vector outputs: prove the exact squared-error ambiguity identity
      $\|\bar f(x)-y\|^2 = M^{-1}\sum_m \|f_{\theta_m}(x)-y\|^2 - M^{-1}\sum_m \|f_{\theta_m}(x)-\bar f(x)\|^2$,
      student triangle transfer, and the `+v`/`-v` mean-only variance-collapse counterexample.
+     **Built (2026-12-01):** both halves are in
+     [PosteriorDistillation.lean](BookProof/MCMC/PosteriorDistillation.lean), in the finite-alphabet
+     density language of S3's `klFin`.  §1 defines `entropy` and `crossEntropy` and proves
+     `klFin_eq_crossEntropy_sub_entropy` ($\mathrm{KL}(p\|q) = H(p,q) - H(p)$), `klFin_nonneg`
+     (Gibbs' inequality) and `klFin_eq_zero_iff`: the minimiser is unique, `q = p`, which is the
+     ensemble when `p = p_{\text{ens}}`.  §2 is the dark-knowledge identity `jsd_identity`
+     ($H(p_{\text{ens}}) - \sum_m \omega_m H(p_m) = \sum_m \omega_m \mathrm{KL}(p_m\|p_{\text{ens}})$)
+     for the mixture `mix ω p`, with `mix_pos` and `mix_mass` supplying positivity and unit mass,
+     and `jsd_nonneg` as the nonnegativity.  §3 is the total-variation side: `tvFin p q = ½ Σ |p − q|`,
+     the logarithmic Padé bound `log_ge_pade` (from `hasDerivAt_padeAux` by monotonicity of
+     $\log r - 2(r-1)/(r+1)$ on $r \ge 1$), its pointwise form `pade_term`, and
+     `tvFin_sq_le_kl`, $\mathrm{TV}(p,q)^2 \le (\mathrm{KL}(p\|q) + \mathrm{KL}(q\|p))/4$, with the
+     square-root consequence `tvFin_le_sqrt_kl`.  §4 is the vector half: `meanVec`, the exact
+     **`sq_ambiguity_identity`** in any real inner product space, `student_triangle_transfer`, and the
+     `±v` pair — `mean_plus_minus` (its mean is zero) and `mean_only_collapse` (its mean squared
+     member error is $\|v\|^2$) — i.e. a mean-matching student sees none of the disagreement.
+     **B:** §3 proves the symmetric two-sided bound rather than
+     $\mathrm{TV} \le \sqrt{\mathrm{KL}(p_{\text{ens}}\|q)/2}$; the one-sided constant needs the
+     second-order log bound and is not claimed, so the exported rate carries the reverse divergence.
 6. **S5 (`BookProof/MCMC/PolicyDistillationReturn.lean`) — Non-RLCD RL penalty & distilled return stability (upgrades Q5):**
    - Prove the finite-horizon MDP coupling bound
      $|V^{\pi_1} - V^{\pi_2}| \le \frac{1}{2} R_{\text{span}} H(H+1) \delta$ under uniform
@@ -320,6 +339,22 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
    - **B:** Keep uniform reachability separate from off-policy average KL, keep return bounds
      relative to $\pi_{\text{ens}}$ (not policy optimality), and keep per-step BMA, distilled
      student, per-episode draw, and argmax policies distinct.
+     **Built (2026-12-01):** all three statements are in
+     [PolicyDistillationReturn.lean](BookProof/MCMC/PolicyDistillationReturn.lean).  §1 is the MDP
+     layer — `expect`, `qFun`, the backward-recursion `val` and the action TV `tvAct`.  §2 is the
+     one-step coupling `abs_expect_diff_le`: rewards in `[0, B]` centred at `B/2` plus
+     $\sum (p - q) = 0$ give $|\mathrm{E}_{\pi_1} f - \mathrm{E}_{\pi_2} f| \le B\,\mathrm{tvAct}$.  §3 is
+     `qFun_abs_le`, `value_abs_le` ($|V_n| \le R n$) and **`value_diff_bound`**: a uniform
+     action-TV error $\delta$ moves the $H$-step value by at most $R\,(H(H+1)/2)\,\delta$ statewise
+     — the packet's $\frac{1}{2} R H(H+1)\delta$.  §4 is the composition: `tvAct_eq_tvFin` (the action
+     TV *is* S4's `tvFin`) and **`distilled_return_bound`**, which feeds `tvFin_le_sqrt_kl` into §3,
+     so a budget $K$ on $\sqrt{(\mathrm{KL}(\pi_1\|\pi_2) + \mathrm{KL}(\pi_2\|\pi_1))/4}$ — the two-sided
+     rate S4 exports — costs at most $R\,(H(H+1)/2)\,K$ in return.  §5 adds the off-policy reading the
+     `B` note asks to keep separate: the visit weights `pushW` (`pushW_nonneg`, `pushW_sum` and
+     `pushW_iterate_sum` preserving mass, `weighted_transfer`), `value_diff_bound_reach` bounding the
+     $w_0$-average error by the visit-weighted action TV, and `avg_tv_le_sqrt_avg_kl` with
+     `distilled_return_bound_offpolicy` replacing the uniform $\delta$ by a reachability-weighted KL
+     budget; the uniform and averaged hypotheses are different, not interchangeable.
 7. **S6 (`BookProof/MCMC/PredictiveErrorFromGap.lean`, `BookProof/MCMC/ApproximateKernelError.lean`) — Correlated MC error & SG bias pricing (executes Q3/Q4/T5):**
    - Prove stationary correlated variance bound
      $\mathbb{E}\|\widehat F_N - \pi F\|^2 \le \frac{2-\gamma}{N\gamma}\operatorname{Tr}\Gamma_0$
