@@ -34414,3 +34414,68 @@ declarations and no `[FAIL]`. No `sorry` was introduced. The regenerated
 `evidence/axiom-ledger.tsv` gained exactly the six rows of this change (three theorems and three
 proof-internal lemmas) and is committed with it; `evidence/axiom-ledger.cone` is unchanged, so the
 gated cone is the one the ledger was measured over.
+
+## 2026-12-01g — QYM: the product flow on the whole tensor Fock space, and on the symmetric one
+
+`ChapterYangMillsSecondQuantizationFock` assembled `Γ(U t) = ⊕ₙ Γ(U t)⁽ⁿ⁾` only on the
+finite-particle subspace; `ChapterYangMillsSecondQuantizationSymmetricFock` is new, and the two
+together put the assembly on all of `tensorFock H`, then on `bosonicFock H`.
+
+### The `ℓ²` estimate and the flow (tensor Fock space)
+
+* **`memℓp_fiberwise`** — a family of norm-preserving fibre maps acts on the `ℓ²` direct sum (the
+  summands of `∑ₙ ‖x n‖²` are unchanged); **`gammaFockIsometry`** is the assembly of an isometric
+  one-particle map as a `LinearIsometry` of `tensorFock H`, so **`gammaFockCLM`** is a
+  `ContinuousLinearMap` on the whole space, with `‖Γ(U) x‖ = ‖x‖` (`gammaFockCLM_norm_eq`),
+  coordinatewise `GammaProd` (`gammaFockCLM_coe`) and agreement with `gammaFockOp` on
+  finite-particle vectors (`gammaFockCLM_eq_gammaFockOp`).
+* `GammaProd_comp`, `gammaFockCLM_comp`, `gammaFockCLM_one`, **`gammaFockCLM_group`** — the
+  assembly is multiplicative, `Γ(1) = 1` and `Γ(U s) ∘ Γ(U t) = Γ(U (s+t))`.
+* **`tendsto_GammaProd_zero`** (levelwise strong continuity, by the continuity of the tensor
+  pairing on pure tensors plus linearity) and **`gammaFockCLM_tendsto_zero`** (the tail estimate:
+  approximate the vector by a finite sum of `lp.single`s with `lp.hasSum_single`, then the
+  finitely many surviving coordinates converge and the discarded tail is bounded by the
+  isometry), hence `gammaFockCLM_continuous` at every time and **`gammaFockCLM_flow`**: the
+  product form of a Stone flow is a strongly continuous one-parameter group of isometries on the
+  whole `tensorFock H`.
+
+### The symmetric (bosonic) Fock space
+
+* **`GammaProd_permOp`** — **the product form commutes with the permutation action** for an
+  arbitrary one-particle operator: one line on pure tensors (`permOp σ (purePow f) = purePow (f ∘ σ)`
+  and `GammaProd_purePow`), closed by `linearMap_ext_purePow`.  As for the sum form
+  (`dGammaSum_permOp`), no hypothesis on `B` is needed — every slot is treated alike.
+* `GammaProd_mem_sector`, **`GammaProdSector`** — `Γ(B)⁽ⁿ⁾` preserves the symmetric sector and
+  descends to `sector (bosonicProj n) → sector (bosonicProj n)`.
+* `bosonicFockFin`, **`gammaBosonicFockOp`** (`gammaBosonicFockOp_coe`) — the assembly on the
+  finite-particle subspace of `bosonicFock H`, coordinatewise the sector product form.
+* **`gammaBosonicFockOp_stoneFlow_hasDerivAt`**, `yangMills_bosonicFock_gammaBridge` — the Stone
+  bridge on the symmetric Fock space: for `x` whose levels are symmetric and lie in the core
+  sector, every coordinate of `t ↦ Γ(U t) x` differentiates at `0` to the corresponding
+  coordinate of `dΓ(-iA') x` (which is a sector vector by `dGammaSum_mem_sector`).
+
+### Boundaries
+
+* The derivative is still stated coordinate by coordinate.  A finite-particle vector is supported
+  on finitely many coordinates, so the Fock-norm `HasDerivAt` follows by a finite-sum argument;
+  that restatement is **not** carried out, so the packet proves the group structure of
+  `t ↦ Γ(U t)` and the coordinatewise generator identification, not a `HasDerivAt` in `ℓ²`.
+* The `ℓ²` estimate is proved on the tensor Fock space only.  Transferring it to the sectors needs
+  the same fibrewise argument with `sector (bosonicProj n)` in place of `⊤`; `gammaBosonicFockOp`
+  is a map on the finite-particle subspace, exactly as `gammaFockOp` was.
+* The toy chapter `ChapterYangMillsSecondQuantizationToy` is now imported by `BookProof.lean`.
+  It had been named only in a comment, so `scripts/import_components.py BookProof --check` exited
+  1 on it; the gate now passes (its remaining `note` is the Phi4 writer's in-flight pair).
+
+### Verification
+
+`lake build BookProof` completes (9188 jobs) with no `error:` and no warning from the three
+modules; `#print axioms` on the new declarations gives exactly `propext, Classical.choice,
+Quot.sound`.  `bash scripts/axiom-audit` reads `[pass] 36446 declarations, all closures inside the
+allowed three axioms; cone covers 1174/1174 expected gated-namespace modules (100.0%)` after the
+widening, and the regenerated record is `evidence/axiom-ledger.tsv` (the 15 `SecondQuantFockSym`
+rows plus one `spectralMeasure.congr_simp` row already produced by an unmodified tracked module)
+with cone fingerprint `271fecb4e7b28a59f6c1c87e15b4c40405d2a9ccccef3c15a50f6f75777e9e37`, taken
+with `BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock` in `CONE` and in
+`axiom_ledger.lean`'s imports (1177 gated modules once the new file is tracked).  No `sorry` and
+no new axiom.
