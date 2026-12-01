@@ -33716,3 +33716,15 @@ passes with no warnings from the changed module; `#print axioms` on
 `gaussianProdPCNOp_norm_le`, `reindexBasis_apply`, `reindexBasis_repr` gives
 `propext, Classical.choice, Quot.sound`; the committed ledger has no duplicate names and no row
 outside the three.
+## 2026-11-30t — one cone module is mid-rewrite, so its declarations stay unmeasured
+
+`8273d66b` landed `grad_floor_of_support` and the Phi4 support/leakage composition inside
+`BookProof/Phi4/ChapterScalarFourierIntegral.lean`, a module `axiom_ledger.lean` imports.  A
+measurement taken after that commit does not carry their rows, because the working tree reworks the
+same file (348 lines removed against `HEAD` at the time of the run, including the new theorems), and
+the driver measures the tree it is given.  They therefore read as `[note] new declaration` on the
+next audit rather than as rows in this baseline; regenerating the ledger in the middle of that
+rewrite would encode a state neither commit contains.  The 2026-11-30s baseline stands: 36,031 rows
+over the landed cone, with the eight uncommitted `ChapterScalarZeroVacuum` declarations excluded for
+the same reason and reappearing as notes (`[pass] 36039 declarations, all closures inside the allowed
+three axioms` on the run that included them).
