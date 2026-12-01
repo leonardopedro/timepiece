@@ -459,6 +459,15 @@ noncomputable def piBasis (b : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) :
       reindexBasis (mapBasis (prodBasis b (piBasis b n)) (piSplitEquiv μ n))
         (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℕ) 0).toEquiv
 
+/-- **The `(n+1)`-coordinate basis vector as a split product**: the basis vector of a mode
+`m : Fin (n+1) → ℕ` is the image under `piSplitEquiv` of the product of its first-coordinate
+vector and its `tail` vector. -/
+theorem piBasis_succ_eq (b : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) (n : ℕ) (m : Fin (n + 1) → ℕ) :
+    piBasis μ b (n + 1) m
+      = piSplitEquiv μ n (prodMk (b (m 0)) (piBasis μ b n (Fin.tail m))) := by
+  simp only [piBasis, reindexBasis_apply, mapBasis_apply, prodBasis_apply]
+  rfl
+
 /-- **The `(n+1)`-coordinate basis vector is a product**: the `m 0`-th one-coordinate vector
 in the first factor times the `tail m`-th `n`-coordinate vector in the others, a.e. -/
 theorem piBasis_succ_coeFn (b : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) (n : ℕ) (m : Fin (n + 1) → ℕ) :
@@ -466,11 +475,7 @@ theorem piBasis_succ_coeFn (b : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) (n : ℕ) (m
       =ᵐ[piPow μ (n + 1)] fun x => (b (m 0) : V → ℂ) (x 0) *
         ((piBasis μ b n (Fin.tail m) : Lp ℂ 2 (piPow μ n)) : (Fin n → V) → ℂ) (Fin.tail x) := by
   have he := measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ) 0
-  have hmap : (piBasis μ b (n + 1) m : Lp ℂ 2 (piPow μ (n + 1)))
-      = piSplitEquiv μ n (prodMk (b (m 0)) (piBasis μ b n (Fin.tail m))) := by
-    simp only [piBasis, reindexBasis_apply, mapBasis_apply, prodBasis_apply]
-    exact rfl
-  rw [hmap]
+  rw [piBasis_succ_eq (μ := μ) b n m]
   refine (lpCompEquiv_coeFn _ he _).trans ?_
   set P : Lp ℂ 2 (μ.prod (piPow μ n)) :=
     prodMk (b (m 0)) (piBasis μ b n (Fin.tail m)) with hP

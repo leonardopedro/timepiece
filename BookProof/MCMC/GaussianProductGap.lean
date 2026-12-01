@@ -333,6 +333,46 @@ theorem gaussianProdPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs :
   · rw [hb, reindexBasis_repr]
     simpa using hx
 
+/-- **The `n`-coordinate product gap.**  For the pCN multiplier `ρ ∈ [0, 1]`, the `n`-coordinate
+Gaussian pCN operator contracts every vector orthogonal to the constant Hermite mode by `ρ` —
+with no dependence on the number `n` of coordinates.  This is `productBasis_norm_le` at the
+`n`-coordinate Hermite basis, with the `z`-block trivial (its only mode is the constant one). -/
+theorem gaussianPiPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    (hρ0 : 0 ≤ ρ)
+    (hπ : ∀ n, (piKernel (gaussianPCNKernel ρ s) n).Invariant (piPow (gaussianReal 0 1) n))
+    (hac : ∀ n, ∀ x, piKernel (gaussianPCNKernel ρ s) n x ≪ piPow (gaussianReal 0 1) n)
+    {n : ℕ} {x : Lp ℂ 2 (piPow (gaussianReal 0 1) n)}
+    (hx : (gaussianPiHermiteBasis n).repr x (fun _ => 0) = 0) :
+    ‖gaussianPiPCNOp ρ s n (hπ n) (hac n) x‖ ≤ ρ * ‖x‖ := by
+  -- the complement index gains a dummy trivial block
+  set e : Fin 1 × (Fin n → ℕ) ≃ (Fin n → ℕ) := Equiv.uniqueProd (Fin n → ℕ) (Fin 1) with he
+  set b : HilbertBasis (Fin 1 × (Fin n → ℕ)) ℂ (Lp ℂ 2 (piPow (gaussianReal 0 1) n)) :=
+    reindexBasis (gaussianPiHermiteBasis n) e with hb
+  have hdiag : ∀ (y : Lp ℂ 2 (piPow (gaussianReal 0 1) n)) (p : Fin 1 × (Fin n → ℕ)),
+      b.repr (gaussianPiPCNOp ρ s n (hπ n) (hac n) y) p
+        = ((1 * ∏ j, |ρ| ^ (p.2 j) : ℝ) : ℂ) * b.repr y p := by
+    intro y p
+    rw [hb, reindexBasis_repr, reindexBasis_repr]
+    have h := repr_of_diagonal (gaussianPiHermiteBasis n) (gaussianPiPCNOp ρ s n (hπ n) (hac n))
+      (fun m : Fin n → ℕ => ((∏ j, ρ ^ (m j) : ℝ) : ℂ))
+      (fun m => gaussianPiPCNOp_hermiteBasis ρ s hρs hs hπ hac n m) y (e p)
+    have hp : e p = p.2 := rfl
+    rw [h, one_mul, hp]
+    rw [show (∏ j : Fin n, ρ ^ (p.2 j)) = ∏ j : Fin n, |ρ| ^ (p.2 j) from
+      Finset.prod_congr rfl fun j _ => by rw [abs_of_nonneg hρ0]]
+  have hbound := productBasis_norm_le (b := b) (T := gaussianPiPCNOp ρ s n (hπ n) (hac n))
+    (a := fun _ : Fin 1 => 1) (γ := 1) (n := n) hρs hs rfl
+    (by intro i hi; exact absurd (Subsingleton.elim i 0) hi) le_rfl hdiag (x := x) ?_
+  · calc ‖gaussianPiPCNOp ρ s n (hπ n) (hac n) x‖
+        ≤ (1 - min 1 (1 - |ρ|)) * ‖x‖ := hbound
+      _ = ρ * ‖x‖ := by
+          rw [min_eq_right (by linarith [abs_nonneg ρ]), abs_of_nonneg hρ0]
+          ring
+  · rw [hb, reindexBasis_repr]
+    change (gaussianPiHermiteBasis n).repr x (e (0, 0)) = 0
+    simpa using hx
+
+
 end ConcreteProductGap
 
 /-! ## §2. The bounded-oscillation comparison -/

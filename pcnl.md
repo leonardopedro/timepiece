@@ -194,10 +194,37 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      $L^2(\gamma^{\otimes n})$.  Two generic tools were added on the way: `mapBasis` (transport
      a Hilbert basis along a linear isometry equivalence) and `lpCompEquiv` (composition with a
      measure-preserving equivalence is an $L^2$ linear isometry equivalence); `reindexBasis`
-     moved here from `GaussianProductGap`, which imports this module.  **B:** the
-     $n$-coordinate product pCN kernel on $\mu^{\otimes n}$ is still not built;
-     `productBasis_norm_le` takes the operator as a parameter and needs only its diagonal action
-     on this basis, so that kernel is the next item.
+     moved here from `GaussianProductGap`, which imports this module.
+     **Built (2026-12-01):** the $n$-coordinate product pCN kernel is `piKernel` in
+     [ProductPCNKernel.lean](BookProof/MCMC/ProductPCNKernel.lean).  It is the coordinatewise
+     product of $n$ copies of $\kappa$: `piKernel κ 0` is `Kernel.id`, and `piKernel κ (n+1)`
+     splits coordinate $0$ off with `piSplitMeas` (the `piFinSuccAbove` equivalence), applies the
+     two-coordinate `prodKernel` to the pair, and pushes the product state back onto
+     $\mathrm{Fin}\,(n+1) \to V$ (`piKernel_succ_apply`); it is Markov whenever $\kappa$ is
+     (`isMarkovKernel_piKernel`).  `kernelIntegral_piKernel_succ` is the Fubini recursion: the
+     integral against an $(n+1)$-coordinate state is the integral against the *product* state of
+     the split coordinates.  The resulting operator is **diagonal on the $n$-coordinate basis**:
+     `markovOpLp_piKernel_piBasis_diagonal` proves
+     $\llbracket b\rrbracket(Tx)_m = \prod_{j} \lambda_{m_j} \llbracket b\rrbracket(x)_m$ for
+     every $n$ and every mode $m : \mathrm{Fin}\,n \to \mathbb{N}$, by induction on $n$: the
+     step expands the basis vector with `piBasis_succ_coeFn`, integrates with
+     `kernelIntegral_piKernel_succ`, factorizes by `kernelIntegral_prodKernel`, and identifies
+     the two factors with the one-coordinate operator and the induction hypothesis.  The empty
+     product is the base case `markovOpLp_id_of_subsingleton` (on a subsingleton state space the
+     identity kernel acts as the identity on $L^2$).  `gaussianPiPCNOp` is the Gaussian instance,
+     with `gaussianPiPCNOp_hermiteBasis` giving the eigenvalue $\prod_j \rho^{m_j}$ on
+     `gaussianPiHermiteBasis`.  **Instantiated (2026-12-01):** `gaussianPiPCNOp_norm_le` in
+     [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean) applies
+     `productBasis_norm_le` to that operator at the $n$-coordinate basis (with a trivial
+     one-element $z$-block, so $\gamma = 1$), giving $\|Tx\| \le \rho\|x\|$ on the orthogonal
+     complement of the constant mode — **uniformly in $n$**, since the bound
+     $1 - \min(1, 1-|\rho|) = \rho$ has no $n$ in it.
+     **B:** invariance of `piKernel κ n` for $\mu^{\otimes n}$ and its absolute continuity are
+     still parameters `hπ`, `hac` (one for every $n$), for the same reason as the two-coordinate
+     case; and only the complement half of the $\pi_r \otimes \mu_n$ operator is assembled here —
+     multiplying it by the tilted $z$-block's diagonal operator (whose modes are the $a_i$) is the
+     remaining step before `productBasis_norm_le`'s $\iota$ is the tilt mode set rather than a
+     one-element set.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

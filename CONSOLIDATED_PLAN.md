@@ -34080,3 +34080,65 @@ declarations gives exactly `[propext, Classical.choice, Quot.sound]`.  `CONE` an
 `axiom_ledger.lean` gained the module, the ledger takes its 64 rows (`[pass] 36,290 declarations`,
 100.0% of the gated namespaces), and the cone record moves to
 `8c8c5d2431828986a3f78259d070306fab5999495b1dade3c58d5a35d7fefac3`.
+
+## 2026-12-01d — pcnl S1: the `n`-coordinate product pCN kernel, and its `n`-independent gap
+
+§2026-12-01c built the `n`-coordinate Hermite basis and recorded the matching kernel as the next
+S1 item.  That kernel now exists, together with the instantiation of `productBasis_norm_le` at
+general `n`:
+
+* `piSplitMeas n : (Fin (n+1) → V) ≃ᵐ V × (Fin n → V)` is the `MeasurableEquiv.piFinSuccAbove`
+  splitting of coordinate `0`;
+* **`piKernel κ n`** is the coordinatewise product of `n` copies of `κ`: the empty product is
+  `Kernel.id`, and the step is `prodKernel κ (piKernel κ n)` along `piSplitMeas n` with the
+  product state pushed back (`Kernel.comap` then `Kernel.map`).  The state returns to the same
+  space `Fin (n+1) → V`, which is what makes the iteration a kernel on `μ^{⊗n}` rather than on
+  pairs; `piKernel_succ_apply` records the state, and `isMarkovKernel_piKernel` (`instance
+  piKernel.instIsMarkovKernel`) propagates Markov-ness by structural recursion;
+* **`kernelIntegral_piKernel_succ`** is the Fubini recursion: the integral against an
+  `(n+1)`-coordinate state is the integral against the *product* state of the split coordinates.
+  It is one `integral_map` step, because the state was defined as a pushforward;
+* **`markovOpLp_id_of_subsingleton`** — on a subsingleton state space the identity kernel acts as
+  the identity on `L²`: every point is the base point, so the Dirac integral is evaluation.  This
+  is the empty product's base case at `n = 0`, where `piBasis μ b 0` is the lone `onePow μ`;
+* **`markovOpLp_piKernel_piBasis_diagonal`** — the `n`-coordinate operator is **diagonal on
+  `piBasis`**, with eigenvalue `∏ j, lam (m j)`:
+  `markovOpLp (piKernel κ n) (piPow μ n) … (piBasis μ b n m) = (↑(∏ j, lam (m j))) • piBasis …
+  m`, for every `n` and every mode `m : Fin n → ℕ`.  The proof is an induction on `n`.  The step
+  rewrites the basis vector by `piBasis_succ_eq` (new, and now the source of
+  `piBasis_succ_coeFn`), replaces the integrand by its a.e. product form using `hac (n+1)` and
+  `piBasis_succ_coeFn`, applies `kernelIntegral_piKernel_succ`, factorizes with
+  `kernelIntegral_prodKernel`, and identifies the first factor with `hlam` and the second with
+  the induction hypothesis.  Both identifications are a.e. statements pushed through the first
+  and second marginals of the product measure (`Measure.quasiMeasurePreserving_fst`/`_snd`) and
+  then through `piSplitMeas` (`MeasurePreserving.quasiMeasurePreserving.ae_eq_comp`);
+* `gaussianPiPCNOp` with **`gaussianPiPCNOp_hermiteBasis`** — the Gaussian instance: the operator
+  of the coordinatewise product of `n` `gaussianPCNKernel`s, diagonal on `gaussianPiHermiteBasis`
+  with eigenvalue `∏ j, ρ ^ (m j)`;
+* **`gaussianPiPCNOp_norm_le`** (`GaussianProductGap` §1c, which imports this module) —
+  `productBasis_norm_le` at that operator and that basis: `‖T x‖ ≤ ρ ‖x‖` on the orthogonal
+  complement of the constant mode, for **every** `n`, because the abstract bound
+  `1 − min (γ, 1 − |ρ|)` at `γ = 1` is `ρ` and contains no `n`.  The `z`-block is the trivial
+  one-element block (`ι = Fin 1`, `a = 1`), i.e. this is the complement half of the
+  `π_r ⊗ μ_n` product gap.
+
+**Boundary, stated plainly.**  Two things are still inputs, not theorems.  (i) Invariance of
+`piKernel κ n` for `piPow μ n` and its absolute continuity are parameters `hπ`, `hac` — one for
+every `n` — for the reason already recorded for the two-coordinate kernel in §2026-11-30s:
+"two σ-finite measures that agree on measurable rectangles are equal" is not in Mathlib, and that
+is what a direct derivation would need.  (ii) Only the complement half of the product operator is
+assembled.  `productBasis_norm_le` takes an operator on `L²(π ⊗ μ^{⊗n})`; the operator proved
+here lives on `L²(μ^{⊗n})`, and the `Fin 1` index above is a dummy block.  Multiplying it by the
+tilted `z`-block's diagonal operator so that `ι` becomes the tilt mode set, with eigenvalues
+`a i · ∏ j, ρ ^ (α j)`, is the remaining assembly step; it needs the tilt chain's own diagonal
+action, which this corpus has only for the two-coordinate case (`gaussianProdPCNOp`).
+
+**Verification.**  `lake build BookProof.MCMC.GaussianProductGap` completes (8045 jobs) with no
+`error:` line and no `warning:` from `ProductPCNKernel.lean` or `GaussianProductGap.lean` (the
+warnings the build prints are all from older files).  `#print axioms` for `piBasis_succ_eq`,
+`piKernel_succ_apply`, `kernelIntegral_piKernel_succ`, `markovOpLp_id_of_subsingleton`,
+`prod_univ_succ_tail`, `markovOpLp_piKernel_piBasis_diagonal`, `gaussianPiPCNOp_hermiteBasis` and
+`gaussianPiPCNOp_norm_le` reports exactly `[propext, Classical.choice, Quot.sound]`.  The
+`n`-coordinate kernel reuses the product-measure hypotheses as parameters, so it adds no axiom and
+no `sorry`.
+
