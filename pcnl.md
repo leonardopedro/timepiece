@@ -397,11 +397,22 @@ the modelling on the `B` lines, not a missing theorem.
      `geom_sum_range_le`); `unadjusted_price` bounds the unadjusted scheme's excess over the
      corrected one by $\varepsilon/c$; and **`total_error_budget`** is the additive budget
      $\texttt{mcMeanSq} + (e_t - (1-c)^t e_0) \le 2\operatorname{Tr}\Gamma_0/(N\gamma) + \varepsilon/c$.
-     **B:** `mcMeanSq` is *defined* as that geometric sum, so the Monte-Carlo bound re-reads S2's
-     arithmetic instead of deriving the autocovariance model: identifying $\gamma$ with the
-     sampler's spectral gap and $\Gamma_0$ with its stationary trace is the modelling step.  The
-     recurrence is likewise arithmetic on an abstract sequence — no kernel is shown to satisfy it,
-     and the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
+     **Derived (2026-12-01):** §2 of the first file now derives the autocovariance model instead
+     of defining it.  `mcSampleMean N T f` is the sample average of the iterates `T^[k] f` of a
+     centred observable, so its squared norm *is* the Monte-Carlo error;
+     **`mcError_bound_of_reversible`** bounds it by $((2-\gamma)/(N\gamma))\|f\|^2$ for a
+     self-adjoint contraction `T` of ratio $1-\gamma$ — a stationary reversible chain's Markov
+     operator on centred observables, with spectral gap $\gamma$ — with **no autocovariance
+     hypothesis** (it consumes S2's `swa_variance_bound_of_reversible`).
+     **`mcError_le_mcMeanSq`** then exhibits `mcMeanSq N ‖f‖² γ` as that bound's closed form, so
+     the geometric weight sum is a computed envelope rather than the definition of the error, and
+     **`mcTraceError_bound`** is the trace reading: summing over a finite family whose stationary
+     variances add to $\sigma$ gives $((2-\gamma)/(N\gamma))\,\sigma$ with
+     $\sigma = \operatorname{Tr}\Gamma_0$.
+     **B:** the hypothesis $T$ is a self-adjoint contraction of ratio $1-\gamma$, not a *named*
+     sampler's operator — the file proves the bound under it rather than instantiating a chain.
+     The recurrence is likewise arithmetic on an abstract sequence — no kernel is shown to satisfy
+     it, and the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
 
 ### Cross-repository coordination and acceptance gates
 

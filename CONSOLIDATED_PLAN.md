@@ -34656,8 +34656,8 @@ two modules whose content differs from that build were rebuilt from the committe
 
 The +44 rows are exactly two commits' worth of new declarations: 21 from the λφ⁴ resolvent chapter
 (`spectrumBump`, `norm_spectrumBump`, `spectrumBumpR`,
-`outerCayley_spectralMeasure_singleton_one_eq_zero`, `outerSpectralMeasure_integral_resolvent` and their
-`_proof_*` auxiliaries) and 23 from pCNL S4
+`outerCayley_spectralMeasure_singleton_one_eq_zero`,
+`outerSpectralMeasure_integral_resolvent` and their `_proof_*` auxiliaries) and 23 from pCNL S4
 (`sum_mul_log_div_ge`, `pinskerAux`, `hasDerivAt_pinskerAux*`, `binary_pinsker`,
 `tvFin_sq_le_half_kl`, `tvFin_le_sqrt_half_kl` and their `_simp_*` / `eq_1` auxiliaries).  No
 declaration was dropped, so the cone still reaches everything it reached before.
@@ -34669,3 +34669,39 @@ declaration was dropped, so the cone still reaches everything it reached before.
 files are committed together here, which is what clears the `[FAIL] the gated cone changed since the
 ledger was regenerated` line that the old baseline now raises on `be9a4c0f`.  Nothing else is
 recorded as re-measured: only the cone was rebuilt, not the rest of `BookProof`.
+
+## 2026-12-01k — pCNL S6: the autocovariance model is derived from a reversible kernel with a spectral gap
+
+The `B` note of §"2026-12-01h" on the Monte-Carlo half of S6 said that `mcMeanSq` was *defined* as
+the weighted geometric sum, so the bound re-read S2's arithmetic instead of deriving the model.
+That is repaired without restating any existing theorem: `mcMeanSq` and
+`correlated_mc_variance_bound` / `mc_error_decay` stand as the closed-form envelope, and
+`BookProof/MCMC/PredictiveErrorFromGap.lean` §2 now puts the estimand in front of it.
+
+**The estimand.**  `mcSampleMean N T f = N⁻¹ Σ_{k<N} T^{[k]} f` is the `N`-sample average of the
+iterates of a centred observable under the chain's Markov operator `T`, so its squared norm **is**
+the mean-square error.  `mcSampleMean_eq_swa` identifies it with S2's checkpoint average
+(`IntraBasinSWA.swa`), which is what lets the transport be a proof rather than a relabelling.
+
+**The model, derived.**  `mcError_bound_of_reversible`: for a self-adjoint contraction `T` of ratio
+`1 − γ` — the action of a stationary reversible chain with spectral gap `γ` on centred observables —
+`‖mcSampleMean N T f‖² ≤ ((2−γ)/(Nγ)) ‖f‖²`, consuming S2's `swa_variance_bound_of_reversible`, so
+**no autocovariance hypothesis remains**: geometric decay of the lag covariance is a theorem about
+the kernel (`inner_iterate_pair`, `abs_inner_iterate_pair_le`).  `mcError_le_mcMeanSq` then places
+`mcMeanSq N ‖f‖² γ` on the right as a *proved* upper bound (`swa_norm_sq_le` at the pairwise bound),
+which is the sense in which the geometric weight sum stops being the definition of the error.
+
+**The trace reading.**  `mcTraceError_bound`: for a finite family `f : ι → E` with
+`Σᵢ ‖f i‖² ≤ σ`, `Σᵢ ‖mcSampleMean N T (f i)‖² ≤ ((2−γ)/(Nγ)) σ`, with `σ = Tr Γ₀` the sum of the
+observables' stationary variances.  This is the only step at which `Γ₀` enters: it is a trace sum,
+not an identity with a named sampler.
+
+**State.**  `lake build BookProof.MCMC.PredictiveErrorFromGap` and
+`lake build BookProof.MCMC.ApproximateKernelError` both succeed (the latter's `unused variable he0`
+warning at line 79 predates this change and is untouched).  `#print axioms` on all four new
+declarations prints exactly `[propext, Classical.choice, Quot.sound]`; no `sorry`, no line over 100
+characters, no trailing whitespace; `pcnl.md`'s S6 note carries the derivation and the narrowed `B`.
+**Not in the ledger baseline:** the four declarations land after §"2026-12-01j"'s refresh of
+`be9a4c0f`, so the gate will report them as `[note] new declaration` — permitted-axiom additions it
+adds rather than rejects — until the next clean run regenerates the file; the cone is unchanged (no
+import changed), so the fingerprint does not move.
