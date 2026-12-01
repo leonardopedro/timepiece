@@ -276,6 +276,16 @@ theorem dGammaSum_add (A B : Hs.carrier →ₗ[ℂ] Hs.carrier) (n : ℕ) :
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [LinearMap.add_apply, purePow_update_add]
 
+/-- The sum form is homogeneous in the one-particle operator. -/
+theorem dGammaSum_smul (c : ℂ) (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (n : ℕ) :
+    dGammaSum Hs (c • A) n = c • dGammaSum Hs A n := by
+  refine linearMap_ext_purePow Hs ?_
+  intro f
+  rw [LinearMap.smul_apply, dGammaSum_purePow, dGammaSum_purePow, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  rw [LinearMap.smul_apply]
+  exact purePow_update_smul_gen Hs n f j c (A (f j))
+
 /-- **`dΓ(1)` is the number operator**: on the `n`-particle space the sum form of the
 identity multiplies by `n`. -/
 theorem dGammaSum_id_apply (n : ℕ) (x : (Hs.pow n).carrier) :
