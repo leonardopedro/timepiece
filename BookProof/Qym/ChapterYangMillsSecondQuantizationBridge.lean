@@ -225,6 +225,9 @@ section Exp
 
 variable [CompleteSpace Hs.carrier]
 
+noncomputable local instance : NormedAlgebra ℚ (Hs.carrier →L[ℂ] Hs.carrier) :=
+  NormedAlgebra.restrictScalars ℚ ℂ (Hs.carrier →L[ℂ] Hs.carrier)
+
 /-- **The one-parameter family `e^{tA}`**, for a bounded one-particle operator `A`. -/
 def expMap (A : Hs.carrier →L[ℂ] Hs.carrier) (t : ℝ) : Hs.carrier →L[ℂ] Hs.carrier :=
   NormedSpace.exp ((t : ℂ) • A)
@@ -233,6 +236,14 @@ def expMap (A : Hs.carrier →L[ℂ] Hs.carrier) (t : ℝ) : Hs.carrier →L[ℂ
 theorem expMap_zero (A : Hs.carrier →L[ℂ] Hs.carrier) : expMap Hs A 0 = 1 := by
   have h0 : ((0 : ℝ) : ℂ) • A = 0 := by simp
   rw [expMap, h0, NormedSpace.exp_zero]
+
+/-- The exponential family obeys the semigroup law in time. -/
+theorem expMap_add (A : Hs.carrier →L[ℂ] Hs.carrier) (s t : ℝ) :
+    expMap Hs A (s + t) = expMap Hs A s * expMap Hs A t := by
+  unfold expMap
+  rw [show (((s + t : ℝ) : ℂ) • A) = ((s : ℂ) • A) + ((t : ℂ) • A) by simp [add_smul]]
+  rw [NormedSpace.exp_add_of_commute
+    (Commute.smul_left (Commute.smul_right (Commute.refl A) _) _)]
 
 /-- **The derivative of `e^{tA}` at `t = 0` is `A`.**  This is Mathlib's
 `hasStrictFDerivAt_exp_zero` composed with the real line `t ↦ t • A`, restricted to real
