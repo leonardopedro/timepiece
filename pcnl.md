@@ -83,6 +83,11 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
 `sorry`-free under `lake build` and pass `scripts/axiom-audit` (`propext`, `Classical.choice`,
 `Quot.sound` only). Keep Q6 (SIRK / Fock spectral certificates) optional and off the critical path.
 
+**Status (2026-12-01):** all seven packets are built and axiom-clean (`#print axioms` on every
+listed declaration gives exactly the allowed three). The per-packet `Built` notes below name the
+declarations and keep each packet's `B` boundaries explicit; the remaining work in this section is
+the modelling on the `B` lines, not a missing theorem.
+
 1. **S0 (`BookProof/MCMC/SatisficingTarget.lean`) — Satisficing potential & plateau-vs-spike odds:**
    - Define softplus and $C^1$ Huberized $\psi_\delta$, $\Phi_{\tau,\kappa,\alpha}$, and
      $\pi_{\tau,\kappa,\alpha}$ for nonnegative measurable $L$ (data loss or RL penalty).
@@ -362,6 +367,27 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      $\|\nu_t - \pi\|_{\mathrm{TV}} \le (1-c)^t\|\nu_0-\pi\|_{\mathrm{TV}} + \sum_{j<t}(1-c)^{t-1-j}\varepsilon_j$
      to price scalable unadjusted SG-pCNL (`../unfer/pcnl/src/sampler.rs`) against reference
      MH-pCNL (`../unfer/pcnl/src/approx_pricing.rs`).
+     **Built (2026-12-01):** both halves are in
+     [PredictiveErrorFromGap.lean](BookProof/MCMC/PredictiveErrorFromGap.lean) and
+     [ApproximateKernelError.lean](BookProof/MCMC/ApproximateKernelError.lean).  The first defines
+     `mcMeanSq`, the mean-square error of the `N`-sample average under the geometric graph model
+     $\operatorname{Cov}(F_0,F_k) = \Gamma_0 (1-\gamma)^k$, and proves
+     **`correlated_mc_variance_bound`**, $\mathbb{E}\|\widehat F_N - \pi F\|^2 \le
+     \frac{2-\gamma}{N\gamma}\operatorname{Tr}\Gamma_0$, by reading S2's
+     `swa_quadratic_variance_bound` at the sample average — the weighted geometric sum is the same
+     one, with SWA weights becoming sample weights and the basin variance the stationary trace —
+     plus its budget form `mc_error_decay`, $\le 2\operatorname{Tr}\Gamma_0/(N\gamma)$.  The second
+     is the recurrence half: `tv_recursion_bound` closes $e_{t+1} \le (1-c)e_t + \varepsilon_t$ to
+     the packet's $e_t \le (1-c)^t e_0 + \sum_{j<t}(1-c)^{t-1-j}\varepsilon_j$;
+     `tv_error_bound` turns a uniform injection into $(1-c)^t e_0 + \varepsilon/c$ (through S2's
+     `geom_sum_range_le`); `unadjusted_price` bounds the unadjusted scheme's excess over the
+     corrected one by $\varepsilon/c$; and **`total_error_budget`** is the additive budget
+     $\texttt{mcMeanSq} + (e_t - (1-c)^t e_0) \le 2\operatorname{Tr}\Gamma_0/(N\gamma) + \varepsilon/c$.
+     **B:** `mcMeanSq` is *defined* as that geometric sum, so the Monte-Carlo bound re-reads S2's
+     arithmetic instead of deriving the autocovariance model: identifying $\gamma$ with the
+     sampler's spectral gap and $\Gamma_0$ with its stationary trace is the modelling step.  The
+     recurrence is likewise arithmetic on an abstract sequence — no kernel is shown to satisfy it,
+     and the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
 
 ### Cross-repository coordination and acceptance gates
 

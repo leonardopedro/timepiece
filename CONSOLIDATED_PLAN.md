@@ -34479,3 +34479,55 @@ with cone fingerprint `271fecb4e7b28a59f6c1c87e15b4c40405d2a9ccccef3c15a50f6f757
 with `BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock` in `CONE` and in
 `axiom_ledger.lean`'s imports (1177 gated modules once the new file is tracked).  No `sorry` and
 no new axiom.
+
+## 2026-12-01h — the pCNL S0–S6 packets are all recorded as built
+
+S4, S5 and S6 were already in the tree but the work order's packet list stopped at the S3 record,
+so nothing in `pcnl.md` said what they contained.  This entry closes the record: each packet gained
+a **Built (2026-12-01)** paragraph naming its declarations, and the S0–S6 preamble now states the
+track's status.  No Lean file changed.
+
+### S4 — `PosteriorDistillation` (inter-basin KL distillation)
+
+* §1 `entropy`, `crossEntropy`, `klFin_eq_crossEntropy_sub_entropy`, `klFin_nonneg`,
+  `klFin_eq_zero_iff` — the KL identity `KL(p‖q) = H(p,q) − H(p)`, Gibbs' inequality and the
+  unique minimiser `q = p`.
+* §2 `mix`, `mix_pos`, `mix_mass`, `jsd_identity`, `jsd_nonneg` — the dark-knowledge
+  (Jensen–Shannon) identity `H(p_ens) − Σ ω_m H(p_m) = Σ ω_m KL(p_m‖p_ens)` and its nonnegativity.
+* §3 `log_ge_pade` (from `hasDerivAt_padeAux`), `pade_term`, `tvFin_sq_le_kl`, `tvFin_le_sqrt_kl`
+  — `TV² ≤ (KL(p‖q) + KL(q‖p))/4`.
+* §4 `meanVec`, `sq_ambiguity_identity`, `student_triangle_transfer`, `mean_plus_minus`,
+  `mean_only_collapse` — the exact squared-error ambiguity identity in a real inner product space,
+  and the `±v` mean-only blind spot.
+* Boundary: §3 is the symmetric two-sided form; the one-sided `TV ≤ √(KL/2)` is not claimed, so the
+  exported rate carries the reverse divergence, and S5 composes the form that exists.
+
+### S5 — `PolicyDistillationReturn` (distilled-policy return stability)
+
+* §1 `expect`, `qFun`, `val`, `tvAct`; §2 `abs_expect_diff_le` (one-step coupling, `B · tvAct`);
+  §3 `qFun_abs_le`, `value_abs_le`, **`value_diff_bound`** (`R (H(H+1)/2) δ`); §4 `tvAct_eq_tvFin`
+  and **`distilled_return_bound`**, which feeds S4's `tvFin_le_sqrt_kl` into §3.
+* §5 exceeds the packet's bullets: `pushW`, `pushW_nonneg`, `pushW_sum`, `pushW_iterate_sum`,
+  `weighted_transfer`, `value_diff_bound_reach`, `avg_tv_le_sqrt_avg_kl`,
+  `distilled_return_bound_offpolicy`.  That is where the packet's `B` note about reachability is
+  discharged in arithmetic — the uniform-`δ` and visit-weighted-KL hypotheses are separate
+  theorems, not interchangeable.
+
+### S6 — `PredictiveErrorFromGap` and `ApproximateKernelError` (SG bias pricing)
+
+* `mcMeanSq`, **`correlated_mc_variance_bound`** (`≤ ((2−γ)/(Nγ)) Tr Γ₀`), `mc_error_decay`
+  (`≤ 2 Tr Γ₀/(Nγ)`); `tv_recursion_bound`, `tv_error_bound`, `unadjusted_price`,
+  **`total_error_budget`** (`mcMeanSq + (e_t − (1−c)^t e_0) ≤ 2 Tr Γ₀/(Nγ) + ε/c`).
+* `correlated_mc_variance_bound` re-reads S2's `swa_quadratic_variance_bound` at the sample
+  average — `mcMeanSq` is *defined* as that weighted geometric sum — so it transports S2's
+  arithmetic and does not derive the autocovariance model; that the sampler's autocovariance is
+  geometric stays the modelling step, as does the recurrence's identification with a TV distance.
+
+### Verification
+
+`lake env lean` on a file importing `PosteriorDistillation`, `PolicyDistillationReturn` and
+`ApproximateKernelError` reports every declaration above with axioms exactly `propext,
+Classical.choice, Quot.sound` (`#print axioms`, exit 0).  The three modules were already in
+`BookProof.lean` and in the audit cone (`scripts/axiom-audit`'s `CONE` array and
+`axiom_ledger.lean`'s imports), so no cone or ledger change is due and
+`evidence/axiom-ledger.tsv` is untouched.  No `sorry` was introduced.
