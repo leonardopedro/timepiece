@@ -331,6 +331,14 @@ theorem quarticEntryMag_nonneg (n : ℕ) : 0 ≤ quarticEntryMag n := by
 noncomputable def quarticCol (k : ℕ) : ℕ →₀ ℂ :=
   Finsupp.single (k + 4) ((quarticEntryMag k : ℝ) : ℂ)
 
+/-- The quartic magnitude is monotone in the degree. -/
+theorem quarticEntryMag_mono {n m : ℕ} (h : n ≤ m) :
+    quarticEntryMag n ≤ quarticEntryMag m := by
+  rw [quarticEntryMag, quarticEntryMag]
+  apply Real.sqrt_le_sqrt
+  have hn : (n : ℝ) ≤ m := by exact_mod_cast h
+  gcongr
+
 /-- The quartic magnitude is positive. -/
 theorem quarticEntryMag_pos (n : ℕ) : 0 < quarticEntryMag n := by
   rw [quarticEntryMag]
