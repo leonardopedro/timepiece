@@ -34050,3 +34050,33 @@ changed here, so the transitive closure is fixed by the eight
 `6402804b` (the run lists them as unmeasured) together with their in-flight Phi4 edits.
 Regenerating `evidence/axiom-ledger.{tsv,cone}` would overwrite that writer's live ledger, so the
 reconciliation waits for their landing, as recorded for Phi4 in §2026-11-30t.
+
+## §2026-12-01c — QYM: the product flow assembled on the tensor Fock space
+
+`ChapterYangMillsSecondQuantizationFock` (new, in the gate) takes the level-`n` bridge of
+§2026-12-01b and puts the levels in one object.  On the tensor Fock space
+`tensorFock H = lp (fun n => H^{⊗n}) 2`:
+
+* `tensorFockFin` is the finite-particle subspace (the algebraic direct sum of the levels) and
+  `gammaFockOp B` is the product form assembled there, with the coordinate formula
+  `gammaFockOp_coe : coords (gammaFockOp B x) n = Γ(B)⁽ⁿ⁾ (coords x n)`;
+* `gammaProdIsometry` / `GammaProd_norm_eq` — **every level of the product form of an isometric
+  one-particle map is an isometry**, `‖Γ(U)⁽ⁿ⁾ x‖ = ‖x‖`, by the recursion `Γ⁽ⁿ⁺¹⁾ = U ⊗ Γ⁽ⁿ⁾` with
+  `TensorProduct.mapIsometry` in place of `TensorProduct.map`;
+* `gammaFockOp_stoneFlow_hasDerivAt` — the bridge on the Fock space: for a Stone flow `U` of `T`
+  extending the core operator `Hc` on `D`, every coordinate of `t ↦ Γ(U t) x` differentiates at
+  `t = 0` to the corresponding coordinate of `dΓ(-iA') x`;
+* `yangMills_fock_gammaBridge` — the same at the `99`-mode Yang–Mills space, from `ym_h_esa`.
+
+Boundaries, recorded in the module header: the assembly is **not** a continuous linear map on all of
+`tensorFock H` — the `ℓ²` bound needs `GammaProd_norm_eq` plus summability, and a *flow* needs
+strong continuity in `ℓ²` (the levelwise convergence must be made uniform by discarding finitely
+many particle numbers, a tail estimate); and the statement is on the **tensor** Fock space, because
+passing to the symmetric one needs `permOp σ ∘ Γ(U)⁽ⁿ⁾ = Γ(U)⁽ⁿ⁾ ∘ permOp σ`, the product-form
+analogue of `dGammaSum_permOp`, which the corpus has only for the sum form.
+
+Gate: `BOOKProof` builds 9184 jobs with no new warnings; `#print axioms` on the four new
+declarations gives exactly `[propext, Classical.choice, Quot.sound]`.  `CONE` and
+`axiom_ledger.lean` gained the module, the ledger takes its 64 rows (`[pass] 36,290 declarations`,
+100.0% of the gated namespaces), and the cone record moves to
+`8c8c5d2431828986a3f78259d070306fab5999495b1dade3c58d5a35d7fefac3`.
