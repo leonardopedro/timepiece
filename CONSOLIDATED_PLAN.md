@@ -30299,6 +30299,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01w: finite-dimensional sum-form bound nonnegative
+
+`dGammaSum_bound_nonneg` records that the operator norm used as the finite-dimensional bound for
+`dΓ(A)⁽ⁿ⁾` is nonnegative.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01v: exponential family semigroup law
 
 `expMap_add` gives the semigroup law `e^{(s+t)A} = e^{sA} e^{tA}` for the bounded one-particle
