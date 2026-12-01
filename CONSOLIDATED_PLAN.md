@@ -34634,3 +34634,38 @@ refresh is due at the next clean run.  Also recorded, not committed: the working
 `CURRENT_WORK_ORDER.md` again reverts the committed `2026-12-01g` QYM row (`0` additions / `65`
 deletions against `HEAD` of that row's text), so a commit built from it would silently drop that
 row.
+
+## 2026-12-01j — the axiom-ledger baseline is refreshed on a clean worktree: 36,496 declarations, and the cone names the λφ⁴ resolvent chapter
+
+The refresh that "2026-12-01h-λφ4" and "2026-12-01i" both deferred has run.  It was measured in a
+**detached worktree at `be9a4c0f`** (`git worktree add .ledger-wt HEAD`, local-only
+`.git/info/exclude` entry), never in the shared tree, so the other writer's uncommitted
+`BookProof/Qym/ChapterYangMillsSecondQuantizationFock.lean` edit is not in the measurement.  The
+worktree shares the repo's `.lake`, so the cone's unchanged modules reuse their existing oleans; the
+two modules whose content differs from that build were rebuilt from the committed sources —
+`ChapterYangMillsSecondQuantizationFock` (HEAD's version) and the new
+`BookProof/Phi4/ChapterScalarResolventIntegral`.
+
+**New baseline** (`evidence/axiom-ledger.tsv`, `evidence/axiom-ledger.cone`):
+
+| | committed at `be9a4c0f` | refreshed |
+| :--- | ---: | ---: |
+| declarations | 36,452 | **36,496** (+44) |
+| cone coverage | 1,177/1,177 | **1,178/1,178** (100.0%, 17 parked route proofs excluded) |
+| cone fingerprint | `271fecb4…` | `6fa0cf37…` |
+
+The +44 rows are exactly two commits' worth of new declarations: 21 from the λφ⁴ resolvent chapter
+(`spectrumBump`, `norm_spectrumBump`, `spectrumBumpR`,
+`outerCayley_spectralMeasure_singleton_one_eq_zero`, `outerSpectralMeasure_integral_resolvent` and their
+`_proof_*` auxiliaries) and 23 from pCNL S4
+(`sum_mul_log_div_ge`, `pinskerAux`, `hasDerivAt_pinskerAux*`, `binary_pinsker`,
+`tvFin_sq_le_half_kl`, `tvFin_le_sqrt_half_kl` and their `_simp_*` / `eq_1` auxiliaries).  No
+declaration was dropped, so the cone still reaches everything it reached before.
+
+**State.**  `[pass] 36,496 declarations, all closures inside the allowed three axioms; cone covers
+1,178/1,178 expected gated-namespace modules (100.0%), 17 parked route proofs excluded` and
+`[pass] no declaration gained an axiom outside the allowed three`.  The fingerprint moved because
+`be9a4c0f` added `BookProof.Phi4.ChapterScalarResolventIntegral` to the gate's `CONE`; both evidence
+files are committed together here, which is what clears the `[FAIL] the gated cone changed since the
+ledger was regenerated` line that the old baseline now raises on `be9a4c0f`.  Nothing else is
+recorded as re-measured: only the cone was rebuilt, not the rest of `BookProof`.
