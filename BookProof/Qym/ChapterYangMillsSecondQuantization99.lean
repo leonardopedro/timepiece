@@ -100,6 +100,12 @@ def dGammaSector99 (A' : Hs99.carrier →ₗ[ℂ] Hs99.carrier) (n : ℕ) :
     sector (bosonicProj Hs99 n) →ₗ[ℂ] sector (bosonicProj Hs99 n) :=
   dGammaSector Hs99 A' n
 
+/-- The sector sum form is additive in the one-particle operator. -/
+theorem dGammaSector99_add (A B : Hs99.carrier →ₗ[ℂ] Hs99.carrier) (n : ℕ) :
+    dGammaSector99 (A + B) n = dGammaSector99 A n + dGammaSector99 B n := by
+  ext x
+  simp [dGammaSector99, dGammaSector, dGammaSum_add]
+
 /-- **The basis-free finite-support sector at the `99`-mode space** is the symmetric sector. -/
 theorem finiteSupport99_eq_sector (n : ℕ) :
     finiteSupport Hs99 n = sector (bosonicProj Hs99 n) :=
