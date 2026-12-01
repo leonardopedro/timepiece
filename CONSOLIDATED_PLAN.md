@@ -33728,3 +33728,76 @@ rewrite would encode a state neither commit contains.  The 2026-11-30s baseline 
 over the landed cone, with the eight uncommitted `ChapterScalarZeroVacuum` declarations excluded for
 the same reason and reappearing as notes (`[pass] 36039 declarations, all closures inside the allowed
 three axioms` on the run that included them).
+
+## 2026-12-01a — QYM: the sum form at the 99-mode space, its symmetry and boundedness, and the bridge to the product form
+
+Three modules close the three boundaries the 2026-11-30r entry left open: the `99`-mode
+instantiation of `dΓ` and of the basis-free occupation sector, the symmetry, self-adjointness and
+boundedness of `dΓ(A)`, and the identity `dΓ(A) = d/dt Γ(e^{tA})|_{t=0}`.
+
+**The `99`-mode instantiation** (`ChapterYangMillsSecondQuantization99`).  `dGammaSum99_eq_derPow`:
+on the core tensor power `D99^{⊗n}` the sum form of **any** linear extension `A'` of
+`A99 fabc` equals `derPow` — the extension is immaterial where the Yang–Mills operator is
+defined, so the domain and core results already proved for `derPow` (`exists_core_approx`,
+`essentiallySelfAdjointOn_sectorCore`) transport to `dΓ(A')`.  `dGammaSum99_eq_sectorOp`: on the
+sector domain `sectorDom Hs99 D99 n` inside `H^{⊗n}` the sum form *is*
+`sectorOp Hs99 D99 (A99 fabc) n`, the operator the core-transfer theory acts on — this is the
+precise sense in which `dΓ` at the `99`-mode space coincides with the existing corpus operator.
+Sector preservation at `Hs99` is the general theorem, with no hypothesis on `fabc`
+(`dGammaSum99_mem_sector`, `dGammaSector99`); the sector statement is the basis-free one
+(`finiteSupport99_eq_sector`, `dGammaSum99_finiteSupport_mapsTo`); and `dΓ(1) = n • id` is
+instantiated (`dGammaSum99_id_apply`).  **Not instantiated, and not instantiable:** the
+occupation-basis results (`occOnbGen`, `sectorIsometryGen`, `dGammaSector_occVecGen`) need an
+orthonormal basis of `L²(ℝ⁹⁹)`, which the corpus does not construct — that is exactly why
+`ChapterYangMillsOccupationBasisFree` exists, and why the basis-free statement is the one used.
+
+**Symmetry, self-adjointness, boundedness** (`ChapterYangMillsSecondQuantizationBounded`).
+`dGammaSum_isSymmetric`: if `A` is symmetric on the one-particle space then so is `dΓ(A)⁽ⁿ⁾` on
+the **whole** `n`-particle space, for every `n`, with no finite-dimensionality hypothesis.  The
+proof is the inner-product computation over the nested presentation: on pure tensors the two
+halves of the Leibniz rule pair up, the head by symmetry of `A` and the tail by induction, and
+both variables are expanded by bilinearity.  Hence `dGammaSector_isSymmetric` on the symmetric
+sector, and in finite dimension `dGammaSum_isSelfAdjoint_of_finiteDimensional` — self-adjoint in
+the algebraic sense, `star A = A`, via `LinearMap.isSymmetric_iff_isSelfAdjoint`.  Boundedness in
+finite dimension: `finiteDimensional_pow`, `dGammaSum_continuous` and
+`dGammaSum_bounded_of_finiteDimensional`, which produces an explicit `C` with
+`‖dΓ(A)⁽ⁿ⁾ x‖ ≤ C ‖x‖` for **every** one-particle operator (on a finite-dimensional space there is
+nothing to bound).  **Boundary:** the infinite-dimensional statement — `A` bounded implies
+`dΓ(A)` bounded, with `‖dΓ(A)‖ ≤ n ‖A‖` — is **not** proved here.  It needs the continuous linear
+map version of `TensorProduct.map` together with a norm estimate `‖map f g‖ ≤ ‖f‖ ‖g‖`, and
+Mathlib does not have it: its own `TODO` list in
+`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean` records the missing continuous map
+version.  So nothing here claims that `dΓ(A99)` is bounded on `H^{⊗n}`; for an unbounded `A99` it
+is not, and the honest statement for that setting is symmetry of the algebraic operator plus the
+identification with the unbounded operator on its domain, `dGammaSum99_eq_sectorOp`.
+
+**The bridge** (`ChapterYangMillsSecondQuantizationBridge`).  `GammaProd` is the product form on
+the nested presentation, `Γ(B)⁽ⁿ⁾ = B ⊗ ⋯ ⊗ B`, with `GammaProd_purePow` (slot-by-slot
+multiplication) and `GammaProd_id_apply`.  `tendsto_tmul` is continuity of the tensor pairing,
+from the cross norm `‖x ⊗ y‖ = ‖x‖ ‖y‖`; `hasDerivAt_tmul` is the product rule for it, giving
+`u' ⊗ v 0 + u 0 ⊗ v'`.  `GammaProd_hasDerivAt` is the algebraic core of the bridge: for **any**
+family `B` with `B 0 = 1` whose action on a vector has derivative `B' v` at `0`, the map
+`t ↦ Γ(B t)⁽ⁿ⁾ x` has derivative `dΓ(B')⁽ⁿ⁾ x` — the Leibniz recursion makes one slot
+differentiate at a time, and the sum over slots is the sum form.  `hasDerivAt_expMap`
+differentiates `t ↦ e^{tA}` at `0` to `A`, from Mathlib's `hasStrictFDerivAt_exp_zero` composed
+with the real line `t ↦ t • A` and restricted to real scalars.  **`hasDerivAt_gammaExp`** is the
+identity itself: for a bounded `A`, every `n` and every `x : H^{⊗n}`,
+`HasDerivAt (fun t => Γ(e^{tA})⁽ⁿ⁾ x) (dΓ(A)⁽ⁿ⁾ x) 0`.  **Boundary:** `A` is bounded — an element
+of the Banach algebra `H →L[ℂ] H`, which is why the statement asks for `CompleteSpace H`.  The
+unbounded case, which is the one `A99` is, needs Stone's theorem for the strongly continuous
+one-parameter group rather than `NormedSpace.exp`, and the corpus does not have it; the identity
+proved here is enough to identify the two forms as operator expressions, not to differentiate
+`Γ(U(t))` for the Yang–Mills flow.
+
+**Checks.**  Each module: `lake build` of the target clean, no warnings from the new lines, and
+`#print axioms` on every declaration listed above reports exactly
+`propext, Classical.choice, Quot.sound`.  The root `lake build BookProof` does **not** complete in
+the shared working tree: `BookProof/Phi4/ChapterScalarFourierIntegral.lean` carries an uncommitted
+mid-rewrite that fails to elaborate (`Unknown identifier integrable_norm_sq_schwartz`), which is
+the concurrent writer's file and is neither touched nor staged here; the five new modules are
+built as targets and are wired into `BookProof.lean`.  **The axiom-ledger baseline is not
+refreshed for these declarations:** the audit reads whatever sources are on disk, so it cannot be
+run before that in-flight rewrite lands, and the cone/fingerprint record therefore still predates
+`ChapterYangMillsSecondQuantizationBounded`, `…Bridge` and `…99`.  Repair made in passing: the
+merge that landed the 2026-11-30r packet had dropped that packet's two `BookProof.lean` imports;
+they are restored here together with the three new ones.
