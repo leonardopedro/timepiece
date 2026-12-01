@@ -25,7 +25,14 @@ product space for vector outputs.
   of `log r − 2 (r − 1)/(r + 1)` on `r ≥ 1`) gives `(p − q)²/(p + q) ≤ ½ (p − q) log (p/q)`
   pointwise, Cauchy–Schwarz in Engel form turns it into the total-variation estimate.  The
   two-sided form is what the pointwise inequality yields without discarding the negative
-  `p < q` contributions; the one-sided sharp constant `½` is recorded as a boundary below.
+  `p < q` contributions.  The **one-sided sharp form** is proved too: `tvFin_sq_le_half_kl` gives
+  `TV(p,q)² ≤ KL(p‖q)/2` and `tvFin_le_sqrt_half_kl` gives `TV ≤ √(KL(p‖q)/2)`.  The route is the
+  classical one: aggregating onto the two events `{q ≤ p}` and its complement preserves the
+  total variation and contracts the divergence (the log-sum inequality
+  `sum_mul_log_div_ge` on each block), and `binary_pinsker` on the resulting two-letter space
+  finishes with the second-order bound `2 (a − b)² ≤ a log (a/b) + (1 − a) log ((1 − a)/(1 − b))`,
+  whose proof is the monotonicity of the slope `pinskerAux'` (its derivative is
+  `1/(a(1 − a)) − 4 ≥ 0`) through `hasDerivAt_pinskerAux` / `hasDerivAt_pinskerAuxDeriv`.
 * **§4, the squared-error ambiguity identity** — `meanVec f = M⁻¹ Σ_m f_m` and
   **`sq_ambiguity_identity`**: in any real inner product space,
   `‖f̄ − y‖² = M⁻¹ Σ_m ‖f_m − y‖² − M⁻¹ Σ_m ‖f_m − f̄‖²`.  The student's error is the
@@ -37,12 +44,10 @@ product space for vector outputs.
 
 ## Scope
 
-`U` for §§1, 2 and 4 and for `log_ge_pade`: every statement is unconditional given positivity and
-unit mass.  `B` for the sharp Pinsker constant: §3 proves the symmetric two-sided form
-`TV² ≤ (KL(p‖q) + KL(q‖p))/4`, which is what the pointwise Padé inequality gives; the
-one-sided `TV² ≤ KL(p‖q)/2` needs the second-order log bound and is not claimed here.  The
-finite-alphabet layer models a softmax head on `n` labels; nothing here asserts that a trained
-network's predictive distribution is of that form.
+`U` for every statement in the chapter: given strict positivity and unit mass, §1–§4 and the
+sharp Pinsker constant of §3 (`TV ≤ √(KL(p‖q)/2)`) are all unconditional.  The finite-alphabet
+layer models a softmax head on `n` labels; nothing here asserts that a trained network's
+predictive distribution is of that form.
 -/
 
 namespace BookProof.MCMC.PosteriorDistillation
@@ -387,7 +392,313 @@ theorem tvFin_le_sqrt_kl {n : ℕ} {p q : Fin n → ℝ} (hp : ∀ i, 0 < p i)
   calc tvFin p q = Real.sqrt (tvFin p q ^ 2) := (Real.sqrt_sq hnn).symm
     _ ≤ Real.sqrt ((klFin p q + klFin q p) / 4) := Real.sqrt_le_sqrt h
 
-/-! ## §4. The squared-error ambiguity identity -/
+/-- **The log-sum inequality** on a finite set: for positive weights,
+`(Σ a) log ((Σ a)/(Σ b)) ≤ Σ aᵢ log (aᵢ/bᵢ)`. -/
+theorem sum_mul_log_div_ge {ι : Type*} (s : Finset ι) {a b : ι → ℝ}
+    (ha : ∀ i ∈ s, 0 < a i) (hb : ∀ i ∈ s, 0 < b i) :
+    (∑ i ∈ s, a i) * Real.log ((∑ i ∈ s, a i) / (∑ i ∈ s, b i))
+      ≤ ∑ i ∈ s, a i * Real.log (a i / b i) := by
+  classical
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · simp
+  set A : ℝ := ∑ i ∈ s, a i with hAdef
+  set B : ℝ := ∑ i ∈ s, b i with hBdef
+  have hA : 0 < A := by rw [hAdef]; exact Finset.sum_pos ha hne
+  have hB : 0 < B := by rw [hBdef]; exact Finset.sum_pos hb hne
+  have hsum : (∑ i ∈ s, a i * Real.log (b i * A / (a i * B)))
+      ≤ ∑ i ∈ s, (b i * A / B - a i) := by
+    refine Finset.sum_le_sum (fun i hi => ?_)
+    have hai := ha i hi
+    have hbi := hb i hi
+    have hx : 0 < b i * A / (a i * B) := by positivity
+    have hlog := Real.log_le_sub_one_of_pos hx
+    have hmul := mul_le_mul_of_nonneg_left hlog (le_of_lt hai)
+    refine le_trans hmul (le_of_eq ?_)
+    field_simp
+  have hrhs : (∑ i ∈ s, (b i * A / B - a i)) = 0 := by
+    rw [Finset.sum_sub_distrib]
+    have h1 : (∑ i ∈ s, b i * A / B) = A := by
+      rw [← Finset.sum_div, ← Finset.sum_mul, ← hBdef]
+      field_simp
+    rw [h1, ← hAdef, sub_self]
+  have hkey : ∀ i ∈ s, a i * Real.log (b i * A / (a i * B))
+      = -(a i * Real.log (a i / b i)) + a i * Real.log (A / B) := by
+    intro i hi
+    have hai := ha i hi
+    have hbi := hb i hi
+    have hlog1 : Real.log (b i * A / (a i * B))
+        = Real.log (b i) + Real.log A - Real.log (a i) - Real.log B := by
+      rw [Real.log_div (by positivity) (by positivity),
+        Real.log_mul (ne_of_gt hbi) (ne_of_gt hA), Real.log_mul (ne_of_gt hai) (ne_of_gt hB)]
+      abel_nf
+    have hlog2 : Real.log (a i / b i) = Real.log (a i) - Real.log (b i) :=
+      Real.log_div (ne_of_gt hai) (ne_of_gt hbi)
+    have hlog3 : Real.log (A / B) = Real.log A - Real.log B :=
+      Real.log_div (ne_of_gt hA) (ne_of_gt hB)
+    rw [hlog1, hlog2, hlog3]
+    ring_nf
+  rw [Finset.sum_congr rfl hkey, Finset.sum_add_distrib, Finset.sum_neg_distrib,
+    ← Finset.sum_mul, hrhs, hAdef, hBdef] at hsum
+  linarith
+
+/-- The binary Pinsker expression `a log (a/b) + (1 − a) log ((1 − a)/(1 − b))`, as a function
+of `a`. -/
+noncomputable def pinskerAux (b : ℝ) : ℝ → ℝ :=
+  fun a => a * Real.log (a / b) + (1 - a) * Real.log ((1 - a) / (1 - b))
+    - 2 * ((a - b) * (a - b))
+
+/-- Derivative of `pinskerAux` in its second argument, off the endpoints. -/
+theorem hasDerivAt_pinskerAux {b a : ℝ} (hb : 0 < b) (hb1 : b < 1) (ha : 0 < a) (ha1 : a < 1) :
+    HasDerivAt (pinskerAux b)
+      (Real.log (a / b) - Real.log ((1 - a) / (1 - b)) - 4 * (a - b)) a := by
+  have h1b : (0 : ℝ) < 1 - b := by linarith
+  have h1a : (0 : ℝ) < 1 - a := by linarith
+  have hlog1 : HasDerivAt (fun y : ℝ => Real.log (y / b)) (1 / a) a := by
+    have hdiv : HasDerivAt (fun y : ℝ => y / b) (1 / b) a := by
+      simpa using (hasDerivAt_id a).div_const b
+    have h := hdiv.log (ne_of_gt (div_pos ha hb))
+    have heq : (1 / b) / (a / b) = 1 / a := by field_simp
+    rwa [heq] at h
+  have hprod1 : HasDerivAt (fun y : ℝ => y * Real.log (y / b)) (Real.log (a / b) + 1) a := by
+    have h := (hasDerivAt_id a).mul hlog1
+    convert h using 1
+    change Real.log (a / b) + 1 = 1 * Real.log (a / b) + a * (1 / a)
+    field_simp
+  have hlin2 : HasDerivAt (fun y : ℝ => (1 : ℝ) - y) (-1) a := by
+    simpa using ((hasDerivAt_const (x := a) (c := (1 : ℝ))).sub (hasDerivAt_id a))
+  have hlog2 : HasDerivAt (fun y : ℝ => Real.log ((1 - y) / (1 - b))) (-1 / (1 - a)) a := by
+    have hdiv : HasDerivAt (fun y : ℝ => (1 - y) / (1 - b)) ((-1) / (1 - b)) a :=
+      hlin2.div_const (1 - b)
+    have h := hdiv.log (ne_of_gt (div_pos h1a h1b))
+    have heq : ((-1) / (1 - b)) / ((1 - a) / (1 - b)) = -1 / (1 - a) := by field_simp
+    rwa [heq] at h
+  have hprod2 : HasDerivAt (fun y : ℝ => (1 - y) * Real.log ((1 - y) / (1 - b)))
+      (-Real.log ((1 - a) / (1 - b)) - 1) a := by
+    have h := hlin2.mul hlog2
+    convert h using 1
+    field_simp
+    ring
+  have hquad : HasDerivAt (fun y : ℝ => 2 * ((y - b) * (y - b))) (4 * (a - b)) a := by
+    have hlin : HasDerivAt (fun y : ℝ => y - b) 1 a := by
+      simpa using (hasDerivAt_id a).sub_const b
+    have h2 := (hlin.mul hlin).const_mul 2
+    convert h2 using 1
+    ring_nf
+  have h := (hprod1.add hprod2).sub hquad
+  convert h using 1
+  ring
+
+/-- Derivative of the slope `pinskerAux'`. -/
+theorem hasDerivAt_pinskerAuxDeriv {b a : ℝ} (hb : 0 < b) (hb1 : b < 1) (ha : 0 < a) (ha1 : a < 1) :
+    HasDerivAt (fun y : ℝ => Real.log (y / b) - Real.log ((1 - y) / (1 - b)) - 4 * (y - b))
+      (1 / (a * (1 - a)) - 4) a := by
+  have h1b : (0 : ℝ) < 1 - b := by linarith
+  have h1a : (0 : ℝ) < 1 - a := by linarith
+  have hlog1 : HasDerivAt (fun y : ℝ => Real.log (y / b)) (1 / a) a := by
+    have hdiv : HasDerivAt (fun y : ℝ => y / b) (1 / b) a := by
+      simpa using (hasDerivAt_id a).div_const b
+    have h := hdiv.log (ne_of_gt (div_pos ha hb))
+    have heq : (1 / b) / (a / b) = 1 / a := by field_simp
+    rwa [heq] at h
+  have hlin2 : HasDerivAt (fun y : ℝ => (1 : ℝ) - y) (-1) a := by
+    simpa using ((hasDerivAt_const (x := a) (c := (1 : ℝ))).sub (hasDerivAt_id a))
+  have hlog2 : HasDerivAt (fun y : ℝ => Real.log ((1 - y) / (1 - b))) (-1 / (1 - a)) a := by
+    have hdiv : HasDerivAt (fun y : ℝ => (1 - y) / (1 - b)) ((-1) / (1 - b)) a :=
+      hlin2.div_const (1 - b)
+    have h := hdiv.log (ne_of_gt (div_pos h1a h1b))
+    have heq : ((-1) / (1 - b)) / ((1 - a) / (1 - b)) = -1 / (1 - a) := by field_simp
+    rwa [heq] at h
+  have hlin : HasDerivAt (fun y : ℝ => 4 * (y - b)) 4 a := by
+    simpa using ((hasDerivAt_id a).sub_const b).const_mul 4
+  have h := (hlog1.sub hlog2).sub hlin
+  convert h using 1
+  field_simp
+  ring
+
+/-- **Pinsker's inequality on two letters**: for `0 < b ≤ a < 1`,
+`2 (a − b)² ≤ a log (a/b) + (1 − a) log ((1 − a)/(1 − b))`. -/
+theorem binary_pinsker {b a : ℝ} (hb : 0 < b) (hb1 : b < 1) (hba : b ≤ a) (ha1 : a < 1) :
+    2 * (a - b) ^ 2 ≤ a * Real.log (a / b) + (1 - a) * Real.log ((1 - a) / (1 - b)) := by
+  have ha : 0 < a := lt_of_lt_of_le hb hba
+  have h1b : (0 : ℝ) < 1 - b := by linarith
+  have h1a : (0 : ℝ) < 1 - a := by linarith
+  have hcont1 : ContinuousOn (fun y : ℝ => Real.log (y / b)) (Set.Icc b a) := by
+    refine ContinuousOn.log (by fun_prop) (fun y hy => ?_)
+    exact ne_of_gt (div_pos (lt_of_lt_of_le hb hy.1) hb)
+  have hcont2 : ContinuousOn (fun y : ℝ => Real.log ((1 - y) / (1 - b))) (Set.Icc b a) := by
+    refine ContinuousOn.log (by fun_prop) (fun y hy => ?_)
+    exact ne_of_gt (div_pos (by linarith [hy.2]) h1b)
+  have hcont_g : ContinuousOn
+      (fun y : ℝ => Real.log (y / b) - Real.log ((1 - y) / (1 - b)) - 4 * (y - b))
+      (Set.Icc b a) := by
+    refine ContinuousOn.sub (ContinuousOn.sub hcont1 hcont2) (by fun_prop)
+  have hderiv_g : ∀ y ∈ interior (Set.Icc b a),
+      HasDerivAt (fun z : ℝ => Real.log (z / b) - Real.log ((1 - z) / (1 - b)) - 4 * (z - b))
+        (1 / (y * (1 - y)) - 4) y := by
+    intro y hy
+    rw [interior_Icc] at hy
+    exact hasDerivAt_pinskerAuxDeriv hb hb1 (by linarith [hy.1]) (by linarith [hy.2])
+  have hmono_g : MonotoneOn
+      (fun y : ℝ => Real.log (y / b) - Real.log ((1 - y) / (1 - b)) - 4 * (y - b))
+      (Set.Icc b a) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc b a) hcont_g
+      (fun y hy => (hderiv_g y hy).differentiableAt.differentiableWithinAt) (fun y hy => ?_)
+    rw [(hderiv_g y hy).deriv]
+    rw [interior_Icc] at hy
+    have hy0 : (0 : ℝ) < y := by linarith [hy.1]
+    have hy1 : y < 1 := by linarith [hy.2]
+    have hprod : y * (1 - y) ≤ 1 / 4 := by nlinarith [sq_nonneg (y - 1 / 2)]
+    have hpos : 0 < y * (1 - y) := mul_pos hy0 (by linarith)
+    have hge : 4 ≤ 1 / (y * (1 - y)) := by
+      rw [le_div_iff₀ hpos]
+      nlinarith
+    linarith
+  have hcont_aux : ContinuousOn (pinskerAux b) (Set.Icc b a) := by
+    have h1 : ContinuousOn (fun y : ℝ => y * Real.log (y / b)) (Set.Icc b a) :=
+      continuous_id.continuousOn.mul hcont1
+    have h2 : ContinuousOn (fun y : ℝ => (1 - y) * Real.log ((1 - y) / (1 - b)))
+        (Set.Icc b a) := (continuous_const.sub continuous_id).continuousOn.mul hcont2
+    have h3 : ContinuousOn (fun y : ℝ => 2 * ((y - b) * (y - b))) (Set.Icc b a) := by fun_prop
+    simpa only [pinskerAux] using h1.add h2 |>.sub h3
+  have hslope_b : (fun z : ℝ => Real.log (z / b) - Real.log ((1 - z) / (1 - b)) - 4 * (z - b)) b
+      = 0 := by
+    simp [div_self (ne_of_gt hb), div_self (ne_of_gt h1b)]
+  have hmono_aux : MonotoneOn (pinskerAux b) (Set.Icc b a) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc b a) hcont_aux (fun y hy => ?_) (fun y hy => ?_)
+    · rw [interior_Icc] at hy
+      exact (hasDerivAt_pinskerAux hb hb1 (by linarith [hy.1])
+        (by linarith [hy.2])).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc] at hy
+      have hd : deriv (pinskerAux b) y
+          = Real.log (y / b) - Real.log ((1 - y) / (1 - b)) - 4 * (y - b) :=
+        (hasDerivAt_pinskerAux hb hb1 (by linarith [hy.1]) (by linarith [hy.2])).deriv
+      rw [hd, ← hslope_b]
+      exact hmono_g (Set.mem_Icc.2 ⟨le_rfl, hba⟩)
+        (Set.mem_Icc.2 ⟨le_of_lt hy.1, le_of_lt hy.2⟩) (le_of_lt hy.1)
+  have hb_eq : pinskerAux b b = 0 := by
+    simp [pinskerAux, div_self (ne_of_gt hb), div_self (ne_of_gt h1b)]
+  have h := hmono_aux (Set.mem_Icc.2 ⟨le_rfl, hba⟩) (Set.mem_Icc.2 ⟨hba, le_rfl⟩) hba
+  rw [hb_eq] at h
+  simp only [pinskerAux] at h
+  linarith
+
+/-- **The one-sided Pinsker inequality**, `TV(p,q)² ≤ KL(p‖q)/2`.  The aggregation onto the two
+events `{q ≤ p}` and `{q ≤ p}ᶜ` preserves the total variation and contracts the divergence
+(log-sum inequality on each block), and `binary_pinsker` finishes on the two-letter space. -/
+theorem tvFin_sq_le_half_kl {n : ℕ} {p q : Fin n → ℝ} (hp : ∀ i, 0 < p i)
+    (hq : ∀ i, 0 < q i) (hp1 : ∑ i, p i = 1) (hq1 : ∑ i, q i = 1) :
+    tvFin p q ^ 2 ≤ klFin p q / 2 := by
+  classical
+  set s : Finset (Fin n) := Finset.univ.filter (fun i => q i ≤ p i) with hs
+  have hmem : ∀ i, i ∈ s ↔ q i ≤ p i := by
+    intro i
+    simp [hs]
+  have hsplit : (∑ i, |p i - q i|)
+      = (∑ i ∈ s, (p i - q i)) + (∑ i ∈ sᶜ, (q i - p i)) := by
+    rw [← Finset.sum_add_sum_compl s (fun i => |p i - q i|)]
+    congr 1
+    · refine Finset.sum_congr rfl (fun i hi => ?_)
+      exact abs_of_nonneg (by linarith [(hmem i).1 hi])
+    · refine Finset.sum_congr rfl (fun i hi => ?_)
+      have hlt : p i < q i := by
+        have h1 : ¬ (q i ≤ p i) := fun hc => (Finset.mem_compl.1 hi) ((hmem i).2 hc)
+        exact not_le.1 h1
+      rw [abs_of_neg (by linarith : p i - q i < 0)]
+      ring
+  have htot : (∑ i, (p i - q i)) = 0 := by
+    rw [Finset.sum_sub_distrib, hp1, hq1]
+    ring
+  have hscompl : (∑ i ∈ sᶜ, (q i - p i)) = ∑ i ∈ s, (p i - q i) := by
+    have h := Finset.sum_add_sum_compl s (fun i => p i - q i)
+    have hneg : (∑ i ∈ sᶜ, (p i - q i)) = -(∑ i ∈ sᶜ, (q i - p i)) := by
+      rw [← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl (fun i _ => by ring)
+    rw [hneg, htot] at h
+    linarith
+  have htv : tvFin p q = (∑ i ∈ s, p i) - (∑ i ∈ s, q i) := by
+    unfold tvFin
+    rw [hsplit, hscompl, Finset.sum_sub_distrib]
+    ring
+  rcases eq_or_lt_of_le (show 0 ≤ tvFin p q by unfold tvFin; positivity) with hzero | hpos
+  · rw [← hzero]
+    have hkl := klFin_nonneg hp hq hp1 hq1
+    norm_num
+    linarith
+  · have hdiffpos : 0 < (∑ i ∈ s, p i) - (∑ i ∈ s, q i) := by
+      rw [← htv]
+      exact hpos
+    have hsne : s.Nonempty := by
+      rcases s.eq_empty_or_nonempty with h | h
+      · rw [h] at hdiffpos
+        simp at hdiffpos
+      · exact h
+    have hcompl_p : (∑ i ∈ sᶜ, p i) = 1 - ∑ i ∈ s, p i := by
+      have h := Finset.sum_add_sum_compl s (fun i => p i)
+      rw [hp1] at h
+      linarith
+    have hcompl_q : (∑ i ∈ sᶜ, q i) = 1 - ∑ i ∈ s, q i := by
+      have h := Finset.sum_add_sum_compl s (fun i => q i)
+      rw [hq1] at h
+      linarith
+    have hscne : sᶜ.Nonempty := by
+      by_contra hempty
+      rw [Finset.not_nonempty_iff_eq_empty] at hempty
+      have huniv : s = Finset.univ := by
+        ext i
+        simp only [Finset.mem_univ, iff_true]
+        by_contra hc
+        have hmem' : i ∈ sᶜ := by simpa using hc
+        rw [hempty] at hmem'
+        simp at hmem'
+      rw [huniv] at hdiffpos
+      simp [hp1, hq1] at hdiffpos
+    have hBpos : 0 < ∑ i ∈ s, q i := Finset.sum_pos (fun i _ => hq i) hsne
+    have hBle : (∑ i ∈ s, q i) ≤ ∑ i ∈ s, p i := by linarith
+    have hAlt1 : (∑ i ∈ s, p i) < 1 := by
+      have h := Finset.sum_add_sum_compl s (fun i => p i)
+      rw [hp1] at h
+      have hpos' : 0 < ∑ i ∈ sᶜ, p i := Finset.sum_pos (fun i _ => hp i) hscne
+      linarith
+    have hBlt1 : (∑ i ∈ s, q i) < 1 := by
+      have h := Finset.sum_add_sum_compl s (fun i => q i)
+      rw [hq1] at h
+      have hpos' : 0 < ∑ i ∈ sᶜ, q i := Finset.sum_pos (fun i _ => hq i) hscne
+      linarith
+    have hls1 := sum_mul_log_div_ge s (a := p) (b := q)
+      (fun i _ => hp i) (fun i _ => hq i)
+    have hls2 := sum_mul_log_div_ge sᶜ (a := p) (b := q)
+      (fun i _ => hp i) (fun i _ => hq i)
+    have hls2' : (1 - ∑ i ∈ s, p i)
+        * Real.log ((1 - ∑ i ∈ s, p i) / (1 - ∑ i ∈ s, q i))
+        ≤ ∑ i ∈ sᶜ, p i * Real.log (p i / q i) := by
+      rw [← hcompl_p, ← hcompl_q]
+      exact hls2
+    have hklsplit : klFin p q = (∑ i ∈ s, p i * Real.log (p i / q i))
+        + ∑ i ∈ sᶜ, p i * Real.log (p i / q i) := by
+      unfold klFin
+      exact (Finset.sum_add_sum_compl s (fun i => p i * Real.log (p i / q i))).symm
+    have hbin := binary_pinsker (b := ∑ i ∈ s, q i) (a := ∑ i ∈ s, p i)
+      hBpos hBlt1 hBle hAlt1
+    have hlb : (∑ i ∈ s, p i) * Real.log ((∑ i ∈ s, p i) / (∑ i ∈ s, q i))
+        + (1 - ∑ i ∈ s, p i)
+          * Real.log ((1 - ∑ i ∈ s, p i) / (1 - ∑ i ∈ s, q i)) ≤ klFin p q := by
+      rw [hklsplit]
+      linarith
+    have hfinal : 2 * ((∑ i ∈ s, p i) - (∑ i ∈ s, q i)) ^ 2 ≤ klFin p q :=
+      le_trans hbin hlb
+    rw [htv]
+    linarith
+
+/-- The total-variation form of the one-sided Pinsker inequality: `TV(p,q) ≤ √(KL(p‖q)/2)`. -/
+theorem tvFin_le_sqrt_half_kl {n : ℕ} {p q : Fin n → ℝ} (hp : ∀ i, 0 < p i)
+    (hq : ∀ i, 0 < q i) (hp1 : ∑ i, p i = 1) (hq1 : ∑ i, q i = 1) :
+    tvFin p q ≤ Real.sqrt (klFin p q / 2) := by
+  have h := tvFin_sq_le_half_kl hp hq hp1 hq1
+  have hnn : 0 ≤ tvFin p q := by
+    unfold tvFin
+    positivity
+  calc tvFin p q = Real.sqrt (tvFin p q ^ 2) := (Real.sqrt_sq hnn).symm
+    _ ≤ Real.sqrt (klFin p q / 2) := Real.sqrt_le_sqrt h
 
 /-- The ensemble mean of vector outputs. -/
 noncomputable def meanVec {E : Type*} [AddCommMonoid E] [Module ℝ E] {M : ℕ}

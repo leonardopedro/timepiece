@@ -331,9 +331,19 @@ the modelling on the `B` lines, not a missing theorem.
      **`sq_ambiguity_identity`** in any real inner product space, `student_triangle_transfer`, and the
      `±v` pair — `mean_plus_minus` (its mean is zero) and `mean_only_collapse` (its mean squared
      member error is $\|v\|^2$) — i.e. a mean-matching student sees none of the disagreement.
-     **B:** §3 proves the symmetric two-sided bound rather than
-     $\mathrm{TV} \le \sqrt{\mathrm{KL}(p_{\text{ens}}\|q)/2}$; the one-sided constant needs the
-     second-order log bound and is not claimed, so the exported rate carries the reverse divergence.
+     **Built (2026-12-01, sharp one-sided Pinsker):** §3 now proves the packet's constant as well.
+     `tvFin_sq_le_half_kl` is $\mathrm{TV}(p,q)^2 \le \mathrm{KL}(p\|q)/2$ and
+     `tvFin_le_sqrt_half_kl` is $\mathrm{TV} \le \sqrt{\mathrm{KL}(p\|q)/2}$, one-sided in the
+     forwarded divergence; the symmetric `tvFin_sq_le_kl` / `tvFin_le_sqrt_kl` stay (they are what
+     the pointwise Padé bound gives, and S5's earlier composition consumes them).  The proof is the
+     classic reduction: aggregate onto $\{q \le p\}$ and its complement — total variation is
+     preserved, the divergence is contracted blockwise by the log-sum inequality
+     `sum_mul_log_div_ge` — and then `binary_pinsker`,
+     $2(a-b)^2 \le a\log(a/b) + (1-a)\log((1-a)/(1-b))$ for $0 < b \le a < 1$, which follows from
+     the nonnegative second derivative $1/(a(1-a)) - 4$ of the binary divergence minus $2(a-b)^2$
+     (`hasDerivAt_pinskerAux`, `hasDerivAt_pinskerAuxDeriv`, monotonicity of the slope).
+     **B (modelling only):** that a softmax head *is* the finite-alphabet distribution of the packet
+     remains an assumption of the chapter, not a theorem.
 6. **S5 (`BookProof/MCMC/PolicyDistillationReturn.lean`) — Non-RLCD RL penalty & distilled return stability (upgrades Q5):**
    - Prove the finite-horizon MDP coupling bound
      $|V^{\pi_1} - V^{\pi_2}| \le \frac{1}{2} R_{\text{span}} H(H+1) \delta$ under uniform
@@ -354,7 +364,11 @@ the modelling on the `B` lines, not a missing theorem.
      — the packet's $\frac{1}{2} R H(H+1)\delta$.  §4 is the composition: `tvAct_eq_tvFin` (the action
      TV *is* S4's `tvFin`) and **`distilled_return_bound`**, which feeds `tvFin_le_sqrt_kl` into §3,
      so a budget $K$ on $\sqrt{(\mathrm{KL}(\pi_1\|\pi_2) + \mathrm{KL}(\pi_2\|\pi_1))/4}$ — the two-sided
-     rate S4 exports — costs at most $R\,(H(H+1)/2)\,K$ in return.  §5 adds the off-policy reading the
+     rate S4 exports — costs at most $R\,(H(H+1)/2)\,K$ in return.
+     **Added (2026-12-01):** `distilled_return_bound_one_sided` is the packet's own composition,
+     with the budget on the one-sided $\sqrt{\mathrm{KL}(\pi_1\|\pi_2)/2}$ from S4's sharpened
+     Pinsker inequality, i.e. the ensemble-to-student divergence alone rather than the sum of both
+     directions.  §5 adds the off-policy reading the
      `B` note asks to keep separate: the visit weights `pushW` (`pushW_nonneg`, `pushW_sum` and
      `pushW_iterate_sum` preserving mass, `weighted_transfer`), `value_diff_bound_reach` bounding the
      $w_0$-average error by the visit-weighted action TV, and `avg_tv_le_sqrt_avg_kl` with

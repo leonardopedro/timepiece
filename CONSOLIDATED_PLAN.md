@@ -34531,3 +34531,44 @@ Classical.choice, Quot.sound` (`#print axioms`, exit 0).  The three modules were
 `BookProof.lean` and in the audit cone (`scripts/axiom-audit`'s `CONE` array and
 `axiom_ledger.lean`'s imports), so no cone or ledger change is due and
 `evidence/axiom-ledger.tsv` is untouched.  No `sorry` was introduced.
+
+## 2026-12-01i — pCNL S4: the sharp one-sided Pinsker inequality, and S5's one-sided return bound
+
+The S4 boundary recorded in §“2026-12-01h” is closed.  `BookProof/MCMC/PosteriorDistillation.lean`
+§3 now proves the packet's own constant: **`tvFin_sq_le_half_kl`** is `TV(p,q)² ≤ KL(p‖q)/2` and
+**`tvFin_le_sqrt_half_kl`** is `TV ≤ √(KL(p‖q)/2)`, one-sided in the forwarded divergence.  The
+symmetric `tvFin_sq_le_kl` / `tvFin_le_sqrt_kl` stay: they are what the pointwise Padé bound gives,
+and S5's older composition consumes them.
+
+The route is the classical reduction, and it is proved rather than quoted.  **`sum_mul_log_div_ge`**
+is the log-sum inequality on a finite set (`(Σ a) log ((Σ a)/(Σ b)) ≤ Σ aᵢ log (aᵢ/bᵢ)`, from
+`Real.log_le_sub_one_of_pos` and `Σᵢ (aᵢ − bᵢ) = 0`), applied blockwise to the event `{q ≤ p}` and
+its complement: the aggregation preserves the total variation (`htv`: `TV = Σ_{q≤p} (p − q)`, from
+`abs_of_nonneg` / `abs_of_neg` on the two blocks) and contracts the divergence blockwise, so
+`KL(p‖q) ≥ α log(α/β) + (1 − α) log((1 − α)/(1 − β))` with `α = Σ_{q≤p} p`, `β = Σ_{q≤p} q` and
+`α − β = TV`.  On the resulting two-letter space **`binary_pinsker`** gives
+`2(a − b)² ≤ a log(a/b) + (1 − a) log((1 − a)/(1 − b))` for `0 < b ≤ a < 1`.  Its proof is the
+second-order one: the slope `log(A/B) − log((1 − A)/(1 − B)) − 4(A − B)` has derivative
+`1/(A(1 − A)) − 4 ≥ 0` because `A(1 − A) ≤ 1/4` (`hasDerivAt_pinskerAuxDeriv`), so it is monotone and
+vanishes at `A = B`, and `pinskerAux` follows by `monotoneOn_of_deriv_nonneg` from
+`hasDerivAt_pinskerAux`.  One consequence worth recording: the one-sided bound is *stronger* than
+the recorded symmetric one (the forward KL is at most the sum of the two), so keeping both adds an
+exported rate rather than restating one.
+
+`BookProof/MCMC/PolicyDistillationReturn.lean` §4 gains the packet's own composition:
+**`distilled_return_bound_one_sided`**, where a budget on `√(KL(π₁‖π₂)/2)` costs at most
+`R (H(H+1)/2) K` in return — the ensemble-to-student divergence alone, without the reverse term.
+
+**State.**  All seven new declarations print exactly `[propext, Classical.choice, Quot.sound]`
+(`#print axioms` on each), both modules build with no warning
+(`lake build BookProof.MCMC.PosteriorDistillation`, `lake build BookProof.MCMC.PolicyDistillationReturn`),
+there is no `sorry` and no line over 100 characters, and `pcnl.md`'s S4/S5 packets now record the
+sharp constant and the one-sided return bound.  **The axiom-ledger baseline is not refreshed:** the
+working tree carries another writer's uncommitted `BookProof/Phi4/ChapterScalarResolventIntegral.lean`
+and `BookProof/Qym/ChapterYangMillsSecondQuantizationFock.lean`, so a `scripts/axiom-audit --write`
+run would fold that in-flight work into the ledger.  Both modules are already in the gate's `CONE`
+(the new rows are permitted-axiom additions, which the gate adds rather than rejects), so the
+refresh is due at the next clean run.  Also recorded, not committed: the working copy of
+`CURRENT_WORK_ORDER.md` again reverts the committed `2026-12-01g` QYM row (`0` additions / `65`
+deletions against `HEAD` of that row's text), so a commit built from it would silently drop that
+row.
