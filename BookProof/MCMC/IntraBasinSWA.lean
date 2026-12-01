@@ -27,6 +27,14 @@ negative statements that delimit them.
   `(1−r)⁻¹`) gives **`swa_quadratic_variance_bound`**:
   `E‖θ_SWA − θ*‖² ≤ ((2−γ)/(Kγ)) · Tr Σ` for spectral gap `γ = 1 − r`.  The bound is also
   `swaMeanSq_nonneg`.
+* **§2b, the gap behind the model (`U`)** — the geometric autocovariance is derived rather than
+  assumed.  `norm_iterate_le` and `abs_inner_iterate_le` show that a contraction of ratio `r`
+  decays the lag-`j` autocovariance geometrically, `|⟪f, T^{[j]} f⟫| ≤ rʲ ‖f‖²`; the counting
+  identity behind `swaMeanSq` is a theorem, `sum_range_dist_pow`
+  (`Σ_{i,j<K} r^{|i−j|} = 2 geomCoeff K r − K`, from `geomCoeff_succ` and
+  `sum_range_pow_sub`); and **`swa_norm_sq_le`** bounds `‖θ_SWA‖²` by `swaMeanSq K σ r` from the
+  autocovariance bound, so **`swa_variance_bound_of_gap`** reaches `((2−γ)/(Kγ)) σ` from the
+  chain's absolute gap `γ` alone.
 * **§3, the anisotropic SGD obstruction (`N`)** — on an isotropic quadratic `½‖θ‖²` a constant
   step `η` has stationary per-coordinate variance `η/(2−η) · v_i`.  With gradient-noise
   variances in the `1 : 9` ratio (`sgdVar_ratio`), **`no_scalar_temperature`** shows no single
@@ -43,11 +51,13 @@ negative statements that delimit them.
 ## Scope
 
 `U` where the statement is unconditional given its hypotheses: §1 is Jensen for a declared
-convex potential, §2 is an arithmetic consequence of the bounded-lag autocovariance model.  The
-step from a reversible chain's spectral gap `γ` to the geometric autocovariance
-`Cov(θ_i, θ_j) = σ r^{|i−j|}` with `r = 1 − γ` is the standard AR(1) reading of the basin and is
-taken as the model here; the counting identity behind `swaMeanSq` is
-`Σ_{i,j<K} r^{|i−j|} = 2 Σ_{j<K} (K−j) rʲ − K`.  `N` for §3 and §4: both are two-parameter
+convex potential, §2 is an arithmetic consequence of the bounded-lag autocovariance model, and
+§2b derives the two ingredients of that model — the geometric decay of the lag autocovariance
+under a contraction, and the counting identity `Σ_{i,j<K} r^{|i−j|} = 2 Σ_{j<K} (K−j) rʲ − K`.
+The remaining reading, taken as the model, is that a stationary reversible chain's Markov
+operator is a contraction of ratio `r = 1 − γ` on centred observables and is self-adjoint, so
+`Cov(θ_i, θ_j) = ⟪f, T^{[|i−j|} f⟫`; `swa_norm_sq_le` then takes `|⟪p i, p j⟫| ≤ σ r^{|i−j|}`
+as its hypothesis.  `N` for §3 and §4: both are two-parameter
 counterexamples, not claims about a trained transformer; they say what cannot be inferred from
 intra-basin averaging.
 -/
@@ -56,7 +66,7 @@ namespace BookProof.MCMC.IntraBasinSWA
 
 open BookProof.MCMC.SatisficingTarget
 
-open scoped BigOperators
+open scoped BigOperators InnerProductSpace
 
 /-! ## §1. Polyak averaging on a convex floor -/
 
@@ -225,6 +235,144 @@ theorem swaMeanSq_nonneg {σ r : ℝ} (hσ : 0 ≤ σ) (hr0 : 0 ≤ r) {K : ℕ}
   have hcoef := ge_geomCoeff hr0 hK
   have hnum : (0 : ℝ) ≤ 2 * σ * geomCoeff K r - (K : ℝ) * σ := by nlinarith
   exact div_nonneg hnum (by positivity)
+
+/-! ## §2b. From a spectral gap to the variance bound
+
+§2 states the bound for the geometric autocovariance model `Cov(θ_i, θ_j) = σ r^{|i−j|}`.  This
+section proves the model's two ingredients rather than assuming them.  First, a contraction of
+ratio `r` decays the lag autocovariance geometrically (`norm_iterate_le`,
+`abs_inner_iterate_le`).  Second, the counting identity behind `swaMeanSq`, previously prose, is
+a theorem (`sum_range_dist_pow`, built from `geomCoeff_succ` and `sum_range_pow_sub`).  Together
+they give `swa_norm_sq_le`: the squared norm of the checkpoint average is at most `swaMeanSq`,
+and hence, at `r = 1 − γ`, at most `((2−γ)/(Kγ)) σ`.
+-/
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+omit [InnerProductSpace ℝ E] in
+/-- **Iterates of a contraction decay geometrically.** -/
+theorem norm_iterate_le {T : E → E} {r : ℝ} (hT : ∀ x, ‖T x‖ ≤ r * ‖x‖) (hr : 0 ≤ r) :
+    ∀ (j : ℕ) (x : E), ‖(T^[j]) x‖ ≤ r ^ j * ‖x‖
+  | 0, x => by simp
+  | j + 1, x => by
+      rw [Function.iterate_succ_apply']
+      calc ‖T ((T^[j]) x)‖ ≤ r * ‖(T^[j]) x‖ := hT _
+        _ ≤ r * (r ^ j * ‖x‖) := mul_le_mul_of_nonneg_left (norm_iterate_le hT hr j x) hr
+        _ = r ^ (j + 1) * ‖x‖ := by ring
+
+/-- **The lag-`j` autocovariance decays geometrically**: under a contraction of ratio `r`, the
+covariance `⟪f, T^{[j]} f⟫` is at most `rʲ ‖f‖²`. -/
+theorem abs_inner_iterate_le {T : E → E} {r : ℝ} (hT : ∀ x, ‖T x‖ ≤ r * ‖x‖) (hr : 0 ≤ r)
+    (f : E) (j : ℕ) : |⟪f, (T^[j]) f⟫_ℝ| ≤ r ^ j * ‖f‖ ^ 2 := by
+  calc |⟪f, (T^[j]) f⟫_ℝ| ≤ ‖f‖ * ‖(T^[j]) f‖ := abs_real_inner_le_norm _ _
+    _ ≤ ‖f‖ * (r ^ j * ‖f‖) := by
+        exact mul_le_mul_of_nonneg_left (norm_iterate_le hT hr j f) (norm_nonneg f)
+    _ = r ^ j * ‖f‖ ^ 2 := by ring
+
+/-- **The triangular weight sum gains one geometric series per step.** -/
+theorem geomCoeff_succ (K : ℕ) (r : ℝ) :
+    geomCoeff (K + 1) r = geomCoeff K r + ∑ j ∈ Finset.range (K + 1), r ^ j := by
+  rw [geomCoeff, geomCoeff, Finset.sum_range_succ, Finset.sum_range_succ]
+  push_cast
+  have hsplit : ∑ j ∈ Finset.range K, ((K : ℝ) + 1 - j) * r ^ j
+      = ∑ j ∈ Finset.range K, ((K : ℝ) - j) * r ^ j
+        + ∑ j ∈ Finset.range K, r ^ j := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  rw [hsplit]
+  ring
+
+/-- `Σ_{i<K} r^{K−i}` is the geometric series with its `r⁰` term removed. -/
+theorem sum_range_pow_sub (K : ℕ) (r : ℝ) :
+    ∑ i ∈ Finset.range K, r ^ (K - i) = ∑ j ∈ Finset.range (K + 1), r ^ j - 1 := by
+  have hrefl : ∑ i ∈ Finset.range K, r ^ (K - i) = ∑ i ∈ Finset.range K, r ^ (i + 1) := by
+    have h := Finset.sum_range_reflect (fun j => r ^ (j + 1)) K
+    rw [← h]
+    exact Finset.sum_congr rfl fun i hi => by
+      congr 1
+      have := Finset.mem_range.1 hi
+      omega
+  rw [hrefl, Finset.sum_range_succ']
+  ring
+
+/-- **The counting identity behind `swaMeanSq`**: `Σ_{i,j<K} r^{|i−j|} = 2 geomCoeff K r − K`.
+The `K` diagonal terms contribute `K`, and the distance `d` beyond the diagonal occurs exactly
+`2 (K − d)` times. -/
+theorem sum_range_dist_pow (K : ℕ) (r : ℝ) :
+    ∑ i ∈ Finset.range K, ∑ j ∈ Finset.range K, r ^ Nat.dist i j
+      = 2 * geomCoeff K r - (K : ℝ) := by
+  induction K with
+  | zero => simp [geomCoeff]
+  | succ K ih =>
+      have hrow : ∑ i ∈ Finset.range K, r ^ Nat.dist i K
+          = ∑ j ∈ Finset.range (K + 1), r ^ j - 1 := by
+        rw [← sum_range_pow_sub K r]
+        exact Finset.sum_congr rfl fun i hi => by
+          rw [Nat.dist_comm,
+            Nat.dist_eq_sub_of_le_right (Nat.le_of_lt (Finset.mem_range.1 hi))]
+      have hcol : ∑ j ∈ Finset.range K, r ^ Nat.dist K j
+          = ∑ j ∈ Finset.range (K + 1), r ^ j - 1 := by
+        rw [← sum_range_pow_sub K r]
+        exact Finset.sum_congr rfl fun j hj => by
+          rw [Nat.dist_eq_sub_of_le_right (Nat.le_of_lt (Finset.mem_range.1 hj))]
+      simp only [Finset.sum_range_succ]
+      rw [Finset.sum_add_distrib, ih, hcol, hrow, Nat.dist_self, pow_zero, geomCoeff_succ]
+      push_cast
+      ring
+
+/-- **The squared norm of a sum, expanded in inner products.** -/
+theorem norm_sum_sq {ι : Type*} [Fintype ι] (p : ι → E) :
+    ‖∑ i, p i‖ ^ 2 = ∑ i, ∑ j, ⟪p i, p j⟫_ℝ := by
+  rw [← real_inner_self_eq_norm_sq, sum_inner]
+  exact Finset.sum_congr rfl fun i _ => inner_sum Finset.univ p (p i)
+
+/-- **The SWA variance bound from the autocovariance bound.**  If every lag `|i − j|` satisfies
+`|⟪p i, p j⟫| ≤ σ r^{|i−j|}`, the squared norm of the checkpoint average is at most
+`swaMeanSq K σ r = K⁻² (2σ geomCoeff K r − Kσ)`. -/
+theorem swa_norm_sq_le {K : ℕ} (hK : 0 < K) (p : Fin K → E) {σ r : ℝ}
+    (hcov : ∀ i j : Fin K, |⟪p i, p j⟫_ℝ| ≤ σ * r ^ Nat.dist (i : ℕ) (j : ℕ)) :
+    ‖swa K p‖ ^ 2 ≤ swaMeanSq K σ r := by
+  have hK0 : (0 : ℝ) < K := by exact_mod_cast hK
+  have hsum : ‖∑ k, p k‖ ^ 2 ≤ σ * (2 * geomCoeff K r - (K : ℝ)) := by
+    rw [norm_sum_sq]
+    calc ∑ i : Fin K, ∑ j : Fin K, ⟪p i, p j⟫_ℝ
+        ≤ ∑ i : Fin K, ∑ j : Fin K, |⟪p i, p j⟫_ℝ| :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => le_abs_self _
+      _ ≤ ∑ i : Fin K, ∑ j : Fin K, σ * r ^ Nat.dist (i : ℕ) (j : ℕ) :=
+          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hcov i j
+      _ = σ * ∑ i : Fin K, ∑ j : Fin K, r ^ Nat.dist (i : ℕ) (j : ℕ) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [Finset.mul_sum]
+      _ = σ * (2 * geomCoeff K r - (K : ℝ)) := by
+          congr 1
+          rw [Fin.sum_univ_eq_sum_range (fun i => ∑ j : Fin K, r ^ Nat.dist i (j : ℕ)) K]
+          exact (Finset.sum_congr rfl fun i _ =>
+            Fin.sum_univ_eq_sum_range (fun j => r ^ Nat.dist i j) K).trans
+            (sum_range_dist_pow K r)
+  have hbase : (K : ℝ)⁻¹ • ∑ k, p k = swa K p := by
+    rw [swa, Finset.smul_sum]
+  rw [← hbase, norm_smul, mul_pow]
+  have hnorm : ‖(K : ℝ)⁻¹‖ = (K : ℝ)⁻¹ := by
+    rw [Real.norm_eq_abs, abs_of_pos (inv_pos.2 hK0)]
+  rw [hnorm]
+  calc ((K : ℝ)⁻¹) ^ 2 * ‖∑ k, p k‖ ^ 2
+      ≤ ((K : ℝ)⁻¹) ^ 2 * (σ * (2 * geomCoeff K r - (K : ℝ))) :=
+        mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
+    _ = swaMeanSq K σ r := by
+        rw [swaMeanSq]
+        field_simp
+
+/-- **S2's quadratic-basin variance bound for a chain with absolute gap `γ`.**  With the
+autocovariance decaying at `r = 1 − γ`, the squared norm of the checkpoint average of `K`
+iterates is at most `((2−γ)/(Kγ)) σ`, where `σ` is the per-iterate variance. -/
+theorem swa_variance_bound_of_gap {K : ℕ} (hK : 0 < K) (p : Fin K → E) {σ γ : ℝ} (hσ : 0 ≤ σ)
+    (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)
+    (hcov : ∀ i j : Fin K, |⟪p i, p j⟫_ℝ| ≤ σ * (1 - γ) ^ Nat.dist (i : ℕ) (j : ℕ)) :
+    ‖swa K p‖ ^ 2 ≤ (2 - γ) / ((K : ℝ) * γ) * σ := by
+  calc ‖swa K p‖ ^ 2 ≤ swaMeanSq K σ (1 - γ) := swa_norm_sq_le hK p hcov
+    _ ≤ (2 - γ) / ((K : ℝ) * γ) * σ := by
+        simpa using swa_quadratic_variance_bound (K := K) hσ hγ0 hγ1 hK
 
 /-! ## §3. The anisotropic SGD obstruction -/
 

@@ -10,6 +10,9 @@ the product of the one-dimensional pCN kernels, and it is diagonal on the produc
 
 * `prodKernel` — the product of two Markov kernels on the product space, through
   `Kernel.comap` and `Kernel.prod`, with `prodKernel_apply`;
+* `prodKernel_invariant`, `prodKernel_absolutelyContinuous` — **the product measure is
+  invariant for the product kernel, and every state is absolutely continuous**, derived from the
+  factor statements by rectangle uniqueness (`Measure.prod_eq`, `AbsolutelyContinuous.prod`);
 * `kernelIntegral_prodKernel` — **the product kernel acts coordinatewise**: the integral of a
   product `a (z.1) * c (z.2)` factorizes as the product of the two one-dimensional integrals
   (Fubini, `integral_prod_mul`).  This is the content of "the product pCN kernel on the
@@ -47,14 +50,18 @@ target `μ^{⊗n}`:
 The operator norm at the concrete complement is `GaussianProductGap.gaussianPiPCNOp_norm_le`
 (that module imports this one, so the instantiation of `productBasis_norm_le` lives there).
 
-## The one input that is not derived here
+## Rectangle uniqueness: the invariance inputs are derived
 
 `markovOpLp` needs the product measure to be invariant for the product kernel, and each state
-of the product kernel to be absolutely continuous with respect to the product measure.  Both
-are stated as hypotheses (`hπ`, `hac`) and not derived: the invariance of a product kernel for
-a product measure needs "two σ-finite measures that agree on measurable rectangles are equal",
-which Mathlib does not have.  The rest of the chain — the kernel, its coordinatewise action,
-the operator, and the diagonalisation — is unconditional.
+of the product kernel to be absolutely continuous with respect to the product measure.  Both are
+**derived**, not assumed.  `prodKernel_invariant` evaluates the bound measure on a rectangle,
+where Fubini factorizes it into `(π.bind κ) s * (μ.bind η) t`; invariance of the factors makes
+that `π s * μ t`, and rectangle uniqueness for σ-finite measures (`Measure.prod_eq`) identifies
+the bound measure with `π.prod μ`.  `prodKernel_absolutelyContinuous` is
+`AbsolutelyContinuous.prod` of the factor statements.  The conjugation along the splitting
+equivalence carries both statements to `piKernel κ n` (`piKernel_invariant`,
+`piKernel_absolutelyContinuous`).  The rest of the chain — the kernel, its coordinatewise
+action, the operator, and the diagonalisation — was already unconditional.
 -/
 
 import BookProof.MCMC.GaussianProductBasis
@@ -97,6 +104,49 @@ theorem kernelIntegral_prodKernel (κ : Kernel V V) [IsMarkovKernel κ] (η : Ke
   exact integral_prod_mul a c
 
 end ProdKernel
+
+/-! ### Rectangle uniqueness: the product kernel preserves a product measure
+
+The invariance and absolute continuity of the product kernel are not extra inputs: they follow
+from the factor statements by rectangle uniqueness for σ-finite measures, which Mathlib does have
+in the form `Measure.prod_eq` (two σ-finite measures equal on measurable rectangles are equal).
+This removes the `hπ`/`hac` parameters of the two-coordinate and `n`-coordinate operators.
+-/
+
+section ProdKernelInvariant
+
+variable {V W : Type*} [MeasurableSpace V] [MeasurableSpace W]
+  {κ : Kernel V V} [IsMarkovKernel κ] {π : Measure V} [IsProbabilityMeasure π]
+  {η : Kernel W W} [IsMarkovKernel η] {μ : Measure W} [IsProbabilityMeasure μ]
+
+omit [IsProbabilityMeasure π] in
+/-- **The product kernel's states are absolutely continuous** when both factors are: the state
+at `z` is the product of the two factor states (`prodKernel_apply`), and a product of absolutely
+continuous measures is absolutely continuous for the product (`AbsolutelyContinuous.prod`). -/
+theorem prodKernel_absolutelyContinuous (hacκ : ∀ x, κ x ≪ π) (hacη : ∀ y, η y ≪ μ)
+    (z : V × W) : prodKernel κ η z ≪ π.prod μ := by
+  rw [prodKernel_apply]
+  exact (hacκ z.1).prod (hacη z.2)
+
+/-- **The product kernel preserves the product of invariant measures.**  On a rectangle
+`s ×ˢ t` the bound measure is the integral of `κ z.1 s * η z.2 t`, which factorizes by Fubini
+into `(π.bind κ) s * (μ.bind η) t`, and invariance of the factors makes that `π s * μ t`.  The
+measure is therefore the product measure, by rectangle uniqueness (`Measure.prod_eq`). -/
+theorem prodKernel_invariant (hκ : κ.Invariant π) (hη : η.Invariant μ) :
+    (prodKernel κ η).Invariant (π.prod μ) := by
+  refine (Measure.prod_eq ?_).symm
+  intro s t hs ht
+  rw [Measure.bind_apply (hs.prod ht) (prodKernel κ η).measurable.aemeasurable]
+  have hpt : ∀ z : V × W, prodKernel κ η z (s ×ˢ t) = κ z.1 s * η z.2 t := by
+    intro z
+    rw [prodKernel_apply, Measure.prod_prod]
+  simp_rw [hpt]
+  rw [lintegral_prod_mul (Kernel.measurable_coe κ hs).aemeasurable
+    (Kernel.measurable_coe η ht).aemeasurable]
+  rw [← Measure.bind_apply hs κ.measurable.aemeasurable,
+    ← Measure.bind_apply ht η.measurable.aemeasurable, hκ.def, hη.def]
+
+end ProdKernelInvariant
 
 section ProdScalar
 
@@ -234,25 +284,23 @@ open ProbabilityTheory
 
 /-- **The product pCN operator on the product target `γ ⊗ γ`**: the operator of the product
 of the two one-dimensional pCN kernels.  Invariance and absolute continuity of the product
-kernel for the product Gaussian are inputs (see the module note). -/
-noncomputable def gaussianProdPCNOp (ρ s : ℝ)
-    (hπ : (prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s)).Invariant
-      ((gaussianReal 0 1).prod (gaussianReal 0 1)))
-    (hac : ∀ z, prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s) z ≪
-      (gaussianReal 0 1).prod (gaussianReal 0 1)) :
+kernel are derived from the one-dimensional statements (`prodKernel_invariant`,
+`prodKernel_absolutelyContinuous`), not assumed. -/
+noncomputable def gaussianProdPCNOp (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0) :
     Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1)) →L[ℂ]
       Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1)) :=
   markovOpLp (prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s))
-    ((gaussianReal 0 1).prod (gaussianReal 0 1)) hπ hac
+    ((gaussianReal 0 1).prod (gaussianReal 0 1))
+    (prodKernel_invariant (gaussianPCNKernel_invariant ρ s hρs)
+      (gaussianPCNKernel_invariant ρ s hρs))
+    (prodKernel_absolutelyContinuous (gaussianPCNKernel_absolutelyContinuous hs)
+      (gaussianPCNKernel_absolutelyContinuous hs))
 
 /-- **The product pCN operator is diagonal on the product Hermite modes**, with eigenvalue
 `ρ ^ m * ρ ^ n`. -/
 theorem gaussianProdPCNOp_hermiteBasis (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
-    (hπ : (prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s)).Invariant
-      ((gaussianReal 0 1).prod (gaussianReal 0 1)))
-    (hac : ∀ z, prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s) z ≪
-      (gaussianReal 0 1).prod (gaussianReal 0 1)) (m n : ℕ) :
-    gaussianProdPCNOp ρ s hπ hac (gaussianProdHermiteBasis (m, n))
+    (m n : ℕ) :
+    gaussianProdPCNOp ρ s hρs hs (gaussianProdHermiteBasis (m, n))
       = ((ρ ^ m * ρ ^ n : ℝ) : ℂ) • gaussianProdHermiteBasis (m, n) := by
   have hlam : ∀ i, markovOpLp (gaussianPCNKernel ρ s) (gaussianReal 0 1)
       (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs)
@@ -263,7 +311,11 @@ theorem gaussianProdPCNOp_hermiteBasis (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) 
   rw [gaussianProdPCNOp, gaussianProdHermiteBasis]
   exact markovOpLp_prodBasis_diagonal (gaussianPCNKernel_invariant ρ s hρs)
     (gaussianPCNKernel_absolutelyContinuous hs) (gaussianPCNKernel_invariant ρ s hρs)
-    (gaussianPCNKernel_absolutelyContinuous hs) hπ hac gaussianPCNHilbertBasis
+    (gaussianPCNKernel_absolutelyContinuous hs)
+    (prodKernel_invariant (gaussianPCNKernel_invariant ρ s hρs)
+      (gaussianPCNKernel_invariant ρ s hρs))
+    (prodKernel_absolutelyContinuous (gaussianPCNKernel_absolutelyContinuous hs)
+      (gaussianPCNKernel_absolutelyContinuous hs)) gaussianPCNHilbertBasis
     gaussianPCNHilbertBasis (fun i => ρ ^ i) (fun j => ρ ^ j) hlam hlam (m, n)
 
 end GaussianProduct
@@ -277,9 +329,10 @@ The resulting operator is diagonal on `piBasis` with eigenvalues `∏ j, λ (m j
 (`markovOpLp_piKernel_piBasis_diagonal`), and the Gaussian instance `gaussianPiPCNOp` contracts
 the orthogonal complement of the constant mode by `ρ`, for every `n` (`gaussianPiPCNOp_norm_le`).
 
-As for the two-coordinate target, invariance of the `n`-coordinate kernel for `μ^{⊗n}` and its
-absolute continuity are **inputs** (`hπ`, `hac`), not derived: they are the same
-"two σ-finite measures agreeing on measurable rectangles are equal" gap as in the module note.
+Invariance of `piKernel κ n` for `μ^{⊗n}` and the absolute continuity of its states are
+derived too, by induction on `n` (`piKernel_invariant`, `piKernel_absolutelyContinuous`): the
+empty product is the identity kernel on a probability space, and the successor case conjugates
+the two-coordinate statements along the measure-preserving splitting `piSplitMeas`.
 -/
 
 section PiKernel
@@ -335,6 +388,107 @@ theorem kernelIntegral_piKernel_succ {V : Type*} [MeasurableSpace V] (κ : Kerne
   rw [piKernel_succ_apply] at hg
   rw [kernelIntegral, kernelIntegral, piKernel_succ_apply]
   exact integral_map (piSplitMeas n).symm.measurable.aemeasurable hg
+
+/-! ### The `n`-coordinate measure is a pushforward
+
+The recursion `piKernel κ (n+1) = (prodKernel κ (piKernel κ n) ∘ piSplitMeas).map piSplitMeas.symm`
+conjugates the kernel by a measure-preserving equivalence; the same conjugation carries the
+invariance and absolute-continuity statements of the two-coordinate factors to `μ^{⊗n}`.
+-/
+
+/-- **Pushing a measure forward and then binding** is binding the composed kernel. -/
+theorem Measure.bind_map_comp {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] (ν : Measure α) {f : α → β} (hf : Measurable f)
+    {g : β → Measure γ} (hg : AEMeasurable g (ν.map f)) :
+    (ν.map f).bind g = ν.bind fun a => g (f a) := by
+  ext s hs
+  calc (Measure.map f ν).bind g s
+      = ∫⁻ b, g b s ∂(Measure.map f ν) := Measure.bind_apply hs hg
+    _ = ∫⁻ a, g (f a) s ∂ν :=
+        lintegral_map' ((Measure.measurable_coe hs).comp_aemeasurable hg) hf.aemeasurable
+    _ = (ν.bind fun a => g (f a)) s :=
+        (Measure.bind_apply hs (hg.comp_aemeasurable hf.aemeasurable)).symm
+
+/-- **Pushing a bind forward** is binding the pushed-forward states. -/
+theorem Measure.map_bind_comp {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] (ν : Measure α) {g : α → Measure β} (hg : AEMeasurable g ν)
+    {f : β → γ} (hf : Measurable f) :
+    (ν.bind g).map f = ν.bind fun a => (g a).map f := by
+  ext s hs
+  calc (ν.bind g).map f s
+      = (ν.bind g) (f ⁻¹' s) := Measure.map_apply hf hs
+    _ = ∫⁻ a, g a (f ⁻¹' s) ∂ν := Measure.bind_apply (hf hs) hg
+    _ = ∫⁻ a, (g a).map f s ∂ν :=
+        lintegral_congr fun a => (Measure.map_apply hf hs).symm
+    _ = (ν.bind fun a => (g a).map f) s :=
+        (Measure.bind_apply hs ((Measure.measurable_map f hf).comp_aemeasurable hg)).symm
+
+/-- The `n`-coordinate product measure is the pushforward of the split product measure. -/
+theorem piPow_succ_map {V : Type*} [MeasurableSpace V] (μ : Measure V) [SigmaFinite μ]
+    (n : ℕ) : Measure.map (piSplitMeas n).symm (μ.prod (piPow μ n)) = piPow μ (n + 1) := by
+  have h := (measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ) 0).map_eq
+  simp only [piSplitMeas] at h ⊢
+  rw [← h, Measure.map_map (MeasurableEquiv.piFinSuccAbove _ 0).symm.measurable
+    (MeasurableEquiv.piFinSuccAbove _ 0).measurable]
+  simp
+
+/-- **The `n`-coordinate product kernel preserves `μ^{⊗n}`**, by induction on `n`: the empty
+product is the identity kernel, and the successor case conjugates the two-coordinate invariance
+`prodKernel_invariant` along the measure-preserving splitting `piSplitMeas`. -/
+theorem piKernel_invariant {V : Type*} [MeasurableSpace V] (κ : Kernel V V) [IsMarkovKernel κ]
+    {μ : Measure V} [IsProbabilityMeasure μ] (hκ : κ.Invariant μ) :
+    ∀ n, (piKernel κ n).Invariant (piPow μ n)
+  | 0 => by
+      rw [Kernel.Invariant]
+      simp only [piKernel]
+      have hid : (⇑(Kernel.id : Kernel (Fin 0 → V) (Fin 0 → V)))
+          = fun x => Measure.dirac x := by
+        funext x
+        rw [Kernel.id_apply]
+      rw [hid]
+      exact Measure.bind_dirac
+  | n + 1 => by
+      have hIH := piKernel_invariant κ hκ n
+      have hK : (prodKernel κ (piKernel κ n)).Invariant (μ.prod (piPow μ n)) :=
+        prodKernel_invariant hκ hIH
+      have hfun : (fun y : V × (Fin n → V) => piKernel κ (n + 1) ((piSplitMeas n).symm y))
+          = fun y => (prodKernel κ (piKernel κ n) y).map (piSplitMeas n).symm := by
+        funext y
+        rw [piKernel_succ_apply]
+        simp
+      rw [Kernel.Invariant, ← piPow_succ_map μ n,
+        Measure.bind_map_comp _ (piSplitMeas n).symm.measurable
+          (piKernel κ (n + 1)).aemeasurable, hfun]
+      rw [← Measure.map_bind_comp _ (prodKernel κ (piKernel κ n)).aemeasurable
+        (piSplitMeas n).symm.measurable, hK.def]
+
+/-- **The `n`-coordinate product kernel's states are absolutely continuous** when the factor
+kernel's states are: the empty product is a Dirac mass on a probability space, and the successor
+case pushes the two-coordinate statement along the splitting. -/
+theorem piKernel_absolutelyContinuous {V : Type*} [MeasurableSpace V] (κ : Kernel V V)
+    [IsMarkovKernel κ] {μ : Measure V} [IsProbabilityMeasure μ] (hac : ∀ x, κ x ≪ μ) :
+    ∀ n (x : Fin n → V), piKernel κ n x ≪ piPow μ n
+  | 0, x => by
+      simp only [piKernel]
+      rw [Kernel.id_apply]
+      refine Measure.AbsolutelyContinuous.mk fun s _ hs0 => ?_
+      have hx : x ∉ s := by
+        intro hxs
+        have huniv : s = Set.univ := by
+          ext y
+          simp only [Set.mem_univ, iff_true]
+          exact Subsingleton.elim y x ▸ hxs
+        rw [huniv, piPow_zero_univ] at hs0
+        exact one_ne_zero hs0
+      have hempty : s = ∅ :=
+        Set.eq_empty_iff_forall_notMem.2 fun y hy => hx (Subsingleton.elim y x ▸ hy)
+      rw [hempty]
+      exact measure_empty
+  | n + 1, x => by
+      have hIH := piKernel_absolutelyContinuous κ hac n
+      rw [piKernel_succ_apply, ← piPow_succ_map μ n]
+      exact Measure.AbsolutelyContinuous.map
+        (prodKernel_absolutelyContinuous hac hIH (piSplitMeas n x)) (piSplitMeas n).symm.measurable
 
 /-- **The identity kernel acts as the identity on `L²`** if the state space is a subsingleton:
 then every point is the base point, so the Dirac integral is evaluation. -/
@@ -500,21 +654,20 @@ section GaussianPi
 open ProbabilityTheory
 
 /-- **The `n`-coordinate pCN operator on `γ^{⊗n}`**: the operator of the coordinatewise product
-of `n` one-coordinate pCN kernels.  Invariance and absolute continuity for `γ^{⊗n}` are inputs
-(see the module note). -/
-noncomputable def gaussianPiPCNOp (ρ s : ℝ) (n : ℕ)
-    (hπ : (piKernel (gaussianPCNKernel ρ s) n).Invariant (piPow (gaussianReal 0 1) n))
-    (hac : ∀ x, piKernel (gaussianPCNKernel ρ s) n x ≪ piPow (gaussianReal 0 1) n) :
+of `n` one-coordinate pCN kernels.  Invariance and absolute continuity for `γ^{⊗n}` are derived
+from the one-dimensional statements (`piKernel_invariant`, `piKernel_absolutelyContinuous`). -/
+noncomputable def gaussianPiPCNOp (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0) (n : ℕ) :
     Lp ℂ 2 (piPow (gaussianReal 0 1) n) →L[ℂ] Lp ℂ 2 (piPow (gaussianReal 0 1) n) :=
-  markovOpLp _ _ hπ hac
+  markovOpLp _ _ (piKernel_invariant (gaussianPCNKernel ρ s)
+    (gaussianPCNKernel_invariant ρ s hρs) n)
+    (piKernel_absolutelyContinuous (gaussianPCNKernel ρ s)
+      (gaussianPCNKernel_absolutelyContinuous hs) n)
 
 /-- **The `n`-coordinate Gaussian operator is diagonal on the `n`-coordinate Hermite basis**,
 with eigenvalue `ρ ^ (m 0) * ⋯ * ρ ^ (m (n-1)) = ∏ j, ρ ^ (m j)`. -/
 theorem gaussianPiPCNOp_hermiteBasis (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
-    (hπ : ∀ n, (piKernel (gaussianPCNKernel ρ s) n).Invariant (piPow (gaussianReal 0 1) n))
-    (hac : ∀ n, ∀ x, piKernel (gaussianPCNKernel ρ s) n x ≪ piPow (gaussianReal 0 1) n)
     (n : ℕ) (m : Fin n → ℕ) :
-    gaussianPiPCNOp ρ s n (hπ n) (hac n) (gaussianPiHermiteBasis n m)
+    gaussianPiPCNOp ρ s hρs hs n (gaussianPiHermiteBasis n m)
       = ((∏ j, ρ ^ (m j) : ℝ) : ℂ) • gaussianPiHermiteBasis n m := by
   have hlam : ∀ i, markovOpLp (gaussianPCNKernel ρ s) (gaussianReal 0 1)
       (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs)
@@ -524,7 +677,9 @@ theorem gaussianPiPCNOp_hermiteBasis (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (h
     rw [gaussianPCNHilbertBasis_apply, gaussianPCNOp_hermiteLpNorm, ← Complex.ofReal_pow]
   exact markovOpLp_piKernel_piBasis_diagonal gaussianPCNHilbertBasis
     (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs) hlam
-    hπ hac n m
+    (piKernel_invariant (gaussianPCNKernel ρ s) (gaussianPCNKernel_invariant ρ s hρs))
+    (piKernel_absolutelyContinuous (gaussianPCNKernel ρ s)
+      (gaussianPCNKernel_absolutelyContinuous hs)) n m
 
 end GaussianPi
 

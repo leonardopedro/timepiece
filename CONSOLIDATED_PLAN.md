@@ -34200,3 +34200,87 @@ warnings the build prints are all from older files).  `#print axioms` for `piBas
 `n`-coordinate kernel reuses the product-measure hypotheses as parameters, so it adds no axiom and
 no `sorry`.
 
+## 2026-12-01e — S1: the invariance inputs are derived, the full `π_r ⊗ μ_n` operator is assembled, and S2's autocovariance model becomes a theorem
+
+Three follow-ups to entries `2026-12-01d` and the S2 packet, all in
+`BookProof/MCMC/ProductPCNKernel.lean`, `BookProof/MCMC/GaussianProductGap.lean` and
+`BookProof/MCMC/IntraBasinSWA.lean`.  The invariant/absolute-continuity parameters `hπ`, `hac`
+that entries `2026-11-30s`-`2026-12-01d` carried as inputs are gone from the Gaussian operators.
+
+### (1) Rectangle uniqueness: `hπ`/`hac` derived, not assumed
+
+The recorded blocker was "two σ-finite measures that agree on measurable rectangles are equal is
+not in Mathlib".  It is, under the name `Measure.prod_eq` (and `Measure.prod_eq_generateFrom` for
+an arbitrary generating π-system), which is enough:
+
+* **`prodKernel_invariant`** — for a rectangle `s ×ˢ t`, the bound measure's mass is
+  `∫⁻ z, prodKernel κ η z (s ×ˢ t) ∂(π.prod μ)`, and `prodKernel_apply` plus `Measure.prod_prod`
+  make the integrand `κ z.1 s * η z.2 t`; `lintegral_prod_mul` factorizes it into
+  `(π.bind κ) s * (μ.bind η) t`, and the two `Invariant.def`s make that `π s * μ t`.  Rectangle
+  uniqueness then gives `(π.prod μ).bind (prodKernel κ η) = π.prod μ`.
+* **`prodKernel_absolutelyContinuous`** — `prodKernel_apply` and `AbsolutelyContinuous.prod` of
+  the two factor statements.
+* **`piKernel_invariant`**, **`piKernel_absolutelyContinuous`** — induction on `n` along the
+  recursion.  The empty product is `Kernel.id` on a probability space (base case: `bind_dirac`,
+  and every null set of `piPow μ 0` is empty because the space is a subsingleton).  The successor
+  case conjugates the two-coordinate statement by the measure-preserving splitting `piSplitMeas`:
+  `piPow μ (n+1)` is the pushforward of `μ.prod (piPow μ n)` (`piPow_succ_map`), and two small
+  `Measure` identities — `Measure.bind_map_comp` (`(ν.map f).bind g = ν.bind (g ∘ f)`) and
+  `Measure.map_bind_comp` (`(ν.bind g).map f = ν.bind (g.map f)`) — move the bind through the
+  pushforward.
+
+Consequently `gaussianProdPCNOp` and `gaussianPiPCNOp` take only `ρ, s` and the two side
+conditions `hρs`, `hs`, and `gaussianProdPCNOp_norm_le`, `gaussianPiPCNOp_norm_le` lose their
+`hπ`/`hac` hypotheses.  The Gaussian pCN chain's product gap is now unconditional.
+
+### (2) The full product target `π_r ⊗ μ_n`
+
+**`prodPiPCNOp`** is the operator of `prodKernel κz (piKernel κ n)` on `ν ⊗ μ^{⊗n}`, and
+**`prodPiPCNOp_norm_le`** reads `productBasis_norm_le` at `prodBasis bz (piBasis μ bv n)`, whose
+index `ι × (Fin n → ℕ)` has the tilt mode set `ι` as its first factor — the assembly step entry
+`2026-12-01d` flagged as remaining.  The diagonal data are `haz` (tilt block: `a i` on `bz`) and
+`markovOpLp_piKernel_piBasis_diagonal` (complement: `∏ j, ρ ^ (α j)` on `piBasis`); the bound is
+`1 − min (γ, 1 − |ρ|)`, with neither `n` nor `ι` in it.  The concrete instance is
+**`gaussianTiltPiPCNOp`** (coordinate `0` at rate `ρz`, the remaining `n` at `ρ`) with
+**`gaussianTiltPiPCNOp_norm_le`**: `‖T x‖ ≤ max ρz ρ * ‖x‖` on the orthogonal complement of the
+constant product mode.  This is the plan's `min(γ_r, 1 − |ρ|)` at a concrete tilt block, for every
+`n`.
+
+### (3) S2 §2b: the autocovariance model, derived
+
+`IntraBasinSWA` §2 had stated the variance bound under the geometric autocovariance model, with
+the counting identity `Σ_{i,j<K} r^{|i−j|} = 2 Σ_{j<K} (K−j) rʲ − K` and the chain→model step as
+prose.  §2b proves both halves that are mathematics:
+
+* **`norm_iterate_le`**, **`abs_inner_iterate_le`** — a contraction of ratio `r` decays the lag
+  autocovariance: `|⟪f, T^{[j]} f⟫| ≤ rʲ ‖f‖²`, by induction on the iterate and Cauchy–Schwarz
+  (`abs_real_inner_le_norm`).
+* **`geomCoeff_succ`**, **`sum_range_pow_sub`**, **`sum_range_dist_pow`** — the counting identity.
+  `geomCoeff` gains one geometric series per step; `Σ_{i<K} r^{K−i}` is the geometric series
+  minus its `r⁰` term (`Finset.sum_range_reflect`, `Finset.sum_range_succ'`); and the double sum
+  then follows by induction on `K`, with the `K` diagonal terms and `2(K−d)` pairs at distance
+  `d`.
+* **`norm_sum_sq`**, **`swa_norm_sq_le`**, **`swa_variance_bound_of_gap`** — `‖θ_SWA‖²` is
+  `K⁻² ‖Σ p k‖²`, the square is the double sum of inner products, the hypothesis
+  `|⟪p i, p j⟫| ≤ σ r^{|i−j|}` bounds it by `σ (2 geomCoeff K r − K)`, and dividing by `K²` lands
+  on `swaMeanSq K σ r`; at `r = 1 − γ` this is `((2−γ)/(Kγ)) σ`.
+
+**Boundary, stated plainly.**  §2b still *takes* the pairwise bound `|⟪p i, p j⟫| ≤ σ r^{|i−j|}`
+as a hypothesis.  Getting it from the chain needs the Markov operator to be self-adjoint on
+centred observables (equivalently, reversibility), so that lags in both directions reduce to
+`⟪f, T^{[|i−j|} f⟫`; the decay estimate and the counting identity are theorems, that reading is
+the model.  This is the same distinction §2 already recorded, narrowed by one step.
+
+### Verification
+
+`lake build BookProof` completes (9184 jobs) with no `error:`; the only warnings printed are
+pre-existing ones in other files (`KernelContract`, `LpKernelOperator`, `BookProof.lean` long
+lines).  `#print axioms` for all 18 new declarations (`prodKernel_invariant`,
+`prodKernel_absolutelyContinuous`, `Measure.bind_map_comp`, `Measure.map_bind_comp`,
+`piPow_succ_map`, `piKernel_invariant`, `piKernel_absolutelyContinuous`,
+`prodPiPCNOp_norm_le`, `gaussianTiltPiPCNOp`, `gaussianTiltPiPCNOp_norm_le`, `norm_iterate_le`,
+`abs_inner_iterate_le`, `geomCoeff_succ`, `sum_range_pow_sub`, `sum_range_dist_pow`,
+`norm_sum_sq`, `swa_norm_sq_le`, `swa_variance_bound_of_gap`) reports exactly
+`[propext, Classical.choice, Quot.sound]`.  No `sorry` was introduced; the three edited modules
+are `sorry`-free and the axiom ledger was regenerated.
+

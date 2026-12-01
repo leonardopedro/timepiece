@@ -219,12 +219,26 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      one-element $z$-block, so $\gamma = 1$), giving $\|Tx\| \le \rho\|x\|$ on the orthogonal
      complement of the constant mode — **uniformly in $n$**, since the bound
      $1 - \min(1, 1-|\rho|) = \rho$ has no $n$ in it.
-     **B:** invariance of `piKernel κ n` for $\mu^{\otimes n}$ and its absolute continuity are
-     still parameters `hπ`, `hac` (one for every $n$), for the same reason as the two-coordinate
-     case; and only the complement half of the $\pi_r \otimes \mu_n$ operator is assembled here —
-     multiplying it by the tilted $z$-block's diagonal operator (whose modes are the $a_i$) is the
-     remaining step before `productBasis_norm_le`'s $\iota$ is the tilt mode set rather than a
-     one-element set.
+     **Discharged (2026-12-01):** `hπ`/`hac` are no longer inputs.
+     [ProductPCNKernel.lean](BookProof/MCMC/ProductPCNKernel.lean) derives them from the factor
+     statements: `prodKernel_invariant` evaluates the bound measure on a rectangle, where Fubini
+     gives $(\pi\,\texttt{bind}\,\kappa)(s)\,(\mu\,\texttt{bind}\,\eta)(t)$, and rectangle
+     uniqueness for σ-finite measures (`Measure.prod_eq`) identifies it with $\pi \otimes \mu$;
+     `prodKernel_absolutelyContinuous` is `AbsolutelyContinuous.prod` of the two factor
+     statements.  `piKernel_invariant` and `piKernel_absolutelyContinuous` carry both to every
+     $n$ by induction along the measure-preserving splitting `piSplitMeas` (the empty product is
+     the identity kernel on a probability space), so `gaussianPiPCNOp` and `gaussianProdPCNOp`
+     now take only $\rho, s$ and the two side conditions.
+     **Built (2026-12-01, same day):** the full product target is `prodPiPCNOp_norm_le` in
+     [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean).
+     `prodPiPCNOp` is the Markov operator of `prodKernel κz (piKernel κ n)` on
+     $\nu \otimes \mu^{\otimes n}$, and the bound reads `productBasis_norm_le` at the product
+     basis `prodBasis bz (piBasis μ bv n)`, whose index $\iota \times (\mathrm{Fin}\,n \to
+     \mathbb{N})$ has the *tilt mode set* $\iota$ as its first factor: the contraction is
+     $1 - \min(\gamma, 1-|\rho|)$, with neither $n$ nor $\iota$ in it.  The Gaussian instance is
+     `gaussianTiltPiPCNOp` (coordinate $0$ at rate $\rho_z$, the remaining $n$ at $\rho$) with
+     `gaussianTiltPiPCNOp_norm_le` giving $\|Tx\| \le \max(\rho_z, \rho)\,\|x\|$ on the
+     orthogonal complement of the constant product mode.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies
@@ -239,6 +253,19 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
    - **N (inter-basin barrier obstruction):** Formalize the 2-unit ReLU swap
      $f(x)=\operatorname{ReLU}(x)-\operatorname{ReLU}(-x)=x$ whose unaligned midpoint
      $\frac{1}{2}(\theta_A+\theta_B)$ collapses to $0$.
+     **Built (2026-12-01):** all four statements are in
+     [IntraBasinSWA.lean](BookProof/MCMC/IntraBasinSWA.lean): §1 `convex_swa_le` and
+     `satPot_swa_le`, §2 `swa_quadratic_variance_bound`, §3 `no_scalar_temperature`, §4
+     `relu_swap_midpoint_collapse` with its error `relu_swap_midpoint_error`.  **Extended
+     (2026-12-01):** §2b derives the geometric autocovariance model instead of assuming it.
+     `norm_iterate_le`/`abs_inner_iterate_le` decay a lag autocovariance under a contraction of
+     ratio $r$; `sum_range_dist_pow` proves the counting identity
+     $\sum_{i,j<K} r^{|i-j|} = 2\,\texttt{geomCoeff}\,K\,r - K$ (via `geomCoeff_succ` and
+     `sum_range_pow_sub`); and `swa_norm_sq_le` bounds $\|\theta_{\text{SWA}}\|^2$ by
+     `swaMeanSq` from $|\langle p_i, p_j\rangle| \le \sigma r^{|i-j|}$, so
+     `swa_variance_bound_of_gap` reaches $\frac{2-\gamma}{K\gamma}\sigma$ from the chain's gap
+     alone.  **B:** the self-adjoint/stationary reading that turns the gap into that pairwise
+     bound is the model hypothesis; the decay and the counting identity are theorems.
 4. **S3 (`BookProof/MCMC/PacBayesBasin.lean`) — PAC-Bayes & Gaussian-mixture KL bounds:**
    - Prove the Gibbs variational identity
      $\mathrm{KL}(Q\|\pi_T) = \mathrm{KL}(Q\|P_0) + \mathbb{E}_Q[U]/T + \log Z_T$.
