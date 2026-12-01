@@ -3498,6 +3498,16 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationStone
 -- module's header records that boundary.
 import BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
 
+-- `ChapterYangMillsSecondQuantizationFock` assembles the levels into one object on the `ℓ²` direct
+-- sum of the tensor powers (the tensor Fock space): `gammaFockOp` is the product form on the
+-- finite-particle subspace (`gammaFockOp_coe`), every level of an isometric one-particle map is an
+-- isometry (`GammaProd_norm_eq`), and `gammaFockOp_stoneFlow_hasDerivAt` /
+-- `yangMills_fock_gammaBridge` carry the bridge to the Fock space, coordinate by coordinate.  The
+-- module header records the two boundaries: the assembly is not yet a continuous linear map on the
+-- whole `ℓ²` space (no tail estimate), and it is on the tensor rather than the symmetric Fock space
+-- (Γ-preservation of the sectors is missing).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationFock
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal
@@ -4566,6 +4576,7 @@ import BookProof.Phi4.ChapterScalarMomentum
 import BookProof.Phi4.ChapterScalarMomentumGap
 import BookProof.Phi4.ChapterScalarParityL2
 import BookProof.Phi4.ChapterScalarZeroVacuum
+import BookProof.Phi4.ChapterScalarSpectral
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit

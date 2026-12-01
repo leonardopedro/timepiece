@@ -506,6 +506,7 @@ import BookProof.Phi4.ChapterScalarPacketFamily
 import BookProof.Phi4.ChapterScalarPacketForm
 import BookProof.Phi4.ChapterScalarParityL2
 import BookProof.Phi4.ChapterScalarZeroVacuum
+import BookProof.Phi4.ChapterScalarSpectral
 import BookProof.Phi4.ChapterScalarRankTwo
 import BookProof.Phi4.ChapterScalarRankTwoOrbit
 import BookProof.Phi4.ChapterScalarSectorOps
@@ -583,6 +584,7 @@ import BookProof.Qym.ChapterYangMillsSecondQuantization99
 import BookProof.Qym.ChapterYangMillsSecondQuantizationTensorCLM
 import BookProof.Qym.ChapterYangMillsSecondQuantizationStone
 import BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
+import BookProof.Qym.ChapterYangMillsSecondQuantizationFock
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3

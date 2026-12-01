@@ -998,6 +998,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsSecondQuantizationTensorCLM
       BookProof.Qym.ChapterYangMillsSecondQuantizationStone
       BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
+      BookProof.Qym.ChapterYangMillsSecondQuantizationFock
       BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
