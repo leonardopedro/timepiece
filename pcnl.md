@@ -171,6 +171,14 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      for the product measure and its absolute continuity are parameters `hπ`, `hac`; deriving
      them needs “two σ-finite measures agreeing on measurable rectangles are equal”, which
      Mathlib lacks.  The $n$-coordinate complement iteration is still the item above.
+     **Instantiated (2026-11-30):** §1c reads the abstract bound at the concrete two-coordinate
+     target.  `reindexBasis` carries `gaussianProdHermiteBasis` from
+     $\mathbb{N}\times\mathbb{N}$ to the $\mathrm{Fin}\,1\to\mathbb{N}$ complement index (Mathlib
+     has no reindexing for `HilbertBasis`, so it is rebuilt from orthonormality and density), and
+     `gaussianProdPCNOp_norm_le` applies `productBasis_norm_le` to `gaussianProdPCNOp`:
+     $\|Tx\| \le \rho\|x\|$ on the orthogonal complement of the constant mode.  The rate is the
+     one-coordinate pCN rate and nothing else — `gaussianProdPCNOp_hermiteBasis` gives the mode
+     $(0,1)$ the eigenvalue $\rho$ — so adding the second target coordinate costs no contraction.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

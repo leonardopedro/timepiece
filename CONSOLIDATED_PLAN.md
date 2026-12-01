@@ -33666,3 +33666,53 @@ the module; `#print axioms` on `zeroVacuumSubspace_clExt_mem`, `clExt_vacuumClm`
 exactly `[propext, Classical.choice, Quot.sound]`; the module is `sorry`-free with no line over 100
 characters and no trailing whitespace.  `scripts/axiom-audit --write` refreshes
 `evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` (cone unchanged: no new module).
+## 2026-11-30s — the ledger reconciled on the landed cone; the cone fingerprint covers the closure
+
+The gate's baseline had drifted from the tree twice over: the writer's cone change landed without
+the ledger rows its own modules implied, and the previous baseline had lost the fourteen
+`ProductPCNKernel` rows when their commit replaced mine.  A full `bash scripts/axiom-audit` run over
+the landed cone resolves both.
+
+**The run.**  `[pass] 36039 declarations, all closures inside the allowed three axioms; cone covers
+1163/1166 expected gated-namespace modules (99.7%), 17 parked route proofs excluded`, exit 0.  The
+three unmeasured modules are the `Qym` ones the landed `CONE` dropped
+(`ChapterYangMillsOccupationBasis`, `…OccupationBasisFree`, `…SecondQuantizationSum`); that is a
+coverage decision made in that change, left as the `[warn]` it is rather than silently restored.
+
+**The reconciliation.**  Against `HEAD`'s ledger: **91 rows added, 0 removed, 0 changed**.  Eight of
+the additions belong to declarations in the other writer's uncommitted
+`BookProof/Phi4/ChapterScalarZeroVacuum.lean` (`vacuumLine` and seven theorems built on it), so they
+are excluded from this commit: the committed baseline is `36031` rows (`+83`), reproducible from the
+commit alone, and those eight reappear as `[note]` additions when that edit lands.  The rest splits
+into the writer's own lag (their committed `Phi4`, `YangMillsMagneticPacket`, `YangMillsPacketCharge`,
+`YangMillsHermite`, `QuadraticRotation`, `MehlerKernelSemigroup` and `TempleSeparationBound`
+declarations, which their baseline predated) and twelve rows for §1c below.
+
+**The fingerprint now covers the closure.**  `evidence/axiom-ledger.cone` hashed the sorted `CONE`
+entries plus `axiom_ledger.lean`'s `import` lines — the *roots* of the measurement, not the
+measurement.  A gated module that gains an import widens the set without touching either, which is
+exactly how `GaussianProductBasis` and `ProductPCNKernel` entered the cone while the record still
+matched.  `cone_fingerprint` now hashes the roots together with every tracked module reachable from
+them over the tracked trees' `import` edges (`BFS` over `git ls-files`-driven edges, 964 roots,
+3120 edges).  Mathlib edges are out of scope; the tracked trees are where the rows come from.  The
+value moves `a163232…` → **`8fd0d01…`**, recomputed twice to the same digest and equal to the value
+written by the run.  Consequence, recorded because it is a real cost: any `import` line added inside
+the cone now moves the fingerprint, so the ledger and the cone record must be regenerated together
+in that same change.
+
+**§1c, the instantiation.**  `GaussianProductGap` gains the concrete read of §1b:
+`reindexBasis` (Mathlib has no `HilbertBasis` reindexing, so it is rebuilt from orthonormality and
+the density of its span, with `reindexBasis_apply`/`reindexBasis_repr`), and
+`gaussianProdPCNOp_norm_le`, which applies `productBasis_norm_le` at `gaussianProdPCNOp` and the
+product Hermite basis carried from `ℕ × ℕ` to the `Fin 1 → ℕ` complement index.  The result is
+`‖T x‖ ≤ ρ ‖x‖` on the orthogonal complement of the constant mode — the one-coordinate pCN rate,
+with `(0,1)` attaining it — for `ρ ∈ [0,1]`, `ρ² + s² = 1`, `s ≠ 0`; the invariance and absolute
+continuity of the product kernel remain the two parameters `hπ`, `hac`.  `#print axioms` on the
+three new declarations reports the allowed three.
+
+Checks: the audit run above (exit 0); the fingerprint recomputed by the script and by an independent
+extraction of `cone_fingerprint` agree (`8fd0d01…`); `lake build BookProof.MCMC.GaussianProductGap`
+passes with no warnings from the changed module; `#print axioms` on
+`gaussianProdPCNOp_norm_le`, `reindexBasis_apply`, `reindexBasis_repr` gives
+`propext, Classical.choice, Quot.sound`; the committed ledger has no duplicate names and no row
+outside the three.

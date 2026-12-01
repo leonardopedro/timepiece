@@ -14,12 +14,15 @@
 #   3. [FAIL] an axiom ADDED to a declaration against the committed ledger,
 #             unless it is one of the allowed three ([warn] then);
 #   4. [note] declarations added or removed, and axioms removed;
-#   5. [FAIL] the gated cone (`CONE` plus `axiom_ledger.lean`'s imports) is not
-#             the one recorded in `evidence/axiom-ledger.cone`: the cone was
-#             widened without regenerating the ledger, so the baseline describes
-#             a different measurement than the gate just ran.  The fingerprint
-#             is written next to the ledger on every run; a mismatch against the
-#             committed record is what fails.
+#   5. [FAIL] the gated cone is not the one recorded in
+#             `evidence/axiom-ledger.cone`: the cone was widened without
+#             regenerating the ledger, so the baseline describes a different
+#             measurement than the gate just ran.  The cone is the transitive
+#             closure of `CONE` plus `axiom_ledger.lean`'s imports over the
+#             tracked modules' `import` edges, because an import added inside a
+#             gated module widens the measurement without touching the roots.
+#             The fingerprint is written next to the ledger on every run; a
+#             mismatch against the committed record is what fails.
 #   5. [warn] tracked modules in the gated namespaces (BookProof/PnpProof/
 #             UsedRoute/UnusedRoute/RandomMap) that the cone never reaches,
 #             tallied per sector (`BookProof/Qym`) rather than listed by name,
@@ -1094,11 +1097,46 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
 # clean run whose baseline describes a different cone.  This records the cone
 # next to the ledger and fails when the committed record no longer matches, so
 # the regeneration step cannot be skipped without turning the gate red.
+#
+# The cone is the transitive closure, not just the roots.  `CONE` and
+# `axiom_ledger.lean`'s imports only say where the measurement starts: a gated
+# module that imports another tracked module brings that module's declarations
+# into the ledger as well.  Hashing the roots alone therefore read as unchanged
+# when `GaussianProductGap` gained imports of two new chapters — the measured set
+# grew while the record still matched.  The fingerprint covers the roots and
+# every tracked module reachable from them over `import` edges; Mathlib edges are
+# not tracked here, and the tracked trees are the ones whose rows the ledger
+# carries.
 CONE_FINGERPRINT="$repo_root/evidence/axiom-ledger.cone"
+cone_roots() {
+    { printf '%s\n' "${CONE[@]}"
+      grep -E '^import ' "$repo_root/axiom_ledger.lean" | awk '{print $2}'
+    } | sort -u
+}
 cone_fingerprint() {
-    { printf '%s\n' "${CONE[@]}" | sort -u
-      grep -E '^import ' "$repo_root/axiom_ledger.lean" | sort -u
-    } | sha256sum | awk '{print $1}'
+    cone_roots > "$TMP/cone_roots"
+    # `<module> <TAB> <imported module>` over the tracked trees only.
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        git ls-files BookProof PnpProof UsedRoute UnusedRoute RandomMap \
+            | grep '\.lean$' > "$TMP/cone_files" || true
+        awk 'FNR == 1 { m = FILENAME; sub(/\.lean$/, "", m); gsub(/\//, ".", m) }
+             /^import / { print m "\t" $2 }' $(cat "$TMP/cone_files") \
+            > "$TMP/cone_edges"
+    else
+        : > "$TMP/cone_edges"
+    fi
+    awk -F '\t' -v rootfile="$TMP/cone_roots" '
+        { adj[$1] = adj[$1] " " $2 }
+        END {
+            while ((getline r < rootfile) > 0)
+                if (!(r in seen)) { seen[r] = 1; q[++tail] = r }
+            for (head = 1; head <= tail; head++) {
+                k = split(adj[q[head]], to, " ")
+                for (i = 1; i <= k; i++)
+                    if (to[i] != "" && !(to[i] in seen)) { seen[to[i]] = 1; q[++tail] = to[i] }
+            }
+            for (m in seen) print m
+        }' "$TMP/cone_edges" | sort -u | sha256sum | awk '{print $1}'
 }
 fingerprint_now=$(cone_fingerprint)
 
