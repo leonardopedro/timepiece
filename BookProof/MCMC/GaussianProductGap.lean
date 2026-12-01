@@ -268,32 +268,6 @@ adding no factor.  The bound is met exactly: `gaussianProdPCNOp_hermiteBasis` gi
 `(0, 1)` the eigenvalue `ρ`.
 -/
 
-section Reindex
-
-variable {ι ι' : Type*} {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
-  [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
-
-/-- **Reindexing a Hilbert basis along an equivalence**: the same vectors, indexed through `e`.
-Mathlib has no reindexing operation for `HilbertBasis`, so this rebuilds one from the orthonormal
-family and the density of its span. -/
-noncomputable def reindexBasis (b : HilbertBasis ι 𝕜 E) (e : ι' ≃ ι) : HilbertBasis ι' 𝕜 E :=
-  HilbertBasis.mk (b.orthonormal.comp e e.injective) (by
-    have hrange : Set.range (⇑b ∘ ⇑e) = Set.range ⇑b := by
-      rw [Set.range_comp, e.range_eq_univ, Set.image_univ]
-    rw [hrange, b.dense_span])
-
-/-- The reindexed basis vectors are the original ones. -/
-theorem reindexBasis_apply (b : HilbertBasis ι 𝕜 E) (e : ι' ≃ ι) (p : ι') :
-    reindexBasis b e p = b (e p) := by
-  simp [reindexBasis, HilbertBasis.coe_mk]
-
-/-- **The reindexed basis's coordinates are the original coordinates at `e p`.** -/
-theorem reindexBasis_repr (b : HilbertBasis ι 𝕜 E) (e : ι' ≃ ι) (x : E) (p : ι') :
-    (reindexBasis b e).repr x p = b.repr x (e p) := by
-  rw [HilbertBasis.repr_apply_apply, HilbertBasis.repr_apply_apply, reindexBasis_apply]
-
-end Reindex
-
 section ConcreteProductGap
 
 open MeasureTheory ProbabilityTheory

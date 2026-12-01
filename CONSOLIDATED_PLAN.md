@@ -33860,3 +33860,60 @@ Checks: `lake build` of each new target passes with no warning from either modul
 `SecondQuantTensorCLM` declarations and the three `SecondQuantStone` theorems reports
 `propext, Classical.choice, Quot.sound`; the ledger measurement quoted above is a real
 `AXIOM_LEDGER_OUT=… lake env lean axiom_ledger.lean` run, not a reading of the committed file.
+## 2026-12-01c — pcnl S1: the `n`-coordinate product Hermite basis completes the iteration
+
+`pcnl.md` S1's remaining item after §2026-11-30s was the `n`-coordinate complement.  The product
+target is `π_r ⊗ μ_n` with `μ_n` an `n`-coordinate Gaussian, so the basis `productBasis_norm_le`
+consumes must be indexed by `Fin n → ℕ`, not just by the two-coordinate `ℕ × ℕ` of
+`gaussianProdHermiteBasis`.  That iteration now exists in
+`BookProof/MCMC/GaussianProductBasis.lean` (the module that already stated the product basis and
+whose header recorded the iteration as the open step):
+
+* `piPow μ n = Measure.pi (fun _ : Fin n => μ)` is the `n`-fold product measure on `Fin n → V`;
+* `piSplitEquiv n : L²(μ ⊗ μ^{⊗n}) ≃ₗᵢ L²(μ^{⊗(n+1)})` is the unitary that splits off coordinate
+  `0` (`measurePreserving_piFinSuccAbove`);
+* **`piBasis b`** takes a Hilbert basis `b` of `L²(μ)` indexed by `ℕ` and returns, for every `n`,
+  a `HilbertBasis (Fin n → ℕ) ℂ (Lp ℂ 2 (piPow μ n))`: the step is `prodBasis` on
+  (first coordinate, remaining coordinates), carried along `piSplitEquiv n` and reindexed from
+  `ℕ × (Fin n → ℕ)` to `Fin (n+1) → ℕ` by `MeasurableEquiv.piFinSuccAbove`;
+* the empty product is **`piBasisZero`**: `L²(V⁰)` is a probability space on a singleton, so it
+  is spanned by the constant `1` (`onePow`, `norm_onePow`, `coeFn_onePow`, `eq_smul_onePow`), and
+  the constant is the single basis vector of the unique `Fin 0 → ℕ`;
+* **`piBasis_succ_coeFn`** gives the a.e. product formula: the `(n+1)`-coordinate basis vector is
+  the `m 0`-th one-coordinate vector times the `tail m`-th `n`-coordinate vector;
+* **`gaussianPiHermiteBasis n`** is the Gaussian instance: the `n`-coordinate Hermite basis of
+  `L²(γ^{⊗n})`, whose vectors are products of one-coordinate Hermite classes by
+  `piBasis_succ_coeFn` and `gaussianPCNHilbertBasis_apply`.
+
+Two generic transport tools were added (Mathlib has neither): `mapBasis` transports a Hilbert
+basis along a linear isometry equivalence (`mapBasis_apply`), and `lpCompEquiv` is composition
+with a measure-preserving measurable equivalence as a linear isometry equivalence of `L²` spaces
+(`lpCompEquiv_coeFn`).  `reindexBasis` moved from `GaussianProductGap` to this module so the
+iteration can use it without an import cycle; its name and namespace are unchanged, and §1c of
+`GaussianProductGap` still refers to it unqualified.
+
+**Verification.**  `lake build BookProof.MCMC.GaussianProductGap` completes (8045 jobs) with no
+`error:` and no `warning:` line from either edited file; `#print axioms` for `mapBasis`,
+`mapBasis_apply`, `lpCompEquiv`, `lpCompEquiv_coeFn`, `reindexBasis`, `piBasisZero`,
+`piSplitEquiv`, `piBasis`, `piBasis_succ_coeFn` and `gaussianPiHermiteBasis` reports exactly
+`[propext, Classical.choice, Quot.sound]`.
+
+**What is still not proved, stated plainly.**  This is the basis, not the operator: the
+`n`-coordinate product pCN kernel on `μ_n` (the coordinatewise product of `n`
+`gaussianPCNKernel`s) is still not built.  It is the next S1 item, and `productBasis_norm_le`
+takes the operator as a parameter and needs only its diagonal action on this basis, so the
+partial-assembly order is intentional.  The §2026-11-30s boundary on the two-coordinate product
+kernel is unchanged: invariance and absolute continuity of the product kernel are still
+parameters `hπ`, `hac`, because identifying two σ-finite measures from their rectangle values is
+not available.  `bash scripts/axiom-audit` reports
+`[pass] 36088 declarations, all closures inside the allowed three axioms`, cone `1163/1171`
+(99.3%, 17 parked); this change's declarations appear as `[note] new declaration` (they are not
+yet in `evidence/axiom-ledger.tsv`) and the seven
+`BookProof.MCMC.GaussianProductGap.reindexBasis*` rows as `[note] declarations dropped`, which
+is the namespace move above.  The gate's remaining `[FAIL]` is the cone fingerprint
+(`committed 8fd0d01…, current 653b6a2…`), and it is **not** from this change: no `import` line
+changed here, so the transitive closure is fixed by the eight
+`BookProof.Qym.ChapterYangMillsSecondQuantization*` modules the other writer landed at
+`6402804b` (the run lists them as unmeasured) together with their in-flight Phi4 edits.
+Regenerating `evidence/axiom-ledger.{tsv,cone}` would overwrite that writer's live ledger, so the
+reconciliation waits for their landing, as recorded for Phi4 in §2026-11-30t.
