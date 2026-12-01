@@ -104,6 +104,14 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.integrable_field_weight
 #audit_axioms BookProof.Phi4.integrable_grad_weight
 #audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support
+#audit_axioms BookProof.Phi4.integrable_norm_sq_schwartz
+#audit_axioms BookProof.Phi4.momentum_floor_of_fourier_support
+#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_mono
+#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_zero
+#audit_axioms BookProof.Phi4.grad_floor_of_support
+#audit_axioms BookProof.Phi4.multiplier_floor_of_ball_mass
+#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_leakage
+#audit_axioms BookProof.Phi4.dispersion_floor_of_momentum_and_field_support
 #audit_axioms BookProof.Phi4.localizedWall_energy_nonneg
 #audit_axioms BookProof.Phi4.localizedWall_mixed_coefficient_nonneg
 

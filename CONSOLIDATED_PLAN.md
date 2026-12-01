@@ -33727,3 +33727,254 @@ the module; `#print axioms` on `zeroVacuumSubspace_clExt_mem`, `clExt_vacuumClm`
 exactly `[propext, Classical.choice, Quot.sound]`; the module is `sorry`-free with no line over 100
 characters and no trailing whitespace.  `scripts/axiom-audit --write` refreshes
 `evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` (cone unchanged: no new module).
+## 2026-11-30s — the ledger reconciled on the landed cone; the cone fingerprint covers the closure
+
+The gate's baseline had drifted from the tree twice over: the writer's cone change landed without
+the ledger rows its own modules implied, and the previous baseline had lost the fourteen
+`ProductPCNKernel` rows when their commit replaced mine.  A full `bash scripts/axiom-audit` run over
+the landed cone resolves both.
+
+**The run.**  `[pass] 36039 declarations, all closures inside the allowed three axioms; cone covers
+1163/1166 expected gated-namespace modules (99.7%), 17 parked route proofs excluded`, exit 0.  The
+three unmeasured modules are the `Qym` ones the landed `CONE` dropped
+(`ChapterYangMillsOccupationBasis`, `…OccupationBasisFree`, `…SecondQuantizationSum`); that is a
+coverage decision made in that change, left as the `[warn]` it is rather than silently restored.
+
+**The reconciliation.**  Against `HEAD`'s ledger: **91 rows added, 0 removed, 0 changed**.  Eight of
+the additions belong to declarations in the other writer's uncommitted
+`BookProof/Phi4/ChapterScalarZeroVacuum.lean` (`vacuumLine` and seven theorems built on it), so they
+are excluded from this commit: the committed baseline is `36031` rows (`+83`), reproducible from the
+commit alone, and those eight reappear as `[note]` additions when that edit lands.  The rest splits
+into the writer's own lag (their committed `Phi4`, `YangMillsMagneticPacket`, `YangMillsPacketCharge`,
+`YangMillsHermite`, `QuadraticRotation`, `MehlerKernelSemigroup` and `TempleSeparationBound`
+declarations, which their baseline predated) and twelve rows for §1c below.
+
+**The fingerprint now covers the closure.**  `evidence/axiom-ledger.cone` hashed the sorted `CONE`
+entries plus `axiom_ledger.lean`'s `import` lines — the *roots* of the measurement, not the
+measurement.  A gated module that gains an import widens the set without touching either, which is
+exactly how `GaussianProductBasis` and `ProductPCNKernel` entered the cone while the record still
+matched.  `cone_fingerprint` now hashes the roots together with every tracked module reachable from
+them over the tracked trees' `import` edges (`BFS` over `git ls-files`-driven edges, 964 roots,
+3120 edges).  Mathlib edges are out of scope; the tracked trees are where the rows come from.  The
+value moves `a163232…` → **`8fd0d01…`**, recomputed twice to the same digest and equal to the value
+written by the run.  Consequence, recorded because it is a real cost: any `import` line added inside
+the cone now moves the fingerprint, so the ledger and the cone record must be regenerated together
+in that same change.
+
+**§1c, the instantiation.**  `GaussianProductGap` gains the concrete read of §1b:
+`reindexBasis` (Mathlib has no `HilbertBasis` reindexing, so it is rebuilt from orthonormality and
+the density of its span, with `reindexBasis_apply`/`reindexBasis_repr`), and
+`gaussianProdPCNOp_norm_le`, which applies `productBasis_norm_le` at `gaussianProdPCNOp` and the
+product Hermite basis carried from `ℕ × ℕ` to the `Fin 1 → ℕ` complement index.  The result is
+`‖T x‖ ≤ ρ ‖x‖` on the orthogonal complement of the constant mode — the one-coordinate pCN rate,
+with `(0,1)` attaining it — for `ρ ∈ [0,1]`, `ρ² + s² = 1`, `s ≠ 0`; the invariance and absolute
+continuity of the product kernel remain the two parameters `hπ`, `hac`.  `#print axioms` on the
+three new declarations reports the allowed three.
+
+Checks: the audit run above (exit 0); the fingerprint recomputed by the script and by an independent
+extraction of `cone_fingerprint` agree (`8fd0d01…`); `lake build BookProof.MCMC.GaussianProductGap`
+passes with no warnings from the changed module; `#print axioms` on
+`gaussianProdPCNOp_norm_le`, `reindexBasis_apply`, `reindexBasis_repr` gives
+`propext, Classical.choice, Quot.sound`; the committed ledger has no duplicate names and no row
+outside the three.
+## 2026-11-30t — one cone module is mid-rewrite, so its declarations stay unmeasured
+
+`8273d66b` landed `grad_floor_of_support` and the Phi4 support/leakage composition inside
+`BookProof/Phi4/ChapterScalarFourierIntegral.lean`, a module `axiom_ledger.lean` imports.  A
+measurement taken after that commit does not carry their rows, because the working tree reworks the
+same file (348 lines removed against `HEAD` at the time of the run, including the new theorems), and
+the driver measures the tree it is given.  They therefore read as `[note] new declaration` on the
+next audit rather than as rows in this baseline; regenerating the ledger in the middle of that
+rewrite would encode a state neither commit contains.  The 2026-11-30s baseline stands: 36,031 rows
+over the landed cone, with the eight uncommitted `ChapterScalarZeroVacuum` declarations excluded for
+the same reason and reappearing as notes (`[pass] 36039 declarations, all closures inside the allowed
+three axioms` on the run that included them).
+
+## 2026-12-01a — QYM: the sum form at the 99-mode space, its symmetry and boundedness, and the bridge to the product form
+
+Three modules close the three boundaries the 2026-11-30r entry left open: the `99`-mode
+instantiation of `dΓ` and of the basis-free occupation sector, the symmetry, self-adjointness and
+boundedness of `dΓ(A)`, and the identity `dΓ(A) = d/dt Γ(e^{tA})|_{t=0}`.
+
+**The `99`-mode instantiation** (`ChapterYangMillsSecondQuantization99`).  `dGammaSum99_eq_derPow`:
+on the core tensor power `D99^{⊗n}` the sum form of **any** linear extension `A'` of
+`A99 fabc` equals `derPow` — the extension is immaterial where the Yang–Mills operator is
+defined, so the domain and core results already proved for `derPow` (`exists_core_approx`,
+`essentiallySelfAdjointOn_sectorCore`) transport to `dΓ(A')`.  `dGammaSum99_eq_sectorOp`: on the
+sector domain `sectorDom Hs99 D99 n` inside `H^{⊗n}` the sum form *is*
+`sectorOp Hs99 D99 (A99 fabc) n`, the operator the core-transfer theory acts on — this is the
+precise sense in which `dΓ` at the `99`-mode space coincides with the existing corpus operator.
+Sector preservation at `Hs99` is the general theorem, with no hypothesis on `fabc`
+(`dGammaSum99_mem_sector`, `dGammaSector99`); the sector statement is the basis-free one
+(`finiteSupport99_eq_sector`, `dGammaSum99_finiteSupport_mapsTo`); and `dΓ(1) = n • id` is
+instantiated (`dGammaSum99_id_apply`).  **Not instantiated, and not instantiable:** the
+occupation-basis results (`occOnbGen`, `sectorIsometryGen`, `dGammaSector_occVecGen`) need an
+orthonormal basis of `L²(ℝ⁹⁹)`, which the corpus does not construct — that is exactly why
+`ChapterYangMillsOccupationBasisFree` exists, and why the basis-free statement is the one used.
+
+**Symmetry, self-adjointness, boundedness** (`ChapterYangMillsSecondQuantizationBounded`).
+`dGammaSum_isSymmetric`: if `A` is symmetric on the one-particle space then so is `dΓ(A)⁽ⁿ⁾` on
+the **whole** `n`-particle space, for every `n`, with no finite-dimensionality hypothesis.  The
+proof is the inner-product computation over the nested presentation: on pure tensors the two
+halves of the Leibniz rule pair up, the head by symmetry of `A` and the tail by induction, and
+both variables are expanded by bilinearity.  Hence `dGammaSector_isSymmetric` on the symmetric
+sector, and in finite dimension `dGammaSum_isSelfAdjoint_of_finiteDimensional` — self-adjoint in
+the algebraic sense, `star A = A`, via `LinearMap.isSymmetric_iff_isSelfAdjoint`.  Boundedness in
+finite dimension: `finiteDimensional_pow`, `dGammaSum_continuous` and
+`dGammaSum_bounded_of_finiteDimensional`, which produces an explicit `C` with
+`‖dΓ(A)⁽ⁿ⁾ x‖ ≤ C ‖x‖` for **every** one-particle operator (on a finite-dimensional space there is
+nothing to bound).  **Boundary:** the infinite-dimensional statement — `A` bounded implies
+`dΓ(A)` bounded, with `‖dΓ(A)‖ ≤ n ‖A‖` — is **not** proved here.  It needs the continuous linear
+map version of `TensorProduct.map` together with a norm estimate `‖map f g‖ ≤ ‖f‖ ‖g‖`, and
+Mathlib does not have it: its own `TODO` list in
+`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean` records the missing continuous map
+version.  So nothing here claims that `dΓ(A99)` is bounded on `H^{⊗n}`; for an unbounded `A99` it
+is not, and the honest statement for that setting is symmetry of the algebraic operator plus the
+identification with the unbounded operator on its domain, `dGammaSum99_eq_sectorOp`.
+
+**The bridge** (`ChapterYangMillsSecondQuantizationBridge`).  `GammaProd` is the product form on
+the nested presentation, `Γ(B)⁽ⁿ⁾ = B ⊗ ⋯ ⊗ B`, with `GammaProd_purePow` (slot-by-slot
+multiplication) and `GammaProd_id_apply`.  `tendsto_tmul` is continuity of the tensor pairing,
+from the cross norm `‖x ⊗ y‖ = ‖x‖ ‖y‖`; `hasDerivAt_tmul` is the product rule for it, giving
+`u' ⊗ v 0 + u 0 ⊗ v'`.  `GammaProd_hasDerivAt` is the algebraic core of the bridge: for **any**
+family `B` with `B 0 = 1` whose action on a vector has derivative `B' v` at `0`, the map
+`t ↦ Γ(B t)⁽ⁿ⁾ x` has derivative `dΓ(B')⁽ⁿ⁾ x` — the Leibniz recursion makes one slot
+differentiate at a time, and the sum over slots is the sum form.  `hasDerivAt_expMap`
+differentiates `t ↦ e^{tA}` at `0` to `A`, from Mathlib's `hasStrictFDerivAt_exp_zero` composed
+with the real line `t ↦ t • A` and restricted to real scalars.  **`hasDerivAt_gammaExp`** is the
+identity itself: for a bounded `A`, every `n` and every `x : H^{⊗n}`,
+`HasDerivAt (fun t => Γ(e^{tA})⁽ⁿ⁾ x) (dΓ(A)⁽ⁿ⁾ x) 0`.  **Boundary:** `A` is bounded — an element
+of the Banach algebra `H →L[ℂ] H`, which is why the statement asks for `CompleteSpace H`.  The
+unbounded case, which is the one `A99` is, needs Stone's theorem for the strongly continuous
+one-parameter group rather than `NormedSpace.exp`, and the corpus does not have it; the identity
+proved here is enough to identify the two forms as operator expressions, not to differentiate
+`Γ(U(t))` for the Yang–Mills flow.
+
+**Checks.**  Each module: `lake build` of the target clean, no warnings from the new lines, and
+`#print axioms` on every declaration listed above reports exactly
+`propext, Classical.choice, Quot.sound`.  The root `lake build BookProof` does **not** complete in
+the shared working tree: `BookProof/Phi4/ChapterScalarFourierIntegral.lean` carries an uncommitted
+mid-rewrite that fails to elaborate (`Unknown identifier integrable_norm_sq_schwartz`), which is
+the concurrent writer's file and is neither touched nor staged here; the five new modules are
+built as targets and are wired into `BookProof.lean`.  **The axiom-ledger baseline is not
+refreshed for these declarations:** the audit reads whatever sources are on disk, so it cannot be
+run before that in-flight rewrite lands, and the cone/fingerprint record therefore still predates
+`ChapterYangMillsSecondQuantizationBounded`, `…Bridge` and `…99`.  Repair made in passing: the
+merge that landed the 2026-11-30r packet had dropped that packet's two `BookProof.lean` imports;
+they are restored here together with the three new ones.
+
+## 2026-12-01b — QYM: boundedness in infinite dimension from the bundled tensor map, and the bridge read off Stone's unitary group
+
+Two of §2026-12-01a's three boundaries close here; the third is now located exactly.
+
+**The continuous tensor product.** Mathlib's `TensorProduct.map` is known to be continuous only for
+*isometries*; the norm estimate for arbitrary bounded factors already existed in the corpus
+(`BookProof.TensorOpBound.norm_map_le`, from the orthonormal-representation argument of
+`ChapterTensorOperatorBound`). `BookProof/Qym/ChapterYangMillsSecondQuantizationTensorCLM.lean`
+bundles it: `TensorProduct.mapCLM S T : E ⊗[ℂ] F →L[ℂ] E' ⊗[ℂ] F'` with `mapCLM_apply`,
+`mapCLM_tmul`, `toLinearMap_mapCLM`, and `norm_mapCLM_le` / `opNorm_mapCLM_le`
+(`‖S ⊗ T‖ ≤ ‖S‖ ‖T‖`). The sum form then carries its Leibniz recursion *inside* `→L[ℂ]`
+(`dGammaSumCLM`), and the bundled operator is the algebraic one (`dGammaSumCLM_coe`,
+`dGammaSumCLM_apply`). Consequences: `dΓ(A)⁽ⁿ⁾` is continuous and bounded on the whole
+`n`-particle space for a bounded `A` in **any** dimension (`dGammaSum_continuous_univ`,
+`dGammaSum_bounded_univ`) — the `FiniteDimensional` hypotheses of `dGammaSum_continuous` /
+`dGammaSum_bounded` are no longer needed — and the classical constant holds,
+`‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` (`dGammaSumCLM_opNorm_le`, `dGammaSum_opNorm_le`), by induction on the
+recursion and `‖1‖ ≤ 1`. Sharpness is not claimed.
+
+**The unbounded bridge.** `hasDerivAt_gammaExp` differentiates `NormedSpace.exp` of a *bounded*
+one-particle operator, so it says nothing about `A99`. `ChapterYangMillsSecondQuantizationStone`
+uses the corpus's Stone theorem instead. `GammaProd_hasDerivAt_dom` weakens the hypothesis of
+`GammaProd_hasDerivAt` from every vector to a core `D` — differentiability of `t ↦ B t v` is
+assumed for `v ∈ D` only — and states the conclusion on the domain sector `D^{⊗n} ↪ H^{⊗n}`
+(`inclPow`). `GammaProd_stoneFlow_hasDerivAt` then reads the bridge off an `IsStoneFlow T U` plus
+the extension clause `T.op = Hc` on the core and gives
+`d/dt Γ(U t)⁽ⁿ⁾ x|_{t=0} = dΓ(-i A')⁽ⁿ⁾ x`. `yangMills_stone_gammaBridge` instantiates at
+`Hs99 = L²(ℝ⁹⁹)` from `ym_h_esa` alone (through `exists_stone_flow_of_esa`), together with
+`U 0 = 1` and `‖U t x‖ = ‖x‖`.
+
+**Boundaries, named.** (i) The extension `A'` of `A99 fabc` off the core is a *hypothesis*, not a
+construction: `dΓ` consumes a linear map on the whole one-particle space, and Mathlib has no
+extension lemma for a map out of a non-closed submodule (a complement is needed). This is the
+convention §2026-12-01a already used for `dGammaSum99_eq_sectorOp`, and on the sector every slot is
+a core vector, so the choice of `A'` cannot be observed there. (ii) The bridge is stated on the
+domain sector only: away from the domain `t ↦ U t v` is not differentiable at `0`, so no stronger
+statement is available. (iii) The flow produced at `A99` acts on `L²(ℝ⁹⁹)`; assembling it into a
+flow on the symmetric Fock space — where `ym_bosonicFock_esa` supplies the generator — is the
+separate identification §2026-11-30f records as missing, and is not carried out here.
+
+**The ledger, deferred and why.** Both new modules sit *outside* the gated cone: `axiom_ledger.lean`
+imports `ChapterYangMillsSecondQuantizationToy` and not the `…Sum` / `…Bounded` / `…Bridge` chain
+the new modules extend. A run over a hand-widened cone (the two imports added and then reverted, so
+nothing is committed to `axiom_ledger.lean`) measures **36,200 declarations, `0 with axioms outside
+the allowed three`**, and 23 new rows for the two modules, every one of them on
+`propext, Classical.choice, Quot.sound`. That cone widens `evidence/axiom-ledger.cone` from
+`8fd0d01…` to `1b59d50…` and pulls in six modules (`…OccupationBasis`, `…SecondQuantizationSum`,
+`…Bounded`, `…Bridge`, and the two new ones). The regeneration is **not committed here**: the same
+ledger carries the Phi4 writer's in-flight rows while their `ChapterScalarFourierIntegral` rewrite is
+still uncommitted (§2026-11-30t), so a ledger written now would encode a tree that neither commit
+contains. It is one `bash scripts/axiom-audit --write` after adding those two imports, once that
+commit lands.
+
+Checks: `lake build` of each new target passes with no warning from either module; no line exceeds
+100 characters and there is no trailing whitespace; `#print axioms` on the thirteen
+`SecondQuantTensorCLM` declarations and the three `SecondQuantStone` theorems reports
+`propext, Classical.choice, Quot.sound`; the ledger measurement quoted above is a real
+`AXIOM_LEDGER_OUT=… lake env lean axiom_ledger.lean` run, not a reading of the committed file.
+## 2026-12-01c — pcnl S1: the `n`-coordinate product Hermite basis completes the iteration
+
+`pcnl.md` S1's remaining item after §2026-11-30s was the `n`-coordinate complement.  The product
+target is `π_r ⊗ μ_n` with `μ_n` an `n`-coordinate Gaussian, so the basis `productBasis_norm_le`
+consumes must be indexed by `Fin n → ℕ`, not just by the two-coordinate `ℕ × ℕ` of
+`gaussianProdHermiteBasis`.  That iteration now exists in
+`BookProof/MCMC/GaussianProductBasis.lean` (the module that already stated the product basis and
+whose header recorded the iteration as the open step):
+
+* `piPow μ n = Measure.pi (fun _ : Fin n => μ)` is the `n`-fold product measure on `Fin n → V`;
+* `piSplitEquiv n : L²(μ ⊗ μ^{⊗n}) ≃ₗᵢ L²(μ^{⊗(n+1)})` is the unitary that splits off coordinate
+  `0` (`measurePreserving_piFinSuccAbove`);
+* **`piBasis b`** takes a Hilbert basis `b` of `L²(μ)` indexed by `ℕ` and returns, for every `n`,
+  a `HilbertBasis (Fin n → ℕ) ℂ (Lp ℂ 2 (piPow μ n))`: the step is `prodBasis` on
+  (first coordinate, remaining coordinates), carried along `piSplitEquiv n` and reindexed from
+  `ℕ × (Fin n → ℕ)` to `Fin (n+1) → ℕ` by `MeasurableEquiv.piFinSuccAbove`;
+* the empty product is **`piBasisZero`**: `L²(V⁰)` is a probability space on a singleton, so it
+  is spanned by the constant `1` (`onePow`, `norm_onePow`, `coeFn_onePow`, `eq_smul_onePow`), and
+  the constant is the single basis vector of the unique `Fin 0 → ℕ`;
+* **`piBasis_succ_coeFn`** gives the a.e. product formula: the `(n+1)`-coordinate basis vector is
+  the `m 0`-th one-coordinate vector times the `tail m`-th `n`-coordinate vector;
+* **`gaussianPiHermiteBasis n`** is the Gaussian instance: the `n`-coordinate Hermite basis of
+  `L²(γ^{⊗n})`, whose vectors are products of one-coordinate Hermite classes by
+  `piBasis_succ_coeFn` and `gaussianPCNHilbertBasis_apply`.
+
+Two generic transport tools were added (Mathlib has neither): `mapBasis` transports a Hilbert
+basis along a linear isometry equivalence (`mapBasis_apply`), and `lpCompEquiv` is composition
+with a measure-preserving measurable equivalence as a linear isometry equivalence of `L²` spaces
+(`lpCompEquiv_coeFn`).  `reindexBasis` moved from `GaussianProductGap` to this module so the
+iteration can use it without an import cycle; its name and namespace are unchanged, and §1c of
+`GaussianProductGap` still refers to it unqualified.
+
+**Verification.**  `lake build BookProof.MCMC.GaussianProductGap` completes (8045 jobs) with no
+`error:` and no `warning:` line from either edited file; `#print axioms` for `mapBasis`,
+`mapBasis_apply`, `lpCompEquiv`, `lpCompEquiv_coeFn`, `reindexBasis`, `piBasisZero`,
+`piSplitEquiv`, `piBasis`, `piBasis_succ_coeFn` and `gaussianPiHermiteBasis` reports exactly
+`[propext, Classical.choice, Quot.sound]`.
+
+**What is still not proved, stated plainly.**  This is the basis, not the operator: the
+`n`-coordinate product pCN kernel on `μ_n` (the coordinatewise product of `n`
+`gaussianPCNKernel`s) is still not built.  It is the next S1 item, and `productBasis_norm_le`
+takes the operator as a parameter and needs only its diagonal action on this basis, so the
+partial-assembly order is intentional.  The §2026-11-30s boundary on the two-coordinate product
+kernel is unchanged: invariance and absolute continuity of the product kernel are still
+parameters `hπ`, `hac`, because identifying two σ-finite measures from their rectangle values is
+not available.  `bash scripts/axiom-audit` reports
+`[pass] 36088 declarations, all closures inside the allowed three axioms`, cone `1163/1171`
+(99.3%, 17 parked); this change's declarations appear as `[note] new declaration` (they are not
+yet in `evidence/axiom-ledger.tsv`) and the seven
+`BookProof.MCMC.GaussianProductGap.reindexBasis*` rows as `[note] declarations dropped`, which
+is the namespace move above.  The gate's remaining `[FAIL]` is the cone fingerprint
+(`committed 8fd0d01…, current 653b6a2…`), and it is **not** from this change: no `import` line
+changed here, so the transitive closure is fixed by the eight
+`BookProof.Qym.ChapterYangMillsSecondQuantization*` modules the other writer landed at
+`6402804b` (the run lists them as unmeasured) together with their in-flight Phi4 edits.
+Regenerating `evidence/axiom-ledger.{tsv,cone}` would overwrite that writer's live ledger, so the
+reconciliation waits for their landing, as recorded for Phi4 in §2026-11-30t.

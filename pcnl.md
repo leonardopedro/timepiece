@@ -170,7 +170,34 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      $\rho^m\rho^n$ on the product Hermite modes).  **B:** the invariance of the product kernel
      for the product measure and its absolute continuity are parameters `hπ`, `hac`; deriving
      them needs “two σ-finite measures agreeing on measurable rectangles are equal”, which
-     Mathlib lacks.  The $n$-coordinate complement iteration is still the item above.
+     Mathlib lacks.  The $n$-coordinate complement iteration was the remaining item;
+     **Built (2026-12-01)** just below.
+     **Instantiated (2026-11-30):** §1c reads the abstract bound at the concrete two-coordinate
+     target.  `reindexBasis` carries `gaussianProdHermiteBasis` from
+     $\mathbb{N}\times\mathbb{N}$ to the $\mathrm{Fin}\,1\to\mathbb{N}$ complement index (Mathlib
+     has no reindexing for `HilbertBasis`, so it is rebuilt from orthonormality and density), and
+     `gaussianProdPCNOp_norm_le` applies `productBasis_norm_le` to `gaussianProdPCNOp`:
+     $\|Tx\| \le \rho\|x\|$ on the orthogonal complement of the constant mode.  The rate is the
+     one-coordinate pCN rate and nothing else — `gaussianProdPCNOp_hermiteBasis` gives the mode
+     $(0,1)$ the eigenvalue $\rho$ — so adding the second target coordinate costs no contraction.
+     **Built (2026-12-01):** the $n$-coordinate complement iteration is `piBasis` in
+     [GaussianProductBasis.lean](BookProof/MCMC/GaussianProductBasis.lean).  From a basis of
+     $L^2(\mu)$ indexed by $\mathbb{N}$ it builds `HilbertBasis (Fin n → ℕ) ℂ (Lp ℂ 2 (piPow μ n))`
+     for every $n$, where `piPow μ n = Measure.pi (fun _ : Fin n => μ)`; the step applies
+     `prodBasis` to the first-coordinate factor and the $n$-coordinate basis, then carries the
+     result along the unitary `piSplitEquiv : L²(μ ⊗ μ^{⊗n}) ≃ₗᵢ L²(μ^{⊗(n+1)})` that splits off
+     coordinate $0$ (`measurePreserving_piFinSuccAbove`) and reindexes `ℕ × (Fin n → ℕ)` to
+     `Fin (n+1) → ℕ`.  The empty product is `piBasisZero`: `L²(V⁰)` is spanned by the constant
+     `1` (`onePow`, `norm_onePow`, `coeFn_onePow`), because `V⁰` is a singleton
+     (`eq_smul_onePow`).  `piBasis_succ_coeFn` records the a.e. product formula for a basis
+     vector, and `gaussianPiHermiteBasis` is the resulting $n$-coordinate Hermite basis of
+     $L^2(\gamma^{\otimes n})$.  Two generic tools were added on the way: `mapBasis` (transport
+     a Hilbert basis along a linear isometry equivalence) and `lpCompEquiv` (composition with a
+     measure-preserving equivalence is an $L^2$ linear isometry equivalence); `reindexBasis`
+     moved here from `GaussianProductGap`, which imports this module.  **B:** the
+     $n$-coordinate product pCN kernel on $\mu^{\otimes n}$ is still not built;
+     `productBasis_norm_le` takes the operator as a parameter and needs only its diagonal action
+     on this basis, so that kernel is the next item.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies

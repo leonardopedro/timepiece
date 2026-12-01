@@ -21,13 +21,38 @@ products `(x, y) ↦ b i x * c j y` form a Hilbert basis of `L²(μ ⊗ ν)` ind
   `L²(γ ⊗ γ)`, the concrete instance: by `coeFn_prodBasis` and
   `gaussianPCNHilbertBasis_apply` its vectors are the product Hermite functions.
 
-## Where this stops
+## The `n`-coordinate iteration
 
-The complement `μ_n` has `n` coordinates, so `π ⊗ μ_n` is the two-factor product
-`π.prod μ_n` once `L²(μ_n)` has its own basis.  Iterating `prodBasis` along
-`Measure.prod` (or transporting `piMeasure`'s tensor-power basis through
-`tensorPowUnitary`) is the remaining step; both routes reuse the orthonormality and the
-density argument here and only change the measure identification.
+The complement `μ_n` of the product target has `n` coordinates, so its space is
+`L²(μ^{⊗n})` on `Fin n → V` (the measure `piPow μ n`), and a basis of it must be indexed by
+the exponent vectors `Fin n → ℕ`.  Two generic tools make the iteration painless:
+
+* `mapBasis` — transport a Hilbert basis along a **linear isometry equivalence** (Mathlib has no
+  such transport); `mapBasis_apply` says the vectors are the images of the original ones;
+* `lpCompEquiv` — composition with a **measure-preserving measurable equivalence** is a linear
+  isometry equivalence of `L²` spaces, and `lpCompEquiv_coeFn` identifies it a.e.;
+* `reindexBasis` — reindex along an equivalence, rebuilt from orthonormality and density
+  (moved here from `GaussianProductGap`, which imports this module); `reindexBasis_apply` and
+  `reindexBasis_repr` are the vector and coordinate formulas.
+
+On that base:
+
+* `onePow` (the constant `1` of `L²` of the empty product), with `norm_onePow`,
+  `coeFn_onePow` and `eq_smul_onePow` (every vector of `L²(V⁰)` is a multiple of it), gives
+  **`piBasisZero`** — the basis of `L²(μ^{⊗0})`, indexed by the unique `Fin 0 → ℕ`;
+* `piSplitEquiv` — the unitary `L²(μ ⊗ μ^{⊗n}) ≅ L²(μ^{⊗(n+1)})` that splits off coordinate `0`
+  (`measurePreserving_piFinSuccAbove`);
+* **`piBasis`** — from a basis `b` of `L²(μ)` indexed by `ℕ`, the product basis of
+  `L²(μ^{⊗n})` indexed by `Fin n → ℕ`, by iterating `prodBasis` along `piSplitEquiv`;
+  `piBasis_succ_coeFn` records that a basis vector is a.e. the first-coordinate vector times
+  the `tail` vector;
+* **`gaussianPiHermiteBasis`** — the Gaussian instance: the `n`-coordinate Hermite basis of
+  `L²(γ^{⊗n})`, whose vectors are products of the one-coordinate Hermite classes by
+  `piBasis_succ_coeFn` and `gaussianPCNHilbertBasis_apply`.
+
+What this does **not** supply is the `n`-coordinate product pCN operator itself (the
+coordinatewise kernel on `μ^{⊗n}`): `productBasis_norm_le` takes the operator as a parameter and
+only needs its diagonal action on this basis, so that kernel is the next item, not this one.
 -/
 
 import BookProof.MCMC.GaussianPCNGap
@@ -239,5 +264,236 @@ theorem inner_gaussianProdHermiteBasis (p q : ℕ × ℕ) :
   orthonormal_iff_ite.mp gaussianProdHermiteBasis.orthonormal p q
 
 end GaussianProduct
+
+/-! ## Basis transport
+
+Two operations Mathlib does not provide: transporting a Hilbert basis along a linear isometry
+equivalence, and reading composition with a measure-preserving equivalence as an `L²`
+equivalence.  Both are used by the `n`-coordinate iteration below.
+-/
+
+section BasisTransport
+
+variable {ι 𝕜 E F : Type*} [RCLike 𝕜]
+  [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
+  [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
+
+/-- **Transporting a Hilbert basis along a linear isometry equivalence.** -/
+noncomputable def mapBasis (b : HilbertBasis ι 𝕜 E) (u : E ≃ₗᵢ[𝕜] F) : HilbertBasis ι 𝕜 F :=
+  HilbertBasis.mk (b.orthonormal.comp_linearIsometryEquiv u) (by
+    have h := DenseRange.topologicalClosure_map_submodule
+      (f := u.toLinearIsometry.toContinuousLinearMap) u.surjective.denseRange b.dense_span
+    rw [Submodule.map_span] at h
+    simpa [Set.range_comp] using h)
+
+omit [CompleteSpace E] in
+/-- The transported basis vectors are the images of the original ones. -/
+@[simp] theorem mapBasis_apply (b : HilbertBasis ι 𝕜 E) (u : E ≃ₗᵢ[𝕜] F) (i : ι) :
+    mapBasis b u i = u (b i) := by
+  simp [mapBasis]
+
+end BasisTransport
+
+section LpMeasureEquiv
+
+variable {V W : Type*} [MeasurableSpace V] [MeasurableSpace W]
+  {μ : Measure V} {ν : Measure W} [SigmaFinite μ] [SigmaFinite ν]
+
+/-- **Composition with a measure-preserving equivalence is a linear isometry equivalence** of
+`L²` spaces: it is an isometry by `Lp.norm_compMeasurePreserving`, and `e.symm` provides the
+inverse. -/
+noncomputable def lpCompEquiv (e : V ≃ᵐ W) (he : MeasurePreserving e μ ν) :
+    Lp ℂ 2 ν ≃ₗᵢ[ℂ] Lp ℂ 2 μ :=
+  LinearIsometryEquiv.ofSurjective
+    (Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e he) (by
+      intro g
+      refine ⟨Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e.symm he.symm g, ?_⟩
+      refine Lp.ext ?_
+      have h1 : ((Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e he
+          (Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e.symm he.symm g) :
+            Lp ℂ 2 μ) : V → ℂ)
+          =ᵐ[μ] fun x => ((Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e.symm he.symm g :
+            Lp ℂ 2 ν) : W → ℂ) (e x) :=
+        Lp.coeFn_compMeasurePreserving _ he
+      have h2 : ((Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e.symm he.symm g :
+          Lp ℂ 2 ν) : W → ℂ) =ᵐ[ν] fun y => (g : V → ℂ) (e.symm y) :=
+        Lp.coeFn_compMeasurePreserving g he.symm
+      have h3 : (fun x => ((Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e.symm he.symm g :
+            Lp ℂ 2 ν) : W → ℂ) (e x)) =ᵐ[μ] (g : V → ℂ) := by
+        have h2' : ((Lp.compMeasurePreservingₗᵢ (𝕜 := ℂ) (p := 2) e.symm he.symm g :
+            Lp ℂ 2 ν) : W → ℂ) =ᵐ[Measure.map e μ] fun y => (g : V → ℂ) (e.symm y) := by
+          rwa [he.map_eq]
+        have := ae_eq_comp he.aemeasurable h2'
+        filter_upwards [this] with x hx
+        simpa using hx
+      exact h1.trans h3)
+
+omit [SigmaFinite μ] [SigmaFinite ν] in
+/-- The equivalence is composition with `e`. -/
+theorem lpCompEquiv_coeFn (e : V ≃ᵐ W) (he : MeasurePreserving e μ ν) (g : Lp ℂ 2 ν) :
+    ((lpCompEquiv e he g : Lp ℂ 2 μ) : V → ℂ) =ᵐ[μ] (g : W → ℂ) ∘ e :=
+  Lp.coeFn_compMeasurePreserving g he
+
+end LpMeasureEquiv
+
+section Reindex
+
+variable {ι ι' : Type*} {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
+  [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E]
+
+/-- **Reindexing a Hilbert basis along an equivalence**: the same vectors, indexed through `e`.
+Mathlib has no reindexing operation for `HilbertBasis`, so this rebuilds one from the orthonormal
+family and the density of its span. -/
+noncomputable def reindexBasis (b : HilbertBasis ι 𝕜 E) (e : ι' ≃ ι) : HilbertBasis ι' 𝕜 E :=
+  HilbertBasis.mk (b.orthonormal.comp e e.injective) (by
+    have hrange : Set.range (⇑b ∘ ⇑e) = Set.range ⇑b := by
+      rw [Set.range_comp, e.range_eq_univ, Set.image_univ]
+    rw [hrange, b.dense_span])
+
+/-- The reindexed basis vectors are the original ones. -/
+theorem reindexBasis_apply (b : HilbertBasis ι 𝕜 E) (e : ι' ≃ ι) (p : ι') :
+    reindexBasis b e p = b (e p) := by
+  simp [reindexBasis, HilbertBasis.coe_mk]
+
+/-- **The reindexed basis's coordinates are the original coordinates at `e p`.** -/
+theorem reindexBasis_repr (b : HilbertBasis ι 𝕜 E) (e : ι' ≃ ι) (x : E) (p : ι') :
+    (reindexBasis b e).repr x p = b.repr x (e p) := by
+  rw [HilbertBasis.repr_apply_apply, HilbertBasis.repr_apply_apply, reindexBasis_apply]
+
+end Reindex
+
+/-! ## The `n`-coordinate product basis
+
+`piPow μ n` is the `n`-fold product measure on `Fin n → V`; the empty product is a probability
+space, and its `L²` is spanned by the constant `1` (`piBasisZero`).  Splitting off the first
+coordinate with `piSplitEquiv` and applying `prodBasis` iterates the two-coordinate construction
+to any number of coordinates, with index `Fin n → ℕ`.
+-/
+
+section PiPow
+
+variable {V : Type*} [MeasurableSpace V]
+
+/-- The `n`-fold product measure on `Fin n → V`. -/
+noncomputable abbrev piPow (μ : Measure V) (n : ℕ) : Measure (Fin n → V) :=
+  Measure.pi fun _ : Fin n => μ
+
+variable (μ : Measure V) [SigmaFinite μ]
+
+theorem piPow_zero_univ : piPow μ 0 Set.univ = 1 := by
+  rw [piPow, Measure.pi_univ]
+  simp
+
+/-- The constant `1` of `L²` of the empty product (a probability space). -/
+noncomputable def onePow : Lp ℂ 2 (piPow μ 0) :=
+  indicatorConstLp 2 MeasurableSet.univ (by rw [piPow_zero_univ μ]; exact ENNReal.one_ne_top)
+    (1 : ℂ)
+
+theorem norm_onePow : ‖onePow μ‖ = 1 := by
+  rw [onePow, norm_indicatorConstLp (by norm_num) (by norm_num)]
+  simp [Measure.real, piPow_zero_univ μ]
+
+/-- `onePow` is a.e. the constant `1`. -/
+theorem coeFn_onePow : ((onePow μ : Lp ℂ 2 (piPow μ 0)) : (Fin 0 → V) → ℂ)
+    =ᵐ[piPow μ 0] fun _ => 1 := by
+  rw [onePow]
+  simpa using indicatorConstLp_coeFn (p := 2) (s := Set.univ) (hs := MeasurableSet.univ)
+    (hμs := by rw [piPow_zero_univ μ]; exact ENNReal.one_ne_top) (c := (1 : ℂ))
+
+/-- **Every element of `L²` of the empty product is a multiple of the constant `1`.** The space
+`V⁰` is a singleton, so a function there is constant, and `onePow` is a.e. `1`. -/
+theorem eq_smul_onePow (f : Lp ℂ 2 (piPow μ 0)) :
+    f = ((f : (Fin 0 → V) → ℂ) (fun i => isEmptyElim i)) • onePow μ := by
+  refine Lp.ext ?_
+  have hf : (f : (Fin 0 → V) → ℂ) =ᵐ[piPow μ 0]
+      fun _ => (f : (Fin 0 → V) → ℂ) (fun i => isEmptyElim i) :=
+    Filter.Eventually.of_forall fun y => by
+      have hy : y = (fun i : Fin 0 => isEmptyElim i) := Subsingleton.elim y _
+      rw [hy]
+  have hs : (((f : (Fin 0 → V) → ℂ) (fun i => isEmptyElim i)) • ↑↑(onePow μ) :
+      (Fin 0 → V) → ℂ)
+      =ᵐ[piPow μ 0] fun _ => (f : (Fin 0 → V) → ℂ) (fun i => isEmptyElim i) := by
+    filter_upwards [coeFn_onePow μ] with x hx
+    simp [hx]
+  have hsmul := Lp.coeFn_smul ((f : (Fin 0 → V) → ℂ) (fun i => isEmptyElim i)) (onePow μ)
+  exact hf.trans (hs.symm.trans hsmul.symm)
+
+theorem span_onePow : (Submodule.span ℂ (Set.range fun _ : Fin 0 → ℕ => onePow μ)) = ⊤ :=
+  eq_top_iff.mpr fun f _ => by
+    rw [eq_smul_onePow μ f]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨fun _ => 0, rfl⟩)
+
+/-- **The basis of `L²` of the empty product**: the single vector `1`, indexed by the unique
+`Fin 0 → ℕ`. -/
+noncomputable def piBasisZero : HilbertBasis (Fin 0 → ℕ) ℂ (Lp ℂ 2 (piPow μ 0)) :=
+  HilbertBasis.mk (v := fun _ => onePow μ) (by
+    rw [orthonormal_iff_ite]
+    intro i j
+    have hij : i = j := Subsingleton.elim i j
+    subst hij
+    rw [if_pos rfl, inner_self_eq_norm_sq_to_K, norm_onePow]
+    norm_num) (by
+    rw [span_onePow μ]
+    exact Submodule.le_topologicalClosure _)
+
+end PiPow
+
+section PiBasis
+
+variable {V : Type*} [MeasurableSpace V] (μ : Measure V) [SigmaFinite μ]
+
+/-- The unitary splitting the first coordinate off an `(n+1)`-fold product. -/
+noncomputable def piSplitEquiv (n : ℕ) :
+    Lp ℂ 2 (μ.prod (piPow μ n)) ≃ₗᵢ[ℂ] Lp ℂ 2 (piPow μ (n + 1)) :=
+  lpCompEquiv (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => V) 0)
+    (measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ) 0)
+
+/-- **The `n`-coordinate product basis.** From a Hilbert basis of `L²(μ)` indexed by `ℕ`, the
+products of `n` basis vectors form a Hilbert basis of `L²(μ^{⊗n})`, indexed by the exponent
+vectors `Fin n → ℕ`.  Built by iterating `prodBasis` along `Measure.prod`, with the empty
+product base case `piBasisZero`. -/
+noncomputable def piBasis (b : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) :
+    (n : ℕ) → HilbertBasis (Fin n → ℕ) ℂ (Lp ℂ 2 (piPow μ n))
+  | 0 => piBasisZero μ
+  | n + 1 =>
+      reindexBasis (mapBasis (prodBasis b (piBasis b n)) (piSplitEquiv μ n))
+        (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => ℕ) 0).toEquiv
+
+/-- **The `(n+1)`-coordinate basis vector is a product**: the `m 0`-th one-coordinate vector
+in the first factor times the `tail m`-th `n`-coordinate vector in the others, a.e. -/
+theorem piBasis_succ_coeFn (b : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) (n : ℕ) (m : Fin (n + 1) → ℕ) :
+    ((piBasis μ b (n + 1) m : Lp ℂ 2 (piPow μ (n + 1))) : (Fin (n + 1) → V) → ℂ)
+      =ᵐ[piPow μ (n + 1)] fun x => (b (m 0) : V → ℂ) (x 0) *
+        ((piBasis μ b n (Fin.tail m) : Lp ℂ 2 (piPow μ n)) : (Fin n → V) → ℂ) (Fin.tail x) := by
+  have he := measurePreserving_piFinSuccAbove (fun _ : Fin (n + 1) => μ) 0
+  have hmap : (piBasis μ b (n + 1) m : Lp ℂ 2 (piPow μ (n + 1)))
+      = piSplitEquiv μ n (prodMk (b (m 0)) (piBasis μ b n (Fin.tail m))) := by
+    simp only [piBasis, reindexBasis_apply, mapBasis_apply, prodBasis_apply]
+    exact rfl
+  rw [hmap]
+  refine (lpCompEquiv_coeFn _ he _).trans ?_
+  set P : Lp ℂ 2 (μ.prod (piPow μ n)) :=
+    prodMk (b (m 0)) (piBasis μ b n (Fin.tail m)) with hP
+  set g : V × (Fin n → V) → ℂ := fun z => (b (m 0) : V → ℂ) z.1 *
+    ((piBasis μ b n (Fin.tail m) : Lp ℂ 2 (piPow μ n)) : (Fin n → V) → ℂ) z.2 with hg
+  have hprod : ((P : Lp ℂ 2 (μ.prod (piPow μ n))) : V × (Fin n → V) → ℂ) =ᵐ[
+      μ.prod (piPow μ n)] g := coeFn_prodMk _ _
+  have h : ((P : Lp ℂ 2 (μ.prod (piPow μ n))) : V × (Fin n → V) → ℂ) ∘
+      (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => V) 0) =ᵐ[piPow μ (n + 1)]
+      g ∘ (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => V) 0) := by
+    refine ae_eq_comp he.aemeasurable ?_
+    rwa [he.map_eq]
+  filter_upwards [h] with x hx
+  have hxe : MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n + 1) => V) 0 x
+      = (x 0, Fin.tail x) := rfl
+  rw [Function.comp_apply, hxe] at hx
+  simpa [hg] using hx
+
+/-- The Gaussian `n`-coordinate Hermite basis of `L²(γ^{⊗n})`. -/
+noncomputable def gaussianPiHermiteBasis (n : ℕ) :
+    HilbertBasis (Fin n → ℕ) ℂ (Lp ℂ 2 (piPow (gaussianReal 0 1) n)) :=
+  piBasis (gaussianReal 0 1) gaussianPCNHilbertBasis n
+
+end PiBasis
 
 end BookProof.MCMC

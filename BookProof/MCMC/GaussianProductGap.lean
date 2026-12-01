@@ -46,13 +46,19 @@ an index set `S` contracts vectors vanishing on `S` by `c`) turn it into one abo
 `ι × (Fin n → ℕ)` and diagonal with the product eigenvalues `a i · ∏ j, |ρ| ^ (α j)`, `T`
 contracts the orthogonal complement of the constant mode by `1 − min (γ, 1 − |ρ|)`.
 
-**B:** the basis vectors themselves are an input, not constructed: Mathlib has no map
-`Lp 2 (μ.prod ν)` from the two factors and no tensor-product Hilbert basis for general index
-types, so the identification `L²(π_r ⊗ μ_n) ≅ L²(π_r) ⊗ L²(μ_n)` is not available and building
-the product Hermite functions (orthonormality by Fubini, completeness from density) is the
-remaining piece.  The bound itself does not depend on that choice: it uses only the eigenvalue
-structure `a i · ∏ j, |ρ| ^ (α j)` on the product index set, which is what
-`product_eigenvalue_bound_fin` supplies.  The concrete product kernel is likewise still open.
+## §1c. The same bound at the concrete target
+
+The bound becomes a statement about the actual product pCN operator: `reindexBasis` moves the
+product Hermite basis from `ℕ × ℕ` to the `Fin 1 → ℕ` complement index, and
+`gaussianProdPCNOp_norm_le` applies `productBasis_norm_le` to `gaussianProdPCNOp`, giving the
+contraction `ρ` on the orthogonal complement of the constant mode.
+
+**B:** the bound is stated for an abstract basis, since it uses only the eigenvalue structure
+`a i · ∏ j, |ρ| ^ (α j)` on the product index set, which is what `product_eigenvalue_bound_fin`
+supplies.  The basis itself is now supplied by `BookProof.MCMC.GaussianProductBasis` (its vectors
+are `prodMk` of the factor vectors, orthonormal and dense by `orthonormal_prodMk_family` and
+`prodBasis_dense_span`) and the product kernel by `BookProof.MCMC.ProductPCNKernel`; §1c below
+instantiates the bound with both.
 
 ## §2. T3's bounded-oscillation comparison
 
@@ -249,6 +255,85 @@ theorem productBasis_norm_le {ι : Type*} [Zero ι] {𝕜 : Type*} [RCLike 𝕜]
   · intro p hp
     rw [hp]
     exact hx
+
+/-! ## §1c. The concrete product gap
+
+`productBasis_norm_le` bounds an abstract `T` that is diagonal on a basis indexed by
+`ι × (Fin n → ℕ)`.  For the two-coordinate target `γ ⊗ γ` the complement is one coordinate, so
+`n = 1`, and `Fin 1 → ℕ` is equivalent to `ℕ`.  `reindexBasis` carries the product Hermite basis
+to that index, and `gaussianProdPCNOp_norm_le` instantiates the abstract bound with the concrete
+operator `gaussianProdPCNOp` and the product modes: on the orthogonal complement of the constant
+mode the product kernel contracts by `ρ`, the one-coordinate pCN rate, with the second coordinate
+adding no factor.  The bound is met exactly: `gaussianProdPCNOp_hermiteBasis` gives the mode
+`(0, 1)` the eigenvalue `ρ`.
+-/
+
+section ConcreteProductGap
+
+open MeasureTheory ProbabilityTheory
+
+/-- **The concrete product gap.**  For the two-coordinate Gaussian target `γ ⊗ γ` and the
+product pCN operator with multiplier `ρ ∈ [0, 1]`, every vector orthogonal to the constant product
+mode contracts by `ρ`: the two particle coordinates each contribute their one-coordinate pCN rate
+`ρ`, and `n = 1` coordinate of the complement already exhausts the bound.  This is
+`productBasis_norm_le` instantiated at the product Hermite basis, reindexed from `ℕ × ℕ` to the
+`Fin 1 → ℕ` complement index. -/
+theorem gaussianProdPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
+    (hπ : (prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s)).Invariant
+      ((gaussianReal 0 1).prod (gaussianReal 0 1)))
+    (hac : ∀ z, prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s) z ≪
+      (gaussianReal 0 1).prod (gaussianReal 0 1))
+    {x : Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1))}
+    (hx : gaussianProdHermiteBasis.repr x (0, 0) = 0) :
+    ‖gaussianProdPCNOp ρ s hπ hac x‖ ≤ ρ * ‖x‖ := by
+  have hlam : ∀ i, markovOpLp (gaussianPCNKernel ρ s) (gaussianReal 0 1)
+      (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs)
+        (gaussianPCNHilbertBasis i) = ((ρ ^ i : ℝ) : ℂ) • gaussianPCNHilbertBasis i := by
+    intro i
+    change gaussianPCNOp ρ s hρs hs (gaussianPCNHilbertBasis i) = _
+    rw [gaussianPCNHilbertBasis_apply, gaussianPCNOp_hermiteLpNorm, ← Complex.ofReal_pow]
+  -- the operator is diagonal in the coordinates of the product basis
+  have hdiag : ∀ (y : Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1))) (q : ℕ × ℕ),
+      gaussianProdHermiteBasis.repr (gaussianProdPCNOp ρ s hπ hac y) q
+        = ((ρ ^ q.1 * ρ ^ q.2 : ℝ) : ℂ) * gaussianProdHermiteBasis.repr y q := by
+    intro y q
+    rw [gaussianProdPCNOp, gaussianProdHermiteBasis]
+    exact markovOpLp_prodBasis_repr_diagonal (gaussianPCNKernel_invariant ρ s hρs)
+      (gaussianPCNKernel_absolutelyContinuous hs) (gaussianPCNKernel_invariant ρ s hρs)
+      (gaussianPCNKernel_absolutelyContinuous hs) hπ hac gaussianPCNHilbertBasis
+      gaussianPCNHilbertBasis (fun i => ρ ^ i) (fun j => ρ ^ j) hlam hlam y q
+  -- the concrete complement is one coordinate, at the index `Fin 1 → ℕ`
+  set e : (ℕ × (Fin 1 → ℕ)) ≃ (ℕ × ℕ) :=
+    Equiv.prodCongr (Equiv.refl ℕ) (Equiv.funUnique (Fin 1) ℕ) with he
+  set b : HilbertBasis (ℕ × (Fin 1 → ℕ)) ℂ
+      (Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1))) :=
+    reindexBasis gaussianProdHermiteBasis e with hb
+  have hbound := productBasis_norm_le (b := b) (T := gaussianProdPCNOp ρ s hπ hac)
+    (a := fun m : ℕ => ρ ^ m) (γ := 1 - ρ) hρs hs (by simp) ?_ (by linarith) ?_ (x := x) ?_
+  · calc ‖gaussianProdPCNOp ρ s hπ hac x‖
+        ≤ (1 - min (1 - ρ) (1 - |ρ|)) * ‖x‖ := hbound
+      _ = ρ * ‖x‖ := by
+          rw [abs_of_nonneg hρ0, min_self]
+          ring
+  · intro i hi
+    have h1 : 1 ≤ i := Nat.one_le_iff_ne_zero.mpr hi
+    have h2 : ρ ^ i ≤ ρ := by simpa using pow_le_pow_of_le_one hρ0 hρ1 h1
+    rw [abs_of_nonneg (pow_nonneg hρ0 i)]
+    linarith
+  · intro y p
+    rw [hb, reindexBasis_repr, reindexBasis_repr, hdiag y (e p)]
+    have hcoord : ((ρ ^ (e p).1 * ρ ^ (e p).2 : ℝ) : ℂ)
+        = ((ρ ^ p.1 * ∏ j : Fin 1, |ρ| ^ (p.2 j) : ℝ) : ℂ) := by
+      have h1 : (e p).1 = p.1 := by rw [he]; rfl
+      have h2 : (e p).2 = p.2 0 := by rw [he]; rfl
+      rw [Fin.prod_univ_one, abs_of_nonneg hρ0, h1, h2]
+    rw [hcoord]
+    rfl
+  · rw [hb, reindexBasis_repr]
+    simpa using hx
+
+end ConcreteProductGap
 
 /-! ## §2. The bounded-oscillation comparison -/
 

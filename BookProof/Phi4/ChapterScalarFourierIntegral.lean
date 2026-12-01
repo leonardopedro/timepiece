@@ -566,23 +566,16 @@ quadratic-form one.
 
 set_option maxHeartbeats 2000000 in
 -- the `L²` integral chain here needs more than the default budget, as above.
-/-- **Composed 4-D dispersion floor from the Fourier support condition (`Q5`).**
-The floor now has the *support* hypothesis rather than the quadratic-form one: if
-`ψ` vanishes wherever `‖k‖ < k₀`, then
-`½⟨ψ, (p_φ² + |k|² φ²) ψ⟩ ≥ (k₀/2)‖ψ‖²`.
-
-The multiplier step is [`multiplier_floor_weighted_of_le`] applied to the identified
-weighted integral ([`coreGrad_inner_eq_integral`], [`coreX_zero_norm_sq_eq_integral`]):
-the support condition dominates `‖k‖²` by `k₀²` pointwise against `φ²|ψ|²`, which is
-exactly the multiplier inequality the raw composed floor assumed. No momentum lattice,
-window or Krylov rank enters. -/
-theorem dispersion_floor_composed_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
-    (ψ : polyGaussCore (d := 4))
+/-- **Gradient floor from the momentum support condition (`Q5`).** The `|k|²φ²`
+half by itself: if `ψ` vanishes where `|k|² < k₀²`, then the gradient pairing
+dominates `k₀² ‖φ ψ‖²`. This is the multiplier step of
+[`dispersion_floor_composed_of_support`], factored out so the momentum half can
+be composed with it in one statement. -/
+theorem grad_floor_of_support {k₀ : ℝ} (ψ : polyGaussCore (d := 4))
     (hsupp : ∀ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2 →
       (ψ : L2d 4) x = 0) :
-    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
-      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
-        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+    k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
   set m : Vd 4 → ℝ := fun x => (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 with hm_def
   have hgint : Integrable (fun x : Vd 4 => m x * ((x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2)) :=
     (integrable_grad_weight ψ).congr (Filter.Eventually.of_forall fun x => by
@@ -606,11 +599,347 @@ theorem dispersion_floor_composed_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
     refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
     rw [hm_def]
     ring
-  have hgrad : k₀ ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+  rw [hleft, hright]
+  exact hmono
+
+set_option maxHeartbeats 2000000 in
+-- the `L²` integral chain here needs more than the default budget, as above.
+/-- **Composed 4-D dispersion floor from the Fourier support condition (`Q5`).**
+The floor now has the *support* hypothesis rather than the quadratic-form one: if
+`ψ` vanishes wherever `‖k‖ < k₀`, then
+`½⟨ψ, (p_φ² + |k|² φ²) ψ⟩ ≥ (k₀/2)‖ψ‖²`.
+
+The multiplier step is [`multiplier_floor_weighted_of_le`] applied to the identified
+weighted integral ([`coreGrad_inner_eq_integral`], [`coreX_zero_norm_sq_eq_integral`]):
+the support condition dominates `‖k‖²` by `k₀²` pointwise against `φ²|ψ|²`, which is
+exactly the multiplier inequality the raw composed floor assumed. No momentum lattice,
+window or Krylov rank enters. -/
+theorem dispersion_floor_composed_of_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀)
+    (ψ : polyGaussCore (d := 4))
+    (hsupp : ∀ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2 →
+      (ψ : L2d 4) x = 0) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  exact dispersion_floor_composed hk₀ ψ (grad_floor_of_support ψ hsupp)
+
+/-!
+
+### The momentum half of the floor
+
+`dispersion_floor_composed_of_support` derives the `|k|²φ²` half of the floor from
+the support condition `‖k‖ ≥ k₀`. The other half, the kinetic term, has the same
+shape with position and momentum exchanged: a support condition on the Fourier
+transform makes the gradient norm dominate `k₀² ‖ψ‖²`. Plancherel carries `‖f‖²`
+to `‖𝓕 f‖²`, `fourier_grad_sq_identity` turns the symbol back into a directional
+derivative, and summing `⟪ξ, b m⟫²` over an orthonormal basis recovers `‖ξ‖²`.
+-/
+
+/-- A Schwartz map's squared norm is integrable. -/
+theorem integrable_norm_sq_schwartz (h : 𝓢(V, ℂ)) :
+    Integrable (fun x : V => ‖(h : V → ℂ) x‖ ^ 2) := by
+  have hm : MemLp (h : V → ℂ) 2 (volume : Measure V) := h.memLp 2 (volume : Measure V)
+  have h2 := hm.integrable_mul hm
+  simpa [norm_mul, pow_two] using h2.norm
+
+set_option maxHeartbeats 4000000 in
+-- the Plancherel/symbol chain over an orthonormal basis needs more than the
+-- default budget
+/-- **Momentum half of the dispersion floor (`Q5`).** If the Fourier transform of
+`f` vanishes below `k₀`, then `k₀² ‖f‖²` is dominated by the gradient norm taken
+over an orthonormal basis: `k₀² ∫ ‖f‖² ≤ ∑_m ∫ ‖∂_{b m} f‖²`.
+
+This is [`momentum_floor_of_support`] with position and momentum exchanged: the
+same support condition that bounds `|k|² φ²` below by `k₀² φ²` bounds the kinetic
+symbol `(2π⟪ξ, b m⟫)²` below by `k₀²` on the support. -/
+theorem momentum_floor_of_fourier_support {k₀ : ℝ} (hk₀ : 0 ≤ k₀) {ι : Type*}
+    [Fintype ι] (b : OrthonormalBasis ι ℝ V) (f : 𝓢(V, ℂ))
+    (hsupp : ∀ ξ : V, ‖ξ‖ < k₀ → 𝓕 (f : V → ℂ) ξ = 0) :
+    k₀ ^ 2 * ∫ x, ‖f x‖ ^ 2 ≤ ∑ m, ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2 := by
+  set g : V → ℂ := 𝓕 (f : V → ℂ) with hg
+  have hint : Integrable (fun x : V => ‖g x‖ ^ 2) := integrable_norm_sq_schwartz (𝓕 f)
+  -- Plancherel plus the symbol identity: one basis direction
+  have hterm : ∀ m : ι, ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2 =
+      (2 * Real.pi) ^ 2 * ∫ ξ, (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+    intro m
+    calc ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2
+        = ∫ ξ, ‖(𝓕 ((∂_{b m} f : 𝓢(V, ℂ)) : V → ℂ)) ξ‖ ^ 2 :=
+          (SchwartzMap.integral_norm_sq_fourier (f := (∂_{b m} f : 𝓢(V, ℂ)))).symm
+      _ = ∫ ξ, (2 * Real.pi * inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 :=
+          integral_congr_ae (Filter.Eventually.of_forall fun ξ => by
+            simpa [hg] using fourier_grad_sq_identity f (b m) ξ)
+      _ = (2 * Real.pi) ^ 2 * ∫ ξ, (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+          rw [← integral_const_mul]
+          refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+          ring
+  -- each symbol term is integrable: it is the squared norm of a Schwartz transform
+  have hterm_int : ∀ m : ι, Integrable (fun ξ : V =>
+      (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2) := by
+    intro m
+    set hF : 𝓢(V, ℂ) := 𝓕 (∂_{b m} f : 𝓢(V, ℂ)) with hFdef
+    have hbase : Integrable (fun ξ : V => ‖(hF : V → ℂ) ξ‖ ^ 2) :=
+      integrable_norm_sq_schwartz hF
+    have hpt : ∀ ξ : V, ((2 * Real.pi) ^ 2)⁻¹ * ‖(hF : V → ℂ) ξ‖ ^ 2 =
+        (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+      intro ξ
+      rw [hFdef, SchwartzMap.fourier_coe]
+      have hid : ‖(𝓕 ((∂_{b m} f : 𝓢(V, ℂ)) : V → ℂ)) ξ‖ ^ 2 =
+          (2 * Real.pi * inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 := by
+        simpa [← hg] using fourier_grad_sq_identity f (b m) ξ
+      rw [hid]
+      rw [show (2 * Real.pi * inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 =
+          (2 * Real.pi) ^ 2 * ((inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2) by ring]
+      rw [← mul_assoc, inv_mul_cancel₀ (by positivity : (2 * Real.pi) ^ 2 ≠ 0), one_mul]
+    exact (hbase.const_mul ((2 * Real.pi) ^ 2)⁻¹).congr (Filter.Eventually.of_forall hpt)
+  -- summing the symbol over an orthonormal basis recovers `‖ξ‖²`
+  have hinner : ∀ ξ : V, ∑ m : ι, (inner ℝ ξ (b m)) ^ 2 = ‖ξ‖ ^ 2 := by
+    intro ξ
+    calc ∑ m : ι, (inner ℝ ξ (b m)) ^ 2
+        = ∑ m : ι, inner ℝ ξ (b m) * inner ℝ (b m) ξ := by
+          refine Finset.sum_congr rfl fun m _ => ?_
+          rw [real_inner_comm (b m) ξ]
+          ring
+      _ = inner ℝ ξ ξ := OrthonormalBasis.sum_inner_mul_inner b ξ ξ
+      _ = ‖ξ‖ ^ 2 := real_inner_self_eq_norm_sq ξ
+  have hsum : ∑ m : ι, ∫ ξ, (inner ℝ ξ (b m)) ^ 2 * ‖g ξ‖ ^ 2 =
+      ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := by
+    rw [← integral_finset_sum Finset.univ (fun m _ => hterm_int m)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+    change (∑ m : ι, inner ℝ ξ (b m) ^ 2 * ‖g ξ‖ ^ 2) = ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2
+    rw [← Finset.sum_mul, hinner]
+  -- the support condition makes the gradient weight dominate `k₀² ‖g‖²`
+  have hweight : k₀ ^ 2 * ∫ ξ, ‖g ξ‖ ^ 2 ≤ ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := by
+    have hright : Integrable (fun ξ : V => ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2) := by
+      refine (integrable_finset_sum Finset.univ (fun m _ => hterm_int m)).congr
+        (Filter.Eventually.of_forall fun ξ => ?_)
+      change (∑ m : ι, inner ℝ ξ (b m) ^ 2 * ‖g ξ‖ ^ 2) = ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2
+      rw [← Finset.sum_mul, hinner]
+    rw [← integral_const_mul]
+    refine integral_mono_ae (hint.const_mul (k₀ ^ 2)) hright ?_
+    filter_upwards with ξ
+    by_cases hξ : ‖ξ‖ < k₀
+    · rw [hsupp ξ hξ]
+      norm_num
+    · have hk : k₀ ≤ ‖ξ‖ := le_of_not_gt hξ
+      have hsq : k₀ ^ 2 ≤ ‖ξ‖ ^ 2 := by nlinarith [norm_nonneg ξ, hk]
+      have hw : 0 ≤ ‖g ξ‖ ^ 2 := by positivity
+      nlinarith [hsq, hw]
+  have hbig : (1 : ℝ) ≤ (2 * Real.pi) ^ 2 := by nlinarith [Real.pi_gt_three]
+  rw [← SchwartzMap.integral_norm_sq_fourier (f := f)]
+  calc k₀ ^ 2 * ∫ ξ, ‖g ξ‖ ^ 2
+      ≤ ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := hweight
+    _ ≤ (2 * Real.pi) ^ 2 * ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 := by
+        have hnn : 0 ≤ ∫ ξ, ‖ξ‖ ^ 2 * ‖g ξ‖ ^ 2 :=
+          integral_nonneg fun ξ => by positivity
+        nlinarith [hbig, hnn]
+    _ = ∑ m : ι, ∫ x, ‖(∂_{b m} f : 𝓢(V, ℂ)) x‖ ^ 2 := by
+        rw [← hsum, Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun m _ => (hterm m).symm)
+
+/-!
+
+### Instantiating the floor at a declared momentum radius
+
+`dispersion_floor_composed_of_support` takes the support radius `k₀` and the
+floor constant to be the *same* number. A numerical record states the radius at
+which a cell's state is supported and, separately, the floor constant it claims;
+the two need not coincide, because a state supported above `k₁` also lies above
+every `k₀ ≤ k₁`. `dispersion_floor_composed_of_support_mono` is that weakening,
+so a cell's declared `k₀` only has to be bounded by its window radius.
+
+The sweep record `docs/fixtures/phi4_momentum_sirk_sweep.json` now states that
+radius per cell, but as an **effective** one: its seeds are Gaussians, so every
+positive radius carries weight and no exact support condition holds. The record
+can therefore only instantiate the leakage form below
+(`dispersion_floor_composed_of_support_leakage`), which takes the radius and the
+mass fraction its ball carries; the exact statement here remains the `δ = 0`
+limit, and `dispersion_floor_composed_of_support_zero` remains the vacuous `k₀ =
+0` reading of a record with no radius at all.
+-/
+
+/-- **Weakening the floor in its radius.** If the state is supported above
+radius `k₁`, the floor holds at every `k₀ ≤ k₁`. This is the interface a cell
+record uses when it declares a window radius and a smaller floor constant. -/
+theorem dispersion_floor_composed_of_support_mono {k₀ k₁ : ℝ} (hk₀ : 0 ≤ k₀)
+    (hle : k₀ ≤ k₁) (ψ : polyGaussCore (d := 4))
+    (hsupp : ∀ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₁ ^ 2 →
+      (ψ : L2d 4) x = 0) :
+    (k₀ / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  have hsq : k₀ ^ 2 ≤ k₁ ^ 2 := by
+    simpa [pow_two] using mul_self_le_mul_self hk₀ hle
+  exact dispersion_floor_composed_of_support hk₀ ψ fun x hx =>
+    hsupp x (lt_of_lt_of_le hx hsq)
+
+/-- **The vacuous `k₀ = 0` instantiation.** With no momentum support assumed, the
+floor reduces to the nonnegativity of the quadratic form — what a record that
+states no radius (such as the SIRK sweep, which sweeps Hermite cutoffs and
+Krylov ranks) actually encodes. -/
+theorem dispersion_floor_composed_of_support_zero (ψ : polyGaussCore (d := 4)) :
+    0 ≤ (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  have hempty : ∀ x : Vd 4,
+      ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < (0 : ℝ) ^ 2 → (ψ : L2d 4) x = 0 := by
+    intro x hx
+    exfalso
+    nlinarith [sq_nonneg (x 1), sq_nonneg (x 2), sq_nonneg (x 3)]
+  have h := dispersion_floor_composed_of_support (le_refl (0 : ℝ)) ψ hempty
+  simpa using h
+
+/-!
+
+### The floor at a recorded support radius with ball-mass leakage
+
+The sweep's seeds are Gaussians, so **no** positive radius has an exactly
+vanishing momentum ball: the exact-support floor above is not instantiated by
+the record. What the record does state is an effective pair — a radius and the
+mass fraction its ball carries. Below, the multiplier step is proved with that
+fraction as an explicit leakage term, which is what turns the pair into a floor.
+-/
+
+set_option maxHeartbeats 2000000 in
+-- the set-integral split and the `L²` identification need more than the default
+-- budget.
+/-- **Multiplier floor from a ball mass fraction.** If the ball `{m < k₀²}`
+carries at most the fraction `δ` of the weight `A ≥ 0`, then `m` dominates
+`k₀² (1 − δ)` under that weight:
+`k₀² (1 − δ) ∫ A ≤ ∫ m A`.
+
+This is the leakage form of [`multiplier_floor_weighted_of_le`]: the exact
+support condition is the `δ = 0` case, and a recorded Gaussian seed supplies a
+positive `δ` instead. -/
+theorem multiplier_floor_of_ball_mass {k₀ δ : ℝ}
+    {A : V → ℝ} (hA : ∀ x, 0 ≤ A x) (hAint : Integrable A)
+    {m : V → ℝ} (hm : ∀ x, 0 ≤ m x) (hmm : Measurable m)
+    (hmAint : Integrable (fun x => m x * A x))
+    (hleak : ∫ x in {x : V | m x < k₀ ^ 2}, A x ≤ δ * ∫ x : V, A x) :
+    k₀ ^ 2 * (1 - δ) * (∫ x : V, A x) ≤ ∫ x : V, m x * A x := by
+  set s : Set V := {x | m x < k₀ ^ 2} with hs
+  have hms : MeasurableSet s := hs ▸ measurableSet_lt hmm measurable_const
+  have hsplit : (∫ x in s, m x * A x) + (∫ x in sᶜ, m x * A x) = (∫ x : V, m x * A x) :=
+    integral_add_compl hms hmAint
+  have hsplitA : (∫ x in s, A x) + (∫ x in sᶜ, A x) = (∫ x : V, A x) :=
+    integral_add_compl hms hAint
+  have hnonneg_s : 0 ≤ ∫ x in s, m x * A x := integral_nonneg fun x =>
+    mul_nonneg (hm x) (hA x)
+  have hcompl : ∫ x in sᶜ, k₀ ^ 2 * A x ≤ ∫ x in sᶜ, m x * A x := by
+    refine setIntegral_mono_on ?_ ?_ hms.compl ?_
+    · exact (hAint.const_mul (k₀ ^ 2)).integrableOn
+    · exact hmAint.integrableOn
+    · intro x hx
+      have hmk : k₀ ^ 2 ≤ m x := by
+        have : ¬ m x < k₀ ^ 2 := by simpa [hs] using hx
+        exact le_of_not_gt this
+      exact mul_le_mul_of_nonneg_right hmk (hA x)
+  have hconst : ∫ x in sᶜ, k₀ ^ 2 * A x = k₀ ^ 2 * ∫ x in sᶜ, A x :=
+    integral_const_mul _ _
+  have htotal : 0 ≤ ∫ x : V, A x := integral_nonneg hA
+  have hmain : k₀ ^ 2 * (∫ x in sᶜ, A x) ≤ ∫ x in sᶜ, m x * A x := by
+    rw [← hconst]
+    exact hcompl
+  have hcomplA : ∫ x in sᶜ, A x = (∫ x : V, A x) - ∫ x in s, A x := by
+    rw [eq_sub_iff_add_eq, add_comm]
+    exact hsplitA
+  have hleak' : ∫ x in s, A x ≤ δ * (∫ x : V, A x) := hleak
+  have hcomplA' : (1 - δ) * (∫ x : V, A x) ≤ ∫ x in sᶜ, A x := by
+    have hexp : (1 - δ) * (∫ x : V, A x) = (∫ x : V, A x) - δ * (∫ x : V, A x) := by ring
+    calc (1 - δ) * (∫ x : V, A x)
+        = (∫ x : V, A x) - δ * (∫ x : V, A x) := hexp
+      _ ≤ (∫ x : V, A x) - ∫ x in s, A x := sub_le_sub_left hleak' (∫ x : V, A x)
+      _ = ∫ x in sᶜ, A x := hcomplA.symm
+  have hstep : k₀ ^ 2 * ((1 - δ) * (∫ x : V, A x)) ≤ k₀ ^ 2 * (∫ x in sᶜ, A x) :=
+    mul_le_mul_of_nonneg_left hcomplA' (sq_nonneg k₀)
+  have hlast : ∫ x in sᶜ, m x * A x ≤ ∫ x : V, m x * A x :=
+    setIntegral_le_integral hmAint
+      (Filter.Eventually.of_forall fun x => mul_nonneg (hm x) (hA x))
+  calc k₀ ^ 2 * (1 - δ) * (∫ x : V, A x)
+      = k₀ ^ 2 * ((1 - δ) * (∫ x : V, A x)) := by ring
+    _ ≤ k₀ ^ 2 * (∫ x in sᶜ, A x) := hstep
+    _ ≤ ∫ x in sᶜ, m x * A x := hmain
+    _ ≤ ∫ x : V, m x * A x := hlast
+
+set_option maxHeartbeats 4000000 in
+-- the leakage split plus the oscillator bound exceeds the default budget.
+/-- **Composed floor at a recorded support radius and ball mass (`Q5`).** If the
+momentum ball `‖k‖ < k₀` carries at most the fraction `δ` of the field weight
+`φ²‖ψ‖²`, then
+`(k₀ √(1−δ) / 2) ‖ψ‖² ≤ ½(‖p_φ ψ‖² + ⟨ψ, |k|²φ²ψ⟩)`.
+
+This is the shape the sweep record instantiates: it stores a radius and the
+ball mass at that radius (`momentum_support`), not an exact support condition.
+With `δ = 0` it reduces to [`dispersion_floor_composed_of_support`]. -/
+theorem dispersion_floor_composed_of_support_leakage {k₀ δ : ℝ} (hk₀ : 0 < k₀)
+    (hδ1 : δ < 1) (ψ : polyGaussCore (d := 4))
+    (hleak : ∫ x in {x : Vd 4 | ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2},
+        (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2 ≤
+      δ * ∫ x : Vd 4, (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) :
+    ((k₀ * Real.sqrt (1 - δ)) / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re) := by
+  set m : Vd 4 → ℝ := fun x => (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 with hm_def
+  set A : Vd 4 → ℝ := fun x => (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2 with hA_def
+  have hAint : Integrable A := by
+    rw [hA_def]
+    exact integrable_field_weight ψ
+  have hmAint : Integrable (fun x => m x * A x) := by
+    rw [hA_def, hm_def]
+    exact (integrable_grad_weight ψ).congr (Filter.Eventually.of_forall fun x => by ring)
+  have hmm : Measurable m := by
+    rw [hm_def]
+    fun_prop
+  have hA : ∀ x : Vd 4, 0 ≤ A x := by
+    intro x
+    rw [hA_def]
+    positivity
+  have hm : ∀ x : Vd 4, 0 ≤ m x := by
+    intro x
+    rw [hm_def]
+    positivity
+  have hleak' : ∫ x in {x : Vd 4 | m x < k₀ ^ 2}, A x ≤ δ * ∫ x, A x := hleak
+  have hintA : ∫ x : Vd 4, A x = ‖coreX (0 : Fin 4) ψ‖ ^ 2 := by
+    rw [hA_def, coreX_zero_norm_sq_eq_integral ψ]
+  have hintMA : ∫ x : Vd 4, m x * A x =
       (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
-    rw [hleft, hright]
-    exact hmono
-  exact dispersion_floor_composed hk₀ ψ hgrad
+    rw [hm_def, hA_def, coreGrad_inner_eq_integral ψ]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    ring
+  have hgrad : k₀ ^ 2 * (1 - δ) * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
+    have h := multiplier_floor_of_ball_mass hA hAint hm hmm hmAint hleak'
+    rwa [hintA, hintMA] at h
+  have hαpos : 0 < k₀ * Real.sqrt (1 - δ) :=
+    mul_pos hk₀ (Real.sqrt_pos.2 (by linarith))
+  have hα := harmonic_lower_bound (d := 4) 0 (α := k₀ * Real.sqrt (1 - δ)) hαpos ψ
+  have hsq : (k₀ * Real.sqrt (1 - δ)) ^ 2 = k₀ ^ 2 * (1 - δ) := by
+    rw [mul_pow, Real.sq_sqrt (by linarith)]
+  have hX : (k₀ * Real.sqrt (1 - δ)) ^ 2 * ‖coreX (0 : Fin 4) ψ‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
+    rw [hsq]
+    exact hgrad
+  have hP : 0 ≤ ‖coreP (0 : Fin 4) ψ‖ ^ 2 := sq_nonneg _
+  nlinarith [hα, hX, hP]
+
+/-- **Both halves of the floor in one statement (`Q5`).** With the momentum
+support condition on the Fourier side (`k₀²‖ψ‖² ≤ ‖p_φ ψ‖²`, the derived
+momentum half) and the multiplier support condition on the core
+(`‖k‖ < k₀ ⇒ ψ = 0`, the derived field half), the physical quadratic form
+dominates the same `k₀` on both weights:
+`k₀²(‖ψ‖² + ‖φψ‖²) ≤ ‖p_φψ‖² + ⟨ψ, |k|²φ²ψ⟩`.
+
+The left side is `k₀²` times the two weights the floor carries, so this is the
+single composition of [`momentum_floor_of_fourier_support`] with
+[`grad_floor_of_support`]; each hypothesis is used for its own half. -/
+theorem dispersion_floor_of_momentum_and_field_support {k₀ : ℝ}
+    (ψ : polyGaussCore (d := 4))
+    (hfield : ∀ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2 →
+      (ψ : L2d 4) x = 0)
+    (hmom : k₀ ^ 2 * ‖(ψ : L2d 4)‖ ^ 2 ≤ ‖coreP (0 : Fin 4) ψ‖ ^ 2) :
+    k₀ ^ 2 * (‖(ψ : L2d 4)‖ ^ 2 + ‖coreX (0 : Fin 4) ψ‖ ^ 2) ≤
+      ‖coreP (0 : Fin 4) ψ‖ ^ 2 +
+        (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
+  have hgrad := grad_floor_of_support ψ hfield
+  nlinarith [hmom, hgrad]
 
 end
 
