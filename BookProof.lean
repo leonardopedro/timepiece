@@ -3427,7 +3427,50 @@ import BookProof.Qym.ChapterYangMillsOccupationBasis
 -- occupation-number weight `k + (n - k) = n` (`occNumber_eq`) makes the number operator on
 -- the model correspond to the degree operator `n • id` on the sector
 -- (`sectorIsometry_numberOp`).
-import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
+-- **The sum form `dΓ(A)` on the nested tensor presentation.**  `ChapterYangMillsSecond
+-- QuantizationSum` defines `dΓ(A)` by the Leibniz recursion `A ⊗ 1 + 1 ⊗ dΓ(A)` on the whole
+-- tensor power — the form the number and free Hamiltonians are written in — and proves its
+-- meaning: the sum over slots on a pure tensor (`dGammaSum_purePow`), the matrix action of a
+-- non-diagonal one-particle operator (`dGammaSum_powVec_matrix`), the *sum* of eigenvalues in
+-- the diagonal case (`dGammaSum_powVec_diag`, against the toy's *product*), invariance under the
+-- permutation action hence preservation of the symmetric sector with no hypothesis on `A`
+-- (`dGammaSum_mem_sector`, `dGammaSector`), `dΓ(1) = n • id` (`dGammaSum_id_apply`), and
+-- agreement with `derPow` on the core tensor power (`dGammaSum_inclPow`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSum
+
+-- **The basis-free finite-support occupation sector.**  `ChapterYangMillsOccupationBasisFree`
+-- defines `symPure` (the symmetrised pure tensor of a finite family of one-particle vectors)
+-- and shows the span of these is *exactly* the symmetric sector (`span_symPure_eq_sector`), so
+-- `finiteSupport Hs n` describes the `n`-particle occupation sector with no one-particle Hilbert
+-- basis at all; the sum form preserves it (`dGammaSum_finiteSupport_mapsTo`), and when a basis
+-- happens to exist the normalised occupation states lie in it (`occVecGen_mem_finiteSupport`).
+import BookProof.Qym.ChapterYangMillsOccupationBasisFree
+
+-- **Symmetry, self-adjointness and boundedness of the sum form.**
+-- `ChapterYangMillsSecondQuantizationBounded` proves that `dΓ(A)⁽ⁿ⁾` is symmetric on the whole
+-- `n`-particle space whenever `A` is (`dGammaSum_isSymmetric`, no finite-dimensionality), hence
+-- self-adjoint in the algebraic sense in finite dimension
+-- (`dGammaSum_isSelfAdjoint_of_finiteDimensional`), and continuous with an explicit norm bound
+-- there (`dGammaSum_continuous`, `dGammaSum_bounded`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationBounded
+
+-- **The sum/product bridge `dΓ(A) = d/dt Γ(e^{tA})|_{t=0}`.**
+-- `ChapterYangMillsSecondQuantizationBridge` defines the product form `Γ(B)` on the nested
+-- presentation (`GammaProd`), proves the product rule for the tensor pairing
+-- (`hasDerivAt_tmul`), differentiates `Γ(B t)` to `dΓ(B')` for any family with `B 0 = 1`
+-- (`GammaProd_hasDerivAt`), and instantiates at `B t = e^{tA}` for a bounded `A`, giving
+-- `HasDerivAt (fun t => Γ(e^{tA})⁽ⁿ⁾ x) (dΓ(A)⁽ⁿ⁾ x) 0` (`hasDerivAt_gammaExp`).  The same
+-- module records the honest boundary: the unbounded case needs Stone's theorem.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationBridge
+
+-- **The sum form and the occupation sector at the 99-mode Yang–Mills space.**
+-- `ChapterYangMillsSecondQuantization99` instantiates the two constructions at `Hs99 = L²(ℝ⁹⁹)`:
+-- on the core tensor power the sum form of *any* extension of `A99 fabc` is the core derivation
+-- (`dGammaSum99_eq_derPow`), hence on the sector domain it *is* the operator `sectorOp`
+-- (`dGammaSum99_eq_sectorOp`) whose essential self-adjointness is `ym_bosonicFock_esa`; the
+-- sector statement is the basis-free one (`finiteSupport99_eq_sector`).  The occupation-basis
+-- results cannot be instantiated there: `L²(ℝ⁹⁹)` has no constructed orthonormal basis.
+import BookProof.Qym.ChapterYangMillsSecondQuantization99
 
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
