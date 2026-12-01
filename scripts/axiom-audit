@@ -916,6 +916,9 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Phi4.ChapterScalarPacketForm
       BookProof.Phi4.ChapterScalarParityL2
       BookProof.Phi4.ChapterScalarZeroVacuum
+      BookProof.Phi4.ChapterScalarSpectral
+      BookProof.Phi4.ChapterScalarSpectralMeasure
+      BookProof.Phi4.ChapterScalarInnerSpectral
       BookProof.Phi4.ChapterScalarRankTwo
       BookProof.Phi4.ChapterScalarRankTwoOrbit
       BookProof.Phi4.ChapterScalarSectorOps
@@ -999,6 +1002,10 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Qym.ChapterYangMillsSecondQuantizationStone
       BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
       BookProof.Qym.ChapterYangMillsSecondQuantizationFock
+      # The Fock-space assembly on the symmetric (bosonic) sectors: the product
+      # form's commutation with the permutation action, sector preservation and
+      # the assembly on `bosonicFock`.
+      BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock
       BookProof.Qym.ChapterYangMillsSingleSlotRow
       BookProof.Qym.ChapterYangMillsSoftDirections
       BookProof.Qym.ChapterYangMillsSU3
