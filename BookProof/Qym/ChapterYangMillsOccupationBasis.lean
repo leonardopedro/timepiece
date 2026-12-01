@@ -268,6 +268,14 @@ def multinom (n : ℕ) (k : occIndex (ι := ι) n) : ℕ :=
 def occWeightGen (n : ℕ) (k : occIndex (ι := ι) n) : ℂ :=
   ((Real.sqrt (multinom (ι := ι) n k : ℝ) : ℝ) : ℂ)⁻¹
 
+/-- The normalization weight of an orbit sum has positive real part. -/
+theorem occWeightGen_pos (n : ℕ) (k : occIndex (ι := ι) n) :
+    0 < (occWeightGen n k).re := by
+  dsimp [occWeightGen]
+  have hpos : 0 < multinom (ι := ι) n k := Nat.multinomial_pos _ _
+  simp
+  positivity
+
 theorem occWeightGen_ne_zero (n : ℕ) (k : occIndex (ι := ι) n) :
     occWeightGen n k ≠ 0 := by
   have hpos : 0 < multinom (ι := ι) n k := Nat.multinomial_pos _ _
