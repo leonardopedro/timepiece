@@ -34368,3 +34368,49 @@ expected gated-namespace modules (100.0%)`; the gated-namespace coverage warning
 The ledger and cone record are regenerated and must be committed with this change (the cone line
 currently fails only because `HEAD` still carries the pre-change record and a parallel writer is
 moving the Qym sector).  No `sorry` was introduced.
+
+## 2026-12-01f — S2's autocovariance hypothesis is discharged from reversibility, and S3 is built
+
+The last hypothesis standing in `pcnl.md`'s S2 packet was the pairwise autocovariance bound
+`|⟨p_i, p_j⟩| ≤ σ r^{|i−j|}`, read until now as "a stationary reversible chain's Markov operator
+is a self-adjoint contraction". That reading is now the input to a theorem rather than prose, and
+S3's four statements — already in `BookProof/MCMC/PacBayesBasin.lean` — are recorded as built.
+
+### S2 — `BookProof/MCMC/IntraBasinSWA.lean`, new §2c
+
+* **`inner_iterate_pair`** — for a self-adjoint `T` (self-adjointness stated as
+  `∀ x y, ⟪T x, y⟫ = ⟪x, T y⟫`, no `ContinuousLinearMap` needed), a pair of iterates collapses to
+  one lag covariance: `⟪T^{[i]} f, T^{[j]} f⟫ = ⟪f, T^{[i+j]} f⟫`, by induction on `i` with
+  `Function.iterate_succ_apply'` and one application of `hsym`.
+* **`abs_inner_iterate_pair_le`** — a self-adjoint contraction of ratio `r ∈ [0, 1]` therefore
+  satisfies `|⟪T^{[i]} f, T^{[j]} f⟫| ≤ ‖f‖² r^{|i−j|}`: bound the lag-`(i+j)` covariance by
+  `abs_inner_iterate_le`, then use `r^{i+j} ≤ r^{|i−j|}` (`pow_le_pow_of_le_one`, with
+  `Nat.dist i j ≤ i + j` from a two-case `Nat.dist_eq_sub_of_le_right`).
+* **`swa_variance_bound_of_reversible`** — with the checkpoints taken to be the iterates
+  `θ_k = T^{[k]} f`, the S2 bound follows from the operator alone:
+  `‖θ_SWA‖² ≤ ((2−γ)/(Kγ)) ‖f‖²` by feeding the pairwise lemma to `swa_variance_bound_of_gap`.
+  `σ` is `‖f‖²`, so the plan's `Tr Σ` reading is the trace of the initial-deviation covariance.
+
+The module's contents list, its §2b blurb and its Scope paragraph no longer call this a model
+hypothesis; `pcnl.md`'s S2 entry carries the same change.
+
+### S3 — `BookProof/MCMC/PacBayesBasin.lean` (built, now recorded)
+
+The module was already in the tree and in the gate's cone; the work order had never said so.
+`pcnl.md`'s S3 entry now records it: `klDens`/`klDens_nonneg` (§1), the Gibbs identity
+`klDens_gibbs` on `gibbsDens` with `gibbsDens_mass` and `gibbs_variational_ineq` (§2), the
+conditioning cost `klDens_conditioning` (exactly `−log m`) (§3), finite-alphabet mixture convexity
+`klFin_pointwise_le`/`klFin_mixture_le` (§4), `gaussKL` with its split, zero set and diagonal form
+`gaussKLDiag` (§5), and `dv_inequality`/`pacBayes_bound`/`pacBayes_sqrt_bound` (§6). The
+i.i.d. bounded-score Chernoff input stays the packet's `B` boundary, as the work order says.
+
+### Verification
+
+`lake build BookProof` completes (9188 jobs) with no `error:`; `#print axioms` on the three new
+declarations gives exactly `propext, Classical.choice, Quot.sound`. `bash scripts/axiom-audit`
+reads `[pass] 36452 declarations, all closures inside the allowed three axioms; cone covers
+1177/1177 expected gated-namespace modules (100.0%)`, exit 0, with six `[note]` rows for the new
+declarations and no `[FAIL]`. No `sorry` was introduced. The regenerated
+`evidence/axiom-ledger.tsv` gained exactly the six rows of this change (three theorems and three
+proof-internal lemmas) and is committed with it; `evidence/axiom-ledger.cone` is unchanged, so the
+gated cone is the one the ledger was measured over.

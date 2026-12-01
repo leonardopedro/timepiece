@@ -264,8 +264,15 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      `sum_range_pow_sub`); and `swa_norm_sq_le` bounds $\|\theta_{\text{SWA}}\|^2$ by
      `swaMeanSq` from $|\langle p_i, p_j\rangle| \le \sigma r^{|i-j|}$, so
      `swa_variance_bound_of_gap` reaches $\frac{2-\gamma}{K\gamma}\sigma$ from the chain's gap
-     alone.  **B:** the self-adjoint/stationary reading that turns the gap into that pairwise
-     bound is the model hypothesis; the decay and the counting identity are theorems.
+     alone.  **Discharged (2026-12-01):** the pairwise bound is no longer a model hypothesis.  §2c
+     takes the chain's operator as a self-adjoint contraction `T` of ratio $1-\gamma$ — exactly
+     the stationary reversible reading — and proves the bound from it: `inner_iterate_pair`
+     shows $\langle T^{[i]} f, T^{[j]} f\rangle = \langle f, T^{[i+j]} f\rangle$,
+     `abs_inner_iterate_pair_le` gives $|\langle T^{[i]} f, T^{[j]} f\rangle| \le r^{|i-j|}\|f\|^2$
+     (using $r^{i+j} \le r^{|i-j|}$ for $r \le 1$), and
+     **`swa_variance_bound_of_reversible`** states
+     $\mathbb{E}\|\theta_{\text{SWA}} - \theta^*\|^2 \le \frac{2-\gamma}{K\gamma}\|f\|^2$ with no
+     autocovariance hypothesis left.
 4. **S3 (`BookProof/MCMC/PacBayesBasin.lean`) — PAC-Bayes & Gaussian-mixture KL bounds:**
    - Prove the Gibbs variational identity
      $\mathrm{KL}(Q\|\pi_T) = \mathrm{KL}(Q\|P_0) + \mathbb{E}_Q[U]/T + \log Z_T$.
@@ -274,6 +281,25 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      and exact diagonal-Gaussian KL matching `unfer/pcnl` P3.
    - Prove Maurer/McAllester's finite-sample bound for bounded scores $b \in [0,1]$ on $N$ i.i.d.
      examples (**B:** i.i.d. bounded score only).
+     **Built (2026-12-01):** all four statements are in
+     [PacBayesBasin.lean](BookProof/MCMC/PacBayesBasin.lean), in the density-level language of
+     KL against a base measure `μ` (`klDens`).  §1 gives `klDens_self` and `klDens_nonneg`; §2
+     proves the Gibbs variational identity as `klDens_gibbs` on the Gibbs density `gibbsDens`
+     $Z^{-1}e^{-U/T}p_0$ (with `gibbsDens_mass` normalizing it) and its inequality form
+     `gibbs_variational_ineq`; §3 is the exact conditioning cost `klDens_conditioning`, whose
+     constant is $-\log m$ with $m = \mu(A)$ (`condDens` the restricted density); §4 is the
+     finite-alphabet mixture convexity `klFin_pointwise_le` and `klFin_mixture_le`; §5 is the
+     diagonal-Gaussian KL `gaussKL` with its split into variance and mean terms (`gaussKL_eq_split`),
+     its zero set (`gaussKL_eq_zero_iff`) and the diagonal specialization `gaussKLDiag` matching
+     `unfer/pcnl` P3; §6 derives Donsker–Varadhan `dv_inequality` from the tilted-density
+     decomposition, then formulates the finite-sample bound as
+     `pacBayes_bound` (the `N`-sample Chernoff input $\lambda(\mathrm{E}_Q b - \mathrm{E}_Q\hat b) \le
+     A + \lambda^2/(8N)$ implies $\mathrm{E}_Q b \le \mathrm{E}_Q\hat b + A/\lambda +
+     \lambda/(8N)$) and its optimized form `pacBayes_sqrt_bound`,
+     $\mathrm{E}_Q b \le \mathrm{E}_Q\hat b + \sqrt{A/(2N)}$ with $A = \mathrm{KL}(Q\|P_0) +
+     \log(1/\delta)$.  **B:** the Chernoff/Bernstein concentration input itself is the hypothesis
+     (i.i.d. bounded score), and the bound is stated at the level of the two expectations rather
+     than of a hypothesis-class uniform structure.
 5. **S4 (`BookProof/MCMC/PosteriorDistillation.lean`) — Inter-basin KL distillation & ambiguity:**
    - For finite-alphabet distributions $p_{\text{ens}}(y\mid x) = M^{-1}\sum_m p(y\mid x,\theta_m)$
      and student $q(\cdot\mid x)$: prove $\mathrm{KL}(p_{\text{ens}}\|q) = H(p_{\text{ens}},q) - H(p_{\text{ens}}) \ge 0$

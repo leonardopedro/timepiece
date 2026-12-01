@@ -34,7 +34,11 @@ negative statements that delimit them.
   (`Σ_{i,j<K} r^{|i−j|} = 2 geomCoeff K r − K`, from `geomCoeff_succ` and
   `sum_range_pow_sub`); and **`swa_norm_sq_le`** bounds `‖θ_SWA‖²` by `swaMeanSq K σ r` from the
   autocovariance bound, so **`swa_variance_bound_of_gap`** reaches `((2−γ)/(Kγ)) σ` from the
-  chain's absolute gap `γ` alone.
+  chain's absolute gap `γ` alone.  **§2c** closes the model: for a self-adjoint contraction `T`
+  of ratio `1 − γ` the pairwise bound is a theorem — `inner_iterate_pair` collapses a pair of
+  iterates to the lag-`(i+j)` covariance, `abs_inner_iterate_pair_le` gives
+  `|⟪T^{[i]} f, T^{[j]} f⟫| ≤ r^{|i−j|} ‖f‖²`, and **`swa_variance_bound_of_reversible`**
+  states `E‖θ_SWA − θ*‖² ≤ ((2−γ)/(Kγ)) ‖f‖²` with no autocovariance hypothesis left.
 * **§3, the anisotropic SGD obstruction (`N`)** — on an isotropic quadratic `½‖θ‖²` a constant
   step `η` has stationary per-coordinate variance `η/(2−η) · v_i`.  With gradient-noise
   variances in the `1 : 9` ratio (`sgdVar_ratio`), **`no_scalar_temperature`** shows no single
@@ -54,10 +58,12 @@ negative statements that delimit them.
 convex potential, §2 is an arithmetic consequence of the bounded-lag autocovariance model, and
 §2b derives the two ingredients of that model — the geometric decay of the lag autocovariance
 under a contraction, and the counting identity `Σ_{i,j<K} r^{|i−j|} = 2 Σ_{j<K} (K−j) rʲ − K`.
-The remaining reading, taken as the model, is that a stationary reversible chain's Markov
-operator is a contraction of ratio `r = 1 − γ` on centred observables and is self-adjoint, so
-`Cov(θ_i, θ_j) = ⟪f, T^{[|i−j|} f⟫`; `swa_norm_sq_le` then takes `|⟪p i, p j⟫| ≤ σ r^{|i−j|}`
-as its hypothesis.  `N` for §3 and §4: both are two-parameter
+The pairwise reading is now discharged rather than assumed: a stationary reversible chain's
+Markov operator is a contraction of ratio `r = 1 − γ` on centred observables and is self-adjoint,
+which is exactly `swa_variance_bound_of_reversible`'s two hypotheses on `T`; the covariance
+identity `Cov(θ_i, θ_j) = ⟪f, T^{[i+j]} f⟫` is `inner_iterate_pair`, its geometric bound is
+`abs_inner_iterate_pair_le`, and `swa_norm_sq_le` consumes it.  `N` for §3 and §4: both are
+two-parameter
 counterexamples, not claims about a trained transformer; they say what cannot be inferred from
 intra-basin averaging.
 -/
@@ -244,7 +250,8 @@ ratio `r` decays the lag autocovariance geometrically (`norm_iterate_le`,
 `abs_inner_iterate_le`).  Second, the counting identity behind `swaMeanSq`, previously prose, is
 a theorem (`sum_range_dist_pow`, built from `geomCoeff_succ` and `sum_range_pow_sub`).  Together
 they give `swa_norm_sq_le`: the squared norm of the checkpoint average is at most `swaMeanSq`,
-and hence, at `r = 1 − γ`, at most `((2−γ)/(Kγ)) σ`.
+and hence, at `r = 1 − γ`, at most `((2−γ)/(Kγ)) σ`.  §2c derives the pairwise hypothesis itself
+from the self-adjointness and contraction of the chain's operator.
 -/
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -373,6 +380,52 @@ theorem swa_variance_bound_of_gap {K : ℕ} (hK : 0 < K) (p : Fin K → E) {σ �
   calc ‖swa K p‖ ^ 2 ≤ swaMeanSq K σ (1 - γ) := swa_norm_sq_le hK p hcov
     _ ≤ (2 - γ) / ((K : ℝ) * γ) * σ := by
         simpa using swa_quadratic_variance_bound (K := K) hσ hγ0 hγ1 hK
+
+/-! ## §2c. The pairwise model from a reversible contraction -/
+
+/-- **A pair of iterates is one lag covariance.**  For a self-adjoint `T`,
+`⟪T^{[i]} f, T^{[j]} f⟫ = ⟪f, T^{[i+j]} f⟫`: the covariance of two checkpoints depends on the
+operator only through the lag `i + j`. -/
+theorem inner_iterate_pair {T : E → E} (hsym : ∀ x y : E, ⟪T x, y⟫_ℝ = ⟪x, T y⟫_ℝ)
+    (f : E) : ∀ i j : ℕ, ⟪(T^[i]) f, (T^[j]) f⟫_ℝ = ⟪f, (T^[i + j]) f⟫_ℝ
+  | 0, j => by simp
+  | i + 1, j => by
+      rw [Function.iterate_succ_apply' T i f, hsym, ← Function.iterate_succ_apply' T j f,
+        inner_iterate_pair hsym f i (j + 1),
+        show i + (j + 1) = (i + 1) + j by omega]
+
+/-- **The pairwise autocovariance bound from a reversible contraction.**  A self-adjoint
+contraction of ratio `r ∈ [0, 1]` makes the iterates of `f` satisfy
+`|⟪T^{[i]} f, T^{[j]} f⟫| ≤ r^{|i−j|} ‖f‖²`.  Self-adjointness collapses the pair to the
+lag-`(i+j)` covariance, and `r^{i+j} ≤ r^{|i−j|}` because `r ≤ 1`. -/
+theorem abs_inner_iterate_pair_le {T : E → E} {r : ℝ}
+    (hsym : ∀ x y : E, ⟪T x, y⟫_ℝ = ⟪x, T y⟫_ℝ) (hT : ∀ x : E, ‖T x‖ ≤ r * ‖x‖)
+    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (f : E) (i j : ℕ) :
+    |⟪(T^[i]) f, (T^[j]) f⟫_ℝ| ≤ ‖f‖ ^ 2 * r ^ Nat.dist i j := by
+  rw [inner_iterate_pair hsym f i j]
+  have hle : Nat.dist i j ≤ i + j := by
+    rcases le_total i j with h | h
+    · rw [Nat.dist_comm, Nat.dist_eq_sub_of_le_right h]; omega
+    · rw [Nat.dist_eq_sub_of_le_right h]; omega
+  calc |⟪f, (T^[i + j]) f⟫_ℝ| ≤ r ^ (i + j) * ‖f‖ ^ 2 :=
+        abs_inner_iterate_le hT hr0 f (i + j)
+    _ ≤ r ^ Nat.dist i j * ‖f‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hr0 hr1 hle) (sq_nonneg _)
+    _ = ‖f‖ ^ 2 * r ^ Nat.dist i j := by ring
+
+/-- **S2's quadratic-basin variance bound for a reversible chain, with no autocovariance
+hypothesis.**  Take the checkpoints to be the iterates `θ_k = T^{[k]} f` of a self-adjoint
+contraction `T` of ratio `1 − γ` — a stationary reversible chain's Markov operator on centred
+observables, applied to the initial deviation `f = θ_0 − θ*`.  Then
+`E‖θ_SWA − θ*‖² ≤ ((2−γ)/(Kγ)) ‖f‖²`, where `‖f‖²` is the per-iterate variance `σ`. -/
+theorem swa_variance_bound_of_reversible {K : ℕ} (hK : 0 < K) {T : E → E} {γ : ℝ}
+    (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hT : ∀ x : E, ‖T x‖ ≤ (1 - γ) * ‖x‖)
+    (hsym : ∀ x y : E, ⟪T x, y⟫_ℝ = ⟪x, T y⟫_ℝ) (f : E) :
+    ‖swa K (fun k : Fin K => (T^[(k : ℕ)]) f)‖ ^ 2
+      ≤ (2 - γ) / ((K : ℝ) * γ) * ‖f‖ ^ 2 := by
+  refine swa_variance_bound_of_gap hK (fun k : Fin K => (T^[(k : ℕ)]) f) (sq_nonneg _)
+    hγ0 hγ1 ?_
+  exact fun i j => abs_inner_iterate_pair_le hsym hT (by linarith) (by linarith) f i j
 
 /-! ## §3. The anisotropic SGD obstruction -/
 
