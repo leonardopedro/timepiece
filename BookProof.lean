@@ -3490,6 +3490,14 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationTensorCLM
 -- sector.  The latter is the honest replacement of the bounded `hasDerivAt_gammaExp`.
 import BookProof.Qym.ChapterYangMillsSecondQuantizationStone
 
+-- `ChapterYangMillsSecondQuantizationSharpness` shows where the boundedness constant
+-- `‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` is *attained*: on the pure tensor `a ⊗ ⋯ ⊗ a` built from an eigenvector of
+-- `‖A‖` the sum form is multiplication by `n ‖A‖` (`dGammaSum_purePow_const`,
+-- `norm_dGammaSum_purePow_const`), so `‖dΓ(A)⁽ⁿ⁾‖ = n ‖A‖` exactly
+-- (`dGammaSumCLM_opNorm_eq_of_eigen`).  Without an eigenvector the constant is only a supremum; the
+-- module's header records that boundary.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal
