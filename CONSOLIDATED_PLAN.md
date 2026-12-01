@@ -30299,6 +30299,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01q: tensor product of bounded maps additive
+
+`TensorProduct.mapCLM_add_left` and `mapCLM_add_right` make the bundled tensor product of bounded
+maps additive in each factor.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01p: Strang step constant nonnegative
 
 `strangStepCoefficient_nonneg` shows the explicit Strang step constant is nonnegative for
