@@ -3472,6 +3472,24 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationBridge
 -- results cannot be instantiated there: `L²(ℝ⁹⁹)` has no constructed orthonormal basis.
 import BookProof.Qym.ChapterYangMillsSecondQuantization99
 
+-- **Boundedness in infinite dimension, and the unbounded Stone bridge.**
+-- `ChapterYangMillsSecondQuantizationTensorCLM` supplies the continuous linear map version of
+-- `TensorProduct.map` (`TensorProduct.mapCLM`, with `‖S ⊗ T‖ ≤ ‖S‖ ‖T‖` from
+-- `ChapterTensorOperatorBound`), and uses it to define the sum form of a *bounded* one-particle
+-- operator inside `→L[ℂ]` (`dGammaSumCLM`, agreeing with the algebraic `dGammaSum` by
+-- `dGammaSumCLM_coe`).  That gives continuity and boundedness on the whole `n`-particle space with
+-- no finite-dimensionality hypothesis (`dGammaSum_bounded_univ`, `dGammaSum_continuous_univ`) and
+-- the classical bound `‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` (`dGammaSumCLM_opNorm_le`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationTensorCLM
+
+-- `ChapterYangMillsSecondQuantizationStone` replaces `NormedSpace.exp` by Stone's strongly
+-- continuous unitary group.  `GammaProd_hasDerivAt_dom` weakens the differentiability hypothesis
+-- of `GammaProd_hasDerivAt` from all vectors to a core; `GammaProd_stoneFlow_hasDerivAt` reads the
+-- bridge off an `IsStoneFlow`; and `yangMills_stone_gammaBridge` instantiates at `A99` through
+-- `ym_h_esa`, so `t ↦ Γ(e^{-itA99})⁽ⁿ⁾ x` has derivative `dΓ(-i A99)⁽ⁿ⁾ x` at `0` on the domain
+-- sector.  The latter is the honest replacement of the bounded `hasDerivAt_gammaExp`.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationStone
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal
