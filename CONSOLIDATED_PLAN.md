@@ -30299,6 +30299,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01u: product form vanishes at zero operator
+
+`GammaProd_zero_apply` shows the product second-quantization form vanishes on positive tensor
+powers of the zero one-particle map. (The product form is multiplicative across slots, hence
+**not** additive in the one-particle operator; an attempted additivity lemma was rejected.)
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01t: Stone map at time zero
 
 `stoneMap_zero` makes the linear-map reading of a Stone flow the identity at time zero, when the

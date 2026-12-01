@@ -80,6 +80,17 @@ def GammaProd (B : Hs.carrier →ₗ[ℂ] Hs.carrier) : ∀ n : ℕ,
 @[simp] theorem GammaProd_succ (B : Hs.carrier →ₗ[ℂ] Hs.carrier) (n : ℕ) :
     GammaProd Hs B (n + 1) = TensorProduct.map B (GammaProd Hs B n) := rfl
 
+/-- The product form of the zero one-particle map is zero on every positive tensor power. -/
+theorem GammaProd_zero_apply {n : ℕ} (hn : 0 < n) :
+    GammaProd Hs (0 : Hs.carrier →ₗ[ℂ] Hs.carrier) n = 0 := by
+  cases n with
+  | zero => omega
+  | succ n =>
+      rw [GammaProd_succ]
+      ext x
+      simp
+      rfl
+
 /-- The product form on an elementary tensor multiplies slot by slot. -/
 @[simp] theorem GammaProd_tmul (B : Hs.carrier →ₗ[ℂ] Hs.carrier) (n : ℕ)
     (a : Hs.carrier) (b : (Hs.pow n).carrier) :
