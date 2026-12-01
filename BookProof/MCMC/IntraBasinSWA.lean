@@ -63,9 +63,8 @@ Markov operator is a contraction of ratio `r = 1 − γ` on centred observables 
 which is exactly `swa_variance_bound_of_reversible`'s two hypotheses on `T`; the covariance
 identity `Cov(θ_i, θ_j) = ⟪f, T^{[i+j]} f⟫` is `inner_iterate_pair`, its geometric bound is
 `abs_inner_iterate_pair_le`, and `swa_norm_sq_le` consumes it.  `N` for §3 and §4: both are
-two-parameter
-counterexamples, not claims about a trained transformer; they say what cannot be inferred from
-intra-basin averaging.
+two-parameter counterexamples, not claims about a trained transformer; they say what cannot be
+inferred from intra-basin averaging.
 -/
 
 namespace BookProof.MCMC.IntraBasinSWA
