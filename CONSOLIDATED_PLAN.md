@@ -30299,6 +30299,13 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01z: colour rotations additive, bracket not
+
+`rotateFirst_add` and `rotateSecond_add` show each colour rotation is additive in the field.
+The full `colourBracket` is **not** additive in `z`: the translation term contributes an extra
+`rotateSecond(d) − rotateFirst(d′)` that does not cancel. This negative result is recorded so
+additivity is not retried.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01y: two-parameter matrix element at zero
 
 `twoParamPair_zero_zero` shows the two-parameter matrix element reduces to the original inner
