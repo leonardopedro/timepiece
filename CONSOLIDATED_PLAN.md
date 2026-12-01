@@ -30299,6 +30299,12 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01x: common core closed under iterated groups
+
+`group_left_mem_twice` and `group_both_mem` show the `GeneratorPairCore` is closed under two
+successive group actions (same group, or one of each) — direct consequences of the record's
+invariance fields.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01w: finite-dimensional sum-form bound nonnegative
 
 `dGammaSum_bound_nonneg` records that the operator norm used as the finite-dimensional bound for

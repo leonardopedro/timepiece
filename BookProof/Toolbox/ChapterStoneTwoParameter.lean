@@ -97,6 +97,16 @@ theorem stoneU_left_mem_domain (t : ℝ) (x : C.core) : A.stoneU t (x : H) ∈ A
 theorem stoneU_right_mem_domain (t : ℝ) (y : C.core) : B.stoneU t (y : H) ∈ B.domain :=
   C.le_right (C.group_right_mem t (y : H) y.2)
 
+/-- The first group preserves the core under two successive applications. -/
+theorem group_left_mem_twice (t s : ℝ) (x : H) (hx : x ∈ C.core) :
+    A.stoneU t (A.stoneU s x) ∈ C.core :=
+  C.group_left_mem t _ (C.group_left_mem s x hx)
+
+/-- The two groups preserve the core in either order. -/
+theorem group_both_mem (t s : ℝ) (x : H) (hx : x ∈ C.core) :
+    A.stoneU t (B.stoneU s x) ∈ C.core :=
+  C.group_left_mem t _ (C.group_right_mem s x hx)
+
 /-- The first generator maps the core into the domain of the second generator. -/
 theorem op_left_mem_domain (x : C.core) :
     A.op ⟨(x : H), C.le_left x.2⟩ ∈ B.domain :=
