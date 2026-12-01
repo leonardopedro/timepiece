@@ -113,6 +113,18 @@ Execute in strict numerical order `Q1 → Q8`. Every task keeps momentum space *
   the vacuum-orthogonal part (`momCont_orthogonal_spectral_decomposition`).  No Borel spectral
   measure is claimed; that would need the Stone flow of `Model.outer_flow` and the spectral
   theorem for unbounded self-adjoint operators.
+- **Borel spectral measure (closed 2026-12-01e-λφ4):** `BookProof/Phi4/ChapterScalarSpectralMeasure.lean`
+  names the flow and its generator (`outerSelfAdjoint`, `outerStoneFlow`,
+  `outerStoneFlow_eq_stoneU`), proves the Cayley transform unitary
+  (`outerCayley_mem_unitary`, spectrum on the circle), reads the real energy coordinate off the
+  circle (`cayleyInv_im_eq_zero`, `outerEnergy`) and pushes the Cayley Riesz measure forward to
+  the finite Borel measure `outerSpectralMeasure ξ` on `ℝ` of total mass `‖ξ‖²`, with
+  `outerSpectralMeasure_integral_cfc`: `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫` for `g = f ∘ energy`.  Boundary:
+  a **scalar** measure per vector, not a projection-valued measure on all Borel sets; the point at
+  infinity (the kernel line) is the value the real coordinate drops.  The inner Hamiltonian's
+  degenerate counterpart is `BookProof/Phi4/ChapterScalarInnerSpectral.lean`
+  (`momCont_inner_norm_gap`, `momCont_inner_clExt_eq_zero_iff`,
+  `momCont_inner_no_low_eigenvalues`).
 - **Verify:**
   ```bash
   export PATH="/home/leo/.elan/bin:$PATH"

@@ -7,6 +7,18 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **λφ⁴ entry (2026-12-01e-λφ4):** "2026-12-01e-λφ4 — λφ⁴: the Borel spectral measure of the outer
+> Hamiltonian from the Stone flow, and the inner vacuum picture degenerate" (end of file).
+> `BookProof/Phi4/ChapterScalarSpectralMeasure.lean` names the flow and its generator
+> (`outerStoneFlow_eq_stoneU`), proves the Cayley transform unitary (spectrum on the circle), reads
+> the **real** energy coordinate off the circle, and pushes the Cayley Riesz measure forward to a
+> finite Borel measure `outerSpectralMeasure ξ` on `ℝ` of total mass `‖ξ‖²`, with
+> `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫` for `g = f ∘ energy` (the spectral integral).  Boundary: a **scalar**
+> measure per vector, not a projection-valued measure; the point at infinity (kernel line) is the
+> value this coordinate drops.  `ChapterScalarInnerSpectral.lean` carries the vacuum picture to
+> `clExt innerHam`, where it degenerates: the gap holds globally, the zero-energy line is `⊥`, and no
+> eigenvalue below `contGap p` exists.
+>
 > **λφ⁴ entry (2026-12-01d-λφ4):** "2026-12-01d-λφ4 — λφ⁴: the spectral side of `clExt outerHam` — the
 > vacuum split is orthogonal, its eigenprojection is explicit, and the gap holds on the
 > orthogonal complement" (end of file).  `BookProof/Phi4/ChapterScalarSpectral.lean` proves
@@ -34284,3 +34296,75 @@ lines).  `#print axioms` for all 18 new declarations (`prodKernel_invariant`,
 `[propext, Classical.choice, Quot.sound]`.  No `sorry` was introduced; the three edited modules
 are `sorry`-free and the axiom ledger was regenerated.
 
+
+## 2026-12-01e-λφ4 — λφ⁴: the Borel spectral measure of the outer Hamiltonian from the Stone flow, and the inner vacuum picture degenerate
+
+**The two items §2026-12-01d-λφ4 named as its boundary.**  That entry ended with "no Borel
+spectral measure, and the Stone flow of `Model.outer_flow` is unused"; this one uses the flow and
+builds the measure, and it carries the orthogonal-vacuum picture to the inner Hamiltonian, where it
+degenerates.  Two new `sorry`-free chapters.
+
+### `ChapterScalarSpectralMeasure` — the measure
+
+The operator is now *named*, not hidden in an existential: `outerSelfAdjoint p` and
+`outerStoneFlow p` are the two components of `Model.outer_flow`, with
+`outerStoneFlow_isSelfAdjointExtension` and `outerStoneFlow_isStoneFlow` reading its specification
+and **`outerStoneFlow_eq_stoneU`** identifying the flow with Stone's canonical `e^{-itA}` by
+uniqueness from the dense core (`eq_stoneU_of_dense_core`).  So the spectral theory below is applied
+to the flow's generator, not to an independently chosen operator.
+
+* **`outerCayley_mem_unitary`** — the Cayley transform `V = (A − i)(A + i)⁻¹` of the flow's
+  generator is unitary in the C★ sense (`star_outerCayleyCLM` identifies the adjoint with the
+  inverse isometry), hence **`outerCayley_spectrum_norm`**: its spectrum lies on the unit circle.
+* **`cayleyInv_im_eq_zero`** — on the circle, off the point `z = 1`, the inverse Cayley map
+  `z ↦ i(1 + z)/(1 − z)` is **real**; `outerEnergy` is that real coordinate read as a Borel function
+  of the Cayley spectrum (`measurable_outerEnergy`).  The point `z = 1` is the point at infinity,
+  i.e. the kernel line of `A`.
+* **`outerSpectralMeasure ξ`** — the Riesz spectral measure of `V` at `ξ`, pushed forward along
+  the energy coordinate: a finite Borel measure on `ℝ` with
+  **`outerSpectralMeasure_univ`** `μ_ξ(ℝ) = ‖ξ‖²` and **`outerSpectralMeasure_eq_zero_iff`**
+  `μ_ξ = 0 ↔ ξ = 0`.  These are the axioms of a scalar spectral measure, proved rather than assumed.
+* **HEADLINE `outerSpectralMeasure_integral_cfc`** — for every continuous symbol `g` on the Cayley
+  spectrum and every continuous `f : ℝ → ℂ` with `g = f ∘ energy`,
+  `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫`.  Integration against the measure *is* the continuous functional calculus
+  of the flow's generator.
+* **`outerSpectralMeasure_resolvent_symbol`** — away from the point at infinity the resolvent symbol
+  `(1 − z)/(2i)` is the energy coordinate composed with `λ ↦ (λ + i)⁻¹`, the symbol-level half of the
+  resolvent identity.
+
+**Boundary, stated plainly.**  This is a **scalar** Borel spectral measure — one positive measure per
+vector — not a projection-valued measure on all Borel sets of `ℝ`.  The energy coordinate uses
+Lean's total division, so the point at infinity takes the value `0`; the measure therefore drops the
+infinite-energy component, and the representation identity reads back a bounded function of `A` only
+for symbols that vanish there.  A full PVM needs a Borel functional calculus for bounded normal
+operators (or Bochner's theorem for the flow's matrix coefficients), which the corpus does not have.
+Nothing here claims the decomposition of `A` as an integral of `λ` against projections.
+
+### `ChapterScalarInnerSpectral` — the inner picture is degenerate
+
+* **`momCont_inner_norm_gap`** — `contGap p * ‖x‖ ≤ ‖clExt innerHam x‖` on the **whole** closed
+  domain: the proven form floor `momCont_closure_floor` turned into the norm form by symmetry, the
+  same step `momCont_zeroVacuum_norm_gap` takes on the outer zero-vacuum subspace.
+* **`momCont_inner_clExt_eq_zero_iff`** — the energy-zero eigenspace of the inner Hamiltonian is
+  trivial: the only state it kills is `0`.  So its vacuum line is `⊥`
+  (`momCont_inner_zero_line_eq_bot`), its eigenprojection at zero is `0`, and the two-region
+  resolution collapses to the identity (`momCont_inner_spectral_resolution`).
+* **`momCont_inner_no_low_eigenvalues`** — no eigenvalue of modulus below `contGap p` exists, the
+  pointwise reading of the global gap.
+
+This is the outer picture's degenerate end: the outer vacuum is the first Fock sector, every sector
+of particle number `≥ 1` is glued from inner copies, and `contGap p` is inherited on the orthogonal
+complement of the vacuum (`momCont_orthogonal_norm_gap` of §2026-12-01d-λφ4) because the inner
+Hamiltonian supplies it globally.
+
+### Verification
+
+`lake build BookProof` completes (9188 jobs) with no `error:` and no warning from the two new
+modules; `BookProof.lean`, `axiom_ledger.lean` and `Work/Phi4Audit.lean` gained the imports, and the
+audit gained 21 lines (5 inner, 16 spectral).  `scripts/axiom-audit` reads
+`[pass] 36446 declarations, all closures inside the allowed three axioms; cone covers 1174/1174
+expected gated-namespace modules (100.0%)`; the gated-namespace coverage warning that named
+`BookProof.Phi4.ChapterScalarSpectral` is gone because `CONE` now lists the three spectral chapters.
+The ledger and cone record are regenerated and must be committed with this change (the cone line
+currently fails only because `HEAD` still carries the pre-change record and a parallel writer is
+moving the Qym sector).  No `sorry` was introduced.

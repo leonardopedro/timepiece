@@ -29,6 +29,8 @@ import BookProof.Phi4.ChapterScalarSectorOps
 import BookProof.Phi4.ChapterScalarParityL2
 import BookProof.Phi4.ChapterScalarZeroVacuum
 import BookProof.Phi4.ChapterScalarSpectral
+import BookProof.Phi4.ChapterScalarInnerSpectral
+import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Toolbox.ChapterTensorLowerBound
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -534,3 +536,30 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.packetExchangeFam_two_trial_eigen
 #audit_axioms BookProof.Phi4.inner_exchangeTrial_neg
 #audit_axioms BookProof.Phi4.packetExchangeFam_two_not_nonneg
+
+/-! ## `ChapterScalarInnerSpectral` (`Q2`: the vacuum picture is degenerate for the inner Hamiltonian) -/
+
+#audit_axioms BookProof.Phi4.momCont_inner_norm_gap
+#audit_axioms BookProof.Phi4.momCont_inner_clExt_eq_zero_iff
+#audit_axioms BookProof.Phi4.momCont_inner_zero_line_eq_bot
+#audit_axioms BookProof.Phi4.momCont_inner_spectral_resolution
+#audit_axioms BookProof.Phi4.momCont_inner_no_low_eigenvalues
+
+/-! ## `ChapterScalarSpectralMeasure` (`Q2`: the Borel spectral measure of the outer Hamiltonian) -/
+
+#audit_axioms BookProof.Phi4.outerStoneFlow_isSelfAdjointExtension
+#audit_axioms BookProof.Phi4.outerStoneFlow_isStoneFlow
+#audit_axioms BookProof.Phi4.outerStoneFlow_eq_stoneU
+#audit_axioms BookProof.Phi4.outerCayley_isStarNormal
+#audit_axioms BookProof.Phi4.star_outerCayleyCLM
+#audit_axioms BookProof.Phi4.outerCayley_mem_unitary
+#audit_axioms BookProof.Phi4.outerCayley_spectrum_norm
+#audit_axioms BookProof.Phi4.cayleyInv_im_eq_zero
+#audit_axioms BookProof.Phi4.outerEnergy_coe
+#audit_axioms BookProof.Phi4.measurable_outerEnergy
+#audit_axioms BookProof.Phi4.cayleySpectralMeasure_univ
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_univ
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_eq_zero_iff
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_integral
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_cfc
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_resolvent_symbol
