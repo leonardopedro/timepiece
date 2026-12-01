@@ -36,14 +36,31 @@ invariant subspace;
 * **`momCont_zeroVacuum_norm_gap`**: symmetry turns the form bound into the bounded-below statement
 `contGap p * ‖x‖ ≤ ‖clExt outerHam x‖` on the subspace.
 
+Finally the subspace is complemented by the vacuum line, which is what makes the gap a statement
+about the whole operator rather than one subspace:
+
+* `vacuumLine` is the span of `Model.vacuum 4`, and `fockEval_zero_vacuum_ne_zero` shows the
+  vacuum's degree-zero component is nonzero (otherwise the closed gap would force
+  `contGap p ≤ 0` at unit norm);
+* **`vacuumLine_isCompl_zeroVacuumSubspace`**: `F = vacuumLine ⊔ zeroVacuumSubspace` and the two
+  factors meet only at zero — an internal direct sum, decomposed explicitly in
+  `sup_vacuumLine_zeroVacuumSubspace`;
+* `vacuumLine_clExt_mem` — that line is invariant too (the operator annihilates it);
+* **`momCont_clExt_eq_zero_iff`**: the kernel of the closed outer Hamiltonian is exactly the
+  vacuum line, the multiplicity-one statement;
+* **`momCont_gap_modulo_vacuumLine`**: every vector of the closed domain splits as a zero-vacuum
+  part plus a vacuum multiple, and the gap bounds that part by `‖clExt outerHam x‖`.
+
 ## Boundary
 
 The gap is a form/numerical-range statement on `zeroVacuumSubspace ∩ clDom outerHam`, and the norm
-form is its graph-gap reading.  A spectral-measure statement would additionally need the direct-sum
-decomposition `F = span(vacuum) ⊕ zeroVacuumSubspace` as an invariant decomposition of the closed
-(hence essentially self-adjoint) operator; that decomposition is not built here.  The parity
-transport of `ChapterScalarParityL2` fixes the vacuum's parity but is not needed for uniqueness:
-once the subspace is invariant, the gap — not parity — selects the ground line.
+form is its graph-gap reading.  With the kernel identified (`momCont_clExt_eq_zero_iff`), the
+bounded-below statement is a gap modulo that one-dimensional kernel.  Two things are still not
+claimed: the decomposition is **not** orthogonal (`vacuumLine` is not shown to be the orthogonal
+complement of `zeroVacuumSubspace`), and no spectral measure, resolution of the identity, or
+eigenvalue statement for `clExt outerHam` is constructed.  The parity transport of
+`ChapterScalarParityL2` fixes the vacuum's parity but is not needed for uniqueness: once the
+subspace is invariant, the gap — not parity — selects the ground line.
 -/
 
 namespace BookProof.Phi4
@@ -282,6 +299,133 @@ theorem momCont_zeroVacuum_norm_gap (p : Parameters)
           (contGap p * ‖(x : hbosonicFock (L2dSpace 4))‖) := by ring
     rw [h2] at hbound
     exact le_of_mul_le_mul_left hbound hpos
+
+/-! ## The vacuum line complementary to the zero-vacuum subspace -/
+
+/-- The **vacuum line**: the span of the outer vacuum in the Fock space. -/
+def vacuumLine : Submodule ℂ (hbosonicFock (L2dSpace 4)) :=
+  Submodule.span ℂ {(Model.vacuum 4 : hbosonicFock (L2dSpace 4))}
+
+/-- The vacuum's degree-zero component is nonzero: otherwise the vacuum would lie in the
+zero-vacuum subspace, and the closed gap at its unit norm would give `contGap p ≤ 0`. -/
+theorem fockEval_zero_vacuum_ne_zero (p : Parameters) :
+    (fockEval 4 0) ((Model.vacuum 4 : hbosonicFock (L2dSpace 4))) ≠ 0 := by
+  intro h0
+  have hmem : (vacuumClm p : hbosonicFock (L2dSpace 4)) ∈ zeroVacuumSubspace 4 := by
+    rw [mem_zeroVacuumSubspace]
+    simpa [vacuumClm] using h0
+  have hgap := momCont_zeroVacuum_closure_gap p (vacuumClm p) hmem
+  have hquad : quadForm (clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+      (momContModel p).outer_symmetric) (vacuumClm p) = 0 := by
+    rw [quadForm, clExt_vacuumClm, inner_zero_right, Complex.zero_re]
+  have hnorm : ‖(vacuumClm p : hbosonicFock (L2dSpace 4))‖ = 1 := Model.vacuum_norm 4
+  rw [hquad, hnorm, one_pow, mul_one] at hgap
+  exact absurd hgap (not_le.mpr (contGap_pos p))
+
+/-- The vacuum line and the zero-vacuum subspace span the whole Fock space: the degree-zero
+component of any vector is a multiple of the vacuum's, and subtracting it lands in the subspace. -/
+theorem sup_vacuumLine_zeroVacuumSubspace :
+    vacuumLine ⊔ zeroVacuumSubspace 4 = ⊤ := by
+  refine eq_top_iff.mpr fun x _ => ?_
+  obtain ⟨c, hc⟩ := sectorZero_smul_vacuum 4 (x 0)
+  refine Submodule.mem_sup.mpr ⟨c • (Model.vacuum 4 : hbosonicFock (L2dSpace 4)),
+    ?_, x - c • (Model.vacuum 4 : hbosonicFock (L2dSpace 4)), ?_, add_sub_cancel _ _⟩
+  · exact Submodule.smul_mem _ c (Submodule.subset_span (Set.mem_singleton _))
+  · rw [mem_zeroVacuumSubspace]
+    simp only [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply]
+    rw [hc, sub_self]
+
+/-- The vacuum line and the zero-vacuum subspace meet only at zero: a vector of both is a multiple
+of the vacuum with vanishing degree-zero component, and the vacuum's is nonzero. -/
+theorem disjoint_vacuumLine_zeroVacuumSubspace (p : Parameters) :
+    Disjoint vacuumLine (zeroVacuumSubspace 4) := by
+  rw [Submodule.disjoint_def]
+  intro x hx hxZ
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hx
+  have hx0 : x 0 = 0 := mem_zeroVacuumSubspace.mp hxZ
+  rw [← hc] at hx0
+  have hsmul : c • ((Model.vacuum 4 : hbosonicFock (L2dSpace 4)) 0) = 0 := by
+    simpa only [lp.coeFn_smul, Pi.smul_apply] using hx0
+  rcases smul_eq_zero.mp hsmul with hc0 | hv0
+  · rw [← hc, hc0, zero_smul]
+  · exact absurd (by simpa [fockEval] using hv0) (fockEval_zero_vacuum_ne_zero p)
+
+/-- **The Fock space splits as the vacuum line plus the zero-vacuum subspace.**  This is the direct
+sum the closed graph argument needs: the vacuum accounts for degree zero, the subspace for the rest,
+and the two meet only at zero. -/
+theorem vacuumLine_isCompl_zeroVacuumSubspace (p : Parameters) :
+    IsCompl vacuumLine (zeroVacuumSubspace 4) :=
+  ⟨disjoint_vacuumLine_zeroVacuumSubspace p,
+    codisjoint_iff.mpr sup_vacuumLine_zeroVacuumSubspace⟩
+
+/-- **The vacuum line is invariant under the closed outer Hamiltonian** (it is annihilated). -/
+theorem vacuumLine_clExt_mem (p : Parameters) (x : clDom (momContModel p).outerHam)
+    (hx : (x : hbosonicFock (L2dSpace 4)) ∈ vacuumLine) :
+    (clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+        (momContModel p).outer_symmetric x : hbosonicFock (L2dSpace 4)) ∈ vacuumLine := by
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hx
+  have hx_eq : x = c • vacuumClm p := by
+    apply Subtype.ext
+    simpa [vacuumLine, vacuumClm] using hc.symm
+  rw [hx_eq, map_smul, clExt_vacuumClm, smul_zero]
+  exact Submodule.zero_mem _
+
+/-- **The kernel of the closed outer Hamiltonian is exactly the vacuum line.**  Uniqueness gives one
+inclusion, and the vacuum is annihilated in the other. -/
+theorem momCont_clExt_eq_zero_iff (p : Parameters)
+    (x : clDom (momContModel p).outerHam) :
+    clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+        (momContModel p).outer_symmetric x = 0 ↔
+      (x : hbosonicFock (L2dSpace 4)) ∈ vacuumLine := by
+  constructor
+  · intro hx
+    obtain ⟨c, hc⟩ := momCont_vacuum_unique_ground p x hx
+    rw [hc]
+    simpa [vacuumLine, vacuumClm] using
+      Submodule.smul_mem (Submodule.span ℂ
+        {(Model.vacuum 4 : hbosonicFock (L2dSpace 4))}) c
+        (Submodule.subset_span (Set.mem_singleton _))
+  · intro hx
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hx
+    have hx_eq : x = c • vacuumClm p := by
+      apply Subtype.ext
+      simpa [vacuumLine, vacuumClm] using hc.symm
+    rw [hx_eq, map_smul, clExt_vacuumClm, smul_zero]
+
+/-- **The gap modulo the vacuum line.**  Every vector of the closed domain splits as a zero-vacuum
+part plus a vacuum multiple, and the gap `contGap p` bounds the zero-vacuum part by the norm of the
+whole image.  Together with `momCont_clExt_eq_zero_iff` this is the statement that the closed outer
+Hamiltonian has a simple kernel at zero and a gap on its complement factor. -/
+theorem momCont_gap_modulo_vacuumLine (p : Parameters)
+    (x : clDom (momContModel p).outerHam) :
+    ∃ (c : ℂ) (z : clDom (momContModel p).outerHam),
+      (z : hbosonicFock (L2dSpace 4)) ∈ zeroVacuumSubspace 4 ∧
+        x = z + c • vacuumClm p ∧
+          contGap p * ‖(z : hbosonicFock (L2dSpace 4))‖ ≤
+            ‖clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+              (momContModel p).outer_symmetric x‖ := by
+  obtain ⟨c, hc⟩ := sectorZero_smul_vacuum 4 ((x : hbosonicFock (L2dSpace 4)) 0)
+  let z : clDom (momContModel p).outerHam := x - c • vacuumClm p
+  have hzZ : (z : hbosonicFock (L2dSpace 4)) ∈ zeroVacuumSubspace 4 := by
+    rw [mem_zeroVacuumSubspace]
+    show ((x : hbosonicFock (L2dSpace 4)) -
+      c • (vacuumClm p : hbosonicFock (L2dSpace 4))) 0 = 0
+    rw [show (vacuumClm p : hbosonicFock (L2dSpace 4)) =
+      (Model.vacuum 4 : hbosonicFock (L2dSpace 4)) from rfl]
+    simp only [lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul, Pi.smul_apply]
+    rw [hc, sub_self]
+  have hclExt : clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+      (momContModel p).outer_symmetric z =
+        clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+          (momContModel p).outer_symmetric x := by
+    show clExt (momContModel p).outerHam (Model.outerCore_dense 4)
+      (momContModel p).outer_symmetric (x - c • vacuumClm p) = _
+    rw [map_sub, map_smul, clExt_vacuumClm, smul_zero, sub_zero]
+  refine ⟨c, z, hzZ, ?_, ?_⟩
+  · show x = x - c • vacuumClm p + c • vacuumClm p
+    abel
+  · rw [← hclExt]
+    exact momCont_zeroVacuum_norm_gap p z hzZ
 
 end
 

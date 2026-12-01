@@ -13,6 +13,13 @@ The spatial derivative is carried to multiplication by the symbol `2π i ⟪k, m
 (`fourier_grad_sq_identity`), and the pointwise square and fourth power are carried
 to convolution integrals over `V`
 (`psiField_eq_fourier_mul`, `fourier_phi4_composite_integral`).
+
+`Q3` of `PHI4_IMPROVEMENT_PLAN.md` asks for the *energy* form of the same symbol identity and for
+the continuous wall energy in momentum space: `fourier_grad_energy_eq` sums the directional
+Plancherel identities over an orthonormal basis of the continuous space to get
+`½ ∑ m ∫ ‖∂_{b m} φ‖² = ½ ∫ (2π‖k‖)² ‖φ̂ k‖²` — a continuous multiplier, never a `G⁻¹ K` matrix —
+and `localizedWall_nonneg` reads the wall energy's momentum integral as the norm square of
+`localizedWall_fourier`.  The integrability input both share is `integrable_norm_sq_schwartz`.
 -/
 
 namespace BookProof.Phi4
@@ -47,6 +54,63 @@ theorem fourier_grad_sq_identity (φ : 𝓢(V, ℂ)) (m k : V) :
   rw [sq_abs]
   ring
 
+/-- The pointwise norm square of a Schwartz field is integrable: it is the modulus of the bundled
+Schwartz square `SchwartzMap.pairing (mul) f f`, and `‖f x * f x‖ = ‖f x‖ ^ 2`.  This is the
+integrability input the term-by-term momentum integrals below need (there is no `Integrable.mul`
+in this Mathlib, so the square is taken at the bundled level). -/
+theorem integrable_norm_sq_schwartz (f : 𝓢(V, ℂ)) :
+    Integrable (fun x : V => ‖f x‖ ^ 2) := by
+  have h := (SchwartzMap.pairing (ContinuousLinearMap.mul ℂ ℂ) f f).integrable (μ := volume)
+  simpa [SchwartzMap.pairing_apply_apply, norm_mul, pow_two] using h.norm
+
+/-- **`fourier_grad_energy_eq` (`Q3`).**  On continuous `V`, the gradient stiffness is the
+continuous multiplier `(2π‖k‖)²`: for any orthonormal basis `b` of `V`,
+
+`½ ∑ m ∫ x ‖∂_{b m} φ x‖² = ½ ∫ k (2π‖k‖)² ‖φ̂ k‖²`.
+
+Each direction is Plancherel (`SchwartzMap.integral_norm_sq_fourier`) followed by the symbol
+identity `fourier_grad_sq_identity`; summing over the basis uses
+`OrthonormalBasis.sum_sq_inner_right`, `∑ m ⟪b m, k⟫² = ‖k‖²`.  There is no `G⁻¹ K` matrix and no
+finite-mode truncation anywhere: the sum is over an orthonormal basis of the *continuous* space and
+`k` stays continuous. -/
+theorem fourier_grad_energy_eq {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
+    (φ : 𝓢(V, ℂ)) :
+    (1 / 2) * ∑ m, ∫ x, ‖(∂_{b m} φ : 𝓢(V, ℂ)) x‖ ^ 2 =
+      (1 / 2) * ∫ k, (2 * Real.pi * ‖k‖) ^ 2 * ‖(𝓕 (φ : V → ℂ)) k‖ ^ 2 := by
+  have hstep : ∀ m : ι, ∫ x, ‖(∂_{b m} φ : 𝓢(V, ℂ)) x‖ ^ 2 =
+      ∫ k, (2 * Real.pi * inner ℝ k (b m)) ^ 2 * ‖(𝓕 (φ : V → ℂ)) k‖ ^ 2 := by
+    intro m
+    rw [← SchwartzMap.integral_norm_sq_fourier (∂_{b m} φ)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun k => ?_)
+    exact fourier_grad_sq_identity φ (b m) k
+  have hInt : ∀ m : ι, Integrable (fun k : V => (2 * Real.pi * inner ℝ k (b m)) ^ 2 *
+      ‖(𝓕 (φ : V → ℂ)) k‖ ^ 2) := by
+    intro m
+    have hS : Integrable (fun k : V =>
+        ‖SchwartzMap.fourierTransformCLM ℂ (∂_{b m} φ) k‖ ^ 2) :=
+      integrable_norm_sq_schwartz (SchwartzMap.fourierTransformCLM ℂ (∂_{b m} φ))
+    refine hS.congr ?_
+    filter_upwards with k
+    change ‖𝓕 (⇑(∂_{b m} φ : 𝓢(V, ℂ))) k‖ ^ 2 = _
+    exact fourier_grad_sq_identity φ (b m) k
+  rw [Finset.sum_congr rfl fun m _ => hstep m]
+  rw [← integral_finset_sum Finset.univ fun m _ => hInt m]
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun k => ?_)
+  show (∑ m : ι, (2 * Real.pi * inner ℝ k (b m)) ^ 2 * ‖(𝓕 (φ : V → ℂ)) k‖ ^ 2)
+      = (2 * Real.pi * ‖k‖) ^ 2 * ‖(𝓕 (φ : V → ℂ)) k‖ ^ 2
+  rw [← Finset.sum_mul]
+  congr 1
+  calc (∑ m : ι, (2 * Real.pi * inner ℝ k (b m)) ^ 2)
+      = ∑ m : ι, (2 * Real.pi) ^ 2 * inner ℝ (b m) k ^ 2 := by
+        refine Finset.sum_congr rfl fun m _ => ?_
+        rw [real_inner_comm]
+        ring
+    _ = (2 * Real.pi) ^ 2 * ∑ m : ι, inner ℝ (b m) k ^ 2 := (Finset.mul_sum ..).symm
+    _ = (2 * Real.pi) ^ 2 * ‖k‖ ^ 2 := by
+        rw [OrthonormalBasis.sum_sq_inner_right]
+    _ = (2 * Real.pi * ‖k‖) ^ 2 := by ring
+
 /-- The continuous momentum-space square of a Schwartz field:
 `psiField φ Q = ∫ p, φ̂(p) φ̂(Q − p)`. -/
 def psiField (φ : 𝓢(V, ℂ)) (Q : V) : ℂ :=
@@ -66,6 +130,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 @[simp] theorem phiSq_apply (φ : 𝓢(V, ℂ)) (x : V) :
     phiSq φ x = φ x * φ x := by
   simp [phiSq, SchwartzMap.pairing_apply_apply]
+
 
 /-- The bundled Schwartz fourth power of a field. -/
 def phiFourth (φ : 𝓢(V, ℂ)) : 𝓢(V, ℂ) :=
@@ -316,6 +381,17 @@ theorem wallProfile_nonneg (x : V) : 0 ≤ wallProfile x := by
   rw [wallProfile]
   positivity
 
+/-- **`localizedWall_nonneg` (`Q3`).**  The localized wall energy in its continuous momentum form
+`(λ/4)∫ k ‖∫ p χ̂ p ψ̂(k − p) − v² χ̂ k‖²` is nonnegative for `λ ≥ 0`.  The momentum integral is
+`localizedWall_energy` rewritten to the spatial form, where the integrand is a norm square. -/
+theorem localizedWall_nonneg {lam v : ℝ} (hlam : 0 ≤ lam) (χ φ : 𝓢(V, ℂ)) :
+    0 ≤ (lam / 4) * ∫ k, ‖(∫ p, 𝓕 (χ : V → ℂ) p * psiField φ (k - p)) -
+      (v : ℂ) ^ 2 * 𝓕 (χ : V → ℂ) k‖ ^ 2 := by
+  rw [localizedWall_energy]
+  have h1 : (0 : ℝ) ≤ ∫ x, ‖χ x * ((φ x) ^ 2 - (v : ℂ) ^ 2)‖ ^ 2 :=
+    integral_nonneg fun x => sq_nonneg _
+  exact mul_nonneg (by positivity) h1
+
 /-- **`localizedWall_energy_nonneg` (`Q5`).** The classical wall energy
 `(λ/4)∫ (χ (φ² − v²))²` is nonnegative on `𝒮(V)` for `λ ≥ 0`.
 
@@ -343,6 +419,22 @@ theorem localizedWall_mixed_coefficient_nonneg (f₀ f₁ : V → ℝ) :
   have hf : (0 : ℝ) ≤ f₀ x ^ 2 * f₁ x ^ 2 :=
     mul_nonneg (sq_nonneg _) (sq_nonneg _)
   exact mul_nonneg (by norm_num) (mul_nonneg hχ hf)
+
+/-- **`localizedWall_polarization` (`Q3`).**  The wall energy of the superposition
+`a f₀ + b f₁` expands into the frozen monomials, with the mixed quartic coefficient
+`6 a² b²` — i.e. `(3λ/2) a² b²` after the overall `λ/4` — and the cubic and linear cross
+terms that a superposition of two profiles produces.  The identity is pointwise in the
+integrand, so it needs no integrability hypothesis on the monomials. -/
+theorem localizedWall_polarization {lam v : ℝ} (a b : ℝ) (f₀ f₁ : 𝓢(V, ℝ)) :
+    (lam / 4) * ∫ x, (wallProfile x * ((a * f₀ x + b * f₁ x) ^ 2 - v ^ 2)) ^ 2 =
+      (lam / 4) * ∫ x, wallProfile x ^ 2 *
+        (a ^ 4 * f₀ x ^ 4 + b ^ 4 * f₁ x ^ 4 + 6 * a ^ 2 * b ^ 2 * (f₀ x ^ 2 * f₁ x ^ 2)
+          - 2 * v ^ 2 * a ^ 2 * f₀ x ^ 2 - 2 * v ^ 2 * b ^ 2 * f₁ x ^ 2
+          + 4 * a ^ 3 * b * (f₀ x ^ 3 * f₁ x) + 4 * a * b ^ 3 * (f₀ x * f₁ x ^ 3)
+          - 4 * v ^ 2 * a * b * (f₀ x * f₁ x) + v ^ 4) := by
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  ring
 
 /-! ## The core pairing as a weighted integral
 
@@ -635,14 +727,6 @@ to `‖𝓕 f‖²`, `fourier_grad_sq_identity` turns the symbol back into a dir
 derivative, and summing `⟪ξ, b m⟫²` over an orthonormal basis recovers `‖ξ‖²`.
 -/
 
-/-- A Schwartz map's squared norm is integrable. -/
-theorem integrable_norm_sq_schwartz (h : 𝓢(V, ℂ)) :
-    Integrable (fun x : V => ‖(h : V → ℂ) x‖ ^ 2) := by
-  have hm : MemLp (h : V → ℂ) 2 (volume : Measure V) := h.memLp 2 (volume : Measure V)
-  have h2 := hm.integrable_mul hm
-  simpa [norm_mul, pow_two] using h2.norm
-
-set_option maxHeartbeats 4000000 in
 -- the Plancherel/symbol chain over an orthonormal basis needs more than the
 -- default budget
 /-- **Momentum half of the dispersion floor (`Q5`).** If the Fourier transform of

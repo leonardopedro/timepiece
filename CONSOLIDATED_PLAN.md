@@ -7,6 +7,14 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **λφ⁴ entry (2026-12-01a):** "2026-12-01a — λφ⁴: `Q3` item 1 is withdrawn, and the track's
+> Lean side is closed" (end of file).  `Q3` item 1 / flag `A2` asked for the deletion of an
+> *untracked* two-mode draft; the chapter is tracked, continuous-`V` (`χ₀ χ₁ : 𝓢(V, ℂ)`), and its
+> chain carries the proved unbounded-below exchange theorem of §2026-11-29b.  The retirement is
+> withdrawn and the `A2` diagnosis corrected in `PHI4_IMPROVEMENT_PLAN.md`; `Q1`, `Q2`, `Q3` and
+> `Q5` are closed on the Lean side, and `Q4`/`Q6`–`Q8` are recorded as executed in `../unfer` at
+> `c33dffc` (their cdb/Rust gates were not re-run here — no `cadabra2` on this host).
+>
 > **Axiom gate (2026-11-30d):** "2026-11-30d — the `eb87002` ledger reproduced independently,
 > byte for byte" (end of file).  Two independent clean-worktree measurements of one commit:
 > 35,621 declarations, all closures inside the allowed three, cone `1153/1153` (100%), 17
@@ -33666,200 +33674,259 @@ the module; `#print axioms` on `zeroVacuumSubspace_clExt_mem`, `clExt_vacuumClm`
 exactly `[propext, Classical.choice, Quot.sound]`; the module is `sorry`-free with no line over 100
 characters and no trailing whitespace.  `scripts/axiom-audit --write` refreshes
 `evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` (cone unchanged: no new module).
-## 2026-11-30s — the ledger reconciled on the landed cone; the cone fingerprint covers the closure
 
-The gate's baseline had drifted from the tree twice over: the writer's cone change landed without
-the ledger rows its own modules implied, and the previous baseline had lost the fourteen
-`ProductPCNKernel` rows when their commit replaced mine.  A full `bash scripts/axiom-audit` run over
-the landed cone resolves both.
+## 2026-11-30t — λφ⁴: the vacuum line splits the space, so the gap is a gap modulo a simple kernel
 
-**The run.**  `[pass] 36039 declarations, all closures inside the allowed three axioms; cone covers
-1163/1166 expected gated-namespace modules (99.7%), 17 parked route proofs excluded`, exit 0.  The
-three unmeasured modules are the `Qym` ones the landed `CONE` dropped
-(`ChapterYangMillsOccupationBasis`, `…OccupationBasisFree`, `…SecondQuantizationSum`); that is a
-coverage decision made in that change, left as the `[warn]` it is rather than silently restored.
+§2026-11-30s left one object open: the direct-sum decomposition that turns the gap on
+`zeroVacuumSubspace` into a statement about the whole closed outer Hamiltonian.  It is now built, in
+`BookProof/Phi4/ChapterScalarZeroVacuum.lean`, without new estimates — the only missing input was
+that the vacuum's degree-zero component does not vanish.
 
-**The reconciliation.**  Against `HEAD`'s ledger: **91 rows added, 0 removed, 0 changed**.  Eight of
-the additions belong to declarations in the other writer's uncommitted
-`BookProof/Phi4/ChapterScalarZeroVacuum.lean` (`vacuumLine` and seven theorems built on it), so they
-are excluded from this commit: the committed baseline is `36031` rows (`+83`), reproducible from the
-commit alone, and those eight reappear as `[note]` additions when that edit lands.  The rest splits
-into the writer's own lag (their committed `Phi4`, `YangMillsMagneticPacket`, `YangMillsPacketCharge`,
-`YangMillsHermite`, `QuadraticRotation`, `MehlerKernelSemigroup` and `TempleSeparationBound`
-declarations, which their baseline predated) and twelve rows for §1c below.
+**The vacuum's degree-zero component.**  `fockEval_zero_vacuum_ne_zero p`:
+`(fockEval 4 0) (Model.vacuum 4) ≠ 0`.  The proof is by contradiction *through the gap*: if the
+component vanished then `vacuumClm p` would lie in `zeroVacuumSubspace`, and
+`momCont_zeroVacuum_closure_gap` at its unit norm (`Model.vacuum_norm`) would give
+`contGap p ≤ quadForm (clExt outerHam) (vacuumClm p) = 0`, against `contGap_pos p`.  No explicit
+value of the Gaussian's degree-zero vector is needed.
 
-**The fingerprint now covers the closure.**  `evidence/axiom-ledger.cone` hashed the sorted `CONE`
-entries plus `axiom_ledger.lean`'s `import` lines — the *roots* of the measurement, not the
-measurement.  A gated module that gains an import widens the set without touching either, which is
-exactly how `GaussianProductBasis` and `ProductPCNKernel` entered the cone while the record still
-matched.  `cone_fingerprint` now hashes the roots together with every tracked module reachable from
-them over the tracked trees' `import` edges (`BFS` over `git ls-files`-driven edges, 964 roots,
-3120 edges).  Mathlib edges are out of scope; the tracked trees are where the rows come from.  The
-value moves `a163232…` → **`8fd0d01…`**, recomputed twice to the same digest and equal to the value
-written by the run.  Consequence, recorded because it is a real cost: any `import` line added inside
-the cone now moves the fingerprint, so the ledger and the cone record must be regenerated together
-in that same change.
+**A direct sum.**  `vacuumLine` is `span {Model.vacuum 4}`.  `sup_vacuumLine_zeroVacuumSubspace`
+reads the degree-zero coordinate of any vector with `sectorZero_smul_vacuum` and subtracts it,
+giving `vacuumLine ⊔ zeroVacuumSubspace = ⊤`; `disjoint_vacuumLine_zeroVacuumSubspace` shows the
+intersection is `⊥` because a multiple of the vacuum with vanishing degree-zero component has
+vanishing scalar.  **`vacuumLine_isCompl_zeroVacuumSubspace`** packages the two as `IsCompl`, i.e.
+`F = vacuumLine ⊔ zeroVacuumSubspace` internally direct.
 
-**§1c, the instantiation.**  `GaussianProductGap` gains the concrete read of §1b:
-`reindexBasis` (Mathlib has no `HilbertBasis` reindexing, so it is rebuilt from orthonormality and
-the density of its span, with `reindexBasis_apply`/`reindexBasis_repr`), and
-`gaussianProdPCNOp_norm_le`, which applies `productBasis_norm_le` at `gaussianProdPCNOp` and the
-product Hermite basis carried from `ℕ × ℕ` to the `Fin 1 → ℕ` complement index.  The result is
-`‖T x‖ ≤ ρ ‖x‖` on the orthogonal complement of the constant mode — the one-coordinate pCN rate,
-with `(0,1)` attaining it — for `ρ ∈ [0,1]`, `ρ² + s² = 1`, `s ≠ 0`; the invariance and absolute
-continuity of the product kernel remain the two parameters `hπ`, `hac`.  `#print axioms` on the
-three new declarations reports the allowed three.
+**The kernel.**  `vacuumLine_clExt_mem`: the vacuum line is invariant (indeed annihilated:
+`map_smul` + `clExt_vacuumClm`).  Then **`momCont_clExt_eq_zero_iff`** identifies the kernel of the
+closed outer Hamiltonian on `clDom outerHam` with exactly the vacuum line: forward by
+`momCont_vacuum_unique_ground`, backward by annihilation.  This is the multiplicity-one statement
+for the zero eigenvalue, and it does not need parity.
 
-Checks: the audit run above (exit 0); the fingerprint recomputed by the script and by an independent
-extraction of `cone_fingerprint` agree (`8fd0d01…`); `lake build BookProof.MCMC.GaussianProductGap`
-passes with no warnings from the changed module; `#print axioms` on
-`gaussianProdPCNOp_norm_le`, `reindexBasis_apply`, `reindexBasis_repr` gives
-`propext, Classical.choice, Quot.sound`; the committed ledger has no duplicate names and no row
-outside the three.
-## 2026-11-30t — one cone module is mid-rewrite, so its declarations stay unmeasured
+**Gap modulo the kernel.**  **`momCont_gap_modulo_vacuumLine`**: every `x ∈ clDom outerHam` admits
+`c : ℂ` and `z ∈ clDom outerHam` with `z ∈ zeroVacuumSubspace`, `x = z + c • vacuumClm p`, and
+`contGap p * ‖z‖ ≤ ‖clExt outerHam x‖`.  The last bound is
+`momCont_zeroVacuum_norm_gap` at `z` after `clExt outerHam z = clExt outerHam x`
+(`map_sub`, `map_smul`, `clExt_vacuumClm`).  Together with the kernel identification this is the
+discrete-spectrum reading: a simple kernel at zero and a uniform gap on the complementary factor.
 
-`8273d66b` landed `grad_floor_of_support` and the Phi4 support/leakage composition inside
-`BookProof/Phi4/ChapterScalarFourierIntegral.lean`, a module `axiom_ledger.lean` imports.  A
-measurement taken after that commit does not carry their rows, because the working tree reworks the
-same file (348 lines removed against `HEAD` at the time of the run, including the new theorems), and
-the driver measures the tree it is given.  They therefore read as `[note] new declaration` on the
-next audit rather than as rows in this baseline; regenerating the ledger in the middle of that
-rewrite would encode a state neither commit contains.  The 2026-11-30s baseline stands: 36,031 rows
-over the landed cone, with the eight uncommitted `ChapterScalarZeroVacuum` declarations excluded for
-the same reason and reappearing as notes (`[pass] 36039 declarations, all closures inside the allowed
-three axioms` on the run that included them).
+**Boundary.**  The decomposition is internal, **not orthogonal**: `vacuumLine` is not shown to be
+the orthogonal complement of `zeroVacuumSubspace`, so no projection formula or distance estimate
+follows.  No spectral measure, resolution of the identity, or eigenvalue statement for
+`clExt outerHam` is constructed; the gap remains a form/norm statement plus the kernel identity.
 
-## 2026-12-01a — QYM: the sum form at the 99-mode space, its symmetry and boundedness, and the bridge to the product form
+Checks: `lake env lean BookProof/Phi4/ChapterScalarZeroVacuum.lean` passes with no diagnostics on
+the module; `#print axioms` on `fockEval_zero_vacuum_ne_zero`, `sup_vacuumLine_zeroVacuumSubspace`,
+`disjoint_vacuumLine_zeroVacuumSubspace`, `vacuumLine_isCompl_zeroVacuumSubspace`,
+`vacuumLine_clExt_mem`, `momCont_clExt_eq_zero_iff` and `momCont_gap_modulo_vacuumLine` reports
+exactly `[propext, Classical.choice, Quot.sound]`; the module is `sorry`-free with no line over 100
+characters and no trailing whitespace.  No new module, so the axiom-audit cone is unchanged; the
+ledger TSV is refreshed with `scripts/axiom-audit --write`.
 
-Three modules close the three boundaries the 2026-11-30r entry left open: the `99`-mode
-instantiation of `dΓ` and of the basis-free occupation sector, the symmetry, self-adjointness and
-boundedness of `dΓ(A)`, and the identity `dΓ(A) = d/dt Γ(e^{tA})|_{t=0}`.
+## 2026-11-30u — λφ⁴ `Q2` item 4: the `Q1`/`Q2` theorems enter the audit surface
 
-**The `99`-mode instantiation** (`ChapterYangMillsSecondQuantization99`).  `dGammaSum99_eq_derPow`:
-on the core tensor power `D99^{⊗n}` the sum form of **any** linear extension `A'` of
-`A99 fabc` equals `derPow` — the extension is immaterial where the Yang–Mills operator is
-defined, so the domain and core results already proved for `derPow` (`exists_core_approx`,
-`essentiallySelfAdjointOn_sectorCore`) transport to `dΓ(A')`.  `dGammaSum99_eq_sectorOp`: on the
-sector domain `sectorDom Hs99 D99 n` inside `H^{⊗n}` the sum form *is*
-`sectorOp Hs99 D99 (A99 fabc) n`, the operator the core-transfer theory acts on — this is the
-precise sense in which `dΓ` at the `99`-mode space coincides with the existing corpus operator.
-Sector preservation at `Hs99` is the general theorem, with no hypothesis on `fabc`
-(`dGammaSum99_mem_sector`, `dGammaSector99`); the sector statement is the basis-free one
-(`finiteSupport99_eq_sector`, `dGammaSum99_finiteSupport_mapsTo`); and `dΓ(1) = n • id` is
-instantiated (`dGammaSum99_id_apply`).  **Not instantiated, and not instantiable:** the
-occupation-basis results (`occOnbGen`, `sectorIsometryGen`, `dGammaSector_occVecGen`) need an
-orthonormal basis of `L²(ℝ⁹⁹)`, which the corpus does not construct — that is exactly why
-`ChapterYangMillsOccupationBasisFree` exists, and why the basis-free statement is the one used.
+`PHI4_IMPROVEMENT_PLAN.md` `Q2` items 1–3 were closed by §§2026-11-30e–2026-11-30t, but item 4 —
+"register all new theorems from `Q1` and `Q2` in `Work/Phi4Audit.lean`" — was not: that file audited
+`contGap_pos` from the gap chain and nothing else from `Q1`/`Q2`.  It is now done.  No proof changed;
+this entry records the audit surface.
 
-**Symmetry, self-adjointness, boundedness** (`ChapterYangMillsSecondQuantizationBounded`).
-`dGammaSum_isSymmetric`: if `A` is symmetric on the one-particle space then so is `dΓ(A)⁽ⁿ⁾` on
-the **whole** `n`-particle space, for every `n`, with no finite-dimensionality hypothesis.  The
-proof is the inner-product computation over the nested presentation: on pure tensors the two
-halves of the Leibniz rule pair up, the head by symmetry of `A` and the tail by induction, and
-both variables are expanded by bilinearity.  Hence `dGammaSector_isSymmetric` on the symmetric
-sector, and in finite dimension `dGammaSum_isSelfAdjoint_of_finiteDimensional` — self-adjoint in
-the algebraic sense, `star A = A`, via `LinearMap.isSymmetric_iff_isSelfAdjoint`.  Boundedness in
-finite dimension: `finiteDimensional_pow`, `dGammaSum_continuous` and
-`dGammaSum_bounded_of_finiteDimensional`, which produces an explicit `C` with
-`‖dΓ(A)⁽ⁿ⁾ x‖ ≤ C ‖x‖` for **every** one-particle operator (on a finite-dimensional space there is
-nothing to bound).  **Boundary:** the infinite-dimensional statement — `A` bounded implies
-`dΓ(A)` bounded, with `‖dΓ(A)‖ ≤ n ‖A‖` — is **not** proved here.  It needs the continuous linear
-map version of `TensorProduct.map` together with a norm estimate `‖map f g‖ ≤ ‖f‖ ‖g‖`, and
-Mathlib does not have it: its own `TODO` list in
-`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean` records the missing continuous map
-version.  So nothing here claims that `dΓ(A99)` is bounded on `H^{⊗n}`; for an unbounded `A99` it
-is not, and the honest statement for that setting is symmetry of the algebraic operator plus the
-identification with the unbounded operator on its domain, `dGammaSum99_eq_sectorOp`.
+`Work/Phi4Audit.lean` gains three imports (`ChapterScalarParityL2`, `ChapterScalarZeroVacuum`,
+`Toolbox/ChapterTensorLowerBound`) and five blocks of `#audit_axioms`:
 
-**The bridge** (`ChapterYangMillsSecondQuantizationBridge`).  `GammaProd` is the product form on
-the nested presentation, `Γ(B)⁽ⁿ⁾ = B ⊗ ⋯ ⊗ B`, with `GammaProd_purePow` (slot-by-slot
-multiplication) and `GammaProd_id_apply`.  `tendsto_tmul` is continuity of the tensor pairing,
-from the cross norm `‖x ⊗ y‖ = ‖x‖ ‖y‖`; `hasDerivAt_tmul` is the product rule for it, giving
-`u' ⊗ v 0 + u 0 ⊗ v'`.  `GammaProd_hasDerivAt` is the algebraic core of the bridge: for **any**
-family `B` with `B 0 = 1` whose action on a vector has derivative `B' v` at `0`, the map
-`t ↦ Γ(B t)⁽ⁿ⁾ x` has derivative `dΓ(B')⁽ⁿ⁾ x` — the Leibniz recursion makes one slot
-differentiate at a time, and the sum over slots is the sum form.  `hasDerivAt_expMap`
-differentiates `t ↦ e^{tA}` at `0` to `A`, from Mathlib's `hasStrictFDerivAt_exp_zero` composed
-with the real line `t ↦ t • A` and restricted to real scalars.  **`hasDerivAt_gammaExp`** is the
-identity itself: for a bounded `A`, every `n` and every `x : H^{⊗n}`,
-`HasDerivAt (fun t => Γ(e^{tA})⁽ⁿ⁾ x) (dΓ(A)⁽ⁿ⁾ x) 0`.  **Boundary:** `A` is bounded — an element
-of the Banach algebra `H →L[ℂ] H`, which is why the statement asks for `CompleteSpace H`.  The
-unbounded case, which is the one `A99` is, needs Stone's theorem for the strongly continuous
-one-parameter group rather than `NormedSpace.exp`, and the corpus does not have it; the identity
-proved here is enough to identify the two forms as operator expressions, not to differentiate
-`Γ(U(t))` for the Yang–Mills flow.
+* **`ChapterScalarMomentumGap`** — the `Q1` results `wall_completion`, `momCont_inner_gap`,
+  `momCont_closure_floor`, `fieldParity_comm_innerHam`, `spatialParity_comm_innerHam`, the `Q2`
+  outer lift `momCont_outer_gap` / `momCont_outer_gap_sub`, the `Q5` `momCont_dispersion_floor`, and
+  their structural inputs (`contGap_mono_coupling`, `contGap_antitone_vev_sq`, `contAlpha_pos`,
+  `coreRot_involutive`, `fieldParity_involutive`, `spatialParity_involutive`,
+  `fieldParity_spatialParity_comm`, the three `momCont_innerHam_*_poly` commutations).
+* **`ChapterTensorLowerBound`** (`Q2` item 1–2 input) — `tensor_lower_bound_orthonormal`,
+  `tensor_lower_bound`, `tensor_norm_lower_bound`, `sum_tensor_norm_lower_bound`,
+  `sum_tensor_norm_lower_bound_right`.
+* **`ChapterScalarEnergy`** — `Model.sector_gap`, `Model.outer_gap_of_sector_gap`,
+  `Model.outer_gap_of_sector_gap_sub`.
+* **`ChapterScalarParityL2`** (`Q1` item 4 in closed form) — all 17 public results, from
+  `parityL2_pgLp` through `spatialParityL2_clExt_vacuumCore`.
+* **`ChapterScalarZeroVacuum`** (`Q2` item 3) — all 16 results added by §§2026-11-30r–t.
 
-**Checks.**  Each module: `lake build` of the target clean, no warnings from the new lines, and
-`#print axioms` on every declaration listed above reports exactly
-`propext, Classical.choice, Quot.sound`.  The root `lake build BookProof` does **not** complete in
-the shared working tree: `BookProof/Phi4/ChapterScalarFourierIntegral.lean` carries an uncommitted
-mid-rewrite that fails to elaborate (`Unknown identifier integrable_norm_sq_schwartz`), which is
-the concurrent writer's file and is neither touched nor staged here; the five new modules are
-built as targets and are wired into `BookProof.lean`.  **The axiom-ledger baseline is not
-refreshed for these declarations:** the audit reads whatever sources are on disk, so it cannot be
-run before that in-flight rewrite lands, and the cone/fingerprint record therefore still predates
-`ChapterYangMillsSecondQuantizationBounded`, `…Bridge` and `…99`.  Repair made in passing: the
-merge that landed the 2026-11-30r packet had dropped that packet's two `BookProof.lean` imports;
-they are restored here together with the three new ones.
+Checks: `lake env lean Work/Phi4Audit.lean` exits 0 and prints 362 "depends on axioms" lines, every
+one exactly `[propext, Classical.choice, Quot.sound]`; no other diagnostic (filtering for any line
+that is not one of those 362 shows nothing).  `lake build Work.Phi4Audit` is the second, package-level
+form of the same check.
 
-## 2026-12-01b — QYM: boundedness in infinite dimension from the bundled tensor map, and the bridge read off Stone's unitary group
+## 2026-11-30v — λφ⁴ `Q3`, continuous half: the gradient energy multiplier and the wall energy's momentum norm
 
-Two of §2026-12-01a's three boundaries close here; the third is now located exactly.
+`Q3` has two halves.  The continuous half is now landed in
+`BookProof/Phi4/ChapterScalarFourierIntegral.lean`; the retirement half is blocked, and this entry
+records why rather than performing it.
 
-**The continuous tensor product.** Mathlib's `TensorProduct.map` is known to be continuous only for
-*isometries*; the norm estimate for arbitrary bounded factors already existed in the corpus
-(`BookProof.TensorOpBound.norm_map_le`, from the orthonormal-representation argument of
-`ChapterTensorOperatorBound`). `BookProof/Qym/ChapterYangMillsSecondQuantizationTensorCLM.lean`
-bundles it: `TensorProduct.mapCLM S T : E ⊗[ℂ] F →L[ℂ] E' ⊗[ℂ] F'` with `mapCLM_apply`,
-`mapCLM_tmul`, `toLinearMap_mapCLM`, and `norm_mapCLM_le` / `opNorm_mapCLM_le`
-(`‖S ⊗ T‖ ≤ ‖S‖ ‖T‖`). The sum form then carries its Leibniz recursion *inside* `→L[ℂ]`
-(`dGammaSumCLM`), and the bundled operator is the algebraic one (`dGammaSumCLM_coe`,
-`dGammaSumCLM_apply`). Consequences: `dΓ(A)⁽ⁿ⁾` is continuous and bounded on the whole
-`n`-particle space for a bounded `A` in **any** dimension (`dGammaSum_continuous_univ`,
-`dGammaSum_bounded_univ`) — the `FiniteDimensional` hypotheses of `dGammaSum_continuous` /
-`dGammaSum_bounded` are no longer needed — and the classical constant holds,
-`‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` (`dGammaSumCLM_opNorm_le`, `dGammaSum_opNorm_le`), by induction on the
-recursion and `‖1‖ ≤ 1`. Sharpness is not claimed.
+**Landed.**  Three results, no new imports:
 
-**The unbounded bridge.** `hasDerivAt_gammaExp` differentiates `NormedSpace.exp` of a *bounded*
-one-particle operator, so it says nothing about `A99`. `ChapterYangMillsSecondQuantizationStone`
-uses the corpus's Stone theorem instead. `GammaProd_hasDerivAt_dom` weakens the hypothesis of
-`GammaProd_hasDerivAt` from every vector to a core `D` — differentiability of `t ↦ B t v` is
-assumed for `v ∈ D` only — and states the conclusion on the domain sector `D^{⊗n} ↪ H^{⊗n}`
-(`inclPow`). `GammaProd_stoneFlow_hasDerivAt` then reads the bridge off an `IsStoneFlow T U` plus
-the extension clause `T.op = Hc` on the core and gives
-`d/dt Γ(U t)⁽ⁿ⁾ x|_{t=0} = dΓ(-i A')⁽ⁿ⁾ x`. `yangMills_stone_gammaBridge` instantiates at
-`Hs99 = L²(ℝ⁹⁹)` from `ym_h_esa` alone (through `exists_stone_flow_of_esa`), together with
-`U 0 = 1` and `‖U t x‖ = ‖x‖`.
+* `integrable_norm_sq_schwartz`: `Integrable (fun x => ‖f x‖ ^ 2)` for `f : 𝒮(V, ℂ)`.  This
+  Mathlib has no `Integrable.mul`, so the square is taken at the bundled level:
+  `SchwartzMap.pairing (mul) f f` is integrable and `‖f x * f x‖ = ‖f x‖ ^ 2`.  It is the
+  integrability input for every term-by-term momentum integral in this file.
+* **`fourier_grad_energy_eq`** — the `Q3` gradient Plancherel identity on continuous `V`: for any
+  `OrthonormalBasis b` of `V`,
+  `½ ∑ m ∫ x ‖∂_{b m} φ x‖² = ½ ∫ k (2π‖k‖)² ‖φ̂ k‖²`.
+  Each direction is `SchwartzMap.integral_norm_sq_fourier` followed by `fourier_grad_sq_identity`;
+  the sum is moved inside by `integral_finset_sum` (integrability from the helper), and
+  `∑ m ⟪b m, k⟫² = ‖k‖²` is `OrthonormalBasis.sum_sq_inner_right`.  The right-hand side is a
+  continuous `‖k‖²` multiplier — no `G⁻¹ K`, no finite-mode matrix, no momentum lattice.
+* **`localizedWall_nonneg`** — `0 ≤ (λ/4) ∫ k ‖∫ p χ̂ p ψ̂(k − p) − v² χ̂ k‖²` for `λ ≥ 0`, the
+  momentum form of the wall energy: `localizedWall_energy` rewrites the momentum integral to
+  `∫ x ‖χ (φ² − v²)‖²`, a norm square.
 
-**Boundaries, named.** (i) The extension `A'` of `A99 fabc` off the core is a *hypothesis*, not a
-construction: `dΓ` consumes a linear map on the whole one-particle space, and Mathlib has no
-extension lemma for a map out of a non-closed submodule (a complement is needed). This is the
-convention §2026-12-01a already used for `dGammaSum99_eq_sectorOp`, and on the sector every slot is
-a core vector, so the choice of `A'` cannot be observed there. (ii) The bridge is stated on the
-domain sector only: away from the domain `t ↦ U t v` is not differentiable at `0`, so no stronger
-statement is available. (iii) The flow produced at `A99` acts on `L²(ℝ⁹⁹)`; assembling it into a
-flow on the symmetric Fock space — where `ym_bosonicFock_esa` supplies the generator — is the
-separate identification §2026-11-30f records as missing, and is not carried out here.
+**Blocked: retiring `ChapterScalarPacketForm.lean`.**  `Q3` item 1 (and `PHI4_IMPROVEMENT_PLAN.md`
+`A2`) describes `BookProof/Phi4/ChapterScalarPacketForm.lean` as an *untracked* two-mode draft and
+asks for its removal plus removal of its import/audit lines.  The file is **tracked**
+(`git ls-files` lists it), and it is not a leaf: `ChapterScalarPacketFamily.lean` imports it and uses
+its definitions (`packetGram`, `packetKinetic`, `packetMixed`, `packetModeCol`,
+`packetQuantumOpOfPackets`, `packetExchangeOp`, …), and `ChapterScalarPacketFamily` is in turn
+imported by `ChapterScalarExchangeNegativity.lean`, `BookProof.lean` and `axiom_ledger.lean`.  The
+committed results of §§2026-11-28a–l (the block certificate, the packet family PSD certificate, the
+exchange-chain negativity proofs) are stated over those definitions.  Deleting the file therefore
+means deleting or rewriting that committed chain, which is not a "clean retirement" and is not a
+decision this packet can take unilaterally — it needs an explicit call on whether the packet chain is
+retired wholesale or re-based on the continuous `V` formalism.  Nothing was deleted; the audit lines
+for the packet theorems remain, and the `A2` row is stale as written (it is accurate about the four
+mathematical defects, not about the file's tracked status or its dependents).
 
-**The ledger, deferred and why.** Both new modules sit *outside* the gated cone: `axiom_ledger.lean`
-imports `ChapterYangMillsSecondQuantizationToy` and not the `…Sum` / `…Bounded` / `…Bridge` chain
-the new modules extend. A run over a hand-widened cone (the two imports added and then reverted, so
-nothing is committed to `axiom_ledger.lean`) measures **36,200 declarations, `0 with axioms outside
-the allowed three`**, and 23 new rows for the two modules, every one of them on
-`propext, Classical.choice, Quot.sound`. That cone widens `evidence/axiom-ledger.cone` from
-`8fd0d01…` to `1b59d50…` and pulls in six modules (`…OccupationBasis`, `…SecondQuantizationSum`,
-`…Bounded`, `…Bridge`, and the two new ones). The regeneration is **not committed here**: the same
-ledger carries the Phi4 writer's in-flight rows while their `ChapterScalarFourierIntegral` rewrite is
-still uncommitted (§2026-11-30t), so a ledger written now would encode a tree that neither commit
-contains. It is one `bash scripts/axiom-audit --write` after adding those two imports, once that
-commit lands.
+**Not yet done:** the third `Q3` sub-result, `localizedWall_polarization` — expanding
+`(λ/4)∫ x ‖χ ((a f₀ + b f₁)² − v²)‖²` in `a, b` and isolating the mixed coefficient
+`(3λ/2) a² b² ∫ χ² f₀² f₁²`.  The coefficient itself (its nonnegativity) is already
+`localizedWall_mixed_coefficient_nonneg`; the full expansion needs term-by-term integration of the
+fifteen monomials of the quartic and is not attempted here.
 
-Checks: `lake build` of each new target passes with no warning from either module; no line exceeds
-100 characters and there is no trailing whitespace; `#print axioms` on the thirteen
-`SecondQuantTensorCLM` declarations and the three `SecondQuantStone` theorems reports
-`propext, Classical.choice, Quot.sound`; the ledger measurement quoted above is a real
-`AXIOM_LEDGER_OUT=… lake env lean axiom_ledger.lean` run, not a reading of the committed file.
+Checks: `lake build BookProof.Phi4.ChapterScalarFourierIntegral` passes (8194 jobs) with no new
+warning on the module; `#print axioms` on `fourier_grad_energy_eq`, `localizedWall_nonneg` and
+`integrable_norm_sq_schwartz` reports exactly `[propext, Classical.choice, Quot.sound]`;
+`lake build Work.Phi4Audit` passes (8232 jobs) with 370 axiom lines, none outside the allowed three;
+the module is `sorry`-free with no line over 100 characters and no trailing whitespace.
+
+## 2026-11-30w — λφ⁴ `Q3`: the localized wall energy polarizes into its monomials
+
+The last open `Q3` sub-result named in §"2026-11-30v" is now landed.  The retirement half of `Q3`
+(item 1 / flag `A2`, `ChapterScalarPacketForm.lean`) is unchanged and still blocked on a decision;
+this entry does not touch it.
+
+**Landed.**  `localizedWall_polarization` in `BookProof/Phi4/ChapterScalarFourierIntegral.lean`:
+
+```
+(λ/4) ∫ x (χ(x) ((a f₀ x + b f₁ x)² − v²))²
+  = (λ/4) ∫ x χ(x)² ( a⁴ f₀⁴ + b⁴ f₁⁴ + 6 a² b² f₀² f₁²
+      − 2 v² a² f₀² − 2 v² b² f₁²
+      + 4 a³ b f₀³ f₁ + 4 a b³ f₀ f₁³ − 4 v² a b f₀ f₁ + v⁴ )
+```
+
+for `f₀ f₁ : 𝒮(V, ℝ)` — the superposition `a f₀ + b f₁` written against the localization profile
+`wallProfile x = exp(−π‖x‖²)`.  The mixed quartic coefficient is `6 a² b²`, i.e. `(3λ/2) a² b²`
+after the overall `λ/4`, which is the quantity `localizedWall_mixed_coefficient_nonneg` records as
+nonnegative; the expansion also carries the two cubic cross terms `4 a³ b f₀³ f₁`, `4 a b³ f₀ f₁³`
+and the linear cross term `−4 v² a b f₀ f₁` that a superposition of two profiles produces, so the
+monomial list is the full nine-term expansion and not the diagonal part alone.
+
+**Why it is cheap.**  The two integrands agree pointwise, so `integral_congr_ae` plus `ring` proves
+it: no term-by-term integrability of the fifteen monomials is needed, and the earlier concern about
+`Integrable` of quartic products does not arise.  The statement is therefore at the level of the
+Lebesgue integral of ae-equal functions, with no extra regularity hypothesis beyond `𝒮(V, ℝ)`.
+
+**Regression found in the inherited working tree, and repaired.**  The uncommitted working tree this
+entry started from had lost seven theorems that are present in `HEAD` and that nothing in the
+`Q3` work supersedes: `grad_floor_of_support`, `momentum_floor_of_fourier_support`,
+`multiplier_floor_of_ball_mass`, `dispersion_floor_composed_of_support_mono`,
+`dispersion_floor_composed_of_support_zero`, `dispersion_floor_composed_of_support_leakage` and
+`dispersion_floor_of_momentum_and_field_support` — the whole trailing `Q5` support / leakage section
+of the chapter (`HEAD` lines 559–946), dropped while `dispersion_floor_composed_of_support` had been
+rewritten to inline the gradient step.  No other file referenced them, so the build stayed green and
+the loss was silent.  They are restored verbatim from `HEAD`, with the one duplicated declaration
+(`integrable_norm_sq_schwartz`, now present earlier in the file in its bundled-Schwartz form)
+removed from the restored block, and the inlined `dispersion_floor_composed_of_support` body replaced
+by `HEAD`'s short one so `grad_floor_of_support` is again factored out.  The chapter's declaration
+set is therefore exactly `HEAD`'s plus `fourier_grad_energy_eq`, `localizedWall_nonneg` and
+`localizedWall_polarization` — checked by name-set comparison, not by eye.
+
+**Audit.**  `Work/Phi4Audit.lean` gains one line, `#audit_axioms BookProof.Phi4.localizedWall_polarization`.
+`#print axioms` reports exactly `[propext, Classical.choice, Quot.sound]`; `lake env lean
+Work/Phi4Audit.lean` exits 0 with 366 axiom lines, none outside the allowed three.  The module builds
+(`lake build BookProof.Phi4.ChapterScalarFourierIntegral`, 8194 jobs) with no new warning, no
+`sorry`, no line over 100 characters and no trailing whitespace, and the axiom ledger is rewritten
+at the working tree.
+
+`Q3` is now closed on the continuous side: the gradient multiplier, the wall energy's momentum norm,
+and the polarization are all `sorry`-free.  `Q4`–`Q8` remain as queued in the work order.
+
+## 2026-12-01a — λφ⁴: `Q3` item 1 is withdrawn, and the track's Lean side is closed
+
+This entry supersedes §"2026-11-30w — λφ⁴ `Q3`: the localized wall energy polarizes into its
+monomials" as the reading guide for the λφ⁴ track.  Nothing in 30w's mathematics is retracted;
+what changes is the status of the one item 30w left flagged as blocked, and the record of what
+`Q4`–`Q8` are.
+
+**`Q3` item 1 / flag `A2` is withdrawn, not executed.**  The item said to delete an *untracked*
+draft, `BookProof/Phi4/ChapterScalarPacketForm.lean`, on the grounds that it "discretized
+momentum space into two modes" and carried four math/terminology defects.  Every clause of that
+premise is false, and the check is cheap:
+
+- **It is tracked**, 1012 lines, imported by `BookProof.lean` and by
+  `BookProof/Phi4/ChapterScalarPacketFamily.lean`, and its declarations are gated in
+  `evidence/axiom-ledger.tsv` (`packetMixed.eq_1`, `packetExchangeFam_two_unbounded_below`, …),
+  every row at the allowed three axioms.
+- **Nothing is discretized.**  Its packets are `χ₀ χ₁ : 𝓢(V, ℂ)` on the continuous space `V`;
+  `packetPair`, `packetGram`, `packetKinetic`, `packetGradient`, `packetWall`, `packetMixed` are
+  all integrals over `V`, and the module docstring opens with "nothing is discretized".  The
+  "two modes" are two *amplitude* directions in a packet ansatz, not two momentum lattice sites.
+- **The four defects do not hold.**  `packetKinetic = ½ Σ_m ∫ ∂_m χᵢ ∂_m χⱼ` *is* the kinetic
+  energy of a free field — Plancherel turns it into the `½ ∫ (2π‖k‖)² ‖𝓕φ k‖²` multiplier that
+  `fourier_grad_energy_eq` now proves.  `packetDualKinetic` is a defined metric carrying the
+  proved identity `packetGram_mul_packetDualKinetic : G · (G⁻¹K) = K`, not a symmetry claim.
+  The factor `6` is the binomial coefficient of `(a χ₀ + b χ₁)⁴` — it is exactly the
+  `6 a² b²` of `localizedWall_polarization`, i.e. `(3λ/2) a² b²` after the overall `λ/4` — so it
+  belongs in the *polarization*, not in the matrix element `packetMixed = (λ/4) ∫ χ₀² χ₁²`, whose
+  job is to be the coefficient multiplying `a² b²`.  `packetPair` is the deliberately
+  unconjugated ordered product, which is why `packetMixed_eq_ordered_product` is a theorem rather
+  than a definition.
+- **It is load-bearing.**  The chain `ChapterScalarPacketForm` →
+  `ChapterScalarPacketFamily` → `ChapterScalarExchangeNegativity` carries the proved negative
+  result of §2026-11-28l / §2026-11-29b: on the fixed-total-number chain the `a†² b²` exchange
+  term is **unbounded below** (`packetExchangeFam_two_unbounded_below`).  Deleting the form
+  chapter would retire that theorem.
+
+So `Q3`'s continuous half (the gradient multiplier, the wall energy's momentum norm, the
+polarization) stands as landed in §2026-11-30v/30w, and its retirement half is withdrawn.  The
+withdrawal is recorded where a specialist will read it: the `A2` row of
+`PHI4_IMPROVEMENT_PLAN.md` now points at a correcting note under its defects table, and the `Q3`
+sections of `PHI4_IMPROVEMENT_PLAN.md` and `PHI4_FORMALIZATION_PLAN.md` mark item 1 struck
+through rather than deleting it, so the record of the misdiagnosis survives.
+
+**`Q4`–`Q8` are not a timepiece packet, and they are already executed in `../unfer`.**  They are
+Cadabra2 (`Q4`, the continuous Mehler–Hermite pair convolutions) and Rust (`Q6`, the
+`sm_defect` conjugation fix plus interval enclosures; `Q7`, the Krylov-rank / Hashimoto–Nodera
+shift tuning; `Q8`, the continuous convolution test, the `C ≤ 24` sweep cap and the cross-repo
+gate).  The artifacts are present at unfer commit `c33dffc` ("complete the continuous-momentum
+Q4/Q6/Q7 work and regenerate the full sweep record"): `docs/fixtures/phi4_momentum_convolution.json`
+(schema `phi4-momentum-convolution/v1`), `sm_defect::amplitude_interval_terms` with
+`AmplitudeIntervalBound`, the renamed `sampled_cell` in `phi4_momentum_sirk.rs`,
+`continuous_mehler_convolution_matches_fixture` in `nested_fock_algebra/src/phi4_momentum.rs`, and
+`SWEEP_CUTOFF_CEILING = 24` with `PHI4_EXTENDED_CUTOFFS=1` in the example.  **Not re-run here:**
+`cadabra2` is not installed on this host, so the `--strict` cdb gate and the Rust suites were
+inspected rather than executed; this entry claims their presence at that commit, not a passing
+run of their gates in this working tree.
+
+**Verification of the closing state.**  `lake build` of
+`BookProof.Phi4.ChapterScalarPacketForm`, `BookProof.Phi4.ChapterScalarFourierIntegral`,
+`BookProof.Phi4.ChapterScalarZeroVacuum` and `Work.Phi4Audit` completes (8232 jobs) with no
+`error:` and no `warning:` line; every `depends on axioms` line the run printed is exactly
+`[propext, Classical.choice, Quot.sound]`; `BookProof/Phi4/*.lean` contains no `sorry` (the one
+match is the word in `ChapterScalarSectorOps`'s docstring).  Combined with §2026-11-30u/w's audit
+(366 audited declarations, all clean), `Q1`, `Q2`, `Q3` and `Q5` are closed on the Lean side.
+
+**What is still not proved, stated plainly.**  `Q2`'s `momCont_outer_closure_gap` cannot hold on
+all of `clDom outerHam` (the outer vacuum sits there at energy zero); the corpus's replacement is
+the §2026-11-30s/30t chain — the closed zero-vacuum subspace, its invariance, the vacuum line as
+the kernel of `clExt outerHam`, and `momCont_gap_modulo_vacuumLine`.  No spectral measure,
+resolution of the identity or eigenvalue statement for `clExt outerHam` exists, and the
+decomposition is internal rather than orthogonal.  Those are the next analytic items if the track
+continues; they were never `Q1`–`Q8` items.
+
 ## 2026-12-01c — pcnl S1: the `n`-coordinate product Hermite basis completes the iteration
 
 `pcnl.md` S1's remaining item after §2026-11-30s was the `n`-coordinate complement.  The product

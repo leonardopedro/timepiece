@@ -24,6 +24,9 @@ import BookProof.Phi4.ChapterScalarOuter
 import BookProof.Phi4.ChapterScalarEnergy
 import BookProof.Phi4.ChapterScalarWindows
 import BookProof.Phi4.ChapterScalarSectorOps
+import BookProof.Phi4.ChapterScalarParityL2
+import BookProof.Phi4.ChapterScalarZeroVacuum
+import BookProof.Toolbox.ChapterTensorLowerBound
 import BookProof.RoadmapAudit.AxiomAudit
 
 /-! ## `ChapterScalarMehler` -/
@@ -75,9 +78,41 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.unitMomCont_closure_floor
 #audit_axioms BookProof.Phi4.shifted_well_comparison_false
 
+-- `Q1` / `Q2` (see `PHI4_IMPROVEMENT_PLAN.md`): the general-parameter wall completion, the
+-- general inner gap and its closure floor, the parity commutation, and the outer lift.
+#audit_axioms BookProof.Phi4.contGap_mono_coupling
+#audit_axioms BookProof.Phi4.contGap_antitone_vev_sq
+#audit_axioms BookProof.Phi4.contAlpha_pos
+#audit_axioms BookProof.Phi4.wall_completion
+#audit_axioms BookProof.Phi4.momCont_inner_gap
+#audit_axioms BookProof.Phi4.momCont_closure_floor
+#audit_axioms BookProof.Phi4.coreRot_involutive
+#audit_axioms BookProof.Phi4.fieldParity_involutive
+#audit_axioms BookProof.Phi4.spatialParity_involutive
+#audit_axioms BookProof.Phi4.fieldParity_spatialParity_comm
+#audit_axioms BookProof.Phi4.momCont_innerHam_fieldParity_poly
+#audit_axioms BookProof.Phi4.momCont_innerHam_spatialParity_poly
+#audit_axioms BookProof.Phi4.momCont_innerHam_bothParity_poly
+#audit_axioms BookProof.Phi4.fieldParity_comm_innerHam
+#audit_axioms BookProof.Phi4.spatialParity_comm_innerHam
+#audit_axioms BookProof.Phi4.momCont_outer_gap
+#audit_axioms BookProof.Phi4.momCont_outer_gap_sub
+#audit_axioms BookProof.Phi4.momCont_dispersion_floor
+
+/-! ## `ChapterTensorLowerBound` (`Q2` item 2 input) -/
+
+#audit_axioms BookProof.TensorBound.tensor_lower_bound_orthonormal
+#audit_axioms BookProof.TensorBound.tensor_lower_bound
+#audit_axioms BookProof.TensorBound.tensor_norm_lower_bound
+#audit_axioms BookProof.TensorBound.sum_tensor_norm_lower_bound
+#audit_axioms BookProof.TensorBound.sum_tensor_norm_lower_bound_right
+
 /-! ## `ChapterScalarFourierIntegral` -/
 
 #audit_axioms BookProof.Phi4.fourier_grad_sq_identity
+#audit_axioms BookProof.Phi4.fourier_grad_energy_eq
+#audit_axioms BookProof.Phi4.integrable_norm_sq_schwartz
+#audit_axioms BookProof.Phi4.localizedWall_nonneg
 #audit_axioms BookProof.Phi4.psiField_eq_fourier_mul
 #audit_axioms BookProof.Phi4.fourier_phi4_composite_integral
 #audit_axioms BookProof.Phi4.localizedWall_fourier
@@ -104,16 +139,9 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.integrable_field_weight
 #audit_axioms BookProof.Phi4.integrable_grad_weight
 #audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support
-#audit_axioms BookProof.Phi4.integrable_norm_sq_schwartz
-#audit_axioms BookProof.Phi4.momentum_floor_of_fourier_support
-#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_mono
-#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_zero
-#audit_axioms BookProof.Phi4.grad_floor_of_support
-#audit_axioms BookProof.Phi4.multiplier_floor_of_ball_mass
-#audit_axioms BookProof.Phi4.dispersion_floor_composed_of_support_leakage
-#audit_axioms BookProof.Phi4.dispersion_floor_of_momentum_and_field_support
 #audit_axioms BookProof.Phi4.localizedWall_energy_nonneg
 #audit_axioms BookProof.Phi4.localizedWall_mixed_coefficient_nonneg
+#audit_axioms BookProof.Phi4.localizedWall_polarization
 
 /-! ## `ChapterScalarMomRankTwo` -/
 
@@ -303,6 +331,50 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.Model.outer_positive_extension
 #audit_axioms BookProof.Phi4.Model.outer_closure_nonneg
 #audit_axioms BookProof.Phi4.Model.vacuum_ground
+
+-- `Q2` items 1–2: the sectorwise lift and its outer gluing.
+#audit_axioms BookProof.Phi4.Model.sector_gap
+#audit_axioms BookProof.Phi4.Model.outer_gap_of_sector_gap
+#audit_axioms BookProof.Phi4.Model.outer_gap_of_sector_gap_sub
+
+/-! ## `ChapterScalarParityL2` (`Q1` item 4, closed form) -/
+
+#audit_axioms BookProof.Phi4.parityL2_pgLp
+#audit_axioms BookProof.Phi4.parityL2_coreRot
+#audit_axioms BookProof.Phi4.fieldParityL2_extends
+#audit_axioms BookProof.Phi4.spatialParityL2_extends
+#audit_axioms BookProof.Phi4.fieldParityL2_comm_innerHam
+#audit_axioms BookProof.Phi4.spatialParityL2_comm_innerHam
+#audit_axioms BookProof.Phi4.fieldParityL2_mem_clDom
+#audit_axioms BookProof.Phi4.fieldParityL2_clExt
+#audit_axioms BookProof.Phi4.spatialParityL2_mem_clDom
+#audit_axioms BookProof.Phi4.spatialParityL2_clExt
+#audit_axioms BookProof.Phi4.fieldParity_vacuumCore
+#audit_axioms BookProof.Phi4.spatialParity_vacuumCore
+#audit_axioms BookProof.Phi4.fieldParityL2_vacuumCore
+#audit_axioms BookProof.Phi4.spatialParityL2_vacuumCore
+#audit_axioms BookProof.Phi4.fieldParityL2_vacuumCore_clDom
+#audit_axioms BookProof.Phi4.fieldParityL2_clExt_vacuumCore
+#audit_axioms BookProof.Phi4.spatialParityL2_clExt_vacuumCore
+
+/-! ## `ChapterScalarZeroVacuum` (`Q2` item 3: the closed gap and vacuum uniqueness) -/
+
+#audit_axioms BookProof.Phi4.mem_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.isClosed_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.momCont_outer_gap_zeroVacuum
+#audit_axioms BookProof.Phi4.momCont_zeroVacuum_closure_gap
+#audit_axioms BookProof.Phi4.zeroVacuumSubspace_clExt_mem
+#audit_axioms BookProof.Phi4.clExt_vacuumClm
+#audit_axioms BookProof.Phi4.sectorZero_smul_vacuum
+#audit_axioms BookProof.Phi4.momCont_vacuum_unique_ground
+#audit_axioms BookProof.Phi4.momCont_zeroVacuum_norm_gap
+#audit_axioms BookProof.Phi4.fockEval_zero_vacuum_ne_zero
+#audit_axioms BookProof.Phi4.sup_vacuumLine_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.disjoint_vacuumLine_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.vacuumLine_isCompl_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.vacuumLine_clExt_mem
+#audit_axioms BookProof.Phi4.momCont_clExt_eq_zero_iff
+#audit_axioms BookProof.Phi4.momCont_gap_modulo_vacuumLine
 
 /-! ## `ChapterScalarWindows` -/
 

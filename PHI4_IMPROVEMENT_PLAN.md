@@ -23,10 +23,27 @@ Every task MUST strictly adhere to the continuous-momentum SIRK / Mehler / neste
 | ID | File / Location | Defect Found | Fixed By |
 |---|---|---|---|
 | **A1** | [`ChapterScalarMomentumGap.lean`](BookProof/Phi4/ChapterScalarMomentumGap.lean) | Proves only unit `unitMomCont_inner_gap` (`7/64`); leaves general `(λ, v)` `momCont_inner_gap`, `momCont_closure_floor`, bosonic sectorwise lift `momCont_outer_gap`, `momCont_vacuum_unique_ground`, continuous momentum-support dispersion floor, and parity commutation (`fieldParity_comm_innerHam`, `spatialParity_comm_innerHam`) unproved. | `Q1`, `Q2`, `Q5` |
-| **A2** | `BookProof/Phi4/ChapterScalarPacketForm.lean` (untracked draft) | Both **discretizes momentum space into two modes** (violating continuous momentum space) and contains four math/terminology defects (`packetKinetic` = gradient stiffness `½ Σ_m ∫ ∂_m χᵢ ∂_m χⱼ` instead of kinetic energy; `packetDualKinetic := G⁻¹ K`; `packetMixed` missing binomial factor `6` and localization weight `|χ|²`; unconjugated `L²` pairing). Retire it cleanly and extend continuous `ChapterScalarFourierIntegral.lean` instead. | `Q3` |
+| **A2** | `BookProof/Phi4/ChapterScalarPacketForm.lean` (untracked draft) | Both **discretizes momentum space into two modes** (violating continuous momentum space) and contains four math/terminology defects (`packetKinetic` = gradient stiffness `½ Σ_m ∫ ∂_m χᵢ ∂_m χⱼ` instead of kinetic energy; `packetDualKinetic := G⁻¹ K`; `packetMixed` missing binomial factor `6` and localization weight `|χ|²`; unconjugated `L²` pairing). Retire it cleanly and extend continuous `ChapterScalarFourierIntegral.lean` instead. | `Q3` — **retirement withdrawn 2026-12-01, the diagnosis was wrong; see the note below the table** |
 | **A3** | Prior plan citations to `cftproof.md` | Referenced Euclidean OS / Wilson hierarchy / six-flavour QCD calibration paths outside `book.tex`. Removed from the primary scalar track. | Plans updated |
 | **A4** | [`../unfer/fock_sirk/src/sm_defect.rs`](../unfer/fock_sirk/src/sm_defect.rs) (`amplitude_terms`) & `phi4_momentum_sirk.rs` | **Conjugation bug:** `inner(&w, &r)` uses forward `w(t-s)` instead of `e^{+i(t-s)H}ψ = conj(w(t-s))` on real symmetric `(H, ψ)`. Also uses heuristic sampled trapezoid quadrature with no quadrature remainder, GMRES solve error, or `Interval` rounding, yet labels the result `"certified"`; `λ` response (`1.613e-3`) is still crossed by its charge (`1.786e-3`). | `Q6`, `Q7` |
 | **A5** | [`../unfer/fock_sirk/examples/phi4_momentum_sirk.rs`](../unfer/fock_sirk/examples/phi4_momentum_sirk.rs) | Swept `C` to `44` (`151 min`, `4.24 GB` RSS) where rank-4 inside-window error plateaued flat at `2.88e-3` from `C = 8` to `44` (Krylov-rank-limited, not cutoff-limited), while skipping higher rank `m` and Hashimoto–Nodera shift tuning (`../papers/Hashimoto.md` Theorem 4.1). | `Q7`, `Q8` |
+
+**`A2` was a misdiagnosis, and `Q3` item 1 is withdrawn (2026-12-01).**
+The file is not an untracked draft: `BookProof/Phi4/ChapterScalarPacketForm.lean` is tracked,
+1012 lines, and its packets are `χ₀ χ₁ : 𝓢(V, ℂ)` on the continuous space `V` — every object
+in it is an integral over `V`, and its own docstring opens with "nothing is discretized".
+The four listed defects do not hold either: `packetKinetic` *is* the gradient stiffness
+`½ Σ_m ∫ ∂_m χᵢ ∂_m χⱼ`, which is the kinetic energy of a free field by Plancherel (and is
+exactly what `fourier_grad_energy_eq` turns into the `(2π‖k‖)²` multiplier); `packetDualKinetic`
+is a *defined* metric accompanied by the proved identity `G · (G⁻¹K) = K`, not a symmetry claim;
+the factor `6` belongs to the binomial expansion of `(a χ₀ + b χ₁)⁴` and is the coefficient
+`6 · (λ/4) = 3λ/2` of `localizedWall_polarization`, so it must *not* sit in the matrix element
+`packetMixed = (λ/4) ∫ χ₀² χ₁²`; and `packetPair` is the deliberately unconjugated ordered
+product. More decisively, the chapter is not a dead end: it is the substrate of the committed
+chain `ChapterScalarPacketFamily` → `ChapterScalarExchangeNegativity` → `BookProof.lean`, whose
+result §2026-11-28l / §2026-11-29b (the `a†²b²` exchange term is **unbounded below**) is a
+proved negative theorem of this track. Deleting the chapter would retire that chain, so the
+item is withdrawn and `Q3` is closed on the continuous side only, which it already was.
 
 ---
 
@@ -95,10 +112,14 @@ Execute in strict numerical order `Q1 → Q8`. Every task keeps momentum space *
   ```
   *(Audit must print only `[propext, Classical.choice, Quot.sound]`.)*
 
-### `Q3` — Retire Finite-Mode Draft `ChapterScalarPacketForm.lean` & Extend Continuous `ChapterScalarFourierIntegral.lean`
+### `Q3` — Extend Continuous `ChapterScalarFourierIntegral.lean` *(retirement half withdrawn)*
+- **Note (2026-12-01):** item 1 — deleting `ChapterScalarPacketForm.lean` — is **withdrawn**.
+  The chapter is tracked, continuous-`V`, and the substrate of the committed exchange-negativity
+  chain; the `A2` diagnosis is corrected under the defects table. The continuous extension
+  (item 2) is done. What follows is the item as originally written, kept as the record.
 - **Read:** `BookProof/Phi4/ChapterScalarFourierIntegral.lean`, `BookProof.lean`, `Work/Phi4Audit.lean`.
 - **Remove / Edit:**
-  1. Remove untracked `BookProof/Phi4/ChapterScalarPacketForm.lean` and remove its import/audit lines from `BookProof.lean` and `Work/Phi4Audit.lean` (it discretized momentum space into two modes and introduced 4 math/terminology errors).
+  1. ~~Remove untracked `BookProof/Phi4/ChapterScalarPacketForm.lean` and remove its import/audit lines from `BookProof.lean` and `Work/Phi4Audit.lean` (it discretized momentum space into two modes and introduced 4 math/terminology errors).~~ *(withdrawn 2026-12-01 — see the `A2` note)*
   2. Extend `BookProof/Phi4/ChapterScalarFourierIntegral.lean` **purely on continuous `V`** (`[FiniteDimensional ℝ V]` / `EuclideanSpace ℝ (Fin 3)`):
      - Prove the continuous gradient Plancherel identity `fourier_grad_energy_eq`: for any orthonormal basis `b` of `V` and `φ : 𝓢(V, ℂ)`, `½ ∑ m, ∫ x, ‖(∂_{b m} φ : 𝓢(V, ℂ)) x‖² = ½ ∫ k, (2 * Real.pi * ‖k‖)² * ‖(𝓕 (φ : V → ℂ)) k‖²` (showing on continuous `V` that gradient stiffness is a continuous `‖k‖²` multiplier — NO `G⁻¹ K`, NO finite-mode matrix!).
      - Prove `localizedWall_nonneg` (`0 ≤ (λ / 4) * ∫ k, ‖localizedWall_fourier χ φ v k‖²`) and `localizedWall_polarization`: for real `a b : ℝ` and real-valued Schwartz test fields `f₀ f₁ : 𝓢(V, ℝ)` embedded in `ℂ`, polarizing the continuous integral `(λ / 4) * ∫ x, ‖χ x * (((a • f₀ + b • f₁) x)^2 - v^2)‖^2` extracts `(3 * λ / 2) * a^2 * b^2 * ∫ x, ‖χ x‖^2 * (f₀ x)^2 * (f₁ x)^2` plus the diagonal/constant cross terms (`0` momentum discretization).

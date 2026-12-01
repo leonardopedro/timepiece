@@ -184,9 +184,12 @@ the Mehler / nested-Fock formalism of [`book.tex`](book.tex) in this exact order
    Using `Model.sector_pair` (`ChapterScalarEnergy`), prove `outer_gap_of_inner_gap` (so sector `n` carries lower bound `n * μ`),
    instantiate `momCont_outer_gap` and `momCont_outer_closure_gap`, and prove `momCont_vacuum_unique_ground`:
    every zero-energy closure state is a scalar multiple of `Model.vacuum 4`. Audit all new theorems in `Work/Phi4Audit.lean`.
-3. **Retire finite-mode `ChapterScalarPacketForm.lean` & extend continuous [`ChapterScalarFourierIntegral.lean`](BookProof/Phi4/ChapterScalarFourierIntegral.lean) (`Q3`):**
-   Delete the untracked two-mode draft `BookProof/Phi4/ChapterScalarPacketForm.lean` and remove its import/audit lines
-   from `BookProof.lean` and `Work/Phi4Audit.lean`. Instead extend `ChapterScalarFourierIntegral.lean` purely on continuous `V`:
+3. **Extend continuous [`ChapterScalarFourierIntegral.lean`](BookProof/Phi4/ChapterScalarFourierIntegral.lean) (`Q3`):**
+   *The retirement half of this item is withdrawn (2026-12-01): `ChapterScalarPacketForm.lean`
+   is tracked, is built on continuous Schwartz packets on `V` rather than on two discrete
+   momentum modes, and is the substrate of the committed `ChapterScalarPacketFamily` →
+   `ChapterScalarExchangeNegativity` chain. See the `A2` note in
+   [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md).* Extend `ChapterScalarFourierIntegral.lean` purely on continuous `V`:
    - `fourier_grad_energy_eq`: Plancherel identity turning the continuous gradient energy `½ Σ_m ∫ ‖∂_{b m} φ‖²` into `½ ∫ (2π‖k‖)² ‖𝓕 φ k‖²` (pure continuous multiplier, zero finite-mode matrix);
    - `localizedWall_polarization`: exact quartic polarization of `localizedWall_energy` for real continuous Schwartz fields `a • f₀ + b • f₁` extracting `(3λ/2) a² b² ∫ ‖χ‖² f₀² f₁²` with localization weight `‖χ‖²`, factor `6`, and finite background retained — purely a continuous integral identity, NOT a discrete 2-mode momentum model.
 4. **Prove continuous momentum-support dispersion floor & composite-pair form positivity (`Q5` in `ChapterScalarMomentumGap.lean` / `ChapterScalarFourierIntegral.lean`):**
