@@ -30299,6 +30299,11 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01t: Stone map at time zero
+
+`stoneMap_zero` makes the linear-map reading of a Stone flow the identity at time zero, when the
+flow is.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01s: sum form homogeneous in one-particle operator
 
 `dGammaSum_smul` complements `dGammaSum_add`: the sum form `dΓ(A)` is homogeneous in `A`.

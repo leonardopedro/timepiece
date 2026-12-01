@@ -143,6 +143,15 @@ def stoneMap (U : ℝ → F →L[ℂ] F) (t : ℝ) : F →ₗ[ℂ] F :=
   (U t : F →ₗ[ℂ] F)
 
 omit [CompleteSpace F] in
+/-- `stoneMap` at time zero is the identity when the flow is. -/
+theorem stoneMap_zero {U : ℝ → F →L[ℂ] F} (hU0 : U 0 = 1) :
+    stoneMap U 0 = LinearMap.id := by
+  ext x
+  change U 0 x = x
+  rw [hU0]
+  rfl
+
+omit [CompleteSpace F] in
 /-- **The unbounded bridge.**  Let `T` be a self-adjoint operator on a Hilbert space and `U` a
 Stone flow for it (`IsStoneFlow T U`: `U 0 = 1`, `U` is a group of isometries, and
 `d/dt (U t x) = -i T x` on the domain).  If `T` extends a core operator `Hc` on `D`, then for
