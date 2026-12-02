@@ -11,7 +11,7 @@ tag := "null-measure"
 # Orientation and Status
 
 :::paragraph
-The measure-theoretic caution of the part: a null event is not automatically
+The measure-theoretic caution of Part X: a null event is not automatically
 special, and null does not mean structurally small — the Cantor set is
 uncountable and still null. It keeps the irreversibility argument honest and
 the priors of the Bayesian chapters disciplined.
@@ -21,15 +21,20 @@ the priors of the Bayesian chapters disciplined.
 The route: a null event is not automatically special, no point is special,
 countable sets are null, null does not mean countable (the Cantor set), the
 headline, why this matters for priors, the atomic and continuous parts (the
-five types), and why continuous priors are out of reach of discrete ones.
+five types of abelian observable algebras, split into five subsections), and why
+continuous priors are out of reach of discrete ones.
 :::
 
 :::paragraph
-The classification is the large verified block:
-`BookProof/ChapterStandardBorelClassification`, the `ChapterAbelian*` and
-`ChapterSpectral*` model chapters, the atomic/diffuse decomposition chapters
-(`ChapterAtomicDecomposition`, `ChapterMeasureAtomicDiffuse`,
-`ChapterMixedPrior`), and `BookProof/ChapterSelectingEvents`.
+The measure-zero and Cantor-set results are verified in
+`BookProof/ChapterConsciousnessNullMeasure.lean` (namespace
+`BookProof.ConsciousnessNullMeasure`). The five-type classification is the
+large verified block: `BookProof/ChapterStandardBorelClassification.lean`, the
+`BookProof/ChapterAbelian*.lean` and `BookProof/ChapterSpectral*.lean` model
+chapters, the atomic/diffuse decomposition chapters
+(`BookProof/ChapterAtomicDecomposition.lean`,
+`BookProof/ChapterMeasureAtomicDiffuse.lean`, `BookProof/ChapterMixedPrior.lean`),
+and `BookProof/ChapterSelectingEvents.lean`.
 :::
 
 # A Null Event Is Not Automatically Special
@@ -47,8 +52,8 @@ Under Lebesgue measure on $`\mathbb{R}`, *every* single point has measure zero, 
 all singletons have the *same* measure:
 
 ```
-#check @ConsciousnessNullMeasure.singleton_volume_zero
-#check @ConsciousnessNullMeasure.singletons_equal_measure
+#check @BookProof.ConsciousnessNullMeasure.singleton_volume_zero
+#check @BookProof.ConsciousnessNullMeasure.singletons_equal_measure
 ```
 
 So a point having measure zero carries no information about its being special: in the
@@ -62,8 +67,8 @@ additivity (a countable union of null singletons is null). In particular the
 rationals, though dense, are null:
 
 ```
-#check @ConsciousnessNullMeasure.countable_volume_zero
-#check @ConsciousnessNullMeasure.rat_range_volume_zero
+#check @BookProof.ConsciousnessNullMeasure.countable_volume_zero
+#check @BookProof.ConsciousnessNullMeasure.rat_range_volume_zero
 ```
 
 # But Null Does Not Mean Countable: the Cantor Set
@@ -79,15 +84,17 @@ Its uncountability follows from Cantor's theorem (it is in bijection with
 $`\{0,1\}^{\mathbb{N}}`, so $`\aleph_0 < 2^{\aleph_0}`):
 
 ```
-#check @ConsciousnessNullMeasure.cantorSet_uncountable
+#check @BookProof.ConsciousnessNullMeasure.cantorSet_uncountable
 ```
 
 Its null measure follows from self-similarity: $`C` is the disjoint union of two
-scaled copies of itself, each by factor $`1/3`, so $`\mu(C) \le (2/3)\,\mu(C)`,
-which (since $`\mu(C) < \infty`) forces $`\mu(C) = 0`:
+scaled copies of itself, $`C = \tfrac{1}{3}C \sqcup (\tfrac{2}{3} + \tfrac{1}{3}C)`,
+each scaled by factor $`1/3`, so $`\mu(C) = (2/3)\,\mu(C)` (and even the
+subadditivity bound $`\mu(C) \le (2/3)\,\mu(C)` used in the formal proof,
+combined with $`\mu(C) \le 1 < \infty`, forces $`\mu(C) = 0`):
 
 ```
-#check @ConsciousnessNullMeasure.cantorSet_volume_zero
+#check @BookProof.ConsciousnessNullMeasure.cantorSet_volume_zero
 ```
 
 # The Headline
@@ -96,7 +103,7 @@ Putting these together, there exists an *uncountable* subset of $`[0,1]` with
 Lebesgue measure *zero*:
 
 ```
-#check @ConsciousnessNullMeasure.exists_uncountable_null_subset
+#check @BookProof.ConsciousnessNullMeasure.exists_uncountable_null_subset
 ```
 
 This is exactly the manuscript's point: "a subset with null measure does not imply
@@ -120,15 +127,19 @@ non-informative in one parametrization becomes informative in another: a change 
 coordinates multiplies the density by a Jacobian, and there is no coordinate-invariant
 "uniform" prior to be had. This is the precise sense of the manuscript's slogan
 "there are no non-informative priors" — the coordinate argument of
-{ref "sequential-bayes"}[the Bayesian-updating chapter]. It connects back to
-{ref "max-entropy"}[the maximum-entropy chapter], where a uniform prior existed only
-because the space was *finite* (and even there only relative to a labeling), and
-forward to the one exception in this book: the
-{ref "solovay-tensor"}[Solovay–Kopperman tail], where the restricted decidable
-language forbids the very reparametrizations that would break uniformity, so the
-Mehler prior on the infinite-dimensional hypersphere stays genuinely uniform.
+{ref "sequential-bayes"}[the Bayesian-updating chapter] (Part I). It looks back
+to {ref "max-entropy"}[the maximum-entropy chapter] (Part I), where a uniform
+prior existed only because the space was *finite* (and even there only relative
+to a labeling), and forward to Part XI
+({ref "solovay-tensor"}[the Solovay–Kopperman tail]), where the limiting
+Gaussian (Mehler) prior on $`\mathbb{R}^{\mathbb{N}}` is uniquely pinned down
+once one specifies all standard Gaussian finite-dimensional marginals (and
+enjoys $`O(k)` orthogonal invariance on finite coordinate blocks), rather than
+claiming a coordinate-free uniform measure on an unrestricted continuous space.
 
 # Atomic and Continuous Parts: the Five Types
+
+## Atomic and Diffuse Decomposition
 
 The distinction between a *continuous* prior and a *discrete* (mixed) one can be
 made completely precise. Every measure splits into a continuous part and a part
@@ -160,6 +171,8 @@ and the two mixtures):
 #check @BookProof.ChapterAtomicDecomposition.probability_measure_five_types
 ```
 
+## Finite and Countable Abelian Algebras
+
 The first type is a theorem, not just a label: for a Hermitian matrix with
 distinct eigenvalues, the algebra of matrices commuting with it is exactly a
 unitary conjugate of the diagonal matrices, i.e. a faithful copy of
@@ -175,7 +188,8 @@ sense: the embedding $`\ell^\infty(\{1,\dots,n\}) \to \mathrm{Mat}(n,\mathbb{C})
 given by $`d \mapsto \operatorname{diag}(d)` is an injective $`*`-algebra map whose
 image is exactly its own commutant — any matrix commuting with *every* diagonal
 matrix is itself diagonal. This is the finite (type $`\mathrm{I}_n`) case of von
-Neumann's classification, proved outright in `BookProof.ChapterAbelianDiagonal`:
+Neumann's classification, proved outright in `BookProof/ChapterAbelianDiagonal.lean`
+(namespace `BookProof.AbelianDiagonal`):
 
 ```
 #check @BookProof.AbelianDiagonal.diagonalStarAlgHom_injective
@@ -186,7 +200,9 @@ Neumann's classification, proved outright in `BookProof.ChapterAbelianDiagonal`:
 
 The next case on the list — the countable one, $`\ell^\infty(\mathbb{N})` — is now
 proved as well, on the separable Hilbert space $`\ell^2(\mathbb{N})` built in
-`BookProof.ChapterRieszFischer`. Each bounded sequence $`d \in \ell^\infty(\mathbb{N})`
+`BookProof/Definability/ChapterRieszFischer.lean` (module
+`BookProof.Definability.ChapterRieszFischer`, namespace
+`BookProof.ChapterRieszFischer`). Each bounded sequence $`d \in \ell^\infty(\mathbb{N})`
 acts as a diagonal multiplication operator of norm at most $`\|d\|`; the
 assignment is a faithful unital $`*`-algebra map (`diagOp_injective`,
 `diagOp_mul`, `diagOp_one`, `diagOp_star`); its image is abelian; and a bounded
@@ -279,6 +295,8 @@ $`\ell^\infty` is at the atomic end:
 #check @BookProof.ChapterLinftyMaximalAbelian.unitInterval_multOp_maximal_abelian
 ```
 
+## Gelfand Duality and Riesz–Markov–Kakutani
+
 The passage in the opposite direction — from an *abstract* abelian algebra to a
 concrete *measure* model — is now available at the C\*-level, and it is the
 classical two-step route. Gelfand duality identifies a commutative unital
@@ -306,6 +324,8 @@ probability measure: the abelian Gelfand–Naimark–Segal model.
 #check @BookProof.ChapterAbelianGelfandModel.gelfandModel
 #check @BookProof.ChapterAbelianGelfandModel.state_is_vector_state_of_multiplication
 ```
+
+## The Spectral Theorem and Cyclic Decomposition
 
 For a *single* operator the model can be upgraded from a $`*`-homomorphism to a
 *unitary equivalence*, and then it is the spectral theorem itself. Let $`T` be a
@@ -540,6 +560,8 @@ $`L^\infty(\mu)` one.
 #check @BookProof.ChapterMeasureAtomicDiffuse.abelian_multiplication_model_atomic_diffuse
 ```
 
+## Borel Isomorphism and Polish Spaces
+
 The diffuse case can be pinned down further, at least on the line. A diffuse
 probability measure $`\mu` on $`\mathbb R` has a *continuous* distribution function
 $`F(x) = \mu(-\infty, x]`: the function is monotone and right continuous in any case,
@@ -747,3 +769,20 @@ purely atomic prior can reproduce it:
 #check @BookProof.ChapterMixedPrior.noAtoms_normalizedContinuousPart
 #check @BookProof.ChapterMixedPrior.exists_continuous_prior_beyond_atomic
 ```
+
+# Summary
+
+Null measure means zero probability, not small cardinality or reduced dimension:
+every singleton and countable set in $`\mathbb{R}` has Lebesgue measure zero
+(`singleton_volume_zero`, `countable_volume_zero`), yet the ternary Cantor set
+is uncountable and still Lebesgue-null (`exists_uncountable_null_subset`), so
+there is no coordinate-free uniform probability measure on an unrestricted
+continuum. Any probability measure splits canonically into a countable atomic
+part and an atomless continuous part, producing the five types of abelian
+operator algebras — $`I_n`, $`\ell^\infty(\mathbb{N})`, $`L^\infty[0,1]`, and
+the two mixtures — and through Gelfand duality, Riesz–Markov–Kakutani, cyclic
+Hilbert direct-sum decomposition, and standard Borel transport, every
+separably acting abelian C\*-algebra and every normal operator is classified
+into direct sums of those five standard models. Finally, normalizing the
+continuous part of a mixed prior yields a genuinely atomless prior beyond the
+reach of any purely discrete model (`exists_continuous_prior_beyond_atomic`).

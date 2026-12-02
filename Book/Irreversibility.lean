@@ -11,97 +11,158 @@ tag := "irreversibility"
 # Orientation and Status
 
 :::paragraph
-The opening chapter of the arrow-of-time part: what "irreversible" means
-precisely (injective but not surjective), and why a *finite* world cannot be
-irreversible — the continuum admits it. With
+The opening chapter of Part X (Entropy, Irreversibility, and the Arrow of Time):
+what *irreversible* means precisely (injective but not surjective), why a
+*finite* state space cannot host an irreversible deterministic dynamics, how the
+arrow of time emerges from *unitarity* and generic non-invertibility even under
+exact CPT invariance, and how a non-singular measure-contracting map on the
+continuum realizes irreversibility concretely. With
 {ref "bijection-probability"}[the next chapter] it forms one argument:
 irreversibility is generic.
 :::
 
 :::paragraph
-The route: the precise meaning, the finite obstruction, the continuum case, a
-concrete dissipative map on the interval, and the arrow of time from pure set
-theory. The field-theoretic instance of the same phenomenon is the dissipative
-dynamics of {ref "gauge-symmetry"}[the gauge-symmetry chapter].
+The route: the unifying thesis (time's arrow from unitarity rather than entropy
+alone), the exact set-theoretic definition of irreversibility, the finite
+obstruction (pigeonhole principle), infinite spaces versus the continuum, a
+concrete non-singular dissipative map on $`[0,1]`, and honest boundaries. The
+field-theoretic instance of dissipative dynamics is studied in
+{ref "gauge-symmetry"}[the gauge-symmetry chapter].
 :::
 
 :::paragraph
-The proof is `BookProof/ChapterIrreversibleDynamics`.
+All formal claims are verified in `BookProof/ChapterIrreversibleDynamics.lean`
+(namespace `BookProof.IrreversibleDynamics`).
 :::
+
+# The Arrow of Time from Unitarity, Not Entropy Alone
+
+The source manuscript opens its discussion of entropy and time asymmetry with a
+striking claim: the coexistence of time-symmetric microscopic laws with a
+macroscopic arrow of time is driven by *unitarity*, not by entropy alone. Even
+the Standard Model quantum Hamiltonian, which is exact CPT-invariant (and would
+remain time-asymmetric even if CP were unbroken), describes a unitary quantum
+evolution that defines random sampling of a deterministic time-evolution upon
+measurement or state selection.
+
+On the continuous component of a mixed standard probability space, a randomly
+sampled deterministic evolution that respects null sets (sending positive-measure
+sets to positive-measure sets) is generically *non-invertible* — not because
+two distinct pasts collide, but because the map contracts volume and fails to be
+surjective. In this picture, the arrow of time is already kinematic: the future
+is uniquely determined by the present, while some present states have no past
+preimage.
 
 # What "Irreversible" Means, Precisely
 
-A deterministic time-evolution is a function $`f` from the state space to itself.
-It is *reversible* exactly when $`f` is a bijection: every state has a unique
-predecessor, so the past can be reconstructed from the present. It is
-*irreversible* when the past is lost — when $`f` is *injective but not
-surjective*: distinct states stay distinct (no two histories merge), but some
-states have no predecessor (the dynamics has a "missing past").
+A deterministic time-evolution is a function $`f : S \to S` from a state space
+to itself. It is *reversible* when $`f` is a bijection: every state has a unique
+predecessor, so the past can be uniquely reconstructed from the present. It is
+*irreversible* (without loss of determinism) when $`f` is *injective but not
+surjective*:
 
-The manuscript's claim is that a dissipative deterministic dynamics is exactly this:
-injective, not surjective, and hence time-asymmetric.
+ * *Injective* — distinct initial states stay distinct ($`x \neq y \implies f(x) \neq f(y)`),
+   so two histories never merge and no information about initial differences is
+   erased by collisions.
+ * *Not surjective* — some state $`y \in S` lies outside the image $`f(S)`, so
+   the dynamics has a "missing past" and no global inverse map $`f^{-1} : S \to S`
+   exists.
 
 # A Finite World Cannot Be Irreversible
 
-There is a sharp dichotomy. On a *finite* state space, injectivity already forces
-surjectivity: an injection from a finite set to itself is automatically a bijection
-(the pigeonhole principle). So:
+There is a sharp dichotomy between finite and infinite state spaces. On any
+*finite* state space, injectivity already forces surjectivity: an injection from
+a finite set to itself must hit every element (the pigeonhole principle), so
+every injective self-map is automatically bijective and hence reversible:
 
 ```
-#check @IrreversibleDynamics.finite_injective_iff_surjective
-#check @IrreversibleDynamics.finite_no_irreversible
+#check @BookProof.IrreversibleDynamics.finite_injective_iff_surjective
+#check @BookProof.IrreversibleDynamics.finite_no_irreversible
 ```
 
-There is *no* injective-but-not-surjective self-map of a finite set. A genuinely
-irreversible deterministic dynamics is therefore impossible in a purely finite
-(discrete, bounded) world. This is the precise form of the manuscript's remark that
-"the rationals are not enough": irreversibility requires the *continuum* (an
-infinite, Dedekind-infinite state space).
+There is *no* injective-but-not-surjective self-map of a finite set. On a finite
+discrete grid, the only way a deterministic rule can fail to be invertible is by
+being *non-injective* (merging two distinct inputs into one output). Genuinely
+injective irreversibility is therefore impossible in a purely finite world.
 
-# The Continuum Admits Irreversibility
+# Infinite Spaces Versus the Continuum
 
-On an infinite state space the dichotomy breaks. There always exists an injective,
-non-surjective self-map; the simplest is the successor $`n \mapsto n+1` on
-$`\mathbb{N}`, which misses $`0`:
-
-```
-#check @IrreversibleDynamics.exists_injective_not_surjective
-#check @IrreversibleDynamics.nat_succ_injective_not_surjective
-```
-
-# A Concrete Dissipative Map on the Interval
-
-The manuscript needs more than mere non-surjectivity: it needs a *non-singular,
-dissipative* map. The model example is the halving map
-
-$$`f : [0,1] \to [0,1], \qquad f(x) = x/2.`
-
-It has all the required properties at once:
-
- * *Injective* — distinct inputs give distinct outputs.
- * *Not surjective* — the value $`1` (indeed anything in $`(1/2, 1]`) is never
-   reached; the past of those states is missing.
- * *Dissipative* — it sends an interval $`[a,b]` to $`[a/2, b/2]`, *halving* its
-   Lebesgue length.
- * *Non-singular* — a set of positive length is sent to a set of positive (halved)
-   length; null sets stay null and positive-measure sets stay positive-measure.
-
-The verified statements (module `BookProof.ChapterIrreversibleDynamics`):
+On any *infinite* (Dedekind-infinite) state space the finite obstruction breaks.
+The simplest witness is the successor map $`n \mapsto n + 1` on $`\mathbb{N}`:
+it is injective, yet $`0` has no predecessor. More generally, any infinite set
+admits an injective, non-surjective self-map by embedding $`\mathbb{N}` into it
+and shifting along that copy while fixing the complement:
 
 ```
-#check @IrreversibleDynamics.dissipative_injective
-#check @IrreversibleDynamics.dissipative_not_surjective_unitInterval
-#check @IrreversibleDynamics.dissipative_volume_Icc
-#check @IrreversibleDynamics.dissipative_nonsingular_Icc
+#check @BookProof.IrreversibleDynamics.exists_injective_not_surjective
+#check @BookProof.IrreversibleDynamics.nat_succ_injective_not_surjective
 ```
 
-# The Arrow of Time From Pure Set Theory
+Notice the precise role of infinity versus the continuum. Merely having an
+injective, non-surjective map requires only an *infinite* set — countable
+infinite sets such as $`\mathbb{N}` or $`\mathbb{Q}` already satisfy
+Dedekind-infiniteness and admit shifts like $`n \mapsto n+1` or $`q \mapsto q+1`
+(if restricted to $`\mathbb{Q}_{\ge 0}`). Where the *continuum* enters is in the
+measure-theoretic requirement of the source manuscript ("the rationals are not
+enough"): there is no uniform countably additive probability measure on $`\mathbb{N}`
+or $`\mathbb{Q}`, and on $`\mathbb{Q}` any countable set is Lebesgue-null.
+Obtaining a *non-singular, volume-contracting* dynamics — one that acts on a
+continuous probability space, preserves positive Lebesgue measure, and contracts
+volumes by a constant factor — requires the continuous measure of $`\mathbb{R}`
+(or $`[0,1]`).
 
-The conclusion is striking: the *arrow of time* — the fact that the future is
-determined but the past is not recoverable — needs no thermodynamics to appear at
-the kinematic level. It is forced the moment a deterministic dynamics on a continuum
-is dissipative (volume-contracting): such a map is injective but cannot be
-surjective, so it has a built-in time asymmetry. The next two chapters quantify how
-_generic_ this is (a random map is almost surely non-invertible) and how it coexists
-with the measure-theoretic subtleties (null-measure sets) that the continuum
-introduces.
+# A Concrete Non-Singular Dissipative Map on the Interval
+
+The prototype of a non-singular, dissipative, injective-but-not-surjective
+dynamics on the unit interval is the halving map
+
+$$`f : [0,1] \to [0,1], \qquad f(x) = \frac{x}{2}.`
+
+It satisfies all four structural properties simultaneously:
+
+ * *Injective* — $`x/2 = y/2 \implies x = y` (`dissipative_injective`).
+ * *Not surjective* — it maps $`[0,1]` into $`[0, 1/2]`, so $`1` (indeed every
+   point in $`(1/2, 1]`) has no preimage (`dissipative_not_surjective_unitInterval`).
+ * *Dissipative* — it sends every interval $`[a,b]` to $`[a/2, b/2]` and, more
+   generally, halves the Lebesgue measure of every subset $`A \subseteq \mathbb{R}`:
+   $`\mathrm{vol}(f(A)) = \frac{1}{2}\mathrm{vol}(A)` (`dissipative_volume_Icc`,
+   `dissipative_volume_image`).
+ * *Non-singular* — every set of positive Lebesgue measure is sent to a set of
+   positive (halved) measure (`dissipative_nonsingular_Icc`,
+   `dissipative_nonsingular`): null sets stay null and non-null events stay
+   non-null.
+
+```
+#check @BookProof.IrreversibleDynamics.dissipative_injective
+#check @BookProof.IrreversibleDynamics.dissipative_not_surjective_unitInterval
+#check @BookProof.IrreversibleDynamics.dissipative_volume_Icc
+#check @BookProof.IrreversibleDynamics.dissipative_nonsingular_Icc
+#check @BookProof.IrreversibleDynamics.dissipative_volume_image
+#check @BookProof.IrreversibleDynamics.dissipative_nonsingular
+```
+
+# Honest Boundaries
+
+What is formalized here is the *kinematic* and *measure-theoretic* core of
+irreversibility: the finite/infinite dichotomy (`finite_no_irreversible` vs.
+`exists_injective_not_surjective`) and the properties of the concrete halving
+map $`x \mapsto x/2`. Two steps belong to the surrounding physics narrative
+rather than to standalone theorems in this module:
+
+ * the passage from unitary quantum evolution to a randomly sampled classical
+   evolution map is a physical interpretation of the measurement/sampling chain
+   (quantified combinatorially in {ref "bijection-probability"}[the next chapter]);
+ * thermodynamic entropy growth along trajectories in interacting many-body
+   systems goes beyond a one-dimensional contracting map.
+
+# Summary
+
+An irreversible deterministic evolution is an injective, non-surjective self-map:
+no two pasts merge, yet some present states lack predecessors. By the pigeonhole
+principle, no finite state space admits such a map (`finite_no_irreversible`); any
+infinite state space does (`exists_injective_not_surjective`), and the continuum
+supports non-singular, volume-halving examples such as $`x \mapsto x/2` on
+$`[0,1]` (`dissipative_volume_image`, `dissipative_nonsingular`). In this sense,
+time asymmetry arises purely kinematically from unitarity and generic
+non-surjectivity on continuous spaces, without requiring microscopic laws to
+break CPT invariance.

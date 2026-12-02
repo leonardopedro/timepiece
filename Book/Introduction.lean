@@ -279,13 +279,13 @@ of the phenomenology of quantum mechanics are, in this view, consequences of doi
 linear algebra on $`\psi` before applying Born's rule.
 :::
 
-| Probability Simplex ($`p`$) | Wave-Function Sphere ($`\psi`$) |
+| Probability Simplex ($`p`) | Wave-Function Sphere ($`\psi`) |
 | :--- | :--- |
-| Non-negative weights $`p_k \ge 0,\ \sum p_k = 1` | Unit vector $`\sum \|\psi_k\|^2 = 1`$ |
-| Mixtures $`\lambda p + (1-\lambda) q` | Superpositions $`\psi + \phi`$ (normalized) |
+| Non-negative weights $`p_k \ge 0,\ \sum p_k = 1` | Unit vector $`\sum \|\psi_k\|^2 = 1` |
+| Mixtures $`\lambda p + (1-\lambda) q` | Superpositions $`\psi + \phi` (normalized) |
 | Column-stochastic maps (often singular) | Orthogonal / unitary rotations (invertible) |
-| Classical probability axioms | Born rule $`p_k = \|\psi_k\|^2`$ + phase gauge |
-| Collapse deletes off-diagonal coherences | Rotation generator $`J^2 = -\mathbf{1}`$ |
+| Classical probability axioms | Born rule $`p_k = \|\psi_k\|^2` + phase gauge |
+| Collapse deletes off-diagonal coherences | Rotation generator $`J^2 = -\mathbf{1}` |
 
 :::paragraph
 The programme of this book is to make this precise and to prove it. The slogan is:

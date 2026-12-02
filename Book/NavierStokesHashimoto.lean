@@ -31,9 +31,12 @@ certify (the absence of a form gap, and the comparison operator).
 :::
 
 :::paragraph
-The proofs are `BookProof/ChapterH` and the `BookProof/NavierStokesFlow`
-namespace; the numerics this feeds are the companion solver work described in
-{ref "ns-numerics"}[the NS numerics chapter].
+The proofs live in `BookProof/Textbook/ChapterH1.lean`,
+`BookProof/Ns/ChapterNavierStokesHashimoto.lean`,
+`BookProof/Ns/ChapterNavierStokesDiffHashimoto.lean`, and
+`BookProof/Ns/ChapterNavierStokesFiberGap.lean` (under
+`BookProof.NavierStokesFlow`); the numerics this feeds are the companion solver
+work described in {ref "ns-numerics"}[the NS numerics chapter].
 :::
 
 # Why a Selection Theorem
@@ -51,14 +54,19 @@ the operator the Krylov iteration is actually computing.
 :::
 
 :::paragraph
-For the Navier–Stokes fiber generator the selection was proved in the abstract
-sequence-space realization: the Hermite matrix `velCore` on $`\ell^2(Vel)` with
-$`Vel = \operatorname{Fin} 3 \to \mathbb N`. The *differential* realization —
-the same Hamiltonian written with $`\pi_i = -i\,\partial/\partial u_i` and $`u_i`
-a genuine multiplication operator on the Gauss–polynomial (product Hermite) core
-of $`L^2(du_1 du_2 du_3)` — was known to be essentially self-adjoint but carried
-no selection theorem. The module `BookProof/Ns/ChapterNavierStokesDiffHashimoto.lean`
-supplies it (namespace `BookProof.NavierStokesFlow`).
+For the Navier–Stokes fiber generator — specifically the *signed* Koopman–von
+Neumann fiber operator $`G = \tfrac12\sum_i (\pi_i V_i + V_i \pi_i)`, as distinct
+from the positive eliminated one-particle operator
+$`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` of
+{ref "ns-one-particle-hamiltonian"}[the one-particle Hamiltonian chapter] — the
+selection was proved first in the abstract sequence-space realization: the Hermite
+matrix `velCore` on $`\ell^2(Vel)` with $`Vel = \operatorname{Fin} 3 \to \mathbb N`.
+The *differential* realization — the same Hamiltonian written with
+$`\pi_i = -i\,\partial/\partial u_i` and $`u_i` a genuine multiplication operator on
+the Gauss–polynomial (product Hermite) core of $`L^2(du_1 du_2 du_3)` — was known
+to be essentially self-adjoint but carried no selection theorem. The module
+`BookProof/Ns/ChapterNavierStokesDiffHashimoto.lean` supplies it (namespace
+`BookProof.NavierStokesFlow.DiffHashimoto`).
 :::
 
 # What the Forward Sequence Is Doing, Intuitively
@@ -86,9 +94,9 @@ says $`\|(i - G)^{-1}\| \le 1/|\operatorname{Im} i| = 1`: the inverted operator
 shrinks every vector, which is precisely what makes the Krylov recurrence stable
 and the Gram matrix well-conditioned. The same bound holds for *every* non-real
 shift, uniformly, and it is exactly the estimate that the SIRK implementations in
-the companion numerical validation (`fock_sirk/tests/ns_numerical_validation.rs`,
-S35) rely on when they evolve the laminar decay $`du/dt = -\nu k^2 u` and measure
-the decay rate $`\nu k^2` to high precision.
+the companion numerical validation suite (`ns_numerical_validation`) rely on when
+they evolve the laminar decay $`du/dt = -\nu k^2 u` and measure the decay rate
+$`\nu k^2` to high precision.
 :::
 
 # The Differential Generator is the Transport of a Polynomial
@@ -103,10 +111,10 @@ $`L^2(\mathbb R^3)`.
 :::
 
 ```
-#check @BookProof.NavierStokesFlow.nsDiffPoly
-#check @BookProof.NavierStokesFlow.nsDiffH_eq_coreOp
-#check @BookProof.NavierStokesFlow.nsDiffPoly_polySym
-#check @BookProof.NavierStokesFlow.nsDiffH_symmetricOn
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffPoly
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_eq_coreOp
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffPoly_polySym
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_symmetricOn
 ```
 
 :::paragraph
@@ -133,8 +141,8 @@ analysis of the deficiency spaces on the core.
 :::
 
 ```
-#check @BookProof.NavierStokesFlow.nsDiffH_selfAdjoint_extension
-#check @BookProof.NavierStokesFlow.nsDiffH_selfAdjoint_extension_unique
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_selfAdjoint_extension
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_selfAdjoint_extension_unique
 ```
 
 :::paragraph
@@ -161,10 +169,10 @@ spell the same statement out in the physical variables.
 :::
 
 ```
-#check @BookProof.NavierStokesFlow.nsDiffH_hashimoto_selects
-#check @BookProof.NavierStokesFlow.nsDiffH_shiftInvert_selects
-#check @BookProof.NavierStokesFlow.nsQuadraticDiffH_hashimoto_selects
-#check @BookProof.NavierStokesFlow.exists_l2dHilbertBasisNat
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_hashimoto_selects
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_shiftInvert_selects
+#check @BookProof.NavierStokesFlow.DiffHashimoto.nsQuadraticDiffH_hashimoto_selects
+#check @BookProof.NavierStokesFlow.DiffHashimoto.exists_l2dHilbertBasisNat
 ```
 
 :::paragraph
@@ -184,10 +192,10 @@ explicitly in the statement.
 Non-vacuity is part of the statement: $`L^2(\mathbb R^3)` carries an
 $`\mathbb N`-indexed Hilbert basis — the product Hermite functions, enumerated —
 so the Galerkin truncations in the theorem are honest finite-dimensional
-projections of a concrete Hilbert space. Together with the Carleman flux criteria
-(`Book/CarlemanFlux.lean`) that underpin the core analysis, this is what makes the
-inverse-free SIRK numerics of the Navier–Stokes validation a computation of *this*
-operator rather than of an artefact of the discretization.
+projections of a concrete Hilbert space. Together with
+{ref "carleman-flux"}[the Carleman flux criteria] that underpin the core analysis,
+this is what makes the inverse-free SIRK numerics of the Navier–Stokes validation
+a computation of *this* operator rather than of an artefact of the discretization.
 :::
 
 :::paragraph
@@ -221,8 +229,9 @@ exponential the flow actually is.
 
 :::paragraph
 The selection theorem is the *raison d'être* of the SIRK tests in the companion
-repository. Two features of those tests are direct consequences of what is proved
+validation suite. Two features of those tests are direct consequences of what is proved
 here:
+:::
 
 * *The Ehrenfest identity is exact on probes.* The test
   `ns_sirk_laminar_decay_rate` verifies
@@ -232,18 +241,17 @@ here:
   truncation. The identity holds because the Weyl-ordered symmetrization
   $`\{V, \pi\}` carries the factor two, which is precisely the polynomial
   transport `nsDiffH_eq_coreOp` records.
-* The decay rate $`\nu k^2` is reproduced to < 1e-2 (with the viscosity in the analytic window). With
+* The decay rate $`\nu k^2` is reproduced to $`< 10^{-2}` (with the viscosity in the analytic window). With
   $`\kappa = -\nu k^2/4`, the Ehrenfest identity reduces to the classical
   Navier–Stokes decay $`du/dt = -\nu k^2 u`, and the SIRK-restarted evolution
   measures it. That the measured rate agrees with the analytic one is the
   numerical shadow of `nsDiffH_hashimoto_selects`: the Krylov iteration is
   computing the resolvent of *the* differential generator, whose spectrum
   contains exactly the expected decay rates.
-:::
 
 :::paragraph
-The companion tests `ns_derivative_variable_fixing.rs` (and the higher-Hermite
-extension) verify the promoted derivative variables $`g_m = 2(m+1)u_{m+1}`
+The companion checks for derivative-variable fixing
+verify the promoted derivative variables $`g_m = 2(m+1)u_{m+1}`
 against the field derivatives, and check that the bare and BRST-projected SIRK
 flows give identical observables. These are statements *about the physical
 subspace* of the same operator — the one selected here. The selection theorem is
@@ -258,17 +266,19 @@ Navier–Stokes generator in $`L^2` rather than about some discretization artifa
 The shift-invert selection theorems above identify *which operator* the Krylov
 iteration computes. A separate question — the one the gap programme asks of
 every sector — is whether that operator has a positive spectral gap above its
-ground state. For the Navier–Stokes Eulerian fiber the answer is *negative and
-provable*: `BookProof/Ns/ChapterNavierStokesFiberGap.lean` (namespace
-`BookProof.NavierStokesFlow`) shows that the fiber Hamiltonian has *no
-one-particle form gap at any positive level*, and explains why none of the gap
-instruments that other sectors enjoy applies here.
+ground state. For the signed Koopman–von Neumann Eulerian fiber (as opposed to the
+positive eliminated operator $`H_{\rm sp}` of
+{ref "ns-one-particle-hamiltonian"}[the one-particle Hamiltonian chapter]) the
+answer is *negative and provable*: `BookProof/Ns/ChapterNavierStokesFiberGap.lean`
+(namespace `BookProof.NavierStokesFlow.FiberGap`) shows that the fiber Hamiltonian
+has *no one-particle form gap at any positive level*, and explains why none of
+the gap instruments that other sectors enjoy applies here.
 :::
 
 ```
-#check @BookProof.NavierStokesFlow.nsFiber_quadForm_coreState
-#check @BookProof.NavierStokesFlow.nsFiber_no_form_gap
-#check @BookProof.NavierStokesFlow.nsComparison_friedrichs_gap
+#check @BookProof.NavierStokesFlow.FiberGap.nsFiber_quadForm_coreState
+#check @BookProof.NavierStokesFlow.FiberGap.nsFiber_no_form_gap
+#check @BookProof.NavierStokesFlow.FiberGap.nsComparison_friedrichs_gap
 ```
 
 :::paragraph

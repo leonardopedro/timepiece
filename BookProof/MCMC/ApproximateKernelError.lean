@@ -1,3 +1,4 @@
+import BookProof.MCMC.PositivityCone
 import BookProof.MCMC.PosteriorDistillation
 import BookProof.MCMC.PredictiveErrorFromGap
 
@@ -32,14 +33,26 @@ Monte-Carlo term gives the two-part budget.
   **`resetKernel_satisfies_recurrence`** — the reset kernel's TV distance therefore satisfies
   the packet's `e_{t+1} ≤ (1 − c) e_t + ε_t` for every nonnegative injection `ε`.
 
+## §3. The pCNL sweep itself
+
+* `pcnSweep m ρ π` — the Metropolis filter of the pCN occupation refresh
+  (`indKernel (pcnRefresh m ρ) π`), so the kernel is the sampler's, not a reset device:
+  `pcnSweep_rowStoch`, `pcnSweep_minorant` (floor `(min ρ (1 − ρ))ᵐ`), `pcnSweep_stationary`.
+* **`pcnSweep_tv_contraction`** — one sweep contracts `TV` by `1 − (min ρ (1 − ρ))ᵐ`, the rate
+  *derived* from the Doeblin floor rather than chosen; **`pcnSweep_satisfies_recurrence`** is the
+  packet's recurrence for it, and `pcnSweep_tv_iter_le` its `N`-step form.
+
 ## Scope
 
 `U` for the recurrences: real-number statements about an abstract sequence `e`, with no
 Markov-chain content assumed.  `U` for the kernel reading (§2): the reset kernel is an explicit
-finite Markov kernel and the recurrence is proved for its TV distance, not assumed.  `B` for the
-identification of `e_t` with an *unadjusted sampler's* TV distance: the kernel exhibited here is
-the Doeblin reset kernel, so it witnesses the recurrence's hypothesis rather than modelling the
-pCNL sweep; the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
+finite Markov kernel and the recurrence is proved for its TV distance, not assumed.  `U` for §3:
+the kernel is the pCNL sweep's own (proposal + Metropolis filter) and its contraction is the
+binomial floor's, so the recurrence is not fitted but derived.  `B` that remains on both: the
+state space is the finite occupation model `Fin (m+1)`, not the weight space `ℝ^d`, and the
+sampler-side identification of `e_t` with `../unfer/pcnl/src/approx_pricing.rs`'s measured
+quantity stays a Rust-side check.  The rate `1 − (min ρ (1 − ρ))ᵐ` is exponential in the
+occupation count — the honest price of Doeblin, recorded rather than hidden.
 -/
 
 namespace BookProof.MCMC.ApproximateKernelError
@@ -263,5 +276,100 @@ theorem resetKernel_satisfies_recurrence {c : ℝ} (hc1 : c ≤ 1)
   intro t
   rw [hstep t, tvFin_resetKernel hc1 (hν t)]
   linarith [hε t]
+
+/-! ## §3. The pCNL sweep itself
+
+§2's kernel witnesses the recurrence but is a reset device, not the sampler: its contraction `c`
+is the probability of restarting.  This section exhibits the sweep instead.  On the finite
+occupation space the pCN proposal is the thinning `pcnRefresh m ρ` (`PositivityCone` §27), and the
+sweep is that proposal put through the Metropolis filter — the independence sampler's kernel
+`indKernel (pcnRefresh m ρ) π`, whose acceptance is the importance ratio.  Its Doeblin floor is the
+binomial floor `(min ρ (1 − ρ))ᵐ`, so the contraction in S6 is *computed* from the sampler's own
+proposal rather than chosen. -/
+
+open BookProof.MCMC.PositivityCone
+
+/-- **The pCNL sweep on the finite occupation space.**  The pCN occupation refresh put through the
+Metropolis filter: the proposal is `pcnRefresh m ρ` and the acceptance is the importance ratio, so
+this is the independence sampler's kernel of `PositivityCone` §27. -/
+noncomputable def pcnSweep (m : ℕ) (ρ : ℝ) (π : Fin (m + 1) → ℝ) :
+    Fin (m + 1) → Fin (m + 1) → ℝ :=
+  indKernel (pcnRefresh m ρ) π
+
+/-- The sweep is row stochastic, hence a transition kernel. -/
+theorem pcnSweep_rowStoch (m : ℕ) (ρ : ℝ) (π : Fin (m + 1) → ℝ) :
+    RowStoch (pcnSweep m ρ π) :=
+  indKernel_rowStoch (pcnRefresh m ρ) π
+
+/-- **The sweep's rate is its proposal's floor**, `(min ρ (1 − ρ))ᵐ`, obtained from the binomial
+thinning rather than assumed. -/
+theorem pcnSweep_minorant {m : ℕ} {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    {π : Fin (m + 1) → ℝ} (hπpos : ∀ a, 0 < π a) (hπ : Target π) :
+    Minorant (pcnSweep m ρ π) π ((min ρ (1 - ρ)) ^ m) :=
+  pcnRefresh_minorant m hρ0 hρ1 hπpos hπ
+
+/-- The sweep leaves `π` stationary: it is reversible, so stationarity is a theorem about the
+proposal and the filter, not a hypothesis. -/
+theorem pcnSweep_stationary {m : ℕ} {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    {π : Fin (m + 1) → ℝ} (hπpos : ∀ a, 0 < π a) : Stationary (pcnSweep m ρ π) π :=
+  indKernel_stationary (pcnRefresh_pos m hρ0 hρ1) hπpos
+
+/-- `kernelStep` is §23's `apply`: both are the row-vector action `(νP) b = ∑ₐ ν a · P a b`. -/
+theorem kernelStep_eq_apply (m : ℕ) (ρ : ℝ) (π : Fin (m + 1) → ℝ)
+    (ν : Fin (m + 1) → ℝ) :
+    kernelStep (pcnSweep m ρ π) ν = BookProof.MCMC.PositivityCone.apply (pcnSweep m ρ π) ν :=
+  rfl
+
+/-- **One pCNL sweep contracts the total-variation distance to `π` by its Doeblin floor.**  The
+sweep's deviation from `π` is the kernel acting on the signed measure `ν − π`, so §24's `ℓ¹`
+contraction applies and the factor `1 − (min ρ (1 − ρ))ᵐ` is read off the proposal. -/
+theorem pcnSweep_tv_contraction {m : ℕ} {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    {π : Fin (m + 1) → ℝ} (hπpos : ∀ a, 0 < π a) (hπ : Target π)
+    {ν : Fin (m + 1) → ℝ} (hν : ∑ a, ν a = 1) :
+    tv (kernelStep (pcnSweep m ρ π) ν) π
+      ≤ (1 - (min ρ (1 - ρ)) ^ m) * tv ν π := by
+  have hσ : ∑ a, (ν - π) a = 0 := by
+    simp only [Pi.sub_apply]
+    rw [Finset.sum_sub_distrib, hν, hπ.2, sub_self]
+  have hstat := pcnSweep_stationary hρ0 hρ1 hπpos
+  have hkey : kernelStep (pcnSweep m ρ π) ν - π
+      = BookProof.MCMC.PositivityCone.apply (pcnSweep m ρ π) (ν - π) := by
+    rw [kernelStep_eq_apply, BookProof.MCMC.PositivityCone.apply_sub,
+      BookProof.MCMC.PositivityCone.apply_stationary hstat]
+  have hle := BookProof.MCMC.PositivityCone.l1_apply_le (pcnSweep_rowStoch m ρ π)
+    (pcnSweep_minorant hρ0 hρ1 hπpos hπ) hπ hσ
+  calc tv (kernelStep (pcnSweep m ρ π) ν) π
+      = BookProof.MCMC.PositivityCone.l1
+          (BookProof.MCMC.PositivityCone.apply (pcnSweep m ρ π) (ν - π)) / 2 := by
+        rw [tv, hkey]
+    _ ≤ (1 - (min ρ (1 - ρ)) ^ m) * BookProof.MCMC.PositivityCone.l1 (ν - π) / 2 :=
+        div_le_div_of_nonneg_right hle (by norm_num)
+    _ = (1 - (min ρ (1 - ρ)) ^ m) * tv ν π := by
+        rw [tv]
+        ring
+
+/-- **S6's recurrence, carried by the pCNL sweep.**  With `ν` the chain started from any probability
+vector and advanced by `kernelStep`, its distance to `π` satisfies
+`e_{t+1} ≤ (1 − (min ρ (1 − ρ))ᵐ) e_t + ε_t` for every nonnegative injection sequence. -/
+theorem pcnSweep_satisfies_recurrence {m : ℕ} {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    {π : Fin (m + 1) → ℝ} (hπpos : ∀ a, 0 < π a) (hπ : Target π)
+    {ν : ℕ → Fin (m + 1) → ℝ} (hν : ∀ t, ∑ i, ν t i = 1)
+    (hstep : ∀ t, ν (t + 1) = kernelStep (pcnSweep m ρ π) (ν t)) {ε : ℕ → ℝ}
+    (hε : ∀ t, 0 ≤ ε t) :
+    ∀ t, tv (ν (t + 1)) π ≤ (1 - (min ρ (1 - ρ)) ^ m) * tv (ν t) π + ε t := by
+  intro t
+  rw [hstep t]
+  linarith [pcnSweep_tv_contraction hρ0 hρ1 hπpos hπ (hν t), hε t]
+
+/-- The `N`-step form: the sweep's distance decays from the first iterate at the same floor, with
+no slack. -/
+theorem pcnSweep_tv_iter_le {m : ℕ} {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1)
+    {π : Fin (m + 1) → ℝ} (hπpos : ∀ a, 0 < π a) (hπ : Target π)
+    {f : Fin (m + 1) → ℝ} (hf : ∑ a, f a = 1) (N : ℕ) :
+    tv ((BookProof.MCMC.PositivityCone.apply (pcnSweep m ρ π)) ^[N] f) π
+      ≤ (1 - (min ρ (1 - ρ)) ^ m) ^ N
+        * BookProof.MCMC.PositivityCone.l1 (f - π) / 2 :=
+  BookProof.MCMC.PositivityCone.tv_iter_le (pcnSweep_rowStoch m ρ π)
+    (pcnSweep_minorant hρ0 hρ1 hπpos hπ) hπ (pcnSweep_stationary hρ0 hρ1 hπpos) hf N
 
 end BookProof.MCMC.ApproximateKernelError

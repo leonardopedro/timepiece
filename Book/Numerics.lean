@@ -27,10 +27,10 @@ corrections).
 :::
 
 :::paragraph
-The verified pieces include `BookProof/ChapterBoseEinstein`, the coherent-state
-thermal chapters, `BookProof/ChapterThermalMaxEntropy`, the CPT Hamiltonian,
-`BookProof/RitzCertificate`, `BookProof/TempleSeparationNecessary`, and the
-`BookProof/SirkCertifiedGap` enclosure.
+The verified pieces include `BookProof/ChapterBoseEinstein.lean`, the coherent-state
+thermal chapters, `BookProof/Attention/ChapterThermalMaxEntropy.lean`, the CPT Hamiltonian,
+`BookProof/Sirk/ChapterRitzCertificate.lean`, `BookProof/Sirk/ChapterTempleSeparationNecessary.lean`,
+and the `BookProof/Sirk/ChapterSirkCertifiedGap.lean` enclosure.
 :::
 
 # Why These Four Numbers
@@ -52,7 +52,7 @@ the machinery that such a suite of computations would be built on — thermal
 statistics, the harmonic-oscillator spectrum, certified spectral bands —
 but it does not yet contain the radiative-correction calculations
 themselves. Where a claim is not yet proved in `BookProof`, we say so
-explicitly, and we show what instruments exist that a specialist would use
+explicitly, and we show what instruments exist that future work would use
 to close the gap.
 :::
 
@@ -108,8 +108,7 @@ What is *not* yet proved is the final assembly: the spectral energy
 density $`u(\omega, T) = \frac{\hbar\omega^3}{\pi^2 c^3}`
 $`\cdot \frac{1}{e^{\hbar\omega/kT} - 1}` requires integrating the mode
 occupation against the density of states in a three-dimensional cavity.
-The per-mode statistics are verified; the continuum mode sum is specialist
-work.
+The per-mode statistics are verified; the continuum mode sum remains open.
 :::
 
 # The Oscillator Spectrum: The Bridge to Bound States
@@ -225,9 +224,13 @@ possible at all:
 The same discipline is expressed in the gap-certificate structure: a
 certificate is a pair of numbers (measured value, assembled width) and the
 theorem consumes *only* those two numbers, proving a rigorous lower bound
-from them and nothing more. The recorded $`g=2, m=4` fixture carries a
-certified lower bound of $`1.932` — a statement about a finite
-truncation, never claimed as a continuum result:
+from them and nothing more. The recorded $`g=2, m=4` historical
+lattice-comparison fixture (`qcdG2M4`) carries a certified lower bound of
+$`1.932` — a statement about a finite truncation of that comparison model,
+distinct from the three-dimensional gauge-fixed Yang–Mills Hamiltonian (whose
+reflection-sector diagnostics and finite-model witnesses are tracked separately
+in {ref "sirk-reliability"}[the SIRK reliability chapter]), and never claimed as a
+continuum result:
 :::
 
 ```
@@ -242,8 +245,8 @@ The route from here to the Lamb shift and $`g-2` is clear but long: one
 would need (1) the free Dirac spectrum on a Coulomb background as the
 exactly-solvable backbone, (2) the one-loop self-energy and vertex
 integrals as certified numerical enclosures, and (3) the composition of
-those enclosures through the band machinery above. Each step is a
-specialist work package in the style of the mass-gap programme.
+those enclosures through the band machinery above. Each step is an open
+analytic-and-numerical enclosure problem in the style of the mass-gap programme.
 :::
 
 # What Is Verified, and What Is Open

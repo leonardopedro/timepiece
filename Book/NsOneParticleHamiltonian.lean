@@ -46,16 +46,16 @@ family.
 The {ref "fourier-elimination"}[Fourier-elimination chapter] fixed the strategy: the derivative
 variables are *eliminated* by a spatial Fourier transform, not constrained by a gauge symmetry, so
 that no ghost sector and no cubic derivative symbol survives. This chapter records what the
-elimination buys on the **operator** side, and states the final Hamiltonian of record in the shape
+elimination buys on the *operator* side, and states the final Hamiltonian of record in the shape
 the whole programme uses — QYM, QED, QG and Navier–Stokes alike:
 :::
 
 $$`H = \sum_{i,j} h_{ij}\, C^\dagger(e_i)\, A(e_j),`
 
 :::paragraph
-the outer **second quantization** $`d\Gamma(h)` of an inner **one-particle** Hamiltonian $`h`,
+the outer *second quantization* $`d\Gamma(h)` of an inner *one-particle* Hamiltonian $`h`,
 with creation on the left and annihilation on the right. For Navier–Stokes the one-particle space of
-the eliminated (reduced) sector is $`h = L^2(\mathbb{R}^6)` — one parcel's six coordinates
+the eliminated (reduced) sector is $`\mathcal{H}_{\mathrm{sp}} = L^2(\mathbb{R}^6)` — one parcel's six coordinates
 $`(u_i, q_i)` — and the one-particle Hamiltonian is the Weyl-ordered sum of squares of the seven
 reduced constraint forms,
 :::
@@ -158,7 +158,7 @@ steps that the reader should take in this order.
 :::
 
 :::paragraph
-**Step one: currying.** `BookProof/Ns/ChapterNsScalarVectorCurry.lean` proves
+*Step one: currying.* `BookProof/Ns/ChapterNsScalarVectorCurry.lean` proves
 $`L^2(V; L^2(W)) \cong L^2(V \times W)` outright, as the linear isometry
 `curryLI`, for arbitrary $`\sigma`-finite measures. The route is the one a probabilist
 would take: lift the two generator families — `fibMk a c`, the fibred element
@@ -176,7 +176,7 @@ zero almost everywhere.
 :::
 
 :::paragraph
-**Step two: transport.** `BookProof/Ns/ChapterNsScalarFourier.lean` then carries the
+*Step two: transport.* `BookProof/Ns/ChapterNsScalarFourier.lean` then carries the
 spatial transform of the previous section to the scalar space *by conjugation*,
 `nsScalarFourier := curryLI ∘ nsPartialFourier ∘ curryLI.symm`. No new analysis
 enters: `nsScalarFourier_scalarFibreOp` is precisely the fibre-blindness of the
@@ -213,7 +213,7 @@ the dense span.
 ```
 
 :::paragraph
-**Why this matters for the final Hamiltonian of record.** The NS final
+*Why this matters for the final Hamiltonian of record.* The NS final
 Hamiltonian is the one-particle operator enclosed in creation and annihilation
 operators, $`H = \sum_{ij} h_{ij}\, C^\dagger(e_i)\, A(e_j) = d\Gamma(h)`; the
 elimination and the convolution device that define $`h` were carried out on the
@@ -241,7 +241,7 @@ the real symbol $`\sigma(\xi) = 2\pi\langle\xi,m\rangle`:
    inverse is single valued;
  * `isMomInverse_of_memLp` is the honest domain criterion (the divided symbol is square integrable),
    `momDomain` is that domain as a submodule, and `momDomain_dense` proves $`\pi^{-1}` densely
-   defined by cutting off a neighbourhood of the hyperplane `{\sigma = 0}`;
+   defined by cutting off a neighbourhood of the hyperplane $`\{\sigma = 0\}`;
  * `isMomInverse_smul` is the physical identity $`u^{(1)}_j = p_j\pi^{-1}` and `eq_div_of_mul_eq_ae`
    its symbol form: a symbol $`t` with $`\sigma\cdot t = p` is $`p/\sigma` almost everywhere, so the
    derivative mode is *determined* by the constraint.
@@ -261,7 +261,7 @@ the real symbol $`\sigma(\xi) = 2\pi\langle\xi,m\rangle`:
 
 :::paragraph
 Eliminating the derivative does not make the nonlinearity disappear — it changes its *kind*: in
-momentum space the advection is not a differential operator but a **convolution**. The chapter proves
+momentum space the advection is not a differential operator but a *convolution*. The chapter proves
 the momentum-space identity that the reduced letters $`(k\cdot u)u_i` stand for, for Schwartz velocity
 components on a finite-dimensional real inner-product space:
 :::
@@ -296,8 +296,8 @@ the exact symbol of $`\partial_j`.
 :::paragraph
 One obligation of the route is a *quantitative* one, and it is where the energy cutoff stops being
 cosmetic: after the elimination the reduced forms carry the mode coefficients $`i k_j` and
-$`-|k|^2`, and under the cutoff $`|k_j| \le \Lambda` they must be bounded by $`O(\Lambda)` **uniformly
-in the parcel number `n`**, since that uniformity is what makes an $`\ell^2`-lift of the sector
+$`-|k|^2`, and under the cutoff $`|k_j| \le \Lambda` they must be bounded by $`O(\Lambda)` *uniformly
+in the parcel number `n`*, since that uniformity is what makes an $`\ell^2`-lift of the sector
 Hamiltonians possible. For the reduced family:
 :::
 
@@ -306,7 +306,7 @@ Hamiltonians possible. For the reduced family:
    bounded by `cutoffBound ν Λ = 1 + 3Λ + 3|ν|Λ²` — the bound does not depend on the parcel number,
    on the parcel, on which of the seven forms is taken, or on the monomial;
  * `totalDegree_redFormPoly_le`: the reduced forms have degree at most two, uniformly;
- * `vars_redFormPoly_subset`: **parcel locality** — a reduced form involves only the six coordinates
+ * `vars_redFormPoly_subset`: *parcel locality* — a reduced form involves only the six coordinates
    of its own parcel, so with the fixed number seven of forms per parcel the row/column (Schur) data
    of the sector Hamiltonians is independent of `n`;
  * `norm_coeff_redFormPoly_unbounded_of_no_cutoff`: the cutoff is *necessary* — without it the
@@ -357,7 +357,7 @@ to a perturbation. The two Faris–Lavine inequalities then hold *for the exact 
 ```
 
 :::paragraph
-The comparison operator is the **Friedrichs realization of the generator itself** — `spFried`, with
+The comparison operator is the *Friedrichs realization of the generator itself* — `spFried`, with
 `polyGaussCore_le_spFriedDom` the domain obligation — so the criterion is used in its `H = N`,
 `c = 0` form (`spHam_commForm_zero`), and `spHam_esa_farisLavine` is the essential
 self-adjointness of the one-particle operator, `spFried_isPositiveSelfAdjointExtension` the
@@ -368,7 +368,7 @@ product Hermite basis, and `nsSpCol_isHermCol` / `nsSpCol_isPosCol` are the colu
 
  * `nsSpDGamma_symmetricOn`, `nsSpDGamma_quadForm_nonneg`, `nsSpDGamma_friedrichs_extension`,
    `nsSpDGammaFried_isPositiveSelfAdjointExtension`;
- * **`nsSpDGamma_esa_farisLavine`** — essential self-adjointness of $`d\Gamma(H_{\rm sp})` on the
+ * *`nsSpDGamma_esa_farisLavine`* — essential self-adjointness of $`d\Gamma(H_{\rm sp})` on the
    domain of its lifted comparison operator;
  * `nsSpDGamma_number_conserving` — every particle-number sector is preserved, so the outer operator
    is *quadratic* in the outer ladders (this is the structural reason a quartic nonlinearity costs
@@ -421,14 +421,14 @@ $`H_{\rm NS} = -\tfrac i2\sum_m(\pi_m F_m + F_m\pi_m)` of the induced flow on wa
 which is *not* a Weyl-ordered sum of squares:
 :::
 
- * `kvnPoly` / `nsKoopmanOp` — the Hamiltonian with the **exact** nonlinearity (no truncation, no
+ * `kvnPoly` / `nsKoopmanOp` — the Hamiltonian with the *exact* nonlinearity (no truncation, no
    linearization, no perturbative splitting), and `nsKoopmanOp_symmetricOn` — it is symmetric on the
    Gauss–polynomial core, so it passes the first Faris–Lavine requirement;
  * `quadP_starP` — the antiunitary conjugation $`C\psi = \bar\psi` anticommutes with it, so the
    numerical range is *symmetric about zero*; `gpair_hermite_kvn` computes the exact one-mode
    Hermite matrix element and shows the advection drops out by a degree-parity selection rule,
    while the viscous part grows like `n`;
- * `nsKoopmanOp_not_bounded_below` and `nsKoopmanOp_not_positive` — **the conclusion**: for
+ * `nsKoopmanOp_not_bounded_below` and `nsKoopmanOp_not_positive` — *the conclusion*: for
    $`\nu > 0` and one positive Stokes eigenvalue the quadratic form of $`H_{\rm NS}` is unbounded
    below. The mainstream generator can never be the positive comparison operator `N`.
 
@@ -453,7 +453,7 @@ affine drifts (Stokes and Oseen) and the Baire surjectivity obstruction on the G
 
 :::paragraph
 The Lagrangian (material-coordinate) description carries two enclosure results, and they must
-be read apart.  The **one-parcel** Lagrangian Hamiltonian
+be read apart.  The *one-parcel* Lagrangian Hamiltonian
 $`h = \tfrac12\sum_i P_i^2 + \nu\sum_i Q_i^2 + f\cdot P` on the trajectory space
 $`\ell^2(\mathrm{Fin}\,3 \to \mathbb{N})` is unconditionally essentially self-adjoint on the
 finite-mode Hermite core for every $`\nu > 0` and every constant force `f`
@@ -473,7 +473,7 @@ $`d\Gamma(h)`: on the `n`-parcel sector it acts as $`\sum_p 1 \otimes \cdots \ot
 :::
 
 :::paragraph
-On the **comparison** side of this same face, adding a bounded symmetric constraint term `C`
+On the *comparison* side of this same face, adding a bounded symmetric constraint term `C`
 preserves essential self-adjointness on the Hermite core (`lagConstr_esa` in
 `BookProof/Ns/ChapterNsComparisonEsa.lean`), completing the square
 $`N = h + \tfrac12|f|^2 = \tfrac12\sum_i (P_i + f_i)^2 + \nu\sum_i Q_i^2` supplies a
@@ -486,7 +486,7 @@ details and the separate closure of the Koopman comparison $`N_L = H_L^2 + E`.
 :::
 
 :::paragraph
-The **interacting** outer Hamiltonians — the parcel-coupled Lagrangian `lagFullFockHam` and its
+The *interacting* outer Hamiltonians — the parcel-coupled Lagrangian `lagFullFockHam` and its
 Eulerian companion — are *not* second quantizations of a one-body operator: the gauge-fixing
 forms couple neighbouring parcels, and the Piola and `det F − 1` forms have degree two and
 three.  The enclosure theorem therefore does not apply to them, and the question is different:
@@ -502,7 +502,7 @@ the lifted Friedrichs realization of the earlier module is *the* self-adjoint ex
 :::
 
 :::paragraph
-**Convention and boundary.**  These two interacting operators are the **auxiliary**
+*Convention and boundary.*  These two interacting operators are the *auxiliary*
 Weyl-ordered sum-of-squares operators of the comparison layers, not the final Hamiltonian of
 record — which remains the one-particle `h` enclosed creation-left / annihilation-right (the
 *reduced* outer operator `nsRedFullFockHam` is such an enclosure; these two are not).  What the
@@ -535,7 +535,7 @@ The verified layer, in one list:
 
  * the eliminated sector's one-particle operator $`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` is
    the single-parcel member of the reduced family (`redFormPoly_eq_liftParcel`), symmetric and
-   positive on the Gauss core for the **exact** nonlinearity (`spHam_symmetricOn`,
+   positive on the Gauss core for the *exact* nonlinearity (`spHam_symmetricOn`,
    `spHam_quadForm_nonneg`), with a Friedrichs realization as comparison and `c = 0`
    (`spHam_esa_farisLavine`);
  * its second quantization $`d\Gamma(H_{\rm sp})` is essentially self-adjoint on the lifted domain,
@@ -567,7 +567,7 @@ The verified layer, in one list:
    with the tensor powers of the one-particle space by `BookProof/ChapterL2TensorPowerUnitary.lean`
    (`tensorPowUnitary`, `parcelSectorUnitary`, `nsParcelSectorUnitary`, and `nsFockUnitary` for
    the whole Fock space $`\bigoplus_n L^2(\mathbb{R}^6)^{\otimes\hat n}`);
- * the mainstream generator is symmetric but **indefinite**, so it cannot be the comparison operator
+ * the mainstream generator is symmetric but *indefinite*, so it cannot be the comparison operator
    of the criterion; its own leg carries the Leray-energy or square comparison instead.
 
 :::paragraph

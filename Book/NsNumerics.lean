@@ -13,21 +13,25 @@ tag := "ns-numerics"
 :::paragraph
 The Navier–Stokes numerics companion of the part: what the SIRK measurements
 on the NS generator actually measure, and how they sit against the analytic
-statements of {ref "ns-one-particle-hamiltonian"}[the operator chapters] and
-{ref "sirk-reliability"}[the reliability chapter]. Like the constants suite
-next in the tour, it closes with what is verified and what is open.
+statements of {ref "ns-one-particle-hamiltonian"}[the operator chapters],
+{ref "navier-stokes-hashimoto"}[the Hashimoto selection chapter], and
+{ref "sirk-reliability"}[the reliability chapter]. Like
+{ref "constants-suite"}[the constants suite] before it in the tour, it closes
+with what is verified and what is open.
 :::
 
 :::paragraph
-The route: what the NS numerics measure, the laminar decay rate (diffusive
-decay of the parabolic part), advection symmetry (the generator is a
-Hamiltonian), and the turbulence laws (energy bookkeeping on the truncation).
+The route: what the NS numerics measure (and how the signed Koopman–von Neumann
+fiber sits alongside the positive eliminated one-particle operator), the laminar
+decay rate (diffusive decay of the parabolic part), advection symmetry (the
+generator is a Hamiltonian), and the turbulence laws (energy bookkeeping on the
+truncation).
 :::
 
 :::paragraph
-The verified pieces are `BookProof/ChapterSirkDiffusiveDecay` and the
-`BookProof/NavierStokesEulerian` / `BookProof/NavierStokesFlow` statements the
-measurements are compared against.
+The verified pieces live in `BookProof/Sirk/ChapterSirkDiffusiveDecay.lean` and
+the `BookProof/Ns/` modules (`ChapterNavierStokesEulerian.lean`,
+`ChapterNavierStokesFlow.lean`, `ChapterNavierStokesDiffHashimoto.lean`).
 :::
 
 # What the NS Numerics Measure
@@ -44,7 +48,20 @@ map from the measured number to the theorem that licenses it.
 :::
 
 :::paragraph
-This is an honesty page in the same style as the constants-suite chapter:
+One scope distinction governs the whole chapter: the SIRK–Hashimoto fiber
+measurements studied here target the *signed* Koopman–von Neumann generator
+$`H = \sum_i (\pi_i A_i + A_i \pi_i)` — an indefinite first-order operator
+whose quadratic form carries no positive one-particle gap — rather than the
+positive eliminated one-particle operator
+$`H_{\mathrm{sp}} = H_{\mathrm{visc}} + H_{\mathrm{advect}}` constructed in
+{ref "ns-one-particle-hamiltonian"}[the one-particle Hamiltonian chapter]. Both
+belong to the Navier–Stokes programme, and keeping their domains and spectral
+signs separate prevents reading a fiber decay rate as a mass gap.
+:::
+
+:::paragraph
+This is an honesty page in the same style as
+{ref "constants-suite"}[the constants-suite chapter]:
 where the verified layer proves the statement, the theorem is named; where
 the physical claim (a real viscosity, a real turbulence cascade) enters as
 an *input*, we say so. Nothing here claims a continuum Navier–Stokes
@@ -57,22 +74,17 @@ it.
 :::paragraph
 The laminar-regime test evolves $`du/dt = -\nu k^2 u` and measures the
 exponential decay rate. The verified counterpart is the parabolic-semigroup
-theorem: for a *coercive* bounded generator $`A` — one satisfying
+theorem of `BookProof/Sirk/ChapterSirkDiffusiveDecay.lean`: for a *coercive*
+bounded generator $`A` — one satisfying
 $`\mu\|x\|^2 \le \operatorname{Re}\langle x, A x\rangle` — the heat
 semigroup $`e^{-tA}` decays at exactly the coercivity rate, in vector norm
-and in operator norm. The coercivity constant $`\mu` is precisely the
-$`\nu k^2` the numerics read off the reduced model:
+and in operator norm (`norm_heatFlow_apply_le`, `norm_heatFlow_le`). The
+coercivity constant $`\mu` is precisely the $`\nu k^2` the numerics read off
+the reduced model.
 :::
 
-```
-#check @BookProof.ChapterSirkDiffusiveDecay.heatFlow
-#check @BookProof.ChapterSirkDiffusiveDecay.IsCoercive
-#check @BookProof.ChapterSirkDiffusiveDecay.norm_heatFlow_apply_le
-#check @BookProof.ChapterSirkDiffusiveDecay.norm_heatFlow_le
-```
-
 :::paragraph
-The decay bound is proved by a Grönwal argument on the weighted energy
+The decay bound is proved by a Grönwall argument on the weighted energy
 $`\|e^{-tA}v\|^2 e^{2\mu t}`: the energy identity
 $`d/dt\,\|u(t)\|^2 = -2\operatorname{Re}\langle u(t), Au(t)\rangle` makes
 the weight antitone, and the bound $`\|e^{-tA}v\| \le e^{-\mu t}\|v\|`
@@ -82,17 +94,19 @@ constant a certificate rather than a fit.
 :::
 
 :::paragraph
-The reduction-invariance half of the statement is what connects the theorem
+The reduction-invariance half of the statement connects the theorem directly
 to the solver's Galerkin/SIRK reduction: the compression $`V^*AV` of a
-coercive generator along an isometry is coercive with the *same* constant,
-so the reduced propagator obeys the identical decay bound at every
-reduction order. The measured laminar rate is therefore not an artifact of
-the truncation:
+coercive generator along an isometry is coercive with the *same* constant
+(`isCoercive_compress`), so the reduced propagator obeys the identical decay
+bound at every reduction order (`norm_heatFlow_compress_apply_le`). The
+measured laminar rate is therefore not an artifact of the truncation; see
+{ref "sirk-reliability"}[the SIRK reliability chapter] for the full
+`ChapterSirkDiffusiveDecay` lemma list.
 :::
 
 ```
+#check @BookProof.ChapterSirkDiffusiveDecay.heatFlow
 #check @BookProof.ChapterSirkDiffusiveDecay.isCoercive_compress
-#check @BookProof.ChapterSirkDiffusiveDecay.norm_heatFlow_compress_apply_le
 ```
 
 :::paragraph
@@ -141,25 +155,18 @@ self-adjointness, so the analytic input (a complete flow) is indispensable:
 ```
 
 :::paragraph
-The differential realization carries the polynomial-transport route: the
-Weyl-ordered Hamiltonian is the core realization of an explicit polynomial
-whose Gauss symmetry is checked purely algebraically, the closure is the
-*unique* self-adjoint extension, and the Hashimoto selection theorem pins
-down the operator the SIRK Krylov iteration computes — the shift-inverted
-resolvents exist, are bounded by $`1/|\operatorname{Im}\gamma_j|`, and
-each single one determines the generator completely:
+The differential realization carries the polynomial-transport route, proved in
+full in {ref "navier-stokes-hashimoto"}[the Hashimoto selection chapter]
+(`BookProof.NavierStokesFlow.DiffHashimoto`): the Weyl-ordered Hamiltonian is
+the core realization of an explicit polynomial (`nsDiffPoly`,
+`nsDiffH_eq_coreOp`) whose Gauss symmetry is checked algebraically
+(`nsDiffH_symmetricOn`), its closure is the *unique* self-adjoint extension
+(`nsDiffH_selfAdjoint_extension_unique`), and the Hashimoto selection theorem
+(`nsDiffH_hashimoto_selects`, `nsDiffH_shiftInvert_selects`) pins down the
+operator the SIRK Krylov iteration computes — the shift-inverted resolvents
+exist, are bounded by $`1/|\operatorname{Im}\gamma_j|`, and each single one
+determines the generator completely.
 :::
-
-```
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffPoly
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_eq_coreOp
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_symmetricOn
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_selfAdjoint_extension
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_selfAdjoint_extension_unique
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_hashimoto_selects
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsDiffH_shiftInvert_selects
-#check @BookProof.NavierStokesFlow.DiffHashimoto.nsQuadraticDiffH_hashimoto_selects
-```
 
 :::paragraph
 For the numerics this is the difference between measuring *something* and
@@ -168,7 +175,9 @@ subspace reconstructs spectral information about the differential
 Navier–Stokes operator rather than an artifact of the shifts. The
 Ehrenfest identities the validation checks exactly on probes
 ($`i\langle[H, u]\rangle = 4\kappa\langle u\rangle + 4c` on the affine
-fiber) are statements about this selected operator.
+fiber) are statements about this selected signed operator — which, as
+`BookProof.NavierStokesFlow.FiberGap.nsFiber_no_form_gap` proves, has no
+one-particle form gap, unlike the positive eliminated generator $`H_{\mathrm{sp}}`.
 :::
 
 # Turbulence Laws: Energy Bookkeeping on the Truncation

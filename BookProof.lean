@@ -3660,6 +3660,13 @@ import BookProof.InducedSystems.ChapterPvmFibreInducedSystem
 -- system of imprimitivity it is quasi-invariant, with no cyclic vector assumed.
 import BookProof.InducedSystems.ChapterPvmScalarMeasure
 
+-- `ChapterSpectralPvmGeneral`: the spectral PVM of a general normal operator, piece by
+-- piece — on each cyclic summand of `ChapterCyclicDecomposition`, `f ↦ f(T)ψ` has dense
+-- range in its own cyclic subspace, so it completes to a unitary `L²(μ) ≃ Vψ` and the
+-- multiplication measure transports to `cyclicPvm`, a `Pvm` on that summand.  The direct
+-- sum over the pieces is the named next step, not claimed.
+import BookProof.InducedSystems.ChapterSpectralPvmGeneral
+
 -- `ChapterNumericalRangeSemigroup`: Crouzeix's inequality on a *half-plane*, with the optimal
 -- constant 1, for the exponentials: if the numerical range of a bounded operator lies in
 -- `{Re z ≤ ω}` then `‖e^{tA}‖ ≤ e^{ωt}` for `t ≥ 0` (a contraction semigroup when `ω = 0`),

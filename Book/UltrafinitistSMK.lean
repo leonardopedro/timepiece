@@ -50,6 +50,18 @@ $`Z^{(q)}(\xi) = 2^{-q}\sum_{i=1}^{4^q} \xi_i` (`dyadicGauss q`) takes only exac
 dyadic rational values, with exact mean $`0`, exact variance $`1`, and exact fourth
 moment $`3 - 2/4^q`. No real numbers, $`\pi`, $`e^{-x^2}`, or metric completion are used.
 
+*Worked example ($`M = 4`, $`q = 1`).* On the $`16`-vertex hypercube
+$`\Omega_4 = \{-1, +1\}^4` with $`\sqrt{4} = 2`, the observable
+$`Z^{(1)}(\xi) = \tfrac{1}{2}(\xi_1 + \xi_2 + \xi_3 + \xi_4)` takes values
+$`\{-2, -1, 0, +1, +2\}` with exact counts $`(1, 4, 6, 4, 1)` out of $`16`.
+Hence
+
+$$`\mathbb{E}_4[Z^{(1)}] = 0, \qquad
+\mathbb{E}_4\bigl[(Z^{(1)})^2\bigr] = \frac{2\cdot 1\cdot 4 + 2\cdot 4\cdot 1}{16} = 1, \qquad
+\mathbb{E}_4\bigl[(Z^{(1)})^4\bigr] = \frac{2\cdot 1\cdot 16 + 2\cdot 4\cdot 1}{16} = \frac{5}{2} = 3 - \frac{2}{4^1},`
+
+exhibiting every moment as an exact dyadic rational.
+
 ```
 #check @BookProof.Ultrafinitism.ChapterKrawtchoukTail.dyadicGauss_mean
 #check @BookProof.Ultrafinitism.ChapterKrawtchoukTail.dyadicGauss_variance
@@ -66,8 +78,8 @@ $$`K_1^{(M)}\,K_{n+1}^{(M)} = (n+2)\,K_{n+2}^{(M)} + (M - n)\,K_n^{(M)}.`
 
 Because every factor is an integer, multiplying polynomials closes strictly inside
 degrees $`0 \le n \le M` over $`\mathbb{Q}`. Moreover, the Bonami–Beckner bit-flip channel
-`discreteMehler M ρ` is a self-adjoint Markov semigroup whose exact eigenfunctions are
-the Krawtchouk modes, with eigenvalues $`\rho^n`.
+`discreteMehler` at noise parameter $`\rho` is a self-adjoint Markov semigroup whose
+exact eigenfunctions are the Krawtchouk modes, with eigenvalues $`\rho^n`.
 
 ```
 #check @BookProof.Ultrafinitism.ChapterKrawtchoukTail.walsh_inner
@@ -108,8 +120,9 @@ explicitly by $`2d/M` (`deformed_ccr_defect_bound`).
 # Gegenbauer–Hermite Limit (López–Temme) and Constant-in-M Interior CCR
 
 Replacing the finite Boolean-hypercube Krawtchouk algebra on `BitCube M` by the
-continuous-sphere Gegenbauer → Hermite asymptotics of López and Temme (1999,
-`../papers/lopez99.md`, eqs. (1.1)–(1.4) and (3.2)–(3.11)) eliminates the bulk
+continuous-sphere Gegenbauer $`\to` Hermite asymptotics of
+[López and Temme (1999)](https://ir.cwi.nl/pub/4562) (eqs. (1.1)–(1.4) and
+(3.2)–(3.11)) eliminates the bulk
 $`-(2/M)\hat{N}` CCR deformation on every interior mode $`k < M`.
 
 In `BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` (purely constructive over
@@ -124,10 +137,11 @@ coefficients `lopezCoeff` obey the recurrence bounds
 $`c_k(x,\gamma) = O(\gamma^{\lfloor k/3\rfloor})` (`lopezCoeff_degree_bound`) and
 $`c_k(0,\gamma) = O(\gamma^{\lfloor k/4\rfloor})` (`lopezCoeff_degree_bound_zero`).
 
-Likewise, normalized hyperspherical even moments `gegenbauerMoment λ (2k)` and
-Jacobi ladder weights `gegenbauerLadderSq λ n` converge to their Gaussian/Hermite
-targets at explicit rates $`O(k(k+1)/\lambda)` and $`O((n+1)^2/\lambda)`
-independently of any degree cutoff $`M`.
+Likewise, normalized hyperspherical even moments `gegenbauerMoment` (at sphere
+parameter $`\lambda` and order $`2k`) and Jacobi ladder weights
+`gegenbauerLadderSq` (at parameter $`\lambda` and degree $`n`) converge to
+their Gaussian/Hermite targets at explicit rates $`O(k(k+1)/\lambda)` and
+$`O((n+1)^2/\lambda)` independently of any degree cutoff $`M`.
 
 Passing directly to the $`n!`-weighted Hermite inner product `gaussDot` on
 `Fin (M + 1) → ℚ` defines constant-step ladder operators `hermCreOp M` ($`a_M^\dagger`)
@@ -146,7 +160,7 @@ both ladder operators remain bounded by $`M`, and the ceiling projector $`\Pi_M`
 Mehler-damped by $`(1 - \beta)^M \le (1 + M\beta)^{-1}`
 (`constant_ccr_ceiling_mehler_suppressed`). Meanwhile, `ChapterKrawtchoukTail` and
 `ChapterDeformedCCR` remain intact whenever a discrete binary hypercube `BitCube M`
-is needed (Walsh parity and P-versus-NP obstructions).
+is needed (such as Walsh parity and low-degree Boolean obstructions).
 
 ## From Gegenbauer Polynomials to Creation and Annihilation Operators
 
@@ -165,12 +179,12 @@ whose interior commutator is constant in $`M`? Three algebraic steps make the ma
       + \sqrt{w_{n-1}^{\mathrm{Geg}}(\lambda)}\,\widehat{C}_{n-1}^{(\lambda)}
       = (a_\lambda^\dagger + a_\lambda)\,\widehat{C}_n^{(\lambda)},`
 
-   with squared ladder weight $`w_n^{\mathrm{Geg}}(\lambda)` (`gegenbauerLadderSq λ n`).
+   with squared ladder weight $`w_n^{\mathrm{Geg}}(\lambda)` (`gegenbauerLadderSq`).
 2. *Why the Gegenbauer commutator is already independent of $`M`:* unlike Krawtchouk
    polynomials (which vanish above degree $`M` and therefore force the weight
    $`(n+1)(1 - n/M)` to depend on $`M`), Gegenbauer harmonics exist at every degree $`n` for
    fixed $`\lambda > 0`. Truncating $`a_\lambda^\dagger, a_\lambda` at degree $`M` yields
-   interior commutator diagonal entries `gegenbauerCommDiag λ k`
+   interior commutator diagonal entries `gegenbauerCommDiag` at $`(\lambda, k)`
    ($`w_k^{\mathrm{Geg}}(\lambda) - w_{k-1}^{\mathrm{Geg}}(\lambda)` for $`0 \le k < M`)
    that depend *only* on $`\lambda` and $`k` — never on $`M` — while telescoping to trace zero
    against the ceiling entry $`-w_{M-1}^{\mathrm{Geg}}(\lambda)` (`gegenbauerCommDiag_trace_zero`).
@@ -225,33 +239,34 @@ forces trace zero, and why infinite dimension avoids that constraint:
 ## The 2M-Dimensional Mirrored-Tent Formalism (Bounded ±1 CCR)
 
 If one wants the *operator norm* of the commutator $`\|[a_M, a_M^\dagger]\|_{\mathrm{op}}` to stay
-bounded by $`1` everywhere — eliminating the $`-M`$ spike at $`|M\rangle` while keeping
-$`\operatorname{Tr}([a_M, a_M^\dagger]) = 0`$ and exact compatibility with the Gegenbauer
-$`\to`$ Hermite limit — Section 6 of `ChapterGegenbauerCCR` constructs the
-*`2M`-dimensional mirrored-tent ladder* on $`\mathrm{Fin}(2M) \to \mathbb{Q}`$:
+bounded by $`1` everywhere — eliminating the $`-M` spike at $`|M\rangle` while keeping
+$`\operatorname{Tr}([a_M, a_M^\dagger]) = 0` and exact compatibility with the Gegenbauer
+$`\to` Hermite limit — the mirrored-tent construction in
+`BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` builds the
+*`2M`-dimensional mirrored-tent ladder* on $`\mathrm{Fin}(2M) \to \mathbb{Q}`:
 
 1. *Symmetric tent weights:* Define $`w_k = \min(k+1,\, 2M - 1 - k)` for
-   $`0 \le k < 2M - 1`$ and $`w_{2M-1} = 0` (`tentWeight`). Its profile climbs linearly
-   $`1, 2, \dots, M`$ on the physical sector $`0 \le k < M` and descends symmetrically
-   $`M - 1, \dots, 2, 1, 0`$ on the mirror closure sector $`M \le k < 2M`. Under the
+   $`0 \le k < 2M - 1` and $`w_{2M-1} = 0` (`tentWeight`). Its profile climbs linearly
+   $`1, 2, \dots, M` on the physical sector $`0 \le k < M` and descends symmetrically
+   $`M - 1, \dots, 2, 1, 0` on the mirror closure sector $`M \le k < 2M`. Under the
    induced rational inner product `tentDot` (with `tentNormSq M k = k!` for all $`k \le M`),
    $`a_M^\dagger` and $`a_M` (`tentCreOp`, `tentAnnOp`) are exact adjoints
    (`tentDot_tentCreOp_eq_tentAnnOp`) with bounded operator norms $`\|a_M\|_{\mathrm{op}}^2 \le M`
    and $`\|a_M^\dagger\|_{\mathrm{op}}^2 \le M` (`tentCreOp_norm_sq_le`,
    `tentAnnOp_norm_sq_le`).
-2. *Constant $`\pm 1`$ CCR and zero trace:* Because successive weight differences equal
-   $`w_k - w_{k-1} = +1`$ on $`0 \le k < M` and $`w_k - w_{k-1} = -1`$ on
+2. *Constant $`\pm 1` CCR and zero trace:* Because successive weight differences equal
+   $`w_k - w_{k-1} = +1` on $`0 \le k < M` and $`w_k - w_{k-1} = -1` on
    $`M \le k < 2M`, the commutator satisfies
    $$`[a_M, a_M^\dagger]|k\rangle =
       \begin{cases} +|k\rangle & (0 \le k < M), \\ -|k\rangle & (M \le k < 2M) \end{cases}`
    (`tent_ccr_full`), anti-commutes with the mirror involution $`|k\rangle \leftrightarrow
    |2M - 1 - k\rangle` (`tent_ccr_involution`), and has vanishing global trace by exact
    $`(+1) + (-1)` pairing (`trace_tent_ccr_eq_zero`).
-3. *Compatibility with Gegenbauer $`\to`$ Hermite:* Replacing $`k+1`$ by the finite-sphere
-   squared ladder weight `tentGegenbauerLadderSq lam M k` (equal to `gegenbauerLadderSq lam k`
-   on $`k < M`$ and mirrored to $`2M - 2 - k`$ on $`M \le k < 2M - 1`) gives a finite-sphere
-   commutator diagonal that sums identically to $`0`$ (`tentGegenbauerCommDiag_trace_zero`)
-   and converges at rate $`O(1/\lambda)` to $`+1`$ on $`k < M` and $`-1`$ on $`M \le k < 2M`
+3. *Compatibility with Gegenbauer $`\to` Hermite:* Replacing $`k+1` by the finite-sphere
+   squared ladder weight `tentGegenbauerLadderSq` (equal to `gegenbauerLadderSq`
+   on $`k < M` and mirrored to $`2M - 2 - k` on $`M \le k < 2M - 1`) gives a finite-sphere
+   commutator diagonal that sums identically to $`0` (`tentGegenbauerCommDiag_trace_zero`)
+   and converges at rate $`O(1/\lambda)` to $`+1` on $`k < M` and $`-1` on $`M \le k < 2M`
    (`tentGegenbauerCommDiag_tendsto_pm_one`). Moreover, the Jacobi three-term recurrence
    generated by `tentPosOp` (`tentPoly_three_term`) agrees identically with the probabilistic
    Hermite polynomials `probHermiteQ k x` across all physical modes $`0 \le k \le M`
@@ -354,6 +369,21 @@ $`\left(\begin{smallmatrix}1&3/5\\3/5&1\end{smallmatrix}\right)` passes at capac
 $`R = 2` and fails at $`R = 1`, $`\left(\begin{smallmatrix}1&6/5\\6/5&1\end{smallmatrix}\right)`
 fails at every capacity, and the $`3 \times 3` identity fails at capacity $`R = 2`.
 
+*Worked $`2 \times 2` Schur-elimination trace.* For
+$`G = \left(\begin{smallmatrix}1 & 3/5 \\ 3/5 & 1\end{smallmatrix}\right)`,
+eliminating the first pivot $`G_{00} = 1 > 0` consumes one unit of capacity and
+produces the $`1 \times 1` Schur complement
+
+$$`S_1 = 1 - \frac{(3/5)^2}{1} = \frac{16}{25} > 0,`
+
+which requires a second positive pivot, so total rank is $`2`: `decideGram G R`
+returns `true` for $`R = 2` (`twoChannel_three_fifths_rank2`) and `false` for
+$`R = 1` (`twoChannel_three_fifths_rank1_false`). For
+$`G' = \left(\begin{smallmatrix}1 & 6/5 \\ 6/5 & 1\end{smallmatrix}\right)`,
+the same first pivot $`G'_{00} = 1 > 0` yields Schur complement
+$`1 - 36/25 = -11/25 < 0`, failing positivity immediately
+(`twoChannel_six_fifths_false`).
+
 ```
 #check @BookProof.Ultrafinitism.ChapterGramPolyDecision.HasBoundedGramFactor
 #check @BookProof.Ultrafinitism.ChapterGramPolyDecision.decideGram
@@ -372,7 +402,7 @@ fails at every capacity, and the $`3 \times 3` identity fails at capacity $`R = 
 Replacing sharp projections (`ModelStatement`) with finite symmetric effects
 $`0 \le E \le I` (`FiniteEffect`) turns the discrete Mehler semigroup $`T_\rho`
 ($`\rho = 1 - \beta`, $`0 < \beta < 1`) into an internal *graded feasibility operator*
-`mehlerFeasEffect M (1 - β)`. On grade-$`k` states, its truth value is $`(1 - \beta)^k`.
+`mehlerFeasEffect` at parameter $`1 - \beta`. On grade-$`k` states, its truth value is $`(1 - \beta)^k`.
 
 The theorem `sorites_consistency_theorem` proves that four seemingly conflicting
 ultrafinitist requirements hold *simultaneously without contradiction*:
@@ -404,16 +434,19 @@ with certified mean $`0` and variance $`1`.
 
 # Ultrafinitist Hashimoto/SIRK and M-Controlled Convergence
 
-In the continuous theory ({ref "navier-stokes-hashimoto"}[the Hashimoto selection] and
-{ref "sirk-reliability"}[SIRK reliability]), the shift-invert rational Krylov (SIRK)
-algorithm applies the bounded resolvent $`X = (H + \gamma I)^{-1}` and requires two
-analytic external inputs — Crouzeix's inequality on a complex numerical-range domain
-$`\Sigma` and an $`e^{-hm}` rational approximation bound — to control
-$`\|e^{-itH} v - V_m \psi(B_m) V_m^* v\|`.
+This section gives the ultrafinitist, purely rational counterpart of the
+shift-invert rational Krylov (SIRK) solver developed in Part VI
+({ref "navier-stokes-hashimoto"}[the Hashimoto selection] and
+{ref "sirk-reliability"}[SIRK reliability]). In the continuous theory, applying
+the bounded resolvent $`X = (H + \gamma I)^{-1}` to an unbounded operator $`H`
+requires two analytic external inputs — Crouzeix's inequality on a complex
+numerical-range domain $`\Sigma` and an $`e^{-hm}` rational approximation bound —
+to control $`\|e^{-itH} v - V_m \psi(B_m) V_m^* v\|`.
 
-In $`\mathrm{U\text{-}SMK}` (`BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean`), the
-entire Hashimoto/SIRK pipeline becomes *completely finite, computable over $`\mathbb{Q}`*,
-and *free of Crouzeix hypotheses*:
+In $`\mathrm{U\text{-}SMK}` (`BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean`),
+fixing a finite horizon $`M` turns the entire Hashimoto/SIRK pipeline into exact
+finite-dimensional linear algebra over $`\mathbb{Q}`, completely free of complex
+contours and Crouzeix hypotheses:
 
 1. *Rational Hashimoto shift-invert and shift transfer:* For any rational Hamiltonian
    $`H` lower-bounded by $`e` (`IsLowerBounded H e`) and $`e + \gamma > 0`,
@@ -462,17 +495,26 @@ and *free of Crouzeix hypotheses*:
    $`\|Xu - \mu u\|^2 \le \varepsilon^2`; and `krawtchouk_uSirk_converges_to_M_tol`
    instantiates the full theorem on the finite Krawtchouk number Hamiltonian
    $`H_M = \mathrm{diag}(0,1,\dots,M)`.
-5. *Bridge certificates (`U2`–`U4` and dyadic `C6`):* `uSirk_fullSpace_block_bound` proves
-   the rational block bound $`\|R - V\widehat{B}V^\top\| \le \delta_B + 2\delta_{QP} + \delta_{QQ}`,
-   `uSirkBudget_log_antitone_M`, `uSirk_finite_M_certifies_U3_gap`, and
-   `uSirk_finite_M_certifies_U4_gap` give non-growth and finite-horizon stopping rules,
-   `uSirk_U4_schur_head_tail_margin` proves pure-$`\mathbb{Q}` Schur coercivity, and
-   `uSirk_c6_telescoping_bound` bounds the dyadic `C6` solver remainder uniformly by $`C / 6`.
-   Under the constant-in-$`M` Hermite CCR (`ChapterGegenbauerCCR`), `krawtchoukNumMat M`
-   equals `a_M† a_M` identically (`krawtchoukNumMat_eq_hermCre_hermAnn`), while
-   $`C_{\mathrm{hor}} = 0` tightens stopping and dyadic `C6` to
-   $`1 < (\Delta_{\mathrm{cert}} - E_{\mathrm{tail}}) M` and $`1 / 6`
-   (`uSirk_constant_ccr_U4_stopping`, `uSirk_constant_ccr_c6_bound`).
+5. *Finite-horizon stopping rules, Schur head–tail coercivity, and dyadic Cauchy bounds:*
+   `uSirk_fullSpace_block_bound` proves the rational block decomposition bound
+   $`\|R - V\widehat{B}V^\top\| \le \delta_B + 2\delta_{QP} + \delta_{QQ}`.
+   Along the logarithmic Krylov schedule $`m(M) = \lfloor\log_2 M\rfloor + 3`,
+   `uSirkBudget_log_antitone_M` shows that the total error budget decreases
+   monotonically as the horizon $`M` grows, while `uSirk_finite_M_certifies_U3_gap`
+   and `uSirk_finite_M_certifies_U4_gap` give finite-$`M` stopping rules certifying a
+   target spectral gap $`\Delta_{\mathrm{cert}}` whenever the tail residual
+   $`E_{\mathrm{tail}} < \Delta_{\mathrm{cert}}` leaves positive headroom.
+   `uSirk_U4_schur_head_tail_margin` proves pure-$`\mathbb{Q}` Schur coercivity for
+   the coupled head–tail quadratic form, and `uSirk_c6_telescoping_bound` bounds the
+   accumulated Cauchy increment across dyadic refinement levels $`M_q = 4^{q+2}`
+   uniformly by $`(1 + C_{\mathrm{hor}}) / 6`, where $`C_{\mathrm{hor}}` is the
+   horizon commutator-defect constant. Under the constant-step Hermite ladder
+   (`ChapterGegenbauerCCR`), `krawtchoukNumMat M` equals $`a_M^\dagger a_M`
+   identically (`krawtchoukNumMat_eq_hermCre_hermAnn`), and the interior commutator
+   defect vanishes ($`C_{\mathrm{hor}} = 0`), tightening the stopping condition to
+   $`1 < (\Delta_{\mathrm{cert}} - E_{\mathrm{tail}}) M` and the dyadic Cauchy
+   remainder bound to $`1 / 6` (`uSirk_constant_ccr_U4_stopping`,
+   `uSirk_constant_ccr_c6_bound`).
 
 ```
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uHashimoto_shift_bound

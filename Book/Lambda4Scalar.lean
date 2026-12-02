@@ -323,9 +323,14 @@ operator's spectral measure carries no atom at a non-eigenvalue
 is injective, $`z = 1` carries zero spectral mass
 (`outerCayley_spectralMeasure_singleton_one_eq_zero`), yielding the unconditional
 resolvent integral identity (`outerSpectralMeasure_integral_resolvent`,
-`outerSpectralMeasure_integral_resolvent_res`). Promoting this scalar-measure
-representation to a full projection-valued measure (PVM) and full unbounded
-Borel functional calculus remains open.
+`outerSpectralMeasure_integral_resolvent_res`). A projection-valued measure is
+no longer missing from the corpus: `BookProof/ChapterSpectralPvm` polarizes the
+scalar measures of a normal operator into a `Pvm` on `L²(μ)` in the cyclic case
+(`mulPvm`), transports it to an operator with a cyclic vector (`spectralPvm`), and
+`BookProof/InducedSystems/ChapterPvmInducedSystem.lean` assembles the cyclic
+pieces into the induced system. Reading *this* outer operator off a projection-valued
+measure is not claimed: it has no cyclic vector, so it needs the non-cyclic assembly,
+and the unbounded Borel functional calculus is likewise not constructed.
 :::
 
 ```
@@ -407,8 +412,11 @@ lattice models and the static-jet model are *frozen comparisons*: they are not
 this object, and no theorem about them transfers to the continuum by itself.
 Second, while `outerSpectralMeasure` and the resolvent integral identity are
 proved unconditionally for the fibrewise continuous-momentum outer Hamiltonian,
-constructing a full projection-valued measure (PVM) or full unbounded Borel
-functional calculus remains open. Third, promoting the cross-momentum quartic
+a projection-valued measure exists for a normal operator with a cyclic vector
+(`BookProof/ChapterSpectralPvm`) and is assembled from its cyclic pieces by
+`BookProof/InducedSystems/ChapterPvmInducedSystem.lean`; a projection-valued measure
+for *this* operator, which has no cyclic vector, and the unbounded Borel functional
+calculus remain open. Third, promoting the cross-momentum quartic
 convolution integral to an interacting self-adjoint operator on $`L^2` is open,
 and `packetExchangeFam_two_unbounded_below` shows that naive finite-packet
 exchange truncations are unbounded below on their own. Fourth, the SIRK window,

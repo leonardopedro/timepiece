@@ -51,7 +51,7 @@ that is *not* free in general.
 :::paragraph
 Before building a flow from an unbounded self-adjoint operator $`A`, one asks how an
 unbounded operator can be handled with bounded tools at all. The classical answer is the
-**Cayley transform** (`BookProof/ChapterCayleyTransform.lean`), which trades $`A` for the
+*Cayley transform* (`BookProof/ChapterCayleyTransform.lean`), which trades $`A` for the
 unitary operator
 :::
 
@@ -125,7 +125,7 @@ consider multiplication by a real sequence $`f(k)` on $`\ell^2(\mathbb{Z})` (for
 the unbounded position operator $`f(k) = k`). Even though $`f` is unbounded, for every real
 $`l \neq 0` the shifted multiplier $`f(k) - il` satisfies $`|f(k) - il| \ge |l| > 0`, so
 its inverse $`R(l) = (f - il)^{-1}` is a bounded operator with norm at most $`1/|l|`.
-Similarly, the **Yosida approximant** $`A_n = n^2 A(A^2 + n^2)^{-1}` multiplies the $`k`-th
+Similarly, the *Yosida approximant* $`A_n = n^2 A(A^2 + n^2)^{-1}` multiplies the $`k`-th
 mode by $`n^2 f(k) / (f(k)^2 + n^2)`: bounded by $`n/2` for every $`k`, yet converging
 pointwise to $`f(k)` as $`n \to \infty`. Because each $`A_n` is bounded, its unitary
 exponential $`e^{-itA_n}` is defined by the ordinary norm-convergent power series, and
@@ -413,7 +413,7 @@ realization (`ChapterStoneEigenInstance.lean`). On the product Hermite family it
 diagonally with the real eigenvalue $`\sum_i c_i(a_i + 1/2)`, and any self-adjoint
 extension preserves the eigenvector (`isSelfAdjointExtension_eigenvector`). Because the
 Hermite family is a Hilbert basis, its span is dense. Two different weight vectors therefore
-give **two distinct** unbounded operators with a total family of shared eigenvectors, and
+give *two distinct* unbounded operators with a total family of shared eigenvectors, and
 the eigenvector chain applies unconditionally:
 :::
 

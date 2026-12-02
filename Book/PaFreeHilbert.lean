@@ -21,26 +21,20 @@ The chapter runs: Kopperman's choice of language, the construction of the
 completed space, the verified core — the
 Riesz–Fischer characterization of completeness by absolutely convergent series —
 the *verifiable* unselectability facts, the metamathematical interpretation that
-is deliberately **not** claimed as a theorem, why this chapter replaces the
+is deliberately *not* claimed as a theorem, why this chapter replaces the
 manuscript's P-versus-NP and Riemann-hypothesis chapters, and the tensor products
 of decidable languages that the next chapter generalizes.
 :::
 
 :::paragraph
-The verified core lives in `BookProof/ChapterRieszFischer` and
-`BookProof/ChapterEll`; everything else in the chapter is the analysis of those
-results and is labelled as such. The continuation is
-{ref "solovay-tensor"}[the Solovay–Kopperman tensor product], which needs
-precisely the tensor-product section at the end here.
+The verified core lives in `BookProof/Definability/ChapterRieszFischer.lean`,
+`BookProof/Definability/ChapterEll2Separable.lean`, and their companion
+`BookProof/Definability/` modules (`ChapterPaFreeCompletion`,
+`ChapterDefinabilityFragment`, `ChapterCountableDefinability`); everything else
+in the chapter is the analysis of those results and is labelled as such. The
+continuation is {ref "solovay-tensor"}[the Solovay–Kopperman tensor product],
+which develops the finite-channel and Gaussian-tail constructions in full.
 :::
-
-This chapter replaces the manuscript's chapters on _P versus NP_ and on the _Riemann
-Hypothesis_. Those chapters both turned on a single metamathematical point, isolated
-here in self-contained form: topological completeness and the decidability of
-a specified logical theory are different properties. A completed Hilbert space
-can support a restricted decidable language. The chapter distinguishes the
-verified analytic construction from the still-needed formal account of that
-language and its decision procedure.
 
 # Kopperman and the Choice of Language
 
@@ -69,8 +63,8 @@ and of the packaged models. Its header explicitly leaves full infinitary
 syntax, semantics, completeness and compactness outside the formalized scope:
 
 ```
-#check @kopperman_substrate_separable
-#check @all_formalism_models_separable
+#check @BookProof.ChapterKopperman.kopperman_substrate_separable
+#check @BookProof.ChapterKopperman.all_formalism_models_separable
 ```
 
 Separability supplies countable dense approximants. An effective presentation
@@ -106,7 +100,8 @@ The construction has three layers.
 # The Verified Core: Riesz–Fischer / Banach by Summable Series
 
 The mathematical engine of the whole argument is a genuine, verified theorem of
-functional analysis, present in Mathlib as `completeSpace_iff_summable_norm`:
+functional analysis, present in Mathlib as
+`NormedAddCommGroup.summable_imp_tendsto_iff_completeSpace`:
 
 *A normed space $`E` is complete (a Banach space) if and only if every absolutely convergent series in $`E` converges.*
 
@@ -115,7 +110,7 @@ fact that lets the completion be characterized by convergent series of finite
 vectors. The Mathlib statement:
 
 ```
-#check @completeSpace_iff_summable_norm
+#check @NormedAddCommGroup.summable_imp_tendsto_iff_completeSpace
 ```
 
 and the completeness of the metric completion itself:
@@ -206,7 +201,8 @@ vector with an explicit finite description. This is a property of the measure,
 independent of logical definability:
 
 ```
-#check @MeasureTheory.Measure.noAtoms
+#check @MeasureTheory.NoAtoms
+#check @MeasureTheory.measure_singleton
 ```
 
 This is the measure-theoretic form of "the infinite elements are unselectable": no
@@ -217,8 +213,8 @@ name only countably many reals, so *most* reals — and hence most elements of t
 completed space — are not definable in the base language:
 
 ```
-#check @definable_reals_countable
-#check @exists_nondefinable_real
+#check @BookProof.ChapterCountableDefinability.definable_reals_countable
+#check @BookProof.ChapterCountableDefinability.exists_nondefinable_real
 ```
 
 This counts definitions in the fixed language. It establishes the existence
@@ -252,8 +248,8 @@ We must now be precise about what has and has not been proved.
   verified:
 
   ```
-  #check @prior_is_probability
-  #check @certainExtension_known
+  #check @BookProof.ChapterFiniteArithmeticPrior.prior_is_probability
+  #check @BookProof.ChapterFiniteArithmeticPrior.certainExtension_known
   ```
 
 : Interpretation (metamathematics, not a Lean theorem)
@@ -283,109 +279,51 @@ and specifies the additional logical work separately.
 
 For a detector with two channels, a state is a pair of amplitudes in the
 completed Hilbert space $`K`. Asking for a unit state with a prescribed first
-amplitude leaves one unknown vector, the second amplitude. Its squared norm
-must supply the missing part of one. The
-{ref "solovay-tensor"}[tensor-product chapter] works out this decision for a
-Gaussian coordinate amplitude, starting from the uniform finite sphere.
-With $`d` channels the same decomposition gives $`V\widehat\otimes K\cong K^d`.
+amplitude $`r z_0` leaves one unknown vector, the second amplitude $`w`, whose
+squared norm must supply $`1 - r^2`. With $`d` channels the same decomposition
+gives $`V\widehat\otimes K\cong K^d`.
 
-## Products of Carriers and Tensors of Wave-Functions
+## Products of Carriers and Head-Only Reduction
 
-The formal head–tail carrier is a product
-$`\mathbb R^N\times\mathrm{Tail}`. `headSumEquiv` splits a finite coordinate
-block; it is not itself a Hilbert tensor product:
-
-```
-#check @headSumEquiv
-#check @coordinateStateMeasure
-```
-
-On the coordinate carrier the law is
-$`\mu\otimes\gamma`, with arbitrary head law $`\mu` and product Gaussian
-tail $`\gamma`. The associated wave-function space is
-$`L^2(\mu)\widehat\otimes L^2(\gamma)` by the pure-tensor density results
-in {ref "solovay-tensor"}[the next chapter]. A finite discrete head gives a
-finite-dimensional first Hilbert factor; a finite number of continuous head
-coordinates need not do so.
-
-## The Formal Finite-Head Reduction
+The formal head–tail carrier is a product $`\mathbb R^N\times\mathrm{Tail}`
+with product measure $`\mu\otimes\gamma` (arbitrary head law $`\mu`,
+product Gaussian tail $`\gamma`). The associated wave-function space is
+$`L^2(\mu)\widehat\otimes L^2(\gamma)`. Whereas a finite discrete head yields a
+finite-dimensional first factor, a continuous head $`\mathbb{R}^N` already
+carries an infinite-dimensional $`L^2(\mu)` factor.
 
 ```
-#check @tensor_language_decidable
+#check @BookProof.ChapterSolovay.tensor_language_decidable
 ```
 
-This theorem states that inner products of head-only wave-functions reduce to
-a head integral. Tensor products of such observables remain head-only. The
-statement is an exact analytic reduction, not an algorithm deciding arbitrary
-sentences or computing integrals against every head law. Boolean classifiers
-also close under conjunction on pairs; that separate elementary fact does not
-establish closure of arbitrary decidable theories under tensor constructions.
+This theorem states that inner products of head-only wave-functions reduce to a
+finite-dimensional integral over the head, and tensor products of such
+observables remain head-only. It is an exact analytic reduction, not an
+algorithm deciding arbitrary sentences or computing integrals against every head
+law.
 
-## Two Prior Constructions
+## Prior Admissibility, Splitting, and Scope
 
-```
-#check @only_mehler_on_tail
-#check @head_vs_tail_admissibility
-```
-
-These abstract-substrate theorems package probability, atomlessness and invariance
-under transformations already assumed measure preserving. They assert no
-uniqueness of the abstract prior. The explicit sequence-space model separately
-has a product Gaussian law; `ChapterMehlerUniqueness` proves uniqueness among
-laws with the same Gaussian finite marginals. A cylindrical language alone does
-not force those marginals. The sphere scaling and the Gaussian model provide
-them, and a measure-preserving bridge to a differently constructed substrate
-prior would require its own proof.
-
-## Cross-Dimensional Inner Products
-
-A subtle point: the Solovay inner product of two states with *different*
-finite-part dimensions is well-defined, because the uniform Mehler measure on
-the tail *splits* so that the finite coordinates match. The coordinate-level
-realization:
+At the abstract substrate layer, the tail prior packages probability,
+atomlessness, and measure-preserving invariance, without asserting uniqueness
+among abstract priors; uniqueness holds in the explicit coordinate Gaussian
+model once all finite Gaussian marginals are specified. Moreover, because the
+Mehler tail splits off $`k` independent Gaussian coordinates via a
+measure-preserving equivalence:
 
 ```
-#check @tailSplitEquiv
+#check @BookProof.ChapterSolovayCoordinates.tailSplitEquiv
 ```
 
-is a measure-preserving equivalence that peels off the first $`k` coordinates
-from the tail, and:
+two states with different head dimensions $`N` and $`N + k` admit a canonical
+cross-dimensional inner product by padding the shorter head with independent
+Gaussian coordinates (whose probability integrates to $`1`), and finite
+orthogonal rotations of a head block leave the tail law invariant.
 
-```
-#check @tailTensorEquiv
-```
-
-identifies the product of two tails with a single tail (via a bijection
-$`\text{Fin}\,2 \times \mathbb{N} \simeq \mathbb{N}`). Together they
-describe enlargement by independent Gaussian coordinates.
-A head-only wave-function is extended constantly in the added variables, whose
-probability integrates to one. Setting a new Gaussian variable to zero would
-instead impose a null event:
-
-```
-#check @enlargeEquiv
-```
-
-## Invariance Under Finite Orthogonal Symmetries
-
-The Mehler measure is invariant under any measure-preserving transformation of
-the tail coordinates:
-
-```
-#check @mehler_invariant_under_finite_orthogonal
-```
-
-At the abstract certificate layer, “finite-orthogonal symmetry” is defined
-through measure preservation. The coordinate Gaussian model separately proves
-invariance under actual finite orthogonal rotations. Identifying this action
-with a substrate action requires a bridge. Head-only queries ignore tail
-coordinates; cylindrical queries may inspect a finite tail block, whose law
-is unchanged by the stated rotations.
-
-## Scope of the Tensor-Product Layer
-
-The verified layer supplies analytic completion, finite-head reduction,
-Gaussian splitting and the product-measure tensor structure. The intended
-logical layer needs an encoded effective language and a sound, complete,
-terminating decision procedure. These tasks complement the analytic proofs;
-they are not consequences of refusing to name infinite constants.
+All of these coordinate, uniqueness, invariance, and pure-tensor density
+theorems are developed and checked in full in
+{ref "solovay-tensor"}[the Solovay–Kopperman tensor product]. What the verified
+layer supplies here is analytic completion, finite-head reduction, Gaussian
+splitting, and product-measure tensor structure; constructing a recursively
+encoded effective language with a terminating decision procedure remains a
+separate formalization frontier recorded in {ref "proof-plans"}[the appendix].

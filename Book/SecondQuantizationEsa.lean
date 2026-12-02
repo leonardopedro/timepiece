@@ -52,13 +52,13 @@ and the `BookProof/Qym/` product-flow and occupation-basis modules
 # Nested Fock Space, Concretely
 
 :::paragraph
-An ordinary Fock space counts quanta of *one* kind. A **nested** Fock space puts a Fock
+An ordinary Fock space counts quanta of *one* kind. A *nested* Fock space puts a Fock
 space inside a Fock space:
 :::
 
-* the **inner** level holds the "types" — the modes, fields, or one-particle states a
+* the *inner* level holds the "types" — the modes, fields, or one-particle states a
   quantum of the theory can carry;
-* the **outer** level counts quanta of those types — how many inner excitations of each
+* the *outer* level counts quanta of those types — how many inner excitations of each
   kind are present at once.
 
 :::paragraph
@@ -101,7 +101,7 @@ architecture, not an equality between those two inner operators.)
 Two consequences of that definition govern the field-theory chapters. First, the inner
 space is where the fields and any eliminated spatial-derivative modes live. Second,
 products of fields and their spatial derivatives are represented in momentum space by a
-**convolution** inside $`h` — for instance
+*convolution* inside $`h` — for instance
 $`\mathcal F[u_j\,\partial_m u_i](Q) = \int 2\pi i\,\langle q,m\rangle\, \hat u_i(q)\,\hat u_j(Q-q)\,dq`
 (`BookProof.NsAdvectionConvolution.fourier_advection_convolution`,
 `fourier_advection_sum`), with the same device for the quantum-gravity vielbein derivative
@@ -115,10 +115,10 @@ Three elementary facts about $`d\Gamma(h)` anchor every application and prevent 
 common misreadings:
 :::
 
-* **The zero-vacuum identity — and why $`h \ge 0` is still required.** Because every
+* *The zero-vacuum identity — and why $`h \ge 0` is still required.* Because every
   summand of $`\sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` ends in an outer annihilator and
   $`A(e_j)|\Omega\rangle_{\text{outer}} = 0` for every $`j`, one has
-  $`d\Gamma(h)|\Omega\rangle = 0` for **any** one-particle operator $`h` — positive or not
+  $`d\Gamma(h)|\Omega\rangle = 0` for *any* one-particle operator $`h` — positive or not
   (`ym_fock_vacuum_annihilated`). Calling $`|\Omega\rangle` a *ground state*, however,
   requires $`h \ge 0`: if $`h` has a negative-energy state, occupying $`n` outer quanta of
   that state drives the energy to $`-\infty` as $`n \to \infty`; if $`h` has zero modes,
@@ -126,13 +126,13 @@ common misreadings:
   $`h \ge m I` with $`m > 0` on the entire inner space does the $`n`-particle sector have
   floor at least $`nm`, giving a mass gap above the unique outer vacuum. An inner
   excitation difference $`E_1 - E_0` does not supply this absolute bound.
-* **The shift law.** For any scalar $`c`,
+* *The shift law.* For any scalar $`c`,
   $`d\Gamma(h + cI) = d\Gamma(h) + c\,\mathcal{N}_{\mathrm{out}}`, where
   $`\mathcal{N}_{\mathrm{out}} = \sum_i C^\dagger(e_i) A(e_i)` is the outer number
   operator. Shifting $`h` alters every occupied outer sector, so positivity obtained by
   adding $`cI` concerns that shifted comparison model rather than the unshifted physical
   record.
-* **Why $`d\Gamma(B^2) \neq d\Gamma(B)^2`.** Take the simplest operator $`B = I`. Then
+* *Why $`d\Gamma(B^2) \neq d\Gamma(B)^2`.* Take the simplest operator $`B = I`. Then
   $`d\Gamma(I) = \mathcal{N}_{\mathrm{out}}` acts on an $`n`-particle state as
   multiplication by $`n`. Hence $`d\Gamma(I)^2` acts as $`n^2`, whereas
   $`d\Gamma(I^2) = d\Gamma(I)` acts as $`n`! They coincide on the zero- and one-particle
@@ -148,10 +148,10 @@ common misreadings:
 
 :::paragraph
 The analytic question addressed by the rest of this chapter is the one the Faris–Lavine
-route keeps returning to: **when is `dΓ(h)` essentially self-adjoint, and on what
-domain?** The answer proved here is unconditional: whenever $`h` is essentially
+route keeps returning to: *when is `dΓ(h)` essentially self-adjoint, and on what
+domain?* The answer proved here is unconditional: whenever $`h` is essentially
 self-adjoint on its own domain $`D`, $`d\Gamma(h)` is essentially self-adjoint on the
-finite-particle domain built from $`D` **alone** — $`D` need only be a graph-norm core,
+finite-particle domain built from $`D` *alone* — $`D` need only be a graph-norm core,
 not an invariant domain, and no resolvent of $`h` on $`D` is required.
 :::
 
@@ -200,7 +200,7 @@ Everything in the project renders essential self-adjointness of a symmetric oper
 available elsewhere (Faris–Lavine, Nelson-type commutator bounds) verify this on the domain
 on which the operator is given. What was missing was a *domain-changing* instrument, and
 `IsGraphCore D₁ T` supplies it: `D₁` is a subspace of the domain of `T` that is dense
-there for the **graph norm** $`\|x\| + \|T x\|`. A deficiency vector then transfers from
+there for the *graph norm* $`\|x\| + \|T x\|`. A deficiency vector then transfers from
 the full domain to any core of it, because the defect
 $`\langle T v, w\rangle - z\langle v, w\rangle` is bounded by $`(1 + |z|)\|w\|` times the
 graph distance from `v` to `D₁`. Cores compose, a domain is a core for its own operator,
@@ -241,8 +241,8 @@ the Leibniz recursion, and `corePow` the tensor power $`D^{\otimes n}` of a one-
 core. The telescoping estimate `graphPow_tmul_mem_closure` on an elementary tensor `a ⊗ b`
 — replacing `a` costs $`\|a - a'\|\|b\| + \|Aa - Aa'\|\|b\|` and replacing `b` costs the
 graph distance of `b` — is the whole of the analysis; span induction then gives
-`exists_core_approx` and `isGraphCore_sectorCore`: **if `D` is a core for `A`, then
-`D^{⊗n}` is a core for the sector derivation**. Symmetry transfers as well.
+`exists_core_approx` and `isGraphCore_sectorCore`: *if `D` is a core for `A`, then
+`D^{⊗n}` is a core for the sector derivation*. Symmetry transfers as well.
 :::
 
 ```
@@ -288,7 +288,7 @@ essential self-adjointness of the one-particle operator, proved in a sequence of
 increasingly general theorems:
 :::
 
-* **bounded symmetric `h`** — the tensor operator bound (`exists_orthonormal_repr`
+* *bounded symmetric `h`* — the tensor operator bound (`exists_orthonormal_repr`
   writes any tensor as `∑ xᵢ ⊗ eᵢ` with orthonormal right legs,
   `norm_sum_tmul_orthonormal` is Pythagoras for such sums, and `norm_map_le` gives
   `‖(S ⊗ T)u‖ ≤ ‖S‖‖T‖‖u‖` for arbitrary bounded — in particular *indefinite* —
@@ -296,16 +296,16 @@ increasingly general theorems:
   conclusion `dGamma_bounded_essentiallySelfAdjointOn_fockCore` carries *no*
   hypothesis beyond a dense `D`; `dGamma_neg_id_essentiallySelfAdjointOn_fockCore`
   (minus the number operator) shows that no positivity is smuggled in.
-* **scalar `h`** (`h = c·id`) — the sector derivation is the bounded scalar `n·c`
+* *scalar `h`* (`h = c·id`) — the sector derivation is the bounded scalar `n·c`
   on a dense domain, so `dGamma_scalar_essentiallySelfAdjointOn_fockCore` is unconditional
   for *any* dense `D`.
-* **unbounded `h` with pure point spectrum** — `essentiallySelfAdjointOn_of_dense_eigenvectors`
+* *unbounded `h` with pure point spectrum* — `essentiallySelfAdjointOn_of_dense_eigenvectors`
   (a total family of eigenvectors with real eigenvalues kills both deficiency spaces),
   `derPow_eigTensor` and `dense_eigSpan` lift it to every sector, giving
   `dGamma_diagonal_essentiallySelfAdjointOn_fockCore` with no completeness and no
   self-adjointness of a reference operator assumed; `diagOp` builds such operators
   and `not_bounded_diagOp` shows they are genuinely unbounded.
-* **every self-adjoint `h`** — `deficiencyTrivialAt_of_orbits` is Nelson's
+* *every self-adjoint `h`* — `deficiencyTrivialAt_of_orbits` is Nelson's
   invariant-domain criterion in orbit form, `OneParticleFlow` bundles the unitary
   group with invariant domain (built from Stone's theorem), `hasDerivAt_tpow` is the
   Leibniz rule for the tensor flow, and
@@ -313,17 +313,17 @@ increasingly general theorems:
   self-adjoint `A` and any graph-norm core `D`, `dΓ(A)` is essentially self-adjoint
   on the finite-particle domain over `D`. `dGamma_position_essentiallySelfAdjointOn_fockCore`
   is the unbounded instance (multiplication by `k` on `ℓ²(ℤ)`).
-* **`h` only essentially self-adjoint on `D`** — the final weakening, and the one the
+* *`h` only essentially self-adjoint on `D`* — the final weakening, and the one the
   programme actually needs. `closureSelfAdjoint` packages the graph closure of such an
   `h` as a genuine self-adjoint operator, `isGraphCore_clDom` shows `D` is a core of it,
   the self-adjoint theorem is applied to the closure, and `esa_graph_le` with the tensor
   lemmas `exists_pow_of_mem_corePow`, `sectorCore_graph_le`, and `fockSectorCore_graph_le`
-  brings the statement back to `h` **on `D` itself**.
+  brings the statement back to `h` *on `D` itself*.
   `dGamma_essentiallySelfAdjointOn_of_esa` is the main theorem; no domain of a closure
   appears in its statement. That the hypothesis is strictly weaker than self-adjointness is
   shown by `essentiallySelfAdjointOn_restrict` / `not_isSelfAdjointOn_restrict`, and by
   the concrete witness `positionCore` on `ℓ²(ℤ)`: symmetric, essentially self-adjoint,
-  and provably **not** self-adjoint on finitely supported vectors, with
+  and provably *not* self-adjoint on finitely supported vectors, with
   `dGamma_positionCore_essentiallySelfAdjoint` applying the theorem to it.
 
 ```
@@ -446,7 +446,7 @@ subspaces of each sector. That passage is proved in four reusable steps:
 :::
 
 :::paragraph
-**Step one — reduction.** `BookProof/ChapterReducingSubspaceEsa.lean` (namespace
+*Step one — reduction.* `BookProof/ChapterReducingSubspaceEsa.lean` (namespace
 `BookProof.ReducedEsa`): if $`P` is an idempotent symmetric *reducing* projection that
 preserves the domain and commutes with $`T`, then essential self-adjointness of $`T`
 descends to the sector $`D \cap P F`. The proof is the deficiency argument in miniature —
@@ -459,7 +459,7 @@ and commuting with $`T`, the two canonical projections $`(1 \pm U)/2` (`symProj`
 :::
 
 :::paragraph
-**Step two — finite groups.** `BookProof/ChapterGroupAverageEsa.lean` (namespace
+*Step two — finite groups.* `BookProof/ChapterGroupAverageEsa.lean` (namespace
 `BookProof.GroupAverage`) generalizes a single involution to any finite group of
 symmetries: `UnitaryRep G F` is an action by inner-preserving linear maps,
 `avgProj = |G|^{-1} \sum_g \rho(g)` is the Haar average, its range is the joint fixed
@@ -471,7 +471,7 @@ by the sign character in the fermionic case.
 :::
 
 :::paragraph
-**Step three — the permutation action.** `BookProof/Toolbox/ChapterTensorPermutation.lean`
+*Step three — the permutation action.* `BookProof/Toolbox/ChapterTensorPermutation.lean`
 (namespace `BookProof.TensorPerm`) builds the $`S_n` action from two elementary isometries
 only: `swapFirst`, exchanging the first two factors of $`E^{\otimes(n+2)}`, and
 `liftTail u`, acting on the last $`n` factors; `permOp n σ` follows
@@ -483,7 +483,7 @@ bosonic action and its sign twist as `UnitaryRep`s.
 :::
 
 :::paragraph
-**Step four — the two sectors.** `BookProof/ChapterPermutationSectorEsa.lean` (namespace
+*Step four — the two sectors.* `BookProof/ChapterPermutationSectorEsa.lean` (namespace
 `BookProof.PermSector`) checks the three compatibilities — with the domain inclusion, the
 sector derivation $`d\Gamma(A)^{(n)}`, and the core power $`D^{\otimes n}` — for the two
 generators (`good_swapFirst`, `good_liftTail`) and passes them along the recursion
@@ -549,7 +549,7 @@ a dense domain.
 ```
 
 :::paragraph
-**Honest boundary of the symmetrization.** The statements above pass from $`H^{\otimes n}`
+*Honest boundary of the symmetrization.* The statements above pass from $`H^{\otimes n}`
 at each fixed particle number $`n` to the bosonic and fermionic subspaces and their Hilbert
 direct sums (`hbosonicFock_esa`, `hfermionicFock_esa`). The passage is *statistics*, not
 dynamics: it determines which vectors are physical and guarantees that the physical
@@ -612,13 +612,13 @@ is not initially stated. Both operate at the one-particle level before outer enc
 :::
 
 :::paragraph
-**A real shift preserves essential self-adjointness**
+*A real shift preserves essential self-adjointness*
 (`BookProof/ChapterEsaRealShift.lean`, namespace `BookProof.EsaRealShift`). Because
 essential self-adjointness is defined via trivial deficiency spaces at $`\pm i` only, the
 statement "$`h` ESA $`\Rightarrow h + c` ESA" for real $`c` is not automatic: shifting
 moves the deficiency check from $`\pm i` to $`\pm i - c`. The module supplies the missing
-general theorem — a symmetric operator that is essentially self-adjoint has **trivial
-deficiency spaces at every non-real** $`z`
+general theorem — a symmetric operator that is essentially self-adjoint has *trivial
+deficiency spaces at every non-real* $`z`
 (`deficiencyTrivialAt_of_essentiallySelfAdjointOn`, built on the non-real lower bound
 $`|\operatorname{Im} z|\,\|v\| \le \|Tv - \bar z v\|` and the disk-stability lemma
 `deficiencyTrivialAt_of_near`) — and concludes `essentiallySelfAdjointOn_add_const`. Under
@@ -629,7 +629,7 @@ move applied to an explicitly labeled comparison operator, not a Hamiltonian of 
 :::
 
 :::paragraph
-**Unitary conjugation transports essential self-adjointness**
+*Unitary conjugation transports essential self-adjointness*
 (`BookProof/Ode/ChapterOdeChartTransfer.lean`, namespace `BookProof.OdeChartTransfer`):
 if $`W` is a unitary carrying a dense domain $`D` onto $`D'`, then $`T` essentially
 self-adjoint on $`D` implies $`W T W^{-1}` essentially self-adjoint on $`D'`
@@ -697,7 +697,7 @@ uniformly.
 ```
 
 :::paragraph
-**Honest boundary.** The tensor-sum gluing covers finitely many uncoupled factors (by
+*Honest boundary.* The tensor-sum gluing covers finitely many uncoupled factors (by
 iteration); it is not a direct integral, and it says nothing about potentials that do not
 split as a sum across factors. Genuine interaction terms — scalaron–vielbein couplings,
 $`B^2` commutator terms, advection convolutions — cannot be handled by a tensor sum; they
@@ -709,7 +709,7 @@ enclosure via $`h_{ij}`.
 
 :::paragraph
 Alongside the additive generator $`d\Gamma(A)`, second quantization has a multiplicative
-partner: for a one-particle operator $`B`, the **product form** acts on the $`n`-particle
+partner: for a one-particle operator $`B`, the *product form* acts on the $`n`-particle
 tensor power by $`\Gamma(B)^{(n)} = B^{\otimes n}`. When $`U(t) = e^{-itA}` is the Stone
 unitary flow of $`A`, its product lift $`\Gamma(U(t))` gives the unitary time evolution on
 Fock space whose infinitesimal generator at $`t = 0` is $`d\Gamma(-iA)`. Four modules in
@@ -718,8 +718,8 @@ arbitrary finite mode sets.
 :::
 
 :::paragraph
-**Bounded sum form and sharpness (`ChapterYangMillsSecondQuantizationTensorCLM.lean`,
-`ChapterYangMillsSecondQuantizationSharpness.lean`).** Using the tensor norm bound
+*Bounded sum form and sharpness (`ChapterYangMillsSecondQuantizationTensorCLM.lean`,
+`ChapterYangMillsSecondQuantizationSharpness.lean`).* Using the tensor norm bound
 $`\|(S \otimes T)u\| \le \|S\|\|T\|\|u\|`, `TensorProduct.mapCLM` bundles the tensor
 product of arbitrary bounded linear maps as a continuous linear map with
 $`\|S \otimes T\| \le \|S\|\|T\|` (`opNorm_mapCLM_le`), with no finite-dimensionality
@@ -736,9 +736,9 @@ single pure tensor attains it.)
 :::
 
 :::paragraph
-**Product flow on tensor and symmetric Fock spaces
+*Product flow on tensor and symmetric Fock spaces
 (`ChapterYangMillsSecondQuantizationFock.lean`,
-`ChapterYangMillsSecondQuantizationSymmetricFock.lean`).** On the $`\ell^2`-direct sum
+`ChapterYangMillsSecondQuantizationSymmetricFock.lean`).* On the $`\ell^2`-direct sum
 `tensorFock`, each level $`\Gamma(U(t))^{(n)}` is isometric, assembling into the
 continuous linear isometry `gammaFockCLM`. `gammaFockCLM_flow` proves that
 $`t \mapsto \Gamma(U(t))` is a strongly continuous one-parameter group of isometries on the
@@ -755,7 +755,7 @@ subspace `bosonicFockFin`, while the full `ℓ²` continuous-linear-map assembly
 :::
 
 :::paragraph
-**General occupation-number orthonormal basis (`ChapterYangMillsOccupationBasis.lean`).**
+*General occupation-number orthonormal basis (`ChapterYangMillsOccupationBasis.lean`).*
 To connect abstract symmetric tensor powers to concrete Fock occupation-number vectors over
 any finite mode label type $`\iota` and one-particle orthonormal basis $`b`, `card_fib`
 computes the cardinality of the fibre of $`n`-tuples with occupation counts $`k : \iota \to \mathbb{N}`

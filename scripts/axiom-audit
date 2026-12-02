@@ -317,6 +317,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.InducedSystems.ChapterPvmInducedSystem
       BookProof.InducedSystems.ChapterPvmMeasure
       BookProof.InducedSystems.ChapterPvmScalarMeasure
+      BookProof.InducedSystems.ChapterSpectralPvmGeneral
       BookProof.InducedSystems.ChapterWignerSymmetry
       BookProof.InducedSystems.ChapterWignerSymmetryInfinite
       BookProof.InducedSystems.ChapterWignerSymmetryUniqueness

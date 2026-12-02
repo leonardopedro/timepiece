@@ -196,7 +196,7 @@ doctrine prescribes whenever the inner operator is bounded below.
 The Faris–Lavine route — the alternative instrument, used where the inner
 operator is *not* bounded below — needs a comparison operator, and for the
 Standard Model that operator has a characteristic shape: the confinement is
-**quartic** in the non-abelian and Higgs coordinates and **quadratic** in the
+*quartic* in the non-abelian and Higgs coordinates and *quadratic* in the
 abelian field and in the derivative coordinates. One commutation with such an
 $`N` removes one power of $`(q,p)`, which is what makes the two commutator
 hypotheses of the criterion plausible; a purely quadratic confinement would fail
@@ -375,7 +375,7 @@ spatial ones, which do not appear in $`N_0`.
 The Faris–Lavine route needs a comparison operator $`N` against which the
 one-particle Hamiltonian satisfies two bounds: a relative bound and a form
 commutator bound $`\pm i[h,N] \le cN`. The quartic operator of the previous
-sections **cannot** serve, and the obstruction is a theorem rather than a
+sections *cannot* serve, and the obstruction is a theorem rather than a
 gap in the formalization. Write $`h = \tfrac12 T + V_h` and
 $`N = T + V_N + c_0` with $`T = \sum_m \pi_m^2`. The commutator is first
 order, $`i[h,N] = \sum_m (\pi_m G_m + G_m \pi_m)` with
@@ -391,7 +391,7 @@ comparison operator itself is what fails, not the interaction.
 
 :::paragraph
 The cure is the one Faris and Lavine use in their own application: let the
-comparison operator **contain** the Hamiltonian, so that $`\nabla V_h`
+comparison operator *contain* the Hamiltonian, so that $`\nabla V_h`
 cancels. With $`N = 2h + \sum_m q_m^2 + c_0` the difference becomes
 $`G = \tfrac12 \nabla(\sum_m q_m^2)`, which is linear, and both inequalities
 hold with the absolute constants $`c = 1` and $`K = 1` — for every choice
@@ -467,7 +467,7 @@ shift), and concludes the unconditional `sm_h_esa`.
 
 :::paragraph
 What this chain establishes for the record must be read under the chapter's
-doctrine: `sm_h_esa` is a **one-particle** theorem — it says nothing about
+doctrine: `sm_h_esa` is a *one-particle* theorem — it says nothing about
 outer ladders — and its implication for the final Hamiltonian is exactly the
 reduction the doctrine prescribes. Essential self-adjointness of $`h` on the
 Gauss–polynomial core feeds `dGamma_essentiallySelfAdjointOn_of_esa`, so the
@@ -543,7 +543,7 @@ negative when $`\lambda v^2 > 10`, so the Hessian trace is not sign-definite.
 :::
 
 :::paragraph
-Instead, the estimate is proved by **gradient domination** via a short reverse
+Instead, the estimate is proved by *gradient domination* via a short reverse
 elliptic inequality (`BookProof/Sm/ChapterSmReverseEllipticQuartic.lean`).
 Setting $`B = (W+1)p`, $`k = \Delta_S p`, and $`N = k + B`, weighted
 integration by parts leaves a single commutator term
@@ -578,7 +578,7 @@ Higgs wall by recognizing every summand as a `Biform A T` normal form — consta
 plus linear terms in the derivative coordinates $`T` and bilinear terms in the
 momentum coordinates $`A` (`pderiv_eq`, `sq_le`, `gradBound_smPhi`). Gaussian
 integral monotonicity transports the pointwise bound to $`L^2`, proving
-`exists_potSelfBound_sm` with **no hypothesis on the forms** for every
+`exists_potSelfBound_sm` with *no hypothesis on the forms* for every
 $`c_0 \ge 0`, and instantiating both the kinetic sum bound
 `exists_kineticSum_bound_sm` and the normal-form relative bound
 `exists_smNormalForm_norm_le`.
@@ -757,7 +757,7 @@ antisymmetric Fock space in its occupation-number presentation
 $`\ell^2(\mathrm{Finset}\,\mathbb{N})` — one basis vector per *finite*
 occupied set, with the same Jordan–Wigner signs. The single-mode ladder
 operators carry the four anticommutation relations and mutual adjointness as
-before, but the operators that matter are the **smeared** ones
+before, but the operators that matter are the *smeared* ones
 $`a^{\dagger}(f)`, $`a(f)` for an arbitrary $`f \in \ell^2(\mathbb{N})`:
 since $`\sum_i |f_i|` may diverge, $`a^{\dagger}(f)` is not an absolutely
 convergent sum of single-mode operators, and its boundedness
@@ -1007,7 +1007,7 @@ Hamiltonian remains separate from this finite-dimensional splitting.
 
 :::paragraph
 The charge of the previous section is the abstract one, with the constraints
-given as data. The manuscript itself defines the charge by a **density** —
+given as data. The manuscript itself defines the charge by a *density* —
 $`\Omega(x) = \pi^\mu_a \partial_\mu \psi^\dagger_a - \pi^\mu_a f_{abc}
 A_{\mu b}\psi^\dagger_c - (i/2) f_{abc}\psi^\dagger_a\psi^\dagger_b\psi_c`,
 together with $`[A_{\mu a},\pi^\nu_b] = i\delta^\nu_\mu\delta_{ab}` and
@@ -1021,7 +1021,7 @@ $`\partial_\mu` of the gauge algebra.
 :::
 
 :::paragraph
-The decisive step is that the **Gauss law is derived, not assumed**: the
+The decisive step is that the *Gauss law is derived, not assumed*: the
 coefficient of the ghost $`\psi^\dagger_c` in the book's charge closes into
 the gauge algebra, from the canonical relations, the Leibniz property of
 $`\partial_\mu` and the Jacobi identity. Nilpotency $`\Omega^2 = 0` follows,

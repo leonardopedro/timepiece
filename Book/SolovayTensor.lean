@@ -73,7 +73,7 @@ normalized Gaussian direction with uniform area.
 :::
 
 ```
-#check @mehler_concentrates_on_unit_sphere
+#check @BookProof.ChapterSolovay.mehler_concentrates_on_unit_sphere
 #check @PhysHSGaussian.poincare_borel_ae
 ```
 
@@ -214,8 +214,8 @@ everything that follows, and it is verified directly:
 :::
 
 ```
-#check @kopperman_substrate_separable
-#check @substrate_decidable_skeleton
+#check @BookProof.ChapterKopperman.kopperman_substrate_separable
+#check @PhysMehler.substrate_decidable_skeleton
 ```
 
 :::paragraph
@@ -285,8 +285,8 @@ the two supplied classifiers and takes their conjunction:
 :::
 
 ```
-#check @tensor_decide_apply
-#check @tensor_language_membership_decidable
+#check @BookProof.ChapterSolovayCoordinates.tensor_decide_apply
+#check @BookProof.ChapterSolovayCoordinates.tensor_language_membership_decidable
 ```
 
 :::paragraph
@@ -295,9 +295,9 @@ head, and their inner products reduce to a finite-dimensional integral:
 :::
 
 ```
-#check @tensorHeadObservable_dependsOnlyOnHead
-#check @tensor_language_decidable
-#check @headSumEquiv
+#check @BookProof.ChapterSolovay.tensorHeadObservable_dependsOnlyOnHead
+#check @BookProof.ChapterSolovay.tensor_language_decidable
+#check @BookProof.ChapterSolovay.headSumEquiv
 ```
 
 :::paragraph
@@ -322,7 +322,7 @@ itself:
 :::
 
 ```
-#check @SolovayHilbertSpace
+#check @BookProof.ChapterSolovay.SolovayHilbertSpace
 ```
 
 :::paragraph
@@ -333,8 +333,8 @@ $`\Gamma \otimes \Gamma \cong \Gamma` for the infinite factor:
 :::
 
 ```
-#check @tailTensorEquiv
-#check @tailTensorEquiv_map
+#check @BookProof.ChapterSolovayCoordinates.tailTensorEquiv
+#check @BookProof.ChapterSolovayCoordinates.tailTensorEquiv_map
 ```
 
 :::paragraph
@@ -344,7 +344,7 @@ product-measure and density results below establish the tensor interpretation:
 :::
 
 ```
-#check @toSolovay_inner
+#check @BookProof.ChapterSolovay.toSolovay_inner
 ```
 
 :::paragraph
@@ -444,7 +444,7 @@ $`\mathbb{R}^N`:
 :::
 
 ```
-#check @inner_reduces_to_head
+#check @BookProof.ChapterSolovay.inner_reduces_to_head
 ```
 
 :::paragraph
@@ -467,8 +467,8 @@ chose:
 :::
 
 ```
-#check @stateMeasure_isProbability
-#check @stateMeasure_finite_marginal
+#check @BookProof.ChapterSolovay.stateMeasure_isProbability
+#check @BookProof.ChapterSolovay.stateMeasure_finite_marginal
 ```
 
 :::paragraph
@@ -505,8 +505,8 @@ product of standard Gaussians:
 :::
 
 ```
-#check @coordinateStateMeasure
-#check @coordinateStateMeasure_isProbability
+#check @BookProof.ChapterSolovayCoordinates.coordinateStateMeasure
+#check @BookProof.ChapterSolovayCoordinates.coordinateStateMeasure_isProbability
 ```
 
 :::paragraph
@@ -562,10 +562,10 @@ is where the explicit Gaussian splitting and characterization theorems live.
 :::
 
 ```
-#check @TailPriorAdmissible
-#check @only_mehler_on_tail
-#check @tailMeasure_singleton
-#check @mehler_invariant_under_finite_orthogonal
+#check @BookProof.ChapterSolovay.TailPriorAdmissible
+#check @BookProof.ChapterSolovay.only_mehler_on_tail
+#check @BookProof.ChapterSolovay.tailMeasure_singleton
+#check @BookProof.ChapterSolovay.mehler_invariant_under_finite_orthogonal
 ```
 
 :::paragraph
@@ -627,10 +627,11 @@ $$`\lim_{\alpha\to\infty}N_n^{(\alpha)}
   =\sqrt\pi\,2^n/n!.`
 
 :::paragraph
-Dividing by the degree-zero mass $`\sqrt\pi` converts this to the
-probability convention of section 4.2. In the $`x` variable the unit vector of
-degree $`n` is therefore $`H_n(x)/\sqrt{2^n n!}`. The Lean declarations
-for the limits and the Gaussian norms are listed below.
+Dividing by the degree-zero mass $`\sqrt\pi` normalizes the weight to unit total
+mass, matching the Gaussian probability convention used throughout this chapter.
+In the $`x` variable the unit vector of degree $`n` is therefore
+$`H_n(x)/\sqrt{2^n n!}`. The Lean declarations for the limits and the Gaussian
+norms are listed below.
 :::
 
 ```
@@ -675,7 +676,7 @@ product Gaussian law:
 :::
 
 ```
-#check @finiteCoordinateMarginal
+#check @BookProof.ChapterSolovayCoordinates.finiteCoordinateMarginal
 ```
 
 :::paragraph
@@ -704,7 +705,7 @@ derive that agreement from a Boolean classifier or from atomlessness.
 :::
 
 ```
-#check @head_vs_tail_admissibility
+#check @BookProof.ChapterSolovay.head_vs_tail_admissibility
 ```
 
 :::paragraph
@@ -737,8 +738,8 @@ enlarge the finite head by adjoining $`k` tail coordinates:
 :::
 
 ```
-#check @tailSplitEquiv
-#check @enlargeEquiv
+#check @BookProof.ChapterSolovayCoordinates.tailSplitEquiv
+#check @BookProof.ChapterSolovayCoordinates.enlargeEquiv
 ```
 
 :::paragraph
@@ -753,7 +754,7 @@ head with a fresh copy of the tail — is proved:
 :::
 
 ```
-#check @tailSplitEquiv_map
+#check @BookProof.ChapterSolovayCoordinates.tailSplitEquiv_map
 ```
 
 :::paragraph
@@ -775,115 +776,13 @@ product is well defined across head dimensions," made precise:
 #check @BookProof.ChapterSolovayCrossDim.cross_dim_isProbability
 ```
 
-# The Three-Instant ABL Reconstruction
-
 :::paragraph
-We now apply the finite probability description to post-selection.
-Model three instants — initial, intermediate, final — on a finite phase space. A unit
-initial wave-function $`\Psi` is evolved by a unitary $`U` to the intermediate time,
-where a measurement in the standard basis yields outcome $`a` with the Born
-probability and *collapses* the state to $`e_a`:
-:::
-
-```
-#check @midProb
-```
-
-:::paragraph
-The collapsed state is then evolved by a unitary $`V` to the final time, where outcome
-$`f` occurs with probability
-:::
-
-```
-#check @transProb
-```
-
-:::paragraph
-Both are genuine probabilities — non-negative, and each sums to one over its outcomes:
-:::
-
-```
-#check @midProb_nonneg
-#check @midProb_sum
-#check @transProb_sum
-```
-
-# The Joint and Marginal Laws
-
-:::paragraph
-The joint law of the intermediate outcome $`a` and the final outcome $`f` is the
-product of the two Born factors:
-:::
-
-```
-#check @jointProb
-```
-
-:::paragraph
-Summing over the intermediate outcome gives the marginal law of the final outcome:
-:::
-
-```
-#check @finalProb
-```
-
-:::paragraph
-The collapsed three-instant process is a genuine probability law: the marginal final
-probabilities sum to one. This uses only the unitarity of $`U` and $`V` and the
-normalization $`\|\Psi\| = 1`:
-:::
-
-```
-#check @finalProb_total
-```
-
-# Post-Selection: the Reconstruction Formula
-
-:::paragraph
-Now condition on the final outcome $`f`. The *post-selected* law of the intermediate
-outcome — the probability that the trajectory passed through $`a`, given that it ended
-at $`f` — is the conditional probability
-:::
-
-$$`\mathrm{condProb}(f, a) = \frac{\mathrm{jointProb}(f, a)}{\mathrm{finalProb}(f)}.`
-
-```
-#check @condProb
-#check @condProb_nonneg
-```
-
-:::paragraph
-For each final outcome of positive probability, this is again a probability distribution over the
-intermediate outcomes:
-:::
-
-```
-#check @condProb_sum
-```
-
-:::paragraph
-This is the reconstruction: although $`a` was not recorded, its conditional
-distribution is determined by the final outcome and the same unitary evolution, and it
-is a probability law.
-:::
-
-# Consistency of the Reconstruction
-
-:::paragraph
-The conditional law can depend on the final outcome. Summing
-the post-selected joint law over *all* final outcomes recovers the original
-intermediate Born distribution:
-:::
-
-```
-#check @jointProb_sum_final_eq_midProb
-```
-
-:::paragraph
-So the intermediate statistics are stable: marginalizing the reconstructed joint law
-back over the final outcomes returns exactly the Born probabilities one would have
-measured directly at the intermediate time. The post-selection adds information about
-individual runs without distorting the ensemble.
+For the application of finite-channel Born probabilities and conditioning to
+three-instant post-selection — the Aharonov–Bergmann–Lebowitz reconstruction
+formula and weak values — see {ref "double-slit"}[the double-slit chapter].
+The joint-law consistency theorem proved there ensures that conditioning on a
+final outcome refines individual trajectories without distorting the unconditioned
+intermediate Born statistics.
 :::
 
 # What Is Proved and What Is Planned
@@ -900,11 +799,12 @@ individual runs without distorting the ensemble.
 
 :::paragraph
 The source proofs above give the analytic model and the reduction for specified
-queries. Three further tasks concern the book’s combined language and prior.
-Encode its formulas and verify the decision algorithm on those codes. Express
-the sphere coupling as weak convergence of the finite marginal laws. Specify
-the measure map if identifying the coordinate prior with a prior on the abstract
-substrate. These tasks are described in {ref "proof-plans"}[the specialist plan].
+queries. Three further tasks concern the book’s combined language and prior:
+encoding formulas and verifying a terminating decision algorithm on those codes,
+packaging the sphere coupling as weak convergence of the finite marginal laws,
+and specifying the measure-preserving map if identifying the coordinate prior
+with a prior on the abstract substrate. These open frontiers are recorded in
+{ref "proof-plans"}[the proof-plans appendix].
 :::
 
 # Why This Matters Here
@@ -919,14 +819,13 @@ not establish existence, a mass gap or decidability of the interacting theory.
 :::
 
 :::paragraph
-In the nested-Fock physics chapters this is a representation of the inner
-one-particle space. The final Hamiltonian remains
-$`H=\sum_{i,j}C^\dagger(e_i)h_{ij}A(e_j)`:
-creation on the left, annihilation on the right, with the complete interacting
-inner $`h` and its constants retained. Choosing a Gaussian reference or finite
-channel coordinates supplies no justification for discarding terms of $`h`.
-The outer vacuum is annihilated by the rightmost operator; this statement is
-distinct from choosing the Gaussian inner reference state.
+In the nested-Fock physics chapters ({ref "free-field"}[Free fields] and
+{ref "second-quantization-esa"}[Second quantization]), this Gaussian
+wave-function Hilbert space $`L^2(\Omega,\gamma)` serves as the inner
+one-particle carrier on which the complete interacting operator $`h` acts before
+the outer lift $`H = d\Gamma(h)`. The Gaussian reference prior fixes the inner
+kinematics and vacua, while the dynamical spectrum and essential
+self-adjointness are governed by the full operator $`h` and its domain.
 :::
 
 :::paragraph

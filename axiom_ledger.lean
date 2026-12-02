@@ -248,6 +248,7 @@ import BookProof.InducedSystems.ChapterPvmFibreInducedSystem
 import BookProof.InducedSystems.ChapterPvmInducedSystem
 import BookProof.InducedSystems.ChapterPvmMeasure
 import BookProof.InducedSystems.ChapterPvmScalarMeasure
+import BookProof.InducedSystems.ChapterSpectralPvmGeneral
 import BookProof.InducedSystems.ChapterWignerSymmetry
 import BookProof.InducedSystems.ChapterWignerSymmetryInfinite
 import BookProof.InducedSystems.ChapterWignerSymmetryUniqueness

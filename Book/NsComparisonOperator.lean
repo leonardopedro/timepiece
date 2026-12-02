@@ -25,37 +25,46 @@ together the two discharge the operator obligations that
 The route: the question and the one-line answer, why $`N` cannot be the
 Hamiltonian (nor $`H^2`), layer 1 (the mainstream Hamiltonian as Leray energy,
 and the rebuilt affine-drifts-are-quadratic view), the criterion on a core and
-the nonlinear instance, layer 2 (the lifted auxiliary Friedrichs extension),
-why the pressure does not change the comparison operator, and the one-particle
-obligation discharged.
+the nonlinear instance, layer 2 (the lifted auxiliary Friedrichs extension), the
+transformed Lagrangian leg and the unconditional Koopman comparison $`N_L` (plus
+the gradient-domination and flat-sextic obstruction), why the pressure does not
+change the comparison operator, and the one-particle obligation discharged.
 :::
 
 :::paragraph
-The proofs are `BookProof/FarisLavine`, `BookProof/ComparisonCoreEsa`,
-`BookProof/SelfAdjointCoreEsa`, `BookProof/NsNonlinearFarisLavine`,
-`BookProof/NsLinearKoopmanEsa`, and the `NsFullEuler` / `NsFullLagrangian` /
-`ChapterNavierStokesEulerian` statements they feed.
+The proofs live in `BookProof/Toolbox/ChapterFarisLavine.lean`,
+`BookProof/Toolbox/ChapterFarisLavineDenseCore.lean`,
+`BookProof/Ns/ChapterNsNonlinearFarisLavine.lean`,
+`BookProof/Ns/ChapterNsLinearKoopmanEsa.lean`,
+`BookProof/Ns/ChapterNsComparisonEsa.lean`,
+`BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean`,
+`BookProof/Ns/ChapterNsGradDomCoercive.lean`, and the `NsFullEuler` /
+`NsFullLagrangian` / `NavierStokesEulerian` modules they feed.
 :::
 
 # The Question, and the Answer in One Line
 
 :::paragraph
-The Faris–Lavine criterion does not ask that the Hamiltonian be positive. It asks for a **positive**
-symmetric operator `N`, with `N + 1` onto, and a constant `c` with
-`|⟨x, i[H,N]x⟩| ≤ c⟨x,Nx⟩` on a core; the conclusion is that `H` is essentially self-adjoint there.
-So for a Hamiltonian that is itself indefinite, `N` must be a *different* operator, and the question
-"what is `N`?" is a genuine question.
+The Faris–Lavine criterion does not ask that the Hamiltonian be positive. It asks for a *positive*
+symmetric operator $`N`, with $`N + 1` onto, and a constant $`c` with
+$`|\langle x, i[H,N]x\rangle| \le c\langle x,Nx\rangle` on a core; the conclusion is that $`H` is
+essentially self-adjoint there. So for a Hamiltonian that is itself indefinite, $`N` must be a
+*different* operator, and the question "what is $`N`?" is a genuine question.
+:::
 
+:::paragraph
 For Navier–Stokes the answer depends on which Hamiltonian is meant, and the two answers are proved
 separately in the library:
+:::
 
- * the **mainstream (truncated Leray–Galerkin) Hamiltonian** `H_NS = ½Σ_m(π_mF_m + F_mπ_m)` takes
-   the **Leray energy** `N_E`, multiplication by `E(u) = 1 + ‖u‖²`, with `c = 2νΛ`;
- * the **full nonlinear Hamiltonian** (exact advection, exact pressure, derivative coordinates kept
-   as fields) takes the **lifted Friedrichs extension of the auxiliary sum-of-squares operator**, with
-   `c = 0`.
+ * the *mainstream (truncated Leray–Galerkin) Hamiltonian* $`H_{\rm NS} = \tfrac12\sum_m(\pi_m F_m + F_m\pi_m)` takes
+   the *Leray energy* $`N_E`, multiplication by $`E(u) = 1 + \|u\|^2`, with $`c = 2\nu\Lambda`;
+ * the *full nonlinear Hamiltonian* (exact advection, exact pressure, derivative coordinates kept
+   as fields) takes the *lifted Friedrichs extension of the auxiliary sum-of-squares operator*, with
+   $`c = 0`.
 
-In neither case is `N` the Hamiltonian, and in particular the once-tempting `N = H²` is invalid.
+:::paragraph
+In neither case is $`N` the Hamiltonian, and in particular the once-tempting $`N = H^2` is invalid.
 This chapter states both answers and points to the theorems that are the evidence.
 :::
 
@@ -63,28 +72,32 @@ This chapter states both answers and points to the theorems that are the evidenc
 
 :::paragraph
 The mainstream generator is symmetric on the Gauss–polynomial core (`nsKoopmanOp_symmetricOn`), so it
-passes the first requirement of the criterion, but it is **not bounded below**: for `ν > 0` and one
-positive Stokes eigenvalue the quadratic form of `H_NS` is unbounded below
+passes the first requirement of the criterion, but it is *not bounded below*: for $`\nu > 0` and one
+positive Stokes eigenvalue the quadratic form of $`H_{\rm NS}` is unbounded below
 (`nsKoopmanOp_not_bounded_below`, `nsKoopmanOp_not_positive`). An indefinite operator can never be
-the positive `N`. The mechanism is explicit: the antiunitary conjugation `Cψ = ψ̄` anticommutes with
-`H_NS` (`quadP_starP`), so the numerical range is symmetric about zero, and the exact one-mode
+the positive $`N`. The mechanism is explicit: the antiunitary conjugation $`C\psi = \bar\psi` anticommutes with
+$`H_{\rm NS}` (`quadP_starP`), so the numerical range is symmetric about zero, and the exact one-mode
 Hermite matrix element (`gpair_hermite_kvn`) shows the advection dropping out by a parity selection
 rule while the viscous part grows with the mode number.
+:::
 
-The replacement `N = H_NS²` fails for two independent reasons, and both are structural rather than
+:::paragraph
+The replacement $`N = H_{\rm NS}^2` fails for two independent reasons, and both are structural rather than
 technical:
+:::
 
- * **the wrong domain**: `𝒟(H²) ⊊ 𝒟(H)`, so `H²` is not even a comparison operator on the common
+ * *the wrong domain*: $`\mathcal{D}(H^2) \subsetneq \mathcal{D}(H)`, so $`H^2` is not even a comparison operator on the common
    Faris–Lavine domain;
- * **`N + 1` is not onto**: on the domain `H² + 1 = (H − i)(H + i)`, so
-   `range(H² + 1) ⊆ range(H − i)`, and surjectivity fails exactly when `H` has a non-trivial
-   deficiency — the situation the criterion exists to settle.
+ * *`N + 1` is not onto*: on the domain $`H^2 + 1 = (H - i)(H + i)`, so
+   $`\operatorname{ran}(H^2 + 1) \subseteq \operatorname{ran}(H - i)`, and surjectivity fails exactly when $`H` has a non-trivial
+   deficiency — the very situation the criterion exists to settle.
 
-The general shape of this obstruction is formalized in the library for the case `N = H`:
+:::paragraph
+The general shape of this obstruction is formalized in the library for the case $`N = H`:
 `BookProof.FarisLavine.not_farisLavine_criterion_of_relative_bound` exhibits a limit-circle Jacobi
-operator for which the commutator and relative-bound inequalities both hold with `a = 1`, `b = 0`
+operator for which the commutator and relative-bound inequalities both hold with $`a = 1`, $`b = 0`
 and essential self-adjointness still fails. The criterion is used as a criterion, not as a definition
-of `N`.
+of $`N`.
 :::
 
 ```
@@ -99,33 +112,39 @@ of `N`.
 # Layer 1 — The Mainstream Hamiltonian: the Leray Energy
 
 :::paragraph
-The mainstream incompressible system is `u̇ = −νAu + B(u,u)`, with the nonlinearity the exact
-quadratic advection `B_i(u,u) = Σ_{j,k} b_{ijk}u_ju_k`, and with the two structural identities of
-incompressible flow carried as hypotheses of the system (`BookProof.NsKoopman.NsSystem`): **Leray's
-energy identity** `Σ_i u_iB_i(u,u) = 0` and the **Liouville identity** `Σ_i ∂_iB_i = 0`.
+The mainstream incompressible system is $`\dot u = -\nu Au + B(u,u)`, with the nonlinearity the exact
+quadratic advection $`B_i(u,u) = \sum_{j,k} b_{ijk}u_j u_k`, and with the two structural identities of
+incompressible flow carried as hypotheses of the system (`BookProof.NsKoopman.NsSystem`): *Leray's
+energy identity* $`\sum_i u_i B_i(u,u) = 0` and the *Liouville identity* $`\sum_i \partial_i B_i = 0`.
+:::
 
-The comparison operator is the **Leray energy**
-$`N_E = \text{mulOp}\big(E(u)\big), \qquad E(u) = 1 + \|u\|^2 ,`
-`energyPoly` / `nsEnergyOp`. It is a positive multiplication operator dominating the identity:
+:::paragraph
+The comparison operator is the *Leray energy*
+$`N_E = \mathrm{mulOp}(E(u))`, with $`E(u) = 1 + \|u\|^2` (`energyPoly` / `nsEnergyOp`).
+It is a positive multiplication operator dominating the identity:
+:::
 
- * `nsEnergyOp_quadForm_ge` — $`\langle x, N_Ex\rangle \ge \|x\|^2`, so `N_E` is positive with
-   `N_E ≥ 1`;
- * `kvn_comm_energy` — the commutator is computed exactly, `i[H_NS, N_E] = F·∇E`, multiplication by
-   the **energy flux**;
- * `fluxPoly_eq` — and the flux identity collapses it, using Leray's identity, to the **sign-definite
-   viscous dissipation** $`F\cdot\nabla E = -2\nu\sum_i\lambda_i u_i^2 \le 0`. The advection and the
-   pressure gradient cancel: this is where the $`\sum_i u_iB_i = 0` hypothesis is consumed;
+ * `nsEnergyOp_quadForm_ge` — $`\langle x, N_E x\rangle \ge \|x\|^2`, so $`N_E` is positive with
+   $`N_E \ge 1`;
+ * `kvn_comm_energy` — the commutator is computed exactly, $`i[H_{\rm NS}, N_E] = F\cdot\nabla E`, multiplication by
+   the *energy flux*;
+ * `fluxPoly_eq` — and the flux identity collapses it, using Leray's identity, to the *sign-definite
+   viscous dissipation* $`F\cdot\nabla E = -2\nu\sum_i\lambda_i u_i^2 \le 0`. The advection and the
+   pressure gradient cancel: this is where the $`\sum_i u_i B_i = 0` hypothesis is consumed;
  * `commForm_kvn_energy_bound` — the resulting Faris–Lavine commutator inequality,
-   $`\big|\langle x, i[H_{\rm NS},N_E]x\rangle\big| \le 2\nu\Lambda\,\langle x,N_Ex\rangle ,`
-   with `Λ = max_i λ_i` the largest Stokes eigenvalue of the truncation (the cutoff's role here is
-   exactly to make Λ finite);
+   $`\big|\langle x, i[H_{\rm NS},N_E]x\rangle\big| \le 2\nu\Lambda\,\langle x,N_E x\rangle`,
+   with $`\Lambda = \max_i \lambda_i` the largest Stokes eigenvalue of the truncation (the cutoff's role here is
+   exactly to make $`\Lambda` finite);
  * `nsKoopman_esa_of_energy_comparison` — the Faris–Lavine conclusion for the mainstream generator,
    with the Leray energy as comparison.
 
+:::paragraph
 Non-vacuity of the leg is not assumed: `nsTriad` is the resonant Navier–Stokes Fourier triad with
-`a + b + c = 0` on which the identities are satisfied non-trivially.
+$`a + b + c = 0` on which the identities are satisfied non-trivially.
+:::
 
-The one input this leg does *not* supply by itself is the surjectivity of `N_E + 1` from the common
+:::paragraph
+The one input this leg does *not* supply by itself is the surjectivity of $`N_E + 1` from the common
 domain, which is the part of the criterion the Gauss–polynomial core does not deliver. It is carried
 as a named hypothesis in `nsKoopman_esa_of_energy_comparison` and never asserted as an axiom.
 That hypothesis, as stated — surjectivity *from the Gauss core itself* — is false in every
@@ -153,21 +172,21 @@ The Baire refutation above is a statement about the Leray-energy route *as state
 repair is not a change of domain: informally, no multiplication operator can dominate a
 first-order generator.  The mainstream leg was therefore rebuilt where it can be closed with
 the instruments of this project — in `BookProof/Ns/ChapterNsLinearKoopmanEsa.lean` — around one
-observation: the Koopman–von Neumann generator of an **affine** drift $`F(u) = Au + c` is a
+observation: the Koopman–von Neumann generator of an *affine* drift $`F(u) = Au + c` is a
 *real quadratic Hamiltonian*.  Its Weyl-ordered symbol $`\sum_i
 \tfrac12(\pi_iF_i + F_i\pi_i)` (`linKvnPoly`) *is* `fqPoly 0 0 Aᵀ 0 c`
 (`linKvnPoly_eq_fqPoly`) — cross terms and momenta only, no kinetic and no potential part — so
 the Carleman-flux theorem for general quadratic Hamiltonians,
-`FullQuadratic.fqOp_essentiallySelfAdjoint` of `BookProof/Toolbox/ChapterFullQuadraticEsa.lean`, applies
-with **no comparison
-operator, no surjectivity hypothesis and no sign condition**: the generator is essentially
+`FullQuadratic.fqOp_essentiallySelfAdjoint` of `BookProof/ChapterFullQuadraticEsa.lean`, applies
+with *no comparison
+operator, no surjectivity hypothesis and no sign condition*: the generator is essentially
 self-adjoint on the Gauss–polynomial core (`linKoopman_esa`), generates a complete unitary flow
 (`linKoopman_stone_flow`), and its second quantization — creation on the left, annihilation on
 the right — is essentially self-adjoint on the finite-occupation core
-(`linKoopman_dGammaOp_esa`).  Two named systems are instances: the **Stokes system** (vanishing
+(`linKoopman_dGammaOp_esa`).  Two named systems are instances: the *Stokes system* (vanishing
 advection), for which the mainstream operator `nsKoopmanOp S` of the previous layers is itself
 essentially self-adjoint (`nsKoopman_stokes_esa`, with `drift_eq_linDrift_of_stokes` identifying
-its drift), and the **Oseen linearization** of the full Navier–Stokes drift about an *arbitrary*
+its drift), and the *Oseen linearization* of the full Navier–Stokes drift about an *arbitrary*
 point `ū` (`oseenKoopman_esa`; `oseenDrift_eq` identifies that affine drift as the first-order
 Taylor polynomial of the true drift, the remainder being exactly $`B(u - \bar u, u - \bar u)`).
 :::
@@ -183,11 +202,11 @@ Taylor polynomial of the true drift, the remainder being exactly $`B(u - \bar u,
 ```
 
 :::paragraph
-The **nonlinear** part of the mainstream generator (advection $`B \ne 0`) is not covered: it
+The *nonlinear* part of the mainstream generator (advection $`B \ne 0`) is not covered: it
 is cubic, and neither instrument above applies.  Its recorded route is no longer a comparison
 operator but the classical flow — completeness of the Galerkin flow (the energy inequality plus
 $`\operatorname{div} F = -\nu\sum\lambda_i`) together with the orbit criterion
-`FlowDGammaEsa.deficiencyTrivialAt_of_orbits` on a flow-invariant core, which needs the smooth
+`BookProof.FlowDGamma.deficiencyTrivialAt_of_orbits` on a flow-invariant core, which needs the smooth
 dependence of the flow on its initial data — infrastructure Mathlib does not yet provide.  That,
 and the conditional comparison below, are the two open inputs of this leg.
 :::
@@ -197,11 +216,11 @@ and the conditional comparison below, are the two open inputs of this leg.
 :::paragraph
 The criterion itself was sharpened so that its hypotheses can hold on an algebraic core.
 `BookProof/Toolbox/ChapterFarisLavineDenseCore.lean` states Faris–Lavine Corollary 1.1 with every
-hypothesis on a dense subspace `D` and with `N + 1` required to have only **dense range** from
+hypothesis on a dense subspace `D` and with `N + 1` required to have only *dense range* from
 `D` rather than to be onto (`essentiallySelfAdjointOn_of_farisLavine_dense`) — on a polynomial
 core, onto never happens — and proves that for a positive symmetric `N` this density hypothesis
 *is* essential self-adjointness of `N` (`dense_range_add_one_of_esa_of_pos`).  The same module
-proves the **square comparison**: for an `H` mapping `D` into itself and $`E \ge 0`, the choice
+proves the *square comparison*: for an `H` mapping `D` into itself and $`E \ge 0`, the choice
 $`N = H^2 + E` satisfies every Faris–Lavine inequality — $`\langle x, Nx\rangle = \|Hx\|^2 +
 \langle x, Ex\rangle`, $`\|Hx\| \le \|Nx\| + \|x\|`, and the commutator identity
 $`\langle x, i[H,N]x\rangle = \langle x, i[H,E]x\rangle` exactly — so that essential
@@ -225,12 +244,12 @@ that this project uses for NS and QG only.  The comparison is
 $`N_{\rm NS} = H_{\rm NS}^2 + 1 + \|u\|^2`: it dominates the first-order generator, and its
 commutator against $`H_{\rm NS}` is exactly the Leray dissipation, giving
 $`|\langle i[H_{\rm NS},N_{\rm NS}]\rangle| \le 2\nu\Lambda\langle N_{\rm NS}\rangle`
-(`nsSquareComparison_commForm_bound`).  Hence **if** `N_NS` is essentially self-adjoint on the
+(`nsSquareComparison_commForm_bound`).  Hence *if* `N_NS` is essentially self-adjoint on the
 Gauss–polynomial core, so is the nonlinear generator
 (`nsKoopman_esa_of_squareComparison_esa`).  The generic instrument behind the instance — the
 Lyapunov criterion $`N = H_G^2 + E` for *any* polynomial vector field `G` with real
 $`E \ge 0` and $`|G \cdot \nabla E| \le cE` pointwise — is
-`KoopmanLyapunov.kvnGen_esa_of_lyapunov` (`BookProof/Ns/ChapterKoopmanLyapunovFarisLavine.lean`),
+`KoopmanLyapunov.kvnGen_esa_of_lyapunov` (`BookProof/ChapterKoopmanLyapunovFarisLavine.lean`),
 whose other instance is the Lagrangian system of
 {ref "fourier-elimination"}[the Fourier elimination of the derivative variables].
 :::
@@ -244,7 +263,7 @@ whose other instance is the Lagrangian system of
 ```
 
 :::paragraph
-**Boundary.**  Essential self-adjointness of `N_NS` (equivalently, by the lemma above, density
+*Boundary.*  Essential self-adjointness of `N_NS` (equivalently, by the lemma above, density
 of `(N_NS + 1)` applied to the core) is an explicit hypothesis and is *not* proved: this is a
 reduction, not a proof, for the mainstream generator.  Why no simpler comparison works is
 recorded informally in the module — the quadratic advection stretches momenta at a rate
@@ -257,32 +276,36 @@ with the exact nonlinearity on those modes.
 # Layer 2 — The Full Hamiltonian: the Lifted Auxiliary Friedrichs Extension
 
 :::paragraph
-Written without the Leray–Galerkin truncation — the exact advection `u·∇u`, the exact pressure, and
+Written without the Leray–Galerkin truncation — the exact advection $`u\cdot\nabla u`, the exact pressure, and
 the derivative coordinates kept as independent fields — the Hamiltonian's potential is no longer
 quadratic and the Leray energy alone does not control it. The library records the precise failure of
 the truncated picture: `nsResPoly_not_affine` shows that the full residual is not an affine function
 of the fields, so the model is genuinely nonlinear and not an Oseen linearization in disguise. The
 advection then contributes a cubic multiplying function to the commutator, which the quadratic energy
 flux cannot bound.
+:::
 
+:::paragraph
 The route that works is the one non-abelian Yang–Mills uses, and it needs no new positivity input
-from Navier–Stokes at all. The library builds the **auxiliary positive Weyl-ordered sum of squares**
+from Navier–Stokes at all. The library builds the *auxiliary positive Weyl-ordered sum of squares*
 of the constraint forms,
-$`H_{\rm sos} = \tfrac12\sum_m \pi_m^2 + \tfrac12\sum_r \big(\mathrm{mulOp}\,\Phi_r\big)^2 ,`
-which *is* bounded below, so that it admits a **Friedrichs extension directly** — no Faris–Lavine
+$`H_{\rm sos} = \tfrac12\sum_m \pi_m^2 + \tfrac12\sum_r \big(\mathrm{mulOp}\,\Phi_r\big)^2`,
+which *is* bounded below, so that it admits a *Friedrichs extension directly* — no Faris–Lavine
 detour is needed to realize *it*. That Friedrichs realization is then lifted fibre by fibre to the
-nested Fock space, and it is the lifted object that is used as the comparison operator `N` with
-commutator constant `c = 0`:
+nested Fock space, and it is the lifted object that is used as the comparison operator $`N` with
+commutator constant $`c = 0`:
+:::
 
  * `nsFullFockHam_quadForm_nonneg` — the auxiliary operator's quadratic form is non-negative;
  * `nsFullFock_friedrichs_extension` — its Friedrichs extension exists;
- * `nsFullOuterN_esa` — Faris–Lavine on the **outer** Fock space, i.e. essential self-adjointness of
+ * `nsFullOuterN_esa` — Faris–Lavine on the *outer* Fock space, i.e. essential self-adjointness of
    the lifted Hamiltonian on the domain of the lifted comparison;
  * the Lagrangian face is the same construction: `lagFullFockHam_quadForm_nonneg`,
    `lagFullFock_friedrichs_extension`, `lagFullOuterN_esa`.
 
-The distinction must be kept in view, because it is easy to misread the `c = 0`: it is a statement
-about the **auxiliary** sum-of-squares operator, not about the Navier–Stokes Hamiltonian, which
+:::paragraph
+The distinction must be kept in view, because it is easy to misread the $`c = 0`: it is a statement
+about the *auxiliary* sum-of-squares operator, not about the Navier–Stokes Hamiltonian, which
 remains unbounded below. What is *not* claimed on this leg is uniqueness of the self-adjoint extension
 from the finite-parcel core.
 :::
@@ -301,25 +324,24 @@ from the finite-parcel core.
 # The Transformed Lagrangian Leg: Constraint, Completed Square, and the Lift
 
 :::paragraph
-A third leg, closed in the 2026-10-15c wave, runs the criterion where the
-Lagrangian parcel Hamiltonian lives in its **canonical (Hermite/ladder)
-realization** — the same operator {ref "ns-one-particle-hamiltonian"}[the
-one-particle chapter] records as $`h = \tfrac12\sum_i P_i^2 +
-\nu\sum_i Q_i^2 + \sum_i f_i P_i` on $`\ell^2(\mathrm{Fin}\,3 \to
-\mathbb{N})`, with $`[P_i, Q_i] = -i`.  Two questions were open there, and
-both are now theorems in `BookProof/Ns/ChapterNsComparisonEsa.lean`.
+A third leg runs the criterion where the Lagrangian parcel Hamiltonian lives in its
+*canonical (Hermite/ladder) realization* — the same operator
+{ref "ns-one-particle-hamiltonian"}[the one-particle chapter] records as
+$`h = \tfrac12\sum_i P_i^2 + \nu\sum_i Q_i^2 + \sum_i f_i P_i` on
+$`\ell^2(\mathrm{Fin}\,3 \to \mathbb{N})`, with $`[P_i, Q_i] = -i`. Two questions were
+open there, and both are now theorems in `BookProof/Ns/ChapterNsComparisonEsa.lean`.
 :::
 
 :::paragraph
-**NS-L-C.1 — the constraint term.**  The transformed operator of a real
-gauge/penalty treatment carries, besides the squares, a **constraint** term —
+*The constraint term.*  The transformed operator of a real
+gauge/penalty treatment carries, besides the squares, a *constraint* term —
 the penalty or pressure contribution — written as an arbitrary bounded
 symmetric operator `C` on the Hermite core.  `lagConstrData` adds it to the
 canonical data, and `lagConstr_esa` / `lagConstr_hasZeroDeficiencyOn` prove
 that $`\hat h_{\rm full} = \tfrac12\sum_i P_i^2 + \nu\sum_i Q_i^2 +
 \sum_i f_i P_i + C` is essentially self-adjoint there.  The route is worth
 recording because the *obvious* route is impossible: the common-eigenvector
-criterion `hasZeroDeficiencyOn_of_commonEigenvectors` cannot be instantiated
+criterion `LagrangianFullData.hasZeroDeficiencyOn_of_commonEigenvectors` cannot be instantiated
 in this realization — a common eigenvector of $`P_i` and $`Q_i` would
 violate $`[P_i, Q_i] = -i` — so the closing route is the Kato–Rellich
 theorem `hFull_essentiallySelfAdjointOn_of_drive_eq_P` on top of the
@@ -330,18 +352,20 @@ assumed).
 :::
 
 :::paragraph
-**NS-L-C.2 — the completed square.**  The comparison question for `h` has a
+*The completed square.*  The comparison question for $`h` has a
 classical answer, now checked: complete the square,
+:::
 
 $$`N = h + \tfrac12|f|^2 = \tfrac12\sum_i (P_i + f_i)^2 + \nu\sum_i Q_i^2.`
 
+:::paragraph
 `lagCompN` builds `N`, `lagCompN_eq` states the shift identity as operators on
 the Hermite core, and the three properties the criterion consumes are each a
-theorem: `lagCompN_symmetricOn`, **`lagCompN_esa`** (essentially self-adjoint —
-and note *how*: it is the NS-L-C.1 theorem itself, instantiated at the scalar
+theorem: `lagCompN_symmetricOn`, *`lagCompN_esa`* (essentially self-adjoint —
+and note *how*: it is the constraint theorem above itself, instantiated at the scalar
 constraint $`C = (\tfrac12|f|^2)\cdot 1` via `isSymmetricDom_real_smul_id`,
 so the completed square falls out of the constraint result with no fresh
-deficiency computation), **`lagCompN_nonneg`** (the completed square is
+deficiency computation), *`lagCompN_nonneg`* (the completed square is
 $`\ge 0`) and
 `lagCompN_add_one_ge` (form bound $`\langle v, (N+1)v\rangle \ge \|v\|^2`).
 Pedagogically the point is the same one the Oseen/Lyapunov legs make: the
@@ -351,32 +375,33 @@ constant $`\tfrac12|f|^2` that the shift leaves behind.
 :::
 
 :::paragraph
-**NS-L-C.3 — the lift.**  The lifted form of the same statement —
+*The lift.*  The lifted form of the same statement —
 $`d\Gamma(N) + 1` essentially self-adjoint on the finite-particle core of the
 outer Fock space — is the three-step chain of
-`BookProof/Ns/ChapterLiftedComparisonEsa.lean` (comparison ESA on the core →
+`BookProof/ChapterLiftedComparisonEsa.lean` (comparison ESA on the core →
 second-quantization lift → the real-shift lemma
 `EsaRealShift.essentiallySelfAdjointOn_add_const`), recorded with its
 resolvent face `liftedComparison_resolvent_deficiency` (trivial deficiency at
-**every** non-real $`z`, the analytic content of the numerical`pl_lifted_*` shadow).  It is discussed in full at the end of
+*every* non-real $`z`, the analytic counterpart of the finite-dimensional
+resolvent-bound checks). It is discussed in full at the end of
 {ref "ns-one-particle-hamiltonian"}[the one-particle chapter].
 :::
 
 :::paragraph
-**Honest boundary — and the convention reading.**  None of `h + C`, `N` or
+*Honest boundary — and the convention reading.*  None of $`h + C`, $`N` or
 $`d\Gamma(N) + 1` is a Hamiltonian of record: under the final-Hamiltonian
 convention the NS record remains the enclosure $`d\Gamma(H_{\rm sp})` (and
 $`d\Gamma(h)` on the Lagrangian face), and these are *comparison and lifted
-comparison* objects — enclosing `N` does not promote it.  In particular the
-completed square is the comparison operator of the **canonical parcel**
-`h`; it does **not** discharge the standing hypothesis of
+comparison* objects — enclosing $`N` does not promote it.  In particular the
+completed square is the comparison operator of the *canonical parcel*
+$`h`; it does *not* discharge the standing hypothesis of
 `lagKoopman_esa_of_comparison_esa`, which is about a different operator —
 $`N_L = H_L^2 + E` of the Koopman–von Neumann generator of the Galerkin
 Lagrangian flow with the exact degree-five constraint force, on
 $`L^2(\mathbb{R}^{\mathrm{PIdx}\,K})` (see
 {ref "fourier-elimination"}[the Fourier-elimination chapter]).  That
-input was discharged on 2026-10-16, by `NsLagrangianComparisonEsa.lagComparison_esa`
-(the next section).
+input is discharged unconditionally by `NsLagrangianComparisonEsa.lagComparison_esa`
+in the next section.
 :::
 
 ```
@@ -392,25 +417,25 @@ input was discharged on 2026-10-16, by `NsLagrangianComparisonEsa.lagComparison_
 #check @BookProof.LiftedComparisonEsa.liftedComparison_resolvent_deficiency
 #check @BookProof.LiftedComparisonEsa.lagKoopman_liftedComparison_esa_of_comparison_esa
 #check @BookProof.NavierStokesFlow.LagrangianKatoRellich.hFull_essentiallySelfAdjointOn_of_drive_eq_P
-#check @BookProof.NavierStokesFlow.LagrangianEsa.hasZeroDeficiencyOn_of_commonEigenvectors
+#check @BookProof.NavierStokesFlow.LagrangianEsa.LagrangianFullData.hasZeroDeficiencyOn_of_commonEigenvectors
 ```
 
 # Closing the Standing Hypothesis: the Koopman Comparison `N_L`
 
 :::paragraph
-**The one input, and its closure.**  Every step of the Lagrangian line above ended in a
+*The one input, and its closure.*  Every step of the Lagrangian line above ended in a
 single named hypothesis — `lagKoopman_esa_of_comparison_esa`: essential self-adjointness
 of the Faris–Lavine comparison $`N_L = H_L^2 + E` on the Gauss–polynomial core of
 $`L^2(\mathbb{R}^{\mathrm{PIdx}\,K})`, for the Galerkin Lagrangian Koopman generator
-with the exact degree-five constraint force.  The 2026-10-16 wave closes it
-**unconditionally** (every finite `K`, `ν ≥ 0`, `κ ≥ 0`):
-`BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean` proves **`lagComparison_esa`** (the
-comparison) and hence **`lagKoopman_esa`** (the generator), literally as the
+with the exact degree-five constraint force.  The Koopman–Kato pipeline closes it
+*unconditionally* (every finite `K`, $`\nu \ge 0`, $`\kappa \ge 0`):
+`BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean` proves *`lagComparison_esa`* (the
+comparison) and hence *`lagKoopman_esa`* (the generator), literally as the
 instantiation `lagKoopman_esa_of_comparison_esa S (lagComparison_esa S)`.
 :::
 
 :::paragraph
-**Route — a Lyapunov polynomial, then Kato's argument.**  The generic criterion is
+*Route — a Lyapunov polynomial, then Kato's argument.*  The generic criterion is
 `KvnKato.lyapunovComparison_esa_poly` (in `BookProof/Toolbox/ChapterKvnKatoPoly.lean`): for a
 real polynomial vector field `G` and a real polynomial $`E \ge 1`, the comparison
 $`N = H_G^2 + E` is essentially self-adjoint on the Gauss–polynomial core as soon as
@@ -426,30 +451,28 @@ completed $`P = E + \tfrac12|\xi|^2`: the flux identity `lagLyapFlux_eq`
 :::
 
 :::paragraph
-**The seven-chapter machine.**  The Kato route is not a single lemma but a pipeline,
+*The seven-chapter machine.*  The Kato route is not a single lemma but a pipeline,
 one chapter per step: `ChapterKvnKatoCalc` (pointwise rules for the coordinate
 derivative `dcoord`), `ChapterKvnKatoMol` (mollifiers and the Schur test),
 `ChapterKvnKatoKernel` (explicit commutator kernels), `ChapterKvnKatoFriedrichs`
 (Friedrichs' lemma for those kernels), `ChapterKvnKatoEnergy` (the energy inequality
 for the mollified deficiency equation), `ChapterKvnKatoEsa` (the deficiency vectors
 vanish), and `ChapterKvnKatoPoly` (the polynomial core).  All seven enter
-`BookProof.lean` transitively through `BookProof.ChapterNsLagrangianComparisonEsa`;
+`BookProof.lean` transitively through `BookProof.Ns.ChapterNsLagrangianComparisonEsa`;
 the two closing statements carry their `#print axioms` lines in
-`ChapterRoadmapAudit.lean` and report only `propext`, `Classical.choice`, `Quot.sound`.
+`BookProof/RoadmapAudit/ChapterRoadmapAudit.lean` and report only `propext`, `Classical.choice`, `Quot.sound`.
 :::
 
 :::paragraph
-**What this does not touch.**  Boundaries are exactly those of
-`ChapterNsLagrangianDetFarisLavine`: Galerkin truncation (finite `K`), the volume
-penalty at finite bulk modulus `κ` (no `κ → ∞` limit), the viscous term evaluated at
-$`F = I`; no continuum NS regularity and no mass gap.  The **Eulerian**
+*What this does not touch.*  Boundaries are exactly those of
+`BookProof/Ns/ChapterNsLagrangianDetFarisLavine.lean`: Galerkin truncation (finite `K`), the volume
+penalty at finite bulk modulus `κ` (no $`\kappa \to \infty` limit), the viscous term evaluated at
+$`F = I`; no continuum NS regularity and no mass gap.  The *Eulerian*
 square-comparison hypothesis (`nsKoopman_esa_of_squareComparison_esa`) and the energy
 surjectivity input stay open.  And under the final-Hamiltonian convention nothing
 changes about what is enclosed: `N_L` is a comparison operator and is never enclosed —
 the NS record remains $`d\Gamma(h)` (resp. $`d\Gamma(H_{\rm sp})`), creation left,
-annihilation right.  Plan pointers: the acceptance and boundary paragraphs of
-`CONSOLIDATED_PLAN.md` §"State of the project — 2026-10-16: the Koopman comparison
-`N_L = H_L² + E` is ESA — closed-by pointers".
+annihilation right.
 :::
 
 ```
@@ -461,97 +484,119 @@ annihilation right.  Plan pointers: the acceptance and boundary paragraphs of
 #check @BookProof.NsLagrangianComparisonEsa.lagKoopman_esa
 ```
 
+## Gradient Domination and the Flat-Sextic Obstruction
+
+:::paragraph
+Before settling on Kato's flow pipeline, it is natural to ask whether the reverse
+elliptic estimate that closes the Standard Model's bosonic sector — pointwise
+*gradient domination* $`\sum_i (\partial_i W)^2 \le a W^2 + b` — works for
+the Lagrangian Navier–Stokes potential as well.
+`BookProof/Ns/ChapterNsGradDomCoercive.lean` (`BookProof.NsGradDomCoercive`)
+gives the exact answer, and it splits cleanly into a free coercive piece, a
+conditional reduction, and a sharp obstruction.
+:::
+
+:::paragraph
+Unlike the Yang–Mills Weyl potential, where a quadratic term had to be added by
+hand, the Lagrangian energy $`E = 1 + \tfrac12\sum_j v_j^2 + V_\kappa(\xi)` and
+the Lyapunov potential $`W = E + \tfrac12\sum_j \xi_j^2` already contain coercive
+quadratics in both velocity and displacement. Consequently, the velocity block
+obeys $`\sum_j (\partial_{v_j} E)^2 = \sum_j v_j^2 \le 2E` with *no* constant term
+(`lagEnergy_vel_gradDom`), and `lagGradDom_of_volDom` reduces gradient domination
+of the entire Lyapunov potential $`W` to a single condition `VolDom A B` on the
+degree-six volume penalty $`V_\kappa` alone, with explicit constants
+$`a = 2A + 3` and $`b = 2B + 3`.
+:::
+
+:::paragraph
+That reduction raises the concrete question: does every non-negative degree-six
+polynomial satisfy `VolDom`? `not_gradDom_flatSextic` proves *no* by exhibiting
+the flat sextic $`P(x) = (x_0 x_1 x_2)^2`. Along the hyperbolic curve
+$`(t, 1/t, 1)`, the potential stays constant at $`1` while
+$`|\nabla P|^2 = 4t^2 + 4/t^2 + 4` grows without bound, defeating every pair
+$`(a, b)` — the exact sixth-degree companion to the Standard Model's
+flat-quartic obstruction `not_gradDom_flat_quartic` ($`X_0^2 X_1^2` along
+$`(t, 1/t)`). Moreover, `VolDom` itself fails for the determinant penalty
+$`V_\kappa` along unimodular shears $`I + t(e_x \otimes e_y) + \varepsilon(e_y \otimes e_x)`,
+where $`|\nabla V_\kappa|^2 / V_\kappa^2 \to 4/\varepsilon^2` as $`t \to \infty`
+and blows up as $`\varepsilon \to 0`. Thus gradient domination does not replace
+the Kato flow route (`lagComparison_esa` / `lagKoopman_esa`) that closed the
+standing hypothesis unconditionally above.
+:::
+
+```
+#check @BookProof.NsGradDomCoercive.VolDom
+#check @BookProof.NsGradDomCoercive.lagEnergy_vel_gradDom
+#check @BookProof.NsGradDomCoercive.lagGradDom_of_volDom
+#check @BookProof.NsGradDomCoercive.not_gradDom_flatSextic
+#check @BookProof.SmReverseEllipticQuartic.not_gradDom_flat_quartic
+```
+
 # The Pressure Does Not Change the Comparison Operator
 
 :::paragraph
 The pressure enters the residual only through the pressure-gradient coordinate `q_i = ∂_ip`, and it
-does **no work** on the velocity: `Σ_k u_kq_k = 0` on the divergence-free sector. It therefore
+does *no work* on the velocity: `Σ_k u_kq_k = 0` on the divergence-free sector. It therefore
 contributes nothing to the energy flux `F·∇E` that the criterion bounds, and nothing to the definition
-of `N`. It is the Lagrange multiplier of incompressibility, a **second-class** constraint fixed by the
+of `N`. It is the Lagrange multiplier of incompressibility, a *second-class* constraint fixed by the
 pressure-Poisson equation `Δp = −∂_i(u_j∂_ju_i) + ∂_if_i`, and it is handled by *elimination* — the
 same strategy the programme uses for the derivative variables — rather than by a new gauge symmetry.
+:::
 
+:::paragraph
 A BRST charge for it would be cosmetic: a first-class constraint generates residual gauge freedom and
 needs BRST, but here `Δp` determines `p` up to an additive constant whose gradient is zero, so there
 is no residual freedom to gauge. The constraint algebra is exactly the one classified in
-`BookProof.ChapterNavierStokesEulerian`: the *derivative* relations `u_{i,j} = ∂_ju_i` are the ones
-that carry the gauge generator and the nilpotent charge, while `div u = 0` is an
-explicit-solution constraint. Consequently the comparison operator is unchanged by the pressure: the
-Leray energy in the truncated system, the lifted auxiliary Friedrichs extension in the full model.
+`BookProof/Ns/ChapterNavierStokesEulerian.lean` (`BookProof.NavierStokesEulerian`): the *derivative*
+relations $`u_{i,j} = \partial_j u_i` are the ones that carry the gauge generator and the nilpotent
+charge, while $`\operatorname{div} u = 0` is an explicit-solution constraint. Consequently the
+comparison operator is unchanged by the pressure: the Leray energy in the truncated system, the
+lifted auxiliary Friedrichs extension in the full model.
 :::
 
 # The One-Particle Obligation, Discharged
 
 :::paragraph
-Every layer of the table below runs the same criterion, and the criterion has two
-obligations. The *lifted* one — that the second quantization of $`N` is
-essentially self-adjoint on the lifted core — is the core-transfer chain of
-{ref "second-quantization-esa"}[Second Quantization and Essential Self-Adjointness].
-The *inner* one is that $`N` itself must be essentially self-adjoint on the core
-the proof actually chooses. For a long time that obligation was discharged
-sector by sector; it is now a theorem in general, in two short chapters.
-
-`BookProof.SelfAdjointCoreEsa` says that an operator possessing a self-adjoint
-extension is already essentially self-adjoint on its own domain: at a non-real
-$`z` the deficiency equation makes the deficiency vector a domain eigenvector of
-the extension, and symmetry forces it to be zero
-(`deficiencyTrivialAt_dom_of_isSelfAdjointExtension`). `BookProof.ComparisonCoreEsa`
-restates this in the vocabulary of the criterion — a `Comparison` is self-adjoint,
-hence essentially self-adjoint, on its own domain
-(`comparison_essentiallySelfAdjointOn_dom`) — and proves the equivalence that
-matters for the route chapters: **`isGraphCore_iff_esa`**, *for a Faris–Lavine
-comparison operator, "graph core" and "core of essential self-adjointness" are
-the same notion.* `esa_of_isGraphCore` is obligation (i) itself.
-
-For the layers above this has a concrete reading. The auxiliary sum-of-squares
-operator $`H_{\rm sp}` of the lifted layer is positive and self-adjoint in its
-Friedrichs realization, so its core statements follow without a fresh deficiency
-argument; and wherever a route chapter exhibits a graph core for its comparison
-— as the QG chapters do with the Gauss–polynomial core of the oscillator and the
-compactly supported smooth core of the wall — obligation (i) is discharged by
-`esa_of_isGraphCore` alone. The Leray-energy leg of the mainstream layer keeps
-its own open input (the surjectivity of $`N_E + 1` on a concrete domain), which
-is a statement about $`N_E`, not about the obligation in general.
+Every comparison layer has two core obligations: lifting $`N` to the nested Fock space, and
+verifying that $`N` itself is essentially self-adjoint on the core the proof actually chooses. Both
+are solved in full generality in {ref "second-quantization-esa"}[Second Quantization and Essential
+Self-Adjointness] (`BookProof.SelfAdjointCoreEsa` and `BookProof.ComparisonCoreEsa`): a
+self-adjoint operator is essentially self-adjoint on every graph core of its domain
+(`isGraphCore_iff_esa` and `esa_of_isGraphCore`), so any positive Friedrichs comparison operator
+automatically discharges its inner core obligation once a graph core is exhibited. For Navier–Stokes,
+that leaves only the concrete surjectivity obstruction on the Leray-energy leg (`not_nsEnergy_surjective`),
+which is why that leg was rebuilt via affine quadratic Hamiltonians and the square comparison above.
 :::
 
 ```
-#check @BookProof.SelfAdjointCoreEsa.deficiencyTrivialAt_dom_of_isSelfAdjointExtension
-#check @BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_dom_of_isSelfAdjointExtension
-#check @BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_of_graphCore_selfAdjoint
-#check @BookProof.ComparisonCoreEsa.comparison_isSelfAdjointExtension
-#check @BookProof.ComparisonCoreEsa.comparison_essentiallySelfAdjointOn_dom
-#check @BookProof.ComparisonCoreEsa.graphCore_of_isGraphCore
-#check @BookProof.ComparisonCoreEsa.esa_of_isGraphCore
-#check @BookProof.ComparisonCoreEsa.isGraphCore_iff_esa
 #check @BookProof.NsEnergySurjectivityObstruction.not_nsEnergy_surjective
 ```
 
 # Summary: the Comparison Operator, Per Layer
 
-:::paragraph
- * **Mainstream Hamiltonian** `H_NS = ½Σ_m(π_mF_m + F_mπ_m)`, with the exact quadratic `B` and the
-   hypotheses `leray`, `liouville`: `N` is the **Leray energy**
-   `N_E = mulOp(1 + ‖u‖²)`, positive and `≥ 1` by `nsEnergyOp_quadForm_ge`; the commutator is the
+ * *Mainstream Hamiltonian* $`H_{\rm NS} = \tfrac12\sum_m(\pi_m F_m + F_m\pi_m)`, with the exact quadratic $`B` and the
+   hypotheses `leray`, `liouville`: $`N` is the *Leray energy*
+   $`N_E = \mathrm{mulOp}(1 + \|u\|^2)`, positive and $`\ge 1` by `nsEnergyOp_quadForm_ge`; the commutator is the
    energy flux (`kvn_comm_energy`), which Leray's identity makes the sign-definite viscous
-   dissipation (`fluxPoly_eq`), giving the bound `2νΛ·⟨x,N_Ex⟩` (`commForm_kvn_energy_bound`) and the
-   conclusion `nsKoopman_esa_of_energy_comparison`. The open input is the surjectivity of `N_E + 1` —
-   refuted for this core (`not_nsEnergy_surjective`), which is why the leg is rebuilt in the next
-   two sections.
- * **Full nonlinear Hamiltonian**, Eulerian or Lagrangian variables: `N` is the **lifted Friedrichs
-   extension of the auxiliary Weyl sum of squares** `H_sos`, which is bounded below
+   dissipation (`fluxPoly_eq`), giving the bound $`2\nu\Lambda\langle x,N_E x\rangle` (`commForm_kvn_energy_bound`) and the
+   conclusion `nsKoopman_esa_of_energy_comparison`. The open input is the surjectivity of $`N_E + 1` —
+   refuted for this core (`not_nsEnergy_surjective`), which is why the leg is rebuilt via affine
+   quadratic Hamiltonians and the square comparison.
+ * *Full nonlinear Hamiltonian*, Eulerian or Lagrangian variables: $`N` is the *lifted Friedrichs
+   extension of the auxiliary Weyl sum of squares* $`H_{\rm sos}`, which is bounded below
    (`nsFullFockHam_quadForm_nonneg`, `lagFullFockHam_quadForm_nonneg`), so its Friedrichs extension
    exists without a Faris–Lavine detour and lifts to the nested Fock space; the criterion is then run
-   with `c = 0` (`nsFullOuterN_esa`, `lagFullOuterN_esa`). The `c = 0` is a statement about the
-   auxiliary operator, not about `H_NS`.
- * **Mainstream leg, rebuilt in two parts.**  Affine drifts (Stokes, Oseen, any `Au + c`) are
-   quadratic Hamiltonians and are *unconditionally* ESA, with their `dΓ` enclosures
+   with $`c = 0` (`nsFullOuterN_esa`, `lagFullOuterN_esa`). The $`c = 0` is a statement about the
+   auxiliary operator, not about $`H_{\rm NS}`.
+ * *Mainstream leg, rebuilt in two parts.*  Affine drifts (Stokes, Oseen, any $`Au + c`) are
+   quadratic Hamiltonians and are *unconditionally* ESA, with their $`d\Gamma` enclosures
    (`linKoopman_esa`, `nsKoopman_stokes_esa`, `oseenKoopman_esa`, `linKoopman_dGammaOp_esa`); the
-   nonlinear generator is ESA **conditional** on the ESA of the square comparison
-   `N_NS = H² + 1 + ‖u‖²` (`nsKoopman_esa_of_squareComparison_esa`), through the dense-core form
+   nonlinear generator is ESA *conditional* on the ESA of the square comparison
+   $`N_{\rm NS} = H^2 + 1 + \|u\|^2` (`nsKoopman_esa_of_squareComparison_esa`), through the dense-core form
    of the criterion (`essentiallySelfAdjointOn_of_farisLavine_dense`,
    `essentiallySelfAdjointOn_of_square_comparison`).
- * **Transformed Lagrangian leg (canonical realization):** the operator
-   $`\tfrac12\sum P_i^2 + \nu\sum Q_i^2 + \sum f_iP_i` with an arbitrary
+ * *Transformed Lagrangian leg (canonical realization):* the operator
+   $`\tfrac12\sum P_i^2 + \nu\sum Q_i^2 + \sum f_i P_i` with an arbitrary
    bounded symmetric constraint term `C` is essentially self-adjoint on the Hermite core
    (`lagConstr_esa`, closing route Kato–Rellich — the common-eigenvector criterion is
    structurally unavailable because $`[P_i,Q_i] = -i`); its comparison is the completed
@@ -559,22 +604,19 @@ is a statement about $`N_E`, not about the obligation in general.
    bound `lagCompN_add_one_ge`; the lift $`d\Gamma(N) + 1` is ESA on the finite-particle
    core (`LiftedComparisonEsa.liftedComparison_esa`).  The completed square does *not*
    discharge the `lagKoopman_esa_of_comparison_esa` hypothesis — that is a different
-   operator, `N_L = H_L^2 + E`, on `L²(ℝ^{PIdx K})` — which is why the same wave
-   also landed `NsLagrangianComparisonEsa.lagComparison_esa` / `lagKoopman_esa`
-   (next section), closing that input on its own terms.
- * **In neither layer** is `N` the Hamiltonian, and `N = H²` is invalid for the wrong-domain and the
-   `N + 1`-not-onto reasons above; the general obstruction for `N = H` is the formalized
+   operator, $`N_L = H_L^2 + E`, on $`L^2(\mathbb{R}^{\mathrm{PIdx}\,K})` — which is
+   closed unconditionally by `NsLagrangianComparisonEsa.lagComparison_esa` / `lagKoopman_esa`
+   via Kato's flow argument (while `NsGradDomCoercive.not_gradDom_flatSextic` explains why
+   the gradient-domination shortcut is obstructed).
+ * *In neither layer* is $`N` the Hamiltonian, and $`N = H^2` is invalid for the wrong-domain and the
+   $`N + 1`-not-onto reasons above; the general obstruction for $`N = H` is the formalized
    `not_farisLavine_criterion_of_relative_bound`.  Under the final-Hamiltonian convention none of
-   these `N` is ever enclosed: what gets enclosed — creation left, annihilation right — is the
-   one-particle Hamiltonian `h` once its own essential self-adjointness is in hand.
-:::
+   these $`N` is ever enclosed: what gets enclosed — creation left, annihilation right — is the
+   one-particle Hamiltonian $`h` once its own essential self-adjointness is in hand.
 
 :::paragraph
-The independent symbolic-calculation cross-check of the same statements — that the pressure-gradient
-and forcing terms enter the drift exactly as the tree's residual does, that the pressure and the
-constraint vanish on the Leray sector, and that the pressure Poisson equation fixes `p` rather than
-leaving a gauge symmetry — is recorded in the project's Cadabra modules
-(`ns_kvn_equation.cdb`, `ns_pressure_poisson.cdb`, `ns_pressure_constraint.cdb`), with the
-reduction to the library names given in `VERIFY_FARIS_LAVINE_N.md`. The Lean theorems cited above are
-the evidence that is machine-checked.
+An independent symbolic cross-check confirms that the pressure-gradient and forcing terms enter
+the drift exactly as the residual does, that the pressure and the constraint vanish on the Leray
+sector, and that the pressure-Poisson equation fixes $`p` rather than leaving a gauge symmetry; the
+Lean theorems cited above provide the machine-checked proof layer.
 :::

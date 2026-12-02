@@ -14,7 +14,7 @@ tag := "carleman-flux"
 Essential self-adjointness on a polynomial–Gaussian or occupation-number core cannot always
 be bought from a spectral gap or a relative bound: an indefinite kinetic form, a squeezing
 term, or a hyperbolic signature has no lower bound and does not dominate the number
-operator. The **Carleman flux** method replaces spectral domination with discrete
+operator. The *Carleman flux* method replaces spectral domination with discrete
 conservation of probability current: a deficiency vector $`u` solving $`H u = z u` at a
 non-real $`z` satisfies a lattice recursion whose Hermitian interior cancels in the
 imaginary part, forcing $`|\operatorname{Im} z|` times the mass in any finite region to
@@ -25,7 +25,7 @@ $`\sum_N 1/A_N = \infty`, the boundary flux cannot sustain positive mass and $`u
 :::paragraph
 This chapter organizes the complete Carleman and quadratic essential-self-adjointness
 toolbox of Part IV. It begins with a concrete one-dimensional toy calculation showing how
-flux cancellation works, then climbs the general **Quadratic and Carleman ESA Ladder**
+flux cancellation works, then climbs the general *Quadratic and Carleman ESA Ladder*
 from single-step cubes to two-step cubes, simplex shells for cross-mode couplings, and
 infinite-mode bosonic Fock series, before presenting the two-layer cancellation for general
 lattice hops $`\alpha \mapsto \alpha + p - m`, the Navier–Stokes and Yang–Mills physics
@@ -73,7 +73,7 @@ Applying Cauchy–Schwarz gives
 $`|\operatorname{Im} z| \sum_{n=0}^N |u_n|^2 \le \frac{1}{2} a_N (|u_N|^2 + |u_{N+1}|^2)`.
 If $`u \neq 0`, then for all large $`N` the left-hand side stays bounded below by a positive
 constant $`c > 0`, forcing $`|u_N|^2 + |u_{N+1}|^2 \ge 2c / a_N`. Whenever
-$`\sum_N 1/a_N = \infty` — **Carleman's condition** — summing over $`N` forces
+$`\sum_N 1/a_N = \infty` — *Carleman's condition* — summing over $`N` forces
 $`\sum_N (|u_N|^2 + |u_{N+1}|^2) = \infty`, contradicting $`u \in \ell^2(\mathbb{N})`.
 Notice what never mattered: the diagonal $`b_n` can have arbitrary signs and arbitrary
 growth (including $`-n^4` or indefinite hyperbolic weights), because real diagonal terms
@@ -98,7 +98,7 @@ Hermite cores by `ChapterFourierMultiplierEsa`, `ChapterMixedLinearEsa`, and
 :::
 
 :::paragraph
-**Rung 1 — One-step cube Carleman (`BookProof/Toolbox/ChapterHermiteCarlemanEsa.lean`).**
+*Rung 1 — One-step cube Carleman (`BookProof/Toolbox/ChapterHermiteCarlemanEsa.lean`).*
 On the product Hermite basis, the diagonal quadratic-plus-linear operator
 $`H = \sum_i c_i(\pi_i^2 + x_i^2/4) + \sum_i (b_i x_i + b'_i \pi_i)` has real diagonal
 $`\sum_i c_i(\alpha_i + 1/2)` and nearest-neighbour hops $`\alpha \mapsto \alpha \pm e_i`
@@ -120,8 +120,8 @@ no ellipticity, no sign condition, and no classical equilibrium required.
 ```
 
 :::paragraph
-**Rung 2 — Two-step cube Carleman (`BookProof/Toolbox/ChapterCarlemanTwoStep.lean`,
-`BookProof/ChapterModeQuadraticEsa.lean`).** A general mode-diagonal quadratic Hamiltonian
+*Rung 2 — Two-step cube Carleman (`BookProof/Toolbox/ChapterCarlemanTwoStep.lean`,
+`BookProof/ChapterModeQuadraticEsa.lean`).* A general mode-diagonal quadratic Hamiltonian
 $`\sum_i (p_i \pi_i^2 + q_i x_i^2 + s_i \tfrac{1}{2}(x_i\pi_i + \pi_i x_i)) + \sum_i (b_i x_i + b'_i \pi_i)`
 also contains $`a_i^{\dagger 2}` and $`a_i^2`, which jump by *two* quanta
 ($`\alpha \mapsto \alpha \pm 2e_i`) with amplitude $`O(\alpha_i)`. The boundary layer of
@@ -141,11 +141,11 @@ $`\tfrac{1}{2}\sum_i (x_i\pi_i + \pi_i x_i)` (`dilation_essentiallySelfAdjoint`)
 ```
 
 :::paragraph
-**Rung 3 — Simplex-shell Carleman for cross-mode couplings
-(`BookProof/Toolbox/ChapterCarlemanSimplex.lean`, `BookProof/ChapterFullQuadraticEsa.lean`).**
+*Rung 3 — Simplex-shell Carleman for cross-mode couplings
+(`BookProof/Toolbox/ChapterCarlemanSimplex.lean`, `BookProof/ChapterFullQuadraticEsa.lean`).*
 When distinct modes couple via $`\pi_i\pi_j`, $`x_i x_j`, and
 $`\tfrac{1}{2}(x_i\pi_j + \pi_j x_i)` ($`i \neq j`), hops cross cube faces diagonally.
-Switching the exhaustion from cubes to **simplex shells** $`\{\alpha : |\alpha| \le N\}`
+Switching the exhaustion from cubes to *simplex shells* $`\{\alpha : |\alpha| \le N\}`
 ($`|\alpha| = \sum_i \alpha_i`) makes the geometry uniform: pair creation/annihilation
 $`\alpha \mapsto \alpha \pm (e_i + e_j)` changes $`|\alpha|` by $`\pm 2` and leaks only
 through a shell of thickness two, while mode exchange $`\alpha \mapsto \alpha + e_i - e_j`
@@ -168,8 +168,8 @@ angular-momentum generators $`x_k \pi_l - x_l \pi_k` (`angularMomentum_essential
 ```
 
 :::paragraph
-**Rung 4 — Infinite-mode boson Fock quadratic series
-(`BookProof/ChapterOperatorSeriesEsa.lean`, `BookProof/Toolbox/ChapterFockQuadraticEsa.lean`).**
+*Rung 4 — Infinite-mode boson Fock quadratic series
+(`BookProof/ChapterOperatorSeriesEsa.lean`, `BookProof/Toolbox/ChapterFockQuadraticEsa.lean`).*
 To pass from finitely many degrees of freedom to an arbitrary mode set $`\iota` on the boson
 Fock space $`\ell^2(\iota \to_0 \mathbb{N})`, the exhaustion switches to the Faris–Lavine
 commutator instrument against the comparison symbol $`\sigma(\alpha) = \omega(\alpha) + |\alpha| + 1`
@@ -350,7 +350,7 @@ on the finite-mode core and generates a complete Stone flow.
 :::paragraph
 The Carleman ladder removes every sign, ellipticity, equilibrium, mode-coupling, and
 finite-range restriction for quadratic and slowly growing hop operators on Hermite and
-occupation cores. Its honest boundary is the **growth rate** of the off-diagonal
+occupation cores. Its honest boundary is the *growth rate* of the off-diagonal
 amplitudes: Carleman's condition $`\sum_N 1/A_N = \infty` permits $`A_N` to grow like
 $`N` or $`N \log N`, but not superlinearly with convergent reciprocals or exponentially.
 In particular, the exponential wall of the Starobinsky scalaron potential in the Hermite

@@ -7,6 +7,33 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **General spectral PVM entry (2026-12-02h):** "2026-12-02h — The general spectral PVM, step 2:
+> the PVM on each cyclic summand" (end of file).  The chapter is re-based on the *existing*
+> `ChapterCyclicDecomposition` / `ChapterCyclicDirectSum` (the operator-level decomposition of
+> §2026-12-02f duplicated them and is removed), and adds the genuinely missing piece: the partially
+> defined isometry `cycCod` has dense range in its own cyclic subspace, so it completes to a unitary
+> `L²(μ) ≃ₗᵢ[ℂ] Vψ`, and transporting `mulPvm μ` gives **`cyclicPvm`**, a `Pvm` on every cyclic
+> summand — without needing an `IsStarNormal` instance for the restriction.  The direct sum on `lp`,
+> whose only hard field is strong countable additivity, remains the named next step and is not claimed.
+>
+> **QYM entry (2026-12-02g):** "2026-12-02g — QYM: the two per-level inputs for a closability
+> argument, and the `ℓ²` bridge at `99` modes" (end of file).  `dGammaSum_inner_adjoint`,
+> `dGammaSector_inner_adjoint`, `dGammaSum_inner_adjointCLM` and
+> `dGammaBosonicFockOp_inner_adjoint` give `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A*)y⟩` from the levels to
+> finite-particle bosonic vectors; `dGammaSector_opNorm_le` carries `‖dΓ(A)⁽ⁿ⁾x‖ ≤ n‖A‖‖x‖` to
+> the sectors (the ambient forms `dGammaSum_opNorm_le`/`dGammaSumCLM_opNorm_le` were already
+> there); `yangMills_bosonicFock_l2Bridge` instantiates the sector `ℓ²` derivative at `Hs99`.
+> The entry also corrects §2026-12-02d's claim that no norm estimate for `dGammaSum` existed.
+> Closability itself is still not proved: what remains is the graph-norm domain.
+>
+> **General spectral PVM entry (2026-12-02f):** "2026-12-02f — The general spectral PVM, step 1:
+> the cyclic decomposition at the operator level" (end of file).
+> `BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean` supplies the operator-level Zorn
+> decomposition — cyclic subspaces `opCyclicSubspace` invariant under every `g(T)`, the orthogonality
+> relation `OrthCyc`, and `exists_opCyclic_decomposition` — which is the input the general
+> (non-cyclic) spectral `Pvm` is assembled from.  The assembly itself is the named next step and is
+> **not** claimed.  The same entry propagates the corrected boundary into `Book/Lambda4Scalar.lean`.
+>
 > **Boundary entry for λφ⁴ (2026-12-02e):** "2026-12-02e — λφ⁴: three boundary paragraphs
 > that still called closed statements open" (end of file).  Documentation only: three `## Boundary`
 > paragraphs now name the chapters that closed what they had called open, and the λφ⁴ work order
@@ -35043,3 +35070,177 @@ and refreshes `evidence/axiom-ledger.tsv` (36,597 rows: 11 insertions, 2 deletio
 `gammaBosonicFockIsometry._proof_N` names renumbered because `bosonicSingle` was inserted before
 them); the cone fingerprint is unchanged, since no module edge moved.  The module headers of both
 chapters carry the new declarations and the generator boundary verbatim.
+
+## 2026-12-02g — QYM: the two per-level inputs for a closability argument, and the `ℓ²` bridge at `99` modes
+
+§2026-12-02d recorded the generator `dΓ` as out of reach and named three reasons, the second of
+which — "no norm estimate for `dGammaSum` of any kind is proved" — was **false when written**: the
+bound had been in `ChapterYangMillsSecondQuantizationTensorCLM` since that chapter was added
+(`dGammaSumCLM_opNorm_le` for the operator norm, `dGammaSum_opNorm_le` for the vector form).  This
+entry corrects the record, adds the pieces that really were missing, and closes the other named
+gap — the inner-product identity.  Append-only: §2026-12-02d stands as written, and the module
+headers it points at are corrected in place.
+
+**The level norm bound.**  For a bounded one-particle operator, `dGammaSumCLM_opNorm_le` gives
+`‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` for every `n` and any dimension, by induction on the Leibniz recursion with
+`TensorProduct.mapCLM`; the vector form is `dGammaSum_opNorm_le`,
+`‖dΓ(A)⁽ⁿ⁾ x‖ ≤ n ‖A‖ ‖x‖`.  What was genuinely absent is the **sector** form, now
+`dGammaSector_opNorm_le`: the sector norm is the ambient tensor norm, so the bound descends to
+`sector (bosonicProj Hs n)`, which is where the bosonic generator lives.  No new hypotheses: the
+proof is the ambient bound read through `dGammaSector_apply`.
+
+**The adjoint identity.**  `ChapterYangMillsSecondQuantizationBounded` now proves
+`dGammaSum_inner_adjoint`: for one-particle maps `A`, `A'` that are adjoint to each other
+(`hA : ⟨A x, y⟩ = ⟨x, A' y⟩`),
+`⟨dΓ(A)⁽ⁿ⁾ x, y⟩ = ⟨x, dΓ(A')⁽ⁿ⁾ y⟩` on every `H^{⊗n}`.  The proof is the same inner-product
+computation as symmetry (`dGammaSum_symm_tmul`), one level up: `dGammaSum_adjoint_tmul` pairs the
+head with `hA` and the tail with the induction hypothesis, and bilinearity finishes.  No
+boundedness, symmetry or completeness is assumed, so the statement covers the `99`-mode space and
+unbounded one-particle maps alike.  Its sector form is `dGammaSector_inner_adjoint`, and
+`dGammaSum_inner_adjointCLM` discharges `hA` with the Hilbert adjoint on a complete one-particle
+space (note `ContinuousLinearMap.adjoint_inner_right` is stated with the sides swapped, so the
+proof uses `.symm`).  On the Fock space, `dGammaBosonicFockOp_inner_adjoint` assembles the level
+identities: `⟨dΓ(A) x, y⟩ = ⟨x, dΓ(A') y⟩` for finite-particle bosonic `x`, `y`.  There the `ℓ²`
+inner product is `lp.inner_eq_tsum`, and because both vectors are supported on finitely many
+particle numbers the sum collapses to the finite set `s ∪ t` (`tsum_eq_sum`), where the level
+identity applies; this is why "finite-particle" is a hypothesis of the Fock statement.
+
+**The `ℓ²` bridge at `99` modes.**  `yangMills_bosonicFock_l2Bridge` instantiates the sector `ℓ²`
+derivative at `Hs99`, alongside the ambient coordinatewise bridge
+`yangMills_bosonicFock_gammaBridge`: from `exists_stone_flow_of_esa` one gets the flow `U` of
+`A99`, and `gammaBosonicFockCLM_hasDerivAt` gives, on finite-particle symmetric vectors whose
+levels lie in `D99^{⊗n}`, the derivative of `t ↦ Γ(U t) x` as `dΓ(-iA') x` **in the norm of
+`bosonicFock`**.  The conclusion quantifies the isometry proof together with the flow
+(`∃ U hU, …`), since `gammaBosonicFockCLM` takes the isometry as an argument; the same
+`set_option maxHeartbeats 800000` device as the ambient bridge is needed, with the reason stated
+above the docstring.
+
+**What is still open.**  Closability of `dΓ` on `tensorFock`/`bosonicFock` is *not* proved, and
+the two inputs now stated do not by themselves give it: the levels are bounded but their bound
+grows with `n`, so `dΓ(A)` is unbounded on the whole Fock space, and a closed extension needs a
+domain described by a graph-norm completion of the finite-particle subspace (equivalently a core
+on which `Σₙ n² ‖x n‖²` converges).  The `## Boundaries` sections of
+`ChapterYangMillsSecondQuantizationFock` and `…SymmetricFock` now say exactly this, and no longer
+claim that the norm estimate or the adjoint identity is missing.
+
+**State.**  `lake build BookProof` succeeds (9190 jobs); no new warning, line over 100 characters,
+trailing whitespace, `sorry`, `axiom`, or linter suppression in the four touched chapters.
+`#print axioms` on all seven new declarations prints exactly
+`[propext, Classical.choice, Quot.sound]`.  The import of the bounded-operator chapter by the Fock
+chapter is new (`ChapterYangMillsSecondQuantizationFock` → `…TensorCLM`), so
+`scripts/axiom-audit --write --skip-build` adds 45 ledger rows **and moves the cone fingerprint**
+(`9a7311ad…` → `2daf3821…`) — unlike §2026-12-02d, where no module edge moved.
+
+## 2026-12-02f — The general spectral PVM, step 1: the cyclic decomposition at the operator level
+
+**Advances the "Open" clause of the λφ⁴ row in `CURRENT_WORK_ORDER.md` — "the general
+(non-cyclic) case needs assembling the cyclic decomposition into one `Pvm`" — without claiming the
+assembly.**  The corpus already decomposes a *given* projection-valued measure into cyclic pieces
+(`ChapterPvmCyclicDecomposition`) and assembles them into the induced system
+(`ChapterPvmInducedSystem`).  What it did not have is the same decomposition at the level of the
+**operator**, which is the input a general (non-cyclic) spectral `Pvm` is built from: closed
+`T`-invariant subspaces on each of which `T` is cyclic.
+
+`BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean` (new, 233 lines) supplies that step.
+
+* `opCyclicSubspace T hT ψ` — the cyclic subspace generated by `ψ` under the continuous
+  functional calculus, `(span {f(T)ψ : f ∈ C(σ(T))}).topologicalClosure`; `ψ` lies in it
+  (`mem_opCyclicSubspace_self`).
+* `cfcHom_mem_opCyclicSubspace` — invariance under **every** `g(T)`, from
+  `g(T)(f(T)ψ) = (g f)(T)ψ` (the calculus is a star-algebra homomorphism) and continuity of
+  `g(T)`.  Corollaries `opCyclicSubspace_invariant` (`T`) and `opCyclicSubspace_invariant_star`
+  (`T*`), with `adjoint_cfcHom : (g(T))* = (star g)(T)`.
+* `OrthCyc T hT ψ φ` — orthogonality of two cyclic subspaces at the level of the dense generators
+  (`⟪f(T)ψ, g(T)φ⟫ = 0` for all continuous `f`, `g`), symmetric (`OrthCyc.symm`) and implying
+  `⟪ψ, φ⟫ = 0` (`inner_eq_zero_of_orthCyc`).
+* `OpCyclicFamily` — a family of unit vectors with pairwise `OrthCyc` subspaces; such a family is
+  orthonormal (`orthonormal_of_opCyclicFamily`).
+* **`exists_opCyclic_decomposition`** — Zorn's lemma: every normal bounded operator on a complete
+  complex inner-product space has a family of unit vectors whose cyclic subspaces are pairwise
+  orthogonal and span a dense subspace.  Maximality is contradicted by a unit vector `u` of the
+  orthogonal complement of the span: `Vψ ⊆ K` and `g*(T) f(T) ψ ∈ Vψ` give `OrthCyc ψ u` for every
+  member `ψ`, so `insert u S` is a strictly larger family.  The complement's invariance does not
+  need a separate induction: each piece is closed under every `g(T)`, so every generator of `Vψ`
+  stays in `Vψ`, and the adjoint step moves `g(T)` into the first slot.
+
+**Not claimed, and it is the next step.**  No `Pvm` on `H` for a general normal operator is built
+yet.  The assembly needs two more results: (i) on each piece `Vψ`, the restricted operator (which
+is bounded, normal — `Vψ` is invariant under `T` and `T*`, so the restriction's adjoint is the
+restriction of `T*`) has `ψ` as a cyclic vector, which requires relating `cfcHom` of the restricted
+operator to the restriction of `cfcHom` of `T` (different spectra); and (ii) a **direct sum of
+projection-valued measures** — a `Pvm` on `lp (fun ψ : S => Vψ) 2` whose `E`-projection acts
+fibrewise, with strong countable additivity from a diagonal `ε/2^k` argument over the fibres.  Only
+then does `ChapterPvmInducedSystem`'s unitary turn the pieces into a single `Pvm` on `H`.
+
+**Also in this entry: the boundary propagation deferred by §2026-12-02e.**  The concurrent writer
+committed `Book/Lambda4Scalar.lean` (in `47a817a5`), so the two passages that still called the PVM
+open unconditionally are corrected there: both now say that a projection-valued measure exists for
+a normal operator with a cyclic vector (`BookProof/ChapterSpectralPvm`) and is assembled from its
+cyclic pieces (`BookProof/ChapterPvmInducedSystem`), while a projection-valued measure for *this*
+outer operator — which has no cyclic vector — and the unbounded Borel functional calculus remain
+open.  `lake build Book.Lambda4Scalar` succeeds (154 jobs).
+
+**State.**  `lake build BookProof` succeeds (9,191 jobs); the only diagnostics are pre-existing
+long-line warnings in `BookProof.lean` and in `ChapterAbelianGelfandModel`.  The new
+module is imported by `BookProof.lean`, `axiom_ledger.lean` and the `CONE` list of
+`scripts/axiom-audit`; `bash scripts/axiom-audit --write --skip-build` passes with **36,642
+declarations** (the 15 new declarations and their generated auxiliary names, +54 ledger rows), all
+closures exactly `[propext, Classical.choice, Quot.sound]`, cone `1179/1179` (100.0%), 17 parked
+route proofs excluded.  `scripts/health.sh` reports 2 pass / 1 known-baseline warn / 0 fail, and
+`import_components.py BookProof --check` passes.
+
+## 2026-12-02h — The general spectral PVM, step 2: the PVM on each cyclic summand
+
+**Advances the assembly §2026-12-02f named as its next step, and corrects that entry's claim
+of novelty.**  Working through the assembly showed that the operator-level decomposition §2026-12-02f
+introduced is *not new*: `BookProof/ChapterCyclicDecomposition.lean` already carries
+`cyclicSubspace T hT ξ`, `invariant_cyclicSubspace`, `Invariant`, `OrthogonalCyclicFamily` and
+**`exists_cyclic_decomposition`**, and `BookProof/ChapterCyclicDirectSum.lean` already assembles
+the pieces into the Hilbert sum (`exists_isHilbertSum_cyclicSubspace`, `cyclicHilbertEquiv`).  The
+draft of §2026-12-02f duplicated all of that under different names in a separate namespace.  The
+chapter is therefore **re-based on the existing modules**: the duplicate operator-level definitions
+are removed, `BookProof.ChapterCyclicDecomposition` supplies the decomposition and
+`BookProof.ChapterCyclicDirectSum` the Hilbert sum, and only the genuinely new material remains.
+
+What was actually missing — and is now proved in
+`BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean` — is the **projection-valued measure on a
+cyclic summand**:
+
+* `cycCod T hT ψ` — the map `f ↦ f(T)ψ` with values in `cyclicSubspace T hT ψ`;
+* `span_range_eq_range` — the span of the range of a linear map is its range, so the cyclic
+  subspace of `ψ` is the topological closure of the range of `cycCod`;
+* `denseRange_cycCod` — `f ↦ f(T)ψ` has dense range **in its own cyclic subspace**, which is
+  exactly what `BookProof.ChapterSpectralMultiplication` needs and what §2026-12-02f presumed would
+  require comparing the spectra of `T` and of its restriction.  It does not: the density is the
+  definition of the cyclic subspace, nothing about the restricted spectrum is used.
+* `norm_cycCod` — `‖f(T)ψ‖ = ‖toLp f‖`, the isometry of the multiplication model;
+* `cyclicUnitary T hT ψ : L²(μ) ≃ₗᵢ[ℂ] V ψ` — the isometry completed
+  (`LinearEquiv.extendOfIsometry`) from the dense range of `toLp` to the dense range of `cycCod`,
+  with `cyclicUnitary_toLp`; and
+* **`cyclicPvm T hT ψ : Pvm (spectrum ℂ T) (cyclicSubspace T hT ψ)`** — the multiplication
+  measure transported by the unitary (`pvmTransport (mulPvm μ) (cyclicUnitary …)`), with
+  `cyclicPvm_apply` definitional and `cyclicPvm_apply_eq` on the dense `L²` model.  This is the
+  spectral PVM of the restricted operator on each summand, so the missing ingredient of
+  §2026-12-02f's item (i) is supplied *without* an `IsStarNormal` instance for the restriction.
+
+**Still open, and it is one step.**  The direct sum: a `Pvm` on
+`lp (fun ψ : S ↦ V ψ) 2` whose `E`-projection acts fibrewise, transported to `H` by
+`ChapterCyclicDirectSum.cyclicHilbertEquiv`.  Its only hard field is strong countable additivity
+(`hasSum`); the proof route chosen is the direct `ε` argument, not summability of norms (which
+fails for orthogonal pieces): the pieces of disjoint sets are pairwise orthogonal in *every* fibre,
+the partial sums are projections, `‖∑_{n<N} g_n‖² ≤ ‖u‖²`, and a finite set `F` of fibres makes
+the tail norm square small while the finitely many coordinates converge.  Symmetry uses
+`lp.inner_eq_tsum` coordinatewise; `inter` and `univ` are coordinatewise.  The coordinatewise
+linear map on `lp` still needs its `1`-Lipschitz bound (`‖P(E)u‖ ≤ ‖u‖` for an arbitrary `Pvm`,
+not only on `L²`).
+
+**State.**  `lake build BookProof.InducedSystems.ChapterSpectralPvmGeneral` succeeds with no
+diagnostics on the module (only pre-existing long-line and unused-variable warnings in other
+modules).  The chapter remains wired through `BookProof.lean`, `axiom_ledger.lean` and the `CONE`
+list.  `lake build BookProof` succeeds (9,191 jobs; only pre-existing long-line warnings in
+`BookProof.lean`); `bash scripts/axiom-audit --write --skip-build` passes with **36,651
+declarations**, all closures inside `[propext, Classical.choice, Quot.sound]`, cone `1179/1179`
+(100.0%), 17 parked route proofs excluded, and the ledger/cone refreshed; `scripts/health.sh`
+reports 2 pass / 1 known-baseline warn / 0 fail (after regenerating `DOC_INDEX.md`), and
+`check-links` resolves 454 links over 89 documents.  The `Pvm` on `H` for a general normal operator
+is *not* built and is not claimed.

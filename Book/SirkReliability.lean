@@ -21,44 +21,56 @@ solver work, and it needs the operator chapters of the part behind it
 :::
 
 :::paragraph
-The route, in five stages: what the numerics compute and what a Ritz
-certificate may say; the proof layer (pointwise transfer identity, one Crouzeix
-domain for both bounds, convergence and uniformity in time, implementation
-specifics, leakage out of the physical subspace, the measurement region, the
-four systems and one named bound per system); what the values converge to
-(Ritz values, computed gap, spectral levels, gap of the spectrum, stability
-under operator perturbation); certification (no time discretization, the
-laminar decay rate, exact arithmetic to certified enclosures, the certified gap
-of the truncated Hamiltonian, when a computation is a proof, from the emitted
-certificate to the theorem, the table of couplings and the finite-size limit);
-and the honest boundary (what would close the one-particle limit, the ladder of
-the unbounded operator through the resolvent).
+The route, in five stages: (1) what the numerics compute, what a Ritz
+certificate may say, and the three-term error-budget formula; (2) the SIRK proof
+layer (pointwise transfer identity, one Crouzeix domain for both bounds,
+uniformity in time, restart/whitening/shift-schedule specifics, leakage out of
+the physical subspace, Crouzeix regions, per-system bounds, and Trotter–Kato);
+(3) spectral convergence of Ritz values and min–max levels (and perturbation
+stability); (4) finite-precision certification (no time discretization, laminar
+decay, certified enclosures, stopping rules, emitted-certificate reading,
+coupling tables, Schur-gap budgets, resolvent-to-heat transfer, and finite-model
+witnesses); and (5) the honest boundary and the unbounded resolvent ladder.
 :::
 
 :::paragraph
-The proofs are the `ChapterSirk*` family (certified gap, gap table, Ritz
-spectrum, whitening, Trotter–Kato, multi-shift, restart, per-system bounds,
-Lagrangian canonical), `RitzMinMax`/`RitzPerturbation`, the `ResolventLadder`
-chapters, the `Fock*` gap chains and `BrstLeakage`.
+The proofs are the `BookProof/Sirk/ChapterSirk*` family (end-to-end Schur-gap
+budgets, certified gap, gap table, Ritz spectrum, whitening, Trotter–Kato,
+multi-shift, restart, per-system bounds, Lagrangian canonical, witness census,
+finite-model witness, mass-error arithmetic, resolvent-to-heat transfer),
+`RitzMinMax`/`RitzPerturbation`, the `ResolventLadder` chapters, the `Fock*` gap
+chains, and `BrstLeakage`/`BrstUnboundedLeakage`.
 :::
 
-# What the Numerics Compute
+# What the Numerics Compute and What a Ritz Certificate Certifies
+
+## Three Operator Levels and the Outer Enclosure
 
 :::paragraph
 For QYM, QED, QG, and NS, the Hamiltonian presented to the full nested-Fock
 numerics is always the outer enclosure of the sector's inner one-particle
-Hamiltonian: `H = Σᵢⱼ hᵢⱼ C†(eᵢ) A(eⱼ)`. Creation is on the left and outer
-annihilation on the right. Every inner interaction and constant remains in
-`h`. The right annihilator gives zero outer-vacuum energy for any `h`;
-ground status also needs positivity. A specified shift changes the model by
-`dΓ(h+cI)=dΓ(h)+c N_out`, so choosing a positive truncated floor cannot
-establish a gap of the unshifted record.
+Hamiltonian: $`H = \sum_{i,j} h_{ij}\, C^\dagger(e_i)\, A(e_j)`. Creation is on
+the left and outer annihilation on the right. Every inner interaction and
+constant remains in $`h`. The right annihilator gives zero outer-vacuum energy
+for any $`h`; ground status also needs positivity. A specified shift changes the
+model by $`d\Gamma(h + cI) = d\Gamma(h) + c\, N_{\rm out}`, so choosing a
+positive truncated floor cannot establish a gap of the unshifted record.
 :::
 
 :::paragraph
-This chapter keeps the three operator levels distinct: the one-particle Hamiltonian, its
-finite Krylov/Galerkin truncations, and the nested Fock lift. The current certificate
-formalizes the finite/truncated level. The new proof layer now supplies a conditional version of that target. `ChapterRitzCertificate.lean` derives finite Temple bands; `ChapterBandEnclosure.lean` and `ChapterSpectralGapStability.lean` describe enclosure and limit stability; `ChapterFockOneParticleGap.lean` identifies the one-particle edge; and `ChapterFockNumberPreservingGap.lean` lifts it through the outer number-preserving `dGamma` Hamiltonian. The concrete QYM instantiation and its analytic convergence hypotheses remain specialist work. The same distinction applies to QED, QG, and NS: the final full-theory operator is always the outer creation-left/annihilation-right enclosure of the sector's inner one-particle Hamiltonian.
+This chapter keeps the three operator levels distinct: the one-particle
+Hamiltonian, its finite Krylov/Galerkin truncations, and the nested Fock lift.
+The current certificate formalizes the finite/truncated level. The proof layer
+also supplies a conditional version of that target: `ChapterRitzCertificate.lean`
+derives finite Temple bands; `ChapterBandEnclosure.lean` and
+`ChapterSpectralGapStability.lean` describe enclosure and limit stability;
+`ChapterFockOneParticleGap.lean` identifies the one-particle edge; and
+`ChapterFockNumberPreservingGap.lean` lifts it through the outer
+number-preserving `dGamma` Hamiltonian. The concrete QYM instantiation and its
+analytic convergence hypotheses remain open. The same distinction applies to
+QED, QG, and NS: the final full-theory operator is always the outer
+creation-left/annihilation-right enclosure of the sector's inner one-particle
+Hamiltonian.
 :::
 
 :::paragraph
@@ -79,14 +91,49 @@ of the error bound in the reduction order. What was missing was a theorem that
 *composes* them. `BookProof/Sirk/ChapterSirkEndToEnd.lean` is that composition.
 :::
 
-# New Proof Layer: What a Ritz Certificate Can and Cannot Say
+## Temple Brackets, Separation, and the Fock Gap Ladder
 
 :::paragraph
-`ChapterRitzCertificate.lean` proves the finite statement used by the numerical pipeline: a normalized trial vector has a computable Rayleigh quotient and residual, and—provided the next spectral region is separated—Temple's inequality places the relevant eigenvalue in a certified interval. `ChapterTempleSeparationNecessary.lean` supplies the essential warning: without separation, even perfect Rayleigh data can coexist with an arbitrarily lower unseen eigenvalue. Thus the separation condition is a real certificate input, not a cosmetic technicality.
+`ChapterRitzCertificate.lean` proves the finite statement used by the numerical
+pipeline: a normalized trial vector has a computable Rayleigh quotient and
+residual, and — provided the next spectral region is separated — Temple's
+inequality places the relevant eigenvalue in a certified interval.
+`ChapterTempleSeparationNecessary.lean` supplies the essential warning: without
+separation, even perfect Rayleigh data can coexist with an arbitrarily lower
+unseen eigenvalue. Thus the separation condition is a real certificate input,
+not a cosmetic technicality.
 :::
 
 :::paragraph
-For the physical lift, `ChapterFockNumberPreservingGap.lean` proves that a positive one-particle gap produces the corresponding free Fock gap on vacuum-orthogonal finite-particle states. `ChapterFockInteractionStability.lean` replaces exact number preservation by a quantitative bounded/form-bounded interaction estimate. The unbounded-perturbation ladder is now closed at degrees one and two: `ChapterFockFieldPerturbation.lean` (now `sorry`-free) proves the gap survives the *linear*, number-changing coupling $`\Phi(f) = a^\dagger(f) + a(f)` with the explicit smallness condition `2‖f‖ < μ`, and `ChapterFockPairPerturbation.lean` extends it to the *quadratic*, pair-creating coupling $`P(f,g) = a^\dagger(f)a^\dagger(g) + a(g)a(f)` with `2√2‖f‖‖g‖ < μ`. `ChapterFockCubicUnbounded.lean` shows the route stops at degree two — a bare cubic term has no relative form bound, so `dΓ(N) + λC` is unbounded below for every coupling strength — and its companion `ChapterFockCubicQuarticStability.lean` proves the stabilisation: cubic term *plus* its normal-ordered quartic partner is bounded below on all finite states, the Cauchy–Schwarz estimate `‖a_k u‖² ≤ ‖u‖‖a_k†a_k u‖` forcing a large mode occupation to carry a large quartic form. Finally, `ChapterYangMillsFockGapChain.lean` instantiates the whole chain for the concrete gauge-fixed QYM one-particle operator: `dΓ(H₁)Ω = 0` is proved unconditionally, and a one-particle *form* gap lifts to the nested-Fock mass gap — everything conditional on that form gap, which is the single analytic input the certificate is designed to supply. For sectors whose one-particle energy is a positive constant or a diagonal dispersion the condition disappears: `ChapterScalaronFockGapChain.lean` (the R² scalaron at mass `1/√(12α)`) and `ChapterFockDiagonalGapChain.lean` (free dispersion `√(p² + m²)`) prove the form gap outright — an identity for the constant, an inequality for the diagonal — so their outer-Fock gaps, Friedrichs extensions and perturbation stability are unconditional theorems.
+For the physical lift, `ChapterFockNumberPreservingGap.lean` proves that a
+positive one-particle gap produces the corresponding free Fock gap on
+vacuum-orthogonal finite-particle states. `ChapterFockInteractionStability.lean`
+replaces exact number preservation by a quantitative bounded/form-bounded
+interaction estimate. The unbounded-perturbation ladder is now closed at degrees
+one and two: `ChapterFockFieldPerturbation.lean` proves the gap survives the
+*linear*, number-changing coupling $`\Phi(f) = a^\dagger(f) + a(f)` with the
+explicit smallness condition $`2\|f\| < \mu`, and
+`ChapterFockPairPerturbation.lean` extends it to the *quadratic*, pair-creating
+coupling $`P(f,g) = a^\dagger(f)a^\dagger(g) + a(g)a(f)` with
+$`2\sqrt{2}\|f\|\|g\| < \mu`. `ChapterFockCubicUnbounded.lean` shows the route
+stops at degree two — a bare cubic term has no relative form bound, so
+$`d\Gamma(N) + \lambda C` is unbounded below for every coupling strength — and
+its companion `ChapterFockCubicQuarticStability.lean` proves the stabilisation:
+cubic term *plus* its normal-ordered quartic partner is bounded below on all
+finite states, the Cauchy–Schwarz estimate
+$`\|a_k u\|^2 \le \|u\|\,\|a_k^\dagger a_k u\|` forcing a large mode occupation to
+carry a large quartic form. Finally, `ChapterYangMillsFockGapChain.lean`
+instantiates the whole chain for the concrete gauge-fixed QYM one-particle
+operator: $`d\Gamma(H_1)\Omega = 0` is proved unconditionally, and a
+one-particle *form* gap lifts to the nested-Fock mass gap — everything
+conditional on that form gap, which is the single analytic input the certificate
+is designed to supply. For sectors whose one-particle energy is a positive
+constant or a diagonal dispersion the condition disappears:
+`ChapterScalaronFockGapChain.lean` (the $`R^2` scalaron at mass
+$`1/\sqrt{12\alpha}`) and `ChapterFockDiagonalGapChain.lean` (free dispersion
+$`\sqrt{p^2 + m^2}`) prove the form gap outright — an identity for the constant,
+an inequality for the diagonal — so their outer-Fock gaps, Friedrichs
+extensions, and perturbation stability are unconditional theorems.
 :::
 
 ```
@@ -105,21 +152,25 @@ For the physical lift, `ChapterFockNumberPreservingGap.lean` proves that a posit
 #check @BookProof.FockDiagonalGapChain.freeField_fock_mass_gap
 ```
 
-# A Certificate at a Usable Level, and at a Specified Order
+## Reflected-Resolvent Certificates and the Order Bound
 
-The newer `Sirk/ChapterResolventTransfer` explains how the bounded certificate
-can be used for an unbounded inner operator. Given its justified shift-invert
-$`R=(h+\gamma)^{-1}`, reflect it to $`A'=\gamma^{-1}I-R`. An energy $`e\ge0`
-becomes $`\lambda(e)=e/[\gamma(e+\gamma)]`. This map is increasing, so the
-lowest energy becomes the bottom reflected edge; an upper estimate on $`R`
-alone does not identify that edge or its next spectral region.
+:::paragraph
+`BookProof/Sirk/ChapterResolventTransfer.lean` explains how the bounded
+certificate can be used for an unbounded inner operator. Given its justified
+shift-invert $`R = (h + \gamma)^{-1}`, reflect it to $`A' = \gamma^{-1} I - R`.
+An energy $`e \ge 0` becomes $`\lambda(e) = e / [\gamma(e + \gamma)]`. This map
+is increasing, so the lowest energy becomes the bottom reflected edge; an upper
+estimate on $`R` alone does not identify that edge or its next spectral region.
+:::
 
-Temple requires $`\theta<b` and a proof that no spectrum intervenes between
+:::paragraph
+Temple requires $`\theta < b` and a proof that no spectrum intervenes between
 the bottom edge and $`b`. Choosing $`b` equal to the bottom is unusable:
-Rayleigh–Ritz gives $`\lambda_0\le\theta`. The source now records that
+Rayleigh–Ritz gives $`\lambda_0 \le \theta`. The module records that
 obstruction and derives a usable separation at the second edge from a form
 bound on the compression to the complement of a normalized eigenvector.
 The eigenvector and compression bound remain hypotheses at a physical instance.
+:::
 
 ```
 #check @BookProof.ChapterResolventTransfer.not_rayleigh_lt_resolventEdge
@@ -127,28 +178,32 @@ The eigenvector and compression bound remain hypotheses at a physical instance.
 #check @BookProof.ChapterResolventTransfer.reflected_band_closes_at_secondEdge_of_formBound
 ```
 
+:::paragraph
 For unit trial vectors the band is
-$`[\theta_m-\varepsilon_m^2/(b-\theta_m),\theta_m]`.
-If $`b-\theta_m\ge\delta>0` and $`\varepsilon_m\le Cr^m`, $`0<r<1`, then
-$`\varepsilon_m^2\le\delta\eta` certifies an interval of width at most $`\eta`.
+$`[\theta_m - \varepsilon_m^2/(b - \theta_m), \theta_m]`.
+If $`b - \theta_m \ge \delta > 0` and $`\varepsilon_m \le C r^m`, $`0 < r < 1`, then
+$`\varepsilon_m^2 \le \delta\eta` certifies an interval of width at most $`\eta`.
 The general theorem supplies the sufficient natural-number order
-$`\lceil\log(\sqrt{\delta\eta}/C)/\log r\rceil`. The SIRK specialization
-reads $`C` and $`r=e^{-h_{\rm step}}` from its operator-norm approximation
+$`\lceil \log(\sqrt{\delta\eta}/C)/\log r \rceil`. The SIRK specialization
+reads $`C` and $`r = e^{-h_{\rm step}}` from its operator-norm approximation
 bound. Establishing that bound for the chosen physical resolvent remains work;
 a residual computed only inside a truncated matrix is insufficient.
+:::
 
 ```
 #check @BookProof.RitzCertificate.temple_membership_order
 #check @BookProof.ChapterResolventTransfer.reflected_membership_order_of_sirkBound
 ```
 
+:::paragraph
 The worked two-dimensional operator has eigenvalues $`2/3` and $`5/6`, hence
-separation $`1/6`. Its mixed unit vector gives $`\theta=109/150` and
-$`\varepsilon^2=4/625`: the Temple lower endpoint is exactly $`2/3`.
-For the explicitly defined sequence `xOrd`, $`\delta=1/10`, $`\eta=1/50`,
-$`C=2/25`, $`r=1/2`, the ceiling equals $`1`. Order zero fails the threshold;
+separation $`1/6`. Its mixed unit vector gives $`\theta = 109/150` and
+$`\varepsilon^2 = 4/625`: the Temple lower endpoint is exactly $`2/3`.
+For the explicitly defined sequence `xOrd`, $`\delta = 1/10`, $`\eta = 1/50`,
+$`C = 2/25`, $`r = 1/2`, the ceiling equals $`1`. Order zero fails the threshold;
 from order one the sequence is already the exact bottom eigenvector. This is
 a checked certificate example, not a convergence experiment for QYM.
+:::
 
 ```
 #check @BookProof.ChapterResolventTransfer.Aedge_band_membership_num
@@ -159,14 +214,66 @@ a checked certificate example, not a convergence experiment for QYM.
 #check @BookProof.SirkGapTable.certified_gap_table_unified
 ```
 
+:::paragraph
 The unified table distinguishes a solve row in energy-difference units from
 a reflected band row with scale $`\gamma^2`. A two-sided physical difference
 also needs the energy upper bounds in `gap_interval_of_reflected_bands`.
-Even a certified $`E_1-E_0>0` concerns inner excitations; the outer-vacuum gap
-of $`d\Gamma(h)` requires the absolute bound $`h\ge mI` on the whole inner
+Even a certified $`E_1 - E_0 > 0` concerns inner excitations; the outer-vacuum gap
+of $`d\Gamma(h)` requires the absolute bound $`h \ge mI` on the whole inner
 space. No new outer interaction is introduced to perform that lift.
+:::
 
-# Why the Transfer Identity Has To Be Pointwise
+## The Error-Budget Formula and Why Interval Bands Never Lie
+
+:::paragraph
+When the solver reports a sector-ground value $`\theta`, the float alone proves
+nothing. What turns the output into a certificate is that every reported
+$`\theta` ships with a *certified width* $`\delta` assembled from three
+independently checkable terms:
+:::
+
+$$`\delta = \underbrace{\|r\|}_{\text{where the level sits}}
++ \underbrace{c(n)\, u\, \|\hat G\|}_{\text{what the arithmetic did}}
++ \underbrace{h_O}_{\text{what the reading did}}.`
+
+:::paragraph
+Each term answers for a distinct layer of approximation:
+:::
+
+ * *The residual* $`\|r\| = \|H\psi - \theta\psi\|` (Parlett's a-posteriori
+   bound): an eigenvalue of a Hermitian matrix lies within $`\|r\|` of $`\theta`.
+   The kernel computes $`\|r\|` cancellation-free from the stored Gram matrix —
+   the single out-of-basis component $`|\tau_m c_{m-1}|` of the forward sequence
+   — so subtractive cancellation never corrupts the bound.
+ * *The backward error* $`c(n)\, u\, \|\hat G\|` ($`u = 2^{-53}`, $`c(n) = n^3`):
+   by Weyl's inequality, the computed eigendecomposition is exact for a nearby
+   Hermitian matrix, so linear-algebra roundoff is charged explicitly.
+ * *The reading enclosure* $`h_O = 4u\max(|\theta|, 1)`: even writing a number
+   down in binary64 is arithmetic; directed outward rounding encloses the
+   measurement itself.
+
+:::paragraph
+Under independently verified level identification and spectral separation, two
+disjoint symmetry sectors (such as the reflection-even and reflection-odd blocks
+$`R\colon (A_0, A_1) \mapsto (-A_1, -A_0)` of gauge-fixed QYM) combine into a
+two-sided lower bound on the truncated difference:
+:::
+
+$$`\lambda_1(H_m) - \lambda_0(H_m) \;\ge\; \theta_0^o - \theta_0^e - (\delta^o + \delta^e).`
+
+:::paragraph
+Read the direction of the inequality carefully. If the computed difference
+exceeds the combined budget $`\delta^o + \delta^e`, the gap is certified for the
+truncated operator; if the budget swamps the difference (as happens when
+squeezed states inflate Parlett residuals at low Krylov order), the lower bound
+is non-positive and the certificate refuses to fire. Because every float enters
+the proof only through outward-rounded intervals, *interval certificates can
+fail to close, but they never lie*.
+:::
+
+# The SIRK Proof Layer: Transfer, Geometry, and Leakage
+
+## Pointwise Transfer, One Crouzeix Domain, and Uniformity in Time
 
 :::paragraph
 The rational transfer $`r(X) v = V_m \, r(B_m) \, V_m^{*} v` is not an operator
@@ -183,36 +290,25 @@ carries no transfer hypothesis at all.
 #check @BookProof.ChapterSirkEndToEnd.sirk_end_to_end_satisfiable
 ```
 
-# One Crouzeix Domain For Both Bounds
-
 :::paragraph
 The two operator-norm estimates that remain — for the full operator and for its
 compression — are usually quoted with the same constant and the same sup-norm.
 That is legitimate because the numerical range of a compression is contained in
 the numerical range of the operator, so any *convex* region containing the latter
-also contains the convex hull of the former.
+also contains the convex hull of the former. With the constants fixed, the bound
+decays exponentially in the reduction order, so the reduced flows converge to
+the exact one; if the constants can be chosen independently of the time, the
+same estimate gives convergence uniform over the whole time axis.
 :::
 
 ```
 #check @BookProof.ChapterSirkEndToEnd.crouzeix_domain_transfer
 #check @BookProof.ChapterSirkEndToEnd.crouzeix_domain_uniform
-```
-
-# Convergence, and Uniformity in Time
-
-:::paragraph
-With the constants fixed, the bound decays exponentially in the reduction order,
-so the reduced flows converge to the exact one. If the constants can be chosen
-independently of the time, the same estimate gives convergence uniform over the
-whole time axis.
-:::
-
-```
 #check @BookProof.ChapterSirkEndToEnd.sirk_flow_error_tendsto_zero
 #check @BookProof.ChapterSirkEndToEnd.sirk_flow_error_uniform_in_time
 ```
 
-# The Specifics of the Implementation
+## Implementation Specifics: Restart, Whitening, Shift Schedules, and Gram Cutoff
 
 :::paragraph
 Three features of the actual solver are covered separately. *Restarting*: over
@@ -245,7 +341,7 @@ $`\mathrm{span}\{v, Hv, \dots, H^kv\}` under the single invertible factor
 $`X_{k-1}\cdots X_0`. Nothing analytic enters: the identity holds for an arbitrary
 module over a commutative ring and an arbitrary schedule of shifts, the proof being
 that the tail products $`(H - z_{k-1})\cdots(H - z_j)` are the forward products of
-the reversed schedule and so span the Krylov space as well.  Because the resolvents
+the reversed schedule and so span the Krylov space as well. Because the resolvents
 commute, their product does not see the order of the schedule either, so reordering the
 shifts changes the intermediate flag the algorithm passes through but not the subspace
 it arrives at.
@@ -329,7 +425,7 @@ rather than to an abstract substitute.
 #check @BookProof.ChapterSirkGramCutoff.defect_le_sqrt_cutoff_retained
 ```
 
-# Gauge Reduction and Numerical Compression Have Different Projectors
+## Gauge Reduction vs. Numerical Compression and the Joint Rational Generator
 
 :::paragraph
 The {ref "gauge-symmetry"}[gauge chapter] first specifies the physical
@@ -345,22 +441,19 @@ the space contains the required physical states.
 For a full nilpotent $`Q` and compatible domains, compression can give
 $`(V^*QV)^2=-V^*Q(I-P_{\rm num})QV\ne0`. The defect records missing
 images, not necessarily a failure of the full charge. A charge model that
-omits the nonabelian ghost term is a separate issue: the current SM
+omits the nonabelian ghost term is a separate issue: the Standard Model
 electric-plus-density probe intentionally has a nonzero square. Keep these
 two failure mechanisms separate when designing numerical tests.
 :::
 
-# The Actual Joint Rational Generator
-
 :::paragraph
-The complete SM implementation in `unfer/fock_sirk/src/joint_sirk.rs` builds
-rational basis vectors by shifted solves. At the final positive shift
-$`\gamma`, its exact target compression is
+The joint rational Krylov solver builds rational basis vectors by shifted
+solves. At the final positive shift $`\gamma`, its exact target compression is
 $`B=V^*(\gamma I+iH)^{-1}V`, with function generator
 $`G=\gamma I-B^{-1}` and reconstructed flow $`Ve^{tG}V^*\psi_0`.
-Its diagnostic $`V^*HV` is a different matrix. Exponentiating that Ritz matrix
+Its diagnostic $`V^*HV` is a different matrix; exponentiating that Ritz matrix
 would be a different algorithm. Finite-window solves, inexact GMRES, inverse
-conditioning, Gram truncation, Padé arithmetic and restart each need their own
+conditioning, Gram truncation, Padé arithmetic, and restart each need their own
 error terms. Formal results about exact compression or a pure solver core do
 not verify this entire implementation merely by sharing the name SIRK.
 :::
@@ -368,7 +461,7 @@ not verify this entire implementation merely by sharing the name SIRK.
 :::paragraph
 For an identified self-adjoint $`H`, an isometry $`V` whose finite-dimensional
 range lies in its domain, and the actual reduced $`G`, define
-$`D=iVG-HV`. The planned full-action certificate is
+$`D=iVG-HV`. The full-action certificate target is
 :::
 
 $$`\|e^{-itH}\psi_0-Ve^{tG}V^*\psi_0\|
@@ -376,15 +469,15 @@ $$`\|e^{-itH}\psi_0-Ve^{tG}V^*\psi_0\|
 +\int_0^t\|De^{sG}V^*\psi_0\|\,ds\qquad(t\ge0).`
 
 :::paragraph
-This is the proposed algorithm-specific handoff in SM6/N8, not a newly proved
-Lean theorem. Full-column action and discarded tails can bound $`D`; a small
-retained resolvent residual alone does not. Only after such an error bound
-is matched to the actual physical evolution can it feed a constraint estimate.
-For bounded $`Q`, the extra factor $`\|Q\|` converts state error to charge
-leakage. An unbounded charge requires graph-norm control instead.
+This is the algorithm-specific handoff specified for the joint solver, not a
+proved Lean theorem. Full-column action and discarded tails can bound $`D`; a
+small retained resolvent residual alone does not. Only after such an error
+bound is matched to the actual physical evolution can it feed a constraint
+estimate. For bounded $`Q`, the extra factor $`\|Q\|` converts state error to
+charge leakage. An unbounded charge requires graph-norm control instead.
 :::
 
-# Leakage Out of the Physical Subspace
+## Leakage Out of the Physical Subspace
 
 :::paragraph
 Truncated dynamics need not preserve a specified BRST-closed space. Assuming
@@ -468,29 +561,7 @@ subspace each cycle again accumulates the bound linearly in the number of cycles
 #check @BookProof.BrstUnboundedLeakage.restart_leakage_le
 ```
 
-# Reading the Current Constraint Evidence
-
-:::paragraph
-The historical SM records are diagnostics of named finite windows:
-$`\|Q_{\rm probe}^2\psi\|\simeq0.1392044` for the incomplete
-matter-density charge, an electric penalty floor $`9`, and
-$`\|(I-P)HP\|\simeq0.6234982` for a selected 44-state band. The source test
-expects the first defect; the second is a zero-point floor of the probe; the
-third shows the band is not reducing. No value is a physical mass gap or a
-physical-quotient certificate. These values are taken from
-`../unfer/docs/SM_FULL_IMPLEMENTATION.md`; no numerical test was run here.
-:::
-
-:::paragraph
-The research acceptance order N7–N10 is the actual operator dictionary,
-full-action error, bounded cutoff study, and full physical charge/metric
-construction. It complements the formal transfer and leakage theorems.
-Gauge/Higgs/matter charge terms, ghost cubic terms, ghost number, full images,
-nonzero physical representatives and closure/domain compatibility must be
-checked before a physical interpretation of the joint solver output.
-:::
-
-# Which Region the Constants Are Measured On
+## Crouzeix Regions and Per-System Flow Bounds
 
 :::paragraph
 The constants are only as meaningful as the region on which the deformation is
@@ -514,8 +585,6 @@ not on the seed — and is inherited by every compression.
 #check @BookProof.ChapterSirkSpectralGeometry.sirk_end_to_end_crouzeix_domain
 ```
 
-# The Four Systems
-
 :::paragraph
 Each physical Hamiltonian falls into one of the two regimes. Yang–Mills is a sum
 of squares, so the Friedrichs route applies and the region is a segment.
@@ -536,8 +605,6 @@ selects, since no positivity is available to supply one.
 #check @BookProof.ChapterSirkPerSystem.qgR2_shiftInvert_selects
 #check @BookProof.ChapterSirkPerSystem.qgR2_sirk_crouzeix_domain
 ```
-
-# One Named Bound Per System
 
 :::paragraph
 Fixing the region is not yet a reliability statement about a particular
@@ -572,7 +639,7 @@ assumed.
 #check @BookProof.ChapterSirkPerSystemFlowBound.qgR2_sirk_flow_error_tendsto_zero
 ```
 
-# From the Reduced Generator to the Flow
+## From the Reduced Generator to the Flow: Trotter–Kato and Lagrangian Realizations
 
 :::paragraph
 Everything above compares the algorithm with a *fixed* generator. The other half
@@ -632,8 +699,6 @@ selected extension propagates.
 #check @BookProof.ChapterSirkTrotterKato.galerkin_flow_tendsto
 ```
 
-# The Two Remaining Lagrangian Realizations
-
 :::paragraph
 The list of systems above stops at the Kato–Rellich instance of the Lagrangian
 generator, whose constituents commute. Two further realizations of the same
@@ -661,7 +726,9 @@ realization the project defines.
 #check @BookProof.ChapterSirkLagrangianCanonical.fockLag_stone_flow
 ```
 
-# What the Ritz Values Converge To
+# Spectral Convergence: From Ritz Values to Min–Max Gaps
+
+## Ground-State Ritz Convergence
 
 :::paragraph
 The algorithm reports, at each reduction order, the smallest Rayleigh quotient
@@ -685,7 +752,7 @@ of the spectrum of the selected extension.
 #check @BookProof.ChapterSirkRitzSpectrum.galerkin_ritz_tendsto_sInf_spectrum_of_selected
 ```
 
-# What the Computed Gap Converges To
+## Min–Max Levels and the Computed Gap
 
 :::paragraph
 A gap is a difference of two levels, and there is no second Rayleigh quotient: the
@@ -714,7 +781,7 @@ an eigenvalue — that is true only below the essential spectrum.
 #check @BookProof.RitzMinMax.galerkin_gap_eventually_pos
 ```
 
-# The Levels Are Spectral Values
+## Spectral Membership, Spectral Gaps, and Ground Eigenvectors
 
 :::paragraph
 The previous section left the levels above the ground level unidentified: they were the
@@ -744,8 +811,6 @@ of the spectrum.
 #check @BookProof.MinMaxSpectrum.galerkin_minmaxLevel_tendsto_spectrum
 #check @BookProof.MinMaxSpectrum.galerkin_gap_tendsto_spectrum_sub
 ```
-
-# The Gap Is a Gap of the Spectrum, and the Ground Level Is an Eigenvalue
 
 :::paragraph
 A gap between the two lowest levels says more than that its endpoints are spectral values:
@@ -779,7 +844,7 @@ spectrum forces it to be $`\Lambda_0` exactly.
 #check @BookProof.MinMaxSpectrum.exists_eigenvector_of_minmaxGap
 ```
 
-# How Far the Levels Move When the Operator Moves
+## Stability Under Operator Perturbation
 
 :::paragraph
 A solver never holds the exact operator: it holds a model of it, with a truncated
@@ -808,7 +873,9 @@ operator, since the computed levels are only upper bounds.
 #check @BookProof.RitzPerturbation.abs_sInf_spectrum_sub_le_dist
 ```
 
-# No Time Discretization: One Shift, One Finite Time
+# Finite-Precision Certification: From Emitted Numbers to Theorems
+
+## No Time Discretization and the Laminar Decay Rate
 
 :::paragraph
 The scheme is not a time-marching one. At a single finite time $`t` the propagator
@@ -835,8 +902,6 @@ quantum-gravity instances are stated in exactly that form.
 #check @BookProof.SirkSingleTime.starobinsky_qgContinuum_singleTime_shiftInvert_convergence
 ```
 
-# The Laminar Decay Rate
-
 :::paragraph
 For the parabolic side of the Lagrangian generator the quantity the numerics measure
 is not an energy but a rate: the exponential decay of the state in the laminar
@@ -860,7 +925,7 @@ reduction.
 #check @BookProof.ChapterSirkDiffusiveDecay.norm_heatFlow_compress_apply_le
 ```
 
-# From Exact Arithmetic To Certified Enclosures
+## Finite-Precision Enclosures and the Free Variational Half
 
 :::paragraph
 Everything above is stated in exact arithmetic, while the solver runs in binary64.
@@ -876,15 +941,13 @@ a handful of order facts about endpoints.
 :::
 
 :::paragraph
-The decomposition is worth reading as a division of responsibility. The residual says
-*where a level sits* — it is a statement about the operator and the computed vector, and
-nothing else. The backward-error term says *what the arithmetic did* — the computed
-eigendecomposition is exact for a nearby operator, and Weyl transports the question back.
-The interval term says *what reading the number did* — even writing a value down is
-arithmetic. Each term can fail independently, and each is checked independently, which is
-why the assembled width is a bound and not a heuristic tolerance. Nothing in the proof
-consumes a raw floating-point value; the statements consume the enclosures, and the only
-trusted component in the whole chain is the outward-rounding evaluation itself.
+The decomposition matches the three terms of the error budget above as a division of
+responsibility: the residual says *where a level sits*, the backward-error term says
+*what the arithmetic did*, and the interval term says *what reading the number did*.
+Each term can fail independently, and each is checked independently, which is why the
+assembled width is a bound and not a heuristic tolerance. Nothing in the proof consumes
+a raw floating-point value; the statements consume the enclosures, and the only trusted
+component in the whole chain is the outward-rounding evaluation itself.
 :::
 
 ```
@@ -898,8 +961,6 @@ trusted component in the whole chain is the outward-rounding evaluation itself.
 #check @BookProof.SirkFinitePrecision.CertInterval.mem_widen
 #check @BookProof.SirkFinitePrecision.CertInterval.dist_le_width
 ```
-
-# Which Half Of The Bracket Is Free
 
 :::paragraph
 The variational principle gives the upper half of the bracket for nothing: a Rayleigh
@@ -918,14 +979,14 @@ is at least $`\theta - (\lVert H\psi\rVert^2 - \theta^2)/(\beta - \theta)`.
 #check @BookProof.SirkFinitePrecision.ground_ge_of_no_eigenvalue_below
 ```
 
-# The Certified Gap Of The Truncated Hamiltonian
+## The Certified Gap of the Truncated Operator and the Stopping Rule
 
 :::paragraph
 The current emitted certificate is expressed through invariant even/odd blocks of the
 finite truncated operator. For the nested-Fock interpretation, the physical observable
 is instead the lowest positive one-particle energy after a constant shift. The parity
-certificate can be used for that observable only after the specialist proves the
-one-particle vacuum/first-excitation identification. Until then, `1.932` is a rigorous
+certificate can be used for that observable only once an independent theorem establishes
+the one-particle vacuum/first-excitation identification. Until then, `1.932` is a rigorous
 truncated value, not a real-Hamiltonian Fock gap.
 :::
 
@@ -944,11 +1005,11 @@ limit.
 :::
 
 :::paragraph
-For the intended outer-enclosed model, choose `μ > 0` so the shifted one-particle
-Hamiltonian satisfies `h₊ ≥ μ I`. Then the full Hamiltonian
-`H = Σᵢⱼ (h₊)ᵢⱼ C†ᵢ Aⱼ` has vacuum energy zero because the outer annihilator kills
-it, while every non-vacuum finite-particle energy is
-a sum of one-particle energies and is at least `μ`. A one-particle creation attains the
+For the intended outer-enclosed model, choose $`\mu > 0` so the shifted one-particle
+Hamiltonian satisfies $`h_+ \ge \mu I`. Then the full Hamiltonian
+$`H = \sum_{ij} (h_+)_{ij} C^\dagger_i A_j` has vacuum energy zero because the outer
+annihilator kills it, while every non-vacuum finite-particle energy is a sum of
+one-particle energies and is at least $`\mu`. A one-particle creation attains the
 lowest edge once the infinite one-particle band limit is proved.
 :::
 
@@ -973,16 +1034,14 @@ excluded term is quietly assumed.
 #check @BookProof.SirkCertifiedGap.resolvent_commutes_parity
 ```
 
-# When A Computation Is A Proof
-
 :::paragraph
-The stopping rule is the certificate itself. `ChapterH8` proves that the next SIRK
-prediction refines the current approximation and that the generic error bands nest and
-shrink. The remaining specialist composition is to show that the corresponding bands
-enclose the lowest positive edge of one fixed QYM one-particle Friedrichs operator.
-Then a positive limiting edge lifts to the final nested-Fock Hamiltonian through
-`dGamma`; a positive value at only one finite order still certifies only the truncated
-operator.
+The stopping rule is the certificate itself. `BookProof/Textbook/ChapterH8.lean` proves
+that the next SIRK prediction refines the current approximation and that the generic
+error bands nest and shrink. The remaining analytic composition is to show that the
+corresponding bands enclose the lowest positive edge of one fixed QYM one-particle
+Friedrichs operator. Then a positive limiting edge lifts to the final nested-Fock
+Hamiltonian through `dGamma`; a positive value at only one finite order still certifies
+only the truncated operator.
 :::
 
 ```
@@ -993,7 +1052,7 @@ operator.
 #check @BookProof.SirkCertifiedGap.qcdG2M4_certified_gap
 ```
 
-# From The Emitted Certificate To The Theorem
+## From the Emitted Certificate to the Theorem, Coupling Tables, and Richardson Limits
 
 :::paragraph
 A certificate is only useful if it can be *read*. The solver writes one flat JSON
@@ -1018,19 +1077,14 @@ $`1.932`, in particular a strictly positive one.
 :::paragraph
 The reading step is itself checked from outside. The instantiated gap theorem is exported
 to the `lean4export` NDJSON format and reduced by nanoda, a checker independent of Lean's
-kernel — the same discipline as the confluence certificates of the Logos pipeline — and
-the algorithmic core the certificates describe is available as a generated Lean model
-extracted from the Rust implementation by the Aeneas pipeline, so the identities the proof
-relies on can be checked against the code rather than an idealisation of it. The state of
-this formalization as of this chapter's last revision (2026-10-04): the finite-precision
-layers, the certified-gap theorem, the stopping rule, the certificate reader and the
-gap-table instantiation are closed; the Aeneas identity proofs and the per-coupling table
-rows are the remaining executable work; and the two analytic inputs — the one-particle
-form gap uniform in the derivative coordinates, and the gap-preserving convergence of the
-truncation family — remain the honest open boundary of the previous sections. The work
-order lives in `CONSOLIDATED_PLAN.md` ("State of the project — 2026-10-04"), and the
-planner-side pipeline that regenerates every input of this chapter lives in
-`../unfer/PLAN_MASS_GAP.md`.
+kernel, and the algorithmic core the certificates describe is available as a generated
+Lean model extracted from the Rust implementation by the Aeneas pipeline, so the
+identities the proof relies on can be checked against the code rather than an
+idealisation of it. The finite-precision layers, the certified-gap theorem, the stopping
+rule, the certificate reader, and the gap-table instantiation are closed; the Aeneas
+identity proofs, concrete gauge-fixed witness instantiation, and the two analytic
+inputs — the one-particle form gap and gap-preserving convergence of the truncation
+family — remain open.
 :::
 
 ```
@@ -1041,8 +1095,6 @@ planner-side pipeline that regenerates every input of this chapter lives in
 #check @BookProof.SirkCertificateReader.formatExample_lower
 #check @BookProof.SirkCertificateReader.formatExample_certified_gap
 ```
-
-# A Table Of Couplings, And The Finite-Size Limit
 
 :::paragraph
 One certificate certifies one operator. Adding the two reverse enclosures turns the
@@ -1073,15 +1125,93 @@ a numerical estimate, and the passage to the thermodynamic limit is not claimed.
 #check @BookProof.SirkGapTable.richardson_error
 ```
 
-# What Would Close The One-Particle Limit
+## Schur Gap, Resolvent-to-Heat Transfer, and Finite-Model Witnesses
+
+:::paragraph
+Five recent `BookProof/Sirk/` upgrades tighten the connection between whole-space
+error budgets, Euclidean semigroup limits, and concrete finite-model data:
+:::
+
+ * *Schur gap and block-error budgets (`BookProof/Sirk/ChapterSirkEndToEnd.lean`,
+   `BookProof.ChapterSirkEndToEnd`).* Rather than assuming exact Krylov
+   invariance, `sirk_fullSpace_error_le` bounds the whole-space resolvent defect
+   $`\|R - VBV^*\| \le \|V^*RV - B\| + 2\|QRP\| + \|QRQ\|`,
+   `sirk_block_error_eq_correction` identifies the compressed-inverse discrepancy
+   $`V^*RV - B` with leakage transported by $`B`, and `sirk_error_le_budget`
+   assembles all budget terms into one envelope. Moreover, `schur_coercive_of_free`
+   derives coercivity $`\mu_{\rm free} - c` of the Schur complement directly from
+   the free-part gap and coupling norm (`sirkTailBudget_le_fock_schur_of_gap`,
+   `sirkGraphTail_le_of_schur`, `sirkGraphTail_le_of_free`), removing Schur
+   coercivity as a primitive hypothesis.
+ * *Bounded resolvent-to-heat transfer (`BookProof/Sirk/ChapterResolventToHeatSemigroup.lean`,
+   `BookProof.ResolventToHeatSemigroup`).* Continuity of inversion at a unit of a
+   Banach algebra turns norm convergence of resolvents $`(A_n + \gamma)^{-1}` into
+   norm convergence of the generators $`A_n` (`tendsto_of_tendsto_resolvent`,
+   `norm_sub_le_resolvent`), yielding norm convergence of the bounded heat semigroups
+   $`e^{-\tau A_n}` at every fixed Euclidean time (`heatSemigroup_tendsto_of_resolvent`).
+   (Unbounded strong-resolvent-to-heat transfer remains separate.)
+ * *Dimension-independent stopping rule and mass arithmetic (`BookProof/Sirk/ChapterMassErrorArithmetic.lean`,
+   `BookProof.ChapterMassErrorArithmetic`).* Given certified resolvent estimates
+   $`|\mu_i - \hat\mu_i| \le e`, `resolvent_inv_interval` encloses $`1/\mu_i` and
+   `mass_lower_bound_pos` shows $`\hat\mu_0 - \hat\mu_1 > 2e` forces positive mass;
+   `mass_error_bound` bounds $`|M - \hat M| \le \delta_0 + \delta_1` so `positive_margin`
+   certifies $`M > 0` whenever $`\hat M > E_{\rm gap}`. Replacing individual denominators
+   with a uniform margin $`u_0 \le \hat\mu_1` yields the dimension-independent envelope
+   `gapError_uniform` and stopping rule `mass_pos_of_uniform`.
+ * *Gauge-fixed witness census (`BookProof/Sirk/ChapterWitnessCensus.lean`,
+   `BookProof.WitnessCensus`).* Transcribing all ten distinct solves of the
+   gauge-fixed campaign ($`g \in \{0, 0.5, 1, 2, 3\}`, $`m \in \{10, 12\}`),
+   `census_lo_le_zero` and `no_positive_margin` prove that every recorded gauge-fixed
+   row has a non-positive certified lower end because squeezed-ground Parlett residuals
+   swamp the splitting, while `diagnostic_not_in_campaign` separates those rows from
+   the historical `1.932` lattice-era diagnostic.
+ * *Count-certified finite-model witness (`BookProof/Sirk/ChapterFiniteModelWitness.lean`,
+   `BookProof.FiniteModelWitness`).* `FiniteModelCert` packages the exact finite-cutoff
+   witness contract (Rayleigh quotient, residual, inertia count bound $`\beta`, and even-sector
+   upper bound) and proves soundness (`certified_le_gap`, `gap_pos`). Instantiated on the
+   transcribed $`g = 2, N \le 10` matrix data (`qymG2N10Row`), `qymG2N10_level`,
+   `qymG2N10_delta`, `qymG2N10_margin`, and `qymG2N10_ordered_gap` certify a finite-model
+   gap near $`1.2218` — explicitly scoped to the truncated operator $`H_N`.
+
+```
+#check @BookProof.ChapterSirkEndToEnd.sirk_block_error_eq_correction
+#check @BookProof.ChapterSirkEndToEnd.sirk_fullSpace_error_le
+#check @BookProof.ChapterSirkEndToEnd.sirk_error_le_budget
+#check @BookProof.ChapterSirkEndToEnd.schur_coercive_of_free
+#check @BookProof.ChapterSirkEndToEnd.sirkTailBudget_le_fock_schur_of_gap
+#check @BookProof.ChapterSirkEndToEnd.sirkGraphTail_le_of_schur
+#check @BookProof.ChapterSirkEndToEnd.sirkGraphTail_le_of_free
+#check @BookProof.ResolventToHeatSemigroup.tendsto_of_tendsto_resolvent
+#check @BookProof.ResolventToHeatSemigroup.norm_sub_le_resolvent
+#check @BookProof.ResolventToHeatSemigroup.heatSemigroup_tendsto_of_resolvent
+#check @BookProof.ChapterMassErrorArithmetic.resolvent_inv_interval
+#check @BookProof.ChapterMassErrorArithmetic.mass_lower_bound_pos
+#check @BookProof.ChapterMassErrorArithmetic.mass_error_bound
+#check @BookProof.ChapterMassErrorArithmetic.positive_margin
+#check @BookProof.ChapterMassErrorArithmetic.gapError_uniform
+#check @BookProof.ChapterMassErrorArithmetic.mass_pos_of_uniform
+#check @BookProof.WitnessCensus.census_lo_le_zero
+#check @BookProof.WitnessCensus.no_positive_margin
+#check @BookProof.WitnessCensus.diagnostic_not_in_campaign
+#check @BookProof.FiniteModelWitness.FiniteModelCert.certified_le_gap
+#check @BookProof.FiniteModelWitness.FiniteModelCert.gap_pos
+#check @BookProof.FiniteModelWitness.qymG2N10_level
+#check @BookProof.FiniteModelWitness.qymG2N10_delta
+#check @BookProof.FiniteModelWitness.qymG2N10_margin
+#check @BookProof.FiniteModelWitness.qymG2N10_ordered_gap
+```
+
+# Honest Boundary and the Unbounded Resolvent Ladder
+
+## What Would Close the One-Particle Limit
 
 :::paragraph
 Everything certified above is about the truncated operator. For QYM, the
 Friedrichs/Hashimoto results already identify the selected operator with the real
 one-particle Hamiltonian. The remaining step is the one-particle positive spectral-edge
 convergence and its lift through the outer number-preserving `dGamma` construction.
-The strict shift `h₊ ≥ μ I` contributes `μ N`, leaves the vacuum unchanged, and makes
-all non-vacuum finite-particle energies positive.
+The strict shift $`h_+ \ge \mu I` contributes $`\mu N`, leaves the vacuum unchanged,
+and makes all non-vacuum finite-particle energies positive.
 :::
 
 :::paragraph
@@ -1113,7 +1243,7 @@ truncation family converges in the sense required. Nothing here asserts that it 
 #check @BookProof.SpectralGapStability.spectrum_disjoint_of_uniform_window
 ```
 
-# The Ladder of the Unbounded Operator, Through the Resolvent
+## The Ladder of the Unbounded Operator Through the Resolvent
 
 :::paragraph
 Everything above is about a *bounded* operator, and the Hamiltonians the project cares
@@ -1152,7 +1282,7 @@ subspace $`S_0`, and then $`R S_0` is a competitor inside the domain of $`T` who
 supremum is at most $`1/(c-\delta) - 1`; or it does not, and then $`q(R)` kills a unit vector
 of every $`(k+1)`-dimensional subspace, so every competitor for the resolvent has infimum at
 most $`c`, contradicting $`c < \nu_k`. Hence the comparison of the two ladders is an
-**equality at every rung**, $`\Lambda_k(T) = 1/\nu_k - 1`, and the gap of $`T`'s ladder is
+*equality at every rung*, $`\Lambda_k(T) = 1/\nu_k - 1`, and the gap of $`T`'s ladder is
 exactly $`1/\nu_1 - 1/\nu_0`. The rung must exist and $`\nu_k` must be positive; at $`k=0`
 both hold automatically.
 :::
@@ -1179,28 +1309,28 @@ computed gap is not by itself a gap of the exact operator.
 #check @BookProof.ResolventLadderEq.graphMinmax_gap_eq
 ```
 
-# The Honest Boundary
+## What Is Certified, and What Remains Open
 
 :::paragraph
-For QYM, the selected Hashimoto operator is already identified in the formal development
-with the real Friedrichs Hamiltonian. The remaining mass-gap target is narrower: prove
-that the certified nested bands converge to the lowest positive one-particle edge, then
-use the outer number-preserving `dGamma` lift. The finite certificate and generic SIRK
-error bands must not be described as a completed continuum mass-gap proof.
+For QYM, the selected Hashimoto operator is already identified in the formal
+development with the real Friedrichs Hamiltonian. The remaining mass-gap target
+is narrower: certify and prove convergence of the nested bands to a strictly
+positive one-particle floor, then lift that floor to the outer Hamiltonian via
+`dGamma`. Finite-truncation certificates, finite-model witnesses, and generic
+SIRK error bands must not be described as a completed continuum mass-gap proof.
 :::
 
 :::paragraph
-The QYM operator-identification step is already proved: the Hashimoto limit selects the
-real Friedrichs Hamiltonian. The remaining gap is the explicit one-particle positive-edge
-certificate/limit and its outer `dGamma` lift. Crouzeix's inequality and the deferred
+Crouzeix's inequality and the $`e^{-hm}` deformation estimate remain named
 hypotheses with citations, not theorems of this development. What is fixed per
 system is the region on which the deformation is measured, not a numerical value
 for it. Strong resolvent convergence is the hypothesis of the Trotter–Kato
 statement, supplied per system by the selection theorems, not proved there.
-Finite precision is no longer outside the statements, but the certified claims are
-about the *truncated* operator: the gap theorem is a theorem about the finite
-compression the solver diagonalises, and the numbers of a particular run enter as
-data, with the theorem conditional on the enclosures the certificate asserts. The
-passage to the continuum — a gap-preserving norm-resolvent convergence of the
-truncation family — is not proved here and is assumed nowhere.
+Finite precision is no longer outside the statements, but the certified claims
+are about the *truncated* operator: the gap theorem is a theorem about the
+finite compression the solver diagonalises, and the numbers of a particular run
+enter as data, with the theorem conditional on the enclosures the certificate
+asserts. The passage to the continuum — a gap-preserving norm-resolvent
+convergence of the truncation family — is not proved here and is assumed
+nowhere.
 :::

@@ -39,7 +39,7 @@ gauge groups, and Casimir/averaging projections.
 The formal proofs live across `BookProof/ChapterFreeFieldBornGauge`,
 `BookProof/ChapterFreeFieldBornSignGauge`, `BookProof/ChapterGaugeIncompleteFixing`,
 `BookProof/ChapterGaugeComprehensiveFixing`, `BookProof/ChapterGaugeShiftExample`,
-`BookProof/ChapterLocalityConstraintNull`, `BookProof/ChapterConditional`,
+`BookProof/ChapterLocalityConstraintNull`, `BookProof/PauliGrover/ChapterConditional`,
 `BookProof/FreeFieldConstraint`, `BookProof/ChapterGaugeMechanicsCharge`,
 `BookProof/GhostField`, `BookProof/BRSTNilpotent`,
 `BookProof/BrstReducedTransfer`, `BookProof/BrstReducedTransferUnbounded`,

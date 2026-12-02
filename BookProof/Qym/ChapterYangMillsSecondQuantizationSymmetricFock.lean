@@ -59,6 +59,12 @@ there, the product form has to preserve that range; this chapter proves it does.
 * `dGammaBosonicFockOp` (with `dGammaBosonicFockOp_apply`, `dGammaBosonicFockOp_coe`) — **the
   sector sum form assembled on `bosonicFock`**: coordinatewise `dΓ(A)⁽ⁿ⁾` on the sectors, so the
   derivative of the sector flow lands in `bosonicFock` rather than in the ambient tensor space.
+* **`dGammaBosonicFockOp_norm_le_number`** — **the assembled bound against the number
+  operator**: for a bounded one-particle map `A` and a finite-particle symmetric vector `x`,
+  `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖`, where `dΓ(1)` is the number operator
+  (`dGammaSum_id_apply`).  The per-level bound `dGammaSector_opNorm_le` grows with the particle
+  number; this form keeps the growth entirely in `dΓ(1)`, so it controls `dΓ(A)` on the
+  graph-norm domain `{x | dΓ(1) x ∈ bosonicFock}`.
 * **`gammaBosonicFockCLM_hasDerivAt`** — **the `ℓ²`-valued derivative on the sectors**, the
   sector analogue of `gammaFockCLM_hasDerivAt`: on a finite-particle symmetric vector whose
   levels lie in the core sector, `t ↦ Γ(U t) x` has derivative `dΓ(-iA') x` at `0` **in the norm
@@ -79,7 +85,10 @@ there, the product form has to preserve that range; this chapter proves it does.
 * The boundedness statement is on `bosonicFock` for an **isometric** one-particle map: the
   `ℓ²` estimate uses the levelwise norm equality, so it does not give a bound for a general
   bounded `U`.  The assembly of a general `B` is only the algebraic `gammaBosonicFockOp` on the
-  finite-particle subspace.
+  finite-particle subspace — with one quantitative exception, `dGammaBosonicFockOp_norm_le_number`,
+  `‖dΓ(B) x‖ ≤ ‖B‖ ‖dΓ(1) x‖` for a bounded `B`: it bounds `dΓ(B)` on the graph-norm domain of
+  the number operator, but it is not a bound on all of `bosonicFock` (that would need the number
+  operator itself to be bounded, which it is not).
 * The coordinatewise bridge `gammaBosonicFockOp_stoneFlow_hasDerivAt` is stated in the ambient
   coordinates of `H^{⊗n}` rather than inside the subtype `sector (bosonicProj n)`; that the
   derivative *is* a sector vector is `dGammaSum_mem_sector`.  The `ℓ²`-valued statement
@@ -87,10 +96,11 @@ there, the product form has to preserve that range; this chapter proves it does.
 * The derivative still requires the vector to be finite-particle with all levels in the core
   sector, and `dGammaBosonicFockOp` is not shown to be a continuous linear map of `bosonicFock`,
   so no closability or essential self-adjointness of the sector generator is claimed here either
-  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).  The
-  two per-level inputs now exist — the bound `dGammaSector_opNorm_le` and the adjoint identity
+  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).  Three
+  inputs now exist — the level bound `dGammaSector_opNorm_le`, its assembled form
+  `dGammaBosonicFockOp_norm_le_number`, and the adjoint identity
   `dGammaSector_inner_adjoint`/`dGammaBosonicFockOp_inner_adjoint` — so what remains for
-  closability is the graph-norm domain, not these estimates.
+  closability is the graph-norm completion of the finite-particle subspace, not these estimates.
 
 Nothing is assumed: the module contains no `axiom` and no `sorry`.
 -/
@@ -660,6 +670,106 @@ theorem dGammaBosonicFockOp_apply (Hs : BookProof.TensorCore.IPSpace)
     (((dGammaBosonicFockOp Hs A x : bosonicFock Hs) n : sector (bosonicProj Hs n)) :
         (Hs.pow n).carrier) = dGammaSum Hs A n (bosonicCoords Hs x n : (Hs.pow n).carrier) := by
   rw [dGammaBosonicFockOp_apply, dGammaSector_apply]
+
+omit [CompleteSpace F] in
+/-- **The assembled bound against the number operator**: on finite-particle symmetric vectors the
+sector sum form obeys `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖`, where `dΓ(1)` is the number operator
+(`dGammaSum_id_apply`: the `n`-particle coordinate is multiplied by `n`).  Summing the per-level
+bound `dGammaSector_opNorm_le` over the `ℓ²` coordinates with `lp.norm_rpow_eq_tsum`, and using
+`‖n • y‖ = n ‖y‖`, gives the assembled estimate.  Unlike the level bounds it carries no factor
+of the particle number: the growth is entirely in `dΓ(1) x`, which is the form a graph-norm
+argument consumes (`x` is in the domain `Σₙ n²‖x n‖² < ∞` exactly when `dΓ(1) x` is finite). -/
+theorem dGammaBosonicFockOp_norm_le_number (A : F →L[ℂ] F)
+    (x : bosonicFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace)) :
+    ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖
+      ≤ ‖A‖ * ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ := by
+  classical
+  have hp : 0 < (2 : ENNReal).toReal := by norm_num
+  have h2 : ((2 : ENNReal).toReal) = 2 := by norm_num
+  set s : Finset ℕ := x.2.1.toFinset with hs
+  have hsupp : ∀ n : ℕ, n ∉ s → x.1 n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (hs ▸ (Set.Finite.mem_toFinset (hs := x.2.1)).mpr hne)
+  have hlev : ∀ n : ℕ,
+      ‖((dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+          (A : F →ₗ[ℂ] F) x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖
+        ≤ ‖A‖ * ‖((dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+          (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+            (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖ := by
+    intro n
+    rw [dGammaBosonicFockOp_apply, dGammaBosonicFockOp_apply]
+    have hid : ‖(dGammaSector (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) n)
+        (bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)‖
+        = (n : ℝ) * ‖bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n‖ := by
+      have hsmul : (dGammaSector (ipSpaceOf : BookProof.TensorCore.IPSpace)
+          (LinearMap.id : F →ₗ[ℂ] F) n)
+          (bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)
+          = (n : ℂ) • bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n := by
+        refine Subtype.ext ?_
+        rw [dGammaSector_apply, dGammaSum_id_apply]
+        simp
+      rw [hsmul, norm_smul, RCLike.norm_natCast]
+    rw [hid]
+    exact (BookProof.SecondQuantTensorCLM.dGammaSector_opNorm_le
+      (ipSpaceOf : BookProof.TensorCore.IPSpace) A n
+      (bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)).trans_eq (by ring)
+  have hD0 : ∀ n : ℕ, n ∉ s → ((dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+      (A : F →ₗ[ℂ] F) x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) n) = 0 := by
+    intro n hn
+    rw [dGammaBosonicFockOp_apply]
+    have hzero : bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n = 0 :=
+      hsupp n hn
+    rw [hzero, map_zero]
+  have hN0 : ∀ n : ℕ, n ∉ s → ((dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+      (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+        (ipSpaceOf : BookProof.TensorCore.IPSpace)) n) = 0 := by
+    intro n hn
+    rw [dGammaBosonicFockOp_apply]
+    have hzero : bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n = 0 :=
+      hsupp n hn
+    rw [hzero, map_zero]
+  have hDsum : ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      = ∑ n ∈ s, ‖((dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : bosonicFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp (dGammaBosonicFockOp
+      (ipSpaceOf : BookProof.TensorCore.IPSpace) (A : F →ₗ[ℂ] F) x)
+    simp only [h2, Real.rpow_two] at h
+    rw [h, tsum_eq_sum (s := s) (fun n hn => by rw [hD0 n hn, norm_zero]; norm_num)]
+  have hNsum : ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      = ∑ n ∈ s, ‖((dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp (dGammaBosonicFockOp
+      (ipSpaceOf : BookProof.TensorCore.IPSpace) (LinearMap.id : F →ₗ[ℂ] F) x)
+    simp only [h2, Real.rpow_two] at h
+    rw [h, tsum_eq_sum (s := s) (fun n hn => by rw [hN0 n hn, norm_zero]; norm_num)]
+  have hmom : ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      ≤ ‖A‖ ^ 2 * ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2 := by
+    rw [hDsum, hNsum, Finset.mul_sum]
+    refine Finset.sum_le_sum (fun n _ => ?_)
+    exact (pow_le_pow_left₀ (norm_nonneg _) (hlev n) 2).trans_eq (mul_pow _ _ 2)
+  have hs : ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      ≤ (‖A‖ * ‖(dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : bosonicFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖) ^ 2 := by
+    rw [mul_pow]
+    exact hmom
+  have h := Real.sqrt_le_sqrt hs
+  rwa [Real.sqrt_sq (norm_nonneg _),
+    Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))] at h
 
 omit [CompleteSpace F] in
 /-- **The bridge in the `ℓ²` norm of the symmetric Fock space**: on a finite-particle symmetric

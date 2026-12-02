@@ -236,11 +236,11 @@ unitary kernel
 $$`U(x, p) = \frac{e^{-ip/x}}{\sqrt{2\pi}\,x}`
 
 diagonalizes $`H`, in the sense that $`H U(x, p) = p\,U(x, p)`. Substituting
-this formal eigenbasis into the propagator yields a $\delta$-kernel integral:
+this formal eigenbasis into the propagator yields a $`\delta`-kernel integral:
 
 $$`(e^{-iHt}\psi)(x) = \int_{-\infty}^{\infty} dp \int_{-\infty}^{\infty} dy\; U(x, p)\, e^{-ipt}\, U^*(y, p)\,\psi(y) = \int_{-\infty}^{\infty} \frac{dy}{x y}\, \delta\!\left(t + \frac{1}{x} - \frac{1}{y}\right)\psi(y).`
 
-Changing variables via $`w = 1/y` evaluates the $\delta$-function to give
+Changing variables via $`w = 1/y` evaluates the $`\delta`-function to give
 
 $$`(e^{-iHt}\psi)(x) = \frac{1}{x t + 1}\,\psi\!\left(\frac{x}{x t + 1}\right),`
 
@@ -249,12 +249,12 @@ $`x`-basis) produces the classical pushforward:
 
 $$`(e^{-iHt} \rho\, e^{iHt}\psi)(x) = \rho\!\left(\frac{x}{x t + 1}\right)\psi(x).`
 
-Rather than relying on formal $\delta$-function manipulations,
+Rather than relying on formal $`\delta`-function manipulations,
 `BookProof/Ode/ChapterOdeUnitaryFlow.lean` (`BookProof.OdeUnitaryFlow`) defines
 the operator family `odeKoop` directly by the formula above and proves every
 property rigorously: `odeKoop_add` establishes the group law off the poles,
-`odeKoop_lintegral_normSq` proves **exact probability conservation for every real
-time $`t`**, including times beyond the classical blow-up, `odeKoop_conj_mul`
+`odeKoop_lintegral_normSq` proves *exact probability conservation for every real
+time $`t`*, including times beyond the classical blow-up, `odeKoop_conj_mul`
 proves the conjugation law, `odeKoop_generator` identifies the infinitesimal
 generator with $`-i(x^2 \hat p - i x)`, and `odeKoop_chartW` shows that under
 the chart $`w = -1/x` (`chartW_lintegral_normSq`), `odeKoop` becomes pure
@@ -587,9 +587,9 @@ $`(\text{chartHam}\,(W\psi))(x) = x^2(-i(W\psi)'(x)) - i\,x(W\psi)(x)`.
 
 :::paragraph
 *The domain remains part of the theorem.* Nothing here contradicts our earlier
-correction to Nelson's theorem: $`H = x^2\hat p - i\hat x` is still *not*
+correction to Nelson's theorem: $`H = x^2\hat p - i\hat x` is still _not_
 essentially self-adjoint on $`C_c^\infty(\mathbb{R})` as it stands. What is
-proved is essential self-adjointness **on the chart domain**
+proved is essential self-adjointness *on the chart domain*
 $`W(\mathcal{S}(\mathbb{R}))`, whose functions behave like $`x^{-1}\psi(-1/x)`
 near $`x = 0` and decay like $`x^{-1}` at infinity — precisely the states
 whose flow passes cleanly through the point at infinity.
@@ -670,19 +670,19 @@ is the verified theorem `chartHam_essentiallySelfAdjointOn` in
 
 # Variables Decide Essential Self-Adjointness
 
-This chapter anchors a unifying principle across Parts IV–VII: **essential
+This chapter anchors a unifying principle across Parts IV–VII: *essential
 self-adjointness is a property of an operator in chosen variables, not of a
-classical trajectory in isolation**. Nelson's correspondence ties essential
-self-adjointness to the completeness of the flow *in the chosen variables*.
+classical trajectory in isolation*. Nelson's correspondence ties essential
+self-adjointness to the completeness of the flow _in the chosen variables_.
 Consequently, a finite-time blow-up in one coordinate system does not obstruct
 essential self-adjointness in another variable system whose flow is complete.
 Three systems across the book illustrate the exact same move:
 
 | System | Incomplete / Singular Variables | Completed Variables |
 | :--- | :--- | :--- |
-| **ODE $`x' = x^2`** | Real coordinate $`x`: blow-up at $`t = +1/x_0` ($`x_0 > 0`); $`H = x^2\hat p - i\hat x` not ESA on $`C_c^\infty(\mathbb{R})`, though `odeKoop` is a global $`L^2` isometry | Reciprocal chart $`w = -1/x`: complete flow $`\dot w = +1`, ESA proved on $`W(\mathcal{S}(\mathbb{R}))` (`chartHam_essentiallySelfAdjointOn`); complexified $`z = x+iy`: a.e. global (`ae_no_real_singular_time`) |
-| **Navier–Stokes** ({ref "ns-comparison-operator"}[NS comparison]) | Eulerian velocity $`u(x,t)`: symmetric Koopman generator unbounded below; ESA conditional on the open square comparison | Lagrangian material map $`\Psi(\xi,t)`: complete shifted harmonic oscillator flow; one-parcel, outer-Fock, and Galerkin Lagrangian ESA proved unconditionally |
-| **Quantum Gravity** ({ref "diffeomorphisms-gravity"}[Gravity]) | Metric variable $`e`: singular kinetic factor $`1/e` at degenerate tetrads $`e = 0` | Densitized variables $`e = y^2`: half-density unitary equivalence (`halfDensityUnitary`), flat principal part, ESA proved for every density including $`y = 0` |
+| *ODE $`x' = x^2`* | Real coordinate $`x`: blow-up at $`t = +1/x_0` ($`x_0 > 0`); $`H = x^2\hat p - i\hat x` not ESA on $`C_c^\infty(\mathbb{R})`, though `odeKoop` is a global $`L^2` isometry | Reciprocal chart $`w = -1/x`: complete flow $`\dot w = +1`, ESA proved on $`W(\mathcal{S}(\mathbb{R}))` (`chartHam_essentiallySelfAdjointOn`); complexified $`z = x+iy`: a.e. global (`ae_no_real_singular_time`) |
+| *Navier–Stokes* ({ref "ns-comparison-operator"}[NS comparison]) | Eulerian velocity $`u(x,t)`: symmetric Koopman generator unbounded below; ESA conditional on the open square comparison | Lagrangian material map $`\Psi(\xi,t)`: complete shifted harmonic oscillator flow; one-parcel, outer-Fock, and Galerkin Lagrangian ESA proved unconditionally |
+| *Quantum Gravity* ({ref "diffeomorphisms-gravity"}[Gravity]) | Metric variable $`e`: singular kinetic factor $`1/e` at degenerate tetrads $`e = 0` | Densitized variables $`e = y^2`: half-density unitary equivalence (`halfDensityUnitary`), flat principal part, ESA proved for every density including $`y = 0` |
 
 None of these variable changes is free, and every application pays three
 explicit obligations:
