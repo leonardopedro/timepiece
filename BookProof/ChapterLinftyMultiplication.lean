@@ -137,6 +137,14 @@ theorem multOp_mul (φ ψ : α → ℂ) (hφ : MemLp φ ⊤ μ) (hψ : MemLp ψ 
   simp only [ContinuousLinearMap.coe_comp', Function.comp_apply, h1, h2, h3]
   ring
 
+/-- Multiplying by the constant function `1` fixes every `L²` vector. -/
+theorem multOp_one_apply (h : MemLp (fun _ : α => (1 : ℂ)) ⊤ μ) (f : Lp ℂ 2 μ) :
+    multOp (fun _ : α => (1 : ℂ)) h f = f := by
+  refine Lp.ext ?_
+  filter_upwards [multOp_coeFn (fun _ : α => (1 : ℂ)) h f] with x hx
+  rw [hx]
+  simp
+
 /-- The symbol `1` gives the identity operator. -/
 theorem multOp_one : multOp (fun _ : α => (1 : ℂ)) memLp_top_one
     = ContinuousLinearMap.id ℂ (Lp ℂ 2 μ) := by

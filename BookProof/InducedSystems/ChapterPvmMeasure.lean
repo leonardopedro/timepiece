@@ -81,6 +81,32 @@ theorem inner_eq_zero {E F : Set X} (hE : MeasurableSet E) (hF : MeasurableSet F
 /-- Finite additivity of the squared norms on a disjoint pair. -/
 theorem norm_sq_nonneg (E : Set X) (u : H) : 0 ≤ ‖P.p E u‖ ^ 2 := by positivity
 
+/-- **A projection is a contraction**: `‖p E u‖ ≤ ‖u‖`.  This is the Lipschitz input
+needed to assemble projection-valued measures over a direct sum: the coordinatewise
+operator on an `ℓ²`-sum is then `1`-Lipschitz. -/
+theorem norm_apply_le {E : Set X} (hE : MeasurableSet E) (u : H) :
+    ‖P.p E u‖ ≤ ‖u‖ := by
+  have hreal : ‖P.p E u‖ * ‖P.p E u‖ ≤ ‖u‖ * ‖P.p E u‖ := by
+    have h1 : ⟪P.p E u, P.p E u⟫_ℂ = ⟪u, P.p E u⟫_ℂ := by
+      have hsym := P.symm hE u (P.p E u)
+      rw [P.idem hE u] at hsym
+      exact hsym
+    have hsq : ‖P.p E u‖ ^ 2 = (⟪u, P.p E u⟫_ℂ).re :=
+      calc ‖P.p E u‖ ^ 2 = (⟪P.p E u, P.p E u⟫_ℂ).re :=
+            (inner_self_eq_norm_sq (𝕜 := ℂ) (P.p E u)).symm
+        _ = (⟪u, P.p E u⟫_ℂ).re := by rw [h1]
+    have hle : (⟪u, P.p E u⟫_ℂ).re ≤ ‖u‖ * ‖P.p E u‖ := by
+      have h := Complex.re_le_norm (⟪u, P.p E u⟫_ℂ)
+      have hb := norm_inner_le_norm (𝕜 := ℂ) u (P.p E u)
+      linarith
+    have h2 : ‖P.p E u‖ ^ 2 ≤ ‖u‖ * ‖P.p E u‖ := hsq ▸ hle
+    rw [pow_two] at h2
+    exact h2
+  rcases eq_or_lt_of_le (norm_nonneg (P.p E u)) with h | h
+  · rw [← h]
+    exact norm_nonneg u
+  · exact le_of_mul_le_mul_right hreal h
+
 /-- **Finite additivity** on a disjoint pair of measurable sets. -/
 theorem add_of_disjoint {E F : Set X} (hE : MeasurableSet E) (hF : MeasurableSet F)
     (hd : Disjoint E F) (u : H) : P.p (E ∪ F) u = P.p E u + P.p F u := by

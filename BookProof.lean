@@ -1285,6 +1285,7 @@ import BookProof.Qym.ChapterYangMillsPacketFloor
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsMagneticPacket
 import BookProof.Qym.ChapterYangMillsPacketBracket
+import BookProof.Qym.ChapterYangMillsGaussDilation
 import BookProof.Qym.ChapterYangMillsResolventBudget
 -- Part F.11: the *second quantization* of that one-particle Hamiltonian on the
 -- finite-occupation states over the core: the Fock space `ℓ²(ℕ →₀ ℕ)`, the
@@ -3673,12 +3674,20 @@ import BookProof.InducedSystems.ChapterPvmFibreInducedSystem
 -- system of imprimitivity it is quasi-invariant, with no cyclic vector assumed.
 import BookProof.InducedSystems.ChapterPvmScalarMeasure
 
--- `ChapterSpectralPvmGeneral`: the spectral PVM of a general normal operator, piece by
--- piece — on each cyclic summand of `ChapterCyclicDecomposition`, `f ↦ f(T)ψ` has dense
--- range in its own cyclic subspace, so it completes to a unitary `L²(μ) ≃ Vψ` and the
--- multiplication measure transports to `cyclicPvm`, a `Pvm` on that summand.  The direct
--- sum over the pieces is the named next step, not claimed.
+-- `ChapterSpectralPvmGeneral`: the spectral PVM of a general normal operator, assembled —
+-- on each cyclic summand of `ChapterCyclicDecomposition`, `f ↦ f(T)ψ` has dense range in
+-- its own cyclic subspace, so it completes to a unitary `L²(μ) ≃ Vψ` and the multiplication
+-- measure transports to `cyclicPvm`; the direct sum over the pieces is `directSumPvm`, and
+-- `cyclicHilbertEquiv` transports it to `spectralPvmGeneral`.  The scalar measure is the sum
+-- of the piece measures (`pvmMeasure_spectralPvmGeneral`).
 import BookProof.InducedSystems.ChapterSpectralPvmGeneral
+
+-- `ChapterBorelFunctionalCalculus`: the bounded Borel (L∞) functional calculus of a general
+-- normal operator, on top of `spectralPvmGeneral` — multiplication by a bounded measurable
+-- symbol on each cyclic summand, transported to `H`, with the `L∞` operator-norm bound,
+-- unitality, multiplicativity, and agreement with `cfcHom` on continuous symbols (so the
+-- coordinate function gives back `T`).
+import BookProof.InducedSystems.ChapterBorelFunctionalCalculus
 
 -- `ChapterNumericalRangeSemigroup`: Crouzeix's inequality on a *half-plane*, with the optimal
 -- constant 1, for the exponentials: if the numerical range of a bounded operator lies in

@@ -302,6 +302,23 @@ noncomputable def pvmTransport {H K : Type*} [NormedAddCommGroup H]
   simp only [pvmTransport, ContinuousLinearMap.comp_apply,
     LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
 
+/-- **Transport does not change the scalar measure**, up to the vector it is taken at:
+`U` is an isometry, so `‖U (p E (U.symm v))‖ = ‖p E (U.symm v)‖` and the two
+`pvmMeasure`s have the same value on every measurable set. -/
+theorem pvmMeasure_pvmTransport {H K : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    (P : Pvm X H) (U : H ≃ₗᵢ[ℂ] K) (v : K) :
+    pvmMeasure (pvmTransport P U) v = pvmMeasure P (U.symm v) := by
+  refine Measure.ext fun E hE => ?_
+  rw [pvmMeasure_apply (pvmTransport P U) v hE, pvmMeasure_apply P (U.symm v) hE,
+    pvmTransport_apply, U.norm_map]
+
+@[simp] theorem pvmMeasure_pvmTransport_apply {H K : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [NormedAddCommGroup K] [InnerProductSpace ℂ K]
+    (P : Pvm X H) (U : H ≃ₗᵢ[ℂ] K) (v : K) (E : Set X) :
+    pvmMeasure (pvmTransport P U) v E = pvmMeasure P (U.symm v) E := by
+  rw [pvmMeasure_pvmTransport]
+
 /-! ## 6. The spectral projection-valued measure of a normal operator -/
 
 section Spectral

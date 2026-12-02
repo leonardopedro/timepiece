@@ -7,14 +7,37 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **General spectral PVM entry (2026-12-02h):** "2026-12-02h — The general spectral PVM, step 2:
+> **General spectral PVM entry (2026-12-02k):** "2026-12-02k — The general spectral PVM, step 4:
+> the scalar measure as a sum of piece measures, and the bounded Borel functional calculus" (end
+> of file).  `pvmMeasure_pvmTransport` records that transport does not change the scalar measure;
+> `pvmMeasure_directSumPvm` and `pvmMeasure_spectralPvmGeneral` identify the scalar measure of the
+> assembled PVM with the sum over the cyclic summands of the piece measures (on measurable sets);
+> the chosen decomposition is named (`cyclicDecompSet`, `spectralDecompEquiv`) so the statement
+> does not repeat the choice.  The new `ChapterBorelFunctionalCalculus` then puts the bounded Borel
+> calculus on top of `spectralPvmGeneral`: `borelCalculus f : H →L[ℂ] H` for a measurable symbol
+> with `‖f x‖ ≤ C`, bounded by `C` in operator norm, unital, multiplicative, and agreeing with the
+> continuous functional calculus (`borelCalculus_cfc : borelCalculus (fun x ↦ g x) = cfcHom hT g`,
+> hence `borelCalculus_coordFn` gives `T` back from the coordinate function).  Supersedes the
+> "no Borel/`L∞` functional calculus" boundary of §2026-12-02i.
+>
+> **Prev general spectral PVM entry (2026-12-02i):** "2026-12-02i — The general spectral PVM, step 3:
+> the direct sum, and the PVM of an arbitrary normal operator" (end of file).  The cyclic-decomposition
+> corpus is now single-sourced: `ChapterSpectralPvmGeneral` imports `ChapterCyclicDecomposition`,
+> `ChapterCyclicDirectSum` and the existing `ChapterSpectralDirectSum` instead of restating them.
+> The chapter proves the general contraction bound `Pvm.norm_apply_le`, assembles the piece PVMs on
+> `lp (fun ψ : S ↦ Vψ) 2` (`directSumPvm`, whose strong countable additivity is proved by exchanging the
+> `ENNReal` double sum of squared fibre norms), and transports the result along `cyclicHilbertEquiv` to
+> **`spectralPvmGeneral : Pvm (spectrum ℂ T) H`** for an arbitrary normal bounded operator — no cyclic
+> vector and no separability.  Supersedes the "direct sum remains the named next step" boundary of
+> §2026-12-02h.
+>
+> **Prev general spectral PVM entry (2026-12-02h):** "2026-12-02h — The general spectral PVM, step 2:
 > the PVM on each cyclic summand" (end of file).  The chapter is re-based on the *existing*
 > `ChapterCyclicDecomposition` / `ChapterCyclicDirectSum` (the operator-level decomposition of
-> §2026-12-02f duplicated them and is removed), and adds the genuinely missing piece: the partially
-> defined isometry `cycCod` has dense range in its own cyclic subspace, so it completes to a unitary
-> `L²(μ) ≃ₗᵢ[ℂ] Vψ`, and transporting `mulPvm μ` gives **`cyclicPvm`**, a `Pvm` on every cyclic
-> summand — without needing an `IsStarNormal` instance for the restriction.  The direct sum on `lp`,
-> whose only hard field is strong countable additivity, remains the named next step and is not claimed.
+> §2026-12-02f duplicated them and is removed), and adds the PVM of one cyclic summand, `cyclicPvm`,
+> by transporting `mulPvm μ` along the unitary `L²(μ) ≃ₗᵢ[ℂ] Vψ` — without needing an `IsStarNormal`
+> instance for the restriction.  The direct sum on `lp` was the named next step there; §2026-12-02i
+> lands it.
 >
 > **QYM entry (2026-12-02g):** "2026-12-02g — QYM: the two per-level inputs for a closability
 > argument, and the `ℓ²` bridge at `99` modes" (end of file).  `dGammaSum_inner_adjoint`,
@@ -35317,6 +35340,54 @@ allowed three axioms, cone 1180/1180).  The refreshed ledger rows and the pointe
 same uncommitted documentation block as §2026-12-02g, because the concurrent writer holds
 in-flight hunks in these shared files.
 
+## 2026-12-02i — The general spectral PVM, step 3: the direct sum, and the PVM of an arbitrary normal operator
+
+Closes the assembly §2026-12-02h named as next.  The corpus now has **one** cyclic-decomposition
+module chain and one general spectral PVM.
+
+**Reconciliation (one cyclic-decomposition module).** `ChapterSpectralPvmGeneral` duplicated
+`cfcVecTo`/`denseRange_cfcVecTo`/`cyclicUnitary` (`cycCod`, `span_range_eq_range`,
+`norm_cycCod`), which already live in `BookProof/ChapterSpectralDirectSum.lean` on top of
+`ChapterCyclicDecomposition` / `ChapterCyclicDirectSum`.  The duplicates are deleted; the chapter
+imports `ChapterSpectralDirectSum` and uses its `cyclicUnitary` directly, so there is exactly one
+of each object.
+
+**The contraction bound.** `BookProof/InducedSystems/ChapterPvmMeasure.lean` gains
+**`Pvm.norm_apply_le`**: for any projection-valued measure, `‖p E u‖ ≤ ‖u‖` on measurable `E`
+(`self-adjointness` + `idempotence` reduce the square to the diagonal `⟪u, p E u⟫`, then
+Cauchy–Schwarz).  This is the Lipschitz input the `ℓ²` assembly needs.
+
+**The direct sum on `lp`.** `ChapterSpectralPvmGeneral` now contains, for an orthogonal cyclic
+family with summands `V ψ`:
+
+* `directSumFun`/`directSumFunCore` — the fibrewise operator `u ↦ (pˣ E uˣ)`, total on sets
+  (zero off the measurable ones, where the structure asks nothing);
+* `norm_directSumFun_sq` and `norm_directSumFun_le` — the squared-norm identity and the
+  contraction `‖p E u‖ ≤ ‖u‖`, hence `directSumCLM : lp V 2 →L[ℂ] lp V 2` of norm `≤ 1`;
+* `inner_directSumFun_eq_zero` — disjoint measurable sets give orthogonal pieces;
+* **`hasSum_directSumFun`** — unconditional strong countable additivity.  The proof goes through
+  `ENNReal`: the squared norms of the pieces are summed in both orders with `ENNReal.tsum_comm`,
+  each fibre contributes `‖pˣ U uˣ‖²` by Parseval for the piece PVM, and the total is
+  `‖directSumFun U u‖²`; `Summable` of the squares then gives `Summable` of the pieces
+  (`summable_of_pairwise_orthogonal_norm_sq`), and the coordinate projections (`coordCLM`) identify
+  `∑' g` with the direct sum's value;
+* `directSumPvm : Pvm (spectrum ℂ T) (lp (fun ψ : S ↦ Vψ) 2)` — the four fields are the
+  coordinatewise ones.
+
+**The headline.** **`spectralPvmGeneral : Pvm (spectrum ℂ T) H`** for an arbitrary normal bounded
+operator: `exists_cyclic_decomposition` supplies `S` with `cyclicHilbertEquiv` onto the `ℓ²`-sum,
+and `pvmTransport (directSumPvm …) (cyclicHilbertEquiv …).symm` carries the measure back to `H`.
+No cyclic vector and no separability hypothesis.
+
+**Verification.** `lake build BookProof` succeeds (9,191 jobs); the only warnings are the
+pre-existing long lines in `BookProof.lean`.  `bash scripts/axiom-audit --write --skip-build`:
+`[pass] 36664 declarations`, all closures inside `propext`, `Classical.choice`, `Quot.sound`;
+cone `1180/1180` (100.0%); 17 parked route proofs excluded.  `ChapterPvmMeasure` and
+`ChapterSpectralPvmGeneral` build with no diagnostics of their own.
+
+**Boundary.** The PVM is built; no Borel/`L∞(μ)` functional calculus, no statement about the
+von Neumann algebra generated by `T`, and no multiplicity statement is claimed.
+
 ## 2026-12-02j — QYM: the tensor-Fock number bound, the adjoint of `Γ(U)`, and the graph-norm completion
 
 Three things were named as outstanding by §2026-12-02g/§2026-12-02h: the tensor-Fock counterparts
@@ -35419,3 +35490,74 @@ first coordinate.  The proof is a dense-set argument: the identity holds on
 `Continuous.ext_on` transports it.  What stays open is unchanged in kind — no self-adjointness,
 essential self-adjointness or closedness statement, because the completed map is bounded between
 completions and `graphFstCompletion` is not shown injective.
+
+## 2026-12-02k — The general spectral PVM, step 4: the scalar measure as a sum of piece measures, and the bounded Borel functional calculus
+
+Supersedes the boundary of §2026-12-02i that read "no Borel/`L∞(μ)` functional calculus" as the
+reading guide for the next step of this track.  The scalar-measure identification below is new;
+nothing in §2026-12-02i is restated, and the assembly it records is unchanged in statement.
+
+**The scalar measure is the sum of the piece measures.**  Transport does not change the scalar
+measure — `BookProof/ChapterSpectralPvm.lean` gains **`pvmMeasure_pvmTransport`**
+(`pvmMeasure (pvmTransport P U) v = pvmMeasure P (U.symm v)`, from `‖U x‖ = ‖x‖`, with the apply
+form `pvmMeasure_pvmTransport_apply` for rewriting).  In
+`BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean`,
+**`pvmMeasure_directSumPvm`** reads the squared-norm identity `norm_directSumFun_sq` back through
+`ENNReal.ofReal_tsum_of_nonneg`:
+`pvmMeasure directSumPvm u E = ∑' x, pvmMeasure (cyclicPvm x) (u x) E` on measurable `E`, and
+**`pvmMeasure_spectralPvmGeneral`** composes the two:
+`pvmMeasure spectralPvmGeneral ψ E = ∑' x, pvmMeasure (cyclicPvm x) ((spectralDecompEquiv ψ) x) E`.
+To state this without repeating the choice inside `spectralPvmGeneral`, the chosen decomposition is
+now named: `cyclicDecompSet` (`Classical.choose (exists_cyclic_decomposition T hT)`),
+`orthogonalCyclicFamily_cyclicDecompSet`, `iSup_cyclicDecompSet_topologicalClosure` and
+`spectralDecompEquiv : H ≃ₗᵢ[ℂ] lp (Piece T hT (cyclicDecompSet T hT)) 2`; `spectralPvmGeneral`
+is the same transport as before, written through them.  The identities are stated on measurable
+sets; the measures themselves agree by `Measure.ext`, which is what the measurable-set form is
+for (it is not restated as a measure equality because the right-hand side is a `tsum` of measures).
+
+**The bounded Borel calculus.**  New chapter
+`BookProof/InducedSystems/ChapterBorelFunctionalCalculus.lean` (520 lines, `sorry`-free), built on
+`spectralPvmGeneral` and on the existing multiplication operators
+(`BookProof/ChapterLinftyMultiplication.lean` provides `multOp`; it gains
+`multOp_one_apply`, the pointwise form of `multOp_one` for an arbitrary `MemLp` proof):
+
+* `memLp_spectralMeasure` / `eLpNorm_toReal_le` — a measurable symbol with a uniform bound
+  `‖f x‖ ≤ C` is `MemLp f ⊤ μ` for every piece measure and its `L∞` norm there is `≤ C`;
+* `pieceOp` — on the summand of `ψ` the operator `Uψ ∘ M_f ∘ Uψ⁻¹`; **`norm_pieceOp_apply_le`**
+  gives `‖pieceOp f ψ v‖ ≤ C ‖v‖`;
+* `directSumBorelFun`, `directSumBorelCLM` — the coordinatewise operator on the `ℓ²`-sum and its
+  continuous-linear version, with **`norm_directSumBorelFun_le`** and
+  `norm_directSumBorelCLM_le`: both bounded by `C`;
+* **`borelCalculus f : H →L[ℂ] H`** — the transport of the coordinatewise operator along
+  `spectralDecompEquiv`, with **`norm_borelCalculus_le`**: `‖borelCalculus f‖ ≤ C`;
+* **unitality** (`pieceOp_one_apply`, `pieceOp_one`, `directSumBorelFun_one`,
+  `directSumBorelCLM_one`, `borelCalculus_one`) and **multiplicativity** (`pieceOp_mul`,
+  `directSumBorelFun_mul`, `directSumBorelCLM_mul`, `borelCalculus_mul`), both from `multOp`'s
+  algebra and the unitarity of each `cyclicUnitary`;
+* **agreement with the continuous functional calculus**: `cyclicUnitary_intertwines_cfc` (the
+  piecewise `spectralUnitary_intertwines_cfc`, with the target the cyclic subspace rather than
+  `H`), `cfcHom_mem_cyclicSubspace` (`g(T)` preserves each summand, from the commuting projection),
+  `pieceOp_coe_cfcHom`, `directSumBorelFun_coe_cfcHom`, and **`borelCalculus_cfc`**:
+  `borelCalculus (fun x ↦ g x) = cfcHom hT g` for every `g : C(spectrum ℂ T, ℂ)`.  The transport
+  step is the Hilbert sum: `∑' x, cfcHom g (u x) = cfcHom g (∑' x, u x)` by continuity of
+  `cfcHom g`, and `hasSum_linearIsometryEquiv_symm` identifies both sums.  Consequently
+  **`borelCalculus_coordFn`**: the coordinate function `z` gives back `T`.
+
+`BookProof.lean` imports the new chapter and the stale "direct sum is the named next step"
+comment on the `ChapterSpectralPvmGeneral` import is corrected.
+
+**Verification.** `lake build BookProof` succeeds (9,193 jobs); the only warnings are the
+pre-existing long lines in `BookProof.lean`.  `bash scripts/axiom-audit --write --skip-build`:
+`[pass] 36,732 declarations`, all closures inside `propext`, `Classical.choice`, `Quot.sound`;
+cone `1180/1181` (99.9%) — the one unmeasured module is
+`BookProof.Qym.ChapterYangMillsSecondQuantizationGraphNorm`, the QYM writer's in-flight file, which
+was already outside the cone before this work and is not touched here; 17 parked route proofs
+excluded.  `scripts/health.sh`: 2 pass, 1 known-baseline warn (stale roots), 0 fail;
+`check-links`: 89 documents, 454 links resolve; `import_components.py BookProof --check`: all
+components closed.
+
+**Boundary.**  The calculus is for symbols that are measurable and uniformly bounded on the
+spectrum (not an `L∞` class modulo null sets); no star/adjoint statement
+(`borelCalculus (conj f) = (borelCalculus f).adjoint`), no `L∞(μ)`-measure-algebra or faithfulness
+statement, and no von Neumann-algebra statement is claimed.  The scalar-measure identity is stated
+on measurable sets.
