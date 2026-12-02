@@ -23,6 +23,11 @@ algebraic direct sum.
   algebraic direct sum**, defined on the graph domain, bounded by `‖A‖` in the graph norm, and
   agreeing with `dGammaBosonicFockOp` on the graph pair of a finite-particle vector
   (`dGammaGraph_graphOfFin`).
+* `inner_dGammaGraph_adjoint`, `inner_dGammaGraph_adjointCLM`, `inner_dGammaGraph_self` —
+  **symmetry on the graph domain**: an adjoint pair `(A, A')` gives
+  `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩` for all `x, y` in the graph domain (the `ℓ²` inner product as a
+  sum of the fibrewise ones, termwise `dGammaSector_inner_adjoint`), in particular `A† = A` gives
+  a symmetric form on `graphDom` — the hypothesis a self-adjointness criterion consumes;
 * `dense_bosonicFockFin` — the finite-particle vectors are dense in `bosonicFock`, so the graph
   domain is a dense subspace of the space whose completion is taken;
 * `dGammaGraphCompletion`, `dGammaGraphCompletion_coe`, `dGammaGraphCompletion_graphOfFin`,
@@ -41,7 +46,14 @@ have: the algebraic tensor product is only a pre-Hilbert space).  Hence neither 
 nor the completion of the graph domain is a Hilbert space here, and the extension must land in
 the completion of the Fock space.  Nothing is claimed about closedness of the operator on that
 completion, nor about self-adjointness of the symmetric generator; those need the completed
-(symmetric) Fock space as the ambient space, which this corpus does not yet build.
+(symmetric) Fock space as the ambient space, which this corpus does not yet build.  Symmetry is
+proved only on `graphDom` itself (`inner_dGammaGraph_self`): the extension is a continuous linear
+map between *uniform* completions, which here carry no inner product, so neither symmetry of the
+extension nor boundedness below of the form is stated.
+
+The symmetry results need `[CompleteSpace Hs.carrier]` when they are phrased through
+`ContinuousLinearMap.adjoint`; the general adjoint-pair form `inner_dGammaGraph_adjoint` does not,
+which is why it is stated separately.
 
 Nothing is assumed: the module contains no `axiom` and no `sorry`.
 -/
@@ -267,6 +279,45 @@ theorem dense_bosonicFockFin (Hs : IPSpace) :
     Dense ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs)) :=
   dsCore_dense (D := fun n : ℕ => (⊤ : Submodule ℂ (sector (bosonicProj Hs n))))
     (fun _ => by simp)
+
+/-! ## Symmetry on the graph domain -/
+
+/-- **The adjoint identity on the graph domain**: if `A` and `A'` are adjoint on the one-particle
+space, the graph-domain sum forms are adjoint on the graph domain, `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩`.
+The `ℓ²` inner product is the sum of the fibrewise ones (`lp.inner_eq_tsum`) and the identity is the
+level identity `dGammaSector_inner_adjoint` termwise — no finite-support hypothesis is needed here,
+because both sides are sums over the same particle-number index. -/
+theorem inner_dGammaGraph_adjoint (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) (p q : graphDom Hs) :
+    (inner ℂ (dGammaGraph Hs A p) q.1.1 : ℂ) = inner ℂ p.1.1 (dGammaGraph Hs A' q) := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  exact tsum_congr fun n => by
+    rw [dGammaGraph_apply, dGammaGraph_apply]
+    exact BookProof.SecondQuantBounded.dGammaSector_inner_adjoint Hs A A' hA n
+      (p.1.1 n) (q.1.1 n)
+
+/-- **The graph-domain operator is adjoint to the graph-domain operator of the Hilbert adjoint**:
+the general identity with `A' = A†`. -/
+theorem inner_dGammaGraph_adjointCLM (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (p q : graphDom Hs) :
+    (inner ℂ (dGammaGraph Hs A p) q.1.1 : ℂ)
+      = inner ℂ p.1.1 (dGammaGraph Hs (ContinuousLinearMap.adjoint A) q) :=
+  inner_dGammaGraph_adjoint Hs A (ContinuousLinearMap.adjoint A)
+    (fun x y => (ContinuousLinearMap.adjoint_inner_right A x y).symm) p q
+
+/-- **Self-adjoint inputs give a symmetric operator on the graph domain**: for a bounded
+self-adjoint `A` the graph-domain sum form is symmetric, `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A)y⟩`.  This is the
+form a self-adjointness criterion consumes; it is a statement about `graphDom`, not about the
+completion, since the completion is not known to carry the inner product here. -/
+theorem inner_dGammaGraph_self (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (hA : ContinuousLinearMap.adjoint A = A)
+    (p q : graphDom Hs) :
+    (inner ℂ (dGammaGraph Hs A p) q.1.1 : ℂ) = inner ℂ p.1.1 (dGammaGraph Hs A q) := by
+  refine inner_dGammaGraph_adjoint Hs A A ?_ p q
+  intro x y
+  have h := ContinuousLinearMap.adjoint_inner_right A x y
+  rw [hA] at h
+  exact h.symm
 
 /-! ## The extension to the graph-norm completion -/
 

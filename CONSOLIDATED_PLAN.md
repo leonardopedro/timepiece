@@ -35397,3 +35397,13 @@ the graph-norm completion.
 diagnostics of their own (the only `Qym` warning left is the pre-existing `show`-lint in
 `hasDerivAt_of_group_shift`).  `#print axioms` on the new theorems: `propext`,
 `Classical.choice`, `Quot.sound` only.  No `axiom`, no `sorry`.
+
+**Follow-up (same day): symmetry on the graph domain.** `inner_dGammaGraph_adjoint` proves
+`⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩` for every pair of graph-domain vectors as soon as `A` and `A'` are
+adjoint on the one-particle space — the `ℓ²` inner product is written as `lp.inner_eq_tsum` and the
+identity is `dGammaSector_inner_adjoint` termwise, so no finite-support hypothesis survives.  With
+`A' = A†` (`inner_dGammaGraph_adjointCLM`) and then `A† = A` (`inner_dGammaGraph_self`) this is the
+symmetry of the generator **on its graph-norm domain**, the hypothesis a self-adjointness criterion
+consumes.  Boundary unchanged: symmetry of the *completion-level* operator is not stated, because
+the extension is a continuous linear map between uniform completions, which carry no inner product
+here.
