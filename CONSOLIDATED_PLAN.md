@@ -35561,3 +35561,21 @@ spectrum (not an `L∞` class modulo null sets); no star/adjoint statement
 (`borelCalculus (conj f) = (borelCalculus f).adjoint`), no `L∞(μ)`-measure-algebra or faithfulness
 statement, and no von Neumann-algebra statement is claimed.  The scalar-measure identity is stated
 on measurable sets.
+
+**Follow-up: the closure of the graph of `dΓ(A)`, and why the completed map is not all of it.**
+The truncation `trunc Hs k x` (coordinate `n` kept for `n ≤ k`, else `0`) is finite-particle and
+converges to `x` in `bosonicFock` — `tendsto_trunc`, from the identity
+`‖x - trunc k x‖² = ∑'_{n>k} ‖x n‖²` and the tail of a summable family tending to `0`.  Because the
+number operator commutes with truncation coordinatewise (`numberFun_trunc`), the graph *pairs* of
+truncations converge in the product norm too (`tendsto_graphOfFin_trunc`), so the finite-particle
+graph pairs are dense in the graph domain (`dense_range_graphOfFin`), and the graph of the
+completed map lies in the closure of the finite-particle graph (`complGraph_subset_closure`): the
+completed map is a restriction of the closure of `dΓ(A)` to the completion of the graph domain.
+**The inclusion is strict in general, and that is a fact, not missing work.**  For `A = 0` the
+closure of the finite-particle graph is all of `F̃ × {0}` (finite-particle vectors are dense in
+`F̃`), while the completed map's graph is `range (graphFstCompletion) × {0}`; a vector `u` with
+`Σₙ n²‖uₙ‖² = ∞` (e.g. `uₙ = 1/n`) is outside that range, because a graph-domain Cauchy sequence
+approximating `u` would make `(N x_k)` Cauchy and hence bounded in `F̃`, whereas the `n`-th
+coordinate forces `n (x_k)ₙ → 1`, so `‖N x_k‖ ≥ √M` for every `M`.  The graph-norm completion
+remembers the number operator; the closure of the graph forgets it.  Not claimed: single-valuedness
+of the closure, self-adjointness, boundedness below.

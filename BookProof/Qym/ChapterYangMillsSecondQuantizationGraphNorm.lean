@@ -40,7 +40,14 @@ algebraic direct sum.
 * `inner_dGammaGraphCompletion_adjoint`, **`inner_dGammaGraphCompletion_self`** — **symmetry
   survives the completion**: the adjoint identity holds on the completion, read against the
   completed first coordinate, because it holds on the dense set of completion images of
-  graph-domain pairs and `⟪·,·⟫` is continuous.
+  graph-domain pairs and `⟪·,·⟫` is continuous;
+* `trunc`, `tendsto_trunc`, `tendsto_graphOfFin_trunc`, `dense_range_graphOfFin` — truncating a
+  vector at particle number `k` is finite-particle and converges to it in both coordinates of the
+  product norm, so the **finite-particle graph pairs are dense in the graph domain**;
+* `finGraph`, `complGraph`, **`complGraph_subset_closure`** — **the closure of the graph of
+  `dΓ(A)`**: the graph of the completed map is contained in the closure of the finite-particle
+  graph, so the completed map is a restriction of the closure of `dΓ(A)` to the completion of the
+  graph domain (see the boundary below for why it is not the whole closure).
 
 ## Boundaries
 
@@ -50,13 +57,24 @@ The extension is valued in `UniformSpace.Completion (bosonicFock Hs)` rather tha
 complete for it (Mathlib has no `CompleteSpace` instance for `E ⊗[ℂ] F`, and there is none to
 have: the algebraic tensor product is only a pre-Hilbert space).  Hence neither `bosonicFock Hs`
 nor the completion of the graph domain is a Hilbert space here, and the extension must land in
-the completion of the Fock space.  Symmetry is proved on `graphDom` (`inner_dGammaGraph_self`) and
-on the completion against the completed first coordinate (`inner_dGammaGraphCompletion_self`),
-since Mathlib's `UniformSpace.Completion.innerProductSpace` does supply the inner product on a
-completion.  Still **not** claimed: self-adjointness or essential self-adjointness of the symmetric generator,
-closedness as a statement about an operator on a Hilbert space — the completed map is a bounded
-operator between completions and `graphFstCompletion` is not shown injective, so no statement is
-made that it *is* the closure of `dΓ(A)` as an operator — and boundedness below of the form.
+the completion of the Fock space.  Symmetry is proved on `graphDom` (`inner_dGammaGraph_self`)
+and on the completion against the completed first coordinate
+(`inner_dGammaGraphCompletion_self`), since Mathlib's
+`UniformSpace.Completion.innerProductSpace` does supply the inner product on a completion.
+
+**The completed map is *not* the whole closure of `dΓ(A)`, and this is a mathematical fact rather
+than missing work.**  `complGraph_subset_closure` gives `complGraph ⊆ closure (finGraph)`, and the
+inclusion is strict in general: for `A = 0` the closure of the finite-particle graph is the whole
+of `F̃ × {0}` (finite-particle vectors are dense in `F̃`, `dense_bosonicFockFin`), while
+`complGraph` is `range (graphFstCompletion) × {0}`, and that range is not all of `F̃`: a vector
+`u ∈ F̃` with `Σₙ n²‖uₙ‖² = ∞` (for instance `uₙ = 1/n`) cannot be `fstC p`, because a graph-domain
+Cauchy sequence approximating it would have `(N x_k)` Cauchy in `F̃`, hence bounded, whereas every
+coordinate forces `n (x_k)ₙ → n uₙ = 1`, so `‖N x_k‖ ≥ √M` for every `M`.  The right reading is
+that the completed map is the closure of `dΓ(A)` *restricted to the completion of the graph
+domain*: the graph-norm completion remembers the number operator, and the closure of the graph
+forgets it.  Still **not** claimed: self-adjointness or essential self-adjointness of the
+symmetric generator, single-valuedness of the closure at every first coordinate, and boundedness
+below of the form.
 
 The symmetry results need `[CompleteSpace Hs.carrier]` when they are phrased through
 `ContinuousLinearMap.adjoint`; the general adjoint-pair form `inner_dGammaGraph_adjoint` does not,
@@ -69,7 +87,7 @@ namespace BookProof.SecondQuantGraphNorm
 
 open BookProof.FockStatistics BookProof.TensorCore BookProof.ReducedEsa BookProof.TensorPerm
 open BookProof.SecondQuantFockSym BookProof.SecondQuantStone BookProof.DirectSumEsa
-open BookProof.SecondQuantSum BookProof.PermSector
+open BookProof.SecondQuantSum BookProof.PermSector Filter Topology
 
 noncomputable section
 
@@ -80,13 +98,16 @@ by the particle number.  This is the second coordinate in the graph of `dΓ(1)`.
 def numberFun (Hs : IPSpace) (x : bosonicFock Hs) : ∀ n : ℕ, sector (bosonicProj Hs n) :=
   fun n => dGammaSector Hs (LinearMap.id : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n)
 
+/-- The number operator multiplies the `n`-th coordinate by the particle number. -/
+theorem numberFun_apply_eq_smul (Hs : IPSpace) (x : bosonicFock Hs) (n : ℕ) :
+    numberFun Hs x n = (n : ℂ) • (x n) := by
+  refine Subtype.ext ?_
+  simp only [numberFun, dGammaSector_apply, dGammaSum_id_apply, Submodule.coe_smul]
+
 /-- The number operator multiplies the `n`-th coordinate by `n`. -/
 theorem norm_numberFun (Hs : IPSpace) (x : bosonicFock Hs) (n : ℕ) :
     ‖numberFun Hs x n‖ = (n : ℝ) * ‖x n‖ := by
-  have hsmul : numberFun Hs x n = (n : ℂ) • (x n) := by
-    refine Subtype.ext ?_
-    simp only [numberFun, dGammaSector_apply, dGammaSum_id_apply, Submodule.coe_smul]
-  rw [hsmul, norm_smul, RCLike.norm_natCast]
+  rw [numberFun_apply_eq_smul Hs x n, norm_smul, RCLike.norm_natCast]
 
 /-- **The graph-norm domain of the number operator**: the pairs `(x, N)` whose second
 coordinate is the coordinatewise number operator of the first.  As a submodule of the product
@@ -287,6 +308,156 @@ theorem dense_bosonicFockFin (Hs : IPSpace) :
   dsCore_dense (D := fun n : ℕ => (⊤ : Submodule ℂ (sector (bosonicProj Hs n))))
     (fun _ => by simp)
 
+/-! ## Truncations, and the density of the finite-particle graph pairs -/
+
+/-- The `ℓ²` coordinates of a Fock vector have summable squared norms. -/
+theorem summable_norm_sq (Hs : IPSpace) (x : bosonicFock Hs) :
+    Summable (fun n : ℕ => ‖x n‖ ^ 2) := by
+  have hp : 0 < (2 : ENNReal).toReal := by norm_num
+  have h := (lp.memℓp x).summable hp
+  simpa only [show ((2 : ENNReal).toReal) = (2 : ℝ) by norm_num, Real.rpow_two] using h
+
+/-- Truncation of a Fock vector at particle number `k`, coordinatewise. -/
+def truncFun (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) :
+    ∀ n : ℕ, sector (bosonicProj Hs n) :=
+  fun n => if n ≤ k then x n else 0
+
+/-- The truncation is supported below the truncation order. -/
+theorem finite_support_truncFun (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) :
+    {n : ℕ | truncFun Hs k x n ≠ 0}.Finite :=
+  (Set.finite_Iic k).subset fun n hn => by
+    by_contra hnk
+    have hnk' : ¬ n ≤ k := hnk
+    exact hn (by simp only [truncFun, if_neg hnk'])
+
+/-- **The truncation of a Fock vector at particle number `k`**: the component with finitely many
+particles.  It is a finite-particle vector, and it converges to `x` in the norm of `bosonicFock`
+as `k → ∞` (`tendsto_trunc`). -/
+def trunc (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) : bosonicFock Hs :=
+  ⟨truncFun Hs k x, memLp_of_finite_support (finite_support_truncFun Hs k x)⟩
+
+@[simp] theorem trunc_apply (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) (n : ℕ) :
+    trunc Hs k x n = if n ≤ k then x n else 0 := rfl
+
+/-- The truncation is a finite-particle vector. -/
+theorem trunc_mem_fin (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) :
+    trunc Hs k x ∈ bosonicFockFin Hs :=
+  ⟨finite_support_truncFun Hs k x, fun _ => Submodule.mem_top⟩
+
+/-- The truncation as an element of the finite-particle submodule. -/
+def truncFin (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) : bosonicFockFin Hs :=
+  ⟨trunc Hs k x, trunc_mem_fin Hs k x⟩
+
+/-- **The squared distance to the truncation is a tail sum**: truncating at `k` removes exactly
+the coordinates with `n > k`. -/
+theorem norm_sub_trunc_sq (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs) :
+    ‖x - trunc Hs k x‖ ^ 2 = ∑' n : ℕ, (if n ≤ k then 0 else ‖x n‖ ^ 2) := by
+  have hp : 0 < (2 : ENNReal).toReal := by norm_num
+  have h2 : ((2 : ENNReal).toReal) = (2 : ℝ) := by norm_num
+  have hnorm : ‖x - trunc Hs k x‖ ^ 2 = ∑' n, ‖(x - trunc Hs k x) n‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp (x - trunc Hs k x)
+    simpa only [h2, Real.rpow_two] using h
+  rw [hnorm]
+  refine tsum_congr fun n => ?_
+  simp only [lp.coeFn_sub, Pi.sub_apply, trunc_apply]
+  by_cases hnk : n ≤ k
+  · rw [if_pos hnk, if_pos hnk, sub_self, norm_zero, zero_pow (by norm_num)]
+  · rw [if_neg hnk, if_neg hnk, sub_zero]
+
+/-- **The truncations converge to the vector** in the norm of `bosonicFock`: the squared distance is
+a tail of the summable family `‖x n‖²`, hence tends to `0`. -/
+theorem tendsto_trunc (Hs : IPSpace) (x : bosonicFock Hs) :
+    Tendsto (fun k => trunc Hs k x) atTop (𝓝 x) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hsq : Tendsto (fun k => ‖x - trunc Hs k x‖ ^ 2) atTop (𝓝 0) := by
+    set f : ℕ → ℝ := fun n => ‖x n‖ ^ 2 with hf
+    have hsum : Summable f := summable_norm_sq Hs x
+    set S : ℝ := ∑' n, f n with hS
+    have hpart : Tendsto (fun k => ∑ n ∈ Finset.range k, f n) atTop (𝓝 S) :=
+      hsum.hasSum.tendsto_sum_nat
+    have htail : Tendsto (fun k => S - ∑ n ∈ Finset.range (k + 1), f n) atTop (𝓝 0) := by
+      have hcomp : Tendsto (fun k => ∑ n ∈ Finset.range (k + 1), f n) atTop (𝓝 S) :=
+        hpart.comp (Filter.tendsto_add_atTop_nat 1)
+      simpa only [sub_self] using (tendsto_const_nhds (x := S)).sub hcomp
+    have hval : ∀ k : ℕ, ‖x - trunc Hs k x‖ ^ 2 = S - ∑ n ∈ Finset.range (k + 1), f n := by
+      intro k
+      rw [norm_sub_trunc_sq]
+      have hfin : HasSum (fun n : ℕ => if n ≤ k then f n else 0)
+          (∑ n ∈ Finset.range (k + 1), f n) := by
+        have hraw := hasSum_sum_of_ne_finset_zero (L := SummationFilter.unconditional ℕ)
+          (f := fun n : ℕ => if n ≤ k then f n else 0) (s := Finset.range (k + 1))
+          (by
+            intro n hn
+            have hkn : ¬ n ≤ k := by
+              simp only [Finset.mem_range, not_lt] at hn
+              omega
+            simp only [if_neg hkn])
+        have hfs : (∑ b ∈ Finset.range (k + 1), (if b ≤ k then f b else 0))
+            = ∑ n ∈ Finset.range (k + 1), f n := by
+          refine Finset.sum_congr rfl fun n hn => ?_
+          have hnk : n ≤ k := by
+            simp only [Finset.mem_range] at hn
+            omega
+          simp only [if_pos hnk]
+        rw [hfs] at hraw
+        exact hraw
+      have hsub := hsum.hasSum.sub hfin
+      have hfun : (fun n : ℕ => f n - (if n ≤ k then f n else 0))
+          = fun n : ℕ => if n ≤ k then (0 : ℝ) else f n := by
+        funext n
+        by_cases hnk : n ≤ k
+        · simp only [if_pos hnk, sub_self]
+        · simp only [if_neg hnk, sub_zero]
+      rw [hfun] at hsub
+      exact hsub.tsum_eq
+    simpa only [hval] using htail
+  have hsqrt : Tendsto (fun k => Real.sqrt (‖x - trunc Hs k x‖ ^ 2)) atTop (𝓝 (Real.sqrt 0)) :=
+    Real.continuous_sqrt.tendsto 0 |>.comp hsq
+  simpa only [Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero, norm_sub_rev] using hsqrt
+
+/-- **The number operator commutes with truncation**, coordinatewise. -/
+theorem numberFun_trunc (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs)
+    (hx : Memℓp (numberFun Hs x) 2) (n : ℕ) :
+    numberFun Hs (trunc Hs k x) n
+      = (trunc Hs k (⟨numberFun Hs x, hx⟩ : bosonicFock Hs) : bosonicFock Hs) n := by
+  rw [numberFun_apply_eq_smul Hs (trunc Hs k x) n, trunc_apply, trunc_apply]
+  by_cases hnk : n ≤ k
+  · rw [if_pos hnk, if_pos hnk]
+    exact (numberFun_apply_eq_smul Hs x n).symm
+  · rw [if_neg hnk, if_neg hnk, smul_zero]
+
+/-- The graph pair of a vector whose number coordinates are square summable. -/
+def graphPoint (Hs : IPSpace) (x : bosonicFock Hs) (hx : Memℓp (numberFun Hs x) 2) :
+    graphDom Hs :=
+  ⟨(x, ⟨numberFun Hs x, hx⟩), fun _ => rfl⟩
+
+@[simp] theorem graphPoint_val (Hs : IPSpace) (x : bosonicFock Hs)
+    (hx : Memℓp (numberFun Hs x) 2) :
+    ((graphPoint Hs x hx : graphDom Hs) : bosonicFock Hs × bosonicFock Hs)
+      = (x, ⟨numberFun Hs x, hx⟩) := rfl
+
+/-- The truncation pair of the graph domain, as a point of the product. -/
+theorem graphOfFin_trunc_val (Hs : IPSpace) (k : ℕ) (x : bosonicFock Hs)
+    (hx : Memℓp (numberFun Hs x) 2) :
+    ((graphOfFin Hs (truncFin Hs k x) : graphDom Hs) : bosonicFock Hs × bosonicFock Hs)
+      = (trunc Hs k x, trunc Hs k (⟨numberFun Hs x, hx⟩ : bosonicFock Hs)) := by
+  refine Prod.ext rfl ?_
+  refine Subtype.ext (funext fun n => ?_)
+  exact numberFun_trunc Hs k x hx n
+
+/-- **The finite-particle graph pairs are dense in the graph domain**: truncating a vector
+approximates it in both coordinates of the product, hence in the graph norm. -/
+theorem tendsto_graphOfFin_trunc (Hs : IPSpace) (x : bosonicFock Hs)
+    (hx : Memℓp (numberFun Hs x) 2) :
+    Tendsto (fun k => graphOfFin Hs (truncFin Hs k x)) atTop (𝓝 (graphPoint Hs x hx)) := by
+  have hprod : Tendsto (fun k => ((trunc Hs k x,
+      trunc Hs k (⟨numberFun Hs x, hx⟩ : bosonicFock Hs)) :
+        bosonicFock Hs × bosonicFock Hs)) atTop (𝓝 (x, ⟨numberFun Hs x, hx⟩)) :=
+    (Prod.tendsto_iff _ _).mpr ⟨tendsto_trunc Hs x, tendsto_trunc Hs _⟩
+  rw [tendsto_subtype_rng]
+  refine Filter.Tendsto.congr (fun k => ?_) hprod
+  exact (graphOfFin_trunc_val Hs k x hx).symm
+
 /-! ## Symmetry on the graph domain -/
 
 /-- **The adjoint identity on the graph domain**: if `A` and `A'` are adjoint on the one-particle
@@ -477,6 +648,91 @@ theorem opNorm_dGammaGraphCompletion_le (Hs : IPSpace) (A : Hs.carrier →L[ℂ]
               refine mul_le_mul (opNorm_completionCoeCLM_le _) (norm_dGammaGraphCLM_le Hs A)
                 (norm_nonneg _) zero_le_one
     _ = ‖A‖ := by rw [one_mul, one_mul]
+
+/-! ## The closure of the graph of `dΓ(A)` -/
+
+/-- The map sending a graph-domain pair to its coordinates in the completion of the Fock space:
+`p ↦ (x, N x) ↦ (x, dΓ(A)x)`, read in the completions. -/
+def graphPairMap (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) (p : graphDom Hs) :
+    UniformSpace.Completion (bosonicFock Hs) × UniformSpace.Completion (bosonicFock Hs) :=
+  (completionCoeCLM (bosonicFock Hs) p.1.1,
+    completionCoeCLM (bosonicFock Hs) (dGammaGraph Hs A p))
+
+/-- `graphPairMap` is continuous. -/
+theorem continuous_graphPairMap (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Continuous (graphPairMap Hs A) :=
+  Continuous.prodMk
+    ((completionCoeCLM (bosonicFock Hs)).continuous.comp
+      (continuous_fst.comp continuous_subtype_val))
+    (((completionCoeCLM (bosonicFock Hs)).continuous.comp (dGammaGraphCLM Hs A).continuous))
+
+/-- **The graph of the sum form on finite-particle vectors**, as a subset of the completion of the
+Fock space squared. -/
+def finGraph (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Set (UniformSpace.Completion (bosonicFock Hs) ×
+      UniformSpace.Completion (bosonicFock Hs)) :=
+  graphPairMap Hs A '' Set.range (graphOfFin Hs)
+
+/-- **The graph of the completed map**, as a subset of the completion of the Fock space squared. -/
+def complGraph (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Set (UniformSpace.Completion (bosonicFock Hs) ×
+      UniformSpace.Completion (bosonicFock Hs)) :=
+  Set.range fun p : UniformSpace.Completion (graphDom Hs) =>
+    (graphFstCompletion Hs p, dGammaGraphCompletion Hs A p)
+
+/-- The finite-particle vectors are justified as points of the graph domain. -/
+theorem graphPairMap_graphOfFin (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (x : bosonicFockFin Hs) :
+    graphPairMap Hs A (graphOfFin Hs x)
+      = (completionCoeCLM (bosonicFock Hs) x.1,
+          completionCoeCLM (bosonicFock Hs)
+            (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x)) := by
+  rw [graphPairMap, dGammaGraph_graphOfFin]
+  exact Prod.ext rfl rfl
+
+/-- **The finite-particle graph pairs are dense in the graph domain**: each graph-domain pair is a
+limit of graph pairs of truncations. -/
+theorem dense_range_graphOfFin (Hs : IPSpace) : Dense (Set.range (graphOfFin Hs)) := by
+  rw [dense_iff_closure_eq]
+  refine Set.eq_univ_of_forall fun q => ?_
+  have hq : graphPoint Hs q.1.1 (memℓp_numberFun_of_mem (p := q)) = q :=
+    Subtype.ext (Prod.ext rfl (Subtype.ext (funext fun n => (q.2 n).symm)))
+  refine mem_closure_of_tendsto (b := atTop)
+    (f := fun k => graphOfFin Hs (truncFin Hs k q.1.1)) ?_ ?_
+  · simpa only [hq] using tendsto_graphOfFin_trunc Hs q.1.1 (memℓp_numberFun_of_mem (p := q))
+  · exact Filter.Eventually.of_forall fun k => ⟨truncFin Hs k q.1.1, rfl⟩
+
+/-- **The graph of the completed map lies in the closure of the graph of `dΓ(A)`**: every point of
+`complGraph` is a limit of finite-particle graph pairs.  Hence the completed map is a restriction
+of the closure of `dΓ(A)` to the completion of the graph domain. -/
+theorem complGraph_subset_closure (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    complGraph Hs A ⊆ closure (finGraph Hs A) := by
+  have hdense : Dense (Set.range (graphOfFin Hs)) := dense_range_graphOfFin Hs
+  have hfin : ∀ q : graphDom Hs, graphPairMap Hs A q ∈ closure (finGraph Hs A) := by
+    intro q
+    have hq : q ∈ closure (Set.range (graphOfFin Hs)) := by
+      rw [hdense.closure_eq]
+      exact Set.mem_univ q
+    exact image_closure_subset_closure_image (continuous_graphPairMap Hs A) ⟨q, hq, rfl⟩
+  rintro _ ⟨p, rfl⟩
+  obtain ⟨r, hqr⟩ : ∃ r : ℕ → graphDom Hs,
+      Tendsto (fun j => completionCoeCLM (graphDom Hs) (r j)) atTop (𝓝 p) := by
+    have hd : DenseRange (completionCoeCLM (graphDom Hs)) :=
+      UniformSpace.Completion.denseRange_coe
+    have hp : p ∈ closure (Set.range (completionCoeCLM (graphDom Hs))) := by
+      rw [hd.closure_range]
+      exact Set.mem_univ p
+    obtain ⟨q, hq, hqp⟩ := mem_closure_iff_seq_limit.mp hp
+    choose r hr using hq
+    exact ⟨r, by simpa only [hr] using hqp⟩
+  have hlim : Tendsto (fun j => ((graphFstCompletion Hs) (completionCoeCLM (graphDom Hs) (r j)),
+      dGammaGraphCompletion Hs A (completionCoeCLM (graphDom Hs) (r j))))
+      atTop (𝓝 (graphFstCompletion Hs p, dGammaGraphCompletion Hs A p)) := by
+    refine (Prod.tendsto_iff _ _).mpr ⟨?_, ?_⟩
+    · exact ((graphFstCompletion Hs).continuous.tendsto p).comp hqr
+    · exact ((dGammaGraphCompletion Hs A).continuous.tendsto p).comp hqr
+  refine isClosed_closure.mem_of_tendsto hlim (Filter.Eventually.of_forall fun j => ?_)
+  simpa only [graphFstCompletion_coe, dGammaGraphCompletion_coe] using hfin (r j)
 
 end
 
