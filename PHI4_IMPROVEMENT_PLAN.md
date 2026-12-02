@@ -116,8 +116,11 @@ Execute in strict numerical order `Q1 → Q8`. Every task keeps momentum space *
 - **Resolvent integral (closed 2026-12-01h-λφ4):** `BookProof/Phi4/ChapterScalarResolventIntegral.lean`
   proves a normal operator's spectral measure has no atom at a non-eigenvalue
   (`spectralMeasure_singleton_eq_zero_of_injective`), applies it to `1 − V = −2i(A + i)⁻¹`, and closes
-  `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫` unconditionally.  Still open: the projection-valued measure —
-  it needs a Borel functional calculus for bounded normal operators, absent from Mathlib.
+  `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫` unconditionally.
+- **Projection-valued measure (built 2026-12-01i):** `BookProof/ChapterSpectralPvm.lean` constructs
+  `mulPvm` on `L²(μ)` with strong countable additivity, the polarization identity of the scalar
+  measures, transport along an isometry, and `spectralPvm` for a normal operator with a cyclic
+  vector.  Open: the non-cyclic case (assemble the cyclic decomposition) and the `L∞` calculus.
 - **Borel spectral measure (closed 2026-12-01e-λφ4):** `BookProof/Phi4/ChapterScalarSpectralMeasure.lean`
   names the flow and its generator (`outerSelfAdjoint`, `outerStoneFlow`,
   `outerStoneFlow_eq_stoneU`), proves the Cayley transform unitary

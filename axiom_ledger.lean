@@ -838,6 +838,7 @@ import BookProof.ChapterSolovayHilbertTensor
 import BookProof.ChapterSolovaySeparableExistence
 import BookProof.ChapterSolovayTailDimension
 import BookProof.ChapterSpectralCommutant
+import BookProof.ChapterSpectralPvm
 import BookProof.ChapterSpectralEnergyBound
 import BookProof.ChapterSpinStatistics
 import BookProof.ChapterSqSumFockEsa

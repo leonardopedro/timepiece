@@ -7,6 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **PVM entry (2026-12-01i):** "2026-12-01i — The projection-valued measure, built from the scalar
+> measures" (end of file).  `BookProof/ChapterSpectralPvm.lean` builds `mulPvm` on `L²(μ)` with
+> strong countable additivity (`mulProj_hasSum`, proved from orthogonality plus square-summability,
+> since absolute summability fails), proves that the diagonal of any `Pvm` is its scalar measure
+> (`pvmMeasure_inner_self`) and the polarization identity expressing the off-diagonal entries through
+> the four scalar measures, transports a `Pvm` along an isometry equivalence, and constructs
+> `spectralPvm` for a normal operator with a cyclic vector.  It supersedes the claim in
+> §2026-12-01h-λφ4 that the PVM was out of reach: the corpus's own `Pvm` was already there.
+>
 > **λφ⁴ entry (2026-12-01h-λφ4):** "2026-12-01h-λφ4 — λφ⁴: no spectral mass at the point at
 > infinity, so the resolvent integral is unconditional" (end of file).  `ChapterScalarResolventIntegral`
 > proves that a normal operator's spectral measure has no atom at a non-eigenvalue
@@ -34781,3 +34790,61 @@ from the merged QYM/Stone commits (`SecondQuantStone.stoneMap_zero`, `SecondQuan
 additivity).  The fingerprint `6fa0cf37…` is unchanged, so the baseline describes the same cone it
 did at `2026-12-01j`; only the measured declarations grew.  Nothing outside the gated cone is
 recorded as re-measured.
+
+## 2026-12-01i — The projection-valued measure, built from the scalar measures
+
+**Supersedes the boundary of §2026-12-01h-λφ4.**  That entry recorded, correctly about *Mathlib*,
+that no projection-valued measure could be built there: Mathlib has only the continuous functional
+calculus and no `ProjectionValuedMeasure`.  It then treated the item as out of reach.  That was the
+wrong conclusion for this corpus: `BookProof/InducedSystems/ChapterPvmMeasure.lean` already defines
+`Pvm X H` — self-adjoint, multiplicative on intersections, unital, countably additive in the
+unconditional `HasSum` sense — and `ChapterMackeyQuasiInvariant`/`ChapterPvmCyclicUnitary` already
+contain the indicator-multiplication operator `proj` on `L²` and its structural lemmas.  What was
+missing was the measure itself, and this entry supplies it.
+
+**`BookProof/ChapterSpectralPvm.lean` (322 lines, no `sorry`).**
+
+* `mulPvm μ : Pvm X (Lp ℂ 2 μ)` — the multiplication measure `E ↦ 1_E ·`.  Its non-trivial field
+  is countable additivity, `mulProj_hasSum`:
+  `HasSum (fun i ↦ 1_{f i}·u) (1_{⋃ f i}·u)` for mutually disjoint measurable `f`.
+  **The proof does not use absolute summability, which is false here**: for orthogonal pieces only
+  `∑ ‖1_{f i} u‖² ≤ ‖u‖²` is available, and `∑ ‖1_{f i} u‖` can diverge.  So the chapter proves the
+  general criterion `summable_of_pairwise_orthogonal_norm_sq` (pairwise orthogonal + square-summable
+  norms ⇒ summable, via `summable_iff_vanishing_norm` and
+  `norm_sum_sq_of_pairwise_orthogonal`, the finite-sum identity `‖∑‖² = ∑‖·‖²`), then identifies the
+  sum by testing against a vector: the scalar series `∑ ⟪y, 1_{f i} u⟫` is `HasSum` of its integral
+  form by `hasSum_integral_iUnion`, and `ContinuousLinearMap.hasSum` applied to `innerSL` gives the
+  same series for the `tsum`; uniqueness plus `ext_inner_right` closes the gap.
+* `pvmMeasure_inner_self` — for any `Pvm`, `⟪u, p E u⟫ = (pvmMeasure P u E).toReal`.  The projection
+  is idempotent and self-adjoint, so the diagonal is `‖p E u‖²`.
+* `Pvm.inner_eq_polarization` — **the polarization identity of the scalar measures**:
+  `⟪p E x, y⟫ = (μ_{x+y}(E) − μ_{x−y}(E) − i μ_{x+iy}(E) + i μ_{x−iy}(E))/4`, i.e. Mathlib's
+  `inner_map_polarization'` read through the previous lemma.  This is the precise sense in which the
+  family of scalar measures determines the operator-valued measure, which is the "polarize the
+  scalar spectral measures" step.
+* `pvmTransport P U` — an isometry equivalence transports a `Pvm` to its target space (conjugation
+  by `U`); only the forward isometry's continuity is used, so no finite-dimensionality is assumed
+  (`LinearIsometry.toContinuousLinearMap`, not `LinearIsometryEquiv.toContinuousLinearMap`, which
+  would demand it).
+* `spectralPvm T hT ξ hcyc` — the PVM of a normal operator with a **cyclic** vector, obtained by
+  transporting `mulPvm (spectralMeasure T hT ξ)` along `spectralUnitary`.
+
+**Axioms.**  The six headline declarations each print
+`[propext, Classical.choice, Quot.sound]` (checked with `#print axioms`).  `lake build
+BookProof.ChapterSpectralPvm` succeeds with no warning from the file.
+
+**Boundary.**  The measure is built for a normal operator **with a cyclic vector**, matching the
+multiplication model it is transported from.  The general case needs the direct-sum decomposition
+into cyclic pieces — `BookProof.InducedSystems.ChapterPvmCyclicDecomposition` already has
+`exists_orthCyclicFamily` and `restrictSub`, but the assembly of the pieces into one `Pvm` is not
+done here.  Also not claimed: the `L∞(μ)` functional calculus, which
+`ChapterSpectralCommutant` addresses separately at the commutant level.
+
+**State of the gates.**  `lake build BookProof` and `scripts/axiom-audit --write` still fail, and not
+on this chapter: `BookProof/Qym/ChapterYangMillsSecondQuantizationFock.lean` carries another
+writer's uncommitted edits that do not compile (heartbeat timeout at `564`, unknown identifier
+`hval` at `666`, reproduced after the earlier `MCMC/PosteriorDistillation.lean` errors cleared), so
+`evidence/axiom-ledger.{tsv,cone}` is **not** regenerated.  `BookProof.lean` and `axiom_ledger.lean`
+import the chapter and it is in the `CONE` list of `scripts/axiom-audit`, so the ledger picks it up
+on the first clean run.  Note also that the working tree shows a large set of unrelated `Book/*.lean`
+edits made outside this work; they were left untouched and are not part of this change.

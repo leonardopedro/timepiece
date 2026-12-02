@@ -585,6 +585,7 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterSolovaySeparableExistence
       BookProof.ChapterSolovayTailDimension
       BookProof.ChapterSpectralCommutant
+      BookProof.ChapterSpectralPvm
       BookProof.ChapterSpectralEnergyBound
       BookProof.ChapterSpinStatistics
       BookProof.ChapterSqSumFockEsa
