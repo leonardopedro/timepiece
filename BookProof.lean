@@ -3427,6 +3427,8 @@ import BookProof.Qym.ChapterYangMillsOccupationBasis
 -- occupation-number weight `k + (n - k) = n` (`occNumber_eq`) makes the number operator on
 -- the model correspond to the degree operator `n • id` on the sector
 -- (`sectorIsometry_numberOp`).
+import BookProof.Qym.ChapterYangMillsSecondQuantizationToy
+
 -- **The sum form `dΓ(A)` on the nested tensor presentation.**  `ChapterYangMillsSecond
 -- QuantizationSum` defines `dΓ(A)` by the Leibniz recursion `A ⊗ 1 + 1 ⊗ dΓ(A)` on the whole
 -- tensor power — the form the number and free Hamiltonians are written in — and proves its
@@ -3489,6 +3491,35 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationTensorCLM
 -- `ym_h_esa`, so `t ↦ Γ(e^{-itA99})⁽ⁿ⁾ x` has derivative `dΓ(-i A99)⁽ⁿ⁾ x` at `0` on the domain
 -- sector.  The latter is the honest replacement of the bounded `hasDerivAt_gammaExp`.
 import BookProof.Qym.ChapterYangMillsSecondQuantizationStone
+
+-- `ChapterYangMillsSecondQuantizationSharpness` shows where the boundedness constant
+-- `‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` is *attained*: on the pure tensor `a ⊗ ⋯ ⊗ a` built from an eigenvector of
+-- `‖A‖` the sum form is multiplication by `n ‖A‖` (`dGammaSum_purePow_const`,
+-- `norm_dGammaSum_purePow_const`), so `‖dΓ(A)⁽ⁿ⁾‖ = n ‖A‖` exactly
+-- (`dGammaSumCLM_opNorm_eq_of_eigen`).  Without an eigenvector the constant is only a supremum; the
+-- module's header records that boundary.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
+
+-- `ChapterYangMillsSecondQuantizationFock` assembles the levels into one object on the `ℓ²` direct
+-- sum of the tensor powers (the tensor Fock space): `gammaFockOp` is the product form on the
+-- finite-particle subspace (`gammaFockOp_coe`), every level of an isometric one-particle map is an
+-- isometry (`GammaProd_norm_eq`); `gammaFockCLM` is the assembly as a linear isometry of the
+-- whole `ℓ²` space (`memℓp_fiberwise` is the tail estimate, `gammaFockCLM_norm_eq` the bound, and
+-- `gammaFockCLM_tendsto_zero` its strong continuity, packaged as a one-parameter group of
+-- isometries in `gammaFockCLM_flow`); and `gammaFockOp_stoneFlow_hasDerivAt` /
+-- `yangMills_fock_gammaBridge` carry the bridge to the Fock space, coordinate by coordinate.  The
+-- module header records the remaining boundary: the derivative is coordinatewise, not restated in
+-- the Fock norm.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationFock
+
+-- `ChapterYangMillsSecondQuantizationSymmetricFock` moves the assembly to the *symmetric* Fock
+-- space: the product form commutes with the permutation action for an arbitrary one-particle
+-- operator (`GammaProd_permOp`, one line on pure tensors), so it preserves every symmetric sector
+-- (`GammaProd_mem_sector`) and descends to it (`GammaProdSector`); `gammaBosonicFockOp` is the
+-- assembly on the finite-particle subspace of `bosonicFock`, and
+-- `yangMills_bosonicFock_gammaBridge` carries the Stone-flow bridge there.  The header records
+-- that the `ℓ²` estimate is not carried over to the sectors.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock
 
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
@@ -4558,6 +4589,9 @@ import BookProof.Phi4.ChapterScalarMomentum
 import BookProof.Phi4.ChapterScalarMomentumGap
 import BookProof.Phi4.ChapterScalarParityL2
 import BookProof.Phi4.ChapterScalarZeroVacuum
+import BookProof.Phi4.ChapterScalarSpectral
+import BookProof.Phi4.ChapterScalarInnerSpectral
+import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit

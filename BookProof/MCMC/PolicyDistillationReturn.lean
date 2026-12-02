@@ -20,7 +20,9 @@ in *rollout return*, and composes the price with S4's total-variation bound.
   `|V^{π₁}_H(s) − V^{π₂}_H(s)| ≤ ½ R H (H + 1) δ` — the packet's coupling bound.
 * **§4, the distilled student** — `distilled_return_bound` feeds S4's `tvFin_le_sqrt_kl` into §3,
   so the statewise return error of the distilled policy is at most
-  `½ R H (H+1) √((KL(π₁(s)‖π₂(s)) + KL(π₂(s)‖π₁(s)))/4)`.
+  `½ R H (H+1) √((KL(π₁(s)‖π₂(s)) + KL(π₂(s)‖π₁(s)))/4)`; **`distilled_return_bound_one_sided`**
+  is the packet's own composition, using S4's sharp one-sided bound instead:
+  `½ R H (H+1) √(KL(π₁(s)‖π₂(s))/2)`, i.e. the ensemble-to-student divergence alone.
 
 ## Scope
 
@@ -274,6 +276,25 @@ theorem distilled_return_bound {S : Type*} [Fintype S] {n : ℕ} {r : S → Fin 
   intro s'
   rw [tvAct_eq_tvFin]
   exact le_trans (PosteriorDistillation.tvFin_le_sqrt_kl (fun a => hπ₁pos s' a)
+    (fun a => hπ₂pos s' a) (hπ₁1 s') (hπ₂1 s')) (hbudget s')
+
+/-- **The distilled-return bound, one-sided.**  The packet's own composition: a budget on
+`√(KL(π₁‖π₂)/2)` — the ensemble-to-student divergence alone, by S4's sharp Pinsker inequality —
+costs at most `½ R H (H+1) K` in return. -/
+theorem distilled_return_bound_one_sided {S : Type*} [Fintype S] {n : ℕ} {r : S → Fin n → ℝ}
+    {P : S → Fin n → S → ℝ} {π₁ π₂ : S → Fin n → ℝ} {R K : ℝ} (hR : 0 ≤ R) (hK0 : 0 ≤ K)
+    (hr0 : ∀ s a, 0 ≤ r s a) (hrR : ∀ s a, r s a ≤ R)
+    (hπ₁0 : ∀ s a, 0 ≤ π₁ s a) (hπ₁1 : ∀ s, ∑ a, π₁ s a = 1)
+    (hπ₂0 : ∀ s a, 0 ≤ π₂ s a) (hπ₂1 : ∀ s, ∑ a, π₂ s a = 1)
+    (hP0 : ∀ s a s', 0 ≤ P s a s') (hP1 : ∀ s a, ∑ s', P s a s' = 1)
+    (hπ₁pos : ∀ s a, 0 < π₁ s a) (hπ₂pos : ∀ s a, 0 < π₂ s a)
+    (hbudget : ∀ s, Real.sqrt (klFin (π₁ s) (π₂ s) / 2) ≤ K)
+    (H : ℕ) (s : S) :
+    |val r P π₁ H s - val r P π₂ H s| ≤ R * (H * (H + 1) / 2) * K := by
+  refine value_diff_bound hR hr0 hrR hπ₁0 hπ₁1 hπ₂0 hπ₂1 hP0 hP1 hK0 ?_ H s
+  intro s'
+  rw [tvAct_eq_tvFin]
+  exact le_trans (PosteriorDistillation.tvFin_le_sqrt_half_kl (fun a => hπ₁pos s' a)
     (fun a => hπ₂pos s' a) (hπ₁1 s') (hπ₂1 s')) (hbudget s')
 
 /-! ## §5. Off-policy reachability weights -/

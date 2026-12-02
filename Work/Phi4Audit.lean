@@ -20,12 +20,17 @@ import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
 import BookProof.Phi4.ChapterScalarPacketForm
+import BookProof.Phi4.ChapterScalarPacketFamily
+import BookProof.Phi4.ChapterScalarExchangeNegativity
 import BookProof.Phi4.ChapterScalarOuter
 import BookProof.Phi4.ChapterScalarEnergy
 import BookProof.Phi4.ChapterScalarWindows
 import BookProof.Phi4.ChapterScalarSectorOps
 import BookProof.Phi4.ChapterScalarParityL2
 import BookProof.Phi4.ChapterScalarZeroVacuum
+import BookProof.Phi4.ChapterScalarSpectral
+import BookProof.Phi4.ChapterScalarInnerSpectral
+import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Toolbox.ChapterTensorLowerBound
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -376,6 +381,35 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.momCont_clExt_eq_zero_iff
 #audit_axioms BookProof.Phi4.momCont_gap_modulo_vacuumLine
 
+/-! ## `ChapterScalarSpectral` (`Q2` item 3, spectral side: the orthogonal vacuum split) -/
+
+#audit_axioms BookProof.Phi4.vacuum_single
+#audit_axioms BookProof.Phi4.inner_vacuum_eq
+#audit_axioms BookProof.Phi4.norm_vacuum_component
+#audit_axioms BookProof.Phi4.inner_vacuum_vacuum
+#audit_axioms BookProof.Phi4.vacuumLine_orthogonal_zeroVacuum
+#audit_axioms BookProof.Phi4.orthogonal_le_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.orthogonal_vacuumLine_eq_zeroVacuumSubspace
+#audit_axioms BookProof.Phi4.orthogonal_isCompl_vacuumLine
+#audit_axioms BookProof.Phi4.vacuumProj_apply
+#audit_axioms BookProof.Phi4.vacuumProj_idem
+#audit_axioms BookProof.Phi4.vacuumProj_comp_self
+#audit_axioms BookProof.Phi4.vacuumProj_mem
+#audit_axioms BookProof.Phi4.vacuumProj_eq_self_of_mem
+#audit_axioms BookProof.Phi4.inner_vacuumProj_left
+#audit_axioms BookProof.Phi4.norm_vacuumProj
+#audit_axioms BookProof.Phi4.range_vacuumProj
+#audit_axioms BookProof.Phi4.mem_ker_vacuumProj
+#audit_axioms BookProof.Phi4.vacuumProj_add_compl
+#audit_axioms BookProof.Phi4.mem_clDom_of_mem_vacuumLine
+#audit_axioms BookProof.Phi4.clExt_vacuumProjClm
+#audit_axioms BookProof.Phi4.vacuumProj_clExt_eq_zero
+#audit_axioms BookProof.Phi4.orthogonal_clExt_mem
+#audit_axioms BookProof.Phi4.momCont_orthogonal_norm_gap
+#audit_axioms BookProof.Phi4.vacuumProj_eq_self_of_clExt_eq_zero
+#audit_axioms BookProof.Phi4.momCont_orthogonal_spectral_split
+#audit_axioms BookProof.Phi4.momCont_orthogonal_spectral_decomposition
+
 /-! ## `ChapterScalarWindows` -/
 
 #audit_axioms BookProof.Phi4.Model.window_le_domain
@@ -441,3 +475,91 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.integral_mul_eq_ofReal_integral_re
 #audit_axioms BookProof.Phi4.inner_toLp
 #audit_axioms BookProof.Phi4.kineticGramPSD_of_real
+
+/-! ## `ChapterScalarPacketFamily` (`Q1` item 5: the packet family and its exchange term) -/
+
+#audit_axioms BookProof.Phi4.packetBlockFam_eq_kinetic_add_diagonal
+#audit_axioms BookProof.Phi4.packetModeColFam_eq_zero
+#audit_axioms BookProof.Phi4.isHermCol_packetModeColFam
+#audit_axioms BookProof.Phi4.isSymm_of_posSemidef
+#audit_axioms BookProof.Phi4.sesqui_re_eq
+#audit_axioms BookProof.Phi4.posSemidef_sum_re_nonneg
+#audit_axioms BookProof.Phi4.posSemidef_sesqui_re_nonneg
+#audit_axioms BookProof.Phi4.sum_fin_ite_eq_sum_finset
+#audit_axioms BookProof.Phi4.isPosCol_packetModeColFam
+#audit_axioms BookProof.Phi4.kineticFam_posSemidef_of_real
+#audit_axioms BookProof.Phi4.wallFam_diagonal_nonneg
+#audit_axioms BookProof.Phi4.packetFamilyPSD_of_real
+#audit_axioms BookProof.Phi4.isHermCol_packetFamily
+#audit_axioms BookProof.Phi4.isPosCol_packetFamily
+#audit_axioms BookProof.Phi4.packetFamilyOp_symmetricOn
+#audit_axioms BookProof.Phi4.packetFamily_quadForm_nonneg
+#audit_axioms BookProof.Phi4.packetFamily_friedrichs_extension
+#audit_axioms BookProof.Phi4.packetFamily_friedrichs_extension_of_real
+#audit_axioms BookProof.Phi4.toLp_add_eq
+#audit_axioms BookProof.Phi4.toLp_smul_eq
+#audit_axioms BookProof.Phi4.packetExchangeIdx_swap
+#audit_axioms BookProof.Phi4.inner_packetExchangeTerm_left
+#audit_axioms BookProof.Phi4.inner_packetExchangeFam_symm
+#audit_axioms BookProof.Phi4.coe_packetExchangeOpFam
+#audit_axioms BookProof.Phi4.packetExchangeOpFam_symmetricOn
+#audit_axioms BookProof.Phi4.inner_packetFamilyOpWithExchange_symm
+#audit_axioms BookProof.Phi4.packetExchangeFam_two
+#audit_axioms BookProof.Phi4.packetGramFam_two
+#audit_axioms BookProof.Phi4.packetKineticFam_two
+#audit_axioms BookProof.Phi4.packetWallFam_two
+#audit_axioms BookProof.Phi4.packetBlockFam_two_zero_zero
+#audit_axioms BookProof.Phi4.packetBlockFam_two_one_one
+#audit_axioms BookProof.Phi4.packetBlockFam_two_zero_one
+
+/-! ## `ChapterScalarExchangeNegativity` (`Q1` item 5: the exchange term is not positive) -/
+
+#audit_axioms BookProof.Phi4.toLp_sub_eq
+#audit_axioms BookProof.Phi4.twoModeConf_apply_of_ne
+#audit_axioms BookProof.Phi4.twoModeConf_inj
+#audit_axioms BookProof.Phi4.twoModeState_ne_zero
+#audit_axioms BookProof.Phi4.dn_zero_twoModeConf
+#audit_axioms BookProof.Phi4.dn_one_twoModeConf
+#audit_axioms BookProof.Phi4.up_zero_twoModeConf
+#audit_axioms BookProof.Phi4.up_one_twoModeConf
+#audit_axioms BookProof.Phi4.annA_zero_twoModeState
+#audit_axioms BookProof.Phi4.annA_one_twoModeState
+#audit_axioms BookProof.Phi4.creA_zero_twoModeState
+#audit_axioms BookProof.Phi4.creA_one_twoModeState
+#audit_axioms BookProof.Phi4.support_twoModeState
+#audit_axioms BookProof.Phi4.inner_twoModeState
+#audit_axioms BookProof.Phi4.sqrt_two_sq
+#audit_axioms BookProof.Phi4.packetExchangeTerm_apply_two_zero
+#audit_axioms BookProof.Phi4.packetExchangeTerm_apply_zero_two
+#audit_axioms BookProof.Phi4.packetExchangeTerm_apply_zero_two_zero
+#audit_axioms BookProof.Phi4.packetExchangeTerm_apply_two_zero_zero
+#audit_axioms BookProof.Phi4.packetExchangeFam_two_trial_eigen
+#audit_axioms BookProof.Phi4.inner_exchangeTrial_neg
+#audit_axioms BookProof.Phi4.packetExchangeFam_two_not_nonneg
+
+/-! ## `ChapterScalarInnerSpectral` (`Q2`: the vacuum picture is degenerate for the inner Hamiltonian) -/
+
+#audit_axioms BookProof.Phi4.momCont_inner_norm_gap
+#audit_axioms BookProof.Phi4.momCont_inner_clExt_eq_zero_iff
+#audit_axioms BookProof.Phi4.momCont_inner_zero_line_eq_bot
+#audit_axioms BookProof.Phi4.momCont_inner_spectral_resolution
+#audit_axioms BookProof.Phi4.momCont_inner_no_low_eigenvalues
+
+/-! ## `ChapterScalarSpectralMeasure` (`Q2`: the Borel spectral measure of the outer Hamiltonian) -/
+
+#audit_axioms BookProof.Phi4.outerStoneFlow_isSelfAdjointExtension
+#audit_axioms BookProof.Phi4.outerStoneFlow_isStoneFlow
+#audit_axioms BookProof.Phi4.outerStoneFlow_eq_stoneU
+#audit_axioms BookProof.Phi4.outerCayley_isStarNormal
+#audit_axioms BookProof.Phi4.star_outerCayleyCLM
+#audit_axioms BookProof.Phi4.outerCayley_mem_unitary
+#audit_axioms BookProof.Phi4.outerCayley_spectrum_norm
+#audit_axioms BookProof.Phi4.cayleyInv_im_eq_zero
+#audit_axioms BookProof.Phi4.outerEnergy_coe
+#audit_axioms BookProof.Phi4.measurable_outerEnergy
+#audit_axioms BookProof.Phi4.cayleySpectralMeasure_univ
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_univ
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_eq_zero_iff
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_integral
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_cfc
+#audit_axioms BookProof.Phi4.outerSpectralMeasure_resolvent_symbol

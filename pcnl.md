@@ -83,6 +83,11 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
 `sorry`-free under `lake build` and pass `scripts/axiom-audit` (`propext`, `Classical.choice`,
 `Quot.sound` only). Keep Q6 (SIRK / Fock spectral certificates) optional and off the critical path.
 
+**Status (2026-12-01):** all seven packets are built and axiom-clean (`#print axioms` on every
+listed declaration gives exactly the allowed three). The per-packet `Built` notes below name the
+declarations and keep each packet's `B` boundaries explicit; the remaining work in this section is
+the modelling on the `B` lines, not a missing theorem.
+
 1. **S0 (`BookProof/MCMC/SatisficingTarget.lean`) — Satisficing potential & plateau-vs-spike odds:**
    - Define softplus and $C^1$ Huberized $\psi_\delta$, $\Phi_{\tau,\kappa,\alpha}$, and
      $\pi_{\tau,\kappa,\alpha}$ for nonnegative measurable $L$ (data loss or RL penalty).
@@ -194,10 +199,51 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      $L^2(\gamma^{\otimes n})$.  Two generic tools were added on the way: `mapBasis` (transport
      a Hilbert basis along a linear isometry equivalence) and `lpCompEquiv` (composition with a
      measure-preserving equivalence is an $L^2$ linear isometry equivalence); `reindexBasis`
-     moved here from `GaussianProductGap`, which imports this module.  **B:** the
-     $n$-coordinate product pCN kernel on $\mu^{\otimes n}$ is still not built;
-     `productBasis_norm_le` takes the operator as a parameter and needs only its diagonal action
-     on this basis, so that kernel is the next item.
+     moved here from `GaussianProductGap`, which imports this module.
+     **Built (2026-12-01):** the $n$-coordinate product pCN kernel is `piKernel` in
+     [ProductPCNKernel.lean](BookProof/MCMC/ProductPCNKernel.lean).  It is the coordinatewise
+     product of $n$ copies of $\kappa$: `piKernel κ 0` is `Kernel.id`, and `piKernel κ (n+1)`
+     splits coordinate $0$ off with `piSplitMeas` (the `piFinSuccAbove` equivalence), applies the
+     two-coordinate `prodKernel` to the pair, and pushes the product state back onto
+     $\mathrm{Fin}\,(n+1) \to V$ (`piKernel_succ_apply`); it is Markov whenever $\kappa$ is
+     (`isMarkovKernel_piKernel`).  `kernelIntegral_piKernel_succ` is the Fubini recursion: the
+     integral against an $(n+1)$-coordinate state is the integral against the *product* state of
+     the split coordinates.  The resulting operator is **diagonal on the $n$-coordinate basis**:
+     `markovOpLp_piKernel_piBasis_diagonal` proves
+     $\llbracket b\rrbracket(Tx)_m = \prod_{j} \lambda_{m_j} \llbracket b\rrbracket(x)_m$ for
+     every $n$ and every mode $m : \mathrm{Fin}\,n \to \mathbb{N}$, by induction on $n$: the
+     step expands the basis vector with `piBasis_succ_coeFn`, integrates with
+     `kernelIntegral_piKernel_succ`, factorizes by `kernelIntegral_prodKernel`, and identifies
+     the two factors with the one-coordinate operator and the induction hypothesis.  The empty
+     product is the base case `markovOpLp_id_of_subsingleton` (on a subsingleton state space the
+     identity kernel acts as the identity on $L^2$).  `gaussianPiPCNOp` is the Gaussian instance,
+     with `gaussianPiPCNOp_hermiteBasis` giving the eigenvalue $\prod_j \rho^{m_j}$ on
+     `gaussianPiHermiteBasis`.  **Instantiated (2026-12-01):** `gaussianPiPCNOp_norm_le` in
+     [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean) applies
+     `productBasis_norm_le` to that operator at the $n$-coordinate basis (with a trivial
+     one-element $z$-block, so $\gamma = 1$), giving $\|Tx\| \le \rho\|x\|$ on the orthogonal
+     complement of the constant mode — **uniformly in $n$**, since the bound
+     $1 - \min(1, 1-|\rho|) = \rho$ has no $n$ in it.
+     **Discharged (2026-12-01):** `hπ`/`hac` are no longer inputs.
+     [ProductPCNKernel.lean](BookProof/MCMC/ProductPCNKernel.lean) derives them from the factor
+     statements: `prodKernel_invariant` evaluates the bound measure on a rectangle, where Fubini
+     gives $(\pi\,\texttt{bind}\,\kappa)(s)\,(\mu\,\texttt{bind}\,\eta)(t)$, and rectangle
+     uniqueness for σ-finite measures (`Measure.prod_eq`) identifies it with $\pi \otimes \mu$;
+     `prodKernel_absolutelyContinuous` is `AbsolutelyContinuous.prod` of the two factor
+     statements.  `piKernel_invariant` and `piKernel_absolutelyContinuous` carry both to every
+     $n$ by induction along the measure-preserving splitting `piSplitMeas` (the empty product is
+     the identity kernel on a probability space), so `gaussianPiPCNOp` and `gaussianProdPCNOp`
+     now take only $\rho, s$ and the two side conditions.
+     **Built (2026-12-01, same day):** the full product target is `prodPiPCNOp_norm_le` in
+     [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean).
+     `prodPiPCNOp` is the Markov operator of `prodKernel κz (piKernel κ n)` on
+     $\nu \otimes \mu^{\otimes n}$, and the bound reads `productBasis_norm_le` at the product
+     basis `prodBasis bz (piBasis μ bv n)`, whose index $\iota \times (\mathrm{Fin}\,n \to
+     \mathbb{N})$ has the *tilt mode set* $\iota$ as its first factor: the contraction is
+     $1 - \min(\gamma, 1-|\rho|)$, with neither $n$ nor $\iota$ in it.  The Gaussian instance is
+     `gaussianTiltPiPCNOp` (coordinate $0$ at rate $\rho_z$, the remaining $n$ at $\rho$) with
+     `gaussianTiltPiPCNOp_norm_le` giving $\|Tx\| \le \max(\rho_z, \rho)\,\|x\|$ on the
+     orthogonal complement of the constant product mode.
 3. **S2 (`BookProof/MCMC/IntraBasinSWA.lean`) — Intra-basin SWA centering & obstructions:**
    - **U (convex floor):** On any convex basin floor $U$ where $L$ is convex,
      $\theta_{\text{SWA}} = K^{-1}\sum_{k=1}^K \theta_k \in U$ satisfies
@@ -212,6 +258,26 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
    - **N (inter-basin barrier obstruction):** Formalize the 2-unit ReLU swap
      $f(x)=\operatorname{ReLU}(x)-\operatorname{ReLU}(-x)=x$ whose unaligned midpoint
      $\frac{1}{2}(\theta_A+\theta_B)$ collapses to $0$.
+     **Built (2026-12-01):** all four statements are in
+     [IntraBasinSWA.lean](BookProof/MCMC/IntraBasinSWA.lean): §1 `convex_swa_le` and
+     `satPot_swa_le`, §2 `swa_quadratic_variance_bound`, §3 `no_scalar_temperature`, §4
+     `relu_swap_midpoint_collapse` with its error `relu_swap_midpoint_error`.  **Extended
+     (2026-12-01):** §2b derives the geometric autocovariance model instead of assuming it.
+     `norm_iterate_le`/`abs_inner_iterate_le` decay a lag autocovariance under a contraction of
+     ratio $r$; `sum_range_dist_pow` proves the counting identity
+     $\sum_{i,j<K} r^{|i-j|} = 2\,\texttt{geomCoeff}\,K\,r - K$ (via `geomCoeff_succ` and
+     `sum_range_pow_sub`); and `swa_norm_sq_le` bounds $\|\theta_{\text{SWA}}\|^2$ by
+     `swaMeanSq` from $|\langle p_i, p_j\rangle| \le \sigma r^{|i-j|}$, so
+     `swa_variance_bound_of_gap` reaches $\frac{2-\gamma}{K\gamma}\sigma$ from the chain's gap
+     alone.  **Discharged (2026-12-01):** the pairwise bound is no longer a model hypothesis.  §2c
+     takes the chain's operator as a self-adjoint contraction `T` of ratio $1-\gamma$ — exactly
+     the stationary reversible reading — and proves the bound from it: `inner_iterate_pair`
+     shows $\langle T^{[i]} f, T^{[j]} f\rangle = \langle f, T^{[i+j]} f\rangle$,
+     `abs_inner_iterate_pair_le` gives $|\langle T^{[i]} f, T^{[j]} f\rangle| \le r^{|i-j|}\|f\|^2$
+     (using $r^{i+j} \le r^{|i-j|}$ for $r \le 1$), and
+     **`swa_variance_bound_of_reversible`** states
+     $\mathbb{E}\|\theta_{\text{SWA}} - \theta^*\|^2 \le \frac{2-\gamma}{K\gamma}\|f\|^2$ with no
+     autocovariance hypothesis left.
 4. **S3 (`BookProof/MCMC/PacBayesBasin.lean`) — PAC-Bayes & Gaussian-mixture KL bounds:**
    - Prove the Gibbs variational identity
      $\mathrm{KL}(Q\|\pi_T) = \mathrm{KL}(Q\|P_0) + \mathbb{E}_Q[U]/T + \log Z_T$.
@@ -220,6 +286,25 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      and exact diagonal-Gaussian KL matching `unfer/pcnl` P3.
    - Prove Maurer/McAllester's finite-sample bound for bounded scores $b \in [0,1]$ on $N$ i.i.d.
      examples (**B:** i.i.d. bounded score only).
+     **Built (2026-12-01):** all four statements are in
+     [PacBayesBasin.lean](BookProof/MCMC/PacBayesBasin.lean), in the density-level language of
+     KL against a base measure `μ` (`klDens`).  §1 gives `klDens_self` and `klDens_nonneg`; §2
+     proves the Gibbs variational identity as `klDens_gibbs` on the Gibbs density `gibbsDens`
+     $Z^{-1}e^{-U/T}p_0$ (with `gibbsDens_mass` normalizing it) and its inequality form
+     `gibbs_variational_ineq`; §3 is the exact conditioning cost `klDens_conditioning`, whose
+     constant is $-\log m$ with $m = \mu(A)$ (`condDens` the restricted density); §4 is the
+     finite-alphabet mixture convexity `klFin_pointwise_le` and `klFin_mixture_le`; §5 is the
+     diagonal-Gaussian KL `gaussKL` with its split into variance and mean terms (`gaussKL_eq_split`),
+     its zero set (`gaussKL_eq_zero_iff`) and the diagonal specialization `gaussKLDiag` matching
+     `unfer/pcnl` P3; §6 derives Donsker–Varadhan `dv_inequality` from the tilted-density
+     decomposition, then formulates the finite-sample bound as
+     `pacBayes_bound` (the `N`-sample Chernoff input $\lambda(\mathrm{E}_Q b - \mathrm{E}_Q\hat b) \le
+     A + \lambda^2/(8N)$ implies $\mathrm{E}_Q b \le \mathrm{E}_Q\hat b + A/\lambda +
+     \lambda/(8N)$) and its optimized form `pacBayes_sqrt_bound`,
+     $\mathrm{E}_Q b \le \mathrm{E}_Q\hat b + \sqrt{A/(2N)}$ with $A = \mathrm{KL}(Q\|P_0) +
+     \log(1/\delta)$.  **B:** the Chernoff/Bernstein concentration input itself is the hypothesis
+     (i.i.d. bounded score), and the bound is stated at the level of the two expectations rather
+     than of a hypothesis-class uniform structure.
 5. **S4 (`BookProof/MCMC/PosteriorDistillation.lean`) — Inter-basin KL distillation & ambiguity:**
    - For finite-alphabet distributions $p_{\text{ens}}(y\mid x) = M^{-1}\sum_m p(y\mid x,\theta_m)$
      and student $q(\cdot\mid x)$: prove $\mathrm{KL}(p_{\text{ens}}\|q) = H(p_{\text{ens}},q) - H(p_{\text{ens}}) \ge 0$
@@ -230,6 +315,35 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
    - For vector outputs: prove the exact squared-error ambiguity identity
      $\|\bar f(x)-y\|^2 = M^{-1}\sum_m \|f_{\theta_m}(x)-y\|^2 - M^{-1}\sum_m \|f_{\theta_m}(x)-\bar f(x)\|^2$,
      student triangle transfer, and the `+v`/`-v` mean-only variance-collapse counterexample.
+     **Built (2026-12-01):** both halves are in
+     [PosteriorDistillation.lean](BookProof/MCMC/PosteriorDistillation.lean), in the finite-alphabet
+     density language of S3's `klFin`.  §1 defines `entropy` and `crossEntropy` and proves
+     `klFin_eq_crossEntropy_sub_entropy` ($\mathrm{KL}(p\|q) = H(p,q) - H(p)$), `klFin_nonneg`
+     (Gibbs' inequality) and `klFin_eq_zero_iff`: the minimiser is unique, `q = p`, which is the
+     ensemble when `p = p_{\text{ens}}`.  §2 is the dark-knowledge identity `jsd_identity`
+     ($H(p_{\text{ens}}) - \sum_m \omega_m H(p_m) = \sum_m \omega_m \mathrm{KL}(p_m\|p_{\text{ens}})$)
+     for the mixture `mix ω p`, with `mix_pos` and `mix_mass` supplying positivity and unit mass,
+     and `jsd_nonneg` as the nonnegativity.  §3 is the total-variation side: `tvFin p q = ½ Σ |p − q|`,
+     the logarithmic Padé bound `log_ge_pade` (from `hasDerivAt_padeAux` by monotonicity of
+     $\log r - 2(r-1)/(r+1)$ on $r \ge 1$), its pointwise form `pade_term`, and
+     `tvFin_sq_le_kl`, $\mathrm{TV}(p,q)^2 \le (\mathrm{KL}(p\|q) + \mathrm{KL}(q\|p))/4$, with the
+     square-root consequence `tvFin_le_sqrt_kl`.  §4 is the vector half: `meanVec`, the exact
+     **`sq_ambiguity_identity`** in any real inner product space, `student_triangle_transfer`, and the
+     `±v` pair — `mean_plus_minus` (its mean is zero) and `mean_only_collapse` (its mean squared
+     member error is $\|v\|^2$) — i.e. a mean-matching student sees none of the disagreement.
+     **Built (2026-12-01, sharp one-sided Pinsker):** §3 now proves the packet's constant as well.
+     `tvFin_sq_le_half_kl` is $\mathrm{TV}(p,q)^2 \le \mathrm{KL}(p\|q)/2$ and
+     `tvFin_le_sqrt_half_kl` is $\mathrm{TV} \le \sqrt{\mathrm{KL}(p\|q)/2}$, one-sided in the
+     forwarded divergence; the symmetric `tvFin_sq_le_kl` / `tvFin_le_sqrt_kl` stay (they are what
+     the pointwise Padé bound gives, and S5's earlier composition consumes them).  The proof is the
+     classic reduction: aggregate onto $\{q \le p\}$ and its complement — total variation is
+     preserved, the divergence is contracted blockwise by the log-sum inequality
+     `sum_mul_log_div_ge` — and then `binary_pinsker`,
+     $2(a-b)^2 \le a\log(a/b) + (1-a)\log((1-a)/(1-b))$ for $0 < b \le a < 1$, which follows from
+     the nonnegative second derivative $1/(a(1-a)) - 4$ of the binary divergence minus $2(a-b)^2$
+     (`hasDerivAt_pinskerAux`, `hasDerivAt_pinskerAuxDeriv`, monotonicity of the slope).
+     **B (modelling only):** that a softmax head *is* the finite-alphabet distribution of the packet
+     remains an assumption of the chapter, not a theorem.
 6. **S5 (`BookProof/MCMC/PolicyDistillationReturn.lean`) — Non-RLCD RL penalty & distilled return stability (upgrades Q5):**
    - Prove the finite-horizon MDP coupling bound
      $|V^{\pi_1} - V^{\pi_2}| \le \frac{1}{2} R_{\text{span}} H(H+1) \delta$ under uniform
@@ -240,6 +354,26 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
    - **B:** Keep uniform reachability separate from off-policy average KL, keep return bounds
      relative to $\pi_{\text{ens}}$ (not policy optimality), and keep per-step BMA, distilled
      student, per-episode draw, and argmax policies distinct.
+     **Built (2026-12-01):** all three statements are in
+     [PolicyDistillationReturn.lean](BookProof/MCMC/PolicyDistillationReturn.lean).  §1 is the MDP
+     layer — `expect`, `qFun`, the backward-recursion `val` and the action TV `tvAct`.  §2 is the
+     one-step coupling `abs_expect_diff_le`: rewards in `[0, B]` centred at `B/2` plus
+     $\sum (p - q) = 0$ give $|\mathrm{E}_{\pi_1} f - \mathrm{E}_{\pi_2} f| \le B\,\mathrm{tvAct}$.  §3 is
+     `qFun_abs_le`, `value_abs_le` ($|V_n| \le R n$) and **`value_diff_bound`**: a uniform
+     action-TV error $\delta$ moves the $H$-step value by at most $R\,(H(H+1)/2)\,\delta$ statewise
+     — the packet's $\frac{1}{2} R H(H+1)\delta$.  §4 is the composition: `tvAct_eq_tvFin` (the action
+     TV *is* S4's `tvFin`) and **`distilled_return_bound`**, which feeds `tvFin_le_sqrt_kl` into §3,
+     so a budget $K$ on $\sqrt{(\mathrm{KL}(\pi_1\|\pi_2) + \mathrm{KL}(\pi_2\|\pi_1))/4}$ — the two-sided
+     rate S4 exports — costs at most $R\,(H(H+1)/2)\,K$ in return.
+     **Added (2026-12-01):** `distilled_return_bound_one_sided` is the packet's own composition,
+     with the budget on the one-sided $\sqrt{\mathrm{KL}(\pi_1\|\pi_2)/2}$ from S4's sharpened
+     Pinsker inequality, i.e. the ensemble-to-student divergence alone rather than the sum of both
+     directions.  §5 adds the off-policy reading the
+     `B` note asks to keep separate: the visit weights `pushW` (`pushW_nonneg`, `pushW_sum` and
+     `pushW_iterate_sum` preserving mass, `weighted_transfer`), `value_diff_bound_reach` bounding the
+     $w_0$-average error by the visit-weighted action TV, and `avg_tv_le_sqrt_avg_kl` with
+     `distilled_return_bound_offpolicy` replacing the uniform $\delta$ by a reachability-weighted KL
+     budget; the uniform and averaged hypotheses are different, not interchangeable.
 7. **S6 (`BookProof/MCMC/PredictiveErrorFromGap.lean`, `BookProof/MCMC/ApproximateKernelError.lean`) — Correlated MC error & SG bias pricing (executes Q3/Q4/T5):**
    - Prove stationary correlated variance bound
      $\mathbb{E}\|\widehat F_N - \pi F\|^2 \le \frac{2-\gamma}{N\gamma}\operatorname{Tr}\Gamma_0$
@@ -247,6 +381,27 @@ Execute **S0 → S1 → S2 → S3 → S4 → S5 → S6** under `BookProof/MCMC/`
      $\|\nu_t - \pi\|_{\mathrm{TV}} \le (1-c)^t\|\nu_0-\pi\|_{\mathrm{TV}} + \sum_{j<t}(1-c)^{t-1-j}\varepsilon_j$
      to price scalable unadjusted SG-pCNL (`../unfer/pcnl/src/sampler.rs`) against reference
      MH-pCNL (`../unfer/pcnl/src/approx_pricing.rs`).
+     **Built (2026-12-01):** both halves are in
+     [PredictiveErrorFromGap.lean](BookProof/MCMC/PredictiveErrorFromGap.lean) and
+     [ApproximateKernelError.lean](BookProof/MCMC/ApproximateKernelError.lean).  The first defines
+     `mcMeanSq`, the mean-square error of the `N`-sample average under the geometric graph model
+     $\operatorname{Cov}(F_0,F_k) = \Gamma_0 (1-\gamma)^k$, and proves
+     **`correlated_mc_variance_bound`**, $\mathbb{E}\|\widehat F_N - \pi F\|^2 \le
+     \frac{2-\gamma}{N\gamma}\operatorname{Tr}\Gamma_0$, by reading S2's
+     `swa_quadratic_variance_bound` at the sample average — the weighted geometric sum is the same
+     one, with SWA weights becoming sample weights and the basin variance the stationary trace —
+     plus its budget form `mc_error_decay`, $\le 2\operatorname{Tr}\Gamma_0/(N\gamma)$.  The second
+     is the recurrence half: `tv_recursion_bound` closes $e_{t+1} \le (1-c)e_t + \varepsilon_t$ to
+     the packet's $e_t \le (1-c)^t e_0 + \sum_{j<t}(1-c)^{t-1-j}\varepsilon_j$;
+     `tv_error_bound` turns a uniform injection into $(1-c)^t e_0 + \varepsilon/c$ (through S2's
+     `geom_sum_range_le`); `unadjusted_price` bounds the unadjusted scheme's excess over the
+     corrected one by $\varepsilon/c$; and **`total_error_budget`** is the additive budget
+     $\texttt{mcMeanSq} + (e_t - (1-c)^t e_0) \le 2\operatorname{Tr}\Gamma_0/(N\gamma) + \varepsilon/c$.
+     **B:** `mcMeanSq` is *defined* as that geometric sum, so the Monte-Carlo bound re-reads S2's
+     arithmetic instead of deriving the autocovariance model: identifying $\gamma$ with the
+     sampler's spectral gap and $\Gamma_0$ with its stationary trace is the modelling step.  The
+     recurrence is likewise arithmetic on an abstract sequence — no kernel is shown to satisfy it,
+     and the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
 
 ### Cross-repository coordination and acceptance gates
 

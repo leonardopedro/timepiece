@@ -51,7 +51,18 @@ contracts the orthogonal complement of the constant mode by `1 − min (γ, 1 �
 The bound becomes a statement about the actual product pCN operator: `reindexBasis` moves the
 product Hermite basis from `ℕ × ℕ` to the `Fin 1 → ℕ` complement index, and
 `gaussianProdPCNOp_norm_le` applies `productBasis_norm_le` to `gaussianProdPCNOp`, giving the
-contraction `ρ` on the orthogonal complement of the constant mode.
+contraction `ρ` on the orthogonal complement of the constant mode.  Invariance and absolute
+continuity of the product kernel are no longer inputs: `BookProof.MCMC.ProductPCNKernel` derives
+them from the one-dimensional statements.
+
+## §1d. The full product target `π_r ⊗ μ_n`
+
+`prodPiPCNOp_norm_le` is the operator the plan's product target asks for: the tilt block's
+operator times the `n`-coordinate pCN operator, read at the product basis `prodBasis bz
+(piBasis μ bv n)`, whose index `ι × (Fin n → ℕ)` is the tilt mode set times the complement
+modes.  The bound `1 − min (γ, 1 − |ρ|)` contains neither `n` nor `ι`.  At the Gaussian tilt
+block the operator is `gaussianTiltPiPCNOp`, and `gaussianTiltPiPCNOp_norm_le` reads the gap as
+`max ρz ρ`.
 
 **B:** the bound is stated for an abstract basis, since it uses only the eigenvalue structure
 `a i · ∏ j, |ρ| ^ (α j)` on the product index set, which is what `product_eigenvalue_bound_fin`
@@ -280,13 +291,17 @@ mode contracts by `ρ`: the two particle coordinates each contribute their one-c
 `Fin 1 → ℕ` complement index. -/
 theorem gaussianProdPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
-    (hπ : (prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s)).Invariant
-      ((gaussianReal 0 1).prod (gaussianReal 0 1)))
-    (hac : ∀ z, prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s) z ≪
-      (gaussianReal 0 1).prod (gaussianReal 0 1))
     {x : Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1))}
     (hx : gaussianProdHermiteBasis.repr x (0, 0) = 0) :
-    ‖gaussianProdPCNOp ρ s hπ hac x‖ ≤ ρ * ‖x‖ := by
+    ‖gaussianProdPCNOp ρ s hρs hs x‖ ≤ ρ * ‖x‖ := by
+  have hπ : (prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s)).Invariant
+      ((gaussianReal 0 1).prod (gaussianReal 0 1)) :=
+    prodKernel_invariant (gaussianPCNKernel_invariant ρ s hρs)
+      (gaussianPCNKernel_invariant ρ s hρs)
+  have hac : ∀ z, prodKernel (gaussianPCNKernel ρ s) (gaussianPCNKernel ρ s) z ≪
+      (gaussianReal 0 1).prod (gaussianReal 0 1) :=
+    prodKernel_absolutelyContinuous (gaussianPCNKernel_absolutelyContinuous hs)
+      (gaussianPCNKernel_absolutelyContinuous hs)
   have hlam : ∀ i, markovOpLp (gaussianPCNKernel ρ s) (gaussianReal 0 1)
       (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs)
         (gaussianPCNHilbertBasis i) = ((ρ ^ i : ℝ) : ℂ) • gaussianPCNHilbertBasis i := by
@@ -295,7 +310,7 @@ theorem gaussianProdPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs :
     rw [gaussianPCNHilbertBasis_apply, gaussianPCNOp_hermiteLpNorm, ← Complex.ofReal_pow]
   -- the operator is diagonal in the coordinates of the product basis
   have hdiag : ∀ (y : Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1))) (q : ℕ × ℕ),
-      gaussianProdHermiteBasis.repr (gaussianProdPCNOp ρ s hπ hac y) q
+      gaussianProdHermiteBasis.repr (gaussianProdPCNOp ρ s hρs hs y) q
         = ((ρ ^ q.1 * ρ ^ q.2 : ℝ) : ℂ) * gaussianProdHermiteBasis.repr y q := by
     intro y q
     rw [gaussianProdPCNOp, gaussianProdHermiteBasis]
@@ -309,9 +324,9 @@ theorem gaussianProdPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs :
   set b : HilbertBasis (ℕ × (Fin 1 → ℕ)) ℂ
       (Lp ℂ 2 ((gaussianReal 0 1).prod (gaussianReal 0 1))) :=
     reindexBasis gaussianProdHermiteBasis e with hb
-  have hbound := productBasis_norm_le (b := b) (T := gaussianProdPCNOp ρ s hπ hac)
+  have hbound := productBasis_norm_le (b := b) (T := gaussianProdPCNOp ρ s hρs hs)
     (a := fun m : ℕ => ρ ^ m) (γ := 1 - ρ) hρs hs (by simp) ?_ (by linarith) ?_ (x := x) ?_
-  · calc ‖gaussianProdPCNOp ρ s hπ hac x‖
+  · calc ‖gaussianProdPCNOp ρ s hρs hs x‖
         ≤ (1 - min (1 - ρ) (1 - |ρ|)) * ‖x‖ := hbound
       _ = ρ * ‖x‖ := by
           rw [abs_of_nonneg hρ0, min_self]
@@ -332,6 +347,159 @@ theorem gaussianProdPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs :
     rfl
   · rw [hb, reindexBasis_repr]
     simpa using hx
+
+/-- **The `n`-coordinate product gap.**  For the pCN multiplier `ρ ∈ [0, 1]`, the `n`-coordinate
+Gaussian pCN operator contracts every vector orthogonal to the constant Hermite mode by `ρ` —
+with no dependence on the number `n` of coordinates.  This is `productBasis_norm_le` at the
+`n`-coordinate Hermite basis, with the `z`-block trivial (its only mode is the constant one). -/
+theorem gaussianPiPCNOp_norm_le (ρ s : ℝ) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    (hρ0 : 0 ≤ ρ)
+    {n : ℕ} {x : Lp ℂ 2 (piPow (gaussianReal 0 1) n)}
+    (hx : (gaussianPiHermiteBasis n).repr x (fun _ => 0) = 0) :
+    ‖gaussianPiPCNOp ρ s hρs hs n x‖ ≤ ρ * ‖x‖ := by
+  have hπ : ∀ n, (piKernel (gaussianPCNKernel ρ s) n).Invariant (piPow (gaussianReal 0 1) n) :=
+    piKernel_invariant (gaussianPCNKernel ρ s) (gaussianPCNKernel_invariant ρ s hρs)
+  have hac : ∀ n, ∀ x, piKernel (gaussianPCNKernel ρ s) n x ≪ piPow (gaussianReal 0 1) n :=
+    piKernel_absolutelyContinuous (gaussianPCNKernel ρ s)
+      (gaussianPCNKernel_absolutelyContinuous hs)
+  -- the complement index gains a dummy trivial block
+  set e : Fin 1 × (Fin n → ℕ) ≃ (Fin n → ℕ) := Equiv.uniqueProd (Fin n → ℕ) (Fin 1) with he
+  set b : HilbertBasis (Fin 1 × (Fin n → ℕ)) ℂ (Lp ℂ 2 (piPow (gaussianReal 0 1) n)) :=
+    reindexBasis (gaussianPiHermiteBasis n) e with hb
+  have hdiag : ∀ (y : Lp ℂ 2 (piPow (gaussianReal 0 1) n)) (p : Fin 1 × (Fin n → ℕ)),
+      b.repr (gaussianPiPCNOp ρ s hρs hs n y) p
+        = ((1 * ∏ j, |ρ| ^ (p.2 j) : ℝ) : ℂ) * b.repr y p := by
+    intro y p
+    rw [hb, reindexBasis_repr, reindexBasis_repr]
+    have h := repr_of_diagonal (gaussianPiHermiteBasis n) (gaussianPiPCNOp ρ s hρs hs n)
+      (fun m : Fin n → ℕ => ((∏ j, ρ ^ (m j) : ℝ) : ℂ))
+      (fun m => gaussianPiPCNOp_hermiteBasis ρ s hρs hs n m) y (e p)
+    have hp : e p = p.2 := rfl
+    rw [h, one_mul, hp]
+    rw [show (∏ j : Fin n, ρ ^ (p.2 j)) = ∏ j : Fin n, |ρ| ^ (p.2 j) from
+      Finset.prod_congr rfl fun j _ => by rw [abs_of_nonneg hρ0]]
+  have hbound := productBasis_norm_le (b := b) (T := gaussianPiPCNOp ρ s hρs hs n)
+    (a := fun _ : Fin 1 => 1) (γ := 1) (n := n) hρs hs rfl
+    (by intro i hi; exact absurd (Subsingleton.elim i 0) hi) le_rfl hdiag (x := x) ?_
+  · calc ‖gaussianPiPCNOp ρ s hρs hs n x‖
+        ≤ (1 - min 1 (1 - |ρ|)) * ‖x‖ := hbound
+      _ = ρ * ‖x‖ := by
+          rw [min_eq_right (by linarith [abs_nonneg ρ]), abs_of_nonneg hρ0]
+          ring
+  · rw [hb, reindexBasis_repr]
+    change (gaussianPiHermiteBasis n).repr x (e (0, 0)) = 0
+    simpa using hx
+
+/-! ### §1d. The full product target `π_r ⊗ μ_n`
+
+`gaussianPiPCNOp_norm_le` bounds the complement alone.  The product target also has its tilted
+`z`-block, whose operator is diagonal on a basis indexed by a mode set `ι` with eigenvalues `a`.
+`prodPiPCNOp_norm_le` multiplies the two operators — the product kernel `prodKernel κz
+(piKernel κ n)` on `ν × (Fin n → V)` — and reads `productBasis_norm_le` at the product basis
+`prodBasis bz (piBasis μ bv n)`, whose index `ι × (Fin n → ℕ)` has the tilt mode set `ι` as its
+first factor.  The contraction is `1 − min (γ, 1 − |ρ|)`: the `n` complement coordinates never
+beat the two factors, and `ι` is not bounded at all. -/
+
+/-- The Markov operator of the product kernel on the full product target, with the invariance and
+absolute continuity supplied from the factor statements. -/
+noncomputable def prodPiPCNOp {Z V : Type*} [MeasurableSpace Z] [MeasurableSpace V]
+    {κz : Kernel Z Z} [IsMarkovKernel κz] {ν : Measure Z} [IsProbabilityMeasure ν]
+    {κ : Kernel V V} [IsMarkovKernel κ] {μ : Measure V} [IsProbabilityMeasure μ]
+    (hκz : κz.Invariant ν) (hacz : ∀ z, κz z ≪ ν) (hκ : κ.Invariant μ)
+    (hacκ : ∀ x, κ x ≪ μ) (n : ℕ) :
+    Lp ℂ 2 (ν.prod (piPow μ n)) →L[ℂ] Lp ℂ 2 (ν.prod (piPow μ n)) :=
+  markovOpLp (prodKernel κz (piKernel κ n)) (ν.prod (piPow μ n))
+    (prodKernel_invariant hκz (piKernel_invariant κ hκ n))
+    (prodKernel_absolutelyContinuous hacz (piKernel_absolutelyContinuous κ hacκ n))
+
+theorem prodPiPCNOp_norm_le {Z V : Type*} [MeasurableSpace Z] [MeasurableSpace V]
+    {κz : Kernel Z Z} [IsMarkovKernel κz] {ν : Measure Z} [IsProbabilityMeasure ν]
+    {κ : Kernel V V} [IsMarkovKernel κ] {μ : Measure V} [IsProbabilityMeasure μ]
+    {ι : Type*} [Zero ι] (bz : HilbertBasis ι ℂ (Lp ℂ 2 ν))
+    (bv : HilbertBasis ℕ ℂ (Lp ℂ 2 μ)) (a : ι → ℝ) {ρ s γ : ℝ}
+    (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    (hκz : κz.Invariant ν) (hacz : ∀ z, κz z ≪ ν)
+    (haz : ∀ i, markovOpLp κz ν hκz hacz (bz i) = (a i : ℂ) • bz i)
+    (hκ : κ.Invariant μ) (hacκ : ∀ x, κ x ≪ μ)
+    (hav : ∀ i, markovOpLp κ μ hκ hacκ (bv i) = ((ρ ^ i : ℝ) : ℂ) • bv i)
+    (ha0 : a 0 = 1) (ha : ∀ i, i ≠ 0 → |a i| ≤ 1 - γ) (hγ1 : γ ≤ 1) (hρ0 : 0 ≤ ρ)
+    {n : ℕ} {x : Lp ℂ 2 (ν.prod (piPow μ n))}
+    (hx : (prodBasis bz (piBasis μ bv n)).repr x (0, 0) = 0) :
+    ‖prodPiPCNOp hκz hacz hκ hacκ n x‖ ≤ (1 - min γ (1 - |ρ|)) * ‖x‖ := by
+  have hπ : (prodKernel κz (piKernel κ n)).Invariant (ν.prod (piPow μ n)) :=
+    prodKernel_invariant hκz (piKernel_invariant κ hκ n)
+  have hac : ∀ z, prodKernel κz (piKernel κ n) z ≪ ν.prod (piPow μ n) :=
+    prodKernel_absolutelyContinuous hacz (piKernel_absolutelyContinuous κ hacκ n)
+  change ‖markovOpLp (prodKernel κz (piKernel κ n)) (ν.prod (piPow μ n)) hπ hac x‖
+    ≤ (1 - min γ (1 - |ρ|)) * ‖x‖
+  refine productBasis_norm_le (b := prodBasis bz (piBasis μ bv n)) (T := markovOpLp _ _ hπ hac)
+    (a := a) hρs hs ha0 ha hγ1 ?_ hx
+  intro y p
+  have hprod : (a p.1 * ∏ j : Fin n, ρ ^ (p.2 j) : ℝ)
+      = (a p.1 * ∏ j : Fin n, |ρ| ^ (p.2 j) : ℝ) := by
+    rw [show (∏ j : Fin n, ρ ^ (p.2 j)) = ∏ j : Fin n, |ρ| ^ (p.2 j) from
+      Finset.prod_congr rfl fun j _ => by rw [abs_of_nonneg hρ0]]
+  rw [← hprod]
+  exact markovOpLp_prodBasis_repr_diagonal (η := piKernel κ n) (μ := piPow μ n)
+    hκz hacz (piKernel_invariant κ hκ n) (piKernel_absolutelyContinuous κ hacκ n)
+    hπ hac bz (piBasis μ bv n) a
+    (fun m : Fin n → ℕ => ∏ j, ρ ^ (m j)) haz
+    (markovOpLp_piKernel_piBasis_diagonal bv hκ hacκ hav
+      (piKernel_invariant κ hκ) (piKernel_absolutelyContinuous κ hacκ) n) y p
+
+/-- **The full product operator `π_r ⊗ μ_n` for Gaussian blocks.**  Coordinate `0` is the tilt
+block with its own pCN rate `ρz`, the remaining `n` coordinates carry the rate `ρ`.  Its bound
+below is `1 − min (1 − ρz) (1 − ρ) = max ρz ρ`, independent of `n`. -/
+noncomputable def gaussianTiltPiPCNOp (ρz sz ρ s : ℝ) (hρzs : ρz ^ 2 + sz ^ 2 = 1)
+    (hsz : sz ≠ 0) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0) (n : ℕ) :
+    Lp ℂ 2 ((gaussianReal 0 1).prod (piPow (gaussianReal 0 1) n)) →L[ℂ]
+      Lp ℂ 2 ((gaussianReal 0 1).prod (piPow (gaussianReal 0 1) n)) :=
+  prodPiPCNOp (gaussianPCNKernel_invariant ρz sz hρzs)
+    (gaussianPCNKernel_absolutelyContinuous hsz) (gaussianPCNKernel_invariant ρ s hρs)
+    (gaussianPCNKernel_absolutelyContinuous hs) n
+
+/-- **The full product gap, uniformly in `n`.**  Every vector orthogonal to the constant product
+mode contracts by `1 − min (1 − ρz) (1 − ρ) = max ρz ρ`. -/
+theorem gaussianTiltPiPCNOp_norm_le (ρz sz ρ s : ℝ) (hρzs : ρz ^ 2 + sz ^ 2 = 1)
+    (hsz : sz ≠ 0) (hρs : ρ ^ 2 + s ^ 2 = 1) (hs : s ≠ 0)
+    (hρz0 : 0 ≤ ρz) (hρz1 : ρz ≤ 1) (hρ0 : 0 ≤ ρ) {n : ℕ}
+    {x : Lp ℂ 2 ((gaussianReal 0 1).prod (piPow (gaussianReal 0 1) n))}
+    (hx : (prodBasis gaussianPCNHilbertBasis (piBasis (gaussianReal 0 1)
+      gaussianPCNHilbertBasis n)).repr x (0, 0) = 0) :
+    ‖gaussianTiltPiPCNOp ρz sz ρ s hρzs hsz hρs hs n x‖ ≤ max ρz ρ * ‖x‖ := by
+  have hlamz : ∀ i, markovOpLp (gaussianPCNKernel ρz sz) (gaussianReal 0 1)
+      (gaussianPCNKernel_invariant ρz sz hρzs)
+      (gaussianPCNKernel_absolutelyContinuous hsz) (gaussianPCNHilbertBasis i)
+        = ((ρz ^ i : ℝ) : ℂ) • gaussianPCNHilbertBasis i := by
+    intro i
+    change gaussianPCNOp ρz sz hρzs hsz (gaussianPCNHilbertBasis i) = _
+    rw [gaussianPCNHilbertBasis_apply, gaussianPCNOp_hermiteLpNorm, ← Complex.ofReal_pow]
+  have hlam : ∀ i, markovOpLp (gaussianPCNKernel ρ s) (gaussianReal 0 1)
+      (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs)
+        (gaussianPCNHilbertBasis i) = ((ρ ^ i : ℝ) : ℂ) • gaussianPCNHilbertBasis i := by
+    intro i
+    change gaussianPCNOp ρ s hρs hs (gaussianPCNHilbertBasis i) = _
+    rw [gaussianPCNHilbertBasis_apply, gaussianPCNOp_hermiteLpNorm, ← Complex.ofReal_pow]
+  have hbound := prodPiPCNOp_norm_le (κz := gaussianPCNKernel ρz sz) (ν := gaussianReal 0 1)
+    (κ := gaussianPCNKernel ρ s) (μ := gaussianReal 0 1) (γ := 1 - ρz) gaussianPCNHilbertBasis
+    gaussianPCNHilbertBasis (fun i : ℕ => ρz ^ i) hρs hs
+    (gaussianPCNKernel_invariant ρz sz hρzs) (gaussianPCNKernel_absolutelyContinuous hsz)
+    hlamz (gaussianPCNKernel_invariant ρ s hρs) (gaussianPCNKernel_absolutelyContinuous hs)
+    hlam (by simp) ?_ ?_ hρ0 (x := x) hx
+  · change ‖prodPiPCNOp (gaussianPCNKernel_invariant ρz sz hρzs)
+      (gaussianPCNKernel_absolutelyContinuous hsz) (gaussianPCNKernel_invariant ρ s hρs)
+      (gaussianPCNKernel_absolutelyContinuous hs) n x‖ ≤ max ρz ρ * ‖x‖
+    have hgap : (1 : ℝ) - min (1 - ρz) (1 - |ρ|) = max ρz ρ := by
+      rw [← product_gap_eq_one_sub_min, abs_of_nonneg hρ0,
+        show (1 : ℝ) - (1 - ρz) = ρz by ring]
+    calc _ ≤ (1 - min (1 - ρz) (1 - |ρ|)) * ‖x‖ := hbound
+      _ = max ρz ρ * ‖x‖ := by rw [hgap]
+  · intro i hi
+    have h1 : 1 ≤ i := Nat.one_le_iff_ne_zero.mpr hi
+    have h2 : ρz ^ i ≤ ρz := by simpa using pow_le_pow_of_le_one hρz0 hρz1 h1
+    rw [abs_of_nonneg (pow_nonneg hρz0 i)]
+    linarith
+  · linarith
 
 end ConcreteProductGap
 

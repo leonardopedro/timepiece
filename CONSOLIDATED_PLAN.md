@@ -7,6 +7,28 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **λφ⁴ entry (2026-12-01e-λφ4):** "2026-12-01e-λφ4 — λφ⁴: the Borel spectral measure of the outer
+> Hamiltonian from the Stone flow, and the inner vacuum picture degenerate" (end of file).
+> `BookProof/Phi4/ChapterScalarSpectralMeasure.lean` names the flow and its generator
+> (`outerStoneFlow_eq_stoneU`), proves the Cayley transform unitary (spectrum on the circle), reads
+> the **real** energy coordinate off the circle, and pushes the Cayley Riesz measure forward to a
+> finite Borel measure `outerSpectralMeasure ξ` on `ℝ` of total mass `‖ξ‖²`, with
+> `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫` for `g = f ∘ energy` (the spectral integral).  Boundary: a **scalar**
+> measure per vector, not a projection-valued measure; the point at infinity (kernel line) is the
+> value this coordinate drops.  `ChapterScalarInnerSpectral.lean` carries the vacuum picture to
+> `clExt innerHam`, where it degenerates: the gap holds globally, the zero-energy line is `⊥`, and no
+> eigenvalue below `contGap p` exists.
+>
+> **λφ⁴ entry (2026-12-01d-λφ4):** "2026-12-01d-λφ4 — λφ⁴: the spectral side of `clExt outerHam` — the
+> vacuum split is orthogonal, its eigenprojection is explicit, and the gap holds on the
+> orthogonal complement" (end of file).  `BookProof/Phi4/ChapterScalarSpectral.lean` proves
+> `(vacuumLine)ᗮ = zeroVacuumSubspace 4` — the §2026-11-30t direct sum is a Hilbert direct sum —
+> constructs the orthogonal eigenprojection at energy zero (`vacuumProj`, idempotent, symmetric,
+> contractive, with `P + (1 − P) = 1`), and shows `A P = 0 = P A` with `contGap p * ‖z‖ ≤ ‖A x‖`
+> on the vacuum-orthogonal part.  Boundary: this is the `{0} ∪ (0, ∞)` partition only; no Borel
+> spectral measure.  The `../unfer` `Q4`/`Q6`–`Q8` gates were re-run here (cadabra2 from
+> nixpkgs): `PASS 27 FAIL 0 UNAVAILABLE 0 NOTE 4`, cargo 11/11, 11/11, 3/3.
+>
 > **λφ⁴ entry (2026-12-01a):** "2026-12-01a — λφ⁴: `Q3` item 1 is withdrawn, and the track's
 > Lean side is closed" (end of file).  `Q3` item 1 / flag `A2` asked for the deletion of an
 > *untracked* two-mode draft; the chapter is tracked, continuous-`V` (`χ₀ χ₁ : 𝓢(V, ℂ)`), and its
@@ -34105,3 +34127,503 @@ changed here, so the transitive closure is fixed by the eight
 `6402804b` (the run lists them as unmeasured) together with their in-flight Phi4 edits.
 Regenerating `evidence/axiom-ledger.{tsv,cone}` would overwrite that writer's live ledger, so the
 reconciliation waits for their landing, as recorded for Phi4 in §2026-11-30t.
+
+## 2026-12-01d-λφ4 — λφ⁴: the spectral side of `clExt outerHam` — the vacuum split is orthogonal, its eigenprojection is explicit, and the gap holds on the orthogonal complement
+
+**The object §2026-11-30t left as the next item.**  That entry decomposed the symmetric outer Fock
+space into `vacuumLine ⊔ zeroVacuumSubspace = ⊤` with trivial intersection and identified the
+kernel of `clExt (momContModel p).outerHam` with the vacuum line, but closed by naming two
+absences: the split is **internal rather than orthogonal**, and **no spectral object** — no
+projection, distance formula, spectral measure or eigenvalue statement — exists for the closed
+outer Hamiltonian.  `BookProof/Phi4/ChapterScalarSpectral.lean` supplies both.
+
+**The split is orthogonal, and the complement is exactly the zero-vacuum subspace.**  The vacuum
+is a pure tensor-degree-zero vector (`vacuum_single`, `inner_vacuum_eq`), so pairing with it reads
+off the degree-zero component; the degree-zero component of the vacuum is a unit vector
+(`norm_vacuum_component`, `inner_vacuum_vacuum`).  Then
+
+* `vacuumLine_orthogonal_zeroVacuum` — a vanishing degree-zero component pairs to zero with the
+  vacuum;
+* `orthogonal_le_zeroVacuumSubspace` — a vector orthogonal to the vacuum line has vanishing
+  degree-zero component: that component is a multiple of the vacuum's (`sectorZero_smul_vacuum`)
+  and orthogonal to it, so the multiple is zero;
+* **`orthogonal_vacuumLine_eq_zeroVacuumSubspace`** — `(vacuumLine)ᗮ = zeroVacuumSubspace 4`
+  exactly, and `orthogonal_isCompl_vacuumLine` — the direct sum is a Hilbert direct sum.  The
+  §2026-11-30t decomposition is therefore orthogonal, not merely internal.
+
+**The eigenprojection at zero.**  `vacuumProj` is the rank-one operator `x ↦ ⟪vac, x⟫ • vac`
+(`InnerProductSpace.rankOne`), and it is proved to be the orthogonal projection onto the vacuum
+line: idempotent (`vacuumProj_idem`, `vacuumProj_comp_self`), contractive (`norm_vacuumProj`),
+symmetric (`inner_vacuumProj_left`), with range the vacuum line (`range_vacuumProj`) and kernel
+the zero-vacuum subspace (`mem_ker_vacuumProj`).  `vacuumProj_add_compl` is the resulting
+**two-term resolution of the identity** `P + (1 − P) = 1` for the spectral partition
+`{0} ∪ (0, ∞)`.
+
+**The operator on the two pieces.**  `vacuumProjClm` puts the vacuum component back in the closed
+domain, and the operator annihilates it (`clExt_vacuumProjClm`), while its image lies in the
+complement (`vacuumProj_clExt_eq_zero`, via symmetry and `A vac = 0`): `A P = 0 = P A` on
+`clDom`.  The complement is invariant for **every** vector of the closed domain
+(`orthogonal_clExt_mem`, no orthogonality hypothesis needed), and on it the §2026-11-30s gap
+applies (`momCont_orthogonal_norm_gap`: `contGap p * ‖x‖ ≤ ‖A x‖`).  The projection is the
+projection onto the kernel (`vacuumProj_eq_self_of_clExt_eq_zero`), and the two headline
+statements are **`momCont_orthogonal_spectral_split`** and
+**`momCont_orthogonal_spectral_decomposition`**: every `x` of the closed domain is `w + z` with
+`w` in the vacuum line, `z` in the orthogonal complement, `⟪w, z⟫ = 0`, `A w = 0`, and
+`contGap p * ‖z‖ ≤ ‖A x‖`.
+
+**Boundary, stated plainly.**  This is the spectral content of the two-region partition
+`{0} ∪ (0, ∞)` only.  No Borel spectral measure and no resolution of the identity beyond the two
+projections `P`, `1 − P` is constructed; doing that would need the Stone flow of
+`Model.outer_flow` together with the spectral theorem for unbounded self-adjoint operators, and
+neither is used here.  The eigenvalue statement is the one already proved: the kernel of
+`clExt outerHam` is exactly `vacuumLine` (`momCont_clExt_eq_zero_iff`), i.e. eigenvalue `0` with
+multiplicity one.
+
+**Audit and gates.**  The chapter is wired into `BookProof.lean` and `axiom_ledger.lean`; 27 new
+`#audit_axioms` lines cover it in `Work/Phi4Audit.lean`, which also now audits the
+`ChapterScalarPacketFamily` endpoints (33 lines) and the `ChapterScalarExchangeNegativity` chain
+(22 lines) directly instead of only through `ChapterScalarPacketForm`.  `lake build
+BookProof.Phi4.ChapterScalarSpectral Work.Phi4Audit` completes (8235 jobs) with no `error:` line
+and no `warning:` from any of the three files touched, and every printed closure is exactly
+`[propext, Classical.choice, Quot.sound]` (447 `#audit_axioms` lines, 452 printed closures,
+every one of them the allowed three).  The `../unfer` `Q4`/`Q6`–`Q8`
+gates that §2026-12-01a recorded as not re-runnable here **were** re-run on this host this time,
+with `cadabra2` taken from `nixpkgs` (`cadabra2-2.5.14-p1`, CLI `2.5.15 private`):
+`CADABRA_CLI=cadabra2-cli bash scripts/verify_cdb_modules.sh --strict` reports
+`PASS 27  FAIL 0  UNAVAILABLE 0  NOTE 4` with `phi4_momentum_nested` at its 41 zero-intent
+checks, `cargo test -p nested_fock_algebra --lib phi4_momentum` passes 11/11,
+`cargo test -p fock_sirk --release --test phi4_momentum_sirk` passes 11/11, and
+`cargo test -p fock_sirk --release --test sm_defect` passes 3/3 (the earlier link failures were a
+missing `cc`, supplied by `nix-shell -p gcc cargo rustc`).  The axiom ledger was regenerated for
+the widened cone, and the gate passes: `scripts/axiom-audit` reports
+`[pass] 36316 declarations, all closures inside the allowed three axioms; cone covers 1173/1173
+expected gated-namespace modules (100.0%)`, and `[pass] no declaration gained an axiom outside
+the allowed three`, with the new `BookProof.Phi4.*` rows present and no declaration dropped; the
+cone fingerprint is `8c8c5d2…`.  (A first audit run failed before measuring anything, because the
+parallel writer's in-flight `BookProof.MCMC.ProductPCNKernel` did not build at that moment; it
+builds again, and the rerun above is the measurement.)  Nothing was committed by this work; the
+parallel writer's commits `c56941c0` and `77f75697` swept up the `BookProof.lean` /
+`axiom_ledger.lean` import lines and `evidence/axiom-ledger.cone`, so `evidence/axiom-ledger.tsv`
+is the only piece of the audit pair still uncommitted.
+
+## 2026-12-01d — pcnl S1: the `n`-coordinate product pCN kernel, and its `n`-independent gap
+
+§2026-12-01c built the `n`-coordinate Hermite basis and recorded the matching kernel as the next
+S1 item.  That kernel now exists, together with the instantiation of `productBasis_norm_le` at
+general `n`:
+
+* `piSplitMeas n : (Fin (n+1) → V) ≃ᵐ V × (Fin n → V)` is the `MeasurableEquiv.piFinSuccAbove`
+  splitting of coordinate `0`;
+* **`piKernel κ n`** is the coordinatewise product of `n` copies of `κ`: the empty product is
+  `Kernel.id`, and the step is `prodKernel κ (piKernel κ n)` along `piSplitMeas n` with the
+  product state pushed back (`Kernel.comap` then `Kernel.map`).  The state returns to the same
+  space `Fin (n+1) → V`, which is what makes the iteration a kernel on `μ^{⊗n}` rather than on
+  pairs; `piKernel_succ_apply` records the state, and `isMarkovKernel_piKernel` (`instance
+  piKernel.instIsMarkovKernel`) propagates Markov-ness by structural recursion;
+* **`kernelIntegral_piKernel_succ`** is the Fubini recursion: the integral against an
+  `(n+1)`-coordinate state is the integral against the *product* state of the split coordinates.
+  It is one `integral_map` step, because the state was defined as a pushforward;
+* **`markovOpLp_id_of_subsingleton`** — on a subsingleton state space the identity kernel acts as
+  the identity on `L²`: every point is the base point, so the Dirac integral is evaluation.  This
+  is the empty product's base case at `n = 0`, where `piBasis μ b 0` is the lone `onePow μ`;
+* **`markovOpLp_piKernel_piBasis_diagonal`** — the `n`-coordinate operator is **diagonal on
+  `piBasis`**, with eigenvalue `∏ j, lam (m j)`:
+  `markovOpLp (piKernel κ n) (piPow μ n) … (piBasis μ b n m) = (↑(∏ j, lam (m j))) • piBasis …
+  m`, for every `n` and every mode `m : Fin n → ℕ`.  The proof is an induction on `n`.  The step
+  rewrites the basis vector by `piBasis_succ_eq` (new, and now the source of
+  `piBasis_succ_coeFn`), replaces the integrand by its a.e. product form using `hac (n+1)` and
+  `piBasis_succ_coeFn`, applies `kernelIntegral_piKernel_succ`, factorizes with
+  `kernelIntegral_prodKernel`, and identifies the first factor with `hlam` and the second with
+  the induction hypothesis.  Both identifications are a.e. statements pushed through the first
+  and second marginals of the product measure (`Measure.quasiMeasurePreserving_fst`/`_snd`) and
+  then through `piSplitMeas` (`MeasurePreserving.quasiMeasurePreserving.ae_eq_comp`);
+* `gaussianPiPCNOp` with **`gaussianPiPCNOp_hermiteBasis`** — the Gaussian instance: the operator
+  of the coordinatewise product of `n` `gaussianPCNKernel`s, diagonal on `gaussianPiHermiteBasis`
+  with eigenvalue `∏ j, ρ ^ (m j)`;
+* **`gaussianPiPCNOp_norm_le`** (`GaussianProductGap` §1c, which imports this module) —
+  `productBasis_norm_le` at that operator and that basis: `‖T x‖ ≤ ρ ‖x‖` on the orthogonal
+  complement of the constant mode, for **every** `n`, because the abstract bound
+  `1 − min (γ, 1 − |ρ|)` at `γ = 1` is `ρ` and contains no `n`.  The `z`-block is the trivial
+  one-element block (`ι = Fin 1`, `a = 1`), i.e. this is the complement half of the
+  `π_r ⊗ μ_n` product gap.
+
+**Boundary, stated plainly.**  Two things are still inputs, not theorems.  (i) Invariance of
+`piKernel κ n` for `piPow μ n` and its absolute continuity are parameters `hπ`, `hac` — one for
+every `n` — for the reason already recorded for the two-coordinate kernel in §2026-11-30s:
+"two σ-finite measures that agree on measurable rectangles are equal" is not in Mathlib, and that
+is what a direct derivation would need.  (ii) Only the complement half of the product operator is
+assembled.  `productBasis_norm_le` takes an operator on `L²(π ⊗ μ^{⊗n})`; the operator proved
+here lives on `L²(μ^{⊗n})`, and the `Fin 1` index above is a dummy block.  Multiplying it by the
+tilted `z`-block's diagonal operator so that `ι` becomes the tilt mode set, with eigenvalues
+`a i · ∏ j, ρ ^ (α j)`, is the remaining assembly step; it needs the tilt chain's own diagonal
+action, which this corpus has only for the two-coordinate case (`gaussianProdPCNOp`).
+
+**Verification.**  `lake build BookProof.MCMC.GaussianProductGap` completes (8045 jobs) with no
+`error:` line and no `warning:` from `ProductPCNKernel.lean` or `GaussianProductGap.lean` (the
+warnings the build prints are all from older files).  `#print axioms` for `piBasis_succ_eq`,
+`piKernel_succ_apply`, `kernelIntegral_piKernel_succ`, `markovOpLp_id_of_subsingleton`,
+`prod_univ_succ_tail`, `markovOpLp_piKernel_piBasis_diagonal`, `gaussianPiPCNOp_hermiteBasis` and
+`gaussianPiPCNOp_norm_le` reports exactly `[propext, Classical.choice, Quot.sound]`.  The
+`n`-coordinate kernel reuses the product-measure hypotheses as parameters, so it adds no axiom and
+no `sorry`.
+
+## 2026-12-01e — S1: the invariance inputs are derived, the full `π_r ⊗ μ_n` operator is assembled, and S2's autocovariance model becomes a theorem
+
+Three follow-ups to entries `2026-12-01d` and the S2 packet, all in
+`BookProof/MCMC/ProductPCNKernel.lean`, `BookProof/MCMC/GaussianProductGap.lean` and
+`BookProof/MCMC/IntraBasinSWA.lean`.  The invariant/absolute-continuity parameters `hπ`, `hac`
+that entries `2026-11-30s`-`2026-12-01d` carried as inputs are gone from the Gaussian operators.
+
+### (1) Rectangle uniqueness: `hπ`/`hac` derived, not assumed
+
+The recorded blocker was "two σ-finite measures that agree on measurable rectangles are equal is
+not in Mathlib".  It is, under the name `Measure.prod_eq` (and `Measure.prod_eq_generateFrom` for
+an arbitrary generating π-system), which is enough:
+
+* **`prodKernel_invariant`** — for a rectangle `s ×ˢ t`, the bound measure's mass is
+  `∫⁻ z, prodKernel κ η z (s ×ˢ t) ∂(π.prod μ)`, and `prodKernel_apply` plus `Measure.prod_prod`
+  make the integrand `κ z.1 s * η z.2 t`; `lintegral_prod_mul` factorizes it into
+  `(π.bind κ) s * (μ.bind η) t`, and the two `Invariant.def`s make that `π s * μ t`.  Rectangle
+  uniqueness then gives `(π.prod μ).bind (prodKernel κ η) = π.prod μ`.
+* **`prodKernel_absolutelyContinuous`** — `prodKernel_apply` and `AbsolutelyContinuous.prod` of
+  the two factor statements.
+* **`piKernel_invariant`**, **`piKernel_absolutelyContinuous`** — induction on `n` along the
+  recursion.  The empty product is `Kernel.id` on a probability space (base case: `bind_dirac`,
+  and every null set of `piPow μ 0` is empty because the space is a subsingleton).  The successor
+  case conjugates the two-coordinate statement by the measure-preserving splitting `piSplitMeas`:
+  `piPow μ (n+1)` is the pushforward of `μ.prod (piPow μ n)` (`piPow_succ_map`), and two small
+  `Measure` identities — `Measure.bind_map_comp` (`(ν.map f).bind g = ν.bind (g ∘ f)`) and
+  `Measure.map_bind_comp` (`(ν.bind g).map f = ν.bind (g.map f)`) — move the bind through the
+  pushforward.
+
+Consequently `gaussianProdPCNOp` and `gaussianPiPCNOp` take only `ρ, s` and the two side
+conditions `hρs`, `hs`, and `gaussianProdPCNOp_norm_le`, `gaussianPiPCNOp_norm_le` lose their
+`hπ`/`hac` hypotheses.  The Gaussian pCN chain's product gap is now unconditional.
+
+### (2) The full product target `π_r ⊗ μ_n`
+
+**`prodPiPCNOp`** is the operator of `prodKernel κz (piKernel κ n)` on `ν ⊗ μ^{⊗n}`, and
+**`prodPiPCNOp_norm_le`** reads `productBasis_norm_le` at `prodBasis bz (piBasis μ bv n)`, whose
+index `ι × (Fin n → ℕ)` has the tilt mode set `ι` as its first factor — the assembly step entry
+`2026-12-01d` flagged as remaining.  The diagonal data are `haz` (tilt block: `a i` on `bz`) and
+`markovOpLp_piKernel_piBasis_diagonal` (complement: `∏ j, ρ ^ (α j)` on `piBasis`); the bound is
+`1 − min (γ, 1 − |ρ|)`, with neither `n` nor `ι` in it.  The concrete instance is
+**`gaussianTiltPiPCNOp`** (coordinate `0` at rate `ρz`, the remaining `n` at `ρ`) with
+**`gaussianTiltPiPCNOp_norm_le`**: `‖T x‖ ≤ max ρz ρ * ‖x‖` on the orthogonal complement of the
+constant product mode.  This is the plan's `min(γ_r, 1 − |ρ|)` at a concrete tilt block, for every
+`n`.
+
+### (3) S2 §2b: the autocovariance model, derived
+
+`IntraBasinSWA` §2 had stated the variance bound under the geometric autocovariance model, with
+the counting identity `Σ_{i,j<K} r^{|i−j|} = 2 Σ_{j<K} (K−j) rʲ − K` and the chain→model step as
+prose.  §2b proves both halves that are mathematics:
+
+* **`norm_iterate_le`**, **`abs_inner_iterate_le`** — a contraction of ratio `r` decays the lag
+  autocovariance: `|⟪f, T^{[j]} f⟫| ≤ rʲ ‖f‖²`, by induction on the iterate and Cauchy–Schwarz
+  (`abs_real_inner_le_norm`).
+* **`geomCoeff_succ`**, **`sum_range_pow_sub`**, **`sum_range_dist_pow`** — the counting identity.
+  `geomCoeff` gains one geometric series per step; `Σ_{i<K} r^{K−i}` is the geometric series
+  minus its `r⁰` term (`Finset.sum_range_reflect`, `Finset.sum_range_succ'`); and the double sum
+  then follows by induction on `K`, with the `K` diagonal terms and `2(K−d)` pairs at distance
+  `d`.
+* **`norm_sum_sq`**, **`swa_norm_sq_le`**, **`swa_variance_bound_of_gap`** — `‖θ_SWA‖²` is
+  `K⁻² ‖Σ p k‖²`, the square is the double sum of inner products, the hypothesis
+  `|⟪p i, p j⟫| ≤ σ r^{|i−j|}` bounds it by `σ (2 geomCoeff K r − K)`, and dividing by `K²` lands
+  on `swaMeanSq K σ r`; at `r = 1 − γ` this is `((2−γ)/(Kγ)) σ`.
+
+**Boundary, stated plainly.**  §2b still *takes* the pairwise bound `|⟪p i, p j⟫| ≤ σ r^{|i−j|}`
+as a hypothesis.  Getting it from the chain needs the Markov operator to be self-adjoint on
+centred observables (equivalently, reversibility), so that lags in both directions reduce to
+`⟪f, T^{[|i−j|} f⟫`; the decay estimate and the counting identity are theorems, that reading is
+the model.  This is the same distinction §2 already recorded, narrowed by one step.
+
+### Verification
+
+`lake build BookProof` completes (9184 jobs) with no `error:`; the only warnings printed are
+pre-existing ones in other files (`KernelContract`, `LpKernelOperator`, `BookProof.lean` long
+lines).  `#print axioms` for all 18 new declarations (`prodKernel_invariant`,
+`prodKernel_absolutelyContinuous`, `Measure.bind_map_comp`, `Measure.map_bind_comp`,
+`piPow_succ_map`, `piKernel_invariant`, `piKernel_absolutelyContinuous`,
+`prodPiPCNOp_norm_le`, `gaussianTiltPiPCNOp`, `gaussianTiltPiPCNOp_norm_le`, `norm_iterate_le`,
+`abs_inner_iterate_le`, `geomCoeff_succ`, `sum_range_pow_sub`, `sum_range_dist_pow`,
+`norm_sum_sq`, `swa_norm_sq_le`, `swa_variance_bound_of_gap`) reports exactly
+`[propext, Classical.choice, Quot.sound]`.  No `sorry` was introduced; the three edited modules
+are `sorry`-free and the axiom ledger was regenerated.
+
+
+## 2026-12-01e-λφ4 — λφ⁴: the Borel spectral measure of the outer Hamiltonian from the Stone flow, and the inner vacuum picture degenerate
+
+**The two items §2026-12-01d-λφ4 named as its boundary.**  That entry ended with "no Borel
+spectral measure, and the Stone flow of `Model.outer_flow` is unused"; this one uses the flow and
+builds the measure, and it carries the orthogonal-vacuum picture to the inner Hamiltonian, where it
+degenerates.  Two new `sorry`-free chapters.
+
+### `ChapterScalarSpectralMeasure` — the measure
+
+The operator is now *named*, not hidden in an existential: `outerSelfAdjoint p` and
+`outerStoneFlow p` are the two components of `Model.outer_flow`, with
+`outerStoneFlow_isSelfAdjointExtension` and `outerStoneFlow_isStoneFlow` reading its specification
+and **`outerStoneFlow_eq_stoneU`** identifying the flow with Stone's canonical `e^{-itA}` by
+uniqueness from the dense core (`eq_stoneU_of_dense_core`).  So the spectral theory below is applied
+to the flow's generator, not to an independently chosen operator.
+
+* **`outerCayley_mem_unitary`** — the Cayley transform `V = (A − i)(A + i)⁻¹` of the flow's
+  generator is unitary in the C★ sense (`star_outerCayleyCLM` identifies the adjoint with the
+  inverse isometry), hence **`outerCayley_spectrum_norm`**: its spectrum lies on the unit circle.
+* **`cayleyInv_im_eq_zero`** — on the circle, off the point `z = 1`, the inverse Cayley map
+  `z ↦ i(1 + z)/(1 − z)` is **real**; `outerEnergy` is that real coordinate read as a Borel function
+  of the Cayley spectrum (`measurable_outerEnergy`).  The point `z = 1` is the point at infinity,
+  i.e. the kernel line of `A`.
+* **`outerSpectralMeasure ξ`** — the Riesz spectral measure of `V` at `ξ`, pushed forward along
+  the energy coordinate: a finite Borel measure on `ℝ` with
+  **`outerSpectralMeasure_univ`** `μ_ξ(ℝ) = ‖ξ‖²` and **`outerSpectralMeasure_eq_zero_iff`**
+  `μ_ξ = 0 ↔ ξ = 0`.  These are the axioms of a scalar spectral measure, proved rather than assumed.
+* **HEADLINE `outerSpectralMeasure_integral_cfc`** — for every continuous symbol `g` on the Cayley
+  spectrum and every continuous `f : ℝ → ℂ` with `g = f ∘ energy`,
+  `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫`.  Integration against the measure *is* the continuous functional calculus
+  of the flow's generator.
+* **`outerSpectralMeasure_resolvent_symbol`** — away from the point at infinity the resolvent symbol
+  `(1 − z)/(2i)` is the energy coordinate composed with `λ ↦ (λ + i)⁻¹`, the symbol-level half of the
+  resolvent identity.
+
+**Boundary, stated plainly.**  This is a **scalar** Borel spectral measure — one positive measure per
+vector — not a projection-valued measure on all Borel sets of `ℝ`.  The energy coordinate uses
+Lean's total division, so the point at infinity takes the value `0`; the measure therefore drops the
+infinite-energy component, and the representation identity reads back a bounded function of `A` only
+for symbols that vanish there.  A full PVM needs a Borel functional calculus for bounded normal
+operators (or Bochner's theorem for the flow's matrix coefficients), which the corpus does not have.
+Nothing here claims the decomposition of `A` as an integral of `λ` against projections.
+
+### `ChapterScalarInnerSpectral` — the inner picture is degenerate
+
+* **`momCont_inner_norm_gap`** — `contGap p * ‖x‖ ≤ ‖clExt innerHam x‖` on the **whole** closed
+  domain: the proven form floor `momCont_closure_floor` turned into the norm form by symmetry, the
+  same step `momCont_zeroVacuum_norm_gap` takes on the outer zero-vacuum subspace.
+* **`momCont_inner_clExt_eq_zero_iff`** — the energy-zero eigenspace of the inner Hamiltonian is
+  trivial: the only state it kills is `0`.  So its vacuum line is `⊥`
+  (`momCont_inner_zero_line_eq_bot`), its eigenprojection at zero is `0`, and the two-region
+  resolution collapses to the identity (`momCont_inner_spectral_resolution`).
+* **`momCont_inner_no_low_eigenvalues`** — no eigenvalue of modulus below `contGap p` exists, the
+  pointwise reading of the global gap.
+
+This is the outer picture's degenerate end: the outer vacuum is the first Fock sector, every sector
+of particle number `≥ 1` is glued from inner copies, and `contGap p` is inherited on the orthogonal
+complement of the vacuum (`momCont_orthogonal_norm_gap` of §2026-12-01d-λφ4) because the inner
+Hamiltonian supplies it globally.
+
+### Verification
+
+`lake build BookProof` completes (9188 jobs) with no `error:` and no warning from the two new
+modules; `BookProof.lean`, `axiom_ledger.lean` and `Work/Phi4Audit.lean` gained the imports, and the
+audit gained 21 lines (5 inner, 16 spectral).  `scripts/axiom-audit` reads
+`[pass] 36446 declarations, all closures inside the allowed three axioms; cone covers 1174/1174
+expected gated-namespace modules (100.0%)`; the gated-namespace coverage warning that named
+`BookProof.Phi4.ChapterScalarSpectral` is gone because `CONE` now lists the three spectral chapters.
+The ledger and cone record are regenerated and must be committed with this change (the cone line
+currently fails only because `HEAD` still carries the pre-change record and a parallel writer is
+moving the Qym sector).  No `sorry` was introduced.
+
+## 2026-12-01f — S2's autocovariance hypothesis is discharged from reversibility, and S3 is built
+
+The last hypothesis standing in `pcnl.md`'s S2 packet was the pairwise autocovariance bound
+`|⟨p_i, p_j⟩| ≤ σ r^{|i−j|}`, read until now as "a stationary reversible chain's Markov operator
+is a self-adjoint contraction". That reading is now the input to a theorem rather than prose, and
+S3's four statements — already in `BookProof/MCMC/PacBayesBasin.lean` — are recorded as built.
+
+### S2 — `BookProof/MCMC/IntraBasinSWA.lean`, new §2c
+
+* **`inner_iterate_pair`** — for a self-adjoint `T` (self-adjointness stated as
+  `∀ x y, ⟪T x, y⟫ = ⟪x, T y⟫`, no `ContinuousLinearMap` needed), a pair of iterates collapses to
+  one lag covariance: `⟪T^{[i]} f, T^{[j]} f⟫ = ⟪f, T^{[i+j]} f⟫`, by induction on `i` with
+  `Function.iterate_succ_apply'` and one application of `hsym`.
+* **`abs_inner_iterate_pair_le`** — a self-adjoint contraction of ratio `r ∈ [0, 1]` therefore
+  satisfies `|⟪T^{[i]} f, T^{[j]} f⟫| ≤ ‖f‖² r^{|i−j|}`: bound the lag-`(i+j)` covariance by
+  `abs_inner_iterate_le`, then use `r^{i+j} ≤ r^{|i−j|}` (`pow_le_pow_of_le_one`, with
+  `Nat.dist i j ≤ i + j` from a two-case `Nat.dist_eq_sub_of_le_right`).
+* **`swa_variance_bound_of_reversible`** — with the checkpoints taken to be the iterates
+  `θ_k = T^{[k]} f`, the S2 bound follows from the operator alone:
+  `‖θ_SWA‖² ≤ ((2−γ)/(Kγ)) ‖f‖²` by feeding the pairwise lemma to `swa_variance_bound_of_gap`.
+  `σ` is `‖f‖²`, so the plan's `Tr Σ` reading is the trace of the initial-deviation covariance.
+
+The module's contents list, its §2b blurb and its Scope paragraph no longer call this a model
+hypothesis; `pcnl.md`'s S2 entry carries the same change.
+
+### S3 — `BookProof/MCMC/PacBayesBasin.lean` (built, now recorded)
+
+The module was already in the tree and in the gate's cone; the work order had never said so.
+`pcnl.md`'s S3 entry now records it: `klDens`/`klDens_nonneg` (§1), the Gibbs identity
+`klDens_gibbs` on `gibbsDens` with `gibbsDens_mass` and `gibbs_variational_ineq` (§2), the
+conditioning cost `klDens_conditioning` (exactly `−log m`) (§3), finite-alphabet mixture convexity
+`klFin_pointwise_le`/`klFin_mixture_le` (§4), `gaussKL` with its split, zero set and diagonal form
+`gaussKLDiag` (§5), and `dv_inequality`/`pacBayes_bound`/`pacBayes_sqrt_bound` (§6). The
+i.i.d. bounded-score Chernoff input stays the packet's `B` boundary, as the work order says.
+
+### Verification
+
+`lake build BookProof` completes (9188 jobs) with no `error:`; `#print axioms` on the three new
+declarations gives exactly `propext, Classical.choice, Quot.sound`. `bash scripts/axiom-audit`
+reads `[pass] 36452 declarations, all closures inside the allowed three axioms; cone covers
+1177/1177 expected gated-namespace modules (100.0%)`, exit 0, with six `[note]` rows for the new
+declarations and no `[FAIL]`. No `sorry` was introduced. The regenerated
+`evidence/axiom-ledger.tsv` gained exactly the six rows of this change (three theorems and three
+proof-internal lemmas) and is committed with it; `evidence/axiom-ledger.cone` is unchanged, so the
+gated cone is the one the ledger was measured over.
+
+## 2026-12-01g — QYM: the product flow on the whole tensor Fock space, and on the symmetric one
+
+`ChapterYangMillsSecondQuantizationFock` assembled `Γ(U t) = ⊕ₙ Γ(U t)⁽ⁿ⁾` only on the
+finite-particle subspace; `ChapterYangMillsSecondQuantizationSymmetricFock` is new, and the two
+together put the assembly on all of `tensorFock H`, then on `bosonicFock H`.
+
+### The `ℓ²` estimate and the flow (tensor Fock space)
+
+* **`memℓp_fiberwise`** — a family of norm-preserving fibre maps acts on the `ℓ²` direct sum (the
+  summands of `∑ₙ ‖x n‖²` are unchanged); **`gammaFockIsometry`** is the assembly of an isometric
+  one-particle map as a `LinearIsometry` of `tensorFock H`, so **`gammaFockCLM`** is a
+  `ContinuousLinearMap` on the whole space, with `‖Γ(U) x‖ = ‖x‖` (`gammaFockCLM_norm_eq`),
+  coordinatewise `GammaProd` (`gammaFockCLM_coe`) and agreement with `gammaFockOp` on
+  finite-particle vectors (`gammaFockCLM_eq_gammaFockOp`).
+* `GammaProd_comp`, `gammaFockCLM_comp`, `gammaFockCLM_one`, **`gammaFockCLM_group`** — the
+  assembly is multiplicative, `Γ(1) = 1` and `Γ(U s) ∘ Γ(U t) = Γ(U (s+t))`.
+* **`tendsto_GammaProd_zero`** (levelwise strong continuity, by the continuity of the tensor
+  pairing on pure tensors plus linearity) and **`gammaFockCLM_tendsto_zero`** (the tail estimate:
+  approximate the vector by a finite sum of `lp.single`s with `lp.hasSum_single`, then the
+  finitely many surviving coordinates converge and the discarded tail is bounded by the
+  isometry), hence `gammaFockCLM_continuous` at every time and **`gammaFockCLM_flow`**: the
+  product form of a Stone flow is a strongly continuous one-parameter group of isometries on the
+  whole `tensorFock H`.
+
+### The symmetric (bosonic) Fock space
+
+* **`GammaProd_permOp`** — **the product form commutes with the permutation action** for an
+  arbitrary one-particle operator: one line on pure tensors (`permOp σ (purePow f) = purePow (f ∘ σ)`
+  and `GammaProd_purePow`), closed by `linearMap_ext_purePow`.  As for the sum form
+  (`dGammaSum_permOp`), no hypothesis on `B` is needed — every slot is treated alike.
+* `GammaProd_mem_sector`, **`GammaProdSector`** — `Γ(B)⁽ⁿ⁾` preserves the symmetric sector and
+  descends to `sector (bosonicProj n) → sector (bosonicProj n)`.
+* `bosonicFockFin`, **`gammaBosonicFockOp`** (`gammaBosonicFockOp_coe`) — the assembly on the
+  finite-particle subspace of `bosonicFock H`, coordinatewise the sector product form.
+* **`gammaBosonicFockOp_stoneFlow_hasDerivAt`**, `yangMills_bosonicFock_gammaBridge` — the Stone
+  bridge on the symmetric Fock space: for `x` whose levels are symmetric and lie in the core
+  sector, every coordinate of `t ↦ Γ(U t) x` differentiates at `0` to the corresponding
+  coordinate of `dΓ(-iA') x` (which is a sector vector by `dGammaSum_mem_sector`).
+
+### Boundaries
+
+* The derivative is still stated coordinate by coordinate.  A finite-particle vector is supported
+  on finitely many coordinates, so the Fock-norm `HasDerivAt` follows by a finite-sum argument;
+  that restatement is **not** carried out, so the packet proves the group structure of
+  `t ↦ Γ(U t)` and the coordinatewise generator identification, not a `HasDerivAt` in `ℓ²`.
+* The `ℓ²` estimate is proved on the tensor Fock space only.  Transferring it to the sectors needs
+  the same fibrewise argument with `sector (bosonicProj n)` in place of `⊤`; `gammaBosonicFockOp`
+  is a map on the finite-particle subspace, exactly as `gammaFockOp` was.
+* The toy chapter `ChapterYangMillsSecondQuantizationToy` is now imported by `BookProof.lean`.
+  It had been named only in a comment, so `scripts/import_components.py BookProof --check` exited
+  1 on it; the gate now passes (its remaining `note` is the Phi4 writer's in-flight pair).
+
+### Verification
+
+`lake build BookProof` completes (9188 jobs) with no `error:` and no warning from the three
+modules; `#print axioms` on the new declarations gives exactly `propext, Classical.choice,
+Quot.sound`.  `bash scripts/axiom-audit` reads `[pass] 36446 declarations, all closures inside the
+allowed three axioms; cone covers 1174/1174 expected gated-namespace modules (100.0%)` after the
+widening, and the regenerated record is `evidence/axiom-ledger.tsv` (the 15 `SecondQuantFockSym`
+rows plus one `spectralMeasure.congr_simp` row already produced by an unmodified tracked module)
+with cone fingerprint `271fecb4e7b28a59f6c1c87e15b4c40405d2a9ccccef3c15a50f6f75777e9e37`, taken
+with `BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock` in `CONE` and in
+`axiom_ledger.lean`'s imports (1177 gated modules once the new file is tracked).  No `sorry` and
+no new axiom.
+
+## 2026-12-01h — the pCNL S0–S6 packets are all recorded as built
+
+S4, S5 and S6 were already in the tree but the work order's packet list stopped at the S3 record,
+so nothing in `pcnl.md` said what they contained.  This entry closes the record: each packet gained
+a **Built (2026-12-01)** paragraph naming its declarations, and the S0–S6 preamble now states the
+track's status.  No Lean file changed.
+
+### S4 — `PosteriorDistillation` (inter-basin KL distillation)
+
+* §1 `entropy`, `crossEntropy`, `klFin_eq_crossEntropy_sub_entropy`, `klFin_nonneg`,
+  `klFin_eq_zero_iff` — the KL identity `KL(p‖q) = H(p,q) − H(p)`, Gibbs' inequality and the
+  unique minimiser `q = p`.
+* §2 `mix`, `mix_pos`, `mix_mass`, `jsd_identity`, `jsd_nonneg` — the dark-knowledge
+  (Jensen–Shannon) identity `H(p_ens) − Σ ω_m H(p_m) = Σ ω_m KL(p_m‖p_ens)` and its nonnegativity.
+* §3 `log_ge_pade` (from `hasDerivAt_padeAux`), `pade_term`, `tvFin_sq_le_kl`, `tvFin_le_sqrt_kl`
+  — `TV² ≤ (KL(p‖q) + KL(q‖p))/4`.
+* §4 `meanVec`, `sq_ambiguity_identity`, `student_triangle_transfer`, `mean_plus_minus`,
+  `mean_only_collapse` — the exact squared-error ambiguity identity in a real inner product space,
+  and the `±v` mean-only blind spot.
+* Boundary: §3 is the symmetric two-sided form; the one-sided `TV ≤ √(KL/2)` is not claimed, so the
+  exported rate carries the reverse divergence, and S5 composes the form that exists.
+
+### S5 — `PolicyDistillationReturn` (distilled-policy return stability)
+
+* §1 `expect`, `qFun`, `val`, `tvAct`; §2 `abs_expect_diff_le` (one-step coupling, `B · tvAct`);
+  §3 `qFun_abs_le`, `value_abs_le`, **`value_diff_bound`** (`R (H(H+1)/2) δ`); §4 `tvAct_eq_tvFin`
+  and **`distilled_return_bound`**, which feeds S4's `tvFin_le_sqrt_kl` into §3.
+* §5 exceeds the packet's bullets: `pushW`, `pushW_nonneg`, `pushW_sum`, `pushW_iterate_sum`,
+  `weighted_transfer`, `value_diff_bound_reach`, `avg_tv_le_sqrt_avg_kl`,
+  `distilled_return_bound_offpolicy`.  That is where the packet's `B` note about reachability is
+  discharged in arithmetic — the uniform-`δ` and visit-weighted-KL hypotheses are separate
+  theorems, not interchangeable.
+
+### S6 — `PredictiveErrorFromGap` and `ApproximateKernelError` (SG bias pricing)
+
+* `mcMeanSq`, **`correlated_mc_variance_bound`** (`≤ ((2−γ)/(Nγ)) Tr Γ₀`), `mc_error_decay`
+  (`≤ 2 Tr Γ₀/(Nγ)`); `tv_recursion_bound`, `tv_error_bound`, `unadjusted_price`,
+  **`total_error_budget`** (`mcMeanSq + (e_t − (1−c)^t e_0) ≤ 2 Tr Γ₀/(Nγ) + ε/c`).
+* `correlated_mc_variance_bound` re-reads S2's `swa_quadratic_variance_bound` at the sample
+  average — `mcMeanSq` is *defined* as that weighted geometric sum — so it transports S2's
+  arithmetic and does not derive the autocovariance model; that the sampler's autocovariance is
+  geometric stays the modelling step, as does the recurrence's identification with a TV distance.
+
+### Verification
+
+`lake env lean` on a file importing `PosteriorDistillation`, `PolicyDistillationReturn` and
+`ApproximateKernelError` reports every declaration above with axioms exactly `propext,
+Classical.choice, Quot.sound` (`#print axioms`, exit 0).  The three modules were already in
+`BookProof.lean` and in the audit cone (`scripts/axiom-audit`'s `CONE` array and
+`axiom_ledger.lean`'s imports), so no cone or ledger change is due and
+`evidence/axiom-ledger.tsv` is untouched.  No `sorry` was introduced.
+
+## 2026-12-01i — pCNL S4: the sharp one-sided Pinsker inequality, and S5's one-sided return bound
+
+The S4 boundary recorded in §“2026-12-01h” is closed.  `BookProof/MCMC/PosteriorDistillation.lean`
+§3 now proves the packet's own constant: **`tvFin_sq_le_half_kl`** is `TV(p,q)² ≤ KL(p‖q)/2` and
+**`tvFin_le_sqrt_half_kl`** is `TV ≤ √(KL(p‖q)/2)`, one-sided in the forwarded divergence.  The
+symmetric `tvFin_sq_le_kl` / `tvFin_le_sqrt_kl` stay: they are what the pointwise Padé bound gives,
+and S5's older composition consumes them.
+
+The route is the classical reduction, and it is proved rather than quoted.  **`sum_mul_log_div_ge`**
+is the log-sum inequality on a finite set (`(Σ a) log ((Σ a)/(Σ b)) ≤ Σ aᵢ log (aᵢ/bᵢ)`, from
+`Real.log_le_sub_one_of_pos` and `Σᵢ (aᵢ − bᵢ) = 0`), applied blockwise to the event `{q ≤ p}` and
+its complement: the aggregation preserves the total variation (`htv`: `TV = Σ_{q≤p} (p − q)`, from
+`abs_of_nonneg` / `abs_of_neg` on the two blocks) and contracts the divergence blockwise, so
+`KL(p‖q) ≥ α log(α/β) + (1 − α) log((1 − α)/(1 − β))` with `α = Σ_{q≤p} p`, `β = Σ_{q≤p} q` and
+`α − β = TV`.  On the resulting two-letter space **`binary_pinsker`** gives
+`2(a − b)² ≤ a log(a/b) + (1 − a) log((1 − a)/(1 − b))` for `0 < b ≤ a < 1`.  Its proof is the
+second-order one: the slope `log(A/B) − log((1 − A)/(1 − B)) − 4(A − B)` has derivative
+`1/(A(1 − A)) − 4 ≥ 0` because `A(1 − A) ≤ 1/4` (`hasDerivAt_pinskerAuxDeriv`), so it is monotone and
+vanishes at `A = B`, and `pinskerAux` follows by `monotoneOn_of_deriv_nonneg` from
+`hasDerivAt_pinskerAux`.  One consequence worth recording: the one-sided bound is *stronger* than
+the recorded symmetric one (the forward KL is at most the sum of the two), so keeping both adds an
+exported rate rather than restating one.
+
+`BookProof/MCMC/PolicyDistillationReturn.lean` §4 gains the packet's own composition:
+**`distilled_return_bound_one_sided`**, where a budget on `√(KL(π₁‖π₂)/2)` costs at most
+`R (H(H+1)/2) K` in return — the ensemble-to-student divergence alone, without the reverse term.
+
+**State.**  All seven new declarations print exactly `[propext, Classical.choice, Quot.sound]`
+(`#print axioms` on each), both modules build with no warning
+(`lake build BookProof.MCMC.PosteriorDistillation`, `lake build BookProof.MCMC.PolicyDistillationReturn`),
+there is no `sorry` and no line over 100 characters, and `pcnl.md`'s S4/S5 packets now record the
+sharp constant and the one-sided return bound.  **The axiom-ledger baseline is not refreshed:** the
+working tree carries another writer's uncommitted `BookProof/Phi4/ChapterScalarResolventIntegral.lean`
+and `BookProof/Qym/ChapterYangMillsSecondQuantizationFock.lean`, so a `scripts/axiom-audit --write`
+run would fold that in-flight work into the ledger.  Both modules are already in the gate's `CONE`
+(the new rows are permitted-axiom additions, which the gate adds rather than rejects), so the
+refresh is due at the next clean run.  Also recorded, not committed: the working copy of
+`CURRENT_WORK_ORDER.md` again reverts the committed `2026-12-01g` QYM row (`0` additions / `65`
+deletions against `HEAD` of that row's text), so a commit built from it would silently drop that
+row.

@@ -105,6 +105,26 @@ Execute in strict numerical order `Q1 → Q8`. Every task keeps momentum space *
   2. `outer_gap_of_inner_gap`: sum over `n ≥ 1` on `hbosonicFockDom` when `(x : hbosonicFock (L2dSpace d)) 0 = 0` to obtain `m * ‖(x : hbosonicFock _)‖^2 ≤ quadForm M.outerHam x`, and lift to `clDom M.outerHam` via `floor_on_closure`.
   3. Instantiate `momCont_outer_gap (p : Parameters)` and `momCont_outer_closure_gap (p : Parameters)` with floor `contGap p > 0`, and prove `momCont_vacuum_unique_ground`: any `ψ : clDom (momContModel p).outerHam` satisfying `quadForm (clExt ...) ψ = 0` (or `clExt ... ψ = 0`) vanishes in all `n ≥ 1` sectors, hence lies in the span of `Model.vacuum 4`.
   4. Register all new theorems from `Q1` and `Q2` in `Work/Phi4Audit.lean`.
+- **Spectral side (closed 2026-12-01c):** `BookProof/Phi4/ChapterScalarSpectral.lean` — the
+  vacuum split is orthogonal (`orthogonal_vacuumLine_eq_zeroVacuumSubspace`: `(vacuumLine)ᗮ =
+  zeroVacuumSubspace 4`), with the orthogonal eigenprojection `vacuumProj` at energy zero
+  (`vacuumProj_add_compl`: `P + (1 − P) = 1`), `A P = 0 = P A` on the closed domain
+  (`clExt_vacuumProjClm`, `vacuumProj_clExt_eq_zero`), and the gap `contGap p * ‖z‖ ≤ ‖A x‖` on
+  the vacuum-orthogonal part (`momCont_orthogonal_spectral_decomposition`).  No Borel spectral
+  measure is claimed; that would need the Stone flow of `Model.outer_flow` and the spectral
+  theorem for unbounded self-adjoint operators.
+- **Borel spectral measure (closed 2026-12-01e-λφ4):** `BookProof/Phi4/ChapterScalarSpectralMeasure.lean`
+  names the flow and its generator (`outerSelfAdjoint`, `outerStoneFlow`,
+  `outerStoneFlow_eq_stoneU`), proves the Cayley transform unitary
+  (`outerCayley_mem_unitary`, spectrum on the circle), reads the real energy coordinate off the
+  circle (`cayleyInv_im_eq_zero`, `outerEnergy`) and pushes the Cayley Riesz measure forward to
+  the finite Borel measure `outerSpectralMeasure ξ` on `ℝ` of total mass `‖ξ‖²`, with
+  `outerSpectralMeasure_integral_cfc`: `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫` for `g = f ∘ energy`.  Boundary:
+  a **scalar** measure per vector, not a projection-valued measure on all Borel sets; the point at
+  infinity (the kernel line) is the value the real coordinate drops.  The inner Hamiltonian's
+  degenerate counterpart is `BookProof/Phi4/ChapterScalarInnerSpectral.lean`
+  (`momCont_inner_norm_gap`, `momCont_inner_clExt_eq_zero_iff`,
+  `momCont_inner_no_low_eigenvalues`).
 - **Verify:**
   ```bash
   export PATH="/home/leo/.elan/bin:$PATH"
