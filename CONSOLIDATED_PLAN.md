@@ -34933,3 +34933,24 @@ stated over the abstract `lp E 2`, where elaborating `tensorFock` level by level
 change: 36,588 declarations, none outside the allowed three, cone fingerprint
 `9a7311adb3e0406f9b788495f3e6dce340070779d7e88b1d4709a6885e75f289` (the fingerprint moved because
 the symmetric-Fock module gained an import edge).
+
+## 2026-12-02d — pCNL S6: the kernel declarations are in the committed baseline
+
+§"2026-12-02b" closed with a forecast: the six declarations of `ApproximateKernelError` §2 land
+after that entry's ledger refresh, so the gate "will report them as `[note] new declaration` …
+until the next clean run regenerates the ledger".  §"2026-12-02c" then regenerated the ledger on
+the same tree for its own reasons, and the forecast is now settled: `resetKernel`,
+`kernelStep`, `kernelStep_resetKernel`, `resetKernel_row_sum`, `resetKernel_stationary`,
+`resetKernel_nonneg`, `tvFin_resetKernel` and `resetKernel_satisfies_recurrence` appear in
+`evidence/axiom-ledger.tsv` with exactly `Classical.choice,Quot.sound,propext`, and a gate run at
+the published HEAD prints **no** `[note]` lines.
+
+**State.**  `bash scripts/axiom-audit --skip-build` at `fb076413` passes: 36,588 declarations, none
+outside the allowed three, cone 1,179/1,179 (100.0%), 17 reviewed parked route proofs excluded,
+and the regenerated ledger is byte-identical to the committed one (`git status evidence/` clean
+afterwards).  `lake build` on the three most recently touched modules
+(`ChapterYangMillsSecondQuantizationFock`, `ChapterYangMillsSecondQuantizationSymmetricFock`,
+`BookProof.MCMC.ApproximateKernelError`) succeeds (8,232 jobs); the only diagnostics are
+`linter.style.show` warnings in the other writer's symmetric-Fock chapter, which predate this
+check.  Nothing in the working tree was staged: the concurrent writer's `Book/*.lean` edits and
+`Book/Glossary.lean` remain theirs.
