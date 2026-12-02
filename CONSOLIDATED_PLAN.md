@@ -34760,3 +34760,24 @@ characters, no trailing whitespace; `pcnl.md`'s S6 note carries the derivation a
 `be9a4c0f`, so the gate will report them as `[note] new declaration` — permitted-axiom additions it
 adds rather than rejects — until the next clean run regenerates the file; the cone is unchanged (no
 import changed), so the fingerprint does not move.
+
+## 2026-12-02a — the axiom-ledger baseline is refreshed on a clean worktree at the merged HEAD: 36,517 declarations
+
+`origin/main` had moved past `2fc92509` while the pCNL S6 and ledger commits were local, so `main`
+was merged with `origin/main` first (`0d7acfa7`): ten QYM/Stone commits, additive only — eight
+chapters plus 55 plan lines, no import edges — and the other writer's in-flight working tree was
+left untouched.  This entry is the audit of that merged tree, run in a detached worktree at
+`0d7acfa7` sharing the repo's `.lake`, with the worktree's sources backdated so lake's content
+hashes decided what to rebuild.  Only `evidence/axiom-ledger.tsv` moved; the cone record did not,
+because the merge added no module and no import.
+
+**State.**  `[pass] 36,517 declarations, all closures inside the allowed three axioms; cone covers
+1,178/1,178 expected gated-namespace modules (100.0%), 17 parked route proofs excluded` and
+`[pass] no declaration gained an axiom outside the allowed three`.  The 21 added rows are the four
+`PredictiveErrorFromGap` §2 declarations landed by `09b566b8` (`mcSampleMean_eq_swa`,
+`mcError_bound_of_reversible`, `mcError_le_mcMeanSq`, `mcTraceError_bound`) plus 17 declarations
+from the merged QYM/Stone commits (`SecondQuantStone.stoneMap_zero`, `SecondQuantSum`,
+`SecondQuant99`, `ChapterStoneResolvent`'s two-parameter pairs, `YangMillsMagneticPacket`'s rotation
+additivity).  The fingerprint `6fa0cf37…` is unchanged, so the baseline describes the same cone it
+did at `2026-12-01j`; only the measured declarations grew.  Nothing outside the gated cone is
+recorded as re-measured.
