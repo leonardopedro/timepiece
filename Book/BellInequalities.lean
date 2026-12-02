@@ -11,113 +11,253 @@ tag := "bell-inequalities"
 # Orientation and Status
 
 :::paragraph
-The second laboratory situation of the part: the CHSH inequality, its quantum
-violation, the Tsirelson bound, and the manuscript's reading of what the
-violation does and does not show. Read it after
-{ref "double-slit"}[the double-slit chapter] — the two experiments are read
-through the same lens and are best taken together.
+The second laboratory situation of Part III: the CHSH inequality, its quantum
+violation in the Bell state, the Tsirelson bound via Landau's identity, and the
+manuscript's reading of what the violation does and does not show. Read it after
+{ref "double-slit"}[the double-slit chapter] — both experiments are governed by
+{ref "deterministic-transformations"}[the stochastic-process theorem] that opened
+this part.
 :::
 
 :::paragraph
-The route: what the CHSH combination bounds, how quantum mechanics violates it,
-where the Tsirelson bound sits, and the manuscript's reading.
+The route: the local hidden-variable bound $`|S| \le 2` and its three-line
+factoring proof, the two-qubit Bell state $`|\Phi^+\rangle` and its four explicit
+correlators yielding $`2\sqrt 2`, Tsirelson's bound and Landau's identity
+$`S^2 = 4\mathbf{1} - [A_0, A_1][B_0, B_1]`, and the manuscript's interpretive
+reading — including the Frequentist-versus-Bayesian contrast.
 :::
 
 :::paragraph
-The proofs are `BookProof/ChapterBell` and `BookProof/ChapterTsirelson`.
+The formal proofs live in `BookProof/Bell/ChapterBell.lean` and
+`BookProof/Bell/ChapterTsirelson.lean` (together with Mathlib's abstract
+`tsirelson_inequality`). The algebraic local bound, the two-qubit expectation
+$`2\sqrt 2`, and the tightness witness showing $`|\Phi^+\rangle` is an
+eigenvector of $`S` with eigenvalue $`2\sqrt 2` are all formally proved; the
+philosophical reading of what Bell assumptions mean for Frequentist versus
+Bayesian interpretations is explicitly interpretive.
 :::
 
 # What the Inequality Bounds
 
-The CHSH inequality is a constraint that any *local* theory must satisfy. Two
-parties, Alice and Bob, each choose one of two measurements, labelled
-$`a_0, a_1` and $`b_0, b_1`, each returning a value $`\pm 1`. The CHSH combination is
+:::paragraph
+The Clauser–Horne–Shimony–Holt (CHSH) inequality constrains any *local
+hidden-variable* model. Two space-like separated parties, Alice and Bob, each
+choose one of two binary measurements — yielding outcomes $`a_0, a_1 \in [-1,1]`
+for Alice and $`b_0, b_1 \in [-1,1]` for Bob (in the dichotomic case,
+$`\pm 1`). The CHSH combination is
+:::
 
 $$`S = a_0 b_0 + a_0 b_1 + a_1 b_0 - a_1 b_1.`
 
-If the outcomes are determined by a shared local hidden variable — that is, if each
-of $`a_0, a_1, b_0, b_1` is a definite number $`\pm 1` before measurement — then a
-pointwise algebraic bound gives $`|S| \le 2`. The verified pointwise bound and its
-expectation-value form (module `BookProof.ChapterBell`):
+:::paragraph
+Suppose a single probability space $`(\Omega, \mu)` carries shared hidden
+variables $`\omega \in \Omega` that simultaneously assign values
+$`A_0(\omega), A_1(\omega), B_0(\omega), B_1(\omega) \in [-1, 1]` to all four
+observables before any measurement choice is made. Pointwise at each $`\omega`,
+the CHSH combination obeys $`|S| \le 2` by a three-line factoring argument:
+:::
+
+$$`S = a_0(b_0 + b_1) + a_1(b_0 - b_1)`
+
+$$`|S| \le |a_0|\,|b_0 + b_1| + |a_1|\,|b_0 - b_1| \le |b_0 + b_1| + |b_0 - b_1|`
+
+$$`= 2\max(|b_0|, |b_1|) \le 2.`
+
+:::paragraph
+In the special case $`b_0, b_1 \in \{-1, +1\}`, one of $`b_0 + b_1` and
+$`b_0 - b_1` is $`0` while the other is $`\pm 2`, making the bound immediate;
+the identity $`|x + y| + |x - y| = 2\max(|x|, |y|)` shows it holds across the
+entire interval $`[-1, 1]`. Integrating over $`(\Omega, \mu)` and applying the
+triangle inequality $`|\int S\,d\mu| \le \int |S|\,d\mu \le 2` lifts the pointwise
+algebraic bound to the expectation value:
+:::
 
 ```
-#check @ChapterBell.chsh_pointwise
-#check @ChapterBell.chsh_local
+#check @BookProof.ChapterBell.chsh_pointwise
+#check @BookProof.ChapterBell.chsh_local
 ```
 
-The first is the elementary fact that for any four numbers $`\pm 1` the combination
-$`S` lies in $`[-2, 2]`; the second lifts it to the *local bound* on the
-expectation value, $`\langle S \rangle \le 2`, for any local (hidden-variable)
-model.
+:::paragraph
+Any local hidden-variable model therefore satisfies
+$`|\langle A_0 B_0 \rangle + \langle A_0 B_1 \rangle + \langle A_1 B_0 \rangle - \langle A_1 B_1 \rangle| \le 2`.
+:::
 
 # Quantum Mechanics Violates It
 
-Quantum mechanics does not assign definite values to all four measurements at once.
-Take two qubits in the *Bell state* and the Pauli observables
+:::paragraph
+Quantum mechanics does not assign joint values to incompatible observables on a
+single hidden-variable space. Prepare two qubits in the maximally entangled *Bell
+state*
+:::
 
-$$`A_0 = \sigma_z, \quad A_1 = \sigma_x, \quad B_0 = \frac{\sigma_z + \sigma_x}{\sqrt 2}, \quad B_1 = \frac{\sigma_z - \sigma_x}{\sqrt 2}.`
+$$`|\Phi^+\rangle = \frac{1}{\sqrt 2}\big(|00\rangle + |11\rangle\big),`
 
-The expectation of the CHSH operator in the Bell state is then $`2\sqrt 2`, which
-exceeds the local bound $`2`. The verified statements (module
-`BookProof.ChapterBell`):
+:::paragraph
+and choose the Pauli observables
+:::
+
+$$`A_0 = \sigma_z, \qquad A_1 = \sigma_x, \qquad B_0 = \frac{\sigma_z + \sigma_x}{\sqrt 2}, \qquad B_1 = \frac{\sigma_z - \sigma_x}{\sqrt 2},`
+
+:::paragraph
+acting on Alice's and Bob's qubits respectively (so the two-qubit CHSH operator
+is $`S_{\mathrm{op}} = A_0\otimes B_0 + A_0\otimes B_1 + A_1\otimes B_0 - A_1\otimes B_1`).
+Let us compute the four correlators directly. Since $`\sigma_z|0\rangle = |0\rangle`,
+$`\sigma_z|1\rangle = -|1\rangle`, $`\sigma_x|0\rangle = |1\rangle`, and
+$`\sigma_x|1\rangle = |0\rangle`, we have
+:::
+
+$$`(\sigma_z \otimes \sigma_z)|\Phi^+\rangle = |\Phi^+\rangle, \qquad (\sigma_x \otimes \sigma_x)|\Phi^+\rangle = |\Phi^+\rangle,`
+
+$$`(\sigma_z \otimes \sigma_x)|\Phi^+\rangle = \frac{|01\rangle - |10\rangle}{\sqrt 2}, \qquad (\sigma_x \otimes \sigma_z)|\Phi^+\rangle = \frac{|10\rangle - |01\rangle}{\sqrt 2}.`
+
+:::paragraph
+Taking inner products with $`|\Phi^+\rangle` gives
+$`\langle \sigma_z \otimes \sigma_z \rangle = \langle \sigma_x \otimes \sigma_x \rangle = 1`
+and $`\langle \sigma_z \otimes \sigma_x \rangle = \langle \sigma_x \otimes \sigma_z \rangle = 0`.
+By bilinearity, the four CHSH correlators evaluate to
+:::
+
+$$`\langle A_0 \otimes B_0 \rangle = \frac{1}{\sqrt 2}(1 + 0) = +\frac{1}{\sqrt 2}, \qquad \langle A_0 \otimes B_1 \rangle = \frac{1}{\sqrt 2}(1 - 0) = +\frac{1}{\sqrt 2},`
+
+$$`\langle A_1 \otimes B_0 \rangle = \frac{1}{\sqrt 2}(0 + 1) = +\frac{1}{\sqrt 2}, \qquad \langle A_1 \otimes B_1 \rangle = \frac{1}{\sqrt 2}(0 - 1) = -\frac{1}{\sqrt 2}.`
+
+:::paragraph
+Combining them with the CHSH signs yields
+:::
+
+$$`\langle \Phi^+ | S_{\mathrm{op}} | \Phi^+ \rangle = \frac{1}{\sqrt 2} + \frac{1}{\sqrt 2} + \frac{1}{\sqrt 2} - \left(-\frac{1}{\sqrt 2}\right) = \frac{4}{\sqrt 2} = 2\sqrt 2 \approx 2.828 > 2.`
 
 ```
-#check @ChapterBell.chsh_quantum_value
-#check @ChapterBell.chsh_quantum_violates_local_bound
+#check @BookProof.ChapterBell.chsh_quantum_value
+#check @BookProof.ChapterBell.chsh_quantum_violates_local_bound
 ```
 
-The first computes the quantum value $`\langle S \rangle = 2\sqrt 2` exactly; the
-second is the bare inequality $`2 < 2\sqrt 2` that records the violation.
+:::paragraph
+Quantum mechanics strictly exceeds the classical local bound $`2`.
+:::
 
-# The Tsirelson Bound
+# The Tsirelson Bound and Landau's Identity
 
-The value $`2\sqrt 2` is not arbitrary: it is the *maximum* quantum violation, the
-*Tsirelson bound*. The verified statements (module `BookProof.ChapterTsirelson`):
+:::paragraph
+The value $`2\sqrt 2` is not merely one convenient violation; it is the exact
+*maximum* achievable in quantum mechanics — the *Tsirelson bound*. Why cannot
+quantum observables reach the algebraic ceiling $`4`? The structural reason is
+*Landau's identity*.
+:::
+
+:::paragraph
+Let $`A_0, A_1, B_0, B_1` be any four self-adjoint involutions
+($`A_i^2 = B_j^2 = \mathbf{1}`) in a unital $`*`-algebra such that Alice's
+observables commute with Bob's ($`[A_i, B_j] = 0`). Factor
+$`S = A_0(B_0 + B_1) + A_1(B_0 - B_1)` and square it:
+:::
+
+$$`S^2 = A_0^2(B_0 + B_1)^2 + A_1^2(B_0 - B_1)^2 + A_0 A_1(B_0 + B_1)(B_0 - B_1) + A_1 A_0(B_0 - B_1)(B_0 + B_1).`
+
+:::paragraph
+Because $`A_0^2 = A_1^2 = B_0^2 = B_1^2 = \mathbf{1}`, we have
+$`(B_0 + B_1)^2 + (B_0 - B_1)^2 = 2(B_0^2 + B_1^2) = 4\mathbf{1}`, while the
+cross factors simplify to $`(B_0 + B_1)(B_0 - B_1) = -(B_0 B_1 - B_1 B_0) = -[B_0, B_1]`
+and $`(B_0 - B_1)(B_0 + B_1) = +[B_0, B_1]`. Collecting terms gives *Landau's
+identity*:
+:::
+
+$$`S^2 = 4\mathbf{1} - [A_0, A_1]\,[B_0, B_1].`
+
+:::paragraph
+Look at how cleanly this separates classical from quantum correlations:
+:::
+
+ * If either Alice's observables commute ($`[A_0, A_1] = 0`) or Bob's do
+   ($`[B_0, B_1] = 0`), the commutator product vanishes, giving
+   $`S^2 = 4\mathbf{1}` and recovering the classical bound $`\|S\| \le 2`.
+ * In general, $`\|A_i\| = \|B_j\| = 1` implies $`\|[A_0, A_1]\| \le 2` and
+   $`\|[B_0, B_1]\| \le 2`, so $`\|S^2\| \le 4 + 4 = 8`, whence
+   $`\|S\| \le \sqrt{8} = 2\sqrt 2 = (\sqrt 2)^3`.
+
+:::paragraph
+Mathlib proves this universal upper bound in ordered $`*`-algebras as
+`tsirelson_inequality`, and `BookProof.ChapterTsirelson` proves that the
+two-qubit Pauli tuple above satisfies the CHSH-tuple axioms and *saturates* the
+bound: $`|\Phi^+\rangle` is literally an eigenvector of $`S_{\mathrm{op}}` with
+eigenvalue $`2\sqrt 2 = (\sqrt 2)^3`:
+:::
 
 ```
-#check @ChapterTsirelson.chshTuple_isCHSHTuple
-#check @ChapterTsirelson.tsirelson_value_eq
-#check @ChapterTsirelson.tsirelson_bound_tight
+#check @tsirelson_inequality
+#check @BookProof.ChapterTsirelson.chshTuple_isCHSHTuple
+#check @BookProof.ChapterTsirelson.chshOp_eq_tuple
+#check @BookProof.ChapterTsirelson.tsirelson_value_eq
+#check @BookProof.ChapterTsirelson.chshOp_eigenvector
+#check @BookProof.ChapterTsirelson.tsirelson_bound_tight
 ```
 
-The first checks that the four observables above form a valid CHSH tuple (self-adjoint
-involutions with Alice's observables commuting with Bob's); the second records the
-identity $`2\sqrt 2 = (\sqrt 2)^3`; the third proves the bound is *tight*: the
-Bell state is an eigenvector of the CHSH operator with eigenvalue $`2\sqrt 2`, so
-this concrete tuple saturates the Tsirelson bound. (The universal upper bound — no
-quantum state can exceed $`2\sqrt 2` — is Mathlib's `tsirelson_inequality`.) So
-quantum mechanics sits strictly between the local bound $`2` and the algebraic
-maximum $`4`, at exactly $`2\sqrt 2`.
+:::paragraph
+Quantum correlations thus sit strictly between the local ceiling $`2` and the
+algebraic maximum $`4`, pinned at $`2\sqrt 2` by the commutator structure of
+non-commuting involutions.
+:::
 
-# The Manuscript's Reading
+# The Manuscript's Reading: Stochastic Processes, Frequentists, and Bayesians
 
-The standard reading is that the Bell violation rules out *local hidden-variable*
-theories. The manuscript offers a more specific reading, tied to
-{ref "deterministic-transformations"}[the stochastic-process theorem]: the Bell
-assumptions implicitly treat the time-evolution as a *stochastic process* — a
-probability distribution at each time, glued by conditionals. But that theorem shows
-the time-evolution is a stochastic process *if and only if it is deterministic*.
+:::paragraph
+Standard textbooks conclude from the CHSH violation that *local hidden-variable
+theories* are ruled out. The source manuscript proposes a sharper diagnosis,
+grounded in {ref "deterministic-transformations"}[the stochastic-process theorem]:
+the Bell derivation assumes a joint probability space assigning outcomes to all
+four measurements $`A_0, A_1, B_0, B_1` across intermediate times — implicitly
+treating time-evolution as a *stochastic process*. Yet the stochastic-process
+theorem shows that quantum time-evolution is a stochastic process *if and only if
+it is deterministic*.
+:::
 
-On this reading, what the Bell inequalities actually distinguish is quantum
-mechanics from a theory whose time-evolution _is_ a stochastic process — not from
-"any complete statistical theory." A complete statistical theory whose time-evolution
-is non-deterministic does not define a probability distribution at each intermediate
-time, so it need not satisfy the Bell assumptions. The inequalities are
-mathematically valid; the question is whether their assumptions are physically
-mandatory. The manuscript's claim is that they are not — that they encode the
-extra, optional assumption that the evolution is a stochastic process.
+:::paragraph
+On this reading, what the Bell inequalities separate is not quantum mechanics
+from "any complete statistical theory," but theories whose time-evolution is a
+stochastic process from theories with non-deterministic symmetries (which define
+no joint probability distribution across intermediate times). Moreover, as
+{ref "epr-complete"}[the next chapter] verifies, one can even build an explicit
+deterministic theory (inverse-transform sampling) that matches single-experiment
+quantum statistics and respects relativistic no-signalling — though matching
+bipartite Bell correlations forces its joint decoder to depend on both wings'
+measurement settings, violating Bell's factorizability condition.
+:::
 
-This is a *interpretive* claim about the physical meaning of the Bell assumptions;
-the machine-verified content is the mathematics above: the local bound $`2`, the
-quantum value $`2\sqrt 2`, and the tight Tsirelson bound.
+:::paragraph
+The manuscript adds a candid *interpretive* remark comparing Frequentist and
+Bayesian readings of probability. The author does not expect a contrived
+pseudo-random deterministic theory to replace quantum mechanics in practice.
+Even so, once quantum mechanics is viewed as a complete statistical theory,
+claiming that deterministic underlying theories are impossible in principle
+amounts to insisting on the *Bayesian* reading — where probability itself is a
+primitive degree of belief — and ruling out the *Frequentist* reading — where
+probabilities arise from missing deterministic information revealed across
+events. Just as two logical foundations can be individually consistent while
+mutually incompatible, the Bayesian and Frequentist interpretations offer
+distinct readings of the same mathematical inequalities.
+:::
+
+:::paragraph
+This entire philosophical reading is an *interpretive* claim about the meaning
+of the Bell assumptions; the machine-verified mathematical core consists of the
+local bound $`2`, the two-qubit expectation $`2\sqrt 2`, and the tight
+Tsirelson bound $`(\sqrt 2)^3`.
+:::
 
 # Summary
 
- * Any local hidden-variable model satisfies the CHSH bound $`\langle S \rangle \le 2`
-   (a pointwise algebraic fact).
- * Quantum mechanics, with the Bell state and Pauli observables, achieves
-   $`2\sqrt 2 > 2`.
- * $`2\sqrt 2` is the *Tsirelson bound*: the tight quantum maximum.
- * The manuscript reads the violation as distinguishing quantum mechanics from
-   theories whose time-evolution is a stochastic process — an interpretation built
-   on the theorem that such an evolution is stochastic iff deterministic.
+ * Any local hidden-variable model satisfies $`|\langle S \rangle| \le 2`,
+   proved by factoring $`S = a_0(b_0 + b_1) + a_1(b_0 - b_1)` and using
+   $`|b_0 + b_1| + |b_0 - b_1| = 2\max(|b_0|, |b_1|) \le 2`.
+ * On the Bell state $`|\Phi^+\rangle = \tfrac{1}{\sqrt 2}(|00\rangle + |11\rangle)`
+   with $`A_0 = \sigma_z`, $`A_1 = \sigma_x`, $`B_{0,1} = (\sigma_z \pm \sigma_x)/\sqrt 2`,
+   the four correlators are $`+\tfrac{1}{\sqrt 2}, +\tfrac{1}{\sqrt 2}, +\tfrac{1}{\sqrt 2}, -\tfrac{1}{\sqrt 2}`,
+   yielding $`\langle S_{\mathrm{op}} \rangle = 2\sqrt 2 > 2`.
+ * Landau's identity $`S^2 = 4\mathbf{1} - [A_0, A_1][B_0, B_1]` explains why
+   commuting observables stay within $`2` while non-commuting involutions reach
+   and saturate Tsirelson's bound $`2\sqrt 2 = (\sqrt 2)^3`
+   (`tsirelson_bound_tight`).
+ * Interpretively, the manuscript reads the Bell violation as separating
+   stochastic-process evolutions from non-deterministic ones, and notes that
+   declaring deterministic models impossible in principle privileges a Bayesian
+   over a Frequentist view of missing information.

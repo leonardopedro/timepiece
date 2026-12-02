@@ -8,51 +8,52 @@ import Book.TotalVariance
 import Book.ProbabilityClock
 import Book.BornReproduces
 import Book.BornFiber
-import Book.GaugeSymmetry
+import Book.ConditionalUnitary
 import Book.SternGerlach
-import Book.RealRepresentations
-import Book.YangMillsQuantization
-import Book.GribovAmbiguity
-import Book.PhysicalParity
-import Book.DiffeomorphismsGravity
-import Book.FourierElimination
-import Book.NsOneParticleHamiltonian
-import Book.NsComparisonOperator
-import Book.SecondQuantizationEsa
-import Book.Lambda4Scalar
-import Book.QgElimination
-import Book.Starobinsky
-import Book.NavierStokesHashimoto
-import Book.CarlemanFlux
-import Book.SirkReliability
-import Book.StoneResolventChain
-import Book.Numerics
-import Book.NsNumerics
-import Book.ConsciousnessBayesianPrior
-import Book.AlignedDeepLearning
-import Book.BayesianTransformer
-import Book.CoherentState
-import Book.FreeField
-import Book.Irreversibility
-import Book.BijectionProbability
-import Book.NullMeasure
-import Book.BaryonAsymmetry
-import Book.MeasurementLLN
-import Book.EuclideanMomentHierarchy
-import Book.OdeSingularity
-import Book.PaFreeHilbert
 import Book.DeterministicTransformations
 import Book.CollapseKeepsKolmogorov
 import Book.DoubleSlit
 import Book.BellInequalities
 import Book.EPRComplete
-import Book.ProofPlans
+import Book.GaugeSymmetry
+import Book.FreeField
 import Book.SpinStatistics
-import Book.StatisticalModelTheory
+import Book.StoneResolventChain
+import Book.CarlemanFlux
+import Book.SecondQuantizationEsa
+import Book.RealRepresentations
+import Book.PhysicalParity
+import Book.YangMillsQuantization
+import Book.GribovAmbiguity
+import Book.Lambda4Scalar
 import Book.StandardModel
+import Book.DiffeomorphismsGravity
+import Book.QgElimination
+import Book.Starobinsky
+import Book.FourierElimination
+import Book.NsOneParticleHamiltonian
+import Book.NsComparisonOperator
+import Book.NavierStokesHashimoto
+import Book.SirkReliability
+import Book.Numerics
+import Book.NsNumerics
+import Book.OdeSingularity
+import Book.EuclideanMomentHierarchy
+import Book.ConsciousnessBayesianPrior
+import Book.AlignedDeepLearning
+import Book.BayesianTransformer
+import Book.CoherentState
+import Book.Irreversibility
+import Book.BijectionProbability
+import Book.NullMeasure
+import Book.BaryonAsymmetry
+import Book.MeasurementLLN
+import Book.PaFreeHilbert
 import Book.SolovayTensor
-import Book.ConditionalUnitary
+import Book.StatisticalModelTheory
 import Book.UltrafinitistSMK
+import Book.ProofPlans
+import Book.Glossary
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -105,21 +106,46 @@ verification. From the repository root:
 lake build BookProof
 ```
 
-compiles the entire library of formal proofs. It is `sorry`-free, and every theorem
+compiles the entire library of formal proofs (over 1,150 modules and 21,500
+theorems). `BookProof` — together with the companion `Singularity` and
+`BayesianTransformer` libraries — is completely `sorry`-free, and every theorem
 cited in this book relies only on Lean's standard `propext`, `Classical.choice`, and
-`Quot.sound`. The only `sorry`s in the repository are the two intentional,
-quarantined ones in `UnusedRoute/SchoenfeldPRA.lean` (a historical PRA spine this
-edition does not import); the claims they leave open are stated and planned in
-{ref "proof-plans"}[the appendix]. And
+`Quot.sound`. Historical and parked proof sketches in `UsedRoute/` and
+`UnusedRoute/` are quarantined outside the book's import cone; claims that remain
+open in the main programme are collected in {ref "proof-plans"}[the proof-plans appendix].
+To rebuild this book as a single-page HTML artifact and verify every math formula
+under KaTeX, run:
 
 ```
-lake build book && lake exe book
+./patches/build-book.sh && ./patches/check-katex.sh
 ```
 
-rebuilds this book and renders the HTML you are reading as a single page at
-`_out/html-single/index.html`. (The Lean statements are currently shown as plain code
-blocks; upgrading them to elaborated, hover-enabled blocks, and migrating to
-`verso-blueprint`, are planned — see {ref "proof-plans"}[the appendix].)
+which applies the Verso patches, renders `_out/html-single/index.html`, strips the
+`<base>` tag so internal bookmarks remain portable, and checks all math snippets.
+(The Lean `#check` blocks are currently shown as plain code blocks verified against
+`BookProof`; upgrading them to interactive elaborated blocks is planned — see
+{ref "proof-plans"}[the proof-plans appendix].)
+
+*Reading paths.* Pick the route that fits your interest, or read straight through:
+
+ * *Idea & Probability Path* — {ref "introduction"}[Introduction] →
+   {ref "dutch-book"}[Dutch book] → {ref "probability-clock"}[Probability clock] →
+   {ref "deterministic-transformations"}[Determinism and complementarity] →
+   {ref "free-field"}[Free fields].
+ * *Quantum Foundations Path* — {ref "probability-clock"}[Part II (Born rule)] →
+   {ref "deterministic-transformations"}[Part III (Determinism, collapse, Bell, EPR)].
+ * *Field Theory & Operator Toolbox Path* — {ref "second-quantization-esa"}[Part IV (Operators & nested Fock)] →
+   {ref "real-representations"}[Part V (Symmetries, Yang–Mills, λφ⁴, SM)] →
+   {ref "diffeomorphisms-gravity"}[Part VI (Gravity, fluids, numerics)] →
+   {ref "ode-chapter"}[Part VII (ODE singularity)] →
+   {ref "euclidean-moments"}[Part VIII (Continuum limit)].
+ * *Machine Learning & Agency Path* — {ref "dutch-book"}[Part I (Probability)] →
+   {ref "consciousness-bayesian-prior"}[Part IX (Consciousness, deep learning, pCNL, coherent-state attention)].
+ * *Metamathematics, Entropy & Ultrafinitism Path* — {ref "irreversibility"}[Part X (Arrow of time)] →
+   {ref "pa-free-chapter"}[Part XI (Decidable, ultrafinitist, and model-theoretic foundations)].
+
+Every technical term introduced along the way also has a one-line pointer in
+{ref "glossary"}[the Glossary].
 
 *Scope of this edition.* This is a curated edition. It follows the structure of
 the source manuscript `book.tex`, but it selects the threads whose mathematics is
@@ -130,11 +156,10 @@ deliberately replaced here:
    its expanded, operator-theoretic form ({ref "ode-chapter"}[Resolution of the
    singularity of an ODE]);
  * the chapters on _P versus NP_ and on the _Riemann Hypothesis_ are replaced by a
-   single, self-contained metamathematical chapter
-   ({ref "pa-free-chapter"}[Completeness without Peano Arithmetic]) that captures
-   the distinction between analytic completeness and decidability of a specified
-   logical language. The completion is constructed; the intended effective
-   language and its full decision procedure remain separate obligations.
+   self-contained metamathematical foundation
+   ({ref "pa-free-chapter"}[Completeness without Peano Arithmetic] and its
+   {ref "ultrafinitist-smk"}[ultrafinitist companion]) that captures the distinction
+   between analytic completeness and effective decidability.
 
 *A note on what remains open.* Where a statement is mathematically relevant to the
 narrative but is not yet proved in `BookProof`, we say so explicitly and give a
@@ -143,46 +168,12 @@ verified layer is asserted without a proof; the open items are quarantined there
 
 {include 0 Book.Introduction}
 
-# A Decidable, Complete Foundation
-%%%
-tag := "part-pa-free"
-%%%
-
-The first chapter separates analytic completeness from logical decidability.
-The second constructs the Solovay–Kopperman probability and tensor framework:
-a finite channel space tensored with an infinite-dimensional Hilbert space,
-realized through Gaussian wave-functions. The Gaussian prior comes from scaled
-hypersphere marginals; uniqueness is proved for those specified finite marginals.
-A continuous head with finitely many coordinates is also supported, although
-its wave-function factor need not be finite-dimensional.
-
-
-*How to read this part.* Read {ref "pa-free-chapter"}[Completeness without Peano
-Arithmetic] first: its one verified engine is the Riesz–Fischer characterization of
-completeness by absolutely convergent series, and its one discipline is the refusal
-to name infinite elements as constants. Everything else in the part — the
-head–tail decomposition, the Gaussian coordinate prior and the tensor-product
-wave-function space — adds analytic constructions and finite-query reductions.
-The book states separately which effective logical claims still need proof. When the
-later physics chapters speak of a "free field" or of the "infinite tail" of a
-state space, this is the precise object they mean; the {ref "free-field"}[free-field
-chapter] in Part Relativity is the direct descendant of these two chapters and
-repays re-reading them.
-
-{include 0 Book.PaFreeHilbert}
-
-{include 0 Book.SolovayTensor}
-
-{include 0 Book.StatisticalModelTheory}
-
-{include 0 Book.UltrafinitistSMK}
-
 # Probability as Coherent Belief
 %%%
 tag := "part-probability"
 %%%
 
-The second part builds the probabilistic foundation on which the rest of the book
+The first part builds the probabilistic foundation on which the rest of the book
 rests. We begin from the most primitive question — _what does it mean for a system
 of degrees of belief to be consistent?_ — and recover the probability axioms as the
 answer (the Dutch-book theorem). We then establish the three working tools used
@@ -190,18 +181,16 @@ throughout: the associativity of Bayesian updating, the maximum-entropy
 justification of the uniform prior, and the decomposition of variance into
 _within-group_ and _between-group_ parts.
 
-*How to read this part.* The four chapters are a single toolkit, and they are
+*How to read this part.* The four chapters form a single toolkit, and they are
 used constantly in the rest of the book. {ref "dutch-book"}[The Dutch-book theorem]
 fixes the *target* of every later construction: whatever the wave-function
 parametrization produces, it must land inside the coherent price systems, i.e.
-inside the simplex. {ref "sequential-bayes"}[Bayesian updating is associative] is
-the coherence property that makes the posterior a genuine state of knowledge, and
+inside the probability simplex. {ref "sequential-bayes"}[Bayesian updating is associative]
+is the coherence property that makes the posterior a genuine state of knowledge, and
 {ref "max-entropy"}[maximum entropy] and {ref "total-variance"}[the law of total
 variance] are the two quantitative instruments — the former a principle for
 *choosing* priors within a parametrization, the latter a bookkeeping identity for
-*combining* sources of uncertainty. A reader who wants the conceptual core can read
-just the Dutch-book chapter and the law of total variance; the other two are needed
-by the consciousness and deep-learning parts later.
+*combining* sources of uncertainty.
 
 {include 0 Book.DutchBook}
 
@@ -211,45 +200,6 @@ by the consciousness and deep-learning parts later.
 
 {include 0 Book.TotalVariance}
 
-# Determinism, Complementarity, and Collapse
-%%%
-tag := "part-foundations"
-%%%
-
-The third part is the conceptual core of the manuscript's quantum-foundations
-chapters. We begin with the group-theoretic fact that a symmetry group of canonical
-transformations is a unitary representation, taking the one-parameter time-translation
-group as the prototype; characterize deterministic versus non-deterministic symmetry
-transformations and locate the origin of complementarity; show why wave-function
-collapse keeps quantum mechanics an ordinary Kolmogorov probability theory, and how
-this differs from Gleason's theorem; prove that time-translation
-is a stochastic process _if and only if_ it is deterministic; reconstruct a quantum
-trajectory at intermediate times by post-selection; work the double-slit
-and Bell/CHSH experiments; and close with EPR-completeness, relativistic causality,
-a concrete deterministic theory, and the classical limit.
-
-*How to read this part.* {ref "deterministic-transformations"}[Symmetries,
-determinism, and complementarity] is the load-bearing chapter: everything else in
-the part is an application of its one theorem — time-translation is a stochastic
-process iff it is deterministic. {ref "collapse-kolmogorov"}[Collapse keeps quantum
-mechanics a probability theory] answers the standard objection, and
-{ref "double-slit"}[the double-slit experiment] and {ref "bell-inequalities"}[the
-Bell inequalities] are the two laboratory situations the manuscript reads through
-that lens; {ref "epr-complete"}[EPR-completeness] closes the logical circle. These
-four form a single argument and are best read in sequence; the double-slit chapter
-additionally introduces the post-selection and weak-value machinery that the
-Solovay–Kopperman tensor product chapter later generalizes.
-
-{include 1 Book.DeterministicTransformations}
-
-{include 1 Book.CollapseKeepsKolmogorov}
-
-{include 1 Book.DoubleSlit}
-
-{include 1 Book.BellInequalities}
-
-{include 1 Book.EPRComplete}
-
 # Wave-functions, Euler's Formula, and the Born Rule
 %%%
 tag := "part-born"
@@ -258,10 +208,10 @@ tag := "part-born"
 The heart of the book. We make precise the parametrization of a probability
 distribution by a wave-function: the probability clock and Euler's formula in two
 dimensions, the fact that the Born rule reproduces _every_ distribution in any finite
-(or countable) dimension, the gauge ambiguity (the invisible phase) of the
+(or countable) dimension, the gauge ambiguity (invisible phase) of the
 parametrization, the parametrization of any joint or conditional probability by a
-unitary operator (the finite-dimensional core of the book's commutative Wigner
-theorem), and information erasure in the Stern–Gerlach experiment.
+unitary operator (unitary inference and the finite-dimensional core of the commutative
+Wigner theorem), and information erasure in the Stern–Gerlach experiment and black holes.
 
 *How to read this part.* {ref "probability-clock"}[The probability clock] is the
 smallest possible instance of the whole book — read it first even if you read
@@ -271,10 +221,9 @@ Born rule reproduces every distribution] lifts the construction to $`n` outcomes
 countable chains, and the complex and quaternionic cases; {ref "born-fiber"}[the
 gauge ambiguity] explains what is *invisible* in the parametrization. The remaining
 two chapters are the bridge to physics: {ref "conditional-unitary"}[a joint
-probability is a wave-function] is the finite-dimensional core of the commutative
-Wigner theorem, and {ref "stern-gerlach"}[the Stern–Gerlach experiment] is the
-first laboratory application. This part is the prerequisite for the field-theory
-and relativity part that follows.
+probability is a wave-function] develops unitary inference and joint-law
+parametrization, and {ref "stern-gerlach"}[the Stern–Gerlach experiment] is the
+first laboratory and information-erasure application.
 
 {include 0 Book.ProbabilityClock}
 
@@ -286,83 +235,65 @@ and relativity part that follows.
 
 {include 0 Book.SternGerlach}
 
-# Relativity, Gauge Theory, and Gravity
+# Determinism, Complementarity, and Collapse
 %%%
-tag := "part-relativity"
+tag := "part-foundations"
 %%%
 
-The manuscript's relativistic and field-theoretic programme. We develop the
-Lorentz group and its real representations, the CPT theorem and the relativistic
-position operator; quantization arising from time-evolution (Yang–Mills, the
-Weyl/CCR relations, the nilpotent BRST charge); the Gribov ambiguity and the
-abelian (electromagnetic) case; the physical parity transformation and
-antiparticles; and the diffeomorphism/`3+1` structure of gravity. We also develop
-the field-theoretic foundations: gauge symmetry and dissipative dynamics, the
-free-field construction of a uniform measure on a sphere out of the Gaussian, and
-the spin–statistics dichotomy that distinguishes bosonic commutation from
-fermionic anticommutation.
+The third part develops the conceptual consequences of the wave-function
+parametrization for quantum foundations. We begin with the group-theoretic fact
+that a symmetry group of canonical transformations is a unitary representation,
+taking the one-parameter time-translation group as the prototype; characterize
+deterministic versus non-deterministic symmetry transformations and locate the
+origin of complementarity; show why wave-function collapse keeps quantum mechanics
+an ordinary Kolmogorov probability theory, and how this differs from Gleason's
+theorem; prove that time-translation is a stochastic process _if and only if_ it is
+deterministic; reconstruct intermediate observables by post-selection and weak values;
+work the double-slit and Bell/CHSH experiments; and close with EPR-completeness,
+relativistic causality, inverse-transform determinism, and the classical limit.
 
-*How to read this part.* This is the longest part and the one with the most
-independent threads. The two foundation chapters — {ref "gauge-symmetry"}[Gauge
-symmetry and dissipative dynamics] and {ref "free-field"}[the free-field
-construction] — set the vocabulary (gauge as parametrization redundancy, the
-Gaussian as the rotation-invariant prior) that the rest assume. The middle block
-({ref "real-representations"}[Real representations], {ref "quantization-time-evolution"}[Quantization
-due to time-evolution], {ref "gribov-ambiguity"}[the Gribov ambiguity],
-{ref "physical-parity"}[the physical parity transformation]) is the Standard-Model
-thread, and can be read largely independently of the free-field thread. The final
-chapters — {ref "diffeomorphisms-gravity"}[Diffeomorphisms and gravity], the
-Starobinsky scalaron, and the Navier–Stokes and Carleman threads — apply the same
-parametrization to the systems whose numerical validation is carried out in the
-companion solver work: the 3D gauge-fixed gravity Hamiltonian, the Yang–Mills
-Hamiltonian, and the Eulerian Navier–Stokes fiber. The {ref "spin-statistics"}[spin–
-statistics] chapter belongs with the free-field thread (it is the finite-degree
-instance of the tensor products of sample spaces).
+*How to read this part.* {ref "deterministic-transformations"}[Symmetries,
+determinism, and complementarity] is the load-bearing chapter: everything else in
+the part is an application of its one theorem — time-translation is a stochastic
+process iff it is deterministic. {ref "collapse-kolmogorov"}[Collapse keeps quantum
+mechanics a probability theory] answers the standard objection, while
+{ref "double-slit"}[the double-slit experiment] and {ref "bell-inequalities"}[the
+Bell inequalities] are the two laboratory situations read through that lens;
+{ref "epr-complete"}[EPR-completeness] closes the logical circle.
 
-Three of these chapters form a single thread on the *derivative variables* of a
-field — the places where a first-order system is written with the derivatives of
-the fields as fields. {ref "fourier-elimination"}[The Fourier elimination of the
-derivative variables] states the strategy of record: *eliminate* them by a
-spatial Fourier transform inside the squares that make up the Hamiltonian, rather
-than constrain them by a gauge symmetry, so that no ghost sector and no cubic
-derivative symbol is needed for the definition. It also settles the Lagrangian
-face of the same question, where the eliminated kinematics turns out to be
-rank-one — the cofactor of the deformation gradient vanishes, so the volume
-constraint collapses to a constant and no deformation-gradient square carries
-field content. {ref "ns-one-particle-hamiltonian"}[The Navier–Stokes one-particle
-Hamiltonian and its Fock enclosure] then does the operator work for the Eulerian
-route: it exhibits the reduced one-parcel family, proves the one-body generator
-$`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` symmetric and positive for the
-exact nonlinearity, and identifies the final Hamiltonian with its second
-quantization $`d\Gamma(H_{\rm sp})` — the one-particle Hamiltonian enclosed in
-creation on the left and annihilation on the right, so every particle-number
-sector is preserved. {ref "ns-comparison-operator"}[The comparison operator of the
-Navier–Stokes Hamiltonian] supplies the other half of that operator story: the Faris–Lavine
-comparison operator `N` — the Leray energy on the mainstream leg and the lifted auxiliary
-Friedrichs extension on the full nonlinear leg — with the theorems that establish each, and the
-reasons the Hamiltonian itself (or its square) cannot serve as `N`.
-{ref "qg-elimination"}[Eliminating the derivative variables
-in quantum gravity] is the same service for the vielbein sector of the $`R^2`
-Starobinsky model, deleting twenty-seven derivative components per momentum while
-reproducing the vielbein self-interaction and the scalaron coupling verbatim.
-Those three chapters are the structural companion of
-{ref "starobinsky-scalaron"}[the Starobinsky scalaron] and of the Navier–Stokes
-and numerics chapters that follow, and they are where the final-Hamiltonian
-convention of the whole programme is explained for these two systems. The
-{ref "lambda4-sector"}[real scalar $`\lambda\phi^4` chapter] applies the same
-convention to a single scalar field, where the one-particle gap is unconditional,
-the continuous Fourier identities are proved for Schwartz data, and the outer
-shift law $`d\Gamma(h + c) = d\Gamma(h) + cN_{\rm out}` is proved outright.
+{include 0 Book.DeterministicTransformations}
 
-The operator-theoretic substrate of that reliability argument is its own chapter.
-{ref "stone-resolvent-chain"}[Two commuting flows] follows a self-adjoint generator to its
-resolvent and its unitary group, propagates commutation of the resolvents along the Yosida
-chain to $`e^{-itA}e^{-isB}=e^{-isB}e^{-itA}`, and records the two cases in which the
-core-invariance hypothesis behind that propagation is discharged: a pair of bounded
-operators, and an unbounded pair with a total family of shared eigenvectors. It is the one
-chapter of the book that is about the shared `Toolbox` operator layer rather than about a
-sector, and it is the right place to read before the two-parameter flows of the sector
-chapters.
+{include 0 Book.CollapseKeepsKolmogorov}
+
+{include 0 Book.DoubleSlit}
+
+{include 0 Book.BellInequalities}
+
+{include 0 Book.EPRComplete}
+
+# Operator Foundations, Free Fields, and Nested Fock Space
+%%%
+tag := "part-operator-foundations"
+%%%
+
+Before turning to concrete relativistic field theories, fluids, and gravity, this
+part builds the shared mathematical and operator-theoretic infrastructure. We study
+gauge symmetry as parametrization redundancy, build the rotation-invariant Gaussian
+(Mehler) measure as the substitute for an infinite-dimensional Lebesgue measure,
+derive the spin–statistics dichotomy, establish the resolvent and Yosida chain that
+turns commuting self-adjoint generators into commuting unitary flows, tame
+exponential-flux obstructions via Carleman's criterion, and assemble the nested
+Fock-space second-quantization convention $`H = d\Gamma(h)` that governs every
+sector chapter that follows.
+
+*How to read this part.* Read {ref "gauge-symmetry"}[Gauge symmetry] and
+{ref "free-field"}[Free fields] first for the geometric vocabulary (redundant
+coordinates, Mehler priors, quadratic ordering, local operators). Then read
+{ref "stone-resolvent-chain"}[Two commuting flows] and
+{ref "second-quantization-esa"}[Second quantization] before any of the sector
+chapters in Parts V and VI: together they define the nested Fock arena, the
+five-sector enclosure convention, and the essential self-adjointness tools shared
+by all models.
 
 {include 0 Book.GaugeSymmetry}
 
@@ -370,15 +301,77 @@ chapters.
 
 {include 0 Book.SpinStatistics}
 
+{include 0 Book.StoneResolventChain}
+
+{include 0 Book.CarlemanFlux}
+
+{include 0 Book.SecondQuantizationEsa}
+
+# Relativistic Symmetries, Gauge Theory, and the Standard Model
+%%%
+tag := "part-relativity"
+%%%
+
+The programme's relativistic particle and gauge-theory sectors. We establish real
+representations of the Lorentz and Poincaré groups, Wigner's little-group and
+Mackey's imprimitivity theorems, Majorana spinors, the CPT theorem, and the
+spin-$`\tfrac12` localization theorem; physical parity and antiparticles; the
+quantization of Yang–Mills theory from time-evolution, its symmetric-Fock product
+flow, occupation basis, and weighted-commutator gate dichotomy; the Gribov
+ambiguity and statistical source timepieces; the unconditional one-particle gap
+and spectral measure of continuous-momentum $`\lambda\phi^4`; and the 163-coordinate
+Standard Model matter Hamiltonian with its proved potential self-bound and BRST
+cohomology.
+
+*How to read this part.* {ref "real-representations"}[Real representations] and
+{ref "physical-parity"}[Physical parity] establish the relativistic spinor and CP
+structure. {ref "quantization-time-evolution"}[Yang–Mills quantization] and
+{ref "gribov-ambiguity"}[the Gribov ambiguity] treat non-abelian gauge fields,
+while {ref "lambda4-sector"}[the scalar $`\lambda\phi^4` chapter] gives the
+cleanest fully continuous interacting model and {ref "standard-model"}[the Standard
+Model] assembles the complete matter, Higgs, and gauge sector.
+
 {include 0 Book.RealRepresentations}
+
+{include 0 Book.PhysicalParity}
 
 {include 0 Book.YangMillsQuantization}
 
 {include 0 Book.GribovAmbiguity}
 
-{include 0 Book.PhysicalParity}
+{include 0 Book.Lambda4Scalar}
+
+{include 0 Book.StandardModel}
+
+# Gravity, Fluids, and Certified Numerics
+%%%
+tag := "part-gravity-fluids"
+%%%
+
+Here the same operator and momentum-convolution discipline is applied to quantum
+gravity and fluid dynamics, followed by the numerical certification pipeline. On
+the gravity side, we pass from the $`3+1` diffeomorphism split and Einstein–Cartan /
+TEGR polymomenta to Fourier elimination of the 27 vielbein derivative modes and
+the unconditional gap of the Starobinsky $`R^2` scalaron wall. On the fluid side,
+we eliminate spatial derivative variables by Fourier convolution, construct the
+positive one-particle Navier–Stokes generator $`H_{\mathrm{sp}}`, establish its
+Faris–Lavine comparison operators on both Eulerian and Lagrangian tracks, and
+contrast them with the signed Koopman–Hashimoto fiber. The final three chapters
+present the SIRK–Hashimoto certification pipeline and the physical and fluid
+numerical suites.
+
+*How to read this part.* Read {ref "fourier-elimination"}[Fourier elimination]
+alongside {ref "qg-elimination"}[QG elimination] and
+{ref "ns-one-particle-hamiltonian"}[the NS one-particle Hamiltonian] to see the
+exact same momentum-convolution mechanism at work in fluids and gravity; then read
+{ref "sirk-reliability"}[SIRK reliability] to see how Ritz bounds, Temple
+separation, and rational error budgets turn finite truncations into theorems.
 
 {include 0 Book.DiffeomorphismsGravity}
+
+{include 0 Book.QgElimination}
+
+{include 0 Book.Starobinsky}
 
 {include 0 Book.FourierElimination}
 
@@ -386,57 +379,70 @@ chapters.
 
 {include 0 Book.NsComparisonOperator}
 
-{include 0 Book.SecondQuantizationEsa}
-
-{include 0 Book.Lambda4Scalar}
-
-{include 0 Book.QgElimination}
-
-{include 0 Book.Starobinsky}
-
-{include 0 Book.StandardModel}
-
 {include 0 Book.NavierStokesHashimoto}
 
-{include 0 Book.CarlemanFlux}
-
 {include 0 Book.SirkReliability}
-
-{include 0 Book.StoneResolventChain}
 
 {include 0 Book.Numerics}
 
 {include 0 Book.NsNumerics}
 
-# Consciousness, Deep Learning, and the Bayesian Prior
+# The ODE Singularity
+%%%
+tag := "part-ode"
+%%%
+
+An operator-theoretic resolution of the finite-time blow-up of $`x' = x^2`,
+synthesizing the overarching lesson of Parts IV–VI: *the choice of coordinates and
+variables decides essential self-adjointness*.
+
+*How to read this part.* A single self-contained chapter that pairs classical
+singularity detection with Koopman–von Neumann operators, chart transfers, and
+complexification (`ae_no_real_singular_time`), while separating genuine theorems
+from algebraic certificate placeholders and comparing $`x' = x^2`, Navier–Stokes,
+and quantum gravity side by side.
+
+{include 0 Book.OdeSingularity}
+
+# The Continuum Limit and Euclidean Reconstruction
+%%%
+tag := "part-continuum-limit"
+%%%
+
+The Euclidean reconstruction programme, connecting finite-mode regulator moments to
+Osterwalder–Schrader reflection positivity, Strang/Duhamel product estimates, and
+infinite-horizon Mehler path measures. The chapter shows how the Euclidean moment
+hierarchy is built from a reference vector and $`e^{-tK}`, why time reflection
+turns the reflected form into a squared norm at arbitrary order, how Dyson–Lieb–Simon
+factorized interactions preserve reflection positivity on half-spaces, and how
+recent developments construct the Ionescu–Tulcea Mehler path measure and lattice
+Wilson/Balaban multiscale bridges — while stating clearly which interacting
+continuum limits remain open.
+
+{include 0 Book.EuclideanMomentHierarchy}
+
+# Consciousness, Deep Learning, and Bayesian Adaptation
 %%%
 tag := "part-consciousness"
 %%%
 
-The manuscript's Bayesian foundations of agency. We show that no point of null
-measure is special and no prior is best for all cases, that a deterministic prior
-is still subjective, and that Bayesian inference is a unitary representation; and
-that randomized (deep) learning is a random sampling method inducing a Bayesian
-posterior over models. We close with the coherent-state reading of Softmax
-attention, where the Born rule on coherent states is shown to be the same equation
-as the attention mechanism.
+The manuscript's Bayesian foundations of agency and learning. We show that no
+point of null measure is special and no prior is universally optimal, that a
+deterministic prior is still subjective, and that Bayesian inference is unitary
+inference; that randomized deep learning acts as a random sampling method inducing
+a Bayesian posterior over models with PAC-Bayes basin bounds and Jensen–Shannon
+distillation; that hyperspherical (nGPT) geometry, satisficing targets, Doeblin
+refresh, and intra-basin SWA tame dimension-robust Bayesian adaptation; and that
+the Born rule on coherent states is the exact same equation as Softmax attention.
 
-*How to read this part.* The three chapters share one thesis — a system is a
-Bayesian prior in action — but they use it in three different registers.
-{ref "consciousness-bayesian-prior"}[Consciousness as a representation of a
-Bayesian prior] is the philosophical application and needs only the probability
-part behind it. {ref "aligned-deep-learning"}[Aligned deep learning as a random
-sampling method] is the engineering application and re-uses the induced-prior
-machinery of the Bayesian chapters. {ref "bayesian-transformer"}[Dimension-robust
-Bayesian adaptation] is the learned-architecture application: hyperspherical
-(nGPT) geometry makes every logit and every stochastic-gradient step uniformly
-bounded, so the Bayesian adaptation of a *transformer* is dimension-robust —
-and it records where that geometry meets, and does not meet, the final-
-Hamiltonian convention of the field-theory parts. {ref "coherent-state-attention"}[Softmax is the Born rule
-on coherent states] is the closest to physics: it re-uses the Gaussian of the
-free-field chapter and the Born rule of Part II, and it is the one chapter here
-that connects directly to the harmonic-oscillator machinery of the field-theory
-part.
+*How to read this part.* The four chapters develop one thesis in four registers:
+{ref "consciousness-bayesian-prior"}[consciousness as a prior in action] is the
+philosophical foundation; {ref "aligned-deep-learning"}[aligned deep learning]
+establishes induced priors, PAC-Bayes basin bounds, and distillation;
+{ref "bayesian-transformer"}[Bayesian adaptation] covers hyperspherical geometry,
+satisficing targets, and pCNL mixing; and {ref "coherent-state-attention"}[coherent-state
+attention] bridges directly back to the harmonic oscillator and Born rule of
+Part II.
 
 {include 0 Book.ConsciousnessBayesianPrior}
 
@@ -451,24 +457,20 @@ part.
 tag := "part-entropy"
 %%%
 
-How an irreversible, entropy-increasing dynamics coexists with deterministic
-evolution. We characterize irreversibility as injective-but-not-surjective dynamics,
-show that a random map is almost surely non-invertible, exhibit uncountable
-null-measure sets, quantify the cosmological amplification of the matter/radiation
-ratio, and close with the law of large numbers that gives the probabilities their
+How irreversible, entropy-increasing dynamics coexists with deterministic,
+time-symmetric evolution. We characterize irreversibility as injective-but-not-surjective
+dynamics, show that a finite random map is almost surely non-invertible, exhibit
+uncountable null-measure sets alongside the classification of abelian observable
+algebras, quantify the cosmological amplification of the matter/radiation ratio,
+and close with the strong law of large numbers that gives Born probabilities their
 empirical meaning.
 
-*How to read this part.* {ref "irreversibility"}[Irreversibility: injective but not
-surjective] and {ref "bijection-probability"}[a random map is almost surely
-non-invertible] form one argument (irreversibility is generic), while
-{ref "null-measure"}[null-measure sets need not be small] is the measure-theoretic
-caution that keeps the argument honest. {ref "baryon-asymmetry"}[the baryon
-asymmetry] is the cosmological application — the one place the part connects to
-the gravity thread, via the Friedmann–Robertson–Walker scaling that the companion
-numerical validation checks — and {ref "measurement-lln"}[the law of large numbers]
-closes the part by giving the probabilities their empirical content. Read the first
-two chapters and the LLN chapter for the core; the baryon-asymmetry chapter needs
-the FLRW terminology of the gravity part.
+*How to read this part.* {ref "irreversibility"}[Irreversibility] and
+{ref "bijection-probability"}[the vanishing probability of bijections] establish
+why non-invertibility is generic, {ref "null-measure"}[null-measure sets] supplies
+measure-theoretic caution, {ref "baryon-asymmetry"}[baryon asymmetry] gives the
+FLRW cosmological application, and {ref "measurement-lln"}[the law of large numbers]
+closes the empirical loop back to Parts I and II.
 
 {include 0 Book.Irreversibility}
 
@@ -480,45 +482,40 @@ the FLRW terminology of the gravity part.
 
 {include 0 Book.MeasurementLLN}
 
-# The Continuum Limit
+# Decidable, Ultrafinitist, and Model-Theoretic Foundations
 %%%
-tag := "part-continuum-limit"
-%%%
-
-The Euclidean reconstruction thread of `cftproof.md`, presented at the one slice that is
-fully formalized. The chapter shows how the Euclidean moment hierarchy is built from a
-reference vector and the semigroup $`e^{-tK}`, why time reflection turns its reflected
-form into a squared norm (for every polynomial arrow, not only degree two), and how the
-free regulator's two-point function is calibrated against the Mehler slice covariance of
-C1. It is deliberately explicit about what is *not* proved: the interacting half-space
-Osterwalder–Schrader inequality, the field-law representation and the unbounded generator
-are open, and the chapter says so in its final section rather than in a footnote. Read it
-against {ref "free-field"}[the free-field chapter], whose Gaussian is the same covariance,
-and before the proof-plan appendix.
-
-{include 0 Book.EuclideanMomentHierarchy}
-
-# The ODE Singularity
-%%%
-tag := "part-ode"
+tag := "part-pa-free"
 %%%
 
-An operator-theoretic resolution of the finite-time blow-up of $`x' = x^2`, replacing
-the ODE chapter of the manuscript.
+The closing foundational part examines the logical and finitary architecture
+underlying the continuous constructions of the rest of the book. We separate
+analytic completeness from logical decidability without Peano arithmetic; construct
+the Solovay–Kopperman tensor framework of a finite channel space tensored with an
+infinite Gaussian Hilbert tail; examine what first-order versus second-order
+model theory can pin down (and model statements as Hilbert-space projections); and
+finally pass to an ultrafinitist pre-limit where dyadic Krawtchouk modes replace
+continuous Hermite functions and a deformed CCR dissolves the Wintner–Wielandt
+unboundedness obstruction.
 
-*How to read this part.* A single self-contained chapter, followed by the proof-plan
-appendix. It is the book's most explicit exercise in *honesty about verification*:
-read the section "What Is Verified, and What Is Open" carefully — the repository's
-`Singularity` library is `sorry`-free, but it splits into genuine theorems (the
-complexification resolution, the spectral energy bound) and algebraic certificates
-(the flow-completeness flags) that must not be read as analytic results. The
-chapter is also the conceptual bridge to the numerical SIRK solver work: the
-detection pipeline and the change-of-variables strategy it describes are the same
-ideas the companion solver implements when it evolves singular-looking systems.
+*How to read this part.* Read {ref "pa-free-chapter"}[Completeness without Peano
+Arithmetic] for the Riesz–Fischer completion and the discipline of avoiding named
+infinite constants, {ref "solovay-tensor"}[the Solovay–Kopperman tensor product]
+for the Gaussian hypersphere prior and finite-query decidability,
+{ref "statistical-model-theory"}[statistical model theory] for Löwenheim–Skolem
+and projection truth values, and {ref "ultrafinitist-smk"}[ultrafinitist SMK] for
+the strictly finite rational pre-limit.
 
-{include 0 Book.OdeSingularity}
+{include 0 Book.PaFreeHilbert}
+
+{include 0 Book.SolovayTensor}
+
+{include 0 Book.StatisticalModelTheory}
+
+{include 0 Book.UltrafinitistSMK}
 
 {include 0 Book.ProofPlans}
+
+{include 0 Book.Glossary}
 
 # Index
 %%%

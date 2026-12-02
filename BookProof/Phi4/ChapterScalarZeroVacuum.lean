@@ -55,10 +55,18 @@ about the whole operator rather than one subspace:
 
 The gap is a form/numerical-range statement on `zeroVacuumSubspace ∩ clDom outerHam`, and the norm
 form is its graph-gap reading.  With the kernel identified (`momCont_clExt_eq_zero_iff`), the
-bounded-below statement is a gap modulo that one-dimensional kernel.  Two things are still not
-claimed: the decomposition is **not** orthogonal (`vacuumLine` is not shown to be the orthogonal
-complement of `zeroVacuumSubspace`), and no spectral measure, resolution of the identity, or
-eigenvalue statement for `clExt outerHam` is constructed.  The parity transport of
+bounded-below statement is a gap modulo that one-dimensional kernel.  Two things this boundary
+used to leave open have since been closed elsewhere, and the boundary is restated rather than
+left pointing at them.  The decomposition **is** orthogonal: `ChapterScalarSpectral` proves
+`orthogonal_vacuumLine_eq_zeroVacuumSubspace` (`(vacuumLine)ᗮ = zeroVacuumSubspace 4`) and
+upgrades the internal direct sum to an orthogonal one (`orthogonal_isCompl_vacuumLine`).  And the
+spectral side is built: `ChapterScalarSpectralMeasure` constructs a *scalar* Borel spectral
+measure of the energy coordinate (`outerSpectralMeasure`, with
+`∫ f dμ_ξ = ⟪ξ, (f ∘ energy)(V) ξ⟫` for continuous symbols of the Stone flow), and
+`ChapterSpectralPvm` polarizes those scalar measures into a projection-valued measure in the
+cyclic case.  What is still not claimed is narrower: no eigenvalue statement for
+`clExt outerHam` beyond the kernel (`momCont_clExt_eq_zero_iff`), no countability of a spectrum,
+and no Borel functional calculus of the *unbounded* operator.  The parity transport of
 `ChapterScalarParityL2` fixes the vacuum's parity but is not needed for uniqueness: once the
 subspace is invariant, the gap — not parity — selects the ground line.
 -/

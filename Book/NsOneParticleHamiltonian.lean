@@ -33,10 +33,11 @@ interacting whole), and what is verified versus open.
 :::
 
 :::paragraph
-The proofs are `BookProof/NsOneBody`, `BookProof/NsLagrangianOuterFock`,
-`BookProof/NsFullLagrangianEsa`, `BookProof/NsAdvectionConvolution`,
-`BookProof/NsCutoffUniformity`, `BookProof/NsFieldMomentumInverse`, and the
-`NsKoopman` / `NsScalarFourier` / `NsReducedCoreEsa` family.
+The proofs live in `BookProof.NsOneBody`, `BookProof.NsLagrangianOuterFock`,
+`BookProof.NsFullLagrangianEsa`, `BookProof.NsAdvectionConvolution`,
+`BookProof.NsCutoffUniformity`, `BookProof.NsFieldMomentumInverse`, and the
+`BookProof.NsKoopman` / `BookProof.NsScalarFourier` / `BookProof.NsReducedCoreEsa`
+family.
 :::
 
 # The Final Hamiltonian of Record, and Why It Is a One-Particle Statement
@@ -47,53 +48,47 @@ variables are *eliminated* by a spatial Fourier transform, not constrained by a 
 that no ghost sector and no cubic derivative symbol survives. This chapter records what the
 elimination buys on the **operator** side, and states the final Hamiltonian of record in the shape
 the whole programme uses — QYM, QED, QG and Navier–Stokes alike:
+:::
 
-$`H = \sum_{i,j} h_{ij}\, C^\dagger(e_i)\, A(e_j),`
+$$`H = \sum_{i,j} h_{ij}\, C^\dagger(e_i)\, A(e_j),`
 
+:::paragraph
 the outer **second quantization** $`d\Gamma(h)` of an inner **one-particle** Hamiltonian $`h`,
 with creation on the left and annihilation on the right. For Navier–Stokes the one-particle space of
 the eliminated (reduced) sector is $`h = L^2(\mathbb{R}^6)` — one parcel's six coordinates
 $`(u_i, q_i)` — and the one-particle Hamiltonian is the Weyl-ordered sum of squares of the seven
 reduced constraint forms,
+:::
 
-$`H_{\rm sp} \;=\; H_{\rm visc} + H_{\rm advect},
+$$`H_{\rm sp} \;=\; H_{\rm visc} + H_{\rm advect},
 \qquad
 H_{\rm visc} = \tfrac12\sum_{m<6}\pi_m^2 + \tfrac12\sum_{r \in \text{vis}}\big({\rm mulOp}\,\Phi_r\big)^2,
 \qquad
 H_{\rm advect} = \tfrac12\sum_{i<3}\big((k\cdot u)\,u_i\big)^2.`
 
+:::paragraph
 Everything else in this chapter is the verification of the three claims that sentence contains: that
 the one-particle operator really is that generator, that it is symmetric and bounded below so its
 Friedrichs realization is a legitimate comparison operator, and that the outer Hamiltonian really is
 its second quantization — no further square, no perturbation, no regularization.
 :::
 
+:::paragraph
 The enclosure proves zero outer-vacuum energy. A ground statement also uses
 the positivity of the specified $`H_{\rm sp}`; a gap above the unique outer
 vacuum needs a strict absolute bound on its entire inner space. A lower bound
-only off an inner zero mode is a different statement. Adding a scalar inside
+only off an inner zero mode is a different statement, and adding a scalar inside
 $`h` adds a number term outside and changes the model.
+:::
 
-The spatial Fourier substitution retains the derivative on its own convolution
-leg: a symbol on one leg is not a diagonalization of the whole nonlinear term.
-The NS/QG derivative-elimination convention does not apply to the QYM/QED
-realizations. Recent polynomial coefficient bands and OS multiplier gap criteria
-are reusable tools only after identifying the relevant spaces and operators;
-they do not by themselves discharge this chapter's physical comparisons.
-
-# A Modewise Identity and a Spatial Product Are Different Steps
-
-The spatial Fourier rule replaces each derivative on its own leg. A product
-$`f\,\partial_m g` transforms to
-$`\int \hat f(Q-q)\,2\pi i q_m\,\hat g(q)\,dq` with the Mathlib convention.
-The sum or integral still couples different momenta. A same-momentum parcel
-polynomial, or a Gram matrix diagonal in momentum, is a specified reduced
-realization; that formula alone does not identify every product of the full
-spatial field with the reduced realization. The equality requires the full
-convolution coefficients, transform normalization, reality constraints and a
-common operator core. This is an NS/QG obligation inside $`h`, before outer
-enclosure. It neither applies a new elimination prescription to QYM/QED nor
-turns spatial derivatives into derivatives with respect to field coordinates.
+:::paragraph
+As explained in {ref "fourier-elimination"}[the Fourier-elimination chapter],
+spatial Fourier substitution turns a product $`f\,\partial_m g` into a momentum
+convolution rather than a same-momentum polynomial on a single leg; identifying a
+full spatial product with a reduced parcel realization requires the full convolution
+coefficients and a common operator core, which is settled inside $`h` before outer
+enclosure.
+:::
 
 # The Momentum Variables: a Diagonal Derivative and a Partial Transform
 
@@ -101,7 +96,9 @@ turns spatial derivatives into derivatives with respect to field coordinates.
 The elimination is only as good as the momentum variables it introduces, so the first obligation of
 the plan is that the spatial Fourier transform is a unitary on the one-particle space and that on it
 the derivative is *multiplication by a real symbol* — the symbol of the eliminated constraint.
+:::
 
+:::paragraph
 On $`L^2(V)`, `l2Fourier` is the Plancherel identification, `fourier_opL2_eq_mulSymbol` is the
 statement that an operator whose Schwartz form is multiplication by a real symbol $`\sigma` *is*
 multiplication by $`\sigma` after the transform, and `fourier_opL2_momentumOp` is the specialization
@@ -123,22 +120,23 @@ construction is a proved instrument rather than a formal manipulation:
 :::paragraph
 The spatial transform must leave the *fibre* — the field's own variable — alone; otherwise there is
 no elimination at all, only a change of variables in the whole space. The vector-valued model is
-`L²(V; F)`, and the transform is `partialFourier`. Its one structural property is
+$`L^2(V; F)`, and the transform is `partialFourier`. Its one structural property is
 `partialFourier_fibreOp`: it commutes with the pointwise action of *every* bounded operator of the
 fibre, which is exactly what "partial" means. The derivative statement is
-`fourier_vecMomentumOp_apply`, and §4 of the chapter is the concrete Navier–Stokes instance
+`fourier_vecMomentumOp_apply`, and the concrete Navier–Stokes instance is
 $`F = L^2(W)`: `nsPartialFourier_fibreOp` (the transform leaves the field variable alone),
 `nsPartialFourier_fibreFourier` and `nsPartialFourier_comp_fibreFourier_eq` (its composite with the
 transform of the field variable is the full transform in both variables). A reusable by-product is
 `postcompCLM`, the postcomposition of a Schwartz function with a continuous linear map of the target,
 with `postcompCLM_lineDerivOp`, `fourier_postcompCLM` and `toLp_postcompCLM` — Mathlib does not
 provide it.
+:::
 
-The model so far is the vector-valued `L²(V; L²(W))`. Its measure-theoretic
-identification with the scalar `L²(V × W)` — a Bochner–Fubini statement about
-slices, which Mathlib does not have — was the honest boundary of this section.
-It has since been closed, in the next section; nothing about the elimination
-itself changed, only the description of the space on which it acts.
+:::paragraph
+The model so far is the vector-valued $`L^2(V; L^2(W))`. Its measure-theoretic
+identification with the scalar $`L^2(V \times W)` — a Bochner–Fubini statement about
+slices, which Mathlib does not have — is settled in the next section; nothing about
+the elimination itself changed, only the description of the space on which it acts.
 :::
 
 ```
@@ -155,12 +153,14 @@ itself changed, only the description of the space on which it acts.
 # The Fibred Model Identified with the Scalar One
 
 :::paragraph
-The identification that the section above could only flag is now a theorem, in two
+The identification that the section above needed is a theorem, in two
 steps that the reader should take in this order.
+:::
 
+:::paragraph
 **Step one: currying.** `BookProof/Ns/ChapterNsScalarVectorCurry.lean` proves
 $`L^2(V; L^2(W)) \cong L^2(V \times W)` outright, as the linear isometry
-`curryLI`, for arbitrary σ-finite measures. The route is the one a probabilist
+`curryLI`, for arbitrary $`\sigma`-finite measures. The route is the one a probabilist
 would take: lift the two generator families — `fibMk a c`, the fibred element
 $`x \mapsto a\,x \bullet c`, and `prodMk a c`, the scalar product $`(x,y) \mapsto a x \cdot c y`
 — to the *algebraic* tensor product, where they are bilinear, show their inner
@@ -169,24 +169,28 @@ hence everywhere, and conclude that the norms agree
 (`norm_prodTensor_eq_norm_fibTensor`). Density of the generators on both sides
 (`denseRange_fibTensor`, `denseRange_prodTensor`) then lets
 `LinearEquiv.extendOfIsometry` assemble the unitary — no quotient by a kernel is
-needed. The only genuinely new analysis is the π–λ induction
+needed. The only genuinely new analysis is the $`\pi`–$`\lambda` induction
 `ae_eq_zero_of_forall_setIntegral_rect_eq_zero`: an $`L^2` function of the product
 measure whose integral over every finite-measure measurable rectangle vanishes is
 zero almost everywhere.
+:::
 
+:::paragraph
 **Step two: transport.** `BookProof/Ns/ChapterNsScalarFourier.lean` then carries the
 spatial transform of the previous section to the scalar space *by conjugation*,
 `nsScalarFourier := curryLI ∘ nsPartialFourier ∘ curryLI.symm`. No new analysis
 enters: `nsScalarFourier_scalarFibreOp` is precisely the fibre-blindness of the
 spatial transform in the scalar picture, `scalarFibreOp_prodMk` pinning an
 operator of the fibre variable to $`1 \otimes T` on the product generators.
+:::
 
+:::paragraph
 Two by-products are worth keeping even if one never speaks of Navier–Stokes again.
 `curryLI_setIntegral_rect` says that currying *is* slicing, tested against the
 rectangles: the integral of `curryLI f` over $`s \times t` is
 $`\int_s \big(\int_t f\,x\,y\,d\nu\big)\,d\mu`. And `isSliceOf_curryLI` is the
-pointwise version — for almost every $`x`, the fibre $`f x` equals, almost
-everywhere, the slice $`y \mapsto (curryLI f)(x, y)` — proved through the
+pointwise version — for almost every $`x`, the fibre `f x` equals, almost
+everywhere, the slice $`y \mapsto (\mathrm{curryLI}\,f)(x, y)` — proved through the
 seminorm identity `lintegral_eLpNorm_slice_sq` and a Borel–Cantelli passage along
 the dense span.
 :::
@@ -225,22 +229,22 @@ stated on — are the same Hilbert space, up to a unitary that is now a theorem.
 :::paragraph
 The derivative gauge, read as a substitution rather than as a symmetry, solves the constraint for the
 derivative mode: $`u^{(1)}_j = p_j\,\pi^{-1}`, where $`\pi_m = -i\partial_m` is the field momentum in
-the fibre variable. The genuine analytic question the plan flags is the domain of $`\pi^{-1}`,
+the fibre variable. The genuine analytic question is the domain of $`\pi^{-1}`,
 because $`\pi_m` is not boundedly invertible. The chapter settles it in the momentum representation of
 the fibre variable, where — by `isMomInverse_momentumOp` — the field momentum *is* multiplication by
 the real symbol $`\sigma(\xi) = 2\pi\langle\xi,m\rangle`:
+:::
 
  * `volume_momSymbol_zero` and `momSymbol_ne_zero_ae`: the symbol vanishes only on a hyperplane, a
    Lebesgue-null set. Consequently `momentum_kernel_trivial` — there is no kernel to split off, the
-   `u`-constant mode the plan worried about is not an `L²` state — and `isMomInverse_unique`, the
+   `u`-constant mode is not an $`L^2` state — and `isMomInverse_unique`, the
    inverse is single valued;
  * `isMomInverse_of_memLp` is the honest domain criterion (the divided symbol is square integrable),
    `momDomain` is that domain as a submodule, and `momDomain_dense` proves $`\pi^{-1}` densely
-   defined by cutting off a neighbourhood of the hyperplane `{σ = 0}`;
+   defined by cutting off a neighbourhood of the hyperplane `{\sigma = 0}`;
  * `isMomInverse_smul` is the physical identity $`u^{(1)}_j = p_j\pi^{-1}` and `eq_div_of_mul_eq_ae`
    its symbol form: a symbol $`t` with $`\sigma\cdot t = p` is $`p/\sigma` almost everywhere, so the
    derivative mode is *determined* by the constraint.
-:::
 
 ```
 #check @BookProof.NsFieldMomentumInverse.momSymbol
@@ -260,6 +264,7 @@ Eliminating the derivative does not make the nonlinearity disappear — it chang
 momentum space the advection is not a differential operator but a **convolution**. The chapter proves
 the momentum-space identity that the reduced letters $`(k\cdot u)u_i` stand for, for Schwartz velocity
 components on a finite-dimensional real inner-product space:
+:::
 
  * `fourier_fourier_apply`: the double transform is the reflection, $`\mathcal F(\mathcal F f)(x) = f(-x)`;
  * `fourier_mul_eq_convolution`: the product-to-convolution theorem
@@ -267,11 +272,12 @@ components on a finite-dimensional real inner-product space:
    convolution theorem, obtained from it by Fourier inversion;
  * `fourier_lineDeriv_apply`: the derivative as a symbol,
    $`\mathcal F(\partial_m u)(q) = 2\pi i\,\langle q,m\rangle\,\mathcal F u(q)`;
- * `fourier_advection_convolution` and `fourier_advection_sum`: the item's theorem,
+ * `fourier_advection_convolution` and `fourier_advection_sum`: the main identity,
    $`\mathcal F[u_j\partial_m u_i](Q) = \int 2\pi i\,\langle q,m\rangle\,\hat u_i(q)\,\hat u_j(Q-q)\,dq`
    and its sum over a finite family of directions — the momentum-space replacement of the
    derivative-gauge generator.
 
+:::paragraph
 The normalization is Mathlib's, $`\mathcal F f(\xi) = \int e^{-2\pi i\langle x,\xi\rangle}f(x)\,dx`,
 in which the convolution theorem carries no $`(2\pi)^{-d/2}` factors and the factor $`2\pi i\,q_j` is
 the exact symbol of $`\partial_j`.
@@ -291,8 +297,9 @@ the exact symbol of $`\partial_j`.
 One obligation of the route is a *quantitative* one, and it is where the energy cutoff stops being
 cosmetic: after the elimination the reduced forms carry the mode coefficients $`i k_j` and
 $`-|k|^2`, and under the cutoff $`|k_j| \le \Lambda` they must be bounded by $`O(\Lambda)` **uniformly
-in the parcel number `n`**, since that uniformity is what makes an `ℓ²`-lift of the sector
-Hamiltonians possible. For the landed reduced family:
+in the parcel number `n`**, since that uniformity is what makes an $`\ell^2`-lift of the sector
+Hamiltonians possible. For the reduced family:
+:::
 
  * `norm_coeff_redVisc_le`, `norm_coeff_redAdvectPoly_le`, `norm_coeff_redMomentumPoly_le` and the
    headline `norm_coeff_redFormPoly_le`: every coefficient of every reduced form of every parcel is
@@ -305,8 +312,9 @@ Hamiltonians possible. For the landed reduced family:
  * `norm_coeff_redFormPoly_unbounded_of_no_cutoff`: the cutoff is *necessary* — without it the
    coefficients are unbounded, since the advection coefficient is $`k_j` itself.
 
+:::paragraph
 This settles the coefficient half of the uniformity obligation. The operator-level relative bound
-with a constant independent of `n` is *not* proved here — and on the landed route it is not needed
+with a constant independent of `n` is *not* proved here — and on the reduced route it is not needed
 either, because the comparison actually used is the lifted Friedrichs extension of the reduced
 Hamiltonian itself, for which the Faris–Lavine commutator constant is `c = 0`.
 :::
@@ -323,20 +331,19 @@ Hamiltonian itself, for which the Faris–Lavine commutator constant is `c = 0`.
 
 :::paragraph
 Now the operator itself. The seven one-parcel forms are `spFormPoly`, and
-`redFormPoly_eq_liftParcel` identifies them with the landed `n`-parcel family parcel by parcel — the
+`redFormPoly_eq_liftParcel` identifies them with the `n`-parcel family parcel by parcel — the
 one-body generator really is the single-parcel member of the reduced family, not a new object. The
-generator `spHam` on a core representation of the Gauss–polynomial core of `L²(ℝ⁶)` splits,
-
+generator `spHam` on a core representation of the Gauss–polynomial core of $`L^2(\mathbb{R}^6)` splits,
 `spHam_eq_visc_add_advect` — $`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` — with `H_visc` carrying
 the six momenta and the four non-advective squares and `H_advect` the three advection squares, whose
 form is the momentum convolution of the previous section. Nothing is dropped and nothing is demoted
 to a perturbation. The two Faris–Lavine inequalities then hold *for the exact nonlinear generator*:
+:::
 
  * `spVisc_symmetricOn`, `spAdvect_symmetricOn`, `spHam_symmetricOn` — symmetry on the core;
  * `spVisc_quadForm_nonneg`, `spAdvect_quadForm_nonneg`, `spHam_quadForm_nonneg` — positivity, with
    `spHam_quadForm_split` adding the two form contributions back to the generator's;
  * `spAdvect_apply` — the advection half is the multiplication operator of the convolution form.
-:::
 
 ```
 #check @BookProof.NsOneBody.spFormPoly
@@ -355,8 +362,9 @@ The comparison operator is the **Friedrichs realization of the generator itself*
 `c = 0` form (`spHam_commForm_zero`), and `spHam_esa_farisLavine` is the essential
 self-adjointness of the one-particle operator, `spFried_isPositiveSelfAdjointExtension` the
 extension statement. Then the second quantization: `nsOnePart` and `nsSpCol` are the generator in the
-product Hermite basis, `nsSpCol_isHermCol` / `nsSpCol_isPosCol` are the column conditions the
-`dΓ` machinery needs, and
+product Hermite basis, and `nsSpCol_isHermCol` / `nsSpCol_isPosCol` are the column conditions the
+`dΓ` machinery needs:
+:::
 
  * `nsSpDGamma_symmetricOn`, `nsSpDGamma_quadForm_nonneg`, `nsSpDGamma_friedrichs_extension`,
    `nsSpDGammaFried_isPositiveSelfAdjointExtension`;
@@ -368,7 +376,6 @@ product Hermite basis, `nsSpCol_isHermCol` / `nsSpCol_isPosCol` are the column c
  * `nsSpDGamma_one_particle` — on the one-particle sector $`d\Gamma` *is* the generator;
  * `spHam_stone_flow` and `nsSpDGamma_stone_flow` — by Stone's theorem each realization generates a
    strongly continuous one-parameter unitary group, which is the single-time package of the route.
-:::
 
 ```
 #check @BookProof.NsOneBody.spFried
@@ -405,35 +412,32 @@ blocks — the bookkeeping that makes the parcel decomposition compatible with t
 # Why Not the Mainstream Generator
 
 :::paragraph
-There is a tempting alternative one-particle operator, and it is the wrong one. The *mainstream*
-incompressible Navier–Stokes system $`\dot u = -\nu A u + B(u,u)`, with Leray's energy identity
-$`\sum_i u_iB_i = 0` and the Liouville identity $`\sum_i \partial_i B_i = 0`, has its own
-Hamiltonian — the Koopman–von Neumann (Liouville) generator
-$`H_{\rm NS} = -\tfrac i2\sum_m(\pi_m F_m + F_m\pi_m)` of the induced flow on wave functions, i.e. the
-Hermitized "momentum times drift" shape, which is *not* a Weyl-ordered sum of squares. The chapter on
-it proves what that shape can and cannot do:
+There is a tempting alternative one-particle operator, and it is the wrong one for the
+$`H = N`, `c = 0` shortcut. The *mainstream* incompressible Navier–Stokes system
+$`\dot u = -\nu A u + B(u,u)`, with Leray's energy identity $`\sum_i u_i B_i = 0` and the
+Liouville identity $`\sum_i \partial_i B_i = 0`, has its own Hamiltonian — the
+Koopman–von Neumann (Liouville) generator
+$`H_{\rm NS} = -\tfrac i2\sum_m(\pi_m F_m + F_m\pi_m)` of the induced flow on wave functions,
+which is *not* a Weyl-ordered sum of squares:
+:::
 
  * `kvnPoly` / `nsKoopmanOp` — the Hamiltonian with the **exact** nonlinearity (no truncation, no
    linearization, no perturbative splitting), and `nsKoopmanOp_symmetricOn` — it is symmetric on the
    Gauss–polynomial core, so it passes the first Faris–Lavine requirement;
  * `quadP_starP` — the antiunitary conjugation $`C\psi = \bar\psi` anticommutes with it, so the
    numerical range is *symmetric about zero*; `gpair_hermite_kvn` computes the exact one-mode
-   Hermite matrix element and shows the advection drops out of it by a degree-parity selection rule,
+   Hermite matrix element and shows the advection drops out by a degree-parity selection rule,
    while the viscous part grows like `n`;
  * `nsKoopmanOp_not_bounded_below` and `nsKoopmanOp_not_positive` — **the conclusion**: for
    $`\nu > 0` and one positive Stokes eigenvalue the quadratic form of $`H_{\rm NS}` is unbounded
-   below. The mainstream generator can never be the positive comparison operator `N`, and the
-   shortcut `H = N`, `c = 0` is not available for it.
+   below. The mainstream generator can never be the positive comparison operator `N`.
 
-What the chapter does supply is the *replacement* comparison operator, on the mainstream leg: the
-Leray energy `energyPoly` / `nsEnergyOp`, i.e. multiplication by $`E = 1 + \|u\|^2` — positive and
-$`\ge 1` by `nsEnergyOp_quadForm_ge`. The commutator is computed exactly,
-`kvn_comm_energy` with the flux identity `fluxPoly_eq`: $`i[H_{\rm NS},N_E] = F\cdot\nabla E =
--2\nu\sum_i\lambda_i u_i^2` — the advection and the pressure gradient cancel by Leray's identity —
-giving the Faris–Lavine commutator inequality `commForm_kvn_energy_bound`,
-$`|\langle x, i[H_{\rm NS},N_E]x\rangle| \le 2\nu\Lambda\,\langle x, N_E x\rangle`, and then
-`nsKoopman_esa_of_energy_comparison`. Non-vacuity is `nsTriad`, the resonant Navier–Stokes Fourier
-triad with $`a+b+c = 0`.
+:::paragraph
+Unlike the positive eliminated generator $`H_{\rm sp}`, therefore, the signed Koopman generator
+requires a separate comparison operator — the Leray energy $`N_E = 1 + \|u\|^2` on the
+mainstream leg, or the square comparison $`H_{\rm NS}^2 + E` — together with an analysis of
+affine drifts (Stokes and Oseen) and the Baire surjectivity obstruction on the Gauss core.
+{ref "ns-comparison-operator"}[The next chapter] develops that comparison theory in full.
 :::
 
 ```
@@ -443,11 +447,6 @@ triad with $`a+b+c = 0`.
 #check @BookProof.NsKoopman.gpair_hermite_kvn
 #check @BookProof.NsKoopman.nsKoopmanOp_not_bounded_below
 #check @BookProof.NsKoopman.nsKoopmanOp_not_positive
-#check @BookProof.NsKoopman.nsEnergyOp_quadForm_ge
-#check @BookProof.NsKoopman.kvn_comm_energy
-#check @BookProof.NsKoopman.commForm_kvn_energy_bound
-#check @BookProof.NsKoopman.nsKoopman_esa_of_energy_comparison
-#check @BookProof.NsKoopman.nsTriad
 ```
 
 # The Lagrangian Face: One Parcel, Then the Interacting Whole
@@ -459,70 +458,32 @@ $`h = \tfrac12\sum_i P_i^2 + \nu\sum_i Q_i^2 + f\cdot P` on the trajectory space
 $`\ell^2(\mathrm{Fin}\,3 \to \mathbb{N})` is unconditionally essentially self-adjoint on the
 finite-mode Hermite core for every $`\nu > 0` and every constant force `f`
 (`LagrangianCanonical.lagCan_esa`).  `BookProof/Ns/ChapterNsLagrangianOuterFockEsa.lean` carries
-it — with no new hypothesis — into the final-Hamiltonian form: the enclosure $`d\Gamma(h)`,creation on the left and annihilation on
-the right, is essentially self-adjoint on the
+it — with no new hypothesis — into the final-Hamiltonian form: the enclosure $`d\Gamma(h)`,
+creation on the left and annihilation on the right, is essentially self-adjoint on the
 finite-particle domain over that core (`lagOne_dGamma_esa` — the mechanism is the
 second-quantization lift `EsaOneParticle.dGamma_essentiallySelfAdjointOn_of_esa`:
 graph-core transfer from the one-particle row `lagCan_esa`, with symmetry from
 `EsaOneParticle.symmetricOn_dGammaCoreOp_of_esa`), on the bosonic and fermionic Fock
 spaces and their Hilbert direct sums (`lagOne_bosonicFock_esa`, `lagOne_fermionicFock_esa`,
 `lagOne_hbosonicFock_esa`).  The conditional Lagrangian Koopman generator gets the same lift
-(`lagKoopman_dGamma_esa_of_comparison_esa`), which inherits exactly the standing hypothesis on
-the comparison operator `N_L` — an enclosure theorem transports hypotheses as faithfully as it
-transports conclusions.  The scope is the *non-interacting* $`d\Gamma(h)`: on the `n`-parcel
-sector it acts as $`\sum_p 1 \otimes \cdots \otimes h \otimes \cdots \otimes 1`.
+(`lagKoopman_dGamma_esa_of_comparison_esa`), which inherits the standing hypothesis on
+the comparison operator `N_L` (discharged unconditionally in
+{ref "ns-comparison-operator"}[the next chapter]).  The scope here is the *non-interacting*
+$`d\Gamma(h)`: on the `n`-parcel sector it acts as $`\sum_p 1 \otimes \cdots \otimes h \otimes \cdots \otimes 1`.
 :::
 
 :::paragraph
-**The comparison side of the same face (NS-L-C.1–C.3, 2026-10-15c).**  Three
-statements around this `h` were open and are now theorems — and it matters for
-reading them that they are *comparison-side*, not further enclosures of the
-record.  First, the transformed operator with a penalty/pressure **constraint
-term**: for any bounded symmetric `C`, $`h + C` is essentially self-adjoint on
-the Hermite core (`BookProof/Ns/ChapterNsComparisonEsa.lean`:
-`lagConstr_esa`, `lagConstr_hasZeroDeficiencyOn`) — closed by Kato–Rellich,
-because the ladder realization admits no common eigenvector of $`P_i` and
-$`Q_i`.  Second, the **completed square**
-$`N = h + \tfrac12|f|^2 = \tfrac12\sum_i(P_i+f_i)^2 + \nu\sum_i Q_i^2` is
-symmetric, essentially self-adjoint (`lagCompN_esa` — the constraint theorem
-instantiated at $`C = (\tfrac12|f|^2)\cdot 1`), non-negative
-(`lagCompN_nonneg`) and obeys the form bound
-$`\langle v,(N+1)v\rangle \ge \|v\|^2` (`lagCompN_add_one_ge`).  Third, the
-**lift** (`BookProof/Ns/ChapterLiftedComparisonEsa.lean`): $`d\Gamma(N)` is
-essentially self-adjoint on the finite-particle domain by the
-second-quantization theorem, and adding the constant `1` preserves that by the
-real-shift lemma (`liftedComparison_dGamma_esa`, **`liftedComparison_esa`**),
-with the resolvent face `liftedComparison_resolvent_deficiency` — trivial
-deficiency at every non-real $`z` — as the analytic counterpart of the
-solver's finite `pl_lifted_*` shadow (Hermitian, form $`\ge m+1`, resolvent
-bound $`1/|\operatorname{Im} z|`).
+On the **comparison** side of this same face, adding a bounded symmetric constraint term `C`
+preserves essential self-adjointness on the Hermite core (`lagConstr_esa` in
+`BookProof/Ns/ChapterNsComparisonEsa.lean`), completing the square
+$`N = h + \tfrac12|f|^2 = \tfrac12\sum_i (P_i + f_i)^2 + \nu\sum_i Q_i^2` supplies a
+non-negative comparison operator (`lagCompN_esa`, `lagCompN_nonneg`), and
+`BookProof/ChapterLiftedComparisonEsa.lean` lifts `dΓ(N) + 1` to the finite-particle core
+(`liftedComparison_esa`). Under the final-Hamiltonian convention, none of these comparison
+objects is the Hamiltonian of record, which stays $`d\Gamma(h)` (and $`d\Gamma(H_{\rm sp})` on
+the Eulerian face); see {ref "ns-comparison-operator"}[the comparison-operator chapter] for the
+details and the separate closure of the Koopman comparison $`N_L = H_L^2 + E`.
 :::
-
-:::paragraph
-Read under the final-Hamiltonian convention: `N` is a comparison operator, so
-$`d\Gamma(N)+1` is a *lifted comparison* — enclosing it does not make it a
-Hamiltonian of record, and the NS record stays $`d\Gamma(h)` (resp.
-$`d\Gamma(H_{\rm sp})` on the Eulerian face).  The lift also does not touch
-the standing hypothesis on `N_L`: the comparison of the **Koopman generator**
-of the constrained Lagrangian flow, $`N_L = H_L^2 + E` on
-$`L^2(\mathbb{R}^{\mathrm{PIdx}\,K})`, is a different operator, and
-`lagKoopman_liftedComparison_esa_of_comparison_esa` — like
-`lagKoopman_dGamma_esa_of_comparison_esa` above — carries it explicitly; that input
-closed separately on 2026-10-16 (`NsLagrangianComparisonEsa.lagComparison_esa`), not
-through the lift.
-:::
-
-```
-#check @BookProof.NsComparisonEsa.lagConstr_esa
-#check @BookProof.NsComparisonEsa.lagCompN_eq
-#check @BookProof.NsComparisonEsa.lagCompN_esa
-#check @BookProof.NsComparisonEsa.lagCompN_nonneg
-#check @BookProof.NsComparisonEsa.lagCompN_add_one_ge
-#check @BookProof.LiftedComparisonEsa.liftedComparison_dGamma_esa
-#check @BookProof.LiftedComparisonEsa.liftedComparison_esa
-#check @BookProof.LiftedComparisonEsa.liftedComparison_resolvent_deficiency
-#check @BookProof.LiftedComparisonEsa.lagKoopman_liftedComparison_esa_of_comparison_esa
-```
 
 :::paragraph
 The **interacting** outer Hamiltonians — the parcel-coupled Lagrangian `lagFullFockHam` and its
@@ -570,9 +531,10 @@ and no spectral information follows.
 
 :::paragraph
 The verified layer, in one list:
+:::
 
  * the eliminated sector's one-particle operator $`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` is
-   the single-parcel member of the landed reduced family (`redFormPoly_eq_liftParcel`), symmetric and
+   the single-parcel member of the reduced family (`redFormPoly_eq_liftParcel`), symmetric and
    positive on the Gauss core for the **exact** nonlinearity (`spHam_symmetricOn`,
    `spHam_quadForm_nonneg`), with a Friedrichs realization as comparison and `c = 0`
    (`spHam_esa_farisLavine`);
@@ -597,31 +559,27 @@ The verified layer, in one list:
  * the momentum variables are honest: a unitary partial transform that leaves the fibre alone, a
    derivative that is a real symbol, a densely defined $`\pi^{-1}` with trivial kernel, and the
    advection as a convolution whose coefficients are $`O(\Lambda)` uniformly in the parcel number;
+ * the vector-valued space $`L^2(V; L^2(W))` is identified unitarily with the scalar
+   $`L^2(V \times W)` (`curryLI`, `BookProof.NsScalarVectorCurry`), and `nsScalarFourier`
+   (`BookProof.NsScalarFourier`) carries the spatial transform across it, so the elimination and
+   the enclosure act on one and the same one-particle space;
+ * the parcel sectors $`L^2(\mathbb{R}^{6n})` are identified unitarily at the Hilbert-space level
+   with the tensor powers of the one-particle space by `BookProof/ChapterL2TensorPowerUnitary.lean`
+   (`tensorPowUnitary`, `parcelSectorUnitary`, `nsParcelSectorUnitary`, and `nsFockUnitary` for
+   the whole Fock space $`\bigoplus_n L^2(\mathbb{R}^6)^{\otimes\hat n}`);
  * the mainstream generator is symmetric but **indefinite**, so it cannot be the comparison operator
-   of the criterion; its own leg carries the Leray-energy comparison instead.
+   of the criterion; its own leg carries the Leray-energy or square comparison instead.
 
+:::paragraph
 What remains open on this leg, stated as obligations rather than as caveats:
+:::
 
- * ~~the identification of the vector-valued `L²(V; L²(W))` with the scalar `L²(V × W)`~~ —
-   **closed**: `curryLI` (`BookProof.NsScalarVectorCurry`) is the identification, and
-   `nsScalarFourier` (`BookProof.NsScalarFourier`) carries the spatial transform across it, so
-   the elimination and the enclosure act on one and the same one-particle space (see
-   “The Fibred Model Identified with the Scalar One” above);
  * the operator-level relative bound with a constant independent of the parcel number — not needed on
-   the landed route, where the comparison is the lifted Friedrichs realization;
- * ~~the unitary identification of the parcel sectors $`L^2(\mathbb{R}^{6n})` with the tensor
-   powers of the one-particle space~~ — **closed at the Hilbert-space level** by
-   `BookProof/Toolbox/ChapterL2TensorPowerUnitary.lean`: `tensorPowUnitary` identifies the `n`-particle
-   sector with $`L^2(\mu^{\otimes n})` for any σ-finite `μ` (the scalar lift is an isometry,
-   `inner_prodTensor`, and the embedding has dense range, `denseRange_embPow`), while the
-   measure-preserving relabelling `(ℝ^d)^n ≅ ℝ^{n·d}` (`mpEquivUnitary`, `parcelRelabel`) gives
-   `parcelSectorUnitary`, its Navier–Stokes instance `nsParcelSectorUnitary` — exactly the
-   parcel-sector space $`L^2(\mathbb{R}^{6n})` — and `nsFockUnitary` for the whole Fock space
-   $`\bigoplus_n L^2(\mathbb{R}^6)^{\otimes\hat n}`.  Still open is the *operator-level*
-   transport through that unitary (the sector derivation of $`H_{\rm sp}` on
-   $`\text{polyGaussCore}^{\otimes n}` carried to the parcel operator of `nsRedFullFockHam` on
-   its core), and the identification with the occupation-number (`ℓ²`) spelling
-   `dGammaOp (nsSpCol …)`, for which the graded-band Schur gate does not apply (the quartic
+   the reduced route, where the comparison is the lifted Friedrichs realization;
+ * the *operator-level* transport through `nsParcelSectorUnitary` (carrying the sector derivation of
+   $`H_{\rm sp}` on $`\mathrm{polyGaussCore}^{\otimes n}` to the parcel operator of
+   `nsRedFullFockHam` on its core), and the identification with the occupation-number ($`\ell^2`)
+   spelling `dGammaOp (nsSpCol …)`, for which the graded-band Schur gate does not apply (the quartic
    one-body generator violates its entry-growth condition);
  * on the mainstream leg, the surjectivity of $`N_E + 1` on a concrete domain, and the lift of
    that comparison operator to the nested-Fock setting. The domain cannot be the Gauss core:
@@ -629,7 +587,6 @@ What remains open on this leg, stated as obligations rather than as caveats:
    $`L^2(\mathbb{R}^d)` (Baire), so the surjectivity hypothesis of
    `nsKoopman_esa_of_energy_comparison` is false (`not_nsEnergy_surjective`,
    `BookProof/Ns/ChapterNsEnergySurjectivityObstruction.lean`).
-:::
 
 ```
 #check @BookProof.NsReducedCoreEsa.redHam_esa

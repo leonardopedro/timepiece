@@ -57,9 +57,13 @@ the vacuum line:
 
 This is the spectral content of the two-region partition `{0} ∪ (0, ∞)`: the eigenspace at zero
 (eigenvalue `0`, multiplicity one — `momCont_clExt_eq_zero_iff`) with its orthogonal projection,
-its orthogonal invariant complement, and the gap there.  No full Borel spectral measure and no
-resolution of the identity beyond these two projections is constructed; that would need the
-Stone flow of `Model.outer_flow` and the spectral theorem for unbounded self-adjoint operators.
+its orthogonal invariant complement, and the gap there.  No resolution of the identity of the
+*unbounded* operator is constructed: that would be the spectral theorem for unbounded
+self-adjoint operators, and the corpus still does not claim it.  The bounded spectral side is no
+longer missing, though, and this boundary is restated rather than left pointing at it: the Stone
+flow of `Model.outer_flow` gives a *scalar* Borel spectral measure of the energy coordinate in
+`ChapterScalarSpectralMeasure` (`outerSpectralMeasure`), and `ChapterSpectralPvm` polarizes those
+scalar measures into a projection-valued measure in the cyclic case.
 -/
 
 namespace BookProof.Phi4

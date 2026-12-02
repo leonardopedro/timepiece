@@ -29,8 +29,8 @@ learning chapters at the end of the book.
 :::
 
 :::paragraph
-The proofs are `BookProof/ChapterMaxEntropy` and
-`BookProof/ChapterThermalMaxEntropy`.
+The proofs are `BookProof/ChapterMaxEntropy.lean` and
+`BookProof/Attention/ChapterThermalMaxEntropy.lean`.
 :::
 
 # Measuring Ignorance
@@ -53,9 +53,10 @@ $`n = |\alpha|` outcomes, the *entropy* is
 $$`H(p) = \sum_{i} -p_i \log p_i,`
 
 :::paragraph
-with the convention $`0 \log 0 = 0`. Entropy measures spread: it is small when the
-distribution is concentrated on a few outcomes and large when the mass is spread
-out. The claim we prove is:
+with the convention $`0 \log 0 = 0`. Entropy measures spread: for instance, on
+$`n = 2` outcomes, a concentrated coin $`p = (0.9, 0.1)` has
+$`H(p) \approx 0.325`, whereas the uniform coin $`u = (0.5, 0.5)` has
+$`H(u) = \log 2 \approx 0.693`. The claim we prove is:
 :::
 
 :::paragraph
@@ -77,17 +78,22 @@ uniform prior as objectively non-informative.
 
 :::paragraph
 The whole argument rests on the elementary bound $`\log t \le t - 1` for
-$`t > 0`, with equality only at $`t = 1`. Apply it with
-$`t = 1/(n\,p_i)`:
-:::
-
-$$`-\log(n\,p_i) \le \frac{1}{n\,p_i} - 1.`
-
-:::paragraph
-Multiplying by $`p_i \ge 0` and rearranging gives the *pointwise Gibbs bound*
+$`t > 0`, with equality only at $`t = 1`. We claim the *pointwise Gibbs bound* for
+every $`p_i \ge 0`:
 :::
 
 $$`-p_i \log p_i \;-\; p_i \log n \;\le\; \frac{1}{n} - p_i.`
+
+:::paragraph
+There are two cases:
+:::
+
+ * If $`p_i = 0`, then by the convention $`0 \log 0 = 0` the left-hand side is
+   $`0` while the right-hand side is $`1/n > 0`, so the inequality holds
+   *strictly* ($`0 < 1/n`), with no division by zero.
+ * If $`p_i > 0`, then $`t = 1/(n\,p_i) > 0` is well-defined; applying
+   $`\log t \le t - 1` gives $`-\log(n\,p_i) \le 1/(n\,p_i) - 1`, and
+   multiplying by $`p_i > 0` produces the pointwise bound above.
 
 :::paragraph
 Now sum over all $`i`. The left-hand side becomes $`H(p) - \log n \sum_i p_i =
@@ -104,9 +110,11 @@ $`H(u) = \sum_i -\tfrac{1}{n}\log\tfrac{1}{n} = \log n`, so the bound is attaine
 :::
 
 :::paragraph
-Finally, equality in $`H(p) \le \log n` requires equality in $`\log t \le t - 1`
-for *every* $`i`, which forces $`1/(n p_i) = 1`, i.e. $`p_i = 1/n`, for every
-$`i`. So the uniform distribution is the *unique* maximizer.
+Finally, equality in $`H(p) \le \log n` forces equality in the pointwise Gibbs
+bound for *every* $`i`. Since $`p_i = 0` gives strict inequality $`0 < 1/n`, every
+weight must satisfy $`p_i > 0`, and equality in $`\log t \le t - 1` then forces
+$`1/(n p_i) = 1`, i.e. $`p_i = 1/n`, for every $`i`. So the uniform distribution
+is the *unique* maximizer.
 :::
 
 # The Verified Statement
@@ -118,7 +126,7 @@ at most that of the uniform one:
 :::
 
 ```
-#check @ChapterMaxEntropy.entropy_le_entropy_uniform
+#check @BookProof.ChapterMaxEntropy.entropy_le_entropy_uniform
 ```
 
 :::paragraph
@@ -126,7 +134,7 @@ The stronger statement, that equality holds *only* for the uniform distribution:
 :::
 
 ```
-#check @ChapterMaxEntropy.entropy_eq_log_card_iff
+#check @BookProof.ChapterMaxEntropy.entropy_eq_log_card_iff
 ```
 
 :::paragraph
@@ -135,9 +143,9 @@ $`H(u) = \log n`, and the non-negativity of entropy:
 :::
 
 ```
-#check @ChapterMaxEntropy.entropy_le_log_card
-#check @ChapterMaxEntropy.entropy_uniform
-#check @ChapterMaxEntropy.entropy_nonneg
+#check @BookProof.ChapterMaxEntropy.entropy_le_log_card
+#check @BookProof.ChapterMaxEntropy.entropy_uniform
+#check @BookProof.ChapterMaxEntropy.entropy_nonneg
 ```
 
 :::paragraph
@@ -145,18 +153,50 @@ The pointwise Gibbs bound that drives the proof is itself verified:
 :::
 
 ```
-#check @ChapterMaxEntropy.negMulLog_sub_le
+#check @BookProof.ChapterMaxEntropy.negMulLog_sub_le
 ```
 
 # A Fixed Mean Instead of a Fixed Count — The Thermal Law
 
 :::paragraph
 The uniform distribution maximizes entropy among distributions on a *fixed number
-of outcomes*. The same principle, applied with a *fixed mean value* rather than a
-fixed count, selects the thermal law: among finitely supported occupation
-distributions with a prescribed mean occupation, the Gibbs law is the unique
-maximizer of the Shannon entropy. This variational characterization of the thermal
-state is proved in `BookProof.ChapterThermalMaxEntropy`:
+of outcomes*. The same principle, applied on $`\mathbb{N}` with a *fixed mean
+occupation* $`\bar{n} > 0` rather than a fixed finite count, selects the
+*Gibbs geometric distribution*
+:::
+
+$$`q_n = (1 - r)\,r^n, \qquad r = \frac{\bar{n}}{\bar{n} + 1} \in (0, 1),`
+
+:::paragraph
+where $`1 - r = 1/(\bar{n} + 1)` (in Bose–Einstein variables $`r = e^{-x}`, so
+$`q_n = (1 - e^{-x})e^{-nx}`). This law sums to $`1`, has mean
+$`\sum_{n=0}^\infty n\,q_n = \bar{n}`, and has thermal Shannon entropy
+:::
+
+$$`S(\bar{n}) = -\sum_{n=0}^{\infty} q_n \log q_n = \log(\bar{n} + 1) - \bar{n}\log\!\left(\frac{\bar{n}}{\bar{n}+1}\right).`
+
+:::paragraph
+Among all finitely supported occupation distributions $`p` on $`s \subset \mathbb{N}`
+with total mass $`\sum_{n\in s} p_n = 1` and mean $`\sum_{n\in s} n\,p_n = \bar{n}`,
+the Gibbs law maximizes the Shannon entropy in three lines:
+:::
+
+ 1. *Pointwise Gibbs bound:* for each $`n \in s`, $`p_n \log q_n - p_n \log p_n
+    \le q_n - p_n` (trivial when $`p_n = 0` since $`0 \le q_n`, and following
+    from $`\log(q_n/p_n) \le q_n/p_n - 1` when $`p_n > 0`).
+ 2. *Sum over the support $`s`:* since $`\sum_{n\in s} q_n \le \sum_{n=0}^\infty
+    q_n = 1 = \sum_{n\in s} p_n`, the right-hand side sums to $`\le 0`, giving
+    $`-\sum_{n\in s} p_n \log p_n \le -\sum_{n\in s} p_n \log q_n`.
+ 3. *Linearity of $`\log q_n`:* since $`\log q_n = -\log(\bar{n} + 1) + n\log r`,
+    summing against $`p_n` depends only on the mass $`1` and mean $`\bar{n}`,
+    giving $`-\sum_{n\in s} p_n \log q_n = \log(\bar{n}+1) - \bar{n}\log r =
+    S(\bar{n})`.
+
+:::paragraph
+This variational characterization of the thermal law is proved in
+`BookProof/Attention/ChapterThermalMaxEntropy.lean` (namespace
+`BookProof.ChapterThermalMaxEntropy`), and reappears in
+{ref "coherent-state-attention"}[the coherent-state attention chapter]:
 :::
 
 ```
@@ -191,4 +231,18 @@ sharper still: there is in general *no* non-informative prior at all
 ({ref "null-measure"}[Null-measure sets need not be small]). The maximum-entropy
 principle is a rule for choosing a prior once coordinates are fixed — not a proof
 that any prior, uniform or otherwise, is written into the problem.
+:::
+
+# Summary
+
+:::paragraph
+On a finite sample space of size $`n`, Gibbs' inequality shows that the uniform
+distribution uniquely maximizes Shannon entropy at $`\log n`
+(`entropy_eq_log_card_iff`); on $`\mathbb{N}` with a fixed mean occupation
+$`\bar{n} > 0`, the same pointwise bound shows that the Gibbs geometric law
+$`q_n = (1-r)r^n` bounds the Shannon entropy of every finitely supported
+competitor (`shannonEntropy_le_thermalEntropy`, with the infinite-support
+competitor side deliberately outside that finite-support lemma). In both settings,
+maximum entropy selects a distinguished prior only relative to the chosen
+coordinates and reference measure.
 :::

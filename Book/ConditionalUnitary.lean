@@ -10,12 +10,16 @@ tag := "conditional-unitary"
 
 # Orientation and Status
 
+:::paragraph
 This chapter separates two levels that are easy to conflate. The finite-dimensional
-Gram--Schmidt/SVD construction is proved and is the main formal result here. The
-manuscript's statement for arbitrary standard measure spaces requires additional
-measurability, tensor-product, and disintegration infrastructure; the cited finite
-results should therefore be read as a verified core, not as that full infinite-
-dimensional theorem.
+Gram--Schmidt/SVD construction is proved and is the main algebraic result here,
+alongside the dynamics-based construction on finite and infinite lattices and on
+arbitrary measure spaces (`BookProof.ChapterBornMeasure`). The manuscript's full
+statement for arbitrary standard measure spaces requires additional measurability,
+tensor-product, and disintegration infrastructure; the cited finite and bounded
+results should therefore be read as a verified core, not as that complete
+infinite-dimensional theorem.
+:::
 
 :::paragraph
 In the tour this chapter is the bridge from probability to physics: the
@@ -28,20 +32,70 @@ angles. It follows the three parametrization chapters
 :::
 
 :::paragraph
-The route: the question, a joint probability is a wave-function, the converse
-(an operator defines a joint probability), the kernel operator is bounded, the
-singular-value expansion, marginal and conditional probability, the concrete
-Pauli–Grover rotation, what is verified versus what is infinite-dimensional,
-the less arbitrary unitary built from the dynamics, and the generalization to
-conditional probability on a standard Hilbert space.
+The route: unitary inference and why basis changes tame wide priors, the
+commutative Wigner question, a joint probability as a wave-function (with a
+worked $`2\times 2` Gram–Schmidt example), the converse from an operator, the
+Hilbert–Schmidt kernel bound, the singular-value expansion, marginal and
+conditional probabilities, the concrete Pauli–Grover rotation, what is verified
+versus infinite-dimensional, the dynamics-based unitary on lattices and measure
+spaces, and a pointer to the unbounded Stone and spectral theorems.
 :::
 
 :::paragraph
-The verified core includes `BookProof/ChapterBornMeasure`,
-`BookProof/ChapterPauliGrover`, `BookProof/ChapterUnitaryTransport`, and the
-selecting-events chapter `BookProof/ChapterSelectingEvents`; the
-infinite-dimensional bridge is `BookProof/ChapterContinuityUnitary` (with its
-infinite variants and the Stone/unbounded-spectral chapters).
+The verified algebraic core lives in `BookProof/ChapterJointUnitary.lean`,
+`BookProof/ChapterKernelBound.lean`, `BookProof/ChapterB3.lean`,
+`BookProof/ChapterB3b.lean`, `BookProof/PauliGrover/ChapterConditional.lean`,
+`BookProof/Density/ChapterDensityMarginalConditional.lean`,
+`BookProof/PauliGrover/ChapterPauliGrover.lean`, and
+`BookProof/ChapterSelectingEvents.lean`; the dynamical and measure-theoretic
+bridge lives in `BookProof/ChapterContinuityUnitary.lean`,
+`BookProof/ChapterContinuityUnitaryInfinite.lean`, and
+`BookProof/ChapterBornMeasure.lean`; and the unbounded generator chain is
+developed in {ref "stone-resolvent-chain"}[the Stone resolvent chapter].
+:::
+
+# Unitary Inference: Reversible Models and Basis Changes
+
+:::paragraph
+Before proving the parametrization theorem, why would anyone replace an ordinary
+Bayesian likelihood with a unitary operator? Updating a state of knowledge in
+light of new evidence — *probability updates* — generalizes Bayesian inference
+whenever Bayes's rule is not directly applicable. In classical statistics, a
+Bayesian model is a regular conditional probability (a Markov kernel) between
+standard measure spaces, and concatenating several Bayesian models produces a
+Markov process. Yet Markov processes are intrinsically *irreversible*: there is
+an entropy ordering along which every continuous-time Markov process moves
+monotonically.
+:::
+
+:::paragraph
+The manuscript proposes instead *unitary inference*: build statistical models
+from reversible quantum time-evolutions (unitary operators), concatenate several
+reversible unitary models, and apply the Born rule followed by Bayes's rule only
+to the final likelihood. Unitary inference is strictly more general than
+classical Markov updating, yet fully compatible with Bayesian inference: given
+any Bayesian model, prior, and data that yield a posterior via Bayes's rule,
+there is a reversible unitary model producing the exact same posterior as a
+function of the prior (constructed in the next section).
+:::
+
+:::paragraph
+The decisive practical advantage of unitary inference over direct Bayesian
+integration lies in *basis changes*. In Bayesian inference, a prior can be so
+wide — spread across such a large sample space — that numerical integration
+becomes intractable. At first sight, passing to unitary matrices appears to make
+the problem worse, replacing a single integral by matrix multiplication.
+However, in the Hilbert-space parametrization, *any* normalized prior
+wave-function can be mapped to any other — in particular, to an extremely simple
+canonical vector — by a unitary change of basis, which simultaneously conjugates
+the unitary statistical models. Because only the *relation* between the unitary
+model and the prior affects the readout, a prior that is intractably wide in one
+basis becomes trivial in another. Approximation methods such as Monte Carlo,
+neural networks, and variational inference can all be viewed in this formalism
+as selecting a favorable basis and approximating (for instance by truncation) the
+unitary model. Finally, reversible unitary models are not themselves a source of
+entropy, though they faithfully propagate entropy from external sources because
+they embed ordinary Bayesian updating.
 :::
 
 # The Question
@@ -79,7 +133,7 @@ extend it to an orthonormal basis:
 :::
 
 ```
-#check @exists_unitary_column
+#check @BookProof.ChapterJointUnitary.exists_unitary_column
 ```
 
 :::paragraph
@@ -88,7 +142,7 @@ squared modulus of a column of a unitary matrix:
 :::
 
 ```
-#check @exists_unitary_of_prob
+#check @BookProof.ChapterJointUnitary.exists_unitary_of_prob
 ```
 
 :::paragraph
@@ -98,8 +152,57 @@ indexed by $`X \times Y`:
 :::
 
 ```
-#check @exists_unitary_joint
+#check @BookProof.ChapterJointUnitary.exists_unitary_joint
 ```
+
+# Worked Example: Gram–Schmidt Completion of a 2 × 2 Joint Table
+
+:::paragraph
+To see both the unitary column completion and the operator readout concretely,
+take $`X = \{0, 1\}` and $`Y = \{0, 1\}` with the joint probability table
+:::
+
+$$`p(0,0) = \frac{16}{25}, \qquad p(0,1) = \frac{4}{25}, \qquad p(1,0) = \frac{1}{25}, \qquad p(1,1) = \frac{4}{25}.`
+
+:::paragraph
+The four entries are non-negative and sum to $`\frac{16+4+1+4}{25} = 1`. Ordering
+$`X \times Y` as $`(0,0), (0,1), (1,0), (1,1)`, the square-root wave-function is
+the unit vector $`u_0 = \Psi = \tfrac{1}{5}(4, 2, 1, 2)^\top \in \mathbb{C}^4`.
+To extend $`u_0` to a $`4 \times 4` unitary matrix $`\mathcal{U}` via
+Gram–Schmidt, take the remaining standard basis vectors $`e_1, e_2, e_3` and
+subtract their projections onto previously constructed columns. In the first
+step, subtracting $`\langle u_0, e_1\rangle u_0` from $`e_1 = (0,1,0,0)^\top`
+gives
+:::
+
+$$`\tilde{u}_1 = (0,1,0,0)^\top - \frac{2}{25}(4,2,1,2)^\top = \frac{1}{25}(-8,\, 21,\, -2,\, -4)^\top,`
+
+:::paragraph
+whose inner product with $`u_0` vanishes ($`\frac{-32+42-2-8}{125} = 0`) and
+whose squared norm is $`1 - (2/5)^2 = 21/25`; normalizing yields
+$`u_1 = \frac{1}{5\sqrt{21}}(-8,\, 21,\, -2,\, -4)^\top`. Applying the same step
+to $`e_2` and $`e_3` produces orthonormal vectors $`u_2, u_3`, and the matrix
+$`\mathcal{U} = [u_0 \mid u_1 \mid u_2 \mid u_3]` is unitary with
+$`|\mathcal{U}((x,y), 0)|^2 = p(x,y)` along column $`0`.
+:::
+
+:::paragraph
+Rewriting the same amplitudes as a $`2 \times 2` matrix $`B : \mathbb{C}^2 \to \mathbb{C}^2`
+with $`B_{y,x} = \Psi(x,y)` exposes the marginal and conditional structure
+immediately:
+:::
+
+$$`B = \frac{1}{5}\begin{pmatrix} 4 & 1 \\ 2 & 2 \end{pmatrix}, \qquad B^\dagger B = \frac{1}{25}\begin{pmatrix} 20 & 8 \\ 8 & 5 \end{pmatrix}.`
+
+:::paragraph
+Here $`\operatorname{tr}(B^\dagger B) = \frac{20+5}{25} = 1`, the diagonal of
+$`B^\dagger B` gives the $`X`-marginals $`p_X(0) = \frac{20}{25} = \frac{4}{5}`
+and $`p_X(1) = \frac{5}{25} = \frac{1}{5}`, and dividing each column of $`p(x,y)`
+by its marginal recovers the conditional distributions
+$`p(0|0) = \frac{4}{5},\; p(1|0) = \frac{1}{5}` and
+$`p(0|1) = \frac{1}{5},\; p(1|1) = \frac{4}{5}` — a binary symmetric channel
+with crossover probability $`1/5`.
+:::
 
 # The Converse: an Operator Defines a Joint Probability
 
@@ -111,8 +214,8 @@ genuine joint probability distribution:
 :::
 
 ```
-#check @sqAbs_isProb_of_frobenius_one
-#check @frobenius_eq_trace
+#check @BookProof.ChapterJointUnitary.sqAbs_isProb_of_frobenius_one
+#check @BookProof.ChapterJointUnitary.frobenius_eq_trace
 ```
 
 :::paragraph
@@ -131,9 +234,9 @@ finite (discretized) model the kernel operator and its bound are explicit:
 :::
 
 ```
-#check @kernelOp
-#check @kernel_row_bound
-#check @kernel_l2_bound
+#check @BookProof.KernelBound.kernelOp
+#check @BookProof.KernelBound.kernel_row_bound
+#check @BookProof.KernelBound.kernel_l2_bound
 ```
 
 :::paragraph
@@ -142,7 +245,7 @@ normalized wave-function — the operator is a *contraction*:
 :::
 
 ```
-#check @kernel_contraction
+#check @BookProof.KernelBound.kernel_contraction
 ```
 
 :::paragraph
@@ -161,9 +264,9 @@ square roots of its eigenvalues:
 :::
 
 ```
-#check @gram_svd
-#check @svd_completion
-#check @denseCore_svd
+#check @BookProof.ChapterB3b.gram_svd
+#check @BookProof.ChapterB3b.svd_completion
+#check @BookProof.ChapterB3b.denseCore_svd
 ```
 
 :::paragraph
@@ -173,7 +276,7 @@ and $`V V^\dagger V = V`:
 :::
 
 ```
-#check @IsPartialIsometry
+#check @BookProof.ChapterB3.IsPartialIsometry
 ```
 
 :::paragraph
@@ -183,7 +286,7 @@ change-of-marginal identity is verified at the operator level:
 :::
 
 ```
-#check @conditional_operator_identity
+#check @BookProof.ChapterB3.conditional_operator_identity
 ```
 
 # Marginal and Conditional Probability
@@ -195,10 +298,10 @@ the diagonal of the Gram matrix $`B^\dagger B`, and the normalization is the tra
 :::
 
 ```
-#check @pJoint
-#check @pMarg
-#check @pMarg_eq_diagBHB
-#check @trace_gram_eq_one
+#check @BookProof.ChapterConditional.pJoint
+#check @BookProof.ChapterConditional.pMarg
+#check @BookProof.ChapterConditional.pMarg_eq_diagBHB
+#check @BookProof.ChapterConditional.trace_gram_eq_one
 ```
 
 :::paragraph
@@ -208,8 +311,8 @@ non-negative, and sums to one over $`y`:
 :::
 
 ```
-#check @pCond
-#check @pCond_sum_one
+#check @BookProof.ChapterConditional.pCond
+#check @BookProof.ChapterConditional.pCond_sum_one
 ```
 
 :::paragraph
@@ -218,7 +321,7 @@ parametrizes it, $`p(x,y) = p(y|x)\,p(x)`:
 :::
 
 ```
-#check @pJoint_eq_cond_mul_marg
+#check @BookProof.ChapterConditional.pJoint_eq_cond_mul_marg
 ```
 
 :::paragraph
@@ -244,11 +347,11 @@ that conditional, $`\rho_{ii} = \sum_k \|U_{ik}\|^2 d_k`:
 :::paragraph
 The abstract theorem of this chapter — every conditional probability measure is
 parametrized by a unitary operator — has a concrete finite-dimensional instance: the
-Pauli–Grover rotation of `QFM.tex` (*Alternate Hamiltonian: the Pauli--Grover
-construction*). For each training pair `(i, f_i)` the generator acts as a Pauli-X
-rotation in the two-dimensional subspace `{ |i,0⟩, |i,f_i⟩ }` of input `i`'s output
-space. At the ideal coupling `a = 1` it is the exact swap, so evolving `|0⟩` for time
-`τ = π/2` yields `|f⟩` up to an unobservable global phase. The readout probability
+Pauli–Grover rotation. For each training pair $`(i, f_i)` the generator acts as a
+Pauli-$`X` rotation in the two-dimensional subspace $`\{|i,0\rangle, |i,f_i\rangle\}`
+of input $`i`'s output space. At the ideal coupling $`a = 1` it is the exact swap,
+so evolving $`|0\rangle` for time $`\tau = \pi/2` yields $`|f\rangle` up to an
+unobservable global phase. The readout probability
 $`p(f|i) = |\langle i,f|\,e^{-iH_{\mathrm{PG}}\pi/2}\,|i,0\rangle|^2 = 1` is therefore
 a *deterministic* regular conditional probability — a perfect classifier on the
 training pair.
@@ -257,9 +360,9 @@ training pair.
 :::paragraph
 The finite case $`X = Y = \mathrm{Fin}\,2` is formalized in
 `BookProof.ChapterPauliGrover`. The swap `pauliX` is a unitary, so it is a valid
-instance of the parametrization above; its column `0` is the delta on output `1`, so
-the joint concentrates on `(0,1)`, the marginal at input `0` is `1`, and the regular
-conditional probability $`p(f|0)` is `1`:
+instance of the parametrization above; its column $`0` is the delta on output $`1`, so
+the joint concentrates on $`(0,1)`, the marginal at input $`0` is $`1`, and the regular
+conditional probability $`p(f|0)` is $`1`:
 :::
 
 ```
@@ -267,19 +370,19 @@ conditional probability $`p(f|0)` is `1`:
 #check @BookProof.ChapterPauliGrover.pauliX_rotates
 #check @BookProof.ChapterPauliGrover.pauliX_parametrizes_delta
 #check @BookProof.ChapterPauliGrover.pauliGrover_cond_one
-#check @exists_unitary_joint
-#check @pCond
-#check @pJoint_eq_cond_mul_marg
+#check @BookProof.ChapterJointUnitary.exists_unitary_joint
+#check @BookProof.ChapterConditional.pCond
+#check @BookProof.ChapterConditional.pJoint_eq_cond_mul_marg
 ```
 
 :::paragraph
-Two parts of the construction are book prose rather than formalized statements: the
-imperfect rotation `a < 1`, whose generator retains a small `|0⟩` component and which
-the config field `pauli_grover_a` tunes (default `1.0`); and the two global
-ingredients — the sum of the per-input generators over the training set, together with
-a $`\sqrt{N}`-weighted vacuum projector on the unseen inputs, and the Krylov starting
-vector $`v_0` that the SIRK iteration needs. The chapter formalizes the ideal `a = 1`
-swap, which is the case `QFM.tex` reports as achieving 100% training accuracy.
+Two aspects of the full multi-input construction are explanatory prose rather than
+formalized here: the imperfect rotation $`a < 1`, whose generator retains a small
+$`|0\rangle` component, and the global assembly — summing the per-input generators
+over the training set together with a $`\sqrt{N}`-weighted vacuum projector on the
+unseen inputs and a Krylov starting vector $`v_0` for iterative evolution. The
+module above formalizes the ideal $`a = 1` swap, which achieves 100% training
+accuracy on the encoded pair.
 :::
 
 # What Is Verified and What Is Infinite-Dimensional
@@ -321,8 +424,8 @@ parametrization work, and it is the part the book actually computes.
 The construction above builds the unitary $`\mathcal{U}` by completing the
 wave-function $`\Psi = \sqrt p` to an orthonormal basis (Gram–Schmidt). That is
 *correct* but *arbitrary*: the columns after the first are chosen by the completion,
-not fixed by the probability data. The manuscript's own field-theoretic thread
-(QFM.tex) supplies a construction that is *less arbitrary*, because the unitary is
+not fixed by the probability data. The manuscript's field-theoretic formulation
+supplies a construction that is *less arbitrary*, because the unitary is
 *pinned down by the dynamics* rather than by a basis choice.
 :::
 
@@ -336,9 +439,9 @@ $$`\mathbf{H}_t = \tfrac12\bigl[\hat p\cdot v_t(\hat x) + v_t(\hat x)\cdot\hat p
 
 :::paragraph
 and hence a unitary $`\mathbf{U} = e^{i\mathbf{H}t}`. The unitary is *determined by
-the function* $`v_t`; there is no free choice of extra columns. This is the
-"function ↔ unitary" translation of QFM.tex, and it is the natural replacement for
-the Gram–Schmidt completion: instead of arbitrarily extending a wave-function to a
+the function* $`v_t`; there is no free choice of extra columns. This
+"function ↔ unitary" translation is the natural replacement for the
+Gram–Schmidt completion: instead of arbitrarily extending a wave-function to a
 unitary, one declares the *transition law* (a conditional probability) and lets the
 dynamics build the unitary.
 :::
@@ -490,146 +593,40 @@ The capstone `condProb_of_bounded_dynamics` runs the whole construction on the
 continuum: for a bounded self-adjoint generator $`H` on $`L^2(\mu)` and the unitary
 group $`\mathbf{U}_t = e^{itH}`, the evolved state carries a Born law that is a
 countably additive probability measure at every time, and it charges no
-$`\mu`-null set. The integrability that the proof-plan appendix deferred is thus
-settled; what remains open is the *unbounded* generator of the continuum.
+$`\mu`-null set. Thus countable additivity and integrability on arbitrary measure
+spaces are completely proved for bounded generators; what remains is the
+*unbounded* generator of the continuum.
+:::
+
+# Unbounded Generators and Stone's Theorem
+
+:::paragraph
+To pass from bounded lattice operators to continuum differential operators such as
+$`-\tfrac12\Delta_z`, one must replace matrix exponentials by *unbounded*
+self-adjoint generators defined on dense domains $`D \subseteq H`. In the
+formal library, `BookProof.ChapterUnboundedPosition` verifies that the lattice
+position operator $`\hat x\,\psi_k = k\,\psi_k` is densely defined, symmetric, and
+genuinely self-adjoint on its natural domain, and generates the strongly continuous
+unitary group $`e^{it\hat x}`; `BookProof.ChapterUnitaryTransport` proves that this
+entire package — dense domain, self-adjointness, and Stone's derivative relation —
+transports unchanged under any unitary equivalence $`W : H \to K`.
 :::
 
 :::paragraph
-That last layer is at least made precise. `BookProof.ChapterUnboundedPosition`
-builds the lattice position operator $`\hat x\,\psi_k = k\,\psi_k` on its natural
-domain $`D = \{\psi\in\ell^2(\mathbb Z) : \hat x\psi\in\ell^2(\mathbb Z)\}` and proves
-that the domain is dense, that the operator is symmetric on it, and that it is
-genuinely unbounded — not the restriction of any bounded operator:
-:::
-
-```
-#check @BookProof.ChapterUnboundedPosition.mulDomain
-#check @BookProof.ChapterUnboundedPosition.mulOp_symmetric
-#check @BookProof.ChapterUnboundedPosition.mulDomain_dense
-#check @BookProof.ChapterUnboundedPosition.position_unbounded
-#check @BookProof.ChapterUnboundedPosition.position_not_boundedOperator
-```
-
-:::paragraph
-That operator is not merely symmetric. Its adjoint domain is *exactly* the natural
-domain and the adjoint acts by the same multiplication, so the lattice position
-operator is a bona fide self-adjoint observable:
+The general construction of the unitary flow $`e^{-itA}` for an arbitrary densely
+defined self-adjoint operator $`A` (via resolvents and Yosida approximants,
+`BookProof.ChapterStoneResolvent`, `BookProof.ChapterStoneSeparable`, and
+`BookProof.StoneBridge`) is developed in detail in
+{ref "stone-resolvent-chain"}[the Stone resolvent chapter], while
+`BookProof.UnboundedSpectralModel` constructs the diagonalizing unitary over a
+Hilbert sum of $`L^2(\mu_x)` spaces via the Cayley transform $`(A - i)^{-1}`:
 :::
 
 ```
 #check @BookProof.ChapterUnboundedPosition.adjointDomain_eq_mulDomain
-#check @BookProof.ChapterUnboundedPosition.adjoint_eq_mulOp
-```
-
-:::paragraph
-And it generates its unitary group. The pointwise phase
-$`(\mathbf{U}_t\psi)_k = e^{itf_k}\psi_k` is a surjective linear isometry of
-$`\ell^2(\mathbb Z)` satisfying $`\mathbf{U}_0 = 1` and
-$`\mathbf{U}_{s+t} = \mathbf{U}_s\mathbf{U}_t`; it is strongly continuous at $`0`
-for *every* state, with no domain hypothesis; and on the natural domain its
-difference quotient converges in $`\ell^2(\mathbb Z)` to $`i\hat x\psi`, which is
-Stone's relation $`\tfrac{d}{dt}\mathbf{U}_t\big|_{t=0} = iA` for an unbounded
-self-adjoint $`A`:
-:::
-
-```
-#check @BookProof.ChapterUnboundedPosition.phaseUnitary
-#check @BookProof.ChapterUnboundedPosition.phaseUnitary_add
-#check @BookProof.ChapterUnboundedPosition.tendsto_phaseUnitary
-#check @BookProof.ChapterUnboundedPosition.tendsto_slope_phaseUnitary
-```
-
-:::paragraph
-None of that is special to the lattice. `BookProof.ChapterUnitaryTransport` proves
-that the whole package is invariant under a unitary change of Hilbert space: for
-any unitary $`W : H \to K` and any densely defined `A` on `D \subseteq H`, the
-transported operator $`WAW^{-1}` on $`W(D)` has a dense domain, is symmetric when
-`A` is, has adjoint domain $`W(\mathrm{dom}\,A^\dagger)` — so *self-adjointness*
-transports — and the transported group $`WU_tW^{-1}` is strongly continuous with
-$`WAW^{-1}` as its generator:
-:::
-
-```
 #check @BookProof.ChapterUnitaryTransport.transport_isSelfAdjointOn
-#check @BookProof.ChapterUnitaryTransport.tendsto_transportUnitary
-#check @BookProof.ChapterUnitaryTransport.tendsto_slope_transportUnitary
-```
-
-:::paragraph
-Combining the two halves: *every* operator unitarily equivalent to a lattice
-multiplication operator — on any complex Hilbert space — is self-adjoint on a dense
-domain and generates a strongly continuous unitary group satisfying Stone's
-relation.
-:::
-
-```
-#check @BookProof.ChapterUnitaryTransport.transported_position_domain_dense
-#check @BookProof.ChapterUnitaryTransport.transported_position_isSelfAdjointOn
-#check @BookProof.ChapterUnitaryTransport.transported_position_group
-#check @BookProof.ChapterUnitaryTransport.tendsto_slope_transported_position
-```
-
-:::paragraph
-So the boundary of the formalized theory is stated inside the theory, and it now
-lies two layers further out than the proof plan first drew it. Bounded generators
-give the unitary group and the Born law outright; the unbounded position
-observable is densely defined, symmetric, self-adjoint, and does generate a
-strongly continuous unitary group with itself as generator; and that conclusion is
-inherited by anything unitarily equivalent to it. And the general Stone theorem
-is itself proved in this development — the *existence* half first: an
-arbitrary unbounded self-adjoint operator on a (complete, separable) Hilbert space
-generates a weakly measurable one-parameter unitary group `e^{-itA}` satisfying
-the Schrödinger equation on its domain, and conversely every such group arises
-from its self-adjoint generator (`ChapterStoneResolvent` through
-`ChapterStoneSeparable`: `stoneU`, `stoneU_mem_domain`, `hasDerivAt_stoneU`,
-`stone_bijection`, `stoneEquiv`, and the concrete `ℓ²(ℤ)` instance `stoneU_mulSA`).
-The bridge from a *selected* self-adjoint extension to the flow is then packaged
-by `ChapterStoneBridge` (`unboundedSelfAdjointOf`, `IsStoneFlow`,
-`isStoneFlow_stoneU`, `exists_stone_flow_of_selfAdjointExtension` /
-`of_positive` / `of_esa`), so the passage "essentially self-adjoint on a core ⇒
-complete unitary flow" is a theorem rather than a promise. What a continuum
-Laplacian would still need is the *spectral theorem* — the existence of the
-diagonalizing unitary — and that step is now supplied as well; see the paragraph
-below.
-:::
-
-```
 #check @BookProof.ChapterStoneSeparable.stoneEquiv
-#check @BookProof.ChapterStoneSeparable.stoneU_mulSA
-#check @BookProof.StoneBridge.unboundedSelfAdjointOf
-#check @BookProof.StoneBridge.IsStoneFlow
-#check @BookProof.StoneBridge.isStoneFlow_stoneU
 #check @BookProof.StoneBridge.exists_stone_flow_of_esa
-#check @BookProof.StoneFlows.ym_fock_stone_flow
-```
-
-:::paragraph
-The diagonalizing unitary itself is constructed in
-`BookProof.ChapterUnboundedSpectralModel` by the classical resolvent (Cayley)
-route. For a densely defined self-adjoint $`A` the resolvent $`R = (A - i)^{-1}` is
-a *bounded* operator: it is injective, its range is exactly $`\mathrm{dom}\,A`, its
-adjoint is the resolvent at the conjugate point, and resolvents commute — so $`R`
-is normal and the bounded multiplication model of `ChapterSpectralDirectSum`
-applies to it. Reading $`A = R^{-1} + i` back through that model, the representing
-measure gives no mass to $`z = 0` and is carried by the Cayley circle
-$`|z|^2 = \operatorname{Im} z` — the image of the real line under
-$`t \mapsto 1/(t-i)` — so the multiplier $`1/z + i` coincides almost everywhere
-with the *real* function $`\operatorname{Re} z/|z|^2`. The conclusion: *every*
-densely defined self-adjoint operator on a complex Hilbert space is multiplication
-by a real function on a Hilbert sum of $`L^2(\mu_x)` spaces, with no cyclic vector
-and no separability assumed; on a separable space the family of summands is
-countable.
-:::
-
-```
-#check @BookProof.UnboundedSpectralModel.resOp_injective
-#check @BookProof.UnboundedSpectralModel.exists_resOp_eq
-#check @BookProof.UnboundedSpectralModel.isStarNormal_resOp
-#check @BookProof.UnboundedSpectralModel.model_apply
-#check @BookProof.UnboundedSpectralModel.model_ae_circle
-#check @BookProof.UnboundedSpectralModel.model_ae_real_multiplier
-#check @BookProof.UnboundedSpectralModel.unbounded_multiplication_model_cyclic
-#check @BookProof.UnboundedSpectralModel.unbounded_multiplication_model_general
 #check @BookProof.UnboundedSpectralModel.unbounded_multiplication_model_separable
 ```
 
@@ -647,3 +644,18 @@ The unitary time-evolution of
 {ref "collapse-kolmogorov"}[the collapse chapter] are both instances of this single
 parametrization.
 :::
+
+# Summary
+
+ * Unitary inference replaces irreversible Markov chains with reversible unitary
+   models followed by the Born rule, allowing basis changes to simplify wide
+   priors without changing the statistical model's predictions.
+ * Every finite joint probability $`p(x,y)` is the squared modulus of a column of a
+   unitary matrix (constructed by Gram–Schmidt on $`\sqrt{p}`), and conversely any
+   operator with $`\mathrm{tr}(BB^\dagger) = 1` defines a joint distribution whose
+   marginals are the diagonal of $`B^\dagger B` and whose conditionals factor as
+   $`p(x,y) = p(y|x)\,p(x)`.
+ * The Weyl-symmetrized continuity generator $`\mathbf{H} = \tfrac12(\hat p v + v\hat p)`
+   determines a unitary dynamics without an arbitrary basis choice, yielding a
+   genuine Born probability measure on finite lattices, $`\ell^2(\mathbb{Z})`, and
+   general measure spaces, with unbounded generators handled via Stone's theorem.

@@ -11,34 +11,43 @@ tag := "ode-chapter"
 # Orientation and Status
 
 :::paragraph
-The single chapter of the ODE part, and the book's most explicit exercise in
-honesty about verification: read its "What Is Verified, and What Is Open"
-section carefully — the `Singularity` library is `sorry`-free, but it splits
-into genuine theorems (the complexification resolution, the spectral energy
-bound) and algebraic certificates (the flow-completeness flags) that must not
-be read as analytic results. It is also the conceptual bridge to the numerical
-SIRK solver work: the detection pipeline and the change-of-variables strategy
-described here are the ideas the companion solver implements.
+This single chapter of Part VII is the book's most explicit exercise in
+verification hygiene. Read its "What Is Verified, and What Is Open" section
+carefully: the `Singularity` library is `sorry`-free, yet it splits into genuine
+analytic and algebraic results (the complexification resolution, the spectral
+energy bound, the unitary Möbius flow, the reciprocal-chart essential
+self-adjointness theorem, and the sampling corollary) on the one hand, and
+finite algebraic certificates (the flow-completeness flags and deficiency
+placeholders) on the other, which must never be mistaken for analytic proofs.
+The chapter also serves as the conceptual bridge to the numerical SIRK solver:
+the singularity-detection pipeline and coordinate-change strategy developed here
+are the ideas the companion solver implements.
 :::
 
 :::paragraph
-The route: the blow-up of $`x' = x^2`, the central idea (admit uncertainty in
-the initial data), Koopman–von Neumann mechanics, Weyl quantization (from ODE
-to Hamiltonian), Nelson's theorem and the $`x^2` Hamiltonian, the resolution by
-complexification, the verified-versus-open account, and the algorithmic side
-(singularity detection, coordinate transformations, the full analysis
-pipeline, validation cases) with its price: non-determinism.
+The route moves in eight steps: the finite-time blow-up of $`\dot x = x^2`; the
+central idea of admitting initial uncertainty (together with the non-unitary
+Gaussian-exclusion obstruction and the 3D Euler versus Navier–Stokes
+regularization analogy); Koopman–von Neumann mechanics and Howland
+autonomization; Weyl quantization, explicit kernel diagonalization, and the
+rigorous unitary Möbius flow; Nelson's theorem and the correction to the
+auxiliary-operator argument; the dual analytic resolutions by complexification
+and energy-bounded spectral subspaces, plus Whittaker–Shannon sampling in the
+reciprocal chart; the chart-realization theorem proving essential
+self-adjointness on the transformed domain; and the overarching synthesis table
+showing why *the chosen variables decide essential self-adjointness*.
 :::
 
 :::paragraph
-The operator core rests on the Stone chapters
-(`BookProof/ChapterStoneBridge`, `ChapterStoneFlows`, `ChapterStoneResolvent`,
-`ChapterStoneSeparable`).
+The operator-theoretic backbone rests on the Stone theorem chapters
+(`BookProof/Toolbox/ChapterStoneBridge.lean`,
+`BookProof/Toolbox/ChapterStoneFlows.lean`,
+`BookProof/Toolbox/ChapterStoneResolvent.lean`,
+`BookProof/Toolbox/ChapterStoneTheorem.lean`, and
+`BookProof/Toolbox/ChapterStoneSeparable.lean`). Where parts of the pipeline
+remain open at the analytic level, they are recorded explicitly here and tracked
+in {ref "proof-plans"}[the proof-plans appendix].
 :::
-
-This chapter replaces the ODE chapter of the source manuscript. It follows the
-expanded, operator-theoretic treatment of `ODE.tex`, and is honest about which parts
-are formally verified and which remain open (see the proof-plan appendix).
 
 # The Blow-Up
 
@@ -50,254 +59,417 @@ Its unique maximal solution is
 
 $$`x(t) = \frac{x_0}{1 - t\,x_0},`
 
-defined only on $`(-\infty, 1/x_0)` when $`x_0 > 0`. As $`t \to 1/x_0`, the
-solution *blows up*: $`|x(t)| \to \infty`. There is no global, deterministic
-solution defined for all time.
+defined only on $`(-\infty, 1/x_0)` when $`x_0 > 0`. For a concrete worked
+example, take $`x_0 = 1`: then $`x(t) = 1/(1 - t)` climbs smoothly past $`1` at
+$`t = 0`, reaches $`10` at $`t = 0.9` and $`100` at $`t = 0.99`, and diverges to
+$`+\infty` as $`t \to T = +1/x_0 = 1`. There is no global, deterministic
+solution defined for all real time.
 
-This finite-time blow-up creates two problems:
+This finite-time blow-up creates two distinct problems:
 
  * *Undetectability* — if a numerical integrator fails to converge, one cannot
-   tell a genuine singularity from insufficient resolution.
+   tell a genuine singularity from insufficient step resolution.
  * *Degeneracy* — the blow-up allows unrelated initial conditions to be glued
    before and after the singular time, destroying uniqueness of the initial-value
-   problem.
+   problem across $`t = 1/x_0`.
 
-The blow-up time is a concrete, verifiable quantity. In the repository's
-`Singularity` library (module `Singularity.Singularity`), the blow-up time of
-$`\dot x = x^2` is computed:
+In `BookProof/Ode/ChapterOdeUnitaryFlow.lean`, `classicalSol` formalizes
+$`x(t) = x_0/(1 - t x_0)`, proves that it satisfies $`\dot x = x^2` for
+$`1 - t x_0 \neq 0` (`classicalSol_hasDerivAt`), and proves the finite-time
+divergence as $`t \uparrow 1/x_0` for $`x_0 > 0` (`classicalSol_tendsto_atTop`).
+The companion `Singularity` library (`Singularity.Singularity`) also defines a
+symbolic quadrature entry point `blowupTime_x_sq` (which records the pole
+location $`-1/x_0` of the backward Möbius factor $`1 + t x_0 = 0`, whereas the
+forward blow-up time of $`\dot x = x^2` for $`x_0 > 0` is $`T = +1/x_0`):
 
 ```
+#check @BookProof.OdeUnitaryFlow.classicalSol
+#check @BookProof.OdeUnitaryFlow.classicalSol_hasDerivAt
+#check @BookProof.OdeUnitaryFlow.classicalSol_tendsto_atTop
 #check @blowupTime_x_sq
 ```
 
 # The Central Idea: Admit Uncertainty
 
-The manuscript's central claim is that *both problems are resolved by admitting a
-finite amount of uncertainty in the initial condition*. Instead of a point
+The chapter's central claim is that *the undetectability problem is resolved by
+admitting a finite amount of uncertainty in the initial condition* (which is
+unavoidable in any physical or engineering measurement). Instead of a point
 $`x_0 \in \mathbb{R}`, take a probability measure $`\mu_0` on $`\mathbb{R}` —
-equivalently, by the Born parametrization of Part II, a wave-function
-$`\psi_0 \in L^2(\mathbb{R})` with $`|\psi_0|^2 = \mu_0` — and evolve it under a
-*unitary* group. The resulting evolution is globally defined in time,
-non-deterministic in the coordinate $`x`, and reduces to the classical solution in
-the zero-uncertainty limit.
+equivalently, by the Born parametrization of {ref "part-born"}[Part II], a
+wave-function $`\psi_0 \in L^2(\mathbb{R})` with $`|\psi_0|^2 = \mu_0` — and
+evolve it under a unitary or probability-preserving group. The resulting
+evolution is globally defined in time, non-deterministic in the coordinate
+$`x`, and recovers the classical trajectory in the zero-uncertainty limit.
 
-This is the same philosophy as the rest of the book: replace a point of the
-probability space by a wave-function, and gain structure (here, global unitary
-evolution) in return.
+*Why naive deterministic evolution on $`L^2(\mathbb{R})` fails for Gaussians.*
+Suppose one tried to implement the deterministic classical flow
+$`x(t) = x_0 / (1 - t x_0)` on probability measures over $`\mathbb{R}` for some
+$`t > 0` via an isometry $`T(t)` satisfying
+$`x(t) = T^\dagger(t)\, x(0)\, T(t)` on eigenvalues where $`x(t)` remains
+finite. Any initial eigenvalue satisfying $`x_0 \ge 1/t` has no finite real
+image $`x(t)` under the deterministic formula, because the flow has already
+blown up at or before time $`t`. Thus $`T(t)` can at best be a *non-unitary*
+isometry when restricted to measures supported away from the singular tail,
+imposing a time-dependent restriction on allowed initial probability measures:
+for every $`t \neq 0`, any initial Gaussian distribution — which assigns positive
+probability to $`x_0 > 1/t` — is excluded if one insists on avoiding the
+blow-up point-by-point. Restoring genuine unitarity for arbitrary smooth data
+therefore requires either enlarging the sample space (for instance via
+complexification) or completing the flow in adapted coordinates.
 
-*Honesty flag.* The manuscript itself concedes that the two problems are not
-resolved equally well: the method solves the first problem (telling a genuine
-singularity from insufficient numerical resolution), but it is *not completely
-satisfactory* for the second one. The degeneracy is removed by selecting the
-continuation that is compatible with analytic continuation, which is the only
-physically viable choice in the manuscript's setting but does not give access to
-the other, unrelated gluings that may be the relevant ones in other contexts.
+*The 3D Euler versus Navier–Stokes engineering analogy.* Enlarging the sample
+space effectively modifies the dynamical system — for instance, in complexified
+coordinates $`z = x + i y`, the strictly real locus $`y(0) = 0` cannot be
+realized as an $`L^2(\mathbb{R}^2)` state. Traditionally, applied mathematics and
+engineering resolve blow-ups by modifying the differential equation itself: if
+the 3D Euler equations are suspected of finite-time blow-up, one passes to the
+more general 3D Navier–Stokes equations in the hope that viscosity prevents
+singularities in the parameter regime of interest; if those too were to blow up,
+yet another modified equation would be needed. Because predicting whether a
+nonlinear PDE has singularities for specific real-world parameters is
+notoriously difficult, engineers repeatedly swap models, eroding predictive
+power. Admitting initial uncertainty keeps the original equation intact and
+shifts the resolution to the state space.
 
-# Koopman–von Neumann: Classical Mechanics as Quantum Mechanics
+*Honesty flag on degeneracy.* As the source manuscript itself concedes, the two
+problems caused by blow-up are not resolved on equal footing. The uncertainty
+method solves *undetectability* (distinguishing a genuine singularity from
+insufficient numerical resolution), but it is *not completely satisfactory* for
+*degeneracy*. Across $`t = 1/x_0`, the Möbius continuation selects the branch
+compatible with analytic continuation in the complex plane. In physics or
+complex analysis this is the natural choice, yet it does not give access to
+unrelated gluings of pre- and post-singularity data that might be relevant in
+other mathematical contexts.
 
-Given a sample space $`\Omega = \mathbb{R}` with a probability measure $`\mu`, one
-may always define a wave-function $`\psi = \sqrt{d\mu/dx}` (up to a phase). The
-*Koopman–von Neumann* formulation recasts classical statistical mechanics as a
-special case of quantum mechanics in which the algebra of observables is
+# Koopman–von Neumann Mechanics and Howland Autonomization
+
+Given a sample space $`\Omega = \mathbb{R}` with a probability measure $`\mu`,
+one may always define a wave-function $`\psi = \sqrt{d\mu/dx}` (up to a phase).
+The *Koopman–von Neumann* formulation recasts classical statistical mechanics as
+a special case of quantum mechanics in which the algebra of observables is
 commutative (because the underlying time-evolution is deterministic).
 
 Since $`\mathbb{R}` is a simply connected Lie group under addition, Bargmann's
-theorem lifts any strongly-continuous projective unitary representation to a genuine
-unitary representation $`U(t)`, and *Stone's theorem* then gives a unique
-self-adjoint *Hamiltonian* $`H` with
+theorem lifts any strongly continuous projective unitary representation to a
+genuine unitary representation $`U(t)`, and *Stone's theorem* then yields a
+unique self-adjoint *Hamiltonian* $`H` with
 
 $$`U(t) = e^{-iHt}.`
 
-So the program is: turn the ODE into a Hamiltonian $`H`, and the (possibly
-singular) classical flow into a (globally-defined) unitary group $`e^{-iHt}`.
+In this repository Stone's theorem is not invoked as a black box, but proved
+from scratch: `BookProof/Toolbox/ChapterStoneResolvent.lean` through
+`BookProof/Toolbox/ChapterStoneSeparable.lean` construct the unitary group
+$`e^{-itA}` from a self-adjoint generator $`A` (`stoneU`, `stoneU_add`,
+`hasDerivAt_stoneU`) and prove the converse bijection (`stone_bijection` in
+`BookProof.ChapterStoneTheorem`, packaged as the equivalence `stoneEquiv` in
+`BookProof.ChapterStoneSeparable`). `BookProof/Toolbox/ChapterStoneBridge.lean`
+packages the outcome as `IsStoneFlow`, and
+`BookProof/Toolbox/ChapterStoneFlows.lean` applies it to the concrete
+Navier–Stokes and Yang–Mills Hamiltonians (`ns_stone_flow`,
+`lagrangian_stone_flow`, `ym_fock_stone_flow`). The direction used when passing
+from a global unitary evolution back to its generator is `stone_bijection` /
+`stoneEquiv`.
 
-In this repository Stone's theorem is not invoked as a black box but proved:
-`BookProof.ChapterStoneResolvent` through `BookProof.ChapterStoneSeparable`
-construct the unitary group `e^{-itA}` from a self-adjoint generator `A`
-(`stoneU`, `stoneU_add`, `hasDerivAt_stoneU`) and prove the converse bijection
-(`stone_bijection`, `stoneEquiv`), while `BookProof.ChapterStoneBridge` packages
-the outcome as `IsStoneFlow` and `BookProof.ChapterStoneFlows` applies it to the
-concrete Navier–Stokes and QYM Hamiltonians (`ns_stone_flow`,
-`lagrangian_stone_flow`, `ym_fock_stone_flow`).  The direction used here — from a
-unitary group back to its Hamiltonian — is exactly `stone_bijection`.
+```
+#check @BookProof.ChapterStoneResolvent.UnboundedSelfAdjoint
+#check @BookProof.ChapterStoneResolvent.UnboundedSelfAdjoint.stoneU
+#check @BookProof.ChapterStoneResolvent.UnboundedSelfAdjoint.stoneU_add
+#check @BookProof.ChapterStoneResolvent.UnboundedSelfAdjoint.hasDerivAt_stoneU
+#check @BookProof.ChapterStoneTheorem.stone_bijection
+#check @BookProof.ChapterStoneSeparable.stoneEquiv
+#check @BookProof.StoneBridge.IsStoneFlow
+#check @BookProof.StoneFlows.ns_stone_flow
+#check @BookProof.StoneFlows.lagrangian_stone_flow
+#check @BookProof.StoneFlows.ym_fock_stone_flow
+```
 
-# Weyl Quantization: From ODE to Hamiltonian
+*Howland autonomization: enlarging the sample space removes time-dependence.*
+Singularities in a standard probability space can also be viewed as arising from
+a non-integrable time-dependent Hamiltonian, and any time-dependent evolution
+becomes time-independent on a larger sample space. Both the classical and
+quantum halves of this mechanism are formalized in
+`BookProof/ChapterHowlandAutonomization.lean` (`BookProof.Howland`):
 
-The passage from the classical vector field $`\dot x = f(x)` to a Hamiltonian is
-*Weyl quantization*. Because $`x` and the momentum $`\hat p = -i\,\partial_x` do not
-commute, the classical product $`f(x)\,p` must be *symmetrized*. For
-$`\dot x = x^2` the (formal) Hamiltonian is
+ * At the classical level, `autonomize` extends a non-autonomous vector field
+   $`\dot x = f(t,x)` to the autonomous field $`(1, f(t,x))` on
+   $`\mathbb{R} \times E` (`hasDerivAt_autonomize`).
+ * At the quantum level, a time-dependent propagator family $`U(t, s)` is not
+   a one-parameter group. On the enlarged space of time-dependent states
+   $`\psi : \mathbb{R} \to \mathcal{H}`, the *Howland shift*
+   $`(\mathcal{U}(\sigma)\psi)(t) = U(t, t - \sigma)\,\psi(t - \sigma)`
+   satisfies the one-parameter group law (`howland_add`) and conserves total
+   $`L^2` probability (`howland_lintegral_normSq`), so by Stone's theorem its
+   generator is a *time-independent* self-adjoint Hamiltonian on the enlarged
+   space.
 
-$$`H = x^2 \hat p - i\,\hat x,`
+```
+#check @BookProof.Howland.autonomize
+#check @BookProof.Howland.hasDerivAt_autonomize
+#check @BookProof.Howland.howland
+#check @BookProof.Howland.howland_add
+#check @BookProof.Howland.howland_lintegral_normSq
+```
 
-where the $`-i\hat x` term is the symmetrization correction. The repository defines
-this Weyl-symmetrized Hamiltonian on a normal-ordered operator algebra (module
-`Singularity.Hamiltonian` and `Singularity.Poly`):
+# Weyl Quantization, Explicit Diagonalization, and the Möbius Flow
+
+The passage from a classical vector field $`\dot x = f(x)` to a Hamiltonian is
+*Weyl quantization*. Because $`x` and momentum $`\hat p = -i\,\partial_x` satisfy
+$`[x, \hat p] = i`, the classical product $`f(x)\,p` must be symmetrized. For
+$`\dot x = x^2`, the formal Hamiltonian is
+
+$$`H = \frac{1}{2}\big(\hat p x^2 + x^2 \hat p\big) = x^2 \hat p - i\,\hat x,`
+
+where $`-i\hat x` is the symmetrization correction coming from
+$`[x^2, \hat p] = 2ix`. The repository defines this Weyl-symmetrized
+Hamiltonian on a normal-ordered operator algebra (`Singularity.Hamiltonian` and
+`Singularity.Poly`, which encodes multi-mode creation/annihilation counts and
+Wick multiplication):
 
 ```
 #check @odeToHamiltonian
+#check @weyl_symmetrization_self_adjoint
 ```
 
-The normal-ordered operator algebra (module `Singularity.Poly`) represents an
-operator on $`M` bosonic modes as a finitely-supported function recording
-creation/annihilation counts per mode, and implements the *Wick recursion* for
-multiplication. This part of the formalization is genuine and `sorry`-free.
+*Explicit kernel diagonalization and the rigorous Möbius group.* Formally, the
+unitary kernel
 
-*What Weyl quantization does and does not give.* The construction yields a *formal
-operator*: a normal-ordered expression that is *Hermitian* (equal to its formal
-algebraic adjoint). It does *not* by itself establish essential self-adjointness on
-$`L^2` — that is a separate, analytic question governed by Nelson's theorem
-(below) and by the completeness of the classical flow. Confusing the two is the
-source of the manuscript's error, which we correct in the next section.
+$$`U(x, p) = \frac{e^{-ip/x}}{\sqrt{2\pi}\,x}`
+
+diagonalizes $`H`, in the sense that $`H U(x, p) = p\,U(x, p)`. Substituting
+this formal eigenbasis into the propagator yields a $\delta$-kernel integral:
+
+$$`(e^{-iHt}\psi)(x) = \int_{-\infty}^{\infty} dp \int_{-\infty}^{\infty} dy\; U(x, p)\, e^{-ipt}\, U^*(y, p)\,\psi(y) = \int_{-\infty}^{\infty} \frac{dy}{x y}\, \delta\!\left(t + \frac{1}{x} - \frac{1}{y}\right)\psi(y).`
+
+Changing variables via $`w = 1/y` evaluates the $\delta$-function to give
+
+$$`(e^{-iHt}\psi)(x) = \frac{1}{x t + 1}\,\psi\!\left(\frac{x}{x t + 1}\right),`
+
+and conjugating a multiplication operator $`\rho` (a probability density in the
+$`x`-basis) produces the classical pushforward:
+
+$$`(e^{-iHt} \rho\, e^{iHt}\psi)(x) = \rho\!\left(\frac{x}{x t + 1}\right)\psi(x).`
+
+Rather than relying on formal $\delta$-function manipulations,
+`BookProof/Ode/ChapterOdeUnitaryFlow.lean` (`BookProof.OdeUnitaryFlow`) defines
+the operator family `odeKoop` directly by the formula above and proves every
+property rigorously: `odeKoop_add` establishes the group law off the poles,
+`odeKoop_lintegral_normSq` proves **exact probability conservation for every real
+time $`t`**, including times beyond the classical blow-up, `odeKoop_conj_mul`
+proves the conjugation law, `odeKoop_generator` identifies the infinitesimal
+generator with $`-i(x^2 \hat p - i x)`, and `odeKoop_chartW` shows that under
+the chart $`w = -1/x` (`chartW_lintegral_normSq`), `odeKoop` becomes pure
+translation. The geometric reason is transparent: the Möbius map
+$`x \mapsto x/(1 + tx)` misses only the single Lebesgue-null point $`x = -1/t`
+(`volume_compl_flowDom`), so probability escaping through $`+\infty` re-enters
+at $`-\infty`.
+
+```
+#check @BookProof.OdeUnitaryFlow.odeKoop
+#check @BookProof.OdeUnitaryFlow.odeKoop_add
+#check @BookProof.OdeUnitaryFlow.odeKoop_lintegral_normSq
+#check @BookProof.OdeUnitaryFlow.odeKoop_conj_mul
+#check @BookProof.OdeUnitaryFlow.odeKoop_generator
+#check @BookProof.OdeUnitaryFlow.odeKoop_chartW
+#check @BookProof.OdeUnitaryFlow.chartW_lintegral_normSq
+```
+
+*What Weyl quantization does and does not give.* Algebraic symmetrization yields a
+*formal* operator that is Hermitian (`weyl_symmetrization_self_adjoint` proves
+`adj H = H`). It does *not* by itself establish essential self-adjointness on
+$`L^2(\mathbb{R})` — that is a separate, analytic domain question governed by
+Nelson's theorem and the completeness of the classical flow.
 
 # Nelson's Theorem, Essential Self-Adjointness, and the x² Hamiltonian
 
-For the unitary evolution $`e^{-iHt}` to exist globally, the Hamiltonian must be
-*essentially self-adjoint* (its closure must be self-adjoint, so that the spectral
-theorem applies). *Nelson's theorem* gives a criterion: a symmetric operator is
-essentially self-adjoint on a domain if it has a dense set of *analytic vectors*.
-For an ODE-derived Hamiltonian, the relevant analytic vectors are tied to the
-*completeness of the classical flow*: if the classical flow exists for all time, the
-Hamiltonian is essentially self-adjoint, and conversely.
+For the unitary evolution $`e^{-iHt}` to be uniquely determined via Stone's
+theorem, the Hamiltonian must be *essentially self-adjoint* (its closure must be
+self-adjoint). *Nelson's theorem* gives a criterion: a symmetric operator is
+essentially self-adjoint on a domain if it possesses a dense set of *analytic
+vectors*. For an ODE-derived Hamiltonian, the existence of such analytic vectors
+tracks the *completeness of the classical flow*: complete flows yield
+essentially self-adjoint Koopman Hamiltonians, while incomplete flows typically
+have non-vanishing deficiency indices.
 
-The repository states this connection (module `Singularity.Esa`):
+The `Singularity` library states a certificate-level Nelson correspondence
+(`Singularity.Esa`):
 
 ```
 #check @nelson_essential_self_adjoint
 ```
 
-`nelson_essential_self_adjoint` records the Nelson correspondence at the *algebraic
-certificate layer*: it states that vanishing deficiency indices are equivalent to
-completeness of the represented flow, proved by `simp` from the certificate
-definitions. As we flag in "What Is Verified, and What Is Open" below, both sides of
-that equivalence are currently placeholders (`isComplete := true` and
-`deficiencyIndices := (0,0)` by definition), so this is a genuine theorem *about the
-certificate interface*, not yet an analytic proof of essential self-adjointness. A
-future analytic realization on a Hilbert space will refine the certificates.
+As documented in "What Is Verified, and What Is Open" below,
+`nelson_essential_self_adjoint` is an interface tautology (`isComplete := true`
+and `deficiencyIndices := (0,0)` by definition).
 
-*The manuscript's claim, and the correction to its proof.* The manuscript (book.tex)
-asserts that for $`\dot x = x^2` the Hamiltonian $`H = x^2\hat p - i\,\hat x` on
-$`C_c^\infty(\mathbb{R})` "can be proved to be essentially self-adjoint", citing a
-positive-auxiliary-operator argument (`H^2` in a corollary). The *conclusion* — that
-$`H` can be made essentially self-adjoint — is not unreasonable; the *justification*
-offered is wrong, and the correct conditions are different. The claimed proof does
-not go through: the classical flow
-$`\Phi_t(x_0) = x_0/(1 - t x_0)` is defined only for $`t < 1/x_0` (when
-$`x_0 > 0`): it is *incomplete*. By Nelson's theorem the deficiency indices do not
-both vanish, so $`H` is *not* essentially self-adjoint on $`L^2(\mathbb{R})` as it
-stands. The positive-auxiliary-operator method proves essential self-adjointness only
-for operators whose classical flow *is* complete (e.g. polynomial Hamiltonians of
-degree $`\le 1`, or the harmonic oscillator); the positivity hypothesis the
-corollary requires is not satisfied by $`H^2` on the full domain
-$`C_c^\infty(\mathbb{R})`.
+*The source manuscript's claim, and the correction to its proof.* The source
+manuscript asserts that $`H = x^2\hat p - i\hat x` on $`C_c^\infty(\mathbb{R})`
+"can be proved to be essentially self-adjoint", citing a positive-auxiliary-operator
+argument using $`H^2` (a Faris–Lavine corollary). That justification does *not*
+go through: the classical flow $`\Phi_t(x_0) = x_0/(1 - t x_0)` is defined only
+for $`t < 1/x_0` when $`x_0 > 0` and is therefore *incomplete*; moreover, the
+auxiliary-operator corollary requires positivity and commutator hypotheses that
+$`H^2` fails on $`C_c^\infty(\mathbb{R})`, and polynomial Hamiltonians of degree
+higher than $`1` need not be essentially self-adjoint on $`C_c^\infty(\mathbb{R})`.
 
-The correct route to the manuscript's conclusion is by *completing the flow* — the
-operator is made essentially self-adjoint on a suitable extension, not left on
-$`L^2(\mathbb{R})` as is. This is precisely what the `Singularity` library and its
-plan (`SINGULARITY_DETECTION_PLAN.md`) implement (see "Coordinate Transformations"
-and "The Full Analysis Pipeline" below): apply a change of variables that makes the
-flow complete, quantize the transformed vector field, and obtain an operator that
-*is* ESA, whose unitary evolution is well defined and which recovers the original
-singular dynamics in a limit. So the claim is reasonable; the difference from what
-book.tex suggests is in the proof and the conditions under which it holds.
+The *conclusion* — that the quantized system admits an essentially self-adjoint
+realization — is nonetheless recovered by a different mechanism: *completing the
+flow in coordinates*. Applying a change of variables that pushes the blow-up to
+infinity turns the flow into pure translation, whose quantized operator *is*
+essentially self-adjoint on the transported Schwartz core (proved in "The Chart
+Realization" below).
 
-# The Resolution: Complexification
+# Two Proved Resolutions and Whittaker–Shannon Sampling
 
-The cleanest mathematical argument that the singularity disappears is
-*complexification*. Pass from $`L^2(\mathbb{R})` to $`L^2(\mathbb{R}^2)` and the
-real variable $`x(t)` to a complex one $`z(t) = x(t) + i y(t)` satisfying
-$`\dot z = z^2`. The solution is
+## Complexification
 
-$$`z(t) = \frac{z(0)}{1 - t\,z(0)},`
+The cleanest mathematical proof that the blow-up disappears for generic data is
+*complexification*. Pass from $`\mathbb{R}` to $`\mathbb{C} \cong \mathbb{R}^2`
+and replace the real variable $`x(t)` by a complex one $`z(t) = x(t) + i y(t)`
+satisfying $`\dot z = z^2`. For any initial condition $`z_0 \in \mathbb{C} \cong \mathbb{R}^2`,
+the solution is
 
-with a singularity when $`1 - t\,z(0) = 0`, i.e. $`t = 1/z(0)`. For this singular
-time to be *real*, we need $`\operatorname{Im}(1/z(0)) = 0`, which forces
-$`y(0) = 0`. But the line $`y(0) = 0` is a *null-measure subset* of
-$`\mathbb{R}^2` (this is exactly the measure-theoretic phenomenon of
-{ref "null-measure"}[Null-measure sets need not be small]). Therefore, for *almost
-every* initial condition in $`L^2(\mathbb{R}^2)`, the singular time is non-real,
-and *there is no finite-time singularity*.
+$$`z(t) = \frac{z_0}{1 - t\,z_0},`
 
-Moreover, the imaginary part $`y(0)` can be concentrated arbitrarily close to zero,
-so the unitary solution in $`L^2(\mathbb{R}^2)` recovers the (non-unitary,
-isometric) solution in $`L^2(\mathbb{R})` in the limit $`y(0) \to 0`. Changing the
-sample space effectively changes the equation: $`y(0) = 0` strictly is not
-achievable in $`L^2(\mathbb{R}^2)`.
+which has a singularity when $`1 - t\,z_0 = 0`, i.e. at $`t = 1/z_0`. For this
+singular time to be *real*, we need $`\operatorname{Im}(1/z_0) = 0`, which
+forces $`y_0 = \operatorname{Im}(z_0) = 0`. But the real axis $`\{z_0 : \operatorname{Im}(z_0) = 0\}`
+is a proper real subspace of $`\mathbb{C} \cong \mathbb{R}^2`, hence a
+*Lebesgue-null subset* (the phenomenon of {ref "null-measure"}[Null-measure sets
+need not be small]). Therefore, for *almost every* initial condition
+$`z_0 \in \mathbb{C} \cong \mathbb{R}^2` (and hence for every initial state
+$`\psi_0 \in L^2(\mathbb{R}^2)`), the singular time is non-real and *there is
+no finite-time singularity*.
 
-A complementary argument uses *energy-bounded initial conditions*: a finite-time
-singularity would make the time-derivative of the wave-function diverge; but the
-time-derivative corresponds to the Hamiltonian, whose spectral measure is conserved
-by unitary evolution, so an initial condition using only eigenfunctions below some
-$`E_{\max}` cannot produce a divergent time-derivative.
+Moreover, the imaginary part $`y_0` can be concentrated arbitrarily close to
+zero, so the unitary solution in $`L^2(\mathbb{R}^2)` recovers the
+probability-preserving evolution on $`L^2(\mathbb{R})` in the limit
+$`y_0 \to 0`. Changing the sample space strictly changes the equation, because
+$`y_0 = 0` on a set of positive measure is impossible in $`L^2(\mathbb{R}^2)`.
 
-That complementary argument is now proved, in the spectral representation where the
-Hamiltonian is multiplication by its (real) eigenvalue function, in
-`BookProof/ChapterSpectralEnergyBound.lean`: the evolution is unitary
-(`norm_evolve`), it satisfies the Schrödinger equation $`\psi'(t) = -iH\psi(t)`
-(`hasDerivAt_evolve`), an initial state supported below $`E_{\max}` obeys the
-spectral bound $`\|H\psi\| \le E_{\max}\|\psi\|` (`norm_diagOp_le`), so the
-time-derivative is bounded uniformly in time (`norm_deriv_evolve_le`) and the
-solution is globally Lipschitz — there is no finite-time singularity
-(`evolve_lipschitz`).
+This complexification resolution is formalized in
+`BookProof/ChapterOdeComplexification.lean` (in the root namespace):
+`singular_time_real_iff_im_zero` characterizes real singular times,
+`real_axis_volume_zero` proves the real axis has measure zero via
+`MeasureTheory.Measure.addHaar_submodule`, and `ae_no_real_singular_time`
+concludes that almost every $`z_0 \in \mathbb{C} \cong \mathbb{R}^2` has a
+non-real singular time.
 
 ```
-#check @ChapterSpectralEnergyBound.norm_diagOp_le
-#check @ChapterSpectralEnergyBound.norm_evolve
-#check @ChapterSpectralEnergyBound.hasDerivAt_evolve
-#check @ChapterSpectralEnergyBound.norm_deriv_evolve_le
-#check @ChapterSpectralEnergyBound.evolve_lipschitz
+#check @singular_time_real_iff_im_zero
+#check @real_axis_volume_zero
+#check @ae_no_real_singular_time
 ```
 
-*Formalization.* The complexification resolution is formalized in
-`BookProof/ChapterOdeComplexification.lean`:
+## Energy-Bounded Spectral Subspaces
+
+A complementary argument uses *energy-bounded initial conditions*. A finite-time
+singularity would force the time-derivative $`\psi'(t) = -iH\psi(t)` of the
+wave-function to diverge; but unitary evolution conserves the spectral measure
+of $`H`, so an initial state supported only on spectrum with
+$`|\lambda| \le E_{\max}` cannot develop a divergent time-derivative.
+
+This argument is proved in `BookProof/ChapterSpectralEnergyBound.lean` in the
+spectral representation where $`H = \mathrm{diagOp}(f)` is multiplication by its
+real eigenvalue function: the evolution is unitary (`norm_evolve`), satisfies
+the Schrödinger equation (`hasDerivAt_evolve`), obeys
+$`\|H\psi\| \le E_{\max}\|\psi\|` (`norm_diagOp_le`), has uniformly bounded
+time-derivative (`norm_deriv_evolve_le`), and is therefore globally Lipschitz
+(`evolve_lipschitz`) with no finite-time blow-up.
 
 ```
-#check @ChapterOdeComplexification.ae_no_real_singular_time
+#check @BookProof.ChapterSpectralEnergyBound.norm_diagOp_le
+#check @BookProof.ChapterSpectralEnergyBound.norm_evolve
+#check @BookProof.ChapterSpectralEnergyBound.hasDerivAt_evolve
+#check @BookProof.ChapterSpectralEnergyBound.norm_deriv_evolve_le
+#check @BookProof.ChapterSpectralEnergyBound.evolve_lipschitz
 ```
 
-`ae_no_real_singular_time` proves that for almost every initial condition in
-$`L^2(\mathbb{R}^2)`, the singular time of $`\dot z = z^2` is non-real, so there
-is no finite-time singularity. The proof uses `MeasureTheory.Measure.addHaar_submodule`
-to show the real axis has Lebesgue measure zero in $`\mathbb{R}^2`.
+## Whittaker–Shannon Sampling in the Reciprocal Chart
+
+Because the Hamiltonian differs from spatial translation by the reciprocal
+change of variables, an energy-bounded (band-limited) state in the chart is
+completely determined by discrete spatial samples. Three modules in `BookProof`
+prove the full sampling chain without external assumptions:
+
+ * `BookProof/ChapterShannonSampling.lean` (`BookProof.ChapterShannonSampling`)
+   proves the Whittaker–Shannon interpolation theorem in the spectral picture: a
+   signal `bandSignal F` whose spectrum $`F \in L^2([-T/2, T/2])` is
+   band-limited with bandwidth $`T > 0` satisfies the unconditional cardinal-sine
+   expansion `bandSignal_hasSum_sinc`, Parseval's identity for samples
+   (`hasSum_sq_samples`), and uniqueness from lattice samples
+   (`bandSignal_eq_of_samples_eq`).
+ * `BookProof/ChapterPaleyWienerSampling.lean`
+   (`BookProof.ChapterPaleyWienerSampling`) closes the Paley–Wiener link on
+   $`\mathbb{R}`: any continuous integrable function `BandLimited T f` whose
+   Fourier transform vanishes outside $`[-T/2, T/2]` equals the `bandSignal` of
+   its own spectrum (`BandLimited.eq_bandSignal`), hence satisfies
+   `BandLimited.hasSum_sinc` and `BandLimited.eq_of_samples_eq`.
+ * `BookProof/Ode/ChapterOdeSampling.lean` (`BookProof.ChapterOdeSampling`)
+   combines this sampling theorem with the chart `chartW` of
+   `BookProof.OdeUnitaryFlow`. When the energy bound enters as bandwidth $`T`
+   (the constant $`\Delta` of the source manuscript), sampling the chart at
+   $`w_n = n/T` is evaluating $`\psi` at the accumulating spatial points
+   $`x_n = -T/n` for $`n \in \mathbb{Z} \setminus \{0\}` (`chartW_sample`;
+   in the $`+1/x` sign convention these are $`x_n = \Delta/n`). Consequently,
+   any wave-function with band-limited chart transform is uniquely determined by
+   its values on $`\{x_n : n \neq 0\}` (`eq_of_sample_eq_on_lattice`) and
+   recovered at every $`x \neq 0` by the explicit cardinal-sine series
+   `hasSum_wavefunction_interpolation`.
+
+```
+#check @BookProof.ChapterShannonSampling.bandSignal_hasSum_sinc
+#check @BookProof.ChapterShannonSampling.bandSignal_eq_of_samples_eq
+#check @BookProof.ChapterShannonSampling.hasSum_sq_samples
+#check @BookProof.ChapterPaleyWienerSampling.BandLimited.eq_bandSignal
+#check @BookProof.ChapterPaleyWienerSampling.BandLimited.hasSum_sinc
+#check @BookProof.ChapterPaleyWienerSampling.BandLimited.eq_of_samples_eq
+#check @BookProof.ChapterOdeSampling.chartW_sample
+#check @BookProof.ChapterOdeSampling.eq_of_sample_eq_on_lattice
+#check @BookProof.ChapterOdeSampling.hasSum_wavefunction_interpolation
+```
 
 # What Is Verified, and What Is Open
 
-The repository's `Singularity` library is `sorry`-free, but its content splits into
-genuine theorems and *algebraic certificates* that must not be read as analytic
-results. We keep the two sharply separate.
+The repository's `Singularity` library is `sorry`-free, but its content splits
+sharply between genuine theorems and *algebraic certificates* that must not be
+read as analytic results.
 
 : Genuinely proved
 
-  The normal-ordered operator algebra and Wick recursion (`Singularity.Poly`); the
-  formal Hermitian symmetry of the Weyl Hamiltonian (`weyl_symmetrization_self_adjoint`
-  in `Singularity/Hamiltonian.lean`, asserting `adj H = H` at the algebraic level);
-  the explicit blow-up time of $`x^2` (`blowupTime_x_sq` in `Singularity.Singularity`);
-  and — analytically — the complexification resolution
-  (`ae_no_real_singular_time` in `BookProof/ChapterOdeComplexification.lean`) and the
-  spectral energy-bound (`ChapterSpectralEnergyBound`), both in `BookProof`.
+  The normal-ordered operator algebra and Wick recursion (`Singularity.Poly`);
+  the formal Hermitian symmetry of the Weyl Hamiltonian
+  (`weyl_symmetrization_self_adjoint` in `Singularity.Hamiltonian`); the
+  explicit symbolic blow-up branch (`blowupTime_x_sq` in
+  `Singularity.Singularity`); and — analytically in `BookProof` — the unitary
+  Möbius flow and probability conservation (`ChapterOdeUnitaryFlow`), the
+  complexification resolution (`ae_no_real_singular_time` in
+  `BookProof/ChapterOdeComplexification.lean`), the spectral energy bound
+  (`ChapterSpectralEnergyBound`), Howland autonomization
+  (`ChapterHowlandAutonomization`), Whittaker–Shannon and Paley–Wiener sampling
+  (`ChapterShannonSampling`, `ChapterPaleyWienerSampling`,
+  `ChapterOdeSampling`), and essential self-adjointness of the quantized
+  vector field on its reciprocal-chart domain (`ChapterMomentumChartEsa`,
+  `ChapterOdeChartTransfer`).
 
   ```
   #check @weyl_symmetrization_self_adjoint
   #check @blowupTime_x_sq
-  #check @ChapterOdeComplexification.ae_no_real_singular_time
+  #check @ae_no_real_singular_time
   ```
 
 : Algebraic certificates, not analytic theorems
 
-  `Singularity.Flow` and `Singularity.Esa` build a *certificate layer* in which the
-  flow-completeness flag and the deficiency indices are finite placeholders:
-  `analyzeClassicalFlow` returns `isComplete := true` by definition, and
-  `deficiencyIndices` returns `(0, 0)` by definition. Consequently
-  `nelson_essential_self_adjoint` (`isEssentiallySelfAdjoint H ↔
-  analyzeClassicalFlow … .isComplete`) is a tautology of these definitions, proved by
-  `simp`, and the "completeness" theorems `blowup_criterion_scalar`,
-  `linear_flow_complete`, and `even_degree_monomial_flow_complete` assert only that a
-  constant flag is `true`. They do *not* establish that any classical flow is
-  complete, and they do *not* establish that $`H = x^2\hat p - i\hat x` is
-  essentially self-adjoint — indeed for $`\dot x = x^2` it is *not* (see Nelson's
-  theorem above). These certificates are an interface for a future analytic
-  realization; they are *not* a proof of the analytic claims, which remain open in
-  the verified layer and are recorded as such in the proof-plan appendix.
+  `Singularity.Flow` and `Singularity.Esa` build a *certificate interface* in
+  which the flow-completeness flag and deficiency indices are finite
+  placeholders: `analyzeClassicalFlow` returns `isComplete := true` by
+  definition, and `deficiencyIndices` returns `(0, 0)` by definition.
+  Consequently `nelson_essential_self_adjoint` is a tautology of these
+  definitions proved by `simp`, and `blowup_criterion_scalar`,
+  `linear_flow_complete`, and `even_degree_monomial_flow_complete` assert only
+  that a constant flag is `true`. They do *not* establish that any classical
+  flow is complete, and they do *not* establish that $`H = x^2\hat p - i\hat x`
+  is essentially self-adjoint on $`C_c^\infty(\mathbb{R})` — indeed for
+  $`\dot x = x^2` it is *not*.
 
   ```
   #check @analyzeClassicalFlow
@@ -310,154 +482,133 @@ results. We keep the two sharply separate.
 
 # Algorithmic Singularity Detection
 
-The manuscript (ODE.tex §6) separates the *detection* of a singularity from its
-*resolution*. Detection works on the classical flow. The intended core is
-`analyzeClassicalFlow` (module `Singularity.Flow`), which integrates the vector
-field and records whether a trajectory escapes a numerical window; the type
-`FlowAnalysis` carries an `isComplete` flag and a list of `EscapeEvent`s
-(indexing the initial condition, the blow-up time, and the divergent axes):
+The algorithmic pipeline separates the *detection* of a singularity from its
+*resolution*. Detection operates on the classical flow interface
+`analyzeClassicalFlow` (`Singularity.Flow`), whose `FlowAnalysis` structure
+carries an `isComplete` flag and a list of `EscapeEvent` records (indexing the
+initial condition, blow-up time, and divergent axes):
 
 ```
-#check @Singularity.Flow.FlowAnalysis
-#check @Singularity.Flow.EscapeEvent
+#check @FlowAnalysis
+#check @EscapeEvent
 ```
 
-The *interface* is real, but as noted above the present `analyzeClassicalFlow`
-implementation is a certificate placeholder (`isComplete := true` by definition),
-so the detection it performs is not yet a theorem about maximal ODE solutions — the
-numerical escape experiments it is meant to host belong to a separate approximation
-layer. We record the interface and its intended meaning, and flag the gap honestly.
+While the *interface* is concrete, the current `analyzeClassicalFlow`
+implementation is a certificate placeholder (`isComplete := true` by
+definition); numerical escape integration belongs to the external floating-point
+solver rather than maximal-solution theorems in Lean.
 
-For a scalar polynomial right-hand side the blow-up time has an exact quadrature:
-$`T(x_0) = \int_{x_0}^{\infty} dx/f(x)`. The library provides the symbolic
-`blowup_time_integral` (module `Singularity.Integration`), which evaluates this
-antiderivative exactly for the monomial (power-law) case and falls back to
-numerical integration otherwise:
-
-```
-#check @Singularity.Integration.blowup_time_integral
-```
-
-The detection pipeline assigns a *diagnostic code* categorizing the failure mode
-(module `Singularity.Integration`): `odeNotEssentiallySelfAdjoint` (flow
-incomplete and no change of variables applied), `odeSingularityDetected` (blow-up
-found within the time horizon), `odeCovApplied` (a coordinate transformation
-stabilized the Hamiltonian), `odeDeficiencyIndices` (a reduced 1D flow has
-non-vanishing deficiency indices), and `odePolynomialTooLarge` (the normal-ordered
-degree exceeds the explosion bound):
+For a scalar polynomial right-hand side, the blow-up time has an exact
+quadrature $`T(x_0) = \int_{x_0}^{\infty} dx/f(x)`. The library provides the
+symbolic `blowup_time_integral` (`Singularity.Integration`), which evaluates the
+dominant monomial antiderivative when $`f(x_0) = 0` and falls back otherwise,
+together with diagnostic codes `UKDiagnosticCode` (`odeNotEssentiallySelfAdjoint`,
+`odeSingularityDetected`, `odeCovApplied`, `odeDeficiencyIndices`,
+`odePolynomialTooLarge`):
 
 ```
-#check @Singularity.Integration.UKDiagnosticCode
+#check @blowup_time_integral
+#check @UKDiagnosticCode
 ```
 
 # Coordinate Transformations
 
-When the flow is singular, the manuscript's strategy is to *change coordinates*
-(ODE.tex §7) so the transformed flow is tame, then quantize the new vector field.
-The library records the elementary transformations (module `Singularity.ChangeOfVars`):
-the *reciprocal* map $`x \mapsto 1/x` (with vector-field pushforward
-$`\dot w = -f(1/w)/w^2`), the *logarithmic* map $`x \mapsto \ln x` (with
+When a classical flow is singular, the resolution strategy *changes
+coordinates* so the transformed flow becomes complete, and then quantizes the
+new vector field. `Singularity.ChangeOfVars` records the elementary
+transformations: the *reciprocal* map $`x \mapsto 1/x` (pushforward
+$`\dot w = -f(1/w)/w^2`), the *logarithmic* map $`x \mapsto \ln x` (pushforward
 $`\dot w = f(e^w)/e^w`), and the identity:
 
 ```
-#check @Singularity.ChangeOfVars.applyReciprocalTransform
-#check @Singularity.ChangeOfVars.applyLogTransform
-#check @Singularity.ChangeOfVars.detectChangeOfVariables
+#check @applyReciprocalTransform
+#check @applyLogTransform
+#check @detectChangeOfVariables
 ```
 
-The honest caveat is recorded in the definitions themselves: a reciprocal (or
-logarithmic) transformation of a *polynomial* system generally produces a
-*rational* right-hand side, which cannot be represented in the polynomial
-`ODESystem` type without extending it. The conserved detector
-`detectChangeOfVariables` therefore returns the original system with the identity
-observable map, and the transformed vector fields are stated at the level of `ℝ →
-ℝ` functions rather than pretended to be polynomial systems. The `CoV` type
-enumerates `reciprocal`, `logarithmic`, and `power`; the observable map
-`observableMaps : Fin M → (ℝ → ℝ)` records how to pull a measurement back to the
-original coordinates.
+An important typing boundary is recorded directly in the module: a reciprocal
+or logarithmic change of variables applied to a *polynomial* ODE generally
+produces a *rational* or transcendental right-hand side, which cannot inhabit the
+polynomial `ODESystem` type without extending it. Accordingly,
+`detectChangeOfVariables` conservatively returns the original system with the
+identity observable map, while `applyReciprocalTransform` and
+`applyLogTransform` act at the level of `ℝ → ℝ` functions.
 
-For $`\dot x = x^2` the reciprocal change of variables $`w = 1/x` turns the flow
-into $`\dot w = -1`, which is complete: the singular point is pushed off to
-infinity, and the quantized operator on the transformed coordinates *is* essentially
-self-adjoint. This is the concrete mechanism by which the manuscript's conclusion is
-recovered — the Hamiltonian is made self-adjoint by completing the flow, not by the
-auxiliary-operator argument the manuscript cites (see Nelson's section above).
+For $`\dot x = x^2`, the reciprocal coordinate $`w = 1/x` transforms the ODE into
+$`\dot w = -1`, while the reflected reciprocal chart $`w = -1/x` transforms it
+into $`\dot w = +1`. Both push the singularity off to infinity, making the
+classical flow complete and turning the quantized evolution into pure spatial
+translation.
 
 # The Chart Realization: From Claim to Theorem
 
 :::paragraph
-The sentence above — *the quantized operator on the transformed coordinates is
-essentially self-adjoint* — was for a long time a plan-level claim pointing at
-the certificate layer. It is now a theorem in the verified layer, in three
-checked steps (`BookProof/Ode/ChapterMomentumChartEsa.lean`,
-`BookProof/Ode/ChapterOdeChartTransfer.lean`), and every step is a reusable
-instrument rather than a fact about this one ODE.
+The analytic statement pointed to by the coordinate-change strategy — that the
+quantized vector field becomes essentially self-adjoint after completing the
+flow in reciprocal coordinates — is now a theorem in the verified layer of
+`BookProof`, proved in three reusable steps across
+`BookProof/ChapterMomentumChartEsa.lean` and
+`BookProof/Ode/ChapterOdeChartTransfer.lean`, supported by
+`BookProof/ChapterEsaRealShift.lean`.
 :::
 
 :::paragraph
-**ODE-C.1 — the momentum of the chart.**  In the reciprocal coordinate
-$`w = -1/x` the transformed flow $`\dot w = -1` is pure translation, so the
-quantized evolution of the chart is the translation group
+*First, the momentum operator in the chart.* In the reciprocal coordinate
+$`w = -1/x`, the transformed flow $`\dot w = +1` (since
+$`\frac{d}{dt}(-1/x) = x^{-2}\dot x = +1`) is pure forward translation, so the
+quantized chart evolution is the translation group
 $`\psi \mapsto \psi(\cdot - t)` (`BookProof.OdeUnitaryFlow.odeKoop_chartW`),
 whose generator is the momentum operator $`P = -i\,d/dw` on $`L^2(\mathbb{R})`.
+In `BookProof/ChapterMomentumChartEsa.lean`,
 `BookProof.MomentumChart.momentum_essentiallySelfAdjointOn` proves that `P` is
-essentially self-adjoint on the Schwartz core $`\mathcal{S}(\mathbb{R})` —
-dense, and stable under translation — by the Fourier-multiplier route: under
-Plancherel, `P` becomes multiplication by the real symbol $`2\pi\xi`, and
-reality of the symbol is the whole argument.  The plan allowed either that
-route or Nelson's orbit criterion along the translation orbit; the Fourier
-route was the shorter one, and `chartMomentum_apply` records that the operator
-really is $`-i` times the derivative.
+essentially self-adjoint on the dense, translation-invariant Schwartz core
+$`\mathcal{S}(\mathbb{R})` via the Fourier-multiplier route: under Plancherel,
+`P` becomes multiplication by the real symbol $`2\pi\xi`, and reality of the
+symbol settles essential self-adjointness immediately (`chartMomentum_apply`
+verifies that `P` acts as $`-i` times the derivative).
 :::
 
 :::paragraph
-**ODE-C.2 — transporting the theorem through the chart.**  The change of
-variables itself, $`(W\psi)(x) = \psi(-1/x)/x`, was first an isometry
-(`chartW_lintegral_normSq`); `BookProof.OdeChartTransfer` upgrades it to a
-*genuine unitary* $`W` of $`L^2(\mathbb{R})` (`chartUnitary`, with
-`chartUnitary_apply` and $`W^2 = -1`) and proves the generic fact a transfer
-needs: **unitary conjugation carries essential self-adjointness**
-(`conj_essentiallySelfAdjointOn` — the `EssentiallySelfAdjointOn` analogue of
-the densitized transfer theorem used on the gravity side).  Applying it to
-ODE-C.1 gives `chartHam_essentiallySelfAdjointOn`: the operator
-$`W P W^{-1}` is essentially self-adjoint on the chart domain
+*Second, transporting essential self-adjointness through the chart.* The change
+of variables $`(W\psi)(x) = \psi(-1/x)/x`, first proved to be an $`L^2`
+isometry in `BookProof.OdeUnitaryFlow.chartW_lintegral_normSq`, is upgraded in
+`BookProof.OdeChartTransfer` (`BookProof/Ode/ChapterOdeChartTransfer.lean`) to a
+genuine unitary operator $`W` on $`L^2(\mathbb{R})` (`chartUnitary`, satisfying
+`chartUnitary_apply` and $`W^2 = -1`). The module proves the general principle
+that unitary conjugation preserves essential self-adjointness
+(`conj_essentiallySelfAdjointOn`), yielding
+`chartHam_essentiallySelfAdjointOn`: the conjugated operator $`W P W^{-1}` is
+essentially self-adjoint on the named chart domain
 $`\mathcal{D}_{\rm chart} = W(\mathcal{S}(\mathbb{R}))`, and
-`chartHam_apply_ae` identifies it there, almost everywhere, with the Weyl
-Hamiltonian of this chapter:
+`chartHam_apply_ae` identifies it almost everywhere there with the chapter's
+Weyl Hamiltonian:
 $`(\text{chartHam}\,(W\psi))(x) = x^2(-i(W\psi)'(x)) - i\,x(W\psi)(x)`.
 :::
 
 :::paragraph
-**The domain is part of the theorem — the correction above still stands.**
-Nothing here says that $`H = x^2\hat p - i\hat x` is essentially self-adjoint
-on $`C_c^\infty(\mathbb{R})` or on $`L^2(\mathbb{R})` as it stands; the
-Nelson-theorem correction in the previous sections is untouched.  What is
-proved is ESA **on the named chart domain**: functions in
-$`W(\mathcal{S}(\mathbb{R}))` behave like $`x^{-1}\psi(-1/x)` near $`x = 0`
-and decay like $`x^{-1}` at infinity — exactly the states for which the flow
-through the blow-up is complete.  The manuscript's conclusion is recovered in
-this form: not by the auxiliary-operator argument it cites, and not on its
-stated domain, but by completing the flow in coordinates and transporting the
-theorem back.
+*The domain remains part of the theorem.* Nothing here contradicts our earlier
+correction to Nelson's theorem: $`H = x^2\hat p - i\hat x` is still *not*
+essentially self-adjoint on $`C_c^\infty(\mathbb{R})` as it stands. What is
+proved is essential self-adjointness **on the chart domain**
+$`W(\mathcal{S}(\mathbb{R}))`, whose functions behave like $`x^{-1}\psi(-1/x)`
+near $`x = 0` and decay like $`x^{-1}` at infinity — precisely the states
+whose flow passes cleanly through the point at infinity.
 :::
 
 :::paragraph
-**ODE-C.3 — the flow.**  Feeding the chart result into the Stone bridge gives
+*Third, the complete unitary flow and spectral shift.* Feeding
+`chartHam_essentiallySelfAdjointOn` into the Stone bridge produces
 `chartHam_stone_flow`: the quantized vector field of $`\dot x = x^2`, on its
-chart domain, generates a complete unitary group — the operator-level face of
-"the singular classical flow becomes a globally defined unitary evolution".
-The instrument behind the two transfers is worth naming on its own:
-`BookProof/Toolbox/ChapterEsaRealShift.lean` proves that a symmetric, essentially
-self-adjoint operator has **trivial deficiency spaces at every non-real** $`z`
-(`deficiencyTrivialAt_of_essentiallySelfAdjointOn`, with the disk-stability
-lemma `deficiencyTrivialAt_of_near`), that essential self-adjointness survives a
-real shift $`H \mapsto H + c` (`essentiallySelfAdjointOn_add_const`), and that
-a unitary conjugation transports it (`conj_essentiallySelfAdjointOn` above) —
-three facts the definition at $`\pm i` alone does not supply, and each of them
-consumed somewhere else in this programme (the NS lifted comparison of
-{ref "ns-comparison-operator"}[the comparison-operator chapter] and the
-assembled gravity Hamiltonian of {ref "diffeomorphisms-gravity"}[Diffeomorphisms
-and gravity] both use them).
+chart domain, generates a global one-parameter unitary group. Behind the
+transport machinery sits `BookProof/ChapterEsaRealShift.lean`
+(`BookProof.EsaRealShift`), which proves that a symmetric, essentially
+self-adjoint operator has trivial deficiency spaces at *every* non-real
+$`z \in \mathbb{C}` (`deficiencyTrivialAt_of_essentiallySelfAdjointOn`, via the
+disk-stability lemma `deficiencyTrivialAt_of_near`) and survives real constant
+shifts $`H \mapsto H + c` (`essentiallySelfAdjointOn_add_const`) — an
+instrument also used in {ref "ns-comparison-operator"}[the Navier–Stokes
+comparison-operator chapter] and {ref "diffeomorphisms-gravity"}[Diffeomorphisms
+and gravity].
 :::
 
 ```
@@ -468,77 +619,90 @@ and gravity] both use them).
 #check @BookProof.OdeChartTransfer.chartHam_essentiallySelfAdjointOn
 #check @BookProof.OdeChartTransfer.chartHam_apply_ae
 #check @BookProof.OdeChartTransfer.chartHam_stone_flow
+#check @BookProof.EsaRealShift.deficiencyTrivialAt_of_near
 #check @BookProof.EsaRealShift.deficiencyTrivialAt_of_essentiallySelfAdjointOn
 #check @BookProof.EsaRealShift.essentiallySelfAdjointOn_add_const
 ```
 
-:::paragraph
-*Honesty note.*  This theorem does not upgrade the `Singularity` certificate
-layer described above: `analyzeClassicalFlow`'s completeness flag and the
-`deficiencyIndices` placeholders are still placeholders, and the validation
-benchmarks that read them are still specifications.  What changed is that the
-analytic statement they point to — ESA of the quantized transformed vector
-field — now exists in `BookProof`, proved independently of the certificate
-interface.
-:::
+# The Full Analysis Pipeline and Validation Cases
 
-# The Full Analysis Pipeline
-
-The pieces assemble into a single `sirk_pipeline` (module `Singularity.Integration`)
-that, given a system and an initial condition, builds the Weyl Hamiltonian, runs
-the classical-flow analysis, computes the ESA report, detects a change of
-variables, and returns a `UKDiagnosticCode × EsaReport`:
+The certificate-layer components assemble into `sirk_pipeline`
+(`Singularity.Integration`), which takes a system and initial condition and
+returns `UKDiagnosticCode × EsaReport`, where `EsaReport` (`Singularity.Esa`)
+pairs the flow-completeness flag with `deficiencyIndices` and
+`isEssentiallySelfAdjoint`:
 
 ```
-#check @Singularity.Integration.sirk_pipeline
-#check @Singularity.Report.esaReport
-#check @Singularity.Report.session_detect_singularity
+#check @sirk_pipeline
+#check @esaReport
+#check @session_detect_singularity
+#check @EsaReport
+#check @deficiencyIndices
+#check @isEssentiallySelfAdjoint
 ```
 
-The `EsaReport` (module `Singularity.Esa`) packages the flow-completeness
-certificate with the deficiency indices, and `isEssentiallySelfAdjoint` decides
-whether both deficiency indices vanish — the Nelson criterion at the algebraic
-certificate layer:
+Module `Singularity.Tests` records five benchmark specifications for this
+pipeline:
+
+ * the scalar blow-up $`x' = x^2`, which blows up forward in time at
+   $`T = +1/x_0` (for $`x_0 > 0`) and fails ESA on $`L^2(\mathbb{R})` until the
+   reciprocal change of variables is applied (note that the test fixture and
+   `blowupTime_x_sq` store `-1/x_0`, recording the backward Möbius pole
+   $`1 + tx_0 = 0`);
+ * the coupled incomplete system $`x' = y, y' = 2xy`;
+ * the reduced system $`p_x y + p_z p_y y^2` with non-vanishing deficiency
+   indices (`UK-2104`);
+ * the punctured system hitting the boundary $`y = 0` (`UK-2102`);
+ * the stable linear system $`x' = -x`, whose flow is complete and whose
+   Hamiltonian is essentially self-adjoint.
 
 ```
-#check @Singularity.Esa.EsaReport
-#check @Singularity.Esa.deficiencyIndices
-#check @Singularity.Esa.isEssentiallySelfAdjoint
+#check @runTest
+#check @TestCase
 ```
 
-# Validation Cases
+*Honesty note.* Because `runTest` reads the certificate placeholders of
+`Singularity.Flow` and `Singularity.Esa`, these validation benchmarks are
+*specifications* of intended solver behaviour rather than analytic proofs. The
+analytic proof of essential self-adjointness for the transformed $`x^2` system
+is the verified theorem `chartHam_essentiallySelfAdjointOn` in
+`BookProof.OdeChartTransfer`, independent of the certificate placeholders.
 
-ODE.tex §10 and module `Singularity.Tests` validate the pipeline against a suite of
-benchmarks. The `x' = x^2` scalar case blows up at $`T = -1/x_0` and fails ESA
-(UK-2101) until the reciprocal change of variables is applied; the coupled system
-$`x' = y, y' = 2xy` is flow-incomplete; the reduced system `p_x·y + p_z·p_y·y^2`
-has non-vanishing deficiency indices (UK-2104); the punctured system hits the
-boundary $`y = 0` (UK-2102); and the stable linear system $`x' = -x` is complete,
-so ESA holds and the SIRK evolution matches the analytic exponential decay:
+# Variables Decide Essential Self-Adjointness
 
-```
-#check @Singularity.Tests.runTest
-#check @Singularity.Tests.TestCase
-```
+This chapter anchors a unifying principle across Parts IV–VII: **essential
+self-adjointness is a property of an operator in chosen variables, not of a
+classical trajectory in isolation**. Nelson's correspondence ties essential
+self-adjointness to the completeness of the flow *in the chosen variables*.
+Consequently, a finite-time blow-up in one coordinate system does not obstruct
+essential self-adjointness in another variable system whose flow is complete.
+Three systems across the book illustrate the exact same move:
 
-These describe the *intended* behaviour of the pipeline (the `x' = x^2`, coupled,
-`py2`, punctured, and stable-linear benchmarks). They are specifications, not
-verified theorems: `runTest` builds the report from the certificate placeholders
-above, so the ESA/singularity verdicts they record are not yet analytic facts. They
-are consistent with the corrected mathematics — in particular the `x' = x^2` case is
-rightly expected to *fail* ESA as it stands on $`L^2(\mathbb{R})` (the flow is
-incomplete), and to become ESA only after the reciprocal change of variables — but
-the ESA theorem on the changed variables is now proved there (2026-10-15c,
-`OdeChartTransfer`), while the SIRK pipeline realization they point to remains open in
-the verified layer.
+| System | Incomplete / Singular Variables | Completed Variables |
+| :--- | :--- | :--- |
+| **ODE $`x' = x^2`** | Real coordinate $`x`: blow-up at $`t = +1/x_0` ($`x_0 > 0`); $`H = x^2\hat p - i\hat x` not ESA on $`C_c^\infty(\mathbb{R})`, though `odeKoop` is a global $`L^2` isometry | Reciprocal chart $`w = -1/x`: complete flow $`\dot w = +1`, ESA proved on $`W(\mathcal{S}(\mathbb{R}))` (`chartHam_essentiallySelfAdjointOn`); complexified $`z = x+iy`: a.e. global (`ae_no_real_singular_time`) |
+| **Navier–Stokes** ({ref "ns-comparison-operator"}[NS comparison]) | Eulerian velocity $`u(x,t)`: symmetric Koopman generator unbounded below; ESA conditional on the open square comparison | Lagrangian material map $`\Psi(\xi,t)`: complete shifted harmonic oscillator flow; one-parcel, outer-Fock, and Galerkin Lagrangian ESA proved unconditionally |
+| **Quantum Gravity** ({ref "diffeomorphisms-gravity"}[Gravity]) | Metric variable $`e`: singular kinetic factor $`1/e` at degenerate tetrads $`e = 0` | Densitized variables $`e = y^2`: half-density unitary equivalence (`halfDensityUnitary`), flat principal part, ESA proved for every density including $`y = 0` |
+
+None of these variable changes is free, and every application pays three
+explicit obligations:
+
+ 1. *Measure or unitary preservation must be proved* (`chartUnitary` here, the
+    half-density unitary in gravity) — otherwise the tame operator describes
+    different physics.
+ 2. *Conditional verdicts remain conditional* (for example, the Eulerian square
+    comparison in Navier–Stokes).
+ 3. *Removing singularities at the measure level trades pointwise determinism
+    for non-determinism* in the energy-bounded sample space.
 
 # The Price: Non-Determinism
 
-The resolution comes at a cost the manuscript is explicit about: the evolution is
-deterministic in the coordinate $`x` but *non-deterministic* in the
-energy-bounded sample space. The Hamiltonian's spectral measure is conserved, but
-the map from spectral variables to coordinates is non-trivial. This non-determinism
-is the price paid for removing the singularity — and it is of a piece with the
-book's recurring theme that passing from a probability distribution to a
-wave-function trades determinism of the observable for the richer, reversible
-structure of the wave-function.
+The resolution comes at a cost the manuscript states plainly: the evolution is
+deterministic in the coordinate $`x` along individual trajectories before the
+blow-up, but *non-deterministic* in the energy-bounded sample space. The
+Hamiltonian's spectral measure is conserved, yet the map from spectral variables
+to coordinates is non-trivial and cannot be realized by a single finite-energy
+experiment. This non-determinism is the price paid for removing the singularity —
+and it is of a piece with the book's recurring theme that passing from a point
+to a wave-function trades determinism of individual coordinates for the richer,
+globally reversible structure of unitary evolution.

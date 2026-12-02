@@ -46,9 +46,12 @@ a projection-valued measure on all Borel sets of `ℝ`.  The energy coordinate i
 total division, so the point at infinity of the Cayley circle (the kernel line of `A`) is assigned
 the value `0`; consequently the measure drops the infinite-energy component, and a test function
 must vanish at that value for the representation identity to read back a bounded function of `A`.
-Constructing the full projection-valued measure would require a Borel functional calculus for
-bounded normal operators (or Bochner's theorem for the flow's matrix coefficients), which the
-corpus does not have; this chapter does not claim it.
+The projection-valued measure this chapter does **not** construct is still absent here, but it is
+no longer absent from the corpus: `BookProof/ChapterSpectralPvm` polarizes these scalar measures
+into a `Pvm` on `L²(μ)` in the cyclic case (`mulPvm`, `mulProj_hasSum`) and transports it to a
+normal operator with a cyclic vector (`spectralPvm`), without a Borel functional calculus on the
+operator algebra.  What still needs the calculus is the general, non-cyclic operator, and this
+chapter does not claim it.
 -/
 
 namespace BookProof.Phi4

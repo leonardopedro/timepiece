@@ -7,6 +7,11 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **Boundary entry for λφ⁴ (2026-12-02e):** "2026-12-02e — λφ⁴: three boundary paragraphs
+> that still called closed statements open" (end of file).  Documentation only: three `## Boundary`
+> paragraphs now name the chapters that closed what they had called open, and the λφ⁴ work order
+> stays the PVM entry below.  `lake build` on the three modules succeeds (8,200 jobs).
+>
 > **PVM entry (2026-12-01i):** "2026-12-01i — The projection-valued measure, built from the scalar
 > measures" (end of file).  `BookProof/ChapterSpectralPvm.lean` builds `mulPvm` on `L²(μ)` with
 > strong countable additivity (`mulProj_hasSum`, proved from orthogonality plus square-summability,
@@ -34954,3 +34959,29 @@ afterwards).  `lake build` on the three most recently touched modules
 `linter.style.show` warnings in the other writer's symmetric-Fock chapter, which predate this
 check.  Nothing in the working tree was staged: the concurrent writer's `Book/*.lean` edits and
 `Book/Glossary.lean` remain theirs.
+
+## 2026-12-02e — λφ⁴: three boundary paragraphs that still called closed statements open
+
+**Supersedes the three `## Boundary` paragraphs named below as a reading guide; nothing else.**
+This is a documentation correction, not a new theorem.  Three module docstrings in the λφ⁴ track
+still read as if the spectral side had not been built, while the chapters that built it landed
+afterwards:
+
+| Module | Stale claim | What closed it |
+| :--- | :--- | :--- |
+| `BookProof/Phi4/ChapterScalarZeroVacuum.lean` | the decomposition is "**not** orthogonal (`vacuumLine` is not shown to be the orthogonal complement of `zeroVacuumSubspace`)"; "no spectral measure, resolution of the identity … constructed" | `ChapterScalarSpectral` §2026-12-01c: `orthogonal_vacuumLine_eq_zeroVacuumSubspace` (`(vacuumLine)ᗮ = zeroVacuumSubspace 4`), `orthogonal_isCompl_vacuumLine`; `ChapterScalarSpectralMeasure` §2026-12-01e-λφ4: `outerSpectralMeasure` |
+| `BookProof/Phi4/ChapterScalarSpectral.lean` | "No full Borel spectral measure … beyond these two projections is constructed; that would need the Stone flow of `Model.outer_flow`" | the same `ChapterScalarSpectralMeasure`: the Stone flow of `Model.outer_flow` is exactly what supplies the scalar Borel measure `outerSpectralMeasure` |
+| `BookProof/Phi4/ChapterScalarSpectralMeasure.lean` | "Constructing the full projection-valued measure would require a Borel functional calculus … which the corpus does not have" | `ChapterSpectralPvm` §2026-12-01i: `mulPvm`/`mulProj_hasSum` polarize the scalar measures into a `Pvm`, and `spectralPvm` transports it along `spectralUnitary` |
+
+**State.**  Each paragraph now states the narrower thing that is actually still open, and points at
+the module that closed the wider one: in `ChapterScalarZeroVacuum` the orthogonality, the scalar
+Borel measure and the cyclic PVM are named as built, and what is withheld is an eigenvalue statement
+beyond the kernel (`momCont_clExt_eq_zero_iff`), a countable spectrum, and a Borel functional
+calculus of the *unbounded* operator; in `ChapterScalarSpectral` the resolution of the identity of
+the unbounded operator is the withheld item and the scalar measure is named; in
+`ChapterScalarSpectralMeasure` the general (non-cyclic) operator is named as the part that still
+needs a calculus.  `lake build` on the three modules succeeds (8,200 jobs); the only diagnostics are
+pre-existing `linter.style.show` warnings in `ChapterScalarZeroVacuum`, which predate this change.
+The `Book/` chapters are **not** touched: `Book/Lambda4Scalar.lean` lines 327 and 410 repeat the
+wider claim, and that file is the concurrent writer's in-flight edit, so it is left to their commit
+rather than edited underneath them.

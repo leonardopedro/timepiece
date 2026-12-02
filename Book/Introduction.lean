@@ -126,11 +126,15 @@ But it is not the answer this book is built around. The Dutch-book view explains
 what coherence _demands_ of a single agent's beliefs. The view we take here is
 broader and, we think, closer to how probability is actually used in physics and
 engineering: probability is the *bridge* that lets us reason about a complex
-random event by relating it to an intuitive one. The wave-function parametrization
-is a construction _on that bridge_. Everything else in the book — Born's rule,
-unitary evolution, gauge symmetry, the classical limit — is read off from the
-geometry of the bridge, not from any single philosophical account of what
-probability _is_.
+random event by relating it to an intuitive one. In the era of big data and
+large neural models, this bridge is practical as well as conceptual: neural
+networks are approximations to vectors in separable Hilbert spaces, and writing
+priors and posteriors in those coordinates gives us a mathematical language to
+audit uncertain systems instead of treating them as opaque black boxes ("the
+devil in the machine"). The wave-function parametrization is a construction _on
+that bridge_. Everything else in the book — Born's rule, unitary evolution,
+gauge symmetry, the classical limit — is read off from the geometry of the
+bridge, not from any single philosophical account of what probability _is_.
 :::
 
 # Why a Simple Solution Exists
@@ -152,18 +156,28 @@ measure on an infinite-dimensional sphere* _can_ be defined, using the Gaussian
 measure and the *Fock space* (the separable Hilbert space used in the second
 quantization of free fields). Such a sphere parametrizes the probability
 distribution of another probability distribution — a _free-field parametrization_.
-We make the finite-dimensional version of this construction precise in
-{ref "free-field"}[the free-field chapter].
+We make this construction precise in {ref "free-field"}[the free-field chapter].
 :::
 
 :::paragraph
 The real problem, then, is not infinity but *constraints*: how to impose an exact
 constraint inside a separable probability space _without_ giving the constrained set
-measure zero. The manuscript's thesis is that *quantum constraints* — which,
-unlike classical ones, need not commute with the variables that define the sample
-space — solve precisely this. This is the thread that connects the foundations of
-probability to the foundations of quantum field theory, and it is the reason a
-"simple solution" is even plausible.
+measure zero. Quantum constraints — which, unlike classical ones, need not commute
+with the variables that define the sample space — solve precisely this. Even a
+classical *dissipative* system shows why a probability-conserving operator view
+beats a classical Lagrangian. Consider two coupled damped oscillators with distinct
+frequencies and damping constants:
+:::
+
+$$`\ddot{x}_1 + \lambda_1 \dot{x}_1 + \omega_1^2 x_1 - c_2 x_2 = 0, \qquad
+  \ddot{x}_2 + \lambda_2 \dot{x}_2 + \omega_2^2 x_2 - c_1 x_1 = 0.`
+
+:::paragraph
+Because energy dissipates, this system admits no classical Lagrangian or conserved
+Hamiltonian on the original variables — yet the pendulums do not disappear, so total
+probability is conserved. Passing to a probability measure allows a unitary,
+probability-conserving quantum Hamiltonian even when energy is not conserved, and
+even when nonlinear dynamics makes a classical Hamiltonian unwieldy.
 :::
 
 # Why "Timepiece"
@@ -221,6 +235,25 @@ of that hypersphere. The non-commutativity of operators is then intrinsic to _an
 statistical theory, not a deformation imposed on a classical algebra.
 :::
 
+:::paragraph
+This also clarifies why the *ensemble interpretation* of quantum mechanics is
+necessary yet insufficient. Treating quantum probabilities purely as ensembles
+avoids ontological paradoxes, but leaves four questions unanswered: why a single
+particle interferes with itself in the double-slit experiment; why off-diagonal
+density-matrix coherences vanish at collapse; why a black hole's erasure of
+initial details remains compatible with unitary evolution; and why the EPR
+phenomenology feels paradoxical if probabilities are not parametrized by a
+wave-function. As Richard Feynman famously wrote, Euler's formula $`e^{i\theta}
+= \cos\theta + i\sin\theta` is "our jewel," while "nobody understands quantum
+mechanics." In this book, the two remarks meet: generalized Euler rotations on a
+hypersphere supply unitary dynamics, and generalized real-part projections supply
+collapse. Finally, Shannon information theory explains the fundamental asymmetry
+between quantization and the classical limit: passing from a deterministic map to
+a trivial probability distribution loses no information, whereas recovering a
+deterministic trajectory from a statistical law always requires additional
+information.
+:::
+
 # Why Parametrize a Probability by a Wave-function?
 
 :::paragraph
@@ -245,6 +278,14 @@ the simplex. The double-slit experiment, the Stern–Gerlach experiment, and the
 of the phenomenology of quantum mechanics are, in this view, consequences of doing
 linear algebra on $`\psi` before applying Born's rule.
 :::
+
+| Probability Simplex ($`p`$) | Wave-Function Sphere ($`\psi`$) |
+| :--- | :--- |
+| Non-negative weights $`p_k \ge 0,\ \sum p_k = 1` | Unit vector $`\sum \|\psi_k\|^2 = 1`$ |
+| Mixtures $`\lambda p + (1-\lambda) q` | Superpositions $`\psi + \phi`$ (normalized) |
+| Column-stochastic maps (often singular) | Orthogonal / unitary rotations (invertible) |
+| Classical probability axioms | Born rule $`p_k = \|\psi_k\|^2`$ + phase gauge |
+| Collapse deletes off-diagonal coherences | Rotation generator $`J^2 = -\mathbf{1}`$ |
 
 :::paragraph
 The programme of this book is to make this precise and to prove it. The slogan is:
@@ -309,16 +350,14 @@ it explicit in {ref "probability-clock"}[The probability clock and Euler's formu
 # What Is Verified, and How
 
 :::paragraph
-The formal counterpart of this book is the Lean 4 library `BookProof`. It currently
-contains well over one hundred modules, each formalizing one self-contained
-mathematical claim from the source manuscript. The whole library is
-*`sorry`-free* (no proof is omitted) and *`axiom`-free* in substance: it relies
-only on Lean's standard `propext`, `Classical.choice`, and `Quot.sound`. (The only
-`axiom` declarations are two `axiom … : True` placeholders in the P-versus-NP module,
-which this edition does not cite; since `True` is already provable, they add no
-logical strength.) The statements quoted in this book are
-drawn from that library; each is identified by its Lean name so that you can find
-its full proof.
+The formal counterpart of this book is the Lean 4 library `BookProof`. It
+contains over 1,150 modules and 21,500 theorems, each formalizing a
+self-contained mathematical claim. The entire `BookProof` library — along with
+its companion `Singularity` and `BayesianTransformer` libraries — is completely
+*`sorry`-free* and depends only on Lean's standard `propext`, `Classical.choice`,
+and `Quot.sound` axioms (no custom axioms). The statements quoted in this book
+are drawn from those libraries; each is identified by its Lean name so that you
+can inspect its full proof.
 :::
 
 :::paragraph
@@ -335,108 +374,119 @@ counterpart of the telescoping identity previewed above. It lives in the module
 :::paragraph
 Reading the type: for any sequence of angles $`\theta` and any number of outcomes
 $`n \ge 1`, the sum of the Born probabilities $`\sum_{k<n} \mathrm{bornProb}\,\theta\,n\,k`
-equals $`1`. The symbol `#check` asks Lean to print the precise statement of
-an existing theorem; the fact that this block elaborates at all is the kernel
-confirming that the theorem exists and has exactly this type.
+equals $`1`. Throughout the book, `#check` blocks identify the exact Lean name
+and signature verified in `BookProof` when building the proof library via
+`lake build BookProof`.
 :::
 
 # Roadmap
 
 :::paragraph
-The book is organized as a tour in eight parts, followed by the proof-plan
-appendix. The order is the reading order, and it is deliberate: the
-metamathematical foundation is laid before the probability it hosts, the
-probability toolkit before the wave-function parametrization that turns it into
-physics, and the applications — gravity, learning, the arrow of time — after
-the physics they reuse. Each part opens with its own *How to read this part*
-note; the list below is the map, in reading order.
+The book is organized as a tour in eleven parts, followed by the proof-plan and
+glossary appendices. The order is deliberate: the probability toolkit comes
+first, then the Born-rule parametrization and its quantum-foundations
+consequences, then the operator and nested-Fock infrastructure, then the
+relativistic, gravitational, fluid, ODE, and Euclidean reconstruction sectors,
+and finally the Bayesian agency/learning, entropy/arrow-of-time, and
+decidable/ultrafinitist foundations. Each part opens with its own *How to read
+this part* note; the list below is the map, in reading order.
 :::
-
-: A Decidable, Complete Foundation
-
-  Where the sample spaces live before anything is measured on them: analytic
-  completeness is separated from decidability of a specified language. A finite
-  channel space tensors with a separable infinite-dimensional Hilbert space.
-  Scaled hypersphere marginals motivate its Gaussian coordinate prior; the
-  associated wave-functions form a Hilbert space. The verified tensor structure,
-  finite-query reductions and Gaussian-marginal uniqueness are distinguished
-  from the remaining formal decision-procedure work. The statistical-model-theory
-  chapter then reads statements as operators on these spaces.
-
 
 : Probability as Coherent Belief
 
   The probabilistic toolkit: the Dutch-book derivation of the probability
   axioms, the associativity of Bayesian updating, the maximum-entropy
-  characterization of the uniform prior (and why it holds only relative to a chosen
-  parametrization), and the law of total variance.
-
-: Determinism, Complementarity, and Collapse
-
-  The conceptual core of the manuscript's quantum-foundations chapters: symmetries
-  as unitary representations; deterministic versus non-deterministic transformations
-  and the origin of complementarity; why wave-function collapse keeps quantum
-  mechanics an ordinary (Kolmogorov) probability theory, and how this differs from
-  Gleason's theorem; the theorem that time-translation is a stochastic process _if
-  and only if_ it is deterministic; the double-slit and Bell/CHSH experiments read
-  through that lens; EPR-completeness, relativistic causality, and the classical
-  limit.
+  characterization of the uniform prior (and why it holds only relative to a
+  chosen parametrization), and the law of total variance.
 
 : Wave-functions, Euler's Formula, and the Born Rule
 
   The heart of the book: the probability clock and Euler's formula, the fact that
   the Born rule reproduces every distribution (finite, countable, complex,
-  quaternionic), the gauge ambiguity (phase) of the parametrization, the
-  parametrization of a joint probability by a unitary operator, and information
-  erasure in the Stern–Gerlach experiment.
+  quaternionic), the gauge ambiguity (phase) of the parametrization, unitary
+  inference and joint-law parametrization, and information erasure in the
+  Stern–Gerlach experiment and black holes.
 
-: Relativity, Gauge Theory, and Gravity
+: Determinism, Complementarity, and Collapse
 
-  The longest part and the field-theoretic one: gauge symmetry as parametrization
-  redundancy and dissipative dynamics, the free-field construction of a uniform
-  measure on a sphere out of the Gaussian, the spin–statistics dichotomy, real
-  representations and CPT, quantization due to time-evolution (Yang–Mills, the
-  Weyl/CCR relations, the BRST charge), the Gribov ambiguity, physical parity and
-  antiparticles, diffeomorphisms and gravity — and the thread on the *derivative
-  variables* of a field (the Fourier elimination, the Navier–Stokes one-particle
-  Hamiltonian and comparison operator, the quantum-gravity elimination) that closes
-  with the Starobinsky scalaron, the Standard Model, and the SIRK numerics chapters.
+  The conceptual core of quantum foundations: symmetries as unitary
+  representations; deterministic versus non-deterministic transformations and
+  complementarity; why wave-function collapse keeps quantum mechanics an ordinary
+  Kolmogorov probability theory, and how this differs from Gleason's theorem;
+  the equivalence between stochastic and deterministic time-translation;
+  post-selection, weak values, the double-slit and Bell/CHSH experiments; and
+  EPR-completeness, causality, and the classical limit.
 
-: Consciousness, Deep Learning, and the Bayesian Prior
+: Operator Foundations, Free Fields, and Nested Fock Space
 
-  The Bayesian foundations of agency in three registers: no prior is best for all
-  cases and a deterministic prior is still subjective; randomized (deep) learning as
-  a random sampling method that induces a posterior over models; and the
-  coherent-state reading of Softmax attention, where the Born rule on coherent
-  states is the same equation as the attention mechanism.
+  The shared infrastructure for field theory: gauge symmetry as parametrization
+  redundancy, the Gaussian/Mehler substitute for an infinite-dimensional Lebesgue
+  measure, spin–statistics, the Stone–resolvent chain for commuting flows,
+  Carleman flux bounds, and the nested Fock-space convention $`H = d\Gamma(h)`.
+
+: Relativistic Symmetries, Gauge Theory, and the Standard Model
+
+  Real representations of Lorentz and Poincaré, Mackey imprimitivity, CPT, and
+  the spin-$`\tfrac12` localization theorem; physical parity; Yang–Mills
+  quantization, symmetric-Fock flows, occupation bases, and the commutator gate
+  dichotomy; the Gribov ambiguity; continuous-momentum $`\lambda\phi^4`; and
+  the 163-coordinate Standard Model with its potential self-bound and BRST
+  cohomology.
+
+: Gravity, Fluids, and Certified Numerics
+
+  The $`3+1` split and polymomenta of gravity, Fourier elimination in gravity
+  and Navier–Stokes, the Starobinsky scalaron wall, Navier–Stokes comparison
+  operators and the signed Koopman–Hashimoto fiber, and the SIRK–Hashimoto
+  certification and numerical validation suites.
+
+: The ODE Singularity
+
+  An operator-theoretic resolution of the blow-up of $`x' = x^2`, via
+  Koopman–von Neumann theory, chart transfers, and complexification
+  (`ae_no_real_singular_time`), synthesizing how the choice of variables decides
+  essential self-adjointness across $`x' = x^2`, fluids, and gravity.
+
+: The Continuum Limit and Euclidean Reconstruction
+
+  The Euclidean moment hierarchy, Osterwalder–Schrader reflection positivity
+  for free and Dyson–Lieb–Simon factorized states, Strang/Duhamel product
+  estimates, Ionescu–Tulcea Mehler path measures, and multiscale bridges.
+
+: Consciousness, Deep Learning, and Bayesian Adaptation
+
+  The Bayesian foundations of agency and learning in four registers: subjective
+  priors and protocol breakdown; randomized training as a sampling method with
+  PAC-Bayes and Jensen–Shannon distillation bounds; hyperspherical (nGPT)
+  geometry, satisficing targets, Doeblin contraction, and intra-basin SWA; and
+  the coherent-state reading of Softmax attention.
 
 : Entropy, Irreversibility, and the Arrow of Time
 
   How an irreversible, entropy-increasing dynamics coexists with deterministic
   evolution: injective-but-not-surjective maps, the vanishing probability that a
-  random map is invertible, uncountable null-measure sets, cosmological
-  amplification of the matter/radiation ratio, and the law of large numbers.
+  random map is invertible, uncountable null-measure sets and abelian observable
+  algebras, cosmological amplification in FLRW, and the strong law of large
+  numbers.
 
-: The ODE Singularity
+: Decidable, Ultrafinitist, and Model-Theoretic Foundations
 
-  An operator-theoretic resolution of the blow-up of $`x' = x^2`, via
-  Koopman–von Neumann theory, Weyl quantization, Nelson's essential
-  self-adjointness theorem, and the complexification argument
-  (`ae_no_real_singular_time`) — together with the book's most careful accounting
-  of which results are genuine theorems and which are algebraic certificates.
+  Analytic completeness without Peano arithmetic; the Solovay–Kopperman tensor
+  product and Gaussian hypersphere prior; Löwenheim–Skolem and projection
+  truth values; and the strictly finite dyadic Krawtchouk–Mehler pre-limit.
 
-: Appendix: Proof Plans
+: Appendices: Proof Plans and Glossary
 
-  Where the unproved claims are quarantined, each with a detailed plan. Nothing in
-  the verified layer is asserted without a proof.
+  Open mathematical frontiers, dependency maps, and a quick-reference glossary
+  of terms used throughout the book.
 
 :::paragraph
 Two reading paths are worth knowing. For the *idea*, the shortest route through
-the tour is this chapter, {ref "probability-clock"}[the probability clock] (the
-smallest instance of the whole construction), {ref "dutch-book"}[the Dutch-book
-chapter] (what the construction must land in), and {ref "free-field"}[the
-free-field chapter] (the same construction at field scale); the part introductions
-say where to go next. For the *verified machinery*, take the parts in order: the
-field-theoretic part assumes both the probability toolkit and the Born-rule
-parametrization, and every later part reuses something from it.
+the tour is this chapter, {ref "dutch-book"}[the Dutch-book chapter] (what the
+construction must land in), {ref "probability-clock"}[the probability clock] (the
+smallest instance of the whole construction), {ref "deterministic-transformations"}[determinism
+and complementarity], and {ref "free-field"}[the free-field chapter] (the same
+construction at field scale); the part introductions say where to go next. For
+the *verified machinery*, take the parts in order: every later part reuses
+something from the earlier ones.
 :::

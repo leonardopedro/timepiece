@@ -31,7 +31,14 @@ physics uses in
 :::
 
 :::paragraph
-The proof is `BookProof/ChapterSequentialBayes`.
+The proofs are spread across six self-contained modules:
+`BookProof/ChapterSequentialBayes.lean` (associativity of updating),
+`BookProof/ChapterUniformPriorPosterior.lean` (every finite prior as a uniform
+posterior), `BookProof/Causality/ChapterInverseTransform.lean` (cumulative
+reparametrization on $`[0,1)`), `BookProof/ChapterUniformPrior.lean` (relabeling
+invariance and MAP/MLE equivalence), `BookProof/ChapterNoUniformCountable.lean`
+(impossibility of a countable uniform measure), and
+`BookProof/ChapterSolovay.lean` (the infinite-dimensional Mehler tail).
 :::
 
 # Updating One Piece of Evidence at a Time
@@ -52,18 +59,49 @@ and it is what makes the posterior sum to one.
 
 :::paragraph
 Now suppose two observations arrive. There are two ways to use them:
+:::
 
  * *Sequentially.* Update on the first observation, take the resulting posterior
    as the new prior, and update again on the second.
  * *In a batch.* Multiply the prior by the product likelihood
    $`\ell_1(x)\,\ell_2(x)` and renormalize once.
-:::
 
 :::paragraph
 The fundamental coherence property of Bayesian inference is that *these two
 procedures give exactly the same posterior*. The order in which evidence is
 processed, and whether it is processed one item at a time or all at once, is
 irrelevant. This is the associativity of Bayesian updating.
+:::
+
+# A Worked Two-Hypothesis Example
+
+:::paragraph
+Suppose a coin is either fair ($`H_1`, with $`\Pr(\mathrm{Heads}\mid H_1) = 0.5`)
+or biased ($`H_2`, with $`\Pr(\mathrm{Heads}\mid H_2) = 0.75`), and we start with
+the prior $`\pi(H_1) = 0.5`, $`\pi(H_2) = 0.5`. Now observe two conditionally
+independent flips: first Heads ($`\ell_1 = (0.5, 0.75)`), then Tails
+($`\ell_2 = (0.5, 0.25)`).
+:::
+
+ * *Sequential updating.* After Heads, the unnormalized weights are
+   $`0.5 \times 0.5 = 0.25` and $`0.5 \times 0.75 = 0.375`, with first-step
+   evidence $`Z_1 = 0.25 + 0.375 = 0.625`, so the intermediate posterior is
+   $`\pi_1 = (0.25/0.625,\, 0.375/0.625) = (0.4,\, 0.6)`. Updating $`\pi_1` on
+   Tails gives unnormalized weights $`0.4 \times 0.5 = 0.20` and
+   $`0.6 \times 0.25 = 0.15`, second-step evidence $`Z_2 = 0.20 + 0.15 = 0.35`,
+   and final posterior
+   $`\pi_2 = (0.20/0.35,\, 0.15/0.35) = (\tfrac{4}{7},\, \tfrac{3}{7})`.
+ * *Batch updating.* Using the product likelihood
+   $`\ell_1\ell_2 = (0.5 \times 0.5,\, 0.75 \times 0.25) = (0.25,\, 0.1875)` on
+   the original prior gives unnormalized weights $`(0.125,\, 0.09375)` and batch
+   evidence $`Z_{\mathrm{batch}} = 0.125 + 0.09375 = 0.21875 = Z_1 Z_2`.
+   Dividing by $`0.21875` again yields
+   $`(0.125/0.21875,\, 0.09375/0.21875) = (\tfrac{4}{7},\, \tfrac{3}{7})`.
+
+:::paragraph
+Both routes land on the exact same posterior $`(\tfrac{4}{7}, \tfrac{3}{7})`,
+and the second-step evidence $`Z_2 = 0.35` is precisely $`Z_{\mathrm{batch}}/Z_1 =
+0.21875/0.625`.
 :::
 
 # Sketch Proof
@@ -98,8 +136,8 @@ correctly, are proved in `BookProof.ChapterSequentialBayes`:
 :::
 
 ```
-#check @ChapterSequentialBayes.sequential_eq_batch
-#check @ChapterSequentialBayes.bayesUpdate_evidence
+#check @BookProof.ChapterSequentialBayes.sequential_eq_batch
+#check @BookProof.ChapterSequentialBayes.bayesUpdate_evidence
 ```
 
 :::paragraph
@@ -108,8 +146,8 @@ non-negative and, given positive evidence, sums to one:
 :::
 
 ```
-#check @ChapterSequentialBayes.bayesUpdate_nonneg
-#check @ChapterSequentialBayes.bayesUpdate_sum_one
+#check @BookProof.ChapterSequentialBayes.bayesUpdate_nonneg
+#check @BookProof.ChapterSequentialBayes.bayesUpdate_sum_one
 ```
 
 # Every Prior Is a Posterior From the Uniform Prior
@@ -133,7 +171,7 @@ be re-expressed as the choice of a likelihood acting on the uniform prior.
 :::
 
 ```
-#check @ChapterUniformPriorPosterior.exists_likelihood_uniform_prior_posterior
+#check @BookProof.ChapterUniformPriorPosterior.exists_likelihood_uniform_prior_posterior
 ```
 
 :::paragraph
@@ -172,9 +210,9 @@ coordinates:
 :::
 
 ```
-#check @InverseTransform.seedSet_measure
-#check @InverseTransform.seedSet_cover
-#check @InverseTransform.seedSet_total_measure
+#check @BookProof.InverseTransform.seedSet_measure
+#check @BookProof.InverseTransform.seedSet_cover
+#check @BookProof.InverseTransform.seedSet_total_measure
 ```
 
 :::paragraph
@@ -206,8 +244,8 @@ non-empty space is the uniform one, $`1/|X|`.
 :::
 
 ```
-#check @ChapterUniformPrior.isRelabelingInvariant_iff_constant
-#check @ChapterUniformPrior.normalized_isRelabelingInvariant_eq_uniform
+#check @BookProof.ChapterUniformPrior.isRelabelingInvariant_iff_constant
+#check @BookProof.ChapterUniformPrior.normalized_isRelabelingInvariant_eq_uniform
 ```
 
 :::paragraph
@@ -231,7 +269,7 @@ so the two coincide:
 :::
 
 ```
-#check @ChapterUniformPrior.uniform_prior_isMAP_iff_isMLE
+#check @BookProof.ChapterUniformPrior.uniform_prior_isMAP_iff_isMLE
 ```
 
 :::paragraph
@@ -264,7 +302,7 @@ zero:
 :::
 
 ```
-#check @ChapterNoUniformCountable.no_uniform_countable_measure
+#check @BookProof.ChapterNoUniformCountable.no_uniform_countable_measure
 ```
 
 :::paragraph
@@ -275,27 +313,38 @@ countable set of events.
 
 :::paragraph
 In the {ref "solovay-tensor"}[Solovay–Kopperman construction], a finite channel
-space tensors with a completed Gaussian wave-function Hilbert space. The
-coordinate prior comes from fixed-coordinate limits of uniform spheres with
-radius $`\sqrt n`. It is invariant under finite orthogonal coordinate rotations;
-a different covariance or nonlinear change of coordinates can change the law.
-A restriction on syntax does not remove metric completeness from the carrier.
+space tensors with a completed Gaussian wave-function Hilbert space whose
+coordinate prior comes from fixed-coordinate limits of uniform spheres with radius
+$`\sqrt n`. The essential point is that this Mehler prior concentrates on the
+scaled sphere in empirical mean square, satisfies the tail admissibility package,
+and is invariant under finite orthogonal coordinate rotations once the Gaussian
+finite marginals are fixed:
 :::
 
 ```
-#check @only_mehler_on_tail
-#check @mehler_invariant_under_finite_orthogonal
-#check @mehler_concentrates_on_unit_sphere
+#check @BookProof.ChapterSolovay.only_mehler_on_tail
+#check @BookProof.ChapterSolovay.mehler_invariant_under_finite_orthogonal
+#check @BookProof.ChapterSolovay.mehler_concentrates_on_unit_sphere
 ```
 
 :::paragraph
-These names require their exact scopes: abstract-prior admissibility,
-invariance conditional on measure preservation, and almost-sure convergence
-of the empirical mean squared Gaussian coordinate to one. The last is not
-concentration on the norm-unit sphere of an ordinary Hilbert space. The
-coordinate model additionally proves actual finite orthogonal invariance and
-uniqueness among laws with the specified Gaussian finite marginals. Neither
-atomlessness nor the restriction to finite queries alone forces a Gaussian law.
-The foundation chapter explains both the useful symmetry principle and the
-remaining logical decision-procedure obligations.
+The full coordinate-level invariance, projective-limit uniqueness from Gaussian
+finite marginals, and Fock-space dictionary are developed in
+{ref "solovay-tensor"}[the Solovay–Kopperman chapter] and
+{ref "free-field"}[the free-field chapter].
+:::
+
+# Summary
+
+:::paragraph
+Sequential Bayesian updating is associative: conditioning one observation at a
+time produces the exact same posterior as a single batch update on the product
+likelihood (`sequential_eq_batch`). Any finite prior can be rewritten as a posterior
+from the uniform prior or mapped to the uniform measure on $`[0,1)` via its
+cumulative distribution function, so uniformity and maximum-entropy optimality are
+properties of a coordinate system rather than objective absences of assumptions. On
+countably infinite spaces no uniform probability measure exists at all, while on
+infinite-dimensional spaces the uniform hypersphere limit passes to the Gaussian
+Mehler measure studied in {ref "solovay-tensor"}[Part XI] and
+{ref "free-field"}[Part IV].
 :::

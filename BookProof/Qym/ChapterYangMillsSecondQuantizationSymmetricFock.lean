@@ -48,6 +48,23 @@ there, the product form has to preserve that range; this chapter proves it does.
   derivative of the assembled family at `t = 0` is the assembled sum form, in the ambient
   tensor-power coordinates.
 * `yangMills_bosonicFock_gammaBridge` — the instantiation at the `99`-mode Yang–Mills space.
+* `bosonicSingle` — the elementary `ℓ²` `single` of `bosonicFock` at one particle number, named
+  so that the fibre family is fixed by `Hs` (the same device as `fockSingle` on the tensor Fock
+  space).
+* `hasDerivAt_sector_of_ambient` — the derivative analogue of `tendsto_sector_of_ambient`: a
+  derivative in the ambient space is a derivative inside the sector, since the slope of the
+  induced curve is the slope of the curve.
+* `hasDerivAt_GammaProdSector` — **the level-`n` bridge inside the sector**: the derivative of
+  `t ↦ Γ(U t)⁽ⁿ⁾ x` at `0` is `dΓ(-iA')⁽ⁿ⁾ x` as a `HasDerivAt` in the sector subtype itself.
+* `dGammaBosonicFockOp` (with `dGammaBosonicFockOp_apply`, `dGammaBosonicFockOp_coe`) — **the
+  sector sum form assembled on `bosonicFock`**: coordinatewise `dΓ(A)⁽ⁿ⁾` on the sectors, so the
+  derivative of the sector flow lands in `bosonicFock` rather than in the ambient tensor space.
+* **`gammaBosonicFockCLM_hasDerivAt`** — **the `ℓ²`-valued derivative on the sectors**, the
+  sector analogue of `gammaFockCLM_hasDerivAt`: on a finite-particle symmetric vector whose
+  levels lie in the core sector, `t ↦ Γ(U t) x` has derivative `dΓ(-iA') x` at `0` **in the norm
+  of `bosonicFock`**, obtained by summing `hasDerivAt_lp_single` over the finite support.
+* **`gammaBosonicFockCLM_hasDerivAt_at`** — the same derivative at every time `a`, with
+  derivative `Γ(U a) (dΓ(-iA') x)`, from the group law (`hasDerivAt_of_group_shift`).
 
 ## Boundaries
 
@@ -55,12 +72,14 @@ there, the product form has to preserve that range; this chapter proves it does.
   `ℓ²` estimate uses the levelwise norm equality, so it does not give a bound for a general
   bounded `U`.  The assembly of a general `B` is only the algebraic `gammaBosonicFockOp` on the
   finite-particle subspace.
-* The derivative is stated in the ambient coordinates of `H^{⊗n}` rather than inside the
-  subtype `sector (bosonicProj n)`.  That the derivative *is* a sector vector is
-  `dGammaSum_mem_sector`, so the two statements carry the same content; the coordinate form
-  is what the finite-sum argument of the assembly consumes.  The `ℓ²`-valued derivative of
-  `t ↦ Γ(U t) x` on the sectors (the analogue of `gammaFockCLM_hasDerivAt` on the tensor Fock
-  space) is not restated here.
+* The coordinatewise bridge `gammaBosonicFockOp_stoneFlow_hasDerivAt` is stated in the ambient
+  coordinates of `H^{⊗n}` rather than inside the subtype `sector (bosonicProj n)`; that the
+  derivative *is* a sector vector is `dGammaSum_mem_sector`.  The `ℓ²`-valued statement
+  (`gammaBosonicFockCLM_hasDerivAt`) transports it into the sector, so both are available.
+* The derivative still requires the vector to be finite-particle with all levels in the core
+  sector, and `dGammaBosonicFockOp` is not shown to be a continuous linear map of `bosonicFock`,
+  so no closability or essential self-adjointness of the sector generator is claimed here either
+  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).
 
 Nothing is assumed: the module contains no `axiom` and no `sorry`.
 -/
@@ -132,6 +151,11 @@ def bosonicFockFin (Hs : BookProof.TensorCore.IPSpace) : Submodule ℂ (bosonicF
 /-- The coordinates of a finite-particle vector of the symmetric Fock space. -/
 def bosonicCoords (Hs : BookProof.TensorCore.IPSpace) (x : bosonicFockFin Hs) :
     ∀ k : ℕ, sector (bosonicProj Hs k) := fun k => (x : bosonicFock Hs) k
+
+/-- The `ℓ²` `single` of the symmetric Fock space supported at particle number `n`.  Naming it
+fixes the fibre family, exactly as `fockSingle` does on the tensor Fock space. -/
+def bosonicSingle (Hs : BookProof.TensorCore.IPSpace) (n : ℕ)
+    (a : sector (bosonicProj Hs n)) : bosonicFock Hs := lp.single 2 n a
 
 /-- **The product form assembled on the symmetric Fock space**, on the finite-particle
 subspace: on the coordinate `n` it is the product form of the sector operator
@@ -279,6 +303,23 @@ theorem tendsto_sector_of_ambient {V : Type*} [NormedAddCommGroup V] [Module ℂ
     Tendsto g (𝓝 0) (𝓝 x) := by
   rw [tendsto_iff_norm_sub_tendsto_zero] at h ⊢
   simpa using h
+
+/-- A derivative in the ambient space is a derivative inside a submodule: the slope of the
+induced curve is the slope of the curve, because the norm of a submodule vector is the ambient
+norm.  This is the derivative analogue of `tendsto_sector_of_ambient`. -/
+theorem hasDerivAt_sector_of_ambient {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    {p : Submodule ℂ V} {g : ℝ → p} {g' : p}
+    (h : HasDerivAt (fun t : ℝ => (g t : V)) (g' : V) 0) :
+    HasDerivAt g g' 0 := by
+  have hslope : ∀ t : ℝ, ((slope g 0 t : p) : V)
+      = slope (fun s : ℝ => (g s : V)) 0 t := by
+    intro t
+    simp [slope]
+  rw [hasDerivAt_iff_tendsto_slope] at h ⊢
+  refine (tendsto_subtype_rng (f := fun t : ℝ => slope g 0 t) (x := g')).mpr ?_
+  rw [show (fun t : ℝ => ((slope g 0 t : p) : V))
+      = fun t : ℝ => slope (fun s : ℝ => (g s : V)) 0 t from funext hslope]
+  exact h
 
 section StoneFlow
 
@@ -541,7 +582,170 @@ theorem gammaBosonicFockOp_stoneFlow_hasDerivAt (T : UnboundedSelfAdjoint F)
   rw [hfun, ← hy']
   exact GammaProd_stoneFlow_hasDerivAt T U hflow D Hc hext A' hA' n y
 
+omit [CompleteSpace F] in
+/-- **The level-`n` bridge inside the sector**: on a symmetric vector whose level lies in the
+domain sector, the derivative of `t ↦ Γ(U t)⁽ⁿ⁾ x` at `0` is `dΓ(-iA')⁽ⁿ⁾ x` as a
+`HasDerivAt` *in the sector subtype*, i.e. in the norm the sector inherits from `H^{⊗n}`, and
+not only in the ambient tensor power.  This is what the `ℓ²` assembly consumes. -/
+theorem hasDerivAt_GammaProdSector (T : UnboundedSelfAdjoint F) (U : ℝ → F →L[ℂ] F)
+    (hflow : IsStoneFlow T U) (D : Submodule ℂ F) (Hc : D →ₗ[ℂ] F)
+    (hext : ∀ v : D, ∃ hv : (v : F) ∈ T.domain, T.op ⟨(v : F), hv⟩ = Hc v)
+    (A' : F →ₗ[ℂ] F) (hA' : ∀ v : D, A' (v : F) = Hc v) (n : ℕ)
+    (x : sector (bosonicProj (ipSpaceOf : BookProof.TensorCore.IPSpace) n))
+    (hx : (x : ((ipSpaceOf : BookProof.TensorCore.IPSpace).pow n).carrier)
+      ∈ sectorDom (ipSpaceOf : BookProof.TensorCore.IPSpace) D n) :
+    HasDerivAt
+      (fun t : ℝ => GammaProdSector (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (stoneMap U t) n x)
+      (dGammaSector (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') n x) 0 := by
+  obtain ⟨y, hy⟩ := hx
+  have hfun : (fun t : ℝ => ((GammaProdSector (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (stoneMap U t) n x : sector (bosonicProj
+          (ipSpaceOf : BookProof.TensorCore.IPSpace) n)) :
+      ((ipSpaceOf : BookProof.TensorCore.IPSpace).pow n).carrier))
+      = fun t : ℝ => GammaProd (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+          (inclPow (ipSpaceOf : BookProof.TensorCore.IPSpace) D n y) := by
+    funext t
+    rw [GammaProdSector_apply, ← hy]
+    rfl
+  have hder : ((dGammaSector (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') n x
+        : sector (bosonicProj (ipSpaceOf : BookProof.TensorCore.IPSpace) n)) :
+      ((ipSpaceOf : BookProof.TensorCore.IPSpace).pow n).carrier)
+      = dGammaSum (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') n
+          (inclPow (ipSpaceOf : BookProof.TensorCore.IPSpace) D n y) := by
+    rw [dGammaSector_apply, ← hy]
+    rfl
+  refine hasDerivAt_sector_of_ambient ?_
+  rw [hfun, hder]
+  exact GammaProd_stoneFlow_hasDerivAt T U hflow D Hc hext A' hA' n y
+
 end Stone
+
+section StoneL2
+
+variable {F : Type} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+
+/-- **The sum form assembled on the finite-particle subspace of the symmetric Fock space**: on
+the coordinate `n` it is the sector sum form `dΓ(A)⁽ⁿ⁾`, an element of `bosonicFock` rather
+than of the ambient tensor Fock space.  This is the vector the sector flow differentiates to
+(`gammaBosonicFockCLM_hasDerivAt`). -/
+def dGammaBosonicFockOp (Hs : BookProof.TensorCore.IPSpace)
+    (A : Hs.carrier →ₗ[ℂ] Hs.carrier) : bosonicFockFin Hs →ₗ[ℂ] bosonicFock Hs :=
+  dsOp (fun n : ℕ => (dGammaSector Hs A n).comp
+    (Submodule.topEquiv (M := sector (bosonicProj Hs n))).toLinearMap)
+
+/-- The assembled sector sum form is the sector sum form, coordinate by coordinate. -/
+theorem dGammaBosonicFockOp_apply (Hs : BookProof.TensorCore.IPSpace)
+    (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x : bosonicFockFin Hs) (n : ℕ) :
+    (dGammaBosonicFockOp Hs A x : bosonicFock Hs) n = dGammaSector Hs A n (bosonicCoords Hs x n) := by
+  unfold dGammaBosonicFockOp bosonicCoords
+  rfl
+
+/-- The assembled sector sum form in the ambient tensor-power coordinates. -/
+@[simp] theorem dGammaBosonicFockOp_coe (Hs : BookProof.TensorCore.IPSpace)
+    (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x : bosonicFockFin Hs) (n : ℕ) :
+    (((dGammaBosonicFockOp Hs A x : bosonicFock Hs) n : sector (bosonicProj Hs n)) :
+        (Hs.pow n).carrier) = dGammaSum Hs A n (bosonicCoords Hs x n : (Hs.pow n).carrier) := by
+  rw [dGammaBosonicFockOp_apply, dGammaSector_apply]
+
+omit [CompleteSpace F] in
+/-- **The bridge in the `ℓ²` norm of the symmetric Fock space**: on a finite-particle symmetric
+vector whose levels lie in the core sector, the derivative at `t = 0` of `t ↦ Γ(U t) x` is the
+assembled sector sum form `dΓ(-iA') x`, as a `HasDerivAt` in `bosonicFock` — the sector
+analogue of `gammaFockCLM_hasDerivAt`, obtained by summing the level bridge over the finite
+support of `x` with `hasDerivAt_lp_single` in the sector fibres. -/
+theorem gammaBosonicFockCLM_hasDerivAt (T : UnboundedSelfAdjoint F)
+    (U : ℝ → F →L[ℂ] F) (hflow : IsStoneFlow T U) (D : Submodule ℂ F) (Hc : D →ₗ[ℂ] F)
+    (hext : ∀ v : D, ∃ hv : (v : F) ∈ T.domain, T.op ⟨(v : F), hv⟩ = Hc v)
+    (A' : F →ₗ[ℂ] F) (hA' : ∀ v : D, A' (v : F) = Hc v)
+    (x : bosonicFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace))
+    (hx : ∀ n : ℕ,
+      (((bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n :
+          sector (bosonicProj (ipSpaceOf : BookProof.TensorCore.IPSpace) n)) :
+        ((ipSpaceOf : BookProof.TensorCore.IPSpace).pow n).carrier))
+        ∈ sectorDom (ipSpaceOf : BookProof.TensorCore.IPSpace) D n) :
+    HasDerivAt
+      (fun t : ℝ => gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
+        (hflow.2.2.1 t) (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+      (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x) 0 := by
+  classical
+  have hxcoe : (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) = x.1 := rfl
+  set s : Finset ℕ := x.2.1.toFinset with hs
+  have hsupp : ∀ n : ℕ, n ∉ s → x.1 n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (hs ▸ (Set.Finite.mem_toFinset (hs := x.2.1)).mpr hne)
+  have hdecomp : (∑ n ∈ s, bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n (x.1 n))
+      = x.1 :=
+    lp_single_sum_eq s x.1 hsupp
+  have hcurve : (fun t : ℝ => gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (U t) (hflow.2.2.1 t) (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+      = fun t : ℝ => ∑ n ∈ s, bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+          (GammaProdSector (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+            (x.1 n)) := by
+    funext t
+    conv_lhs => rw [hxcoe, ← hdecomp]
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun n _ =>
+      gammaBosonicFockCLM_single (U t) (hflow.2.2.1 t) n (x.1 n)
+  have hterm : ∀ n ∈ s, HasDerivAt
+      (fun t : ℝ => bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (GammaProdSector (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n (x.1 n)))
+      (bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (dGammaSector (ipSpaceOf : BookProof.TensorCore.IPSpace)
+          ((-Complex.I) • A') n (x.1 n))) 0 := by
+    intro n _
+    exact hasDerivAt_lp_single n
+      (hasDerivAt_GammaProdSector T U hflow D Hc hext A' hA' n (x.1 n) (hx n))
+  have hval : (∑ n ∈ s, bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (dGammaSector (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') n (x.1 n)))
+      = dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x := by
+    refine lp_single_sum_eq (f := dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+      ((-Complex.I) • A') x) s (fun n hn => ?_)
+    rw [dGammaBosonicFockOp_apply]
+    have hzero : bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n = 0 := hsupp n hn
+    rw [hzero, map_zero]
+  have hfun : (∑ n ∈ s, fun t : ℝ => bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (GammaProdSector (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n (x.1 n)))
+      = fun t : ℝ => ∑ n ∈ s, bosonicSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+          (GammaProdSector (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+            (x.1 n)) := by
+    funext t
+    rw [Finset.sum_apply]
+  have hmain := HasDerivAt.sum hterm
+  rw [hval, hfun, ← hcurve] at hmain
+  exact hmain
+
+omit [CompleteSpace F] in
+/-- **The bridge at every time on the sectors**: the group law of the sector assembly carries the
+derivative at the origin to every time, exactly as on the tensor Fock space. -/
+theorem gammaBosonicFockCLM_hasDerivAt_at (T : UnboundedSelfAdjoint F)
+    (U : ℝ → F →L[ℂ] F) (hflow : IsStoneFlow T U) (D : Submodule ℂ F) (Hc : D →ₗ[ℂ] F)
+    (hext : ∀ v : D, ∃ hv : (v : F) ∈ T.domain, T.op ⟨(v : F), hv⟩ = Hc v)
+    (A' : F →ₗ[ℂ] F) (hA' : ∀ v : D, A' (v : F) = Hc v)
+    (x : bosonicFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace))
+    (hx : ∀ n : ℕ,
+      (((bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n :
+          sector (bosonicProj (ipSpaceOf : BookProof.TensorCore.IPSpace) n)) :
+        ((ipSpaceOf : BookProof.TensorCore.IPSpace).pow n).carrier))
+        ∈ sectorDom (ipSpaceOf : BookProof.TensorCore.IPSpace) D n) (a : ℝ) :
+    HasDerivAt
+      (fun t : ℝ => gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
+        (hflow.2.2.1 t) (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+      (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U a) (hflow.2.2.1 a)
+        (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x)) a := by
+  let G : ℝ → (bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace) →L[ℂ]
+      bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) := fun t =>
+    gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t) (hflow.2.2.1 t)
+  have hG : ∀ s t : ℝ, G (s + t) = (G s).comp (G t) := fun s t =>
+    (gammaBosonicFockCLM_group T U hflow s t).symm
+  have h0 : HasDerivAt (fun t : ℝ => G t
+      (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+      (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x) 0 :=
+    gammaBosonicFockCLM_hasDerivAt T U hflow D Hc hext A' hA' x hx
+  simpa [G] using hasDerivAt_of_group_shift G hG h0 a
+
+end StoneL2
 
 /-! ## The `99`-mode Yang–Mills instantiation -/
 

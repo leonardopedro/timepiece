@@ -10,96 +10,96 @@ tag := "gribov-ambiguity"
 
 # Orientation and Status
 
-The manuscript ranges from the abelian free-field example to a proposed non-abelian
-field theory. This chapter keeps those levels separate: the abelian gauge-invariance
-and conditional number-shift identities are available. Set-level comprehensive
-fixing and observable-extension theorems are also proved. Their measurable
-field-model realization, physical dynamics and a continuum Yang–Mills mass-gap
-conclusion are separate obligations.
-
 :::paragraph
-In the tour this chapter closes the Standard-Model thread of the part, after
-{ref "quantization-time-evolution"}[quantization by time-evolution]. It is the
-place to distinguish orbit coverage from regular gauge sections, local abelian
-identities from global gauge-fixing claims, and a number-shift model from the
-absolute inner lower bound needed by the final nested-Fock Hamiltonian.
+This chapter closes the Standard-Model thread of Part V after {ref "quantization-time-evolution"}[quantization due to time-evolution] and links the Hamiltonian operator programme back to {ref "gauge-symmetry"}[the gauge-symmetry chapter]. It develops the source-field ("timepiece") architecture from the manuscript, traces the dimensional reduction from 4D spacetime fields to the 3D Weyl-gauge Hamiltonian via $`A_0`-integration, tests local observables in the free electromagnetic field, and draws the exact mathematical boundary between algebraic number-shift invariance and a genuine physical Yang–Mills mass gap.
 :::
 
 :::paragraph
-The route: the question, the abelian field strength and gauge invariance, the
-mass gap and observable invariance, the mass gap in the numerical validation,
-and the algebraic-ideals view of gauge.
+The verified theorems cited here live in `BookProof/FieldStrength/ChapterFreeEMField.lean` (`BookProof.FreeEMField`), `BookProof/ChapterMassGap.lean` (`BookProof.MassGap`), and the orbit/comprehensive-fixing modules covered in {ref "gauge-symmetry"}[the gauge-symmetry chapter].
+:::
+
+# Singular Lagrangians and Statistical Source Field Theory
+
+## Why Singular Lagrangians Clash with Canonical Quantization
+
+:::paragraph
+In classical field theory, gauge symmetry arises from a *singular Lagrangian*—a Lagrangian that fails to determine the time-evolution of every field component, leaving arbitrary gauge parameters whose transformations connect physically equivalent trajectories. In the canonical Hamiltonian formalism, a singular Lagrangian constrains certain conjugate momenta to vanish while the corresponding fields remain specified. That constraint clashes directly with canonical commutation relations: forcing a momentum operator to vanish makes its conjugate coordinate completely undefined, and for non-abelian gauge theories standard BRST gauge-fixing encounters global obstructions—the *Gribov ambiguity*—when trying to pick a unique smooth representative per gauge orbit.
 :::
 
 :::paragraph
-The proofs include `BookProof/FreeEMField`, `BookProof/MassGap`, and the
-comprehensive/incomplete-fixing chapters explained in
-{ref "gauge-symmetry"}[the gauge chapter].
+Rather than deriving quantization from a singular Lagrangian, the Timepiece programme starts directly from a wave-function parametrization of probability distributions over field configurations and defines gauge symmetry through algebraic ideals of operators, using BRST cohomology only as an auxiliary simplification on gauge-invariant observables.
 :::
 
-# The Question
+## Schwinger Source Inspiration: Timepiece t vs. Evolution Time τ
 
 :::paragraph
-The manuscript's chapter on the Gribov ambiguity considers statistical field
-theories in Minkowski space-time where the (classical) canonical coordinates,
-when modified by a non-deterministic time-evolution, verify the canonical
-commutation relations. Gauge symmetries are defined through algebraic ideals, and
-the chapter proposes definitions for Quantum Yang–Mills and Quantum Gravity,
-testing consistency with the quantization of the free electromagnetic field. The
-verified content here is the algebraic core: the abelian field strength and its
-gauge invariance (the "no Gribov ambiguity" case), and the mass-gap / observable
-invariance argument.
+To dispense with the singular Lagrangian altogether, the manuscript adapts Schwinger's source formalism into a *statistical source field theory*. Consider first a field $`\varphi(t)` depending on a one-dimensional parameter $`t`—called the *timepiece*—while reserving spatial coordinates for a later separation in the center-of-mass frame. Crucially, the two time parameters play distinct mathematical roles:
 :::
 
-# The Abelian Field Strength and Gauge Invariance
+* *The timepiece $`t`* indexes the *phase-space trajectories* themselves: the state of the system at any instant is a wave-function over configurations $`t \mapsto \varphi(t)`, so the Fock space behaves like a continuous tensor product of Cauchy spaces over infinitesimal timepiece intervals $`\varphi(t)\,dt`.
+* *The evolution parameter $`\tau`* drives the unitary dynamics: advancing $`\tau` both shifts the timepiece intervals and modifies the wave-function on each interval via a Hamiltonian acting as a connection in a covariant derivative $`D_\tau`.
 
 :::paragraph
-The identity here concerns the abelian field strength
-$`F_{jk}=\delta_jA_k-\delta_kA_j`. Commuting partial derivations imply that
-$`A\mapsto A+\partial\theta` leaves it unchanged. This proves a local
-observable identity; it does not construct a global representative map or
-settle its zero modes, boundary conditions and regularity. Calling this alone
-“no Gribov ambiguity” would conflate those questions.
+To match the free-field parametrization of {ref "free-field"}[the free-field chapter], the operator algebra is required to be invariant under translations in the timepiece $`t` ($`i D_t = 0`), while the cyclic state defining the Hilbert space need not be translation-invariant. When the underlying theory comes from a non-singular Lagrangian, imposing $`i D_t = 0` allows one to push the measure forward, eliminate the redundant timepiece axis, and recover the standard single-slice Hamiltonian mechanics directly.
+:::
+
+# From 4D Spacetime Fields to the 3D Weyl-Gauge Hamiltonian
+
+:::paragraph
+Extending statistical source field theory to four-dimensional $`SU(3)` Yang–Mills places the fields on the 4D jet configuration space $`\mathbb{R}^{164} \times \mathbb{Z}_2^{39}`, where $`164 = 4 + 32 + 128` counts the $`4` spacetime coordinates $`x^\mu`, $`4 \times 8 = 32` gauge potentials $`A_{\mu a}`, and $`4 \times 4 \times 8 = 128` derivatives $`\partial_\mu A_{\nu a}`, while $`\mathbb{Z}_2^{39}` carries the $`8` ghost fields $`\psi_a` and their $`32` spacetime derivatives (minus one $`\mathbb{Z}_2` factor from the graded tensor product).
+:::
+
+:::paragraph
+In the manuscript's 4D Hamiltonian action, the one-particle density takes the form
+:::
+
+$$`H_{\mathrm{4D}}(x,\dots) = i\partial_0 - \pi^i_a A_{ia,0} + \pi^i_a (D_i A_{0a}) - \frac{1}{2}\pi^i_a\pi^i_a - \frac{1}{2} B_{ia} B_{ia}`
+
+:::paragraph
+(with the positive sum-of-squares convention $`\tfrac12\pi^i_a\pi^i_a + \tfrac12 B_{ia}B_{ia}` used for the spectral and Friedrichs analysis in {ref "quantization-time-evolution"}[the previous chapter]). Adding the BRST-exact term $`\{\Omega, i\psi_a A_{0a}\} = -\pi^\mu_a A_{0a,\mu} - i\psi^\dagger_a\partial_0\psi_a` together with the timepiece translation-invariance constraint eliminates the $`\partial_0` and $`A_{0a,\mu}` couplings, reducing on a single time slice (via pushforward measure to 3D space) to the 3D Weyl-gauge Hamiltonian $`H_W = \tfrac12\pi^i_a\pi^i_a + \tfrac12 B_{ia}B_{ia}`.
+:::
+
+:::paragraph
+Because Weyl gauge $`A_0 = 0` is an incomplete fixing, $`H_W` remains invariant under *time-independent* spatial gauge transformations generated by $`\theta_a (D_i \pi^i)_a`. Notice that the time-evolution and remnant gauge transformations of $`A_{0a}` decouple completely from those of the spatial potentials $`A_{ia}`: $`A_{0a}` commutes both with $`H_W` and with the remnant Gauss generators. Integrating out the decoupled $`A_{0a}` variables first—keeping $`A_{ia}` external—therefore yields a consistent description in terms of remnant-gauge-invariant operators depending solely on the 3D spatial fields $`A_{ia}`, which are automatically fully gauge-invariant.
+:::
+
+# The Free Electromagnetic Field: Local Observables Without Coulomb Gauge
+
+:::paragraph
+For the free electromagnetic field ($`f_{abc} = 0`), there is no Gribov ambiguity and the Hamiltonian is quadratic in the fields, so the abelian field strength reduces to
+:::
+
+$$`F_{jk} = \partial_j A_k - \partial_k A_j.`
+
+:::paragraph
+Because commuting partial derivations satisfy $`\partial_j\partial_k = \partial_k\partial_j`, any gauge shift $`A_k \mapsto A_k + \partial_k \theta` leaves $`F_{jk}` strictly unchanged (`emFieldStrength_gauge_invariant`). Moreover, when connection components commute, the non-abelian field strength loses its quadratic commutator $`[A_j, A_k]` and collapses identically to the linear Maxwell field strength (`fieldStrengthMul_eq_emFieldStrength_of_commute`, `Fbook_eq_emFieldStrength_of_commute`).
+:::
+
+:::paragraph
+Crucially, this local identity avoids the non-locality of Coulomb-gauge transverse projectors. In the unconstrained Weyl-gauge formulation, the gauge potential $`A` is excluded from the gauge-invariant observable algebra, and the Gauss constraint $`\nabla \cdot \vec{\pi} = 0` (the vanishing divergence of the electric field) is already enforced in the constraint ideal rather than as an unconstrained Hilbert-space operator. One therefore starts from the local self-adjoint magnetic field $`B_i = \tfrac12\varepsilon_{ijk}F_{jk}` and generates, via unitary time-evolution, the local self-adjoint curl of the electric field $`\vec{\partial} \times \vec{\pi}` (`emFieldStrength_isSelfAdjoint` applied to the conjugate momenta $`\pi_k`), keeping all physical observables strictly local:
 :::
 
 ```
 #check @BookProof.FreeEMField.emFieldStrength
 #check @BookProof.FreeEMField.emFieldStrength_antisymm
 #check @BookProof.FreeEMField.emFieldStrength_gauge_invariant
-```
-
-:::paragraph
-The reduction from the non-abelian case is explicit: when the connection
-components commute, the non-abelian field strength loses its quadratic
-$`[A_j,A_k]` correction and becomes the linear abelian one — which is why the
-Hamiltonian is quadratic in the fields in this case:
-:::
-
-```
 #check @BookProof.FreeEMField.fieldStrengthMul_eq_emFieldStrength_of_commute
 #check @BookProof.FreeEMField.Fbook_eq_emFieldStrength_of_commute
-```
-
-:::paragraph
-Finally, the curl of self-adjoint operator fields is self-adjoint — the book's
-"local self-adjoint operator $`\partial\times\pi`, the curl of the Electric Field":
-:::
-
-```
 #check @BookProof.FreeEMField.emFieldStrength_isSelfAdjoint
 ```
 
-# The Mass Gap and Observable Invariance
+:::paragraph
+This proves a local observable identity and its abelian self-adjointness; constructing global non-abelian gauge representatives or settling boundary conditions and zero modes are separate questions.
+:::
+
+# Number-Shift Invariance and the Mass-Gap Boundary
 
 :::paragraph
-The number-shift identity has explicit commutation assumptions:
-$`[H,N]=0` and $`[O,N]=0` imply that Heisenberg evolution of this observable
-$`O` is unchanged by replacing $`H` with $`H+\lambda N` in the stated
-operator-algebra model. This is equality on a specified observable commutant.
-It is not equality of the Hamiltonians, their spectra or all matrix elements,
-and it is not permission to change a prescribed physical operator. The
-shifted-gapless-spectrum theorem concerns the separately defined shifted model.
+In the manuscript's closing discussion of renormalization and the mass gap, it is suggested that whenever the Hamiltonian $`H` and all observables $`O` commute with the particle-number operator $`N`, one can add $`\lambda N` to $`H` to introduce an arbitrary mass gap without changing any observable expectation value. The exact operator-algebraic content of that manipulation is verified in `BookProof.MassGap`:
 :::
+
+* *Observable invariance on the $`N`-commutant.* In any complex Banach algebra, if $`[H, N] = 0` and $`[O, N] = 0`, then Heisenberg evolution under $`H + \lambda N` coincides identically with evolution under $`H` (`heisenberg_number_shift_invariant`).
+* *Diagonal spectral shift.* For a diagonal spectrum $`E` with vacuum $`E_0 = 0` and number operator $`N_i = 0` at $`i = 0`, $`1` at $`i \neq 0`, adding $`\lambda N` leaves the vacuum energy at $`0` (`shiftedSpectrum_vacuum`) and shifts every excited level by $`\lambda` (`shiftedSpectrum_excited`), turning a gapless spectrum $`E \equiv 0` into one with gap $`\lambda` (`massGap_shifted_gapless`).
 
 ```
 #check @BookProof.MassGap.numberOp
@@ -110,76 +110,32 @@ shifted-gapless-spectrum theorem concerns the separately defined shifted model.
 ```
 
 :::paragraph
-The positivity proofs in
-{ref "quantization-time-evolution"}[the quantization chapter] apply to their
-specified operators. Positivity alone need not be strict. For the nested-Fock
-record, $`d\Gamma(h+cI)=d\Gamma(h)+cN_{\rm out}`: an inner constant changes
-occupied outer sectors, even though the outer vacuum still has zero energy.
-A gauge choice cannot silently absorb that change.
+*Why this does not solve the physical mass-gap problem.* Although the algebraic theorems above are exact within their hypotheses, the manuscript's conclusion that Yang–Mills theory can be endowed with or stripped of a mass gap "without observable consequences" is *not* valid for the physical theory:
 :::
 
-# Reading the Numerical Comparisons
+1. *Nested-Fock dispersion and vacuum shift.* In the nested-Fock Hamiltonian $`H = d\Gamma(h)`, shifting the one-particle operator $`h \mapsto h + c I` alters the outer Hamiltonian by
+   $$`d\Gamma(h + c I) = d\Gamma(h) + c N_{\mathrm{out}}.`
+   Although the outer vacuum still has energy zero, every occupied outer sector receives an extra energy $`c N_{\mathrm{out}}`, which alters the relativistic dispersion relation, breaks Poincaré covariance in the physical sector, and defines a *different* shifted model rather than an equivalent gauge choice of the unshifted theory.
+2. *Commutant restriction.* Invariance under $`H \mapsto H + \lambda N` holds *only* for observables that commute with $`N` (number-conserving operators). Creation and annihilation operators, particle-number-changing correlation functions, and the spectral gap of the physical Hamiltonian itself are not invariant under shifting by $`\lambda N`.
 
 :::paragraph
-The final operator is the outer enclosure of the complete inner operator,
-$`H=\sum_{i,j}C^\dagger(e_i)h_{ij}A(e_j)`, with every inner constant and
-interaction retained. Its outer vacuum is annihilated by the rightmost operator.
-To call it a ground requires $`h\ge0`; to establish a strict vacuum gap
-requires an absolute positive inner lower bound. An inner excitation gap or a
-shifted finite Ritz minimum is a different statement.
-:::
-
-:::paragraph
-The companion `unfer` corpus contains gauge-fixed QYM computations, abelian
-soft-mode controls, lattice comparison benchmarks and finite SM constraint
-probes. Their model labels matter. A lattice electric occupation gap, a
-reflection-parity gap and a full gauge-fixed one-particle lower bound do not
-measure the same object. Historical numerical values are documented evidence,
-not new runs in this book revision. The
-{ref "sirk-reliability"}[reliability chapter] explains the applicable residual,
-full-action and spectral-exclusion requirements.
-:::
-
-:::paragraph
-Comprehensive fixing prevents orbit loss at the set level; it does not certify
-a numerical window. A window must retain the relevant action or bound its
-missing images. The SM density probe deliberately lacks a full nilpotent
-charge, while its 44-state longitudinal band leaks under the full operator.
-Those observations motivate a better physical-reduction construction rather
-than supplying a physical spectrum. See
-{ref "gauge-symmetry"}[the current gauge-fixing evidence] and
-`../unfer/docs/SM_RESEARCH_PLAN.md` N7–N10.
+Consequently, establishing a genuine Yang–Mills mass gap above a unique vacuum requires an absolute positive lower bound $`h \ge m I` ($`m > 0`) on the *unshifted* physical one-particle Hamiltonian $`h`, not a number-operator shift.
 :::
 
 # What the Topology Theorem Actually Excludes
 
 :::paragraph
-Classical choice supplies an orbit representative set. The available topology
-theorem excludes a *clopen* complete comprehensive subset for a nontrivial free
-action on a nonempty preconnected carrier. It does not exclude every smooth
-slice or continuous representative map, and does not construct a global
-nonabelian field-space gauge fixing. The comprehensive but incomplete approach
-keeps all orbits and the compatibility conditions on their observables. The
-next analytic tasks are a measurable physical realization, compatible domains
-and a dynamics intertwiner.
+In non-abelian gauge theories, the Gribov ambiguity is often summarized as the impossibility of continuous global gauge fixing. The topological theorem formalized in {ref "gauge-symmetry"}[the gauge-symmetry chapter] pins down what is genuinely excluded: for a non-trivial free group action on a nonempty preconnected configuration carrier, there is no *clopen* comprehensive slice picking a single representative per orbit. That statement does not by itself exclude every smooth local section, nor does it construct a measurable global non-abelian gauge fixing. The Timepiece programme avoids choosing a global representative map by keeping all gauge orbits in the underlying configuration measure and restricting physical observables to the gauge-invariant subalgebra.
 :::
 
 # The Algebraic-Ideals View of Gauge
 
 :::paragraph
-The manuscript describes gauge through a physical observable algebra, excluding
-redundant generators from the observables. The available orbit theorem states
-that invariant functions factor through the orbit quotient. A comprehensive
-fixing retains these functions faithfully even when it retains multiple points
-per orbit. This is the useful algebraic content. A literal ideal quotient,
-a commutant and a BRST state cohomology are distinct constructions; an
-identification among them requires a map and a proof.
+At the algebraic level, {ref "gauge-symmetry"}[the gauge-symmetry chapter] proves that gauge-invariant functions on configuration space factor faithfully through the orbit quotient, so a comprehensive gauge fixing retains all invariant observables even when multiple points per orbit remain in the support of the measure. Distinguishing a literal ideal quotient, a commutant subalgebra, and BRST state cohomology—and supplying explicit maps between them on dense operator cores—is what separates a well-posed algebraic skeleton from a complete field-theoretic construction.
 :::
 
-# Scope of the Results
+# Scope and Summary
 
-The abelian curl identities, set-level orbit theorems and conditional
-number-shift equality are reusable. For the full field theory, one still needs
-the concrete measure and physical-state construction, a positive physical
-metric, compatible closed dynamics and a certificate for the specified operator.
-These obligations remain visible in {ref "proof-plans"}[the specialist plan].
+:::paragraph
+This chapter establishes the statistical source-field ("timepiece" $`t` vs. evolution parameter $`\tau`) framework, the 4D-to-3D Weyl-gauge $`A_0`-integration reduction, the local abelian observables $`B_i` and $`\nabla \times \vec{\pi}` of `BookProof.FreeEMField`, and the exact operator-algebraic scope and limitation of number-shift invariance in `BookProof.MassGap`. Together with the topological orbit-obstruction and invariant-factorization theorems of {ref "gauge-symmetry"}[the gauge-symmetry chapter], these results clarify why the physical non-abelian mass gap remains an open analytic problem for the *unshifted* one-particle Hamiltonian rather than a consequence of $`\lambda N` shifts.
+:::

@@ -26,7 +26,7 @@ the *priors* are not.
 :::
 
 :::paragraph
-The proof is `BookProof/ChapterDutchBook`. A reader in a hurry can read this
+The proof is `BookProof/ChapterDutchBook.lean`. A reader in a hurry can read this
 chapter and {ref "total-variance"}[the law of total variance] alone for the
 conceptual core of the part.
 :::
@@ -42,19 +42,32 @@ probabilities are *coherent betting prices*.
 
 :::paragraph
 Imagine a bookmaker who posts a price $`\mathrm{Pr}(A)` for each event
-$`A` in a finite sample space $`\Omega`. A bettor may buy, for a stake
-$`s`, a ticket on $`A` that pays $`s` if $`A` happens and returns the price
-$`s\cdot\mathrm{Pr}(A)` regardless. The bookmaker's *net payoff* in a state
-$`\omega` from a finite family of such bets is
+$`A` in a finite sample space $`\Omega`, committing to take either side of any
+finite combination of bets at those prices. For an event $`A` and a signed stake
+$`s \in \mathbb{R}`:
+:::
+
+ * if $`s > 0`, the bettor *buys* a ticket on $`A` for the up-front price
+   $`s \cdot \mathrm{Pr}(A)`, receiving $`s` if $`A` happens and $`0` otherwise;
+ * if $`s < 0`, the bettor *sells* (takes the short side of) a ticket of size
+   $`|s|`, receiving $`|s| \cdot \mathrm{Pr}(A)` up front and paying $`|s|` if
+   $`A` happens.
+
+:::paragraph
+In either case, the *bettor's* net payoff in state $`\omega` from a finite family
+of bets on events $`A_i` with stakes $`s_i` is
 :::
 
 $$`\mathrm{payoff}(\omega) = \sum_i s_i\big(\mathbf{1}_{A_i}(\omega) - \mathrm{Pr}(A_i)\big).`
 
 :::paragraph
-The posted prices are *incoherent* if the bettor can choose stakes so that the
-bookmaker loses money in _every_ state — that is, $`\mathrm{payoff}(\omega) < 0`
-for all $`\omega`. Such a guaranteed-loss portfolio is called a *Dutch book*.
-The prices are *coherent* if no Dutch book exists.
+The posted prices are *incoherent* if there exists a choice of stakes $`s_i`
+under which the bettor suffers a guaranteed loss — that is,
+$`\mathrm{payoff}(\omega) < 0` for _every_ state $`\omega \in \Omega`. (Negating
+all stakes $`s_i \mapsto -s_i` turns a guaranteed loss for the bettor into a
+guaranteed profit for the bettor and a sure loss for the bookmaker, so the two
+arbitrage conditions are equivalent.) Such a guaranteed-loss portfolio is called a
+*Dutch book*. The prices are *coherent* if no Dutch book exists.
 :::
 
 :::paragraph
@@ -68,8 +81,41 @@ The theorem, made precise below, is the striking fact:
 :::paragraph
 In other words, the Kolmogorov axioms — non-negativity, normalization, and finite
 additivity — are not arbitrary conventions. They are precisely the condition under
-which a bookmaker cannot be forced into a sure loss. Probability is _consistency of
-partial belief_.
+which no arbitrage portfolio can guarantee a sure loss. Probability is
+_consistency of partial belief_.
+:::
+
+# A Worked Three-Ticket Example
+
+:::paragraph
+To see a Dutch book in numbers, take a three-state space
+$`\Omega = \{a, b, c\}` with disjoint events $`A = \{a\}` and $`B = \{b\}`, so
+that $`A \cup B = \{a, b\}`. Suppose the bookmaker posts prices that violate
+finite additivity:
+:::
+
+$$`\mathrm{Pr}(A) = 0.4, \qquad \mathrm{Pr}(B) = 0.4, \qquad \mathrm{Pr}(A \cup B) = 0.9.`
+
+:::paragraph
+Because $`\mathrm{Pr}(A \cup B)` exceeds $`\mathrm{Pr}(A) + \mathrm{Pr}(B)` by
+$`d = 0.9 - (0.4 + 0.4) = 0.1`, a bettor who sells $`A` ($`s_1 = -1`), sells
+$`B` ($`s_2 = -1`), and buys $`A \cup B` ($`s_3 = +1`) locks in a sure loss of
+$`-0.1` in every state:
+:::
+
+ * in state $`\omega = a` ($`a \in A, a \notin B, a \in A \cup B`):
+   $`(-1)(1 - 0.4) + (-1)(0 - 0.4) + (+1)(1 - 0.9) = -0.6 + 0.4 + 0.1 = -0.1`;
+ * in state $`\omega = b` ($`b \notin A, b \in B, b \in A \cup B`):
+   $`(-1)(0 - 0.4) + (-1)(1 - 0.4) + (+1)(1 - 0.9) = 0.4 - 0.6 + 0.1 = -0.1`;
+ * in state $`\omega = c` ($`c \notin A, c \notin B, c \notin A \cup B`):
+   $`(-1)(0 - 0.4) + (-1)(0 - 0.4) + (+1)(0 - 0.9) = 0.4 + 0.4 - 0.9 = -0.1`.
+
+:::paragraph
+In every possible state $`\omega \in \Omega`, $`\mathrm{payoff}(\omega) = -0.1 < 0`.
+Equivalently, flipping the portfolio to $`s = (+1, +1, -1)` — buying the
+underpriced components $`A` and $`B` and selling the overpriced union $`A \cup B`
+— guarantees the bettor $`+0.1` (and costs the bookmaker $`0.1`) regardless of
+which state occurs.
 :::
 
 # The Formal Setup
@@ -81,19 +127,19 @@ each event. The two central definitions are:
 :::
 
 ```
-#check @ChapterDutchBook.HasDutchBook
-#check @ChapterDutchBook.Coherent
+#check @BookProof.ChapterDutchBook.HasDutchBook
+#check @BookProof.ChapterDutchBook.Coherent
 ```
 
 :::paragraph
-Thus `HasDutchBook Pr` says there is a finite family of bets whose payoff is
-strictly negative in every state, and `Coherent Pr` is its negation. A
+Thus `HasDutchBook Pr` says there is a finite family of bets whose payoff to the
+bettor is strictly negative in every state, and `Coherent Pr` is its negation. A
 genuine probability distribution is recorded by:
 :::
 
 ```
-#check @ChapterDutchBook.IsProb
-#check @ChapterDutchBook.Represents
+#check @BookProof.ChapterDutchBook.IsProb
+#check @BookProof.ChapterDutchBook.Represents
 ```
 
 :::paragraph
@@ -119,22 +165,34 @@ Dutch book exists.
 
 :::paragraph
 *Hard direction — coherence forces the axioms.* Assume $`\mathrm{Pr}` is
-coherent. Each axiom is forced by an explicit Dutch book that would otherwise be
-available to the bettor:
-
- * $`\mathrm{Pr}(\varnothing) = 0`: if the price of the empty event were positive,
-   buy a ticket on it — it never pays, so the bookmaker loses the price in every
-   state.
- * $`\mathrm{Pr}(\Omega) = 1`: if the price of the certain event were not $`1`, a
-   single ticket on $`\Omega` (which always pays its stake) yields a sure gain or
-   loss.
- * $`0 \le \mathrm{Pr}(A) \le 1`: a negative price, or a price above $`1`, is
-   exploited by a single ticket on $`A`.
- * *Finite additivity on disjoint events*: if $`A \cap B = \varnothing` but
-   $`\mathrm{Pr}(A \cup B) \ne \mathrm{Pr}(A) + \mathrm{Pr}(B)`, a three-ticket
-   portfolio — long $`A \cup B` and short $`A` and $`B` (or the reverse) — locks in
-   the discrepancy as a sure profit.
+coherent. Each axiom is forced by an explicit Dutch book — a portfolio whose net
+payoff to the bettor is strictly negative in every state — that would otherwise
+exist:
 :::
+
+ * $`\mathrm{Pr}(\varnothing) = 0`: if $`\mathrm{Pr}(\varnothing) > 0`, a bettor
+   who buys one ticket ($`s = +1`) on $`\varnothing` pays $`\mathrm{Pr}(\varnothing)`
+   and receives $`0` in every state, suffering a net payoff
+   $`-\mathrm{Pr}(\varnothing) < 0` everywhere; if $`\mathrm{Pr}(\varnothing) < 0`,
+   selling one ticket ($`s = -1`) gives net payoff $`\mathrm{Pr}(\varnothing) < 0`
+   everywhere.
+ * $`\mathrm{Pr}(\Omega) = 1`: since $`\mathbf{1}_\Omega(\omega) = 1` in every
+   state, buying one ticket ($`s = +1`) when $`\mathrm{Pr}(\Omega) > 1` yields net
+   payoff $`1 - \mathrm{Pr}(\Omega) < 0` everywhere, while selling one ticket
+   ($`s = -1`) when $`\mathrm{Pr}(\Omega) < 1` yields $`\mathrm{Pr}(\Omega) - 1 < 0`
+   everywhere.
+ * $`0 \le \mathrm{Pr}(A) \le 1`: if $`\mathrm{Pr}(A) < 0`, selling one ticket
+   ($`s = -1`) on $`A` gives net payoff $`\mathrm{Pr}(A) - \mathbf{1}_A(\omega) \le
+   \mathrm{Pr}(A) < 0` in every state; if $`\mathrm{Pr}(A) > 1`, buying one
+   ticket ($`s = +1`) gives $`\mathbf{1}_A(\omega) - \mathrm{Pr}(A) \le
+   1 - \mathrm{Pr}(A) < 0` in every state.
+ * *Finite additivity on disjoint events*: if $`A \cap B = \varnothing` and
+   $`d := \mathrm{Pr}(A \cup B) - \mathrm{Pr}(A) - \mathrm{Pr}(B) \ne 0`, then
+   because $`\mathbf{1}_{A\cup B}(\omega) = \mathbf{1}_A(\omega) +
+   \mathbf{1}_B(\omega)` identically, the three-ticket portfolio with stakes
+   $`(-1, -1, +1)` on $`(A, B, A \cup B)` when $`d > 0` (and $`(+1, +1, -1)`
+   when $`d < 0`) gives the bettor constant net payoff $`-|d| < 0` in every
+   state, just as in the numerical example above.
 
 :::paragraph
 Once additivity holds, the price of any event is the sum of the prices of its
@@ -151,7 +209,7 @@ The full equivalence is the headline theorem of `BookProof.ChapterDutchBook`:
 :::
 
 ```
-#check @ChapterDutchBook.coherent_iff_exists_prob
+#check @BookProof.ChapterDutchBook.coherent_iff_exists_prob
 ```
 
 :::paragraph
@@ -160,7 +218,7 @@ coherent:
 :::
 
 ```
-#check @ChapterDutchBook.represents_isProb_coherent
+#check @BookProof.ChapterDutchBook.represents_isProb_coherent
 ```
 
 :::paragraph
@@ -169,8 +227,8 @@ prices:
 :::
 
 ```
-#check @ChapterDutchBook.coherent_exists_prob
-#check @ChapterDutchBook.Coherent.additive
+#check @BookProof.ChapterDutchBook.coherent_exists_prob
+#check @BookProof.ChapterDutchBook.Coherent.additive
 ```
 
 :::paragraph
@@ -185,9 +243,10 @@ constructions.
 The Dutch-book theorem fixes the stage on which the rest of the book is played.
 Whatever parametrization we choose for a probability distribution — and we will
 choose a wave-function — it must land inside the coherent price systems, i.e. inside
-the simplex. The parametrizations of Part II will be maps _into_ this simplex, and
-the theorem above tells us exactly what it means for the image to be a legitimate
-probability.
+the simplex. The wave-function parametrizations of {ref "part-born"}[Part II]
+(Born's rule) will be maps _into_ this simplex, preparing the symmetry and collapse
+consequences of {ref "part-foundations"}[Part III], and the theorem above tells us
+exactly what it means for the image to be a legitimate probability.
 :::
 
 # The Rules Are Objective; The Priors Are Not
@@ -215,7 +274,7 @@ inference, therefore theoretical prejudice is unavoidable."
 
 :::paragraph
 This is the betting-theoretic complement to the coordinate argument of
-{ref "sequential-bayes"}[the previous chapter]. There the point was that the uniform
+{ref "sequential-bayes"}[the next chapter]. There the point is that the uniform
 prior's distinguishing properties — relabeling-invariance, maximum entropy — hold
 only _within a fixed parametrization_, and that any non-null finite prior can be
 reparametrized into the uniform one. Here the point is that coherence cannot certify
@@ -229,10 +288,24 @@ truth.
 So the Dutch-book theorem fixes the *objective* part of probability — the
 calculus, the simplex, the rules any coherent belief must obey — and leaves the
 *subjective* part exactly where it belongs, in the choice of prior. The
-parametrizations of Part II map into this objectively fixed simplex; the point they
-land on is never forced by coherence alone. The one place a prior _is_ forced is the
+parametrizations of {ref "part-born"}[Part II] map into this objectively fixed
+simplex; the point they land on is never forced by coherence alone. Even in the
 infinite-dimensional tail of the {ref "solovay-tensor"}[Solovay–Kopperman
-construction], and there it is forced not by Dutch-book objectivity but by the
-blindness of the decidable language: the Mehler measure is the only law the language
-can express, not the only law a rational agent may hold.
+construction], the Mehler measure is not forced by coherence or by unnameability
+of individual states alone: rather, once the finite-coordinate marginals are
+prescribed to be standard Gaussian, it is the *unique* probability law matching all
+of them (`mehler_unique_by_finite_marginals`). That structural uniqueness is a
+projective-limit theorem for fixed Gaussian marginals, not a claim that rationality
+singles out a unique prior unconditionally.
+:::
+
+# Summary
+
+:::paragraph
+On a finite sample space $`\Omega`, avoiding a guaranteed-loss portfolio (`Coherent`)
+is equivalent to being represented by a genuine probability distribution on the
+simplex (`coherent_iff_exists_prob`). Coherence therefore makes the Kolmogorov
+calculus objective while leaving the choice of prior open; continuous sample spaces
+and decision-theoretic utility axioms lie outside this finite theorem and require
+separate hypotheses.
 :::

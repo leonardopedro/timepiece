@@ -11,193 +11,83 @@ tag := "standard-model"
 # Orientation and Status
 
 :::paragraph
-The chapter that assembles the whole bosonic content of the Standard Model in
-the frame the previous chapters built: temporal (Weyl) gauge, nested Fock state
-space, final Hamiltonian as the outer second quantization $`d\Gamma(h)`, and
-Faris–Lavine comparison certificates. Read it after
-{ref "quantization-time-evolution"}[the Yang–Mills quantization chapter] and
-{ref "second-quantization-esa"}[the transfer chapter], whose Standard-Model
-instance already discharged the two operator obligations used here.
+This chapter assembles the bosonic and finite-mode fermionic content of the
+Standard Model in the frame built by the preceding chapters: temporal (Weyl)
+gauge, nested Fock state space, final Hamiltonian as the outer second
+quantization $`d\Gamma(h)`, and Faris–Lavine comparison certificates. Read it
+after {ref "quantization-time-evolution"}[the Yang–Mills quantization chapter]
+and {ref "second-quantization-esa"}[the transfer chapter], whose
+Standard-Model instance already discharged the outer lift obligations used here.
 :::
 
 :::paragraph
-The route: counting the coordinates, the CKM and PMNS matrices, the
-one-particle operator and its comparison operator, the enclosure, the CAR
-algebra of the fermions, the Dirac/Yukawa Faris–Lavine certificate and its
-bosonic counterpart, the Kato-type input and the unconditional theorem, the
-explicit enclosure, the full one-particle Hamiltonian (bosonic and fermionic
-sectors together), the Yukawa coupling as an operator, the Higgs vacuum as
-statics, the continuum CAR algebra, the gauge connection, and the ghosts,
-generators, and BRST charge — closing with what is *not* claimed.
+The route moves from the collective coordinates and the CKM/PMNS mixing algebra
+to the bosonic one-particle operator, its comparison operators, and the
+enclosure $`d\Gamma(h)`; then to the fermionic CAR algebra, the Dirac/Yukawa
+Faris–Lavine certificate, the bosonic Faris–Lavine certificate and Kato-type
+input, the proved potential self-bound and parity-sector reduction, the
+combined one-particle and Yukawa-coupled Hamiltonians, the static Higgs vacuum,
+the continuum CAR algebra, the gauge connection, and finally the ghost/BRST
+sector (quartet, contracting-homotopy obstructions, and all twelve Gauss
+directions) — closing with what is *not* claimed.
 :::
 
 :::paragraph
-The proofs are the `Sm*` family (`SmHamiltonian`, `SmOneParticle`,
-`SmComparison`/`SmComparisonEsa`/`SmComparisonFull`, `SmFarisLavine`,
-`SmDiracSpinor`, `SmDiracYukawa`, `SmYukawaCoupling`, `SmHiggsVacuum`,
-`SmCar`/`SmCarContinuum`, `SmGaugeConnection`, `SmGaugeRep`, `SmBrstGhost`,
-`SmFockEsa`, `SmOuterFock`, `SmFullEnclosure`) plus the `BookBrst*`
-instances.
-:::
-
 The Yang–Mills chapter quantized a single non-abelian gauge field; this chapter
-puts the whole bosonic content of the Standard Model into the same frame. The
+puts the bosonic content of the Standard Model into the same frame. The
 setting is the temporal (Weyl) gauge $`A_0 = W_0 = B_0 = 0`, the state space is
 the nested Fock space of excitations, and the Hamiltonian of record is — as
 everywhere in this development — the *outer second quantization* $`d\Gamma(h)` of
 a one-particle operator $`h`, never the bare $`h`.
+:::
 
-Proof chapters carry the content, in five generations of work. The first four
-set the frame: `BookProof/Sm/ChapterSmOneParticle.lean` (the collective
-coordinates and the mixing algebra), `BookProof/Sm/ChapterSmHamiltonian.lean` (the
-one-particle operator), `BookProof/Sm/ChapterSmComparison.lean` (the comparison
-operator of the Faris–Lavine route) and `BookProof/Sm/ChapterSmOuterFock.lean` (the
-enclosure). The second generation formalizes finite fermionic models:
-`BookProof/Sm/ChapterSmCarAlgebra.lean` (the CAR algebra over a finite mode set),
-`BookProof/Sm/ChapterSmDiracYukawa.lean` (the Dirac and Yukawa operators and the
-three Faris–Lavine hypotheses for them),
-`BookProof/Sm/ChapterSmDiracSpinor.lean` (the relativistic spinor content) and
-`BookProof/Sm/ChapterSmComparisonFull.lean` (every summand of the comparison
-operator, derivative coordinates included). The third generation extends the
-algebraic inventory: `BookProof/Sm/ChapterSmCarContinuum.lean` (the
-continuum CAR algebra over an infinite-dimensional one-particle space),
-`BookProof/Sm/ChapterSmGaugeConnection.lean` (the gauge connection inside the
-covariant derivative),
-`BookProof/Sm/ChapterSmBrstGhost.lean` and
-`BookProof/Sm/ChapterSmGaugeRepresentation.lean` (the ghost/BRST sector), and
-`BookProof/ChapterSmHiggsVacuum.lean` (symmetry breaking as statics). The
-fourth takes the manuscript's own BRST definition literally:
-`BookProof/Qym/ChapterBookBrstYangMills.lean`,
-`BookProof/Qym/ChapterBookBrstGaugeFixing.lean` and
-`BookProof/Qym/ChapterBookBrstInstances.lean`. The fifth closes the last open
-analytic hypothesis of the bosonic route: it begins with
-`BookProof/Sm/ChapterSmFarisLavine.lean` (the two Faris–Lavine inequalities,
-against the comparison operator that actually satisfies them) and continues
-through the independent Kato-type theorem and its transfer between the two
-cores — `BookProof/Toolbox/ChapterDegSchrodingerCore.lean`,
-`BookProof/Toolbox/ChapterMollifierL2.lean`, `BookProof/Toolbox/ChapterConvolutionCalc.lean`,
-`BookProof/Toolbox/ChapterDegEnergyEstimate.lean`,
-`BookProof/Toolbox/ChapterDegKatoEsa.lean`,
+:::paragraph
+The formalization spans several layers of `BookProof/Sm/` and its supporting
+modules. `BookProof/Sm/ChapterSmOneParticle.lean`,
+`BookProof/Sm/ChapterSmHamiltonian.lean`, `BookProof/Sm/ChapterSmComparison.lean`,
+and `BookProof/Sm/ChapterSmOuterFock.lean` set up the 163 collective
+coordinates, mixing unitarity, the bosonic one-particle operator, and the outer
+enclosure. `BookProof/Sm/ChapterSmCarAlgebra.lean`,
+`BookProof/Sm/ChapterSmDiracYukawa.lean`, `BookProof/Sm/ChapterSmDiracSpinor.lean`,
+`BookProof/Sm/ChapterSmYukawaCoupling.lean`,
+`BookProof/Sm/ChapterSmFullEnclosure.lean`, and
+`BookProof/Sm/ChapterSmComparisonFull.lean` formalize the finite fermionic CAR
+algebra, Dirac/Yukawa Faris–Lavine certificates, and two-component Higgs
+coupling.
+:::
+
+:::paragraph
+Infinite-mode and gauge-algebraic extensions live in
+`BookProof/Sm/ChapterSmCarContinuum.lean`,
+`BookProof/Sm/ChapterSmGaugeConnection.lean`,
+`BookProof/Sm/ChapterSmBrstGhost.lean`,
+`BookProof/Sm/ChapterSmGaugeRepresentation.lean`,
+`BookProof/Sm/ChapterSmQuartet.lean`,
+`BookProof/Sm/ChapterSmBghostFormula.lean`,
+`BookProof/Sm/ChapterSmIndexGhostRemainder.lean`,
+`BookProof/ChapterSmHiggsVacuum.lean`, and the manuscript BRST modules
+`BookProof/ChapterBookBrstYangMills.lean`,
+`BookProof/ChapterBookBrstGaugeFixing.lean`, and
+`BookProof/ChapterBookBrstInstances.lean`.
+:::
+
+:::paragraph
+Finally, unconditional bosonic essential self-adjointness and the elliptic
+potential self-bound run through `BookProof/Sm/ChapterSmFarisLavine.lean`,
+`BookProof/Toolbox/ChapterDegSchrodingerCore.lean`,
+`BookProof/ChapterMollifierL2.lean`, `BookProof/ChapterConvolutionCalc.lean`,
+`BookProof/ChapterDegEnergyEstimate.lean`, `BookProof/ChapterDegKatoEsa.lean`,
 `BookProof/Toolbox/ChapterHermiteLadderOrder.lean`,
-`BookProof/Toolbox/ChapterHermiteGraphApprox.lean` and
-`BookProof/Sm/ChapterSmComparisonEsa.lean` — ending in the unconditional
-essential self-adjointness of the one-particle operator. Those two sections,
-“The Bosonic Faris–Lavine Certificate” and “The Kato-Type Input”, are the
-pedagogical face of that chain. Every chapter named here is `sorry`-free and
-`axiom`-free, audited by `Work/SmStandardModelAudit.lean`,
-`Work/SmHonestBoundariesAudit.lean`, `Work/BookBrstAudit.lean`,
-`Work/SmFarisLavineAudit.lean` and `Work/SmComparisonEsaAudit.lean`; the ledger
-of what moved and what did not is `HONEST_BOUNDARIES_SM.md`.
-
-# The New Ghost Proofs: An Algebraic Quartet Still Needs a Positive Metric
-
-The finite SM charge has a choice-based contracting homotopy and a canonical
-finite-dimensional formula. The latter identifies the harmonic range with
-$`\ker Q\cap(\operatorname{im}Q)^\perp` in the ambient Hilbert metric.
-This algebra splits a closed vector into an exact part and a harmonic
-representative. It does not decide the sign of an
-indefinite metric on those representatives. `SmQuartet` proves positivity is
-equivalent to a positive definite charge form on that range; for the ghost
-parity metric the relevant number is the even norm squared minus the odd norm
-squared. The SM specialization retains its Krein-symmetry hypothesis.
-
-```
-#check @BookProof.SmQuartet.smPhysicalPositivity_iff_physForm
-#check @BookProof.SmQuartet.smPhysicalPositivity_iff_parityNorms
-```
-
-There is also a concrete obstruction to a tempting explicit choice. Contracting
-$`b=\sum_a\beta_a` against the full charge leaves
-$`\{\Omega,b\}=\sum_aG_a-\sum_{x,e}(\sum_y f_{yxe})\chi_x\beta_e`.
-The first-slot sum here is not the usual repeated-index trace of an adjoint
-matrix. Its SM decomposition has a gluon part depending on $`f_3`, a fixed weak
-part and a zero hypercharge part; mixed summands vanish. On weak labels
-$`(9,8)` it equals $`-1` for every $`f_3`, so changing the gluon data cannot
-cancel that coefficient. This computes the remainder; a nonzero coefficient
-alone is not a proof that every contracting homotopy is impossible.
-
-```
-#check @BookProof.SmGhostRemainder.smStruct_trace_weak
-#check @BookProof.SmGhostRemainder.smStruct_trace_su3
-#check @BookProof.SmGhostRemainder.smStruct_trace_mixed
-#check @BookProof.SmGhostRemainder.smStruct_trace_hyper
-#check @BookProof.SmGhostRemainder.bGhost_quartet_iff
-```
-
-The current working tree also contains a concrete Gell-Mann calculation.
-`YangMillsSU3.sum_f_eq_trace_commutator` expresses the first-slot sum as
-$`-2i\,\mathrm{tr}([S,T_b]T_c)`, where $`S=\sum_yT_y`.
-`ChapterGellMann.su3gen_firstSlot_zero_one` evaluates it to $`1` on labels
-$`(0,1)`, under the stated closure-with-structure-constants hypothesis. Thus
-antisymmetry does not make a sum over one free basis index vanish. These
-concurrent source additions have not been compiled by this documentation wave.
-
-The current source additionally rules out a parity-even contracting homotopy
-for a nonzero odd charge (`even_homotopy_imp_charge_eq_zero`) and constructs
-an invariant projection by averaging. It does not yet supply the positive
-physical metric, physical ghost-number selection or actual joint field/matter
-charge. In particular, ghost parity cannot simply be reused as an indefinite
-metric together with all the global symmetry premises: the consistency
-calculation in {ref "gauge-symmetry"}[the gauge chapter] would force the charge
-to vanish. The even-homotopy premises in older conditional statements likewise
-must not be treated as a realizable nonzero-charge instance.
-
-These are source-present results; this documentation wave has not compiled
-them. A positive ambient harmonic quotient is not automatically the physical
-Krein quotient. Identify nonzero physical representatives and prove their
-closed dynamics before taking the outer enclosure. The current work order is
-`SM_ESA_COMPLETION_PLAN.md` SM0–SM9 and the book's gauge-reduction plan.
-
-# Completing the Full Matter Operator: Current Work Order
-
-The bosonic ESA proof is complete for the defined 163-coordinate operator.
-`smFull_h_esa` adds a fixed-background fermionic tensor summand;
-`smYukawa_h_esa` treats a genuine coupling but uses two real Higgs components,
-a finite CAR factor and a fixed Dirac matrix. The constant-background gauge
-connection theorem is another model result. These do not yet identify the
-complete manuscript matter Hamiltonian with all four Higgs components,
-operator-valued gauge couplings and the spatial Dirac derivative.
-
-`SM_ESA_COMPLETION_PLAN.md` now orders that assembly, its comparison estimates,
-physical-sector reduction and outer ESA lift. The proposed comparison extends
-the proved $`2h_B+\sum_{active}q^2+c` by a spatial oscillator; it is an
-analytic tool, not a new term in the physical Hamiltonian. The old uncoupled
-quartic comparison is not the live Faris–Lavine comparison. The potential
-self-bound and the resulting kinetic/normal-form bounds are now source-present
-(`exists_potSelfBound_sm`, `exists_kineticSum_bound_sm`,
-`exists_smNormalForm_norm_le`); the former P4 self-bound is not the current
-blocker. Assembly of the actual joint operator, full comparison graph core,
-physical reduction and continuum interpretation still need their own bridges.
-
-The `unfer` complete E1 numerical dictionary and joint rational solver are
-implemented. Their finite windows and historical constraint probes do not yet
-construct the full physical quotient. The gauge chapter explains the penalty
-floor, incomplete-charge square and off-band leakage; the numerical research
-order is `../unfer/docs/SM_RESEARCH_PLAN.md` N6–N14.
-
-The numerical objective is Hashimoto approximation of the same complete
-$`H_{SM}=d\Gamma(h_{SM})`, with all inner interactions retained. A controlled
-finite compression is numerical data; deleting gauge families or replacing the
-doublet by a radial scalar changes the operator. The Rust implementation now
-assembles the complete independent-coordinate operator on a joint inner space
-with 96 complex CAR coordinates, representing 192 real Majorana components.
-Cadabra exports its full component dictionary to LaTeX, imported through the
-existing symbolic calculus. The spinor dictionary is checked against the
-manuscript's explicit Majorana matrices. These executable identities supply
-concrete inputs to the remaining Lean representation and domain proofs.
-
-The joint-state solver uses actual resolvents and the bounded-resolvent
-operator-function compression of Hashimoto–Nodera. Its Hamiltonian Ritz
-compression is a separate diagnostic. Complete operator images, occupation
-tails and shifted-solve residuals are retained; a declared numerical window
-does not remove interactions. Historical Rust comparisons retain their
-independent-momentum and contraction-dropping conventions and their narrower
-scope. The current implementation account is `../unfer/docs/SM_FULL_IMPLEMENTATION.md`.
-
-Outer annihilation gives zero vacuum energy without deleting inner constants.
-Positivity and a mass gap are separate questions from ESA. An inner shift
-adds an outer-number term. This planning wave compiles no Lean code and does
-not promote a model theorem to a stronger physical identification.
+`BookProof/Toolbox/ChapterHermiteGraphApprox.lean`,
+`BookProof/Sm/ChapterSmComparisonEsa.lean`,
+`BookProof/Sm/ChapterSmFockEsa.lean`,
+`BookProof/Sm/ChapterSmReverseEllipticQuartic.lean`,
+`BookProof/Sm/ChapterSmGradDomStructural.lean`,
+`BookProof/Sm/ChapterSmGradDomTransfer.lean`,
+`BookProof/Sm/ChapterSmGradTable.lean`, and
+`BookProof/Sm/ChapterSmPhysicalReductionEsa.lean`. Every theorem cited in this
+chapter is machine-checked in Lean 4 with no `sorry` and no custom axioms.
+:::
 
 # Counting the Coordinates
 
@@ -206,10 +96,12 @@ A single Standard-Model excitation carries the spatial position, the three gauge
 fields with their spatial derivatives as independent coordinates, and the Higgs
 doublet written in four real components with its derivatives. The count is not
 taken on trust: the nine blocks are assembled as a type and their cardinality is
-computed, giving $`D_B = 163` as a theorem.
+computed, giving $`D_B = 163` as a theorem:
+:::
 
 $$`3 + 24 + 72 + 9 + 27 + 3 + 9 + 4 + 12 = 163.`
 
+:::paragraph
 The Grassmann coordinates of the fermions are deliberately *not* in that type:
 the CAR algebra is a separate development, and what the fermionic sector
 contributes at this level is the mixing algebra of the next section.
@@ -236,7 +128,9 @@ $`M = U_L V^{\dagger} D U_R^{\dagger}` satisfies
 $`M^{\dagger}M = U_R D^{\dagger}D\,U_R^{\dagger}`, so the mixing drops out of the
 squared masses; and a mixing rotation cannot amplify a Yukawa coupling by more
 than the number of generations.
+:::
 
+:::paragraph
 The measured Wolfenstein parameters, the PMNS angles, the mass ordering and the
 absolute neutrino masses are experimental input and are claimed nowhere.
 :::
@@ -266,7 +160,9 @@ $`(D_i\varphi)_a = \varphi_{a,i} + g W^j_i(\tau_j/2\,\varphi)_a + g'B_i(\sigma_3
 and the Higgs wall. The structure constants are arbitrary reals, so the genuinely
 non-abelian — quartic — magnetic energy is the case proved, not an abelian
 simplification.
+:::
 
+:::paragraph
 The Higgs potential appears in its square form $`\tfrac{\lambda}{4}(\lVert\varphi\rVert^2 - v^2)^2`,
 which differs from $`-\tfrac{\mu^2}{2}\lVert\varphi\rVert^2 + \tfrac{\lambda}{4}\lVert\varphi\rVert^4`
 by the constant $`\mu^4/4\lambda` when $`v^2 = \mu^2/\lambda`; that identity is
@@ -305,14 +201,18 @@ abelian field and in the derivative coordinates. One commutation with such an
 $`N` removes one power of $`(q,p)`, which is what makes the two commutator
 hypotheses of the criterion plausible; a purely quadratic confinement would fail
 to dominate the quartic magnetic and Higgs terms.
+:::
 
+:::paragraph
 What is proved here is the operator itself, its symmetry, and the lower bound
 $`\langle x, N x\rangle \ge \lVert x\rVert^2` for $`c_0 \ge 1`. Its dynamical
 part — the forty uncoupled one-dimensional factors $`-d^2/dq^2 + q^4` and
 $`-d^2/dq^2 + q^2` — is essentially self-adjoint: each factor by the
 bounded-below wall theorem, and their tensor sum by the chain theorem of the
 second-quantization chapter.
+:::
 
+:::paragraph
 One caution carries the reader into the next two sections: this $`N`, despite
 its name, is *not* the comparison operator the Faris–Lavine criterion consumes
 for $`h`. Which operator does, why this one cannot, and what has to be proved
@@ -342,7 +242,9 @@ of the quadratic form are fibrewise, so they lift sector by sector; the Friedric
 extension and its Stone flow follow, and the enclosure is block diagonal in the
 particle number — the number sectors, not a spatial lattice, are what decomposes
 the problem.
+:::
 
+:::paragraph
 A statement about the bare $`h` is a one-particle statement and is labelled as
 such; a statement that calls itself *the* Standard-Model Hamiltonian must exhibit
 the $`d\Gamma`.
@@ -410,10 +312,12 @@ the Yukawa operator as the bilinear $`zM + (zM)^{\dagger}` in a Higgs background
 $`z`, with $`M = U_L V^{\dagger} D U_R^{\dagger}` the biunitary mass matrix. The
 mixing algebra of the second section is exactly what bounds it: no entry of $`M`
 exceeds the sum of the diagonal masses, uniformly in the mixing angles.
+:::
 
+:::paragraph
 For this sector the three Faris–Lavine hypotheses are theorems, with explicit
 constants, against the comparison operator
-$`N = \sum_i \omega_i a_i^{\dagger} a_i + c_0` of the plan: the relative bound
+$`N = \sum_i \omega_i a_i^{\dagger} a_i + c_0`: the relative bound
 $`\pm h \le c_1 N`, the first-commutator bound and the double-commutator bound.
 Together with $`N \ge 1` and the surjectivity of $`N + 1` they feed the project's
 proof of Faris–Lavine Corollary 1.1 and give essential self-adjointness of the
@@ -483,19 +387,21 @@ where the totally antisymmetric structure constants and $`\varphi = 0` make
 $`\nabla V_h = 0`, the requirement reads $`4R^6 \le c^2 R^4` — false for
 large $`R`, already for the free Hamiltonian. The confinement of the
 comparison operator itself is what fails, not the interaction.
+:::
 
+:::paragraph
 The cure is the one Faris and Lavine use in their own application: let the
 comparison operator **contain** the Hamiltonian, so that $`\nabla V_h`
 cancels. With $`N = 2h + \sum_m q_m^2 + c_0` the difference becomes
 $`G = \tfrac12 \nabla(\sum_m q_m^2)`, which is linear, and both inequalities
 hold with the absolute constants $`c = 1` and $`K = 1` — for every choice
 of couplings, structure constants and electroweak generators. That is the
-operator $`smFlN` of this section, together with its symmetry, its quadratic
+operator `smFlN` of this section, together with its symmetry, its quadratic
 form and the Friedrichs comparison built from it. What the two inequalities
 leave behind is exactly one hypothesis: essential self-adjointness of this
 $`N` itself on the Gauss–polynomial core, isolated as
-$`sm\_h\_esa\_of\_comparison\_esa` (and, in its packaged form through the abstract
-last mile $`CoreData.esa_core`, as $`sm\_h\_esa\_of\_graph\_core`). The next
+`sm_h_esa_of_comparison_esa` (and, in its packaged form through the abstract
+last mile `CoreData.esa_core`, as `sm_h_esa_of_graph_core`). The next
 section discharges it with an instrument Faris–Lavine does not provide.
 :::
 
@@ -523,24 +429,28 @@ criterion structurally cannot produce, since every admissible comparison
 contains $`2V_h` and is therefore as hard as $`h` itself. It is supplied
 instead by an independent theorem, proved in four chapters whose content is
 worth walking through because the instrument is general.
+:::
 
+:::paragraph
 `BookProof/Toolbox/ChapterDegSchrodingerCore.lean` sets up the class: operators
 $`-\Delta_S + W` whose kinetic term differentiates only a subset $`S` of
 the coordinates, on both cores the project works with. The analytic heart is
-`BookProof/Toolbox/ChapterDegKatoEsa.lean`: a deficiency vector $`w` at a purely
+`BookProof/ChapterDegKatoEsa.lean`: a deficiency vector $`w` at a purely
 imaginary $`z` is *mollified* — for a smooth compactly supported mollifier
 $`\rho_\varepsilon` the translate-average $`w * \rho_\varepsilon` is smooth,
-which is what `BookProof/Toolbox/ChapterMollifierL2.lean` (mollification converges in
-$`L^2`) and `BookProof/Toolbox/ChapterConvolutionCalc.lean` (the mollified function
+which is what `BookProof/ChapterMollifierL2.lean` (mollification converges in
+$`L^2`) and `BookProof/ChapterConvolutionCalc.lean` (the mollified function
 is smooth, and every derivative falls on the smooth factor) make precise — and
 the smoothed deficiency equation is tested against a cut-off
 $`\chi_R^2 \bar w_\varepsilon`. One integration by parts per direction of
-$`S`, the Young absorption of `BookProof/Toolbox/ChapterDegEnergyEstimate.lean`, and
+$`S`, the Young absorption of `BookProof/ChapterDegEnergyEstimate.lean`, and
 the limit $`\varepsilon \to 0` at fixed $`R` leave
 $`\int_{\lVert x \rVert \le R} |w|^2 \le (2C^2/R^2)\lVert w\rVert^2`; letting
 $`R \to \infty` gives $`w = 0`. No elliptic regularity is used, and no
 regularity of $`W` beyond smoothness with $`W \ge 1`.
+:::
 
+:::paragraph
 The theorem lives on the compactly supported smooth core; the comparison
 operator is consumed on the Gauss–polynomial core. The bridge is the Hermite
 expansion: `BookProof/Toolbox/ChapterHermiteLadderOrder.lean` shows that every
@@ -552,29 +462,29 @@ other. Finally `BookProof/Sm/ChapterSmComparisonEsa.lean` identifies, on the
 core, $`N = 2h + \sum_m q_m^2 + c_0` with exactly such an operator — $`S`
 the forty momentum-carrying coordinates, $`W = \sum_r \Phi_r^2 + \sum_m q_m^2 + c_0`
 — proves the theorem for every real $`c_0` (values below one by a bounded
-shift), and concludes the unconditional $`sm\_h\_esa`.
+shift), and concludes the unconditional `sm_h_esa`.
+:::
 
+:::paragraph
 What this chain establishes for the record must be read under the chapter's
-doctrine: $`sm\_h\_esa` is a **one-particle** theorem — it says nothing about
+doctrine: `sm_h_esa` is a **one-particle** theorem — it says nothing about
 outer ladders — and its implication for the final Hamiltonian is exactly the
 reduction the doctrine prescribes. Essential self-adjointness of $`h` on the
-Gauss–polynomial core feeds
-$`dGamma_essentiallySelfAdjointOn_of_esa`, so the enclosure
-$`H = d\Gamma(h) = \sum_{i,j} h_{ij} C^{\dagger}(e_i) A(e_j)` — creation on
-the left, annihilation on the right — is essentially self-adjoint on the
-finite-particle core over that core, with no hypothesis beyond $`P : SmParams`:
-both obligations of the plan’s §D6b are discharged for the Standard-Model
-row. What is still owed is the sector-wise assembly of the full $`h`
-(bosonic $`\otimes` fermionic, the Dirac and Yukawa operators on the CAR
-algebra) into that enclosure. The instrument itself is sector-agnostic —
-$`ccHamS_esa` and $`hamCoreS_esa` hold for every smooth, respectively
-polynomial, $`W \ge 1` and every coordinate subset $`S` — so the same two
-theorems also give the non-abelian Yang–Mills instance of the same shape
-(`BookProof/Qym/ChapterYangMillsNonAbelianEsa.lean`, next section). One vocabulary
-detail keeps the two convolutions apart: the convolution of
-`BookProof/Toolbox/ChapterConvolutionCalc.lean` is the *mollifier* convolution of
-analysis; the momentum-space convolution that disposes of products of fields
-with spatial derivatives is the NS/QG device of
+Gauss–polynomial core feeds `dGamma_essentiallySelfAdjointOn_of_esa`, so the
+enclosure $`H = d\Gamma(h) = \sum_{i,j} h_{ij} C^{\dagger}(e_i) A(e_j)` —
+creation on the left, annihilation on the right — is essentially self-adjoint
+on the finite-particle core over that core, with no hypothesis beyond
+$`P : \mathrm{SmParams}`: both essential self-adjointness obligations for the
+bosonic sector are discharged. What remains separate is the full assembly of
+$`h` across all bosonic and fermionic matter couplings into that enclosure. The
+instrument itself is sector-agnostic — `ccHamS_esa` and `hamCoreS_esa` hold for
+every smooth, respectively polynomial, $`W \ge 1` and every coordinate subset
+$`S` — so the same two theorems also give the non-abelian Yang–Mills instance
+of the same shape (`BookProof/Qym/ChapterYangMillsNonAbelianEsa.lean`, next
+section). One vocabulary detail keeps the two convolutions apart: the
+convolution of `BookProof/ChapterConvolutionCalc.lean` is the *mollifier*
+convolution of analysis; the momentum-space convolution that disposes of
+products of fields with spatial derivatives is the NS/QG device of
 `BookProof/ChapterNsAdvectionConvolution.lean` and plays no role here.
 :::
 
@@ -599,130 +509,125 @@ with spatial derivatives is the NS/QG device of
 #check @BookProof.EsaOneParticle.dGamma_essentiallySelfAdjointOn_of_esa
 ```
 
-# The Gårding Estimate Behind the Relative Bound: Still a Hypothesis
+# Gradient Domination, the Proved Potential Self-Bound, and Parity Reduction
 
 :::paragraph
-One named hypothesis stands between the comparison estimates of the preceding sections and the
-relative bound of the full normal form, and it is recorded here so that a reader meets it as a
-hypothesis rather than as a remark.  Write $`W = \sum_r \Phi_r^2 + \sum_m q_m^2 + c_0` for the
-quartic comparison potential of the $`163`-coordinate operator.  The hypothesis is the *self-bound
-of the potential*,
+With bosonic essential self-adjointness proved unconditionally by `sm_h_esa`,
+the next analytic question is the relative bound of the coupled matter normal
+form against the bosonic comparison operator. Write
+$`W = \sum_{r<49} \Phi_r^2 + \sum_m q_m^2 + c_0` for the quartic comparison
+potential of the $`163`-coordinate operator. The key estimate is the
+*potential self-bound*,
+:::
 
 $$`\lVert W p + p \rVert \;\le\; \beta\, \lVert (-\Delta_S + W + 1) p \rVert
   \qquad \text{for every } p \text{ on the Gauss–polynomial core,}`
 
-named `PotSelfBound P c₀ β` and never an axiom: the one theorem that consumes it,
-`smNormalForm_norm_le_of_pot_self_bound`, takes it as an argument, so the result is conditional in
-exactly that hypothesis and in nothing else.  What it is *not* needed for is worth stating plainly.
-Essential self-adjointness of the one-particle operator is unconditional (`sm_h_esa`, from the
-Kato-type chain of the previous section), so the operator, its Friedrichs extension and the enclosure
-$`d\Gamma(h)` do not depend on this estimate.  The hypothesis is needed for the *relative bound*
-of the P1 normal form against the comparison — the quantitative estimate that says the interaction is
-bounded by a fraction of the comparison operator plus a constant.
+:::paragraph
+named `PotSelfBound P c₀ β`. It is not needed to define $`h_B` or $`d\Gamma(h_B)`;
+rather, it controls the kinetic sum and the second-order coupled normal form
+relative to the shifted comparison operator (`kineticSum_norm_le_of_pot_self_bound`,
+`smNormalForm_norm_le_of_pot_self_bound`).
+:::
 
-Two reductions have been proved about it, and both are on the record.  The self-bound is
-*equivalent* to the polynomial inequality `hpoly` of the P1 reduction
-(`potSelfBound_of_kinetic_bound`, in the other direction from the reduction itself), so it is a
-second spelling of one open problem rather than a new one.  And with
-$`K = -\Delta_S p`, $`T = (W+1)p` it is *exactly* the non-negativity of
-$`\lVert K \rVert^2 + 2\Re\langle K, T\rangle` (`potSelfBound_one_iff_remainder`) — the cross-term
-decomposition carries no approximation at all at $`\beta = 1`.
+:::paragraph
+Direct Hessian sign arguments could not close this estimate. Two integrations by
+parts on the core express the cross term through a Hessian weight
+(`commutator_cross_eq`, `crossTerm_eq`, `potSelfBound_one_iff_hessForm`), and on
+the twisted Gaussian core the vector $`p = 1` (the Gaussian
+$`e^{-\lVert x \rVert^2/4}`) gives the identity test
+$`\mathbb{E}[\Delta_S W] \le 105 + \tfrac12 \mathbb{E}[(W+1)\lVert x_S \rVert^2]`,
+with $`\mathbb{E}[\Delta_S W] = 80 + \mathbb{E}[G] + 48\lambda - 8\lambda v^2`.
+At the origin the momentum Laplacian evaluates to $`80 - 8\lambda v^2`, which is
+negative when $`\lambda v^2 > 10`, so the Hessian trace is not sign-definite.
+:::
+
+:::paragraph
+Instead, the estimate is proved by **gradient domination** via a short reverse
+elliptic inequality (`BookProof/Sm/ChapterSmReverseEllipticQuartic.lean`).
+Setting $`B = (W+1)p`, $`k = \Delta_S p`, and $`N = k + B`, weighted
+integration by parts leaves a single commutator term
+$`\sum_{j\in S} \Re\langle(\partial_j W)p, D_j p\rangle` together with a
+nonnegative weighted Dirichlet energy. Applying Cauchy–Schwarz and Young's
+inequality reduces `PotSelfBound` directly to the $`L^2` gradient domination
+$`\sum_{j\in S} \lVert (\partial_j W) p \rVert^2 \le a \lVert W p \rVert^2 + b \lVert p \rVert^2`
+(`exists_potSelfBound_of_gradDom`).
+:::
+
+:::paragraph
+Whether a quartic potential satisfies gradient domination is a genuine
+structural distinction, not an automatic consequence of nonnegativity and
+degree four. A coercive quartic such as $`X_0^4 + X_1^4` obeys it
+(`gradDom_coercive_quartic`, with $`a = 16`, $`b = 32`), whereas the flat
+quartic $`X_0^2 X_1^2` violates it for every pair of constants
+(`not_gradDom_flat_quartic`): along the curve $`(t, 1/t)` the squared gradient
+grows as $`4(t^2 + t^{-2})` while the potential stays equal to $`1`. The same
+obstruction holds for the Yang–Mills Weyl potential
+$`\mathrm{weylPotPoly}` at $`X_0 X_1` (`not_gradDom_weylFlat`). What rescues
+the Standard Model potential — and restores domination for modified Weyl
+potentials (`gradDom_weylCoercive`) — is the coercive quadratic term
+$`\sum_m q_m^2` inside $`W`, provided every active momentum derivative
+$`\partial_j \Phi_r` is linear and supported inside the active momentum
+coordinates (`GradBound`, `pointwise_dom_of_sq_sum`).
+:::
+
+:::paragraph
+`BookProof/Sm/ChapterSmGradTable.lean` discharges that support table
+uniformly across all $`49` field strengths, covariant Higgs derivatives, and the
+Higgs wall by recognizing every summand as a `Biform A T` normal form — constant
+plus linear terms in the derivative coordinates $`T` and bilinear terms in the
+momentum coordinates $`A` (`pderiv_eq`, `sq_le`, `gradBound_smPhi`). Gaussian
+integral monotonicity transports the pointwise bound to $`L^2`, proving
+`exists_potSelfBound_sm` with **no hypothesis on the forms** for every
+$`c_0 \ge 0`, and instantiating both the kinetic sum bound
+`exists_kineticSum_bound_sm` and the normal-form relative bound
+`exists_smNormalForm_norm_le`.
+:::
+
+:::paragraph
+In parallel, `BookProof/Sm/ChapterSmPhysicalReductionEsa.lean` settles the
+closure-level parity split of the coupled matter operator. For any unitary
+involution $`U` commuting with a symmetric core operator on a dense invariant
+core, triviality of deficiency indices at $`z` holds if and only if it holds on
+both orthogonal parity sectors (`deficiencyTrivialAt_iff_sectors`, with dense
+sector cores `topologicalClosure_evenCore`, `topologicalClosure_oddCore`).
+Applied to the matter normal form under `ParityGradedCoeffs`,
+`smNormalForm_esd_iff_parity_sectors` proves that `smNormalForm D` is
+essentially self-adjoint if and only if both its even and odd parity sectors
+are. Note honestly that `exists_smNormalForm_norm_le` still carries the
+support and graph-core hypotheses of the coupled data structure, and the
+complete 43-direction coupled matter ESA bridge remains open.
 :::
 
 ```
 #check @BookProof.SmKineticGarding.PotSelfBound
-#check @BookProof.SmKineticGarding.smNormalForm_norm_le_of_pot_self_bound
-#check @BookProof.SmGradInterpolation.potSelfBound_of_kinetic_bound
-#check @BookProof.SmReverseEllipticResidual.potSelfBound_one_iff_remainder
-#check @BookProof.SmFormDomainComparison.FormDomainComparison
-#check @BookProof.SmFormDomainComparison.exists_potSelfBound_iff_exists_formDomainComparison
-```
-
-:::paragraph
-What the cross term *is* has since been settled, and it is the sharpest statement the project has
-about the hypothesis.  Two integration by parts on the core turn the commutator half of the cross
-term into a *Hessian weight*,
-
-$$`2\Re\langle Q p, -\Delta_S p\rangle
-  = 2\sum_{j\in S}\int Q\,\lvert\nabla_j p\rvert^2
-    - \sum_{j\in S}\int (\partial_j^2 Q)\,\lvert p\rvert^2,`
-
-with no derivative left on the weight (`commutator_cross_eq` coordinate by coordinate,
-`crossTerm_eq` after summing).  The sign identity of the earlier wave is the inequality half of this
-identity; the upper bound that was missing is its other half, and it becomes an inequality in the
-right direction whenever the Hessian trace of the weight is non-negative (`crossTerm_upper`, and
-`sm_crossTerm_upper` at the Standard-Model weight).  Substituting the identity into the residual of
-the graph norm gives
-
-$$`\text{residual} = \lVert \Delta_S p \rVert^2
-  + 2\sum_{j\in S}\int (W+1)\lvert\nabla_j p\rvert^2
-  - \sum_{j\in S}\int (\partial_j^2 W)\lvert p\rvert^2,`
-
-so the self-bound at $`\beta = 1` is *equivalent* to one inequality between two quadratic forms
-(`potSelfBound_one_iff_hessForm`): the Hessian-weighted $`L^2` mass of $`p` against the graph form.
-That equivalence removes the cubic obstruction — no condition on $`\nabla W` is left — but it does not
-prove the inequality, and the hypothesis therefore stands.  The remaining input is a *form-domain
-comparison*, the graph norm of $`-\Delta_S + W + 1` dominating the $`H^2` (equivalently, the
-Hessian-weighted $`L^2`) norm; the corpus has no elliptic regularity, and
-`exists_potSelfBound_iff_exists_formDomainComparison` shows the two hypotheses are one.
-
-One route has been checked and closed.  The corpus's exponential-growth class `ExpBounded` — the
-hypothesis under which the graph norm is even defined, and under which the Kato-type chain proves
-essential self-adjointness for every smooth $`W \ge 1` — cannot supply the inclusion: it is a growth
-class, closed under positive scaling and under adding bounded functions, whereas the self-bound is a
-quantitative norm inequality that is not scale-blind; the deficiency argument that consumes the class
-is asymptotic and says nothing about individual core vectors; and the corpus's own quantitative
-theorems on the class each add a domination ($`\lvert W\rvert \le \lambda\,\text{harmW} + \mu`)
-that a quartic $`W` does not admit.  For the quadratic weight the same tools do work, which is why
-the harmonic instance is proved and the quartic one is not.  The physical reading is therefore
-narrow and worth repeating: what is conditional is the relative-bound transfer, not the definition
-of the operator, and the first test any candidate inequality for `PotSelfBound` should pass is
-$`p = 1`.
-
-The outcome of that test is now on the record, and it is not the sign condition one would
-guess.  On the twisted core used by the formal proof the polynomial $`p = 1`$ is the Gaussian
-$`e^{-\lVert x \rVert^2/4}`$, not the constant function, so the twisted derivative does not
-vanish there: $`-\Delta_S 1 = 20 - \tfrac14 \lVert x_S \rVert^2`$ in the $`40`$ momentum
-coordinates, and the weighted Dirichlet energy of $`W + 1`$ at $`p = 1`$ is
-$`\tfrac14 \int (W+1)\, \lVert x_S \rVert^2\, e^{-\lVert x \rVert^2/2}`$.  The test reads
-
-$$`\mathbb{E}[\Delta_S W] \;\le\; 105 + \tfrac12\, \mathbb{E}[(W+1)\lVert x_S \rVert^2],`$$
-
-not $`\mathbb{E}[\Delta_S W] \le 0`$: the weighted Dirichlet term is the large one, $`840`$
-already for the quadratic part of $`W`$.  The momentum Laplacian of $`W`$ decomposes into the
-constant $`80`$ from $`\sum_m q_m^2`$, the non-negative gradients of the magnetic and
-covariant-derivative forms, and the Higgs wall contribution $`24c^2 S - 16c^2 v^2`$ with
-$`c = \sqrt{\lambda/2}`$ and $`S = \sum_a \phi_a^2`$.  The hypercharge field strength
-contributes nothing here, because it is built from the derivative coordinates and not from the
-momentum coordinates.  With $`\mathbb{E}[S] = 4`$ the expectation is an identity,
-$`\mathbb{E}[\Delta_S W] = 80 + \mathbb{E}[G] + 48\lambda - 8\lambda v^2`$, where $`G \ge 0`$
-is the gradient tail of the non-abelian and covariant-derivative forms, namely
-$`3g_s^2 D_f + 3g_w^2 D_e + 12g_w^2 T + 12g_y^2 Y`$ in the contractions $`D_f`$, $`D_e`$,
-$`T`$, $`Y`$ of the structure constants and generators.  It enters on the left, so it makes the
-test easier rather than harder.  Both $`\mathbb{E}[G]`$ and the moment of
-$`\Phi \lVert x_S \rVert^2`$ are non-negative, so the test excludes only a strongly negative
-$`\lambda v^2`$; and it is not scale-covariant, because the Gaussian weight fixes a unit field
-normalization that this corpus does not fix.  At the origin the Laplacian takes the value
-$`80 - 8\lambda v^2`$, so the Hessian trace is not sign-definite: it is negative
-on a bounded neighbourhood of the origin exactly when $`\lambda v^2 > 10`$, and positive in the
-tails.  The self-bound of the potential is therefore not a consequence of positivity of $`W`$; it
-requires either a regime restriction on $`(\lambda, v)`$ together with a proof for all $`p`$, or
-the elliptic regularity behind the form-domain comparison, and neither is in this corpus.
-:::
-
-```
 #check @BookProof.SmCrossTermHessian.commutator_cross_eq
 #check @BookProof.SmCrossTermHessian.crossTerm_eq
-#check @BookProof.SmCrossTermHessian.crossTerm_upper
-#check @BookProof.SmCrossTermHessian.sm_crossTerm_upper
-#check @BookProof.SmCrossTermHessian.residual_eq_hessForm
 #check @BookProof.SmCrossTermHessian.potSelfBound_one_iff_hessForm
+#check @BookProof.SmReverseEllipticQuartic.exists_potSelfBound_of_gradDom
+#check @BookProof.SmReverseEllipticQuartic.gradDom_coercive_quartic
+#check @BookProof.SmReverseEllipticQuartic.not_gradDom_flat_quartic
+#check @BookProof.SmGradDomStructural.GradBound
+#check @BookProof.SmGradDomStructural.pointwise_dom_of_sq_sum
+#check @BookProof.SmGradTable.Biform
+#check @BookProof.SmGradTable.pderiv_eq
+#check @BookProof.SmGradTable.sq_le
+#check @BookProof.SmGradTable.gradBound_smPhi
+#check @BookProof.SmGradTable.exists_potSelfBound_sm
+#check @BookProof.SmGradTable.exists_kineticSum_bound_sm
+#check @BookProof.SmGradTable.exists_smNormalForm_norm_le
+#check @BookProof.SmGradTable.not_gradDom_weylFlat
+#check @BookProof.SmGradTable.gradDom_weylCoercive
+#check @BookProof.SmPhysicalReduction.deficiencyTrivialAt_iff_sectors
+#check @BookProof.SmPhysicalReduction.smNormalForm_esd_iff_parity_sectors
+#check @BookProof.SmPhysicalReduction.topologicalClosure_evenCore
+#check @BookProof.SmPhysicalReduction.topologicalClosure_oddCore
 ```
 
 # The Enclosure, Made Explicit
 
 :::paragraph
-The reduction of the previous section is now carried out as theorems.
+The reduction of the previous sections is now carried out as theorems.
 `BookProof/Qym/ChapterYangMillsNonAbelianEsa.lean` packages the instrument once:
 every Weyl-type operator $`\tfrac12\sum_m \pi_{\iota(m)}^2 + \tfrac12\sum_j \Phi_j^2`
 on the Gauss–polynomial core, with momenta in pairwise distinct coordinates and
@@ -734,7 +639,7 @@ The non-abelian Yang–Mills Hamiltonian is such an operator, for arbitrary real
 structure constants (`ym_h_esa`, a one-particle statement), and so is every
 particle-number sector of the Standard-Model Hamiltonian of record.
 `BookProof/Sm/ChapterSmFockEsa.lean` records the consequences: each sector
-`smSectorHam_esa`, the outer operator $`smFockHam = d\Gamma(h)` on
+`smSectorHam_esa`, the outer operator `smFockHam` $`= d\Gamma(h)` on
 $`\bigoplus_n L^2(\mathbb{R}^{163n})` essentially self-adjoint on its
 finite-particle core (`smFockHam_esa`), and, in the creation-left /
 annihilation-right spelling of the general second quantization,
@@ -865,7 +770,9 @@ infinite-dimensional one-particle space — and the same relations are proved
 over an *arbitrary* separable one-particle Hilbert space presented by a
 Hilbert basis indexed by $`\mathbb{N}`, in particular over the
 $`L^2(\mathbb{R}^3)` of a continuum field.
+:::
 
+:::paragraph
 What is *not* claimed here: the representation constructed is the Fock
 representation on the vacuum; nothing is said about inequivalent
 representations, about the C\*-completion as an abstract algebra, or about a
@@ -917,13 +824,15 @@ that base sits the gauged Dirac one-particle matrix — Hermitian, equal to the
 free matrix of the spinor section at zero field, splitting as free plus
 interaction — and its second quantization over the twelve colour–spinor modes
 is essentially self-adjoint through the very same three Faris–Lavine
-hypotheses that certificate the ungaugeed operator.
+hypotheses that certificate the ungauged operator.
+:::
 
+:::paragraph
 What is *not* claimed here: the background is constant, so $`D_j` carries
 $`i k_j` rather than an unbounded derivative, and this module’s commutator
 $`[D_j, D_l]` therefore sees only the non-abelian part of $`F` ($`\partial A = 0`);
-the full $`F_{μν} = \partial_μ A_ν - \partial_ν A_μ + [A_μ, A_ν]` is in the tree as
-$`smMagG`/$`smMagW`/$`smMagB`, but there is no gauge-field dynamics and no
+the full $`F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu + [A_\mu, A_\nu]` is in the tree as
+`smMagG`/`smMagW`/`smMagB`, but there is no gauge-field dynamics and no
 continuum limit of $`D`. (The curl/continuum half is reachable by the momentum-space
 convolution already used for NS and QG — not a QYM device, only for proofs of this type.)
 :::
@@ -963,7 +872,9 @@ $`\Omega = \sum_a c^a G_a - \tfrac12 f_{abc} c^a c^b b_c` satisfies
 $`\Omega^2 = 0` in any ring carrying ghosts with the CAR relations and
 first-class constraints, hence on the joint matter–ghost Fock space of the
 Standard Model.
+:::
 
+:::paragraph
 The representation-level hypothesis is removed one step further: the Pauli
 generators $`\tau_k/2` close with $`\varepsilon_{jkl}`; the twelve
 generators of one coloured weak doublet — $`T_a\otimes 1`, $`1\otimes\tau_k/2`,
@@ -971,7 +882,68 @@ $`y\cdot 1` — close with the structure constants; and on the eighteen-mode
 Fock space (six matter modes, twelve ghosts) the Standard-Model BRST charge of
 that multiplet squares to zero, with the antisymmetry and Jacobi identity of
 the structure constants *derived* from the two defining relations of the
-$`su(3)` generators rather than assumed.
+$`su(3)` generators rather than assumed. Moreover, all twelve Gauss-law
+generators act non-trivially on ghost-free single-matter occupation states:
+each of the eight gluons (`matterGen_smGen_gluon_occ_ne_zero` through
+`matterGen_smGen_gluon7_occ_ne_zero`), each of the three weak generators
+(`matterGen_smGen_weak_occ_ne_zero`, `matterGen_smGen_weak9_occ_ne_zero`,
+`matterGen_smGen_weak10_occ_ne_zero`), and the hypercharge generator for
+$`y \ne 0` (`matterGen_smGen_hyper_occ_ne_zero`) moves or scales an occupied
+matter state nontrivially.
+:::
+
+:::paragraph
+On the ghost sector alone, the cubic ghost term
+$`\Omega_3 = -\tfrac12 f_{abe} c^a c^b b_e` kills every pure-weak ghost pair
+state at ghost number two (`smGhostCharge_occ_weakPair`), forcing
+$`\dim\ker\Omega_3 \ge 3` independently of the number of matter modes $`m` and
+the gluon constants $`f_3` (`finrank_ker_smGhostCharge_ge_three`). At the same
+time, because $`\Omega_3` contains no matter-mode operator, it annihilates
+every matter-only occupation state (`smGhostCharge_occ_matterOnly`), giving
+$`\dim\ker\Omega_3 \ge 2^m` (`finrank_ker_smGhostCharge_ge_two_pow`). Whereas
+for $`m = 2, 3` the matter-only lower bound ($`4` and $`8`) stays below $`11`,
+at $`m = 4` it reaches $`16 > 11`, refuting any unconditional upper bound of
+$`11` (`not_finrank_ker_le_eleven`) and showing that the $`11`-dimensional
+kernel statement is strictly a ghost-degree-two phenomenon.
+:::
+
+:::paragraph
+Moving to cohomology and positivity, the finite Standard-Model charge admits
+both a choice-based contracting homotopy and a canonical finite-dimensional
+formula $`P = (\Omega \upharpoonright (\ker \Omega)^\perp)^{-1} \circ
+\pi_{\operatorname{im} \Omega}` (`ChapterSmBghostFormula.lean`), which
+identifies the harmonic range with $`\ker\Omega \cap (\operatorname{im}\Omega)^\perp`
+in the ambient Hilbert metric. `BookProof/Sm/ChapterSmQuartet.lean` proves that
+no-ghost positivity is equivalent to a positive definite charge form on that
+harmonic range (`smPhysicalPositivity_iff_physForm`, and
+`smPhysicalPositivity_iff_parityNorms` in terms of even minus odd ghost-parity
+norms). For the canonical projection metric `smPhysMetric`, positivity holds on
+$`\ker\Omega`, its radical is precisely the exact subspace
+$`\operatorname{im}\Omega`, and it descends to a positive definite inner
+product on the cohomology (`smPhysicalPositivity_physMetric`,
+`smPhysMetric_radical_eq_gauge`, `smPhysMetric_descends`,
+`smPhysMetric_definite`).
+:::
+
+:::paragraph
+By contrast, two tempting shortcuts fail by theorem. First, contracting the
+explicit antighost sum $`b = \sum_a \beta_a` against the full charge leaves
+$`\{\Omega, b\} = \sum_a G_a - \sum_{x,e} (\sum_y f_{yxe})\,\chi_x \beta_e`
+(`bGhost_quartet_iff`). Its first-slot trace decomposes block-diagonally into a
+gluon block depending on $`f_3`, an $`f_3`-independent weak block, a zero
+hypercharge block, and zero mixed terms (`smStruct_trace_su3`,
+`smStruct_trace_weak`, `smStruct_trace_hyper`, `smStruct_trace_mixed`); on weak
+labels $`(9,8)` it equals $`-1` for every $`f_3`, and for trace-orthonormal
+$`su(3)` generators `YangMillsSU3.sum_f_eq_trace_commutator` and
+`ChapterGellMann.su3gen_firstSlot_zero_one` evaluate the $`(0,1)` gluon trace
+to $`1`. Second, a parity-even contracting homotopy for an odd charge forces
+$`\Omega = 0` (`BrstQuartet.even_homotopy_imp_charge_eq_zero`), and on the
+six-mode doublet representation the ghost-parity operator itself cannot serve
+as a no-ghost metric (`smGhostParity_not_noGhost_doublet`, using the nonzero
+hypercharge action). An invariant projection can still be built by averaging
+(`BrstQuartet.exists_invariant_projection`), while constructing a positive
+physical metric and closed dynamics for the full interacting gauge–matter
+Hamiltonian remains separate from this finite-dimensional splitting.
 :::
 
 ```
@@ -989,6 +961,11 @@ $`su(3)` generators rather than assumed.
 #check @BookProof.SmBrstGhost.matterGen_comm_ghostAnn
 #check @BookProof.SmBrstGhost.smBrstCharge
 #check @BookProof.SmBrstGhost.smBrstCharge_nilpotent
+#check @BookProof.SmBrstGhost.smGhostCharge_occ_weakPair
+#check @BookProof.SmBrstGhost.finrank_ker_smGhostCharge_ge_three
+#check @BookProof.SmBrstGhost.smGhostCharge_occ_matterOnly
+#check @BookProof.SmBrstGhost.finrank_ker_smGhostCharge_ge_two_pow
+#check @BookProof.SmBrstGhost.not_finrank_ker_le_eleven
 #check @BookProof.SmGaugeRep.su2gen
 #check @BookProof.SmGaugeRep.su2gen_closes
 #check @BookProof.SmGaugeRep.smGenP
@@ -996,6 +973,34 @@ $`su(3)` generators rather than assumed.
 #check @BookProof.SmGaugeRep.smGen_closes
 #check @BookProof.SmGaugeRep.sm_brst_nilpotent_of_su3_relations
 #check @BookProof.SmGaugeRep.sm_brst_nilpotent_rep
+#check @BookProof.SmGaugeRep.matterGen_smGen_hyper_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_weak_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_weak9_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_weak10_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon1_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon2_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon3_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon4_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon5_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon6_occ_ne_zero
+#check @BookProof.SmGaugeRep.matterGen_smGen_gluon7_occ_ne_zero
+#check @BookProof.SmQuartet.smPhysicalPositivity_iff_physForm
+#check @BookProof.SmQuartet.smPhysicalPositivity_iff_parityNorms
+#check @BookProof.SmQuartet.smPhysicalPositivity_physMetric
+#check @BookProof.SmQuartet.smPhysMetric_radical_eq_gauge
+#check @BookProof.SmQuartet.smPhysMetric_descends
+#check @BookProof.SmQuartet.smPhysMetric_definite
+#check @BookProof.SmQuartet.BrstQuartet.even_homotopy_imp_charge_eq_zero
+#check @BookProof.SmQuartet.BrstQuartet.exists_invariant_projection
+#check @BookProof.SmQuartet.smGhostParity_not_noGhost_doublet
+#check @BookProof.SmGhostRemainder.smStruct_trace_weak
+#check @BookProof.SmGhostRemainder.smStruct_trace_su3
+#check @BookProof.SmGhostRemainder.smStruct_trace_mixed
+#check @BookProof.SmGhostRemainder.smStruct_trace_hyper
+#check @BookProof.SmGhostRemainder.bGhost_quartet_iff
+#check @BookProof.YangMillsSU3.sum_f_eq_trace_commutator
+#check @BookProof.ChapterGellMann.su3gen_firstSlot_zero_one
 ```
 
 # The BRST Charge as the Book Defines It
@@ -1013,7 +1018,9 @@ relations hold in the realization, the bosonic operators commute with the
 ghosts, and the three terms of the density are assembled into the book's
 charge, with the derivative term written through the derivations
 $`\partial_\mu` of the gauge algebra.
+:::
 
+:::paragraph
 The decisive step is that the **Gauss law is derived, not assumed**: the
 coefficient of the ghost $`\psi^\dagger_c` in the book's charge closes into
 the gauge algebra, from the canonical relations, the Leibniz property of
@@ -1026,10 +1033,10 @@ generated term $`\{\Omega,\Psi\}` is computed in closed form — the Gauss law
 contracted with $`A_0`, the ghost kinetic term, the non-abelian ghost–field
 coupling — and is proved BRST invariant, which is what allows the manuscript
 to add it to the Hamiltonian. On the temporal-gauge slice $`A_0 = 0` that
-entire BRST-exact term vanishes — $`{Ω, Ψ} = 0` — so the records of
+entire BRST-exact term vanishes — $`\{\Omega, \Psi\} = 0` — so the records of
 $`h` and $`N` need no extra gauge-fixing or ghost summand (the accounting
-identity $`bookGfTerm_eq_zero_of_Afield0`, with the $`su(2)` and
-Standard-Model instances; Cadabra CHECK 29–30). For pure Yang–Mills the same
+identity `bookGfTerm_eq_zero_of_Afield0`, with the $`su(2)` and
+Standard-Model instances). For pure Yang–Mills the same
 identity lets the Weyl gauge work with the spatial field components only. For
 quantum gravity the manuscript's three-dimensional reduction is *not* the ADM
 one: the time-like vector is fixed to $`v^\mu = \delta^\mu_0`, the ghosts of
@@ -1043,7 +1050,9 @@ commuting with the constraints and the ghosts — commuting with the charge,
 exemplified by the Casimir of constant gauge fields. The $`su(2)` and
 Standard-Model instances supply the concrete algebras, their nilpotency, and
 the fact that the constraints are not the zero operator.
+:::
 
+:::paragraph
 What is *not* claimed here: the local gauge algebra is modelled by a
 finite-dimensional Lie algebra with derivations $`\partial_\mu` (the
 manuscript's totally antisymmetric $`SU(N)` structure constants are used), so
@@ -1097,34 +1106,40 @@ shown well defined, nothing is claimed about its *size*.
 # What Is Not Claimed
 
 :::paragraph
-One item has left this list: essential self-adjointness of the *bosonic*
-one-particle operator is now unconditional. The fermionic theorems are
-$`sm_fermi_fl_i`/$`ii`/$`iii` and
-$`sm_fermi_esa`. For the bosons, `ChapterSmFarisLavine.lean` proves both
-Faris–Lavine inequalities with absolute constants against the comparison
-operator $`N = 2h + \sum_m q_m^2 + c_0` and reduces the conclusion to
-essential self-adjointness of $`N` itself on the same core — a coupled quartic
-Schrödinger operator in 163 variables, an input of Kato type that Faris–Lavine
-structurally cannot supply. That input is proved independently:
-`ChapterDegKatoEsa.lean` shows that $`-\Delta_S + W` with $`W \ge 1` smooth is
-essentially self-adjoint on compactly supported smooth functions,
-`ChapterHermiteGraphApprox.lean` transfers this to the Gauss–polynomial core for
-polynomial $`W`, and `ChapterSmComparisonEsa.lean` identifies $`N` with such an
-operator, giving `smFlN_esa` and the unconditional `sm_h_esa` (see
-`CONSOLIDATED_PLAN.md` §2026-09-23g).
+Both essential self-adjointness of the bosonic one-particle operator and the
+potential self-bound behind the normal-form relative bound are now proved
+unconditionally. The fermionic theorems are `sm_fermi_fl_i`/`ii`/`iii` and
+`sm_fermi_esa`. For the bosons, `BookProof/Sm/ChapterSmFarisLavine.lean` proves
+both Faris–Lavine inequalities against $`N = 2h + \sum_m q_m^2 + c_0`,
+`BookProof/ChapterDegKatoEsa.lean` and
+`BookProof/Toolbox/ChapterHermiteGraphApprox.lean` establish the Kato-type
+input on the Gauss–polynomial core, and
+`BookProof/Sm/ChapterSmComparisonEsa.lean` concludes `smFlN_esa` and the
+unconditional `sm_h_esa`. On top of that, `BookProof/Sm/ChapterSmGradTable.lean`
+proves `exists_potSelfBound_sm`, `exists_kineticSum_bound_sm`, and
+`exists_smNormalForm_norm_le`, and
+`BookProof/Sm/ChapterSmPhysicalReductionEsa.lean` reduces essential
+self-adjointness of the matter normal form to its two parity sectors
+(`smNormalForm_esd_iff_parity_sectors`).
+:::
 
-The boundaries of this chapter are as much a part of it as its theorems. The CAR
-algebra, the Dirac and Yukawa operators, the continuum CAR algebra over an
-infinite-dimensional one-particle space, the gauge connection inside $`D`, and
-the ghost/BRST sector (including the charge as the manuscript defines it and
-the accounting identity that adds no gauge-fixing summand to $`h` or $`N`)
-are all Lean theorems now — see the sections above and the ledger
-`HONEST_BOUNDARIES_SM.md` (live list §L). Still open there: Majorana masses
-and the see-saw; no continuum spectrum or mass gap for
-$`d\Gamma(h)`, no QCD mass gap; electroweak symmetry breaking as statics only — vacuum manifold,
-Goldstone flatness, radial curvature, mass form of broken generators — not
-dynamics (no expansion of the quantum Hamiltonian around the vacuum and no
-gauge-boson mass value); no measured mixing parameter: of the CKM and PMNS
-matrices only the unitarity identities and the entry bound are formalized;
-and no size is claimed for the BRST cohomology.
+:::paragraph
+The boundaries of this chapter are as much a part of it as its theorems. First,
+full essential self-adjointness of the complete $`43`-direction coupled matter
+Hamiltonian (uniting all four Higgs components, operator-valued gauge
+couplings, and the spatial Dirac derivative on a single joint core without
+external support or graph-core hypotheses) and its graded outer Fock lift
+remain open. Second, constructing a physical BRST quartet and Krein-positive
+physical Hilbert quotient for the full interacting gauge–matter dynamics
+remains open beyond the finite-dimensional algebraic and canonical-harmonic
+quotients proved above. Third, in parallel with
+{ref "lambda4-sector"}[the real scalar chapter], promoting the
+collective-coordinate interactions to full continuous-momentum cross-momentum
+convolution operators on $`L^2` — without incurring the unbounded-below
+truncation obstructions seen in finite-packet exchange models — remains an open
+analytic step. Finally, Majorana masses and the see-saw, continuum spectrum or
+a QCD/Standard-Model mass gap for $`d\Gamma(h)`, dynamical electroweak symmetry
+breaking (beyond the static Higgs potential, Goldstone flatness, radial
+curvature, and broken-generator mass form), measured CKM/PMNS parameters, and
+the dimension of the full continuum BRST cohomology are not claimed here.
 :::

@@ -11,49 +11,77 @@ tag := "gauge-symmetry"
 # Orientation and Status
 
 :::paragraph
-The opening chapter of the field-theory part, and one of its two vocabulary
-chapters: *gauge* is the redundancy of a many-to-one parametrization — exactly
-the freedom {ref "born-fiber"}[the fiber chapter] isolated algebraically — and
-the BRST machinery is how that redundancy is carried into dynamics. The other
-vocabulary chapter is {ref "free-field"}[the free-field construction]; the rest
-of the part assumes both.
+The opening chapter of Part IV, and one of its two vocabulary chapters:
+*gauge* is the redundancy of a many-to-one parametrization — the freedom
+isolated algebraically in {ref "born-fiber"}[the fiber chapter] — and the BRST
+machinery is how that redundancy is carried into dynamics. The companion
+vocabulary chapter is {ref "free-field"}[the free-field construction]; the
+remainder of the part assumes both.
 :::
 
 :::paragraph
-The route: Born redundancy, orbit coverage and uniqueness, a worked translation
-example, invariant observables and the Mehler measure map, then constraints,
-BRST cohomology and dynamics. We distinguish the physical reduction from SIRK
-compression and read the numerical constraint probes with those definitions.
-The abelian field-strength identities, dissipative examples, parametrizations,
-Casimir constraints and averaging complete the chapter. The
-{ref "gribov-ambiguity"}[Gribov chapter] keeps global and mass-gap claims separate.
+The route moves from intuition to dynamics in stages: Egison's non-free data
+types as a computer-science prototype, the Born redundancy on the hypersphere,
+orbit coverage versus uniqueness (with both the integer-translation slice
+classification and Dirac's $`\ell^2(\mathbb{Z})` obstruction), observable
+restriction, Mehler pushforward measures and the local velocity-constraint
+null-measure obstruction, first-class constraints and the
+$`L^2(\mathbb{R}^2 \times \mathbb{Z}_2)` gauge-mechanics model, BRST nilpotency,
+reduced transfer on cohomology, and metric/homotopy obstructions. The chapter
+closes with the abelian field-strength reduction (developed further in
+{ref "gribov-ambiguity"}[the Gribov chapter]), classical dissipative dynamics
+(cross-referencing {ref "introduction"}[the introduction] and
+{ref "irreversibility"}[the irreversibility chapter]), parametrizations as fiber
+gauge groups, and Casimir/averaging projections.
 :::
 
 :::paragraph
-The proofs are spread over `BookProof/BRSTNilpotent`, `BookProof/GhostField`,
-`BookProof/BrstReducedTransfer`, `BookProof/FreeFieldConstraint`,
-`BookProof/IrreversibleDynamics`, and the gauge-fixing and Casimir-averaging
-chapters. The derivative-variable constructions in NS/QG are historical
-presentations alongside the current Fourier elimination route; neither is a
-substitute for proving the physical gauge reduction of the interacting model.
+The formal proofs live across `BookProof/ChapterFreeFieldBornGauge`,
+`BookProof/ChapterFreeFieldBornSignGauge`, `BookProof/ChapterGaugeIncompleteFixing`,
+`BookProof/ChapterGaugeComprehensiveFixing`, `BookProof/ChapterGaugeShiftExample`,
+`BookProof/ChapterLocalityConstraintNull`, `BookProof/ChapterConditional`,
+`BookProof/FreeFieldConstraint`, `BookProof/ChapterGaugeMechanicsCharge`,
+`BookProof/GhostField`, `BookProof/BRSTNilpotent`,
+`BookProof/BrstReducedTransfer`, `BookProof/BrstReducedTransferUnbounded`,
+`BookProof/Sm/ChapterSmQuartet`, `BookProof/FreeEMField`,
+`BookProof/IrreversibleDynamics`, `BookProof/DampedOscillatorEnergy`,
+`BookProof/ChapterGaugeParametrization`, and `BookProof/ChapterGaugeCasimirAverage`.
 :::
 
 # The Idea: Gauge Is a Redundancy of the Parametrization
 
 :::paragraph
-The wave-function parametrization of a probability measure is *many-to-one*. The
-same distribution $`p(x) = |\Psi(x)|^2` is reproduced by many different
-wave-functions, and the freedom between them is a *gauge symmetry*: a group of
-transformations of the wave-function that leave the probabilities unchanged. This
-chapter studies that redundancy and its consequences. A measurable
-representative map can impose an exact constraint by pushing a prior forward;
-a null constraint surface under the original prior is then no contradiction.
-Constructing that map for the actual field model is an additional obligation.
-The wave-function parametrization also extends to classical dissipative dynamics. The verified content here is the finite,
-algebraic core of that story: the gauge redundancy of the Born map, the identity
-showing constraints that commute with the Hamiltonian are conserved, the
-nilpotency of the BRST charge (which makes the gauge-invariant algebra
-well-defined), and the abelian case where the Gribov ambiguity does not arise.
+In the pattern-oriented programming language Egison, a *non-free data type* is a
+data type whose values have no unique canonical form. A multiset is the classic
+example: the expression $`\{a, b, b\}` denotes the exact same multiset as
+$`\{b, a, b\}` and $`\{b, b, a\}`, even though the three list representations are
+literally different. Egison handles such objects not by forcing a canonical
+representative, but by computing with pattern-matching rules — equations such as
+$`\{a, b, b\} = \{b, a, b\}` — that identify equivalent representations.
+:::
+
+:::paragraph
+Those pattern equations are *gauge symmetries*: transformations among distinct
+parameter expressions that leave the underlying object unchanged. Because
+numbers themselves always have canonical forms, representing manifolds or
+constrained state spaces symbolically and numerically via gauge symmetries is
+often simpler and more general than eliminating redundant coordinates to build
+explicit local charts.
+:::
+
+:::paragraph
+In probability theory, taking the square root of a probability measure — the
+Koopman–von Neumann wave-function parametrization — creates precisely this kind
+of redundancy. The same distribution $`p(x) = |\Psi(x)|^2` is reproduced by many
+different wave-functions, and the freedom between them is a gauge group leaving
+every probability unchanged. Working with a wave-function in a standard
+probability space lets us implement exact constraints without assigning null
+measure to the constrained space, and even extends to classical dissipative
+dynamics where energy is not conserved. The verified core below makes every
+piece of this picture precise: the Born gauge group, comprehensive versus
+complete gauge fixings, the $`\ell^2(\mathbb{Z})` no-invariant-state theorem,
+the null-measure obstruction for local velocity constraints, BRST nilpotency
+and cohomology transfer, and abelian and dissipative testbeds.
 :::
 
 # The Gauge Redundancy of the Born Parametrization
@@ -158,6 +186,57 @@ example at the level of sets and functions.
 #check @BookProof.ChapterGaugeComprehensiveFixing.shift_gaugeFixing_classification
 ```
 
+# Dirac's Obstruction and the Lattice-Shift Counterexample
+
+:::paragraph
+Moving from sets to Hilbert space reveals a sharper phenomenon: a commutative
+von Neumann algebra can admit a completely well-defined gauge-invariant
+subalgebra even when *no normalized wave-function* in the Hilbert space is
+gauge invariant. Paul Dirac noted this tension in 1955:
+:::
+
+:::paragraph
+*"So we have the situation that we cannot define accurately the vacuum state.
+We therefore have to work with a standard ket $`|S\rangle` which is ill-defined.
+One can, however, do many calculations without using the accurate conditions
+\[vacuum is gauge invariant\] and the successes of quantum electrodynamics are
+obtained in this way."* — Paul Dirac (1955)
+:::
+
+:::paragraph
+The concrete counterexample is lattice translation on $`\ell^2(\mathbb{Z})`
+(`BookProof/ChapterGaugeShiftExample.lean`). Let $`\{e_k\}_{k\in\mathbb{Z}}` be
+the standard orthonormal basis and let the gauge group $`\mathbb{Z}` act by
+unitary shifts $`e_k \mapsto e_{k+1}` (`shiftOp m`). Any vector $`f \in \ell^2(\mathbb{Z})`
+fixed by a nontrivial shift $`m \ne 0` must be periodic along arithmetic
+progressions $`k + n m`, so square-summability forces $`f = 0` (`shiftOp_eq_self_iff`).
+Hence no unit vector — and thus no normalized probability measure on $`\mathbb{Z}` —
+is translation-invariant (`no_shift_invariant_unit_vector'`).
+:::
+
+:::paragraph
+Yet the gauge structure works without flaw on observables. Any operator $`A`
+commuting with every `shiftOp m` has the exact same expectation value on all
+gauge-equivalent states `(shiftOp m) f` (`expectation_shift_invariant`).
+Meanwhile, the diagonal multiplication operators `velocityOp v` form a
+commutative von Neumann algebra with spectrum $`\mathbb{Z}` (`velocityOp_basisVecL2`),
+and no nontrivial shift belongs to it (`shiftOp_ne_velocityOp`): the gauge
+unitaries merely permute the points of the spectrum (`shiftOp_basisVecL2`)
+without deleting any point. This is the Hilbert-space realization of a
+*comprehensive, incomplete, unconstrained* gauge fixing
+(`shift_gauge_symmetry_headline`, `shift_unconstrained_gauge_fixing_headline`).
+:::
+
+```
+#check @BookProof.ChapterGaugeShiftExample.shiftOp_commute
+#check @BookProof.ChapterGaugeShiftExample.shiftOp_eq_self_iff
+#check @BookProof.ChapterGaugeShiftExample.no_shift_invariant_unit_vector'
+#check @BookProof.ChapterGaugeShiftExample.expectation_shift_invariant
+#check @BookProof.ChapterGaugeShiftExample.shiftOp_ne_velocityOp
+#check @BookProof.ChapterGaugeShiftExample.shift_gauge_symmetry_headline
+#check @BookProof.ChapterGaugeShiftExample.shift_unconstrained_gauge_fixing_headline
+```
+
 # Restricting Observables, Rather Than Deleting States
 
 :::paragraph
@@ -233,6 +312,52 @@ available from the foundation chapter. A different transformation needs its
 own measure or density calculation. Finite-query reduction alone does not
 supply a measurable or computable orbit selector.
 :::
+
+# Balancing Discretization and Locality: The Null-Measure Obstruction
+
+:::paragraph
+Every numerical computation must discretize continuum spaces—using grids or
+multiscale wavelets—and every such discretization breaks *locality*. Consider a
+continuous trajectory under uncertainty, such as a vehicle path in autonomous
+driving where both position $`x(t)` and velocity $`v(t)` are tracked. At each
+instant, velocity is locally constrained by position through $`v = f(x)` (or
+$`v = \dot{x}`). Discretization converts these local relations into coupled
+global constraints, making it difficult to introduce probabilistic uncertainty
+after discretizing in a coherent way.
+:::
+
+:::paragraph
+Keeping a continuous model preserves locality, but exposes a measure-theoretic
+obstruction (`BookProof/ChapterLocalityConstraintNull.lean`). If one begins with
+an unconstrained product measure $`\mu \otimes \nu` on position-and-velocity pairs
+$`(x,v)`—for example, independent Gaussian priors for position and velocity—the
+constraint surface is the graph
+:::
+
+$$`\mathrm{graphSet}(f) = \{(x, v) \mid v = f(x)\}.`
+
+:::paragraph
+Whenever the velocity marginal $`\nu` has no atoms (as for any non-degenerate
+Gaussian or Lebesgue measure), Fubini's theorem implies that every vertical slice
+$`\{f(x)\}` has $`\nu`-measure zero, so the entire constraint surface is a null
+set (`graphSet_null`, `graphSet_volume_null`, `graphSet_gaussian_null`).
+Consequently, restricting or naively conditioning the joint prior onto the
+constraint surface yields the identically zero measure
+(`restrict_graphSet_eq_zero`), not a probability measure
+(`not_isProbabilityMeasure_restrict_graphSet`). This is the concrete analytic
+reason why exact local constraints require either regular conditional
+probabilities or a pushforward / wave-function parametrization rather than
+conditioning on a zero-probability slice.
+:::
+
+```
+#check @BookProof.LocalityConstraint.graphSet
+#check @BookProof.LocalityConstraint.graphSet_null
+#check @BookProof.LocalityConstraint.graphSet_volume_null
+#check @BookProof.LocalityConstraint.graphSet_gaussian_null
+#check @BookProof.LocalityConstraint.restrict_graphSet_eq_zero
+#check @BookProof.LocalityConstraint.not_isProbabilityMeasure_restrict_graphSet
+```
 
 # Set Representatives, Topology and Auxiliary Variables
 
@@ -369,23 +494,55 @@ momentum $`p_{(1)}`):
 # The BRST Charge and the Ghost Field
 
 :::paragraph
-The manuscript's gauge-mechanics example quantizes a classical gauge system on the
-Hilbert space $`L^2(\mathbb{R}^2 \times \mathbb{Z}_2)`,
-where the $`\mathbb{Z}_2` factor is the ghost degree of freedom. The gauge
+The manuscript's concrete gauge-mechanics example quantizes a classical gauge
+system on the Hilbert space $`L^2(\mathbb{R}^2 \times \mathbb{Z}_2)`,
+where the $`\mathbb{Z}_2` factor ($`k \in \{0,1\}`) is the ghost degree of
+freedom and $`\mathbb{R}^2` carries one complex field coordinate $`\phi` and its
+conjugate $`\phi^*`. With conjugate momenta $`\pi_j = -i\partial_j`, the gauge
 generator is the charge $`Q = \pi\phi + \pi^*\phi^*`, and the BRST charge is
 $`\Omega = (\pi\phi + \pi^*\phi^*)\,\psi^\dagger` with the ghost field $`\psi`
 satisfying the canonical anticommutation relation $`\{\psi,\psi^\dagger\}=1`.
 The wave-function itself need not be gauge invariant — only the observables must
 commute with $`Q`. The manuscript separates the gauge generator from the
 gauge-invariant algebra by requiring the latter to be a subalgebra of the
-commutative von Neumann algebra generated by $`\phi,\phi^*,k`.
+commutative von Neumann algebra generated by $`\phi,\phi^*,k`, which excludes
+$`\pi, \pi^*` and $`Q` because they fail to commute with $`\phi, \phi^*`.
 :::
 
 :::paragraph
-The verified content is the ghost-field algebra and the single property that makes
-the whole BRST construction well-defined: the nilpotency of the BRST charge,
-$`\Omega^2 = 0`. Concretely, on the two-dimensional $`\mathbb{Z}_2` Fock factor
-the ghost operators are the matrices
+`BookProof/ChapterGaugeMechanicsCharge.lean` realizes this model directly on
+the polynomial core $`\mathbb{C}[\phi, \phi^*]` of $`L^2(\mathbb{R}^2)` and
+proves every algebraic claim: the canonical commutation relations
+$`[\phi,\pi] = i` (`ccr_phi_pi`) and $`[\phi,\pi^*] = 0` (`ccr_phi_piStar`);
+the Euler-operator formula $`Q = -i(E + 2)` where
+$`E = \phi\partial_\phi + \phi^*\partial_{\phi^*}` (`chargeQ_eq_euler`), showing
+that $`Q` is diagonal on homogeneous polynomials (`chargeQ_homogeneous`); the
+non-commutation identity $`[Q, \phi] = -i\phi` (`chargeQ_not_commute_field`),
+which excludes $`Q` from the field algebra; the fact that multiplication by a
+polynomial $`g` commutes with $`Q` if and only if $`Eg = 0`
+(`mul_commutes_chargeQ_iff_euler_zero`), so no charged field function is gauge
+invariant; while the degree-preserving bilinears $`\phi_j \partial_k` *do*
+commute with $`Q` (`bilinear_commutes_chargeQ`) and form gauge-invariant
+observables. Tensoring with the $`\mathbb{Z}_2` ghost factor yields a BRST
+charge $`\Omega = Q\psi^\dagger` that is both nilpotent (`brst_nilpotent`) and
+nonzero (`brst_ne_zero`).
+:::
+
+```
+#check @BookProof.ChapterGaugeMechanicsCharge.ccr_phi_pi
+#check @BookProof.ChapterGaugeMechanicsCharge.ccr_phi_piStar
+#check @BookProof.ChapterGaugeMechanicsCharge.chargeQ_eq_euler
+#check @BookProof.ChapterGaugeMechanicsCharge.chargeQ_not_commute_field
+#check @BookProof.ChapterGaugeMechanicsCharge.mul_commutes_chargeQ_iff_euler_zero
+#check @BookProof.ChapterGaugeMechanicsCharge.bilinear_commutes_chargeQ
+#check @BookProof.ChapterGaugeMechanicsCharge.brst_nilpotent
+#check @BookProof.ChapterGaugeMechanicsCharge.brst_ne_zero
+```
+
+:::paragraph
+At the purely algebraic level, the ghost-field factor and the nilpotency
+$`\Omega^2 = 0` work in complete generality. On the two-dimensional
+$`\mathbb{Z}_2` Fock factor the ghost operators are the matrices
 :::
 
 $$`\psi = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}, \qquad
@@ -535,18 +692,16 @@ positivity equivalences leave the metric and sign assumptions explicit.
 ```
 
 :::paragraph
-Ghost grading, metric and physical projection must be named separately. The
-current specialist plan records a consistency check: if $`U^2=I`,
-$`UQ=-QU`, $`Q^2=0`, and $`Q` is symmetric for the form with $`\eta=U`,
-substituting $`y=UQx` gives $`\|Qx\|^2=0`. Thus these global premises force
-$`Q=0`. Likewise an even $`b` with $`QbQ=Q` would make an odd $`Q` both
-even and odd, again forcing zero. The source now contains the latter
-obstruction as `even_homotopy_imp_charge_eq_zero`, and an averaged invariant
-projection construction. These additions have not been compiled by this
-book-editing wave. The metric consistency calculation remains a specialist
-verification task. A physical nonzero-charge construction needs compatible
-metric and homotopy choices; success under vacuous premises is not a no-ghost
-theorem. `SM_ESA_COMPLETION_PLAN.md` SM1/SM4 and the appendix specify the tasks.
+Ghost grading, metric and physical projection must be named separately. Two
+algebraic obstructions show why naive choices collapse. First, suppose $`U^2=I`,
+$`UQ=-QU`, $`Q^2=0`, and $`Q` is symmetric for the indefinite form
+$`\langle x,\eta y\rangle` with $`\eta=U`; substituting $`y=UQx` into
+$`\langle x,UQ^2 y\rangle=0` yields $`\|Qx\|^2=0`, forcing $`Q=0`. Second, a
+parity-even contracting homotopy $`P` satisfying $`QPQ=Q` and $`PQP=P` forces
+an odd charge $`Q` to be both even and odd, again forcing $`Q=0`
+(`even_homotopy_imp_charge_eq_zero`). A physical nonzero-charge construction
+therefore requires compatible metric and homotopy choices; success under vacuous
+premises is not a no-ghost theorem.
 :::
 
 ```
@@ -555,108 +710,69 @@ theorem. `SM_ESA_COMPLETION_PLAN.md` SM1/SM4 and the appendix specify the tasks.
 ```
 
 :::paragraph
-The averaged projection commutes with the grading and projects onto a specified
-invariant subspace. Its existence is an algebraic complement construction; it
-does not supply positivity, a bounded operator in infinite dimension, or a
-projection reducing the physical Hamiltonian.
+The averaged projection `exists_invariant_projection` commutes with the grading
+and projects onto a specified invariant subspace. Its existence is an algebraic
+complement construction; it does not supply positivity, a bounded operator in
+infinite dimension, or a projection reducing the physical Hamiltonian.
 :::
 
 # From Physical Inner Dynamics to the Outer Hamiltonian
 
 :::paragraph
 Once the physical inner space and its self-adjoint generator $`h_{\rm phys}`
-are identified, the final nested-Fock Hamiltonian is
+are identified, the nested-Fock convention of
+{ref "second-quantization-esa"}[the second-quantization chapter] encloses it as
 :::
 
 $$`H_{\rm final}=d\Gamma_{\rm out}(h_{\rm phys})
 =\sum_{i,j}C^\dagger(e_i)(h_{\rm phys})_{ij}A(e_j).`
 
 :::paragraph
-Creation is on the left and annihilation on the right. Every inner interaction
-and constant is retained. A restriction or quotient must intertwine the closed
-inner dynamics before it is used in this enclosure. A parity decomposition is
-not a BRST quotient; a graded outer statistics construction is another step.
-The right annihilator kills the outer vacuum, while an outer-vacuum ground
-requires $`h_{\rm phys}\ge0` and a strict vacuum gap requires an absolute
+Creation sits on the left and annihilation on the right, retaining every inner
+interaction and constant. A restriction or quotient must intertwine the closed
+inner dynamics before it is used in this enclosure: a parity decomposition is
+not a BRST quotient, and a graded outer statistics construction is a separate
+step. The right annihilator kills the outer vacuum, while an outer-vacuum ground
+state requires $`h_{\rm phys}\ge0` and a strict vacuum gap requires an absolute
 positive lower bound. Neither orbit coverage nor gauge fixing alone supplies
-those bounds. For an unreduced operator, label its enclosure accordingly until
-the physical identification is proved.
+those bounds.
 :::
 
-# SIRK Compression Is a Separate Approximation
+# Subspace Compression Is Not Physical Reduction
 
 :::paragraph
-Write $`P_{\rm num}=VV^*` for a retained numerical subspace. It is not the
-physical projector or a representative map. Even for a nilpotent full charge,
+Write $`P_{\rm num}=VV^*` for a retained numerical subspace in a Galerkin or
+Krylov truncation. It is not the physical BRST projector or a gauge-slice
+representative map. Even for a nilpotent full charge, the compressed charge
 $`Q_m=V^*QV` need not be nilpotent: on compatible domains,
 :::
 
 $$`Q_m^2=-V^*Q(I-P_{\rm num})QV.`
 
 :::paragraph
-A nonzero compressed square can therefore reflect discarded directions.
-Conversely a tiny retained charge can reflect a window that misses charged
-states. Check full images outside the window and specify the complete charge
-before interpreting either result. Physical reduction and compression commute
-only when the required invariant subspaces and intertwiners are proved.
-:::
-
-:::paragraph
-For a bounded charge commuting with the exact unitary flow, an evolution error
-$`\|\psi_m(t)-\psi(t)\|\le\varepsilon(t)` gives
-$`\|Q\psi_m(t)\|\le\|Q\psi(0)\|+\|Q\|\varepsilon(t)`.
-For an unbounded charge, state-norm error alone cannot supply this estimate;
-control in its graph norm or a suitable bounded observable is needed. The
-{ref "sirk-reliability"}[reliability chapter] distinguishes proved Galerkin
-leakage bounds from the new full-action bound proposed for the actual rational
-joint solver. Increasing Krylov rank alone is not a proof of physicality.
-:::
-
-# What the Current Numerical Tests Establish
-
-:::paragraph
-The `unfer` complete-SM path assembles the full independent-coordinate E1
-inner operator and uses joint rational SIRK, including actual shifted solves.
-It retains inner constants and supports graded outer states. The present
-numerical windows are not a constructed physical BRST quotient. Historical
-measurements in `../unfer/docs/SM_FULL_IMPLEMENTATION.md`, interpreted by its
-2026-11-15 scope note, illustrate the difference:
-:::
-
-| Recorded diagnostic | Interpretation |
-| :--- | :--- |
-| electric penalty floor $`9` | zero-point floor of that probe, not a physical gap |
-| density-probe $`\|Q^2\psi\|\simeq0.1392044` | incomplete charge probe is not nilpotent |
-| 44-state-band $`\|(I-P)HP\|\simeq0.6234982` | the selected band does not reduce that $`H` |
-
-:::paragraph
-The density probe omits the full nonabelian ghost completion; the source test
-expects its nonzero square. The failure is not evidence that an actual complete
-SM charge cannot exist. Similarly, a longitudinal kinetic subtraction is a
-comparison until its constraint solution, induced interactions and measure are
-derived. Generic compression defects and this incomplete-charge defect must
-not be conflated. No test was rerun for this documentation edit.
-:::
-
-:::paragraph
-The next evidence comes from `../unfer/docs/SM_RESEARCH_PLAN.md` N7–N10:
-match the actual Mehler/operator dictionary; bound full-action evolution error;
-construct and test the joint gauge/Higgs/matter/ghost charge; then check its
-metric, ghost number and dynamics on nonzero physical representatives. The
-specialist must report truncation, solve, rounding and charge-model errors
-separately. Finite toy identities and historical passes remain useful oracles;
-they do not certify the complete physical theory.
+A nonzero compressed square can therefore reflect discarded directions outside
+the retained window, while a tiny retained charge can merely reflect a window
+that misses charged states. For a bounded charge commuting with the exact
+unitary flow, an evolution error $`\|\psi_m(t)-\psi(t)\|\le\varepsilon(t)`
+controls charge leakage by $`\|Q\psi_m(t)\|\le\|Q\psi(0)\|+\|Q\|\varepsilon(t)`;
+for an unbounded charge, graph-norm control or a bounded observable is required
+instead. The construction of the Standard Model charge and the full error
+budgets for finite numerical windows are treated in
+{ref "standard-model"}[the Standard Model chapter] and
+{ref "sirk-reliability"}[the SIRK reliability chapter].
 :::
 
 # The Abelian Case: No Gribov Ambiguity
 
 :::paragraph
-The abelian identity proved here is local gauge invariance of the curl:
-$`F_{jk}=\delta_jA_k-\delta_kA_j` is unchanged by
-$`A\mapsto A+\partial\theta` when the derivations commute. It is not by
-itself a construction of a globally complete gauge slice. Boundary conditions,
-zero modes and the intended gauge group still have to be specified. The
-{ref "gribov-ambiguity"}[next gauge chapter] keeps this distinction explicit.
+In the abelian setting, commuting partial derivations leave the field strength
+$`F_{jk}=\delta_jA_k-\delta_kA_j` invariant under $`A\mapsto A+\partial\theta`,
+and commuting connection components collapse the non-abelian field strength to
+this linear abelian curl — which is why the free electromagnetic Hamiltonian is
+quadratic in the fields. Local curl invariance alone does not settle boundary
+conditions, zero modes, or global gauge slices; the full comparison between
+abelian freedom and non-abelian Gribov obstructions is developed in
+{ref "gribov-ambiguity"}[the Gribov ambiguity chapter].
 :::
 
 ```
@@ -665,95 +781,33 @@ zero modes and the intended gauge group still have to be specified. The
 #check @BookProof.FreeEMField.fieldStrengthMul_eq_emFieldStrength_of_commute
 ```
 
-:::paragraph
-The last statement is the reduction itself: when the connection components
-commute, the non-abelian field strength loses its quadratic correction and becomes
-the linear abelian one — which is why the Hamiltonian is quadratic in the fields
-in this case.
-:::
-
 # Dissipative Dynamics: Irreversibility Without a Classical Hamiltonian
 
 :::paragraph
-The manuscript also uses the wave-function parametrization to describe *classical
-dissipative dynamics*. Its example is two classical coupled oscillators with
-different frequencies and different damping constants,
+The wave-function parametrization of {ref "introduction"}[the introduction] also
+applies to *classical dissipative dynamics*, where energy is lost and no
+classical Lagrangian or Hamiltonian exists without enlarging the system. The
+manuscript's prototype is a pair of coupled classical oscillators with distinct
+frequencies and damping constants,
 :::
 
 $$`\ddot{x}_1 + \lambda_1 \dot{x}_1 + \omega_1^2 x_1 - c_2 x_2 = 0, \qquad
   \ddot{x}_2 + \lambda_2 \dot{x}_2 + \omega_2^2 x_2 - c_1 x_1 = 0.`
 
 :::paragraph
-This motion cannot be derived from a Lagrangian, and so has no classical
-Hamiltonian without enlarging the system; yet because a probability measure
-exists for the system, we can still define a *quantum* Hamiltonian and quantum
-constraints — which are more general than the classical ones because they do not
-need to commute with the variables defining the sample space. The system is
-dissipative (the energy is not conserved) but the degrees of freedom do not
-disappear, so the *probability* is conserved. The manuscript's slogan is that
-"the quantum formalism is the most general formalism whenever there is a
-conserved probability."
-:::
-
-:::paragraph
-The verified content here is the *dissipative* (irreversible, non-conservative)
-character of such dynamics, which is what obliges one to work with a probability
-measure rather than a conserved energy. In a *finite* world a deterministic
-self-map is injective iff surjective iff bijective, so there is no
-injective-but-not-surjective (i.e. irreversible, dissipative) map at all — the
-discrete counterpart of the manuscript's remark that "the rationals are not
-enough":
-:::
-
-```
-#check @BookProof.IrreversibleDynamics.finite_injective_iff_surjective
-#check @BookProof.IrreversibleDynamics.finite_no_irreversible
-```
-
-:::paragraph
-On an infinite state space such a map exists. The concrete dissipative example is
-the halving map $`x \mapsto x/2` on the unit interval: it is *injective* (no two
-points collapse together) but *not surjective* onto its domain (the point $`1` is
-not hit), hence irreversible — the halving of an interval is genuinely
-"dissipative", shrinking its length by a factor of two — yet it is *non-singular*:
-it maps every interval of positive length to a set of positive measure, so no
-probability mass is lost. This is exactly the manuscript's *"a process with a
-dissipative time-evolution is irreversible: the deterministic time-evolution is
-not an invertible function (it is injective but not surjective). Then there is
-time asymmetry"*:
-:::
-
-```
-#check @BookProof.IrreversibleDynamics.dissipative_injective
-#check @BookProof.IrreversibleDynamics.dissipative_not_surjective_unitInterval
-#check @BookProof.IrreversibleDynamics.dissipative_volume_Icc
-#check @BookProof.IrreversibleDynamics.dissipative_nonsingular_Icc
-```
-
-:::paragraph
-This is the precise sense in which dissipative dynamics escapes the classical
-Hamiltonian framework while remaining within the wave-function parametrization:
-the dynamics is irreversible (injective, not surjective) and loses energy, but
-since it is non-singular it conserves probability, and that conserved probability
-is all the quantum formalism needs.
-:::
-
-:::paragraph
-The manuscript's *specific* dissipative system is the damped coupled oscillator,
-and its energy balance is proved rather than read off. For a solution of
-$`\ddot x + \lambda\dot x + \omega^2 x = 0` the energy $`E = \tfrac12\dot x^2 +
-\tfrac12\omega^2 x^2` obeys $`\dot E = -\lambda\dot x^2`, so it is non-increasing for
-non-negative damping, and it is *not* constant at any instant at which the damping
-is positive and the oscillator moves. The coupled system of the manuscript,
-
-$$`\ddot{x}_1 + \lambda_1 \dot{x}_1 + \omega_1^2 x_1 - c_2 x_2 = 0, \qquad
-  \ddot{x}_2 + \lambda_2 \dot{x}_2 + \omega_2^2 x_2 - c_1 x_1 = 0,`
-
-satisfies the same identity, $`\dot E = -\lambda_1\dot x_1^2 - \lambda_2\dot x_2^2`,
-with monotonicity and non-conservation inherited. An explicit critically damped
-solution shows the statement is not vacuous: its energy is strictly decreasing. And
-the total probability is conserved by *any* measurable deterministic evolution, so
-energy loss and probability conservation are not in tension.
+Because the oscillators do not disappear, a probability measure still evolves
+without losing total mass (`total_probability_conserved`): energy decays, yet
+probability is conserved, allowing a quantum Hamiltonian and quantum constraints
+to parametrize the ensemble. For a single damped oscillator
+$`\ddot x + \lambda\dot x + \omega^2 x = 0`, the mechanical energy
+$`E = \tfrac12\dot x^2 + \tfrac12\omega^2 x^2` obeys $`\dot E = -\lambda\dot x^2`
+and strictly decreases along the explicit critically damped trajectory
+$`x(t)=e^{-t}` ($`\lambda=2`, $`\omega=1`). For the coupled system with symmetric
+coupling $`c_1=c_2=c`, the energy
+$`E = \tfrac12(\dot x_1^2+\dot x_2^2+\omega_1^2 x_1^2+\omega_2^2 x_2^2) - c x_1 x_2`
+obeys $`\dot E = -\lambda_1\dot x_1^2 - \lambda_2\dot x_2^2`, so it is
+monotone non-increasing when $`\lambda_1,\lambda_2\ge 0` and non-constant
+whenever positive damping meets nonzero velocity.
 :::
 
 ```
@@ -766,6 +820,26 @@ energy loss and probability conservation are not in tension.
 #check @BookProof.DampedOscillatorEnergy.criticallyDamped_energy
 #check @BookProof.DampedOscillatorEnergy.criticallyDamped_energy_strictAnti
 #check @BookProof.DampedOscillatorEnergy.total_probability_conserved
+```
+
+:::paragraph
+As {ref "irreversibility"}[the irreversibility chapter] shows, genuine
+dissipative irreversibility requires an infinite state space. On any finite
+space, injectivity implies surjectivity, so no deterministic self-map can be
+irreversible (`finite_injective_iff_surjective`, `finite_no_irreversible`). On
+the unit interval, by contrast, the halving map $`x \mapsto x/2` is injective,
+misses $`(1/2, 1]`, halves interval lengths, and remains non-singular on
+Lebesgue measure — a clean toy model of irreversible, probability-preserving
+dynamics:
+:::
+
+```
+#check @BookProof.IrreversibleDynamics.finite_injective_iff_surjective
+#check @BookProof.IrreversibleDynamics.finite_no_irreversible
+#check @BookProof.IrreversibleDynamics.dissipative_injective
+#check @BookProof.IrreversibleDynamics.dissipative_not_surjective_unitInterval
+#check @BookProof.IrreversibleDynamics.dissipative_volume_Icc
+#check @BookProof.IrreversibleDynamics.dissipative_nonsingular_Icc
 ```
 
 # Parametrizations Are Gauge Symmetries
@@ -833,17 +907,24 @@ map is already available.
 #check @BookProof.ChapterGaugeCasimirAverage.physical_invariant_along_gaugeProjection
 ```
 
-# Reading the Results Together
+# Honest Boundaries and Summary
 
-Comprehensive fixing retains every orbit. An incomplete comprehensive fixing
-retains redundancy while identifying physical observables through their orbit
-values. The set-level coverage and extension theorems establish this part of
-the programme. Mehler probability adds a reference law and wave-function
-Hilbert space; physical reduction needs the actual measurable map or BRST
-construction, positive physical metric and compatible closed dynamics.
+:::paragraph
+Comprehensive fixing retains every orbit; an incomplete comprehensive fixing
+keeps redundant representatives while identifying physical observables through
+their orbit values. Together with the $`\ell^2(\mathbb{Z})` shift counterexample,
+the $`L^2(\mathbb{R}^2 \times \mathbb{Z}_2)` gauge-mechanics model, the local
+velocity-constraint null-measure theorem, BRST nilpotency and reduced transfer,
+the homotopy/metric obstructions, dissipative energy decay, and Casimir/Haar
+averaging, this establishes the full algebraic and measure-theoretic vocabulary
+of gauge redundancy in `BookProof`.
+:::
 
-SIRK then approximates the identified generator. Its retained subspace,
-constraint diagnostics and numerical error bounds have to be related to that
-physical construction. The existing transfer and leakage theorems supply
-interfaces; the full field-model instances and algorithm-specific certificates
-remain separate specialist tasks in {ref "proof-plans"}[the appendix].
+:::paragraph
+What remains outside this vocabulary layer is model-specific construction:
+producing an explicit measurable orbit selector or positive physical BRST Krein
+metric for an interacting relativistic gauge theory, verifying compatible
+operator domains and dynamics intertwiners, and certifying finite numerical
+truncations against the physical operator. Those open analytic obligations are
+catalogued in {ref "proof-plans"}[the proof-plans appendix].
+:::
