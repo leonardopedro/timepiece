@@ -34985,3 +34985,61 @@ pre-existing `linter.style.show` warnings in `ChapterScalarZeroVacuum`, which pr
 The `Book/` chapters are **not** touched: `Book/Lambda4Scalar.lean` lines 327 and 410 repeat the
 wider claim, and that file is the concurrent writer's in-flight edit, so it is left to their commit
 rather than edited underneath them.
+
+## 2026-12-02d — QYM: the bridge at every time, and the `ℓ²` derivative on the bosonic sectors
+
+§2026-12-02c left three things open on the second-quantization track: the bridge was stated at
+`t = 0` only, the derivative on the symmetric sectors was ambient-coordinate only, and nothing was
+recorded about the generator `dΓ` as an operator on `tensorFock`.  The first two are now closed;
+the third is recorded as out of reach, with the reasons named.
+
+**The bridge at every time.**  `ChapterYangMillsSecondQuantizationFock` adds
+`hasDerivAt_of_group_shift`: for a family of continuous linear maps with `G (s + t) = G s ∘ G t`, a
+derivative of `t ↦ G t x` at the origin is a derivative at every `a`, with derivative `G a` applied
+to the origin derivative.  The proof shifts the curve (`t ↦ t - a`), which needs
+`HasDerivAt.comp_add_const` — `HasDerivAt.comp` is unavailable because it requires the intermediate
+space to be a normed *algebra*.  `gammaFockCLM_hasDerivAt_at` then states the tensor-Fock bridge at
+an arbitrary time; the hypothesis on the vector is unchanged, since only the base point moves and
+`Γ(U a)` is merely evaluated.  Consequently **no continuity of `dΓ` is needed** for the all-time
+statement: this is the group law, not an estimate.
+
+**The `ℓ²` derivative on the sectors.**  `ChapterYangMillsSecondQuantizationSymmetricFock` now
+carries the same chain as the tensor-Fock chapter, in the sector fibres: `bosonicSingle` (the `ℓ²`
+`single` of `bosonicFock`, named so that the fibre family is fixed by `Hs` — the same elaboration
+device as `fockSingle`), `hasDerivAt_sector_of_ambient` (the derivative analogue of
+`tendsto_sector_of_ambient`, via `hasDerivAt_iff_tendsto_slope` and `tendsto_subtype_rng`),
+`hasDerivAt_GammaProdSector` (the level bridge *inside* the sector subtype),
+`dGammaBosonicFockOp` with `dGammaBosonicFockOp_apply`/`_coe` (the sector sum form assembled on
+`bosonicFock`, coordinatewise `dGammaSector`), and **`gammaBosonicFockCLM_hasDerivAt`**: on a
+finite-particle symmetric vector whose levels lie in the core sector, `t ↦ Γ(U t) x` is
+differentiable at `0` with derivative `dΓ(-iA') x` **in the norm of `bosonicFock`**.
+**`gammaBosonicFockCLM_hasDerivAt_at`** is the all-time version.  Both are assembled by summing
+`hasDerivAt_lp_single` over the finite support; the abstract decomposition lemma used on both
+spaces is the new `lp_single_sum_eq` in the Fock chapter, of which `fockSingle_sum_eq` is now the
+special case.
+
+**The generator: recorded as out of reach, not proved.**  `dGammaFockOp : tensorFockFin →ₗ[ℂ]
+tensorFock` is a sum form on the algebraic direct sum.  The corpus does **not** show that it is
+closable, or that it has a closed extension, and the gap is structural rather than a missing
+tactic:
+* `dGammaSum Hs A n` is defined for an *arbitrary* linear map `A`, and no symmetry hypothesis on
+  `A` is wired in, while the adjoint of `dΓ(A)` is `dΓ(A*)`, and closability is a statement about an operator
+  together with its adjoint — the inner-product identity for `dGammaSum` is also not in the corpus;
+* the graph-norm argument needs a level bound `‖dΓ(A)⁽ⁿ⁾ x‖ ≤ n · ‖A‖ · ‖x‖` and a core on which the
+  level series converges in graph norm; **no norm estimate for `dGammaSum` of any kind is proved**
+  (only `dGammaFockOp_coe` and the sector preservation `dGammaSum_mem_sector` exist);
+* `tensorFockFin` is the algebraic direct sum, and a closed extension's domain would have to be the
+  graph-norm completion of it — a separate construction (quadratic form / Kato–Rellich style) with
+  no counterpart anywhere in the corpus.
+What *is* proved is the weaker and still meaningful statement that `dΓ` is the genuine generator of
+the flow at the level of differentiability: `gammaFockCLM_hasDerivAt_at` exhibits the two curves as
+differing by `o(t - a)` in the Fock norm, at every `a`.
+
+**State.**  `lake build BookProof` succeeds (9190 jobs) with no warning from either chapter; no line
+over 100 characters, no trailing whitespace, no `sorry`, no `axiom`, no linter suppression, and no
+new `set_option maxHeartbeats`.  `#print axioms` on all twelve new declarations prints exactly
+`[propext, Classical.choice, Quot.sound]`.  `bash scripts/axiom-audit --write --skip-build` passes
+and refreshes `evidence/axiom-ledger.tsv` (36,597 rows: 11 insertions, 2 deletions — the
+`gammaBosonicFockIsometry._proof_N` names renumbered because `bosonicSingle` was inserted before
+them); the cone fingerprint is unchanged, since no module edge moved.  The module headers of both
+chapters carry the new declarations and the generator boundary verbatim.
