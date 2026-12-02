@@ -26,6 +26,12 @@
 > The entry also corrects §2026-12-02d's claim that no norm estimate for `dGammaSum` existed.
 > Closability itself is still not proved: what remains is the graph-norm domain.
 >
+> **QYM entry (2026-12-02h):** "2026-12-02h — QYM: the assembled number-operator bound on the
+> bosonic sectors" (end of file).  `dGammaBosonicFockOp_norm_le_number` proves
+> `‖dΓ(A)x‖ ≤ ‖A‖‖dΓ(1)x‖` on finite-particle symmetric vectors for a bounded one-particle `A`,
+> so the particle-number growth lives in the number operator: the estimate bounds `dΓ(A)` on the
+> graph-norm domain, and closability still needs that domain's completion.
+>
 > **General spectral PVM entry (2026-12-02f):** "2026-12-02f — The general spectral PVM, step 1:
 > the cyclic decomposition at the operator level" (end of file).
 > `BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean` supplies the operator-level Zorn
@@ -35244,3 +35250,54 @@ declarations**, all closures inside `[propext, Classical.choice, Quot.sound]`, c
 reports 2 pass / 1 known-baseline warn / 0 fail (after regenerating `DOC_INDEX.md`), and
 `check-links` resolves 454 links over 89 documents.  The `Pvm` on `H` for a general normal operator
 is *not* built and is not claimed.
+
+## 2026-12-02h — QYM: the assembled number-operator bound on the bosonic sectors
+
+§2026-12-02g closed the two per-level inputs (the sector bound `dGammaSector_opNorm_le` and the
+adjoint identity) and left the graph-norm domain as the outstanding object for closability.  The
+estimate that belongs to that domain is now stated and proved:
+`dGammaBosonicFockOp_norm_le_number` in
+`BookProof/Qym/ChapterYangMillsSecondQuantizationSymmetricFock` gives, for a **bounded**
+one-particle map `A` and a finite-particle symmetric vector `x`,
+
+  `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖`
+
+in the norm of `bosonicFock`, where `dΓ(1)` is the number operator — no new definition is
+introduced: `dGammaSum_id_apply` already proves that on the `n`-particle level `dΓ(1)` is
+multiplication by `n`, so `dGammaBosonicFockOp` at `LinearMap.id` *is* the number operator.
+
+**Why this form and not the level bound.**  The per-level estimate
+`‖dΓ(A)⁽ⁿ⁾ xₙ‖ ≤ n ‖A‖ ‖xₙ‖` grows with `n`, so summing its squares gives no bound uniform in the
+particle number and cannot be phrased as an operator bound on a dense domain.  In the assembled
+form the factor `n` is absorbed into the second factor: the right-hand side is finite exactly
+when `x` lies in the graph-norm domain `{x | dΓ(1) x ∈ bosonicFock} = {x | Σₙ n²‖xₙ‖² < ∞}`.
+That is the sense in which the estimate is "for the graph-norm domain" rather than "on
+`bosonicFock`": the number operator is unbounded, so no bound on all of `bosonicFock` exists.
+
+**The proof.**  On each level, `dGammaSector_opNorm_le` gives
+`‖dΓ(A)⁽ⁿ⁾ y‖ ≤ n ‖A‖ ‖y‖`, and the number-operator level is `‖dΓ(1)⁽ⁿ⁾ y‖ = n ‖y‖` by
+`dGammaSector_apply` + `dGammaSum_id_apply` + `norm_smul`; the two combine into the level
+inequality.  The `ℓ²` step avoids summability bookkeeping: `x` is finite-particle, so both
+assembled vectors vanish off the finite support `s = x.2.1.toFinset` (`dGammaBosonicFockOp_apply`
+and `map_zero`), and `lp.norm_rpow_eq_tsum` with `tsum_eq_sum` turns both squared norms into
+`Finset.sum`s over `s`.  There `(‖A‖‖dΓ(1)⁽ⁿ⁾ xₙ‖)² = ‖A‖² ‖dΓ(1)⁽ⁿ⁾ xₙ‖²`
+(`pow_le_pow_left₀`, `mul_pow`, `Finset.mul_sum`), and `Real.sqrt_le_sqrt` finishes.  Note that
+the norm on `lp` is compared through its square: the proof never divides by a norm.
+
+**What this does not say.**  Closability of `dΓ(A)` on `bosonicFock` is *still not proved*.  The
+bound controls `dΓ(A)` on a dense subspace (the finite-particle vectors are dense, and the graph
+norm is the number-operator norm), which is the estimate a closedness argument consumes, but the
+remaining object is the same as in §2026-12-02g: a completion of the finite-particle subspace in
+the graph norm `‖x‖ + ‖dΓ(1) x‖`, on which `dΓ(A)` extends, and the verification that the
+extension is closed.  Nothing here constructs it, and no domain of `dΓ(A)` beyond the
+finite-particle vectors is defined.
+
+**Checks.**  `lake build BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock` and
+`lake build BookProof` succeed (9,191 jobs); the module header carries the new declaration and
+the corrected `## Boundaries` (three inputs now exist, the graph-norm completion is what is
+missing).  `#print axioms BookProof.SecondQuantFockSym.dGammaBosonicFockOp_norm_le_number` is
+`[propext, Classical.choice, Quot.sound]`; `bash scripts/verify-invariants` reports 7 passed, 0
+failed, 0 gaps, and `bash scripts/axiom-audit --skip-build` passes (every closure inside the
+allowed three axioms, cone 1180/1180).  The refreshed ledger rows and the pointer text are in the
+same uncommitted documentation block as §2026-12-02g, because the concurrent writer holds
+in-flight hunks in these shared files.
