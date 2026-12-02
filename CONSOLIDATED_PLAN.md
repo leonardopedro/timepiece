@@ -34848,3 +34848,37 @@ writer's uncommitted edits that do not compile (heartbeat timeout at `564`, unkn
 import the chapter and it is in the `CONE` list of `scripts/axiom-audit`, so the ledger picks it up
 on the first clean run.  Note also that the working tree shows a large set of unrelated `Book/*.lean`
 edits made outside this work; they were left untouched and are not part of this change.
+
+## 2026-12-02b — pCNL S6: the recurrence is satisfied by an explicit kernel, not only assumed
+
+The `B` note of §"2026-12-01k" on the recurrence half of S6 said the recurrence was arithmetic on an
+abstract sequence, with no kernel shown to satisfy it.  `BookProof/MCMC/ApproximateKernelError.lean`
+§2 now supplies one, without touching §1: `tv_recursion_bound`, `tv_error_bound`,
+`unadjusted_price` and `total_error_budget` stand unchanged as the abstract arithmetic.
+
+**The kernel.**  `resetKernel c π` on `Fin n` is the Doeblin reset kernel — keep the current state
+with probability `1 − c`, otherwise redraw from `π` — and `kernelStep P ν` is one sweep of a finite
+kernel on a row vector.  `resetKernel_row_sum`, `resetKernel_stationary` and `resetKernel_nonneg`
+establish that it is a Markov kernel with stationary law `π` (entries nonnegative for `0 ≤ c ≤ 1`,
+`π ≥ 0`), so the object is a kernel rather than a transition-shaped formula.
+
+**The recurrence, discharged.**  `kernelStep_resetKernel` computes one sweep on any probability
+vector: `νP = (1 − c) ν + c π`.  `tvFin_resetKernel` — reusing S4's `PosteriorDistillation.tvFin`,
+the finite-alphabet `½ Σ |p − q|` — turns that into the exact contraction
+`TV(νP, π) = (1 − c) TV(ν, π)`, and `resetKernel_satisfies_recurrence` concludes
+`e_{t+1} ≤ (1 − c) e_t + ε_t` for every nonnegative injection sequence `ε`.  The contraction is
+exact, so the recurrence holds with slack `ε_t` rather than being fitted to it.
+
+**What is still `B`.**  The kernel is the reset kernel, not the pCNL sweep: it witnesses the
+recurrence's hypothesis, so the abstract `e_t` of `tv_recursion_bound` is now known to be attained,
+but the identification with an unadjusted sampler's TV distance stays with the Rust-side check in
+`../unfer/pcnl/src/approx_pricing.rs`.  The Monte-Carlo half's `T` also remains a hypothesis rather
+than a named sampler's operator, as recorded at §"2026-12-01k".
+
+**State.**  `lake build BookProof.MCMC.ApproximateKernelError` succeeds (the `hεs0` / `he0` unused
+warnings in `tv_error_bound` predate this change).  `#print axioms` on all six new declarations
+prints exactly `[propext, Classical.choice, Quot.sound]`; no `sorry`, no line over 100 characters,
+no trailing whitespace.  The declarations land after §"2026-12-02a"'s refresh, so the gate will
+report them as `[note] new declaration` — permitted-axiom additions, not failures — until the next
+clean run regenerates the ledger; the module is already inside the gated cone, so the fingerprint
+does not move.

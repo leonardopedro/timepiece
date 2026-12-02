@@ -409,10 +409,21 @@ the modelling on the `B` lines, not a missing theorem.
      **`mcTraceError_bound`** is the trace reading: summing over a finite family whose stationary
      variances add to $\sigma$ gives $((2-\gamma)/(N\gamma))\,\sigma$ with
      $\sigma = \operatorname{Tr}\Gamma_0$.
-     **B:** the hypothesis $T$ is a self-adjoint contraction of ratio $1-\gamma$, not a *named*
-     sampler's operator — the file proves the bound under it rather than instantiating a chain.
-     The recurrence is likewise arithmetic on an abstract sequence — no kernel is shown to satisfy
-     it, and the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
+     **Derived (2026-12-02):** the recurrence half now exhibits a kernel instead of assuming one.
+     §2 of [ApproximateKernelError.lean](BookProof/MCMC/ApproximateKernelError.lean) defines the
+     Doeblin reset kernel `resetKernel c π` on `Fin n` — keep the current state with probability
+     $1-c$, otherwise redraw from `π` — with one sweep `kernelStep`; `resetKernel_row_sum`,
+     `resetKernel_stationary` and `resetKernel_nonneg` make it a Markov kernel with stationary law
+     `π`.  One sweep acts as $\nu P = (1-c)\nu + c\pi$ (`kernelStep_resetKernel`), so
+     **`tvFin_resetKernel`** proves the exact contraction
+     $\mathrm{TV}(\nu P,\pi) = (1-c)\,\mathrm{TV}(\nu,\pi)$ and
+     **`resetKernel_satisfies_recurrence`** concludes
+     $e_{t+1} \le (1-c)e_t + \varepsilon_t$ for this kernel's TV distance and every
+     $\varepsilon_t \ge 0$ — the hypothesis of `tv_recursion_bound`, discharged by a kernel.
+     **B:** the hypothesis $T$ of the Monte-Carlo half is still a self-adjoint contraction of ratio
+     $1-\gamma$, not a *named* sampler's operator, and the reset kernel witnesses the recurrence's
+     hypothesis rather than modelling the pCNL sweep; the sampler-side check stays in
+     `../unfer/pcnl/src/approx_pricing.rs`.
 
 ### Cross-repository coordination and acceptance gates
 

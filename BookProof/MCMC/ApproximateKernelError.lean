@@ -1,3 +1,4 @@
+import BookProof.MCMC.PosteriorDistillation
 import BookProof.MCMC.PredictiveErrorFromGap
 
 /-!
@@ -21,17 +22,31 @@ Monte-Carlo term gives the two-part budget.
   total mean-square predictive error `≤ ((2−γ)/(Nγ)) Tr Γ₀ + (ε/c)²`-style bookkeeping stated as
   the sum of the sampled term and the steady-state bias term.
 
+## §2. The kernel behind the recurrence
+
+* `resetKernel c π` — the Doeblin reset kernel on `Fin n`: keep the current state with
+  probability `1 − c`, otherwise redraw from `π`; `kernelStep` is one sweep of a finite kernel
+  on a probability vector.  `resetKernel_row_sum` and `resetKernel_stationary` make it a Markov
+  kernel with stationary law `π`, and `resetKernel_nonneg` its nonnegative entries.
+* **`tvFin_resetKernel`** — the exact contraction `TV(νP, π) = (1 − c) TV(ν, π)`, and
+  **`resetKernel_satisfies_recurrence`** — the reset kernel's TV distance therefore satisfies
+  the packet's `e_{t+1} ≤ (1 − c) e_t + ε_t` for every nonnegative injection `ε`.
+
 ## Scope
 
-`U` for the recurrences: pure real-number statements about an abstract sequence `e`, with no
-Markov-chain content assumed.  `B` for the identification of `e_t` with a chain's TV distance:
-the file proves the arithmetic of the recurrence, not that a given kernel satisfies it; the
-sampler-side check lives in `../unfer/pcnl/src/approx_pricing.rs` (outside this project).
+`U` for the recurrences: real-number statements about an abstract sequence `e`, with no
+Markov-chain content assumed.  `U` for the kernel reading (§2): the reset kernel is an explicit
+finite Markov kernel and the recurrence is proved for its TV distance, not assumed.  `B` for the
+identification of `e_t` with an *unadjusted sampler's* TV distance: the kernel exhibited here is
+the Doeblin reset kernel, so it witnesses the recurrence's hypothesis rather than modelling the
+pCNL sweep; the sampler-side check stays in `../unfer/pcnl/src/approx_pricing.rs`.
 -/
 
 namespace BookProof.MCMC.ApproximateKernelError
 
 open BookProof.MCMC.IntraBasinSWA (geom_sum_range_le)
+open BookProof.MCMC.PosteriorDistillation (tvFin)
+open scoped BigOperators
 
 /-- **The perturbation recurrence, closed form.** -/
 theorem tv_recursion_bound {c : ℝ} (hc1 : c ≤ 1) {e ε : ℕ → ℝ}
@@ -124,5 +139,129 @@ theorem total_error_budget {trΓ0 γ ε c : ℝ} (hσ : 0 ≤ trΓ0) (hγ0 : 0 <
   have hmc := PredictiveErrorFromGap.mc_error_decay hσ hγ0 hγ1 hN
   have hbias := tv_error_bound hc0 hc1 hε0 hbad hεs hεs0 he0 t
   linarith
+
+/-! ## §2. The kernel behind the recurrence
+
+§1 closes the recurrence for an abstract sequence.  This section exhibits a kernel whose TV
+distance satisfies it: the Doeblin reset kernel keeps the current state with probability `1 − c`
+and otherwise redraws from its stationary law `π`, so one sweep contracts the distance to `π` by
+exactly `1 − c`. -/
+
+variable {n : ℕ}
+
+/-- The Doeblin reset kernel on `Fin n`: with probability `1 − c` stay where you are, with
+probability `c` redraw from `π`. -/
+noncomputable def resetKernel (c : ℝ) (π : Fin n → ℝ) : Fin n → Fin n → ℝ :=
+  fun i j => (1 - c) * (if i = j then 1 else 0) + c * π j
+
+/-- One sweep of a finite kernel with transition matrix `P`, acting on a row vector `ν`. -/
+noncomputable def kernelStep (P : Fin n → Fin n → ℝ) (ν : Fin n → ℝ) : Fin n → ℝ :=
+  fun j => ∑ i, ν i * P i j
+
+/-- One sweep of the reset kernel: `νP = (1 − c) ν + c π` on probability vectors. -/
+theorem kernelStep_resetKernel {c : ℝ} {π ν : Fin n → ℝ} (hν : ∑ i, ν i = 1) (j : Fin n) :
+    kernelStep (resetKernel c π) ν j = (1 - c) * ν j + c * π j := by
+  have hdiag : (∑ i, ν i * (if i = j then (1 : ℝ) else 0)) = ν j := by
+    rw [Finset.sum_eq_single (s := Finset.univ) j]
+    · simp
+    · exact fun i _ hij => by rw [if_neg hij, mul_zero]
+    · exact fun hj => by simp at hj
+  have hconst : (∑ i, ν i * (c * π j)) = c * π j := by
+    have h : (∑ i, ν i * (c * π j)) = (∑ i, ν i) * (c * π j) := by
+      rw [Finset.sum_mul]
+    rw [h, hν, one_mul]
+  calc kernelStep (resetKernel c π) ν j
+      = ∑ i, (ν i * ((1 - c) * (if i = j then 1 else 0)) + ν i * (c * π j)) := by
+        simp only [kernelStep, resetKernel, mul_add]
+    _ = (∑ i, ν i * ((1 - c) * (if i = j then 1 else 0))) + ∑ i, ν i * (c * π j) := by
+        rw [Finset.sum_add_distrib]
+    _ = (1 - c) * (∑ i, ν i * (if i = j then 1 else 0)) + (c * π j) * (∑ i, ν i) := by
+        congr 1
+        · rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ => by ring
+        · rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ => by ring
+    _ = (1 - c) * ν j + c * π j := by rw [hdiag, hν]; ring
+
+/-- The reset kernel's rows sum to one, so it is a Markov kernel. -/
+theorem resetKernel_row_sum {c : ℝ} {π : Fin n → ℝ} (hπ : ∑ j, π j = 1) (i : Fin n) :
+    ∑ j, resetKernel c π i j = 1 := by
+  have hdiag : (∑ j, (if i = j then (1 : ℝ) else 0)) = 1 := by
+    rw [Finset.sum_eq_single (s := Finset.univ) i]
+    · simp
+    · exact fun j _ hji => if_neg (Ne.symm hji)
+    · exact fun hi => by simp at hi
+  calc ∑ j, resetKernel c π i j
+      = ∑ j, ((1 - c) * (if i = j then (1 : ℝ) else 0) + c * π j) := by
+        simp only [resetKernel]
+    _ = (∑ j, (1 - c) * (if i = j then (1 : ℝ) else 0)) + ∑ j, c * π j := by
+        rw [Finset.sum_add_distrib]
+    _ = (1 - c) * (∑ j, (if i = j then (1 : ℝ) else 0)) + c * (∑ j, π j) := by
+        rw [Finset.mul_sum, Finset.mul_sum]
+    _ = 1 := by rw [hdiag, hπ]; ring
+
+/-- `π` is stationary for the reset kernel. -/
+theorem resetKernel_stationary {c : ℝ} {π : Fin n → ℝ} (hπ : ∑ j, π j = 1) (j : Fin n) :
+    ∑ i, π i * resetKernel c π i j = π j := by
+  have hdiag : (∑ i, π i * (if i = j then (1 : ℝ) else 0)) = π j := by
+    rw [Finset.sum_eq_single (s := Finset.univ) j]
+    · simp
+    · exact fun i _ hij => by rw [if_neg hij, mul_zero]
+    · exact fun hj => by simp at hj
+  have hconst : (∑ i, π i * (c * π j)) = c * π j := by
+    have h : (∑ i, π i * (c * π j)) = (∑ i, π i) * (c * π j) := by
+      rw [Finset.sum_mul]
+    rw [h, hπ, one_mul]
+  calc ∑ i, π i * resetKernel c π i j
+      = ∑ i, (π i * ((1 - c) * (if i = j then 1 else 0)) + π i * (c * π j)) := by
+        simp only [resetKernel, mul_add]
+    _ = (1 - c) * (∑ i, π i * (if i = j then 1 else 0)) + (c * π j) * (∑ i, π i) := by
+        rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+        congr 1
+        · exact Finset.sum_congr rfl fun i _ => by ring
+        · exact Finset.sum_congr rfl fun i _ => by ring
+    _ = π j := by rw [hdiag, hπ]; ring
+
+/-- The reset kernel has nonnegative entries when `0 ≤ c ≤ 1` and `π ≥ 0`. -/
+theorem resetKernel_nonneg {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) {π : Fin n → ℝ}
+    (hπ0 : ∀ j, 0 ≤ π j) (i j : Fin n) : 0 ≤ resetKernel c π i j := by
+  have hfac : (0 : ℝ) ≤ 1 - c := by linarith
+  by_cases h : i = j <;> simp only [resetKernel, h, if_true, if_false, mul_one, mul_zero,
+    zero_add]
+  · nlinarith [mul_nonneg hfac (hπ0 j), mul_nonneg hc0 (hπ0 j)]
+  · nlinarith [mul_nonneg hc0 (hπ0 j)]
+
+/-- **The reset kernel's TV distance contracts by exactly `1 − c`.** -/
+theorem tvFin_resetKernel {c : ℝ} (hc1 : c ≤ 1) {π ν : Fin n → ℝ}
+    (hν : ∑ i, ν i = 1) :
+    tvFin (kernelStep (resetKernel c π) ν) π = (1 - c) * tvFin ν π := by
+  have hfac : (0 : ℝ) ≤ 1 - c := by linarith
+  have hpt : ∀ j, kernelStep (resetKernel c π) ν j - π j = (1 - c) * (ν j - π j) := by
+    intro j
+    rw [kernelStep_resetKernel hν j]
+    ring
+  calc tvFin (kernelStep (resetKernel c π) ν) π
+      = (1 / 2) * ∑ j, |(1 - c) * (ν j - π j)| := by
+        simp only [tvFin, hpt]
+    _ = (1 / 2) * ∑ j, ((1 - c) * |ν j - π j|) := by
+        congr 1
+        exact Finset.sum_congr rfl fun j _ => by rw [abs_mul, abs_of_nonneg hfac]
+    _ = (1 - c) * tvFin ν π := by
+        simp only [tvFin]
+        rw [← Finset.mul_sum]
+        ring
+
+/-- **A kernel that satisfies S6's recurrence.**  Run the reset kernel from any probability
+vector: its TV distance to `π` contracts by exactly `1 − c` per sweep, so for `c ≤ 1` it satisfies
+`e_{t+1} ≤ (1 − c) e_t + ε_t` for every nonnegative injection sequence `ε`.  With `0 ≤ c` the
+kernel is a probability kernel (`resetKernel_nonneg`, `resetKernel_row_sum`). -/
+theorem resetKernel_satisfies_recurrence {c : ℝ} (hc1 : c ≤ 1)
+    {π : Fin n → ℝ} {ν : ℕ → Fin n → ℝ} (hν : ∀ t, ∑ i, ν t i = 1)
+    (hstep : ∀ t, ν (t + 1) = kernelStep (resetKernel c π) (ν t)) {ε : ℕ → ℝ}
+    (hε : ∀ t, 0 ≤ ε t) :
+    ∀ t, tvFin (ν (t + 1)) π ≤ (1 - c) * tvFin (ν t) π + ε t := by
+  intro t
+  rw [hstep t, tvFin_resetKernel hc1 (hν t)]
+  linarith [hε t]
 
 end BookProof.MCMC.ApproximateKernelError
