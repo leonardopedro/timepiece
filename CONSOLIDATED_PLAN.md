@@ -34882,3 +34882,54 @@ no trailing whitespace.  The declarations land after §"2026-12-02a"'s refresh, 
 report them as `[note] new declaration` — permitted-axiom additions, not failures — until the next
 clean run regenerates the ledger; the module is already inside the gated cone, so the fingerprint
 does not move.
+
+## 2026-12-02c — QYM: the Fock bridge in the `ℓ²` norm, and the `ℓ²` estimate carried to the symmetric sectors
+
+The second-quantization track had two recorded gaps: the bridge on the Fock space was stated
+coordinate by coordinate, and the bosonic assembly `gammaBosonicFockOp` existed only on the
+finite-particle subspace because the `ℓ²` estimate had been carried out on the *tensor* Fock
+space only.  Both are now closed, and nothing else about the track changed.
+
+**The bridge in the Fock norm.**  `ChapterYangMillsSecondQuantizationFock` adds `fockSingle`
+(the `ℓ²` `single` of the tensor Fock space at one particle number), `fockSingle_sum_eq` (a
+finite-particle vector is the finite sum of its coordinate `single`s), `hasDerivAt_lp_single`
+and `hasDerivAt_fockSingle` (`lp.single` is an isometric embedding, so it carries derivatives),
+the assembled sum form `dGammaFockOp` with `dGammaFockOp_coe`, and **`gammaFockCLM_hasDerivAt`**:
+for a finite-particle vector all of whose levels are domain vectors,
+`t ↦ gammaFockCLM (U t) x` has derivative `dΓ(-i A') x` at `t = 0` **as a `HasDerivAt` in
+`tensorFock H`**, the two-curve statement being the finite sum over the support of the
+coordinatewise bridge `gammaFockOp_stoneFlow_hasDerivAt` already in the tree.
+
+**The `ℓ²` estimate on the sectors.**  `ChapterYangMillsSecondQuantizationSymmetricFock` now
+imports the Fock module and mirrors its construction with `sector` in place of `⊤`:
+`gammaProdSectorIsometry` (the level product form restricts to an isometry of the sector, since
+the sector norm is the norm of the underlying tensor), `gammaBosonicFockIsometry` and
+**`gammaBosonicFockCLM : bosonicFock Hs →L[ℂ] bosonicFock Hs`** with `gammaBosonicFockCLM_coe`,
+`gammaBosonicFockCLM_norm_eq` and `gammaBosonicFockCLM_eq_gammaBosonicFockOp`;
+`GammaProdSector_comp`, `gammaBosonicFockCLM_comp`, `gammaBosonicFockCLM_one`,
+`gammaBosonicFockCLM_group`; the corresponding strong continuity
+(`tendsto_GammaProdSector_zero`, `gammaBosonicFockCLM_single`,
+`gammaBosonicFockCLM_tendsto_zero`, `gammaBosonicFockCLM_continuous`) with the same tail
+estimate, and the package **`gammaBosonicFockCLM_flow`**: `Γ(U 0) = 1`, the group law, the norm
+equality at every time, and strong continuity at the origin — all on the whole `bosonicFock`.
+**`gammaFockCLM_mem_bosonic`** is the statement asked for separately: a vector whose every level
+is symmetric has every level of `gammaFockCLM (U t)` symmetric again, so the assembled
+tensor-Fock operator preserves `bosonicFock` at every time.
+
+**Boundaries (recorded, not proved).**  The derivative is at `t = 0` on the finite-particle
+subspace of domain vectors; `dGammaFockOp` is not shown to be a continuous linear map of
+`tensorFock H`, no generator is identified there, and `dΓ` is not shown to be essentially
+self-adjoint on `tensorFock H`.  The `ℓ²` estimate needs an **isometric** one-particle map, so a
+general bounded `U` gets no bound; the assembly of a general `B` stays the algebraic
+`gammaBosonicFockOp` on `bosonicFockFin`.  On the sectors the derivative is still stated in the
+ambient tensor-power coordinates, and the `ℓ²`-valued derivative there is not restated.
+
+**State.**  `lake build BookProof` succeeds (9190 jobs); `#print axioms` on all twenty-one new
+declarations prints exactly `[propext, Classical.choice, Quot.sound]`; no `sorry`, no line over
+100 characters, no trailing whitespace, no linter suppression (the one `set_option
+maxHeartbeats 800000` that the earlier bridge theorem needed is gone — the isometry lemma is now
+stated over the abstract `lp E 2`, where elaborating `tensorFock` level by level is avoided).
+`bash scripts/axiom-audit --skip-build` passes with the ledger and cone regenerated in the same
+change: 36,588 declarations, none outside the allowed three, cone fingerprint
+`9a7311adb3e0406f9b788495f3e6dce340070779d7e88b1d4709a6885e75f289` (the fingerprint moved because
+the symmetric-Fock module gained an import edge).
