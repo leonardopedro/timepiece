@@ -35407,3 +35407,15 @@ symmetry of the generator **on its graph-norm domain**, the hypothesis a self-ad
 consumes.  Boundary unchanged: symmetry of the *completion-level* operator is not stated, because
 the extension is a continuous linear map between uniform completions, which carry no inner product
 here.
+
+**Supersedes the boundary sentence just above: the completion-level symmetry is provable.**
+Mathlib does put an inner product on a completion (`UniformSpace.Completion.innerProductSpace`), so
+the statement is not out of reach.  `graphFstCLM` is the first coordinate of the graph domain as a
+contraction (`‖p.1.1‖ ≤ ‖p‖`), and `graphFstCompletion` reads it in the completions;
+`inner_dGammaGraphCompletion_adjoint` / `inner_dGammaGraphCompletion_self` then state
+`⟨dΓ(A)p, q⟩ = ⟨p, dΓ(A)q⟩` for all `p q ∈ Completion (graphDom Hs)`, read against the completed
+first coordinate.  The proof is a dense-set argument: the identity holds on
+`range coe ×ˢ range coe` (`Dense.prod` of `denseRange_coe`), the inner product is continuous, and
+`Continuous.ext_on` transports it.  What stays open is unchanged in kind — no self-adjointness,
+essential self-adjointness or closedness statement, because the completed map is bounded between
+completions and `graphFstCompletion` is not shown injective.

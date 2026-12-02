@@ -34,7 +34,13 @@ algebraic direct sum.
   **`opNorm_dGammaGraphCompletion_le`** — **the extension to the graph-norm completion**: the
   bounded map on the graph domain extends along the dense embedding of `graphDom Hs` into its
   uniform completion, with the same bound `‖A‖`, and on the completion image of a finite-particle
-  graph pair it is the completion image of `dGammaBosonicFockOp`.
+  graph pair it is the completion image of `dGammaBosonicFockOp`;
+* `graphFstCLM`, `graphFstCompletion` — the first coordinate of the graph domain as a contraction,
+  first on `graphDom` and then on its completion;
+* `inner_dGammaGraphCompletion_adjoint`, **`inner_dGammaGraphCompletion_self`** — **symmetry
+  survives the completion**: the adjoint identity holds on the completion, read against the
+  completed first coordinate, because it holds on the dense set of completion images of
+  graph-domain pairs and `⟪·,·⟫` is continuous.
 
 ## Boundaries
 
@@ -44,12 +50,13 @@ The extension is valued in `UniformSpace.Completion (bosonicFock Hs)` rather tha
 complete for it (Mathlib has no `CompleteSpace` instance for `E ⊗[ℂ] F`, and there is none to
 have: the algebraic tensor product is only a pre-Hilbert space).  Hence neither `bosonicFock Hs`
 nor the completion of the graph domain is a Hilbert space here, and the extension must land in
-the completion of the Fock space.  Nothing is claimed about closedness of the operator on that
-completion, nor about self-adjointness of the symmetric generator; those need the completed
-(symmetric) Fock space as the ambient space, which this corpus does not yet build.  Symmetry is
-proved only on `graphDom` itself (`inner_dGammaGraph_self`): the extension is a continuous linear
-map between *uniform* completions, which here carry no inner product, so neither symmetry of the
-extension nor boundedness below of the form is stated.
+the completion of the Fock space.  Symmetry is proved on `graphDom` (`inner_dGammaGraph_self`) and
+on the completion against the completed first coordinate (`inner_dGammaGraphCompletion_self`),
+since Mathlib's `UniformSpace.Completion.innerProductSpace` does supply the inner product on a
+completion.  Still **not** claimed: self-adjointness or essential self-adjointness of the symmetric generator,
+closedness as a statement about an operator on a Hilbert space — the completed map is a bounded
+operator between completions and `graphFstCompletion` is not shown injective, so no statement is
+made that it *is* the closure of `dΓ(A)` as an operator — and boundedness below of the form.
 
 The symmetry results need `[CompleteSpace Hs.carrier]` when they are phrased through
 `ContinuousLinearMap.adjoint`; the general adjoint-pair form `inner_dGammaGraph_adjoint` does not,
@@ -362,6 +369,33 @@ theorem dGammaGraphCompletion_coe (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.ca
   ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
     (UniformSpace.Completion.isUniformInducing_coe _) p
 
+/-- **The first coordinate of the graph domain**, as a bounded map: it is a projection of the
+product, hence a contraction. -/
+def graphFstCLM (Hs : IPSpace) : graphDom Hs →L[ℂ] bosonicFock Hs :=
+  LinearMap.mkContinuous
+    ((LinearMap.fst ℂ (bosonicFock Hs) (bosonicFock Hs)).comp (graphDom Hs).subtype) 1
+    fun p => by
+      rw [LinearMap.comp_apply, LinearMap.fst_apply]
+      simpa only [one_mul] using norm_fst_le p.1
+
+@[simp] theorem graphFstCLM_apply (Hs : IPSpace) (p : graphDom Hs) :
+    graphFstCLM Hs p = p.1.1 := rfl
+
+/-- **The first coordinate on the graph-norm completion**: the contraction `graphFstCLM` read in
+the completions.  It is what lets the two sides of the adjoint identity be compared once the
+graph domain has been completed. -/
+def graphFstCompletion (Hs : IPSpace) :
+    UniformSpace.Completion (graphDom Hs) →L[ℂ] UniformSpace.Completion (bosonicFock Hs) :=
+  ContinuousLinearMap.extend
+    ((completionCoeCLM (bosonicFock Hs)).comp (graphFstCLM Hs))
+    (completionCoeCLM (graphDom Hs))
+
+@[simp] theorem graphFstCompletion_coe (Hs : IPSpace) (p : graphDom Hs) :
+    graphFstCompletion Hs (completionCoeCLM (graphDom Hs) p)
+      = completionCoeCLM (bosonicFock Hs) p.1.1 :=
+  ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
+    (UniformSpace.Completion.isUniformInducing_coe _) p
+
 /-- **The extension restricts to the algebraic operator**: on the completion image of the graph
 pair of a finite-particle vector, the extension is the completion image of
 `dGammaBosonicFockOp`.  Together with `dense_bosonicFockFin` this says that the extended operator
@@ -372,6 +406,55 @@ theorem dGammaGraphCompletion_graphOfFin (Hs : IPSpace) (A : Hs.carrier →L[ℂ
       = completionCoeCLM (bosonicFock Hs)
           (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x) := by
   rw [dGammaGraphCompletion_coe, dGammaGraphCLM_apply, dGammaGraph_graphOfFin]
+
+/-- **The adjoint identity on the graph-norm completion**: the extension of `dΓ(A)` and the
+extension of `dΓ(A')` are adjoint to each other on the completion, read against the completed first
+coordinate.  The identity is proved on the dense set of completion images of the graph domain
+(`denseRange_coe.prod denseRange_coe`) and transported by continuity of the inner product. -/
+theorem inner_dGammaGraphCompletion_adjoint (Hs : IPSpace)
+    (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (p q : UniformSpace.Completion (graphDom Hs)) :
+    (inner ℂ (dGammaGraphCompletion Hs A p) (graphFstCompletion Hs q) : ℂ)
+      = inner ℂ (graphFstCompletion Hs p) (dGammaGraphCompletion Hs A' q) := by
+  classical
+  let f : UniformSpace.Completion (graphDom Hs) × UniformSpace.Completion (graphDom Hs) → ℂ :=
+    fun r => inner ℂ (dGammaGraphCompletion Hs A r.1) (graphFstCompletion Hs r.2)
+  let g : UniformSpace.Completion (graphDom Hs) × UniformSpace.Completion (graphDom Hs) → ℂ :=
+    fun r => inner ℂ (graphFstCompletion Hs r.1) (dGammaGraphCompletion Hs A' r.2)
+  have hf : Continuous f :=
+    continuous_inner.comp
+      ((((dGammaGraphCompletion Hs A).continuous).comp continuous_fst).prodMk
+        (((graphFstCompletion Hs).continuous).comp continuous_snd))
+  have hg : Continuous g :=
+    continuous_inner.comp
+      ((((graphFstCompletion Hs).continuous).comp continuous_fst).prodMk
+        (((dGammaGraphCompletion Hs A').continuous).comp continuous_snd))
+  have hdense : Dense (Set.range (completionCoeCLM (graphDom Hs)) ×ˢ
+      Set.range (completionCoeCLM (graphDom Hs))) :=
+    UniformSpace.Completion.denseRange_coe.prod UniformSpace.Completion.denseRange_coe
+  have heq : f = g := by
+    refine Continuous.ext_on hdense hf hg ?_
+    rintro ⟨p, q⟩ ⟨⟨p₀, rfl⟩, q₀, rfl⟩
+    simp only [f, g, dGammaGraphCompletion_coe, graphFstCompletion_coe]
+    simp only [completionCoeCLM_apply]
+    rw [UniformSpace.Completion.inner_coe, UniformSpace.Completion.inner_coe]
+    exact inner_dGammaGraph_adjoint Hs A A' hA p₀ q₀
+  exact congrFun heq (p, q)
+
+/-- **The completed operator is symmetric for a self-adjoint one-particle operator**: the
+completion-level form reads `⟨dΓ(A)p, q⟩ = ⟨p, dΓ(A)q⟩` against the completed first coordinate,
+so the passage to the graph-norm completion does not lose the symmetry. -/
+theorem inner_dGammaGraphCompletion_self (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (hA : ContinuousLinearMap.adjoint A = A)
+    (p q : UniformSpace.Completion (graphDom Hs)) :
+    (inner ℂ (dGammaGraphCompletion Hs A p) (graphFstCompletion Hs q) : ℂ)
+      = inner ℂ (graphFstCompletion Hs p) (dGammaGraphCompletion Hs A q) := by
+  refine inner_dGammaGraphCompletion_adjoint Hs A A ?_ p q
+  intro x y
+  have h := ContinuousLinearMap.adjoint_inner_right A x y
+  rw [hA] at h
+  exact h.symm
 
 /-- **The extension has the same bound**: `‖dΓ(A)‖ ≤ ‖A‖` on the graph-norm completion, from
 the bound on the graph domain and the fact that the completion embedding is an isometry. -/
