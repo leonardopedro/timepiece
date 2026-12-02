@@ -36,23 +36,27 @@ tensor powers, the (tensor) Fock space `tensorFock H = ⊕̂ₙ H^{⊗n}`:
 * `gammaFockCLM_flow` — the package: **the product form of a Stone flow is a strongly continuous
   one-parameter group of isometries on the whole tensor Fock space**;
 * `gammaFockOp_stoneFlow_hasDerivAt`, `yangMills_fock_gammaBridge` — **the bridge on the Fock
-  space**: the derivative of the assembled family at `t = 0` is the assembled sum form, coordinate
-  by coordinate, and hence (the support being finite) the derivative of the `ℓ²`-valued curve.
+  space**, one coordinate at a time: the derivative of the assembled family at `t = 0` is the
+  assembled sum form;
+* `fockSingle`, `fockSingle_sum_eq`, **`hasDerivAt_fockSingle`**, `dGammaFockOp`,
+  **`gammaFockCLM_hasDerivAt`** — **the bridge in the Fock norm**: a finite-particle vector is
+  the finite sum of its coordinate `single`s, `lp.single` is an isometric embedding so it carries
+  derivatives, and hence the derivative at `t = 0` of `t ↦ Γ(U t) x` is `dΓ(-i A') x` as a
+  `HasDerivAt` in `tensorFock H` itself, not coordinate by coordinate.
 
 ## Boundaries
 
-* The derivative in the last bullet is stated coordinate by coordinate.  Because a
-  finite-particle vector is supported on finitely many coordinates, the `ℓ²`-valued derivative
-  follows by a finite-sum argument, but that restatement is not carried out here: the module
-  proves the group structure (`gammaFockCLM_flow`) and the coordinatewise generator
-  identification, not a `HasDerivAt` of `t ↦ Γ(U t) x` in the Fock norm.
-* The statement is on the tensor Fock space.  The symmetric (bosonic) Fock space version is
+* The derivative in the last bullet is taken at `t = 0`, on a finite-particle vector all of
+  whose levels are domain vectors (the hypothesis `hx`).  `dGammaFockOp` assembles the level sum
+  forms on the finite-particle subspace; it is not proved to be a continuous linear map of the
+  whole tensor Fock space, and no generator is identified as an unbounded operator there.  In
+  particular this chapter does not prove that `Γ(U t)` is differentiable in `t` away from `0`,
+  nor that `dΓ` is essentially self-adjoint on `tensorFock H`.
+* The symmetric (bosonic) Fock space version is
   `BookProof/Qym/ChapterYangMillsSecondQuantizationSymmetricFock.lean`, which proves
-  `permOp σ ∘ Γ(B)⁽ⁿ⁾ = Γ(B)⁽ⁿ⁾ ∘ permOp σ` (`GammaProd_permOp`), sector preservation, and the
-  assembly on `bosonicFock`; the `ℓ²` estimate there is not carried over.
-* The `A99` instantiation inherits the Stone chapter's hypothesis: `A'` is any linear extension of
-  `A99` off the core, and the bridge holds on the domain sector, where every vector is a core
-  vector.
+  `permOp σ ∘ Γ(B)⁽ⁿ⁾ = Γ(B)⁽ⁿ⁾ ∘ permOp σ` (`GammaProd_permOp`), sector preservation, the
+  assembly on `bosonicFock`, the `ℓ²` estimate on the sectors (`gammaBosonicFockCLM`), and its
+  strong continuity and one-parameter-group package (`gammaBosonicFockCLM_flow`).
 * The `A99` instantiation inherits the Stone chapter's hypothesis: `A'` is any linear extension of
   `A99` off the core, and the bridge holds on the domain sector, where every vector is a core
   vector.
@@ -518,6 +522,171 @@ theorem gammaFockOp_stoneFlow_hasDerivAt (T : UnboundedSelfAdjoint F) (U : ℝ �
     rw [gammaFockOp_coe, hy']
   rw [hfun, ← hy']
   exact GammaProd_stoneFlow_hasDerivAt T U hflow D Hc hext A' hA' n y
+
+/-! ## The derivative in the Fock norm -/
+
+/-- **The sum form assembled on the finite-particle subspace**: on the coordinate `n` it is the
+level-`n` sum form `dΓ(A)⁽ⁿ⁾`.  This is the operator the assembled product flow differentiates
+to (`gammaFockCLM_hasDerivAt`), exactly as `dΓ` is the derivative of `Γ` one level at a time. -/
+def dGammaFockOp (Hs : BookProof.TensorCore.IPSpace)
+    (A : Hs.carrier →ₗ[ℂ] Hs.carrier) : tensorFockFin Hs →ₗ[ℂ] tensorFock Hs :=
+  dsOp (fun n : ℕ =>
+    (dGammaSum Hs A n).comp (Submodule.topEquiv (M := (Hs.pow n).carrier)).toLinearMap)
+
+/-- The assembled sum form is the levelwise sum form, coordinate by coordinate. -/
+@[simp] theorem dGammaFockOp_coe (Hs : BookProof.TensorCore.IPSpace)
+    (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x : tensorFockFin Hs) (n : ℕ) :
+    coordsOf Hs (dGammaFockOp Hs A x) n = dGammaSum Hs A n (coords Hs x n) := by
+  unfold dGammaFockOp coordsOf
+  rfl
+
+/-- The coordinate of an `ℓ²` `single` at its own index. -/
+theorem lp_single_coe_same {ι : Type*} {E : ι → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [DecidableEq ι] (n : ι) (a : E n) :
+    ((lp.single 2 n a : lp E 2) : ∀ k, E k) n = a := by
+  rw [lp.single_apply, Pi.single_eq_same]
+
+/-- The coordinate of an `ℓ²` `single` at another index. -/
+theorem lp_single_coe_of_ne {ι : Type*} {E : ι → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [DecidableEq ι] {n m : ι} (h : m ≠ n) (a : E n) :
+    ((lp.single 2 n a : lp E 2) : ∀ k, E k) m = 0 := by
+  rw [lp.single_apply, Pi.single_eq_of_ne h]
+
+/-- The `ℓ²` `single` of the tensor Fock space supported at particle number `n`. -/
+def fockSingle (Hs : IPSpace) (n : ℕ) (a : (Hs.pow n).carrier) : tensorFock Hs :=
+  lp.single 2 n a
+
+/-- `lp.single` is a linear isometric embedding, so it carries derivatives. -/
+theorem hasDerivAt_lp_single {ι : Type*} {E : ι → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℂ (E i)] [DecidableEq ι]
+    (n : ι) {g : ℝ → E n} {g' : E n} (h : HasDerivAt g g' 0) :
+    HasDerivAt (fun t : ℝ => lp.single 2 n (g t)) (lp.single 2 n g') 0 := by
+  let L : E n →ₗ[ℂ] lp E 2 :=
+    { toFun := fun a => lp.single 2 n a
+      map_add' := fun a b => lp.single_add 2 n a b
+      map_smul' := fun c a => lp.single_smul 2 n c a }
+  have hL : ∀ a : E n, ‖L a‖ = ‖a‖ := fun a => lp.norm_single (by norm_num) n a
+  let Lc : E n →L[ℂ] lp E 2 := L.mkContinuous 1 fun a => by rw [hL a]; simp
+  let Lr : E n →L[ℝ] lp E 2 := Lc.restrictScalars ℝ
+  have hFr : HasFDerivAt (fun a => Lr a) Lr (g 0) := Lr.hasFDerivAt
+  have hcomp : HasDerivAt (fun t : ℝ => Lc (g t)) (Lc g') 0 := by
+    have := HasFDerivAt.comp_hasDerivAt (x := (0 : ℝ)) (f := g) (f' := g')
+      (l := fun a => Lr a) (l' := Lr) (hl := hFr) (hf := h)
+    simpa [Lr, Lc] using this
+  have happ : ∀ a : E n, Lc a = lp.single 2 n a := fun a => by
+    rw [LinearMap.mkContinuous_apply]
+    rfl
+  have hcoe : (fun t : ℝ => lp.single 2 n (g t)) = fun t : ℝ => Lc (g t) := by
+    funext t
+    exact (happ (g t)).symm
+  rw [hcoe, ← happ g']
+  exact hcomp
+
+/-- `fockSingle` is an isometric embedding, so it carries derivatives. -/
+theorem hasDerivAt_fockSingle (Hs : IPSpace) (n : ℕ)
+    {g : ℝ → (Hs.pow n).carrier} {g' : (Hs.pow n).carrier} (h : HasDerivAt g g' 0) :
+    HasDerivAt (fun t : ℝ => fockSingle Hs n (g t)) (fockSingle Hs n g') 0 :=
+  hasDerivAt_lp_single n h
+
+/-- A finite-particle vector is the finite sum of its coordinate `single`s. -/
+theorem fockSingle_sum_eq (Hs : IPSpace) (s : Finset ℕ) (f : tensorFock Hs)
+    (hf : ∀ n : ℕ, n ∉ s → f n = 0) :
+    (∑ n ∈ s, fockSingle Hs n (f n)) = f := by
+  classical
+  refine lp.ext (funext fun m => ?_)
+  rw [lp.coeFn_sum, Finset.sum_apply]
+  have hterm : ∀ n ∈ s, (fockSingle Hs n (f n) : ∀ k, (Hs.pow k).carrier) m
+      = if m = n then (f : ∀ k, (Hs.pow k).carrier) m else 0 := by
+    intro n _
+    by_cases h : m = n
+    · subst h
+      rw [if_pos rfl]
+      exact lp_single_coe_same (E := fun k => (Hs.pow k).carrier) m (f m)
+    · rw [if_neg h]
+      exact lp_single_coe_of_ne (E := fun k => (Hs.pow k).carrier) h (f n)
+  rw [Finset.sum_congr rfl hterm,
+    Finset.sum_ite_eq s m (fun _ : ℕ => (f : ∀ k, (Hs.pow k).carrier) m)]
+  by_cases hm : m ∈ s
+  · simp [hm]
+  · simp [hm, hf m hm]
+
+omit [CompleteSpace F] in
+/-- **The bridge in the Fock norm.**  On a finite-particle vector whose every level is a domain
+vector, the derivative at `t = 0` of `t ↦ Γ(U t) x` is the assembled sum form
+`dΓ(-i A') x` — a `HasDerivAt` in `tensorFock H`, not coordinate by coordinate. -/
+theorem gammaFockCLM_hasDerivAt (T : UnboundedSelfAdjoint F) (U : ℝ → F →L[ℂ] F)
+    (hflow : IsStoneFlow T U) (D : Submodule ℂ F) (Hc : D →ₗ[ℂ] F)
+    (hext : ∀ v : D, ∃ hv : (v : F) ∈ T.domain, T.op ⟨(v : F), hv⟩ = Hc v)
+    (A' : F →ₗ[ℂ] F) (hA' : ∀ v : D, A' (v : F) = Hc v)
+    (x : tensorFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace))
+    (hx : ∀ n : ℕ, coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n
+      ∈ LinearMap.range (inclPow (ipSpaceOf : BookProof.TensorCore.IPSpace) D n).toLinearMap) :
+    HasDerivAt
+      (fun t : ℝ => gammaFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
+        (hflow.2.2.1 t) (x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+      (dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x) 0 := by
+  classical
+  set s : Finset ℕ := x.2.1.toFinset with hs
+  have hsupp : ∀ n : ℕ, n ∉ s → coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn ((Set.Finite.mem_toFinset (hs := x.2.1)).mpr hne)
+  let xamb : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace) := x.1
+  have hxamb : ∀ n : ℕ, coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n = xamb n :=
+    fun n => rfl
+  have hdecomp : (∑ n ∈ s, fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+      (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)) = xamb :=
+    fockSingle_sum_eq _ s xamb (fun n hn => by simpa only [hxamb n] using hsupp n hn)
+  have hcurve : (fun t : ℝ => gammaFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
+        (hflow.2.2.1 t) xamb)
+      = fun t : ℝ => ∑ n ∈ s, fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+          (GammaProd (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+            (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)) := by
+    funext t
+    rw [← hdecomp, map_sum]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    change gammaFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t) (hflow.2.2.1 t)
+        (lp.single 2 n (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n))
+      = lp.single 2 n (GammaProd (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+          (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n))
+    rw [gammaFockCLM_single]
+    rfl
+  rw [show (fun t : ℝ => gammaFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
+        (hflow.2.2.1 t) (x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+      = fun t : ℝ => gammaFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
+          (hflow.2.2.1 t) xamb from rfl, hcurve]
+  have hterm : ∀ n ∈ s, HasDerivAt
+      (fun t : ℝ => fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (GammaProd (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+          (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)))
+      (fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (dGammaSum (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') n
+          (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n))) 0 := by
+    intro n _
+    refine hasDerivAt_fockSingle _ n ?_
+    simpa only [gammaFockOp_coe] using
+      gammaFockOp_stoneFlow_hasDerivAt T U hflow D Hc hext A' hA' x hx n
+  have hval : (∑ n ∈ s, fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (dGammaSum (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') n
+          (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)))
+      = dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x := by
+    refine fockSingle_sum_eq _ s
+      (dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x)
+      (fun n hn => ?_)
+    change coordsOf (ipSpaceOf : BookProof.TensorCore.IPSpace)
+      (dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x) n = 0
+    rw [dGammaFockOp_coe, hsupp n hn, map_zero]
+  have hfun : (∑ n ∈ s, fun t : ℝ => fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (GammaProd (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+          (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)))
+      = fun t : ℝ => ∑ n ∈ s, fockSingle (ipSpaceOf : BookProof.TensorCore.IPSpace) n
+        (GammaProd (ipSpaceOf : BookProof.TensorCore.IPSpace) (stoneMap U t) n
+          (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)) := by
+    funext t
+    rw [Finset.sum_apply]
+  have hmain := HasDerivAt.sum hterm
+  rw [hval, hfun] at hmain
+  exact hmain
 
 /-! ## The `99`-mode Yang–Mills instantiation -/
 
