@@ -36,6 +36,14 @@ tensor powers, the (tensor) Fock space `tensorFock H = ⊕̂ₙ H^{⊗n}`:
   tail by the isometry;
 * `gammaFockCLM_flow` — the package: **the product form of a Stone flow is a strongly continuous
   one-parameter group of isometries on the whole tensor Fock space**;
+* `GammaProd_inner_adjoint` — **the product form is adjoint to the product form of the adjoint
+  one-particle map**, on every level: `⟨Γ(U)⁽ⁿ⁾ x, y⟩ = ⟨x, Γ(U')⁽ⁿ⁾ y⟩` for an adjoint pair
+  `U`, `U'`, by the same induction as `dGammaSum_inner_adjoint`;
+* **`dGammaFockOp_norm_le_number`** — **the assembled bound against the number operator** on the
+  tensor Fock space: `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖` for a bounded `A` and a finite-particle `x`,
+  the tensor-Fock analogue of `dGammaBosonicFockOp_norm_le_number`;
+* **`dGammaFockOp_inner_adjoint`** — **the adjoint identity on finite-particle tensor-Fock
+  vectors**: `⟨dΓ(A) x, y⟩ = ⟨x, dΓ(A*) y⟩` for an adjoint pair of one-particle linear maps;
 * `gammaFockOp_stoneFlow_hasDerivAt`, `yangMills_fock_gammaBridge` — **the bridge on the Fock
   space**, one coordinate at a time: the derivative of the assembled family at `t = 0` is the
   assembled sum form;
@@ -75,7 +83,11 @@ tensor powers, the (tensor) Fock space `tensorFock H = ⊕̂ₙ H^{⊗n}`:
     `tensorFockFin` is the algebraic direct sum, and the domain of a closed extension would have
     to be described by a graph-norm completion of it (equivalently, a core on which
     `Σₙ n² ‖x n‖²` converges), which is a separate construction (a `Liggett`/quadratic-form or
-    Kato–Rellich argument) that does not exist here.
+    Kato–Rellich argument) that does not exist here.  For the *symmetric* Fock space that
+    completion *is* now built, together with the extension of `dΓ(A)` to it:
+    `BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm.lean` constructs the graph domain,
+    the bound `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖` there, and the extension to the graph-norm completion
+    (`dGammaGraphCompletion`, with `opNorm_dGammaGraphCompletion_le`).
   So the honest state is: the generator is known as a **sum form on the finite-particle
   subspace, differentiable at every time through `Γ`**, with the adjoint identity and the
   per-level `n ‖A‖` bound in hand, but neither closedness, closability nor essential
@@ -173,6 +185,34 @@ theorem GammaProd_norm_eq (Hs : IPSpace) (U : Hs.carrier →L[ℂ] Hs.carrier)
       Hs.carrier →ₗ[ℂ] Hs.carrier) = (U : Hs.carrier →ₗ[ℂ] Hs.carrier) := rfl
   rw [← hcoe, ← gammaProdIsometry_coe Hs (linIsometryOf U hU) n]
   exact (gammaProdIsometry Hs (linIsometryOf U hU) n).norm_map x
+
+/-- **The product form is adjoint to the product form of the adjoint one-particle map**: if
+`U` and `U'` are adjoint to each other on the one-particle space, then `Γ(U)⁽ⁿ⁾` and `Γ(U')⁽ⁿ⁾`
+are adjoint to each other on `H^{⊗n}`, `⟨Γ(U)⁽ⁿ⁾ x, y⟩ = ⟨x, Γ(U')⁽ⁿ⁾ y⟩`.  The proof is the
+same induction as `BookProof.SecondQuantBounded.dGammaSum_inner_adjoint`: on elementary tensors
+the head is paired by `hU` and the tail by the induction hypothesis.  No boundedness or
+completeness hypothesis is used, so `U` may be any one-particle map. -/
+theorem GammaProd_inner_adjoint (Hs : BookProof.TensorCore.IPSpace)
+    (U U' : Hs.carrier →ₗ[ℂ] Hs.carrier)
+    (hU : ∀ x y : Hs.carrier, (inner ℂ (U x) y : ℂ) = inner ℂ x (U' y)) :
+    ∀ (n : ℕ) (x y : (Hs.pow n).carrier),
+      (inner ℂ (GammaProd Hs U n x) y : ℂ) = inner ℂ x (GammaProd Hs U' n y)
+  | 0, x, y => by simp
+  | n + 1, x, y => by
+      refine TensorProduct.induction_on x ?_ ?_ ?_
+      · simp
+      · intro a b
+        refine TensorProduct.induction_on y ?_ ?_ ?_
+        · simp
+        · intro c d
+          rw [GammaProd_tmul Hs U n a b, GammaProd_tmul Hs U' n c d,
+            BookProof.SecondQuantBounded.inner_tmul_pow Hs n (U a) c (GammaProd Hs U n b) d,
+            BookProof.SecondQuantBounded.inner_tmul_pow Hs n a (U' c) b (GammaProd Hs U' n d),
+            GammaProd_inner_adjoint Hs U U' hU n b d, hU a c]
+        · intro u v hu hv
+          rw [map_add, inner_add_right, hu, hv, inner_add_right]
+      · intro u v hu hv
+        rw [map_add, inner_add_left, hu, hv, inner_add_left]
 
 /-! ## The assembly as a continuous linear map -/
 
@@ -570,6 +610,135 @@ def dGammaFockOp (Hs : BookProof.TensorCore.IPSpace)
     coordsOf Hs (dGammaFockOp Hs A x) n = dGammaSum Hs A n (coords Hs x n) := by
   unfold dGammaFockOp coordsOf
   rfl
+
+/-- The assembled sum form, stated on the coordinates of the tensor Fock space itself. -/
+theorem dGammaFockOp_apply (Hs : BookProof.TensorCore.IPSpace)
+    (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x : tensorFockFin Hs) (n : ℕ) :
+    (dGammaFockOp Hs A x : tensorFock Hs) n = dGammaSum Hs A n (coords Hs x n) := by
+  unfold dGammaFockOp coords
+  rfl
+
+omit [CompleteSpace F] in
+/-- **The assembled bound against the number operator on the tensor Fock space**: on
+finite-particle vectors the assembled sum form obeys `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖`, where `dΓ(1)`
+is the number operator (`dGammaSum_id_apply`).  This is the tensor-Fock analogue of
+`dGammaBosonicFockOp_norm_le_number`: summing the level bound
+`BookProof.SecondQuantTensorCLM.dGammaSum_opNorm_le` over the `ℓ²` coordinates, with
+`‖n • y‖ = n ‖y‖` on each level, moves the whole growth of the level bound into `dΓ(1) x`.  The
+estimate therefore controls `dΓ(A)` on the graph-norm domain `{x | Σₙ n²‖x n‖² < ∞}`. -/
+theorem dGammaFockOp_norm_le_number (A : F →L[ℂ] F)
+    (x : tensorFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace)) :
+    ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖
+      ≤ ‖A‖ * ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ := by
+  classical
+  have hp : 0 < (2 : ENNReal).toReal := by norm_num
+  have h2 : ((2 : ENNReal).toReal) = 2 := by norm_num
+  set s : Finset ℕ := x.2.1.toFinset with hs
+  have hsupp : ∀ n : ℕ, n ∉ s → coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (hs ▸ (Set.Finite.mem_toFinset (hs := x.2.1)).mpr hne)
+  have hlev : ∀ n : ℕ,
+      ‖((dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+          (A : F →ₗ[ℂ] F) x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖
+        ≤ ‖A‖ * ‖((dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+          (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+            (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖ := by
+    intro n
+    rw [dGammaFockOp_apply, dGammaFockOp_apply, dGammaSum_id_apply, norm_smul,
+      RCLike.norm_natCast]
+    exact (BookProof.SecondQuantTensorCLM.dGammaSum_opNorm_le
+      (ipSpaceOf : BookProof.TensorCore.IPSpace) A n
+      (coords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n)).trans_eq (by ring)
+  have hD0 : ∀ n : ℕ, n ∉ s → ((dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+      (A : F →ₗ[ℂ] F) x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) n) = 0 := by
+    intro n hn
+    rw [dGammaFockOp_apply, hsupp n hn, map_zero]
+  have hN0 : ∀ n : ℕ, n ∉ s → ((dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+      (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+        (ipSpaceOf : BookProof.TensorCore.IPSpace)) n) = 0 := by
+    intro n hn
+    rw [dGammaFockOp_apply, hsupp n hn, map_zero]
+  have hDsum : ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      = ∑ n ∈ s, ‖((dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : tensorFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp (dGammaFockOp
+      (ipSpaceOf : BookProof.TensorCore.IPSpace) (A : F →ₗ[ℂ] F) x)
+    simp only [h2, Real.rpow_two] at h
+    rw [h, tsum_eq_sum (s := s) (fun n hn => by rw [hD0 n hn, norm_zero]; norm_num)]
+  have hNsum : ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      = ∑ n ∈ s, ‖((dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace)) n)‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp (dGammaFockOp
+      (ipSpaceOf : BookProof.TensorCore.IPSpace) (LinearMap.id : F →ₗ[ℂ] F) x)
+    simp only [h2, Real.rpow_two] at h
+    rw [h, tsum_eq_sum (s := s) (fun n hn => by rw [hN0 n hn, norm_zero]; norm_num)]
+  have hmom : ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      ≤ ‖A‖ ^ 2 * ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2 := by
+    rw [hDsum, hNsum, Finset.mul_sum]
+    refine Finset.sum_le_sum (fun n _ => ?_)
+    exact (pow_le_pow_left₀ (norm_nonneg _) (hlev n) 2).trans_eq (mul_pow _ _ 2)
+  have hs : ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (A : F →ₗ[ℂ] F) x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace))‖ ^ 2
+      ≤ (‖A‖ * ‖(dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+        (LinearMap.id : F →ₗ[ℂ] F) x : tensorFock
+          (ipSpaceOf : BookProof.TensorCore.IPSpace))‖) ^ 2 := by
+    rw [mul_pow]
+    exact hmom
+  have h := Real.sqrt_le_sqrt hs
+  rwa [Real.sqrt_sq (norm_nonneg _),
+    Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))] at h
+
+omit [CompleteSpace F] in
+/-- **The adjoint identity on finite-particle tensor-Fock vectors**: if `A` and `A'` are
+adjoint to each other on the one-particle space, then the assembled sum forms are adjoint to
+each other on `tensorFock`, `⟨dΓ(A) x, y⟩ = ⟨x, dΓ(A') y⟩` for finite-particle `x`, `y` — the
+tensor-Fock analogue of `dGammaBosonicFockOp_inner_adjoint`.  The `ℓ²` inner product is the sum
+of the fibrewise ones (`lp.inner_eq_tsum`); both vectors have finite support, so only finitely
+many coordinates contribute, and there the level identity
+`BookProof.SecondQuantBounded.dGammaSum_inner_adjoint` applies. -/
+theorem dGammaFockOp_inner_adjoint (A A' : F →ₗ[ℂ] F)
+    (hA : ∀ x y : F, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (x y : tensorFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace)) :
+    (inner ℂ (dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) A x :
+        tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace))
+        (y : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) : ℂ)
+      = inner ℂ (x : tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace))
+          (dGammaFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) A' y :
+            tensorFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) := by
+  classical
+  set s : Finset ℕ := x.2.1.toFinset with hs
+  set t : Finset ℕ := y.2.1.toFinset with ht
+  have hxs : ∀ n : ℕ, n ∉ s → x.1 n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (hs ▸ (Set.Finite.mem_toFinset (hs := x.2.1)).mpr hne)
+  have hys : ∀ n : ℕ, n ∉ t → y.1 n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (ht ▸ (Set.Finite.mem_toFinset (hs := y.2.1)).mpr hne)
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  rw [tsum_eq_sum (s := s ∪ t) (fun n hn => ?_),
+    tsum_eq_sum (s := s ∪ t) (fun n hn => ?_)]
+  · refine Finset.sum_congr rfl fun n _ => ?_
+    rw [dGammaFockOp_apply, dGammaFockOp_apply]
+    exact BookProof.SecondQuantBounded.dGammaSum_inner_adjoint (Hs := ipSpaceOf) A A' hA n
+      (x.1 n) (y.1 n)
+  · have hx0 : x.1 n = 0 := hxs n (fun h => hn (Finset.mem_union_left _ h))
+    simp only [hx0, inner_zero_left]
+  · have hy0 : y.1 n = 0 := hys n (fun h => hn (Finset.mem_union_right _ h))
+    simp only [dGammaFockOp_apply, hy0, inner_zero_right]
 
 /-- The coordinate of an `ℓ²` `single` at its own index. -/
 theorem lp_single_coe_same {ι : Type*} {E : ι → Type*}

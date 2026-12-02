@@ -65,6 +65,12 @@ there, the product form has to preserve that range; this chapter proves it does.
   (`dGammaSum_id_apply`).  The per-level bound `dGammaSector_opNorm_le` grows with the particle
   number; this form keeps the growth entirely in `dΓ(1)`, so it controls `dΓ(A)` on the
   graph-norm domain `{x | dΓ(1) x ∈ bosonicFock}`.
+* **`gammaBosonicFockCLM_inner_adjoint`** — **the adjoint identity for the product form**, and it
+  holds on *all* of `bosonicFock` and not only on finite-particle vectors: if `U` and `U'` are
+  adjoint to each other on the one-particle space, then `⟨Γ(U) x, y⟩ = ⟨x, Γ(U') y⟩`.
+* **`gammaBosonicFockCLM_comp_unitary`** — **the unitary package**: for a unitary pair
+  `U`, `U'` (mutually inverse and norm-preserving), `Γ(U) ∘ Γ(U') = 1` and `Γ(U') ∘ Γ(U) = 1`, so
+  the product form of a unitary one-particle map is a two-sided invertible isometry.
 * **`gammaBosonicFockCLM_hasDerivAt`** — **the `ℓ²`-valued derivative on the sectors**, the
   sector analogue of `gammaFockCLM_hasDerivAt`: on a finite-particle symmetric vector whose
   levels lie in the core sector, `t ↦ Γ(U t) x` has derivative `dΓ(-iA') x` at `0` **in the norm
@@ -96,11 +102,17 @@ there, the product form has to preserve that range; this chapter proves it does.
 * The derivative still requires the vector to be finite-particle with all levels in the core
   sector, and `dGammaBosonicFockOp` is not shown to be a continuous linear map of `bosonicFock`,
   so no closability or essential self-adjointness of the sector generator is claimed here either
-  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).  Three
-  inputs now exist — the level bound `dGammaSector_opNorm_le`, its assembled form
-  `dGammaBosonicFockOp_norm_le_number`, and the adjoint identity
-  `dGammaSector_inner_adjoint`/`dGammaBosonicFockOp_inner_adjoint` — so what remains for
-  closability is the graph-norm completion of the finite-particle subspace, not these estimates.
+  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).  The
+  graph-norm completion of the finite-particle subspace and the extension of `dΓ(A)` to it are
+  carried out in `ChapterYangMillsSecondQuantizationGraphNorm`, on top of the level bound
+  `dGammaSector_opNorm_le`, its assembled form `dGammaBosonicFockOp_norm_le_number`, and the
+  adjoint identities `dGammaSector_inner_adjoint`/`dGammaBosonicFockOp_inner_adjoint`.
+* The `ContinuousLinearMap.adjoint` form of the product-form identity is *not* stated: it would
+  need `CompleteSpace (bosonicFock Hs)`, and the levels of the Fock space are algebraic tensor
+  products, hence only pre-Hilbert — Mathlib has no `CompleteSpace (E ⊗[ℂ] F)` instance and none
+  is derivable.  The adjoint relation is therefore recorded as the inner identity
+  `gammaBosonicFockCLM_inner_adjoint` on all vectors, which is what an adjoint statement means
+  before a completion is available.
 
 Nothing is assumed: the module contains no `axiom` and no `sorry`.
 -/
@@ -868,6 +880,79 @@ theorem gammaBosonicFockCLM_hasDerivAt_at (T : UnboundedSelfAdjoint F)
       (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x) 0 :=
     gammaBosonicFockCLM_hasDerivAt T U hflow D Hc hext A' hA' x hx
   simpa [G] using hasDerivAt_of_group_shift G hG h0 a
+
+/-! ## The adjoint of the product form
+
+`dGammaBosonicFockOp_inner_adjoint` below is the adjoint identity for the *sum* form.  The
+product form has an adjoint identity of its own, and it holds on the **whole** symmetric Fock
+space and not only on finite-particle vectors, because the level identity
+`GammaProd_inner_adjoint` needs no finiteness assumption: both sides are `ℓ²` inner products,
+their summands are the level inner products (`lp.inner_eq_tsum` is definitional), and `tsum` is
+compared term by term.  The last theorem identifies the Hilbert adjoint of `Γ(U)` with
+`Γ(U')`, so for a unitary one-particle map the second quantization of the inverse is the adjoint
+of the second quantization. -/
+
+omit [CompleteSpace F] in
+/-- **The adjoint identity for the product form on the whole symmetric Fock space**: if `U` and
+`U'` are adjoint to each other on the one-particle space, then `⟨Γ(U) x, y⟩ = ⟨x, Γ(U') y⟩` for
+*all* `x`, `y` in `bosonicFock`.  The `ℓ²` inner product is compared summand by summand, and
+the `n`-th summand is the ambient tensor-power identity `GammaProd_inner_adjoint` through
+`gammaBosonicFockCLM_coe`. -/
+theorem gammaBosonicFockCLM_inner_adjoint (U U' : F →L[ℂ] F)
+    (hU : ∀ x : F, ‖U x‖ = ‖x‖) (hU' : ∀ x : F, ‖U' x‖ = ‖x‖)
+    (hUU' : ∀ x y : F, (inner ℂ (U x) y : ℂ) = inner ℂ x (U' y))
+    (x y : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) :
+    (inner ℂ (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) U hU x) y : ℂ)
+      = inner ℂ x (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) U' hU' y) := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  refine tsum_congr fun n => ?_
+  rw [Submodule.coe_inner, Submodule.coe_inner,
+    gammaBosonicFockCLM_coe (Hs := (ipSpaceOf : BookProof.TensorCore.IPSpace)) U hU,
+    gammaBosonicFockCLM_coe (Hs := (ipSpaceOf : BookProof.TensorCore.IPSpace)) U' hU']
+  exact BookProof.SecondQuantFock.GammaProd_inner_adjoint
+    (Hs := (ipSpaceOf : BookProof.TensorCore.IPSpace)) (U : F →ₗ[ℂ] F) (U' : F →ₗ[ℂ] F)
+    hUU' n (x n) (y n)
+
+omit [CompleteSpace F] in
+/-- **Γ(U) is unitary with inverse Γ(U')**: for a unitary pair `U`, `U'` of one-particle maps,
+`Γ(U) ∘ Γ(U') = 1` and `Γ(U') ∘ Γ(U) = 1` on the symmetric Fock space, so `Γ(U)` is a bijection
+and `Γ(U')` its two-sided inverse.  Together with the inner identity above and the isometry
+`‖Γ(U) x‖ = ‖x‖` (`gammaBosonicFockCLM_norm_eq`) this is the unitary property of the product
+form.  No completeness of `bosonicFock` is used: its algebraic tensor powers are pre-Hilbert,
+not Hilbert, so the `ContinuousLinearMap.adjoint` form of the statement would need a completion
+first (see `## Boundaries` in this chapter). -/
+theorem gammaBosonicFockCLM_comp_unitary (U U' : F →L[ℂ] F)
+    (hU : ∀ x : F, ‖U x‖ = ‖x‖) (hU' : ∀ x : F, ‖U' x‖ = ‖x‖)
+    (hUU' : ∀ x : F, U (U' x) = x) (hU'U : ∀ x : F, U' (U x) = x) :
+    (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) U hU).comp
+        (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) U' hU') = 1 ∧
+      (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) U' hU').comp
+        (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) U hU) = 1 := by
+  have hUcomp : (U : F →ₗ[ℂ] F).comp (U' : F →ₗ[ℂ] F) = LinearMap.id := by
+    ext y
+    exact hUU' y
+  have hU'comp : (U' : F →ₗ[ℂ] F).comp (U : F →ₗ[ℂ] F) = LinearMap.id := by
+    ext y
+    exact hU'U y
+  have key : ∀ (V W : F →L[ℂ] F) (hV : ∀ x : F, ‖V x‖ = ‖x‖)
+      (hW : ∀ x : F, ‖W x‖ = ‖x‖)
+      (hVW : (V : F →ₗ[ℂ] F).comp (W : F →ₗ[ℂ] F) = LinearMap.id)
+      (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)),
+      (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) V hV).comp
+        (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) W hW) x = x := by
+    intro V W hV hW hVW x
+    refine lp.ext (funext fun n => ?_)
+    refine Subtype.ext ?_
+    rw [ContinuousLinearMap.comp_apply]
+    rw [gammaBosonicFockCLM_coe (Hs := (ipSpaceOf : BookProof.TensorCore.IPSpace)) V hV]
+    rw [gammaBosonicFockCLM_coe (Hs := (ipSpaceOf : BookProof.TensorCore.IPSpace)) W hW]
+    rw [← LinearMap.comp_apply,
+      GammaProd_comp (B := (V : F →ₗ[ℂ] F)) (C := (W : F →ₗ[ℂ] F))
+        (Hs := (ipSpaceOf : BookProof.TensorCore.IPSpace)) n]
+    rw [hVW]
+    exact GammaProd_id_apply (ipSpaceOf : BookProof.TensorCore.IPSpace) n _
+  refine ⟨ContinuousLinearMap.ext fun x => key U U' hU hU' hUcomp x,
+    ContinuousLinearMap.ext fun x => key U' U hU' hU hU'comp x⟩
 
 /-! ## The adjoint identity on finite-particle vectors -/
 

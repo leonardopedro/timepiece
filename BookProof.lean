@@ -3522,9 +3522,22 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationFock
 -- operator (`GammaProd_permOp`, one line on pure tensors), so it preserves every symmetric sector
 -- (`GammaProd_mem_sector`) and descends to it (`GammaProdSector`); `gammaBosonicFockOp` is the
 -- assembly on the finite-particle subspace of `bosonicFock`, and
--- `yangMills_bosonicFock_gammaBridge` carries the Stone-flow bridge there.  The header records
--- that the `ℓ²` estimate is not carried over to the sectors.
+-- `yangMills_bosonicFock_gammaBridge` carries the Stone-flow bridge there.  The `ℓ²` estimate is
+-- carried over to the sectors (`gammaBosonicFockCLM`, an isometry), the assembled sum form is
+-- bounded by the number operator (`dGammaBosonicFockOp_norm_le_number`), and the product form is
+-- unitary for a unitary one-particle pair: `gammaBosonicFockCLM_inner_adjoint` is the adjoint
+-- identity on *all* vectors and `gammaBosonicFockCLM_comp_unitary` the two-sided inverse.
 import BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock
+
+-- `ChapterYangMillsSecondQuantizationGraphNorm` turns the assembled number-operator bound into an
+-- operator off the algebraic direct sum: `graphDom` is the graph-norm domain of the number
+-- operator, `norm_dGamma_le_number` the `ℓ²` bound `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖` on it,
+-- `dGammaGraph` the sum form there (agreeing with `dGammaBosonicFockOp` on finite-particle
+-- vectors, `dGammaGraph_graphOfFin`), and `dGammaGraphCompletion` its extension to the graph-norm
+-- completion with the same bound `‖A‖` (`opNorm_dGammaGraphCompletion_le`).  The target of that
+-- extension is the completion of the Fock space, since the algebraic tensor powers are only
+-- pre-Hilbert; the module header records the boundary.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationGraphNorm
 
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /

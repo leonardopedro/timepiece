@@ -1,0 +1,326 @@
+import BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock
+
+/-!
+# The graph-norm domain of the number operator
+
+`dGammaBosonicFockOp_norm_le_number` bounds the assembled sum form on **finite-particle**
+vectors by `‖A‖ ‖dΓ(1) x‖`.  This chapter turns that estimate into an operator defined off the
+algebraic direct sum.
+
+* `numberFun` — the number operator as a family of sector vectors, coordinatewise `n • x n`
+  (`norm_numberFun`); it is the second coordinate of the graph of `dΓ(1)`.
+* `graphDom` — **the graph-norm domain**: the submodule of
+  `bosonicFock Hs × bosonicFock Hs` of pairs `(x, N)` with `N` the coordinatewise number
+  operator of `x`.  As a submodule of a product it carries the product norm
+  `‖(x, N)‖ = max ‖x‖ ‖N‖`, which is equivalent to the graph norm
+  `√(‖x‖² + ‖N‖²)` and gives the same uniform structure; `x` is in the domain exactly when
+  `Σₙ n²‖x n‖² < ∞`.
+* `norm_dGammaSector_le_number`, `memℓp_dGammaSector`, **`norm_dGamma_le_number`** — **the analytic
+  content**: on the graph domain the coordinatewise family `n ↦ dΓ(A)⁽ⁿ⁾ xₙ` is square summable
+  and its `ℓ²` norm is at most `‖A‖ ‖N‖`, from the level bound and the summability of the number
+  coordinates.
+* `dGammaGraph`, `dGammaGraphCLM`, `norm_dGammaGraphCLM_le` — **the sum form extended off the
+  algebraic direct sum**, defined on the graph domain, bounded by `‖A‖` in the graph norm, and
+  agreeing with `dGammaBosonicFockOp` on the graph pair of a finite-particle vector
+  (`dGammaGraph_graphOfFin`).
+* `dGammaGraphCompletion`, `dGammaGraphCompletion_coe`, **`opNorm_dGammaGraphCompletion_le`** —
+  **the extension to the graph-norm completion**: the bounded map on the graph domain extends
+  along the dense embedding of `graphDom Hs` into its uniform completion, with the same bound
+  `‖A‖`.
+
+## Boundaries
+
+The extension is valued in `UniformSpace.Completion (bosonicFock Hs)` rather than in
+`bosonicFock Hs` itself.  This is forced by the construction: the levels of the Fock space are
+*algebraic* tensor products `H^{⊗n}`, which carry the Hilbert–Schmidt inner product but are not
+complete for it (Mathlib has no `CompleteSpace` instance for `E ⊗[ℂ] F`, and there is none to
+have: the algebraic tensor product is only a pre-Hilbert space).  Hence neither `bosonicFock Hs`
+nor the completion of the graph domain is a Hilbert space here, and the extension must land in
+the completion of the Fock space.  Nothing is claimed about closedness of the operator on that
+completion, nor about self-adjointness of the symmetric generator; those need the completed
+(symmetric) Fock space as the ambient space, which this corpus does not yet build.
+
+Nothing is assumed: the module contains no `axiom` and no `sorry`.
+-/
+
+namespace BookProof.SecondQuantGraphNorm
+
+open BookProof.FockStatistics BookProof.TensorCore BookProof.ReducedEsa BookProof.TensorPerm
+open BookProof.SecondQuantFockSym BookProof.SecondQuantStone BookProof.DirectSumEsa
+open BookProof.SecondQuantSum BookProof.PermSector
+
+noncomputable section
+
+variable {F : Type} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+
+/-- **The number operator as a family of sector vectors**: on the coordinate `n` it multiplies
+by the particle number.  This is the second coordinate in the graph of `dΓ(1)`. -/
+def numberFun (Hs : IPSpace) (x : bosonicFock Hs) : ∀ n : ℕ, sector (bosonicProj Hs n) :=
+  fun n => dGammaSector Hs (LinearMap.id : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n)
+
+/-- The number operator multiplies the `n`-th coordinate by `n`. -/
+theorem norm_numberFun (Hs : IPSpace) (x : bosonicFock Hs) (n : ℕ) :
+    ‖numberFun Hs x n‖ = (n : ℝ) * ‖x n‖ := by
+  have hsmul : numberFun Hs x n = (n : ℂ) • (x n) := by
+    refine Subtype.ext ?_
+    simp only [numberFun, dGammaSector_apply, dGammaSum_id_apply, Submodule.coe_smul]
+  rw [hsmul, norm_smul, RCLike.norm_natCast]
+
+/-- **The graph-norm domain of the number operator**: the pairs `(x, N)` whose second
+coordinate is the coordinatewise number operator of the first.  As a submodule of the product
+`bosonicFock Hs × bosonicFock Hs` it inherits the product norm, and the first coordinate is
+exactly a vector with `Σₙ n²‖x n‖² < ∞`. -/
+def graphDom (Hs : IPSpace) : Submodule ℂ (bosonicFock Hs × bosonicFock Hs) where
+  carrier := {p | ∀ n : ℕ, p.2 n = numberFun Hs p.1 n}
+  add_mem' := by
+    rintro p q hp hq n
+    simp only [Prod.fst_add, Prod.snd_add, lp.coeFn_add, Pi.add_apply, hp n, hq n, numberFun,
+      map_add]
+  zero_mem' := by
+    intro n
+    simp only [Prod.fst_zero, Prod.snd_zero, lp.coeFn_zero, Pi.zero_apply, numberFun, map_zero]
+  smul_mem' := by
+    rintro c p hp n
+    simp only [Prod.smul_fst, Prod.smul_snd, lp.coeFn_smul, Pi.smul_apply, hp n, numberFun,
+      map_smul]
+
+@[simp] theorem graphDom_snd {Hs : IPSpace} {p : graphDom Hs} {n : ℕ} :
+    (p.1.2 n) = numberFun Hs p.1.1 n := p.2 n
+
+/-! ## The sum form on the graph domain -/
+
+/-- **The level bound against the number operator**: the sum form of a bounded `A` on the
+`n`-th coordinate is at most `‖A‖` times the `n`-th coordinate of the number operator.  This is
+`dGammaSector_opNorm_le` with the particle number moved into `numberFun`. -/
+theorem norm_dGammaSector_le_number (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (x : bosonicFock Hs) (n : ℕ) :
+    ‖dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n)‖
+      ≤ ‖A‖ * ‖numberFun Hs x n‖ := by
+  rw [norm_numberFun]
+  exact (BookProof.SecondQuantTensorCLM.dGammaSector_opNorm_le Hs A n (x n)).trans_eq
+    (by ring)
+
+/-- **The number coordinates of a vector in the graph domain are square summable**: they are
+just the second coordinate of the pair. -/
+theorem memℓp_numberFun_of_mem {Hs : IPSpace} {p : graphDom Hs} :
+    Memℓp (numberFun Hs p.1.1) 2 := by
+  have hfun : (⇑p.1.2 : ∀ n, sector (bosonicProj Hs n)) = numberFun Hs p.1.1 :=
+    funext fun n => p.2 n
+  simpa only [hfun] using lp.memℓp p.1.2
+
+/-- The number coordinates are square summable as soon as some `ℓ²` vector has those
+coordinates. -/
+theorem memℓp_numberFun_of_eq {Hs : IPSpace} {x N : bosonicFock Hs}
+    (hN : ∀ n : ℕ, N n = numberFun Hs x n) : Memℓp (numberFun Hs x) 2 := by
+  have hfun : (⇑N : ∀ n, sector (bosonicProj Hs n)) = numberFun Hs x := funext hN
+  simpa only [hfun] using lp.memℓp N
+
+/-- **The sum form is square summable on the graph domain**: the level bound against the
+number operator plus square summability of the number coordinates. -/
+theorem memℓp_dGammaSector (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (x : bosonicFock Hs) (hx : Memℓp (numberFun Hs x) 2) :
+    Memℓp (fun n => dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n)) 2 := by
+  have hp : 0 < (2 : ENNReal).toReal := by norm_num
+  have h2 : ((2 : ENNReal).toReal) = (2 : ℝ) := by norm_num
+  refine memℓp_gen ?_
+  have hNsq : Summable (fun n => ‖numberFun Hs x n‖ ^ 2) := by
+    have h := hx.summable hp
+    simpa only [h2, Real.rpow_two] using h
+  have hsq : Summable (fun n =>
+      ‖dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n)‖ ^ 2) := by
+    refine Summable.of_nonneg_of_le (f := fun n =>
+      ‖A‖ ^ 2 * ‖numberFun Hs x n‖ ^ 2) (fun n => by positivity) (fun n => ?_)
+      (Summable.mul_left (‖A‖ ^ 2) hNsq)
+    refine (pow_le_pow_left₀ (norm_nonneg _)
+      (norm_dGammaSector_le_number Hs A x n) 2).trans_eq ?_
+    simp only [mul_pow]
+  simpa only [h2, Real.rpow_two] using hsq
+
+/-- **The bound in the `ℓ²` norm on the graph domain**: the assembled sum form of `A` is at
+most `‖A‖` times the number coordinate.  Both sides are `ℓ²` norms over the particle number,
+and the inequality is the level bound summed termwise
+(`Summable.tsum_le_tsum`). -/
+theorem norm_dGamma_le_number {Hs : IPSpace} {x N : bosonicFock Hs}
+    (hN : ∀ n : ℕ, N n = numberFun Hs x n) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    ‖(⟨fun n => dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n),
+        memℓp_dGammaSector Hs A x (memℓp_numberFun_of_eq hN)⟩ : bosonicFock Hs)‖
+      ≤ ‖A‖ * ‖N‖ := by
+  have hp : 0 < (2 : ENNReal).toReal := by norm_num
+  have h2 : ((2 : ENNReal).toReal) = (2 : ℝ) := by norm_num
+  have hxmem : Memℓp (numberFun Hs x) 2 := memℓp_numberFun_of_eq hN
+  set D : bosonicFock Hs := ⟨fun n =>
+    dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n),
+    memℓp_dGammaSector Hs A x hxmem⟩ with hD
+  have hDapp : ∀ n : ℕ, D n = dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n) :=
+    fun n => rfl
+  have hDsum : ‖D‖ ^ 2 = ∑' n, ‖D n‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp D
+    simpa only [h2, Real.rpow_two] using h
+  have hNsum : ‖N‖ ^ 2 = ∑' n, ‖N n‖ ^ 2 := by
+    have h := lp.norm_rpow_eq_tsum hp N
+    simpa only [h2, Real.rpow_two] using h
+  have hterm : ∀ n : ℕ, ‖D n‖ ^ 2 ≤ ‖A‖ ^ 2 * ‖N n‖ ^ 2 := by
+    intro n
+    rw [hDapp, hN n]
+    calc ‖dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (x n)‖ ^ 2
+        ≤ (‖A‖ * ‖numberFun Hs x n‖) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) (norm_dGammaSector_le_number Hs A x n) 2
+      _ = ‖A‖ ^ 2 * ‖numberFun Hs x n‖ ^ 2 := by ring
+  have hDsummable : Summable (fun n => ‖D n‖ ^ 2) := by
+    have h := (lp.memℓp D).summable hp
+    simpa only [h2, Real.rpow_two] using h
+  have hNsummable : Summable (fun n => ‖N n‖ ^ 2) := by
+    have h := (lp.memℓp N).summable hp
+    simpa only [h2, Real.rpow_two] using h
+  have hsum : ∑' n, ‖D n‖ ^ 2 ≤ ∑' n, ‖A‖ ^ 2 * ‖N n‖ ^ 2 :=
+    Summable.tsum_le_tsum hterm hDsummable (Summable.mul_left (‖A‖ ^ 2) hNsummable)
+  have hfinal : ‖D‖ ^ 2 ≤ (‖A‖ * ‖N‖) ^ 2 := by
+    rw [hDsum]
+    calc ∑' n, ‖D n‖ ^ 2 ≤ ∑' n, ‖A‖ ^ 2 * ‖N n‖ ^ 2 := hsum
+      _ = ‖A‖ ^ 2 * ‖N‖ ^ 2 := by rw [tsum_mul_left, hNsum]
+      _ = (‖A‖ * ‖N‖) ^ 2 := by ring
+  have h := Real.sqrt_le_sqrt hfinal
+  rw [Real.sqrt_sq (norm_nonneg _),
+    Real.sqrt_sq (mul_nonneg (norm_nonneg _) (norm_nonneg _))] at h
+  exact h
+
+/-! ## The operator on the graph domain -/
+
+/-- **The sum form off the algebraic direct sum**: on a pair `(x, N)` of the graph domain with
+`N = dΓ(1) x` coordinatewise, the coordinatewise sum form `n ↦ dΓ(A)⁽ⁿ⁾ xₙ` is square summable
+(`memℓp_dGammaSector`), so it is an element of `bosonicFock`.  This linear map is the extension
+of `dGammaBosonicFockOp` past finite particle number. -/
+def dGammaGraph (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    graphDom Hs →ₗ[ℂ] bosonicFock Hs where
+  toFun p :=
+    ⟨fun n => dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (p.1.1 n),
+      memℓp_dGammaSector Hs A p.1.1 memℓp_numberFun_of_mem⟩
+  map_add' p q := by
+    refine lp.ext (funext fun n => ?_)
+    exact map_add (dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n) _ _
+  map_smul' c p := by
+    refine lp.ext (funext fun n => ?_)
+    exact map_smul (dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n) c _
+
+/-- The sum form on the graph domain is the coordinatewise sum form. -/
+@[simp] theorem dGammaGraph_apply (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (p : graphDom Hs) (n : ℕ) :
+    dGammaGraph Hs A p n
+      = dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n (p.1.1 n) := rfl
+
+/-- **The bound on the graph domain**: the sum form is at most `‖A‖` times the number
+coordinate. -/
+theorem norm_dGammaGraph_le (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (p : graphDom Hs) :
+    ‖dGammaGraph Hs A p‖ ≤ ‖A‖ * ‖p.1.2‖ :=
+  norm_dGamma_le_number (Hs := Hs) (x := p.1.1) (N := p.1.2) (fun n => p.2 n) A
+
+/-- The number coordinate of a pair in the graph domain is bounded by the product norm. -/
+theorem norm_snd_graphDom {Hs : IPSpace} (p : graphDom Hs) : ‖p.1.2‖ ≤ ‖p‖ :=
+  norm_snd_le p.1
+
+/-- **The sum form on the graph domain, as a bounded operator**: the graph norm dominates the
+number coordinate, so `dGammaGraph` is bounded by `‖A‖` in the product norm. -/
+def dGammaGraphCLM (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    graphDom Hs →L[ℂ] bosonicFock Hs :=
+  (dGammaGraph Hs A).mkContinuous ‖A‖ fun p =>
+    (norm_dGammaGraph_le Hs A p).trans
+      (mul_le_mul_of_nonneg_left (norm_snd_graphDom p) (norm_nonneg A))
+
+@[simp] theorem dGammaGraphCLM_apply (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (p : graphDom Hs) : dGammaGraphCLM Hs A p = dGammaGraph Hs A p := rfl
+
+theorem norm_dGammaGraphCLM_le (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    ‖dGammaGraphCLM Hs A‖ ≤ ‖A‖ :=
+  LinearMap.mkContinuous_norm_le _ (norm_nonneg A) _
+
+/-! ## Agreement with the algebraic direct sum -/
+
+/-- **The graph pair of a finite-particle vector**: the number coordinates are supported on the
+same finite set, so they form an `ℓ²` vector and the pair lies in the graph domain. -/
+def graphOfFin (Hs : IPSpace) (x : bosonicFockFin Hs) : graphDom Hs :=
+  ⟨(x.1, ⟨numberFun Hs x.1, memLp_of_finite_support
+      (Set.Finite.subset x.2.1 (fun n hn => by
+        simp only [Set.mem_setOf_eq] at hn ⊢
+        intro h0
+        exact hn (by rw [numberFun, h0, map_zero])))⟩),
+    fun n => rfl⟩
+
+/-- **The graph-domain operator extends the algebraic one**: on the graph pair of a
+finite-particle vector it is exactly `dGammaBosonicFockOp`, coordinate by coordinate. -/
+theorem dGammaGraph_graphOfFin (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (x : bosonicFockFin Hs) :
+    dGammaGraph Hs A (graphOfFin Hs x)
+      = dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x := by
+  refine lp.ext (funext fun n => ?_)
+  rw [dGammaGraph_apply, dGammaBosonicFockOp_apply]
+  rfl
+
+/-! ## The extension to the graph-norm completion -/
+
+/-- The embedding of a normed space into its uniform completion, as a continuous linear map. -/
+def completionCoeCLM (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] :
+    E →L[ℂ] UniformSpace.Completion E where
+  toFun := UniformSpace.Completion.coe'
+  map_add' := UniformSpace.Completion.coe_add
+  map_smul' := UniformSpace.Completion.coe_smul
+  cont := UniformSpace.Completion.continuous_coe E
+
+@[simp] theorem completionCoeCLM_apply {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (x : E) : completionCoeCLM E x = (x : UniformSpace.Completion E) := rfl
+
+/-- The completion embedding preserves the norm. -/
+theorem norm_completionCoeCLM {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] (x : E) :
+    ‖completionCoeCLM E x‖ = ‖x‖ := UniformSpace.Completion.norm_coe x
+
+/-- The completion embedding is a contraction. -/
+theorem opNorm_completionCoeCLM_le (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E] :
+    ‖completionCoeCLM E‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x => by
+    rw [norm_completionCoeCLM]
+    simp
+
+/-- **The extension of `dΓ(A)` to the graph-norm completion**: the bounded operator
+`dGammaGraphCLM` on the graph domain, read in the completions, extends along the dense
+embedding of the graph domain into its completion.  The target is the completion of the
+symmetric Fock space — the algebraic tensor powers are pre-Hilbert, so they are not themselves
+complete. -/
+def dGammaGraphCompletion (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    UniformSpace.Completion (graphDom Hs) →L[ℂ] UniformSpace.Completion (bosonicFock Hs) :=
+  ContinuousLinearMap.extend
+    ((completionCoeCLM (bosonicFock Hs)).comp (dGammaGraphCLM Hs A))
+    (completionCoeCLM (graphDom Hs))
+
+/-- On the dense image of the graph domain the extension is the graph-domain operator. -/
+theorem dGammaGraphCompletion_coe (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (p : graphDom Hs) :
+    dGammaGraphCompletion Hs A (completionCoeCLM (graphDom Hs) p)
+      = completionCoeCLM (bosonicFock Hs) (dGammaGraphCLM Hs A p) :=
+  ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
+    (UniformSpace.Completion.isUniformInducing_coe _) p
+
+/-- **The extension has the same bound**: `‖dΓ(A)‖ ≤ ‖A‖` on the graph-norm completion, from
+the bound on the graph domain and the fact that the completion embedding is an isometry. -/
+theorem opNorm_dGammaGraphCompletion_le (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    ‖dGammaGraphCompletion Hs A‖ ≤ ‖A‖ := by
+  have h := ContinuousLinearMap.opNorm_extend_le
+    (f := (completionCoeCLM (bosonicFock Hs)).comp (dGammaGraphCLM Hs A))
+    (e := completionCoeCLM (graphDom Hs)) (N := 1)
+    UniformSpace.Completion.denseRange_coe (fun x => by
+      rw [norm_completionCoeCLM]
+      norm_num)
+  refine h.trans ?_
+  calc (1 : ℝ) * ‖(completionCoeCLM (bosonicFock Hs)).comp (dGammaGraphCLM Hs A)‖
+      ≤ 1 * (1 * ‖A‖) := by
+        refine mul_le_mul_of_nonneg_left ?_ zero_le_one
+        calc ‖(completionCoeCLM (bosonicFock Hs)).comp (dGammaGraphCLM Hs A)‖
+            ≤ ‖completionCoeCLM (bosonicFock Hs)‖ * ‖dGammaGraphCLM Hs A‖ :=
+              ContinuousLinearMap.opNorm_comp_le _ _
+          _ ≤ 1 * ‖A‖ := by
+              refine mul_le_mul (opNorm_completionCoeCLM_le _) (norm_dGammaGraphCLM_le Hs A)
+                (norm_nonneg _) zero_le_one
+    _ = ‖A‖ := by rw [one_mul, one_mul]
+
+end
+
+end BookProof.SecondQuantGraphNorm
