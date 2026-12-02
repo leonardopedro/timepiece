@@ -32,6 +32,21 @@
 > so the particle-number growth lives in the number operator: the estimate bounds `dΓ(A)` on the
 > graph-norm domain, and closability still needs that domain's completion.
 >
+> **QYM entry (2026-12-02j):** "2026-12-02j — QYM: the tensor-Fock number bound, the adjoint of
+> `Γ(U)`, and the graph-norm completion" (end of file).  `GammaProd_inner_adjoint`,
+> `dGammaFockOp_norm_le_number` and `dGammaFockOp_inner_adjoint` carry the level adjoint identity
+> and the number-operator bound to the tensor Fock space; `gammaBosonicFockCLM_inner_adjoint`
+> proves `⟨Γ(U)x, y⟩ = ⟨x, Γ(U')y⟩` on *all* of `bosonicFock` (not only finite-particle vectors)
+> and `gammaBosonicFockCLM_comp_unitary` the two-sided inverse for a unitary pair; the new chapter
+> `ChapterYangMillsSecondQuantizationGraphNorm` constructs the graph-norm domain of the number
+> operator, proves `‖dΓ(A)x‖ ≤ ‖A‖‖dΓ(1)x‖` on it, and extends `dΓ(A)` to the graph-norm
+> completion (`dGammaGraphCompletion`) with the same bound, agreeing with
+> `dGammaBosonicFockOp` on finite-particle vectors.  The extension lands in the completion of the
+> Fock space, because the levels are *algebraic* tensor products — pre-Hilbert, so Mathlib has no
+> `CompleteSpace` instance — which is also why the adjoint is recorded as an inner identity rather
+> than through `ContinuousLinearMap.adjoint`.  Supersedes the "graph-norm completion is what
+> remains" boundary of §2026-12-02g and §2026-12-02h.
+>
 > **General spectral PVM entry (2026-12-02f):** "2026-12-02f — The general spectral PVM, step 1:
 > the cyclic decomposition at the operator level" (end of file).
 > `BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean` supplies the operator-level Zorn
@@ -35301,3 +35316,83 @@ failed, 0 gaps, and `bash scripts/axiom-audit --skip-build` passes (every closur
 allowed three axioms, cone 1180/1180).  The refreshed ledger rows and the pointer text are in the
 same uncommitted documentation block as §2026-12-02g, because the concurrent writer holds
 in-flight hunks in these shared files.
+
+## 2026-12-02j — QYM: the tensor-Fock number bound, the adjoint of `Γ(U)`, and the graph-norm completion
+
+Three things were named as outstanding by §2026-12-02g/§2026-12-02h: the tensor-Fock counterparts
+of the bosonic estimates, the adjoint of the product form, and — the real object — the graph-norm
+completion on which `dΓ(A)` is defined off the algebraic direct sum.  All three are now in the
+corpus, with one boundary that is discussed below and was *not* closable by adding a hypothesis.
+
+**The tensor-Fock analogues.**  `BookProof/Qym/ChapterYangMillsSecondQuantizationFock` gains
+
+* `GammaProd_inner_adjoint` — the product form is adjoint to the product form of the adjoint
+  one-particle map, on every tensor power: `⟨Γ(U)⁽ⁿ⁾x, y⟩ = ⟨x, Γ(U')⁽ⁿ⁾y⟩` for an adjoint pair
+  `U`, `U'`.  The induction is the one used for `dGammaSum_inner_adjoint` — the head is paired by
+  the adjoint relation, the tail by the induction hypothesis, with `inner_tmul_pow` on both
+  sides — but for `Γ` rather than for `dΓ`, so no boundedness or symmetry of `U` is used;
+* `dGammaFockOp_norm_le_number` — the assembled bound
+  `‖dΓ(A) x‖ ≤ ‖A‖ ‖dΓ(1) x‖` on finite-particle vectors, the tensor-Fock analogue of
+  `dGammaBosonicFockOp_norm_le_number`, from `dGammaSum_opNorm_le` and `dGammaSum_id_apply`;
+* `dGammaFockOp_inner_adjoint` — `⟨dΓ(A) x, y⟩ = ⟨x, dΓ(A') y⟩` on finite-particle tensor-Fock
+  vectors, by `lp.inner_eq_tsum` and the level identity.
+
+**The adjoint of `Γ(U)` on the symmetric Fock space.**  The product form has an adjoint identity
+that does **not** need finiteness of the particle number: in
+`ChapterYangMillsSecondQuantizationSymmetricFock`, `gammaBosonicFockCLM_inner_adjoint` proves
+
+  `⟨Γ(U) x, y⟩ = ⟨x, Γ(U') y⟩`     for *all* `x`, `y` in `bosonicFock`,
+
+because `lp.inner_eq_tsum` is definitional and `GammaProd_inner_adjoint` is a levelwise identity,
+so the two `tsum`s are compared summand by summand.  Together with the isometry
+`gammaBosonicFockCLM_norm_eq` this is the unitary property of the product form, and
+`gammaBosonicFockCLM_comp_unitary` adds the two-sided inverse: for a unitary pair `U`, `U'`,
+`Γ(U) ∘ Γ(U') = 1` and `Γ(U') ∘ Γ(U) = 1` (coordinatewise, through `GammaProd_comp` and
+`GammaProd_id_apply`).
+
+**Why not `ContinuousLinearMap.adjoint`.**  The natural way to state "the adjoint of `Γ(U)`" would
+be `ContinuousLinearMap.adjoint (gammaBosonicFockCLM …) = gammaBosonicFockCLM …`.  That needs
+`CompleteSpace (bosonicFock Hs)`, and it cannot be supplied: the levels of the Fock space are
+*algebraic* tensor products `H^{⊗n}`, which carry the Hilbert–Schmidt inner product but are only
+pre-Hilbert.  Mathlib has no `CompleteSpace (E ⊗[ℂ] F)` instance, and the attempt to derive one by
+induction on the particle number fails at the tensor-product step for a mathematical reason, not a
+technical one.  The inner identity on all vectors is the adjoint statement that survives; the
+module header records the boundary.
+
+**The graph-norm completion.**  The new chapter
+`BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm` (imported by `BookProof.lean`) turns
+the assembled estimate into an operator:
+
+* `numberFun` — the number operator as a coordinate family, `‖numberFun x n‖ = n ‖x n‖`
+  (`norm_numberFun`), via `dGammaSector_apply` and `dGammaSum_id_apply`;
+* `graphDom` — **the graph-norm domain**, the submodule of `bosonicFock Hs × bosonicFock Hs` of
+  pairs `(x, N)` with `N n = numberFun x n` for every `n`.  As a submodule of a product it carries
+  the product norm `‖(x, N)‖ = max ‖x‖ ‖N‖`, equivalent to the graph norm `√(‖x‖² + ‖N‖²)` and
+  giving the same uniform structure; the first coordinate is exactly a vector with
+  `Σₙ n²‖x n‖² < ∞`;
+* `norm_dGammaSector_le_number`, `memℓp_dGammaSector`, **`norm_dGamma_le_number`** — the analytic
+  content: on the graph domain the family `n ↦ dΓ(A)⁽ⁿ⁾ xₙ` is square summable and
+  `‖dΓ(A) x‖ ≤ ‖A‖ ‖N‖`.  The proof compares the squared norms termwise
+  (`pow_le_pow_left₀` per level, `Summable.tsum_le_tsum`, `tsum_mul_left`) and finishes with
+  `Real.sqrt_le_sqrt`; this is the finite-support argument of §2026-12-02h replaced by genuine
+  summability;
+* `dGammaGraph`, `dGammaGraphCLM`, `norm_dGammaGraphCLM_le` — the sum form off the algebraic
+  direct sum, bounded by `‖A‖`, and `dGammaGraph_graphOfFin`: on the graph pair of a
+  finite-particle vector it *is* `dGammaBosonicFockOp`, so this is an extension and not a new
+  operator;
+* `dGammaGraphCompletion`, `dGammaGraphCompletion_coe`, **`opNorm_dGammaGraphCompletion_le`** — the
+  extension along the dense embedding `graphDom Hs → UniformSpace.Completion (graphDom Hs)`, with
+  the same bound `‖A‖` (`ContinuousLinearMap.opNorm_extend_le`).
+
+**Boundary.**  The extension is valued in `UniformSpace.Completion (bosonicFock Hs)`, not in
+`bosonicFock Hs`, for the completeness reason above.  Consequently nothing here proves
+closedness of `dΓ(A)` on the completion, nor self-adjointness of the symmetric generator: those
+statements need the completed symmetric Fock space as the ambient Hilbert space, which the corpus
+does not yet build.  What *is* proved is the estimate, the domain, its agreement with the
+algebraic operator on finite-particle vectors, and the bounded extension with constant `‖A‖` to
+the graph-norm completion.
+
+**Verification.**  `lake build BookProof` succeeds (9,192 jobs); the new modules build with no
+diagnostics of their own (the only `Qym` warning left is the pre-existing `show`-lint in
+`hasDerivAt_of_group_shift`).  `#print axioms` on the new theorems: `propext`,
+`Classical.choice`, `Quot.sound` only.  No `axiom`, no `sorry`.
