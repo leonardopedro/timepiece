@@ -637,7 +637,8 @@ def dGammaBosonicFockOp (Hs : BookProof.TensorCore.IPSpace)
 /-- The assembled sector sum form is the sector sum form, coordinate by coordinate. -/
 theorem dGammaBosonicFockOp_apply (Hs : BookProof.TensorCore.IPSpace)
     (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x : bosonicFockFin Hs) (n : ℕ) :
-    (dGammaBosonicFockOp Hs A x : bosonicFock Hs) n = dGammaSector Hs A n (bosonicCoords Hs x n) := by
+    (dGammaBosonicFockOp Hs A x : bosonicFock Hs) n
+      = dGammaSector Hs A n (bosonicCoords Hs x n) := by
   unfold dGammaBosonicFockOp bosonicCoords
   rfl
 
@@ -733,7 +734,8 @@ theorem gammaBosonicFockCLM_hasDerivAt_at (T : UnboundedSelfAdjoint F)
       (fun t : ℝ => gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t)
         (hflow.2.2.1 t) (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
       (gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U a) (hflow.2.2.1 a)
-        (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x)) a := by
+        (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) ((-Complex.I) • A') x))
+      a := by
   let G : ℝ → (bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace) →L[ℂ]
       bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) := fun t =>
     gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace) (U t) (hflow.2.2.1 t)
