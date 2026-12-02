@@ -23,10 +23,13 @@ algebraic direct sum.
   algebraic direct sum**, defined on the graph domain, bounded by `‖A‖` in the graph norm, and
   agreeing with `dGammaBosonicFockOp` on the graph pair of a finite-particle vector
   (`dGammaGraph_graphOfFin`).
-* `dGammaGraphCompletion`, `dGammaGraphCompletion_coe`, **`opNorm_dGammaGraphCompletion_le`** —
-  **the extension to the graph-norm completion**: the bounded map on the graph domain extends
-  along the dense embedding of `graphDom Hs` into its uniform completion, with the same bound
-  `‖A‖`.
+* `dense_bosonicFockFin` — the finite-particle vectors are dense in `bosonicFock`, so the graph
+  domain is a dense subspace of the space whose completion is taken;
+* `dGammaGraphCompletion`, `dGammaGraphCompletion_coe`, `dGammaGraphCompletion_graphOfFin`,
+  **`opNorm_dGammaGraphCompletion_le`** — **the extension to the graph-norm completion**: the
+  bounded map on the graph domain extends along the dense embedding of `graphDom Hs` into its
+  uniform completion, with the same bound `‖A‖`, and on the completion image of a finite-particle
+  graph pair it is the completion image of `dGammaBosonicFockOp`.
 
 ## Boundaries
 
@@ -256,6 +259,15 @@ theorem dGammaGraph_graphOfFin (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carri
   rw [dGammaGraph_apply, dGammaBosonicFockOp_apply]
   rfl
 
+/-- **The finite-particle vectors are dense** in the symmetric Fock space: `bosonicFockFin` is the
+algebraic direct sum of the symmetric sectors, and the direct sum of dense fibre cores is dense
+(`dsCore_dense`, with the whole sector as the core).  This is the density that makes "the
+completion of the finite-particle subspace" a completion of `bosonicFock` itself. -/
+theorem dense_bosonicFockFin (Hs : IPSpace) :
+    Dense ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs)) :=
+  dsCore_dense (D := fun n : ℕ => (⊤ : Submodule ℂ (sector (bosonicProj Hs n))))
+    (fun _ => by simp)
+
 /-! ## The extension to the graph-norm completion -/
 
 /-- The embedding of a normed space into its uniform completion, as a continuous linear map. -/
@@ -298,6 +310,17 @@ theorem dGammaGraphCompletion_coe (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.ca
       = completionCoeCLM (bosonicFock Hs) (dGammaGraphCLM Hs A p) :=
   ContinuousLinearMap.extend_eq _ UniformSpace.Completion.denseRange_coe
     (UniformSpace.Completion.isUniformInducing_coe _) p
+
+/-- **The extension restricts to the algebraic operator**: on the completion image of the graph
+pair of a finite-particle vector, the extension is the completion image of
+`dGammaBosonicFockOp`.  Together with `dense_bosonicFockFin` this says that the extended operator
+really is the extension of the sum form defined on the finite-particle subspace. -/
+theorem dGammaGraphCompletion_graphOfFin (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (x : bosonicFockFin Hs) :
+    dGammaGraphCompletion Hs A (completionCoeCLM (graphDom Hs) (graphOfFin Hs x))
+      = completionCoeCLM (bosonicFock Hs)
+          (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x) := by
+  rw [dGammaGraphCompletion_coe, dGammaGraphCLM_apply, dGammaGraph_graphOfFin]
 
 /-- **The extension has the same bound**: `‖dΓ(A)‖ ≤ ‖A‖` on the graph-norm completion, from
 the bound on the graph domain and the fact that the completion embedding is an isometry. -/
