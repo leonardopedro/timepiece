@@ -64,6 +64,18 @@ The multiplier W includes the coupling. -/
 def rotateFirst (W : E →L[ℝ] E) (z : Fin 3 → E) : Fin 3 → E := ![0, W (z 2), -W (z 1)]
 def rotateSecond (W : E →L[ℝ] E) (z : Fin 3 → E) : Fin 3 → E := ![-W (z 2), 0, W (z 0)]
 
+/-- The first colour rotation is additive in the field. -/
+theorem rotateFirst_add (W : E →L[ℝ] E) (z z' : Fin 3 → E) :
+    rotateFirst W (z + z') = rotateFirst W z + rotateFirst W z' := by
+  ext i
+  fin_cases i <;> simp [rotateFirst] <;> abel
+
+/-- The second colour rotation is additive in the field. -/
+theorem rotateSecond_add (W : E →L[ℝ] E) (z z' : Fin 3 → E) :
+    rotateSecond W (z + z') = rotateSecond W z + rotateSecond W z' := by
+  ext i
+  fin_cases i <;> simp [rotateSecond] <;> abel
+
 /-- D F₂ · F₁ − D F₁ · F₂ on colour-valued spatial fields, with translations along
 the two axes given by the same spatial derivative d. -/
 def colourBracket (W : E →L[ℝ] E) (d : E) (z : Fin 3 → E) : Fin 3 → E :=

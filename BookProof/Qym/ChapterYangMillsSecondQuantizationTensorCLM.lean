@@ -89,6 +89,26 @@ theorem _root_.TensorProduct.toLinearMap_mapCLM (S : E →L[ℂ] E') (T : F →L
         E ⊗[ℂ] F →ₗ[ℂ] E' ⊗[ℂ] F')
       = TensorProduct.map S.toLinearMap T.toLinearMap := rfl
 
+/-- `mapCLM` is additive in the left factor. -/
+theorem _root_.TensorProduct.mapCLM_add_left (S₁ S₂ : E →L[ℂ] E') (T : F →L[ℂ] F') :
+    TensorProduct.mapCLM (S₁ + S₂) T =
+      TensorProduct.mapCLM S₁ T + TensorProduct.mapCLM S₂ T := by
+  ext u
+  change TensorProduct.map (S₁.toLinearMap + S₂.toLinearMap) T.toLinearMap u =
+    (TensorProduct.map S₁.toLinearMap T.toLinearMap +
+      TensorProduct.map S₂.toLinearMap T.toLinearMap) u
+  rw [TensorProduct.map_add_left]
+
+/-- `mapCLM` is additive in the right factor. -/
+theorem _root_.TensorProduct.mapCLM_add_right (S : E →L[ℂ] E') (T₁ T₂ : F →L[ℂ] F') :
+    TensorProduct.mapCLM S (T₁ + T₂) =
+      TensorProduct.mapCLM S T₁ + TensorProduct.mapCLM S T₂ := by
+  ext u
+  change TensorProduct.map S.toLinearMap (T₁.toLinearMap + T₂.toLinearMap) u =
+    (TensorProduct.map S.toLinearMap T₁.toLinearMap +
+      TensorProduct.map S.toLinearMap T₂.toLinearMap) u
+  rw [TensorProduct.map_add_right]
+
 /-- **The norm estimate for `mapCLM`**: `‖(S ⊗ T) u‖ ≤ ‖S‖ ‖T‖ ‖u‖`. -/
 theorem _root_.TensorProduct.norm_mapCLM_le (S : E →L[ℂ] E') (T : F →L[ℂ] F')
     (u : E ⊗[ℂ] F) :

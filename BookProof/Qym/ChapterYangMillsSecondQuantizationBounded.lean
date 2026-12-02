@@ -142,6 +142,12 @@ theorem dGammaSum_bounded (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (n : ℕ)
   simpa using ContinuousLinearMap.le_opNorm
     (LinearMap.toContinuousLinearMap (dGammaSum Hs A n) : _ →L[ℂ] _) x
 
+/-- The boundedness constant for the finite-dimensional sum form can be chosen nonnegative. -/
+theorem dGammaSum_bound_nonneg (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (n : ℕ)
+    [FiniteDimensional ℂ (Hs.pow n).carrier] :
+    0 ≤ ‖(LinearMap.toContinuousLinearMap (dGammaSum Hs A n) : _ →L[ℂ] _)‖ := by
+  exact norm_nonneg _
+
 /-- **The sum form of a symmetric one-particle operator is self-adjoint on the whole
 `n`-particle space**, in finite dimension. -/
 theorem dGammaSum_isSelfAdjoint (A : Hs.carrier →ₗ[ℂ] Hs.carrier)

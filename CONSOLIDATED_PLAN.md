@@ -30331,6 +30331,61 @@ module silent — no errors, no warnings, no line over 100 characters, no traili
 `#print axioms` on `not_monomialDomination`, `ham_pow`, `monoBlock_pow`, `pderiv_idxDOne_magPoly`,
 `pderiv_idxDOne_ymGaussVec` and `norm_pgLp_X_pow_sq` gives `propext, Classical.choice, Quot.sound`.
 
+## State of the project — 2026-12-01z: colour rotations additive, bracket not
+
+`rotateFirst_add` and `rotateSecond_add` show each colour rotation is additive in the field.
+The full `colourBracket` is **not** additive in `z`: the translation term contributes an extra
+`rotateSecond(d) − rotateFirst(d′)` that does not cancel. This negative result is recorded so
+additivity is not retried.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01y: two-parameter matrix element at zero
+
+`twoParamPair_zero_zero` shows the two-parameter matrix element reduces to the original inner
+product at zero times.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01x: common core closed under iterated groups
+
+`group_left_mem_twice` and `group_both_mem` show the `GeneratorPairCore` is closed under two
+successive group actions (same group, or one of each) — direct consequences of the record's
+invariance fields.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01w: finite-dimensional sum-form bound nonnegative
+
+`dGammaSum_bound_nonneg` records that the operator norm used as the finite-dimensional bound for
+`dΓ(A)⁽ⁿ⁾` is nonnegative.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01v: exponential family semigroup law
+
+`expMap_add` gives the semigroup law `e^{(s+t)A} = e^{sA} e^{tA}` for the bounded one-particle
+exponential family.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01u: product form vanishes at zero operator
+
+`GammaProd_zero_apply` shows the product second-quantization form vanishes on positive tensor
+powers of the zero one-particle map. (The product form is multiplicative across slots, hence
+**not** additive in the one-particle operator; an attempted additivity lemma was rejected.)
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01t: Stone map at time zero
+
+`stoneMap_zero` makes the linear-map reading of a Stone flow the identity at time zero, when the
+flow is.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01s: sum form homogeneous in one-particle operator
+
+`dGammaSum_smul` complements `dGammaSum_add`: the sum form `dΓ(A)` is homogeneous in `A`.
+Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01r: sector sum form additive
+
+`dGammaSector99_add` shows the `99`-mode symmetric-sector sum form is additive in the
+one-particle operator.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
+## State of the project — 2026-12-01q: tensor product of bounded maps additive
+
+`TensorProduct.mapCLM_add_left` and `mapCLM_add_right` make the bundled tensor product of bounded
+maps additive in each factor.  Axioms: `[propext, Classical.choice, Quot.sound]`.
+
 ## State of the project — 2026-12-01p: Strang step constant nonnegative
 
 `strangStepCoefficient_nonneg` shows the explicit Strang step constant is nonnegative for
