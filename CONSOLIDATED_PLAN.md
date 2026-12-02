@@ -35379,7 +35379,8 @@ the assembled estimate into an operator:
 * `dGammaGraph`, `dGammaGraphCLM`, `norm_dGammaGraphCLM_le` — the sum form off the algebraic
   direct sum, bounded by `‖A‖`, and `dGammaGraph_graphOfFin`: on the graph pair of a
   finite-particle vector it *is* `dGammaBosonicFockOp`, so this is an extension and not a new
-  operator;
+  operator; `dense_bosonicFockFin` records that the finite-particle vectors are dense in
+  `bosonicFock`, so the graph domain sits densely in the space whose completion is taken;
 * `dGammaGraphCompletion`, `dGammaGraphCompletion_coe`, **`opNorm_dGammaGraphCompletion_le`** — the
   extension along the dense embedding `graphDom Hs → UniformSpace.Completion (graphDom Hs)`, with
   the same bound `‖A‖` (`ContinuousLinearMap.opNorm_extend_le`).
