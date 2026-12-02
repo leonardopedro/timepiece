@@ -18,6 +18,12 @@ nothing there decides whether `dΓ(A)` is symmetric, self-adjoint, or bounded on
   expanded by bilinearity.  No hypothesis on `Hs` beyond the inner product is used.
 * `dGammaSector_isSymmetric` — hence the descended operator on the symmetric sector is
   symmetric too.
+* **`dGammaSum_inner_adjoint`** — **the adjoint identity** `⟨dΓ(A)⁽ⁿ⁾ x, y⟩ = ⟨x, dΓ(A*)⁽ⁿ⁾ y⟩`,
+  for a pair of one-particle maps that are adjoint to each other (`hA`), the symmetry statement
+  with a different map on each side; `dGammaSector_inner_adjoint` is its sector form and
+  `dGammaSum_inner_adjointCLM` feeds it the Hilbert adjoint of a bounded operator.  This is the
+  inner-product input a closability argument for `dΓ` needs, since it identifies the adjoint of
+  `dΓ(A)` with `dΓ(A*)`.
 * `dGammaSum_isSelfAdjoint` — in **finite dimension** a symmetric linear map is self-adjoint in
   the algebraic sense (`star A = A`, via `LinearMap.isSymmetric_iff_isSelfAdjoint`), so the sum
   form of a symmetric one-particle operator is self-adjoint on the whole `n`-particle space.
@@ -31,12 +37,13 @@ nothing there decides whether `dΓ(A)` is symmetric, self-adjoint, or bounded on
 
 ## Honest boundary
 
-The boundedness statements are finite-dimensional.  In infinite dimension `dΓ(A)` is bounded
-whenever `A` is bounded (with `‖dΓ(A)‖ ≤ n ‖A‖`), but that is **not** proved here: it needs the
-continuous linear map version of `TensorProduct.map` and a norm estimate
-`‖map f g‖ ≤ ‖f‖ ‖g‖`, which Mathlib does not have (its own `TODO` list in
-`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean` records the missing continuous map
-version).  In particular nothing here claims that `dΓ(A99)` is bounded on `H^{⊗n}` at the
+The boundedness statements *in this module* are finite-dimensional.  The infinite-dimensional
+statement is not missing from the corpus, only from here: `BookProof.SecondQuantTensorCLM`
+supplies the continuous tensor product of bounded maps (`TensorProduct.mapCLM`, from the norm
+estimate in `BookProof.TensorOpBound`, which is what Mathlib's `TODO` item in
+`Mathlib/Analysis/InnerProductSpace/TensorProduct.lean` asks for) and proves
+`‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` there (`dGammaSumCLM_opNorm_le`).  In particular nothing here claims that
+`dΓ(A99)` is bounded on `H^{⊗n}` at the
 `99`-mode Yang–Mills space — it is not, for an unbounded `A99`.  What *is* proved for that
 setting is self-adjointness of the algebraic operator (`dGammaSum_isSymmetric`, which needs no
 finite dimensionality) and the correspondence with the unbounded closed operator on its domain
@@ -111,6 +118,67 @@ theorem dGammaSector_isSymmetric (A : Hs.carrier →ₗ[ℂ] Hs.carrier)
   intro x y
   rw [Submodule.coe_inner, Submodule.coe_inner, dGammaSector_apply, dGammaSector_apply]
   exact dGammaSum_isSymmetric_aux Hs A hA n x.1 y.1
+
+/-! ## The adjoint identity -/
+
+/-- **The pure-tensor computation behind the adjoint identity**: on elementary tensors the two
+halves of the Leibniz rule pair up, the head by the adjoint relation `hA` and the tail by
+induction, exactly as in `dGammaSum_symm_tmul`, but with `A'` in place of `A` on the right. -/
+theorem dGammaSum_adjoint_tmul (A A' : Hs.carrier →ₗ[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) (n : ℕ)
+    (ih : ∀ x y : (Hs.pow n).carrier,
+      (inner ℂ (dGammaSum Hs A n x) y : ℂ) = inner ℂ x (dGammaSum Hs A' n y))
+    (a c : Hs.carrier) (b d : (Hs.pow n).carrier) :
+    (inner ℂ (dGammaSum Hs A (n + 1) (a ⊗ₜ[ℂ] b)) (c ⊗ₜ[ℂ] d) : ℂ)
+      = inner ℂ (a ⊗ₜ[ℂ] b) (dGammaSum Hs A' (n + 1) (c ⊗ₜ[ℂ] d)) := by
+  rw [dGammaSum_tmul, dGammaSum_tmul, inner_add_left, inner_add_right,
+    inner_tmul_pow Hs n (A a) c b d, inner_tmul_pow Hs n a c (dGammaSum Hs A n b) d,
+    inner_tmul_pow Hs n a (A' c) b d, inner_tmul_pow Hs n a c b (dGammaSum Hs A' n d),
+    ih b d, hA a c]
+
+/-- **The adjoint identity on the `n`-particle space**: if `A` and `A'` are adjoint to each other
+on the one-particle space, then `dΓ(A)⁽ⁿ⁾` and `dΓ(A')⁽ⁿ⁾` are adjoint to each other on `H^{⊗n}`,
+`⟨dΓ(A)⁽ⁿ⁾ x, y⟩ = ⟨x, dΓ(A')⁽ⁿ⁾ y⟩`.  No boundedness, symmetry or completeness hypothesis on
+`Hs` is used, so the statement applies to the `99`-mode Yang–Mills space and to unbounded
+one-particle maps alike. -/
+theorem dGammaSum_inner_adjoint (A A' : Hs.carrier →ₗ[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) :
+    ∀ (n : ℕ) (x y : (Hs.pow n).carrier),
+      (inner ℂ (dGammaSum Hs A n x) y : ℂ) = inner ℂ x (dGammaSum Hs A' n y)
+  | 0, x, y => by simp
+  | n + 1, x, y => by
+      refine TensorProduct.induction_on x ?_ ?_ ?_
+      · simp
+      · intro a b
+        refine TensorProduct.induction_on y ?_ ?_ ?_
+        · simp
+        · intro c d
+          exact dGammaSum_adjoint_tmul Hs A A' hA n
+            (dGammaSum_inner_adjoint A A' hA n) a c b d
+        · intro u v hu hv
+          rw [map_add, inner_add_right, hu, hv, inner_add_right]
+      · intro u v hu hv
+        rw [map_add, inner_add_left, hu, hv, inner_add_left]
+
+/-- **The adjoint identity on the symmetric sector**, inherited from the ambient tensor power. -/
+theorem dGammaSector_inner_adjoint (A A' : Hs.carrier →ₗ[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) (n : ℕ)
+    (x y : sector (bosonicProj Hs n)) :
+    (inner ℂ (dGammaSector Hs A n x) y : ℂ) = inner ℂ x (dGammaSector Hs A' n y) := by
+  rw [Submodule.coe_inner, Submodule.coe_inner, dGammaSector_apply, dGammaSector_apply]
+  exact dGammaSum_inner_adjoint Hs A A' hA n x.1 y.1
+
+/-- **The adjoint identity with the Hilbert adjoint of a bounded one-particle operator**, on a
+complete one-particle space: taking `A' = A†` discharges the adjoint relation. -/
+theorem dGammaSum_inner_adjointCLM [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (n : ℕ) (x y : (Hs.pow n).carrier) :
+    (inner ℂ (dGammaSum Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n x) y : ℂ)
+      = inner ℂ x (dGammaSum Hs ((ContinuousLinearMap.adjoint A :
+          Hs.carrier →L[ℂ] Hs.carrier) : Hs.carrier →ₗ[ℂ] Hs.carrier) n y) :=
+  dGammaSum_inner_adjoint Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier)
+    ((ContinuousLinearMap.adjoint A : Hs.carrier →L[ℂ] Hs.carrier) :
+      Hs.carrier →ₗ[ℂ] Hs.carrier)
+    (fun x y => (ContinuousLinearMap.adjoint_inner_right A x y).symm) n x y
 
 /-! ## Boundedness and self-adjointness in finite dimension -/
 

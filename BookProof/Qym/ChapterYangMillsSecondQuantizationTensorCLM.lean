@@ -31,15 +31,21 @@ that defines it algebraically.
   **no finite-dimensionality hypothesis** (compare
   `BookProof.SecondQuantBounded.dGammaSum_bounded`, which needs `FiniteDimensional`).
 * **`dGammaSumCLM_opNorm_le`** — the sharp classical bound `‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖`.
+* **`dGammaSum_opNorm_le`** — the same bound for the algebraic sum form, on vectors,
+  `‖dΓ(A)⁽ⁿ⁾ x‖ ≤ n ‖A‖ ‖x‖`, which is the form a graph-norm argument consumes; and
+  **`dGammaSector_opNorm_le`** — its symmetric-sector form, on `sector (bosonicProj n)`.
 
 ## Honest boundary
 
-The bound `‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` is not claimed to be attained (it is, for `n ≥ 1` and `A ≠ 0`, on
-a pure tensor; sharpness is not proved here).  A bounded `A` is what this module is about: the
-`99`-mode Yang–Mills operator `A99` is *unbounded*, and `dΓ(A99)` is not a bounded operator, so
-nothing here claims it is — what holds for that operator is symmetry on the whole space
-(`dGammaSum_isSymmetric`, no boundedness needed) and the correspondence with the sector operator
-on its domain (`BookProof.SecondQuant99.dGammaSum99_eq_sectorOp`).
+The bound `‖dΓ(A)⁽ⁿ⁾‖ ≤ n ‖A‖` is not claimed here to be attained; that is
+`BookProof.SecondQuantSharp.dGammaSumCLM_opNorm_eq_of_eigen`, where `‖A‖` is an eigenvalue with an
+eigenvector (and that module records why no single pure tensor need attain it otherwise).
+
+A bounded `A` is what this module is about: the `99`-mode Yang–Mills operator `A99` is
+*unbounded*, and `dΓ(A99)` is not a bounded operator, so nothing here claims it is — what holds
+for that operator is symmetry on the whole space (`dGammaSum_isSymmetric`, no boundedness needed)
+and the correspondence with the sector operator on its domain
+(`BookProof.SecondQuant99.dGammaSum99_eq_sectorOp`).
 
 Nothing is assumed: the module contains no `axiom` and no `sorry`.
 -/
@@ -47,7 +53,7 @@ Nothing is assumed: the module contains no `axiom` and no `sorry`.
 namespace BookProof.SecondQuantTensorCLM
 
 open scoped TensorProduct
-open BookProof.TensorCore BookProof.SecondQuantSum
+open BookProof.TensorCore BookProof.SecondQuantSum BookProof.PermSector BookProof.ReducedEsa
 
 noncomputable section
 
@@ -225,6 +231,15 @@ theorem dGammaSum_opNorm_le (A : Hs.carrier →L[ℂ] Hs.carrier) (n : ℕ)
   rw [← dGammaSumCLM_apply]
   refine (ContinuousLinearMap.le_opNorm _ x).trans ?_
   exact mul_le_mul_of_nonneg_right (dGammaSumCLM_opNorm_le Hs A n) (norm_nonneg x)
+
+/-- **The level bound on the symmetric sector**: the sector norm is the ambient tensor norm, so
+`dΓ(A)⁽ⁿ⁾` obeys the same `n ‖A‖` bound on `sector (bosonicProj n)` as on `H^{⊗n}`.  This is the
+per-level input a closedness or graph-norm argument for the bosonic generator needs. -/
+theorem dGammaSector_opNorm_le (A : Hs.carrier →L[ℂ] Hs.carrier) (n : ℕ)
+    (x : sector (bosonicProj Hs n)) :
+    ‖dGammaSector Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) n x‖ ≤ (n : ℝ) * ‖A‖ * ‖x‖ := by
+  simpa only [dGammaSector_apply] using
+    dGammaSum_opNorm_le Hs A n (x : (Hs.pow n).carrier)
 
 end
 

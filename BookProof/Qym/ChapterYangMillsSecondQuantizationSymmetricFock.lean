@@ -65,6 +65,14 @@ there, the product form has to preserve that range; this chapter proves it does.
   of `bosonicFock`**, obtained by summing `hasDerivAt_lp_single` over the finite support.
 * **`gammaBosonicFockCLM_hasDerivAt_at`** — the same derivative at every time `a`, with
   derivative `Γ(U a) (dΓ(-iA') x)`, from the group law (`hasDerivAt_of_group_shift`).
+* **`dGammaBosonicFockOp_inner_adjoint`** — **the adjoint identity on finite-particle vectors**:
+  `⟨dΓ(A) x, y⟩ = ⟨x, dΓ(A') y⟩` in `bosonicFock`, for an adjoint pair `A`, `A'` on the
+  one-particle space, from the level identity `dGammaSector_inner_adjoint` and the fact that
+  finite-particle vectors meet in finitely many coordinates.
+* **`yangMills_bosonicFock_l2Bridge`** — the `99`-mode instantiation of the `ℓ²` derivative: at
+  `Hs99` the sector flow `Γ(U t)` differentiates to `dΓ(-i A99)` **in the norm of
+  `bosonicFock`**, alongside the ambient coordinatewise bridge
+  `yangMills_bosonicFock_gammaBridge`.
 
 ## Boundaries
 
@@ -79,7 +87,10 @@ there, the product form has to preserve that range; this chapter proves it does.
 * The derivative still requires the vector to be finite-particle with all levels in the core
   sector, and `dGammaBosonicFockOp` is not shown to be a continuous linear map of `bosonicFock`,
   so no closability or essential self-adjointness of the sector generator is claimed here either
-  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).
+  (the reasons are recorded in `ChapterYangMillsSecondQuantizationFock`, `## Boundaries`).  The
+  two per-level inputs now exist — the bound `dGammaSector_opNorm_le` and the adjoint identity
+  `dGammaSector_inner_adjoint`/`dGammaBosonicFockOp_inner_adjoint` — so what remains for
+  closability is the graph-norm domain, not these estimates.
 
 Nothing is assumed: the module contains no `axiom` and no `sorry`.
 -/
@@ -91,6 +102,7 @@ open Filter
 open BookProof.TensorCore BookProof.TensorPerm BookProof.SecondQuantRoute
 open BookProof.SecondQuantSum BookProof.SecondQuantStone BookProof.DirectSumEsa
 open BookProof.PermSector BookProof.FockStatistics BookProof.ReducedEsa
+open BookProof.SecondQuantBounded
 open BookProof.SecondQuantFock
 open BookProof.StoneBridge BookProof.ChapterStoneResolvent
 
@@ -747,6 +759,46 @@ theorem gammaBosonicFockCLM_hasDerivAt_at (T : UnboundedSelfAdjoint F)
     gammaBosonicFockCLM_hasDerivAt T U hflow D Hc hext A' hA' x hx
   simpa [G] using hasDerivAt_of_group_shift G hG h0 a
 
+/-! ## The adjoint identity on finite-particle vectors -/
+
+omit [CompleteSpace F] in
+/-- **The adjoint identity on finite-particle bosonic vectors**: if `A` and `A'` are adjoint to
+each other on the one-particle space, then the assembled sector sum forms are adjoint to each
+other on `bosonicFock`, `⟨dΓ(A) x, y⟩ = ⟨x, dΓ(A') y⟩` for finite-particle `x`, `y`.  The `ℓ²`
+inner product is the sum of the fibrewise ones (`lp.inner_eq_tsum`); both vectors are supported
+on finitely many particle numbers, so only the finite set of common coordinates contributes, and
+there the level identity `dGammaSector_inner_adjoint` applies. -/
+theorem dGammaBosonicFockOp_inner_adjoint (A A' : F →ₗ[ℂ] F)
+    (hA : ∀ x y : F, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (x y : bosonicFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace)) :
+    (inner ℂ (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) A x :
+        bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace))
+        (y : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) : ℂ)
+      = inner ℂ (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace))
+          (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace) A' y :
+            bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)) := by
+  classical
+  set s : Finset ℕ := x.2.1.toFinset with hs
+  set t : Finset ℕ := y.2.1.toFinset with ht
+  have hxs : ∀ n : ℕ, n ∉ s → x.1 n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (hs ▸ (Set.Finite.mem_toFinset (hs := x.2.1)).mpr hne)
+  have hys : ∀ n : ℕ, n ∉ t → y.1 n = 0 := by
+    intro n hn
+    by_contra hne
+    exact hn (ht ▸ (Set.Finite.mem_toFinset (hs := y.2.1)).mpr hne)
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  rw [tsum_eq_sum (s := s ∪ t) (fun n hn => ?_),
+    tsum_eq_sum (s := s ∪ t) (fun n hn => ?_)]
+  · refine Finset.sum_congr rfl fun n _ => ?_
+    rw [dGammaBosonicFockOp_apply, dGammaBosonicFockOp_apply]
+    exact dGammaSector_inner_adjoint (Hs := ipSpaceOf) A A' hA n (x.1 n) (y.1 n)
+  · have hx0 : x.1 n = 0 := hxs n (fun h => hn (Finset.mem_union_left _ h))
+    simp only [hx0, inner_zero_left]
+  · have hy0 : y.1 n = 0 := hys n (fun h => hn (Finset.mem_union_right _ h))
+    simp only [dGammaBosonicFockOp_apply, hy0, inner_zero_right]
+
 end StoneL2
 
 /-! ## The `99`-mode Yang–Mills instantiation -/
@@ -790,6 +842,37 @@ theorem yangMills_bosonicFock_gammaBridge (fabc : Fin 8 → Fin 8 → Fin 8 → 
   refine ⟨U, hflow.1, hflow.2.2.1, ?_⟩
   intro x hx n
   exact gammaBosonicFockOp_stoneFlow_hasDerivAt T U hflow D99 (A99 fabc) hext.1 A' hA' x hx n
+
+set_option maxHeartbeats 800000 in
+-- the conclusion quantifies over a `sector` subtype at every particle number, and elaborating
+-- the existential over the isometry family with those coercions exceeds the default budget.
+/-- **The `ℓ²` bridge at the `99`-mode Yang–Mills space**, the sector analogue of
+`yangMills_bosonicFock_gammaBridge`: the assembled sector flow `Γ(U t)` has derivative
+`dΓ(-i A99)` in the norm of `bosonicFock` itself, at `t = 0`, on finite-particle symmetric
+vectors whose levels lie in the `99`-mode domain sector.  This is
+`gammaBosonicFockCLM_hasDerivAt` instantiated at `Hs99`, so the generator statement is available
+in the norm in which a closedness or graph-norm argument would be carried out. -/
+theorem yangMills_bosonicFock_l2Bridge (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (A' : Hs99.carrier →ₗ[ℂ] Hs99.carrier)
+    (hA' : ∀ v : D99, A' (v : Hs99.carrier) = A99 fabc v) :
+    ∃ (U : ℝ → Hs99.carrier →L[ℂ] Hs99.carrier)
+      (hU : ∀ (t : ℝ) (x : Hs99.carrier), ‖U t x‖ = ‖x‖),
+      U 0 = 1 ∧
+        ∀ (x : bosonicFockFin (ipSpaceOf : BookProof.TensorCore.IPSpace))
+          (_hx : ∀ n : ℕ,
+            (((bosonicCoords (ipSpaceOf : BookProof.TensorCore.IPSpace) x n :
+                sector (bosonicProj (ipSpaceOf : BookProof.TensorCore.IPSpace) n)) :
+              ((ipSpaceOf : BookProof.TensorCore.IPSpace).pow n).carrier))
+              ∈ sectorDom (ipSpaceOf : BookProof.TensorCore.IPSpace) D99 n),
+          HasDerivAt
+            (fun t : ℝ => gammaBosonicFockCLM (ipSpaceOf : BookProof.TensorCore.IPSpace)
+              (U t) (hU t) (x : bosonicFock (ipSpaceOf : BookProof.TensorCore.IPSpace)))
+            (dGammaBosonicFockOp (ipSpaceOf : BookProof.TensorCore.IPSpace)
+              ((-Complex.I) • A') x) 0 := by
+  obtain ⟨T, U, hext, hflow⟩ := exists_stone_flow_of_esa (A99 fabc) (polyGaussCore_dense (d := 99))
+    (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc) (ym_h_esa fabc)
+  exact ⟨U, hflow.2.2.1, hflow.1, fun x hx =>
+    gammaBosonicFockCLM_hasDerivAt T U hflow D99 (A99 fabc) hext.1 A' hA' x hx⟩
 
 end YangMills
 
