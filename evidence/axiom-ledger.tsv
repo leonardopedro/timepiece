@@ -2562,6 +2562,7 @@ BookProof.QgHermiteOscillator.potCore_symmetricOn	Classical.choice,Quot.sound,pr
 BookProof.NsFullLagrangianEsa.eulMomIdx_injective	Quot.sound,propext
 BookProof.HermiteStrichartzQG.hermiteCoreOp_symmetric	Classical.choice,Quot.sound,propext
 BookProof.Phi4.momCont_inner_clExt_eq_zero_iff	Classical.choice,Quot.sound,propext
+BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_iff	Classical.choice,Quot.sound,propext
 BookProof.ChapterL2FibreSum.inner_fibreEmb_eq_zero	Classical.choice,Quot.sound,propext
 BookProof.Phi4.MomRankTwo.normSqC_mulVec	Classical.choice,Quot.sound,propext
 BookProof.YangMillsAbelianGate.wCommBound_of_symm	Classical.choice,Quot.sound,propext
@@ -11477,6 +11478,7 @@ BookProof.NonnegSemigroup.hasDerivAt_expNegOp_sub	Classical.choice,Quot.sound,pr
 BookProof.OSReconstruction.covState_bandLaw_cov_fst_snd	Classical.choice,Quot.sound,propext
 BookProof.ChapterStoneResolvent.UnboundedSelfAdjoint.IsEigenvector.mem	Classical.choice,Quot.sound,propext
 BookProof.VonNeumannCore.frDom_dense	Classical.choice,Quot.sound,propext
+BookProof.ChapterBorelFunctionalCalculus.pieceOp_eq_iff	Classical.choice,Quot.sound,propext
 BookProof.SmQuartet.BrstQuartet.even_homotopy_eq_zero	Classical.choice,Quot.sound,propext
 BookProof.EsaFarisLavineIndex.ym_one_particle_esa_fl	Classical.choice,Quot.sound,propext
 BookProof.SmReverseEllipticResidual.potSelfBound_one_of_grad_residual	Classical.choice,Quot.sound,propext
