@@ -231,6 +231,7 @@ import BookProof.Realification.ChapterSchurIrreducible
 import BookProof.Realification.ChapterSchurRepresentation
 import BookProof.Realification.ChapterSchurTrichotomy
 import BookProof.Realification.Complexification
+import BookProof.InducedSystems.ChapterBorelFunctionalCalculus
 import BookProof.InducedSystems.ChapterHilbertSumIntertwine
 import BookProof.InducedSystems.ChapterL2FibreSum
 import BookProof.InducedSystems.ChapterMackeyCocycle

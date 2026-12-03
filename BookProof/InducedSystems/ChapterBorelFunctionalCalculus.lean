@@ -27,6 +27,21 @@ bound `‖f x‖ ≤ C` on the spectrum: that is what makes `f` essentially boun
 every piece measure (`memLp_spectralMeasure`) and what makes the `L∞` norm of each
 piece a number `≤ C` (`eLpNorm_toReal_le`).
 
+The calculus is then shown to be well behaved as an algebra of symbols:
+
+* `borelCalculus_conj_adjoint` — **`*`-homomorphism**: conjugating the symbol gives
+  the adjoint of the operator (`pieceOp_star_inner` through
+  `multOp_inner_adjoint`, then the direct sum and the transport);
+* `borelCalculus_eq_zero_of_ae_zero` — **null supports**: on each cyclic summand
+  `multOp_eq_zero_iff` turns `f = 0` almost everywhere into the zero operator, so
+  a symbol vanishing a.e. for every piece measure gives the zero operator;
+* `borelCalculus_quadratic_cfc` — **the quadratic form is the integral of the
+  symbol** on a continuous symbol: `⟪x, g(T)x⟫ = ∫ g dμ_x`
+  (`integral_spectralMeasure`).  The same identity for a general bounded
+  measurable symbol would follow by approximating the symbol uniformly by simple
+  ones and passing to the limit — both sides are continuous in the symbol — but
+  that approximation step is not formalized here.
+
 Everything is `sorry`-free and uses only the standard axioms.
 -/
 
@@ -516,5 +531,197 @@ theorem borelCalculus_coordFn :
   rw [borelCalculus_cfc T hT (coordFn T), cfcHom_coordFn]
 
 end Cfc
+
+/-! ## 8. The calculus is a `*`-homomorphism on symbols
+
+`multOp (conj f)` is the adjoint of `multOp f` (`multOp_inner_adjoint`), and
+the unitary of each cyclic summand conjugates that relation, so the calculus
+carries `conj` to the adjoint.  Everything is stated through inner products,
+which is what a Hilbert space has: the adjoint on `H` is
+`ContinuousLinearMap.adjoint`.
+-/
+
+section Star
+
+variable {S : Set H} {C : ℝ} {f : spectrum ℂ T → ℂ}
+
+/-- The adjoint relation on one cyclic summand: multiplication by the conjugate
+symbol sits on the other side of the inner product. -/
+theorem pieceOp_star_inner (hf : Measurable f)
+    (hb : ∀ x, ‖f x‖ ≤ C) (hb' : ∀ x, ‖(starRingEnd ℂ) (f x)‖ ≤ C) (ψ : S)
+    (u v : Piece T hT S ψ) :
+    ⟪pieceOp T hT hf C hb ψ u, v⟫_ℂ
+      = ⟪u, pieceOp T hT (Complex.continuous_conj.measurable.comp hf) C hb' ψ v⟫_ℂ := by
+  set U : ↥(Lp ℂ 2 (spectralMeasure T hT (ψ : H))) ≃ₗᵢ[ℂ] Piece T hT S ψ :=
+    cyclicUnitary T hT (ψ : H) with hU
+  have hsub : ∀ a b : Piece T hT S ψ, ⟪a, b⟫_ℂ = ⟪(a : H), (b : H)⟫_ℂ := fun a b => rfl
+  have hUin : ∀ (a : Lp ℂ 2 (spectralMeasure T hT (ψ : H))) (b : Piece T hT S ψ),
+      ⟪(U a : H), (b : H)⟫_ℂ = ⟪a, (U.symm b : Lp ℂ 2 (spectralMeasure T hT (ψ : H)))⟫_ℂ := by
+    intro a b
+    simpa only [LinearIsometryEquiv.apply_symm_apply, hsub]
+      using U.inner_map_map a (U.symm b)
+  have hUin' : ∀ (a : Piece T hT S ψ) (b : Lp ℂ 2 (spectralMeasure T hT (ψ : H))),
+      ⟪(a : H), (U b : H)⟫_ℂ = ⟪(U.symm a : Lp ℂ 2 (spectralMeasure T hT (ψ : H))), b⟫_ℂ := by
+    intro a b
+    simpa only [LinearIsometryEquiv.apply_symm_apply, hsub]
+      using U.inner_map_map (U.symm a) b
+  have hx : (pieceOp T hT hf C hb ψ u : H)
+      = (U ((multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)))
+          (U.symm u : Lp ℂ 2 (spectralMeasure T hT (ψ : H)))) : H) := rfl
+  have hy : (pieceOp T hT (Complex.continuous_conj.measurable.comp hf) C hb' ψ v : H)
+      = (U ((multOp (fun x => (starRingEnd ℂ) (f x))
+          (memLp_spectralMeasure T hT C (Complex.continuous_conj.measurable.comp hf) hb'
+            (ψ : H)))
+          (U.symm v : Lp ℂ 2 (spectralMeasure T hT (ψ : H)))) : H) := rfl
+  rw [show ⟪pieceOp T hT hf C hb ψ u, v⟫_ℂ
+      = ⟪(pieceOp T hT hf C hb ψ u : H), (v : H)⟫_ℂ from rfl,
+    show ⟪u, pieceOp T hT (Complex.continuous_conj.measurable.comp hf) C hb' ψ v⟫_ℂ
+      = ⟪(u : H), (pieceOp T hT (Complex.continuous_conj.measurable.comp hf) C hb' ψ v
+          : H)⟫_ℂ from rfl, hx, hy, hUin, hUin']
+  exact multOp_inner_adjoint f (memLp_spectralMeasure T hT C hf hb (ψ : H))
+    (U.symm u) (U.symm v)
+
+/-- The adjoint relation on the `ℓ²`-sum: the coordinatewise conjugate operator
+sits on the other side of the inner product. -/
+theorem directSumBorelFun_star_inner (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C) (hb' : ∀ x, ‖(starRingEnd ℂ) (f x)‖ ≤ C)
+    (u v : lp (Piece T hT S) 2) :
+    ⟪directSumBorelFun T hT hf C hC hb u, v⟫_ℂ
+      = ⟪u, directSumBorelFun T hT (Complex.continuous_conj.measurable.comp hf) C hC
+          hb' v⟫_ℂ := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  refine tsum_congr fun ψ : S => ?_
+  simp only [directSumBorelFun_apply]
+  exact pieceOp_star_inner T hT hf hb hb' ψ (u ψ) (v ψ)
+
+/-- The adjoint relation on `H`: the conjugate symbol sits on the other side of the
+inner product. -/
+theorem borelCalculus_star_inner (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C) (hb' : ∀ x, ‖(starRingEnd ℂ) (f x)‖ ≤ C) (x y : H) :
+    ⟪borelCalculus T hT hf C hC hb x, y⟫_ℂ
+      = ⟪x, borelCalculus T hT (Complex.continuous_conj.measurable.comp hf) C hC
+          hb' y⟫_ℂ := by
+  have hV : ∀ (a : lp (Piece T hT (cyclicDecompSet T hT)) 2) (y : H),
+      ⟪((spectralDecompEquiv T hT).symm a : H), y⟫_ℂ
+        = ⟪a, (spectralDecompEquiv T hT) y⟫_ℂ := by
+    intro a y
+    simpa only [LinearIsometryEquiv.symm_apply_apply]
+      using ((spectralDecompEquiv T hT).symm).inner_map_map a
+        ((spectralDecompEquiv T hT) y)
+  have hV' : ∀ (x : H) (a : lp (Piece T hT (cyclicDecompSet T hT)) 2),
+      ⟪x, ((spectralDecompEquiv T hT).symm a : H)⟫_ℂ
+        = ⟪(spectralDecompEquiv T hT) x, a⟫_ℂ := by
+    intro x a
+    simpa only [LinearIsometryEquiv.apply_symm_apply]
+      using ((spectralDecompEquiv T hT).inner_map_map x
+        ((spectralDecompEquiv T hT).symm a)).symm
+  have hx : borelCalculus T hT hf C hC hb x
+      = (spectralDecompEquiv T hT).symm (directSumBorelFun T hT hf C hC hb
+          ((spectralDecompEquiv T hT) x)) := rfl
+  have hy : borelCalculus T hT (Complex.continuous_conj.measurable.comp hf) C hC hb' y
+      = (spectralDecompEquiv T hT).symm (directSumBorelFun T hT
+          (Complex.continuous_conj.measurable.comp hf) C hC hb'
+          ((spectralDecompEquiv T hT) y)) := rfl
+  rw [hx, hy, hV, hV']
+  exact directSumBorelFun_star_inner T hT hf hC hb hb' _ _
+
+/-- **The calculus is a `*`-homomorphism on symbols**: conjugation of the symbol
+is the adjoint of the calculus. -/
+theorem borelCalculus_conj_adjoint (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C) (hb' : ∀ x, ‖(starRingEnd ℂ) (f x)‖ ≤ C) :
+    borelCalculus T hT (Complex.continuous_conj.measurable.comp hf) C hC hb'
+      = (borelCalculus T hT hf C hC hb).adjoint := by
+  refine ContinuousLinearMap.ext fun x => ext_inner_left ℂ fun y => ?_
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  exact (borelCalculus_star_inner T hT hf hC hb hb' y x).symm
+
+end Star
+
+/-! ## 9. The measure algebra: a symbol vanishing almost everywhere acts as zero
+
+On one cyclic summand `multOp_eq_zero_iff` turns `f = 0` almost everywhere into
+`multOp f = 0`, and the conjugation by the unitary of the summand carries that to
+the piece; the direct sum and the transport carry it to `H`.  So the calculus
+depends only on the class of the symbol for the family of piece measures.
+-/
+
+section NullSupport
+
+variable {C : ℝ} {f : spectrum ℂ T → ℂ}
+
+/-- On one cyclic summand, a symbol vanishing almost everywhere acts as the zero
+operator. -/
+theorem pieceOp_eq_zero_of_ae_zero {S : Set H} (hf : Measurable f)
+    (hb : ∀ x, ‖f x‖ ≤ C) (ξ : S)
+    (hzero : f =ᵐ[spectralMeasure T hT (ξ : H)] 0) :
+    pieceOp T hT hf C hb ξ = 0 := by
+  have hM : multOp f (memLp_spectralMeasure T hT C hf hb (ξ : H)) = 0 :=
+    (multOp_eq_zero_iff f (memLp_spectralMeasure T hT C hf hb (ξ : H))).2 hzero
+  refine ContinuousLinearMap.ext fun v => Subtype.ext ?_
+  change ((cyclicUnitary T hT (ξ : H))
+    ((multOp f (memLp_spectralMeasure T hT C hf hb (ξ : H)))
+      ((cyclicUnitary T hT (ξ : H)).symm v)) : H) = ((0 : Piece T hT S ξ) : H)
+  rw [hM, ContinuousLinearMap.zero_apply, map_zero]
+
+
+/-- **Null supports act as zero**: if the symbol vanishes almost everywhere for the
+spectral measure of every cyclic summand, the calculus vanishes. -/
+theorem borelCalculus_eq_zero_of_ae_zero (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C)
+    (hzero : ∀ ξ : cyclicDecompSet T hT,
+      f =ᵐ[spectralMeasure T hT (ξ : H)] 0) (x : H) :
+    borelCalculus T hT hf C hC hb x = 0 := by
+  have hD : directSumBorelFun T hT (S := cyclicDecompSet T hT) hf C hC hb
+      ((spectralDecompEquiv T hT) x) = 0 := by
+    refine lp.ext (funext fun (ξ : cyclicDecompSet T hT) => ?_)
+    have h1 : (↑(directSumBorelFun T hT hf C hC hb
+        ((spectralDecompEquiv T hT) x)) :
+          ∀ ξ, Piece T hT (cyclicDecompSet T hT) ξ) ξ
+        = pieceOp T hT hf C hb ξ ((spectralDecompEquiv T hT) x ξ) :=
+      directSumBorelFun_apply T hT hf C hC hb ((spectralDecompEquiv T hT) x) ξ
+    rw [h1, pieceOp_eq_zero_of_ae_zero T hT hf hb ξ (hzero ξ),
+      ContinuousLinearMap.zero_apply]
+    rfl
+  change (spectralDecompEquiv T hT).symm (directSumBorelFun T hT hf C hC hb
+    ((spectralDecompEquiv T hT) x)) = 0
+  rw [hD, map_zero]
+
+end NullSupport
+
+/-! ## 10. The quadratic form of the calculus is the integral of the symbol
+
+On a continuous symbol the calculus is `cfcHom` (`borelCalculus_cfc`), and the
+quadratic form of `cfcHom g` at a vector is the integral of `g` against the
+spectral measure of that vector (`integral_spectralMeasure`, from
+`ChapterSpectralMultiplication`).  This pins the calculus to the scalar measure:
+
+`⟪x, (∫ g dP) x⟫ = ∫ z, g z ∂μ_x`.
+
+For a general bounded measurable symbol the same identity would follow by writing
+`f` as a uniform limit of simple symbols and passing to the limit in both sides;
+the calculus is bounded in the uniform norm (`norm_borelCalculus_le`) and the
+integral against the finite measure `μ_x` is continuous in the symbol, but that
+approximation step is **not** formalized here.
+-/
+
+section QuadraticForm
+
+/-- **The quadratic form of the calculus is the integral of the symbol**, for a
+continuous symbol: `⟪x, g(T) x⟫ = ∫ g dμ_x`. -/
+theorem borelCalculus_quadratic_cfc (g : C(spectrum ℂ T, ℂ)) (x : H) :
+    ⟪x, borelCalculus T hT (f := fun z => g z) g.continuous.measurable ‖g‖
+      (norm_nonneg g) (fun z => g.norm_coe_le_norm z) x⟫_ℂ
+      = ∫ z, g z ∂(spectralMeasure T hT x) := by
+  rw [borelCalculus_cfc T hT g]
+  exact integral_spectralMeasure T hT x g
+
+/-- The quadratic form of the operator itself: `⟪x, T x⟫ = ∫ z dμ_x`. -/
+theorem quadratic_coordFn (x : H) :
+    ⟪x, T x⟫_ℂ = ∫ z, (coordFn T) z ∂(spectralMeasure T hT x) := by
+  have h := borelCalculus_quadratic_cfc T hT (coordFn T) x
+  rw [borelCalculus_coordFn] at h
+  exact h
+
+end QuadraticForm
 
 end BookProof.ChapterBorelFunctionalCalculus

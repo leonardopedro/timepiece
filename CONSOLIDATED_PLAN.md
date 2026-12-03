@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **General spectral PVM entry (2026-12-02k):** "2026-12-02k — The general spectral PVM, step 4:
+> **Borel calculus entry (2026-12-02l):** "2026-12-02l — The bounded Borel calculus as a
+> `*`-homomorphism: adjoints, null supports, and the quadratic form" (end of file).  The calculus of
+> §2026-12-02k is a `*`-homomorphism on symbols (`borelCalculus_conj_adjoint`: conjugation of the
+> symbol is the adjoint), kills symbols vanishing a.e. for every piece measure
+> (`borelCalculus_eq_zero_of_ae_zero`, via `multOp_eq_zero_iff`), and its quadratic form is the
+> integral of the symbol on continuous symbols (`borelCalculus_quadratic_cfc`:
+> `⟪x, g(T)x⟫ = ∫ g dμ_x`, from `integral_spectralMeasure`; hence `quadratic_coordFn`:
+> `⟪x, T x⟫ = ∫ z dμ_x`).  The general bounded measurable symbol would follow by uniform
+> approximation; that step is not formalized and is the entry's recorded boundary.
+>
+> **Prev general spectral PVM entry (2026-12-02k):** "2026-12-02k — The general spectral PVM, step 4:
 > the scalar measure as a sum of piece measures, and the bounded Borel functional calculus" (end
 > of file).  `pvmMeasure_pvmTransport` records that transport does not change the scalar measure;
 > `pvmMeasure_directSumPvm` and `pvmMeasure_spectralPvmGeneral` identify the scalar measure of the
@@ -35607,3 +35617,52 @@ a widened cone), and the coverage warning counts a module as unmeasured when its
 match its path (the `BookProof.SecondQuantGraphNorm.*` rows belong to
 `BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm`), which is why that module appears under
 "outside the cone" while its rows are in the ledger.
+
+## 2026-12-02l — The bounded Borel calculus as a `*`-homomorphism: adjoints, null supports, and the quadratic form
+
+Continues §2026-12-02k on `BookProof/InducedSystems/ChapterBorelFunctionalCalculus.lean`
+(now 727 lines, `sorry`-free).  Three properties of the calculus that the previous entry
+recorded as open are now proved, and one is pinned only on continuous symbols.
+
+**`*`-homomorphism on symbols.**  **`borelCalculus_conj_adjoint`**:
+`borelCalculus (fun z ↦ conj (f z)) = (borelCalculus f).adjoint`.  The proof is one level down
+from the operator: `pieceOp_star_inner` puts the conjugate symbol on the other side of the inner
+product on a cyclic summand, using `multOp_inner_adjoint` and the fact that the summand's unitary
+preserves inner products (with the submodule inner product being the ambient one, `rfl`);
+`directSumBorelFun_star_inner` sums the pieces with `lp.inner_eq_tsum`;
+`borelCalculus_star_inner` transports along `spectralDecompEquiv` (two inner-product lemmas for an
+isometry equivalence); the operator identity follows from `ext_inner_left` and
+`ContinuousLinearMap.adjoint_inner_right`.  This is the adjoint in the Hilbert-space sense on `H`;
+no adjoint on the `ℓ²`-sum is needed.
+
+**Null supports.**  `pieceOp_eq_zero_of_ae_zero` reads `f =ᵐ[spectralMeasure T hT ξ] 0` through
+`multOp_eq_zero_iff` (`IsFiniteMeasure` is `instIsFiniteMeasureSpectralMeasure`) and conjugates the
+zero operator by the summand's unitary; **`borelCalculus_eq_zero_of_ae_zero`** sums over the
+decomposition and transports.  So the calculus depends on the symbol only through its class modulo
+the piece measures — the measure-algebra statement, for the family of measures attached to the
+chosen cyclic summands.
+
+**Quadratic form.**  **`borelCalculus_quadratic_cfc`**: for a continuous symbol `g`,
+`⟪x, (∫ g dP) x⟫ = ∫ z, g z ∂μ_x`, where `μ_x = spectralMeasure T hT x` is the spectral measure of
+the vector (`integral_spectralMeasure`); `borelCalculus_cfc` identifies the calculus with `cfcHom g`.
+**`quadratic_coordFn`** is the case of the coordinate function: `⟪x, T x⟫ = ∫ z dμ_x`.
+**Boundary:** the same identity for a *general* bounded measurable symbol is **not** formalized.
+It would follow by writing the symbol as a uniform limit of simple symbols and passing to the
+limit, since `‖borelCalculus f‖ ≤ ‖f‖_∞` (`norm_borelCalculus_le`) and the integral against the
+finite measure `μ_x` is continuous in the symbol; the approximation step is a piece of general
+measure theory that this chapter does not build.  This is the sharpest remaining gap of the
+functional-calculus track, and it is also what would identify `pvmMeasure spectralPvmGeneral x`
+with `spectralMeasure T hT x` in integral form.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus` succeeds
+with no diagnostics of its own; no line exceeds 100 characters.  `lake build BookProof` does not
+complete in this tree, for a reason outside this work: the concurrent QYM writer's in-flight
+`BookProof/Qym/ChapterYangMillsGaussianSpectator.lean` fails at its line 202 (`simp` made no
+progress), and `BookProof.lean` already imports it.  `axiom_ledger.lean` now imports this chapter,
+so the audit actually measures it (it is outside the `CONE` roots and is not reachable from them):
+the ledger gains 50 rows for `BookProof.ChapterBorelFunctionalCalculus`.  `bash scripts/axiom-audit
+--write --skip-build`: `[pass] 36,855 declarations`, all closures inside `propext`,
+`Classical.choice`, `Quot.sound`; cone `1180/1183` (99.7%) — the three unmeasured modules are that
+writer's in-flight Qym files, outside this cone.  `scripts/health.sh`: 2 pass, 1 known-baseline warn, 0 fail;
+`check-links`: 89 documents, 458 links resolve; `import_components.py BookProof --check`: all
+components closed.
