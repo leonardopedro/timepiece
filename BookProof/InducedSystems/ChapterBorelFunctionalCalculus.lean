@@ -67,7 +67,11 @@ a compact space that agree on bounded continuous functions);
   bound is an estimate, not part of the symbol, and only the `MemLp` facts enter
   `multOp_eq_iff`.
 
-Section 12 closes the other direction: on the **indicator** of a measurable set
+Section 12 shows that on an indicator the multiplication is the **projection**
+(`multOp_indicator_eq_mulProj`, `multOp 1_E = mulProj μ E`, and
+`memLp_indicator_one` for the symbol), so the identity holds on each cyclic
+summand (`pieceOp_indicator_eq_cyclicPvm`), not only on `H`.  Section 13 closes
+the other direction: on the **indicator** of a measurable set
 the calculus *is* the projection of the PVM,
 `borelCalculus (1_E) = (spectralPvmGeneral T hT).p E`
 (`borelCalculus_indicator_eq_p`), in quadratic form
@@ -1280,7 +1284,55 @@ theorem borelCalculus_eq_iff_independent (hf : Measurable f) (Cf : ℝ) (hCf : 0
 end IntegralForm
 
 
-/-! ## 12. Indicator symbols: the calculus contains the projections
+/-! ## 12. Multiplication by an indicator is the multiplication projection
+
+The piece operators of §2 multiply by `f` on `L²(μ_ψ)` and then transport.  For
+an indicator the multiplication is the *projection* of the multiplication PVM, so
+the calculus is the projection of the cyclic PVM on each summand, not only at the
+operator level of §13:
+
+* `memLp_indicator_one` — the indicator of a measurable set is essentially
+  bounded, so it is a legitimate symbol;
+* `multOp_indicator_eq_mulProj` — `multOp 1_E = mulProj μ E` on `L²(μ)`, by
+  `Lp.ext` on the defining a.e. formulas (`multOp_coeFn`, `proj_coeFn`) and
+  `mulProj`'s `dif_pos`.
+-/
+
+section MultiplicationIndicator
+
+variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {E : Set α}
+
+omit [InnerProductSpace ℂ H] in
+/-- The indicator of a measurable set is essentially bounded. -/
+theorem memLp_indicator_one (hE : MeasurableSet E) :
+    MemLp (E.indicator fun _ => (1 : ℂ)) ⊤ μ :=
+  memLp_top_of_bound (measurable_const.indicator hE).aestronglyMeasurable 1
+    (Filter.Eventually.of_forall fun x => by
+      by_cases hx : x ∈ E
+      · rw [Set.indicator_of_mem hx]
+        simp
+      · rw [Set.indicator_of_notMem hx]
+        simp)
+
+omit [InnerProductSpace ℂ H] in
+/-- **Multiplication by an indicator is the multiplication projection**:
+`multOp 1_E = mulProj μ E` on `L²(μ)`. -/
+theorem multOp_indicator_eq_mulProj (hE : MeasurableSet E)
+    (hφ : MemLp (E.indicator fun _ => (1 : ℂ)) ⊤ μ) :
+    multOp (E.indicator fun _ => (1 : ℂ)) hφ
+      = BookProof.ChapterSpectralPvm.mulProj μ E := by
+  rw [BookProof.ChapterSpectralPvm.mulProj, dif_pos hE]
+  refine ContinuousLinearMap.ext fun f => ?_
+  rw [BookProof.ChapterPvmCyclicUnitary.projL_apply]
+  refine Lp.ext ?_
+  filter_upwards [multOp_coeFn (E.indicator fun _ => (1 : ℂ)) hφ f,
+    BookProof.ChapterMackeyQuasiInvariant.proj_coeFn μ hE f] with x h1 h2
+  rw [h1, h2]
+  by_cases hx : x ∈ E <;> simp [hx]
+
+end MultiplicationIndicator
+
+/-! ## 13. Indicator symbols: the calculus contains the projections
 
 Section 11 makes the calculus faithful — it kills exactly the symbols that vanish
 almost everywhere.  The opposite extreme is the **indicator** of a measurable
@@ -1339,6 +1391,26 @@ theorem borelCalculus_indicator_inner (hE : MeasurableSet E) (x : H) :
   rw [← hform, integral_indicator_const (1 : ℂ) hE,
     pvmMeasure_inner_self (spectralPvmGeneral T hT) x hE, Measure.real_def]
   simp
+
+/-- **On one cyclic summand**: the calculus at an indicator is the projection of
+the cyclic PVM, `1_E(T) = P_E` on the summand, not only on `H`. -/
+theorem pieceOp_indicator_eq_cyclicPvm (hE : MeasurableSet E)
+    (ψ : cyclicDecompSet T hT) (v : Piece T hT (cyclicDecompSet T hT) ψ) :
+    pieceOp T hT (measurable_const.indicator hE) 1
+      (norm_indicator_one_le T E) ψ v
+      = (cyclicPvm T hT (ψ : H)).p E v := by
+  have h1 : pieceOp T hT (measurable_const.indicator hE) 1
+      (norm_indicator_one_le T E) ψ v
+      = cyclicUnitary T hT (ψ : H)
+          (multOp (E.indicator fun _ => (1 : ℂ))
+            (memLp_spectralMeasure T hT 1 (measurable_const.indicator hE)
+              (norm_indicator_one_le T E) (ψ : H))
+            ((cyclicUnitary T hT (ψ : H)).symm v)) := rfl
+  rw [h1, cyclicPvm_apply,
+    multOp_indicator_eq_mulProj (μ := spectralMeasure T hT (ψ : H)) hE
+      (memLp_spectralMeasure T hT 1 (measurable_const.indicator hE)
+        (norm_indicator_one_le T E) (ψ : H))]
+  simp only [mulPvm]
 
 /-- A bounded operator that is symmetric on the inner product is self-adjoint. -/
 theorem adjoint_eq_self_of_inner_symm {A : H →L[ℂ] H}

@@ -498,11 +498,23 @@ an indicator is the indicator), and two self-adjoint bounded operators with the
 same diagonal quadratic form are equal. So the resolution of the identity of
 $`T`$ is the calculus of its indicator symbols.
 
+The reason is visible one level down. Multiplication by the indicator of a
+measurable set is the projection of the multiplication representation,
+$`M_{1_E} = P_E`$ on $`L^2(\mu)`$ (`multOp_indicator_eq_mulProj`, an identity
+of the a.e. formulas with no continuity hypothesis), so on each cyclic summand the
+piece of the calculus at an indicator is the projection of the cyclic
+$`P_T`$ (`pieceOp_indicator_eq_cyclicPvm`), not only the transport of that
+identity to $`H`$. The indicator itself is bounded and measurable, hence an
+admissible symbol (`memLp_indicator_one`).
+
 ```
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_inner
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_adjoint
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_eq_p
 #check @BookProof.ChapterBorelFunctionalCalculus.eq_of_inner_self_eq
+#check @BookProof.ChapterBorelFunctionalCalculus.memLp_indicator_one
+#check @BookProof.ChapterBorelFunctionalCalculus.multOp_indicator_eq_mulProj
+#check @BookProof.ChapterBorelFunctionalCalculus.pieceOp_indicator_eq_cyclicPvm
 ```
 
 If the space is separable the decomposition is moreover *countable*: distinct members

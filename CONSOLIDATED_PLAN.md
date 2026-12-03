@@ -7,7 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus indicator entry (2026-12-03i):** "2026-12-03i — The calculus at an
+> **Borel calculus indicator summand entry (2026-12-03j):** "2026-12-03j — Multiplication
+> by an indicator is the multiplication projection, on each cyclic summand" (end of file).
+> **`multOp_indicator_eq_mulProj`** is `multOp 1_E = mulProj μ E` on `L²(μ)` — an
+> identity of the a.e. formulas at any measure space — so **`pieceOp_indicator_eq_cyclicPvm`**
+> reads it on each cyclic summand (`1_E(T) = P_E` on `Piece … ψ`), not only as the
+> transported operator identity on `H`; `memLp_indicator_one` makes the indicator an
+> admissible symbol.  The book chapter states the summand-level identity.
+>
+> **Prev Borel calculus indicator entry (2026-12-03i):** "2026-12-03i — The calculus at an
 > indicator is the projection: the calculus contains the PVM" (end of file).
 > **`borelCalculus_indicator_eq_p`** is `1_E(T) = P_T(E)` — the calculus at an indicator
 > *is* the projection of the spectral PVM — with `borelCalculus_indicator_inner` the
@@ -36264,4 +36272,43 @@ against `HEAD`'s 37,043 rows, and the cone fingerprint is unchanged because the
 section adds no import.  The book build is `406` jobs and
 `_out/html-single/index.html` contains the new paragraph (four occurrences of the
 two theorem names), and `patches/check-katex.sh` re-renders all `7371` snippets
+with `throwOnError: true` and reports `0` failures.
+
+## 2026-12-03j — Multiplication by an indicator is the multiplication projection, on each cyclic summand
+
+§2026-12-03i proved the indicator identity through the quadratic form and
+polarization, at the level of the operator on `H`.  This entry proves it one level
+down, where it is a statement about the multiplication representation:
+
+* **`memLp_indicator_one`** — the indicator of a measurable set is essentially
+  bounded (`memLp_top_of_bound` at `1`, the pointwise value being `0` or `1`), so it
+  is an admissible symbol for `multOp` on **any** measure space.
+* **`multOp_indicator_eq_mulProj`** — `multOp 1_E = mulProj μ E` on `L²(μ)`.  The
+  proof is `ContinuousLinearMap.ext` and `Lp.ext` on the two defining a.e. formulas
+  (`multOp_coeFn` for multiplication, `proj_coeFn` for the indicator) together with
+  `mulProj`'s `dif_pos`; the pointwise identity is `1 · g = g` on `E` and
+  `0 · g = 0` off it.  No continuity or boundedness estimate enters, and the lemma
+  is generic in the measure space — it is not a statement about `T`.
+* **`pieceOp_indicator_eq_cyclicPvm`** — on the summand of a vector `ψ` the calculus
+  at an indicator is the projection of the cyclic PVM: `1_E(T) = P_E` as operators
+  on `Piece T hT (cyclicDecompSet T hT) ψ`.  Unfolding `pieceOp` and
+  `cyclicPvm_apply` leaves the same unitary applied on both sides, and
+  `(mulPvm μ).p` is `mulProj μ` by construction, so the generic lemma closes it.
+
+**Boundary.**  The direct-sum level — `directSumBorelCLM` of the indicator equals
+the projection of `directSumPvm`, coordinate by coordinate — is not stated; the
+operator level on `H` is §2026-12-03i's, and its proof stays the polarization
+route.  Nothing here constructs a PVM out of the calculus or re-proves the strong
+countable additivity of `mulProj`, which is `ChapterSpectralPvm`'s.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus`
+succeeds with no warning of its own and no line of the file exceeds 100 characters.
+`bash scripts/axiom-audit --skip-build` on this tree is `[pass] 37,055
+declarations`, cone **`1184/1184` (100.0%)**, 17 parked route proofs excluded,
+`BookProof/Qym 79/79`, `[pass] every other tracked module … sits inside the cone`
+and `[pass] no declaration gained an axiom outside the allowed three`, with **no
+coverage `[warn]`** and no cone-fingerprint drift; the three new theorems (plus the
+generated `mulPvm.eq_1`) are `[note] new declaration` lines against `HEAD`'s 37,051
+rows.  The book build is `406` jobs and `_out/html-single/index.html` carries the
+two new `#check`s, and `patches/check-katex.sh` re-renders all `7375` snippets
 with `throwOnError: true` and reports `0` failures.
