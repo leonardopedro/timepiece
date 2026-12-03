@@ -36169,3 +36169,44 @@ occurrences of `borelCalculus_eq_iff_independent`), and `patches/check-katex.sh`
 
 The common-bound `borelCalculus_eq_iff` stays as stated: independent bounds are proved
 alongside it, not instead of it.
+
+## 2026-12-03h — The Qym sector in the audit's pass line, and a build gate that reads committed sources
+
+Two gates measured something other than what they claimed.  The audit's pass line said the
+tree was gated without saying which chapters that covered, and `verify-invariants`' build leg
+measured a working tree shared with a concurrent writer rather than the repository.
+
+* **The audit names its largest sector.**  `scripts/axiom-audit` appends the `BookProof/Qym`
+  tally to the coverage summary it prints on the pass line:
+  `[pass] 37,043 declarations, all closures inside the allowed three axioms; cone covers
+  1184/1184 expected gated-namespace modules (100.0%), 17 parked route proofs excluded;
+  BookProof/Qym 79/79`.  The per-sector table the awk leg already wrote to `$TMP/coverage` is
+  read once more for this; when the sector is short, the modules behind the shortfall are
+  named in the same line — `(unmeasured: ChapterFoo, ChapterBar)` — so a chapter that landed
+  without an import is visible where the audit says it passed, not only in the `[warn]` block
+  ~80 lines below it.  A reader who takes the declaration count as "the tree is gated" is
+  exactly the reader this is for.
+* **`verify-invariants` builds committed sources.**  Its `lake build BookProof Singularity
+  Layout` leg ran in the working tree, so a sibling writer's untracked, mid-edit chapter that
+  their own uncommitted `BookProof.lean` imported failed the gate (flag **F6**,
+  `CURRENT_WORK_ORDER.md`).  The leg now elaborates `HEAD`: a detached worktree shares the
+  checkout's `.lake`, so Mathlib and every unchanged module are reused, and the products of
+  the tracked modules whose source differs from `HEAD` are deleted first, for the reason
+  `--snapshot` does the same — lake's staleness check is a trace of its last successful build,
+  and a module the working tree compiled late can otherwise be replayed as up to date.  The
+  gate prints `[note] working tree differs from HEAD; the build gate uses HEAD's sources` and
+  names the check `lake build BookProof Singularity Layout (at HEAD)`.  What it does not
+  cover is a committed chapter that does not elaborate: that is a real regression and the
+  gate fails on it.
+
+**Verification.**  `bash scripts/axiom-audit --snapshot=HEAD` at `5680e158` exits 0 with the
+pass line above and `[pass] snapshot at 5680e158: ledger copied back` — the ledger is still
+byte-identical to the committed one, since this change adds no declaration.  The shortfall
+branch was exercised against a synthetic per-sector table
+(`2 <TAB> BookProof/Qym <TAB> 79`, two missing `BookProof.Qym.*` modules): the summary reads
+`BookProof/Qym 77/79 (unmeasured: ChapterFoo, ChapterBar)`.  `bash -n` is clean on both
+scripts.  `bash scripts/verify-invariants` with the Lean toolchain on `PATH` is **7 passed, 0
+failed, 0 gaps** — the worktree build completes `9210` jobs, both spectator chapters are
+still in the working tree and still unbuildable, and the gate is green because it no longer
+reads them.  The warnings inside that build are pre-existing long-line warnings, none of them
+new.

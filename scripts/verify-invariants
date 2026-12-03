@@ -100,6 +100,45 @@ fi
 # fast invariant pass, or when there is no Lean toolchain at all: `lake` absent
 # is an unenforced check on this machine, not a failing proof. It used to exit
 # 1 with `command failed: 'lake'` and read as a broken build.
+#
+# The build reads the *committed* sources, not the working tree. This checkout is
+# shared with a concurrent writer, and a half-written module of theirs fails
+# elaboration in a file no commit contains: that is not a proof regression, and
+# reading it as one made this gate red for reasons outside its own subject. A
+# module absent at `HEAD` cannot be what this gate measures.
+#
+# The worktree shares the checkout's `.lake`, so Mathlib and every module whose
+# source is unchanged are reused instead of recompiled from scratch. Reuse is
+# only sound for sources that *do* match, and lake decides staleness from the
+# trace of its last successful build: a module the working tree compiled late
+# can be replayed as up to date inside the worktree. The products of the tracked
+# modules whose source differs from `HEAD` are therefore deleted first, so those
+# modules and whatever imports them are definitely elaborated from `HEAD`.
+build_committed_sources() {
+    local rev wt src rel
+    rev="$(git -C "$repo_root" rev-parse --verify 'HEAD^{commit}' 2>/dev/null)" || {
+        echo "no HEAD commit to build" >&2
+        return 1
+    }
+    wt="$(mktemp -d)" || return 1
+    (
+        trap 'rm -rf "$wt"; git -C "$repo_root" worktree prune >/dev/null 2>&1' EXIT
+        if ! git -C "$repo_root" worktree add --detach --quiet "$wt/tree" "$rev"; then
+            echo "could not create a worktree at $rev" >&2
+            exit 1
+        fi
+        rm -rf "$wt/tree/.lake"
+        ln -s "$repo_root/.lake" "$wt/tree/.lake"
+        while IFS= read -r src; do
+            [[ -n "$src" ]] || continue
+            rel="${src%.lean}"
+            rm -f "$repo_root/.lake/build/lib/lean/$rel".* 2>/dev/null
+        done < <(git -C "$repo_root" diff --name-only "$rev" -- '*.lean')
+        cd "$wt/tree" || exit 1
+        lake build BookProof Singularity Layout
+    )
+}
+
 if [[ "${TIMEPIECE_SKIP_LAKE:-0}" == "1" ]]; then
     gap "TIMEPIECE_SKIP_LAKE=1 set; lake build gate skipped"
 elif ! bash -lc "lake --version" >/dev/null 2>&1; then
@@ -109,8 +148,10 @@ elif ! bash -lc "lake --version" >/dev/null 2>&1; then
     # would call that a working gate.
     gap "lake unusable (Lean toolchain not installed; 'lake --version' fails) — lake build gate skipped"
 else
-    check "lake build BookProof Singularity Layout" \
-        bash -lc "cd '$repo_root' && lake build BookProof Singularity Layout"
+    if [[ -n "$(git -C "$repo_root" status --porcelain 2>/dev/null)" ]]; then
+        echo "[note] working tree differs from HEAD; the build gate uses HEAD's sources"
+    fi
+    check "lake build BookProof Singularity Layout (at HEAD)" build_committed_sources
 fi
 
 echo

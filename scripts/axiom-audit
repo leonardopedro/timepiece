@@ -1465,6 +1465,25 @@ if [[ $n_total -gt 0 ]]; then
 else
     coverage="cone coverage not compared (no git work tree)"
 fi
+# The `Qym` sector is the largest gated unit and the one that grows by chapters.
+# Name its own tally in the pass line, and the modules behind a shortfall by
+# name, so a chapter that landed without an import is visible where the audit
+# says it passed rather than only in the [warn] block further down.  A reader
+# who takes "[pass] 37,041 declarations" as "the tree is gated" is exactly the
+# reader this line is for.
+if [[ -f "$TMP/coverage" ]]; then
+    qym_tally=$(awk -F '\t' '$2 == "BookProof/Qym" { printf "%d %d", $1, $3 }' "$TMP/coverage")
+    if [[ -n "$qym_tally" ]]; then
+        read -r qym_missing qym_total <<< "$qym_tally"
+        coverage+="; BookProof/Qym $(( qym_total - qym_missing ))/$qym_total"
+        if [[ "$qym_missing" -gt 0 && -f "$TMP/missing" ]]; then
+            qym_names=$(awk -F '\t' '$1 ~ /^BookProof\.Qym\./ {
+                sub(/^BookProof\.Qym\./, "", $1)
+                s = s (s == "" ? "" : ", ") $1 } END { print s }' "$TMP/missing")
+            [[ -n "$qym_names" ]] && coverage+=" (unmeasured: $qym_names)"
+        fi
+    fi
+fi
 
 FAILED=0
 foreign=$(awk -F '\t' '
