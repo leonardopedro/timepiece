@@ -52,7 +52,17 @@
 # Coverage is the import cone of `axiom_ledger.lean`, exactly as for
 # `axiom_gate.lean`: widening coverage means adding imports there.
 #
-# Usage:  bash scripts/axiom-audit [--write] [--skip-build]
+# `--snapshot[=REV]` takes the measurement from a detached worktree at `REV`
+# (default `HEAD`) instead of the working tree, and copies the resulting
+# `evidence/axiom-ledger.{tsv,cone}` back.  This is the answer to the obvious
+# failure mode of a *shared* working tree: a sibling agent's in-flight module
+# that the cone imports makes `lake build` fail, and their uncommitted rows would
+# otherwise be absorbed into the baseline.  Both go away when the measurement
+# reads committed sources.  `.lake` is symlinked into the worktree so the
+# already-built dependencies and unchanged modules are reused; only the modules
+# whose sources differ between the two trees are rebuilt.
+#
+# Usage:  bash scripts/axiom-audit [--write] [--skip-build] [--snapshot[=REV]]
 set -u
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root" || exit 1
@@ -75,13 +85,45 @@ trap 'rm -rf "$TMP"' EXIT
 
 write_only=0
 skip_build=0
+snapshot=""
+snapshot_rest=()
 for arg in "$@"; do
     case "$arg" in
         --write) write_only=1 ;;
         --skip-build) skip_build=1 ;;
+        --snapshot) snapshot="HEAD" ;;
+        --snapshot=*) snapshot="${arg#--snapshot=}" ;;
         *) echo "unknown argument: $arg" >&2; exit 2 ;;
     esac
 done
+
+# --- snapshot mode: measure committed sources, not the working tree ---------
+if [[ -n "$snapshot" ]]; then
+    if ! rev="$(git rev-parse --verify "$snapshot^{commit}" 2>/dev/null)"; then
+        echo "[FAIL] --snapshot=$snapshot is not a commit" >&2
+        exit 2
+    fi
+    wt="$TMP/wt"
+    if ! git worktree add --detach --quiet "$wt" "$rev"; then
+        echo "[FAIL] could not create a worktree at $rev" >&2
+        exit 2
+    fi
+    # Share the build directory: dependencies and every module whose committed
+    # source equals the one already compiled are reused instead of rebuilt.
+    rm -rf "$wt/.lake"
+    ln -s "$repo_root/.lake" "$wt/.lake"
+    status=0
+    ( cd "$wt" && bash scripts/axiom-audit "${snapshot_rest[@]+"${snapshot_rest[@]}"}" ) || status=$?
+    if [[ $status -eq 0 ]]; then
+        cp "$wt/evidence/axiom-ledger.tsv" "$repo_root/evidence/axiom-ledger.tsv"
+        cp "$wt/evidence/axiom-ledger.cone" "$repo_root/evidence/axiom-ledger.cone"
+        echo "[pass] snapshot at $(git rev-parse --short "$rev"): ledger copied back"
+    fi
+    git worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"
+    git worktree prune
+    rm -rf "$wt"
+    exit $status
+fi
 
 CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
