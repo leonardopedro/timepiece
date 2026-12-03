@@ -7,15 +7,23 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus entry (2026-12-02l):** "2026-12-02l — The bounded Borel calculus as a
+> **Borel calculus entry (2026-12-03a):** "2026-12-03a — The Borel calculus for all bounded
+> measurable symbols: the scalar measure of the spectral PVM, the integral form, and faithfulness" (end of
+> file).  The scalar measure of `spectralPvmGeneral` is computed on the cyclic decomposition
+> (`pvmMeasure_spectralPvmGeneral`, `pvmMeasure_mulPvm`), which gives the quadratic form
+> `⟪x, borelCalculus f x⟫ = ∫ f d(pvmMeasure spectralPvmGeneral x)` for **all** bounded measurable
+> symbols (`integral_pvmMeasure_spectralPvmGeneral`), with no approximation step; the two scalar measures
+> then agree (`pvmMeasure_spectralPvmGeneral_eq_spectralMeasure`, plus the integral form for continuous
+> and for bounded measurable symbols), and the calculus is **faithful** (`borelCalculus_eq_zero_iff`:
+> it vanishes exactly when the symbol vanishes a.e. for every piece measure).  This closes the three
+> boundaries §2026-12-02l recorded (general symbol quadratic form, `pvmMeasure` as a measure, and any
+> statement about the measure algebra).
+>
+> **Prev Borel calculus entry (2026-12-02l):** "2026-12-02l — The bounded Borel calculus as a
 > `*`-homomorphism: adjoints, null supports, and the quadratic form" (end of file).  The calculus of
-> §2026-12-02k is a `*`-homomorphism on symbols (`borelCalculus_conj_adjoint`: conjugation of the
-> symbol is the adjoint), kills symbols vanishing a.e. for every piece measure
-> (`borelCalculus_eq_zero_of_ae_zero`, via `multOp_eq_zero_iff`), and its quadratic form is the
-> integral of the symbol on continuous symbols (`borelCalculus_quadratic_cfc`:
-> `⟪x, g(T)x⟫ = ∫ g dμ_x`, from `integral_spectralMeasure`; hence `quadratic_coordFn`:
-> `⟪x, T x⟫ = ∫ z dμ_x`).  The general bounded measurable symbol would follow by uniform
-> approximation; that step is not formalized and is the entry's recorded boundary.
+> §2026-12-02k is a `*`-homomorphism on symbols (`borelCalculus_conj_adjoint`), kills symbols vanishing
+> a.e. for every piece measure (`borelCalculus_eq_zero_of_ae_zero`), and its quadratic form is the
+> integral of the symbol on continuous symbols (`borelCalculus_quadratic_cfc`, `quadratic_coordFn`).
 >
 > **Prev general spectral PVM entry (2026-12-02k):** "2026-12-02k — The general spectral PVM, step 4:
 > the scalar measure as a sum of piece measures, and the bounded Borel functional calculus" (end
@@ -35752,3 +35760,49 @@ the cone fingerprint unchanged (no new module), `[pass] 36,869 declarations` and
 `[pass] no declaration gained an axiom outside the allowed three`.  A full `lake build BookProof`
 was not run: the concurrent writer's `BookProof.lean`, `lakefile.toml`,
 `ChapterBorelFunctionalCalculus.lean` and the two untracked `Qym` chapters are still in flight.
+
+## 2026-12-03a — The Borel calculus for all bounded measurable symbols: the scalar measure of the spectral PVM, the integral form, and faithfulness
+
+Continues §2026-12-02l on `BookProof/InducedSystems/ChapterBorelFunctionalCalculus.lean`
+(now 973 lines, `sorry`-free).  The three items §2026-12-02l recorded as open are closed,
+and the general quadratic form is closed by a direct computation rather than by the uniform
+approximation the previous entry proposed.
+
+**The scalar measure on one cyclic summand.**  `pvmMeasure (cyclicPvm T hT ψ) u` is the
+transport of `pvmMeasure (mulPvm μ) (U.symm u)` (`pvmMeasure_pvmTransport`), and the new
+`ChapterSpectralPvm.pvmMeasure_mulPvm` identifies the multiplication PVM's scalar measure with
+the born measure `μ.withDensity (ofReal ‖·‖²)`: `norm_proj_sq` turns the projection's squared
+norm into the set integral and `ofReal_integral_eq_lintegral_ofReal` into the lintegral.  Hence
+**`integral_pvmMeasure_cyclicPvm`**: on every cyclic summand the quadratic form of the calculus
+is the integral of the symbol against the piece measure, for **every** bounded measurable symbol —
+multiplication by `f` does not need `f` to be continuous.
+
+**The global quadratic form.**  The scalar measure of the assembled PVM is `Measure.sum` of the
+piece measures (`pvmMeasure_spectralPvmGeneral` at the measure level, through `Measure.ext` and
+`pvmMeasure_directSumPvm`), and `integral_sum_measure` moves the integral through it.  Its total
+mass is `∑' ξ ofReal ‖u ξ‖²`, finite by `summable_norm_sq_of_mem_lp`
+(`Summable.tsum_ofReal_lt_top`), so a bounded symbol is integrable (`Integrable.of_bound`).
+Summing the piece identities and reading `borelCalculus` through `spectralDecompEquiv` and
+`lp.inner_eq_tsum` proves **`integral_pvmMeasure_spectralPvmGeneral`**:
+`⟪x, borelCalculus f x⟫ = ∫ f d(pvmMeasure spectralPvmGeneral x)` for all bounded measurable
+symbols.  This is the general quadratic form, with no approximation step.
+
+**The measures agree.**  `integral_pvmMeasure_eq_integral_spectralMeasure` combines the general
+quadratic form with `borelCalculus_cfc` and `integral_spectralMeasure` for a continuous symbol.
+The spectrum is compact, so `ext_of_forall_integral_eq_of_IsFiniteMeasure`, tested on real-valued
+bounded continuous functions and read back through `integral_ofReal`, gives
+**`pvmMeasure_spectralPvmGeneral_eq_spectralMeasure`**.  The integral form for an arbitrary
+bounded measurable symbol is then `integral_pvmMeasure_eq_integral_spectralMeasure_of_measurable`.
+
+**Faithfulness.**  `pieceOp_eq_zero_iff` shows a piece operator vanishes exactly when its
+multiplication operator does (compose with the summand's unitary); `borelCalculus_eq_zero_iff`
+then proves `borelCalculus f = 0 ↔ ∀ ξ, f =ᵐ[spectralMeasure T hT ξ] 0`: the calculus is injective
+on symbols modulo the family of piece measures.  The direct sum is separated one coordinate at a
+time with `lp.single`, and `multOp_eq_zero_iff` converts a vanishing multiplication operator into
+an a.e. statement.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus` succeeds
+with no diagnostics of its own; no line exceeds 100 characters.  `lake build BookProof` still
+cannot complete in this tree for the same external reason as in §2026-12-02l (the concurrent QYM
+writer's in-flight `ChapterYangMillsGaussianSpectator`), so the axiom audit is run on the chapter's
+own build.

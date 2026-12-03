@@ -37,10 +37,27 @@ The calculus is then shown to be well behaved as an algebra of symbols:
   a symbol vanishing a.e. for every piece measure gives the zero operator;
 * `borelCalculus_quadratic_cfc` — **the quadratic form is the integral of the
   symbol** on a continuous symbol: `⟪x, g(T)x⟫ = ∫ g dμ_x`
-  (`integral_spectralMeasure`).  The same identity for a general bounded
-  measurable symbol would follow by approximating the symbol uniformly by simple
-  ones and passing to the limit — both sides are continuous in the symbol — but
-  that approximation step is not formalized here.
+  (`integral_spectralMeasure`).
+
+Section 11 removes the continuity hypothesis on the symbol.  The scalar measure
+of the assembled PVM is computed on the cyclic decomposition
+(`pvmMeasure_spectralPvmGeneral`), the born measure of the multiplication PVM
+(`pvmMeasure_mulPvm`) gives the quadratic form on each cyclic summand for an
+arbitrary bounded measurable symbol (`integral_pvmMeasure_cyclicPvm`), and the
+pieces are summed with `Measure.sum`.  This yields:
+
+* `integral_pvmMeasure_spectralPvmGeneral` — **the general quadratic form**:
+  `⟪x, (∫ f dP) x⟫ = ∫ f d(pvmMeasure P x)` for every bounded measurable
+  symbol, not only a continuous one;
+* `pvmMeasure_spectralPvmGeneral_eq_spectralMeasure` — the scalar measure of the
+  assembled PVM **is** the spectral measure of the vector (two finite measures on
+a compact space that agree on bounded continuous functions);
+* `integral_pvmMeasure_eq_integral_spectralMeasure` — **the integral form** of
+  the spectral theorem on continuous symbols, and
+  `integral_pvmMeasure_eq_integral_spectralMeasure_of_measurable` the same for an
+  arbitrary bounded measurable symbol;
+* `borelCalculus_eq_zero_iff` — **faithfulness**: the calculus vanishes exactly
+  when the symbol vanishes almost everywhere for every piece measure.
 
 Everything is `sorry`-free and uses only the standard axioms.
 -/
@@ -723,5 +740,234 @@ theorem quadratic_coordFn (x : H) :
   exact h
 
 end QuadraticForm
+
+/-! ## 11. The scalar measure of the spectral PVM is the spectral measure
+
+The scalar measure `pvmMeasure spectralPvmGeneral x` is computed on the cyclic
+decomposition: on each summand `ξ` it is the born measure of the component of `x`,
+and the pieces are assembled with `Measure.sum`.  This gives the quadratic form of
+the Borel calculus for **every** bounded measurable symbol, and hence (by the
+uniqueness of a finite measure from its integrals against bounded continuous
+functions on the compact spectrum) the equality of the scalar measures and the
+integral form of the spectral theorem. -/
+
+section IntegralForm
+
+variable {S : Set H} {C : ℝ} {f : spectrum ℂ T → ℂ}
+
+theorem integral_pvmMeasure_cyclicPvm (hf : Measurable f)
+    (hb : ∀ x, ‖f x‖ ≤ C) (ψ : S) (u : Piece T hT S ψ) :
+    ∫ z, f z ∂(pvmMeasure (cyclicPvm T hT (ψ : H)) u)
+      = ⟪u, pieceOp T hT hf C hb ψ u⟫_ℂ := by
+  set v : Lp ℂ 2 (spectralMeasure T hT (ψ : H)) :=
+    (cyclicUnitary T hT (ψ : H)).symm u with hv
+  have hu : u = (cyclicUnitary T hT (ψ : H)) v := by
+    rw [hv]
+    exact (LinearIsometryEquiv.apply_symm_apply _ _).symm
+  have hmeas : pvmMeasure (cyclicPvm T hT (ψ : H)) u
+      = (spectralMeasure T hT (ψ : H)).withDensity
+          (fun x => ENNReal.ofReal (‖(v : spectrum ℂ T → ℂ) x‖ ^ 2)) := by
+    rw [cyclicPvm, pvmMeasure_pvmTransport]
+    change pvmMeasure (mulPvm (spectralMeasure T hT (ψ : H)))
+        ((cyclicUnitary T hT (ψ : H)).symm u) = _
+    rw [← hv, pvmMeasure_mulPvm]
+  have hdmeas : Measurable fun x =>
+      ENNReal.ofReal (‖(v : spectrum ℂ T → ℂ) x‖ ^ 2) :=
+    Measurable.ennreal_ofReal ((Lp.stronglyMeasurable v).measurable.norm.pow_const 2)
+  rw [hmeas,
+    integral_withDensity_eq_integral_toReal_smul hdmeas
+      (Filter.Eventually.of_forall fun x => ENNReal.ofReal_lt_top)]
+  have hvinner : ⟪u, pieceOp T hT hf C hb ψ u⟫_ℂ
+      = ∫ x, f x * (‖(v : spectrum ℂ T → ℂ) x‖ ^ 2 : ℝ) ∂(spectralMeasure T hT (ψ : H)) := by
+    have hpiece : pieceOp T hT hf C hb ψ u
+        = (cyclicUnitary T hT (ψ : H))
+            (multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)) v) := by
+      rw [hu]
+      change (cyclicUnitary T hT (ψ : H))
+          ((multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)))
+            ((cyclicUnitary T hT (ψ : H)).symm
+              ((cyclicUnitary T hT (ψ : H)) v)))
+        = (cyclicUnitary T hT (ψ : H))
+            ((multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H))) v)
+      rw [LinearIsometryEquiv.symm_apply_apply]
+    have h1 : ⟪u, pieceOp T hT hf C hb ψ u⟫_ℂ
+        = ⟪(u : H), (pieceOp T hT hf C hb ψ u : H)⟫_ℂ := rfl
+    rw [h1, hpiece, hu]
+    rw [show ((cyclicUnitary T hT (ψ : H)) v : H)
+          = cyclicEmbedding T hT (ψ : H) v from rfl,
+      show ((cyclicUnitary T hT (ψ : H))
+          (multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)) v) : H)
+          = cyclicEmbedding T hT (ψ : H)
+              (multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)) v) from rfl]
+    rw [LinearIsometry.inner_map_map, L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [multOp_coeFn f
+      (memLp_spectralMeasure T hT C hf hb (ψ : H)) v] with x hx
+    rw [hx, RCLike.inner_apply]
+    have hsq : (v : spectrum ℂ T → ℂ) x
+        * (starRingEnd ℂ) ((v : spectrum ℂ T → ℂ) x)
+        = ((‖(v : spectrum ℂ T → ℂ) x‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    rw [mul_assoc, hsq]
+  rw [hvinner]
+  refine integral_congr_ae ?_
+  filter_upwards with x
+  rw [ENNReal.toReal_ofReal (by positivity), Complex.real_smul]
+  ring
+
+
+theorem integral_pvmMeasure_spectralPvmGeneral (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C) (x : H) :
+    ∫ z, f z ∂(pvmMeasure (spectralPvmGeneral T hT) x)
+      = ⟪x, borelCalculus T hT hf C hC hb x⟫_ℂ := by
+  set u : lp (Piece T hT (cyclicDecompSet T hT)) 2 :=
+    (spectralDecompEquiv T hT) x with hu
+  have hmeas : pvmMeasure (spectralPvmGeneral T hT) x
+      = Measure.sum fun ξ : cyclicDecompSet T hT =>
+          pvmMeasure (cyclicPvm T hT (ξ : H)) (u ξ) := by
+    rw [spectralPvmGeneral, pvmMeasure_pvmTransport]
+    change pvmMeasure (directSumPvm T hT) ((spectralDecompEquiv T hT) x) = _
+    rw [hu]
+    refine Measure.ext fun F hF => ?_
+    rw [Measure.sum_apply _ hF]
+    exact pvmMeasure_directSumPvm T hT u hF
+  haveI : IsFiniteMeasure (Measure.sum fun ξ : cyclicDecompSet T hT =>
+      pvmMeasure (cyclicPvm T hT (ξ : H)) (u ξ)) := ⟨by
+    rw [Measure.sum_apply _ MeasurableSet.univ]
+    have h := (summable_norm_sq_of_mem_lp T hT u).tsum_ofReal_lt_top
+    simpa only [pvmMeasure_univ] using h⟩
+  have hint : Integrable f (Measure.sum fun ξ : cyclicDecompSet T hT =>
+      pvmMeasure (cyclicPvm T hT (ξ : H)) (u ξ)) :=
+    Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hb)
+  rw [hmeas, integral_sum_measure hint]
+  rw [show (∑' ξ : cyclicDecompSet T hT,
+        ∫ z, f z ∂(pvmMeasure (cyclicPvm T hT (ξ : H)) (u ξ)))
+      = ∑' ξ : cyclicDecompSet T hT,
+        ⟪u ξ, pieceOp T hT hf C hb ξ (u ξ)⟫_ℂ from
+    tsum_congr fun ξ => integral_pvmMeasure_cyclicPvm T hT hf hb ξ (u ξ)]
+  rw [show x = (spectralDecompEquiv T hT).symm u from
+    (LinearIsometryEquiv.symm_apply_apply _ x).symm]
+  rw [show borelCalculus T hT hf C hC hb
+        ((spectralDecompEquiv T hT).symm u)
+      = (spectralDecompEquiv T hT).symm
+          (directSumBorelFun T hT hf C hC hb u) from by
+    simp only [borelCalculus, ContinuousLinearMap.comp_apply,
+      LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
+    rw [LinearIsometryEquiv.apply_symm_apply, directSumBorelCLM_apply]]
+  rw [LinearIsometryEquiv.inner_map_map, lp.inner_eq_tsum]
+  exact tsum_congr fun ξ => by
+    rw [directSumBorelFun_apply]
+
+
+theorem integral_pvmMeasure_eq_integral_spectralMeasure (x : H)
+    (g : C(spectrum ℂ T, ℂ)) :
+    ∫ z, g z ∂(pvmMeasure (spectralPvmGeneral T hT) x)
+      = ∫ z, g z ∂(spectralMeasure T hT x) := by
+  rw [integral_pvmMeasure_spectralPvmGeneral T hT g.continuous.measurable
+    (norm_nonneg g) (fun z => g.norm_coe_le_norm z) x,
+    borelCalculus_cfc T hT g]
+  exact integral_spectralMeasure T hT x g
+
+theorem pvmMeasure_spectralPvmGeneral_eq_spectralMeasure (x : H) :
+    pvmMeasure (spectralPvmGeneral T hT) x = spectralMeasure T hT x := by
+  refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g => ?_
+  have h := integral_pvmMeasure_eq_integral_spectralMeasure T hT x
+    { toFun := fun z => (g z : ℂ)
+      continuous_toFun := Complex.continuous_ofReal.comp g.continuous }
+  have h' : ((∫ z, g z ∂(pvmMeasure (spectralPvmGeneral T hT) x) : ℝ) : ℂ)
+      = ((∫ z, g z ∂(spectralMeasure T hT x) : ℝ) : ℂ) := by
+    have h2 := h
+    change ∫ z, (g z : ℂ) ∂(pvmMeasure (spectralPvmGeneral T hT) x)
+        = ∫ z, (g z : ℂ) ∂(spectralMeasure T hT x) at h2
+    exact (integral_ofReal (f := g) (𝕜 := ℂ) (μ :=
+        pvmMeasure (spectralPvmGeneral T hT) x)).symm.trans
+      (h2.trans (integral_ofReal (f := g) (𝕜 := ℂ) (μ := spectralMeasure T hT x)))
+  exact Complex.ofReal_injective h' 
+
+theorem integral_pvmMeasure_eq_integral_spectralMeasure_of_measurable
+    (_hf : Measurable f) (C : ℝ) (_hC : 0 ≤ C) (_hb : ∀ x, ‖f x‖ ≤ C)
+    (x : H) :
+    ∫ z, f z ∂(pvmMeasure (spectralPvmGeneral T hT) x)
+      = ∫ z, f z ∂(spectralMeasure T hT x) := by
+  rw [pvmMeasure_spectralPvmGeneral_eq_spectralMeasure T hT x]
+
+theorem pieceOp_eq_zero_iff (hf : Measurable f) (hb : ∀ x, ‖f x‖ ≤ C)
+    (ψ : S) :
+    pieceOp T hT hf C hb ψ = 0 ↔
+      multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)) = 0 := by
+  constructor
+  · intro h
+    refine ContinuousLinearMap.ext fun v => ?_
+    have h0 : pieceOp T hT hf C hb ψ ((cyclicUnitary T hT (ψ : H)) v) = 0 := by
+      rw [h]
+      rfl
+    have h1 : pieceOp T hT hf C hb ψ ((cyclicUnitary T hT (ψ : H)) v)
+        = (cyclicUnitary T hT (ψ : H))
+            (multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H)) v) := by
+      simp only [pieceOp, ContinuousLinearMap.comp_apply,
+        LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry,
+        LinearIsometryEquiv.symm_apply_apply]
+    rw [h1] at h0
+    refine (cyclicUnitary T hT (ψ : H)).injective ?_
+    simpa using h0
+  · intro h
+    refine ContinuousLinearMap.ext fun v => ?_
+    have h1 : pieceOp T hT hf C hb ψ v
+        = (cyclicUnitary T hT (ψ : H))
+            (multOp f (memLp_spectralMeasure T hT C hf hb (ψ : H))
+              ((cyclicUnitary T hT (ψ : H)).symm v)) := rfl
+    rw [h1, h, ContinuousLinearMap.zero_apply, map_zero]
+    rfl
+
+theorem borelCalculus_eq_zero_iff (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C) :
+    borelCalculus T hT hf C hC hb = 0 ↔
+      ∀ ξ : cyclicDecompSet T hT,
+        f =ᵐ[spectralMeasure T hT (ξ : H)] 0 := by
+  constructor
+  · intro hzero ξ
+    classical
+    have hD : directSumBorelCLM T hT hf C hC hb = 0 := by
+      refine ContinuousLinearMap.ext fun u => ?_
+      have h0 : borelCalculus T hT hf C hC hb
+          ((spectralDecompEquiv T hT).symm u) = 0 := by
+        have h := congrArg (fun A : H →L[ℂ] H => (A : H → H)) hzero
+        exact congrFun h _
+      have hbcl : borelCalculus T hT hf C hC hb
+          ((spectralDecompEquiv T hT).symm u)
+          = (spectralDecompEquiv T hT).symm
+              (directSumBorelCLM T hT hf C hC hb u) := by
+        simp only [borelCalculus, ContinuousLinearMap.comp_apply,
+          LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
+        rw [LinearIsometryEquiv.apply_symm_apply, directSumBorelCLM_apply]
+      rw [hbcl] at h0
+      exact (spectralDecompEquiv T hT).symm.injective (by simpa using h0)
+    have hpiece : pieceOp T hT hf C hb ξ = 0 := by
+      refine ContinuousLinearMap.ext fun v => ?_
+      have hu : directSumBorelCLM T hT hf C hC hb (lp.single 2 ξ v) = 0 := by
+        rw [hD]
+        rfl
+      have hcoord : (directSumBorelFun T hT hf C hC hb (lp.single 2 ξ v)) ξ
+          = (0 : Piece T hT (cyclicDecompSet T hT) ξ) := by
+        have h := congrArg
+          (fun w : lp (Piece T hT (cyclicDecompSet T hT)) 2 => w ξ) hu
+        rwa [directSumBorelCLM_apply] at h
+      rw [directSumBorelFun_apply, lp.single_apply_self] at hcoord
+      exact hcoord
+    have hM : multOp f (memLp_spectralMeasure T hT C hf hb (ξ : H)) = 0 :=
+      (pieceOp_eq_zero_iff T hT hf hb ξ).mp hpiece
+    haveI hprob : IsProbabilityMeasure (spectralMeasure T hT (ξ : H)) :=
+      isProbabilityMeasure_spectralMeasure T hT (ξ : H)
+        ((orthogonalCyclicFamily_cyclicDecompSet T hT).1 (ξ : H) ξ.2)
+    haveI : IsFiniteMeasure (spectralMeasure T hT (ξ : H)) := ⟨by
+      rw [measure_univ]
+      exact ENNReal.one_lt_top⟩
+    exact (multOp_eq_zero_iff f
+      (memLp_spectralMeasure T hT C hf hb (ξ : H))).mp hM
+  · intro hzero
+    exact ContinuousLinearMap.ext
+      (borelCalculus_eq_zero_of_ae_zero T hT hf hC hb hzero)
+
+end IntegralForm
 
 end BookProof.ChapterBorelFunctionalCalculus

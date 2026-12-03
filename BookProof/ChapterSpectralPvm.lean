@@ -214,6 +214,22 @@ noncomputable def mulPvm (μ : Measure X) : Pvm X (Lp ℂ 2 μ) where
     exact proj_univ μ u
   hasSum := fun f hf hdisj u => mulProj_hasSum μ hf hdisj u
 
+/-- **The scalar measure of the multiplication PVM is the born measure of the
+vector**: `E ↦ ∫_E ‖u‖² dμ`. -/
+theorem pvmMeasure_mulPvm (μ : Measure X) (u : Lp ℂ 2 μ) :
+    pvmMeasure (mulPvm μ) u
+      = μ.withDensity (fun x => ENNReal.ofReal (‖(u : X → ℂ) x‖ ^ 2)) := by
+  refine Measure.ext fun E hE => ?_
+  rw [pvmMeasure_apply (mulPvm μ) u hE, withDensity_apply _ hE]
+  change ENNReal.ofReal (‖(mulProj μ E) u‖ ^ 2)
+      = ∫⁻ a in E, ENNReal.ofReal (‖(u : X → ℂ) a‖ ^ 2) ∂μ
+  rw [mulProj_apply_of_measurable μ hE u, norm_proj_sq]
+  have hint : Integrable (fun x => ‖(u : X → ℂ) x‖ ^ 2) (μ.restrict E) :=
+    (integrable_norm_sq μ u).restrict
+  exact ofReal_integral_eq_lintegral_ofReal hint
+    (Filter.Eventually.of_forall fun x => by positivity)
+
+
 /-! ## 3. The diagonal of the measure is the scalar measure -/
 
 /-- For a projection-valued measure, the diagonal inner product is the scalar measure of
