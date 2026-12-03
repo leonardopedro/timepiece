@@ -472,7 +472,9 @@ $`f`$ vanishes $`\mu_x`-almost everywhere for every $`x`$ (`borelCalculus_eq_zer
 — and two symbols give the same operator exactly when they agree almost everywhere
 for every $`\mu_x`$ (`borelCalculus_eq_iff`), which is the global equality in the
 range of the calculus, transported from the multiplication representation through
-the direct-sum decomposition.
+the direct-sum decomposition. The two symbols do not need a common bound: the
+bound is an estimate, and only the almost-everywhere condition survives
+(`borelCalculus_eq_iff_independent`).
 
 ```
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus
@@ -480,6 +482,7 @@ the direct-sum decomposition.
 #check @BookProof.ChapterBorelFunctionalCalculus.norm_borelCalculus_apply_sq
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_zero_iff
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_iff
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_iff_independent
 ```
 
 If the space is separable the decomposition is moreover *countable*: distinct members

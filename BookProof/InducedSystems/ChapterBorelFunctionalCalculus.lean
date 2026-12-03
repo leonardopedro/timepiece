@@ -61,7 +61,11 @@ a compact space that agree on bounded continuous functions);
 * `borelCalculus_eq_iff` — **equality in the range**: two bounded measurable
   symbols give the same operator exactly when they agree almost everywhere for
   every piece measure (the global range equality, transported from
-  `multOp_eq_iff` through the direct-sum decomposition).
+  `multOp_eq_iff` through the direct-sum decomposition);
+* `borelCalculus_eq_iff_independent` — the same range equality when the two
+  symbols carry **independent bounds**, which is how it is usually applied: the
+  bound is an estimate, not part of the symbol, and only the `MemLp` facts enter
+  `multOp_eq_iff`.
 
 Everything is `sorry`-free and uses only the standard axioms.
 -/
@@ -1147,6 +1151,118 @@ theorem borelCalculus_eq_iff (hf : Measurable f) (hC : 0 ≤ C) (hb : ∀ x, ‖
         directSumBorelCLM_apply]
     have h2 : borelCalculus T hT hg C hC hb' v
         = (spectralDecompEquiv T hT).symm (directSumBorelCLM T hT hg C hC hb'
+            ((spectralDecompEquiv T hT) v)) := by
+      simp only [borelCalculus, ContinuousLinearMap.comp_apply,
+        LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry,
+        directSumBorelCLM_apply]
+    rw [h1, h2, hD]
+
+/-- **Equality of the pieces, with independent bounds**: the two symbols need
+not share a bound.  The bound never enters the multiplication operator —
+`multOp_eq_iff` takes only the `MemLp` facts — so the argument of
+`pieceOp_eq_iff` goes through unchanged with one bound per symbol. -/
+theorem pieceOp_eq_iff_independent (hf : Measurable f) (Cf : ℝ)
+    (hb : ∀ x, ‖f x‖ ≤ Cf) {g : spectrum ℂ T → ℂ} (hg : Measurable g)
+    (Cg : ℝ) (hb' : ∀ x, ‖g x‖ ≤ Cg) (ψ : S) :
+    pieceOp T hT hf Cf hb ψ = pieceOp T hT hg Cg hb' ψ ↔
+      f =ᵐ[spectralMeasure T hT (ψ : H)] g := by
+  constructor
+  · intro h
+    have hM : multOp f (memLp_spectralMeasure T hT Cf hf hb (ψ : H))
+        = multOp g (memLp_spectralMeasure T hT Cg hg hb' (ψ : H)) := by
+      refine ContinuousLinearMap.ext fun u => ?_
+      have h0 : pieceOp T hT hf Cf hb ψ ((cyclicUnitary T hT (ψ : H)) u)
+          = pieceOp T hT hg Cg hb' ψ ((cyclicUnitary T hT (ψ : H)) u) := by
+        rw [h]
+      have h1 : pieceOp T hT hf Cf hb ψ ((cyclicUnitary T hT (ψ : H)) u)
+          = (cyclicUnitary T hT (ψ : H))
+              (multOp f (memLp_spectralMeasure T hT Cf hf hb (ψ : H)) u) := by
+        simp only [pieceOp, ContinuousLinearMap.comp_apply,
+          LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry,
+          LinearIsometryEquiv.symm_apply_apply]
+      have h2 : pieceOp T hT hg Cg hb' ψ ((cyclicUnitary T hT (ψ : H)) u)
+          = (cyclicUnitary T hT (ψ : H))
+              (multOp g (memLp_spectralMeasure T hT Cg hg hb' (ψ : H)) u) := by
+        simp only [pieceOp, ContinuousLinearMap.comp_apply,
+          LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry,
+          LinearIsometryEquiv.symm_apply_apply]
+      rw [h1, h2] at h0
+      exact (cyclicUnitary T hT (ψ : H)).injective (by simpa using h0)
+    exact (multOp_eq_iff (memLp_spectralMeasure T hT Cf hf hb (ψ : H))
+      (memLp_spectralMeasure T hT Cg hg hb' (ψ : H))).mp hM
+  · intro h
+    have hM : multOp f (memLp_spectralMeasure T hT Cf hf hb (ψ : H))
+        = multOp g (memLp_spectralMeasure T hT Cg hg hb' (ψ : H)) :=
+      (multOp_eq_iff (memLp_spectralMeasure T hT Cf hf hb (ψ : H))
+        (memLp_spectralMeasure T hT Cg hg hb' (ψ : H))).mpr h
+    simp only [pieceOp]
+    rw [hM]
+
+/-- **Equality in the range of the Borel calculus, with independent bounds**:
+the two symbols need not share a bound, and the equality is still the global
+almost-everywhere agreement.  `pieceOp_eq_iff_independent` carries the same
+statement at one summand; the transport along `spectralDecompEquiv` is that of
+`borelCalculus_eq_iff` and never touches the bounds. -/
+theorem borelCalculus_eq_iff_independent (hf : Measurable f) (Cf : ℝ) (hCf : 0 ≤ Cf)
+    (hb : ∀ x, ‖f x‖ ≤ Cf) {g : spectrum ℂ T → ℂ} (hg : Measurable g)
+    (Cg : ℝ) (hCg : 0 ≤ Cg) (hb' : ∀ x, ‖g x‖ ≤ Cg) :
+    borelCalculus T hT hf Cf hCf hb = borelCalculus T hT hg Cg hCg hb' ↔
+      ∀ ξ : cyclicDecompSet T hT, f =ᵐ[spectralMeasure T hT (ξ : H)] g := by
+  classical
+  constructor
+  · intro h ξ
+    have hD : directSumBorelCLM T hT hf Cf hCf hb
+        = directSumBorelCLM T hT hg Cg hCg hb' := by
+      refine ContinuousLinearMap.ext fun u => ?_
+      have h0 : borelCalculus T hT hf Cf hCf hb ((spectralDecompEquiv T hT).symm u)
+          = borelCalculus T hT hg Cg hCg hb' ((spectralDecompEquiv T hT).symm u) := by
+        rw [h]
+      have h1 : borelCalculus T hT hf Cf hCf hb ((spectralDecompEquiv T hT).symm u)
+          = (spectralDecompEquiv T hT).symm
+              (directSumBorelCLM T hT hf Cf hCf hb u) := by
+        simp only [borelCalculus, ContinuousLinearMap.comp_apply,
+          LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
+        rw [LinearIsometryEquiv.apply_symm_apply, directSumBorelCLM_apply]
+      have h2 : borelCalculus T hT hg Cg hCg hb' ((spectralDecompEquiv T hT).symm u)
+          = (spectralDecompEquiv T hT).symm
+              (directSumBorelCLM T hT hg Cg hCg hb' u) := by
+        simp only [borelCalculus, ContinuousLinearMap.comp_apply,
+          LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry]
+        rw [LinearIsometryEquiv.apply_symm_apply, directSumBorelCLM_apply]
+      rw [h1, h2] at h0
+      exact (spectralDecompEquiv T hT).symm.injective (by simpa using h0)
+    have hpiece : pieceOp T hT hf Cf hb ξ = pieceOp T hT hg Cg hb' ξ := by
+      refine ContinuousLinearMap.ext fun v => ?_
+      have hu : directSumBorelCLM T hT hf Cf hCf hb (lp.single 2 ξ v)
+          = directSumBorelCLM T hT hg Cg hCg hb' (lp.single 2 ξ v) := by
+        rw [hD]
+      have hcoord : (directSumBorelFun T hT hf Cf hCf hb (lp.single 2 ξ v)) ξ
+          = (directSumBorelFun T hT hg Cg hCg hb' (lp.single 2 ξ v)) ξ := by
+        have h := congrArg
+          (fun w : lp (Piece T hT (cyclicDecompSet T hT)) 2 => w ξ) hu
+        rwa [directSumBorelCLM_apply, directSumBorelCLM_apply] at h
+      rw [directSumBorelFun_apply, lp.single_apply_self,
+        directSumBorelFun_apply, lp.single_apply_self] at hcoord
+      exact hcoord
+    exact (pieceOp_eq_iff_independent T hT hf Cf hb hg Cg hb' ξ).mp hpiece
+  · intro h
+    have hD : directSumBorelCLM T hT hf Cf hCf hb
+        = directSumBorelCLM T hT hg Cg hCg hb' := by
+      refine ContinuousLinearMap.ext fun u => ?_
+      refine Subtype.ext ?_
+      funext ξ
+      rw [directSumBorelCLM_apply, directSumBorelCLM_apply,
+        directSumBorelFun_apply, directSumBorelFun_apply,
+        (pieceOp_eq_iff_independent T hT hf Cf hb hg Cg hb' ξ).mpr (h ξ)]
+    refine ContinuousLinearMap.ext fun v => ?_
+    have h1 : borelCalculus T hT hf Cf hCf hb v
+        = (spectralDecompEquiv T hT).symm (directSumBorelCLM T hT hf Cf hCf hb
+            ((spectralDecompEquiv T hT) v)) := by
+      simp only [borelCalculus, ContinuousLinearMap.comp_apply,
+        LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry,
+        directSumBorelCLM_apply]
+    have h2 : borelCalculus T hT hg Cg hCg hb' v
+        = (spectralDecompEquiv T hT).symm (directSumBorelCLM T hT hg Cg hCg hb'
             ((spectralDecompEquiv T hT) v)) := by
       simp only [borelCalculus, ContinuousLinearMap.comp_apply,
         LinearIsometry.coe_toContinuousLinearMap, LinearIsometryEquiv.coe_toLinearIsometry,

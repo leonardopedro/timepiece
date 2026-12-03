@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus range entry (2026-12-03d):** "2026-12-03d — The global range equality of the
+> **Borel calculus independent bounds entry (2026-12-03g):** "2026-12-03g — The range equality
+> with independent bounds, and the audit green on the gated chapter" (end of file).
+> **`borelCalculus_eq_iff_independent`** is the global range equality
+> `borelCalculus f = borelCalculus g ↔ ∀ ξ, f =ᵐ[μ_ξ] g` with one bound per symbol, and
+> `pieceOp_eq_iff_independent` is its summand-level form; the bound never enters `multOp_eq_iff`,
+> so §2026-12-03d's single-bound hypothesis is removed rather than replaced.  The book chapter
+> states it alongside the common-bound form, and the axiom audit is green with the
+> spatial-widening chapter measured.
+>
+> **Prev Borel calculus range entry (2026-12-03d):** "2026-12-03d — The global range equality of the
 > Borel calculus, and its norm formula in the book chapter" (end of file).  `pieceOp_eq_iff` is the
 > summand-level range equality, `multOp_eq_iff` conjugated by the summand's unitary;
 > **`borelCalculus_eq_iff`** is the global range equality
@@ -36127,3 +36136,36 @@ at `BookProof/Qym/ChapterYangMillsWeightedSpectator.lean:486:54: expected ';' or
 untracked chapter the concurrent writer is still editing and has wired into their uncommitted
 `BookProof.lean`.  Without the toolchain on `PATH` the same gate reports `6 passed, 0 failed, 1
 gap`, the explained lake-unusable gap, so neither reading is a pass on the dirty tree.
+
+## 2026-12-03g — The range equality with independent bounds, and the audit green on the gated chapter
+
+§2026-12-03d stated the range equality with one bound `C` for both symbols.  This entry
+removes that hypothesis: the bound is an estimate, not data of the calculus, so the equality
+holds with one bound per symbol.
+
+* **`pieceOp_eq_iff_independent`** — the summand-level equality with `Cf` for `f` and `Cg` for
+  `g`.  The proof is `pieceOp_eq_iff`'s, and it goes through because the bound appears only in
+  the `MemLp` facts handed to `multOp_eq_iff`, which (`ChapterLinftyMultiplication`) has no
+  bound argument at all: the conjugation by the summand's unitary is unchanged.
+* **`borelCalculus_eq_iff_independent`** — `borelCalculus f = borelCalculus g` exactly when
+  `f =ᵐ[μ_ξ] g` for every `ξ`, given `0 ≤ Cf`, `∀ x, ‖f x‖ ≤ Cf` and `0 ≤ Cg`,
+  `∀ x, ‖g x‖ ≤ Cg`.  The transport along `spectralDecompEquiv` through `directSumBorelCLM`
+  and `lp.single` is `borelCalculus_eq_iff`'s, and it never touches the two bounds.
+* **The book chapter states it.**  `Book/NullMeasure.lean` adds one sentence — the two symbols
+  do not need a common bound, because the bound is an estimate and only the almost-everywhere
+  condition survives — and a sixth `#check`, and the rendered chapter carries both.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus` and
+`lake build Book.NullMeasure` both succeed with no new warning, and no line of either file
+exceeds 100 characters.  `bash scripts/axiom-audit --skip-build` on this tree is
+`[pass] 37,043 declarations`, cone **`1184/1184` (100.0%)**, 17 parked route proofs excluded,
+`[pass] every other tracked module … sits inside the cone` and
+`[pass] no declaration gained an axiom outside the allowed three`, with **no coverage `[warn]`**;
+the two new declarations are `[note] new declaration` lines against `HEAD`'s 37,041 rows, and
+the cone fingerprint is unchanged because neither theorem adds an import.  The book build is
+`406` jobs; `_out/html-single/index.html` contains the new sentence and the `#check` (two
+occurrences of `borelCalculus_eq_iff_independent`), and `patches/check-katex.sh` re-renders all
+`7365` snippets with `throwOnError: true` and reports `0` failures.
+
+The common-bound `borelCalculus_eq_iff` stays as stated: independent bounds are proved
+alongside it, not instead of it.
