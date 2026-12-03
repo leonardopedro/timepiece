@@ -891,6 +891,78 @@ theorem integral_pvmMeasure_eq_integral_spectralMeasure_of_measurable
       = ∫ z, f z ∂(spectralMeasure T hT x) := by
   rw [pvmMeasure_spectralPvmGeneral_eq_spectralMeasure T hT x]
 
+/-- The scalar measures agree on every set: the measure of the assembled PVM is
+the spectral measure of the vector. -/
+theorem pvmMeasure_spectralPvmGeneral_apply (x : H) (E : Set (spectrum ℂ T)) :
+    pvmMeasure (spectralPvmGeneral T hT) x E = spectralMeasure T hT x E := by
+  rw [pvmMeasure_spectralPvmGeneral_eq_spectralMeasure T hT x]
+
+/-- **The functional-calculus form of the integral identity**, for a continuous
+symbol: the integral against the scalar measure of the assembled PVM is the
+quadratic form of `cfcHom`. -/
+theorem integral_cfcHom_pvmMeasure (g : C(spectrum ℂ T, ℂ)) (x : H) :
+    ∫ z, g z ∂(pvmMeasure (spectralPvmGeneral T hT) x)
+      = ⟪x, cfcHom hT g x⟫_ℂ := by
+  rw [integral_pvmMeasure_spectralPvmGeneral T hT g.continuous.measurable
+    (norm_nonneg g) (fun z => g.norm_coe_le_norm z) x, borelCalculus_cfc T hT g]
+
+/-- **The spectral multiplier norm formula**: the calculus preserves the `L²`
+norm of every cyclic vector,
+
+`‖f(T) x‖² = ∫ ‖f z‖² dμ_x`,
+
+for every bounded measurable symbol `f`.  This is the spectral-multiplier form
+of the general quadratic form: `f` acts by multiplication on the `L²` space of
+the spectral measure, and its `L²` norm against `μ_x` is the squared norm of
+`f(T) x`. -/
+theorem norm_borelCalculus_apply_sq (hf : Measurable f) (hC : 0 ≤ C)
+    (hb : ∀ x, ‖f x‖ ≤ C) (x : H) :
+    ‖borelCalculus T hT hf C hC hb x‖ ^ 2
+      = ∫ z, ‖f z‖ ^ 2 ∂(spectralMeasure T hT x) := by
+  classical
+  set A := borelCalculus T hT hf C hC hb
+  have hconj : borelCalculus T hT (Complex.continuous_conj.measurable.comp hf) C hC
+      (fun z => by simpa using hb z) = A.adjoint :=
+    borelCalculus_conj_adjoint T hT hf hC hb (fun z => by simpa using hb z)
+  have hφmeas : Measurable fun z => (starRingEnd ℂ) (f z) * f z :=
+    (Complex.continuous_conj.measurable.comp hf).mul hf
+  have hφbound : ∀ z, ‖(starRingEnd ℂ) (f z) * f z‖ ≤ C * C := by
+    intro z
+    calc ‖(starRingEnd ℂ) (f z) * f z‖
+        ≤ ‖(starRingEnd ℂ) (f z)‖ * ‖f z‖ := norm_mul_le _ _
+      _ = ‖f z‖ * ‖f z‖ := by rw [Complex.norm_conj]
+      _ ≤ C * C := by gcongr <;> exact hb z
+  have hmul : borelCalculus T hT hφmeas (C * C) (mul_nonneg hC hC) hφbound
+      = A.adjoint.comp A := by
+    refine ContinuousLinearMap.ext fun v => ?_
+    change borelCalculus T hT hφmeas (C * C) (mul_nonneg hC hC) hφbound v = _
+    rw [borelCalculus_mul T hT (Complex.continuous_conj.measurable.comp hf)
+      (fun z => by simpa using hb z) hC hf hb hC hφbound v]
+    rw [ContinuousLinearMap.comp_apply]
+    exact congrArg (fun B => B (borelCalculus T hT hf C hC hb v)) hconj
+  have hquad := integral_pvmMeasure_spectralPvmGeneral T hT
+    (f := fun z => (starRingEnd ℂ) (f z) * f z) hφmeas
+    (mul_nonneg hC hC) hφbound x
+  rw [hmul, ContinuousLinearMap.comp_apply] at hquad
+  rw [integral_pvmMeasure_eq_integral_spectralMeasure_of_measurable T hT hφmeas
+    (C * C) (mul_nonneg hC hC) hφbound x] at hquad
+  have hofreal : (∫ z, ((starRingEnd ℂ) (f z) * f z) ∂(spectralMeasure T hT x))
+      = ∫ z, (((‖f z‖ ^ 2 : ℝ)) : ℂ) ∂(spectralMeasure T hT x) := by
+    refine integral_congr_ae ?_
+    filter_upwards with z
+    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  rw [hofreal] at hquad
+  have hInt := integral_ofReal (𝕜 := ℂ) (f := fun z => ‖f z‖ ^ 2)
+    (μ := spectralMeasure T hT x)
+  have hcomplex : (((∫ z, ‖f z‖ ^ 2 ∂(spectralMeasure T hT x) : ℝ)) : ℂ)
+      = ⟪x, A.adjoint (A x)⟫_ℂ :=
+    hInt.symm.trans hquad
+  have hinner : ⟪x, A.adjoint (A x)⟫_ℂ = (((‖A x‖ ^ 2 : ℝ)) : ℂ) := by
+    rw [ContinuousLinearMap.adjoint_inner_right A x (A x), inner_self_eq_norm_sq_to_K]
+    norm_cast
+  rw [hinner] at hcomplex
+  exact Complex.ofReal_injective hcomplex.symm
+
 theorem pieceOp_eq_zero_iff (hf : Measurable f) (hb : ∀ x, ‖f x‖ ≤ C)
     (ψ : S) :
     pieceOp T hT hf C hb ψ = 0 ↔

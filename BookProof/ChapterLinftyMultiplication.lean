@@ -152,6 +152,22 @@ theorem multOp_one : multOp (fun _ : α => (1 : ℂ)) memLp_top_one
   filter_upwards [multOp_coeFn (fun _ : α => (1 : ℂ)) memLp_top_one f] with x h1
   simp [h1]
 
+/-- Multiplying by the constant function `1` returns the symbol, as an `L²`
+vector, on a finite measure. -/
+theorem multOp_const_one [IsFiniteMeasure μ] {φ : α → ℂ}
+    (hφ : MemLp φ ⊤ μ) {C : ℝ} (hb : ∀ x, ‖φ x‖ ≤ C) :
+    multOp φ hφ ((memLp_const (1 : ℂ)).toLp (fun _ : α => (1 : ℂ)))
+      = (MemLp.of_bound hφ.aestronglyMeasurable C
+          (Filter.Eventually.of_forall hb)).toLp φ := by
+  refine Lp.ext ?_
+  filter_upwards [multOp_coeFn φ hφ
+      ((memLp_const (1 : ℂ)).toLp (fun _ : α => (1 : ℂ))),
+    MemLp.coeFn_toLp (MemLp.of_bound hφ.aestronglyMeasurable C
+      (Filter.Eventually.of_forall hb)),
+    MemLp.coeFn_toLp (memLp_const (1 : ℂ))] with x h1 h2 h3
+  rw [h1, h2, h3]
+  simp
+
 /-- **The multiplication algebra is abelian.** -/
 theorem multOp_comm (φ ψ : α → ℂ) (hφ : MemLp φ ⊤ μ) (hψ : MemLp ψ ⊤ μ) :
     (multOp φ hφ).comp (multOp ψ hψ) = (multOp ψ hψ).comp (multOp φ hφ) := by
@@ -196,6 +212,31 @@ theorem multOp_eq_zero_iff [IsFiniteMeasure μ] (φ : α → ℂ) (hφ : MemLp �
     rw [h1, h3]
     simp at h2
     simp [h2]
+
+/-- **Equality in the range of the multiplication representation**: on a finite
+measure, `multOp φ = multOp ψ` exactly when `φ = ψ` a.e.  This extends
+faithfulness from the zero operator to arbitrary pairs: the map `φ ↦ multOp φ`
+is injective modulo a.e. equality. -/
+theorem multOp_eq_iff [IsFiniteMeasure μ] {φ ψ : α → ℂ}
+    (hφ : MemLp φ ⊤ μ) (hψ : MemLp ψ ⊤ μ) :
+    multOp φ hφ = multOp ψ hψ ↔ φ =ᵐ[μ] ψ := by
+  constructor
+  · intro h
+    have hcoef : (↑(multOp φ hφ ((memLp_const (1 : ℂ)).toLp
+        (fun _ : α => (1 : ℂ)))) : α → ℂ)
+        =ᵐ[μ] ↑(multOp ψ hψ ((memLp_const (1 : ℂ)).toLp
+          (fun _ : α => (1 : ℂ)))) := by
+      rw [h]
+    filter_upwards [multOp_coeFn φ hφ ((memLp_const (1 : ℂ)).toLp
+        (fun _ : α => (1 : ℂ))),
+      multOp_coeFn ψ hψ ((memLp_const (1 : ℂ)).toLp (fun _ : α => (1 : ℂ))),
+      MemLp.coeFn_toLp (memLp_const (1 : ℂ)), hcoef] with x e1 e2 e3 e4
+    rw [e1, e2, e3] at e4
+    simpa using e4
+  · intro h
+    refine ContinuousLinearMap.ext fun u => Lp.ext ?_
+    filter_upwards [multOp_coeFn φ hφ u, multOp_coeFn ψ hψ u, h] with x h1 h2 h3
+    rw [h1, h2, h3]
 
 /-- **The `L∞` class of the abelian classification.**  On any finite measure
 space the essentially bounded functions act on `L²(μ)` by multiplication as a

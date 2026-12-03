@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus entry (2026-12-03a):** "2026-12-03a — The Borel calculus for all bounded
+> **Borel calculus corollaries entry (2026-12-03b):** "2026-12-03b — Corollaries of the measure
+> equality: the spectral-multiplier norm formula, the functional-calculus form, and equality in the
+> multiplication representation" (end of file).  `pvmMeasure_spectralPvmGeneral_apply` is the measure
+> equality on sets; `integral_cfcHom_pvmMeasure` is its continuous-symbol functional-calculus form;
+> **`norm_borelCalculus_apply_sq`** is the spectral-multiplier norm formula
+> `‖f(T)x‖² = ∫ ‖f z‖² dμ_x` for every bounded measurable symbol.  In `ChapterLinftyMultiplication`,
+> `multOp_const_one` and **`multOp_eq_iff`** extend faithfulness to the range equality
+> `multOp φ = multOp ψ ↔ φ =ᵐ ψ`.  The global range equality for `borelCalculus` is recorded as the
+> next boundary.
+>
+> **Prev Borel calculus entry (2026-12-03a):** "2026-12-03a — The Borel calculus for all bounded
 > measurable symbols: the scalar measure of the spectral PVM, the integral form, and faithfulness" (end of
 > file).  The scalar measure of `spectralPvmGeneral` is computed on the cyclic decomposition
 > (`pvmMeasure_spectralPvmGeneral`, `pvmMeasure_mulPvm`), which gives the quadratic form
@@ -35905,3 +35915,33 @@ stays at §2026-12-03b's `36,945` rows, and the two new theorems are reported by
 from it (rules 3–4 of the gate make new declarations a note, not a failure, so the gate is green).
 Finding, for the audit row: **`--snapshot` does not isolate the working tree when `.lake` is
 shared**, which is exactly the failure mode its own header claims it removes.
+
+## 2026-12-03b — Corollaries of the measure equality: the spectral-multiplier norm formula, the functional-calculus form, and equality in the multiplication representation
+
+Continues §2026-12-03a on `ChapterBorelFunctionalCalculus` and `ChapterLinftyMultiplication`.  Three
+corollaries of `pvmMeasure_spectralPvmGeneral_eq_spectralMeasure`, and a range equality one level down:
+
+* `pvmMeasure_spectralPvmGeneral_apply` — the measure equality on an arbitrary set;
+* `integral_cfcHom_pvmMeasure` — the functional-calculus form
+  `∫ g d(pvmMeasure ...) = ⟪x, cfcHom hT g x⟫` for a continuous symbol `g`, from the general
+  quadratic form plus `borelCalculus_cfc`;
+* **`norm_borelCalculus_apply_sq`** — the spectral-multiplier norm formula
+  `‖f(T)x‖² = ∫ ‖f z‖² dμ_x` for every bounded measurable `f`.  The proof composes the conjugate
+  symbol with the symbol (`borelCalculus_mul`), turns the conjugate calculus into the adjoint
+  (`borelCalculus_conj_adjoint`), applies the general quadratic form to `conj f * f`, identifies the
+  symbol with `‖f z‖²` (`Complex.mul_conj`) and returns the real integral (`integral_ofReal`).  This
+  is the spectral-multiplier form of the quadratic form: the calculus is an `L²`-isometry on cyclic
+  vectors, with the norm given by the scalar measure.
+
+**Range equality in the multiplication representation.**  On a finite measure,
+`ChapterLinftyMultiplication` gains `multOp_const_one` (multiplying by the constant `1` returns the
+symbol as an `L²` vector) and **`multOp_eq_iff`**: `multOp φ = multOp ψ ↔ φ =ᵐ ψ`.  This extends
+faithfulness from the zero operator to arbitrary pairs, and characterizes the range of
+`φ ↦ multOp φ` as the essentially bounded symbols modulo a.e. equality.  The global statement for
+`borelCalculus` is not in this entry: it needs the same equality on every cyclic summand plus the
+direct-sum transport and injectivity step, which is recorded as the next boundary rather than
+formalized here.
+
+**Verification.**  Both modules build with no diagnostics of their own; no line exceeds 100
+characters.  `lake build BookProof` remains blocked as in §2026-12-03a (the concurrent QYM writer's
+in-flight `ChapterYangMillsGaussianSpectator`).
