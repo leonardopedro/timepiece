@@ -67,6 +67,14 @@ a compact space that agree on bounded continuous functions);
   bound is an estimate, not part of the symbol, and only the `MemLp` facts enter
   `multOp_eq_iff`.
 
+Section 12 closes the other direction: on the **indicator** of a measurable set
+the calculus *is* the projection of the PVM,
+`borelCalculus (1_E) = (spectralPvmGeneral T hT).p E`
+(`borelCalculus_indicator_eq_p`), in quadratic form
+(`borelCalculus_indicator_inner`) and with self-adjointness
+(`borelCalculus_indicator_adjoint`) as the two steps.  So the resolution of the
+identity of `T` is the calculus of its indicator symbols.
+
 Everything is `sorry`-free and uses only the standard axioms.
 -/
 
@@ -1270,5 +1278,129 @@ theorem borelCalculus_eq_iff_independent (hf : Measurable f) (Cf : ℝ) (hCf : 0
     rw [h1, h2, hD]
 
 end IntegralForm
+
+
+/-! ## 12. Indicator symbols: the calculus contains the projections
+
+Section 11 makes the calculus faithful — it kills exactly the symbols that vanish
+almost everywhere.  The opposite extreme is the **indicator** of a measurable
+set, and there the calculus returns the projection of the PVM of `T`:
+
+* `borelCalculus_indicator_inner` — the quadratic form of the calculus at the
+  indicator of `E` is the quadratic form of `(spectralPvmGeneral T hT).p E`.
+  The proof is the general quadratic form of §11 (`integral_pvmMeasure_…`),
+  the integral of an indicator (`integral_indicator_const`) and the diagonal
+  identity `pvmMeasure_inner_self`; no approximation step is needed.
+* `borelCalculus_indicator_adjoint` — that operator is self-adjoint, because
+  the conjugate of an indicator is the indicator itself and the calculus is a
+  `*`-homomorphism on symbols (§8) together with the range equality of §2026-12-03g.
+* `borelCalculus_indicator_eq_p` — hence the operators agree, not only their
+  diagonal forms: two self-adjoint bounded operators with the same diagonal
+  quadratic form are equal (`eq_of_inner_self_eq`, by polarization).
+
+So the resolution of the identity of `T` is the calculus of its indicator
+symbols.  Nothing here constructs a PVM out of the calculus: the statement is
+that the two coincide on the indicators.
+-/
+
+section Indicator
+
+variable (E : Set (spectrum ℂ T))
+
+omit [CompleteSpace H] in
+/-- The indicator of a measurable set is bounded by `1`. -/
+theorem norm_indicator_one_le (z : spectrum ℂ T) :
+    ‖E.indicator (fun _ => (1 : ℂ)) z‖ ≤ 1 := by
+  by_cases hz : z ∈ E
+  · rw [Set.indicator_of_mem hz]
+    simp
+  · rw [Set.indicator_of_notMem hz]
+    simp
+
+omit [CompleteSpace H] in
+/-- The conjugate of an indicator is bounded by `1` as well. -/
+theorem norm_conj_indicator_one_le (z : spectrum ℂ T) :
+    ‖(starRingEnd ℂ) (E.indicator (fun _ => (1 : ℂ)) z)‖ ≤ 1 := by
+  by_cases hz : z ∈ E
+  · rw [Set.indicator_of_mem hz]
+    simp
+  · rw [Set.indicator_of_notMem hz]
+    simp
+
+/-- **The calculus at an indicator is the projection**, in quadratic form:
+`⟪x, f(T) x⟫ = ⟪x, E(T) x⟫` when `f` is the indicator of `E`. -/
+theorem borelCalculus_indicator_inner (hE : MeasurableSet E) (x : H) :
+    ⟪x, borelCalculus T hT (measurable_const.indicator hE) 1 zero_le_one
+      (norm_indicator_one_le T E) x⟫_ℂ
+      = ⟪x, (spectralPvmGeneral T hT).p E x⟫_ℂ := by
+  have hform := integral_pvmMeasure_spectralPvmGeneral T hT
+    (f := E.indicator fun _ => (1 : ℂ)) (measurable_const.indicator hE)
+    zero_le_one (norm_indicator_one_le T E) x
+  rw [← hform, integral_indicator_const (1 : ℂ) hE,
+    pvmMeasure_inner_self (spectralPvmGeneral T hT) x hE, Measure.real_def]
+  simp
+
+/-- A bounded operator that is symmetric on the inner product is self-adjoint. -/
+theorem adjoint_eq_self_of_inner_symm {A : H →L[ℂ] H}
+    (h : ∀ u v, ⟪A u, v⟫_ℂ = ⟪u, A v⟫_ℂ) : A.adjoint = A := by
+  refine ContinuousLinearMap.ext fun y => ext_inner_left ℂ fun v => ?_
+  rw [ContinuousLinearMap.adjoint_inner_right]
+  exact h v y
+
+/-- Two self-adjoint bounded operators with the same diagonal quadratic form
+are equal (polarization). -/
+theorem eq_of_inner_self_eq {S U : H →L[ℂ] H} (hS : S.adjoint = S)
+    (hU : U.adjoint = U) (h : ∀ x, ⟪x, S x⟫_ℂ = ⟪x, U x⟫_ℂ) : S = U := by
+  have hdiag : ∀ z, ⟪S z, z⟫_ℂ = ⟪U z, z⟫_ℂ := by
+    intro z
+    have h1 : ⟪S z, z⟫_ℂ = ⟪z, S z⟫_ℂ := by
+      rw [← ContinuousLinearMap.adjoint_inner_right S z z, hS]
+    have h2 : ⟪U z, z⟫_ℂ = ⟪z, U z⟫_ℂ := by
+      rw [← ContinuousLinearMap.adjoint_inner_right U z z, hU]
+    rw [h1, h2, h z]
+  refine ContinuousLinearMap.ext fun x => ext_inner_right ℂ fun y => ?_
+  have hS_pol : ⟪S x, y⟫_ℂ =
+      (⟪S (x + y), x + y⟫_ℂ - ⟪S (x - y), x - y⟫_ℂ
+        - Complex.I * ⟪S (x + Complex.I • y), x + Complex.I • y⟫_ℂ
+        + Complex.I * ⟪S (x - Complex.I • y), x - Complex.I • y⟫_ℂ) / 4 :=
+    inner_map_polarization' S.toLinearMap x y
+  have hU_pol : ⟪U x, y⟫_ℂ =
+      (⟪U (x + y), x + y⟫_ℂ - ⟪U (x - y), x - y⟫_ℂ
+        - Complex.I * ⟪U (x + Complex.I • y), x + Complex.I • y⟫_ℂ
+        + Complex.I * ⟪U (x - Complex.I • y), x - Complex.I • y⟫_ℂ) / 4 :=
+    inner_map_polarization' U.toLinearMap x y
+  rw [hS_pol, hU_pol]
+  simp only [hdiag]
+
+/-- The calculus at an indicator is self-adjoint: the conjugate of an indicator
+is the indicator, so the adjoint of the operator is the operator. -/
+theorem borelCalculus_indicator_adjoint (hE : MeasurableSet E) :
+    (borelCalculus T hT (measurable_const.indicator hE) 1 zero_le_one
+      (norm_indicator_one_le T E)).adjoint
+      = borelCalculus T hT (measurable_const.indicator hE) 1 zero_le_one
+        (norm_indicator_one_le T E) := by
+  rw [← borelCalculus_conj_adjoint T hT (f := E.indicator fun _ => (1 : ℂ))
+    (measurable_const.indicator hE) zero_le_one (norm_indicator_one_le T E)
+    (norm_conj_indicator_one_le T E)]
+  refine (borelCalculus_eq_iff_independent T hT
+    (Complex.continuous_conj.measurable.comp (measurable_const.indicator hE))
+    1 zero_le_one (norm_conj_indicator_one_le T E)
+    (measurable_const.indicator hE) 1 zero_le_one
+    (norm_indicator_one_le T E)).mpr fun ξ => ?_
+  refine Filter.Eventually.of_forall fun z => ?_
+  by_cases hz : z ∈ E
+  · simp [Set.indicator_of_mem hz]
+  · simp [hz]
+
+/-- **The calculus reproduces the PVM**: on the indicator of a measurable set
+the bounded Borel calculus of `T` is the projection of `E`. -/
+theorem borelCalculus_indicator_eq_p (hE : MeasurableSet E) :
+    borelCalculus T hT (measurable_const.indicator hE) 1 zero_le_one
+      (norm_indicator_one_le T E) = (spectralPvmGeneral T hT).p E :=
+  eq_of_inner_self_eq (borelCalculus_indicator_adjoint T hT E hE)
+    (adjoint_eq_self_of_inner_symm fun u v => (spectralPvmGeneral T hT).symm hE u v)
+    (borelCalculus_indicator_inner T hT E hE)
+
+end Indicator
 
 end BookProof.ChapterBorelFunctionalCalculus

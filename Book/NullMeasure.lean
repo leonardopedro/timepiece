@@ -485,6 +485,26 @@ bound is an estimate, and only the almost-everywhere condition survives
 #check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_iff_independent
 ```
 
+The calculus also contains the projection-valued measure itself. On the indicator
+$`1_E`$ of a measurable set $`E`$ of the spectrum — bounded by $`1`$ and
+measurable — the calculus returns the projection: $`1_E(T) = P_T(E)`$
+(`borelCalculus_indicator_eq_p`). The reason is a one-line computation. The
+quadratic form of the calculus at an indicator is
+$`\langle x, 1_E(T)x\rangle = \int 1_E \, d\mu_x = \mu_x(E) = \langle x, P_T(E)x\rangle`$
+(`borelCalculus_indicator_inner`): the general quadratic form, the integral of
+an indicator and the diagonal identity, with no approximation step. Both sides
+are self-adjoint (`borelCalculus_indicator_adjoint`, because the conjugate of
+an indicator is the indicator), and two self-adjoint bounded operators with the
+same diagonal quadratic form are equal. So the resolution of the identity of
+$`T`$ is the calculus of its indicator symbols.
+
+```
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_inner
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_adjoint
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_eq_p
+#check @BookProof.ChapterBorelFunctionalCalculus.eq_of_inner_self_eq
+```
+
 If the space is separable the decomposition is moreover *countable*: distinct members
 of the family are unit vectors with orthogonal cyclic subspaces, hence orthogonal, so
 they sit at distance $`\sqrt 2` from one another and the balls of radius $`1/2` around

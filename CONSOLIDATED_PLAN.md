@@ -7,8 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus independent bounds entry (2026-12-03g):** "2026-12-03g — The range equality
-> with independent bounds, and the audit green on the gated chapter" (end of file).
+> **Borel calculus indicator entry (2026-12-03i):** "2026-12-03i — The calculus at an
+> indicator is the projection: the calculus contains the PVM" (end of file).
+> **`borelCalculus_indicator_eq_p`** is `1_E(T) = P_T(E)` — the calculus at an indicator
+> *is* the projection of the spectral PVM — with `borelCalculus_indicator_inner` the
+> quadratic form `⟪x, 1_E(T)x⟫ = ⟪x, P_T(E)x⟫` and `borelCalculus_indicator_adjoint`
+> the self-adjointness; `eq_of_inner_self_eq` is the polarization step.  So the
+> resolution of the identity of `T` is the calculus of its indicator symbols, and the
+> book chapter states it.
+>
+> **Prev Borel calculus independent bounds entry (2026-12-03g):** "2026-12-03g — The range equality
 > **`borelCalculus_eq_iff_independent`** is the global range equality
 > `borelCalculus f = borelCalculus g ↔ ∀ ξ, f =ᵐ[μ_ξ] g` with one bound per symbol, and
 > `pieceOp_eq_iff_independent` is its summand-level form; the bound never enters `multOp_eq_iff`,
@@ -36210,3 +36218,50 @@ failed, 0 gaps** — the worktree build completes `9210` jobs, both spectator ch
 still in the working tree and still unbuildable, and the gate is green because it no longer
 reads them.  The warnings inside that build are pre-existing long-line warnings, none of them
 new.
+
+## 2026-12-03i — The calculus at an indicator is the projection: the calculus contains the PVM
+
+§2026-12-03d–g characterized the *range* of the bounded Borel calculus: two symbols
+give the same operator exactly when they agree almost everywhere.  This entry closes
+the opposite direction.  On the indicator of a measurable set the calculus **is** the
+projection of the spectral PVM:
+
+* **`borelCalculus_indicator_inner`** — the quadratic form
+  `⟪x, 1_E(T) x⟫ = ⟪x, P_T(E) x⟫`.  The proof is three steps: the general
+  quadratic form of §2026-12-03a (`integral_pvmMeasure_spectralPvmGeneral`) at
+  `f = 1_E` reads the left side as `∫ 1_E dμ_x`, `integral_indicator_const`
+  evaluates that integral as `(μ_x E).toReal`, and `pvmMeasure_inner_self`
+  identifies it with the quadratic form of `P_T(E)`.  No approximation step
+  enters: the indicator is bounded measurable with bound `1`, which is
+  `norm_indicator_one_le`.
+* **`borelCalculus_indicator_adjoint`** — the operator is self-adjoint: the
+  conjugate of an indicator is the indicator itself (value `1` on `E`, `0` off it,
+  with the bound `norm_conj_indicator_one_le`), so `borelCalculus_conj_adjoint`
+  (§8) together with the range equality `borelCalculus_eq_iff_independent` gives
+  `1_E(T)† = 1_E(T)`.
+* **`borelCalculus_indicator_eq_p`** — the operators agree: `1_E(T) = P_T(E)`.
+  The step is `eq_of_inner_self_eq`: two self-adjoint bounded operators with the
+  same diagonal quadratic form are equal, by polarization
+  (`inner_map_polarization'`) and `inner_self_eq_zero`; and
+  `adjoint_eq_self_of_inner_symm` turns the PVM's inner symmetry
+  (`Pvm.symm`) into self-adjointness of `P_T(E)`.
+
+**Boundary.**  This does not construct a PVM *out of* the calculus, and it claims
+nothing about unconditional countable additivity beyond what the PVM already
+carries (`ChapterSpectralPvmGeneral`): the statement is that the two agree on
+indicator symbols, so the resolution of the identity of `T` is the calculus of its
+indicators.  The general quadratic form on the right is read from §2026-12-03a, not
+re-proved.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus`
+succeeds with no warning of its own and no line of the file exceeds 100 characters.
+`bash scripts/axiom-audit` on this tree is `[pass] 37,051 declarations`, cone
+**`1184/1184` (100.0%)**, 17 parked route proofs excluded,
+`[pass] every other tracked module … sits inside the cone` and
+`[pass] no declaration gained an axiom outside the allowed three`, with **no
+coverage `[warn]`**; the seven new declarations are `[note] new declaration` lines
+against `HEAD`'s 37,043 rows, and the cone fingerprint is unchanged because the
+section adds no import.  The book build is `406` jobs and
+`_out/html-single/index.html` contains the new paragraph (four occurrences of the
+two theorem names), and `patches/check-katex.sh` re-renders all `7371` snippets
+with `throwOnError: true` and reports `0` failures.
