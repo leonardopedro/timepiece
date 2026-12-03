@@ -35945,3 +35945,56 @@ formalized here.
 **Verification.**  Both modules build with no diagnostics of their own; no line exceeds 100
 characters.  `lake build BookProof` remains blocked as in §2026-12-03a (the concurrent QYM writer's
 in-flight `ChapterYangMillsGaussianSpectator`).
+
+## 2026-12-03c — Audit: `--snapshot` now isolates the working tree; the book chapter carries the graph-norm domain and the closed operator
+
+**The `--snapshot` defect of §2026-12-03b is fixed.**  Three things were wrong, not one:
+
+* the recursive run built only `CONE`, a hand-kept list.  `ChapterBorelFunctionalCalculus` is
+  imported by `axiom_ledger.lean` but absent from that list, so its product had to exist for
+  unrelated reasons.  Snapshot mode now computes the ledger's actual import closure
+  (`ledger_cone_modules`, the same walk the cone fingerprint uses) and forces exactly the
+  differing modules inside it;
+* reuse was never forced.  For every such module the shared `.lake` products (`.olean`,
+  `.olean.hash`, `.ilean`, `.ilean.hash`, `.trace`, …) are deleted before the build, so `lake`
+  must recompile it from the committed source instead of replaying a working-tree olean, and the
+  modules are passed to `lake build` as extra targets so the deleted products come back even
+  where `CONE` does not name them;
+* the worktree checks out `scripts/axiom-audit` at `REV`, so the recursive run was the *old*
+  harness and silently undid both fixes.  The invoked script is now copied into the worktree
+  first: the snapshot measures `REV`'s sources, not `REV`'s harness.
+
+**Validated against a deliberate probe.**  A `True`-valued theorem was appended to
+`ChapterYangMillsSecondQuantizationGraphNorm` and built in the working tree, so the shared olean
+contained it.  `bash scripts/axiom-audit --snapshot=HEAD` reported
+`[note] forcing a rebuild of 1 module(s)`, produced `36,952` declarations, and the probe is absent
+from the copied-back ledger — exactly the leak that produced §2026-12-03b's discarded ledger.  The
+probe was then removed and the module rebuilt.  A run with no differing module reports no forcing
+and returns the same `36,952` rows, so the harness is silent when there is nothing to do.
+
+**The ledger is refreshed from the working tree.**  The concurrent writer committed
+`ChapterLinftyMultiplication` and `ChapterBorelFunctionalCalculus` (commit `38768863`), so the
+working tree measures cleanly: `[pass] 36,952 declarations`, all closures inside the allowed
+three, cone `1183/1183` (100.0%), 17 parked route proofs excluded, and `[pass] no declaration
+gained an axiom outside the allowed three`.  The seven new rows are the writer's `multOp_eq_iff`,
+`multOp_const_one`, `integral_cfcHom_pvmMeasure`, `norm_borelCalculus_apply_sq`,
+`pvmMeasure_spectralPvmGeneral_apply`, and this route's two `isClosed_graph_closureOp` theorems;
+no row was lost.
+
+**The book chapter now states both results.**  `Book/SecondQuantizationEsa.lean` gains three
+paragraphs in the product-flow section: the graph-norm domain `graphDom` and the bound
+`‖dΓ(A)x‖ ≤ ‖A‖ ‖N x‖` on it; closability (the finite-particle graph is the range of a linear
+map, so its closure is a closed submodule and single-valuedness reduces to the origin); and the
+closure as an operator — the first-coordinate projection `closureDom`, the linear `closureOp`,
+`closure_finGraph_eq_graph`, `isClosed_graph_closureOp` and `closureOp_coe_fin` — on both the
+symmetric and the tensor route, with the honest boundary (the domain is only the projection, the
+completed map is the closure on the completion of the graph domain and is strict for `A = 0`, and
+self-adjointness is not claimed).  Eighteen `#check`s cover the names, and the chapter elaborates
+with no diagnostics (`lake env lean Book/SecondQuantizationEsa.lean`).
+
+**Two build findings, neither repaired here.**  `HEAD` does not build as committed: since
+`4f9a7714`, `BookProof.lean` imports `BookProof.Qym.ChapterYangMillsGaussDilation`, which has
+never been committed, so `lake build BookProof` fails at job computation in a clean checkout of
+`HEAD`.  With the writer's untracked files present the full build reaches `9194/9196` and stops at
+`ChapterYangMillsGaussianSpectator.lean:202` (`simp` made no progress).  Both files belong to the
+concurrent writer and were left untouched.
