@@ -15,6 +15,9 @@ so the coverage arithmetic is exercised on a graph whose answer is known:
   * fully covered     -> `[pass] all N …`, `(100.0%)`, exit 0
   * partly covered    -> `[warn] … 1 of 3 expected …`, `(66.7%)`
   * nested sector     -> the line names `BookProof/Qym`, not `BookProof/`
+  * Qym tally         -> `; BookProof/Qym 2/2` rides on the ledger's pass
+                         line, and a shortfall names the unmeasured chapters
+                         in its parentheses
   * unreachable       -> counted separately from merely unmeasured
   * not a git repo    -> `[gap]`, exit 0 (never a false pass)
 
@@ -85,7 +88,10 @@ class ConeCoverageTest(unittest.TestCase):
         # install.  An empty HOME keeps that from shadowing the `lake` stub.
         self.home = self.tmp / "home"
         self.home.mkdir()
-        shutil.copy(AUDIT, self.repo / "scripts" / "axiom-audit")
+        # The audit sources this beside it; a fixture repo without the helper
+        # would fail on a missing file instead of on the arithmetic under test.
+        for name in ("axiom-audit", "committed-sources.sh"):
+            shutil.copy(ROOT / "scripts" / name, self.repo / "scripts" / name)
         (self.repo / "axiom_ledger.lean").write_text("import BookProof.ChapterMassGap\n")
         lake = self.repo / "bin" / "lake"
         lake.write_text(LAKE_STUB)
@@ -181,6 +187,33 @@ class ConeCoverageTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("2 of 3 expected", out)
         self.assertRegex(out, r"BookProof/Qym\s+2 of\s+2 outside")
+
+    def test_qym_tally_rides_on_the_pass_line(self) -> None:
+        """A clean Qym sector is stated where the audit says it passed.
+
+        The per-sector table further down is a warning block; a reader who
+        takes "[pass] 100 declarations" as "the tree is gated" only sees the
+        sector if its tally is on that same line.
+        """
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Qym.ChapterFoo",))
+        self.write_module("BookProof/Qym/ChapterFoo.lean")
+        self.write_module("BookProof/Qym/ChapterBar.lean")
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[pass] 100 declarations", out)
+        self.assertIn("; BookProof/Qym 1/2", out)
+
+    def test_qym_shortfall_names_the_unmeasured_chapters(self) -> None:
+        """A chapter that landed without an import is named on the pass line."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Qym.ChapterFoo",))
+        self.write_module("BookProof/Qym/ChapterFoo.lean")
+        self.write_module("BookProof/Qym/ChapterBar.lean")
+        self.write_module("BookProof/Qym/ChapterBaz.lean")
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("; BookProof/Qym 1/3 (unmeasured: ChapterBar, ChapterBaz)", out)
 
     # -- unreachable is not the same finding as unmeasured ------------------
 

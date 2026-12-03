@@ -34,6 +34,9 @@ gap() {
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.elan/bin:$PATH"
 
+# Worktree creation, the shared `.lake` and the forced rebuild (H1.6 below).
+source "$repo_root/scripts/committed-sources.sh"
+
 # P7 (2026-10-15): python3 is uv-managed on some machines and lives outside
 # the default non-login PATH. Without the same fallback check-all-gates
 # already applies, a *direct* run here would [gap] the gitbook-drift check on
@@ -107,33 +110,25 @@ fi
 # reading it as one made this gate red for reasons outside its own subject. A
 # module absent at `HEAD` cannot be what this gate measures.
 #
-# The worktree shares the checkout's `.lake`, so Mathlib and every module whose
-# source is unchanged are reused instead of recompiled from scratch. Reuse is
-# only sound for sources that *do* match, and lake decides staleness from the
-# trace of its last successful build: a module the working tree compiled late
-# can be replayed as up to date inside the worktree. The products of the tracked
-# modules whose source differs from `HEAD` are therefore deleted first, so those
-# modules and whatever imports them are definitely elaborated from `HEAD`.
+# The worktree, the shared `.lake` and the forced rebuild of differing modules
+# live in `scripts/committed-sources.sh`, which `axiom-audit --snapshot` sources
+# too: the two gates must not be able to disagree about what "committed sources"
+# means or about which products lake may replay. Every differing module is
+# forced here because this gate builds whole targets, not one import cone.
 build_committed_sources() {
-    local rev wt src rel
+    local rev wt
     rev="$(git -C "$repo_root" rev-parse --verify 'HEAD^{commit}' 2>/dev/null)" || {
         echo "no HEAD commit to build" >&2
         return 1
     }
     wt="$(mktemp -d)" || return 1
     (
-        trap 'rm -rf "$wt"; git -C "$repo_root" worktree prune >/dev/null 2>&1' EXIT
-        if ! git -C "$repo_root" worktree add --detach --quiet "$wt/tree" "$rev"; then
+        trap 'committed_sources_remove "$repo_root" "$wt/tree"; rm -rf "$wt"' EXIT
+        if ! committed_sources_worktree "$repo_root" "$wt/tree" "$rev"; then
             echo "could not create a worktree at $rev" >&2
             exit 1
         fi
-        rm -rf "$wt/tree/.lake"
-        ln -s "$repo_root/.lake" "$wt/tree/.lake"
-        while IFS= read -r src; do
-            [[ -n "$src" ]] || continue
-            rel="${src%.lean}"
-            rm -f "$repo_root/.lake/build/lib/lean/$rel".* 2>/dev/null
-        done < <(git -C "$repo_root" diff --name-only "$rev" -- '*.lean')
+        committed_sources_force "$repo_root" "$rev" > /dev/null
         cd "$wt/tree" || exit 1
         lake build BookProof Singularity Layout
     )

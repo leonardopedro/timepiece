@@ -161,6 +161,7 @@ bare NixOS shell, so python entry points carry their `nix-shell -p python3
 | `check-book-sync` | `unfer/`'s synced copy of the LaTeX corpus still matches this repo (the source of record). |
 | `sync-book` | one-way sync of that corpus into `../unfer`; `check-book-sync` is its verifier. |
 | `workspace-root.sh` | shared workspace discovery, sourced by `sync-book`/`check-book-sync` (not run directly). |
+| `committed-sources.sh` | shared worktree + forced-rebuild helper for measuring committed sources, sourced by `verify-invariants` and `axiom-audit --snapshot` (not run directly). |
 | `check-todo-ledger` | code files carry no `TODO`/`FIXME`/`HACK`/`XXX` marker unless reviewed in `TODO_LEDGER.md` (markdown prose is out of scan scope by policy). |
 | `check_hamiltonian_identities.py` | exact, non-Cadabra checks of the identities behind the three Hamiltonians. |
 | `doc_index.py` | renders the `DOC_INDEX.md` backlink graph; `--check` is the freshness gate. |

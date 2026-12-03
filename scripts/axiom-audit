@@ -69,12 +69,15 @@
 # That reuse needs forcing.  Lake decides staleness from the trace of the last
 # successful build, and the trace for a module that the *working tree* compiled
 # late can be replayed as up to date inside the worktree, so the ledger would
-# read the working-tree `olean` while claiming to measure `REV`.  Snapshot mode
-# therefore deletes the build products of the modules inside the ledger's import
-# cone whose source differs between `REV` and the working tree before it builds,
-# so those modules and whatever imports them are definitely recompiled from
-# committed sources.  It also runs the harness it was invoked with rather than
-# the one committed at `REV`, which would otherwise undo the forcing silently.
+# read the working-tree `olean` while claiming to measure `REV`.
+# `scripts/committed-sources.sh` deletes the build products of the modules whose
+# source differs between `REV` and the working tree, so they and whatever
+# imports them are definitely recompiled; `verify-invariants` sources the same
+# helper, and neither gate can drift from the other about what "committed
+# sources" means.  Snapshot mode restricts the forcing to the ledger's import
+# cone, since a module outside it contributes no row.  It also runs the harness
+# it was invoked with rather than the one committed at `REV`, which would
+# otherwise undo the forcing silently.
 #
 # Usage:  bash scripts/axiom-audit [--write] [--skip-build] [--snapshot[=REV]]
 set -u
@@ -95,9 +98,11 @@ export PATH
 
 MIN_DECLS=100
 LEDGER="$repo_root/evidence/axiom-ledger.tsv"
-# Where `lake` keeps the per-module `olean`/`ilean`/`trace` products.  Snapshot
-# mode deletes some of them (see below), so the path is named once.
+# Where `lake` keeps the per-module `olean` products that the post-build check
+# below tests (see `AXIOM_AUDIT_EXTRA_MODULES`).
 LEAN_LIB="$repo_root/.lake/build/lib/lean"
+# Worktree creation, the shared `.lake` and the forced rebuild (snapshot mode).
+source "$repo_root/scripts/committed-sources.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -148,37 +153,26 @@ if [[ -n "$snapshot" ]]; then
         exit 2
     fi
     wt="$TMP/wt"
-    if ! git worktree add --detach --quiet "$wt" "$rev"; then
+    if ! committed_sources_worktree "$repo_root" "$wt" "$rev"; then
         echo "[FAIL] could not create a worktree at $rev" >&2
         exit 2
     fi
     # Run the harness that was invoked, not the copy committed at `REV`: the
     # snapshot measures `REV`'s *sources*, and a stale harness would undo the
-    # forced-rebuild logic below without saying so.
+    # forced-rebuild logic below without saying so.  The shared helper is copied
+    # beside it for the same reason: a `REV` that predates this file must still
+    # run the harness this invocation is running.
     cp "$script_path" "$wt/scripts/${0##*/}"
-    # Share the build directory: dependencies and every module whose committed
-    # source equals the one already compiled are reused instead of rebuilt.
-    rm -rf "$wt/.lake"
-    ln -s "$repo_root/.lake" "$wt/.lake"
-    # ...but reuse is only sound for sources that do not differ, and lake's own
+    cp "$repo_root/scripts/committed-sources.sh" "$wt/scripts/"
+    # Reuse is only sound for sources that do not differ, and lake's own
     # staleness check is not enough to establish that here (see the header).
-    # Delete the products of the differing modules so the build cannot replay a
-    # working-tree `olean` as if it had been compiled from `REV`.  Only the
-    # modules the ledger actually imports matter: a differing module outside that
-    # cone contributes no rows, and forcing it would let a source that cannot
-    # build at `REV` fail a run that does not need it.
-    forced_mods=()
-    if [[ -d "$LEAN_LIB" ]]; then
-        ledger_modules="$(ledger_cone_modules)"
-        while IFS= read -r src; do
-            [[ -n "$src" ]] || continue
-            rel="${src%.lean}"
-            mod="${rel//\//.}"
-            grep -qxF "$mod" <<<"$ledger_modules" || continue
-            rm -f "$LEAN_LIB/$rel".* 2>/dev/null
-            forced_mods+=("$mod")
-        done < <(git diff --name-only "$rev" -- . | grep '\.lean$')
-    fi
+    # Restrict the forcing to the ledger's import cone: a differing module
+    # outside it contributes no rows, and forcing it would let a source that
+    # cannot build at `REV` fail a run that does not need it.
+    ledger_cone_modules > "$TMP/cone-modules"
+    mapfile -t forced_mods < <(
+        committed_sources_force "$repo_root" "$rev" "$TMP/cone-modules"
+    )
     # The recursive run builds the measurement's roots (see `build_roots`
     # below), and every forced module is inside that cone, so these targets are
     # redundant in the normal case.  They are handed over anyway: naming the
@@ -198,9 +192,7 @@ if [[ -n "$snapshot" ]]; then
         cp "$wt/evidence/axiom-ledger.cone" "$repo_root/evidence/axiom-ledger.cone"
         echo "[pass] snapshot at $(git rev-parse --short "$rev"): ledger copied back"
     fi
-    git worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"
-    git worktree prune
-    rm -rf "$wt"
+    committed_sources_remove "$repo_root" "$wt"
     exit $status
 fi
 
