@@ -1058,9 +1058,9 @@ CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.Phi4.ChapterScalarTwoSite
       BookProof.Phi4.ChapterScalarWindows
       # The `BookProof.Qym` Yang-Mills chapters (all tracked top-level
-      # modules).  `axiom_ledger.lean` imports every one of them; keeping this
-      # list in step with those imports is what makes `lake env lean` find the
-      # oleans on a fresh runner.
+      # modules).  This is the sector list; the build targets come from
+      # `cone_roots`, so a chapter imported by `axiom_ledger.lean` is built
+      # even when its entry here has not been added yet.
       BookProof.Qym.ChapterShiftedVacuumEquivalence
       BookProof.Qym.ChapterYangMillsAbelianEsa
       BookProof.Qym.ChapterYangMillsAbelianFockEsa

@@ -30,6 +30,13 @@ same way, one branch per case:
   * unlisted outside   -> still `[warn]`, named, one over the expected share
   * list absent        -> the old plain-share line, no `comm` on a missing file
 
+The build leg is pinned the same way: the stub `lake` records the modules it is
+asked to build, so the tests can require every `axiom_ledger.lean` import (and
+every `CONE` entry) to be a target, and `Mathlib` not to be one.  A future edit
+that derives the targets from `CONE` alone — the drift that left fourteen
+ledger imports unbuilt on a clean clone — then fails here instead of passing on
+an `.lake` populated by an earlier full build.
+
 Usage:  python3 scripts/test_cone_coverage.py
 """
 
@@ -49,6 +56,9 @@ AUDIT = ROOT / "scripts" / "axiom-audit"
 # Stands in for the real lake: the build is a no-op, and the ledger run writes a
 # file with more rows than MIN_DECLS so the no-op guard is satisfied.
 LAKE_STUB = """#!/usr/bin/env bash
+if [[ "${1:-}" == "build" ]]; then
+    printf '%s\\n' "${@:2}" > "$(dirname "$0")/lake-args.log"
+fi
 if [[ "${1:-}" == "env" ]]; then
     out="${AXIOM_LEDGER_OUT:-ledger.tsv}"
     for ((i = 0; i < ${STUB_LEDGER_ROWS:-100}; i++)); do
@@ -331,6 +341,46 @@ class ConeCoverageTest(unittest.TestCase):
         self.assertIn("BookProof.Unwired", out)
         self.assertNotIn("BookProof.Wired", out)
         self.assertIn("1 of 3 expected", out)
+
+    # -- the build targets are the measurement's own roots ------------------
+
+    def build_args(self) -> list[str]:
+        log = self.repo / "bin" / "lake-args.log"
+        return log.read_text().split() if log.exists() else []
+
+    def test_build_targets_include_every_ledger_import(self) -> None:
+        """`lake build` must be asked for the ledger's imports, not `CONE` alone.
+
+        `BookProof.Wired` is wired in only through `axiom_ledger.lean`; if the
+        targets came from `CONE`, the ledger would still run and its rows would
+        come from whatever `.olean` happened to be on disk.
+        """
+        self.write_module("BookProof/ChapterMassGap.lean")
+        self.write_module("BookProof/Wired.lean")
+        self.write_source(
+            "axiom_ledger.lean",
+            "import BookProof.ChapterMassGap\nimport BookProof.Wired\n",
+        )
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        args = self.build_args()
+        self.assertIn("BookProof.ChapterMassGap", args)
+        self.assertIn("BookProof.Wired", args)
+
+    def test_build_targets_drop_mathlib_but_keep_the_other_roots(self) -> None:
+        """`Mathlib` is a cone root but not a build target; the rest still is."""
+        self.write_module("BookProof/ChapterMassGap.lean")
+        self.write_source(
+            "axiom_ledger.lean",
+            "import Mathlib\nimport BookProof.ChapterMassGap\n",
+        )
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        args = self.build_args()
+        self.assertIn("BookProof.ChapterMassGap", args)
+        self.assertNotIn("Mathlib", args)
 
     # -- a missing git tree is a gap, never a pass --------------------------
 

@@ -518,8 +518,10 @@ import BookProof.Phi4.ChapterScalarSectorOps
 import BookProof.Phi4.ChapterScalarSirk
 import BookProof.Phi4.ChapterScalarTwoSite
 import BookProof.Phi4.ChapterScalarWindows
--- The `BookProof.Qym` Yang-Mills chapters (all 59 tracked top-level modules;
--- `ChapterYangMillsOuterFockFL` imports its `Part1`/`Part2` itself).  These
+-- The `BookProof.Qym` Yang-Mills chapters (every tracked top-level module is
+-- gated here or through an import; `ChapterYangMillsOuterFockFL` imports its
+-- `Part1`/`Part2` itself, and `ChapterYangMillsOccupationBasis` is reached
+-- through `ChapterYangMillsSecondQuantization99`).  These
 -- were previously outside the cone: only the magnetic packet was gated, so a
 -- `sorry` or a foreign axiom in any other Qym chapter reached `BookProof`
 -- without this gate noticing.
@@ -540,6 +542,7 @@ import BookProof.Qym.ChapterYangMillsFriedrichsLimit
 import BookProof.Qym.ChapterYangMillsGaussBosonic
 import BookProof.Qym.ChapterYangMillsGaussCasimir
 import BookProof.Qym.ChapterYangMillsGaussClosure
+import BookProof.Qym.ChapterYangMillsGaussDilation
 import BookProof.Qym.ChapterYangMillsGaussFlow
 import BookProof.Qym.ChapterYangMillsGaussForm
 import BookProof.Qym.ChapterYangMillsGaussFormComplex
