@@ -79,6 +79,14 @@ the calculus *is* the projection of the PVM,
 (`borelCalculus_indicator_adjoint`) as the two steps.  So the resolution of the
 identity of `T` is the calculus of its indicator symbols.
 
+Section 14 then *derives* the two laws the PVM axioms state for its projections
+from the algebra of the calculus instead of assuming them: on indicator symbols
+`borelCalculus_mul` becomes `borelCalculus_indicator_mul`
+(`1_E(T) 1_F(T) = 1_{E∩F}(T)`), so `pvm_indicator_mul` is the PVM's
+multiplicativity on intersections `P(E) P(F) = P(E ∩ F)`; and the calculus's
+indicator operators are strongly countably additive
+(`borelCalculus_indicator_hasSum`, the PVM's `Pvm.hasSum` read through §13).
+
 Everything is `sorry`-free and uses only the standard axioms.
 -/
 
@@ -1474,5 +1482,93 @@ theorem borelCalculus_indicator_eq_p (hE : MeasurableSet E) :
     (borelCalculus_indicator_inner T hT E hE)
 
 end Indicator
+
+
+/-! ## 14. The indicator operators satisfy the PVM's two laws
+
+Section 13 identifies the calculus at an indicator with the projection.  The
+calculus is already an algebra of symbols (§5–§6): unital, multiplicative and
+`*`-preserving.  Read on indicators, that algebra *derives* the two laws the PVM
+axioms state for its projections, rather than assuming them:
+
+* `borelCalculus_indicator_mul` — `1_E(T) · 1_F(T) = 1_{E∩F}(T)`, from
+  `borelCalculus_mul` and the a.e. identity `1_E · 1_F = 1_{E∩F}` (through the
+  range equality with independent bounds);
+* `pvm_indicator_mul` — the PVM's **multiplicativity on intersections**
+  `P(E) P(F) = P(E ∩ F)` (`Pvm.inter`), rewritten through §13's identity;
+* `borelCalculus_indicator_hasSum` — the calculus's indicator operators are
+  **strongly countably additive**: for pairwise disjoint measurable `g i`,
+  `HasSum (fun i ↦ 1_{g i}(T) x) (1_{⋃ g i}(T) x)`.  This is the PVM's own
+  countable additivity (`Pvm.hasSum`) read through §13, so the calculus matches
+  the PVM on indicators in both laws and not only setwise.
+-/
+
+section IndicatorLaws
+
+variable (E F : Set (spectrum ℂ T))
+
+/-- The two indicator symbols multiply: `1_E · 1_F = 1_{E∩F}` almost everywhere,
+so their operators compose. -/
+theorem borelCalculus_indicator_mul (hE : MeasurableSet E) (hF : MeasurableSet F) :
+    (borelCalculus T hT (measurable_const.indicator hE) 1 zero_le_one
+        (norm_indicator_one_le T E))
+      * (borelCalculus T hT (measurable_const.indicator hF) 1 zero_le_one
+        (norm_indicator_one_le T F))
+      = borelCalculus T hT (measurable_const.indicator (hE.inter hF)) 1 zero_le_one
+        (norm_indicator_one_le T (E ∩ F)) := by
+  have hb₁₂ : ∀ z, ‖E.indicator (fun _ => (1 : ℂ)) z * F.indicator (fun _ => (1 : ℂ)) z‖
+      ≤ 1 * 1 := by
+    intro z
+    rw [norm_mul]
+    exact mul_le_mul (norm_indicator_one_le T E z) (norm_indicator_one_le T F z)
+      (norm_nonneg _) zero_le_one
+  have hae : ∀ ξ : cyclicDecompSet T hT,
+      (fun z => E.indicator (fun _ => (1 : ℂ)) z * F.indicator (fun _ => (1 : ℂ)) z)
+        =ᵐ[spectralMeasure T hT (ξ : H)]
+          fun z => (E ∩ F).indicator (fun _ => (1 : ℂ)) z := by
+    intro ξ
+    refine Filter.Eventually.of_forall fun z => ?_
+    by_cases hz : z ∈ E <;> by_cases hz' : z ∈ F <;> simp [hz, hz']
+  refine ContinuousLinearMap.ext fun x => ?_
+  rw [ContinuousLinearMap.mul_apply]
+  rw [← borelCalculus_mul T hT (measurable_const.indicator hE)
+    (norm_indicator_one_le T E) zero_le_one (measurable_const.indicator hF)
+    (norm_indicator_one_le T F) zero_le_one hb₁₂ x]
+  exact congrArg (fun A : H →L[ℂ] H => A x) ((borelCalculus_eq_iff_independent T hT
+    ((measurable_const.indicator hE).mul (measurable_const.indicator hF))
+    (1 * 1) (mul_nonneg zero_le_one zero_le_one) hb₁₂
+    (measurable_const.indicator (hE.inter hF)) 1 zero_le_one
+    (norm_indicator_one_le T (E ∩ F))).mpr hae)
+
+/-- **The PVM's multiplicativity on intersections, from the calculus**:
+`P(E) P(F) = P(E ∩ F)`. -/
+theorem pvm_indicator_mul (hE : MeasurableSet E) (hF : MeasurableSet F) :
+    (spectralPvmGeneral T hT).p E * (spectralPvmGeneral T hT).p F
+      = (spectralPvmGeneral T hT).p (E ∩ F) := by
+  rw [← borelCalculus_indicator_eq_p T hT E hE,
+    ← borelCalculus_indicator_eq_p T hT F hF,
+    ← borelCalculus_indicator_eq_p T hT (E ∩ F) (hE.inter hF)]
+  exact borelCalculus_indicator_mul T hT E F hE hF
+
+/-- **Strong countable additivity of the indicator operators**: for pairwise
+disjoint measurable sets the calculus's indicators add up to the indicator of the
+union, which is the PVM's `Pvm.hasSum` read through §13. -/
+theorem borelCalculus_indicator_hasSum {g : ℕ → Set (spectrum ℂ T)}
+    (hg : ∀ i, MeasurableSet (g i)) (hdisj : Pairwise (Function.onFun Disjoint g))
+    (x : H) :
+    HasSum (fun i => borelCalculus T hT (measurable_const.indicator (hg i)) 1 zero_le_one
+        (norm_indicator_one_le T (g i)) x)
+      (borelCalculus T hT (measurable_const.indicator (MeasurableSet.iUnion hg)) 1
+        zero_le_one (norm_indicator_one_le T (⋃ i, g i)) x) := by
+  have hfun : (fun i => (spectralPvmGeneral T hT).p (g i) x)
+      = fun i => borelCalculus T hT (measurable_const.indicator (hg i)) 1 zero_le_one
+          (norm_indicator_one_le T (g i)) x := by
+    funext i
+    exact congrArg (fun A : H →L[ℂ] H => A x)
+      (borelCalculus_indicator_eq_p T hT (g i) (hg i)).symm
+  rw [borelCalculus_indicator_eq_p T hT (⋃ i, g i) (MeasurableSet.iUnion hg), ← hfun]
+  exact (spectralPvmGeneral T hT).hasSum g hg hdisj x
+
+end IndicatorLaws
 
 end BookProof.ChapterBorelFunctionalCalculus

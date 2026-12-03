@@ -2834,6 +2834,7 @@ BookProof.ChapterEulerStochastic.isProbVec_e0	Classical.choice,Quot.sound,propex
 BookProof.NsBrstDerivativeGauge.nsBrstCohomologyMap._proof_1	Classical.choice,Quot.sound,propext
 BookProof.YangMillsBandBounds.isHermCol_ymHermCol	Classical.choice,Quot.sound,propext
 BookProof.ChapterSeparableSpectrum.metrizableSpace_characterSpace	Classical.choice,Quot.sound,propext
+BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_hasSum	Classical.choice,Quot.sound,propext
 BookProof.ChapterH1.resolvent_shift_mul	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.LagrangianEsa.hasZeroDeficiencyOn_map_of_linearIsometryEquiv	Classical.choice,Quot.sound,propext
 BookProof.YangMillsQuarticEntry.ymEnum_quartic_row	Classical.choice,Quot.sound,propext
@@ -5001,6 +5002,7 @@ BookProof.ChapterResolventTransfer.Aedge_band_membership	Classical.choice,Quot.s
 BookProof.MCMC.FockLangevin.natDeg_idxEquiv	Classical.choice,Quot.sound,propext
 BookProof.PositiveSquareRoot.IsNonnegSelfAdjoint.adj	Classical.choice,Quot.sound,propext
 BookProof.GaussCoordCombo.gaussInt_hermiteFactor_mul._proof_1_1	Quot.sound,propext
+BookProof.ChapterBorelFunctionalCalculus.pvm_indicator_mul	Classical.choice,Quot.sound,propext
 BookProof.ChapterSolovayCoordinates.enlargedHeadMeasure_isProbability	Classical.choice,Quot.sound,propext
 BookProof.SpectralSplitting.complementProjection_comp_eigenProjection	Classical.choice,Quot.sound,propext
 BookProof.VielbeinFock.shearEnergy_apply	Classical.choice,Quot.sound,propext
@@ -20310,6 +20312,7 @@ BookProof.YangMillsMagneticPacket.spatial_memLp_of_mass	Classical.choice,Quot.so
 BookProof.QgHermiteOscillator.harmPoly.eq_1	Classical.choice,Quot.sound,propext
 BookProof.SmFarisLavine.im_neg_two_I_mul	Classical.choice,Quot.sound,propext
 BookProof.SmGradTable.PotSelfBound_mono	Classical.choice,Quot.sound,propext
+BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_mul	Classical.choice,Quot.sound,propext
 BookProof.SmFreeModeExclusion.not_eventuallyEq_modeKernels	Classical.choice,Quot.sound,propext
 BookProof.Phi4.outerStoneFlow_isSelfAdjointExtension	Classical.choice,Quot.sound,propext
 BookProof.ChapterSirkEndToEnd.norm_sirkApprox_apply_le	Classical.choice,Quot.sound,propext

@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus indicator summand entry (2026-12-03j):** "2026-12-03j — Multiplication
+> **Borel calculus indicator laws entry (2026-12-03k):** "2026-12-03k — The indicator
+> operators satisfy the PVM's two laws, derived from the calculus" (end of file).
+> **`borelCalculus_indicator_mul`** is `1_E(T) · 1_F(T) = 1_{E∩F}(T)`, from the
+> multiplicativity of the calculus on symbols and the pointwise `1_E · 1_F = 1_{E∩F}`,
+> so **`pvm_indicator_mul`** is the PVM's multiplicativity on intersections
+> `P(E) P(F) = P(E ∩ F)` *proved from the calculus* rather than assumed, and
+> **`borelCalculus_indicator_hasSum`** is the PVM's strong countable additivity read
+> on the calculus's indicator operators.  The book chapter states both laws.
+>
+> **Prev Borel calculus indicator summand entry (2026-12-03j):** "2026-12-03j — Multiplication
 > by an indicator is the multiplication projection, on each cyclic summand" (end of file).
 > **`multOp_indicator_eq_mulProj`** is `multOp 1_E = mulProj μ E` on `L²(μ)` — an
 > identity of the a.e. formulas at any measure space — so **`pieceOp_indicator_eq_cyclicPvm`**
@@ -36312,3 +36321,48 @@ generated `mulPvm.eq_1`) are `[note] new declaration` lines against `HEAD`'s 37,
 rows.  The book build is `406` jobs and `_out/html-single/index.html` carries the
 two new `#check`s, and `patches/check-katex.sh` re-renders all `7375` snippets
 with `throwOnError: true` and reports `0` failures.
+
+## 2026-12-03k — The indicator operators satisfy the PVM's two laws, derived from the calculus
+
+§2026-12-03i–j identified the calculus at an indicator with the projection.  This
+entry shows the identification is strong enough to *derive* the two laws a PVM is
+axiomatized by, instead of assuming them for the projections:
+
+* **`borelCalculus_indicator_mul`** — `1_E(T) · 1_F(T) = 1_{E∩F}(T)`.  The
+  product of two indicators is the indicator of the intersection — the pointwise
+  identity `1_E · 1_F = 1_{E∩F}` with values `0` and `1` — so the multiplicativity
+  of the calculus on symbols (§5–§6, `borelCalculus_mul`) and the range equality
+  with independent bounds give the operator identity.  The bound is `1 · 1 = 1`,
+  which is why the statement carries `1 * 1` rather than `1`.
+* **`pvm_indicator_mul`** — the PVM's **multiplicativity on intersections**,
+  `P(E) P(F) = P(E ∩ F)`.  Rewriting the three projections through
+  §2026-12-03i's identity leaves the previous line, so the law `Pvm.inter` is not
+  assumed here: it is proved from the algebra of the calculus.
+* **`borelCalculus_indicator_hasSum`** — the calculus's indicator operators are
+  **strongly countably additive**: for pairwise disjoint measurable `g i` and every
+  `x`, `HasSum (fun i ↦ 1_{g i}(T) x) (1_{⋃ i, g i}(T) x)`.  The proof rewrites
+  the family and the target through §2026-12-03i and reads the PVM's own
+  countable additivity (`Pvm.hasSum`) — so this is the PVM's countable additivity
+  *matched* by the calculus, not a second proof of it: the strong statement is the
+  PVM's, and the work here is that the calculus's indicator operators are the ones
+  that carry it.
+
+**Boundary.**  No statement is made about the calculus of an *arbitrary* bounded
+measurable symbol being countably additive — a sum of indicators is not
+norm-convergent to the indicator of the union (the tail of a disjoint union has
+supremum `1`), so the strong statement is available only through the PVM, which
+is where it is taken from.  Nothing here constructs a PVM out of the calculus or
+proves `Pvm.hasSum` again.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus`
+and `lake build Book.NullMeasure` both succeed with no warning of either file, and
+no line exceeds 100 characters.  `bash scripts/axiom-audit --skip-build` on this
+tree is `[pass] 37,058 declarations`, cone **`1184/1184` (100.0%)**, 17 parked
+route proofs excluded, `BookProof/Qym 79/79`,
+`[pass] every other tracked module … sits inside the cone` and
+`[pass] no declaration gained an axiom outside the allowed three`, with **no
+coverage `[warn]`** and no cone-fingerprint drift; the three new theorems are
+`[note] new declaration` lines against `HEAD`'s 37,055 rows.  The book build is
+`406` jobs and `_out/html-single/index.html` carries the three new `#check`s, and
+`patches/check-katex.sh` re-renders all `7379` snippets with
+`throwOnError: true` and reports `0` failures.

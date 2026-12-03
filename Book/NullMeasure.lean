@@ -517,6 +517,27 @@ admissible symbol (`memLp_indicator_one`).
 #check @BookProof.ChapterBorelFunctionalCalculus.pieceOp_indicator_eq_cyclicPvm
 ```
 
+The two laws a projection-valued measure is axiomatized by then follow from the
+calculus rather than being assumed for it. The product of two indicators is the
+indicator of the intersection — the pointwise identity
+$`1_E \cdot 1_F = 1_{E\cap F}`$ — so the operators multiply the same way:
+$`1_E(T)\,1_F(T) = 1_{E\cap F}(T)`$ (`borelCalculus_indicator_mul`, from the
+multiplicativity of §5–§6 and the range equality), and through the identification
+of the previous paragraph the projections themselves satisfy the PVM's
+*multiplicativity on intersections*
+$`P(E)\,P(F) = P(E\cap F)`$ (`pvm_indicator_mul`). For countably many pairwise
+disjoint measurable sets the indicator operators are moreover *strongly
+countably additive*,
+$`\sum_i 1_{g_i}(T)x = 1_{\bigcup_i g_i}(T)x`$ (`borelCalculus_indicator_hasSum`):
+that is the PVM's countable additivity read through the calculus, so on indicators
+the calculus _matches_ the PVM in both laws.
+
+```
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_mul
+#check @BookProof.ChapterBorelFunctionalCalculus.pvm_indicator_mul
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_indicator_hasSum
+```
+
 If the space is separable the decomposition is moreover *countable*: distinct members
 of the family are unit vectors with orthogonal cyclic subspaces, hence orthogonal, so
 they sit at distance $`\sqrt 2` from one another and the balls of radius $`1/2` around
