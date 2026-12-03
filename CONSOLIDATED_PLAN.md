@@ -35666,3 +35666,71 @@ the ledger gains 50 rows for `BookProof.ChapterBorelFunctionalCalculus`.  `bash 
 writer's in-flight Qym files, outside this cone.  `scripts/health.sh`: 2 pass, 1 known-baseline warn, 0 fail;
 `check-links`: 89 documents, 458 links resolve; `import_components.py BookProof --check`: all
 components closed.
+
+## 2026-12-03a — QYM: closability of `dΓ(A)`, the tensor-Fock adjoint on the graph domain, and path-based module matching in the coverage warning
+
+**Closability of the sum form.**  The previous entry recorded the closure of the finite-particle
+graph only as a containment: `complGraph ⊆ closure (finGraph)`, strict for `A = 0`.  This entry
+proves the property of the closure that survives that strictness — it is **single-valued**, so
+`dΓ(A)` on the finite-particle vectors is a closable operator.  Three steps, all in
+`BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm`:
+
+* `finGraphLin` (`x ↦ (x, dΓ(A)x)` read in `F̃`, `finGraphLin_apply`), `finGraph_eq_range` and
+  `closure_finGraph_eq_topologicalClosure` — **the finite-particle graph is a linear subspace**.
+  `finGraph` was defined as `graphPairMap '' range graphOfFin`; since `graphOfFin` is linear in its
+  argument and `graphPairMap_graphOfFin` identifies the image with the range of a linear map, the
+  graph is `Set.range (finGraphLin)`, hence a submodule, hence its closure is a closed submodule.
+  This is what reduces single-valuedness at an arbitrary first coordinate to single-valuedness at
+  `0` (a difference of two points of a subspace is again a point).
+* `eq_zero_of_mem_closure_finGraph` — **the origin is single-valued**: if `(0, v)` is a limit of
+  finite-particle graph pairs, then `v = 0`.  Take a sequence `(xₖ, dΓ(A)xₖ) → (0, v)`.  For a
+  finite-particle `y` the adjoint identity on the graph domain
+  (`inner_dGammaGraph_adjoint`, i.e. `⟨dΓ(A)p, q⟩ = ⟨p, dΓ(A')q⟩` with
+  `A' = A†`) gives `⟨dΓ(A)xₖ, y⟩ = ⟨xₖ, dΓ(A')y⟩`; the right side tends to `0` because `xₖ → 0`,
+  the left side to `⟨v, y⟩` by continuity of `⟪·,·⟫`.  So `⟨v, y⟩ = 0` for every finite-particle
+  `y`, and `dense_bosonicFockFin` (transported to the completion) makes that set dense, so the
+  continuous functional `u ↦ ⟨v, u⟩` vanishes identically and `v = 0` by `inner_self_eq_zero`.
+* `closure_finGraph_single_valued` — two points of the closure with the same first coordinate have
+  the same second coordinate, hence the closure is the graph of a function.  The hypothesis is the
+  general adjoint pair `(A, A')`; `closure_finGraph_single_valued_adjoint` discharges it with
+  `A' = A†`, so **every bounded** one-particle operator has a closable sum form, symmetric or
+  not: the argument never uses `A = A†`, only that the one-particle space is complete, so that
+  the Hilbert adjoint exists on all of it.
+
+**Boundary, recorded.**  Closability does not identify the closure with `complGraph`: it is a
+property of the closure that the strict counterexample of the previous entry preserves.  The
+*domain* of the closure — the first-coordinate projection of `closure (finGraph)` — is not
+computed here, nor is self-adjointness or essential self-adjointness.  The module header states
+this.
+
+**Tensor-Fock adjoint and symmetry.**  The tensor module
+`BookProof/Qym/ChapterYangMillsSecondQuantizationFockGraphNorm` now carries the same symmetry
+layer as the symmetric route: `inner_dGammaGraph_adjoint` (the adjoint identity on the
+tensor-Fock graph domain, termwise `dGammaSum_inner_adjoint` — no finite-support hypothesis, both
+sides sum over the same particle number), `inner_dGammaGraph_adjointCLM` and
+`inner_dGammaGraph_self` (the Hilbert adjoint and the self-adjoint case), and
+`inner_dGammaGraphCompletion_adjoint`/`inner_dGammaGraphCompletion_self`, which transport the
+identity to the graph-norm completion along the dense range of the completion embedding.  Not
+repeated there: the truncation statements and `finGraph`, so the tensor analogue of the
+closability result above is not stated (the symmetric proof needs `dense_range_graphOfFin`, and
+the tensor module has no `trunc`).
+
+**Audit coverage leg.**  The `[warn] unmeasured modules …` leg identifies a module by its **import
+path** — file path minus `.lean`, `/` as `.` — and matches that against the `import` names of the
+tracked sources, which are paths as well; the namespace a file opens never enters.  That is the
+correct key, because Lean name-mangles a module from its position in the tree and in this corpus
+the two routinely disagree: `BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm.lean` opens
+`BookProof.SecondQuantGraphNorm`.  The invariant is now recorded in the script at the point where
+the module name is derived, and pinned by two tests in `scripts/test_cone_coverage.py`:
+`test_matching_is_by_import_path_not_namespace` (a chapter whose `namespace` is unrelated to its
+path is counted as covered) and `test_unmeasured_module_is_named_by_its_import_path` (such a
+chapter, when outside the cone, is *named* by its path and the sector line still uses the
+directory).  `python3 scripts/test_cone_coverage.py`: 12 tests, OK.
+
+**Verification.**  `lake build` of both Qym modules succeeds with no diagnostics of their own; no
+line over 100 characters.  `#print axioms` for `finGraphLin`, `finGraphLin_apply`,
+`finGraph_eq_range`, `closure_finGraph_eq_topologicalClosure`, `eq_zero_of_mem_closure_finGraph`,
+`closure_finGraph_single_valued`, `closure_finGraph_single_valued_adjoint` and the six tensor
+adjoint/symmetry results is exactly `{propext, Classical.choice, Quot.sound}`.  A full
+`lake build BookProof` was not run: the concurrent writer's `BookProof.lean`, `lakefile.toml`,
+`ChapterBorelFunctionalCalculus.lean` and the two untracked `Qym` chapters are still in flight.

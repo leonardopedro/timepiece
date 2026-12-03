@@ -47,7 +47,19 @@ algebraic direct sum.
 * `finGraph`, `complGraph`, **`complGraph_subset_closure`** — **the closure of the graph of
   `dΓ(A)`**: the graph of the completed map is contained in the closure of the finite-particle
   graph, so the completed map is a restriction of the closure of `dΓ(A)` to the completion of the
-  graph domain (see the boundary below for why it is not the whole closure).
+  graph domain (see the boundary below for why it is not the whole closure);
+* `finGraphLin`, `finGraph_eq_range`, `closure_finGraph_eq_topologicalClosure` — **the
+  finite-particle graph is a linear subspace**: it is the range of `x ↦ (x, dΓ(A)x)` read in the
+  completion, so its closure is a closed submodule of `F̃ × F̃`, which is what makes
+  single-valuedness at the origin equivalent to single-valuedness everywhere;
+* `eq_zero_of_mem_closure_finGraph`, **`closure_finGraph_single_valued`**,
+  `closure_finGraph_single_valued_adjoint` — **closability of `dΓ(A)`**: the closure of the
+  finite-particle graph is single-valued, so it is the graph of a function and the sum form on
+  finite-particle vectors is a closable operator.  Single-valuedness reduces to the origin, where
+  the adjoint identity `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩` pairs the second coordinate against any
+  finite-particle `y` while the first coordinate tends to `0`; density of the finite-particle
+  vectors then forces the second coordinate to vanish.  No symmetry of `A` is needed, since
+  `A' = A†` discharges the hypothesis.
 
 ## Boundaries
 
@@ -72,9 +84,12 @@ Cauchy sequence approximating it would have `(N x_k)` Cauchy in `F̃`, hence bou
 coordinate forces `n (x_k)ₙ → n uₙ = 1`, so `‖N x_k‖ ≥ √M` for every `M`.  The right reading is
 that the completed map is the closure of `dΓ(A)` *restricted to the completion of the graph
 domain*: the graph-norm completion remembers the number operator, and the closure of the graph
-forgets it.  Still **not** claimed: self-adjointness or essential self-adjointness of the
-symmetric generator, single-valuedness of the closure at every first coordinate, and boundedness
-below of the form.
+forgets it.  Closability (`closure_finGraph_single_valued`) is the one property of the closure
+that survives this distinction, and it is proved by the adjoint identity rather than by
+comparing with `complGraph`.  Still **not** claimed: self-adjointness or essential
+self-adjointness of the symmetric generator, a description of the closure as an operator defined
+on all of `F̃` (its domain is the first-coordinate projection of the closure, which is *not*
+computed here), and boundedness below of the form.
 
 The symmetry results need `[CompleteSpace Hs.carrier]` when they are phrased through
 `ContinuousLinearMap.adjoint`; the general adjoint-pair form `inner_dGammaGraph_adjoint` does not,
@@ -733,6 +748,199 @@ theorem complGraph_subset_closure (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.ca
     · exact ((dGammaGraphCompletion Hs A).continuous.tendsto p).comp hqr
   refine isClosed_closure.mem_of_tendsto hlim (Filter.Eventually.of_forall fun j => ?_)
   simpa only [graphFstCompletion_coe, dGammaGraphCompletion_coe] using hfin (r j)
+
+/-! ## Closability of `dΓ(A)` -/
+
+/-- **The finite-particle graph as the range of a linear map**: `x ↦ (x, dΓ(A)x)`, read in the
+completion of the Fock space.  Its range is exactly `finGraph`, so the finite-particle graph is a
+linear subspace of `F̃ × F̃` and its closure is a closed subspace. -/
+def finGraphLin (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    bosonicFockFin Hs →ₗ[ℂ] UniformSpace.Completion (bosonicFock Hs) ×
+      UniformSpace.Completion (bosonicFock Hs) :=
+  LinearMap.prod
+    ((completionCoeCLM (bosonicFock Hs) : bosonicFock Hs →ₗ[ℂ]
+      UniformSpace.Completion (bosonicFock Hs)).comp (bosonicFockFin Hs).subtype)
+    ((completionCoeCLM (bosonicFock Hs) : bosonicFock Hs →ₗ[ℂ]
+      UniformSpace.Completion (bosonicFock Hs)).comp
+      (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier)))
+
+/-- The finite-particle graph map on a point: the pair of the vector and of `dΓ(A)` on it, both
+read in the completion of the Fock space. -/
+@[simp] theorem finGraphLin_apply (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (x : bosonicFockFin Hs) :
+    finGraphLin Hs A x =
+      (completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs),
+        completionCoeCLM (bosonicFock Hs)
+          (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x)) := by
+  simp only [finGraphLin]
+  rfl
+
+/-- **`finGraph` is the range of `finGraphLin`**: the linear structure the closability argument
+uses. -/
+theorem finGraph_eq_range (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    finGraph Hs A = Set.range (finGraphLin Hs A) := by
+  ext p
+  constructor
+  · rintro ⟨q, ⟨x, rfl⟩, hq⟩
+    exact ⟨x, by rw [← hq, graphPairMap_graphOfFin, finGraphLin_apply]⟩
+  · rintro ⟨x, rfl⟩
+    refine ⟨graphOfFin Hs x, ⟨x, rfl⟩, ?_⟩
+    rw [graphPairMap_graphOfFin, finGraphLin_apply]
+
+/-- **The closure of the finite-particle graph is the closure of a subspace**: since `finGraph` is
+the range of `finGraphLin`, its closure is a closed submodule of `F̃ × F̃`.  This is what makes
+single-valuedness at the origin equivalent to single-valuedness everywhere. -/
+theorem closure_finGraph_eq_topologicalClosure (Hs : IPSpace)
+    (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    closure (finGraph Hs A) =
+      ((LinearMap.range (finGraphLin Hs A)).topologicalClosure :
+        Set (UniformSpace.Completion (bosonicFock Hs) ×
+          UniformSpace.Completion (bosonicFock Hs))) := by
+  rw [finGraph_eq_range]
+  refine congrArg closure ?_
+  ext q
+  constructor
+  · rintro ⟨x, rfl⟩
+    exact ⟨x, rfl⟩
+  · rintro ⟨x, rfl⟩
+    exact ⟨x, rfl⟩
+
+/-- **The closure is single-valued at the origin**, which is the operational form of closability:
+if `(0, v)` is a limit of finite-particle graph pairs, then `v = 0`.  The adjoint identity
+`⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩` pairs the second coordinate against any finite-particle `y`, whose
+inner product with the first coordinate tends to `0`; density of the finite-particle vectors then
+forces `v = 0`. -/
+theorem eq_zero_of_mem_closure_finGraph (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    {v : UniformSpace.Completion (bosonicFock Hs)}
+    (hv : ((0 : UniformSpace.Completion (bosonicFock Hs)), v) ∈ closure (finGraph Hs A)) :
+    v = 0 := by
+  classical
+  rw [finGraph_eq_range] at hv
+  obtain ⟨p, hp, hpv⟩ := mem_closure_iff_seq_limit.mp hv
+  have hpv' : Tendsto p atTop (𝓝 (0 : UniformSpace.Completion (bosonicFock Hs)) ×ˢ 𝓝 v) := by
+    rwa [nhds_prod_eq] at hpv
+  choose x hx using hp
+  have hfin : ∀ a b : bosonicFockFin Hs,
+      (inner ℂ (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) a :
+          bosonicFock Hs) (b : bosonicFock Hs) : ℂ)
+        = inner ℂ (a : bosonicFock Hs)
+            (dGammaBosonicFockOp Hs (A' : Hs.carrier →ₗ[ℂ] Hs.carrier) b :
+              bosonicFock Hs) := by
+    intro a b
+    have h := inner_dGammaGraph_adjoint Hs A A' hA (graphOfFin Hs a) (graphOfFin Hs b)
+    simpa only [dGammaGraph_graphOfFin, graphOfFin] using h
+  have hzero : ∀ y : bosonicFockFin Hs,
+      (inner ℂ v (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ) = 0 := by
+    intro y
+    have hpair : ∀ k : ℕ, (inner ℂ ((p k).2)
+        (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ)
+        = inner ℂ ((p k).1) (completionCoeCLM (bosonicFock Hs)
+            (dGammaBosonicFockOp Hs (A' : Hs.carrier →ₗ[ℂ] Hs.carrier) y)) := by
+      intro k
+      have h1 : (p k).1 = completionCoeCLM (bosonicFock Hs) (x k : bosonicFock Hs) := by
+        rw [← hx k, finGraphLin_apply]
+      have h2 : (p k).2 = completionCoeCLM (bosonicFock Hs)
+          (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x k)) := by
+        rw [← hx k, finGraphLin_apply]
+      simp only [h1, h2, completionCoeCLM_apply, UniformSpace.Completion.inner_coe]
+      exact hfin (x k) y
+    have hlimL : Tendsto (fun k => (inner ℂ ((p k).2)
+        (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ)) atTop
+        (𝓝 (inner ℂ v (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ)) := by
+      have hcont : Continuous fun u : UniformSpace.Completion (bosonicFock Hs) =>
+          (inner ℂ u (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ) :=
+        continuous_inner.comp (continuous_id.prodMk continuous_const)
+      exact hcont.tendsto v |>.comp hpv'.snd
+    have hlimR : Tendsto (fun k => (inner ℂ ((p k).1)
+        (completionCoeCLM (bosonicFock Hs)
+          (dGammaBosonicFockOp Hs (A' : Hs.carrier →ₗ[ℂ] Hs.carrier) y)) : ℂ)) atTop (𝓝 0) := by
+      have hcont : Continuous fun u : UniformSpace.Completion (bosonicFock Hs) =>
+          (inner ℂ u (completionCoeCLM (bosonicFock Hs)
+            (dGammaBosonicFockOp Hs (A' : Hs.carrier →ₗ[ℂ] Hs.carrier) y)) : ℂ) :=
+        continuous_inner.comp (continuous_id.prodMk continuous_const)
+      have h0 : (inner ℂ (0 : UniformSpace.Completion (bosonicFock Hs)) (completionCoeCLM
+          (bosonicFock Hs) (dGammaBosonicFockOp Hs (A' : Hs.carrier →ₗ[ℂ] Hs.carrier) y)) : ℂ)
+          = 0 := by
+        simp
+      simpa only [h0] using hcont.tendsto 0 |>.comp hpv'.fst
+    have hR' : Tendsto (fun k => (inner ℂ ((p k).2)
+        (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ)) atTop (𝓝 0) := by
+      simpa only [← hpair] using hlimR
+    exact tendsto_nhds_unique hlimL hR'
+  have hdense : Dense (Set.range fun y : bosonicFockFin Hs =>
+      completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) := by
+    have himg := image_closure_subset_closure_image (completionCoeCLM (bosonicFock Hs)).continuous
+      (s := ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs)))
+    rw [(dense_bosonicFockFin Hs).closure_eq, Set.image_univ] at himg
+    have hset : completionCoeCLM (bosonicFock Hs) ''
+        ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs))
+        = Set.range fun y : bosonicFockFin Hs =>
+            completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs) := by
+      ext u
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        exact ⟨⟨a, ha⟩, rfl⟩
+      · rintro ⟨a, rfl⟩
+        exact ⟨(a : bosonicFock Hs), a.2, rfl⟩
+    rw [hset] at himg
+    rw [dense_iff_closure_eq]
+    refine le_antisymm (Set.subset_univ _) ?_
+    calc (Set.univ : Set (UniformSpace.Completion (bosonicFock Hs)))
+        = closure (Set.range fun x : bosonicFock Hs =>
+            (x : UniformSpace.Completion (bosonicFock Hs))) := by
+          exact (UniformSpace.Completion.denseRange_coe.closure_range).symm
+      _ ⊆ closure (closure (Set.range fun y : bosonicFockFin Hs =>
+            completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs))) := closure_mono himg
+      _ = closure (Set.range fun y : bosonicFockFin Hs =>
+            completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) :=
+          isClosed_closure.closure_eq
+  have hvan : ∀ u : UniformSpace.Completion (bosonicFock Hs), (inner ℂ v u : ℂ) = 0 := by
+    have hclosed : IsClosed {u : UniformSpace.Completion (bosonicFock Hs) |
+        (inner ℂ v u : ℂ) = 0} :=
+      isClosed_eq (continuous_inner.comp (continuous_const.prodMk continuous_id))
+        continuous_const
+    have hsub : (Set.range fun y : bosonicFockFin Hs =>
+        completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs))
+        ⊆ {u : UniformSpace.Completion (bosonicFock Hs) | (inner ℂ v u : ℂ) = 0} := by
+      rintro _ ⟨y, rfl⟩
+      exact hzero y
+    intro u
+    have huniv : (Set.univ : Set (UniformSpace.Completion (bosonicFock Hs)))
+        ⊆ {u : UniformSpace.Completion (bosonicFock Hs) | (inner ℂ v u : ℂ) = 0} := by
+      rw [← hdense.closure_eq]
+      exact (closure_mono hsub).trans_eq hclosed.closure_eq
+    exact huniv (Set.mem_univ u)
+  exact inner_self_eq_zero.mp (hvan v)
+
+/-- **Closability of `dΓ(A)`**: the closure of the finite-particle graph is single-valued — two
+points of the closure with the same first coordinate have the same second coordinate, so the
+closure is the graph of a function and `dΓ(A)` on the finite-particle vectors is a closable
+operator.  Single-valuedness reduces to the origin, where the closure is a closed subspace, and
+there the adjoint identity does the work. -/
+theorem closure_finGraph_single_valued (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    {u v v' : UniformSpace.Completion (bosonicFock Hs)}
+    (hv : (u, v) ∈ closure (finGraph Hs A)) (hv' : (u, v') ∈ closure (finGraph Hs A)) :
+    v = v' := by
+  have hmem : ((0 : UniformSpace.Completion (bosonicFock Hs)), v - v')
+      ∈ closure (finGraph Hs A) := by
+    rw [closure_finGraph_eq_topologicalClosure Hs A] at hv hv' ⊢
+    have hdiff := ((LinearMap.range (finGraphLin Hs A)).topologicalClosure).sub_mem hv hv'
+    simpa using hdiff
+  exact sub_eq_zero.mp (eq_zero_of_mem_closure_finGraph Hs A A' hA hmem)
+
+/-- **Every bounded sum form is closable**: with `A' = A†` the adjoint hypothesis of
+`closure_finGraph_single_valued` is discharged, so no symmetry of the one-particle operator is
+needed — the closure of the finite-particle graph of `dΓ(A)` is single-valued for every bounded
+`A`. -/
+theorem closure_finGraph_single_valued_adjoint (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier)
+    {u v v' : UniformSpace.Completion (bosonicFock Hs)}
+    (hv : (u, v) ∈ closure (finGraph Hs A)) (hv' : (u, v') ∈ closure (finGraph Hs A)) :
+    v = v' :=
+  closure_finGraph_single_valued Hs A (ContinuousLinearMap.adjoint A)
+    (fun x y => (ContinuousLinearMap.adjoint_inner_right A x y).symm) hv hv'
 
 end
 

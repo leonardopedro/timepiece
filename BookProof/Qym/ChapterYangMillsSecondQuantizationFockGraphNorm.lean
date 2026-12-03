@@ -29,6 +29,15 @@ completion layer on both assembly routes.
 * `graphFstCLM`, `graphFstCompletion`, `dGammaGraphCompletion` — the first coordinate and the
   extension of `dΓ(A)` to the completion of the graph domain, landing in
   `UniformSpace.Completion (tensorFock Hs)`;
+* `inner_dGammaGraph_adjoint`, `inner_dGammaGraph_adjointCLM`, `inner_dGammaGraph_self` —
+  **symmetry on the graph domain**: an adjoint pair `(A, A')` gives
+  `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩` for all `x, y` in the tensor-Fock graph domain (the `ℓ²` inner
+  product as a sum of the fibrewise ones, termwise `dGammaSum_inner_adjoint`), in particular
+  `A† = A` gives a symmetric form — the hypothesis a self-adjointness criterion consumes;
+* `inner_dGammaGraphCompletion_adjoint`, `inner_dGammaGraphCompletion_self` — **symmetry
+  survives the completion**: the adjoint identity holds on the completion of the graph domain,
+  read against the completed first coordinate, because it holds on a dense set and `⟪·,·⟫` is
+  continuous;
 * `dGammaGraphCompletion_graphOfFin` — **the completion restricts to `dGammaFockOp`** on
   finite-particle vectors, with `dense_tensorFockFin` the density that makes it the extension.
 
@@ -36,10 +45,11 @@ completion layer on both assembly routes.
 
 As on the symmetric side, the extension is valued in the completion of the Fock space: the levels
 are algebraic tensor powers, which are pre-Hilbert but not complete, so `tensorFock Hs` itself has
-no completeness available here.  Not proved here: symmetry of the graph operator (that needs the
-inner product and the adjoint identity `dGammaFockOp_inner_adjoint`), and the truncation/closure
-statements of the symmetric module, which are not repeated.  Nothing is assumed: the module
-contains no `axiom` and no `sorry`.
+no completeness available here.  Not proved here: the truncation/closure statements of the
+symmetric module (`trunc`, `dense_range_graphOfFin`, `finGraph` and its closure), which are not
+repeated — so closability of the tensor sum form, which is proved for the symmetric route in
+`closure_finGraph_single_valued`, is not restated here.  Nothing is assumed: the module contains
+no `axiom` and no `sorry`.
 -/
 
 namespace BookProof.SecondQuantFockGraphNorm
@@ -321,6 +331,96 @@ theorem dGammaGraphCompletion_graphOfFin (Hs : IPSpace) (A : Hs.carrier →L[ℂ
       = completionCoeCLM (tensorFock Hs)
           (dGammaFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x) := by
   rw [dGammaGraphCompletion_coe, dGammaGraphCLM_apply, dGammaGraph_graphOfFin]
+
+/-! ## Symmetry on the graph domain -/
+
+/-- **The adjoint identity on the graph domain**: if `A` and `A'` are adjoint on the one-particle
+space, the tensor-Fock graph-domain sum forms are adjoint on the graph domain,
+`⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A')y⟩`.  The `ℓ²` inner product is the sum of the fibrewise ones
+(`lp.inner_eq_tsum`) and the identity is the level identity `dGammaSum_inner_adjoint` termwise — no
+finite-support hypothesis is needed, because both sides sum over the same particle-number index. -/
+theorem inner_dGammaGraph_adjoint (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) (p q : graphDom Hs) :
+    (inner ℂ (dGammaGraph Hs A p) q.1.1 : ℂ) = inner ℂ p.1.1 (dGammaGraph Hs A' q) := by
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  exact tsum_congr fun n => by
+    rw [dGammaGraph_apply, dGammaGraph_apply]
+    exact BookProof.SecondQuantBounded.dGammaSum_inner_adjoint Hs A A' hA n
+      (p.1.1 n) (q.1.1 n)
+
+/-- **The graph-domain operator is adjoint to the graph-domain operator of the Hilbert adjoint**:
+the general identity with `A' = A†`. -/
+theorem inner_dGammaGraph_adjointCLM (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (p q : graphDom Hs) :
+    (inner ℂ (dGammaGraph Hs A p) q.1.1 : ℂ)
+      = inner ℂ p.1.1 (dGammaGraph Hs (ContinuousLinearMap.adjoint A) q) :=
+  inner_dGammaGraph_adjoint Hs A (ContinuousLinearMap.adjoint A)
+    (fun x y => (ContinuousLinearMap.adjoint_inner_right A x y).symm) p q
+
+/-- **Self-adjoint inputs give a symmetric form on the graph domain**: for a bounded self-adjoint
+`A` the graph-domain sum form is symmetric, `⟨dΓ(A)x, y⟩ = ⟨x, dΓ(A)y⟩`.  This is the form a
+self-adjointness criterion consumes on the tensor-Fock route, and it matches
+`BookProof.SecondQuantGraphNorm.inner_dGammaGraph_self` on the symmetric route. -/
+theorem inner_dGammaGraph_self (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (hA : ContinuousLinearMap.adjoint A = A)
+    (p q : graphDom Hs) :
+    (inner ℂ (dGammaGraph Hs A p) q.1.1 : ℂ) = inner ℂ p.1.1 (dGammaGraph Hs A q) := by
+  refine inner_dGammaGraph_adjoint Hs A A ?_ p q
+  intro x y
+  have h := ContinuousLinearMap.adjoint_inner_right A x y
+  rw [hA] at h
+  exact h.symm
+
+/-- **The adjoint identity on the graph-norm completion**: the extension of `dΓ(A)` and the
+extension of `dΓ(A')` are adjoint to each other on the completion of the graph domain, read
+against the completed first coordinate.  The identity is proved on the dense set of completion
+images of the graph domain and transported by continuity of the inner product. -/
+theorem inner_dGammaGraphCompletion_adjoint (Hs : IPSpace)
+    (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (p q : UniformSpace.Completion (graphDom Hs)) :
+    (inner ℂ (dGammaGraphCompletion Hs A p) (graphFstCompletion Hs q) : ℂ)
+      = inner ℂ (graphFstCompletion Hs p) (dGammaGraphCompletion Hs A' q) := by
+  classical
+  let f : UniformSpace.Completion (graphDom Hs) ×
+      UniformSpace.Completion (graphDom Hs) → ℂ :=
+    fun r => inner ℂ (dGammaGraphCompletion Hs A r.1) (graphFstCompletion Hs r.2)
+  let g : UniformSpace.Completion (graphDom Hs) ×
+      UniformSpace.Completion (graphDom Hs) → ℂ :=
+    fun r => inner ℂ (graphFstCompletion Hs r.1) (dGammaGraphCompletion Hs A' r.2)
+  have hf : Continuous f :=
+    continuous_inner.comp
+      ((((dGammaGraphCompletion Hs A).continuous).comp continuous_fst).prodMk
+        (((graphFstCompletion Hs).continuous).comp continuous_snd))
+  have hg : Continuous g :=
+    continuous_inner.comp
+      ((((graphFstCompletion Hs).continuous).comp continuous_fst).prodMk
+        (((dGammaGraphCompletion Hs A').continuous).comp continuous_snd))
+  have hdense : Dense (Set.range (completionCoeCLM (graphDom Hs)) ×ˢ
+      Set.range (completionCoeCLM (graphDom Hs))) :=
+    UniformSpace.Completion.denseRange_coe.prod UniformSpace.Completion.denseRange_coe
+  have heq : f = g := by
+    refine Continuous.ext_on hdense hf hg ?_
+    rintro ⟨p, q⟩ ⟨⟨p₀, rfl⟩, q₀, rfl⟩
+    simp only [f, g, dGammaGraphCompletion_coe, graphFstCompletion_coe]
+    simp only [completionCoeCLM_apply]
+    rw [UniformSpace.Completion.inner_coe, UniformSpace.Completion.inner_coe]
+    exact inner_dGammaGraph_adjoint Hs A A' hA p₀ q₀
+  exact congrFun heq (p, q)
+
+/-- **The completed operator is symmetric for a self-adjoint one-particle operator**: the
+completion-level form reads `⟨dΓ(A)p, q⟩ = ⟨p, dΓ(A)q⟩` against the completed first coordinate, so
+passing to the graph-norm completion does not lose the symmetry. -/
+theorem inner_dGammaGraphCompletion_self (Hs : IPSpace) [CompleteSpace Hs.carrier]
+    (A : Hs.carrier →L[ℂ] Hs.carrier) (hA : ContinuousLinearMap.adjoint A = A)
+    (p q : UniformSpace.Completion (graphDom Hs)) :
+    (inner ℂ (dGammaGraphCompletion Hs A p) (graphFstCompletion Hs q) : ℂ)
+      = inner ℂ (graphFstCompletion Hs p) (dGammaGraphCompletion Hs A q) := by
+  refine inner_dGammaGraphCompletion_adjoint Hs A A ?_ p q
+  intro x y
+  have h := ContinuousLinearMap.adjoint_inner_right A x y
+  rw [hA] at h
+  exact h.symm
 
 /-- **The extension has the same bound**: `‖dΓ(A)‖ ≤ ‖A‖` on the graph-norm completion, from the
 bound on the graph domain and the fact that the completion embedding is an isometry. -/
