@@ -36091,3 +36091,39 @@ not part of a build repair, and it is left to the QYM row.
 the rendered `_out/html-single/index.html` contains the new paragraphs — "Graph-norm domain and the
 closure of `dΓ(A)`", `graphDom`, `closureOp` (8 occurrences), `isClosed_graph_closureOp` (3) and
 `closureOp_coe_fin` (3) — so §2026-12-03c's chapter text is in the artifact, not only in the source.
+
+## 2026-12-03f — The audit's last coverage gap closes, and its build targets are pinned
+
+The warning §2026-12-03e deliberately left open is now closed: the spatial-widening chapter is
+measured, and the build-target derivation that repair introduced is pinned by a test.
+
+* **`ChapterYangMillsGaussDilation` is gated.**  `import BookProof.Qym.ChapterYangMillsGaussDilation`
+  joins the `BookProof.Qym` block of `axiom_ledger.lean` (alphabetical, between `GaussClosure` and
+  `GaussFlow`).  Its 87 declarations enter the ledger, every one closed under `propext`,
+  `Classical.choice`, `Quot.sound`.  The comment above the block said "all 59 tracked top-level
+  modules", a count stale by eighteen chapters; it now states what is actually true — every tracked
+  top-level module is gated here or through an import, with `ChapterYangMillsOccupationBasis` the one
+  reached via `ChapterYangMillsSecondQuantization99`.
+* **The build targets are pinned.**  `scripts/test_cone_coverage.py`'s stub `lake` now records the
+  modules it is asked to build, and two cases use that log: every `axiom_ledger.lean` import must be
+  a target (a module wired in only through the ledger is the case that regressed before), and
+  `Mathlib` must not be one while the other roots still are.  The pin has teeth: replacing the
+  audit's `mapfile -t build_roots < <(cone_roots | grep -vx 'Mathlib')` with `build_roots=("${CONE[@]}")`
+  makes `test_build_targets_include_every_ledger_import` fail on the absent `BookProof.Wired`, and
+  the tree was restored to the `cone_roots` form afterwards.  The `CONE` block's own comment no
+  longer claims the two lists must be kept in step by hand: `CONE` is the sector list, and the build
+  targets come from `cone_roots`.
+
+**Verification.**  The snapshot run at `9e9ae065` exits 0: `[pass] 37041 declarations, all closures
+inside the allowed three axioms; cone covers 1184/1184 expected gated-namespace modules (100.0%),
+17 parked route proofs excluded`, `[pass] every other tracked module ... sits inside the cone` and
+**no coverage `[warn]`** — the previous run's single warning was this chapter.  The snapshot copies
+back a ledger byte-identical to the committed one (`git status evidence/` clean after the rerun), so
+the baseline is `HEAD`'s own.  `scripts/test_cone_coverage.py` is 15 tests OK; `test_health.py` 9 OK
+and `test_check_links.py` 10 OK.  `bash scripts/health.sh` is `2 pass, 1 warn, 0 gap, 0 fail` (the
+warn is the known split-wave import-component drift).  `scripts/verify-invariants` is `6 passed, 1
+failed` **with the Lean toolchain on `PATH`**, and the failure is not this change: the lake leg fails
+at `BookProof/Qym/ChapterYangMillsWeightedSpectator.lean:486:54: expected ';' or line break`, an
+untracked chapter the concurrent writer is still editing and has wired into their uncommitted
+`BookProof.lean`.  Without the toolchain on `PATH` the same gate reports `6 passed, 0 failed, 1
+gap`, the explained lake-unusable gap, so neither reading is a pass on the dirty tree.
