@@ -458,6 +458,30 @@ multiplication operators; no cyclic vector and no separability are assumed.
 #check @BookProof.ChapterSpectralDirectSum.spectral_multiplication_model_general_normal_explicit
 ```
 
+The theorem is not only a decomposition of the operator; it carries the whole
+bounded Borel functional calculus as well. A bounded measurable symbol $`f` on the
+spectrum acts on each summand as multiplication by $`f` — the operator `pieceOp` —
+and the pieces assemble into a bounded operator $`f(T)` on $`H` (`borelCalculus`),
+with $`\|f(T)\| \le \|f\|_\infty` in operator norm (`norm_borelCalculus_le`).
+Its *spectral-multiplier norm formula* reads
+$`\|f(T) x\|^2 = \int |f|^2 \, d\mu_x` for every vector $`x` and every bounded
+measurable $`f` (`norm_borelCalculus_apply_sq`): on the orbit of each $`x`$ the
+calculus is an $`L^2(\mu_x)`-isometry, and this is the form in which the spectral
+theorem is usually applied. The representation is faithful — $`f(T) = 0` exactly when
+$`f`$ vanishes $`\mu_x`-almost everywhere for every $`x`$ (`borelCalculus_eq_zero_iff`)
+— and two symbols give the same operator exactly when they agree almost everywhere
+for every $`\mu_x`$ (`borelCalculus_eq_iff`), which is the global equality in the
+range of the calculus, transported from the multiplication representation through
+the direct-sum decomposition.
+
+```
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus
+#check @BookProof.ChapterBorelFunctionalCalculus.norm_borelCalculus_le
+#check @BookProof.ChapterBorelFunctionalCalculus.norm_borelCalculus_apply_sq
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_zero_iff
+#check @BookProof.ChapterBorelFunctionalCalculus.borelCalculus_eq_iff
+```
+
 If the space is separable the decomposition is moreover *countable*: distinct members
 of the family are unit vectors with orthogonal cyclic subspaces, hence orthogonal, so
 they sit at distance $`\sqrt 2` from one another and the balls of radius $`1/2` around

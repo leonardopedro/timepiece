@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Borel calculus corollaries entry (2026-12-03b):** "2026-12-03b — Corollaries of the measure
+> **Borel calculus range entry (2026-12-03d):** "2026-12-03d — The global range equality of the
+> Borel calculus, and its norm formula in the book chapter" (end of file).  `pieceOp_eq_iff` is the
+> summand-level range equality, `multOp_eq_iff` conjugated by the summand's unitary;
+> **`borelCalculus_eq_iff`** is the global range equality
+> `borelCalculus f = borelCalculus g ↔ ∀ ξ, f =ᵐ[μ_ξ] g`, transported along
+> `spectralDecompEquiv` through `directSumBorelCLM` and `lp.single`; the global boundary of
+> §2026-12-03b is closed.  The pedagogical chapter (`Book/NullMeasure.lean`) now states the
+> spectral-multiplier norm formula `‖f(T)x‖² = ∫ |f z|² dμ_x` and the range equality alongside it.
+>
+> **Prev Borel calculus corollaries entry (2026-12-03b):** "2026-12-03b — Corollaries of the measure
 > equality: the spectral-multiplier norm formula, the functional-calculus form, and equality in the
 > multiplication representation" (end of file).  `pvmMeasure_spectralPvmGeneral_apply` is the measure
 > equality on sets; `integral_cfcHom_pvmMeasure` is its continuous-symbol functional-calculus form;
@@ -35998,3 +36007,44 @@ never been committed, so `lake build BookProof` fails at job computation in a cl
 `HEAD`.  With the writer's untracked files present the full build reaches `9194/9196` and stops at
 `ChapterYangMillsGaussianSpectator.lean:202` (`simp` made no progress).  Both files belong to the
 concurrent writer and were left untouched.
+
+## 2026-12-03d — The global range equality of the Borel calculus, and its norm formula in the book chapter
+
+Continues §2026-12-03b on `ChapterBorelFunctionalCalculus`, and closes the boundary that entry
+recorded (the global range equality).  Also states the spectral-multiplier norm formula in the
+pedagogical chapter.
+
+* **`pieceOp_eq_iff`** — on one cyclic summand, `pieceOp f ψ = pieceOp g ψ ↔ f =ᵐ[μ_ψ] g`.
+  The forward direction evaluates at `U u` on the summand's unitary `U`, conjugates the operator
+  equality into `multOp f u = multOp g u`, and assembles the multiplication-operator equality with
+  `ContinuousLinearMap.ext`; the backward direction rewrites `multOp f = multOp g` through `pieceOp`.
+  `multOp_eq_iff` then turns the multiplication equality into almost-everywhere equality.  (This
+  replaces the discarded direct derivation through `multOp_const_one`, which needed an explicit
+  `Lp`-type annotation for the implicit exponent.)
+* **`borelCalculus_eq_iff`** — **the global range equality**:
+  `borelCalculus f = borelCalculus g ↔ ∀ ξ, f =ᵐ[μ_ξ] g`.  The operator equality transports along
+  `spectralDecompEquiv` to `directSumBorelCLM f = directSumBorelCLM g`; evaluating at
+  `lp.single 2 ξ v` and reading the `ξ` coordinate gives `pieceOp f ξ = pieceOp g ξ`, which is
+  `pieceOp_eq_iff`; the reverse direction rebuilds the direct-sum equality from the coordinate
+  equalities and transports it back through `borelCalculus`.
+
+This extends §2026-12-03b's `multOp_eq_iff` two levels up (summand and direct sum), so the range of
+`φ ↦ borelCalculus φ` is characterized as the bounded measurable symbols modulo a.e. equality for
+every piece measure.
+
+**The book chapter states the norm formula.**  `Book/NullMeasure.lean` (the spectral-theorem
+section) now says that the spectral theorem carries the bounded Borel functional calculus: `pieceOp`
+on each summand, `borelCalculus` on `H`, `‖f(T)‖ ≤ ‖f‖∞` (`norm_borelCalculus_le`), the
+spectral-multiplier formula `‖f(T)x‖² = ∫ |f|² dμ_x` (`norm_borelCalculus_apply_sq`), faithfulness
+(`borelCalculus_eq_zero_iff`) and the range equality (`borelCalculus_eq_iff`), with five `#check`s.
+`lake build Book.NullMeasure` completes with no diagnostics.
+
+**Verification.**  `lake build BookProof.InducedSystems.ChapterBorelFunctionalCalculus` and the full
+`lake build BookProof` complete (9196 jobs) with no diagnostics of their own in this module; no line
+exceeds 100 characters.  The axiom audit now reports `[pass] 36,954 declarations` (two new), all
+closures inside the allowed three, cone `1183/1184` (99.9%), 17 parked route proofs excluded, and
+one coverage warn — the concurrent writer's never-committed
+`BookProof.Qym.ChapterYangMillsGaussDilation`, which the ledger cone does not import.  The full build
+no longer stops at `ChapterYangMillsGaussianSpectator` (the writer fixed it): the only remaining
+diagnostics in the tree are pre-existing long-line warnings in `BookProof.lean`, a file the writer
+edits and this route does not touch.
