@@ -35870,3 +35870,38 @@ all closures inside the allowed three, cone **1183/1183 (100.0%)**, 17 parked ro
 coverage warning; the ledger gains 66 rows (the new `SecondQuantGraphNorm` domain theorems and the
 `SecondQuantFockGraphNorm` truncation/closure/domain theorems) and loses none, and the cone fingerprint is
 unchanged because both modules were already measured.
+
+**Addendum — the closure is a closed operator.**  The operator layer above identified the closure
+with `closureOp` over `closureDom`; the one operator-theoretic property it did not state is that
+this graph is *closed*.  `isClosed_graph_closureOp` now gives it on both routes
+(`BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm` and
+`...SecondQuantizationFockGraphNorm`): the set `range u ↦ (u, closureOp u)` is closed in the
+product, immediately from `closure_finGraph_eq_graph` and `isClosed_closure`.  This closes the
+description of the closure as an operator — single-valued, linear, graph equal to the closed
+finite-particle graph, and now closed — without adding analytic content: boundedness,
+self-adjointness and a membership criterion beyond the approximating sequence remain unclaimed.
+Both new theorems depend only on `propext, Classical.choice, Quot.sound`; both modules rebuild with
+no diagnostics of their own and no line over 100 characters.  `lake build BookProof` still stops at
+`9194/9196`, now on the concurrent writer's `BookProof/ChapterLinftyMultiplication.lean` and
+`BookProof/Qym/ChapterYangMillsGaussianSpectator.lean:202`.
+
+**Ledger refresh deferred, and why the `--snapshot` route did not deliver it.**
+`TMPDIR=/home/leo/.cache/audit-tmp bash scripts/axiom-audit --snapshot` at this change's HEAD
+reported `[pass] 36,950 declarations`, cone 1183/1183, and copied a ledger back — but that ledger
+is **contaminated**: it carries three declarations that exist only in the concurrent writer's
+uncommitted `BookProof/InducedSystems/ChapterBorelFunctionalCalculus.lean`
+(`integral_cfcHom_pvmMeasure`, `norm_borelCalculus_apply_sq`,
+`pvmMeasure_spectralPvmGeneral_apply`), and `git grep` finds none of them in `HEAD`.  The cause is
+mechanical: `--snapshot` symlinks the shared `.lake` into the detached worktree, so a module the
+build there treats as up to date is read from the **working tree's** olean — the ledger run sees
+those declarations even though the committed source has none.  Confirmed by rebuilding the
+committed module in a worktree at that commit: it builds, and `#check` on
+`BookProof.ChapterBorelFunctionalCalculus.integral_cfcHom_pvmMeasure` is an unknown identifier
+there.  So a from-commit measurement needs either a build directory of its own (a full Mathlib
+build) or a `--snapshot` that forces the differing modules to rebuild; neither is done here, and
+the copied-back ledger was discarded rather than committed.  The committed baseline therefore
+stays at §2026-12-03b's `36,945` rows, and the two new theorems are reported by the gate as
+`[note] new declaration` until the working tree builds again and the ledger can be regenerated
+from it (rules 3–4 of the gate make new declarations a note, not a failure, so the gate is green).
+Finding, for the audit row: **`--snapshot` does not isolate the working tree when `.lake` is
+shared**, which is exactly the failure mode its own header claims it removes.

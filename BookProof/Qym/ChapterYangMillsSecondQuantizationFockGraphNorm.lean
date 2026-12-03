@@ -58,6 +58,8 @@ operator-closure layer on both assembly routes.
 * `closureOp`, **`closure_finGraph_eq_graph`**, `closureOp_coe_fin` — **the closure as an operator
   on its domain**: the chosen second coordinate is linear, the closure is exactly its graph over
   `closureDom`, and on finite-particle vectors it is `dGammaFockOp` written in the completion;
+* `isClosed_graph_closureOp` — the closure is a **closed** operator: its graph over `closureDom`
+  is closed in the product, being the closure of the finite-particle graph;
 * `dense_range_completion_coe_fin`, `dense_closureDom` — the density inputs the closure argument
   uses, stated for the tensor Fock space.
 
@@ -1018,6 +1020,15 @@ theorem closure_finGraph_eq_graph (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs
   · rintro ⟨u, rfl⟩
     have h := closureOpFun_spec Hs A u
     simpa only [closureOp_apply] using h
+
+/-- **The closure is a closed operator**: its graph over `closureDom` is closed in the product,
+since it is exactly the closure of the finite-particle graph. -/
+theorem isClosed_graph_closureOp (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) :
+    IsClosed (Set.range fun u : closureDom Hs A =>
+      ((u : UniformSpace.Completion (tensorFock Hs)), closureOp Hs A A' hA u)) := by
+  rw [← closure_finGraph_eq_graph Hs A A' hA]
+  exact isClosed_closure
 
 /-- **The closure agrees with `dΓ(A)` on finite-particle vectors**. -/
 theorem closureOp_coe_fin (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)

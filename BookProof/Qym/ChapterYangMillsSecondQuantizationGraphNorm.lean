@@ -71,6 +71,8 @@ algebraic direct sum.
   closure of the finite-particle graph is exactly the graph of `closureOp` over `closureDom`.  So
   the closure is a linear operator defined on the first-coordinate projection, not merely a
   single-valued subset;
+* `isClosed_graph_closureOp` — that operator is **closed**: its graph over `closureDom` is closed
+  in the product, since it is the closure of the finite-particle graph;
 * `closureOp_coe_fin` — on the completion image of a finite-particle vector the closure assigns
   the completion image of `dΓ(A)x`, so `closureOp` extends `dΓ(A)` written in the completion;
 * `mem_closureDom_iff_seq` — the same domain read sequentially: `u` is in it exactly when it is a
@@ -1108,6 +1110,17 @@ theorem closure_finGraph_eq_graph (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs
   · rintro ⟨u, rfl⟩
     have h := closureOpFun_spec Hs A u
     simpa only [closureOp_apply] using h
+
+/-- **The closure is a closed operator**: its graph over `closureDom` is closed in the product,
+since it is exactly the closure of the finite-particle graph.  Together with
+`closure_finGraph_eq_graph` this says the closure of `dΓ(A)` is a closed linear operator whose
+domain is the first-coordinate projection. -/
+theorem isClosed_graph_closureOp (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) :
+    IsClosed (Set.range fun u : closureDom Hs A =>
+      ((u : UniformSpace.Completion (bosonicFock Hs)), closureOp Hs A A' hA u)) := by
+  rw [← closure_finGraph_eq_graph Hs A A' hA]
+  exact isClosed_closure
 
 /-- **The closure agrees with `dΓ(A)` on finite-particle vectors**: the completion image of
 `dΓ(A)x` is the second coordinate the closure assigns to the completion image of `x`. -/
