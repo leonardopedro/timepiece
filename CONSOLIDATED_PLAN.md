@@ -35595,3 +35595,15 @@ finite-particle vectors (`dGammaGraphCompletion_graphOfFin`, with `dense_tensorF
 `dsCore_dense`) and keeps the constant (`opNorm_dGammaGraphCompletion_le`).  Not ported: the
 adjoint/symmetry results (`dGammaFockOp_inner_adjoint` and continuity of the inner product would
 give them), and the truncation/closure statements, which are stated in the symmetric module only.
+
+**Follow-up: the axiom audit can take its snapshot from a commit.**
+`bash scripts/axiom-audit --snapshot[=REV]` measures a detached worktree at `REV` (default `HEAD`)
+and copies `evidence/axiom-ledger.{tsv,cone}` back, so a sibling agent's in-flight module can
+neither fail the cone build nor leak its uncommitted rows into the baseline; `.lake` is symlinked
+into the worktree, so only the modules whose sources differ between the two trees are rebuilt.  This
+replaces the hand-rolled detached-worktree step the previous entries describe.  Two consequences
+worth knowing: a *cone change* still needs `--write` (the fingerprint check is the gate that catches
+a widened cone), and the coverage warning counts a module as unmeasured when its namespace does not
+match its path (the `BookProof.SecondQuantGraphNorm.*` rows belong to
+`BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm`), which is why that module appears under
+"outside the cone" while its rows are in the ledger.

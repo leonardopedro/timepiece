@@ -89,8 +89,8 @@ snapshot=""
 snapshot_rest=()
 for arg in "$@"; do
     case "$arg" in
-        --write) write_only=1 ;;
-        --skip-build) skip_build=1 ;;
+        --write) write_only=1; snapshot_rest+=("$arg") ;;
+        --skip-build) skip_build=1; snapshot_rest+=("$arg") ;;
         --snapshot) snapshot="HEAD" ;;
         --snapshot=*) snapshot="${arg#--snapshot=}" ;;
         *) echo "unknown argument: $arg" >&2; exit 2 ;;
