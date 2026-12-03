@@ -36043,8 +36043,51 @@ spectral-multiplier formula `‖f(T)x‖² = ∫ |f|² dμ_x` (`norm_borelCalcul
 `lake build BookProof` complete (9196 jobs) with no diagnostics of their own in this module; no line
 exceeds 100 characters.  The axiom audit now reports `[pass] 36,954 declarations` (two new), all
 closures inside the allowed three, cone `1183/1184` (99.9%), 17 parked route proofs excluded, and
-one coverage warn — the concurrent writer's never-committed
-`BookProof.Qym.ChapterYangMillsGaussDilation`, which the ledger cone does not import.  The full build
+one coverage warn — the concurrent writer's then-uncommitted
+`BookProof.Qym.ChapterYangMillsGaussDilation` (tracked since §2026-12-03e), which the ledger cone
+does not import.  The full build
 no longer stops at `ChapterYangMillsGaussianSpectator` (the writer fixed it): the only remaining
 diagnostics in the tree are pre-existing long-line warnings in `BookProof.lean`, a file the writer
 edits and this route does not touch.
+
+## 2026-12-03e — The aggregator's import resolves, and the audit builds the cone's own roots
+
+Two build-integrity repairs, neither touching a proof.
+
+* **The dangling aggregator import is closed by committing its target.** `4f9a7714` added
+  `import BookProof.Qym.ChapterYangMillsGaussDilation` to `BookProof.lean` and never committed
+  `BookProof/Qym/ChapterYangMillsGaussDilation.lean`, so a clean checkout of `HEAD` failed at job
+  computation. The module (531 lines, one import, no `sorry`/`axiom`, no line over 100 or trailing
+  whitespace) is now tracked. It was not deleted from the aggregator: the chapter is finished work
+  that builds, and dropping the import would silently drop a documented `softmodes.md` chapter from
+  the library. Verified by elaborating `git show HEAD:BookProof.lean` against the built library
+  (clean) and by a scan of the committed tree: **0 dangling `BookProof.*` imports** over 1163
+  committed `BookProof` modules. A full from-scratch `lake build` was not run (it recompiles
+  Mathlib); the incremental build of the newly tracked module is `8032` jobs, and the aggregate
+  `lake build BookProof` completes at `9196` jobs.
+* **`scripts/axiom-audit` derived its build targets from `CONE` alone, which had drifted from
+  `axiom_ledger.lean`.** Fourteen modules the ledger imports had no `CONE` entry — the two `Qym`
+  graph-norm chapters, `InducedSystems.ChapterBorelFunctionalCalculus`, the six-module `RandomMap`
+  chain, `UsedRoute.Basic`/`RectangleWinding`/`SolovayHilbert`, `UnusedRoute.RcpRandomMapBridge`/
+  `SchoenfeldMatrix` — and the run stayed green only because an earlier full build had left their
+  `olean`s in the shared `.lake`; on a clean clone `lake build "${CONE[@]}"` would not build them,
+  and `lake env lean axiom_ledger.lean` would fail. The targets are now `cone_roots` (minus `Mathlib`),
+  the same union of `CONE` and the ledger's imports that the cone fingerprint and the coverage tally
+  already use, so an import added to `axiom_ledger.lean` is built on the next run and the two lists
+  cannot drift apart. `CONE` keeps its documented role as the hand-kept *sector* list layered on
+  those imports.
+
+**Verification.** `bash -n` clean; the full run builds through the new path (`36,954`
+declarations, all closures inside the allowed three, cone `1183/1184`); `--snapshot=HEAD` in the
+detached worktree rebuilds the same root set and reproduces the **committed**
+`evidence/axiom-ledger.tsv` byte for byte (no diff), so the baseline is `HEAD`'s own. The single
+coverage `[warn]` is `BookProof.Qym.ChapterYangMillsGaussDilation` itself: tracked now, wired into
+the aggregator, but not imported by the ledger, so its declarations are unmeasured. Gating it is a
+coverage decision (`import` in `axiom_ledger.lean` plus the regenerated ledger and fingerprint),
+not part of a build repair, and it is left to the QYM row.
+
+**The book HTML was rebuilt** through `./patches/build-book.sh` (patches skip as already applied,
+`lake build book` `406` jobs, `lake exe book`, postprocess, no `<base>`, fragment links present):
+the rendered `_out/html-single/index.html` contains the new paragraphs — "Graph-norm domain and the
+closure of `dΓ(A)`", `graphDom`, `closureOp` (8 occurrences), `isClosed_graph_closureOp` (3) and
+`closureOp_coe_fin` (3) — so §2026-12-03c's chapter text is in the artifact, not only in the source.

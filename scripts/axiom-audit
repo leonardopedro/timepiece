@@ -179,12 +179,12 @@ if [[ -n "$snapshot" ]]; then
             forced_mods+=("$mod")
         done < <(git diff --name-only "$rev" -- . | grep '\.lean$')
     fi
-    # The recursive run builds only `CONE`, which is a hand-kept list and is not
-    # guaranteed to contain every module the ledger imports; without this the
-    # deleted `olean`s would simply be missing and `lake env lean` would fail
-    # (rather than quietly measuring the wrong tree, which is the improvement,
-    # but still not a usable snapshot).  Hand the deleted modules over as extra
-    # build targets.
+    # The recursive run builds the measurement's roots (see `build_roots`
+    # below), and every forced module is inside that cone, so these targets are
+    # redundant in the normal case.  They are handed over anyway: naming the
+    # deleted module explicitly is what the post-build existence check below
+    # tests, and that check is what turns "the product was replayed from the
+    # working tree" back into a hard failure.
     if [[ ${#forced_mods[@]} -gt 0 ]]; then
         echo "[note] forcing a rebuild of ${#forced_mods[@]} module(s) that differ" \
              "from $(git rev-parse --short "$rev")"
@@ -204,6 +204,14 @@ if [[ -n "$snapshot" ]]; then
     exit $status
 fi
 
+# `CONE` is the hand-kept *sector* list: chapters gated for a work-order row
+# because the row should be readable as measured, even where the ledger's own
+# imports would not have reached them.  It is not the whole measurement and it
+# is not maintained in parallel with `axiom_ledger.lean`: the build targets, the
+# cone fingerprint and the coverage tally all run over `cone_roots`, which is
+# this list united with the ledger's imports.  Adding an import to
+# `axiom_ledger.lean` therefore widens the gate on the next run without an edit
+# here, and the two lists cannot drift apart.
 CONE=(BookProof.ChapterBRSTNilpotent BookProof.ChapterNavierStokes
       BookProof.ChapterGaugeFixing BookProof.ChapterMassGap BookProof.ChapterGhostField
       BookProof.FieldStrength.ChapterYangMillsFieldStrength BookProof.Sirk.ChapterSirkFinitePrecision
@@ -1287,10 +1295,22 @@ cone_fingerprint() {
 fingerprint_now=$(cone_fingerprint)
 
 if [[ $skip_build -eq 0 ]]; then
+    # The build targets are the *roots of the measurement*, not `CONE` alone: a
+    # chapter wired in only through `axiom_ledger.lean` contributes rows to the
+    # ledger, so its `olean` has to exist before the ledger runs.  Keeping the
+    # two lists in step by hand is what let fourteen ledger imports (the two
+    # `Qym` graph-norm chapters, the `RandomMap` chain, three `UsedRoute` /
+    # two `UnusedRoute` modules, ...) sit outside `CONE` while the run stayed
+    # green only because an earlier full build had left their products in
+    # `.lake`.  `cone_roots` is the list the fingerprint and the coverage tally
+    # already use, so deriving the targets from it means a module added to the
+    # ledger is built on the next run instead of on the next full `lake build`.
+    mapfile -t build_roots < <(cone_roots | grep -vx 'Mathlib')
     # `AXIOM_AUDIT_EXTRA_MODULES` is internal to snapshot mode: it names the
     # modules whose products snapshot mode deleted, so they are rebuilt from the
     # committed sources here instead of being left missing.
-    if ! lake build "${CONE[@]}" ${AXIOM_AUDIT_EXTRA_MODULES:-} >"$TMP/build.log" 2>&1; then
+    if ! lake build "${build_roots[@]}" ${AXIOM_AUDIT_EXTRA_MODULES:-} \
+            >"$TMP/build.log" 2>&1; then
         echo "[FAIL] lake build of the audited cone failed:" >&2
         tail -20 "$TMP/build.log" >&2
         exit 1
