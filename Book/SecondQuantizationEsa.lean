@@ -32,8 +32,9 @@ principle and multilinear estimate assembling $`d\Gamma(h)` on the nested Fock s
 fourth, the sequence of one-particle weakenings culminating in essential self-adjointness
 from $`h` alone; fifth, the Standard-Model and non-abelian Yang–Mills discharges; sixth,
 restriction to the symmetric and antisymmetric sectors; seventh, general one-particle
-comparison cores, stability moves, and tensor sums; and eighth, the product-flow group
-$`\Gamma(e^{-itA})` and general occupation orthonormal basis.
+comparison cores, stability moves, and tensor sums; eighth, the product-flow group
+$`\Gamma(e^{-itA})` and general occupation orthonormal basis; and ninth, the graph-norm
+domain on which the closure of $`d\Gamma(A)` is a closed operator.
 :::
 
 :::paragraph
@@ -44,9 +45,10 @@ scalar, flow), `BookProof/Toolbox/ChapterTensorSumEsa.lean` and
 (`ChapterReducingSubspaceEsa`, `ChapterGroupAverageEsa`, `ChapterTensorPermutation`,
 `ChapterPermutationSectorEsa`, `ChapterFockStatisticsEsa`,
 `ChapterFockStatisticsCompletion`), `ChapterComparisonCoreEsa`, `ChapterSelfAdjointCoreEsa`,
-and the `BookProof/Qym/` product-flow and occupation-basis modules
-(`ChapterYangMillsSecondQuantizationTensorCLM`, `Sharpness`, `Fock`, `SymmetricFock`, and
-`ChapterYangMillsOccupationBasis`).
+and the `BookProof/Qym/` product-flow, occupation-basis and graph-norm modules
+(`ChapterYangMillsSecondQuantizationTensorCLM`, `Sharpness`, `Fock`, `SymmetricFock`,
+`ChapterYangMillsOccupationBasis`, `ChapterYangMillsSecondQuantizationGraphNorm`, and
+`ChapterYangMillsSecondQuantizationFockGraphNorm`).
 :::
 
 # Nested Fock Space, Concretely
@@ -767,6 +769,51 @@ isometric equivalence `sectorIsometryGen` from $`\ell^2(\mathrm{occIndex}\,n)` o
 $`n`-particle bosonic sector.
 :::
 
+:::paragraph
+*Graph-norm domain and the closure of $`d\Gamma(A)`*
+(`ChapterYangMillsSecondQuantizationGraphNorm.lean`,
+`ChapterYangMillsSecondQuantizationFockGraphNorm.lean`). The bound
+$`\|d\Gamma(A)x\| \le \|A\|\|N x\|` is a statement about the *graph norm*, and these two
+chapters turn it into an operator defined off the algebraic direct sum — once on the
+symmetric Fock space and once on the tensor one. The number operator $`N = d\Gamma(1)` is the
+second coordinate of a graph, so the pairs $`(x, N x)` form a submodule `graphDom` of the
+product on which $`d\Gamma(A)` is bounded with constant $`\|A\|` (`norm_dGamma_le_number`,
+and `norm_dGammaGraph_le` on the tensor route). Truncating a vector at particle number $`k`
+stays finite-particle and converges in both coordinates (`tendsto_trunc`), so the
+finite-particle graph pairs are dense in the graph domain (`dense_range_graphOfFin`) and the
+graph of the completed map lies in the closure of the finite-particle graph
+(`complGraph_subset_closure`).
+:::
+
+:::paragraph
+That closure is the graph of a *function*, so the sum form on finite-particle vectors is
+closable. The finite-particle graph is the range of the linear map
+$`x \mapsto (x, d\Gamma(A)x)` (`finGraph_eq_range`), hence its closure is a closed submodule
+of the product; single-valuedness then reduces to the origin, where the adjoint identity
+$`\langle d\Gamma(A)x, y\rangle = \langle x, d\Gamma(A')y\rangle` pairs the second coordinate
+against any finite-particle $`y` while the first tends to $`0` (`closure_finGraph_single_valued`,
+no symmetry of $`A` needed, since $`A' = A^\dagger` discharges the hypothesis). The *domain
+of the closure* is then the first-coordinate projection `closureDom` of that closed graph
+(`mem_closureDom_iff`); it contains the completion images of the finite-particle vectors, it
+is dense (`dense_closureDom`), and it can be read sequentially as the limits of
+finite-particle vectors whose $`d\Gamma(A)`-images converge (`mem_closureDom_iff_seq`).
+Choosing the second coordinate gives a linear operator `closureOp` whose graph is exactly the
+closure (`closure_finGraph_eq_graph`); that graph is closed (`isClosed_graph_closureOp`), so
+the closure is a *closed operator* on `closureDom`, and `closureOp` agrees with
+$`d\Gamma(A)` on the completion images of finite-particle vectors (`closureOp_coe_fin`).
+:::
+
+:::paragraph
+*Honest boundary.* The domain is characterized only as that projection: no criterion beyond
+the approximating sequence is proved, and nothing here says it is the whole graph-norm
+completion. The completed operator `dGammaGraphCompletion` is the closure *on the completion
+of the graph domain*, not the whole closure of $`d\Gamma(A)` (the inclusion
+`complGraph_subset_closure` is strict for $`A = 0`). Self-adjointness and essential
+self-adjointness of a symmetric $`d\Gamma(A)` are not claimed on either route; what is proved
+is the symmetry a self-adjointness criterion would consume, on the graph domain and on its
+completion (`inner_dGammaGraph_self`, `inner_dGammaGraphCompletion_self`).
+:::
+
 ```
 #check @TensorProduct.mapCLM
 #check @TensorProduct.opNorm_mapCLM_le
@@ -792,4 +839,21 @@ $`n`-particle bosonic sector.
 #check @BookProof.OccupationBasis.span_occVecGen
 #check @BookProof.OccupationBasis.occOnbGen
 #check @BookProof.OccupationBasis.sectorIsometryGen
+#check @BookProof.SecondQuantGraphNorm.norm_dGamma_le_number
+#check @BookProof.SecondQuantGraphNorm.tendsto_trunc
+#check @BookProof.SecondQuantGraphNorm.dense_range_graphOfFin
+#check @BookProof.SecondQuantGraphNorm.complGraph_subset_closure
+#check @BookProof.SecondQuantGraphNorm.finGraph_eq_range
+#check @BookProof.SecondQuantGraphNorm.closure_finGraph_single_valued
+#check @BookProof.SecondQuantGraphNorm.mem_closureDom_iff
+#check @BookProof.SecondQuantGraphNorm.dense_closureDom
+#check @BookProof.SecondQuantGraphNorm.closure_finGraph_eq_graph
+#check @BookProof.SecondQuantGraphNorm.isClosed_graph_closureOp
+#check @BookProof.SecondQuantGraphNorm.closureOp_coe_fin
+#check @BookProof.SecondQuantGraphNorm.mem_closureDom_iff_seq
+#check @BookProof.SecondQuantFockGraphNorm.norm_dGammaGraph_le
+#check @BookProof.SecondQuantFockGraphNorm.closure_finGraph_single_valued
+#check @BookProof.SecondQuantFockGraphNorm.closure_finGraph_eq_graph
+#check @BookProof.SecondQuantFockGraphNorm.isClosed_graph_closureOp
+#check @BookProof.SecondQuantFockGraphNorm.closureOp_coe_fin
 ```
