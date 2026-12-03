@@ -591,6 +591,7 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationSharpness
 import BookProof.Qym.ChapterYangMillsSecondQuantizationFock
 import BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock
 import BookProof.Qym.ChapterYangMillsSecondQuantizationGraphNorm
+import BookProof.Qym.ChapterYangMillsSecondQuantizationFockGraphNorm
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3

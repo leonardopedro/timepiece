@@ -3540,6 +3540,13 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationSymmetricFock
 -- pre-Hilbert; the module header records the boundary.
 import BookProof.Qym.ChapterYangMillsSecondQuantizationGraphNorm
 
+-- `ChapterYangMillsSecondQuantizationFockGraphNorm` is the same domain-and-completion layer on the
+-- *tensor* Fock space: `graphDom` is the graph-norm domain of the tensor number operator
+-- `numberFun` (`dGammaSum` of the identity), the sum form `dGammaGraph` is bounded there by `‖A‖`
+-- (`norm_dGammaGraph_le`), and `dGammaGraphCompletion` extends it to the completion of the tensor
+-- graph domain, agreeing with `dGammaFockOp` on finite-particle vectors.
+import BookProof.Qym.ChapterYangMillsSecondQuantizationFockGraphNorm
+
 -- Gauge symmetry (book.tex chapter "Gauge symmetry and dissipative dynamics in
 -- probability spaces", line 2128, and the gauge sections of the Yang–Mills /
 -- Gribov chapters, lines 6650–7400).  These five modules complete the formal

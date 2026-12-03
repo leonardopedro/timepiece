@@ -35579,3 +35579,19 @@ approximating `u` would make `(N x_k)` Cauchy and hence bounded in `F̃`, wherea
 coordinate forces `n (x_k)ₙ → 1`, so `‖N x_k‖ ≥ √M` for every `M`.  The graph-norm completion
 remembers the number operator; the closure of the graph forgets it.  Not claimed: single-valuedness
 of the closure, self-adjointness, boundedness below.
+
+**Follow-up: the tensor-Fock domain-and-completion layer.**
+`BookProof/Qym/ChapterYangMillsSecondQuantizationFockGraphNorm` is the analogue of the symmetric
+graph-norm chapter on `tensorFock Hs = lp (fun n => H^{⊗n}) 2`, where the level operator is the sum
+form `dGammaSum` itself rather than `dGammaSector`.  The number operator is `numberFun` (built from
+`dGammaSum_id_apply`, so `‖N xₙ‖ = n‖xₙ‖`), `graphDom` is the submodule of `tensorFock Hs ×
+tensorFock Hs` cut out by `p.2 n = numberFun p.1 n` (product norm, i.e. `Σₙ n²‖xₙ‖² < ∞`), the level
+bound `norm_dGammaSum_le_number` uses `dGammaSum_opNorm_le` and sums termwise to
+`norm_dGamma_le_number`, giving `norm_dGammaGraph_le` and the bounded operator `dGammaGraphCLM`
+with `‖dGammaGraphCLM‖ ≤ ‖A‖`.  `graphFstCLM`/`graphFstCompletion` and `dGammaGraphCompletion`
+carry both maps to `UniformSpace.Completion (graphDom Hs)` and
+`UniformSpace.Completion (tensorFock Hs)`; the extension restricts to `dGammaFockOp` on
+finite-particle vectors (`dGammaGraphCompletion_graphOfFin`, with `dense_tensorFockFin` from
+`dsCore_dense`) and keeps the constant (`opNorm_dGammaGraphCompletion_le`).  Not ported: the
+adjoint/symmetry results (`dGammaFockOp_inner_adjoint` and continuity of the inner product would
+give them), and the truncation/closure statements, which are stated in the symmetric module only.
