@@ -526,6 +526,7 @@ BookProof.ChapterA3.isPin_exp_of_isSpinLie	Classical.choice,Quot.sound,propext
 BookProof.ChapterPinDoubleCover.LamZ_mem_Delta	Classical.choice,Quot.sound,propext
 BookProof.HashimotoShiftInvert.ell2ShiftInvert_resolventPre._simp_1_6	propext
 BookProof.ChapterParity.field_hermitian_decomp._simp_1_4	propext
+BookProof.SecondQuantFockGraphNorm.inner_dGammaGraph_adjointCLM	Classical.choice,Quot.sound,propext
 BookProof.Ultrafinitism.ChapterKrawtchoukTail.walsh_eq_prod_ite	Classical.choice,Quot.sound,propext
 BookProof.TensorPerm.permRep_act	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.rayleigh.eq_1	Classical.choice,Quot.sound,propext
@@ -1798,6 +1799,7 @@ BookProof.ChapterMajoranaProp76.fourierTransform_isNote4Unitary	Classical.choice
 BookProof.YmFockFriedrichs.ymFieldSum._proof_1	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.FockOfFock.annihCoeff.eq_1	Classical.choice,Quot.sound,propext
 BookProof.ChapterA3w.lemma52_parity_gluing	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.graphOfFin.eq_1	Classical.choice,Quot.sound,propext
 BookProof.SmFullCoupledCore.pairSum.eq_1	Classical.choice,Quot.sound,propext
 BookProof.BrstReducedTransferUnbounded.physicalStates_invariant	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.HsMulModel.mem_domain_of_mem_adjoint_domain	Classical.choice,Quot.sound,propext
@@ -6275,6 +6277,7 @@ BookProof.NavierStokesFlow.nsWord.eq_3	Quot.sound,propext
 BookProof.NavierStokesFlow.DiffHashimoto.fieldPoly_polySym	Classical.choice,Quot.sound,propext
 BookProof.ChapterEntropyTemperature.heatCapacity.eq_1	Classical.choice,Quot.sound,propext
 BookProof.ChapterParitySU2.pauliV_pseudoreal	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantFockGraphNorm.inner_dGammaGraphCompletion_adjoint	Classical.choice,Quot.sound,propext
 BookProof.BrstReducedTransfer.transfer_zero	Classical.choice,Quot.sound,propext
 BookProof.MCMC.FockLangevin.affineForm_best_coefficient_neg	Classical.choice,Quot.sound,propext
 BookProof.HarmonicOscillator.harmonicOsc_symmetric	Classical.choice,Quot.sound,propext
@@ -7367,6 +7370,7 @@ BookProof.NonnegUnitaryGroup.unitaryU._proof_1	Classical.choice,Quot.sound,prope
 BookProof.ChapterTensorCompleteness.inner_tensorOf	Classical.choice,Quot.sound,propext
 BookProof.UnboundedPolar.sqrtOp.eq_1	Classical.choice,Quot.sound,propext
 BookProof.ChapterA3.hasLambda_LambdaOf	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.closure_finGraph_single_valued	Classical.choice,Quot.sound,propext
 BookProof.ChapterGaugeMechanicsCharge.eulerOp_X	Classical.choice,Quot.sound,propext
 BookProof.YangMillsMagneticPacket.integrable_two_coord_prod._simp_1_2	propext
 BookProof.YangMillsFieldStrengthSplit.colourEnergyOp._proof_2	Classical.choice,Quot.sound,propext
@@ -11045,6 +11049,7 @@ BookProof.ChapterAbelianCyclicModel.instRegularRepMeasure	Classical.choice,Quot.
 BookProof.YangMillsMagneticPacket.gaussian_rotation_defect_inner	Classical.choice,Quot.sound,propext
 BookProof.ResolventCorrespondence.adjPairs_relOfCLM	Classical.choice,Quot.sound,propext
 BookProof.EuclideanFock4D.mehler4D_O4_invariant	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantFockGraphNorm.inner_dGammaGraph_self	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrengthSplit.totalDegree_magPoly_sq_le._proof_1_1	Classical.choice,Quot.sound,propext
 BookProof.NsFullEuler.realCoeff_fourierMomentum	Classical.choice,Quot.sound,propext
 BookProof.YmOuterFockFL.coordOf_parcelOf_locOf	Classical.choice,Quot.sound,propext
@@ -12703,6 +12708,7 @@ BookProof.EsaOneParticle.positionCore_essentiallySelfAdjoint	Classical.choice,Qu
 BookProof.OSReconstruction.tendsto_expFlow_at	Classical.choice,Quot.sound,propext
 BookProof.ChapterSpectralPvmGeneral.hasSum_directSumFun	Classical.choice,Quot.sound,propext
 BookProof.BudgetEnvelope.dmin_lower_bound_does_not_control._simp_1_6	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.finGraph_eq_range	Classical.choice,Quot.sound,propext
 PhysFunctionalAnalysis.linf_not_separable._proof_1_4	Classical.choice,Quot.sound,propext
 BookProof.Ultrafinitism.ChapterGegenbauerCCR.hermCreOp_hermAnnOp_eq_numOp._proof_1_2	Quot.sound,propext
 BookProof.ChapterCoherentDynamics.phaseRotate.eq_1	Classical.choice,Quot.sound,propext
@@ -13485,6 +13491,7 @@ BookProof.YangMillsPolyCore.polyLpLM._proof_4	Classical.choice,Quot.sound,propex
 BookProof.ContinuousTimeWeight.strangWeight_const_time._simp_1_2	propext
 BookProof.Qym.GaussGenerator.gaussChargeSelfAdjoint._proof_9	Classical.choice,Quot.sound,propext
 BookProof.SmBrstGhost.embedMatter.eq_1	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.eq_zero_of_mem_closure_finGraph	Classical.choice,Quot.sound,propext
 BookProof.FockCubicUnbounded.confAt_self	Classical.choice,Quot.sound,propext
 BookProof.Qym.GaussGenerator.gaussFlow_abs_entry_le_one	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFormClosureND.row_norm_sq_magCutoffKernel	Classical.choice,Quot.sound,propext
@@ -14858,6 +14865,7 @@ BookProof.FermionFock.toLpF_apply	Classical.choice,Quot.sound,propext
 BookProof.MCMC.PCNGaussianFloor.pcnQuad_nonneg	Classical.choice,Quot.sound,propext
 BookProof.ScalaronOuterFockFL.modeOp._proof_4	Classical.choice,Quot.sound,propext
 BookProof.YangMillsPacketFloor.widened_gaussian_below._simp_1_7	propext
+BookProof.SecondQuantGraphNorm.closure_finGraph_eq_topologicalClosure	Classical.choice,Quot.sound,propext
 BookProof.ChapterSphericalBesselODE.gIter_ode_zero	Classical.choice,Quot.sound,propext
 BookProof.YangMillsBandBounds.ymHermOp_eq	Classical.choice,Quot.sound,propext
 BookProof.FockSecondQuantization.up_injective	Classical.choice,Quot.sound,propext
@@ -16078,6 +16086,7 @@ BookProof.ReflectionPositivity.boundaryTerm.eq_1	Classical.choice,Quot.sound,pro
 BookProof.ChapterCoherentOccupation.coherentOccupation_variance	Classical.choice,Quot.sound,propext
 BookProof.SmGradDomTransfer.exists_potSelfBound_of_pointwise	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.ContinuumManifest.NestedSpec.finalHamiltonian.eq_1	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.finGraphLin.eq_1	Classical.choice,Quot.sound,propext
 BookProof.ChapterGravityGenInverse.spatialMetric_mul_spatialProj	Classical.choice,Quot.sound,propext
 BookProof.NsLagrangianDet.det_eq_one_of_volPot_eq_zero	Classical.choice,Quot.sound,propext
 BookProof.ChapterWignerSymmetry.eq_norm_of_re_eq_norm	Classical.choice,Quot.sound,propext
@@ -19757,6 +19766,7 @@ BookProof.BddBelowWallEsa.ode_solution_eq_zero_of_bddBelow._simp_1_3	propext
 BookProof.YangMillsEffectiveBarrier.yangMillsForm_ge_degree	Classical.choice,Quot.sound,propext
 BookProof.ChapterOdeSampling.hasSum_wavefunction_interpolation._simp_1_7	propext
 BookProof.ChapterScaledDotProduct.signVec.eq_1	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.finGraphLin_apply	Classical.choice,Quot.sound,propext
 BookProof.UnboundedSpectrum.isUnit_one_sub_smul	Classical.choice,Quot.sound,propext
 BookProof.MCMC.FockLangevin.pcnlPolyHamiltonian_band	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.SignedShift.SignedHop.bnd.eq_1	Classical.choice,Quot.sound,propext
@@ -29472,8 +29482,10 @@ BookProof.SecondQuantGraphNorm.completionCoeCLM._proof_5	Classical.choice,Quot.s
 PnpProof.shannon_fraction._proof_1_3	Quot.sound,propext
 BookProof.SecondQuantSum.label_update	Classical.choice,Quot.sound,propext
 BookProof.NsOneBody.nsSpDGamma_symmetricOn	Classical.choice,Quot.sound,propext
+BookProof.ChapterSpectralPvm.pvmMeasure_mulPvm	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFieldStrengthSplit.magBilin.eq_1	Classical.choice,Quot.sound,propext
 BookProof.ChapterBoseEinstein.thermalTemperature_boseEinstein_eq_coth	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantGraphNorm.closure_finGraph_single_valued_adjoint	Classical.choice,Quot.sound,propext
 Polynomial.derivative_hermite_succ	Classical.choice,Quot.sound,propext
 BookProof.SpectralSplitting.sub_smul_one_eq_mul._simp_1_4	propext
 BookProof.KvnKato.energy_identity	Classical.choice,Quot.sound,propext
@@ -33637,6 +33649,7 @@ BookProof.SmGaugeRep.su2gen._proof_1	propext
 BookProof.FockSecondQuantization.ym_fock_hashimoto_selects	Classical.choice,Quot.sound,propext
 BookProof.ChapterTensorCompleteness.tensorLeft._proof_1	Classical.choice,Quot.sound,propext
 PhysFunctionalAnalysis.countable_of_separated	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantFockGraphNorm.inner_dGammaGraphCompletion_self	Classical.choice,Quot.sound,propext
 BookProof.NsOneBody.spField_symmetricOn	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.DiffFarisLavine.nsDiffN_quadForm_ge_norm_sq	Classical.choice,Quot.sound,propext
 BookProof.SmPhysicalReduction.inner_map_map_of_norm_map	Classical.choice,Quot.sound,propext
@@ -36408,6 +36421,7 @@ BookProof.ChapterSirkGroupTransfer.groupFlow.eq_1	Classical.choice,Quot.sound,pr
 BookProof.ChapterH5.rankOneProj._proof_3	Classical.choice,Quot.sound,propext
 BookProof.ChapterWignerSymmetryInfinite.inner_testVec_i	Classical.choice,Quot.sound,propext
 BookProof.ChapterAbelianClassificationList.isProbabilityMeasure_normalized	Classical.choice,Quot.sound,propext
+BookProof.SecondQuantFockGraphNorm.inner_dGammaGraph_adjoint	Classical.choice,Quot.sound,propext
 BookProof.OverlapCollapse.coherentOverlap_const_eventually_lt	Classical.choice,Quot.sound,propext
 BookProof.SmMatter.SmWeylField.L.inj	
 BookProof.Phi4.RankTwo.dual_basis._proof_1_1	Classical.choice,Quot.sound,propext

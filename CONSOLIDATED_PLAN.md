@@ -35715,22 +35715,40 @@ repeated there: the truncation statements and `finGraph`, so the tensor analogue
 closability result above is not stated (the symmetric proof needs `dense_range_graphOfFin`, and
 the tensor module has no `trunc`).
 
-**Audit coverage leg.**  The `[warn] unmeasured modules …` leg identifies a module by its **import
-path** — file path minus `.lean`, `/` as `.` — and matches that against the `import` names of the
-tracked sources, which are paths as well; the namespace a file opens never enters.  That is the
-correct key, because Lean name-mangles a module from its position in the tree and in this corpus
-the two routinely disagree: `BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm.lean` opens
-`BookProof.SecondQuantGraphNorm`.  The invariant is now recorded in the script at the point where
-the module name is derived, and pinned by two tests in `scripts/test_cone_coverage.py`:
-`test_matching_is_by_import_path_not_namespace` (a chapter whose `namespace` is unrelated to its
-path is counted as covered) and `test_unmeasured_module_is_named_by_its_import_path` (such a
-chapter, when outside the cone, is *named* by its path and the sector line still uses the
-directory).  `python3 scripts/test_cone_coverage.py`: 12 tests, OK.
+**Audit coverage leg.**  Two corrections, both in `scripts/axiom-audit`, plus the tests that pin
+them.
+
+*The key is the import path, never the namespace.*  The `[warn] unmeasured modules …` leg derives a
+module's name from the file path minus `.lean`, with `/` as `.`, and matches it against the
+`import` names of the tracked sources, which are paths as well; the `namespace` a file opens never
+enters.  That is the correct key, because Lean name-mangles a module from its position in the
+tree and in this corpus the two routinely disagree:
+`BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm.lean` opens
+`BookProof.SecondQuantGraphNorm`.  The invariant is now stated at the point where the module name
+is derived, and pinned by two tests: `test_matching_is_by_import_path_not_namespace` (a chapter
+whose `namespace` is unrelated to its path is counted as covered) and
+`test_unmeasured_module_is_named_by_its_import_path` (such a chapter, when outside the cone, is
+*named* by its path while the sector line still uses the directory).
+
+*The roots are the ledger's.*  The leg walked `CONE` alone, while the ledger measures `CONE` plus
+`axiom_ledger.lean`'s imports — so a chapter wired in only through `axiom_ledger.lean` contributed
+rows to the ledger **and** was reported as reaching no module.  That was a live false warning:
+the two Qym graph-norm chapters (148 ledger rows between them) were among the three unmeasured
+modules.  The leg now walks the same roots as the cone fingerprint (`cone_roots`),
+`test_module_imported_by_the_ledger_counts_as_measured` pins it, and the audit reads
+`[pass] 36,869 declarations … cone covers 1183/1183 expected gated-namespace modules (100.0%),
+17 parked route proofs excluded` with **no `[warn]` line at all** — down from `1180/1183` with three
+named modules (the third, `ChapterBorelFunctionalCalculus`, was the same import-visibility bug
+seen through a stale snapshot).  `python3 scripts/test_cone_coverage.py`: 13 tests, OK.
 
 **Verification.**  `lake build` of both Qym modules succeeds with no diagnostics of their own; no
 line over 100 characters.  `#print axioms` for `finGraphLin`, `finGraphLin_apply`,
 `finGraph_eq_range`, `closure_finGraph_eq_topologicalClosure`, `eq_zero_of_mem_closure_finGraph`,
 `closure_finGraph_single_valued`, `closure_finGraph_single_valued_adjoint` and the six tensor
-adjoint/symmetry results is exactly `{propext, Classical.choice, Quot.sound}`.  A full
-`lake build BookProof` was not run: the concurrent writer's `BookProof.lean`, `lakefile.toml`,
+adjoint/symmetry results is exactly `{propext, Classical.choice, Quot.sound}`.  The axiom ledger
+was regenerated at `643239d0` with `bash scripts/axiom-audit --snapshot --skip-build`: 14 new rows
+(the closability and tensor-adjoint declarations, plus two generated `eq_1` lemmas), no row lost,
+the cone fingerprint unchanged (no new module), `[pass] 36,869 declarations` and
+`[pass] no declaration gained an axiom outside the allowed three`.  A full `lake build BookProof`
+was not run: the concurrent writer's `BookProof.lean`, `lakefile.toml`,
 `ChapterBorelFunctionalCalculus.lean` and the two untracked `Qym` chapters are still in flight.
