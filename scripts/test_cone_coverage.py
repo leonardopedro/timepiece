@@ -255,6 +255,57 @@ class ConeCoverageTest(unittest.TestCase):
         self.assertNotIn("No such file or directory", out)
         self.assertNotIn("parked route proofs excluded", out)
 
+    # -- modules are identified by import path, never by namespace ----------
+
+    def test_matching_is_by_import_path_not_namespace(self) -> None:
+        """A module whose namespace disagrees with its path is matched by its path.
+
+        Lean derives a module's name from the file's position in the tree, not
+        from the `namespace` the file opens — in this corpus
+        `BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm.lean` opens
+        `BookProof.SecondQuantGraphNorm`.  The coverage leg must therefore key on
+        the import path: this chapter is reached by
+        `import BookProof.Qym.ChapterFoo` however its declarations are
+        namespaced, and a regression that matched on namespaces would report it
+        as unmeasured (and the share as 2/3 instead of 3/3).
+        """
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Qym.ChapterFoo",))
+        self.write_module("BookProof/Bar.lean")
+        self.write_source(
+            "BookProof/Qym/ChapterFoo.lean",
+            "import BookProof.Bar\n"
+            "\n"
+            "namespace BookProof.SomethingElseEntirely\n"
+            "\n"
+            "theorem foo : True := trivial\n"
+            "\n"
+            "end BookProof.SomethingElseEntirely\n",
+        )
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("cone covers 3/3 gated-namespace modules (100.0%)", out)
+        self.assertIn("[pass] all 3 tracked modules", out)
+        self.assertNotIn("[warn]", out)
+
+    def test_unmeasured_module_is_named_by_its_import_path(self) -> None:
+        """An unmeasured chapter is named by its module path, not its namespace."""
+        self.write_module("BookProof/ChapterMassGap.lean")
+        self.write_source(
+            "BookProof/Qym/ChapterFoo.lean",
+            "namespace BookProof.SomethingElseEntirely\n"
+            "\n"
+            "theorem foo : True := trivial\n"
+            "\n"
+            "end BookProof.SomethingElseEntirely\n",
+        )
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("BookProof.Qym.ChapterFoo", out)
+        self.assertNotIn("BookProof.SomethingElseEntirely", out)
+        self.assertRegex(out, r"BookProof/Qym\s+1 of\s+1 outside")
+
     # -- a missing git tree is a gap, never a pass --------------------------
 
     def test_no_git_repository_is_a_gap(self) -> None:

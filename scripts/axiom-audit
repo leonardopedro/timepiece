@@ -113,7 +113,8 @@ if [[ -n "$snapshot" ]]; then
     rm -rf "$wt/.lake"
     ln -s "$repo_root/.lake" "$wt/.lake"
     status=0
-    ( cd "$wt" && bash scripts/axiom-audit "${snapshot_rest[@]+"${snapshot_rest[@]}"}" ) || status=$?
+    ( cd "$wt" && bash scripts/axiom-audit \
+        "${snapshot_rest[@]+"${snapshot_rest[@]}"}" ) || status=$?
     if [[ $status -eq 0 ]]; then
         cp "$wt/evidence/axiom-ledger.tsv" "$repo_root/evidence/axiom-ledger.tsv"
         cp "$wt/evidence/axiom-ledger.cone" "$repo_root/evidence/axiom-ledger.cone"
@@ -1249,6 +1250,17 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     # `<module> <TAB> <sector>`, the sector being the first two path components
     # (`BookProof/Qym`): a chapter is gated as part of one of those units, so a
     # per-sector tally is the actionable form of the gap.
+    #
+    # A module's identity here is its *import path* — the file path minus
+    # `.lean`, with `/` as `.` — never the `namespace` its declarations open.
+    # Lean name-mangles a module from where its file sits in the tree, and in
+    # this corpus the two routinely disagree: `BookProof/Qym/
+    # ChapterYangMillsSecondQuantizationGraphNorm.lean` opens
+    # `BookProof.SecondQuantGraphNorm`, and its sibling opens
+    # `BookProof.SecondQuantFockGraphNorm`.  Matching on namespaces would read
+    # exactly those chapters as reaching no module, and so as unmeasured.  The
+    # same path is the key on both sides of the comparison, because the *cone*
+    # is the set of `import` names, which are paths too.
     awk '{ p = $0; sub(/\.lean$/, "", p); m = p; gsub(/\//, ".", m)
            n = split(p, part, "/")
            printf "%s\t%s\n", m, (n > 2 ? part[1] "/" part[2] : part[1] "/") }' \
