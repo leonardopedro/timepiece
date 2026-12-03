@@ -7,6 +7,14 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
+> **Audit state entry (2026-12-03l):** "2026-12-03l — Audit: the refresh waits on two
+> uncommitted chapters, and on the ledger import coverage needs" (end of file).  The
+> baseline at `HEAD` is already `[pass] 37,058` with cone `1184/1184` and a clean
+> `evidence/`, so nothing there needs refreshing; the two spectator chapters are still
+> uncommitted, one of them (`ChapterYangMillsWeightedSpectator`) does not compile at
+> `486:54`, and a committed chapter is unmeasured unless `axiom_ledger.lean` imports it.
+> The Gaussian chapter pre-measures at 56 clean rows (`37,114`).
+>
 > **Borel calculus indicator laws entry (2026-12-03k):** "2026-12-03k — The indicator
 > operators satisfy the PVM's two laws, derived from the calculus" (end of file).
 > **`borelCalculus_indicator_mul`** is `1_E(T) · 1_F(T) = 1_{E∩F}(T)`, from the
@@ -36366,3 +36374,63 @@ coverage `[warn]`** and no cone-fingerprint drift; the three new theorems are
 `406` jobs and `_out/html-single/index.html` carries the three new `#check`s, and
 `patches/check-katex.sh` re-renders all `7379` snippets with
 `throwOnError: true` and reports `0` failures.
+
+## 2026-12-03l — Audit: the refresh waits on two uncommitted chapters, and on the ledger import coverage needs
+
+The refresh the QYM row asks for — regenerate `evidence/axiom-ledger.tsv` and the
+cone fingerprint once the two spectator chapters land — cannot be taken yet, and
+its second precondition is not recorded anywhere.  Both facts are checked here
+rather than assumed; nothing is written to `evidence/` and no writer-owned file is
+touched.
+
+**The baseline is already current at `HEAD`.**  `bash scripts/axiom-audit
+--skip-build` at `7f8e69f2` is `[pass] 37,058 declarations`, cone
+**`1184/1184` (100.0%)**, 17 parked route proofs excluded, `BookProof/Qym 79/79`,
+no coverage `[warn]`, no cone-fingerprint drift; `evidence/` stays clean after the
+run, and `evidence/axiom-ledger.cone` is still `9e9ae065`'s because the last two
+entries add no import.  So there is nothing to refresh *at `HEAD`*: the refresh is
+entirely about the two chapters.
+
+**One chapter does not compile.**  `lake env lean
+BookProof/Qym/ChapterYangMillsGaussianSpectator.lean` succeeds (olean 2,109,016
+bytes), but `BookProof/Qym/ChapterYangMillsWeightedSpectator.lean` fails at
+`486:54` with `expected ';' or line break` — the term ends a line with
+`-((α+β)*(C₁/(2*J₁)+C₂/(2*J₂))) •`, a unary minus applied to a product right
+before `•` — and Lean exits `1`.  Both files are still uncommitted and untouched
+since `12:11`/`12:19`, so the writer has not finished the chapter it would land.
+(A `lake env lean <file> | grep …` read reports `grep`'s status, not Lean's; the
+status has to be captured from Lean directly.  The same shape as the stale-olean
+trap of §2026-12-03j: a pipeline hides the failure it was supposed to report.)
+
+**What the Gaussian chapter contributes**, measured without writing the ledger:
+a scratch copy of `axiom_ledger.lean` with that one import added, run with
+`AXIOM_LEDGER_OUT` pointing into `/tmp`, reads `37,114 declarations` and
+`0 with axioms outside the allowed three`.  The 56 new rows all sit in the
+chapter's own namespace `BookProof.YangMillsGaussDilation` (`SpectatorLaw`,
+`spectator_fiber_confinement`, `magnetic_affine_center`, `flat_linear_well`, …),
+and no row is removed.  So the chapter is clean and would take the ledger from
+`37,058` to `37,114`.
+
+**The second precondition is an import, not a rebuild.**  The cone is the
+transitive closure of `CONE` (the hand-kept sector list, `scripts/axiom-audit`'s
+`CONE=(…)`) plus the imports of `axiom_ledger.lean`: the coverage tally walks
+`cone_roots` (`awk '/^import / {print $2}' axiom_ledger.lean`), and the script's
+own header says coverage is the ledger's import cone.  A chapter that is committed
+and imported only by `BookProof.lean` is therefore **unmeasured**: the audit
+reports it by name as unmeasured and the QYM tally drops below `79/79`, so the
+refresh is not a re-run of the gate but the pair *(commit, import in
+`axiom_ledger.lean`)*, and the import is the writer's line, at the point
+`ChapterYangMillsGaussDilation` sits in `axiom_ledger.lean` (§2026-12-03e).
+
+**Boundary.**  Neither chapter was staged, and `BookProof.lean`, `lakefile.toml`
+and `softmodes.md` stay the writer's working-tree edits.  The scratch ledger was
+deleted after the run; no `evidence/` file was written by this entry.  The
+`37,114` is a pre-measurement of one chapter, not a refreshed baseline: the
+committed ledger is still `37,058`.
+
+**Verification.**  `bash scripts/axiom-audit --skip-build` (`[pass] 37,058`,
+`1184/1184`, `evidence/` clean); `lake env lean` on both chapters with the status
+captured from Lean itself (one success, one failure at `486:54`); the scratch
+ledger run above (`37,114`, `0` outside the allowed three); and `comm`-diffing the
+scratch rows against the committed ledger under `LC_ALL=C` (`56` added, `0`
+removed).
