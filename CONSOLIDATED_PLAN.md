@@ -35806,3 +35806,67 @@ with no diagnostics of its own; no line exceeds 100 characters.  `lake build Boo
 cannot complete in this tree for the same external reason as in §2026-12-02l (the concurrent QYM
 writer's in-flight `ChapterYangMillsGaussianSpectator`), so the axiom audit is run on the chapter's
 own build.
+
+## 2026-12-03b — QYM: the domain of the closure of `dΓ(A)` as a first-coordinate projection, and the operator-closure layer on the tensor Fock space
+
+**The domain of the closure, on both assembly routes.**  §2026-12-03a proved `dΓ(A)` closable
+but left the domain of the closure undescribed (its boundaries said "its domain is the
+first-coordinate projection of the closure, which is *not* computed here").  That description now
+exists in `BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm`:
+
+* `closureDom` — **the domain of the closure** as the submodule
+  `((LinearMap.range finGraphLin).topologicalClosure).map LinearMap.fst`, i.e. the first-coordinate
+  projection of the closed finite-particle graph;
+* `mem_closureDom_iff` — membership is having *some* second coordinate in the closure
+  (`u ∈ closureDom ↔ ∃ w, (u, w) ∈ closure (finGraph)`), not an explicit criterion, which is
+  the honest content: the projection of a closed submodule is a submodule and nothing more;
+* `subset_closureDom_coe_fin`, **`dense_closureDom`** — the completion images of the
+  finite-particle vectors lie in the domain and are dense in it, the density the closability
+  argument already used (`dense_range_completion_coe_fin` is that statement extracted from
+  `eq_zero_of_mem_closure_finGraph`, whose proof now consumes the lemma instead of restating it);
+* `closureOpFun`, `closureOpFun_spec`, `closureOpFun_add`, `closureOpFun_smul`, `closureOp`,
+  **`closure_finGraph_eq_graph`** — **the closure is the graph of a linear operator on its
+  domain**: choosing the second coordinate pointwise and using single-valuedness
+  (`closure_finGraph_single_valued`) gives a function, linear because the closure is a subspace,
+  and the closure of the finite-particle graph is exactly `range u ↦ (u, closureOp u)`.  This is
+  strictly more than §2026-12-03a's "the closure is single-valued";
+* `closureOp_coe_fin` — on the completion image of a finite-particle vector, `closureOp` assigns
+  the completion image of `dΓ(A)x`, so the operator extends `dΓ(A)`;
+* `range_graphFstCompletion_subset_closureDom` — the domain of the completed map lies in the domain
+  of the closure (the first-coordinate half of `complGraph_subset_closure`);
+* `mem_closureDom_iff_seq` — the same domain read sequentially: `u` is in it exactly when it is a
+  limit of finite-particle vectors whose `dΓ(A)`-images converge.
+
+**The port to the tensor Fock space.**  `BookProof/Qym/ChapterYangMillsSecondQuantizationFockGraphNorm`
+had only the adjoint/symmetry layer; its header recorded that "`finGraph`, `trunc` are not ported, so
+the tensor closability proof has no `dense_range_graphOfFin` to consume".  The whole operator-closure
+layer is now there, with `dGammaSum` in place of `dGammaSector`:
+`summable_norm_sq`, `truncFun`, `trunc`, `truncFin`, `norm_sub_trunc_sq`, `tendsto_trunc`,
+`numberFun_trunc`, `graphPoint`, `graphOfFin_trunc_val`, `tendsto_graphOfFin_trunc`,
+`dense_range_graphOfFin`, `graphPairMap`, `finGraph`, `complGraph`, `complGraph_subset_closure`,
+`finGraphLin`, `finGraph_eq_range`, `closure_finGraph_eq_topologicalClosure`,
+`eq_zero_of_mem_closure_finGraph`, **`closure_finGraph_single_valued`**,
+`closure_finGraph_single_valued_adjoint`, plus the domain layer `closureDom`,
+`mem_closureDom_iff`, `subset_closureDom_coe_fin`, `dense_closureDom`, `closureOpFun`,
+`closureOp`, `closure_finGraph_eq_graph`, `closureOp_coe_fin`,
+`range_graphFstCompletion_subset_closureDom`, `mem_closureDom_iff_seq`.  So the tensor route has the
+tensor analogue of the closure statements it lacked, and the "not restated here" boundary is withdrawn.
+
+**Boundaries, restated.**  The completion still lands in `UniformSpace.Completion (tensorFock)` (algebraic
+tensor powers are pre-Hilbert).  The domain is characterized only as a projection — no criterion beyond
+the approximating sequence, and no claim that the closure is defined on all of `F̃` or equals the completed
+map outside the completion of the graph domain; self-adjointness, essential self-adjointness and boundedness
+below are still not claimed.  No `axiom` and no `sorry`.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsSecondQuantizationGraphNorm` and
+`lake build BookProof.Qym.ChapterYangMillsSecondQuantizationFockGraphNorm` succeed with no diagnostics
+of their own and no line over 100 characters; the eleven new symmetric results and the ten sampled tensor
+results each depend only on `propext, Classical.choice, Quot.sound`.  `lake build BookProof` reaches
+`9194/9196` modules and stops only at the concurrent writer's still-broken
+`BookProof/Qym/ChapterYangMillsGaussianSpectator.lean:202` (`simp` made no progress), so the full-tree
+build and the from-scratch audit remain blocked on that in-flight file, not on this change.
+`TMPDIR=/home/leo/.cache/audit-tmp bash scripts/axiom-audit --snapshot` → `[pass] 36,945 declarations`,
+all closures inside the allowed three, cone **1183/1183 (100.0%)**, 17 parked route proofs excluded, and no
+coverage warning; the ledger gains 66 rows (the new `SecondQuantGraphNorm` domain theorems and the
+`SecondQuantFockGraphNorm` truncation/closure/domain theorems) and loses none, and the cone fingerprint is
+unchanged because both modules were already measured.

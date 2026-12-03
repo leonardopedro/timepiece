@@ -60,6 +60,21 @@ algebraic direct sum.
   finite-particle `y` while the first coordinate tends to `0`; density of the finite-particle
   vectors then forces the second coordinate to vanish.  No symmetry of `A` is needed, since
   `A' = A†` discharges the hypothesis.
+* `closureDom`, **`mem_closureDom_iff`** — **the domain of the closure** as the first-coordinate
+  projection of the closed finite-particle graph: a submodule of `F̃`, and `u` lies in it exactly
+  when some `(u, w)` lies in the closure.  It contains the completion images of the
+  finite-particle vectors and is dense (`dense_closureDom`), and it contains the domain of the
+  completed map (`range_graphFstCompletion_subset_closureDom`);
+* `closureOpFun`, `closureOp`, **`closure_finGraph_eq_graph`** — **the closure as an operator on
+  its domain**: choosing the second coordinate of each point of the domain gives a function
+  (`closureOpFun`), which is linear because the closure is a subspace and single-valued, and the
+  closure of the finite-particle graph is exactly the graph of `closureOp` over `closureDom`.  So
+  the closure is a linear operator defined on the first-coordinate projection, not merely a
+  single-valued subset;
+* `closureOp_coe_fin` — on the completion image of a finite-particle vector the closure assigns
+  the completion image of `dΓ(A)x`, so `closureOp` extends `dΓ(A)` written in the completion;
+* `mem_closureDom_iff_seq` — the same domain read sequentially: `u` is in it exactly when it is a
+  limit of finite-particle vectors whose `dΓ(A)`-images converge.
 
 ## Boundaries
 
@@ -86,10 +101,16 @@ that the completed map is the closure of `dΓ(A)` *restricted to the completion 
 domain*: the graph-norm completion remembers the number operator, and the closure of the graph
 forgets it.  Closability (`closure_finGraph_single_valued`) is the one property of the closure
 that survives this distinction, and it is proved by the adjoint identity rather than by
-comparing with `complGraph`.  Still **not** claimed: self-adjointness or essential
-self-adjointness of the symmetric generator, a description of the closure as an operator defined
-on all of `F̃` (its domain is the first-coordinate projection of the closure, which is *not*
-computed here), and boundedness below of the form.
+comparing with `complGraph`.  The domain of the closure is computed
+(`closureDom`, `mem_closureDom_iff`, `mem_closureDom_iff_seq`) — it is the first-coordinate
+projection of the closure, so the closure is the linear operator `closureOp` on it
+(`closure_finGraph_eq_graph`) — but only as that projection: no criterion is given for `u` to lie
+in it beyond having an approximating sequence, and in particular the closure is **not** shown to
+be defined on all of `F̃`, nor identified with the completed map outside the completion of the
+graph domain.  Still **not** claimed: self-adjointness or essential self-adjointness of the
+symmetric generator, a concrete description of the domain (its defining condition is
+`Σₙ n²‖uₙ‖² < ∞` only for the *completed map*, not for the closure), and boundedness below of the
+form.
 
 The symmetry results need `[CompleteSpace Hs.carrier]` when they are phrased through
 `ContinuousLinearMap.adjoint`; the general adjoint-pair form `inner_dGammaGraph_adjoint` does not,
@@ -536,6 +557,38 @@ theorem opNorm_completionCoeCLM_le (E : Type) [NormedAddCommGroup E] [NormedSpac
     rw [norm_completionCoeCLM]
     simp
 
+/-- **The finite-particle vectors are dense in the completion**: the completion images of the
+algebraic direct sum are dense in `UniformSpace.Completion (bosonicFock Hs)`, because the image of
+a dense set under the completion embedding is dense in the completion of its own range. -/
+theorem dense_range_completion_coe_fin (Hs : IPSpace) :
+    Dense (Set.range fun y : bosonicFockFin Hs =>
+      completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) := by
+  have himg := image_closure_subset_closure_image (completionCoeCLM (bosonicFock Hs)).continuous
+    (s := ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs)))
+  rw [(dense_bosonicFockFin Hs).closure_eq, Set.image_univ] at himg
+  have hset : completionCoeCLM (bosonicFock Hs) ''
+      ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs))
+      = Set.range fun y : bosonicFockFin Hs =>
+          completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs) := by
+    ext u
+    constructor
+    · rintro ⟨a, ha, rfl⟩
+      exact ⟨⟨a, ha⟩, rfl⟩
+    · rintro ⟨a, rfl⟩
+      exact ⟨(a : bosonicFock Hs), a.2, rfl⟩
+  rw [hset] at himg
+  rw [dense_iff_closure_eq]
+  refine le_antisymm (Set.subset_univ _) ?_
+  calc (Set.univ : Set (UniformSpace.Completion (bosonicFock Hs)))
+      = closure (Set.range fun x : bosonicFock Hs =>
+          (x : UniformSpace.Completion (bosonicFock Hs))) := by
+        exact (UniformSpace.Completion.denseRange_coe.closure_range).symm
+    _ ⊆ closure (closure (Set.range fun y : bosonicFockFin Hs =>
+          completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs))) := closure_mono himg
+    _ = closure (Set.range fun y : bosonicFockFin Hs =>
+          completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) :=
+        isClosed_closure.closure_eq
+
 /-- **The extension of `dΓ(A)` to the graph-norm completion**: the bounded operator
 `dGammaGraphCLM` on the graph domain, read in the completions, extends along the dense
 embedding of the graph domain into its completion.  The target is the completion of the
@@ -868,33 +921,7 @@ theorem eq_zero_of_mem_closure_finGraph (Hs : IPSpace) (A A' : Hs.carrier →L[�
         (completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) : ℂ)) atTop (𝓝 0) := by
       simpa only [← hpair] using hlimR
     exact tendsto_nhds_unique hlimL hR'
-  have hdense : Dense (Set.range fun y : bosonicFockFin Hs =>
-      completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) := by
-    have himg := image_closure_subset_closure_image (completionCoeCLM (bosonicFock Hs)).continuous
-      (s := ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs)))
-    rw [(dense_bosonicFockFin Hs).closure_eq, Set.image_univ] at himg
-    have hset : completionCoeCLM (bosonicFock Hs) ''
-        ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs))
-        = Set.range fun y : bosonicFockFin Hs =>
-            completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs) := by
-      ext u
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact ⟨⟨a, ha⟩, rfl⟩
-      · rintro ⟨a, rfl⟩
-        exact ⟨(a : bosonicFock Hs), a.2, rfl⟩
-    rw [hset] at himg
-    rw [dense_iff_closure_eq]
-    refine le_antisymm (Set.subset_univ _) ?_
-    calc (Set.univ : Set (UniformSpace.Completion (bosonicFock Hs)))
-        = closure (Set.range fun x : bosonicFock Hs =>
-            (x : UniformSpace.Completion (bosonicFock Hs))) := by
-          exact (UniformSpace.Completion.denseRange_coe.closure_range).symm
-      _ ⊆ closure (closure (Set.range fun y : bosonicFockFin Hs =>
-            completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs))) := closure_mono himg
-      _ = closure (Set.range fun y : bosonicFockFin Hs =>
-            completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) :=
-          isClosed_closure.closure_eq
+  have hdense := dense_range_completion_coe_fin Hs
   have hvan : ∀ u : UniformSpace.Completion (bosonicFock Hs), (inner ℂ v u : ℂ) = 0 := by
     have hclosed : IsClosed {u : UniformSpace.Completion (bosonicFock Hs) |
         (inner ℂ v u : ℂ) = 0} :=
@@ -941,6 +968,203 @@ theorem closure_finGraph_single_valued_adjoint (Hs : IPSpace) [CompleteSpace Hs.
     v = v' :=
   closure_finGraph_single_valued Hs A (ContinuousLinearMap.adjoint A)
     (fun x y => (ContinuousLinearMap.adjoint_inner_right A x y).symm) hv hv'
+
+/-! ## The domain of the closure -/
+
+/-- **The domain of the closure of `dΓ(A)`**: the first-coordinate projection of the closed
+finite-particle graph.  It is a submodule of the completion of the Fock space, and `u` lies in it
+exactly when it is the first coordinate of some point of the closure. -/
+def closureDom (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Submodule ℂ (UniformSpace.Completion (bosonicFock Hs)) :=
+  ((LinearMap.range (finGraphLin Hs A)).topologicalClosure).map (LinearMap.fst ℂ _ _)
+
+/-- **The domain is the first-coordinate projection of the closure**: membership is having a
+second coordinate inside the closure. -/
+theorem mem_closureDom_iff (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (u : UniformSpace.Completion (bosonicFock Hs)) :
+    u ∈ closureDom Hs A ↔ ∃ w, (u, w) ∈ closure (finGraph Hs A) := by
+  have hset : ((LinearMap.range (finGraphLin Hs A)).topologicalClosure :
+      Set (UniformSpace.Completion (bosonicFock Hs) ×
+        UniformSpace.Completion (bosonicFock Hs))) = closure (finGraph Hs A) :=
+    (closure_finGraph_eq_topologicalClosure Hs A).symm
+  rw [closureDom]
+  constructor
+  · intro hu
+    rw [Submodule.mem_map] at hu
+    obtain ⟨p, hp, hp1⟩ := hu
+    refine ⟨p.2, ?_⟩
+    rw [← hp1]
+    exact hset ▸ hp
+  · rintro ⟨w, hw⟩
+    rw [Submodule.mem_map]
+    refine ⟨(u, w), ?_, rfl⟩
+    change (u, w) ∈ ((LinearMap.range (finGraphLin Hs A)).topologicalClosure :
+      Set (UniformSpace.Completion (bosonicFock Hs) ×
+        UniformSpace.Completion (bosonicFock Hs)))
+    exact hset.symm ▸ hw
+
+/-- The completion images of the finite-particle vectors lie in the domain of the closure. -/
+theorem subset_closureDom_coe_fin (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Set.range (fun x : bosonicFockFin Hs =>
+      completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs)) ⊆ (closureDom Hs A : Set _) := by
+  rintro _ ⟨x, rfl⟩
+  refine (mem_closureDom_iff Hs A (completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs))).mpr
+    ⟨completionCoeCLM (bosonicFock Hs)
+      (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x), ?_⟩
+  have hm : finGraphLin Hs A x ∈ closure (finGraph Hs A) := by
+    rw [finGraph_eq_range]
+    exact subset_closure (Set.mem_range_self x)
+  simpa only [finGraphLin_apply] using hm
+
+/-- **The domain of the closure is dense**: it contains the completion images of the finite-particle
+vectors, which are dense in the completion of the Fock space. -/
+theorem dense_closureDom (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Dense (closureDom Hs A : Set (UniformSpace.Completion (bosonicFock Hs))) := by
+  have hsub := subset_closureDom_coe_fin Hs A
+  have himg := image_closure_subset_closure_image (completionCoeCLM (bosonicFock Hs)).continuous
+    (s := ((bosonicFockFin Hs : Submodule ℂ (bosonicFock Hs)) : Set (bosonicFock Hs)))
+  rw [(dense_bosonicFockFin Hs).closure_eq, Set.image_univ] at himg
+  have hdense := dense_range_completion_coe_fin Hs
+  rw [dense_iff_closure_eq]
+  refine Set.eq_univ_of_forall fun u => ?_
+  have hu : u ∈ closure (Set.range fun y : bosonicFockFin Hs =>
+      completionCoeCLM (bosonicFock Hs) (y : bosonicFock Hs)) := by
+    rw [hdense.closure_eq]
+    exact Set.mem_univ u
+  exact closure_mono hsub hu
+
+/-- A choice of second coordinate for a point of the domain of the closure. -/
+noncomputable def closureOpFun (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (u : closureDom Hs A) : UniformSpace.Completion (bosonicFock Hs) :=
+  Classical.choose
+    ((mem_closureDom_iff Hs A (u : UniformSpace.Completion (bosonicFock Hs))).mp u.2)
+
+/-- The chosen coordinate really is the second coordinate of a point of the closure. -/
+theorem closureOpFun_spec (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (u : closureDom Hs A) :
+    ((u : UniformSpace.Completion (bosonicFock Hs)), closureOpFun Hs A u)
+      ∈ closure (finGraph Hs A) :=
+  Classical.choose_spec
+    ((mem_closureDom_iff Hs A (u : UniformSpace.Completion (bosonicFock Hs))).mp u.2)
+
+/-- The chosen second coordinate is additive: the sum of two choices is a second coordinate of the
+sum, and the closure is single-valued. -/
+theorem closureOpFun_add (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (u v : closureDom Hs A) :
+    closureOpFun Hs A (u + v) = closureOpFun Hs A u + closureOpFun Hs A v := by
+  refine closure_finGraph_single_valued Hs A A' hA
+    (u := ((u : UniformSpace.Completion (bosonicFock Hs)) +
+      (v : UniformSpace.Completion (bosonicFock Hs))))
+    (closureOpFun_spec Hs A (u + v)) ?_
+  have h1 := closureOpFun_spec Hs A u
+  have h2 := closureOpFun_spec Hs A v
+  rw [closure_finGraph_eq_topologicalClosure Hs A] at h1 h2 ⊢
+  have h := ((LinearMap.range (finGraphLin Hs A)).topologicalClosure).add_mem h1 h2
+  simpa using h
+
+/-- The chosen second coordinate is homogeneous, by single-valuedness of the closure. -/
+theorem closureOpFun_smul (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (c : ℂ) (u : closureDom Hs A) :
+    closureOpFun Hs A (c • u) = c • closureOpFun Hs A u := by
+  refine closure_finGraph_single_valued Hs A A' hA
+    (u := (c • (u : UniformSpace.Completion (bosonicFock Hs))))
+    (closureOpFun_spec Hs A (c • u)) ?_
+  have h1 := closureOpFun_spec Hs A u
+  rw [closure_finGraph_eq_topologicalClosure Hs A] at h1 ⊢
+  have h := ((LinearMap.range (finGraphLin Hs A)).topologicalClosure).smul_mem c h1
+  simpa using h
+
+/-- **The closure of `dΓ(A)`, as an operator on its domain**: the chosen second coordinate is
+linear, because the closure is a subspace and single-valued. -/
+noncomputable def closureOp (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) :
+    closureDom Hs A →ₗ[ℂ] UniformSpace.Completion (bosonicFock Hs) where
+  toFun := closureOpFun Hs A
+  map_add' := closureOpFun_add Hs A A' hA
+  map_smul' := closureOpFun_smul Hs A A' hA
+
+@[simp] theorem closureOp_apply (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (u : closureDom Hs A) :
+    closureOp Hs A A' hA u = closureOpFun Hs A u := rfl
+
+/-- **The closure is the graph of `closureOp`**: every point of the closure is the pair of a domain
+element and its chosen second coordinate, and conversely.  This identifies the closure of `dΓ(A)`
+with a linear operator defined on the first-coordinate projection, not merely with a single-valued
+subset. -/
+theorem closure_finGraph_eq_graph (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y)) :
+    closure (finGraph Hs A) = Set.range fun u : closureDom Hs A =>
+      ((u : UniformSpace.Completion (bosonicFock Hs)), closureOp Hs A A' hA u) := by
+  ext q
+  constructor
+  · rintro hq
+    refine ⟨⟨q.1, (mem_closureDom_iff Hs A q.1).mpr ⟨q.2, hq⟩⟩, ?_⟩
+    refine Prod.ext rfl ?_
+    exact (closure_finGraph_single_valued Hs A A' hA hq (closureOpFun_spec Hs A
+      ⟨q.1, (mem_closureDom_iff Hs A q.1).mpr ⟨q.2, hq⟩⟩)).symm
+  · rintro ⟨u, rfl⟩
+    have h := closureOpFun_spec Hs A u
+    simpa only [closureOp_apply] using h
+
+/-- **The closure agrees with `dΓ(A)` on finite-particle vectors**: the completion image of
+`dΓ(A)x` is the second coordinate the closure assigns to the completion image of `x`. -/
+theorem closureOp_coe_fin (Hs : IPSpace) (A A' : Hs.carrier →L[ℂ] Hs.carrier)
+    (hA : ∀ x y : Hs.carrier, (inner ℂ (A x) y : ℂ) = inner ℂ x (A' y))
+    (x : bosonicFockFin Hs)
+    (hx : completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs) ∈ closureDom Hs A) :
+    closureOp Hs A A' hA
+        ⟨completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs), hx⟩
+      = completionCoeCLM (bosonicFock Hs)
+          (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) x) := by
+  refine closure_finGraph_single_valued Hs A A' hA
+    (u := completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs)) ?_ ?_
+  · simpa only [closureOp_apply] using
+      closureOpFun_spec Hs A ⟨completionCoeCLM (bosonicFock Hs) (x : bosonicFock Hs), hx⟩
+  · exact subset_closure ⟨graphOfFin Hs x, ⟨x, rfl⟩, graphPairMap_graphOfFin Hs A x⟩
+
+/-- **The completed map is defined on part of the closure's domain**: the first coordinate of a
+point of the graph-norm completion lies in the domain of the closure. -/
+theorem range_graphFstCompletion_subset_closureDom (Hs : IPSpace)
+    (A : Hs.carrier →L[ℂ] Hs.carrier) :
+    Set.range (graphFstCompletion Hs) ⊆ (closureDom Hs A : Set _) := by
+  intro u hu
+  obtain ⟨p, rfl⟩ := hu
+  refine (mem_closureDom_iff Hs A _).mpr ⟨dGammaGraphCompletion Hs A p, ?_⟩
+  exact complGraph_subset_closure Hs A (by
+    rw [complGraph]
+    exact Set.mem_range_self p)
+
+/-- **The domain as a sequential projection**: `u` is in the domain of the closure exactly when it
+is the limit of finite-particle vectors whose `dΓ(A)`-images converge.  This is the form of the
+first-coordinate projection that reads the approximation, rather than the abstract closure. -/
+theorem mem_closureDom_iff_seq (Hs : IPSpace) (A : Hs.carrier →L[ℂ] Hs.carrier)
+    (u : UniformSpace.Completion (bosonicFock Hs)) :
+    u ∈ closureDom Hs A ↔ ∃ x : ℕ → bosonicFockFin Hs,
+      Tendsto (fun k => completionCoeCLM (bosonicFock Hs) (x k : bosonicFock Hs)) atTop (𝓝 u) ∧
+      ∃ w, Tendsto (fun k => completionCoeCLM (bosonicFock Hs)
+        (dGammaBosonicFockOp Hs (A : Hs.carrier →ₗ[ℂ] Hs.carrier) (x k))) atTop (𝓝 w) := by
+  classical
+  constructor
+  · rw [mem_closureDom_iff]
+    rintro ⟨w, hw⟩
+    rw [finGraph_eq_range] at hw
+    obtain ⟨p, hp, hpw⟩ := mem_closure_iff_seq_limit.mp hw
+    choose x hx using hp
+    have hpw' : Tendsto p atTop (𝓝 u ×ˢ 𝓝 w) := by rwa [nhds_prod_eq] at hpw
+    refine ⟨x, ?_, w, ?_⟩
+    · simpa only [← hx, finGraphLin_apply] using hpw'.fst
+    · simpa only [← hx, finGraphLin_apply] using hpw'.snd
+  · rintro ⟨x, hx, w, hw⟩
+    refine (mem_closureDom_iff Hs A u).mpr ⟨w, ?_⟩
+    rw [finGraph_eq_range]
+    have hp : Tendsto (fun k => finGraphLin Hs A (x k)) atTop (𝓝 (u, w)) :=
+      (Prod.tendsto_iff _ _).mpr ⟨by simpa only [finGraphLin_apply] using hx,
+        by simpa only [finGraphLin_apply] using hw⟩
+    exact isClosed_closure.mem_of_tendsto hp
+      (Filter.Eventually.of_forall fun k => subset_closure (Set.mem_range_self _))
 
 end
 
