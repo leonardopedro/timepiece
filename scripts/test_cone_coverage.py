@@ -306,6 +306,32 @@ class ConeCoverageTest(unittest.TestCase):
         self.assertNotIn("BookProof.SomethingElseEntirely", out)
         self.assertRegex(out, r"BookProof/Qym\s+1 of\s+1 outside")
 
+    # -- the cone is the ledger's, not `CONE` alone ------------------------
+
+    def test_module_imported_by_the_ledger_counts_as_measured(self) -> None:
+        """A chapter wired in only through `axiom_ledger.lean` is measured.
+
+        The ledger's cone is `CONE` plus `axiom_ledger.lean`'s imports, and the
+        second half contributes rows too, so a module reached only that way is
+        measured and must not be warned about.  Reading `CONE` alone is how the
+        two QYM graph-norm chapters, with 148 ledger rows between them, were
+        reported as reaching no module.
+        """
+        self.write_module("BookProof/ChapterMassGap.lean")
+        self.write_module("BookProof/Wired.lean")
+        self.write_module("BookProof/Unwired.lean")
+        self.write_source(
+            "axiom_ledger.lean",
+            "import BookProof.ChapterMassGap\nimport BookProof.Wired\n",
+        )
+        self.commit()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("cone covers 2/3 gated-namespace modules (66.7%)", out)
+        self.assertIn("BookProof.Unwired", out)
+        self.assertNotIn("BookProof.Wired", out)
+        self.assertIn("1 of 3 expected", out)
+
     # -- a missing git tree is a gap, never a pass --------------------------
 
     def test_no_git_repository_is_a_gap(self) -> None:

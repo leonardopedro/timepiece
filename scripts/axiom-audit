@@ -25,7 +25,11 @@
 #             mismatch against the committed record is what fails.
 #   5. [warn] tracked modules in the gated namespaces (BookProof/PnpProof/
 #             UsedRoute/UnusedRoute/RandomMap) that the cone never reaches,
-#             tallied per sector (`BookProof/Qym`) rather than listed by name,
+#             where the cone is the ledger's — `CONE` plus the imports of
+#             `axiom_ledger.lean`, i.e. the modules whose declarations the rows
+#             actually cover — and modules are identified by their import path,
+#             not by the namespace a file opens; tallied per sector
+#             (`BookProof/Qym`) rather than listed by name,
 #             and the count of those that nothing imports at all.  A module
 #             nobody imports is not "clean", it is unmeasured — this is how the
 #             Phi4 sector and the `idxD` chapter sat outside the gate while the
@@ -1261,6 +1265,12 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     # exactly those chapters as reaching no module, and so as unmeasured.  The
     # same path is the key on both sides of the comparison, because the *cone*
     # is the set of `import` names, which are paths too.
+    #
+    # The roots are the ledger's own, `CONE` plus `axiom_ledger.lean`'s imports,
+    # not `CONE` alone: a chapter wired in only through `axiom_ledger.lean`
+    # already contributes rows to the ledger, so reporting it as unmeasured is a
+    # false warning.  That is exactly what happened to the two `Qym` graph-norm
+    # chapters, whose 148 ledger rows were read as coming from no module.
     awk '{ p = $0; sub(/\.lean$/, "", p); m = p; gsub(/\//, ".", m)
            n = split(p, part, "/")
            printf "%s\t%s\n", m, (n > 2 ? part[1] "/" part[2] : part[1] "/") }' \
@@ -1279,15 +1289,16 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
          FNR == 1 { m = FILENAME; sub(/\.lean$/, "", m); gsub(/\//, ".", m) }
          /^import / { print m "\t" $2 }' \
         "$TMP/sources" $(cat "$TMP/sources") > "$TMP/edges"
-    awk -F '\t' -v roots="${CONE[*]}" -v modfile="$TMP/modules" \
+    cone_roots > "$TMP/coverage_roots"
+    awk -F '\t' -v rootfile="$TMP/coverage_roots" -v modfile="$TMP/modules" \
         -v missfile="$TMP/missing" '
         { adj[$1] = adj[$1] " " $2; indeg[$2]++ }
         END {
-            n = split(roots, r, " ")
-            for (i = 1; i <= n; i++)
-                if (r[i] != "" && !(r[i] in seen)) {
-                    seen[r[i]] = 1; root[r[i]] = 1; q[++tail] = r[i]
+            while ((getline line < rootfile) > 0)
+                if (line != "" && !(line in seen)) {
+                    seen[line] = 1; root[line] = 1; q[++tail] = line
                 }
+            close(rootfile)
             for (head = 1; head <= tail; head++) {
                 k = split(adj[q[head]], to, " ")
                 for (i = 1; i <= k; i++)
