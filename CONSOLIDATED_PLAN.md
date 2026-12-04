@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04g):** "2026-12-04g — The flat spectator estimate on
+> **Current state entry (2026-12-04h):** "2026-12-04h — The spectator estimates for
+> complex amplitudes, closure included" (end of file).
+> `flat_spectator_plane_closure_complex` lifts the closure result to complex waves on
+> `Lp ℂ`, so all three spectator estimates — flat, weighted and closure — are now
+> complex.  The bridge is `norm_toLp_sq_complex` (`‖hf.toLp f‖² = ∫ Complex.normSq`),
+> with `memLp_two_iff_integrable_sq_norm` for the compact-support `MemLp` side.  The
+> closure is sequential, not a constructed form domain, and the density-transport wrapper
+> remains real-valued.  The audit is `[pass] 37,239` (`2` new declarations), cone
+> `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04g):** "2026-12-04g — The flat spectator estimate on
 > the closure of the test form" (end of file).  `flat_spectator_plane_closure` passes
 > the cube-root floor to a sequential closure limit: smooth compactly supported
 > amplitudes converge in `L²` to `ulim`, their two directional derivatives converge to
@@ -36869,4 +36879,31 @@ version would split as in §2026-12-04f.
 **Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator`
 (`8034` jobs, exit `0`), no warnings; `#print axioms flat_spectator_plane_closure`
 reports only `propext`, `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,237` declarations (`2` new rows),
+cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04h — The spectator estimates for complex amplitudes, closure included
+
+The flat and weighted complex floors landed in §2026-12-04f; the remaining real-only
+statement was the closure extension of §2026-12-04g.
+`flat_spectator_plane_closure_complex` now lifts that too, so every spectator amplitude
+estimate in the chapter is stated for complex waves.
+
+**Why no real/imag splitting.**  The closure is taken on `Lp ℂ 2 volume` directly.  The
+private `norm_toLp_sq_complex` proves `‖hf.toLp f‖² = ∫ Complex.normSq (f p)` through
+`Complex.sq_norm`, so the `L²` convergence hypotheses control the complex mass and kinetic
+integrals without splitting into `Re` and `Im` components.  The `MemLp` side uses
+`memLp_two_iff_integrable_sq_norm` with the compact support of `u n` and of
+`fderiv ℝ (u n) · d`; convergence in `Lp` comes from `Lp.edist_toLp_toLp`, and the floor
+holds for each `u n` by `flat_spectator_plane_complex`.  `le_of_tendsto_of_tendsto` then
+gives the limit inequality at the same cube-root constant.
+
+**Boundary.**  The closure is sequential and no longer restricted to real amplitudes, but
+it still does not construct a form domain; `ulim` need not be smooth or compactly
+supported.  The density-transport wrapper (`driftEnergy`, `exists_measured_spectator_floor`)
+remains real-valued, as recorded in §2026-12-04f.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator`
+(`8034` jobs, exit `0`), no warnings;
+`#print axioms flat_spectator_plane_closure_complex` reports only `propext`,
+`Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,239` declarations (`2` new rows),
 cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

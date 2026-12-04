@@ -25494,6 +25494,7 @@ BookProof.YangMillsQuarticEntry.idxA_ne_of_ne	Quot.sound,propext
 BookProof.ChapterPvmScalarMeasure.scalarMeasure._proof_1	Classical.choice,Quot.sound,propext
 BookProof.FermionFock.dGammaF_eq_sum_aux	Classical.choice,Quot.sound,propext
 BookProof.Ultrafinitism.ChapterGegenbauerCCR.lopezCoeff_degree_bound._proof_1_3	Quot.sound,propext
+BookProof.YangMillsGaussDilation.norm_toLp_sq_complex	Classical.choice,Quot.sound,propext
 BookProof.NonnegSemigroup.yosidaAt_nonneg	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFormClosureND.abs_hoppingForm_le	Classical.choice,Quot.sound,propext
 BookProof.ChapterStoneResolvent.UnboundedSelfAdjoint.norm_stoneU_sub_domain	Classical.choice,Quot.sound,propext
@@ -33453,6 +33454,7 @@ BookProof.ChapterCPTHamiltonian.kinSum_conjTranspose	Classical.choice,Quot.sound
 BookProof.ChapterResolventTransfer.resolventEdge_inv._simp_1_1	propext
 BookProof.ChapterWignerOrbitClassification.sameOrbit_spacelike	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFriedrichs.weylOpDom.eq_1	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.flat_spectator_plane_closure_complex	Classical.choice,Quot.sound,propext
 BookProof.ScalaronFock.fockSmoothPotential_symmetric	Classical.choice,Quot.sound,propext
 BookProof.ResolventLadder.inv_sub_one_le_of_rayleigh_le	Classical.choice,Quot.sound,propext
 BookProof.ChapterAttentionLocality.alibiScore.eq_1	Classical.choice,Quot.sound,propext

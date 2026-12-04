@@ -526,6 +526,96 @@ theorem flat_spectator_plane_closure (g : ℝ) (A S T : Field) (hS : CommutingMo
     (Eventually.of_forall fun n => flat_spectator_plane_cbrt g A S T hS hT (u n) (hu n) (hs n)
       hα hβ hK)
 
+/-- The L² norm squared of a complex function is the integral of its squared modulus. -/
+private theorem norm_toLp_sq_complex {f : Plane → ℂ} (hf : MemLp f 2 volume) :
+    ‖hf.toLp f‖^2 = ∫ p, Complex.normSq (f p) := by
+  rw [MeasureTheory.Lp.norm_toLp f hf,
+    hf.eLpNorm_eq_integral_rpow_norm (by norm_num) (by simp)]
+  simp only [ENNReal.toReal_ofNat]
+  rw [ENNReal.toReal_ofReal (by positivity)]
+  have hpow : (∫ p, ‖f p‖ ^ (2 : ℝ)) = ∫ p, Complex.normSq (f p) := by
+    apply integral_congr_ae
+    filter_upwards with p
+    rw [Real.rpow_two, Complex.sq_norm]
+  rw [hpow, show ((2 : ℝ)⁻¹) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow, Real.sq_sqrt]
+  exact integral_nonneg fun p => Complex.normSq_nonneg _
+
+/-- The flat spectator estimate extends to the closure of the complex test form.  The
+closure is sequential, as for real amplitudes: smooth compactly supported complex
+amplitudes converge in `L²` to `ulim`, their complex directional derivatives converge to
+`vs` and `vt`, and the magnetic integrals converge.  Mass and kinetic energies are read
+with `Complex.normSq`, and the cube-root constant is unchanged. -/
+theorem flat_spectator_plane_closure_complex (g : ℝ) (A S T : Field)
+    (hS : CommutingMode S) (hT : CommutingMode T) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hK : 0 < magneticNormSq (mixedCurvature g S T))
+    (u : ℕ → Plane → ℂ) (hu : ∀ n, ContDiff ℝ ∞ (u n))
+    (hs : ∀ n, HasCompactSupport (u n)) (ulim vs vt : Plane → ℂ)
+    (hlim : MemLp ulim 2 volume) (hvs : MemLp vs 2 volume) (hvt : MemLp vt 2 volume)
+    (hmass : Tendsto (fun n => eLpNorm (fun p => u n p - ulim p) 2 volume) atTop (𝓝 0))
+    (hds : Tendsto
+      (fun n => eLpNorm (fun p => complexPlaneDeriv (1, 0) (u n) p - vs p) 2 volume)
+      atTop (𝓝 0))
+    (hdt : Tendsto
+      (fun n => eLpNorm (fun p => complexPlaneDeriv (0, 1) (u n) p - vt p) 2 volume)
+      atTop (𝓝 0))
+    (hmag : Tendsto (fun n => ∫ p, magnetic g (A + p.1 • S + p.2 • T) *
+      Complex.normSq (u n p)) atTop
+      (𝓝 (∫ p, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (ulim p)))) :
+    (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, Complex.normSq (ulim p)) ≤
+      α * (∫ p, Complex.normSq (vs p)) + β * (∫ p, Complex.normSq (vt p)) +
+      ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (ulim p) := by
+  have hmem (n : ℕ) : MemLp (u n) 2 volume := by
+    rw [memLp_two_iff_integrable_sq_norm (hu n).continuous.aestronglyMeasurable]
+    exact ((hu n).continuous.norm.pow 2).integrable_of_hasCompactSupport
+      (by simpa using (hs n).comp_left (g := fun z : ℂ => ‖z‖ ^ 2) (by simp))
+  have hmemd (n : ℕ) (d : Plane) :
+      MemLp (fun p => complexPlaneDeriv d (u n) p) 2 volume := by
+    have hc : Continuous fun p => complexPlaneDeriv d (u n) p :=
+      ((hu n).continuous_fderiv (by simp)).clm_apply continuous_const
+    have hcs : HasCompactSupport fun p => complexPlaneDeriv d (u n) p :=
+      (hs n).fderiv_apply ℝ d
+    refine (memLp_two_iff_integrable_sq_norm hc.aestronglyMeasurable).2 ?_
+    exact (hc.norm.pow 2).integrable_of_hasCompactSupport
+      (by simpa using hcs.comp_left (g := fun z : ℂ => ‖z‖ ^ 2) (by simp))
+  have hUn : Tendsto (fun n => (hmem n).toLp (u n)) atTop (𝓝 (hlim.toLp ulim)) := by
+    rw [tendsto_iff_edist_tendsto_0]
+    simpa [MeasureTheory.Lp.edist_toLp_toLp] using hmass
+  have hVs : Tendsto
+      (fun n => (hmemd n (1, 0)).toLp (fun p => complexPlaneDeriv (1, 0) (u n) p))
+      atTop (𝓝 (hvs.toLp vs)) := by
+    rw [tendsto_iff_edist_tendsto_0]
+    simpa [MeasureTheory.Lp.edist_toLp_toLp] using hds
+  have hVt : Tendsto
+      (fun n => (hmemd n (0, 1)).toLp (fun p => complexPlaneDeriv (0, 1) (u n) p))
+      atTop (𝓝 (hvt.toLp vt)) := by
+    rw [tendsto_iff_edist_tendsto_0]
+    simpa [MeasureTheory.Lp.edist_toLp_toLp] using hdt
+  have hmass' : Tendsto (fun n => ∫ p, Complex.normSq (u n p)) atTop
+      (𝓝 (∫ p, Complex.normSq (ulim p))) := by
+    simpa only [norm_toLp_sq_complex] using hUn.norm.pow 2
+  have hS' : Tendsto (fun n => ∫ p, Complex.normSq (complexPlaneDeriv (1, 0) (u n) p))
+      atTop (𝓝 (∫ p, Complex.normSq (vs p))) := by
+    simpa only [norm_toLp_sq_complex] using hVs.norm.pow 2
+  have hT' : Tendsto (fun n => ∫ p, Complex.normSq (complexPlaneDeriv (0, 1) (u n) p))
+      atTop (𝓝 (∫ p, Complex.normSq (vt p))) := by
+    simpa only [norm_toLp_sq_complex] using hVt.norm.pow 2
+  have hRHS : Tendsto (fun n => α * (∫ p, Complex.normSq (complexPlaneDeriv (1, 0) (u n) p)) +
+      β * (∫ p, Complex.normSq (complexPlaneDeriv (0, 1) (u n) p)) +
+      ∫ p, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (u n p)) atTop
+      (𝓝 (α * (∫ p, Complex.normSq (vs p)) + β * (∫ p, Complex.normSq (vt p)) +
+        ∫ p, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (ulim p))) :=
+    ((hS'.const_mul α).add (hT'.const_mul β)).add hmag
+  have hLHS : Tendsto (fun n =>
+      (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, Complex.normSq (u n p))) atTop
+      (𝓝 ((α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, Complex.normSq (ulim p)))) :=
+    hmass'.const_mul _
+  exact le_of_tendsto_of_tendsto hLHS hRHS
+    (Eventually.of_forall fun n => flat_spectator_plane_complex g A S T hS hT (u n) (hu n)
+      (hs n) hα hβ hK)
+
 /-- After multiplication by the square root of the density, the kinetic energy in
 direction d has derivative ∂u - q u, where q is the log derivative of that root. -/
 def driftEnergy (d : Plane) (q u : Plane → ℝ) : ℝ :=
