@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04d):** "2026-12-04d — The weighted density floor at
+> **Current state entry (2026-12-04e):** "2026-12-04e — The general projected Gram
+> matrix `I - U^* P_A U`" (end of file).  `projectedGram K U = 1 - U^* P_A U` replaces
+> the diagonal ansatz: its quadratic form is the squared quotient distance
+> (`projectedGram_quotient`), its trace deficit is `∑ i, ‖P_A U i‖²`, and the first test
+> bounds it below.  `projectedGram_diagonal` and `projectedVolume_diagonal` recover the
+> diagonal `chartGram`/`chartVolume`, so the existing determinant bound is a special
+> case.  The audit is `[pass] 37,229` (`21` new declarations), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`; the book chapter states the
+> general matrix.
+>
+> **Prev state entry (2026-12-04d):** "2026-12-04d — The weighted density floor at
 > the same cube-root constant" (end of file).  `weighted_spectator_floor_cbrt` carries
 > the prose's `m = (αβK/4)^{1/3}` into the density-loss argument: with
 > `z = m/(m+2D)`, the absolute floor `z²m/2` per unit mass holds for every background,
@@ -36711,3 +36721,57 @@ jobs, exit `0`); `#print axioms` reports only `propext`, `Classical.choice`,
 `[note] new declaration
 BookProof.YangMillsGaussDilation.weighted_spectator_floor_cbrt`), cone `1187/1187`,
 `BookProof/Qym 82/82`, fingerprint `6864cb57` unchanged.
+
+## 2026-12-04e — The general projected Gram matrix `I - U^* P_A U`
+
+The chart chapter's Gram matrix was diagonal by construction: `chartGram μ` is
+`1 - diagonal μ`, the form the transverse chart takes after whitening the ambient packet
+metric and diagonalizing the gauge overlap. §2026-12-04b recorded the general
+`G = I - U^* P_A U` as prose-only, because the diagonal model was what the determinant
+test could use. The operator identity is now formalized.
+
+**The general matrix.**  In `BookProof/Qym/ChapterYangMillsTransverseChart.lean`, for a
+real inner product space `E`, an orthogonal-projection submodule `K` (the gauge-velocity
+span) and a packet family `U : Fin n → E`, `gaugeOverlap K U` is the matrix with entries
+`⟪U i, K.starProjection (U j)⟫`, and `projectedGram K U = 1 - gaugeOverlap K U`.  So
+`projectedGram` is literally `I - U^* P_A U`, with `P_A = K.starProjection`, and it
+carries no diagonal assumption.  `projectedGram_apply` reads the entries,
+`projectedGram_isHermitian` is the self-adjointness of the projection, and
+`projectedVolume` is `√det G` for the general chart.
+
+**The quotient metric.**  `projectedGram_quadratic` proves, for ambient orthonormal `U`,
+
+    q ⬝ᵥ projectedGram K U *ᵥ q = ‖V - P_A V‖²,    V = ∑ i, q i • U i,
+
+and `projectedGram_quotient` rewrites the right side as the square of the infimum
+`⨅ x : K, ‖V - x‖` using `Submodule.starProjection_minimal`.  So the projected Gram
+matrix is the quotient metric on the packet chart, not a diagonal surrogate.
+`gaugeOverlap_trace` and `projectedGram_trace_eq` identify `tr(I - G)` with
+`∑ i, ‖P_A U i‖²`, the second determinant test.  `projectedGram_quadratic_lower` reads
+the first test: if the overlap form is at most `(1 - δ)‖q‖²` on every amplitude vector,
+the projected Gram form is at least `δ‖q‖²`, with no spectral decomposition.
+
+**The diagonal case is a case.**  `projectedGram_diagonal` proves that if
+`P_A U i = μ i • U i` for an orthonormal `U`, then `projectedGram K U = chartGram μ`, and
+`projectedVolume_diagonal` proves the same for the volumes.  The existing determinant
+bounds are therefore statements about a genuinely special chart rather than the definition
+of the chart's metric.
+
+**Boundary.**  The abstract space is deliberate: the Schwartz field space `Field` has an
+`L²` mass functional but no registered `InnerProductSpace` instance, so the identity is
+proved at the Hilbert-space level where `P_A` exists.  Identifying `K` with the closure of
+the actual gauge velocities, and `√det G` with the physical measure, remains the open
+order; so does the determinant estimate for a non-diagonal overlap, which needs the
+eigenvalue decomposition that the diagonal chart avoided.  No claim is made that the
+diagonal chart is general.
+
+**The book.**  `Book/YangMillsSpectators.lean` now presents `projectedGram` and its two
+tests before the diagonal volume estimate, and states why that estimate is diagonal.
+`./patches/build-book.sh` builds `408` jobs with no `<base>` and the fragment invariant;
+`./patches/check-katex.sh` checks `7,465` snippets with `0` failures.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8035`
+jobs, exit `0`); `#print axioms` on `projectedGram_quotient`, `projectedGram_diagonal`
+and `projectedVolume_diagonal` reports only `propext`, `Classical.choice` and
+`Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,229` declarations (`21` new rows),
+cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

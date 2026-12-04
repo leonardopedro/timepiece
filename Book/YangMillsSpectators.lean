@@ -183,28 +183,38 @@ the geometric half.
 The open order of this pair is a *transverse chart*: finite coordinates on the quotient
 of a field space by the full local gauge group, with the chart's conditional volume
 identified as the physical measure and its absolute kinetic form identified with the
-weighted kinetic energy. What is already formal is the determinant test. In a chart
+weighted kinetic energy. What is already formal is the general projected Gram matrix and,
+on the diagonal case, the determinant test. In a chart
 whitened in the ambient packet metric and diagonalized on the gauge projection, the
 finite-cutoff horizontal Gram matrix is $`G = 1 - \operatorname{diag}\mu`, where
 $`\mu_i = \lVert P_A U_i\rVert^2` is the squared ambient length the projection removes
-from column $`i` (`chartGram`). The two tests of the plan are $`\mu_i \le c < 1` on every
-column and $`\sum_i \mu_i \le L` on the total removed length; read on the diagonal chart
-they give the lower eigenvalue $`1-c` and the deficit $`L`, hence the conditional volume
-`chart_conditional_volume`:
+from column $`i` (`chartGram`). The general matrix is `projectedGram K U = 1 - U^* P_A U`,
+with $`P_A` the orthogonal projection onto the gauge-velocity span: its quadratic form is
+the squared distance to that span (`projectedGram_quotient`), its trace deficit is
+$`\sum_i \lVert P_A U_i\rVert^2` (`projectedGram_trace_eq`), and the first test bounds it
+below (`projectedGram_quadratic_lower`). The diagonal chart is the case where $`P_A` acts
+diagonally (`projectedGram_diagonal`, `projectedVolume_diagonal`). The two tests of the
+plan are $`\mu_i \le c < 1` on every column and $`\sum_i \mu_i \le L` on the total removed
+length; read on the diagonal chart they give the lower eigenvalue $`1-c` and the deficit
+$`L`, hence the conditional volume `chart_conditional_volume`:
 :::
 
 $$`e^{-L/(2(1-c))} \;\le\; \sqrt{\det G} \;\le\; 1,`$$
 
 :::paragraph
-uniformly in the cutoff. The chart Jacobian is a factor constant along the two selected
-coordinates, and `chart_density_division` divides it out of the conditional density before
-the floor test. What is *not* proved here is the identification of $`\sqrt{\det G}` with the
+uniformly in the cutoff; a non-diagonal overlap would need its eigenvalues, which is why
+this displayed bound stays on the diagonal chart. The chart Jacobian is a factor constant
+along the two selected coordinates, and `chart_density_division` divides it out of the
+conditional density before the floor test. What is *not* proved here is the identification of $`\sqrt{\det G}` with the
 physical measure and of `chartKinetic` with the weighted kinetic energy: that is the
 remaining transverse-chart work order, recorded in the mass-gap plan rather than claimed by
 this chapter.
 :::
 
 ```
+#check @BookProof.YangMillsGaussDilation.projectedGram
+#check @BookProof.YangMillsGaussDilation.projectedGram_quotient
+#check @BookProof.YangMillsGaussDilation.projectedGram_diagonal
 #check @BookProof.YangMillsGaussDilation.chartGram
 #check @BookProof.YangMillsGaussDilation.chartVolume
 #check @BookProof.YangMillsGaussDilation.chart_conditional_volume

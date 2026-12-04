@@ -18,12 +18,21 @@ it divides out of the conditional density before the floor test.  What is left
 is the identification of the conditional volume with the physical measure and
 the transverse chart's absolute kinetic form; those stay the open order, stated
 here as the boundary rather than claimed.
+
+The final section drops the diagonal ansatz.  For a real inner product space,
+an orthonormal packet family `U`, and the orthogonal projection onto the
+gauge-velocity span `K`, `projectedGram K U` is the general `I - U^* P_A U`.
+Its quadratic form is the squared distance to `K` (`projectedGram_quotient`),
+its trace deficit is `∑ i, ‖P_A U i‖²`, and the first determinant test reads as
+a lower bound on that quadratic form.  `projectedGram_diagonal` recovers
+`chartGram` when the gauge projection acts diagonally.  The determinant volume
+bound stays on the diagonal model: a general overlap needs its eigenvalues.
 -/
 
 namespace BookProof.YangMillsGaussDilation
 
 open MeasureTheory
-open scoped Matrix
+open scoped Matrix InnerProductSpace
 
 noncomputable section
 
@@ -136,6 +145,179 @@ theorem chart_density_division {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
         k * ((a / b * m) * ∫ x, ρ x * w x ∂μ) := by ring
     _ ≤ k * (∫ x, ρ x * E x ∂μ) := mul_le_mul_of_nonneg_left h hk.le
     _ = _ := by ring
+
+/-! ## The general projected Gram matrix `I - U^* P_A U` -/
+
+section ProjectedGram
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The overlap matrix `U^* P_A U`: entry `(i,j)` is the ambient inner product of
+packet column `i` with the gauge projection of column `j`. -/
+noncomputable def gaugeOverlap {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of (fun i j => ⟪U i, K.starProjection (U j)⟫_ℝ)
+
+/-- The general projected Gram matrix `G = I - U^* P_A U` of a transverse chart.
+The diagonal chart `chartGram` is the special case in which the gauge projection
+acts diagonally on the packet columns. -/
+noncomputable def projectedGram {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : Matrix (Fin n) (Fin n) ℝ :=
+  (1 : Matrix (Fin n) (Fin n) ℝ) - gaugeOverlap K U
+
+theorem projectedGram_apply {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (i j : Fin n) :
+    projectedGram K U i j = (if i = j then 1 else 0) - ⟪U i, K.starProjection (U j)⟫_ℝ := by
+  simp [projectedGram, gaugeOverlap, Matrix.one_apply]
+
+/-- The overlap of one packet column with the projection of another is symmetric. -/
+theorem inner_starProjection_comm (K : Submodule ℝ E) [K.HasOrthogonalProjection] (u v : E) :
+    ⟪u, K.starProjection v⟫_ℝ = ⟪v, K.starProjection u⟫_ℝ := by
+  rw [← real_inner_comm u (K.starProjection v)]
+  exact Submodule.inner_starProjection_left_eq_right K v u
+
+theorem gaugeOverlap_isHermitian {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : (gaugeOverlap K U).IsHermitian := by
+  ext i j
+  simp only [gaugeOverlap, Matrix.of_apply, Matrix.conjTranspose_apply, star_trivial]
+  exact inner_starProjection_comm K (U j) (U i)
+
+theorem projectedGram_isHermitian {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : (projectedGram K U).IsHermitian :=
+  Matrix.isHermitian_one.sub (gaugeOverlap_isHermitian K U)
+
+/-- The inner product with a star projection is the squared length of the projection. -/
+theorem inner_starProjection_self (K : Submodule ℝ E) [K.HasOrthogonalProjection] (v : E) :
+    ⟪v, K.starProjection v⟫_ℝ = ‖K.starProjection v‖^2 := by
+  have hmem : K.starProjection v ∈ K := K.starProjection_apply_mem v
+  have hidem : K.starProjection (K.starProjection v) = K.starProjection v :=
+    Submodule.starProjection_eq_self_iff.mpr hmem
+  calc
+    ⟪v, K.starProjection v⟫_ℝ = ⟪v, K.starProjection (K.starProjection v)⟫_ℝ := by rw [hidem]
+    _ = ⟪K.starProjection v, K.starProjection v⟫_ℝ :=
+      (Submodule.inner_starProjection_left_eq_right K v (K.starProjection v)).symm
+    _ = ‖K.starProjection v‖^2 := real_inner_self_eq_norm_sq _
+
+/-- The trace of `I - G = U^* P_A U` is the total squared length removed by the
+gauge projection, `∑ i, ‖P_A U i‖²` — the second determinant test. -/
+theorem gaugeOverlap_trace {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : (gaugeOverlap K U).trace = ∑ i, ‖K.starProjection (U i)‖^2 := by
+  simp only [Matrix.trace, Matrix.diag_apply, gaugeOverlap, Matrix.of_apply]
+  exact Finset.sum_congr rfl fun i _ => inner_starProjection_self K (U i)
+
+theorem projectedGram_trace_eq {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) :
+    (1 - projectedGram K U).trace = ∑ i, ‖K.starProjection (U i)‖^2 := by
+  rw [projectedGram, sub_sub_cancel]
+  exact gaugeOverlap_trace K U
+
+/-- The packet combination in the ambient space. -/
+def packetCombination {n : ℕ} (U : Fin n → E) (q : Amplitudes n) : E :=
+  ∑ i, q i • U i
+
+theorem norm_packetCombination_sq {n : ℕ} (U : Fin n → E) (hU : Orthonormal ℝ U)
+    (q : Amplitudes n) : ‖packetCombination U q‖^2 = ∑ i, (q i)^2 := by
+  rw [← real_inner_self_eq_norm_sq]
+  unfold packetCombination
+  simp only [sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right]
+  simp [orthonormal_iff_ite.mp hU, sq]
+
+theorem dotProduct_self {n : ℕ} (q : Amplitudes n) : q ⬝ᵥ q = ∑ i, (q i)^2 := by
+  simp [dotProduct, sq]
+
+theorem inner_combination_starProjection {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (q : Amplitudes n) :
+    ⟪packetCombination U q, K.starProjection (packetCombination U q)⟫_ℝ =
+      ∑ i, ∑ j, q i * q j * ⟪U i, K.starProjection (U j)⟫_ℝ := by
+  unfold packetCombination
+  simp only [map_sum, map_smul, sum_inner, inner_sum, real_inner_smul_left,
+    real_inner_smul_right]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [inner_starProjection_comm K (U j) (U i)]
+  ring
+
+theorem dotProduct_gaugeOverlap {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (q : Amplitudes n) :
+    q ⬝ᵥ gaugeOverlap K U *ᵥ q =
+      ⟪packetCombination U q, K.starProjection (packetCombination U q)⟫_ℝ := by
+  rw [inner_combination_starProjection]
+  simp only [dotProduct, Matrix.mulVec, gaugeOverlap, Matrix.of_apply, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+/-- The quadratic form of the general projected Gram matrix is the squared distance
+from the packet combination to the gauge-velocity span. -/
+theorem projectedGram_quadratic {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (hU : Orthonormal ℝ U) (q : Amplitudes n) :
+    q ⬝ᵥ projectedGram K U *ᵥ q =
+      ‖packetCombination U q - K.starProjection (packetCombination U q)‖^2 := by
+  have hsplit : q ⬝ᵥ projectedGram K U *ᵥ q =
+      q ⬝ᵥ q - q ⬝ᵥ gaugeOverlap K U *ᵥ q := by
+    rw [projectedGram, Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec]
+  rw [hsplit, dotProduct_gaugeOverlap, inner_starProjection_self, dotProduct_self,
+    norm_sub_sq_real, norm_packetCombination_sq U hU q, inner_starProjection_self]
+  ring
+
+/-- The same form is the square of the quotient distance to the gauge-velocity span. -/
+theorem projectedGram_quotient {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (hU : Orthonormal ℝ U) (q : Amplitudes n) :
+    q ⬝ᵥ projectedGram K U *ᵥ q =
+      (⨅ x : K, ‖packetCombination U q - (x : E)‖)^2 := by
+  rw [← Submodule.starProjection_minimal (U := K) (packetCombination U q)]
+  exact projectedGram_quadratic K U hU q
+
+/-- The first determinant test read on the general matrix: if the overlap form is
+bounded by `1 - δ` on every amplitude vector, the projected Gram form is bounded
+below by `δ`.  No spectral decomposition is used. -/
+theorem projectedGram_quadratic_lower {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) {δ : ℝ}
+    (hB : ∀ v : Amplitudes n, v ⬝ᵥ gaugeOverlap K U *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v))
+    (q : Amplitudes n) : δ * (q ⬝ᵥ q) ≤ q ⬝ᵥ projectedGram K U *ᵥ q := by
+  have hsplit : q ⬝ᵥ projectedGram K U *ᵥ q =
+      q ⬝ᵥ q - q ⬝ᵥ gaugeOverlap K U *ᵥ q := by
+    rw [projectedGram, Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec]
+  rw [hsplit]
+  have := hB q
+  linarith
+
+/-- The diagonal chart is the special case in which the gauge projection acts
+diagonally on the packet columns. -/
+theorem projectedGram_diagonal {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (hU : Orthonormal ℝ U) (μ : Fin n → ℝ)
+    (hdiag : ∀ i, K.starProjection (U i) = μ i • U i) :
+    projectedGram K U = chartGram μ := by
+  ext i j
+  rw [projectedGram_apply]
+  by_cases h : i = j
+  · subst h
+    rw [if_pos rfl, hdiag, real_inner_smul_right, orthonormal_iff_ite.mp hU i i, if_pos rfl]
+    simp [chartGram]
+  · rw [if_neg h, hdiag, real_inner_smul_right, orthonormal_iff_ite.mp hU i j, if_neg h]
+    simp [chartGram, h]
+
+/-- The conditional volume of a general transverse chart, as the square root of the
+determinant of `I - U^* P_A U`. -/
+noncomputable def projectedVolume {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : ℝ := Real.sqrt (projectedGram K U).det
+
+theorem projectedVolume_nonneg {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : 0 ≤ projectedVolume K U := Real.sqrt_nonneg _
+
+/-- On a chart whose gauge projection is diagonal in the packet basis, the general
+conditional volume is the diagonal `chartVolume` of the plan's determinant test. -/
+theorem projectedVolume_diagonal {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (hU : Orthonormal ℝ U) (μ : Fin n → ℝ)
+    (hdiag : ∀ i, K.starProjection (U i) = μ i • U i) :
+    projectedVolume K U = chartVolume μ := by
+  rw [projectedVolume, projectedGram_diagonal K U hU μ hdiag, chartVolume]
+
+end ProjectedGram
 
 end
 
