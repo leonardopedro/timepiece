@@ -7,7 +7,14 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04h):** "2026-12-04h — The spectator estimates for
+> **Current state entry (2026-12-04i):** "2026-12-04i — The density-floor bound at the
+> optimized cube-root constant" (end of file).  `exists_measured_spectator_floor` now
+> feeds `weighted_spectator_floor_cbrt` instead of `weighted_spectator_floor`, so the
+> absolute measured-plane floor is `(m/(m+2D))² m/2` with `m = (αβK/4)^{1/3}`.  The
+> kinetic hypothesis is exactly what `density_kinetic_comparison` produces.  No new
+> declaration; audit `[pass] 37,239`, cone `1187/1187`, `BookProof/Qym 82/82`.
+>
+> **Prev state entry (2026-12-04h):** "2026-12-04h — The spectator estimates for
 > complex amplitudes, closure included" (end of file).
 > `flat_spectator_plane_closure_complex` lifts the closure result to complex waves on
 > `Lp ℂ`, so all three spectator estimates — flat, weighted and closure — are now
@@ -36906,4 +36913,32 @@ remains real-valued, as recorded in §2026-12-04f.
 (`8034` jobs, exit `0`), no warnings;
 `#print axioms flat_spectator_plane_closure_complex` reports only `propext`,
 `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,239` declarations (`2` new rows),
+cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04i — The density-floor bound at the optimized cube-root constant
+
+§2026-12-04d optimized the weighted floor but left `exists_measured_spectator_floor` at
+the older `m = min α (b√K/2)`, because the wrapper fed `weighted_spectator_floor` at
+`r = 1`.  The wrapper now feeds `weighted_spectator_floor_cbrt` instead, so the absolute
+floor on the measured plane is
+
+    e = (m / (m + 2D))² · m / 2,   m = (αβK/4)^{1/3},
+
+with `K = magneticNormSq (mixedCurvature g S T)`.
+
+The proof does not redo the spending argument: `density_kinetic_comparison` already
+produces exactly the flat-kinetic hypothesis
+`α∫(∂₁u)² + β∫(∂₂u)² ≤ kin + D∫u²` that `weighted_spectator_floor_cbrt` consumes, with
+`kin` the drift energy.  The only other ingredients are the same transport identities
+(`density_transport_deriv`, `hgrad`) and the compact-support integrability of `u`.  The
+consumer `orbit_spectator_floor_uniform` is unchanged because it only uses the
+existential constant.
+
+**Boundary.**  No new declaration and no change to the loss hypothesis `-D ≤ …`; only the
+constant improves.  The complex measured floor remains open (§2026-12-04f).
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator`
+(`8034` jobs, exit `0`), no warnings;
+`#print axioms exists_measured_spectator_floor` reports only `propext`,
+`Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,239`,
 cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

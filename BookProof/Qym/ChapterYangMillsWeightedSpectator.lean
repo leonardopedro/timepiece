@@ -860,8 +860,9 @@ theorem weighted_spectator_floor_complex (g : ℝ) (A S T : Field) (hS : Commuti
   linarith only [hf, comp, loss, hsmall]
 
 /-- Absolute floor on the measured plane for every background and compactly supported
-smooth amplitude. ℓ is the logarithm of the density's square root. It may depend on
-both coordinates and may vary with the background under the same loss bound. -/
+smooth amplitude, at the optimized cube-root constant. ℓ is the logarithm of the
+density's square root. It may depend on both coordinates and may vary with the
+background under the same loss bound. -/
 theorem exists_measured_spectator_floor (g : ℝ) (S T : Field) (hS : CommutingMode S)
     (hT : CommutingMode T) (hK : 0 < magneticNormSq (mixedCurvature g S T))
     {α β D : ℝ} (hα : 0 < α) (hβ : 0 < β) (hD : 0 ≤ D) :
@@ -872,17 +873,9 @@ theorem exists_measured_spectator_floor (g : ℝ) (S T : Field) (hS : CommutingM
         α * (∫ p, (Real.exp (l p) * planeDeriv (1, 0) ψ p)^2) +
         β * (∫ p, (Real.exp (l p) * planeDeriv (0, 1) ψ p)^2) +
         ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (Real.exp (l p) * ψ p)^2 := by
-  let k := Real.sqrt (magneticNormSq (mixedCurvature g S T))
-  let b := Real.sqrt β
-  let m := min α (b*k/2)
-  have hk : 0 < k := Real.sqrt_pos.2 hK
-  have hb : 0 < b := Real.sqrt_pos.2 hβ
-  have hb₂ : b^2 = β := Real.sq_sqrt hβ.le
-  have hm : 0 < m := lt_min hα (by positivity)
-  have hmα : m ≤ α := min_le_left _ _
-  have hscale : 2*m/1 ≤ b*k := by
-    have h : m ≤ b*k/2 := min_le_right _ _
-    linarith
+  let K := magneticNormSq (mixedCurvature g S T)
+  let m := (α * β * K / 4) ^ (1 / 3 : ℝ)
+  have hm : 0 < m := Real.rpow_pos_of_pos (by positivity) _
   refine ⟨(m / (m + 2*D))^2*m/2, by positivity, ?_⟩
   intro A l ψ hl hψ hs hloss
   let u (p : Plane) := Real.exp (l p) * ψ p
@@ -901,11 +894,8 @@ theorem exists_measured_spectator_floor (g : ℝ) (S T : Field) (hS : CommutingM
     integral_nonneg fun _ => sq_nonneg _
   have hkin : 0 ≤ kin := add_nonneg (mul_nonneg hα.le (hn _)) (mul_nonneg hβ.le (hn _))
   have hcomp := density_kinetic_comparison u _ _ hu hus (hq _) (hq _) α β D hloss
-  have h := weighted_spectator_floor g A S T hS hT u hu hus one_pos hm hD hkin hscale (by
-    simp only [one_pow, mul_one, hb₂]
-    exact (add_le_add_left (mul_le_mul_of_nonneg_right hmα
-      (integral_nonneg fun _ => sq_nonneg _)) _).trans hcomp)
-  simpa only [kin, hgrad, u] using h
+  have h := weighted_spectator_floor_cbrt g A S T hS hT u hu hus hα hβ hD hkin hK hcomp
+  simpa only [kin, hgrad, u, K, m] using h
 
 /-- Log square root of the standard two-coordinate Mehler density, up to its constant. -/
 def gaussianLogRoot (p : Plane) : ℝ := -(p.1^2 + p.2^2)/4
