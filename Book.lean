@@ -24,6 +24,7 @@ import Book.SecondQuantizationEsa
 import Book.RealRepresentations
 import Book.PhysicalParity
 import Book.YangMillsQuantization
+import Book.YangMillsSpectators
 import Book.GribovAmbiguity
 import Book.Lambda4Scalar
 import Book.StandardModel
@@ -336,6 +337,8 @@ Model] assembles the complete matter, Higgs, and gauge sector.
 {include 0 Book.PhysicalParity}
 
 {include 0 Book.YangMillsQuantization}
+
+{include 0 Book.YangMillsSpectators}
 
 {include 0 Book.GribovAmbiguity}
 

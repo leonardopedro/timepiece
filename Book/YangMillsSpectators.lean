@@ -1,0 +1,227 @@
+import VersoManual
+
+open Verso.Genre Manual
+open Verso.Genre.Manual.InlineLean
+
+#doc (Manual) "Two Spectator Modes and the Weighted Mass Floor" =>
+%%%
+tag := "yang-mills-spectators"
+%%%
+
+# Orientation and Status
+
+:::paragraph
+This chapter isolates the smallest object on which the Yang–Mills programme's magnetic mass
+can be measured: two spatial modes that commute with themselves, averaged over a
+one-parameter family of spectator amplitudes. It sits between
+{ref "quantization-time-evolution"}[Yang–Mills quantization] and the mass-gap order that
+consumes it. The two chapters it presents are
+`BookProof/Qym/ChapterYangMillsGaussianSpectator.lean` and
+`BookProof/Qym/ChapterYangMillsWeightedSpectator.lean`, both in the namespace
+`BookProof.YangMillsGaussDilation`; the transverse-chart work order they lead to is
+`BookProof/Qym/ChapterYangMillsTransverseChart.lean`.
+:::
+
+:::paragraph
+The route has four steps. First, two commuting spatial modes have an exactly affine
+magnetic law: only their *mixed* colour bracket survives, and the cost is recovered by
+completing a square. Second, shifting the amplitude along one such mode produces a linear
+well on every fibre, so the confinement estimate is pointwise and needs no independence
+hypothesis. Third, the standard Gaussian law and a finite rational packet are the two
+instances that pass the two-moment test. Fourth, rewriting the density as a transported
+root gives the weighted floor, and its determinant form gives the conditional volume of a
+finite transverse chart.
+:::
+
+# Two Commuting Modes Have an Affine Magnetic Law
+
+:::paragraph
+A background connection is a field $`A` and a gauge velocity is a gauge-valued Schwartz
+profile. Two spatial modes $`S, T` *commute* when each brackets to zero with itself,
+$`[S_i, S_j] = 0` component by component. For a real coupling $`g`, the curvature of
+$`A + sS + tT` is then affine in the two amplitudes:
+:::
+
+$$`\operatorname{curv}(A + sS + tT) = \operatorname{curv}(A) + s\,\operatorname{var}(A,S)
++ t\bigl(\operatorname{var}(A,T) + s\,\operatorname{mix}(S,T)\bigr),`$$
+
+:::paragraph
+where $`\operatorname{var}(A,S)` is the derivative variation of one mode and
+$`\operatorname{mix}(S,T)` is the mixed curvature $`g([S_i,T_j] + [T_i,S_j])`. The
+commutation hypothesis is what kills the $`s^2` and $`t^2` terms: without it the law would
+carry squares of the amplitudes. The theorem is
+`curvature_two_modes`, and `mixedCurvature_zero` records the degenerate case
+$`[A,S] = 0`.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.CommutingMode
+#check @BookProof.YangMillsGaussDilation.curvature_two_modes
+#check @BookProof.YangMillsGaussDilation.mixedCurvature_zero
+```
+
+:::paragraph
+The exact average of the magnetic energy over two independent spectator measures is the
+theorem `magnetic_two_spectators`. It needs only that each law has mean zero and finite
+second moment, and it returns the unshifted head energy plus the two variation energies
+weighted by those moments, with the mixed term appearing twice in the cross product:
+:::
+
+$$`\mathbb{E}_{s,t}\bigl[\mathcal{M}(A+sS+tT)\bigr]
+= \mathcal{M}(A) + v\,\mathcal{M}(\operatorname{var}(A,S))
++ w\bigl(\mathcal{M}(\operatorname{var}(A,T))
++ v\,\mathcal{M}(\operatorname{mix}(S,T))\bigr).`$$
+
+:::paragraph
+Because the two variations and the mixed term are nonnegative, dropping the variation
+terms gives the lower bound `spectator_cost_le`:
+$`v\,w\,\mathcal{M}(\operatorname{mix}(S,T))` is at most that average for every fixed
+background. So a two-mode magnetic cost cannot be hidden by a choice of head.
+:::
+
+# The Two-Moment Test and Its Three Instances
+
+:::paragraph
+A *spectator law* is a probability measure on the line with zero mean and second moment
+$`v`, and `SpectatorLaw` names exactly those three fields. Two instances pass the test
+unconditionally: the standard Gaussian has moment one
+(`standardGaussian_spectatorLaw`), and a uniform finite rational packet whose first two
+sums vanish and sum to the cardinality passes with moment one
+(`finiteCoordinate_spectatorLaw`). These are the two extremes the programme uses — one
+continuous and infinitely supported, one finite and uniform.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.SpectatorLaw
+#check @BookProof.YangMillsGaussDilation.standardGaussian_spectatorLaw
+#check @BookProof.YangMillsGaussDilation.finiteCoordinate_spectatorLaw
+#check @BookProof.YangMillsGaussDilation.magnetic_two_spectators
+#check @BookProof.YangMillsGaussDilation.spectator_cost_le
+#check @BookProof.YangMillsGaussDilation.spectator_cost_le_head_average
+```
+
+# The Confinement Well Is Pointwise
+
+:::paragraph
+Along a fixed first-mode amplitude $`s` the transverse cost is a quadratic in $`t`
+centred at some $`d`, while along the first coordinate it is a quadratic centred at some
+$`c`. The theorem `magnetic_spectator_centers` states that both centres exist, and that
+the second may depend on $`s` and on the background but not on the mixed coefficient.
+Completing the square on each fibre then gives `spectator_fiber_confinement`: for any
+weight $`b` some centre $`c` makes
+:::
+
+$$`b\sqrt{K}\,|s-c|\int (u)^2 \;\le\; b^2\int (u')^2
++ \int \mathcal{M}(A+sS+tT)\,u^2`$$
+
+:::paragraph
+for *every* compactly supported amplitude on the fibre and every $`s`. No independence
+between the two spectator amplitudes is used: the estimate is pointwise in $`s` and in
+$`u`. The two one-dimensional ingredients are the shifted oscillator inequality
+`flat_shifted_oscillator` and the linear well `flat_linear_well`, whose proof integrates
+the derivative of a bounded sine multiplier. This is the sense in which the two-mode cost
+survives at every head width.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.magnetic_spectator_centers
+#check @BookProof.YangMillsGaussDilation.spectator_fiber_confinement
+#check @BookProof.YangMillsGaussDilation.flat_shifted_oscillator
+#check @BookProof.YangMillsGaussDilation.flat_linear_well
+```
+
+# From the Density Root to the Weighted Floor
+
+:::paragraph
+The second chapter trades the magnetic energy for a kinetic form. Writing the density as
+$`e^{2\ell}`, the transported amplitude $`e^{\ell}\psi` has the same weighted kinetic
+integrand as $`\psi` itself, independently in each coordinate
+(`density_transport_deriv`). The drift energy of a direction $`d` is the squared
+$`L^2` norm of $`\partial_d u - q\,u`, where $`q` is the log derivative of the density
+root; `driftEnergy_eq` expands it as the flat kinetic energy plus the drift potential
+$`q^2 + \partial_d q` against $`u^2`. This is what turns a pointwise lower bound on the
+combined potential into a bound on the kinetic energy (`density_kinetic_comparison`).
+:::
+
+:::paragraph
+Choosing the density root as the log of a positive quadratic orbit factor and bounding its
+second derivatives by $`C/(2J)` gives the measured floor: for every background and every
+compactly supported amplitude, a positive $`e` satisfies $`e\int (e^{\ell}\psi)^2 \le
+\alpha\,\mathcal{K}_{(1,0)} + \beta\,\mathcal{K}_{(0,1)} + \int \mathcal{M}\,(e^{\ell}\psi)^2`
+(`exists_measured_spectator_floor`, `weighted_spectator_floor`,
+`orbit_spectator_floor_uniform`). The bound is uniform in the background, and the
+one-parameter chart permits arbitrary spectator amplitudes and background radius at its
+fixed width. There is one honest obstruction, and it is not hidden: a raw ambient-dense
+exhaustion of the gauge velocity fails the positive metric comparison at a single
+background (`gauge_approximation_obstructs_metric_floor`, with the positive velocity of
+`exists_positive_gauge_velocity`), so the floor has to be stated on the quotient rather
+than on the raw trial space.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.density_transport_deriv
+#check @BookProof.YangMillsGaussDilation.driftEnergy_eq
+#check @BookProof.YangMillsGaussDilation.density_kinetic_comparison
+#check @BookProof.YangMillsGaussDilation.weighted_spectator_floor
+#check @BookProof.YangMillsGaussDilation.exists_measured_spectator_floor
+#check @BookProof.YangMillsGaussDilation.orbit_spectator_floor_uniform
+#check @BookProof.YangMillsGaussDilation.gauge_approximation_obstructs_metric_floor
+```
+
+:::paragraph
+The last two theorems of the pair are matrix statements. `horizontal_volume_bounds` bounds
+the square root of a Hermitian determinant between $`e^{-L/(2\delta)}` and one from a lower
+eigenvalue $`\delta` and a total eigenvalue deficit $`L`; `comparable_density_floor`
+transfers a floor through a density change bounded between two positive constants. Together
+they are the analytic half of the determinant test, and the chart chapter below supplies
+the geometric half.
+:::
+
+# The Transverse Chart and Its Conditional Volume
+
+:::paragraph
+The open order of this pair is a *transverse chart*: finite coordinates on the quotient
+of a field space by the full local gauge group, with the chart's conditional volume
+identified as the physical measure and its absolute kinetic form identified with the
+weighted kinetic energy. What is already formal is the determinant test. In a chart
+whitened in the ambient packet metric and diagonalized on the gauge projection, the
+finite-cutoff horizontal Gram matrix is $`G = 1 - \operatorname{diag}\mu`, where
+$`\mu_i = \lVert P_A U_i\rVert^2` is the squared ambient length the projection removes
+from column $`i` (`chartGram`). The two tests of the plan are $`\mu_i \le c < 1` on every
+column and $`\sum_i \mu_i \le L` on the total removed length; read on the diagonal chart
+they give the lower eigenvalue $`1-c` and the deficit $`L`, hence the conditional volume
+`chart_conditional_volume`:
+:::
+
+$$`e^{-L/(2(1-c))} \;\le\; \sqrt{\det G} \;\le\; 1,`$$
+
+:::paragraph
+uniformly in the cutoff. The chart Jacobian is a factor constant along the two selected
+coordinates, and `chart_density_division` divides it out of the conditional density before
+the floor test. What is *not* proved here is the identification of $`\sqrt{\det G}` with the
+physical measure and of `chartKinetic` with the weighted kinetic energy: that is the
+remaining transverse-chart work order, recorded in the mass-gap plan rather than claimed by
+this chapter.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.chartGram
+#check @BookProof.YangMillsGaussDilation.chartVolume
+#check @BookProof.YangMillsGaussDilation.chart_conditional_volume
+#check @BookProof.YangMillsGaussDilation.chart_density_division
+#check @BookProof.YangMillsGaussDilation.horizontal_volume_bounds
+#check @BookProof.YangMillsGaussDilation.comparable_density_floor
+```
+
+# Honest Boundaries
+
+:::paragraph
+Three statements are deliberately *not* made here. The cyclic wave-function's breaking of
+gauge invariance is not used; it belongs to
+{ref "quantization-time-evolution"}[the Yang–Mills quantization chapter]. No countable
+additivity for an arbitrary bounded symbol is claimed: the PVM's strong laws live in the
+Borel-calculus chapters, not in this pair. And the physical lift's energy — whether
+normalized states in the domain of the full inner form can approach the two-mode cost —
+remains an explicit open order for the mass-gap track, listed in
+{ref "proof-plans"}[the proof plans appendix].
+:::

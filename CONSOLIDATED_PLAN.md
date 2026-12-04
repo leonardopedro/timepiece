@@ -7,8 +7,20 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Audit state entry (2026-12-04):** "2026-12-04 — The spectator pair is committed and
-> measured: the audit takes the refresh §2026-12-03l was waiting on" (end of file).  The
+> **Current state entry (2026-12-04b):** "2026-12-04b — The transverse chart, the
+> spectator pair in the book, and a claim-by-claim check" (end of file).  The mass-gap
+> order's remaining physical test has its formalizable half: the finite-cutoff chart
+> Gram matrix, its two determinant tests and the conditional volume
+> `exp(-L/(2(1-c))) ≤ √det G ≤ 1`, plus the chart-Jacobian division.  The two spectator
+> chapters now have a book chapter (`Book/YangMillsSpectators.lean`), and the
+> `softmodes.md` prose is checked claim by claim against the named theorems — six
+> statements (the optimized cube-root constant, the closure extension, complex
+> amplitudes, the origin derivative, the general `U^*P_AU` identity, and the physical
+> measure/SIRK budget) are prose-only or open.  The audit is `[pass] 37,206`, cone
+> `1187/1187`, `BookProof/Qym 82/82`, fingerprint `6864cb57`.
+>
+> **Prev audit state entry (2026-12-04):** "2026-12-04 — The spectator pair is committed
+> and measured: the audit takes the refresh §2026-12-03l was waiting on" (end of file).  The
 > refresh is taken: both spectator chapters are committed (`dbdf3b09`), imported by
 > `axiom_ledger.lean`, and `evidence/` is regenerated in the same change — `[pass]
 > 37,190` declarations, cone `1186/1186`, `BookProof/Qym 81/81`, fingerprint
@@ -36508,3 +36520,100 @@ regenerated the untracked `DOC_INDEX.md`/`state/doc_index.json` (`89` docs,
 `253` links) and the gate passed.  The one `[warn]` is the recorded
 import-components baseline, not something this change introduced.  And the
 `comm`/`git diff` row checks (`132` added, `0` removed, all in the one namespace).
+
+## 2026-12-04b — The transverse chart, the spectator pair in the book, and a claim-by-claim check
+
+Three things land together: the Lean side of the mass-gap order's remaining physical test,
+a pedagogical chapter for the spectator pair, and a line-by-line comparison of the
+`softmodes.md` prose with the statements the Weighted chapter actually proves.  The
+comparison is the part that changes how the plan should be read; the other two are the
+work it produced.
+
+**The chart chapter.**  `BookProof/Qym/ChapterYangMillsTransverseChart.lean` (namespace
+`BookProof.YangMillsGaussDilation`, importing the Weighted chapter) supplies the
+geometric half of the determinant route: `chartGram μ` is the finite-cutoff horizontal
+Gram matrix `G = 1 - diagonal μ` after whitening the ambient packet metric and
+diagonalizing the gauge overlap, with `μ i = ‖P_A U_i‖²` the squared length removed from
+column `i`; `chartVolume` is `√det G` and `chartKinetic` is the chart volume times the
+weighted kinetic energy of the two selected coordinates.  `chartGram_det` is
+`det = ∏ (1 - μ i)`, `chart_lower_eigenvalue` reads the first test as `1 - c ≤ 1 - μ i`,
+and `chart_volume_bounds` proves `exp(-L/(2δ)) ≤ √det G ≤ 1` from a lower eigenvalue and
+the total deficit; `chart_conditional_volume` specializes it to the plan's two tests
+`μ i ≤ c < 1` and `∑ μ i ≤ L`, uniformly in the cutoff.  `chart_density_division` is the
+plan's "divide the constant Jacobian out of the conditional density": a factor `K`
+constant along the two coordinates cancels in the floor comparison of
+`comparable_density_floor`.  All eleven declarations are `sorry`-free and inside the
+allowed three axioms.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` (tag `yang-mills-spectators`) is
+included after `Book.YangMillsQuantization` in `Book.lean`.  It presents the two chapters
+pedagogically in five sections — the affine law of two commuting modes, the two-moment
+test and its Gaussian and finite-packet instances, the pointwise confinement well, the
+density root and weighted floor, and the transverse chart with its determinant volume —
+and states three honest boundaries (the cyclic state's gauge breaking is not used here,
+no countable additivity for an arbitrary symbol is claimed, and the physical lift's
+energy stays open).  `./patches/build-book.sh` builds `408` jobs and the HTML invariant
+holds; `./patches/check-katex.sh` checks `7,429` snippets with `0` failures.
+
+**The claim-by-claim check.**  Every quantitative statement in the two-mode section of
+`softmodes.md` maps to a named theorem, with the following exceptions that the prose
+should be read as carrying rather than the Lean:
+
+1. *The cube-root constant.*  The prose states
+   `E_A(Ψ) ≥ (αβK/4)^{1/3} ‖Ψ‖²`.  What is proved is `flat_spectator_plane`, parametric
+   in `m`, `r`, `b` under `2m/r ≤ b√K`: `m‖u‖² ≤ m r²‖∂_s u‖² + b²‖∂_t u‖² + ∫M u²`,
+   with `α = m r²`, `β = b²`.  The constant is the optimum of that arithmetic
+   (`4m³ = αβK`), but no theorem states the optimized form, and no declaration names it.
+2. *The closure extension.*  "The estimate extends to the closure of this test form" has
+   no Lean counterpart in either spectator chapter.
+3. *Complex amplitudes.*  "Applying it separately to real and imaginary parts" is the
+   intended complex reading; the chapters are real-valued throughout.
+4. *The derivative at the origin.*  "Its first-colour derivative at the origin equals
+   one" is the local fact `hx : gauss g A η 1 0 0 = 1` inside
+   `exists_positive_gauge_velocity`; the theorem exports only positivity of the ambient
+   mass, not the derivative identity.
+5. *The general projected Gram matrix.*  "`G = I - U^* P_A U`" with an ambient orthogonal
+   projection is the plan's construction; the Lean model is the diagonal chart
+   `chartGram`, and the operator identity itself is not formalized.
+6. *The physical measure and the SIRK budget.*  The identification of `√det G` with the
+   physical measure, the bounds on `M, N, K` across spatial cutoffs, and the "control the
+   rest of the sector" alternative are the open order, not claims: the chapter defines
+   `chartVolume`/`chartKinetic` and proves their bounds, and stops there.
+
+Everything else checks out against named statements: the affine curvature law
+(`curvature_two_modes`), the exact product average (`magnetic_two_spectators`), the
+fixed-background lower bound (`spectator_cost_le`), the pointwise two-centre confinement
+(`magnetic_spectator_centers`, `spectator_fiber_confinement`, `flat_shifted_oscillator`,
+`flat_linear_well`), the two-moment laws (`standardGaussian_spectatorLaw`,
+`finiteCoordinate_spectatorLaw`), the density transport and drift identity
+(`density_transport_deriv`, `driftEnergy_eq`), the measured floor and its orbit-uniform
+form (`exists_measured_spectator_floor`, `weighted_spectator_floor`,
+`orbit_spectator_floor_uniform`), the Gaussian and orbit loss constants
+(`gaussian_drift_loss`, `orbit_log_hessian`, `orbit_density_loss`), the inverse-chart
+cotangent estimate (`horizontal_cotangent_two`, `cotangent_test`), the determinant volume
+(`horizontal_volume_bounds`), and the density comparison (`comparable_density_floor`).
+The two claimed arithmetic remarks are true but unformalized: `tr(I - G) = ∑ μ i`, and
+"controlling only `δ` allows a product as small as `δ^{n/2}`".
+
+**The audit.**  `axiom_ledger.lean` imports the new chapter, `BookProof.lean` imports it
+after `ChapterYangMillsResolventBudget`, and `lakefile.toml` lists it as a
+`BookProofOperatorCore` root — `import_components.py --check` names a missing root
+otherwise, and that registration is why the coverage tally counts the module itself
+(`1186 → 1187`, `Qym 81 → 82`).  `bash scripts/axiom-audit` is `[pass] 37,206
+declarations, all closures inside the allowed three axioms; cone covers 1187/1187
+expected gated-namespace modules (100.0%), 17 parked route proofs excluded; BookProof/Qym
+82/82`, with no coverage `[warn]`.  The ledger gains exactly the `16` rows of the new
+chapter and loses none; the cone fingerprint moves from `b7cd5a57`'s to `6864cb57`'s.
+
+**Boundary.**  No theorem statement of the two spectator chapters was edited, and
+`softmodes.md` is the writer's text this entry reads rather than rewrites.  The chart
+chapter's docstring states the open identification; the book chapter repeats it.  The
+entry does not claim the transverse chart is constructed in the physical sense: it
+constructs the finite-cutoff Gram matrix and its conditional volume, which is the part
+the plan can already formalize.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8035`
+jobs, exit `0`); `bash scripts/axiom-audit` (as above, `evidence/` clean after the run);
+`./patches/build-book.sh` (`408` jobs, no `<base>`, fragment links present);
+`./patches/check-katex.sh` (`7,429` snippets, `0` failures); `bash scripts/health.sh`
+and `bash scripts/verify-invariants` after the commit.

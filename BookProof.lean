@@ -1289,6 +1289,7 @@ import BookProof.Qym.ChapterYangMillsGaussDilation
 import BookProof.Qym.ChapterYangMillsGaussianSpectator
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
 import BookProof.Qym.ChapterYangMillsResolventBudget
+import BookProof.Qym.ChapterYangMillsTransverseChart
 -- Part F.11: the *second quantization* of that one-particle Hamiltonian on the
 -- finite-occupation states over the core: the Fock space `ℓ²(ℕ →₀ ℕ)`, the
 -- ladder operators with `[a_j, a_j†] = 1`, `dΓ(A) = Σ ⟪e_j, A e_k⟫ a_j† a_k`, its

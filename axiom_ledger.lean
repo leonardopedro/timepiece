@@ -603,6 +603,7 @@ import BookProof.Qym.ChapterYangMillsSecondQuantizationFockGraphNorm
 import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3
+import BookProof.Qym.ChapterYangMillsTransverseChart
 import BookProof.Qym.ChapterYangMillsWeightedGates
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
 import BookProof.HarmonicAnalysis.ChapterBesselHarmonic
