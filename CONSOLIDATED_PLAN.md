@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04f):** "2026-12-04f — The spectator floor for complex
+> **Current state entry (2026-12-04g):** "2026-12-04g — The flat spectator estimate on
+> the closure of the test form" (end of file).  `flat_spectator_plane_closure` passes
+> the cube-root floor to a sequential closure limit: smooth compactly supported
+> amplitudes converge in `L²` to `ulim`, their two directional derivatives converge to
+> `vs` and `vt`, and the magnetic integrals converge, all with the same constant.  The
+> bridge is `norm_toLp_sq` (`‖hf.toLp f‖² = ∫ f²`) plus continuity of the `Lp` norm.  The
+> amplitude is still real; the closure is sequential, not a constructed form domain.
+> The audit is `[pass] 37,237` (`2` new declarations), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04f):** "2026-12-04f — The spectator floor for complex
 > amplitudes" (end of file).  `flat_spectator_plane_complex` and
 > `weighted_spectator_floor_complex` extend the flat and weighted floors to
 > `u : Plane → ℂ` with `Complex.normSq` mass and kinetic energies, via the derivative
@@ -36824,3 +36834,39 @@ jobs, exit `0`); `#print axioms` on `flat_spectator_plane_complex` and
 `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,235` declarations (`6` new rows),
 cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.  The book
 chapter makes no real-amplitude restriction, so it did not change.
+
+## 2026-12-04g — The flat spectator estimate on the closure of the test form
+
+`softmodes.md` states that the flat estimate "extends to the closure of the test form".
+The test form is not given a topology through a Sobolev space here; the closure is read
+sequentially, which is the form in which the statement can be checked against Mathlib's
+`Lp` API.
+
+**What is assumed.**  A sequence `u : ℕ → Plane → ℝ` of smooth compactly supported
+amplitudes, a limit `ulim` in `L²`, and two `L²` functions `vs`, `vt`, with
+
+    eLpNorm (u n - ulim) 2 → 0,   eLpNorm (∂₁ u n - vs) 2 → 0,
+    eLpNorm (∂₂ u n - vt) 2 → 0,
+
+and convergence of the magnetic integrals of `u n` to that of `ulim`.
+
+**The passage to the limit.**  The private `norm_toLp_sq` proves
+`‖hf.toLp f‖² = ∫ f²` for a real `L²` function by rewriting the `Lp` norm through
+`eLpNorm`, `eLpNorm_eq_integral_rpow_norm` and `Real.sq_sqrt`.  Each `eLpNorm`
+hypothesis is the `edist` of the corresponding `Lp` elements (`Lp.edist_toLp_toLp`), so
+the sequences converge in `Lp`; continuity of the norm and of squaring makes the mass and
+the two kinetic integrals converge.  The conclusion then follows from
+`le_of_tendsto_of_tendsto`: the floor holds for every `u n` by
+`flat_spectator_plane_cbrt`, and both sides converge to the stated limit.  The constant
+is unchanged at `(αβK/4)^{1/3}`.
+
+**Boundary.**  This is a closure statement about the estimate, not about a completed
+form domain: it does not construct the form closure, does not assert that `ulim` is
+smooth or compactly supported, and does not identify `vs`, `vt` as distributional
+derivatives beyond the `L²` convergence hypotheses.  The amplitudes are real; the complex
+version would split as in §2026-12-04f.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator`
+(`8034` jobs, exit `0`), no warnings; `#print axioms flat_spectator_plane_closure`
+reports only `propext`, `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,237` declarations (`2` new rows),
+cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

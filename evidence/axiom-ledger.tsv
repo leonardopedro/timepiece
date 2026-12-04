@@ -9282,6 +9282,7 @@ BookProof.ReflectionPositivity.plaqDensity_nonneg	Classical.choice,Quot.sound,pr
 BookProof.ChapterSpectralPvmGeneral.coordCLM._proof_3	Classical.choice,Quot.sound,propext
 BookProof.ChapterH4.compress._proof_4	Classical.choice,Quot.sound,propext
 BookProof.MCMC.IntraBasinSWA.swa_norm_sq_le._simp_1_8	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.norm_toLp_sq	Classical.choice,Quot.sound,propext
 BookProof.ChapterBorelFunctionalCalculus.memLp_spectralMeasure	Classical.choice,Quot.sound,propext
 BookProof.Ultrafinitism.ChapterGegenbauerCCR.hermAnnOp_embedHorizon._proof_1_5	Quot.sound,propext
 BookProof.NsBrstDerivativeGauge.nsBos_zero	Classical.choice,Quot.sound,propext
@@ -30749,6 +30750,7 @@ BookProof.NavierStokesFlow.SignFlip.saffH_ne_zero_of_shear._simp_1_3	Classical.c
 BookProof.SmFullMatter.coupledSpace_norm_sq	Classical.choice,Quot.sound,propext
 BookProof.TwoParticleSector.derPow_swapDom	Classical.choice,Quot.sound,propext
 BookProof.YangMillsAbelianGate.wCommBound_ymHermCol_zero._simp_1_3	propext
+BookProof.YangMillsGaussDilation.flat_spectator_plane_closure	Classical.choice,Quot.sound,propext
 BookProof.ChapterA.complex_irreducible_iff_no_Jinvariant_subsystem	Classical.choice,Quot.sound,propext
 BookProof.MCMC.integral_hermiteRealComplex_mul._simp_1_2	propext
 BookProof.SmMatter.instDecidableEqSmWeylField.decEq._proof_28	

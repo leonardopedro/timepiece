@@ -8,8 +8,8 @@ nonnegative kinetic form allows an arbitrarily large finite density loss per uni
 
 namespace BookProof.YangMillsGaussDilation
 
-open MeasureTheory
-open scoped SchwartzMap ContDiff Matrix
+open MeasureTheory Filter
+open scoped SchwartzMap ContDiff Matrix Topology
 
 noncomputable section
 
@@ -447,6 +447,84 @@ theorem flat_spectator_plane_complex (g : ℝ) (A S T : Field) (hS : CommutingMo
     field_simp
   rw [hmr] at hf
   simpa [m, K, hb2] using hf
+
+/-- The L² norm squared of a function is its integral of squares. -/
+private theorem norm_toLp_sq {f : Plane → ℝ} (hf : MemLp f 2 volume) :
+    ‖hf.toLp f‖^2 = ∫ p, (f p)^2 := by
+  rw [MeasureTheory.Lp.norm_toLp f hf,
+    hf.eLpNorm_eq_integral_rpow_norm (by norm_num) (by simp)]
+  simp only [ENNReal.toReal_ofNat]
+  rw [ENNReal.toReal_ofReal (by positivity)]
+  have hpow : (∫ p, ‖f p‖ ^ (2 : ℝ)) = ∫ p, (f p)^2 := by
+    apply integral_congr_ae
+    filter_upwards with p
+    simp [sq_abs]
+  rw [hpow, show ((2 : ℝ)⁻¹) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow, Real.sq_sqrt]
+  exact integral_nonneg fun p => sq_nonneg _
+
+/-- The flat spectator estimate extends to the closure of the test form.  The closure is
+read sequentially: smooth compactly supported amplitudes converge in `L²` to `ulim`, their
+two directional derivatives converge in `L²` to `vs` and `vt`, and the magnetic integrals
+converge to the magnetic integral of `ulim`.  The estimate passes to this limit with the
+same cube-root constant. -/
+theorem flat_spectator_plane_closure (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hK : 0 < magneticNormSq (mixedCurvature g S T))
+    (u : ℕ → Plane → ℝ) (hu : ∀ n, ContDiff ℝ ∞ (u n))
+    (hs : ∀ n, HasCompactSupport (u n)) (ulim vs vt : Plane → ℝ)
+    (hlim : MemLp ulim 2 volume) (hvs : MemLp vs 2 volume) (hvt : MemLp vt 2 volume)
+    (hmass : Tendsto (fun n => eLpNorm (fun p => u n p - ulim p) 2 volume) atTop (𝓝 0))
+    (hds : Tendsto (fun n => eLpNorm (fun p => planeDeriv (1, 0) (u n) p - vs p) 2 volume)
+      atTop (𝓝 0))
+    (hdt : Tendsto (fun n => eLpNorm (fun p => planeDeriv (0, 1) (u n) p - vt p) 2 volume)
+      atTop (𝓝 0))
+    (hmag : Tendsto (fun n => ∫ p, magnetic g (A + p.1 • S + p.2 • T) * (u n p) ^ 2) atTop
+      (𝓝 (∫ p, magnetic g (A + p.1 • S + p.2 • T) * (ulim p) ^ 2))) :
+    (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, (ulim p)^2) ≤
+      α * (∫ p, (vs p)^2) + β * (∫ p, (vt p)^2) +
+      ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (ulim p)^2 := by
+  have hmem (n : ℕ) : MemLp (u n) 2 volume := by
+    rw [memLp_two_iff_integrable_sq (hu n).continuous.aestronglyMeasurable]
+    exact integrable_sq (hu n).continuous (hs n)
+  have hmemd (n : ℕ) (d : Plane) : MemLp (fun p => planeDeriv d (u n) p) 2 volume :=
+    (memLp_two_iff_integrable_sq (f := fun p => planeDeriv d (u n) p)
+      (((hu n).continuous_fderiv (by simp)).clm_apply continuous_const).aestronglyMeasurable).2
+      (deriv_energy (hu n) (hs n) d)
+  have hUn : Tendsto (fun n => (hmem n).toLp (u n)) atTop (𝓝 (hlim.toLp ulim)) := by
+    rw [tendsto_iff_edist_tendsto_0]
+    simpa [MeasureTheory.Lp.edist_toLp_toLp] using hmass
+  have hVs : Tendsto (fun n => (hmemd n (1, 0)).toLp (fun p => planeDeriv (1, 0) (u n) p))
+      atTop (𝓝 (hvs.toLp vs)) := by
+    rw [tendsto_iff_edist_tendsto_0]
+    simpa [MeasureTheory.Lp.edist_toLp_toLp] using hds
+  have hVt : Tendsto (fun n => (hmemd n (0, 1)).toLp (fun p => planeDeriv (0, 1) (u n) p))
+      atTop (𝓝 (hvt.toLp vt)) := by
+    rw [tendsto_iff_edist_tendsto_0]
+    simpa [MeasureTheory.Lp.edist_toLp_toLp] using hdt
+  have hmass' : Tendsto (fun n => ∫ p, (u n p)^2) atTop (𝓝 (∫ p, (ulim p)^2)) := by
+    simpa only [norm_toLp_sq] using hUn.norm.pow 2
+  have hS' : Tendsto (fun n => ∫ p, (planeDeriv (1, 0) (u n) p)^2) atTop
+      (𝓝 (∫ p, (vs p)^2)) := by
+    simpa only [norm_toLp_sq] using hVs.norm.pow 2
+  have hT' : Tendsto (fun n => ∫ p, (planeDeriv (0, 1) (u n) p)^2) atTop
+      (𝓝 (∫ p, (vt p)^2)) := by
+    simpa only [norm_toLp_sq] using hVt.norm.pow 2
+  have hRHS : Tendsto (fun n => α * (∫ p, (planeDeriv (1, 0) (u n) p)^2) +
+      β * (∫ p, (planeDeriv (0, 1) (u n) p)^2) +
+      ∫ p, magnetic g (A + p.1 • S + p.2 • T) * (u n p)^2) atTop
+      (𝓝 (α * (∫ p, (vs p)^2) + β * (∫ p, (vt p)^2) +
+        ∫ p, magnetic g (A + p.1 • S + p.2 • T) * (ulim p)^2)) :=
+    ((hS'.const_mul α).add (hT'.const_mul β)).add hmag
+  have hLHS : Tendsto (fun n =>
+      (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, (u n p)^2)) atTop
+      (𝓝 ((α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, (ulim p)^2))) :=
+    hmass'.const_mul _
+  exact le_of_tendsto_of_tendsto hLHS hRHS
+    (Eventually.of_forall fun n => flat_spectator_plane_cbrt g A S T hS hT (u n) (hu n) (hs n)
+      hα hβ hK)
 
 /-- After multiplication by the square root of the density, the kinetic energy in
 direction d has derivative ∂u - q u, where q is the log derivative of that root. -/
