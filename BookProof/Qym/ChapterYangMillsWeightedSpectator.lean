@@ -266,6 +266,57 @@ theorem flat_spectator_plane (g : ℝ) (A S T : Field) (hS : CommutingMode S)
   simp only [div_eq_mul_inv] at lin hcost
   linarith only [mul_le_mul_of_nonneg_left lin hm, hcost, osc]
 
+/-- The optimized cube-root constant of the flat two-coordinate form. With kinetic
+coefficients `α`, `β` and mixed-curvature norm `K`, the largest coefficient admissible in
+`flat_spectator_plane` is `(αβK/4)^{1/3}`: the choices `r = √(α/m)`, `b = √β` turn the
+scale hypothesis `2m/r ≤ b√K` into `4m³ ≤ αβK`, which holds with equality at that `m`.
+This is the constant stated in `softmodes.md`, now a named theorem. -/
+theorem flat_spectator_plane_cbrt (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (u : Plane → ℝ) (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u)
+    {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hK : 0 < magneticNormSq (mixedCurvature g S T)) :
+    (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, (u p) ^ 2) ≤
+      α * (∫ p, (planeDeriv (1, 0) u p) ^ 2) +
+      β * (∫ p, (planeDeriv (0, 1) u p) ^ 2) +
+      ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (u p) ^ 2 := by
+  let K := magneticNormSq (mixedCurvature g S T)
+  let m := (α * β * K / 4) ^ (1 / 3 : ℝ)
+  let r := Real.sqrt (α / m)
+  let b := Real.sqrt β
+  let k := Real.sqrt K
+  have hK' : 0 < K := hK
+  have hbase : 0 ≤ α * β * K / 4 := by positivity
+  have hm : 0 < m := Real.rpow_pos_of_pos (by positivity) _
+  have hm3 : m ^ 3 = α * β * K / 4 := by
+    have h := Real.rpow_inv_natCast_pow (x := α * β * K / 4) hbase
+      (by norm_num : (3 : ℕ) ≠ 0)
+    simpa [m, show (1 / 3 : ℝ) = ((3 : ℕ) : ℝ)⁻¹ by norm_num] using h
+  have hr : 0 < r := Real.sqrt_pos.2 (div_pos hα hm)
+  have hr2 : r ^ 2 = α / m := Real.sq_sqrt (div_nonneg hα.le hm.le)
+  have hb : 0 < b := Real.sqrt_pos.2 hβ
+  have hb2 : b ^ 2 = β := Real.sq_sqrt hβ.le
+  have hk : 0 < k := Real.sqrt_pos.2 hK'
+  have hk2 : k ^ 2 = K := Real.sq_sqrt hK'.le
+  have hsq : (r * (b * k)) ^ 2 = (2 * m) ^ 2 := by
+    rw [mul_pow, mul_pow, hr2, hb2, hk2]
+    field_simp
+    nlinarith only [hm3]
+  have hrb : r * (b * k) = 2 * m := by
+    have hnonneg : 0 ≤ r * (b * k) := by positivity
+    rcases (sq_eq_sq_iff_eq_or_eq_neg.mp hsq) with h | h
+    · exact h
+    · have : 0 ≤ -(2 * m) := h ▸ hnonneg
+      linarith
+  have hscale : 2 * m / r ≤ b * k := by
+    rw [← hrb, mul_div_cancel_left₀ _ hr.ne']
+  have hf := flat_spectator_plane g A S T hS hT u hu hs hr hm.le hscale
+  have hmr : m * r ^ 2 = α := by
+    rw [hr2]
+    field_simp
+  rw [hmr] at hf
+  simpa [m, K, hb2] using hf
+
 /-- After multiplication by the square root of the density, the kinetic energy in
 direction d has derivative ∂u - q u, where q is the log derivative of that root. -/
 def driftEnergy (d : Plane) (q u : Plane → ℝ) : ℝ :=

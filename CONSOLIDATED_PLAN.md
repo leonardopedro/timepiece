@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04b):** "2026-12-04b — The transverse chart, the
+> **Current state entry (2026-12-04c):** "2026-12-04c — The optimized cube-root
+> constant is stated and proved" (end of file).  `flat_spectator_plane_cbrt` states
+> `softmodes.md`'s flat two-mode bound `E_A(Ψ) ≥ (αβK/4)^{1/3}‖Ψ‖²` and proves it by
+> specializing the parametric `flat_spectator_plane` at `m = (αβK/4)^{1/3}`,
+> `r = √(α/m)`, `b = √β`, where the scale hypothesis becomes `4m³ ≤ αβK`.  This closes
+> the first of §2026-12-04b's six prose-only claims.  The audit is `[pass] 37,207`
+> (exactly one new declaration), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+> unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04b):** "2026-12-04b — The transverse chart, the
 > spectator pair in the book, and a claim-by-claim check" (end of file).  The mass-gap
 > order's remaining physical test has its formalizable half: the finite-cutoff chart
 > Gram matrix, its two determinant tests and the conditional volume
@@ -36617,3 +36626,44 @@ jobs, exit `0`); `bash scripts/axiom-audit` (as above, `evidence/` clean after t
 `./patches/build-book.sh` (`408` jobs, no `<base>`, fragment links present);
 `./patches/check-katex.sh` (`7,429` snippets, `0` failures); `bash scripts/health.sh`
 and `bash scripts/verify-invariants` after the commit.
+
+## 2026-12-04c — The optimized cube-root constant is stated and proved
+
+`softmodes.md`'s flat two-mode estimate is now a named theorem rather than prose.  The
+prose says that when two fixed transverse coordinates carry Lebesgue measure and the
+kinetic form dominates `α‖∂_sΨ‖² + β‖∂_tΨ‖²`, then for `K = N(X) > 0` and every
+background `A`,
+
+    E_A(Ψ) ≥ (αβK/4)^{1/3}‖Ψ‖².
+
+`flat_spectator_plane_cbrt` in `BookProof/Qym/ChapterYangMillsWeightedSpectator.lean`
+states exactly that, for every smooth compactly supported real amplitude: the `L²` mass
+times `(α*β*N(X)/4)^{1/3}` is bounded by `α` times the squared first derivative plus
+`β` times the squared second derivative plus the magnetic integral.  This closes item 1
+of §2026-12-04b's six prose-only claims.
+
+**Proof.**  The chapter's `flat_spectator_plane` is parametric: for any `r > 0`, `m ≥ 0`
+and `b` with `2m/r ≤ b√K` it gives
+
+    m‖u‖² ≤ (m r²)‖∂_s u‖² + b²‖∂_t u‖² + ∫ M u².
+
+The specialization takes `m = (αβK/4)^{1/3}`, `r = √(α/m)` and `b = √β`, so the two
+kinetic coefficients are `m r² = α` and `b² = β`.  The scale hypothesis is exactly the
+cube-root identity: `2m/r ≤ b√K` squares to `4m³ ≤ αβK`, and `m³ = αβK/4`.  The proof
+derives `m³` from `Real.rpow_inv_natCast_pow`, establishes `r(bk) = 2m` by squaring (both
+sides nonnegative), and reads off the scale hypothesis; `m r² = α` then rewrites the
+parametric conclusion.  `α, β > 0` and `K > 0` are hypotheses, as in the prose.
+
+**Boundary.**  The theorem is the largest coefficient the existing parametric estimate
+admits — equality in its scale hypothesis — not a proof that no better constant holds
+for the physical form.  It is real-valued, as are both spectator chapters, and it does
+not address the closure extension, complex amplitudes, or the physical measure; those
+remain items 2, 3 and 6 of §2026-12-04b.  No theorem statement was edited and the book
+chapter prose is unchanged.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator` (`8034`
+jobs, exit `0`); `#print axioms` on the new theorem reports only `propext`,
+`Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,207`
+declarations (exactly one new row, `[note] new declaration
+BookProof.YangMillsGaussDilation.flat_spectator_plane_cbrt`), cone `1187/1187`,
+`BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57` because no import moved.

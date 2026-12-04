@@ -8311,6 +8311,7 @@ BookProof.OSReconstruction.MulModel.mk.inj	Classical.choice,Quot.sound,propext
 BookProof.YangMillsGaussDilation.horizontal_volume_bounds._simp_1_3	propext
 BookProof.SmYukawaCoupling.integrable_norm_pgFun_sq	Classical.choice,Quot.sound,propext
 BookProof.ChapterA.unitScaleEquiv._proof_1	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.flat_spectator_plane_cbrt	Classical.choice,Quot.sound,propext
 BookProof.ReflectionPositivity.foldIdx._proof_8	Quot.sound,propext
 BookProof.ChapterWeakValue.projMat.eq_1	Classical.choice,Quot.sound,propext
 BookProof.YangMillsMagneticPacket.gradProfileMass.eq_1	Classical.choice,Quot.sound,propext
