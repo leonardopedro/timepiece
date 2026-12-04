@@ -1,0 +1,652 @@
+import BookProof.Qym.ChapterYangMillsGaussianSpectator
+
+/-! # Two-mode confinement after a change of density
+
+The flat estimate is uniform in the background connection. Retaining a fraction of a
+nonnegative kinetic form allows an arbitrarily large finite density loss per unit mass.
+-/
+
+namespace BookProof.YangMillsGaussDilation
+
+open MeasureTheory
+open scoped SchwartzMap ContDiff Matrix
+
+noncomputable section
+
+abbrev Plane := ℝ × ℝ
+
+private theorem slice_support {f : Plane → ℝ} (hf : HasCompactSupport f) (s : ℝ) :
+    HasCompactSupport (fun t => f (s, t)) := by
+  apply hf.comp_isClosedEmbedding
+  refine ⟨isEmbedding_prodMkRight s, ?_⟩
+  have he : Set.range (Prod.mk s : ℝ → Plane) = Prod.fst ⁻¹' {s} := by
+    ext ⟨x, y⟩
+    simp [eq_comm]
+  rw [he]
+  exact isClosed_singleton.preimage continuous_fst
+
+private theorem slice_support' {f : Plane → ℝ} (hf : HasCompactSupport f) (t : ℝ) :
+    HasCompactSupport (fun s => f (s, t)) := by
+  apply hf.comp_isClosedEmbedding
+  refine ⟨isEmbedding_prodMkLeft t, ?_⟩
+  have he : Set.range (fun s : ℝ => (s, t)) = Prod.snd ⁻¹' {t} := by
+    ext ⟨x, y⟩
+    simp [eq_comm]
+  rw [he]
+  exact isClosed_singleton.preimage continuous_snd
+
+/-- The zero gauge parameter bounds the quotient metric on every velocity. -/
+theorem horizontalSq_le_fieldMass (g : ℝ) (A V : Field) : horizontalSq g A V ≤ fieldMass V := by
+  have hn (param : Gauge) : 0 ≤ tangentCost g A V param := Finset.sum_nonneg fun i _ =>
+    Finset.sum_nonneg fun a _ => integral_nonneg fun _ => sq_nonneg _
+  apply ciInf_le_of_le ⟨0, Set.forall_mem_range.mpr hn⟩ (0 : Gauge)
+  have he (i a : Fin 3) : gauss g A 0 i a = 0 := by
+    ext x
+    fin_cases a <;> simp [gauss, bracket_apply, cross_apply, Matrix.cons_val]
+  simp [tangentCost, he, fieldMass]
+
+/-- A compact gauge parameter with a nonzero gauge velocity at every background.
+Its own colour component is independent of the commutator with the connection. -/
+theorem exists_positive_gauge_velocity (g : ℝ) (A : Field) :
+    ∃ η : Gauge, 0 < fieldMass (gauss g A η) := by
+  let η : Gauge := ![testStream, 0, 0]
+  have hx : gauss g A η 1 0 0 = 1 := by
+    simp [gauss, η, bracket_apply, cross_apply, Matrix.cons_val, testStream_derivative]
+  have hp : 0 < mass (gauss g A η 1 0) := by
+    let u := gauss g A η 1 0
+    exact integral_pos_of_integrable_nonneg_nonzero (x := (0 : Space))
+      (u.continuous.pow 2) ((u.memLp 2).integrable_sq) (fun _ => sq_nonneg _)
+      (by change u 0 ^ 2 ≠ 0; simp [u, hx])
+  have hn (i a) : 0 ≤ mass (gauss g A η i a) := integral_nonneg fun _ => sq_nonneg _
+  refine ⟨η, hp.trans_le ?_⟩
+  exact (Finset.single_le_sum (fun a _ => hn 1 a) (Finset.mem_univ 0)).trans
+    (Finset.single_le_sum (fun i _ => Finset.sum_nonneg fun a _ => hn i a) (Finset.mem_univ 1))
+
+private theorem fieldMass_le_twice (X V : Field) :
+    fieldMass X ≤ 2 * fieldMass V + 2 * fieldMass (V-X) := by
+  have point (x v : Profile) : mass x ≤ 2*mass v + 2*mass (v-x) := by
+    have h := integral_mono (x.memLp 2).integrable_sq (((v.memLp 2).integrable_sq.const_mul 2).add
+      (((v-x).memLp 2).integrable_sq.const_mul 2)) (fun p => by
+        change (x p)^2 ≤ 2*(v p)^2 + 2*((v-x) p)^2
+        simp only [SchwartzMap.sub_apply]
+        nlinarith only [sq_nonneg (2*v p-x p)])
+    simp only [Pi.add_apply, integral_add ((v.memLp 2).integrable_sq.const_mul 2)
+      (((v-x).memLp 2).integrable_sq.const_mul 2), integral_const_mul] at h
+    exact h
+  simp only [fieldMass, Pi.sub_apply, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun a _ => point (X i a) (V i a)
+
+/-- Approximating one genuine gauge direction in ambient mass rules out every
+uniform positive horizontal-to-ambient metric comparison on those velocities. -/
+theorem gauge_approximation_obstructs_metric_floor (g : ℝ) (A : Field) (η : Gauge)
+    (trial : Set Field) (hη : 0 < fieldMass (gauss g A η))
+    (happrox : ∀ ε : ℝ, 0 < ε → ∃ V ∈ trial, fieldMass (V - gauss g A η) < ε)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ V ∈ trial, 0 < fieldMass V ∧ horizontalSq g A V < δ * fieldMass V := by
+  let X := gauss g A η
+  let m := fieldMass X
+  have hm : 0 < m := hη
+  obtain ⟨V, hV, he⟩ := happrox (min (m/4) (δ*(m/4))) (lt_min (by positivity) (by positivity))
+  obtain ⟨he₁, he₂⟩ := lt_min_iff.mp he
+  have hmass := fieldMass_le_twice X V
+  change m ≤ 2*fieldMass V + 2*fieldMass (V-X) at hmass
+  change fieldMass (V-X) < m/4 at he₁
+  have hpos : m/4 < fieldMass V := by linarith
+  have hor : horizontalSq g A V ≤ fieldMass (V-X) := by
+    have nonneg (param : Gauge) : 0 ≤ tangentCost g A V param := Finset.sum_nonneg fun i _ =>
+      Finset.sum_nonneg fun a _ => integral_nonneg fun _ => sq_nonneg _
+    exact ciInf_le ⟨0, Set.forall_mem_range.mpr nonneg⟩ η
+  exact ⟨V, hV, lt_trans (by positivity) hpos,
+    hor.trans_lt (he₂.trans (mul_lt_mul_of_pos_left hpos hδ))⟩
+
+private theorem cotangent_test {n : ℕ} (G : Matrix (Fin n) (Fin n) ℝ) (hG : G.PosDef)
+    (p v : Amplitudes n) : 2 * (p ⬝ᵥ v) - v ⬝ᵥ G *ᵥ v ≤ p ⬝ᵥ G⁻¹ *ᵥ p := by
+  let w := G⁻¹ *ᵥ p
+  have hw : G *ᵥ w = p := by
+    rw [show G *ᵥ w = (G * G⁻¹) *ᵥ p from Matrix.mulVec_mulVec _ _ _,
+      Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det G).mp hG.isUnit), Matrix.one_mulVec]
+  have hsym : G.transpose = G := by simpa [Matrix.IsHermitian] using hG.isHermitian
+  have hcross : w ⬝ᵥ G *ᵥ v = p ⬝ᵥ v := by
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsym, hw]
+  have h := hG.posSemidef.dotProduct_mulVec_nonneg (w - v)
+  simp only [star_trivial, Matrix.mulVec_sub, hw, sub_dotProduct, dotProduct_sub, hcross] at h
+  change _ ≤ p ⬝ᵥ w
+  rw [dotProduct_comm w p, dotProduct_comm v p] at h
+  linarith
+
+/-- Two component derivatives are controlled in the full inverse chart metric.
+Other columns may overlap either mode. The hypothesis is ambient orthogonality in
+the form of the squared length of their two-mode span. -/
+theorem horizontal_cotangent_two {n : ℕ} (g : ℝ) (U : Fin n → Field) (q : Amplitudes n)
+    (G : Matrix (Fin n) (Fin n) ℝ) (hrep : RepresentsMetric g U q G) (hG : G.PosDef)
+    (i j : Fin n) (M N : ℝ) (hM : 0 < M) (hN : 0 < N)
+    (horth : ∀ s t : ℝ, fieldMass (s • U i + t • U j) = M*s^2 + N*t^2)
+    (p : Amplitudes n) : (p i)^2/M + (p j)^2/N ≤ p ⬝ᵥ G⁻¹ *ᵥ p := by
+  let s := p i / M
+  let t := p j / N
+  let v : Amplitudes n := Pi.single i s + Pi.single j t
+  have hpacket : packet U v = s • U i + t • U j := by
+    simp [packet, v, Pi.single_apply, add_smul, ite_smul, Finset.sum_add_distrib]
+  have hv := horizontalSq_le_fieldMass g (packet U q) (packet U v)
+  rw [← hrep v, hpacket, horth] at hv
+  have ht := cotangent_test G hG p v
+  have hdot : p ⬝ᵥ v = p i * s + p j * t := by simp [v, dotProduct_add, dotProduct_single]
+  rw [hdot] at ht
+  calc
+    _ = 2 * (p i * s + p j * t) - (M*s^2 + N*t^2) := by
+      dsimp [s, t]
+      field_simp [hM.ne', hN.ne']
+      ring
+    _ ≤ _ := by linarith only [hv, ht]
+
+/-- Distinct colours give the required diagonal ambient Gram matrix. -/
+theorem colourPart_span_mass (a b : Fin 3) (hab : a ≠ b) (S T : Field) (s t : ℝ) :
+    fieldMass (s • colourPart a S + t • colourPart b T) =
+      fieldMass (colourPart a S)*s^2 + fieldMass (colourPart b T)*t^2 := by
+  have scale (c : ℝ) (u : Profile) : mass (c • u) = c^2 * mass u := by
+    simp [mass, mul_pow, integral_const_mul]
+  have component (i j : Fin 3) : mass (s • colourPart a S i j + t • colourPart b T i j) =
+      mass (colourPart a S i j)*s^2 + mass (colourPart b T i j)*t^2 := by
+    by_cases h : j = a
+    · subst j
+      simp [colourPart, hab, scale, show mass 0 = 0 by simp [mass], mul_comm]
+    · by_cases h' : j = b <;>
+        simp [colourPart, h, h', Ne.symm hab, scale, show mass 0 = 0 by simp [mass], mul_comm]
+  simp only [fieldMass, Pi.add_apply, Pi.smul_apply, component, Finset.sum_add_distrib,
+    ← Finset.sum_mul]
+
+/-- Coordinate derivative in a fixed direction of the two-mode plane. -/
+def planeDeriv (d : Plane) (u : Plane → ℝ) (p : Plane) : ℝ := fderiv ℝ u p d
+
+private theorem deriv_slice {u : Plane → ℝ} (h : Differentiable ℝ u) (s t : ℝ) :
+    deriv (fun v => u (s, v)) t = planeDeriv (0, 1) u (s, t) := by
+  exact ((h (s, t)).hasFDerivAt.comp_hasDerivAt t
+    ((hasDerivAt_const t s).prodMk (hasDerivAt_id t))).deriv
+
+private theorem deriv_slice' {u : Plane → ℝ} (h : Differentiable ℝ u) (s t : ℝ) :
+    deriv (fun v => u (v, t)) s = planeDeriv (1, 0) u (s, t) := by
+  exact ((h (s, t)).hasFDerivAt.comp_hasDerivAt s
+    ((hasDerivAt_id s).prodMk (hasDerivAt_const s t))).deriv
+
+private theorem integrable_sq {u : Plane → ℝ} (hc : Continuous u) (hs : HasCompactSupport u) :
+    Integrable fun p => (u p)^2 :=
+  (hc.pow 2).integrable_of_hasCompactSupport (by simpa only [sq] using hs.mul_left (f := u))
+
+private theorem compact_energy {u : Plane → ℝ} (hs : HasCompactSupport u)
+    (hc : Continuous u) {V : Plane → ℝ} (hV : Continuous V) :
+    Integrable fun p => V p * (u p)^2 := by
+  apply (hV.mul (hc.pow 2)).integrable_of_hasCompactSupport
+  simpa only [sq] using (hs.mul_left (f := u)).mul_left (f := V)
+
+private theorem deriv_energy {u : Plane → ℝ} (hc : ContDiff ℝ ∞ u) (hs : HasCompactSupport u)
+    (d : Plane) : Integrable fun p => (planeDeriv d u p)^2 := by
+  apply integrable_sq _ (hs.fderiv_apply ℝ d)
+  exact (hc.continuous_fderiv (by simp)).clm_apply continuous_const
+
+private theorem continuous_spectator_magnetic (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) : Continuous (fun p : Plane => magnetic g (A + p.1 • S + p.2 • T)) := by
+  change Continuous (fun p : Plane => magneticNormSq (curvature g (A + p.1 • S + p.2 • T)))
+  simp_rw [curvature_two_modes g A S T hS hT]
+  exact continuous_magneticNormSq.comp (by fun_prop)
+
+private theorem integrate_slices {f h : Plane → ℝ} (hf : Integrable f) (hh : Integrable h)
+    (hle : ∀ s : ℝ, (∫ t, f (s, t)) ≤ ∫ t, h (s, t)) : (∫ p, f p) ≤ ∫ p, h p := by
+  rw [Measure.volume_eq_prod] at hf hh ⊢
+  rw [integral_prod f hf, integral_prod h hh]
+  exact integral_mono hf.integral_prod_left hh.integral_prod_left hle
+
+private theorem integrate_slices' {f h : Plane → ℝ} (hf : Integrable f) (hh : Integrable h)
+    (hle : ∀ t : ℝ, (∫ s, f (s, t)) ≤ ∫ s, h (s, t)) : (∫ p, f p) ≤ ∫ p, h p := by
+  rw [Measure.volume_eq_prod] at hf hh ⊢
+  rw [integral_prod_symm f hf, integral_prod_symm h hh]
+  exact integral_mono hf.integral_prod_right hh.integral_prod_right hle
+
+/-- Any smooth compactly supported real amplitude, including a correlated two-mode trial.
+The free scale r lets the two kinetic coefficients be chosen independently. -/
+theorem flat_spectator_plane (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (u : Plane → ℝ) (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u)
+    {r b m : ℝ} (hr : 0 < r) (hm : 0 ≤ m)
+    (hscale : 2 * m / r ≤ b * Real.sqrt (magneticNormSq (mixedCurvature g S T))) :
+    m * (∫ p, (u p)^2) ≤ (m*r^2) * (∫ p, (planeDeriv (1, 0) u p)^2) +
+      b^2 * (∫ p, (planeDeriv (0, 1) u p)^2) +
+      ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (u p)^2 := by
+  have hucont := hu.continuous
+  let V (p : Plane) := magnetic g (A + p.1 • S + p.2 • T)
+  let k := Real.sqrt (magneticNormSq (mixedCurvature g S T))
+  obtain ⟨c, hc⟩ := spectator_fiber_confinement g A S T hS hT b
+  let W (p : Plane) := |p.1-c| * (u p)^2
+  have hW : Integrable W := compact_energy hs hu.continuous (by fun_prop)
+  have hV : Continuous V := continuous_spectator_magnetic g A S T hS hT
+  have hpot := compact_energy hs hu.continuous hV
+  have hx := deriv_energy hu hs (1, 0)
+  have hy := deriv_energy hu hs (0, 1)
+  have hu' := hu.differentiable (by simp)
+  have lin := integrate_slices' (integrable_sq hu.continuous hs)
+    ((hx.const_mul (r^2)).add (hW.const_mul (2/r))) (by
+      intro t
+      have hsm : ContDiff ℝ ∞ (fun s : ℝ => u (s, t)) := hu.comp (by fun_prop)
+      have hsup := slice_support' hs t
+      have hD : Integrable (fun s => (planeDeriv (1, 0) u (s, t))^2) := by
+        simp_rw [← deriv_slice' hu']
+        exact ((hsm.continuous_deriv (by simp)).pow 2).integrable_of_hasCompactSupport
+          (by simpa only [sq] using hsup.deriv.mul_left (f := deriv (fun s => u (s, t))))
+      have hW' : Integrable (fun s => W (s, t)) := by
+        have hcw : Continuous (fun s => W (s, t)) := by dsimp [W]; fun_prop
+        apply hcw.integrable_of_hasCompactSupport
+        simpa only [W, sq] using
+          (hsup.mul_left (f := fun s => u (s, t))).mul_left (f := fun s => |s-c|)
+      simp only [Pi.add_apply, integral_add (hD.const_mul _) (hW'.const_mul _), integral_const_mul]
+      simpa only [deriv_slice' hu', W] using flat_linear_well _ (hsm.of_le (by simp)) hsup c r hr)
+  have osc := integrate_slices (hW.const_mul (b*k)) ((hy.const_mul (b^2)).add hpot) (by
+    intro s
+    have hsm : ContDiff ℝ ∞ (fun t : ℝ => u (s, t)) := hu.comp (by fun_prop)
+    have hsup := slice_support hs s
+    let wave := hsup.toSchwartzMap hsm
+    have h := hc s wave hsup
+    have hD : Integrable (fun t => (planeDeriv (0, 1) u (s, t))^2) := by
+      simp_rw [← deriv_slice hu']
+      exact ((hsm.continuous_deriv (by simp)).pow 2).integrable_of_hasCompactSupport
+        (by simpa only [sq] using hsup.deriv.mul_left (f := deriv (fun t => u (s, t))))
+    have hV' : Integrable (fun t => V (s, t) * (u (s, t))^2) := by
+      have hcv := (hV.comp (Continuous.prodMk_right s)).mul (hsm.continuous.pow 2)
+      apply hcv.integrable_of_hasCompactSupport
+      simpa only [sq] using
+        (hsup.mul_left (f := fun t => u (s, t))).mul_left (f := fun t => V (s, t))
+    change b * (k * |s-c|) * (∫ t, (u (s,t))^2) ≤ b^2 * (∫ t, (deriv (fun z => u (s,z)) t)^2) +
+      ∫ t, V (s,t) * (u (s,t))^2 at h
+    simp only [Pi.add_apply, integral_add (hD.const_mul _) hV', W, integral_const_mul]
+    simpa only [deriv_slice hu', mul_assoc] using h)
+  simp only [Pi.add_apply, integral_add (hx.const_mul _) (hW.const_mul _),
+    integral_const_mul] at lin
+  simp only [Pi.add_apply, integral_add (hy.const_mul _) hpot, integral_const_mul] at osc
+  have hcost := mul_le_mul_of_nonneg_right hscale
+    (show 0 ≤ ∫ p, W p from integral_nonneg fun _ => mul_nonneg (abs_nonneg _) (sq_nonneg _))
+  change (2*m/r) * _ ≤ (b*k) * _ at hcost
+  change _ ≤ _ + _ + ∫ p, V p * (u p)^2
+  simp only [div_eq_mul_inv] at lin hcost
+  linarith only [mul_le_mul_of_nonneg_left lin hm, hcost, osc]
+
+/-- After multiplication by the square root of the density, the kinetic energy in
+direction d has derivative ∂u - q u, where q is the log derivative of that root. -/
+def driftEnergy (d : Plane) (q u : Plane → ℝ) : ℝ :=
+  ∫ p, (planeDeriv d u p - q p * u p)^2
+
+def driftPotential (d : Plane) (q : Plane → ℝ) (p : Plane) : ℝ :=
+  (q p)^2 + planeDeriv d q p
+
+theorem driftEnergy_eq (d : Plane) (q u : Plane → ℝ) (hq : ContDiff ℝ 1 q)
+    (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u) :
+    driftEnergy d q u = (∫ p, (planeDeriv d u p)^2) + ∫ p, driftPotential d q p * (u p)^2 := by
+  let D := planeDeriv d u
+  let Q := planeDeriv d q
+  have hD : Continuous D := (hu.continuous_fderiv (by simp)).clm_apply continuous_const
+  have hQ : Continuous Q := (hq.continuous_fderiv (by simp)).clm_apply continuous_const
+  have hV : Continuous (driftPotential d q) := (hq.continuous.pow 2).add hQ
+  have hd := deriv_energy hu hs d
+  have hv := compact_energy hs hu.continuous hV
+  have hu' := hu.differentiable (by simp)
+  have he (p : Plane) : fderiv ℝ (fun x => (u x)^2) p d = 2*u p*D p := by
+    simp only [sq, fderiv_fun_mul (hu' p) (hu' p), ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.smul_apply, smul_eq_mul, D, planeDeriv]
+    ring
+  have hcross : Integrable fun p => q p * (2*u p*D p) := by
+    have hc := hq.continuous.mul (((continuous_const (y := (2 : ℝ))).mul hu.continuous).mul hD)
+    apply hc.integrable_of_hasCompactSupport
+    exact (hs.mul_left (f := fun _ => 2)).mul_right.mul_left
+  have hqterm := compact_energy hs hu.continuous hQ
+  have hi := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (v := d) hqterm
+    (by simpa only [he] using hcross) (compact_energy hs hu.continuous hq.continuous)
+    (hq.differentiable (by simp)) (hu'.pow 2)
+  simp_rw [he] at hi
+  change (∫ p, q p * (2*u p*D p)) = -∫ p, Q p * (u p)^2 at hi
+  have identity (p : Plane) : (D p - q p * u p)^2 =
+      (D p)^2 + driftPotential d q p * (u p)^2 - (q p * (2*u p*D p) + Q p * (u p)^2) := by
+    dsimp [driftPotential, Q]
+    ring
+  unfold driftEnergy
+  change (∫ p, (D p - q p * u p)^2) = _
+  simp_rw [identity]
+  rw [integral_sub (f := fun p => (D p)^2 + driftPotential d q p * (u p)^2)
+    (g := fun p => q p * (2*u p*D p) + Q p * (u p)^2)
+    (hd.add hv) (hcross.add hqterm), integral_add hd hv, integral_add hcross hqterm, hi]
+  ring
+
+/-- For density exp(2ℓ), the transported amplitude and the physical amplitude have
+exactly the same weighted kinetic integrand, independently in each coordinate. -/
+theorem density_transport_deriv (d : Plane) (l ψ : Plane → ℝ) (hl : Differentiable ℝ l)
+    (hψ : Differentiable ℝ ψ) (p : Plane) :
+    planeDeriv d (fun x => Real.exp (l x) * ψ x) p -
+      planeDeriv d l p * (Real.exp (l p) * ψ p) = Real.exp (l p) * planeDeriv d ψ p := by
+  unfold planeDeriv
+  rw [fderiv_fun_mul ((hl p).exp) (hψ p), ((hl p).hasFDerivAt.exp).fderiv]
+  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+  ring
+
+/-- A pointwise lower bound on the combined drift potential controls the loss in
+the full kinetic energy, including cancellation between the two directions. -/
+theorem density_kinetic_comparison (u q₁ q₂ : Plane → ℝ) (hu : ContDiff ℝ ∞ u)
+    (hs : HasCompactSupport u) (h₁ : ContDiff ℝ 1 q₁) (h₂ : ContDiff ℝ 1 q₂)
+    (α β D : ℝ) (hloss : ∀ p, -D ≤ α * driftPotential (1, 0) q₁ p +
+      β * driftPotential (0, 1) q₂ p) :
+    α * (∫ p, (planeDeriv (1, 0) u p)^2) + β * (∫ p, (planeDeriv (0, 1) u p)^2) ≤
+      α * driftEnergy (1, 0) q₁ u + β * driftEnergy (0, 1) q₂ u + D * ∫ p, (u p)^2 := by
+  have intV (d : Plane) (q : Plane → ℝ) (hq : ContDiff ℝ 1 q) :
+      Integrable (fun p => driftPotential d q p * (u p)^2) :=
+    compact_energy hs hu.continuous ((hq.continuous.pow 2).add
+      ((hq.continuous_fderiv (by simp)).clm_apply continuous_const))
+  have h := integral_mono ((integrable_sq hu.continuous hs).const_mul (-D))
+    (((intV _ _ h₁).const_mul α).add ((intV _ _ h₂).const_mul β)) (fun p => by
+      simpa only [add_mul, mul_assoc, Pi.add_apply] using
+        mul_le_mul_of_nonneg_right (hloss p) (sq_nonneg (u p)))
+  simp only [Pi.add_apply, integral_add ((intV _ _ h₁).const_mul α) ((intV _ _ h₂).const_mul β),
+    integral_const_mul] at h
+  rw [driftEnergy_eq _ _ _ h₁ hu hs, driftEnergy_eq _ _ _ h₂ hu hs]
+  linarith
+
+/-- A nonnegative kinetic form can pay any finite loss D per unit mass in its comparison
+with flat derivatives. The conclusion is uniform in the background at fixed r,b,m,D. -/
+theorem weighted_spectator_floor (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (u : Plane → ℝ) (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u)
+    {r b m D kin : ℝ} (hr : 0 < r) (hm : 0 < m) (hD : 0 ≤ D) (hkin : 0 ≤ kin)
+    (hscale : 2 * m / r ≤ b * Real.sqrt (magneticNormSq (mixedCurvature g S T)))
+    (hcomp : (m * r ^ 2) * (∫ p, (planeDeriv (1, 0) u p) ^ 2) +
+      b ^ 2 * (∫ p, (planeDeriv (0, 1) u p) ^ 2) ≤ kin + D * ∫ p, (u p) ^ 2) :
+    (m / (m + 2*D))^2 * m / 2 * (∫ p, (u p)^2) ≤
+      kin + ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (u p)^2 := by
+  let z := m / (m + 2*D)
+  have hden : 0 < m + 2*D := by positivity
+  have hz : 0 < z := div_pos hm hden
+  have hz1 : z ≤ 1 := (div_le_one hden).2 (by linarith)
+  have hzD : z * D ≤ m/2 := by
+    have hzden : z * (m + 2*D) = m := div_mul_cancel₀ _ hden.ne'
+    nlinarith only [hzden, mul_nonneg hz.le hm.le]
+  let w := Real.sqrt z
+  have hw : 0 < w := Real.sqrt_pos.2 hz
+  have hw2 : w^2 = z := Real.sq_sqrt hz.le
+  let K := magneticNormSq (mixedCurvature g S T)
+  have hscaled : 2*(z^2*m)/(w*r) ≤ (z*w*b)*Real.sqrt K := by
+    apply (div_le_iff₀ (mul_pos hw hr)).2
+    have h := mul_le_mul_of_nonneg_left ((div_le_iff₀ hr).1 hscale) (sq_nonneg z)
+    calc
+      _ ≤ z^2 * (b * Real.sqrt K * r) := by linarith only [h]
+      _ = _ := by linear_combination -(z*b*Real.sqrt K*r) * hw2
+  have hf := flat_spectator_plane g A S T hS hT u hu hs (mul_pos hw hr)
+    (mul_nonneg (sq_nonneg z) hm.le) hscaled
+  have hcoef₁ : z^2*m * (w*r)^2 = z^3 * (m*r^2) := by rw [mul_pow, hw2]; ring
+  have hcoef₂ : (z*w*b)^2 = z^3 * b^2 := by simp only [mul_pow, hw2]; ring
+  rw [hcoef₁, hcoef₂] at hf
+  have hmass : 0 ≤ ∫ p, (u p)^2 := integral_nonneg fun _ => sq_nonneg _
+  have loss := mul_le_mul_of_nonneg_right hzD (mul_nonneg (sq_nonneg z) hmass)
+  have comp := mul_le_mul_of_nonneg_left hcomp (pow_nonneg hz.le 3)
+  have hsmall := mul_le_mul_of_nonneg_right (pow_le_one₀ hz.le hz1 (n := 3)) hkin
+  change z^2 * m / 2 * _ ≤ _
+  linarith only [hf, comp, loss, hsmall]
+
+/-- Absolute floor on the measured plane for every background and compactly supported
+smooth amplitude. ℓ is the logarithm of the density's square root. It may depend on
+both coordinates and may vary with the background under the same loss bound. -/
+theorem exists_measured_spectator_floor (g : ℝ) (S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (hK : 0 < magneticNormSq (mixedCurvature g S T))
+    {α β D : ℝ} (hα : 0 < α) (hβ : 0 < β) (hD : 0 ≤ D) :
+    ∃ e : ℝ, 0 < e ∧ ∀ (A : Field) (l ψ : Plane → ℝ), ContDiff ℝ ∞ l → ContDiff ℝ ∞ ψ →
+      HasCompactSupport ψ → (∀ p, -D ≤ α * driftPotential (1, 0) (planeDeriv (1, 0) l) p +
+        β * driftPotential (0, 1) (planeDeriv (0, 1) l) p) →
+      e * (∫ p, (Real.exp (l p) * ψ p)^2) ≤
+        α * (∫ p, (Real.exp (l p) * planeDeriv (1, 0) ψ p)^2) +
+        β * (∫ p, (Real.exp (l p) * planeDeriv (0, 1) ψ p)^2) +
+        ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (Real.exp (l p) * ψ p)^2 := by
+  let k := Real.sqrt (magneticNormSq (mixedCurvature g S T))
+  let b := Real.sqrt β
+  let m := min α (b*k/2)
+  have hk : 0 < k := Real.sqrt_pos.2 hK
+  have hb : 0 < b := Real.sqrt_pos.2 hβ
+  have hb₂ : b^2 = β := Real.sq_sqrt hβ.le
+  have hm : 0 < m := lt_min hα (by positivity)
+  have hmα : m ≤ α := min_le_left _ _
+  have hscale : 2*m/1 ≤ b*k := by
+    have h : m ≤ b*k/2 := min_le_right _ _
+    linarith
+  refine ⟨(m / (m + 2*D))^2*m/2, by positivity, ?_⟩
+  intro A l ψ hl hψ hs hloss
+  let u (p : Plane) := Real.exp (l p) * ψ p
+  have hu : ContDiff ℝ ∞ u := hl.exp.mul hψ
+  have hus : HasCompactSupport u := hs.mul_left
+  have hq (d : Plane) : ContDiff ℝ 1 (planeDeriv d l) :=
+    ((contDiff_infty.mp hl 2).fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+  have hgrad (d : Plane) : driftEnergy d (planeDeriv d l) u =
+      ∫ p, (Real.exp (l p) * planeDeriv d ψ p)^2 := by
+    unfold driftEnergy u
+    simp_rw [density_transport_deriv d l ψ (hl.differentiable (by simp))
+      (hψ.differentiable (by simp))]
+  let kin := α * driftEnergy (1, 0) (planeDeriv (1, 0) l) u +
+    β * driftEnergy (0, 1) (planeDeriv (0, 1) l) u
+  have hn (d : Plane) : 0 ≤ driftEnergy d (planeDeriv d l) u :=
+    integral_nonneg fun _ => sq_nonneg _
+  have hkin : 0 ≤ kin := add_nonneg (mul_nonneg hα.le (hn _)) (mul_nonneg hβ.le (hn _))
+  have hcomp := density_kinetic_comparison u _ _ hu hus (hq _) (hq _) α β D hloss
+  have h := weighted_spectator_floor g A S T hS hT u hu hus one_pos hm hD hkin hscale (by
+    simp only [one_pow, mul_one, hb₂]
+    exact (add_le_add_left (mul_le_mul_of_nonneg_right hmα
+      (integral_nonneg fun _ => sq_nonneg _)) _).trans hcomp)
+  simpa only [kin, hgrad, u] using h
+
+/-- Log square root of the standard two-coordinate Mehler density, up to its constant. -/
+def gaussianLogRoot (p : Plane) : ℝ := -(p.1^2 + p.2^2)/4
+
+theorem gaussian_drift_loss {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (p : Plane) :
+    -((α + β)/2) ≤ α * driftPotential (1, 0) (planeDeriv (1, 0) gaussianLogRoot) p +
+      β * driftPotential (0, 1) (planeDeriv (0, 1) gaussianLogRoot) p := by
+  have hg : Differentiable ℝ gaussianLogRoot := by unfold gaussianLogRoot; fun_prop
+  have h₁ : planeDeriv (1, 0) gaussianLogRoot = fun x => -x.1/2 := by
+    funext ⟨x,y⟩
+    rw [← deriv_slice' hg]
+    have h := ((((hasDerivAt_id x).pow 2).add_const (y^2)).neg.div_const 4).deriv
+    change deriv (fun v => -(v^2+y^2)/4) x = _
+    simp only [Pi.neg_apply, Pi.pow_apply, id_eq] at h
+    rw [h]
+    ring
+  have h₂ : planeDeriv (0, 1) gaussianLogRoot = fun x => -x.2/2 := by
+    funext ⟨x,y⟩
+    rw [← deriv_slice hg]
+    have h := ((((hasDerivAt_id y).pow 2).const_add (x^2)).neg.div_const 4).deriv
+    change deriv (fun v => -(x^2+v^2)/4) y = _
+    simp only [Pi.neg_apply, Pi.pow_apply, id_eq] at h
+    rw [h]
+    ring
+  rcases p with ⟨s,t⟩
+  rw [h₁, h₂]
+  unfold driftPotential
+  rw [← deriv_slice' (by fun_prop), ← deriv_slice (by fun_prop)]
+  have hd (x : ℝ) : deriv (fun v : ℝ => -v/2) x = -1/2 :=
+    ((hasDerivAt_id x).neg.div_const 2).deriv
+  simp only [hd]
+  nlinarith only [mul_nonneg hα (sq_nonneg (s/2)), mul_nonneg hβ (sq_nonneg (t/2))]
+
+/-- One quarter of the log of a positive quadratic orbit factor on a two-mode slice. -/
+def orbitLogFactor (J C : ℝ) (p : Plane) := Real.log (J + C*(p.1^2+p.2^2))/4
+
+theorem orbitLogFactor_smooth {J C : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) :
+    ContDiff ℝ ∞ (orbitLogFactor J C) := by
+  have hp (p : Plane) : 0 < J + C*(p.1^2+p.2^2) := by positivity
+  exact ((show ContDiff ℝ ∞ (fun p : Plane => J + C*(p.1^2+p.2^2)) by fun_prop).log
+    (fun p => (hp p).ne')).div_const 4
+
+private theorem orbit_factor_derivatives {J C : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) (y x : ℝ) :
+    let P := fun t : ℝ => J + C*(t^2+y^2)
+    HasDerivAt (fun t => Real.log (P t)/4) (C*x/(2*P x)) x ∧
+    HasDerivAt (fun t => C*t/(2*P t)) (C*(P x-2*C*x^2)/(2*(P x)^2)) x := by
+  dsimp only
+  let P (t : ℝ) := J+C*(t^2+y^2)
+  have hp : 0 < P x := by dsimp [P]; positivity
+  have hd : HasDerivAt P (2*C*x) x := by
+    convert ((((hasDerivAt_id x).pow 2).add_const (y^2)).const_mul C).const_add J using 1
+    simp [id_eq]
+    ring
+  constructor
+  · change HasDerivAt (fun t => Real.log (P t)/4) (C*x/(2*P x)) x
+    convert (hd.log hp.ne').div_const 4 using 1
+    field_simp
+    norm_num
+  · convert (((hasDerivAt_id x).const_mul C).div (hd.const_mul 2)
+      (mul_ne_zero (by norm_num) hp.ne')) using 1
+    dsimp [P]
+    field_simp [show J+C*(x^2+y^2) ≠ 0 from hp.ne']
+
+private theorem orbit_factor_hessian_bound {J C : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) (x y : ℝ) :
+    let P := J+C*(x^2+y^2)
+    |C*(P-2*C*x^2)/(2*P^2)| ≤ C/(2*J) := by
+  let P := J+C*(x^2+y^2)
+  have hJP : J ≤ P :=
+    le_add_of_nonneg_right (mul_nonneg hC (add_nonneg (sq_nonneg _) (sq_nonneg _)))
+  have hp := hJ.trans_le hJP
+  have hcx : C*x^2 ≤ P := by dsimp [P]; nlinarith only [hJ, mul_nonneg hC (sq_nonneg y)]
+  change |C*(P-2*C*x^2)/(2*P^2)| ≤ _
+  rw [abs_div, abs_mul, abs_of_nonneg hC, abs_of_pos (by positivity : 0 < 2*P^2)]
+  have he : |P-2*C*x^2| ≤ P := abs_le.mpr ⟨by linarith, by nlinarith [mul_nonneg hC (sq_nonneg x)]⟩
+  apply le_trans ((div_le_div_iff_of_pos_right (by positivity)).2 (mul_le_mul_of_nonneg_left he hC))
+  rw [show C*P/(2*P^2) = C/(2*P) by field_simp]
+  exact div_le_div_of_nonneg_left hC (by positivity) (by linarith)
+
+/-- Both coordinate second derivatives are bounded uniformly in the other amplitudes. -/
+theorem orbit_log_hessian {J C : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) (p : Plane) :
+    ∀ d ∈ ({(1,0), (0,1)} : Finset Plane),
+      |planeDeriv d (planeDeriv d (orbitLogFactor J C)) p| ≤ C/(2*J) := by
+  let P (x : Plane) := J+C*(x.1^2+x.2^2)
+  have hdiff := (orbitLogFactor_smooth hJ hC).differentiable (by simp)
+  have hx : planeDeriv (1,0) (orbitLogFactor J C) = fun v => C*v.1/(2*P v) := by
+    funext ⟨s,t⟩
+    rw [← deriv_slice' hdiff]
+    exact (orbit_factor_derivatives hJ hC t s).1.deriv
+  have hy : planeDeriv (0,1) (orbitLogFactor J C) = fun v => C*v.2/(2*P v) := by
+    funext ⟨s,t⟩
+    rw [← deriv_slice hdiff]
+    simpa only [orbitLogFactor, P, add_comm (s^2) _] using
+      (orbit_factor_derivatives hJ hC s t).1.deriv
+  have hdir (d : Plane) : Differentiable ℝ (planeDeriv d (orbitLogFactor J C)) :=
+    (((contDiff_infty.mp (orbitLogFactor_smooth hJ hC) 2).fderiv_right (m := 1)
+      (by norm_num)).clm_apply (g := fun _ => d) contDiff_const).differentiable (by simp)
+  have hx' := hx ▸ hdir (1,0)
+  have hy' := hy ▸ hdir (0,1)
+  rcases p with ⟨s,t⟩
+  intro d hd
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hd
+  rcases hd with rfl | rfl
+  · rw [hx, ← deriv_slice' hx']
+    exact ((orbit_factor_derivatives hJ hC t s).2.deriv.symm ▸ orbit_factor_hessian_bound hJ hC s t)
+  · rw [hy, ← deriv_slice hy']
+    change |deriv (fun v : ℝ => C*v/(2*(J+C*(s^2+v^2)))) t| ≤ _
+    simp_rw [add_comm (s^2) _]
+    rw [(orbit_factor_derivatives hJ hC s t).2.deriv]
+    exact orbit_factor_hessian_bound hJ hC t s
+
+/-- The horizontal volume is a ratio of two square roots of quadratic factors. Setting
+the denominator coefficient to zero also covers the volume per unit orbit parameter. -/
+theorem orbit_density_loss {J₁ J₂ C₁ C₂ α β : ℝ} (hJ₁ : 0 < J₁) (hJ₂ : 0 < J₂)
+    (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hα : 0 ≤ α) (hβ : 0 ≤ β) (p : Plane) :
+    let l := fun x => orbitLogFactor J₁ C₁ x - orbitLogFactor J₂ C₂ x
+    (-((α+β)*(C₁/(2*J₁)+C₂/(2*J₂))) ≤
+      α * driftPotential (1,0) (planeDeriv (1,0) l) p +
+      β * driftPotential (0,1) (planeDeriv (0,1) l) p) := by
+  intro l
+  let f := orbitLogFactor J₁ C₁
+  let h := orbitLogFactor J₂ C₂
+  have hf := orbitLogFactor_smooth hJ₁ hC₁
+  have hh := orbitLogFactor_smooth hJ₂ hC₂
+  have sub (d : Plane) (v w : Plane → ℝ) (hv : Differentiable ℝ v) (hw : Differentiable ℝ w) :
+      planeDeriv d (fun x => v x - w x) = fun x => planeDeriv d v x - planeDeriv d w x := by
+    funext x
+    simp [planeDeriv, fderiv_fun_sub (hv x) (hw x)]
+  have hd (d : Plane) (v : Plane → ℝ) (hv : ContDiff ℝ ∞ v) : Differentiable ℝ (planeDeriv d v) :=
+    (((contDiff_infty.mp hv 2).fderiv_right (m := 1) (by norm_num)).clm_apply
+      (g := fun _ => d) contDiff_const).differentiable (by simp)
+  have bound (d : Plane) (mem : d ∈ ({(1,0), (0,1)} : Finset Plane)) :
+      -(C₁/(2*J₁)+C₂/(2*J₂)) ≤ driftPotential d (planeDeriv d l) p := by
+    have h₁ := (abs_le.mp (orbit_log_hessian hJ₁ hC₁ p d mem)).1
+    have h₂ := (abs_le.mp (orbit_log_hessian hJ₂ hC₂ p d mem)).2
+    unfold driftPotential l
+    rw [sub d f h (hf.differentiable (by simp)) (hh.differentiable (by simp)),
+      sub d _ _ (hd d f hf) (hd d h hh)]
+    dsimp only [f,h]
+    linarith only [h₁, h₂, sq_nonneg (planeDeriv d (orbitLogFactor J₁ C₁) p -
+      planeDeriv d (orbitLogFactor J₂ C₂) p)]
+  linarith only [mul_le_mul_of_nonneg_left (bound (1,0) (by simp)) hα,
+    mul_le_mul_of_nonneg_left (bound (0,1) (by simp)) hβ]
+
+/-- A single energy floor for all background fields and all frozen radii of the
+one-parameter orbit chart. A constant normalization of its density cancels on each slice. -/
+theorem orbit_spectator_floor_uniform (g : ℝ) (S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (hK : 0 < magneticNormSq (mixedCurvature g S T))
+    {α β J C₁ C₂ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hJ : 0 < J)
+    (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
+    ∃ e : ℝ, 0 < e ∧ ∀ (A : Field) (R : ℝ) (ψ : Plane → ℝ), ContDiff ℝ ∞ ψ →
+      HasCompactSupport ψ →
+      let l := fun x => orbitLogFactor (J + C₁*R^2) C₁ x - orbitLogFactor (J + C₂*R^2) C₂ x
+      e * (∫ p, (Real.exp (l p) * ψ p)^2) ≤
+        α * (∫ p, (Real.exp (l p) * planeDeriv (1, 0) ψ p)^2) +
+        β * (∫ p, (Real.exp (l p) * planeDeriv (0, 1) ψ p)^2) +
+        ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * (Real.exp (l p) * ψ p)^2 := by
+  let D := (α+β)*(C₁/(2*J)+C₂/(2*J))
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  obtain ⟨e, he, hf⟩ := exists_measured_spectator_floor g S T hS hT hK hα hβ hD
+  refine ⟨e, he, fun A R ψ hψ hs => ?_⟩
+  have haux {C : ℝ} (hC : 0 ≤ C) : J ≤ J + C*R^2 :=
+    le_add_of_nonneg_right (mul_nonneg hC (sq_nonneg _))
+  have hterm {C : ℝ} (hC : 0 ≤ C) : C/(2*(J+C*R^2)) ≤ C/(2*J) :=
+    div_le_div_of_nonneg_left hC (by positivity) (by linarith only [haux hC])
+  apply hf A _ ψ ((orbitLogFactor_smooth (hJ.trans_le (haux hC₁)) hC₁).sub
+    (orbitLogFactor_smooth (hJ.trans_le (haux hC₂)) hC₂)) hψ hs
+  intro p
+  apply le_trans _ (orbit_density_loss (hJ.trans_le (haux hC₁)) (hJ.trans_le (haux hC₂))
+    hC₁ hC₂ hα.le hβ.le p)
+  exact neg_le_neg (mul_le_mul_of_nonneg_left (add_le_add (hterm hC₁) (hterm hC₂))
+    (add_nonneg hα.le hβ.le))
+
+/-- Volume of a horizontal Gram matrix in ambient orthonormal coordinates. The bound
+depends only on a lower eigenvalue and the sum of the eigenvalue deficits. -/
+theorem horizontal_volume_bounds {n : ℕ} (G : Matrix (Fin n) (Fin n) ℝ) (hG : G.IsHermitian)
+    {δ L : ℝ} (hδ : 0 < δ) (hlo : ∀ i, δ ≤ hG.eigenvalues i)
+    (hhi : ∀ i, hG.eigenvalues i ≤ 1) (htrace : ∑ i, (1 - hG.eigenvalues i) ≤ L) :
+    Real.exp (-L / (2 * δ)) ≤ Real.sqrt G.det ∧ Real.sqrt G.det ≤ 1 := by
+  let v := hG.eigenvalues
+  have hp (i) : 0 < v i := hδ.trans_le (hlo i)
+  have he : G.det = ∏ i, v i := hG.det_eq_prod_eigenvalues
+  have hdet : 0 < G.det := he ▸ Finset.prod_pos fun i _ => hp i
+  have hl (i) : -((1 - v i) / δ) ≤ Real.log (v i) := by
+    have h := div_le_div_of_nonneg_left (sub_nonneg.mpr (hhi i)) hδ (hlo i)
+    calc
+      _ ≤ -((1 - v i) / v i) := neg_le_neg h
+      _ = 1 - (v i)⁻¹ := by field_simp [(hp i).ne']; ring
+      _ ≤ _ := Real.one_sub_inv_le_log_of_pos (hp i)
+  have hsum := Finset.sum_le_sum (s := Finset.univ) fun i _ => hl i
+  rw [Finset.sum_neg_distrib, ← Finset.sum_div] at hsum
+  constructor
+  · rw [← Real.log_le_log_iff (Real.exp_pos _) (Real.sqrt_pos.2 hdet), Real.log_exp,
+      Real.log_sqrt hdet.le, he, Real.log_prod (fun i _ => (hp i).ne')]
+    have h := div_le_div_of_nonneg_right htrace hδ.le
+    change (∑ i, (1 - v i)) / δ ≤ _ at h
+    linarith only [hsum, h, show -L/(2*δ) = -(L/δ)/2 by ring]
+  · have hprod : ∏ i, v i ≤ 1 := Finset.prod_le_one (fun i _ => (hp i).le) (fun i _ => hhi i)
+    rw [he]
+    simpa using Real.sqrt_le_sqrt hprod
+
+/-- A bounded density change preserves a floor on a nonnegative form. The densities
+may be divided by any common constant on the conditioned plane. -/
+theorem comparable_density_floor {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (ρ w E : Ω → ℝ) {a b m : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hm : 0 ≤ m)
+    (hw : ∀ x, 0 ≤ w x) (hE : ∀ x, 0 ≤ E x) (hρ : ∀ x, a ≤ ρ x ∧ ρ x ≤ b)
+    (iw : Integrable w μ) (iE : Integrable E μ) (iρw : Integrable (fun x => ρ x * w x) μ)
+    (iρE : Integrable (fun x => ρ x * E x) μ) (hflat : m * (∫ x, w x ∂μ) ≤ ∫ x, E x ∂μ) :
+    (a/b*m) * (∫ x, ρ x * w x ∂μ) ≤ ∫ x, ρ x * E x ∂μ := by
+  have hn := integral_mono iρw (iw.const_mul b) fun x =>
+    mul_le_mul_of_nonneg_right (hρ x).2 (hw x)
+  have he := integral_mono (iE.const_mul a) iρE fun x =>
+    mul_le_mul_of_nonneg_right (hρ x).1 (hE x)
+  rw [integral_const_mul] at hn he
+  calc
+    _ ≤ (a/b*m) * (b * ∫ x, w x ∂μ) := mul_le_mul_of_nonneg_left hn (by positivity)
+    _ = a * (m * ∫ x, w x ∂μ) := by field_simp
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hflat ha).trans he
+
+end
+
+end BookProof.YangMillsGaussDilation

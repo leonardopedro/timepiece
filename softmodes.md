@@ -68,8 +68,10 @@ in the domain of the full inner form can approach those energies. We can now pri
 omitted coordinates exactly. If their fixed transverse profiles have a nonzero mixed
 bracket and their amplitudes retain independent unit-variance laws, their magnetic cost
 stays positive for every head width. With flat kinetic control in those coordinates,
-the two-mode lower bound also covers correlated amplitudes. The outstanding physical
-input is a uniform comparison with the measured Gauss form.
+the two-mode lower bound also covers correlated amplitudes. The measured comparison
+is proved for the explicit one-parameter densities at fixed spatial width. For the full
+gauge group the plan now gives tests using either the density derivatives or the spectrum
+of the horizontal Gram matrix.
 [Widening after local Gauss minimization](#widening-after-local-gauss-minimization) ·
 [Two spectator modes](#magnetic-energy-of-two-spectator-modes)
 
@@ -338,7 +340,52 @@ the Hamiltonian must be deducted in full. [Density transport and floor][measured
   [Orbit metric](BookProof/Qym/ChapterYangMillsMagneticPacket.lean) ·
   [Gaussian and orbit density bounds][measured-spectator]
 
-**Remaining physical test.** Identify the conditional volume and absolute kinetic
+**A determinant test for enlarging the gauge space.** On a finite regular chart,
+first whiten the ambient packet Gram matrix and let $G$ be the resulting horizontal
+Gram matrix. Suppose the conditional density relative to the reference volume is
+$\sqrt{\det G}$ up to a factor depending only on the frozen background. For positive
+eigenvalues $\lambda_i\le1$, test two quantities at every point of the chart:
+$$
+   \min_i\lambda_i\ge\delta>0,\qquad \sum_i(1-\lambda_i)\le L .
+$$
+The second quantity is $\operatorname{tr}(I-G)$, the sum of squared lengths lost to
+the gauge projection over an ambient orthonormal packet basis. Since
+$\log\lambda_i\ge -(1-\lambda_i)/\delta$, the conditional density lies between
+$\exp(-L/(2\delta))$ and one after removing the background factor. Comparing numerator
+and norm in the same Rayleigh quotient therefore preserves at least
+$\exp(-L/(2\delta))$ times the reference floor for a nonnegative kinetic-plus-magnetic
+integrand. This method needs no density derivatives. Both inequalities must hold
+uniformly in the cutoff to give a uniform estimate. Controlling only $\delta$ allows
+a product as small as $\delta^{n/2}$ in $n$ dimensions. A common constant cancels
+under normalization, so variation over each conditioned plane is what matters.
+[Gram determinant and density comparison][measured-spectator]
+
+**Which packet spaces can pass this test?** At every background $A$ the gauge velocity
+$X=D_A\eta$ has positive ambient mass for the explicit parameter
+$\eta=(\mathrm{testStream},0,0)$. Its first-colour derivative at the origin equals one.
+Suppose the union of raw packet velocity spaces approximates this $X$ in spatial $L^2$.
+For any $\delta>0$ choose $V$ in the union with
+$$
+   \|V-X\|^2<\min\{\|X\|^2/4,\,\delta\|X\|^2/4\}.
+$$
+Then $\|V\|^2>\|X\|^2/4$ and testing the Gauss infimum at $\eta$ gives
+$h_A(V,V)\le\|V-X\|^2<\delta\|V\|^2$. Thus an ambient-dense raw exhaustion fails
+the minimum-eigenvalue condition even at a single background. In a nested family each
+such velocity remains available at all later cutoffs. The two-coordinate cotangent
+estimate still applies on every regular chart.
+
+For the determinant route, compute the Gram matrix on a transverse chart after removing
+gauge redundancy. With ambient orthonormal columns $U$ and orthogonal projection $P_A$
+onto the span of the gauge velocities, the finite-cutoff matrix is
+$G=I-U^*P_AU$. The two tests become an upper bound below one on
+$\|U^*P_AU\|$ and an upper bound on $\sum_j\|P_A U_j\|^2$.
+Include the chart Jacobian when identifying the physical measure. If the determinant
+has a small factor constant along the two selected coordinates, divide it out of the
+conditional density before testing its variation.
+[Gauge-approximation obstruction][measured-spectator]
+
+**Remaining physical test.** Construct the transverse chart and identify its conditional
+volume and absolute kinetic
 form after quotienting by the full local gauge group. Either exhibit these two
 derivative directions throughout the relevant sector or control the rest of the sector
 by a separate estimate. To use the result in the SIRK omitted-space budget, bound

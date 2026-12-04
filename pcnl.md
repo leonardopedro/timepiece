@@ -1,6 +1,117 @@
 # pCNL: Mehler operators, nested Fock representations and convergence certificates
 
+## Active work order: R15 bidirectional formalization & simulation loop (S7–S11) · 2026-12-04
+
+This section supersedes the `2026-11-27` `S0–S6` work order (now completed and axiom-clean
+across **38** `BookProof/MCMC/` modules at `timepiece` `6721fa8`, including the 2026-12-02 §3
+named-sampler additions `pcnSweep` and `pcnSamplerOp` in
+[ApproximateKernelError.lean](BookProof/MCMC/ApproximateKernelError.lean) and
+[PredictiveErrorFromGap.lean](BookProof/MCMC/PredictiveErrorFromGap.lean)). The `2026-11-27`
+and `2026-11-20` sections remain preserved below as completed baseline and historical detail.
+
+This revision inspects Lean source (`timepiece` `6721fa8`), Rust source and recorded logs
+(`../unfer` `74a7ef8`), and documentation (`../test` `ba734fa`); it runs no new Lean build or
+numerical experiment and claims no newly proved theorems beyond those already built at `6721fa8`.
+**RLCD / Edge0 is permanently discontinued and scheduled for full code, test, example, and CI
+removal in `../unfer/pcnl/RESEARCH_PLAN.md` §R15.6** (per 2026-12-04 user direction); zero
+Lean proofs are scheduled for RLCD or Edge0.
+[R15 plan](../unfer/pcnl/RESEARCH_PLAN.md) ·
+[Results ledger](../unfer/docs/PCNL_STATUS.md) ·
+[R14 gate logs](../unfer/logs/pcnl_r14_gates/README.md) ·
+[R15 gate logs](../unfer/logs/pcnl_r15_gates/README.md) ·
+[P6 written review](../unfer/docs/PCNL_P6_REVIEW.md) ·
+[Aligned deep learning chapter](Book/AlignedDeepLearning.lean) ·
+[nGPT documentation](../test/unfer/ngpt.md)
+
+### Bidirectional loop: simulations ↔ Lean formalization (2026-12-04)
+
+| Empirical / formal bridge | Simulation finding → Lean target (`S7–S11`) | Lean theorem → Rust `R15` experiment |
+|---|---|---|
+| **Curved-shell wall & hit-and-run** | `R14` (`0/1800`) and `R15.4` Phase 1 (`0/80`) pCNL stalls, `κ = 2e6` in `57,378` dims, and `+0.001978 ± 0.000275` OOD drift motivate **`S7`** (boundary-layer mass scaling in `(d, κ)` and exact 1-D hit-and-run / subspace-mixture slice invariance). | [GaussianProductGap.lean](BookProof/MCMC/GaussianProductGap.lean) (`gaussianTiltPiPCNOp_norm_le`), [PCNGaussianFloor.lean](BookProof/MCMC/PCNGaussianFloor.lean) (`pcnBallConst_no_uniform_floor`), and [PriorRefreshDoeblin.lean](BookProof/MCMC/PriorRefreshDoeblin.lean) (`mixtureStepKernel_l2_contraction`) motivate `R15.3`'s **subspace-split pCN**, **complement prior shrinkage** OOD audit, and low/medium-dim **subspace prior-refresh mixture** `K_ω`. |
+| **Distillation memorization gap** | `R14`'s `0.005657` train fidelity vs. `0.387652` test RMSE and `0.178` 90% coverage on 240 fit rows motivates **`S8`** (transfer-to-population PAC-Bayes risk composing `S3` + `S4`, plus closed-form heteroscedastic Gaussian-KL unique minimizer). | [PacBayesBasin.lean](BookProof/MCMC/PacBayesBasin.lean) (`pacBayes_sqrt_bound`, `gaussKLDiag`), [IntraBasinSWA.lean](BookProof/MCMC/IntraBasinSWA.lean) (`swa_variance_bound_of_reversible`), and [GlobalLipschitz.lean](BayesianTransformer/Transformer/GlobalLipschitz.lean) (`normalized_fderiv_le`) motivate optimizing exact **Gaussian KL** (`R15.1`), logging student `gaussKLDiag / N_transfer`, checking SWA lag-1 `(2 − γ̂)/(K γ̂)`, and comparing `Variant::Cosine` vs `Variant::Standard` student OOD stability (`R15.2`). |
+| **RL return-floor & boundary collapse** | `R14` `H = 2` (`+0.4774 ± 0.0786` on 15-param linear policy) vs. `R15.4` Phase 1 `FeasibleReturn` collapsing all members onto `L ≈ τ` (`TV 0.0437`, `moves = 400` dropping TV to `0.0189`) motivates **`S9`** (multi-step `R̂_H` proper-target regularity + **N** KKT boundary-collapse obstruction when `⟨∇R̂, ∇L⟩ > 0`). | `S9`'s boundary-collapse obstruction ends ad-hoc constrained-wall heuristics in `R15.4` Phase 2, redirecting effort to interior sampling, compact `d = 4` vs `d = 8` capacity, and larger corpora (`examples/r15_transformer_rl.rs`). |
+| **Seed-induced knee vs. Gibbs MCMC** | `R14` knee ensembles beating hit-and-run on OOD by `~7 SE` and `R15.4` Phase 1 knee retaining `3×` diversity (`0.1309` vs `0.0437`) motivate **`S10`** bridging [ChapterDeepLearningSampling.lean](BookProof/Attention/ChapterDeepLearningSampling.lean) / [ChapterDeepLearningEnsemble.lean](BookProof/Attention/ChapterDeepLearningEnsemble.lean) (`inducedPrior`, `posterior_expectation_eq_seed_ratio`) to [SatisficingTarget.lean](BookProof/MCMC/SatisficingTarget.lean)'s `satDensity` (finite-seed self-normalized importance weighting & Kish ESS). | `ChapterDeepLearningEnsemble` motivates adding **self-normalized importance-weighted knee ensembles** (`w_m ∝ exp(−Φ(θ_m))`, Kish ESS) as an explicit comparator alongside MCMC in `R15.1`–`R15.3` and pinning it in `R15.0`. |
+| **Off-visitation RL covariate shift** | `R15.4` Phase 1's `0.002756` visited KL vs. `0.068018` uniform KL and `−0.1650 ± 0.0771` paired rollout return drop motivate **`S11`** (sharpening [PolicyDistillationReturn.lean](BookProof/MCMC/PolicyDistillationReturn.lean) §5 `distilled_return_bound_offpolicy` to S4's one-sided `KL(π₁‖π₂)/2` + empirical-vs-true visitation support-mismatch bound). | `PolicyDistillationReturn` §5 (`hreachKL : ∀ t, ...`, `½ R_span H(H+1) √K`) fixes `R15.4` Phase 2's diagnostic (adding the missing `½ H(H+1)` horizon factor, tracking `max_{t < H}` teacher- and student-visitation KL, and testing mixed visitation + perturbed/DAgger transfer pools). |
+| **Named-sampler `S6` & continual carry** | Dec 2 §3 `pcnSweep` / `pcnSamplerOp` plus `R14`'s non-binding `36/36` ceiling-stop stream feed `R15.0` parity (`tests/r15_parity.rs`) and `R15.5` binding document-shift streams (`ultrabert_20ng4` → `ultrabert_agnews`). | `pcnSweep_tv_contraction`, `pcnSampler_mcError_le`, `gaussKLDiag`, and `GaussianProductGap` guide tracking sequential `gaussKLDiag(Q_t ‖ Q_{t-1})` and comparing `DiagonalPosterior` vs. `LowRankPosterior` under non-zero-mean prior carry (`R15.5`). |
+
+### Proposed Lean 4 packets S7–S11 (active proof order, 2026-12-04)
+
+Execute **S7 → S8 → S9 → S10 → S11** under `BookProof/MCMC/` (`sorry`-free under `lake build`,
+passing `scripts/axiom-audit` with `propext`, `Classical.choice`, `Quot.sound` only). Proposed
+module paths below are in backticks until created and compiled.
+
+1. **S7 (`` `BookProof/MCMC/ShellBoundaryLayer.lean` ``, `` `BookProof/MCMC/HitAndRunSlice.lean` ``) — Curved-shell boundary-layer scaling & slice invariance:**
+   - **C (`ShellBoundaryLayer`):** On radial/Gaussian shell targets $\{L(\theta) \le \tau\}$ under
+     $\Phi_{\tau,\kappa,\alpha}$, bound excess shell mass $\mathbb{E}[\max(0, L-\tau)]$ and
+     isotropic-proposal acceptance degradation as functions of confinement $\kappa$ and ambient
+     dimension $d$ (**B:** exact radial/quadratic shells first, complementing `R15.3`'s
+     empirical $\kappa \times d$ sweeps).
+   - **U (`HitAndRunSlice`):** Prove stationarity (`π`-invariance) of abstract 1-D conditional
+     slice updates along symmetric ray distributions—covering isotropic rays, orthonormal
+     subspace-mixed rays (`B Bᵀ + complement`), and Neal's stepping-out/shrinkage interval on
+     quasi-concave/bounded level sets (**B:** exact conditional slice law; finite-step
+     `max_expand`/`max_shrink` truncation remains a Rust numerical check).
+2. **S8 (`` `BookProof/MCMC/DistillationGeneralization.lean` ``) — Transfer-to-population distillation risk & Gaussian-KL head:**
+   - **U (Heteroscedastic Gaussian KL):** For positive variances $v_t, v_s > 0$ and means
+     $\bar f, \mu_s \in \mathbb{R}$, prove the closed-form Gaussian KL
+     $\frac{1}{2}\big[\log(v_s/v_t) + (v_t + (\mu_s - \bar f)^2)/v_s - 1\big] \ge 0$ with
+     unique minimizer $(\mu_s, v_s) = (\bar f, v_t)$, extending [PosteriorDistillation.lean](BookProof/MCMC/PosteriorDistillation.lean)
+     from finite alphabets to heteroscedastic vector heads (`R15.1`).
+   - **U/B (Transfer-to-population risk):** Compose [PacBayesBasin.lean](BookProof/MCMC/PacBayesBasin.lean)
+     (`pacBayes_sqrt_bound`) with [PosteriorDistillation.lean](BookProof/MCMC/PosteriorDistillation.lean)
+     (`student_triangle_transfer` / `tvFin_le_sqrt_half_kl`) to separate population student risk
+     into (i) teacher population risk, (ii) finite-transfer-pool PAC-Bayes complexity
+     $\sqrt{(\mathrm{KL}(Q_{\text{stu}}\|P_0)+\log(1/\delta))/(2 N_{\text{pool}})}$, and
+     (iii) empirical transfer discrepancy on $N_{\text{pool}}$ samples (**B:** assumes i.i.d.
+     bounded/sub-Gaussian draws on the transfer distribution; OOD support mismatch outside the
+     transfer law stays explicit).
+3. **S9 (`` `BookProof/MCMC/ReturnFloorObstruction.lean` ``) — Multi-step return-floor regularity & KKT wall-collapse obstruction:**
+   - **U (Regularity):** For bounded finite-horizon tree return $\hat R_H(\theta) \in [R_{\min}, R_{\max}]$,
+     combine [SatisficingTarget.lean](BookProof/MCMC/SatisficingTarget.lean) and
+     [PolicyDistillationReturn.lean](BookProof/MCMC/PolicyDistillationReturn.lean) to prove
+     nonnegativity and proper-target normalization ($0 < Z \le 1$) of
+     $\Phi_{\text{RL}} = \kappa\psi(L-\tau) + \alpha L + \kappa_R\psi(R_{\text{floor}} - \hat R_H)$.
+   - **N (Wall-collapse obstruction):** Prove that whenever $\hat R_H$ has strictly positive
+     directional derivative outward across the boundary of a smooth feasible set $\{L \le \tau\}$
+     ($\langle\nabla\hat R_H, \nabla L\rangle > 0$), no interior point can be a local maximizer
+     of $\hat R_H$ on $\{L \le \tau\}$, so any monotonic feasible-ascent sampler concentrates on
+     the wall $\{L = \tau\}$—formalizing `R15.4` Phase 1's `FeasibleReturn` collapse (`TV 0.0437`,
+     `moves = 400` dropping TV to `0.0189`).
+4. **S10 (`` `BookProof/MCMC/SeedInducedImportance.lean` ``) — Seed-induced knee ensembles & self-normalized importance:**
+   - **U:** Bridge [ChapterDeepLearningSampling.lean](BookProof/Attention/ChapterDeepLearningSampling.lean)
+     and [ChapterDeepLearningEnsemble.lean](BookProof/Attention/ChapterDeepLearningEnsemble.lean)
+     (`inducedPrior`, `posterior_expectation_eq_seed_ratio`) to [SatisficingTarget.lean](BookProof/MCMC/SatisficingTarget.lean)
+     (`satDensity`): given $M$ independent prior/knee draws with weights
+     $w_m \propto e^{-\Phi(\theta_m)}$, prove exact finite-sample expectation ratio identity,
+     Jensen/variance bounds in Kish's effective sample size
+     $\mathrm{ESS} = (\sum_m w_m)^2 / \sum_m w_m^2 \in [1, M]$, and exact collapse to unweighted
+     knee averaging when $\Phi(\theta_m) = 0$ inside a Huberized $\alpha = 0$ plateau (**B:**
+     finite-seed conditioning on the reachable knee map, not global equilibrium over $\mathbb{R}^d$).
+5. **S11 ([PolicyDistillationReturn.lean](BookProof/MCMC/PolicyDistillationReturn.lean) §5b / `` `BookProof/MCMC/PolicyShiftBound.lean` ``) — Sharp one-sided off-policy return & support-mismatch bound:**
+   - **U:** Upgrade `PolicyDistillationReturn.distilled_return_bound_offpolicy` (currently using
+     two-sided `(KL(π₁‖π₂) + KL(π₂‖π₁))/4`) to S4's sharp one-sided `klFin π₁ π₂ / 2` via
+     `tvFin_le_sqrt_half_kl`, and add the explicit empirical-vs-true visitation mismatch decomposition
+     bounding $|V^{\pi_{\text{stu}}} - V^{\pi_{\text{ens}}}|$ by empirical visited KL plus
+     visitation distribution TV $\mathrm{TV}(d_{\text{visit}}, \hat d_{\text{emp}})$ (**B:**
+     finite-horizon undiscounted MDP with bounded rewards $[0, R]$).
+
+### Cross-repository R15 coordination table (2026-12-04)
+
+| Rust R15 packet (`../unfer/pcnl/`) | Landed Lean (`S0–S6` & transformer) | Proposed Lean (`S7–S11`) | Primary Rust verification surface |
+|---|---|---|---|
+| **R15.0** Parity & manifest | `S0–S6` (incl. `pcnSweep`, `pcnSamplerOp`), `ChapterDeepLearningEnsemble` | `S10` bridge | `tests/r15_parity.rs` (proposed), `src/manifest.rs` |
+| **R15.1** Vector distillation gap | `S2` (`swa_variance_bound_of_reversible`), `S3` (`gaussKLDiag`, `pacBayes_sqrt_bound`), `S4` | `S8` (`DistillationGeneralization`) | `src/distill.rs`, `examples/r15_distill_gap.rs` (proposed) |
+| **R15.2** Categorical KL & cosine vs std | `S4` (`jsd_identity`, `tvFin_le_sqrt_half_kl`), [GlobalLipschitz.lean](BayesianTransformer/Transformer/GlobalLipschitz.lean) | `S8` | `src/model.rs`, `src/text_head.rs`, `examples/r15_categorical_kl.rs` (proposed) |
+| **R15.3** Curved shells & subspace hit-run | `S0`, `S1` (`gaussianTiltPiPCNOp_norm_le`, `mixtureStepKernel_l2_contraction`) | `S7`, `S10` | `src/vector_model.rs`, `src/subspace.rs`, `examples/r15_shell_geometry.rs` (proposed) |
+| **R15.4** Transformer RL (Ph. 1 live, Ph. 2 prop.) | `S0`, `S5` (`distilled_return_bound_one_sided`, `distilled_return_bound_offpolicy`) | `S9`, `S11` | `examples/r15_policy_scaling.rs` (live), `examples/r15_transformer_rl.rs` (proposed) |
+| **R15.5** Binding shift continual stream | `S1`, `S3` (`gaussKLDiag`), `S6` (`pcnSweep_tv_contraction`) | `S7` | `src/continual.rs`, `src/vector_model.rs`, `examples/r15_shift_stream.rs` (proposed) |
+| **R15.6** CI gates, doc sync & RLCD removal | `lake build`, `scripts/axiom-audit` | `S7–S11` audit | `check-pcnl-r14-gates`, `check-pcnl-r15-gates`, RLCD removal |
+
+---
+
 ## Active work order: data/RL satisficing pCNL, intra-basin SWA, and inter-basin distillation · 2026-11-27
+
+> **Completed S0–S6 baseline (2026-12-02); superseded as the active work order by the 2026-12-04 R15 / S7–S11 section above.** (Historical note: RLCD/Edge0 referenced below was subsequently scheduled for full removal in `R15.6` on 2026-12-04.)
 
 This section supersedes the `2026-11-20` work order, the R12 signed-rotation priority, and
 the `2026-11-15` R9/Edge0-RLCD requirement as the active reading guide. Earlier dated sections
@@ -420,10 +531,20 @@ the modelling on the `B` lines, not a missing theorem.
      **`resetKernel_satisfies_recurrence`** concludes
      $e_{t+1} \le (1-c)e_t + \varepsilon_t$ for this kernel's TV distance and every
      $\varepsilon_t \ge 0$ — the hypothesis of `tv_recursion_bound`, discharged by a kernel.
-     **B:** the hypothesis $T$ of the Monte-Carlo half is still a self-adjoint contraction of ratio
-     $1-\gamma$, not a *named* sampler's operator, and the reset kernel witnesses the recurrence's
-     hypothesis rather than modelling the pCNL sweep; the sampler-side check stays in
-     `../unfer/pcnl/src/approx_pricing.rs`.
+     **Built §3 (2026-12-02):** both modules now instantiate named pCNL operators instead of
+     abstract kernels alone. §3 of [PredictiveErrorFromGap.lean](BookProof/MCMC/PredictiveErrorFromGap.lean)
+     defines the uniform pCNL operator `pcnSamplerOp m t` (`step_uniformStep_of_mass_zero`,
+     `pcnSamplerOp_contraction`, `pcnSamplerOp_symm`) and proves **`pcnSampler_mcError_le`**
+     and **`pcnSampler_mcError_le_mcMeanSq`** at $\gamma = (m+1)t$; §3 of
+     [ApproximateKernelError.lean](BookProof/MCMC/ApproximateKernelError.lean) defines the
+     Metropolis-filtered pCN occupation sweep `pcnSweep m ρ π` (`pcnSweep_rowStoch`,
+     `pcnSweep_minorant`, `pcnSweep_stationary`) and proves **`pcnSweep_tv_contraction`**
+     ($1 - (\min(\rho, 1-\rho))^m$), **`pcnSweep_satisfies_recurrence`**, and
+     `pcnSweep_tv_iter_le`.
+     **B:** §3's `pcnSamplerOp` covers the flat-target uniform step in Euclidean pairing and
+     `pcnSweep` lives on the finite occupation space `Fin (m+1)` (exponential in $m$, the
+     honest price of Doeblin minorization); identifying those quantities with the high-dim
+     sampler remains a Rust-side check in `../unfer/pcnl/src/approx_pricing.rs`.
 
 ### Cross-repository coordination and acceptance gates
 
