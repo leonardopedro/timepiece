@@ -7,7 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04c):** "2026-12-04c — The optimized cube-root
+> **Current state entry (2026-12-04d):** "2026-12-04d — The weighted density floor at
+> the same cube-root constant" (end of file).  `weighted_spectator_floor_cbrt` carries
+> the prose's `m = (αβK/4)^{1/3}` into the density-loss argument: with
+> `z = m/(m+2D)`, the absolute floor `z²m/2` per unit mass holds for every background,
+> where `exists_measured_spectator_floor` had used the weaker `min α (b√K/2)`.  The
+> audit is `[pass] 37,208` (one new declaration), cone `1187/1187`, `BookProof/Qym
+> 82/82`, fingerprint unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04c):** "2026-12-04c — The optimized cube-root
 > constant is stated and proved" (end of file).  `flat_spectator_plane_cbrt` states
 > `softmodes.md`'s flat two-mode bound `E_A(Ψ) ≥ (αβK/4)^{1/3}‖Ψ‖²` and proves it by
 > specializing the parametric `flat_spectator_plane` at `m = (αβK/4)^{1/3}`,
@@ -36667,3 +36675,39 @@ jobs, exit `0`); `#print axioms` on the new theorem reports only `propext`,
 declarations (exactly one new row, `[note] new declaration
 BookProof.YangMillsGaussDilation.flat_spectator_plane_cbrt`), cone `1187/1187`,
 `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57` because no import moved.
+
+## 2026-12-04d — The weighted density floor at the same cube-root constant
+
+The paragraph following the flat estimate in `softmodes.md` spends a fraction of the
+kinetic energy to absorb a density loss: with `z = m/(m+2D)` and
+`m = (αβK/4)^{1/3}`, it gets the absolute lower bound `z²m/2` per unit mass.  The
+chapter's `weighted_spectator_floor` carried `m`, `r`, `b` parametrically, and
+`exists_measured_spectator_floor` selected `m = min α (b√K/2)` at `r = 1` — the
+existence result, but not the constant the prose names.
+
+`weighted_spectator_floor_cbrt` now states that specialization: on the measured plane,
+for every smooth compactly supported real amplitude, positive `α`, `β`, `K = N(X)`, and
+`α`-plus-`β` kinetic energy bounded by `kin + D‖u‖²`, the density floor
+
+    (m/(m+2D))² m/2 ‖u‖² ≤ kin + ∫ M u²,    m = (αβK/4)^{1/3},
+
+holds for every background.  The proof reuses the cube-root specialization of
+§2026-12-04c — `r = √(α/m)`, `b = √β`, scale hypothesis `4m³ ≤ αβK` — rewrites
+`α = m r²` and `β = b²` in the kinetic comparison, and hands the resulting data to
+`weighted_spectator_floor`, whose `z³` spending argument produces the displayed
+constant.  No new analytic input enters; the change is that the prose's constant, not
+just some positive witness, is now the theorem's conclusion.
+
+**Boundary.**  As in §2026-12-04c this is the best coefficient the existing parametric
+estimate admits, not an optimality proof, and the statement is real-valued with
+`K > 0` and finite `D`.  `exists_measured_spectator_floor` keeps its own witness; this
+theorem is the explicit-constant form in the same setting, not a replacement for the
+density-transport reduction that produces `hcomp`.  The closure extension and complex
+amplitudes remain open.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator` (`8034`
+jobs, exit `0`); `#print axioms` reports only `propext`, `Classical.choice`,
+`Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,208` declarations (one new row,
+`[note] new declaration
+BookProof.YangMillsGaussDilation.weighted_spectator_floor_cbrt`), cone `1187/1187`,
+`BookProof/Qym 82/82`, fingerprint `6864cb57` unchanged.

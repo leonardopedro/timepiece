@@ -2823,6 +2823,7 @@ BookProof.Substrate.substrate_unit_vector_extends	Classical.choice,Quot.sound,pr
 BookProof.ChapterLorentzRealRep.conj_inv_10	Classical.choice,Quot.sound,propext
 BookProof.ChapterMAPNull.countable_map_set_measure_zero	Classical.choice,Quot.sound,propext
 BookProof.ChapterGleason2D.P1.eq_1	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.weighted_spectator_floor_cbrt	Classical.choice,Quot.sound,propext
 BookProof.SmGradTable.Biform.mk.injEq	Classical.choice,Quot.sound,propext
 BookProof.MCMC.GaussianProductGap.gap_comparison._simp_1_1	propext
 BookProof.ChapterMackeyGeneralBase.mackeyMap.eq_1	Classical.choice,Quot.sound,propext
