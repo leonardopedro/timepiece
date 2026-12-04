@@ -7,13 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Audit state entry (2026-12-03l):** "2026-12-03l — Audit: the refresh waits on two
-> uncommitted chapters, and on the ledger import coverage needs" (end of file).  The
-> baseline at `HEAD` is already `[pass] 37,058` with cone `1184/1184` and a clean
-> `evidence/`, so nothing there needs refreshing; the two spectator chapters are still
-> uncommitted, one of them (`ChapterYangMillsWeightedSpectator`) does not compile at
-> `486:54`, and a committed chapter is unmeasured unless `axiom_ledger.lean` imports it.
-> The Gaussian chapter pre-measures at 56 clean rows (`37,114`).
+> **Audit state entry (2026-12-04):** "2026-12-04 — The spectator pair is committed and
+> measured: the audit takes the refresh §2026-12-03l was waiting on" (end of file).  The
+> refresh is taken: both spectator chapters are committed (`dbdf3b09`), imported by
+> `axiom_ledger.lean`, and `evidence/` is regenerated in the same change — `[pass]
+> 37,190` declarations, cone `1186/1186`, `BookProof/Qym 81/81`, fingerprint
+> `b7cd5a57`, replacing §2026-12-03l's `37,058` / `1184/1184` / `79/79`.
+>
+> **Prev audit state entry (2026-12-03l):** "2026-12-03l — Audit: the refresh waits on
+> two uncommitted chapters, and on the ledger import coverage needs" (end of file).
 >
 > **Borel calculus indicator laws entry (2026-12-03k):** "2026-12-03k — The indicator
 > operators satisfy the PVM's two laws, derived from the calculus" (end of file).
@@ -36434,3 +36436,75 @@ captured from Lean itself (one success, one failure at `486:54`); the scratch
 ledger run above (`37,114`, `0` outside the allowed three); and `comm`-diffing the
 scratch rows against the committed ledger under `LC_ALL=C` (`56` added, `0`
 removed).
+
+## 2026-12-04 — The spectator pair is committed and measured: the audit takes the refresh §2026-12-03l was waiting on
+
+The refresh §2026-12-03l recorded as gated is taken in this change, and both of its
+preconditions hold in the committed tree rather than as a working-tree observation: the
+two chapters are committed (`dbdf3b09`) and `axiom_ledger.lean` imports them, so
+`evidence/axiom-ledger.tsv` and `evidence/axiom-ledger.cone` are regenerated and land
+in the same commit.  That pair *(commit, import)* is exactly what the gate's `[FAIL]`
+asked for, and the gate now passes it.
+
+**The committed state.**  `bash scripts/axiom-audit` is `[pass] 37,190 declarations,
+all closures inside the allowed three axioms; cone covers 1186/1186 expected
+gated-namespace modules (100.0%), 17 parked route proofs excluded; BookProof/Qym
+81/81`, **no coverage `[warn]`**, `[pass] no declaration gained an axiom outside the
+allowed three`, and the cone fingerprint moves from `240d6dff`'s to `b7cd5a57`'s.  The
+baseline it replaces is §2026-12-03l's: `37,058`, cone `1184/1184`, Qym `79/79`.
+
+**The delta is the pair and nothing else.**  The ledger gains exactly `132` rows and
+loses none (`comm` diff vs `HEAD`), all of them in the chapters' own
+`BookProof.YangMillsGaussDilation` namespace.  The split matches §2026-12-03l's
+pre-measurement of the Gaussian chapter at `56` rows; the `ChapterYangMillsWeightedSpectator`
+chapter carries the other `76`.  The two modules are what the cone grows by
+(`1184 → 1186`, `Qym 79 → 81`), so no third module entered the cone and no parked
+route proof left the reviewed list.
+
+**Both chapters compile at `HEAD`.**  `taskset -c 0-2 lake build
+BookProof.Qym.ChapterYangMillsGaussianSpectator
+BookProof.Qym.ChapterYangMillsWeightedSpectator` completes (`8034` jobs, exit `0`), so
+the `486:54: expected ';' or line break` failure §2026-12-03l measured was fixed in
+the commit and was not a property of the landed file.  The build ran on the whole
+import closure above the two modules, not a `--skip-build` replay, so the oleans the
+audit reads are the commit's own.
+
+**The import is placed in the Qym block**, in sorted position with the surrounding
+lines rather than appended at the end of the file:
+`ChapterYangMillsGaussianSpectator` after `ChapterYangMillsGaussSkewAdjointDomain`
+and before `ChapterYangMillsGhostSector`; `ChapterYangMillsWeightedSpectator` after
+`ChapterYangMillsWeightedGates`.  A three-line comment states which work order the
+pair belongs to, so the next editor does not have to reconstruct why the imports are
+there.  This is the same placement discipline §2026-12-03e used.
+
+**The writer's plan moved, and the Lean moved with it.**  The two commits also
+update `softmodes.md`: the measured comparison is now proved for the explicit
+one-parameter densities at fixed spatial width, and the full-gauge-group test is
+stated on either the density derivatives or the spectrum of the horizontal Gram matrix.
+The new determinant/Gram route in the chapter is
+`horizontal_volume_bounds`, `comparable_density_floor` and the private
+`cotangent_test`/`horizontal_cotangent_two`, with the obstruction
+`gauge_approximation_obstructs_metric_floor` and the explicit one-parameter
+`orbit_spectator_floor_uniform`.  All are `sorry`-free and measured above.  The
+`softmodes.md` order still names one open physical target — construct the transverse
+chart and identify its conditional volume and absolute kinetic form after quotienting
+by the full local gauge group — and that is a work order for the mass-gap track, not
+a statement any ledger row records.
+
+**Boundary.**  No theorem statement was edited and no proof term was touched; the
+book chapter prose is not part of this change, and `softmodes.md`, `BookProof.lean`,
+`lakefile.toml` and `pcnl.md` stay the writer's commits at `6721fa8d`/`dbdf3b09`,
+not this entry's.  The audit was run twice: before the commit it reported the
+expected `[FAIL]` — its own regenerated evidence differing from the committed cone
+fingerprint — and that `[FAIL]` is the gate asking for this commit, not a property
+of the tree.  The `37,190` is the measurement of the committed worktree.
+
+**Verification.**  `bash scripts/axiom-audit` (twice, as above); `lake build` of the
+two spectator modules (`8034` jobs, exit `0`); `bash scripts/verify-invariants`
+(`7 passed, 0 failed, 0 gaps`) and `bash scripts/health.sh` (`2 pass, 1 warn,
+0 fail`) after the commit.  The health gate's doc-index leg read `[FAIL]` first,
+because the two appended sections shifted the generated index; `scripts/doc_index.py`
+regenerated the untracked `DOC_INDEX.md`/`state/doc_index.json` (`89` docs,
+`253` links) and the gate passed.  The one `[warn]` is the recorded
+import-components baseline, not something this change introduced.  And the
+`comm`/`git diff` row checks (`132` added, `0` removed, all in the one namespace).

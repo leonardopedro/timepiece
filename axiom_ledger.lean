@@ -555,6 +555,10 @@ import BookProof.Qym.ChapterYangMillsGaussRotationFlow
 import BookProof.Qym.ChapterYangMillsGaussSkew
 import BookProof.Qym.ChapterYangMillsGaussSkewAdjoint
 import BookProof.Qym.ChapterYangMillsGaussSkewAdjointDomain
+-- The two spectator chapters of the 2026-11-24 mass-gap work order (the
+-- measured comparison and the horizontal Gram determinant test).  They landed
+-- in `dbdf3b09`; without these imports their declarations were unmeasured.
+import BookProof.Qym.ChapterYangMillsGaussianSpectator
 import BookProof.Qym.ChapterYangMillsGhostSector
 import BookProof.Qym.ChapterYangMillsHermite
 import BookProof.Qym.ChapterYangMillsHermiteAnalytic
@@ -600,6 +604,7 @@ import BookProof.Qym.ChapterYangMillsSingleSlotRow
 import BookProof.Qym.ChapterYangMillsSoftDirections
 import BookProof.Qym.ChapterYangMillsSU3
 import BookProof.Qym.ChapterYangMillsWeightedGates
+import BookProof.Qym.ChapterYangMillsWeightedSpectator
 import BookProof.HarmonicAnalysis.ChapterBesselHarmonic
 import BookProof.HarmonicAnalysis.ChapterLaplacianProduct
 import BookProof.HarmonicAnalysis.ChapterLegendrePolynomial
