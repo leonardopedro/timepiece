@@ -1,11 +1,16 @@
 # Real scalar λφ⁴ in nested Fock space — Lean 4 formalization plan
 
 The implemented fibre `momContModel` acts on a wavefunction of a field amplitude
-and three continuous angular momenta. Its self-adjoint dynamics, Hermite-window
-convergence and unit-parameter return bounds are formalized. Its gradient term is
-the multiplier $|k|²φ²/2$. A separate Schwartz identity gives the localized
-double-well energy for fields whose Fourier components mix. Scalar spatial derivatives
-require no jet constraints. [Fibre and packet work order](PHI4_IMPROVEMENT_PLAN.md) ·
+and three continuous angular momenta on $L^2(\mathbb R^3_k \times \mathbb R_\varphi)$.
+Its self-adjoint dynamics, Hermite-window convergence, general-$(\lambda,v)$
+inner and outer sector gaps, $L^2$ $\mathbb Z_2 \times \mathbb Z_2$ parity
+unitaries, unique outer vacuum ground state, orthogonal energy-zero spectral
+split, scalar Borel spectral measure with unconditional resolvent integral,
+derived continuous dispersion and leakage floors, continuous Schwartz packet
+family (together with the bare exchange-term obstruction), and unit-parameter
+rank-two return bounds are formalized and audited in [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean)
+using only the three standard Lean axioms. Spatial derivatives require no jet
+constraints. [Master cross-repo work order](PHI4_IMPROVEMENT_PLAN.md) ·
 [Analytical plan](../unfer/docs/PHI4_ANALYTIC_PLAN.md) ·
 [Numerical plan](../unfer/docs/PHI4_NUMERICAL_PLAN.md)
 
@@ -57,172 +62,165 @@ The one- and two-site return intervals below apply to this comparison. Identifyi
 its link variables with continuous derivative coordinates would require an explicit
 map intertwining the measures and operators.
 
-## Executed in Lean on 2026-11-20
+## Executed in Lean on 2026-11-20..25 (`P4`–`P10`)
 
-All identifiers below are in `BookProof.Phi4`. The two parameterized realizations
-are `jetModel` and `siteModel`. The latter takes a neighbor function.
-`periodicNext` supplies it for any rectangular periodic grid with nonempty sides.
+All identifiers below are in `BookProof.Phi4`. The two frozen comparison
+realizations are `jetModel` and `siteModel` (`periodicNext` supplies periodic
+cubic neighbors).
 
 - **Inner domain and dynamics.** `Model.innerHam_pgLp` acts on each polynomial times
   the Mehler Gaussian. `coordinate_ladders`, `momentum_ladders` and
   `coordinate_momentum_commutator` give the same-coordinate canonical pair and the
-  cross-coordinate commutator. Real wall and link polynomials and distinct active momenta
-  discharge the hypotheses of the existing Weyl ESA theorem. `Model.inner_esa`,
-  `Model.closure_nonneg` and `Model.inner_flow` give essential self-adjointness,
-  positivity on the graph closure and a Stone group extending that core action.
+  cross-coordinate commutator. `Model.inner_esa`, `Model.closure_nonneg` and
+  `Model.inner_flow` give essential self-adjointness, positivity on the graph closure
+  and a Stone group extending that core action.
   [Operator and closure](BookProof/Phi4/ChapterScalarMehler.lean)
 - **Shifted solves.** `Model.mehler_sirk` supplies complex-shift resolvents bounded by
   the reciprocal of the absolute imaginary part and the multishift Krylov denominator
-  identity. `Model.window_solve_convergence` separately constructs the actual
-  finite Hamiltonians on the degree-ordered product Hermites. Each polynomial seed
-  eventually belongs to the window. From that point its finite Hamiltonian action is
-  the projection of its full image. The common-core criterion then gives strong
-  convergence of the inverses at every nonzero imaginary shift and vectorwise convergence
-  of the unitary groups uniformly on bounded time intervals. Window size is the
-  occupation cutoff. A Krylov rank inside a fixed window is a separate parameter.
+  identity. `Model.window_solve_convergence` constructs the finite Hamiltonians on
+  the degree-ordered product Hermites and proves strong convergence of the inverses
+  at every nonzero imaginary shift and locally uniform convergence of the unitary
+  groups. Window size is the occupation cutoff; Krylov rank inside a fixed window is
+  a separate parameter.
   [Complex shifts](BookProof/Phi4/ChapterScalarMehler.lean) ·
   [Finite Hamiltonian solves](BookProof/Phi4/ChapterScalarWindows.lean)
 - **Outer Hamiltonian.** `Model.outerHam` is the direct sum of the sector derivations
   restricted to the symmetric parts of the completed tensor powers. `Model.outer_esa`
-  reuses the general bosonic lift. Projecting the dense tensor core onto its symmetric
-  part gives the dense domain for `Model.outer_flow`. Each term in the one-particle
-  energy pairing contributes a squared norm at each tensor slot, including for
-  entangled polynomial states. This gives `Model.outer_closure_nonneg`.
-  `Model.vacuum_ground` exhibits a unit outer vacuum attaining zero energy.
-  This proves existence of a ground state. Its uniqueness and a strict spectral gap
-  require additional estimates on the absolute inner energy.
+  reuses the general bosonic lift; `Model.outer_closure_nonneg` and
+  `Model.vacuum_ground` establish outer nonnegativity and existence of a zero-energy
+  vacuum ground state.
   [Outer domain and dynamics](BookProof/Phi4/ChapterScalarOuter.lean) ·
   [Outer energy and vacuum](BookProof/Phi4/ChapterScalarEnergy.lean)
-- **A bounded observable with a full-action estimate.** At unit one-site parameters,
-  `unitCell_vacuum_column` gives coefficients 5/8, 7/8 and 1/4 in the unnormalized
-  Hermites at occupations 0, 2 and 4. Projecting to the Gaussian alone gives a phase
-  with energy 5/8. The discarded components are orthogonal with relative squared norms
-  2! and 4!, giving a full residual variance of 97/32. `unitCell_defect_norm_sq`
-  proves this equality in the same Hilbert space as the closure.
-  `unitCell_rankOne_error` bounds the squared state error by (97/32)t² for a normalized
-  seed. `unitCell_return_probability` bounds its exact return probability below by
-  1 − (97/32)t². Both statements in Lean retain the unnormalized Gaussian norm explicitly.
-  At t = 1/100 the probability lies in [0.999696875, 1]. This interval expresses
-  what a rank-one calculation can resolve about the full one-site dynamics.
-  [Full residual and return probability](BookProof/Phi4/ChapterScalarSirk.lean)
-- **Two-site binding and exact columns (executed 2026-11-20).**
-  `BookProof.Phi4.twoSite` is the actual `siteModel (periodicNext 1 0 0)`. The polynomial
-  substitution `fromModes` sends `u = (x₀+x₁)/√2`, `w = (x₀−x₁)/√2`; the chain rules
-  `fromModes_deriv_zero`/`_one`, `fromModes_momOp_zero`/`_one` and `fromModes_kinetic`
-  transport the momenta, while `twoSite_forms` evaluates the eight site forms and
-  `twoSite_forms_modes` proves the mixed wall vertex after the rotation. The resulting
-  identity is `twoSite_innerHam`: on every polynomial seed the site Hamiltonian equals
-  the mode operator `modeHam`. The three exact fixture columns are
-  `twoSite_column_00`, `twoSite_column_20` and `twoSite_column_02`, each through total
-  degree six in the unnormalized product Hermites.
-  [Two-site rotation and columns](BookProof/Phi4/ChapterScalarTwoSite.lean) ·
-  [Exact scalar fixture](../unfer/docs/fixtures/phi4_mehler.json)
-
-- **Rank-two certificate (2026-11-21).** In `BookProof.Phi4.RankTwo`, `site_columns`
-  identifies the ten-row coefficient matrix with the actual site action. The two-site
-  rotation preserves the Gaussian inner product. `rotated_mode_inner` and `synthesis_inner`
-  identify its factorial Gram weights for arbitrary complex superpositions, up to the
-  common squared norm of the unnormalized vacuum. `basis_second_column` identifies the
-  shift-5 inverse applied to the seed. `hashimoto_generator` gives the generator from a
-  shift-3 compressed inverse. `dissipation`, `full_defect_hs_squared`, `seed_variance`
-  and `orbit_rates` certify exact finite matrix identities over rational complex numbers.
-  `defect_split` separates the error inside the retained window from the discarded
-  occupation rows, whose squared contribution on the initial seed is exactly 3.
-  Using those identities in the short-time estimate gives the two-site return interval
-  [159663/160000, 39991/40000] at t = 1/100 and unit parameters. The last inference,
-  from the matrix rates to this time-dependent probability, is an analytic derivation.
-  An independent Rust `ScalarGrid` builder constructs the site and rotated mode
-  Hamiltonians and reproduces all three exact columns to `1e-8`
-  (`two_site_columns_match_fixture` in
-  [phi4_scalar.rs](../unfer/nested_fock_algebra/src/phi4_scalar.rs)).
+- **Frozen 1-site, 2-site, and jet comparison certificates.** `unitCell_vacuum_column`
+  (mean `5/8`, variance `97/32`, return interval `[0.999696875, 1]` at `t = 1/100`),
+  `BookProof.Phi4.twoSite` (`twoSite_innerHam`, `twoSite_column_00`/`20`/`02`,
+  rank-2 interval `[159663/160000, 39991/40000]` at `t = 1/100`), and `unitJet`
+  (`jet_forms`, `unitJet_vacuum_column`) remain frozen comparison controls.
+  [One-site SIRK](BookProof/Phi4/ChapterScalarSirk.lean) ·
+  [Two-site rotation](BookProof/Phi4/ChapterScalarTwoSite.lean) ·
   [Rank-two certificates](BookProof/Phi4/ChapterScalarRankTwo.lean) ·
-  [Short-time derivation](../unfer/docs/PHI4_ANALYTIC_PLAN.md)
+  [Static jet](BookProof/Phi4/ChapterScalarJet.lean)
+- **Continuous-momentum `momContModel` baseline (`P4`–`P10`):**
+  [`ChapterScalarMomentum.lean`](BookProof/Phi4/ChapterScalarMomentum.lean) (`momContModel`,
+  mean `17/8`, variance `553/32`, `unitMomCont_return_probability`),
+  [`ChapterScalarMomRankTwo.lean`](BookProof/Phi4/ChapterScalarMomRankTwo.lean) &
+  [`ChapterScalarMomOrbit.lean`](BookProof/Phi4/ChapterScalarMomOrbit.lean) (11-mode `S₃`
+  certificate, shifts `(10, 5)`, outside-window squared norm `9/2`, rational transport to
+  `ℂ`, and two-sided return interval `[319447/320000, 39999/40000]` at `t = 1/100`),
+  and [`ChapterScalarSectorOps.lean`](BookProof/Phi4/ChapterScalarSectorOps.lean)
+  (`outerHam_add_const`: `dΓ(h+cI) = dΓ(h) + c·N_out`, `outerHam_oneParticle_eq`).
 
-**Executed in Lean on 2026-11-21 (`jetModel` column).**
-`BookProof/Phi4/ChapterScalarJet.lean` defines `unitJet`, proves `jet_forms` and
-`unitJet_vacuum_column`, and checks the factorial weights in `jet_variance_weights`.
-The residual norm equality and the rational orbit remain open.
+## Executed in Lean on 2026-11-28..2026-12-03 (`Q1`–`Q3`, `Q5`, Spectral, Parity & Exchange Wave)
 
-**Verification on 2026-11-21.** Targeted Lean 4.28.0 checks covered the initial seven scalar
-modules. An axiom audit of 21 endpoints, including the vacuum ground state, window
-convergence, orbit estimate and two-site certificates, returned only `propext`,
-`Classical.choice` and `Quot.sound`. The analytic replay passed 29 exact checks,
-distinguished four deliberate mutations and reproduced the complete JSON fixture.
-The aggregate project build and a dedicated scalar Rust trajectory run remain separate.
+All items below are `sorry`-free, pass `Work/Phi4Audit.lean` with only
+`[propext, Classical.choice, Quot.sound]`, and keep momentum space 100% continuous:
 
-**Executed in Lean on 2026-11-25 (`P4`–`P10`, continuous momentum).**
-`ChapterScalarMehler` (Mehler core, one-particle ESA, Stone flow),
-`ChapterScalarMomentum` (`momContModel`: mean `17/8`, defect norm squared `553/32`,
-rank-one error, `unitMomCont_return_probability`), `ChapterScalarMomentumGap`
-(unit core floor `unitMomCont_inner_gap` at `7/64`, `φ ↦ −φ`
-and `k ↦ −k` parity), `ChapterScalarFourierIntegral` (continuous-`k` gradient identity
-and the composite-pair integral), `ChapterScalarMomRankTwo` (11-mode `S₃` certificate,
-shifts `10, 5`, `defect_split` with outside-window squared norm `9/2`),
-`ChapterScalarMomOrbit` (rational transport to `ℂ`, speed/acceleration and transverse
-Gram certificates, `Model.orbit_error`, and the two-sided interval
-`[319447/320000, 39999/40000]` at `t = 1/100`) and `ChapterScalarSectorOps`
-(`dΓ(h+cI) = dΓ(h) + c·N_out`, and the `n = 1` outer sector identified with
-`M.innerHam`). `Work/Phi4Audit` records the axiom checks for these endpoints.
+- **General-parameter gap, bosonic sector lift, and `L²` parities (`Q1`–`Q2`):**
+  [`ChapterScalarMomentumGap.lean`](BookProof/Phi4/ChapterScalarMomentumGap.lean) proves
+  `wall_completion`, `momCont_inner_gap` (`contGap p = (7/32) * contAlpha p > 0`,
+  reducing to `7/64` at `λ = v = 1`), `momCont_closure_floor`, `shifted_well_comparison_false`,
+  `Model.sector_gap` (using [`ChapterTensorLowerBound.lean`](BookProof/Toolbox/ChapterTensorLowerBound.lean)),
+  `momCont_outer_gap`, `momCont_outer_gap_sub`, and core parity commutation.
+  [`ChapterScalarParityL2.lean`](BookProof/Phi4/ChapterScalarParityL2.lean) upgrades both
+  `ℤ₂` symmetries to `L²(ℝ⁴)` unitaries `fieldParityL2` and `spatialParityL2`, proving
+  closed-domain invariance and commutation `fieldParityL2_clExt`, `spatialParityL2_clExt`,
+  and `vacuumCore` parity invariance.
+- **Unique outer vacuum, orthogonal split, scalar Borel spectral measure, and resolvent integral:**
+  [`ChapterScalarZeroVacuum.lean`](BookProof/Phi4/ChapterScalarZeroVacuum.lean) proves
+  `momCont_zeroVacuum_closure_gap`, `momCont_vacuum_unique_ground`, and
+  `momCont_clExt_eq_zero_iff`. [`ChapterScalarSpectral.lean`](BookProof/Phi4/ChapterScalarSpectral.lean)
+  upgrades this to `(vacuumLine)ᗮ = zeroVacuumSubspace 4` with rank-one orthogonal
+  eigenprojection `vacuumProj` (`P + (1 − P) = 1`, `A P = 0 = P A`) and `momCont_orthogonal_norm_gap`.
+  [`ChapterScalarInnerSpectral.lean`](BookProof/Phi4/ChapterScalarInnerSpectral.lean)
+  proves the degenerate inner picture (`momCont_inner_norm_gap`, trivial kernel, no eigenvalue
+  below `contGap p`). [`ChapterScalarSpectralMeasure.lean`](BookProof/Phi4/ChapterScalarSpectralMeasure.lean)
+  defines `outerSelfAdjoint`, `outerStoneFlow`, unitary `outerCayleyCLM`, `outerEnergy`, and the
+  scalar Borel pushforward `outerSpectralMeasure ξ` (`outerSpectralMeasure_integral_cfc`).
+  [`ChapterScalarResolventIntegral.lean`](BookProof/Phi4/ChapterScalarResolventIntegral.lean)
+  proves `spectralMeasure_singleton_eq_zero_of_injective`, excludes spectral mass at `z = 1`
+  (`outerCayley_spectralMeasure_singleton_one_eq_zero`), and proves the unconditional resolvent
+  identity `outerSpectralMeasure_integral_resolvent_res`.
+- **Non-cyclic PVM & bounded Borel calculus in the corpus (2026-12-02..03):**
+  [`ChapterSpectralPvmGeneral.lean`](BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean)
+  and [`ChapterBorelFunctionalCalculus.lean`](BookProof/InducedSystems/ChapterBorelFunctionalCalculus.lean)
+  construct `spectralPvmGeneral` and `borelCalculus` for any normal bounded operator without a
+  cyclic vector (`borelCalculus_indicator_eq_p`, `borelCalculus_eq_iff_independent`,
+  `pvmMeasure_spectralPvmGeneral_eq_spectralMeasure`) — ready to apply to `outerCayleyCLM` in `R2`.
+- **Continuous Fourier, polarization, and unassumed dispersion/leakage floors (`Q3`, `Q5`):**
+  [`ChapterScalarFourierIntegral.lean`](BookProof/Phi4/ChapterScalarFourierIntegral.lean)
+  proves `fourier_grad_energy_eq`, `localizedWall_energy`, `localizedWall_energy_nonneg`,
+  `localizedWall_polarization`, `localizedWall_mixed_coefficient_nonneg`, and derives both
+  halves of the continuous dispersion floor without assuming a quadratic-form inequality:
+  `dispersion_floor_composed_of_support`, `momentum_floor_of_fourier_support`,
+  `grad_floor_of_support`, `multiplier_floor_of_ball_mass`,
+  `dispersion_floor_composed_of_support_leakage` (producing `k₀√(1−δ)/2` for the Gaussian
+  effective-support records in `../unfer`), and `dispersion_floor_of_momentum_and_field_support`.
+- **Continuous Schwartz packet family & exchange-term unboundedness-below:**
+  [`ChapterScalarPacketForm.lean`](BookProof/Phi4/ChapterScalarPacketForm.lean) (continuous `V`,
+  `packetGram`, `packetKineticMat`, `packetWall`, `packetMixed`, `packetQuantumOpOfPackets`)
+  and [`ChapterScalarPacketFamily.lean`](BookProof/Phi4/ChapterScalarPacketFamily.lean)
+  (`packetFamilyPSD_of_real`, `packetFamily_friedrichs_extension_of_real`) prove positivity and
+  Friedrichs self-adjointness for `dΓ(B)` of an arbitrary `n`-packet real family.
+  [`ChapterScalarExchangeNegativity.lean`](BookProof/Phi4/ChapterScalarExchangeNegativity.lean)
+  and [`ChapterScalarExchangeChain.lean`](BookProof/Phi4/ChapterScalarExchangeChain.lean) prove
+  that the bare number-changing exchange term `T = ∑_{j≠k} (a†_k)² a_j²` is symmetric on the core
+  but unbounded below (`⟪ψ_m, T ψ_m⟫ = −2 chainCoef m ≤ −2 m² → −∞` on
+  `ψ_m = |2m, 2m⟩ − |2m − 2, 2m + 2⟩`).
 
-## Next proofs for the Lean4 specialist (`Q1`, `Q2`, `Q3`, `Q5` in `PHI4_IMPROVEMENT_PLAN.md`)
+## Next Proofs for the Lean 4 Specialist (`R1`–`R4`, `R6` in [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md))
 
-As of 2026-11-27, `ChapterScalarMomentumGap` proves `harmonic_lower_bound`, `contGap_pos`,
-`fieldParity_inner`/`spatialParity_inner`, `unitMomCont_inner_gap` (`7/64`), `unitMomCont_closure_floor`,
-and `shifted_well_comparison_false`. Meanwhile, the untracked draft
-`BookProof/Phi4/ChapterScalarPacketForm.lean` projected momentum space onto two finite packet
-modes (violating the `book.tex` rule that **only the Krylov space in SIRK approximations is discrete,
-never momentum space**) and also contained four math/terminology defects (`packetKinetic` used for
-spatial gradient stiffness, non-symmetric `G⁻¹K`, missing factor `6` and `|χ|²` localization weight,
-and unconjugated `L²` pairing). Work strictly on **continuous** `L²(ℝ³_k × ℝ_φ)` / `𝓢(V, ℂ)` inside
-the Mehler / nested-Fock formalism of [`book.tex`](book.tex) in this exact order:
+Work strictly on **continuous** `L²(ℝ³_k × ℝ_φ)` / `𝓢(V, ℂ)` inside the Mehler / nested-Fock
+formalism of [`book.tex`](book.tex), guided by the Cadabra2 derivations and Rust SIRK
+measurements in `../unfer`:
 
-1. **General-parameter inner gap & parity commutation (`Q1` in [`ChapterScalarMomentumGap.lean`](BookProof/Phi4/ChapterScalarMomentumGap.lean)):**
-   Prove general `wall_completion (p : Parameters)`, `momCont_inner_gap` (`contGap p * ‖ψ‖² ≤ quadForm (momContModel p).innerHam ψ`),
-   `momCont_closure_floor`, and exact commutation of `fieldParity` (`φ ↦ −φ`) and `spatialParity` (`k ↦ −k`)
-   with `(momContModel p).innerHam` on `polyGaussCore (d := 4)`.
-2. **Bosonic outer sectorwise lift & vacuum uniqueness (`Q2` in [`ChapterScalarMomentumGap.lean`](BookProof/Phi4/ChapterScalarMomentumGap.lean) + [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean)):**
-   Using `Model.sector_pair` (`ChapterScalarEnergy`), prove `outer_gap_of_inner_gap` (so sector `n` carries lower bound `n * μ`),
-   instantiate `momCont_outer_gap` and `momCont_outer_closure_gap`, and prove `momCont_vacuum_unique_ground`:
-   every zero-energy closure state is a scalar multiple of `Model.vacuum 4`. Audit all new theorems in `Work/Phi4Audit.lean`.
-   *(Spectral side, closed 2026-12-01c: [`ChapterScalarSpectral.lean`](BookProof/Phi4/ChapterScalarSpectral.lean)
-   proves the split is orthogonal — `(vacuumLine)ᗮ = zeroVacuumSubspace 4` — constructs the
-   orthogonal eigenprojection at energy zero with `P + (1 − P) = 1` and `A P = 0 = P A` on the
-   closed domain, and carries the gap `contGap p * ‖z‖ ≤ ‖A x‖` to the vacuum-orthogonal part.
-   No Borel spectral measure is constructed.)*
-   *(Resolvent integral, closed 2026-12-01h-λφ4: [`ChapterScalarResolventIntegral.lean`](BookProof/Phi4/ChapterScalarResolventIntegral.lean)
-   proves the Cayley spectral measure has no atom at the point at infinity and hence
-   `∫ (λ + i)⁻¹ dμ_ξ = ⟪ξ, (A + i)⁻¹ ξ⟫`.)*
-   *(Projection-valued measure, built 2026-12-01i: [`ChapterSpectralPvm.lean`](BookProof/ChapterSpectralPvm.lean)
-   builds it from the scalar measures — strong countable additivity, polarization, and the cyclic
-   spectral PVM; the non-cyclic case is still open.)*
-   *(Borel spectral measure, closed 2026-12-01e-λφ4: [`ChapterScalarSpectralMeasure.lean`](BookProof/Phi4/ChapterScalarSpectralMeasure.lean)
-   names the Stone flow and its generator, proves the Cayley transform unitary, reads the real
-   energy coordinate off the unit circle, and builds the finite Borel measure
-   `outerSpectralMeasure ξ` on `ℝ` (total mass `‖ξ‖²`) with `∫ f dμ_ξ = ⟪ξ, g(V) ξ⟫` for
-   `g = f ∘ energy` — a **scalar** spectral measure, not a projection-valued one.
-   [`ChapterScalarInnerSpectral.lean`](BookProof/Phi4/ChapterScalarInnerSpectral.lean) records the
-   degenerate inner picture: the gap holds on the whole closed domain and the zero-energy line
-   is `⊥`.)*
-3. **Extend continuous [`ChapterScalarFourierIntegral.lean`](BookProof/Phi4/ChapterScalarFourierIntegral.lean) (`Q3`):**
-   *The retirement half of this item is withdrawn (2026-12-01): `ChapterScalarPacketForm.lean`
-   is tracked, is built on continuous Schwartz packets on `V` rather than on two discrete
-   momentum modes, and is the substrate of the committed `ChapterScalarPacketFamily` →
-   `ChapterScalarExchangeNegativity` chain. See the `A2` note in
-   [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md).* Extend `ChapterScalarFourierIntegral.lean` purely on continuous `V`:
-   - `fourier_grad_energy_eq`: Plancherel identity turning the continuous gradient energy `½ Σ_m ∫ ‖∂_{b m} φ‖²` into `½ ∫ (2π‖k‖)² ‖𝓕 φ k‖²` (pure continuous multiplier, zero finite-mode matrix);
-   - `localizedWall_polarization`: exact quartic polarization of `localizedWall_energy` for real continuous Schwartz fields `a • f₀ + b • f₁` extracting `(3λ/2) a² b² ∫ ‖χ‖² f₀² f₁²` with localization weight `‖χ‖²`, factor `6`, and finite background retained — purely a continuous integral identity, NOT a discrete 2-mode momentum model.
-4. **Prove continuous momentum-support dispersion floor & composite-pair form positivity (`Q5` in `ChapterScalarMomentumGap.lean` / `ChapterScalarFourierIntegral.lean`):**
-   Formalize `momCont_dispersion_floor`: on continuous `L²(ℝ³_k × ℝ_φ)` wavefunctions supported on `‖k‖ ≥ k₀`,
-   `½ ⟨ψ, (p_φ² + |k|² φ²) ψ⟩ ≥ (k₀/2) ‖ψ‖²`, plus nonnegativity of the continuous composite-pair Plancherel
-   energy `(λ/4) ∫ |B_χ(Q)|² d³Q ≥ 0` (`localizedWall_energy_nonneg`), auditing both in `Work/Phi4Audit.lean`.
-   *(Scope note: any further interacting composite-pair construction must act on continuous functions over `ℝ³_k` inside the `book.tex` Mehler / nested-Fock framework — never discretizing momentum space and never conflating it with periodic lattices or Euclidean OS / Wilson hierarchies.)*
+1. **Real-symmetric time reversal & signed Duhamel amplitude defect (`R1`, `ChapterScalarAmplitudeDefect.lean`):**
+   Motivated by `../unfer/fock_sirk/src/sm_defect.rs` (`conjugate_nested`, `amplitude_terms`,
+   `amplitude_interval_terms`), define `conjL2` on `L²(ℝᵈ)`, prove it commutes with `momContModel`
+   (`e^{+iτH} ψ = conjL2 (e^{-iτH} ψ)` when `conjL2 ψ = ψ`), and formalize the general finite-rank
+   Duhamel state and signed return-amplitude defect bounds (`D = iVG − TV`, `ω_+ = max 0 (λ_max(Re G))`,
+   `‖ℓ‖ + |∫₀ᵗ ⟪conjL2 (w (t−s)), r(s)⟫ ds| + ∫₀ᵗ F(t−s)‖r(s)‖ ds`, and `2a + a²`).
+2. **Full outer & inner Borel PVM (`R2`, `ChapterScalarSpectralPvm.lean`):**
+   Add `Pvm.map` in [`ChapterPvmMeasure.lean`](BookProof/InducedSystems/ChapterPvmMeasure.lean) and
+   apply [`ChapterSpectralPvmGeneral.lean`](BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean)
+   + [`ChapterBorelFunctionalCalculus.lean`](BookProof/InducedSystems/ChapterBorelFunctionalCalculus.lean)
+   + `outerCayley_spectralMeasure_singleton_one_eq_zero` to construct **`outerPvm p`** and
+   **`innerPvm p`** on `ℝ`, giving a `z = 1`-independent bounded Borel functional calculus
+   (`e^{-itA}`, `e^{-tA}`, `(A - z)⁻¹`), `outerPvm p {0} = vacuumProj`,
+   `outerPvm p (Set.Ioo 0 (contGap p)) = 0`, `outerPvm p (Set.Iio 0) = 0`, and
+   `innerPvm p (Set.Iio (contGap p)) = 0` — closing the open scalar-measure boundary in
+   `ChapterScalarSpectralMeasure.lean` and `ChapterScalarSpectral.lean`.
+3. **Wire `Phi4` into `BookProof/Sirk/`, `ChapterUltrafinitistSirk`, and `ChapterOuterSemigroupFactorization` (`R3`):**
+   - Instantiate [`ChapterCrouzeixSelfAdjoint.lean`](BookProof/Sirk/ChapterCrouzeixSelfAdjoint.lean)
+     (`C = 1` on `[0, γ⁻¹]` for positive real shifts `(A + γ)⁻¹`), [`ChapterSirkPerSystem.lean`](BookProof/Sirk/ChapterSirkPerSystem.lean),
+     and [`ChapterSirkPerSystemFlowBound.lean`](BookProof/Sirk/ChapterSirkPerSystemFlowBound.lean).
+   - Compose [`ChapterScalarWindows.lean`](BookProof/Phi4/ChapterScalarWindows.lean) (`window_solve_convergence`)
+     with [`ChapterSirkSingleTimeShift.lean`](BookProof/Sirk/ChapterSirkSingleTimeShift.lean)
+     (`singleTime_flow_tendsto_of_strongResAt`) to prove locally uniform convergence `e^{-it H_n} v → e^{-it H} v`.
+   - Connect [`ChapterScalarMomRankTwo.lean`](BookProof/Phi4/ChapterScalarMomRankTwo.lean)'s exact `ℚ`
+     matrices to [`ChapterUltrafinitistSirk.lean`](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
+     (`uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `uSirk_error_bound_leaky`) for a
+     computable, Crouzeix-free rational certificate.
+   - Instantiate [`ChapterOuterSemigroupFactorization.lean`](BookProof/OSReconstruction/ChapterOuterSemigroupFactorization.lean)
+     on `Model.inner_flow` and `outerStoneFlow p` (and document the `d = 4` real-symmetric Mehler
+     semigroup connection to [`ChapterMehlerKernelSemigroup.lean`](BookProof/ReflectionPositivity/ChapterMehlerKernelSemigroup.lean)).
+4. **Combined momentum+wall floor, sharp odd-`φ` floor (`39/64`), outer `Γ(P)` lift, and seeded Ritz bracket (`R4`):**
+   Motivated by `momentum_support_tolerance_sweep` (`0.0779 < 7/64`) and `parity_gap_and_comparison_contrast`
+   (`odd_ground > even_ground`), prove `dispersion_wall_combined_floor` (including high-`k` single-well
+   closure `½√(k_eff² − λv²) + λv⁴/4` when `k_eff² ≥ λv²`), `harmonic_lower_bound_odd` (`(3α/2)‖ψ‖²`)
+   and `momCont_inner_gap_odd` (`39/64` at `λ = v = 1`), the outer second-quantized parity lift `Γ(P)`,
+   and `phi4_seeded_ritz_error` following [`ChapterYangMillsPacketFloor.lean`](BookProof/Qym/ChapterYangMillsPacketFloor.lean).
+5. **Completed continuous-integral quartic Gram operator & continuous convolution theorems (`R6b`):**
+   Directly resolving `ChapterScalarExchangeChain`'s `-2 m²` obstruction, define `packetQuarticGramFam`
+   (`W_{jk} = (λ/4) ∫ ‖χ x‖² (f_j x)² (f_k x)²` on real Schwartz packets), prove `packetQuarticGram_posSemidef_of_real`,
+   and apply [`ChapterFockCubicQuarticStability.lean`](BookProof/Toolbox/ChapterFockCubicQuarticStability.lean)'s
+   `quart_form_eq` to prove `packetCompletedQuartic_quadForm_nonneg` and
+   `packetFamilyOpWithCompletedQuartic_friedrichs_extension` in `ChapterScalarPacketQuarticCompletion.lean`,
+   plus continuous Mehler–Hermite `(0,0)`/`(2,0)` convolution identities in `ChapterScalarFourierIntegral.lean`.
 
-**Executed in Lean on 2026-11-27 (item 2, finite classical half).**
-`BookProof/Phi4/ChapterScalarPacketForm.lean` defines the two-packet amplitude model on a
-common Schwartz arena: the spatial Gram matrix `packetGram`, the kinetic matrix
-`packetKinetic`/`packetKineticMat`, the dual kinetic metric `packetDualKinetic = G⁻¹K` with
-`G · (G⁻¹K) = K`, the directional gradient matrices `packetGradient`, the localized wall Gram
-matrix `packetWall`, and the both-occupations-by-two element `packetMixed`, whose
-Gram-normalized form is invariant under independent packet rescalings.  The ordered *quantum*
-operator on those packets, the positivity/domain of the resulting inner form and the continuum
-limit remain open.
+## Explicit Boundaries (Not Claimed)
+
+Promoting the cross-momentum quartic convolution integral to an interacting self-adjoint
+operator on all of $L^2(\mathbb{R}^3_k \times \mathbb{R}_\varphi)$, constructing the unbounded
+Borel functional calculus, establishing uniform-in-rank convergence rates for Hashimoto–SIRK,
+and settling four-dimensional continuum $\lambda\varphi^4$ triviality remain outside what is
+currently claimed or queued.
