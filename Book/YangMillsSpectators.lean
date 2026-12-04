@@ -223,12 +223,16 @@ $$`e^{-L/(2(1-c))} \;\le\; \sqrt{\det G} \;\le\; 1,`$$
 
 :::paragraph
 uniformly in the cutoff; a non-diagonal overlap would need its eigenvalues, which is why
-this displayed bound stays on the diagonal chart. The chart Jacobian is a factor constant
+this displayed bound stays on the diagonal chart. The trace deficit of the chart is
+exactly $`\sum_i \mu_i` (`chart_trace_deficit`), the diagonal reading of the general
+`projectedGram_trace_eq`. A lower eigenvalue alone buys only $`\delta^{n/2} \le \sqrt{\det G}`
+(`chartVolume_ge_delta_rpow`), so it is the *total* deficit that rules out a product
+decaying in the cutoff. The chart Jacobian is a factor constant
 along the two selected coordinates, and `chart_density_division` divides it out of the
-conditional density before the floor test. What is *not* proved here is the identification of $`\sqrt{\det G}` with the
-physical measure and of `chartKinetic` with the weighted kinetic energy: that is the
-remaining transverse-chart work order, recorded in the mass-gap plan rather than claimed by
-this chapter.
+conditional density before the floor test. What is *not* proved here is the identification
+of $`\sqrt{\det G}` with the physical measure and of `chartKinetic` with the weighted kinetic
+energy: that is the remaining transverse-chart work order, recorded in the mass-gap plan
+rather than claimed by this chapter.
 :::
 
 ```
@@ -238,6 +242,8 @@ this chapter.
 #check @BookProof.YangMillsGaussDilation.chartGram
 #check @BookProof.YangMillsGaussDilation.chartVolume
 #check @BookProof.YangMillsGaussDilation.chart_conditional_volume
+#check @BookProof.YangMillsGaussDilation.chart_trace_deficit
+#check @BookProof.YangMillsGaussDilation.chartVolume_ge_delta_rpow
 #check @BookProof.YangMillsGaussDilation.chart_density_division
 #check @BookProof.YangMillsGaussDilation.horizontal_volume_bounds
 #check @BookProof.YangMillsGaussDilation.comparable_density_floor

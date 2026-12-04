@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04j):** "2026-12-04j — The complex measured floor, its
+> **Current state entry (2026-12-04k):** "2026-12-04k — The chart's trace deficit and the
+> eigenvalue-only `δ^{n/2}` bound" (end of file).  The transverse-chart claim-by-claim
+> check's last two arithmetic remarks are theorems: `chart_trace_deficit` reads the second
+> determinant test as `∑ i, μ i`, the diagonal form of `projectedGram_trace_eq`, and
+> `chartVolume_ge_delta_rpow` shows that a lower-eigenvalue test alone gives only
+> `δ^{n/2} ≤ √det G`.  The book chapter states both.  Audit `[pass] 37,249`
+> (`4` new declarations), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged
+> at `6864cb57`.
+>
+> **Prev state entry (2026-12-04j):** "2026-12-04j — The complex measured floor, its
 > transport wrapper, and the origin derivative" (end of file).  The measured density
 > floor is complex end to end: `driftEnergy_complex`, `density_transport_deriv_complex`,
 > `density_kinetic_comparison_complex` and `exists_measured_spectator_floor_complex` at
@@ -37009,3 +37018,42 @@ BookProof.Qym.ChapterYangMillsGaussDilation` (`8034` jobs, exit `0`);
 `gauge_velocity_origin_derivative` reports only `propext`, `Classical.choice` and
 `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,245` declarations (`6` new rows),
 cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04k — The chart's trace deficit and the eigenvalue-only `δ^{n/2}` bound
+
+§2026-12-04b's claim-by-claim check left two arithmetic remarks on the transverse-chart list
+"true but unformalized": `tr(I - G) = ∑ i, μ i` and "controlling only `δ` allows a product as
+small as `δ^{n/2}`".  Both are now theorems, so the check no longer carries an unproved
+remark.
+
+**The trace deficit.**  `chartGram_trace` is `trace (chartGram μ) = ∑ i, (1 - μ i)`, and
+`chart_trace_deficit` is `trace (1 - chartGram μ) = ∑ i, μ i`.  On a diagonal chart the latter
+is `projectedGram_trace_eq`'s general `∑ i, ‖P_A U i‖²`: the second determinant test *is* the
+trace deficit, not a separate quantity.
+
+**The eigenvalue-only bound.**  `sqrt_pow_eq` is `(√δ)^n = √(δ^n)` for `δ ≥ 0`, and
+`chartVolume_ge_delta_rpow` is
+
+    δ ^ ((n : ℝ) / 2) ≤ chartVolume μ
+
+whenever `0 ≤ δ` and `δ ≤ 1 - μ i` on every column.  A lower-eigenvalue test `1 - c = δ` on its
+own only gives a volume decaying like `δ^{n/2}`; the total-deficit test is what forbids that,
+which is why `chart_conditional_volume` needs both.  The statement is in `Real.rpow` because
+`n / 2` on `ℕ` truncates and the truncated form is false for odd `n`.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` states both readings —
+`chart_trace_deficit` as the diagonal form of `projectedGram_trace_eq`, and
+`chartVolume_ge_delta_rpow` as the reason the second test is needed — and adds the two
+`#check`s.
+
+**Boundary.**  These are the two arithmetic remarks, not the physical identification: `√det G`
+with the physical measure and the SIRK omitted-space budget remain the open mass-gap order.
+The `δ^{n/2}` statement is a lower bound from the lower-eigenvalue test alone, not a claim that
+the chart's volume actually decays.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8035` jobs,
+exit `0`, no warnings on the module); `#print axioms` on the four declarations reports only
+`propext`, `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,249`
+declarations (`4` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at
+`6864cb57`; `./patches/build-book.sh` builds `408` jobs with the HTML invariant held, and
+`./patches/check-katex.sh` checks `7,469` snippets with `0` failures.

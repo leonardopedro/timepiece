@@ -120,6 +120,49 @@ theorem chart_conditional_volume {n : ℕ} (μ : Fin n → ℝ) {c L : ℝ} (hc 
   intro i
   linarith only [hpos i]
 
+theorem chartGram_trace {n : ℕ} (μ : Fin n → ℝ) :
+    (chartGram μ).trace = ∑ i, (1 - μ i) :=
+  by simp [chartGram, Matrix.trace, Matrix.diag_apply]
+
+/-- The trace deficit of the chart's Gram matrix is the total removed length
+`∑ i, μ i` — the second determinant test, read on the diagonal chart.  This is
+`projectedGram_trace_eq`'s `∑ i, ‖P_A U i‖²` with `μ i = ‖P_A U i‖²`. -/
+theorem chart_trace_deficit {n : ℕ} (μ : Fin n → ℝ) :
+    ((1 : Matrix (Fin n) (Fin n) ℝ) - chartGram μ).trace = ∑ i, μ i := by
+  rw [Matrix.trace_sub, chartGram_trace, Matrix.trace_one, Finset.sum_sub_distrib]
+  simp
+
+/-- `(√δ)^n = √(δ^n)` for `δ ≥ 0`, the arithmetic behind the eigenvalue-only bound. -/
+theorem sqrt_pow_eq {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
+    (Real.sqrt δ) ^ n = Real.sqrt (δ ^ n) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ih, mul_comm, ← Real.sqrt_mul hδ]
+    congr 1
+    ring
+
+/-- Controlling only the lower eigenvalue loses the dimension: a lower bound
+`δ ≤ 1 - μ i` on every column gives only `δ^{n/2} ≤ √det G`, not `δ`.  This is
+the plan's arithmetic remark that the product can be as small as `δ^{n/2}`; the
+total-deficit test `chart_conditional_volume` is what rules that decay out. -/
+theorem chartVolume_ge_delta_rpow {n : ℕ} (μ : Fin n → ℝ) {δ : ℝ}
+    (hδ : 0 ≤ δ) (hlo : ∀ i, δ ≤ 1 - μ i) :
+    δ ^ ((n : ℝ) / 2) ≤ chartVolume μ := by
+  have hone : (∏ _i : Fin n, δ) = δ ^ n := by simp
+  have hprod : δ ^ n ≤ ∏ i, (1 - μ i) := by
+    rw [← hone]
+    exact Finset.prod_le_prod (fun i _ => hδ) fun i _ => hlo i
+  have hsqrt : Real.sqrt (δ ^ n) ≤ chartVolume μ := by
+    rw [chartVolume, chartGram_det]
+    exact Real.sqrt_le_sqrt hprod
+  have hrpow : δ ^ ((n : ℝ) / 2) = Real.sqrt (δ ^ n) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast δ n, ← Real.rpow_mul hδ]
+    congr 1
+    ring
+  rw [hrpow]
+  exact hsqrt
+
 /-- The chart Jacobian is a factor constant along the two selected coordinates.
 Dividing it out of the conditional density leaves the floor comparison of
 `comparable_density_floor` unchanged. -/
