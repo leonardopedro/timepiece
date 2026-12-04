@@ -146,15 +146,32 @@ combined potential into a bound on the kinetic energy (`density_kinetic_comparis
 :::paragraph
 Choosing the density root as the log of a positive quadratic orbit factor and bounding its
 second derivatives by $`C/(2J)` gives the measured floor: for every background and every
-compactly supported amplitude, a positive $`e` satisfies $`e\int (e^{\ell}\psi)^2 \le
-\alpha\,\mathcal{K}_{(1,0)} + \beta\,\mathcal{K}_{(0,1)} + \int \mathcal{M}\,(e^{\ell}\psi)^2`
-(`exists_measured_spectator_floor`, `weighted_spectator_floor`,
-`orbit_spectator_floor_uniform`). The bound is uniform in the background, and the
-one-parameter chart permits arbitrary spectator amplitudes and background radius at its
-fixed width. There is one honest obstruction, and it is not hidden: a raw ambient-dense
-exhaustion of the gauge velocity fails the positive metric comparison at a single
-background (`gauge_approximation_obstructs_metric_floor`, with the positive velocity of
-`exists_positive_gauge_velocity`), so the floor has to be stated on the quotient rather
+compactly supported amplitude, a positive $`e` satisfies
+:::
+
+$$`e\int (e^{\ell}\psi)^2 \;\le\; \alpha\,(\int (e^{\ell}\partial_1\psi)^2)
++ \beta\,(\int (e^{\ell}\partial_2\psi)^2) + \int \mathcal{M}\,(e^{\ell}\psi)^2 .`$$
+
+:::paragraph
+The optimized constant is the cube-root value of `softmodes.md`,
+:::
+
+$$`e = \left(\frac{m}{m+2D}\right)^2\frac{m}{2},\qquad
+m = \left(\frac{\alpha\beta K}{4}\right)^{1/3},\qquad
+K = \operatorname{magneticNormSq}(\text{mixedCurvature}\,g\,S\,T),`$$
+
+:::paragraph
+where $`D` is the loss per unit mass in `density_kinetic_comparison`. Thus
+`weighted_spectator_floor_cbrt` is the weighted floor at the same cube-root `m`, and
+`exists_measured_spectator_floor` is its absolute form; the same constant holds for
+complex amplitudes in `exists_measured_spectator_floor_complex`. The bound is uniform in
+the background, and the one-parameter chart permits arbitrary spectator amplitudes and
+background radius at its fixed width (`orbit_spectator_floor_uniform`). There is one
+honest obstruction, and it is not hidden: a raw ambient-dense exhaustion of the gauge
+velocity fails the positive metric comparison at a single background
+(`gauge_approximation_obstructs_metric_floor`, with the positive velocity of
+`exists_positive_gauge_velocity`, whose first-colour component at the origin is one by
+`gauge_velocity_origin_derivative`), so the floor has to be stated on the quotient rather
 than on the raw trial space.
 :::
 
@@ -163,9 +180,12 @@ than on the raw trial space.
 #check @BookProof.YangMillsGaussDilation.driftEnergy_eq
 #check @BookProof.YangMillsGaussDilation.density_kinetic_comparison
 #check @BookProof.YangMillsGaussDilation.weighted_spectator_floor
+#check @BookProof.YangMillsGaussDilation.weighted_spectator_floor_cbrt
 #check @BookProof.YangMillsGaussDilation.exists_measured_spectator_floor
+#check @BookProof.YangMillsGaussDilation.exists_measured_spectator_floor_complex
 #check @BookProof.YangMillsGaussDilation.orbit_spectator_floor_uniform
 #check @BookProof.YangMillsGaussDilation.gauge_approximation_obstructs_metric_floor
+#check @BookProof.YangMillsGaussDilation.gauge_velocity_origin_derivative
 ```
 
 :::paragraph

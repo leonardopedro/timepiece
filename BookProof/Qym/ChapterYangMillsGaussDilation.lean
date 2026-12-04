@@ -255,6 +255,20 @@ theorem testStream_derivative : (∂_{axis 1} testStream) 0 = 1 := by
   rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, he.fderiv_eq, p.fderiv]
   simp [p, axis]
 
+/-- For the test parameter `(testStream, 0, 0)`, the only surviving term of the gauge
+velocity is the axis-1 derivative of `testStream`: the bracket terms vanish because the
+other two colour profiles are zero. -/
+theorem gauge_velocity_testStream (g : ℝ) (A : Field) :
+    gauss g A ![testStream, 0, 0] 1 0 = ∂_{axis 1} testStream := by
+  ext x
+  simp [gauss, bracket, prod_apply, Matrix.cons_val]
+
+/-- The first-colour, first-direction component of the gauge velocity at the spatial
+origin equals one: the origin derivative of the test gauge velocity. -/
+theorem gauge_velocity_origin_derivative (g : ℝ) (A : Field) :
+    gauss g A ![testStream, 0, 0] 1 0 0 = 1 := by
+  rw [gauge_velocity_testStream, testStream_derivative]
+
 theorem testField_positive_mass : 0 < fieldMass (streamField testStream) := by
   have h : 0 < mass (∂_{axis 1} testStream) := by
     apply integral_pos_of_integrable_nonneg_nonzero (x := (0 : Space))

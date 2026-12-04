@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04i):** "2026-12-04i — The density-floor bound at the
+> **Current state entry (2026-12-04j):** "2026-12-04j — The complex measured floor, its
+> transport wrapper, and the origin derivative" (end of file).  The measured density
+> floor is complex end to end: `driftEnergy_complex`, `density_transport_deriv_complex`,
+> `density_kinetic_comparison_complex` and `exists_measured_spectator_floor_complex` at
+> the same cube-root constant `e = (m/(m+2D))² m/2`, `m = (αβK/4)^{1/3}`.  The book
+> chapter states that explicit constant, and `gauge_velocity_origin_derivative`
+> formalizes the prose's origin derivative of the gauge velocity.  Audit `[pass] 37,245`
+> (`6` new declarations), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged
+> at `6864cb57`.
+>
+> **Prev state entry (2026-12-04i):** "2026-12-04i — The density-floor bound at the
 > optimized cube-root constant" (end of file).  `exists_measured_spectator_floor` now
 > feeds `weighted_spectator_floor_cbrt` instead of `weighted_spectator_floor`, so the
 > absolute measured-plane floor is `(m/(m+2D))² m/2` with `m = (αβK/4)^{1/3}`.  The
@@ -36941,4 +36951,61 @@ constant improves.  The complex measured floor remains open (§2026-12-04f).
 (`8034` jobs, exit `0`), no warnings;
 `#print axioms exists_measured_spectator_floor` reports only `propext`,
 `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,239`,
+cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04j — The complex measured floor, its transport wrapper, and the origin derivative
+
+§2026-12-04i improved the real measured floor and §2026-12-04h lifted the three spectator
+estimates to complex amplitudes, but the transport wrapper between them was still
+real-valued.  It is now complex end to end, and the last prose-only item on the spectator
+list — the origin derivative of the gauge velocity — is a theorem.
+
+**The complex density transport.**  `driftEnergy_complex d q u = ∫ ‖∂_d u − q u‖²` is the
+transported kinetic energy of `u : Plane → ℂ`, and `density_transport_deriv_complex` is
+the pointwise identity
+
+    ∂_d (e^ℓ ψ) − (∂_d ℓ) e^ℓ ψ = e^ℓ ∂_d ψ,
+
+proved by `complexPlaneDeriv_eq` on both the transported and the physical amplitude and
+the real transport identity on `Re ψ` and `Im ψ`.  `driftEnergy_complex_split` splits the
+complex energy into the two real energies of the parts: the pointwise square identity
+`‖∂u − q u‖² = (∂ Re u − q Re u)² + (∂ Im u − q Im u)²` is integrated with
+`integral_add`, both sides integrable by compact support.
+
+**The complex kinetic comparison and floor.**  `density_kinetic_comparison_complex` applies
+`density_kinetic_comparison` to `Re u` and `Im u` and adds the mass and kinetic splits, so
+the complex drift energy pays the same pointwise loss `D` per unit complex mass.  The
+wrapper `exists_measured_spectator_floor_complex` then feeds
+`weighted_spectator_floor_complex` at `kin` the complex drift energy, exactly as the real
+wrapper feeds `weighted_spectator_floor_cbrt`; the constant is unchanged at
+`e = (m/(m+2D))² m/2`, `m = (αβK/4)^{1/3}`.  Its conclusion is stated in the transport
+form `e^ℓ ∂ψ` on the kinetic side, so the weighted kinetic integrand is the physical one.
+
+**The origin derivative.**  `gauge_velocity_testStream` shows that for
+`η = (testStream, 0, 0)` the gauge velocity `gauss g A η 1 0` is exactly
+`∂_{axis 1} testStream` — the bracket terms vanish because the other two colour profiles
+are zero — and `gauge_velocity_origin_derivative` evaluates it at the spatial origin to
+`1` through `testStream_derivative`.  This is the prose's "first-colour derivative at the
+origin equals one"; `exists_positive_gauge_velocity` now cites the theorem instead of
+repeating the `simp`.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` now displays the explicit
+cube-root floor `e = (m/(m+2D))² m/2`, `m = (αβK/4)^{1/3}`, names
+`weighted_spectator_floor_cbrt` as the weighted form and
+`exists_measured_spectator_floor_complex` as the complex wrapper, and adds the
+corresponding `#check`s (including `gauge_velocity_origin_derivative`).
+
+**Boundary.**  The complex measured floor is still stated for a real log-density `ℓ` and a
+complex amplitude; it does not construct a form domain, and the identification of the
+conditional chart volume with the physical measure plus the SIRK budget remain the open
+items of the mass-gap order.  On the spectator claim list, the origin derivative is now
+closed; only the physical measure/SIRK budget remains.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator
+BookProof.Qym.ChapterYangMillsGaussDilation` (`8034` jobs, exit `0`);
+`#print axioms` on `exists_measured_spectator_floor_complex`,
+`density_kinetic_comparison_complex`, `density_transport_deriv_complex`,
+`driftEnergy_complex_split`, `gauge_velocity_testStream` and
+`gauge_velocity_origin_derivative` reports only `propext`, `Classical.choice` and
+`Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,245` declarations (`6` new rows),
 cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

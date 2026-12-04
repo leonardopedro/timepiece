@@ -50,8 +50,7 @@ Its own colour component is independent of the commutator with the connection. -
 theorem exists_positive_gauge_velocity (g : ℝ) (A : Field) :
     ∃ η : Gauge, 0 < fieldMass (gauss g A η) := by
   let η : Gauge := ![testStream, 0, 0]
-  have hx : gauss g A η 1 0 0 = 1 := by
-    simp [gauss, η, bracket_apply, cross_apply, Matrix.cons_val, testStream_derivative]
+  have hx : gauss g A η 1 0 0 = 1 := gauge_velocity_origin_derivative g A
   have hp : 0 < mass (gauss g A η 1 0) := by
     let u := gauss g A η 1 0
     exact integral_pos_of_integrable_nonneg_nonzero (x := (0 : Space))
@@ -672,6 +671,86 @@ theorem density_transport_deriv (d : Plane) (l ψ : Plane → ℝ) (hl : Differe
   simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
   ring
 
+/-- The transported kinetic energy of a complex amplitude: the squared norm of the
+derivative minus the log-density correction. -/
+def driftEnergy_complex (d : Plane) (q : Plane → ℝ) (u : Plane → ℂ) : ℝ :=
+  ∫ p, Complex.normSq (complexPlaneDeriv d u p - (q p : ℂ) * u p)
+
+/-- For density exp(2ℓ), the transported complex amplitude and the physical complex
+amplitude have the same weighted kinetic integrand. -/
+theorem density_transport_deriv_complex (d : Plane) (l : Plane → ℝ) (ψ : Plane → ℂ)
+    (hl : Differentiable ℝ l) (hψ : Differentiable ℝ ψ) (p : Plane) :
+    complexPlaneDeriv d (fun x => (Real.exp (l x) : ℂ) * ψ x) p -
+      (planeDeriv d l p : ℂ) * ((Real.exp (l p) : ℂ) * ψ p) =
+      (Real.exp (l p) : ℂ) * complexPlaneDeriv d ψ p := by
+  let u : Plane → ℂ := fun x => (Real.exp (l x) : ℂ) * ψ x
+  have hE : Differentiable ℝ fun x => (Real.exp (l x) : ℂ) :=
+    Complex.ofRealCLM.differentiable.comp (hl.exp)
+  have hu : Differentiable ℝ u := hE.mul hψ
+  have hvr : Differentiable ℝ fun x => (ψ x).re := Complex.reCLM.differentiable.comp hψ
+  have hvi : Differentiable ℝ fun x => (ψ x).im := Complex.imCLM.differentiable.comp hψ
+  have hru : (fun x => (u x).re) = fun x => Real.exp (l x) * (ψ x).re := by
+    funext x
+    change (↑(Real.exp (l x)) * ψ x).re = Real.exp (l x) * (ψ x).re
+    rw [Complex.re_ofReal_mul]
+  have hiu : (fun x => (u x).im) = fun x => Real.exp (l x) * (ψ x).im := by
+    funext x
+    change (↑(Real.exp (l x)) * ψ x).im = Real.exp (l x) * (ψ x).im
+    rw [Complex.mul_im]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
+  rw [complexPlaneDeriv_eq u hu d p, complexPlaneDeriv_eq ψ hψ d p, hru, hiu]
+  have h1 := density_transport_deriv d l (fun x => (ψ x).re) hl hvr p
+  have h2 := density_transport_deriv d l (fun x => (ψ x).im) hl hvi p
+  apply Complex.ext
+  · simpa only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, add_zero,
+      zero_add, sub_zero] using h1
+  · simpa only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, zero_mul, mul_zero, add_zero,
+      zero_add, sub_zero, one_mul, mul_one] using h2
+
+/-- The transported complex energy is the sum of the transported energies of the real
+and imaginary parts. -/
+theorem driftEnergy_complex_split (d : Plane) (q : Plane → ℝ) (u : Plane → ℂ)
+    (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u) (hq : ContDiff ℝ 1 q) :
+    driftEnergy_complex d q u =
+      driftEnergy d q (fun p => (u p).re) + driftEnergy d q (fun p => (u p).im) := by
+  let v : Plane → ℝ := fun p => (u p).re
+  let w : Plane → ℝ := fun p => (u p).im
+  have hv : ContDiff ℝ ∞ v := by
+    have h := Complex.reCLM.contDiff.comp hu
+    simpa [v, Function.comp_def] using h
+  have hw : ContDiff ℝ ∞ w := by
+    have h := Complex.imCLM.contDiff.comp hu
+    simpa [w, Function.comp_def] using h
+  have hsv : HasCompactSupport v := by
+    have h := hs.comp_left (g := Complex.reCLM) (by simp)
+    simpa [v, Function.comp_def] using h
+  have hsw : HasCompactSupport w := by
+    have h := hs.comp_left (g := Complex.imCLM) (by simp)
+    simpa [w, Function.comp_def] using h
+  have hvi : Integrable fun p => (planeDeriv d v p - q p * v p)^2 := by
+    refine integrable_sq ?_ ?_
+    · exact ((hv.continuous_fderiv (by simp)).clm_apply continuous_const).sub
+        (hq.continuous.mul hv.continuous)
+    · exact (hsv.fderiv_apply ℝ d).sub (hsv.mul_left (f := q))
+  have hwi : Integrable fun p => (planeDeriv d w p - q p * w p)^2 := by
+    refine integrable_sq ?_ ?_
+    · exact ((hw.continuous_fderiv (by simp)).clm_apply continuous_const).sub
+        (hq.continuous.mul hw.continuous)
+    · exact (hsw.fderiv_apply ℝ d).sub (hsw.mul_left (f := q))
+  have hpoint : (fun p => Complex.normSq (complexPlaneDeriv d u p - (q p : ℂ) * u p)) =
+      fun p => (planeDeriv d v p - q p * v p)^2 +
+        (planeDeriv d w p - q p * w p)^2 := by
+    funext p
+    rw [complexPlaneDeriv_eq u (hu.differentiable (by simp)) d p]
+    simp only [v, w, Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.add_re,
+      Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im, zero_mul, mul_zero, add_zero, sub_zero, mul_one]
+    ring
+  unfold driftEnergy_complex driftEnergy
+  rw [hpoint, integral_add hvi hwi]
+
 /-- A pointwise lower bound on the combined drift potential controls the loss in
 the full kinetic energy, including cancellation between the two directions. -/
 theorem density_kinetic_comparison (u q₁ q₂ : Plane → ℝ) (hu : ContDiff ℝ ∞ u)
@@ -692,6 +771,51 @@ theorem density_kinetic_comparison (u q₁ q₂ : Plane → ℝ) (hu : ContDiff 
     integral_const_mul] at h
   rw [driftEnergy_eq _ _ _ h₁ hu hs, driftEnergy_eq _ _ _ h₂ hu hs]
   linarith
+
+/-- The complex version of `density_kinetic_comparison`: the loss bound is the same
+pointwise bound on the (real) combined drift potential, and the kinetic and mass terms
+are the complex ones. -/
+theorem density_kinetic_comparison_complex (u : Plane → ℂ) (q₁ q₂ : Plane → ℝ)
+    (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u) (h₁ : ContDiff ℝ 1 q₁)
+    (h₂ : ContDiff ℝ 1 q₂) (α β D : ℝ)
+    (hloss : ∀ p, -D ≤ α * driftPotential (1, 0) q₁ p +
+      β * driftPotential (0, 1) q₂ p) :
+    α * (∫ p, Complex.normSq (complexPlaneDeriv (1, 0) u p)) +
+      β * (∫ p, Complex.normSq (complexPlaneDeriv (0, 1) u p)) ≤
+      α * driftEnergy_complex (1, 0) q₁ u + β * driftEnergy_complex (0, 1) q₂ u +
+        D * ∫ p, Complex.normSq (u p) := by
+  let v : Plane → ℝ := fun p => (u p).re
+  let w : Plane → ℝ := fun p => (u p).im
+  have hv : ContDiff ℝ ∞ v := by
+    have h := Complex.reCLM.contDiff.comp hu
+    simpa [v, Function.comp_def] using h
+  have hw : ContDiff ℝ ∞ w := by
+    have h := Complex.imCLM.contDiff.comp hu
+    simpa [w, Function.comp_def] using h
+  have hsv : HasCompactSupport v := by
+    have h := hs.comp_left (g := Complex.reCLM) (by simp)
+    simpa [v, Function.comp_def] using h
+  have hsw : HasCompactSupport w := by
+    have h := hs.comp_left (g := Complex.imCLM) (by simp)
+    simpa [w, Function.comp_def] using h
+  have hcompv := density_kinetic_comparison v q₁ q₂ hv hsv h₁ h₂ α β D hloss
+  have hcompw := density_kinetic_comparison w q₁ q₂ hw hsw h₁ h₂ α β D hloss
+  have hkin (d : Plane) : (∫ p, Complex.normSq (complexPlaneDeriv d u p)) =
+      (∫ p, (planeDeriv d v p)^2) + ∫ p, (planeDeriv d w p)^2 := by
+    rw [← integral_add (deriv_energy hv hsv d) (deriv_energy hw hsw d)]
+    apply integral_congr_ae
+    filter_upwards with p
+    simp [v, w, normSq_complexPlaneDeriv u (hu.differentiable (by simp)) d p]
+  have hmass : (∫ p, Complex.normSq (u p)) = (∫ p, (v p)^2) + ∫ p, (w p)^2 := by
+    rw [← integral_add (integrable_sq hv.continuous hsv) (integrable_sq hw.continuous hsw)]
+    apply integral_congr_ae
+    filter_upwards with p
+    simp [v, w, Complex.normSq_apply, sq]
+  have hde₁ := driftEnergy_complex_split (1, 0) q₁ u hu hs h₁
+  have hde₂ := driftEnergy_complex_split (0, 1) q₂ u hu hs h₂
+  rw [hkin, hkin, hmass, hde₁, hde₂]
+  ring_nf at hcompv hcompw ⊢
+  linarith only [hcompv, hcompw]
 
 /-- A nonnegative kinetic form can pay any finite loss D per unit mass in its comparison
 with flat derivatives. The conclusion is uniform in the background at fixed r,b,m,D. -/
@@ -895,6 +1019,47 @@ theorem exists_measured_spectator_floor (g : ℝ) (S T : Field) (hS : CommutingM
   have hkin : 0 ≤ kin := add_nonneg (mul_nonneg hα.le (hn _)) (mul_nonneg hβ.le (hn _))
   have hcomp := density_kinetic_comparison u _ _ hu hus (hq _) (hq _) α β D hloss
   have h := weighted_spectator_floor_cbrt g A S T hS hT u hu hus hα hβ hD hkin hK hcomp
+  simpa only [kin, hgrad, u, K, m] using h
+
+/-- Absolute floor on the measured plane for complex amplitudes, at the optimized
+cube-root constant. ℓ is the logarithm of the density's square root; it may depend on
+both coordinates and may vary with the background under the same loss bound. -/
+theorem exists_measured_spectator_floor_complex (g : ℝ) (S T : Field)
+    (hS : CommutingMode S) (hT : CommutingMode T)
+    (hK : 0 < magneticNormSq (mixedCurvature g S T)) {α β D : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (hD : 0 ≤ D) :
+    ∃ e : ℝ, 0 < e ∧ ∀ (A : Field) (l : Plane → ℝ) (ψ : Plane → ℂ), ContDiff ℝ ∞ l →
+      ContDiff ℝ ∞ ψ → HasCompactSupport ψ →
+      (∀ p, -D ≤ α * driftPotential (1, 0) (planeDeriv (1, 0) l) p +
+        β * driftPotential (0, 1) (planeDeriv (0, 1) l) p) →
+      e * (∫ p, Complex.normSq ((Real.exp (l p) : ℂ) * ψ p)) ≤
+        α * (∫ p, Complex.normSq ((Real.exp (l p) : ℂ) * complexPlaneDeriv (1, 0) ψ p)) +
+        β * (∫ p, Complex.normSq ((Real.exp (l p) : ℂ) * complexPlaneDeriv (0, 1) ψ p)) +
+        ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) *
+          Complex.normSq ((Real.exp (l p) : ℂ) * ψ p) := by
+  let K := magneticNormSq (mixedCurvature g S T)
+  let m := (α * β * K / 4) ^ (1 / 3 : ℝ)
+  have hm : 0 < m := Real.rpow_pos_of_pos (by positivity) _
+  refine ⟨(m / (m + 2*D))^2*m/2, by positivity, ?_⟩
+  intro A l ψ hl hψ hs hloss
+  let u : Plane → ℂ := fun p => (Real.exp (l p) : ℂ) * ψ p
+  have hu : ContDiff ℝ ∞ u :=
+    (Complex.ofRealCLM.contDiff.comp hl.exp).mul hψ
+  have hus : HasCompactSupport u := hs.mul_left
+  have hq (d : Plane) : ContDiff ℝ 1 (planeDeriv d l) :=
+    ((contDiff_infty.mp hl 2).fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+  have hgrad (d : Plane) : driftEnergy_complex d (planeDeriv d l) u =
+      ∫ p, Complex.normSq ((Real.exp (l p) : ℂ) * complexPlaneDeriv d ψ p) := by
+    unfold driftEnergy_complex u
+    simp_rw [density_transport_deriv_complex d l ψ (hl.differentiable (by simp))
+      (hψ.differentiable (by simp))]
+  let kin := α * driftEnergy_complex (1, 0) (planeDeriv (1, 0) l) u +
+    β * driftEnergy_complex (0, 1) (planeDeriv (0, 1) l) u
+  have hn (d : Plane) : 0 ≤ driftEnergy_complex d (planeDeriv d l) u :=
+    integral_nonneg fun _ => Complex.normSq_nonneg _
+  have hkin : 0 ≤ kin := add_nonneg (mul_nonneg hα.le (hn _)) (mul_nonneg hβ.le (hn _))
+  have hcomp := density_kinetic_comparison_complex u _ _ hu hus (hq _) (hq _) α β D hloss
+  have h := weighted_spectator_floor_complex g A S T hS hT u hu hus hα hβ hD hkin hK hcomp
   simpa only [kin, hgrad, u, K, m] using h
 
 /-- Log square root of the standard two-coordinate Mehler density, up to its constant. -/
