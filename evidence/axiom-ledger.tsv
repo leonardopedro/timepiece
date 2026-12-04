@@ -4052,6 +4052,7 @@ BookProof.ChapterEulerDensityMatrix.densityMatrix_apply_one	Classical.choice,Quo
 PnpProof.step._proof_14	Quot.sound,propext
 BookProof.Phi4.isPosCol_packetFamily	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.Carleman.linearFullData_eq	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.complexPlaneDeriv_eq	Classical.choice,Quot.sound,propext
 BookProof.HermiteLadder.pgLp_zero'	Classical.choice,Quot.sound,propext
 PnpProof.Circuit.nodeValNat._proof_4	Classical.choice,Quot.sound,propext
 BookProof.SirkGapTable.richardson_exact	Classical.choice,Quot.sound,propext
@@ -9156,6 +9157,7 @@ BookProof.ReflectionPositivity.Plaquette.link0_dir	propext
 BookProof.ChapterA3u.trace_permMat_pow	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.TwoStateGibbs.gibbsDelta.eq_1	Classical.choice,Quot.sound,propext
 BookProof.QgTimeStepping.tendsto_iterate_cnStep._simp_1_7	propext
+BookProof.YangMillsGaussDilation.flat_spectator_plane_complex	Classical.choice,Quot.sound,propext
 BookProof.Phi4.packetExchangeFam_two_unbounded_below	Classical.choice,Quot.sound,propext
 BookProof.FockPairPerturbation.norm_creVec_sq	Classical.choice,Quot.sound,propext
 BookProof.ChapterResolventTransfer.resolventEdge.eq_1	Classical.choice,Quot.sound,propext
@@ -17141,6 +17143,7 @@ BookProof.ChapterPvmMeasure.Pvm.symm	Classical.choice,Quot.sound,propext
 BookProof.MCMC.FockLangevin.coreNorm_baseOp_le_of_bound	Classical.choice,Quot.sound,propext
 BookProof.MCMC.PCNGaussianFloor.pcnDensity_le_of_quad_le	Classical.choice,Quot.sound,propext
 BookProof.ChapterTensorCompleteness.tensorOf_mem_pureTensors	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.weighted_spectator_floor_complex	Classical.choice,Quot.sound,propext
 BookProof.ChapterF3.diagonal_gram_residual_orthogonal._simp_1_1	propext
 BookProof.YangMillsMagneticPacket.bracketGradient_three_packet_projection._simp_1_4	
 BookProof.Howland.howland_neg	Classical.choice,Quot.sound,propext
@@ -24679,6 +24682,7 @@ BookProof.SmFullCoupledCore.coupledFun.eq_1	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.multivariateGaussian._proof_8	Classical.choice,Quot.sound,propext
 BookProof.QgMultiHalfDensity.mpIsom.congr_simp	Classical.choice,Quot.sound,propext
 BookProof.ReflectionPositivity.plaquetteWeight_pos	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.normSq_complexPlaneDeriv	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.nsFlowEuclidean_hasDerivAt	Classical.choice,Quot.sound,propext
 BookProof.YangMillsEffectiveBarrier.formDomination_of_barrier._proof_1	Classical.choice,Quot.sound,propext
 BookProof.Phi4.MomRankTwo.contMode_inner._simp_1_5	propext
@@ -31574,6 +31578,7 @@ BookProof.ChapterSolidHarmonic.assocLegendre.eq_1	Classical.choice,Quot.sound,pr
 BookProof.CarlemanGeneralHop.obd_shift_mass_le._simp_1_2	Classical.choice,Quot.sound,propext
 BookProof.BrstReducedTransferUnbounded.transfer_bijective	Classical.choice,Quot.sound,propext
 BookProof.ChapterAttentionSink.sinkWeight._proof_1	propext
+BookProof.YangMillsGaussDilation.complexPlaneDeriv.eq_1	Classical.choice,Quot.sound,propext
 BookProof.QuantumGravityBrstCharge.affMat._proof_1	propext
 BookProof.NavierStokesGaugeY2.genY2_one	Classical.choice,Quot.sound,propext
 BookProof.YangMillsPacketCharge.local_charge_vacuum	Classical.choice,Quot.sound,propext
@@ -33241,6 +33246,7 @@ BookProof.DegreeEnumeration.blockCard_pos	Classical.choice,Quot.sound,propext
 BookProof.ChapterWignerOrbitClassification.sameOrbit_negMom	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.matrixFlow_mul_neg	Classical.choice,Quot.sound,propext
 BookProof.QuantumGravity3DGauge.qg3D_symmetricOn	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.flat_spectator_plane_complex_param	Classical.choice,Quot.sound,propext
 BookProof.MCMC.PosteriorDistillation.meanVec.eq_1	Classical.choice,Quot.sound,propext
 BookProof.MCMC.PositivityCone.supv.eq_1	Classical.choice,Quot.sound,propext
 BookProof.FockQuadratic.amp_le_sig	Classical.choice,Quot.sound,propext

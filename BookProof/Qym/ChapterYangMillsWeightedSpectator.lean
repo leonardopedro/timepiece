@@ -317,6 +317,137 @@ theorem flat_spectator_plane_cbrt (g : ℝ) (A S T : Field) (hS : CommutingMode 
   rw [hmr] at hf
   simpa [m, K, hb2] using hf
 
+/-- Real derivative in a fixed direction of a complex-valued plane amplitude. -/
+def complexPlaneDeriv (d : Plane) (u : Plane → ℂ) (p : Plane) : ℂ := fderiv ℝ u p d
+
+/-- The complex derivative splits into the derivatives of the real and imaginary parts. -/
+theorem complexPlaneDeriv_eq (u : Plane → ℂ) (hu : Differentiable ℝ u) (d : Plane) (p : Plane) :
+    complexPlaneDeriv d u p =
+      (planeDeriv d (fun q => (u q).re) p : ℂ) +
+      (planeDeriv d (fun q => (u q).im) p : ℂ) * Complex.I := by
+  have hre : fderiv ℝ (fun q => (u q).re) p = Complex.reCLM.comp (fderiv ℝ u p) := by
+    have h := (Complex.reCLM.hasFDerivAt.comp p (hu p).hasFDerivAt).fderiv
+    simpa using h
+  have him : fderiv ℝ (fun q => (u q).im) p = Complex.imCLM.comp (fderiv ℝ u p) := by
+    have h := (Complex.imCLM.hasFDerivAt.comp p (hu p).hasFDerivAt).fderiv
+    simpa using h
+  apply Complex.ext
+  · simp [complexPlaneDeriv, planeDeriv, hre]
+  · simp [complexPlaneDeriv, planeDeriv, him]
+
+/-- The squared complex derivative is the sum of the squared real and imaginary
+derivatives. -/
+theorem normSq_complexPlaneDeriv (u : Plane → ℂ) (hu : Differentiable ℝ u)
+    (d : Plane) (p : Plane) :
+    Complex.normSq (complexPlaneDeriv d u p) =
+      (planeDeriv d (fun q => (u q).re) p)^2 +
+      (planeDeriv d (fun q => (u q).im) p)^2 := by
+  rw [complexPlaneDeriv_eq u hu d p]
+  simp [Complex.normSq_apply, sq]
+
+/-- The parametric flat spectator estimate for complex amplitudes.  Splitting into real
+and imaginary parts and applying `flat_spectator_plane` to each gives the same `r`, `b`,
+`m` parameters, because mass, kinetic energy and magnetic energy each add. -/
+private theorem flat_spectator_plane_complex_param (g : ℝ) (A S T : Field)
+    (hS : CommutingMode S) (hT : CommutingMode T) (u : Plane → ℂ) (hu : ContDiff ℝ ∞ u)
+    (hs : HasCompactSupport u) {r b m : ℝ} (hr : 0 < r) (hm : 0 ≤ m)
+    (hscale : 2 * m / r ≤ b * Real.sqrt (magneticNormSq (mixedCurvature g S T))) :
+    m * (∫ p, Complex.normSq (u p)) ≤
+      (m * r ^ 2) * (∫ p, Complex.normSq (complexPlaneDeriv (1, 0) u p)) +
+      b ^ 2 * (∫ p, Complex.normSq (complexPlaneDeriv (0, 1) u p)) +
+      ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (u p) := by
+  let v : Plane → ℝ := fun p => (u p).re
+  let w : Plane → ℝ := fun p => (u p).im
+  have hv : ContDiff ℝ ∞ v := by
+    have h := Complex.reCLM.contDiff.comp hu
+    simpa [v, Function.comp_def] using h
+  have hw : ContDiff ℝ ∞ w := by
+    have h := Complex.imCLM.contDiff.comp hu
+    simpa [w, Function.comp_def] using h
+  have hsv : HasCompactSupport v := by
+    have h := hs.comp_left (g := Complex.reCLM) (by simp)
+    simpa [v, Function.comp_def] using h
+  have hsw : HasCompactSupport w := by
+    have h := hs.comp_left (g := Complex.imCLM) (by simp)
+    simpa [w, Function.comp_def] using h
+  have hV : Continuous (fun p : Plane => magnetic g (A + p.1 • S + p.2 • T)) :=
+    continuous_spectator_magnetic g A S T hS hT
+  have hu' := hu.differentiable (by simp)
+  have hmass : (∫ p, Complex.normSq (u p)) =
+      (∫ p, (v p)^2) + ∫ p, (w p)^2 := by
+    rw [← integral_add (integrable_sq hv.continuous hsv) (integrable_sq hw.continuous hsw)]
+    apply integral_congr_ae
+    filter_upwards with p
+    simp [v, w, Complex.normSq_apply, sq]
+  have hkin (d : Plane) : (∫ p, Complex.normSq (complexPlaneDeriv d u p)) =
+      (∫ p, (planeDeriv d v p)^2) + ∫ p, (planeDeriv d w p)^2 := by
+    rw [← integral_add (deriv_energy hv hsv d) (deriv_energy hw hsw d)]
+    apply integral_congr_ae
+    filter_upwards with p
+    simp [v, w, normSq_complexPlaneDeriv u hu' d p]
+  have hmag : (∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (u p)) =
+      (∫ p, magnetic g (A + p.1 • S + p.2 • T) * (v p)^2) +
+      ∫ p, magnetic g (A + p.1 • S + p.2 • T) * (w p)^2 := by
+    rw [← integral_add (compact_energy hsv hv.continuous hV)
+      (compact_energy hsw hw.continuous hV)]
+    apply integral_congr_ae
+    filter_upwards with p
+    simp [v, w, Complex.normSq_apply, sq, mul_add]
+  have hv' := flat_spectator_plane g A S T hS hT v hv hsv hr hm hscale
+  have hw' := flat_spectator_plane g A S T hS hT w hw hsw hr hm hscale
+  rw [hmass, hkin, hkin, hmag]
+  ring_nf at hv' hw' ⊢
+  linarith only [hv', hw']
+
+/-- The flat spectator estimate for complex amplitudes.  Applying the real estimate to
+the real and imaginary parts gives the same constant, because mass, kinetic energy and
+magnetic energy each add over the two parts. -/
+theorem flat_spectator_plane_complex (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (u : Plane → ℂ) (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u)
+    {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hK : 0 < magneticNormSq (mixedCurvature g S T)) :
+    (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ) *
+        (∫ p, Complex.normSq (u p)) ≤
+      α * (∫ p, Complex.normSq (complexPlaneDeriv (1, 0) u p)) +
+      β * (∫ p, Complex.normSq (complexPlaneDeriv (0, 1) u p)) +
+      ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (u p) := by
+  let K := magneticNormSq (mixedCurvature g S T)
+  let m := (α * β * K / 4) ^ (1 / 3 : ℝ)
+  let r := Real.sqrt (α / m)
+  let b := Real.sqrt β
+  let k := Real.sqrt K
+  have hK' : 0 < K := hK
+  have hbase : 0 ≤ α * β * K / 4 := by positivity
+  have hm : 0 < m := Real.rpow_pos_of_pos (by positivity) _
+  have hm3 : m ^ 3 = α * β * K / 4 := by
+    have h := Real.rpow_inv_natCast_pow (x := α * β * K / 4) hbase
+      (by norm_num : (3 : ℕ) ≠ 0)
+    simpa [m, show (1 / 3 : ℝ) = ((3 : ℕ) : ℝ)⁻¹ by norm_num] using h
+  have hr : 0 < r := Real.sqrt_pos.2 (div_pos hα hm)
+  have hr2 : r ^ 2 = α / m := Real.sq_sqrt (div_nonneg hα.le hm.le)
+  have hb : 0 < b := Real.sqrt_pos.2 hβ
+  have hb2 : b ^ 2 = β := Real.sq_sqrt hβ.le
+  have hk : 0 < k := Real.sqrt_pos.2 hK'
+  have hk2 : k ^ 2 = K := Real.sq_sqrt hK'.le
+  have hsq : (r * (b * k)) ^ 2 = (2 * m) ^ 2 := by
+    rw [mul_pow, mul_pow, hr2, hb2, hk2]
+    field_simp
+    nlinarith only [hm3]
+  have hrb : r * (b * k) = 2 * m := by
+    have hnonneg : 0 ≤ r * (b * k) := by positivity
+    rcases (sq_eq_sq_iff_eq_or_eq_neg.mp hsq) with h | h
+    · exact h
+    · have : 0 ≤ -(2 * m) := h ▸ hnonneg
+      linarith
+  have hscale : 2 * m / r ≤ b * k := by
+    rw [← hrb, mul_div_cancel_left₀ _ hr.ne']
+  have hf := flat_spectator_plane_complex_param g A S T hS hT u hu hs hr hm.le hscale
+  have hmr : m * r ^ 2 = α := by
+    rw [hr2]
+    field_simp
+  rw [hmr] at hf
+  simpa [m, K, hb2] using hf
+
 /-- After multiplication by the square root of the density, the kinetic energy in
 direction d has derivative ∂u - q u, where q is the log derivative of that root. -/
 def driftEnergy (d : Plane) (q u : Plane → ℝ) : ℝ :=
@@ -483,6 +614,82 @@ theorem weighted_spectator_floor_cbrt (g : ℝ) (A S T : Field) (hS : CommutingM
   rw [← hmr, ← hb2] at hcomp
   have hf := weighted_spectator_floor g A S T hS hT u hu hs hr hm hD hkin hscale hcomp
   simpa [m, K] using hf
+
+/-- The weighted density floor for complex amplitudes, at the optimized cube-root
+coefficient.  The same `z³` spending argument is applied to the complex parametric
+estimate, so mass, kinetic energy and magnetic energy all remain the complex ones. -/
+theorem weighted_spectator_floor_complex (g : ℝ) (A S T : Field) (hS : CommutingMode S)
+    (hT : CommutingMode T) (u : Plane → ℂ) (hu : ContDiff ℝ ∞ u) (hs : HasCompactSupport u)
+    {α β D kin : ℝ} (hα : 0 < α) (hβ : 0 < β) (hD : 0 ≤ D) (hkin : 0 ≤ kin)
+    (hK : 0 < magneticNormSq (mixedCurvature g S T))
+    (hcomp : α * (∫ p, Complex.normSq (complexPlaneDeriv (1, 0) u p)) +
+      β * (∫ p, Complex.normSq (complexPlaneDeriv (0, 1) u p)) ≤
+        kin + D * ∫ p, Complex.normSq (u p)) :
+    let m := (α * β * magneticNormSq (mixedCurvature g S T) / 4) ^ (1 / 3 : ℝ)
+    (m / (m + 2 * D)) ^ 2 * m / 2 * (∫ p, Complex.normSq (u p)) ≤
+      kin + ∫ p : Plane, magnetic g (A + p.1 • S + p.2 • T) * Complex.normSq (u p) := by
+  let K := magneticNormSq (mixedCurvature g S T)
+  let m := (α * β * K / 4) ^ (1 / 3 : ℝ)
+  let r := Real.sqrt (α / m)
+  let b := Real.sqrt β
+  let k := Real.sqrt K
+  have hK' : 0 < K := hK
+  have hbase : 0 ≤ α * β * K / 4 := by positivity
+  have hm : 0 < m := Real.rpow_pos_of_pos (by positivity) _
+  have hm3 : m ^ 3 = α * β * K / 4 := by
+    have h := Real.rpow_inv_natCast_pow (x := α * β * K / 4) hbase
+      (by norm_num : (3 : ℕ) ≠ 0)
+    simpa [m, show (1 / 3 : ℝ) = ((3 : ℕ) : ℝ)⁻¹ by norm_num] using h
+  have hr : 0 < r := Real.sqrt_pos.2 (div_pos hα hm)
+  have hr2 : r ^ 2 = α / m := Real.sq_sqrt (div_nonneg hα.le hm.le)
+  have hb : 0 < b := Real.sqrt_pos.2 hβ
+  have hb2 : b ^ 2 = β := Real.sq_sqrt hβ.le
+  have hk : 0 < k := Real.sqrt_pos.2 hK'
+  have hk2 : k ^ 2 = K := Real.sq_sqrt hK'.le
+  have hsq : (r * (b * k)) ^ 2 = (2 * m) ^ 2 := by
+    rw [mul_pow, mul_pow, hr2, hb2, hk2]
+    field_simp
+    nlinarith only [hm3]
+  have hrb : r * (b * k) = 2 * m := by
+    have hnonneg : 0 ≤ r * (b * k) := by positivity
+    rcases (sq_eq_sq_iff_eq_or_eq_neg.mp hsq) with h | h
+    · exact h
+    · have : 0 ≤ -(2 * m) := h ▸ hnonneg
+      linarith
+  have hscale : 2 * m / r ≤ b * k := by
+    rw [← hrb, mul_div_cancel_left₀ _ hr.ne']
+  have hmr : m * r ^ 2 = α := by
+    rw [hr2]
+    field_simp
+  rw [← hmr, ← hb2] at hcomp
+  let z := m / (m + 2*D)
+  have hden : 0 < m + 2*D := by positivity
+  have hz : 0 < z := div_pos hm hden
+  have hz1 : z ≤ 1 := (div_le_one hden).2 (by linarith)
+  have hzD : z * D ≤ m/2 := by
+    have hzden : z * (m + 2*D) = m := div_mul_cancel₀ _ hden.ne'
+    nlinarith only [hzden, mul_nonneg hz.le hm.le]
+  let w := Real.sqrt z
+  have hw : 0 < w := Real.sqrt_pos.2 hz
+  have hw2 : w^2 = z := Real.sq_sqrt hz.le
+  have hscaled : 2*(z^2*m)/(w*r) ≤ (z*w*b)*Real.sqrt K := by
+    apply (div_le_iff₀ (mul_pos hw hr)).2
+    have h := mul_le_mul_of_nonneg_left ((div_le_iff₀ hr).1 hscale) (sq_nonneg z)
+    calc
+      _ ≤ z^2 * (b * Real.sqrt K * r) := by linarith only [h]
+      _ = _ := by linear_combination -(z*b*Real.sqrt K*r) * hw2
+  have hf := flat_spectator_plane_complex_param g A S T hS hT u hu hs (mul_pos hw hr)
+    (mul_nonneg (sq_nonneg z) hm.le) hscaled
+  have hcoef₁ : z^2*m * (w*r)^2 = z^3 * (m*r^2) := by rw [mul_pow, hw2]; ring
+  have hcoef₂ : (z*w*b)^2 = z^3 * b^2 := by simp only [mul_pow, hw2]; ring
+  rw [hcoef₁, hcoef₂] at hf
+  have hmass : 0 ≤ ∫ p, Complex.normSq (u p) :=
+    integral_nonneg fun _ => Complex.normSq_nonneg _
+  have loss := mul_le_mul_of_nonneg_right hzD (mul_nonneg (sq_nonneg z) hmass)
+  have comp := mul_le_mul_of_nonneg_left hcomp (pow_nonneg hz.le 3)
+  have hsmall := mul_le_mul_of_nonneg_right (pow_le_one₀ hz.le hz1 (n := 3)) hkin
+  change z^2 * m / 2 * _ ≤ _
+  linarith only [hf, comp, loss, hsmall]
 
 /-- Absolute floor on the measured plane for every background and compactly supported
 smooth amplitude. ℓ is the logarithm of the density's square root. It may depend on

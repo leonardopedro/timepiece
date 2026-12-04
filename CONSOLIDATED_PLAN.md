@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04e):** "2026-12-04e — The general projected Gram
+> **Current state entry (2026-12-04f):** "2026-12-04f — The spectator floor for complex
+> amplitudes" (end of file).  `flat_spectator_plane_complex` and
+> `weighted_spectator_floor_complex` extend the flat and weighted floors to
+> `u : Plane → ℂ` with `Complex.normSq` mass and kinetic energies, via the derivative
+> split `complexPlaneDeriv_eq` and the pointwise identity `normSq (∂u) = (∂ Re u)² +
+> (∂ Im u)²`.  The density-transport wrapper stays real-valued.  The audit is `[pass]
+> 37,235` (`6` new declarations), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+> unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04e):** "2026-12-04e — The general projected Gram
 > matrix `I - U^* P_A U`" (end of file).  `projectedGram K U = 1 - U^* P_A U` replaces
 > the diagonal ansatz: its quadratic form is the squared quotient distance
 > (`projectedGram_quotient`), its trace deficit is `∑ i, ‖P_A U i‖²`, and the first test
@@ -36775,3 +36784,43 @@ jobs, exit `0`); `#print axioms` on `projectedGram_quotient`, `projectedGram_dia
 and `projectedVolume_diagonal` reports only `propext`, `Classical.choice` and
 `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,229` declarations (`21` new rows),
 cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04f — The spectator floor for complex amplitudes
+
+`softmodes.md` says the real two-dimensional estimate applies "separately to real and
+imaginary parts" and that "mass, kinetic energy and magnetic energy add", giving the
+complex estimate. That reading is now formalized rather than assumed.
+
+**The complex derivative.**  `complexPlaneDeriv d u p` is `fderiv ℝ u p d` for
+`u : Plane → ℂ`.  `complexPlaneDeriv_eq` proves it equals the real derivative of the real
+part plus `I` times the real derivative of the imaginary part, and
+`normSq_complexPlaneDeriv` proves
+
+    Complex.normSq (∂_d u) = (∂_d Re u)² + (∂_d Im u)².
+
+**The flat floor.**  The private `flat_spectator_plane_complex_param` carries the same
+`r`, `b`, `m` parameters as the real estimate: write `v = Re u` and `w = Im u`, apply
+`flat_spectator_plane` to each, and add the three integral identities (mass, each kinetic
+direction, and the magnetic term), all of which hold because `normSq` splits.  The public
+`flat_spectator_plane_complex` specializes it at `m = (αβK/4)^{1/3}`, `r = √(α/m)`,
+`b = √β` exactly as §2026-12-04c does, so the complex floor has the same optimal
+constant.
+
+**The weighted floor.**  `weighted_spectator_floor_complex` repeats the `z³` spending
+argument at the cube-root coefficient, now against the complex parametric estimate.  Its
+conclusion is the absolute floor `(m/(m+2D))² m/2` per unit complex mass, with `kin` and
+the magnetic integral in `Complex.normSq` form.
+
+**Boundary.**  The density-transport wrapper is real-valued: `driftEnergy`,
+`driftPotential`, `density_transport_deriv` and `exists_measured_spectator_floor` are
+stated for real amplitudes and are unchanged.  A complex measured floor would need the
+complex drift energy and its integration by parts, which is separate work; the two
+amplitude floors themselves now cover both real and complex waves.  The closure extension,
+the origin derivative and the physical measure remain the other open items.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsWeightedSpectator` (`8034`
+jobs, exit `0`); `#print axioms` on `flat_spectator_plane_complex` and
+`weighted_spectator_floor_complex` reports only `propext`, `Classical.choice` and
+`Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,235` declarations (`6` new rows),
+cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.  The book
+chapter makes no real-amplitude restriction, so it did not change.
