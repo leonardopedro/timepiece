@@ -60,18 +60,25 @@ a sufficient condition for zero defect. The two omitted terms can also cancel.
    specified bracket. Control repeated actions by approximation on a stated domain.
    [Finite-span obstruction](BookProof/Qym/ChapterYangMillsPacketBracket.lean)
 
-**Next analytic dependency.** Identify the physical quotient measure and the associated closed
-kinetic form. To use a sequence of packets there, bound the omitted action in the norm of that
-form on its proposed core and identify the reconstructed charge with the Schwartz packet
-coefficients. At the algebraic level `tangent_add` shows the classical tangent is additive in
-its coefficients, `mulOp`/`weylProd` are additive, and `charge_add`/`charge_zero` make the
-Weyl-ordered charge additive with zero case. A spatial $L^2$ estimate on a fixed input supplies
-only the field-level part. In parallel, the next spectral task is to bound the residual of an
-inner shifted solve after enlarging its Hermite horizon. The two-horizon example below gives
-an exact acceptance test. The moment and diagonal replays are routine follow-up work.
-[Horizon comparison and acceptance test](#compare-a-shifted-solve-at-two-hermite-horizons) ·
+**The main open question is the energy of a physical lift.** There is now an explicit
+noncommuting transverse ray whose energy on its induced curve tends to zero after minimizing
+the spatial metric over every real SU(2) Schwartz gauge tangent. Its compact amplitude wave
+has finite energy and positive norm. The physical U4 question is whether normalized states
+in the domain of the full inner form can approach those energies. We can now price two
+omitted coordinates exactly. If their fixed transverse profiles have a nonzero mixed
+bracket and their amplitudes retain independent unit-variance laws, their magnetic cost
+stays positive for every head width. With flat kinetic control in those coordinates,
+the two-mode lower bound also covers correlated amplitudes. The outstanding physical
+input is a uniform comparison with the measured Gauss form.
+[Widening after local Gauss minimization](#widening-after-local-gauss-minimization) ·
+[Two spectator modes](#magnetic-energy-of-two-spectator-modes)
+
+On a proposed physical core, identify the quotient measure and closed kinetic form, then
+estimate the cost of the directions transverse to the trial. The fixed-input bracket
+estimate controls a spatial $L^2$ error. For the independent solver proof use the embedded
+Hermite residual. The moment and diagonal replays are routine follow-up work.
 [Packet charge](BookProof/Qym/ChapterYangMillsPacketCharge.lean) ·
-[Finite packet checks](#finite-packet-checks-before-the-spectral-certificate)
+[Two-horizon comparison](#compare-a-shifted-solve-at-two-hermite-horizons)
 
 **From the physical form to a mass witness.** For the outer vacuum, U4 needs an absolute floor on
 the whole physical one-particle space. For an inner excitation, U3 needs the edge above
@@ -163,6 +170,186 @@ the corresponding closed kinetic form. Use the two-smearing bracket above to tes
 and estimate the tails of further actions in the physical form norm.
 The lower bound of 18.5 below applies to the original three fixed profiles.
 [Metric bounds](BookProof/Qym/ChapterYangMillsMagneticPacket.lean)
+
+### Widening after local Gauss minimization
+
+At fixed bare coupling set $A_L(x)=L^{-1}A(x/L)$ and $V_L(x)=L^{-1}V(x/L)$. Define the
+squared horizontal length by taking the infimum of $\|V-D_A\omega\|_2^2$ over all three
+real Schwartz colour components of $\omega$. Pullback by $x\mapsto x/L$ is a bijection of
+that gauge-parameter space. The derivative and commutator in $D_A\omega$ both acquire
+$L^{-1}$, the curvature acquires $L^{-2}$, and spatial volume acquires $L^3$. Lean proves
+the following identities for every $L>0$ without assuming that a minimizer exists.
+$$
+  h_{A_L}(V_L,V_L)=L\,h_A(V,V),\qquad B(A_L)=B(A)/L .
+$$
+Here $B(A)=\frac14\sum_{ija}\int |F_{ij}^a|^2$. Both identities concern the spatial
+continuum in the real SU(2) block. [Spatial dilation proofs][gauss-dilation]
+
+**A ray that survives the Gauss test.** Take a smooth compact stream function $u$ equal to
+$x_2$ near the origin. Put $(\partial_2 u,-\partial_1 u,0)$ in the first colour and
+$(0,-\partial_3 u,\partial_2 u)$ in the second. These fields are divergence-free,
+and $[A_1,A_3]^3(0)=1$. At every amplitude $q$, integration by parts kills the gradient
+pairing with $A$, and $\langle A_i,[qA_i,\omega]\rangle=0$ pointwise. Hence
+$\|A-D_{qA}\omega\|_2^2=\|A\|_2^2+\|D_{qA}\omega\|_2^2$ for every local parameter.
+The radial metric is the positive constant $\|A\|_2^2$. For the smooth amplitude bump
+centered at $q=2$, the induced arclength density cancels in the Rayleigh quotient, and both
+the inverse-metric kinetic term and the magnetic term scale as $1/L$.
+`exists_soft_transverse_ray` gives a width beating any proposed positive floor on these
+induced curves. On a regular $n$-parameter packet chart with a positive horizontal metric
+$G$, the same normalization cancels $\sqrt{L^n}$ from its Riemannian volume.
+[Transverse witness and finite-chart theorem][gauss-dilation]
+
+**The measure changes the lift.** In a transported orthonormal spatial basis, an $L^2$
+profile $e$ becomes $L^{-3/2}e(x/L)$. The widened connection $L^{-1}A(x/L)$ therefore
+has coefficients $\sqrt L$ times its old coefficients. On the book's countable standard
+Gaussian tail, the empirical mean of the first $N$ squared coefficients tends almost surely
+to one. Multiplying every coordinate by $\sqrt L$ changes this limit to $L$. For $L>1$,
+Lean proves mutual singularity, also for any absolutely continuous reweighting and its image.
+
+There is a different outcome when only the finite head changes. Any head probability law
+absolutely continuous with respect to the reference head admits a unit $L^2$ amplitude on
+the unsplit Mehler space. Its squared amplitude has exactly the specified head law times
+the original spectator law after coordinate splitting. This supplies a reference trial
+before testing the physical form. Applying either result to QYM requires identifying its
+measured coordinates and their law.
+[Mehler lift and singularity][gauss-dilation] · [Coordinate split][coordinate-tail]
+
+**Decision test for the full inner form.** Construct normalized Gauss-physical lifts
+$\Psi_L$ on a common realization. If their energies are at most $E_1/L+\delta_L$ with
+$\delta_L\to0$, a positive absolute floor is impossible there. Conversely, a claimed
+uniform floor $\mu>0$ forces any such upper-error estimate to satisfy
+$\delta_L\ge\mu-E_1/L$. Compute this cost using the physical measure, transverse kinetic
+terms and head–tail couplings. The finite-head lift supplies a normalized reference trial.
+Its physical form domain and energy still require proof.
+
+### Magnetic energy of two spectator modes
+
+Fix a Schwartz background connection $A$ and two real SU(2) fields $S,T$.
+Suppose $[S_i,S_j]=[T_i,T_j]=0$ for every $i,j$, as happens for single-colour fields.
+Let their independent centred coefficients $s,t$ have variances $v,w$. Write
+$N(U)=\tfrac14\sum_{ija}\|U_{ij}^a\|_2^2$, put
+$X_{ij}=g([S_i,T_j]+[T_i,S_j])$, and denote the first variations of curvature at $A$
+in the two directions by $D_A S,D_A T$. The curvature of $A+sS+tT$ is exactly
+$F(A)+sD_A S+tD_A T+stX$. The four coefficient functions $1,s,t,st$ are pairwise
+orthogonal in the product law, so Lean gives the absolute magnetic energy
+$$
+  \mathbb E B(A+sS+tT)
+  = B(A)+vN(D_A S)+wN(D_A T)+vwN(X).
+$$
+The proof establishes product integrability from the two second moments. The lower bound
+$vwN(X)$ survives integration against any independent head probability law with finite
+averaged energy. [Product identity and head average][spectator]
+
+For a positive witness take the two colour projections of the compact transverse stream
+above. Each is divergence-free. In zero-based indices $X_{02}^{2}(0)=g$, so $N(X)>0$
+for $g\ne0$ by continuity. With these profiles and fixed $g$, a product lift with
+$\mathbb E B\le C/L$ must satisfy $vw\le C/(L N(X))$. The book's Gaussian coordinates
+have $v=w=1$. So do the standardized finite bit coordinates at every horizon
+$M=4^q$. The finite proof uses the rational identities $\sum f=0$ and
+$\sum f^2=\#\Omega$ on the uniform cube. No fourth-moment or limit estimate enters.
+[Positive witness and finite-law bridge][spectator] ·
+[Dyadic Gaussian moments](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean)
+
+The energy origin matters for the nested Fock step. When the head has zero mixed
+curvature with each spectator, subtracting the same spectator energy at $A=0$ leaves
+exactly $B(A)$. The positive constant occurs already in that reference. U4 uses the
+absolute inner Hamiltonian in $d\Gamma(h)$. To apply this test there, identify two such
+profiles and their conditional law in the physical Gauss quotient, together with the
+energy convention of $h$.
+[Reference difference][spectator] ·
+[Outer energy convention](#u4-supply-the-absolute-bound-when-the-final-claim-is-the-outer-vacuum-gap)
+
+**Correlated trials with flat kinetic energy.** There is a stronger test when two fixed
+transverse coordinates carry Lebesgue measure and the kinetic form dominates
+$\alpha\|\partial_s\Psi\|^2+\beta\|\partial_t\Psi\|^2$, with $\alpha,\beta>0$.
+Put $K=N(X)>0$. For every background $A$ the *unshifted* flat form then satisfies
+$$
+   E_A(\Psi)\ \ge\ (\alpha\beta K/4)^{1/3}\|\Psi\|_2^2 .
+$$
+Here $\Psi$ can be any smooth compactly supported two-variable wave. Its squared amplitude
+may correlate $s$ and $t$. The estimate extends to the closure of this test form.
+
+1. Complete the curvature square in $t$ at fixed $s$. Its leading coefficient is
+   $N(D_A T+sX)$. Completing that square in $s$ gives a centre $c$ with
+   $N(D_A T+sX)\ge K(s-c)^2$. Thus for every $s$ there is $d_s$ with
+   $B(A+sS+tT)\ge K(s-c)^2(t-d_s)^2$ for all $t$, including at $s=c$.
+2. On each $t$ slice, expand
+   $\|\sqrt\beta\,\partial_t u+\sqrt K\,|s-c|(t-d_s)u\|_2^2\ge0$
+   and integrate by parts. The $t$ kinetic and magnetic terms together dominate
+   $\lambda |s-c|\|u\|_2^2$, where $\lambda=\sqrt{\beta K}$. The centre disappears
+   before integration over $s$.
+3. For $r>0$ and $y=(s-c)/r$, expand $\|r u'+\sin(y)u\|_2^2$ on the $s$ slice.
+   Integration by parts gives $r^2\|u'\|^2\ge\int(\cos y-\sin^2 y)|u|^2$.
+   Since $1-\cos y\le |y|$ and $\sin^2 y\le |y|$, the right side is at least
+   $\|u\|^2-(2/r)\int |s-c||u|^2$. Take $r^3=2\alpha/\lambda$. Multiplying by
+   $\alpha/r^2$ and integrating the two slice bounds gives the displayed constant.
+   Real and imaginary parts contribute additively. [Curvature and slice inequalities][spectator]
+
+The real two-dimensional estimate, including both orders of integration, is proved in
+Lean for arbitrary smooth compactly supported waves. Applying it separately to real
+and imaginary parts gives the complex estimate because mass, kinetic energy and
+magnetic energy add. [Two-coordinate form estimate][measured-spectator]
+
+**Inverse metric in a regular chart.** Let $G$ represent the full horizontal metric in a
+finite packet chart. For two distinct-colour modes of positive squared spatial lengths
+$M,N$, testing the Gauss infimum at zero bounds the horizontal length of $sS+tT$ by
+$Ms^2+Nt^2$. If $G$ is positive definite, testing its dual quadratic form at amplitudes
+$(p_i/M,p_j/N)$ in those two slots gives
+$$
+      p^T G^{-1}p \ \ge\ p_i^2/M+p_j^2/N .
+$$
+This holds for every covector, even if other columns overlap the selected pair. In
+the plan's kinetic convention the two coefficients are $\alpha=1/(2M)$ and
+$\beta=1/(2N)$. [Quotient and cotangent estimates][measured-spectator]
+
+**Density loss and the absolute floor.** For a smooth positive conditional density
+$\rho$, write $\ell=\log\sqrt\rho$ and $u=e^\ell\Psi$. The norm and the magnetic
+term become the flat ones for $u$. Integration by parts in the kinetic energy adds
+the multiplication potential
+$$
+   V_\rho=\sum_{j=s,t} a_j
+   \big((\partial_j\ell)^2+\partial_j^2\ell\big),\qquad(a_s,a_t)=(\alpha,\beta).
+$$
+A finite uniform bound $V_\rho\ge-D$, $D\ge0$, suffices at every $K>0$. To see why,
+let $m=(\alpha\beta K/4)^{1/3}$ and spend a fraction $z^3$ of the nonnegative
+weighted kinetic energy. With the full magnetic term, the flat estimate gives
+$z^2m$ and the density costs at most $z^3D$. Taking $z=m/(m+2D)$ gives the explicit
+absolute lower bound $z^2m/2>0$. A certified smaller $m>0$ with
+$4m^3\le\alpha\beta K$ also works by reducing one of the derivative coefficients.
+The fraction applies only to kinetic energy. Any independent additive subtraction from
+the Hamiltonian must be deducted in full. [Density transport and floor][measured-spectator]
+
+**Two checks of the measure comparison.**
+
+- The standard two-coordinate Mehler density has
+  $V_\rho=\alpha(s^2/4-1/2)+\beta(t^2/4-1/2)$. Thus $D=(\alpha+\beta)/2$
+  works even when it exceeds the unit-fraction flat floor.
+- In the [one-parameter orbit chart](#local-gauss-reduction-of-the-soft-trials),
+  choose two unit colour-amplitude directions perpendicular to the rotation axis,
+  on distinct spatial profiles and in distinct colours with nonzero mixed bracket.
+  Fix the other amplitudes. The squared rotation radius is then $R^2+s^2+t^2$.
+  Put $C_1=M(b-a^2)g^2$, $C_2=Mbg^2$, and $J_i=J+C_i R^2$. Up to a constant
+  the horizontal density is $\sqrt{P_1/P_2}$ with $P_i=J_i+C_i(s^2+t^2)$.
+  Each diagonal second derivative of $\tfrac14\log P_i$ has magnitude at most
+  $C_i/(2J_i)$. Keeping the nonnegative gradient squares gives the common bound
+  $D=(\alpha+\beta)(C_1+C_2)/(2J)$ for every fixed head $R$. For the density per
+  unit Haar parameter, $\sqrt{P_1}$, use $C_2=0$. These are two calculations for
+  the specified one-parameter reduction at fixed spatial width.
+  [Orbit metric](BookProof/Qym/ChapterYangMillsMagneticPacket.lean) ·
+  [Gaussian and orbit density bounds][measured-spectator]
+
+**Remaining physical test.** Identify the conditional volume and absolute kinetic
+form after quotienting by the full local gauge group. Either exhibit these two
+derivative directions throughout the relevant sector or control the rest of the sector
+by a separate estimate. To use the result in the SIRK omitted-space budget, bound
+$M,N,K$ and the density loss across the spatial cutoffs and pass the comparison
+through the closed physical form. The one-parameter calculation permits arbitrary
+spectator amplitudes and background radius at its fixed width.
+
+[measured-spectator]: BookProof/Qym/ChapterYangMillsWeightedSpectator.lean
+[spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
+[gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
+[coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean
 
 ## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-11-28)
 
@@ -482,8 +669,9 @@ improve its limiting term before raising the scheduled order. [Finite stopping r
   form, establish those inequalities on a form core and pass them to its closure.
   [Gram decision][gram] · [Finite Schur theorem][sirk]
 * **`U-S4` (Stage 2 $\to$ Stage 3 continuum gap transfer via [cftproof.md](cftproof.md) `U-C1`–`U-C4`):**
-  connect a positive local Gauss-reduced form floor (blocking the $1/L_{\mathrm{box}}$ widening
-  obstruction) to summable multiscale increments. Apply `uSirk_constant_ccr_c6_bound`
+  obtain a width-uniform floor on the full physical form, including the cost of the
+  transverse directions, and connect it to summable multiscale increments.
+  Apply `uSirk_constant_ccr_c6_bound`
   or `uSirk_c6_telescoping_bound` once the increment inequalities have been verified for
   the chosen observables. Transport the stationary space with `ground_projection_error_eq`
   along a matched running coupling $g_\star(a)$.
