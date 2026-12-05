@@ -287,12 +287,58 @@ $`a \le \sqrt{\det G} \le 1`$ into a two-sided inequality of measures,
 $`a\cdot\mathrm{volume} \le \mu \le \mathrm{volume}`. `projectedMeasure_bounds_of_quadratic`
 is that sandwich with the volume bound supplied by the quadratic-form test, so the
 chart's measure is confined between the reference measure and its inflation by the
-density loss. What this is *not* is an identification: the measure lives on the packet
-coordinates, so `projectedMeasure` is the quotient measure only up to the chart's
-coordinate map, and its density is the chart's volume factor rather than a proved
-Jacobian of the quotient parametrization. That identification, and the one of
-`chartKinetic` with the weighted kinetic energy, remain the transverse-chart work order
-recorded in the mass-gap plan rather than claimed by this chapter.
+density loss. What this is *not* is an identification on a general slice: the measure lives
+on the packet coordinates, so `projectedMeasure` is the quotient measure only up to the
+chart's coordinate map, and its density is the chart's volume factor rather than a proved
+Jacobian of the quotient parametrization. The three following paragraphs close the parts
+of that order that are finite-dimensional: the kinetic comparison, the Grassmannian-slice
+identification, and the quadratic-form test on a concrete chart.
+:::
+
+:::paragraph
+The kinetic side is a comparison, not a separate order. `weightedKineticEnergy` is the
+weighted energy $`\alpha E_{q_1}u + \beta E_{q_2}u` of the two selected directions, and the
+chart's absolute kinetic form is that energy times the conditional volume
+(`chartKinetic_eq_mul`). `chartKinetic_bounds` therefore reads the chart's kinetic form
+between $`a\,E`$ and $`E`$ whenever $`a \le \sqrt{\det G} \le 1`$: it is the weighted
+kinetic energy, losing at most the density floor and never exceeding it. On the general
+chart `projectedKinetic` is the same product with `projectedVolume`, and
+`projectedKinetic_bounds_of_quadratic` supplies the sandwich
+$`e^{-L/(2\delta)}E \le \text{kinetic} \le E`$ from the quadratic-form test and the trace
+debt alone. The only difference between the chart's kinetic form and the weighted kinetic
+energy is the chart's Jacobian.
+:::
+
+:::paragraph
+On a *Grassmannian-type* slice the identification is a theorem rather than an
+extrapolation. Two invariance statements first make the density a function of the plane
+and not of the frame: an ambient linear isometry carries $`K`$ to its image under $`f`$ and
+leaves the overlap, the volume and the measure unchanged (`projectedMeasure_map_isometry`),
+and an orthogonal re-framing of the packet family transforms the overlap as
+$`O^{T} A O`$ while leaving the volume and the measure unchanged
+(`projectedMeasure_reframe`). On the orbit-saturated slice `IsGrassmannSlice`, in which
+every packet column is already a gauge direction, the overlap is the identity, so
+$`G = 0`$ and the frame measure vanishes (`projectedMeasure_of_grassmann`): this is
+exactly why the frame measure is not the quotient measure on such a slice. The directions
+that survive the quotient are the ones orthogonal to the gauge span: there the overlap
+vanishes, $`G = 1`$, and the measure is the reference Lebesgue measure itself
+(`projectedMeasure_of_mem_orthogonal`). `grassmannSlice_quotient_measure` states the pair -
+frame measure zero, transverse measure equal to the reference measure. What is quoted
+rather than formalized is uniqueness of the invariant measure on the Grassmannian, which
+is what upgrades invariance to *the* physical measure.
+:::
+
+:::paragraph
+The quadratic-form test is computed rather than assumed on a concrete finite chart. In the
+tilt chart the ambient space is $`\mathbb{R}^n \times \mathbb{R}^n`$, the gauge subspace
+is spanned by the second standard copy, and packet column $`i`$ is the $`i`$-th standard
+direction tilted by $`t`$ into its own gauge direction (`tilt`). `starProjection_tilt`
+computes the projection as $`t`$ times the gauge copy, `gaugeOverlap_tilt` computes the
+overlap as $`t^2`$ times the identity, `tilt_trace` computes the trace debt as
+$`n t^2`$, and `tilt_quadratic_test` reads the first test off the overlap form with
+$`\delta = 1 - t^2`$. Consequently `tilt_volume_bounds` gives
+$`e^{-nt^2/(2(1-t^2))} \le \sqrt{\det G} \le 1`$ for $`t^2 < 1`$, and
+`projectedVolume_tilt` gives the exact $`\sqrt{(1-t^2)^n}`$.
 :::
 
 ```
@@ -320,6 +366,56 @@ recorded in the mass-gap plan rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.chart_trace_deficit_eq_projected
 #check @BookProof.YangMillsGaussDilation.chart_removed_length_eq_projected
 #check @BookProof.YangMillsGaussDilation.chartVolume_ge_delta_rpow
+#check @BookProof.YangMillsGaussDilation.weightedKineticEnergy
+#check @BookProof.YangMillsGaussDilation.weightedKineticEnergy_nonneg
+#check @BookProof.YangMillsGaussDilation.chartKinetic_eq_mul
+#check @BookProof.YangMillsGaussDilation.chartKinetic_bounds
+#check @BookProof.YangMillsGaussDilation.projectedKinetic
+#check @BookProof.YangMillsGaussDilation.projectedKinetic_bounds_of_quadratic
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_map_isometry
+#check @BookProof.YangMillsGaussDilation.reframe
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_reframe
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_reframe
+#check @BookProof.YangMillsGaussDilation.IsGrassmannSlice
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_of_grassmann
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_of_grassmann
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_of_mem_orthogonal
+#check @BookProof.YangMillsGaussDilation.grassmannSlice_quotient_measure
+#check @BookProof.YangMillsGaussDilation.TiltSpace
+#check @BookProof.YangMillsGaussDilation.gaugeSpan
+#check @BookProof.YangMillsGaussDilation.tilt
+#check @BookProof.YangMillsGaussDilation.starProjection_tilt
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_tilt
+#check @BookProof.YangMillsGaussDilation.tilt_trace
+#check @BookProof.YangMillsGaussDilation.tilt_quadratic_test
+#check @BookProof.YangMillsGaussDilation.projectedVolume_tilt
+#check @BookProof.YangMillsGaussDilation.tilt_volume_bounds
+#check @BookProof.YangMillsGaussDilation.tilt_projectedMeasure_bounds
+#check @BookProof.YangMillsGaussDilation.weightedKineticEnergy
+#check @BookProof.YangMillsGaussDilation.weightedKineticEnergy_nonneg
+#check @BookProof.YangMillsGaussDilation.chartKinetic_eq_mul
+#check @BookProof.YangMillsGaussDilation.chartKinetic_bounds
+#check @BookProof.YangMillsGaussDilation.projectedKinetic
+#check @BookProof.YangMillsGaussDilation.projectedKinetic_bounds_of_quadratic
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_map_isometry
+#check @BookProof.YangMillsGaussDilation.reframe
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_reframe
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_reframe
+#check @BookProof.YangMillsGaussDilation.IsGrassmannSlice
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_of_grassmann
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_of_grassmann
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_of_mem_orthogonal
+#check @BookProof.YangMillsGaussDilation.grassmannSlice_quotient_measure
+#check @BookProof.YangMillsGaussDilation.TiltSpace
+#check @BookProof.YangMillsGaussDilation.gaugeSpan
+#check @BookProof.YangMillsGaussDilation.tilt
+#check @BookProof.YangMillsGaussDilation.starProjection_tilt
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_tilt
+#check @BookProof.YangMillsGaussDilation.tilt_trace
+#check @BookProof.YangMillsGaussDilation.tilt_quadratic_test
+#check @BookProof.YangMillsGaussDilation.projectedVolume_tilt
+#check @BookProof.YangMillsGaussDilation.tilt_volume_bounds
+#check @BookProof.YangMillsGaussDilation.tilt_projectedMeasure_bounds
 #check @BookProof.YangMillsGaussDilation.chart_density_division
 #check @BookProof.YangMillsGaussDilation.chartJacobian
 #check @BookProof.YangMillsGaussDilation.integral_chartJacobian_mul
@@ -347,8 +443,12 @@ $`e^{-L/(2\delta)}\cdot\mathrm{volume} \le \mu \le \mathrm{volume}`
 (`projectedMeasure_bounds_of_quadratic`), and this is an inequality between measures on
 the packet coordinates. No claim is made that the quotient measure is unique, that it
 agrees with a Haar- or BRST-derived measure, or that the eigenvalue bounds follow from
-the gauge group rather than from the test: the two determinant tests are now derived from
-the quadratic form, but the quadratic form itself is still an input about the chart.
+the gauge group rather than from the test: the two determinant tests are derived from the
+quadratic form, and the tilt chart computes that form from a concrete projection, but on
+the physical gauge projection the form is still an input. The Grassmannian-slice
+identification is likewise the orbit-saturated case; the upgrade from invariance to a
+unique invariant measure quotes the homogeneity of the Grassmannian rather than proving
+it.
 :::
 
 :::paragraph

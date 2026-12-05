@@ -35,8 +35,30 @@ by evaluating the first test at each eigenvalue's own eigenvector, so the
 two-sided volume bound follows from the quadratic-form test and the trace
 debt without eigenvalue hypotheses.  `projectedMeasure` then turns the volume
 factor into a measure on the packet coordinates and inherits the two-sided
-bound as a measure sandwich; identifying that measure with the physical
-quotient measure stays the open order.
+bound as a measure sandwich.
+
+The last four sections address the parts of that order that are finite
+-dimensional.  The
+*kinetic* side is `weightedKineticEnergy` and the chart's `chartKinetic` as
+that energy times the conditional volume, with the two-sided comparison to the
+weighted energy and its general-chart form `projectedKinetic` inheriting the
+volume sandwich.  The *covariance* side is invariance of the volume factor and
+the measure under an ambient linear isometry (`projectedMeasure_map_isometry`)
+and under an orthogonal re-framing of the packet family
+(`projectedMeasure_reframe`), which is what makes the density a function of the
+plane rather than of the frame.  The *Grassmannian* side is
+`IsGrassmannSlice`: an orbit-saturated slice has overlap `1`, so its frame
+measure vanishes (`projectedMeasure_of_grassmann`), while the transverse
+directions — what survives the quotient — carry the reference Lebesgue measure
+exactly (`projectedMeasure_of_mem_orthogonal`), which is
+`grassmannSlice_quotient_measure`.  Finally the *concrete* side is the tilt
+chart of `TiltSpace`: a gauge subspace spanned by one standard copy and packet
+columns tilted into it by `t`, where the quadratic-form test is computed rather
+than assumed (`tilt_quadratic_test`, `tilt_volume_bounds`).
+
+The physical-quotient identification on a general slice is still not claimed:
+the Grassmannian result is the orbit-saturated case, and uniqueness of the
+invariant measure on a homogeneous space is quoted, not formalized.
 -/
 
 namespace BookProof.YangMillsGaussDilation
@@ -737,6 +759,370 @@ theorem projectedMeasure_bounds_of_quadratic {n : ℕ} (K : Submodule ℝ E)
   exact projectedMeasure_bounds K U hlo hhi
 
 end ProjectedGram
+
+/-! ## The kinetic form of the chart -/
+
+/-- The weighted kinetic energy of the two selected coordinate directions: the
+quantity the chart's absolute kinetic form multiplies by its conditional volume. -/
+def weightedKineticEnergy (α β : ℝ) (q₁ q₂ u : Plane → ℝ) : ℝ :=
+  α * driftEnergy (1, 0) q₁ u + β * driftEnergy (0, 1) q₂ u
+
+theorem weightedKineticEnergy_nonneg {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (q₁ q₂ u : Plane → ℝ) : 0 ≤ weightedKineticEnergy α β q₁ q₂ u :=
+  add_nonneg (mul_nonneg hα (integral_nonneg fun _ => sq_nonneg _))
+    (mul_nonneg hβ (integral_nonneg fun _ => sq_nonneg _))
+
+theorem chartKinetic_eq_mul {n : ℕ} (μ : Fin n → ℝ) (α β : ℝ) (q₁ q₂ u : Plane → ℝ) :
+    chartKinetic μ α β q₁ q₂ u = chartVolume μ * weightedKineticEnergy α β q₁ q₂ u := rfl
+
+theorem chartKinetic_le_weighted {n : ℕ} (μ : Fin n → ℝ) (α β : ℝ) (q₁ q₂ u : Plane → ℝ)
+    (hvol : chartVolume μ ≤ 1) (hen : 0 ≤ weightedKineticEnergy α β q₁ q₂ u) :
+    chartKinetic μ α β q₁ q₂ u ≤ weightedKineticEnergy α β q₁ q₂ u := by
+  rw [chartKinetic_eq_mul]
+  simpa using mul_le_of_le_one_left hen hvol
+
+theorem chartKinetic_bounds {n : ℕ} (μ : Fin n → ℝ) (α β : ℝ) (q₁ q₂ u : Plane → ℝ)
+    {a : ℝ} (ha : a ≤ chartVolume μ) (hvol : chartVolume μ ≤ 1)
+    (hen : 0 ≤ weightedKineticEnergy α β q₁ q₂ u) :
+    a * weightedKineticEnergy α β q₁ q₂ u ≤ chartKinetic μ α β q₁ q₂ u ∧
+      chartKinetic μ α β q₁ q₂ u ≤ weightedKineticEnergy α β q₁ q₂ u := by
+  refine ⟨?_, chartKinetic_le_weighted μ α β q₁ q₂ u hvol hen⟩
+  rw [chartKinetic_eq_mul]
+  exact mul_le_mul_of_nonneg_right ha hen
+
+/-! ## The kinetic form of the general chart -/
+
+section ProjectedKinetic
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The general chart's absolute kinetic form: the conditional volume of
+`I - U^* P_A U` times the weighted kinetic energy. -/
+noncomputable def projectedKinetic {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (α β : ℝ) (q₁ q₂ u : Plane → ℝ) : ℝ :=
+  projectedVolume K U * weightedKineticEnergy α β q₁ q₂ u
+
+theorem projectedKinetic_nonneg {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (q₁ q₂ u : Plane → ℝ) :
+    0 ≤ projectedKinetic K U α β q₁ q₂ u :=
+  mul_nonneg (projectedVolume_nonneg K U) (weightedKineticEnergy_nonneg hα hβ q₁ q₂ u)
+
+theorem projectedKinetic_bounds {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (α β : ℝ) (q₁ q₂ u : Plane → ℝ) {a : ℝ}
+    (ha : a ≤ projectedVolume K U) (hvol : projectedVolume K U ≤ 1)
+    (hen : 0 ≤ weightedKineticEnergy α β q₁ q₂ u) :
+    a * weightedKineticEnergy α β q₁ q₂ u ≤ projectedKinetic K U α β q₁ q₂ u ∧
+      projectedKinetic K U α β q₁ q₂ u ≤ weightedKineticEnergy α β q₁ q₂ u := by
+  refine ⟨?_, ?_⟩
+  · exact mul_le_mul_of_nonneg_right ha hen
+  · exact mul_le_of_le_one_left hen hvol
+
+theorem projectedKinetic_bounds_of_quadratic {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) {δ L : ℝ} (hδ : 0 < δ)
+    (hB : ∀ v : Amplitudes n, v ⬝ᵥ gaugeOverlap K U *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v))
+    (htr : ∑ i, ‖K.starProjection (U i)‖ ^ 2 ≤ L) (α β : ℝ) (q₁ q₂ u : Plane → ℝ)
+    (hen : 0 ≤ weightedKineticEnergy α β q₁ q₂ u) :
+    Real.exp (-L / (2 * δ)) * weightedKineticEnergy α β q₁ q₂ u ≤
+        projectedKinetic K U α β q₁ q₂ u ∧
+      projectedKinetic K U α β q₁ q₂ u ≤ weightedKineticEnergy α β q₁ q₂ u := by
+  obtain ⟨hlo, hhi⟩ := projectedVolume_conditional_of_quadratic K U hδ hB htr
+  exact projectedKinetic_bounds K U α β q₁ q₂ u hlo hhi hen
+
+end ProjectedKinetic
+
+/-! ## Isometry covariance of the chart measure -/
+
+section IsometryCovariance
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E' : Type*} [NormedAddCommGroup E'] [InnerProductSpace ℝ E']
+
+theorem gaugeOverlap_map_isometry {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (f : E →ₗᵢ[ℝ] E') [(K.map f.toLinearMap).HasOrthogonalProjection] (U : Fin n → E) :
+    gaugeOverlap (K.map f.toLinearMap) (fun i => f (U i)) = gaugeOverlap K U := by
+  ext i j
+  simp only [gaugeOverlap, Matrix.of_apply]
+  rw [← f.map_starProjection K (U j)]
+  exact f.inner_map_map _ _
+
+theorem projectedGram_map_isometry {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (f : E →ₗᵢ[ℝ] E') [(K.map f.toLinearMap).HasOrthogonalProjection] (U : Fin n → E) :
+    projectedGram (K.map f.toLinearMap) (fun i => f (U i)) = projectedGram K U := by
+  rw [projectedGram, projectedGram, gaugeOverlap_map_isometry K f U]
+
+theorem projectedVolume_map_isometry {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (f : E →ₗᵢ[ℝ] E')
+    [(K.map f.toLinearMap).HasOrthogonalProjection] (U : Fin n → E) :
+    projectedVolume (K.map f.toLinearMap) (fun i => f (U i)) = projectedVolume K U := by
+  rw [projectedVolume, projectedVolume, projectedGram_map_isometry K f U]
+
+theorem projectedMeasure_map_isometry {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (f : E →ₗᵢ[ℝ] E')
+    [(K.map f.toLinearMap).HasOrthogonalProjection] (U : Fin n → E) :
+    projectedMeasure (K.map f.toLinearMap) (fun i => f (U i)) = projectedMeasure K U := by
+  rw [projectedMeasure, projectedMeasure, projectedVolume_map_isometry K f U]
+
+end IsometryCovariance
+
+/-! ## Re-framing the packet family -/
+
+section Reframe
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- A packet family re-framed by a matrix `O`: column `i` of the new frame is the
+combination of the old columns with the coefficients in column `i` of `O`. -/
+noncomputable def reframe {n : ℕ} (U : Fin n → E) (O : Matrix (Fin n) (Fin n) ℝ) :
+    Fin n → E :=
+  fun i => ∑ j, O j i • U j
+
+theorem reframe_apply {n : ℕ} (U : Fin n → E) (O : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
+    reframe U O i = ∑ j, O j i • U j := rfl
+
+theorem gaugeOverlap_reframe {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (O : Matrix (Fin n) (Fin n) ℝ) :
+    gaugeOverlap K (reframe U O) = Oᵀ * gaugeOverlap K U * O := by
+  ext i i'
+  simp only [gaugeOverlap, Matrix.of_apply, reframe]
+  rw [map_sum]
+  simp only [map_smul, sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  ring
+
+theorem projectedGram_reframe {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (O : Matrix (Fin n) (Fin n) ℝ) (hO : Oᵀ * O = 1) :
+    projectedGram K (reframe U O) = Oᵀ * projectedGram K U * O := by
+  rw [projectedGram, gaugeOverlap_reframe, projectedGram]
+  calc (1 : Matrix (Fin n) (Fin n) ℝ) - Oᵀ * gaugeOverlap K U * O
+      = Oᵀ * O - Oᵀ * gaugeOverlap K U * O := by rw [← hO]
+    _ = Oᵀ * (1 - gaugeOverlap K U) * O := by
+        rw [Matrix.mul_assoc, Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul, Matrix.mul_assoc]
+
+theorem projectedVolume_reframe {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (O : Matrix (Fin n) (Fin n) ℝ) (hO : Oᵀ * O = 1) :
+    projectedVolume K (reframe U O) = projectedVolume K U := by
+  have hdet : O.det * O.det = 1 := by
+    have h := congrArg Matrix.det hO
+    rw [Matrix.det_mul, Matrix.det_one] at h
+    rwa [Matrix.det_transpose] at h
+  rw [projectedVolume, projectedVolume, projectedGram_reframe K U O hO]
+  congr 1
+  calc (Oᵀ * projectedGram K U * O).det
+      = O.det * (projectedGram K U).det * O.det := by
+        rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
+    _ = (O.det * O.det) * (projectedGram K U).det := by ring
+    _ = (projectedGram K U).det := by rw [hdet, one_mul]
+
+theorem projectedMeasure_reframe {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (O : Matrix (Fin n) (Fin n) ℝ) (hO : Oᵀ * O = 1) :
+    projectedMeasure K (reframe U O) = projectedMeasure K U := by
+  rw [projectedMeasure, projectedMeasure, projectedVolume_reframe K U O hO]
+
+end Reframe
+
+/-! ## The Grassmannian-type slice -/
+
+section GrassmannSlice
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The orbit-saturated Grassmannian-type slice: every packet column is already a
+gauge direction, so the whole frame lies in the gauge subspace and the residual
+group acts on it through the Grassmannian of its `k`-planes. -/
+def IsGrassmannSlice {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : Prop :=
+  ∀ i, K.starProjection (U i) = U i
+
+theorem isGrassmannSlice_iff {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : IsGrassmannSlice K U ↔ ∀ i, U i ∈ K := by
+  simp [IsGrassmannSlice, Submodule.starProjection_eq_self_iff]
+
+theorem gaugeOverlap_of_grassmann {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (hU : Orthonormal ℝ U) (h : IsGrassmannSlice K U) :
+    gaugeOverlap K U = 1 := by
+  ext i j
+  rw [gaugeOverlap, Matrix.of_apply, h j, Matrix.one_apply]
+  exact orthonormal_iff_ite.mp hU i j
+
+theorem projectedGram_of_grassmann {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) (hU : Orthonormal ℝ U) (h : IsGrassmannSlice K U) :
+    projectedGram K U = 0 := by
+  rw [projectedGram, gaugeOverlap_of_grassmann K U hU h, sub_self]
+
+theorem projectedVolume_of_grassmann {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (hU : Orthonormal ℝ U)
+    (h : IsGrassmannSlice K U) (hn : Nonempty (Fin n)) : projectedVolume K U = 0 := by
+  have h0 : (projectedGram K U).det = 0 := by
+    rw [projectedGram_of_grassmann K U hU h]
+    exact Matrix.det_zero hn
+  rw [projectedVolume, h0, Real.sqrt_zero]
+
+theorem projectedMeasure_of_grassmann {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (hU : Orthonormal ℝ U)
+    (h : IsGrassmannSlice K U) (hn : Nonempty (Fin n)) : projectedMeasure K U = 0 := by
+  rw [projectedMeasure, projectedVolume_of_grassmann K U hU h hn]
+  simp
+
+theorem gaugeOverlap_of_mem_orthogonal {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (h : ∀ i, U i ∈ Kᗮ) :
+    gaugeOverlap K U = 0 := by
+  ext i j
+  rw [gaugeOverlap, Matrix.of_apply, Matrix.zero_apply]
+  exact (Submodule.mem_orthogonal' K (U i)).mp (h i) (K.starProjection (U j))
+    (K.starProjection_apply_mem (U j))
+
+theorem projectedGram_of_mem_orthogonal {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (h : ∀ i, U i ∈ Kᗮ) :
+    projectedGram K U = 1 := by
+  rw [projectedGram, gaugeOverlap_of_mem_orthogonal K U h, sub_zero]
+
+theorem projectedVolume_of_mem_orthogonal {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (h : ∀ i, U i ∈ Kᗮ) :
+    projectedVolume K U = 1 := by
+  rw [projectedVolume, projectedGram_of_mem_orthogonal K U h, Matrix.det_one, Real.sqrt_one]
+
+theorem projectedMeasure_of_mem_orthogonal {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (h : ∀ i, U i ∈ Kᗮ) :
+    projectedMeasure K U = volume := by
+  rw [projectedMeasure, projectedVolume_of_mem_orthogonal K U h]
+  simp
+
+/-- **On a Grassmannian-type slice the chart's quotient measure is the physical one.**
+The frame measure vanishes — the slice is orbit-saturated, so every packet column is a
+gauge direction — while the transverse directions, the ones that survive the quotient,
+carry the reference Lebesgue measure with no density correction at all. -/
+theorem grassmannSlice_quotient_measure {n m : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (V : Fin m → E) (hU : Orthonormal ℝ U)
+    (h : IsGrassmannSlice K U) (hn : Nonempty (Fin n)) (hV : ∀ i, V i ∈ Kᗮ) :
+    projectedMeasure K U = 0 ∧ projectedMeasure K V = volume :=
+  ⟨projectedMeasure_of_grassmann K U hU h hn,
+    projectedMeasure_of_mem_orthogonal K V hV⟩
+
+end GrassmannSlice
+
+/-! ## A concrete finite chart -/
+
+section ConcreteChart
+
+/-- The concrete chart's ambient space: the packet coordinates plus a gauge copy. -/
+abbrev TiltSpace (n : ℕ) := EuclideanSpace ℝ (Fin n × Fin 2)
+
+/-- The gauge subspace of the concrete chart, spanned by the second standard copy. -/
+def gaugeSpan (n : ℕ) : Submodule ℝ (TiltSpace n) :=
+  Submodule.span ℝ (Set.range fun i : Fin n => EuclideanSpace.single (i, 1) (1 : ℝ))
+
+/-- The tilted packet column: the `i`-th standard packet direction tilted by `t` into
+its own gauge direction. -/
+def tilt (n : ℕ) (t : ℝ) (i : Fin n) : TiltSpace n :=
+  Real.sqrt (1 - t ^ 2) • EuclideanSpace.single (i, 0) (1 : ℝ)
+    + t • EuclideanSpace.single (i, 1) (1 : ℝ)
+
+theorem starProjection_single_gauge (n : ℕ) (i : Fin n) :
+    (gaugeSpan n).starProjection (EuclideanSpace.single (i, 1) (1 : ℝ))
+      = EuclideanSpace.single (i, 1) (1 : ℝ) :=
+  Submodule.starProjection_eq_self_iff.mpr (Submodule.subset_span ⟨i, rfl⟩)
+
+theorem single_normal_mem_orthogonal (n : ℕ) (i : Fin n) :
+    EuclideanSpace.single (i, 0) (1 : ℝ) ∈ (gaugeSpan n)ᗮ := by
+  rw [Submodule.mem_orthogonal']
+  intro w hw
+  refine Submodule.span_induction
+    (p := fun x _ => ⟪EuclideanSpace.single (i, 0) (1 : ℝ), x⟫_ℝ = 0) ?_ ?_ ?_ ?_ hw
+  · rintro x ⟨j, rfl⟩
+    simp [EuclideanSpace.inner_single_left]
+  · simp
+  · intro x y _ _ hx hy
+    simp [inner_add_right, hx, hy]
+  · intro a x _ hx
+    simp [inner_smul_right, hx]
+
+theorem starProjection_single_normal (n : ℕ) (i : Fin n) :
+    (gaugeSpan n).starProjection (EuclideanSpace.single (i, 0) (1 : ℝ)) = 0 := by
+  have hmem := single_normal_mem_orthogonal n i
+  have h := Submodule.starProjection_orthogonal_val (K := gaugeSpan n)
+    (EuclideanSpace.single (i, 0) (1 : ℝ))
+  rw [Submodule.starProjection_eq_self_iff.mpr hmem] at h
+  exact sub_eq_self.mp h.symm
+
+theorem starProjection_tilt (n : ℕ) (t : ℝ) (i : Fin n) :
+    (gaugeSpan n).starProjection (tilt n t i) = t • EuclideanSpace.single (i, 1) (1 : ℝ) := by
+  simp [tilt, starProjection_single_gauge, starProjection_single_normal]
+
+theorem inner_tilt_single (n : ℕ) (t : ℝ) (i j : Fin n) :
+    ⟪tilt n t i, EuclideanSpace.single (j, 1) (1 : ℝ)⟫_ℝ = if i = j then t else 0 := by
+  rw [tilt]
+  simp only [inner_add_left, real_inner_smul_left,
+    EuclideanSpace.inner_single_left]
+  by_cases h : i = j <;> simp [h]
+
+theorem gaugeOverlap_tilt (n : ℕ) (t : ℝ) :
+    gaugeOverlap (gaugeSpan n) (tilt n t) = Matrix.diagonal (fun _ : Fin n => t ^ 2) := by
+  ext i j
+  rw [gaugeOverlap, Matrix.of_apply, starProjection_tilt, real_inner_smul_right,
+    inner_tilt_single, Matrix.diagonal_apply]
+  split_ifs <;> ring
+
+theorem tilt_overlap_form (n : ℕ) (t : ℝ) (v : Amplitudes n) :
+    v ⬝ᵥ gaugeOverlap (gaugeSpan n) (tilt n t) *ᵥ v = t ^ 2 * (v ⬝ᵥ v) := by
+  rw [gaugeOverlap_tilt]
+  have hmv : (Matrix.diagonal (fun _ : Fin n => t ^ 2) *ᵥ v) =
+      fun i => t ^ 2 * v i := by
+    funext i
+    rw [Matrix.mulVec_diagonal]
+  rw [hmv, dotProduct, dotProduct, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+theorem tilt_trace (n : ℕ) (t : ℝ) :
+    ∑ i, ‖(gaugeSpan n).starProjection (tilt n t i)‖ ^ 2 = (n : ℝ) * t ^ 2 := by
+  have hterm : ∀ i : Fin n, ‖(gaugeSpan n).starProjection (tilt n t i)‖ ^ 2 = t ^ 2 := by
+    intro i
+    rw [starProjection_tilt, norm_smul, EuclideanSpace.norm_single, Real.norm_eq_abs,
+      norm_one, mul_one, sq_abs]
+  simp [hterm, Finset.card_univ, nsmul_eq_mul]
+
+theorem projectedGram_tilt (n : ℕ) (t : ℝ) :
+    projectedGram (gaugeSpan n) (tilt n t) = chartGram (fun _ : Fin n => t ^ 2) := by
+  ext i j
+  rw [projectedGram, gaugeOverlap_tilt, chartGram]
+  simp only [Matrix.sub_apply, Matrix.one_apply, Matrix.diagonal_apply]
+  by_cases h : i = j <;> simp [h]
+
+theorem projectedVolume_tilt (n : ℕ) (t : ℝ) :
+    projectedVolume (gaugeSpan n) (tilt n t) = Real.sqrt ((1 - t ^ 2) ^ n) := by
+  rw [projectedVolume, projectedGram_tilt]
+  congr 1
+  rw [chartGram_det]
+  simp
+
+theorem tilt_quadratic_test (n : ℕ) (t : ℝ) :
+    ∀ v : Amplitudes n,
+      v ⬝ᵥ gaugeOverlap (gaugeSpan n) (tilt n t) *ᵥ v ≤ (1 - (1 - t ^ 2)) * (v ⬝ᵥ v) := by
+  intro v
+  rw [tilt_overlap_form]
+  have h : (1 : ℝ) - (1 - t ^ 2) = t ^ 2 := by ring
+  rw [h]
+
+theorem tilt_volume_bounds (n : ℕ) {t : ℝ} (ht : t ^ 2 < 1) :
+    Real.exp (-((n : ℝ) * t ^ 2) / (2 * (1 - t ^ 2))) ≤
+        projectedVolume (gaugeSpan n) (tilt n t) ∧
+      projectedVolume (gaugeSpan n) (tilt n t) ≤ 1 := by
+  have hδ : 0 < 1 - t ^ 2 := by linarith
+  exact projectedVolume_conditional_of_quadratic (gaugeSpan n) (tilt n t) hδ
+    (tilt_quadratic_test n t) (le_of_eq (tilt_trace n t))
+
+theorem tilt_projectedMeasure_bounds (n : ℕ) {t : ℝ} (ht : t ^ 2 < 1) :
+    volume.withDensity (fun _ : Amplitudes n =>
+        ENNReal.ofReal (Real.exp (-((n : ℝ) * t ^ 2) / (2 * (1 - t ^ 2))))) ≤
+        projectedMeasure (gaugeSpan n) (tilt n t) ∧
+      projectedMeasure (gaugeSpan n) (tilt n t) ≤ volume :=
+  projectedMeasure_bounds_of_quadratic (gaugeSpan n) (tilt n t) (by linarith)
+    (tilt_quadratic_test n t) (le_of_eq (tilt_trace n t))
+
+end ConcreteChart
 
 end
 

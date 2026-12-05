@@ -7,14 +7,30 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04q):** "2026-12-04q — The eigenvalue bounds from the
+> **Current state entry (2026-12-04r):** "2026-12-04r — The chart's kinetic form, its
+> covariance, the Grassmannian slice, and a concrete chart" (end of file).  The chart's
+> absolute kinetic form is the weighted kinetic energy times the conditional volume
+> (`chartKinetic_eq_mul`, `chartKinetic_bounds`, general `projectedKinetic` with
+> `projectedKinetic_bounds_of_quadratic`).  The density is covariant, not coordinate-bound:
+> invariant under ambient linear isometries (`projectedMeasure_map_isometry`) and under
+> orthogonal re-framings (`gaugeOverlap_reframe`, `projectedMeasure_reframe`).  On the
+> orbit-saturated Grassmannian slice the frame measure vanishes and the transverse
+> (quotient) measure is the reference Lebesgue measure — `grassmannSlice_quotient_measure`.
+> On the concrete tilt chart the quadratic-form test is *computed* from the projection
+> (`gaugeOverlap_tilt`, `tilt_trace`, `tilt_quadratic_test`, `tilt_volume_bounds`).  Audit
+> `[pass] 37,324` (`44` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+> unchanged at `7118a907`.  The uniqueness of the invariant measure on the Grassmannian is
+> quoted rather than formalized, and the physical projection still supplies no constants.
+>
+> **Prev state entry (2026-12-04q):** "2026-12-04q — The eigenvalue bounds from the
 > quadratic form, and the chart's measure" (end of file).  `gaugeOverlap_eigenvalues_nonneg`
 > and `gaugeOverlap_eigenvalues_le_of_quadratic` derive `δ ≤ λ i ≤ 1` from the
 > quadratic-form test (the eigenvector realizes the form, so no min–max argument),
 > `projectedVolume_conditional_of_quadratic` gives `e^{-L/(2δ)} ≤ √det G ≤ 1` from that test
 > and the trace debt alone, and `projectedMeasure` turns the volume factor into a measure on
 > the packet coordinates with `projectedMeasure_bounds(_of_quadratic)` the sandwich
-> `a·volume ≤ μ ≤ volume`.  The physical-quotient identification is still not claimed.  Audit
+> `a·volume ≤ μ ≤ volume`.  The physical-quotient identification is still not claimed there
+> (narrowed by 04r on the Grassmannian slice).  Audit
 > `[pass] 37,280` (`13` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
 > unchanged at `7118a907`.
 >
@@ -37419,3 +37435,92 @@ exit `0`); `#print axioms` on all eleven new theorems reports only `propext`,
 `./patches/build-book.sh` builds `408` jobs with no `<base>` and the fragment invariant;
 `./patches/check-katex.sh` checks `7,485` snippets with `0` failures; `scripts/health.sh`
 is `2 pass / 1 baseline warn / 0 fail`.
+
+## 2026-12-04r — The chart's kinetic form, its covariance, the Grassmannian slice, and a concrete chart
+
+§2026-12-04q left three things explicitly open: the relation of `chartKinetic` to the
+weighted kinetic energy, the identification of `projectedMeasure` with the physical
+quotient measure, and the derivation of the quadratic-form test from a gauge projection
+rather than assuming it.  This entry closes the first two on the finite chart (the second
+on a Grassmannian-type slice) and the third on a concrete projection.  What remains open
+is narrower and is named in the boundary.
+
+**The kinetic side is a comparison.**  `weightedKineticEnergy α β q₁ q₂ u` is
+`α * driftEnergy (1, 0) q₁ u + β * driftEnergy (0, 1) q₂ u`, the weighted energy of the
+two selected directions.  `chartKinetic_eq_mul` is the definitional identity
+`chartKinetic μ α β q₁ q₂ u = chartVolume μ * weightedKineticEnergy ...`, so the chart's
+absolute kinetic form *is* the weighted kinetic energy weighted by the conditional volume.
+`chartKinetic_bounds` turns a two-sided volume bound `a ≤ √det G ≤ 1` into
+
+    a * E ≤ chartKinetic μ α β q₁ q₂ u ≤ E,
+
+the same sandwich the measure has: the chart can only lose the density floor and can never
+exceed the weighted energy.  On the general chart `projectedKinetic` is the same product
+with `projectedVolume`, and `projectedKinetic_bounds_of_quadratic` supplies both sides from
+the quadratic-form test and the trace debt alone — the volume floor is
+`exp (-L/(2δ))`, so the kinetic form inherits it without a second hypothesis.
+
+**Covariance: the density belongs to the plane, not to the frame.**  Two theorems make the
+chart's measure geometric.  `gaugeOverlap_map_isometry` reads the overlap through a linear
+isometry `f` (`f.map_starProjection` plus `f.inner_map_map`), so
+`projectedMeasure_map_isometry` says an ambient isometry carrying `K` to `K.map f` leaves
+the volume factor and the measure unchanged.  `reframe U O` is the packet family re-framed
+by `O`; `gaugeOverlap_reframe` computes its overlap as `Oᵀ * A * O`, and
+`projectedVolume_reframe` / `projectedMeasure_reframe` show that an orthogonal re-framing
+(`Oᵀ * O = 1`) changes neither, because `det (Oᵀ A O) = det A` and `1 - Oᵀ A O =
+Oᵀ (1 - A) O`.  Together they say the density is a function of the gauge plane and the
+overlap, not of the coordinates used to write the frame down.
+
+**The Grassmannian-type slice.**  `IsGrassmannSlice K U` is the orbit-saturated slice
+`∀ i, K.starProjection (U i) = U i` (equivalently `U i ∈ K`, `isGrassmannSlice_iff`): the
+whole packet frame is already a gauge frame, so the residual group acts through the
+Grassmannian of its `k`-planes.  On it, `gaugeOverlap_of_grassmann` makes the overlap the
+identity, `projectedGram_of_grassmann` makes the projected Gram matrix zero, and
+`projectedVolume_of_grassmann` / `projectedMeasure_of_grassmann` make the frame measure
+vanish.  That vanishing is the theorem that the *frame* measure is not the quotient
+measure on such a slice: the slice is saturated by gauge directions, so its volume form
+has no transverse content.  The transverse directions are the ones orthogonal to the gauge
+span, and there the opposite happens: `gaugeOverlap_of_mem_orthogonal` makes the overlap
+zero, `projectedGram_of_mem_orthogonal` makes `G = 1`, and
+`projectedVolume_of_mem_orthogonal` / `projectedMeasure_of_mem_orthogonal` make the
+measure the reference Lebesgue measure itself — no density correction at all.
+`grassmannSlice_quotient_measure` states the pair in one theorem: the frame measure is
+zero and the transverse (quotient) measure is `volume`.
+
+**A concrete chart where the test is computed.**  The tilt chart lives in
+`TiltSpace n = EuclideanSpace ℝ (Fin n × Fin 2)`; `gaugeSpan n` is spanned by the second
+standard copy, and `tilt n t i = sqrt (1 - t²) • e_{(i,0)} + t • e_{(i,1)}` is the `i`-th
+standard direction tilted by `t` into its own gauge direction.  The projection is computed,
+not assumed: `single_normal_mem_orthogonal` proves the first copy lies in the orthogonal
+complement (by `Submodule.span_induction` over the generators), `starProjection_single_normal`
+turns that into a zero projection, and `starProjection_tilt` gives
+`P_A (tilt n t i) = t • e_{(i,1)}`.  Hence `gaugeOverlap_tilt` computes the overlap as
+`t² • 1`, `tilt_trace` computes the trace debt as `n * t²`, and `tilt_quadratic_test`
+reads the first test at `δ = 1 - t²` with no hypothesis.  `tilt_volume_bounds` is then
+`exp (-(n t²)/(2 (1 - t²))) ≤ √det G ≤ 1` for `t² < 1`,
+`tilt_projectedMeasure_bounds` is the measure sandwich at the same numbers, and
+`projectedVolume_tilt` gives the exact value `√((1 - t²)^n)`.
+
+**Boundary.**  The Grassmannian identification is the orbit-saturated case.  What is proved
+is invariance of the density (under ambient isometries and orthogonal re-framings) together
+with the exact normalization on the transverse directions; the upgrade from invariance to a
+*unique* invariant measure on the homogeneous space is quoted, not formalized, because the
+uniqueness of Haar measure on a homogeneous space is not in Mathlib.  The tilt chart is one
+concrete projection: it shows the quadratic-form test is derivable, not that the *physical*
+gauge projection satisfies it at the physical constants.  And the measure lives on the
+packet coordinates (`projectedMeasure`), so no Jacobian of a general quotient
+parametrization is claimed.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` states the kinetic comparison, the
+covariance pair, the Grassmannian pair (`grassmannSlice_quotient_measure`), and the tilt
+chart with its computed overlap, trace and volume bounds, and adds twenty-six `#check`s;
+*Honest Boundaries* now distinguishes what the tilt chart closes from what the physical
+projection still leaves open, and names the quoted uniqueness step.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`).  `#print axioms` on the kinetic, covariance, Grassmannian and tilt theorems
+reports only `propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is
+`[pass] 37,324` declarations (`44` new rows, the theorems plus the `gaugeSpan` proof
+obligation and the `isGrassmannSlice_iff` simplification lemma), cone `1187/1187`,
+`BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no new imports).
