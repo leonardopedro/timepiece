@@ -17,10 +17,13 @@
 > coefficients, the same Cauchy–Schwarz step as `mixTilt_quadratic_test`.
 > `rankKTilt_volume_floor_of_columns` composes the two: under the unit-column condition
 > `∑ j, C i j ^ 2 = sin² θ i` and `∑ i, sin² θ i ≤ 1 - δ`, the floor
-> `δ^{k/2} ≤ √det (1 - Cᵀ C)` holds without any spectral hypothesis on `Cᵀ C`.  Audit
-> `[pass] 37405` (`3` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
-> unchanged at `7118a907`.  The unit-column condition and the total removed length remain
-> inputs, and the physical gauge projection still supplies neither.
+> `δ^{k/2} ≤ √det (1 - Cᵀ C)` holds without any spectral hypothesis on `Cᵀ C`.
+> `norm_sq_rankKTilt` then splits a column's squared length into `cos² θ i` and the gauge
+> part, `rankKTilt_coefficient_row_of_unit` derives the coefficient-row condition from a
+> unit column, and `rankKTilt_volume_floor_of_unit_columns` needs only `‖rankKTilt … i‖ = 1`
+> plus `∑ i, sin² θ i ≤ 1 - δ`.  Audit `[pass] 37408` (`6` new rows), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907`.  The total removed length
+> remains an input, and the physical gauge projection still supplies none of the constants.
 >
 > **Prev state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
 > floor and the chart's SIRK budget" (end of file).  The rank-`k` slice now has a floor
@@ -37921,19 +37924,29 @@ normal), and the total removed length is at most `1 - δ`, then
 therefore: concrete unit columns and their total length → Cauchy–Schwarz margin →
 `k`-factor determinant → `δ^{k/2}`, with no per-eigenvalue input.
 
-**Boundary.**  The unit-column condition and the bound `∑ i, sin² θ i ≤ 1 - δ` are still
-hypotheses on the slice's data; the physical gauge projection is not shown to supply
-them, and the coefficient matrix and the gauge directions remain chosen inputs.  Nothing
-here changes the previously recorded boundaries on the SIRK run or on the continuum.
+**The unit-column condition from the columns.**  `norm_sq_rankKTilt` splits the squared
+column length into the packet-normal part `cos² θ i` and the gauge part
+`∑ j, C i j ^ 2`, using `inner_single_normal_gauge` to kill the cross term, and
+`rankKTilt_coefficient_row_of_unit` solves it against `sin² + cos² = 1`: a unit column has
+coefficient row of squared length `sin² θ i`.  `rankKTilt_volume_floor_of_unit_columns`
+then takes the columns themselves as the hypothesis — `‖rankKTilt … i‖ = 1` for every `i`
+plus `∑ i, sin² θ i ≤ 1 - δ` — and drops the coefficient-row assumption entirely, so the
+floor needs no condition on `C` beyond the columns being unit vectors.
 
-**The book chapter.**  `Book/YangMillsSpectators.lean` adds a paragraph on the derived
-margin and the composed floor, adds three `#check`s, and revises the Honest Boundaries
-sentence: the margin is no longer an independent spectral assumption, while the
-unit-column condition and the total removed length remain inputs.
+**Boundary.**  The bound `∑ i, sin² θ i ≤ 1 - δ` is still an input on the slice's angles;
+the physical gauge projection is not shown to supply it, and the coefficient matrix and
+the gauge directions remain chosen inputs.  The unit columns are a property of the chart
+family, not a consequence of the gauge group proved here.  Nothing here changes the
+previously recorded boundaries on the SIRK run or on the continuum.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds paragraphs on the derived
+margin, the composed floor and the derived unit-column condition, adds six `#check`s, and
+revises the Honest Boundaries sentence: neither the margin nor the coefficient-row length
+is an independent spectral assumption, while the total removed length remains an input.
 
 **Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
 jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
-(`154` jobs, exit `0`).  `#print axioms` on the three new theorems reports only
-`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37405`
-declarations (`3` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
-unchanged at `7118a907` (no new imports).
+(`154` jobs, exit `0`).  `#print axioms` on the six new theorems reports only
+`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37408`
+declarations (`6` new rows in this entry), cone `1187/1187`, `BookProof/Qym 82/82`,
+fingerprint unchanged at `7118a907` (no new imports).

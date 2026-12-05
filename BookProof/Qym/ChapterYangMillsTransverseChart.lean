@@ -1855,6 +1855,66 @@ theorem rankKTilt_volume_floor_of_columns (n k : ℕ) (U : Fin k → TiltSpace n
     exact hθ
   exact rankKTilt_volume_floor n k U hU hO C θ hδ (rankKTilt_quadratic_margin n k C hC)
 
+/-- **The squared length of a rank-`k` column.**  The packet normal and the gauge part
+are orthogonal, so the norm splits into `cos² θ i` from the normal and the squared
+coefficient row from the gauge part. -/
+theorem norm_sq_rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) (i : Fin n) :
+    ‖rankKTilt n k U C θ i‖ ^ 2 = Real.cos (θ i) ^ 2 + ∑ j, C i j ^ 2 := by
+  have hg : (∑ j, C i j • U j) ∈ gaugeSpan n :=
+    rankKTilt_gaugePart_mem n k U hU C i
+  have horth : inner ℝ
+      (Real.cos (θ i) • EuclideanSpace.single (i, (0 : Fin 2)) (1 : ℝ))
+      (∑ j, C i j • U j) = 0 := by
+    rw [real_inner_smul_left, inner_single_normal_gauge n _ hg i, mul_zero]
+  have hnormal :
+      ‖Real.cos (θ i) • EuclideanSpace.single (i, (0 : Fin 2)) (1 : ℝ)‖ ^ 2 =
+      Real.cos (θ i) ^ 2 := by
+    rw [norm_smul, EuclideanSpace.norm_single, Real.norm_eq_abs, norm_one, mul_one, sq_abs]
+  have hgauge : ‖∑ j, C i j • U j‖ ^ 2 = ∑ j, C i j ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq]
+    simp only [sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right, hO]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_eq_single j]
+    · rw [if_pos rfl]
+      ring
+    · intro j' _ hj'
+      rw [if_neg hj']
+      ring
+    · intro hj
+      exact absurd (Finset.mem_univ j) hj
+  rw [rankKTilt, pow_two, norm_add_sq_eq_norm_sq_add_norm_sq_real horth, ← pow_two,
+    hnormal, ← pow_two, hgauge]
+
+/-- **A unit column has a coefficient row of squared length `sin² θ i`.**  This
+derives the unit-column condition `rankKTilt_volume_floor_of_columns` takes from the
+column being a unit vector, using `sin² + cos² = 1`. -/
+theorem rankKTilt_coefficient_row_of_unit (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ)
+    (hunit : ∀ i, ‖rankKTilt n k U C θ i‖ = 1) (i : Fin n) :
+    ∑ j, C i j ^ 2 = Real.sin (θ i) ^ 2 := by
+  have h := norm_sq_rankKTilt n k U hU hO C θ i
+  rw [hunit i, one_pow] at h
+  linarith [Real.sin_sq_add_cos_sq (θ i)]
+
+/-- **The `δ^{k/2}` floor from unit rank-`k` columns.**  The unit-column condition is
+now derived from the columns themselves (`rankKTilt_coefficient_row_of_unit`) rather
+than assumed, so the only slice inputs left are the unit columns and the total removed
+length `∑ i, sin² θ i ≤ 1 - δ`. -/
+theorem rankKTilt_volume_floor_of_unit_columns (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ)
+    (hunit : ∀ i, ‖rankKTilt n k U C θ i‖ = 1) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    δ ^ ((k : ℝ) / 2) ≤ projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) :=
+  rankKTilt_volume_floor_of_columns n k U hU hO C θ
+    (rankKTilt_coefficient_row_of_unit n k U hU hO C θ hunit) hδ hθ
+
 /-- The exact density loss of the rank-`k` slice: the reciprocal of its volume,
 `(det (1 - Cᵀ C))^{-1/2}`. -/
 noncomputable def rankKDensityLoss {n k : ℕ} (C : Matrix (Fin n) (Fin k) ℝ) : ℝ :=

@@ -447,6 +447,18 @@ length from the chosen angles.
 :::
 
 :::paragraph
+The unit-column condition is not a separate assumption either. `norm_sq_rankKTilt` splits
+the squared column length into the packet-normal part $`\cos^2 \theta_i`$ and the gauge
+part $`\sum_j C_{ij}^2`$ using the orthogonal decomposition of the chart, and
+`rankKTilt_coefficient_row_of_unit` solves it against $`\sin^2 \theta_i + \cos^2 \theta_i
+= 1`$: a unit column has coefficient row of squared length $`\sin^2 \theta_i`$. So
+`rankKTilt_volume_floor_of_unit_columns` takes the columns themselves as the hypothesis:
+unit columns plus $`\sum_i \sin^2 \theta_i \le 1 - \delta`$ give
+$`\delta^{k/2} \le \sqrt{\det(1 - C^{\mathsf T} C)}`$, with no coefficient-row or spectral
+condition left over.
+:::
+
+:::paragraph
 The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
 the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
 `rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
@@ -574,6 +586,9 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.dotProduct_transpose_mul_self
 #check @BookProof.YangMillsGaussDilation.rankKTilt_quadratic_margin
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_columns
+#check @BookProof.YangMillsGaussDilation.norm_sq_rankKTilt
+#check @BookProof.YangMillsGaussDilation.rankKTilt_coefficient_row_of_unit
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_unit_columns
 #check @BookProof.YangMillsGaussDilation.rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget
@@ -600,10 +615,12 @@ concrete projection: its shared gauge direction and its mixing pattern are chose
 not consequences of the gauge group, and the exact identification of its volume factor
 with the SIRK budget is a statement about that slice alone. The rank-$`k`$ floor is
 conditional on the slice's own data: `rankKTilt_volume_floor_of_columns` derives the
-quadratic-form margin from the concrete coefficient columns, so the margin is no longer an
-independent spectral assumption, but the unit-column condition and the total removed
-length $`\sum_i \sin^2 \theta_i \le 1 - \delta`$ are still inputs, and the physical gauge
-projection has not been shown to supply them. The Grassmannian-slice
+quadratic-form margin from the concrete coefficient columns and
+`rankKTilt_volume_floor_of_unit_columns` even derives the unit-column condition from the
+columns being unit vectors, so neither the margin nor the coefficient-row length is an
+independent spectral assumption. The total removed length
+$`\sum_i \sin^2 \theta_i \le 1 - \delta`$ is still an input, and the physical gauge
+projection has not been shown to supply it. The Grassmannian-slice
 identification is likewise the orbit-saturated case; the upgrade from invariance to a
 unique invariant measure quotes the homogeneity of the Grassmannian rather than proving
 it.

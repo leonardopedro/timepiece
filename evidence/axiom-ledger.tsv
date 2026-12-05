@@ -1527,6 +1527,7 @@ BookProof.HashimotoShiftInvert.diagLin_apply	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.bandLaw_cov	Classical.choice,Quot.sound,propext
 BookProof.MCMC.PacBayesBasin.klDens_nonneg._simp_1_6	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFormClosureND.formENN_ne_top_iff	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.rankKTilt_coefficient_row_of_unit	Classical.choice,Quot.sound,propext
 BookProof.BandEnclosure.band_enclosure_endpoints_tendsto	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.mem_constGrid._simp_1_2	Classical.choice,Quot.sound,propext
 BookProof.UnboundedSpectrum.mem_spectrumOf_iff	Classical.choice,Quot.sound,propext
@@ -31658,6 +31659,7 @@ BookProof.ChapterMaxEntropy.entropy_nonneg	Classical.choice,Quot.sound,propext
 BookProof.NonnegSemigroup.semigroupLinear.eq_1	Classical.choice,Quot.sound,propext
 BookProof.ChapterF3.mehler_arc_integral._proof_1_2	Classical.choice,Quot.sound,propext
 BookProof.QgFullEliminated.eCoupling.eq_1	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_unit_columns	Classical.choice,Quot.sound,propext
 BookProof.ReflectionPositivity.haarHalfKernel.eq_1	Classical.choice,Quot.sound,propext
 BookProof.YangMillsQuartic.eq_mono_iff._proof_1_17	Quot.sound,propext
 BookProof.OSReconstruction.wickSum_six	Classical.choice,Quot.sound,propext
@@ -34248,6 +34250,7 @@ BookProof.ChapterPinDoubleCover.LamZ_spec	Classical.choice,Quot.sound,propext
 BookProof.QuantumGravityBrstCharge.elemGen._proof_1	Classical.choice,Quot.sound,propext
 BookProof.MCMC.gaussianPCNOp_pow_finset_sum	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.nsCoeff.eq_2	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.norm_sq_rankKTilt	Classical.choice,Quot.sound,propext
 BookProof.YangMillsSU3.structureConstant_antisymm_rotate._simp_1_3	Classical.choice,Quot.sound,propext
 BookProof.ChapterMajoranaFourier.nslash_sq._simp_1_2	
 BookProof.NsKoopman.commForm_kvn_energy	Classical.choice,Quot.sound,propext
