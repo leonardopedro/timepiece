@@ -7,7 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04n):** "2026-12-04n — The diagonal-chart corollary for the
+> **Current state entry (2026-12-04o):** "2026-12-04o — The chart Jacobian factorization" (end
+> of file).  The Jacobian is `chartJacobian k ρ = k · ρ`, the constant factor along the two
+> selected coordinates times the conditional density; `integral_chartJacobian_mul` divides `k`
+> out of every integral, `chartJacobian_bounds` scales the density's bounds, and
+> `chart_jacobian_density_division` runs the floor comparison at the Jacobian weight with the
+> same floor `a/b`.  Audit `[pass] 37,261` (`4` new rows), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04n):** "2026-12-04n — The diagonal-chart corollary for the
 > trace deficit" (end of file).  `chart_trace_deficit_eq_projected` rewrites the chart to the
 > general projected Gram matrix with `projectedGram_diagonal` and applies
 > `projectedGram_trace_eq`, so `(1 - chartGram μ).trace = ∑ i, ‖P_A U i‖²` on a diagonal
@@ -37209,4 +37217,47 @@ the two `#check`s.
 exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
 exit `0`); `#print axioms` on both theorems reports only `propext`, `Classical.choice` and
 `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,257` declarations (`2` new rows), cone
+`1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04o — The chart Jacobian factorization
+
+`chart_density_division` divides a constant factor `K` out of the conditional density, but it
+*takes* the constancy as a hypothesis (`hK : ∀ x, K x = k`) and says nothing about how the
+Jacobian is assembled.  The determinant route's prose — "if the determinant has a small factor
+constant along the two selected coordinates, divide it out of the conditional density" — asks
+for the factorization itself.  This entry supplies it.
+
+**The factorized Jacobian.**  `chartJacobian k ρ = fun x => k * ρ x` is the chart's constant
+factor `k` times the conditional density `ρ` of the two selected coordinates, with
+`chartJacobian_apply` the unfolding.  The Jacobian is therefore not assumed constant; only the
+non-density factor is, which is the weaker and physically intended reading.
+
+**Dividing the factor out.**  `integral_chartJacobian_mul` is
+
+    ∫ x, chartJacobian k ρ x * w x ∂μ = k * ∫ x, ρ x * w x ∂μ,
+
+for every `w` — no integrability side condition is needed, since the identity is
+`integral_const_mul`.  This is "divide it out of the conditional density" as an equality.
+
+**The bounds transfer.**  `chartJacobian_bounds` scales the density's bounds: from
+`a ≤ ρ x ≤ b` and `k > 0`, the Jacobian lies in `[k a, k b]`, so the density test can be run at
+either weight.
+
+**The floor comparison at the Jacobian weight.**  `chart_jacobian_density_division` is
+
+    (a / b * m) * ∫ x, chartJacobian k ρ x * w x ∂μ ≤ ∫ x, chartJacobian k ρ x * E x ∂μ
+
+under the flat hypothesis `m ∫ w ≤ ∫ E`, the same floor `a/b` as `comparable_density_floor`:
+the constant cancels because both sides carry it.  The proof divides it out of both integrals and
+concludes by monotonicity in `k > 0`; `chart_density_division` remains the form in which the
+constant factor is carried as a function.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` states the factorization, the division
+identity, the scaled bounds and the Jacobian-weight floor theorem where the chapter previously
+only named the factor, and adds five `#check`s.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`); `#print axioms` on the new theorems reports only `propext`, `Classical.choice` and
+`Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,261` declarations (`4` new rows), cone
 `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

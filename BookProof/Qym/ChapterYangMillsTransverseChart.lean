@@ -164,6 +164,53 @@ theorem chartVolume_ge_delta_rpow {n : ℕ} (μ : Fin n → ℝ) {δ : ℝ}
   rw [hrpow]
   exact hsqrt
 
+/-- The chart Jacobian as a product: the factor `k` constant along the two selected
+coordinates times the conditional density `ρ` of those coordinates.  This is the
+factorization the determinant route asks for made explicit: the Jacobian is not
+assumed constant, only its non-density factor is. -/
+noncomputable def chartJacobian {Ω : Type*} (k : ℝ) (ρ : Ω → ℝ) : Ω → ℝ :=
+  fun x => k * ρ x
+theorem chartJacobian_apply {Ω : Type*} (k : ℝ) (ρ : Ω → ℝ) (x : Ω) :
+    chartJacobian k ρ x = k * ρ x := rfl
+
+/-- The constant factor divides out of every integral against the chart Jacobian,
+which is the sense in which it is removed "before testing the variation". -/
+theorem integral_chartJacobian_mul {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (k : ℝ) (ρ w : Ω → ℝ) :
+    (∫ x, chartJacobian k ρ x * w x ∂μ) = k * ∫ x, ρ x * w x ∂μ := by
+  have hfun : (fun x => chartJacobian k ρ x * w x) = fun x => k * (ρ x * w x) := by
+    funext x
+    rw [chartJacobian_apply, mul_assoc]
+  rw [hfun, integral_const_mul]
+
+/-- The Jacobian's comparable bounds are the density's, scaled by the constant factor:
+the factorization lets the density test run at either weight. -/
+theorem chartJacobian_bounds {Ω : Type*} {k : ℝ} {ρ : Ω → ℝ} {a b : ℝ}
+    (hk : 0 < k) (hρ : ∀ x, a ≤ ρ x ∧ ρ x ≤ b) (x : Ω) :
+    k * a ≤ chartJacobian k ρ x ∧ chartJacobian k ρ x ≤ k * b := by
+  rw [chartJacobian_apply]
+  exact ⟨mul_le_mul_of_nonneg_left (hρ x).1 hk.le,
+    mul_le_mul_of_nonneg_left (hρ x).2 hk.le⟩
+
+/-- **The chart Jacobian factorization behind `chart_density_division`.**  When the
+Jacobian is the chart's constant factor times the conditional density, the factor
+divides out and the floor comparison holds at the Jacobian weight with the same floor
+`a/b`: the constant cancels because both sides carry it. -/
+theorem chart_jacobian_density_division {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (ρ w E : Ω → ℝ) {a b k m : ℝ} (ha : 0 ≤ a) (hb : 0 < b) (hk : 0 < k) (hm : 0 ≤ m)
+    (hρ : ∀ x, a ≤ ρ x ∧ ρ x ≤ b) (hw : ∀ x, 0 ≤ w x) (hE : ∀ x, 0 ≤ E x)
+    (iw : Integrable w μ) (iE : Integrable E μ) (iρw : Integrable (fun x => ρ x * w x) μ)
+    (iρE : Integrable (fun x => ρ x * E x) μ)
+    (hflat : m * (∫ x, w x ∂μ) ≤ ∫ x, E x ∂μ) :
+    (a / b * m) * (∫ x, chartJacobian k ρ x * w x ∂μ) ≤
+      ∫ x, chartJacobian k ρ x * E x ∂μ := by
+  have h := comparable_density_floor μ ρ w E ha hb hm hw hE hρ iw iE iρw iρE hflat
+  rw [integral_chartJacobian_mul μ k ρ w, integral_chartJacobian_mul μ k ρ E]
+  calc
+    (a / b * m) * (k * ∫ x, ρ x * w x ∂μ) =
+        k * ((a / b * m) * ∫ x, ρ x * w x ∂μ) := by ring
+    _ ≤ k * ∫ x, ρ x * E x ∂μ := mul_le_mul_of_nonneg_left h hk.le
+
 /-- The chart Jacobian is a factor constant along the two selected coordinates.
 Dividing it out of the conditional density leaves the floor comparison of
 `comparable_density_floor` unchanged. -/

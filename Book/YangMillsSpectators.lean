@@ -253,8 +253,12 @@ left abstract: `chart_sirk_error_le_budget` takes `B` to be the concrete
 `sirkTransferBudget + sirkTailBudget + (sirkSolveBudget m ε + F)` of
 `sirk_error_le_budget` and concludes that the actual resolvent error
 $`\lVert R - V\widehat{B}V^*\rVert` is at most the chart budget of that number. The chart
-Jacobian is a factor constant along the two selected coordinates, and
-`chart_density_division` divides it out of the conditional density before the floor test.
+Jacobian is a factor constant along the two selected coordinates, and that factorization is
+explicit: `chartJacobian k ρ = k · ρ` is the constant factor times the
+conditional density, `integral_chartJacobian_mul` divides `k` out of every integral against it,
+`chartJacobian_bounds` scales the density's bounds by `k`, and
+`chart_jacobian_density_division` is the floor comparison at the Jacobian weight (with
+`chart_density_division` the form in which the constant factor is carried as a function).
 What is *not* proved here is the identification of $`\sqrt{\det G}` with the physical
 measure and of `chartKinetic` with the
 weighted kinetic energy: that is the remaining transverse-chart work order, recorded in the
@@ -273,6 +277,10 @@ mass-gap plan rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.chart_removed_length_eq_projected
 #check @BookProof.YangMillsGaussDilation.chartVolume_ge_delta_rpow
 #check @BookProof.YangMillsGaussDilation.chart_density_division
+#check @BookProof.YangMillsGaussDilation.chartJacobian
+#check @BookProof.YangMillsGaussDilation.integral_chartJacobian_mul
+#check @BookProof.YangMillsGaussDilation.chartJacobian_bounds
+#check @BookProof.YangMillsGaussDilation.chart_jacobian_density_division
 #check @BookProof.YangMillsGaussDilation.chartDensityLoss
 #check @BookProof.YangMillsGaussDilation.chartSirkBudget
 #check @BookProof.YangMillsGaussDilation.chart_sirk_budget_spec
