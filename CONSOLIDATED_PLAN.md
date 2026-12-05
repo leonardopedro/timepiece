@@ -7,7 +7,16 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04l):** "2026-12-04l — The SIRK omitted-space budget of the
+> **Current state entry (2026-12-04m):** "2026-12-04m — The chart budget at the concrete SIRK
+> allocations" (end of file).  The budget of 04l no longer carries an abstract `B`:
+> `chart_sirk_error_le_budget` composes `sirk_error_le_budget` with
+> `chart_sirk_budget_spec` and concludes
+> `‖R − sirkApprox V Bhat‖ ≤ chartSirkBudget c L (transfer + tail + solves + rounding)`,
+> at the named §8/§9/§10 allocations of `ChapterSirkEndToEnd`.  Audit `[pass] 37,255`
+> (`1` new row), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at
+> `6864cb57`.
+>
+> **Prev state entry (2026-12-04l):** "2026-12-04l — The SIRK omitted-space budget of the
 > transverse chart" (end of file).  The spectator claim list's last open item is stated:
 > `chartSirkBudget c L B = e^{L/(2(1-c))} B` is the SIRK allocation
 > `O + T + S + F` inflated by the chart's density loss, and `chart_sirk_budget_spec` proves
@@ -37116,3 +37125,46 @@ exit `0`); `#print axioms` on `chart_sirk_budget_spec` and `chartSirkBudget_mono
 `propext`, `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,254`
 declarations (`5` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at
 `6864cb57`.
+
+## 2026-12-04m — The chart budget at the concrete SIRK allocations
+
+§2026-12-04l stated the budget with an abstract reference-measure allocation `B`.  This entry
+removes the abstraction: the allocation is now the one `sirk_error_le_budget` actually bounds,
+and the budget is attached to a genuine resolvent error.
+
+**The theorem.**  `chart_sirk_error_le_budget` takes the SIRK data of
+`ChapterSirkEndToEnd` — an isometric embedding `V : F →L[ℂ] E`, the shifted Hamiltonian `H`,
+the resolvent `R` with `(H − z) · R = 1`, the finite inverse `B` of `V∗(H − z)V` and its
+computed approximation `Bhat` within `sirkSolveBudget m ε + Fg` — together with the two
+determinant tests `0 ≤ μ i`, `μ i ≤ c < 1`, `∑ i, μ i ≤ L`, and concludes
+
+    ‖R - sirkApprox V Bhat‖ ≤ chartSirkBudget c L
+      (sirkTransferBudget V H R z B + sirkTailBudget V R
+        + (sirkSolveBudget m ε + Fg)),
+
+given that the allocation is nonnegative.  The proof composes `sirk_error_le_budget` with
+`chart_sirk_budget_spec` and the upper half of `chart_conditional_volume` (`chartVolume μ ≤ 1`).
+
+**What this adds.**  The four terms are now the named SIRK objects of the chapter's §10 — the
+§9 transfer correction, the §8 leakage-plus-tail, the per-column `ε/√m` solve allocation, and
+the caller's rounding term — so the chart's price is a statement about operators, not a
+placeholder.  The cutoff parameters `M`, `N`, `K` still enter only through `c`, `L` and the
+allocation, by `chartSirkBudget_mono`.
+
+**Import.**  `BookProof.Qym.ChapterYangMillsTransverseChart` now imports
+`BookProof.Sirk.ChapterSirkEndToEnd`.  There is no cycle: only `BookProof.lean` and
+`axiom_ledger.lean` import the chart module, and the SIRK chapter's cone does not reach it.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` names the concrete allocation and the
+theorem in the budget paragraph, and adds the `#check`.
+
+**Boundary.**  The estimate is a norm bound on the resolvent, not a statement about the
+physical measure: `√det G` is still not identified with the quotient measure, and the two
+determinant tests are still carried as hypotheses rather than derived from the gauge
+projection on a concrete chart.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`); `#print axioms` on `chart_sirk_error_le_budget` reports only `propext`,
+`Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,255` declarations
+(`1` new row), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.

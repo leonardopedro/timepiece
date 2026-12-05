@@ -244,9 +244,13 @@ $$`B \;\le\; \sqrt{\det G}\;\cdot\; e^{L/(2(1-c))}\,B,`$$
 :::paragraph
 so the chart's omitted space is *priced* rather than assumed. `chartSirkBudget_mono` shows
 the budget is monotone in the total deficit and in the allocation, so a bound uniform in
-the spatial cutoff `M`, `N`, `K` passes through the chart unchanged. The chart Jacobian is a
-factor constant along the two selected coordinates, and `chart_density_division` divides it
-out of the conditional density before the floor test. What is *not* proved here is the
+the spatial cutoff `M`, `N`, `K` passes through the chart unchanged. The allocation is not
+left abstract: `chart_sirk_error_le_budget` takes `B` to be the concrete
+`sirkTransferBudget + sirkTailBudget + (sirkSolveBudget m ε + F)` of
+`sirk_error_le_budget` and concludes that the actual resolvent error
+$`\lVert R - V\widehat{B}V^*\rVert` is at most the chart budget of that number. The chart
+Jacobian is a factor constant along the two selected coordinates, and
+`chart_density_division` divides it out of the conditional density before the floor test. What is *not* proved here is the
 identification of $`\sqrt{\det G}` with the physical measure and of `chartKinetic` with the
 weighted kinetic energy: that is the remaining transverse-chart work order, recorded in the
 mass-gap plan rather than claimed by this chapter.
@@ -266,6 +270,7 @@ mass-gap plan rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.chartSirkBudget
 #check @BookProof.YangMillsGaussDilation.chart_sirk_budget_spec
 #check @BookProof.YangMillsGaussDilation.chartSirkBudget_mono
+#check @BookProof.YangMillsGaussDilation.chart_sirk_error_le_budget
 #check @BookProof.YangMillsGaussDilation.horizontal_volume_bounds
 #check @BookProof.YangMillsGaussDilation.comparable_density_floor
 ```

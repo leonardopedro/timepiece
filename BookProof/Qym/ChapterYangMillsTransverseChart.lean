@@ -1,4 +1,5 @@
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
+import BookProof.Sirk.ChapterSirkEndToEnd
 
 /-! # The transverse chart and its conditional volume
 
@@ -237,6 +238,53 @@ theorem chartSirkBudget_mono {c L₁ L₂ B₁ B₂ : ℝ} (hc : c < 1)
     _ ≤ chartDensityLoss c L₂ * B₁ := mul_le_mul_of_nonneg_right hle hB
     _ ≤ chartDensityLoss c L₂ * B₂ :=
       mul_le_mul_of_nonneg_left hBB (Real.exp_pos _).le
+
+section SirkAttached
+
+open BookProof.ChapterSirkEndToEnd
+
+/-- **The chart budget with the SIRK allocations attached.**  This is
+`chartSirkBudget` at the concrete number `sirk_error_le_budget` bounds: transfer plus
+tail plus solves plus rounding.  The chart's conditional volume covers the density
+loss, and the volume is at most one, so the actual resolvent error is at most the
+chart budget of that allocation. -/
+theorem chart_sirk_error_le_budget {n : ℕ} (μ : Fin n → ℝ) {c L : ℝ} (hc : c < 1)
+    (hpos : ∀ i, 0 ≤ μ i) (hlo : ∀ i, μ i ≤ c) (htr : ∑ i, μ i ≤ L)
+    {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (V : F →L[ℂ] E) (H R : E →L[ℂ] E) (z : ℂ) (B Bhat : F →L[ℂ] F) (m : ℕ)
+    (ε Fg : ℝ) (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ F)
+    (hViso : ∀ x : F, ‖V x‖ = ‖x‖) (hVadj : ∀ v : E, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hR : IsSelfAdjoint R) (hRright : (H - z • 1).comp R = ContinuousLinearMap.id ℂ E)
+    (hBleft : B.comp (V.adjoint.comp ((H - z • 1).comp V)) =
+      ContinuousLinearMap.id ℂ F)
+    (hBhat : ‖B - Bhat‖ ≤ sirkSolveBudget m ε + Fg)
+    (hball : 0 ≤ sirkTransferBudget V H R z B + sirkTailBudget V R
+      + (sirkSolveBudget m ε + Fg)) :
+    ‖R - sirkApprox V Bhat‖ ≤ chartSirkBudget c L
+      (sirkTransferBudget V H R z B + sirkTailBudget V R
+        + (sirkSolveBudget m ε + Fg)) := by
+  have herr := sirk_error_le_budget V H R z B Bhat m ε Fg hVV hViso hVadj hR hRright
+    hBleft hBhat
+  have hBle := chart_sirk_budget_spec μ hc hpos hlo htr hball
+  have hvol : chartVolume μ ≤ 1 := (chart_conditional_volume μ hc hpos hlo htr).2
+  have hnon : 0 ≤ chartSirkBudget c L
+      (sirkTransferBudget V H R z B + sirkTailBudget V R
+        + (sirkSolveBudget m ε + Fg)) := by
+    rw [chartSirkBudget, chartDensityLoss]
+    exact mul_nonneg (Real.exp_pos _).le hball
+  calc
+    ‖R - sirkApprox V Bhat‖ ≤ sirkTransferBudget V H R z B + sirkTailBudget V R
+        + (sirkSolveBudget m ε + Fg) := herr
+    _ ≤ chartVolume μ * chartSirkBudget c L
+        (sirkTransferBudget V H R z B + sirkTailBudget V R
+          + (sirkSolveBudget m ε + Fg)) := hBle
+    _ ≤ 1 * chartSirkBudget c L
+        (sirkTransferBudget V H R z B + sirkTailBudget V R
+          + (sirkSolveBudget m ε + Fg)) := mul_le_mul_of_nonneg_right hvol hnon
+    _ = _ := one_mul _
+
+end SirkAttached
 
 /-! ## The general projected Gram matrix `I - U^* P_A U` -/
 

@@ -26134,6 +26134,7 @@ BookProof.ChapterE2.exists_angles_realize._proof_1_14	Classical.choice,Quot.soun
 BookProof.NavierStokesFlow.SignFlip.flipMap._proof_4	Classical.choice,Quot.sound,propext
 BookProof.CarlemanGeneralHop.flux_bound_gen	Classical.choice,Quot.sound,propext
 BookProof.FockOneParticleGap.confNumber.eq_1	Quot.sound,propext
+BookProof.YangMillsGaussDilation.chart_sirk_error_le_budget	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.DifferentialL2.velBasis._proof_5	Classical.choice,Quot.sound,propext
 BookProof.FockWeightedSchur.wgt_apply	Classical.choice,Quot.sound,propext
 BookProof.NsVolDomReconstruction.volPot_of_shear_constant_of_torus	Classical.choice,Quot.sound,propext
