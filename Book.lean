@@ -53,6 +53,7 @@ import Book.PaFreeHilbert
 import Book.SolovayTensor
 import Book.StatisticalModelTheory
 import Book.UltrafinitistSMK
+import Book.UltrafinitistAlternativeCCR
 import Book.ProofPlans
 import Book.Glossary
 
@@ -505,8 +506,10 @@ Arithmetic] for the Riesz–Fischer completion and the discipline of avoiding na
 infinite constants, {ref "solovay-tensor"}[the Solovay–Kopperman tensor product]
 for the Gaussian hypersphere prior and finite-query decidability,
 {ref "statistical-model-theory"}[statistical model theory] for Löwenheim–Skolem
-and projection truth values, and {ref "ultrafinitist-smk"}[ultrafinitist SMK] for
-the strictly finite rational pre-limit.
+and projection truth values, {ref "ultrafinitist-smk"}[ultrafinitist SMK] for
+the strictly finite $`2M`-dimensional $`\pm 1`-commutator pre-limit and its U-SIRK solver,
+and {ref "ultrafinitist-alt-ccr"}[the alternative-commutators appendix] for earlier
+$`(M + 1)`-dimensional deformed and sharp-ceiling commutators.
 
 {include 0 Book.PaFreeHilbert}
 
@@ -515,6 +518,8 @@ the strictly finite rational pre-limit.
 {include 0 Book.StatisticalModelTheory}
 
 {include 0 Book.UltrafinitistSMK}
+
+{include 0 Book.UltrafinitistAlternativeCCR}
 
 {include 0 Book.ProofPlans}
 

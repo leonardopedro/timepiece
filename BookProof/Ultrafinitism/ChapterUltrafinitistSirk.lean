@@ -48,6 +48,18 @@ zero custom axioms, and **zero unproved Crouzeix hypotheses**).
   `uSirk_constant_ccr_c6_bound` — identification of `krawtchoukNumMat M` with `a_M† a_M` under the
   López–Temme / `ChapterGegenbauerCCR` constant-in-`M` interior CCR (`C_hor = 0` on `k < M`),
   giving `1 < (Δcert - tail) * M` stopping and uniform `≤ 1 / 6` dyadic `C6` remainders.
+* `tentNumMat`, `tentCommMat`, `tentShiftInvert`, `tentShiftedProp`,
+  `tentNumMat_mulVec_eq_tentNumOp`, `tentNumMat_eq_tentCre_tentAnn_physical`,
+  `tentCommMat_mulVec_eq_tentCommOp`, `tentCommMat_opBound_one`,
+  `tentCommMat_mul_tentShiftInvert`, `tentShiftInvert_mirror_bound`,
+  `tent_uSirk_exact_at_full_horizon`, `tent_uSirk_converges_to_M_tol`,
+  `tent_uSirk_order_mehler_feasible`, `tent_uSirk_U4_stopping`, `tent_uSirk_c6_bound`,
+  `tent_uSirk_m2_id4_decideGram` — the primary `2M`-dimensional `±1`-commutator U-SIRK
+  development on `Fin (2 * M) → ℚ`: monotone grade Hamiltonian `tentNumMat` (avoiding `a_M† a_M`
+  fold-back on mirror modes while matching it identically for `k ≤ M`), bounded unit commutator
+  `‖[a_M, a_M†]‖_op ≤ 1` commuting with the resolvent, `1 / (M + γ)` mirror-sector resolvent
+  suppression, `1 / M` convergence in `m = ⌊log₂ M⌋ + 3` steps, `U4` / `C6` tightening, and
+  `decideGram` witnesses.
 -/
 
 namespace BookProof.Ultrafinitism.ChapterUltrafinitistSirk
@@ -1648,5 +1660,280 @@ theorem uSirkBudget_mono_Chor (M m : ℕ) {qSirk Chor₁ Chor₂ tail : ℚ}
   have hdiv : Chor₁ / (M : ℚ) ≤ Chor₂ / (M : ℚ) :=
     div_le_div_of_nonneg_right hChor hMpos.le
   linarith
+
+/-! ## 8. Primary `2M`-Dimensional `±1`-Commutator U-SIRK (`Fin (2 * M) → ℚ`) -/
+
+/-- Monotone grade number-Hamiltonian `N̂ = diag(0, 1, …, 2M - 1)` on the
+`2M`-dimensional mirrored-tent space `Fin (2 * M) → ℚ`. On physical modes `0 ≤ k ≤ M`, it
+agrees identically with `a_M† a_M`, while staying strictly monotone (`≥ M`) on mirror modes
+`M ≤ k < 2M` rather than folding back to `2M - k`. -/
+def tentNumMat (M : ℕ) : Matrix (Fin (2 * M)) (Fin (2 * M)) ℚ :=
+  Matrix.diagonal (fun k : Fin (2 * M) => (k : ℚ))
+
+/-- Exact `±1` commutator matrix `[a_M, a_M†] = diag(+1, …, +1, -1, …, -1)` on
+`Fin (2 * M) → ℚ`. -/
+def tentCommMat (M : ℕ) : Matrix (Fin (2 * M)) (Fin (2 * M)) ℚ :=
+  Matrix.diagonal (fun k : Fin (2 * M) => if (k : ℕ) < M then (1 : ℚ) else -1)
+
+/-- Exact rational shift-invert `(tentNumMat M + γ I)⁻¹` on `Fin (2 * M) → ℚ`. -/
+def tentShiftInvert (M : ℕ) (γ : ℚ) : Matrix (Fin (2 * M)) (Fin (2 * M)) ℚ :=
+  Matrix.diagonal (fun k : Fin (2 * M) => 1 / ((k : ℚ) + γ))
+
+/-- Exact shifted transfer propagator `(I - τ (tentNumMat M + γ I)⁻¹)⁻¹` on
+`Fin (2 * M) → ℚ`. -/
+def tentShiftedProp (M : ℕ) (γ τ : ℚ) : Matrix (Fin (2 * M)) (Fin (2 * M)) ℚ :=
+  Matrix.diagonal (fun k : Fin (2 * M) => ((k : ℚ) + γ) / ((k : ℚ) + γ - τ))
+
+theorem tentNumMat_mulVec_eq_tentNumOp (M : ℕ) (v : Fin (2 * M) → ℚ) :
+    (tentNumMat M).mulVec v = ChapterGegenbauerCCR.tentNumOp M v := by
+  ext k
+  rw [tentNumMat, Matrix.mulVec_diagonal]
+  rfl
+
+theorem tentNumMat_eq_tentCre_tentAnn_physical (M : ℕ) (v : Fin (2 * M) → ℚ)
+    (k : Fin (2 * M)) (hk : (k : ℕ) ≤ M) :
+    (tentNumMat M).mulVec v k =
+      ChapterGegenbauerCCR.tentCreOp M (ChapterGegenbauerCCR.tentAnnOp M v) k := by
+  rw [tentNumMat, Matrix.mulVec_diagonal,
+    ChapterGegenbauerCCR.tentCreOp_tentAnnOp_physical v k hk]
+
+theorem tentNumMat_mirror_ge (M : ℕ) (k : Fin (2 * M)) (hk : M ≤ (k : ℕ)) :
+    (M : ℚ) ≤ tentNumMat M k k := by
+  simp only [tentNumMat, Matrix.diagonal_apply_eq]
+  exact_mod_cast hk
+
+theorem tentNumMat_symm (M : ℕ) : (tentNumMat M)ᵀ = tentNumMat M :=
+  Matrix.diagonal_transpose _
+
+theorem tentNumMat_lowerBounded (M : ℕ) : IsLowerBounded (tentNumMat M) 0 := by
+  intro v
+  rw [zero_mul, ratQuad_eq_vecDot]
+  unfold vecDot tentNumMat
+  refine Finset.sum_nonneg fun k _ => ?_
+  rw [Matrix.mulVec_diagonal]
+  have hk : (0 : ℚ) ≤ (k : ℚ) := Nat.cast_nonneg _
+  have hsq : 0 ≤ v k ^ 2 := sq_nonneg _
+  nlinarith
+
+theorem tentCommMat_mulVec_eq_tentCommOp (M : ℕ) (v : Fin (2 * M) → ℚ) :
+    (tentCommMat M).mulVec v = ChapterGegenbauerCCR.tentCommOp M v := by
+  ext k
+  rw [tentCommMat, Matrix.mulVec_diagonal, ChapterGegenbauerCCR.tent_ccr_full]
+
+theorem tentCommMat_opBound_one (M : ℕ) : OpBound (tentCommMat M) 1 := by
+  refine ⟨zero_le_one, fun v => ?_⟩
+  unfold vecSqNorm tentCommMat
+  rw [one_pow, one_mul]
+  refine le_of_eq (Finset.sum_congr rfl fun k _ => ?_)
+  rw [Matrix.mulVec_diagonal]
+  split_ifs <;> ring
+
+theorem tentCommMat_mul_tentShiftInvert (M : ℕ) (γ : ℚ) :
+    tentCommMat M * tentShiftInvert M γ = tentShiftInvert M γ * tentCommMat M := by
+  rw [tentCommMat, tentShiftInvert, Matrix.diagonal_mul_diagonal,
+    Matrix.diagonal_mul_diagonal]
+  congr 1
+  ext k
+  ring
+
+theorem tentShiftInvert_isRatShiftInvert (M : ℕ) {γ : ℚ} (hγ : 0 < γ) :
+    IsRatShiftInvert (tentNumMat M) γ (tentShiftInvert M γ) := by
+  have hdiag : tentNumMat M + γ • (1 : Matrix (Fin (2 * M)) (Fin (2 * M)) ℚ) =
+      Matrix.diagonal (fun k : Fin (2 * M) => (k : ℚ) + γ) := by
+    ext i j
+    by_cases hij : i = j <;> simp [tentNumMat, hij]
+  constructor
+  · rw [hdiag, tentShiftInvert, Matrix.diagonal_mul_diagonal]
+    have hfun : (fun k : Fin (2 * M) => ((k : ℚ) + γ) * (1 / ((k : ℚ) + γ))) =
+        fun _ => 1 := by
+      ext k
+      have hk : (k : ℚ) + γ ≠ 0 := by positivity
+      field_simp [hk]
+    rw [hfun, Matrix.diagonal_one]
+  · rw [hdiag, tentShiftInvert, Matrix.diagonal_mul_diagonal]
+    have hfun : (fun k : Fin (2 * M) => (1 / ((k : ℚ) + γ)) * ((k : ℚ) + γ)) =
+        fun _ => 1 := by
+      ext k
+      have hk : (k : ℚ) + γ ≠ 0 := by positivity
+      field_simp [hk]
+    rw [hfun, Matrix.diagonal_one]
+
+theorem tentShiftInvert_opBound (M : ℕ) {γ : ℚ} (hγ : 0 < γ) :
+    OpBound (tentShiftInvert M γ) (1 / γ) := by
+  simpa using uShiftInvert_opBound (tentNumMat_lowerBounded M) (by linarith)
+    (tentShiftInvert_isRatShiftInvert M hγ)
+
+theorem tentShiftedProp_inv (M : ℕ) {γ τ : ℚ} (hγ : 0 < γ) (hτ : τ < γ) :
+    (1 - τ • tentShiftInvert M γ) * tentShiftedProp M γ τ = 1 ∧
+      tentShiftedProp M γ τ * (1 - τ • tentShiftInvert M γ) = 1 := by
+  have hdiag : 1 - τ • tentShiftInvert M γ =
+      Matrix.diagonal (fun k : Fin (2 * M) => 1 - τ / ((k : ℚ) + γ)) := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [tentShiftInvert]
+      ring
+    · simp [tentShiftInvert, hij]
+  rw [hdiag]
+  constructor
+  · unfold tentShiftedProp
+    rw [Matrix.diagonal_mul_diagonal]
+    have hfun : (fun k : Fin (2 * M) =>
+        (1 - τ / ((k : ℚ) + γ)) * (((k : ℚ) + γ) / ((k : ℚ) + γ - τ))) = fun _ => 1 := by
+      ext k
+      have hk1 : (k : ℚ) + γ ≠ 0 := by positivity
+      have hk2 : (k : ℚ) + γ - τ ≠ 0 := by
+        have hk0 : (0 : ℚ) ≤ (k : ℚ) := Nat.cast_nonneg _
+        linarith
+      field_simp [hk1, hk2]
+    rw [hfun, Matrix.diagonal_one]
+  · unfold tentShiftedProp
+    rw [Matrix.diagonal_mul_diagonal]
+    have hfun : (fun k : Fin (2 * M) =>
+        (((k : ℚ) + γ) / ((k : ℚ) + γ - τ)) * (1 - τ / ((k : ℚ) + γ))) = fun _ => 1 := by
+      ext k
+      have hk1 : (k : ℚ) + γ ≠ 0 := by positivity
+      have hk2 : (k : ℚ) + γ - τ ≠ 0 := by
+        have hk0 : (0 : ℚ) ≤ (k : ℚ) := Nat.cast_nonneg _
+        linarith
+      field_simp [hk1, hk2]
+    rw [hfun, Matrix.diagonal_one]
+
+/-- On mirror closure modes (`M ≤ k < 2M`), the monotone tent resolvent `(N̂ + γ I)⁻¹`
+contracts every vector by at least `1 / (M + γ)` in `vecSqNorm`. -/
+theorem tentShiftInvert_mirror_bound (M : ℕ) {γ : ℚ} (hγ : 0 < γ)
+    (v : Fin (2 * M) → ℚ) (hmirror : ∀ k : Fin (2 * M), (k : ℕ) < M → v k = 0) :
+    vecSqNorm ((tentShiftInvert M γ).mulVec v) ≤
+      (1 / ((M : ℚ) + γ)) ^ 2 * vecSqNorm v := by
+  unfold vecSqNorm
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun k _ => ?_
+  rw [tentShiftInvert, Matrix.mulVec_diagonal]
+  by_cases hk : (k : ℕ) < M
+  · simp [hmirror k hk]
+  · have hge : (M : ℚ) ≤ (k : ℚ) := by exact_mod_cast Nat.le_of_not_lt hk
+    have hMpos : 0 < (M : ℚ) + γ := by positivity
+    have hdiv : 1 / ((k : ℚ) + γ) ≤ 1 / ((M : ℚ) + γ) :=
+      div_le_div_of_nonneg_left zero_le_one hMpos (by linarith)
+    have hkpos : 0 ≤ 1 / ((k : ℚ) + γ) := by positivity
+    have hsq : (1 / ((k : ℚ) + γ)) ^ 2 ≤ (1 / ((M : ℚ) + γ)) ^ 2 := by
+      nlinarith
+    have hv : 0 ≤ v k ^ 2 := sq_nonneg _
+    have hmul : (1 / ((k : ℚ) + γ) * v k) ^ 2 = (1 / ((k : ℚ) + γ)) ^ 2 * v k ^ 2 := by
+      ring
+    rw [hmul]
+    exact mul_le_mul_of_nonneg_right hsq hv
+
+/-- Exact U-SIRK termination when the orthonormal Krylov basis spans the full
+`2M`-dimensional `±1`-commutator space (`Vᵀ V = 1` and `V Vᵀ = 1`). -/
+theorem tent_uSirk_exact_at_full_horizon {M : ℕ}
+    (V X ΨX ΨB : Matrix (Fin (2 * M)) (Fin (2 * M)) ℚ) (τ : ℚ) (v : Fin (2 * M) → ℚ)
+    (_hV : Vᵀ * V = 1) (hVV : V * Vᵀ = 1)
+    (hΨX2 : ΨX * (1 - τ • X) = 1) (hΨB1 : (1 - τ • uCompress V X) * ΨB = 1) :
+    (uSirkApprox V ΨB).mulVec v = ΨX.mulVec v := by
+  have hconj : V * (1 - τ • uCompress V X) = (1 - τ • X) * V := by
+    unfold uCompress
+    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.one_mul,
+      Matrix.mul_smul, Matrix.smul_mul]
+    have hVXV : V * (Vᵀ * X * V) = X * V := by
+      calc V * (Vᵀ * X * V) = (V * Vᵀ) * (X * V) := by simp only [Matrix.mul_assoc]
+        _ = 1 * (X * V) := by rw [hVV]
+        _ = X * V := Matrix.one_mul _
+    rw [hVXV]
+  have hinvL : (1 - τ • X) * uSirkApprox V ΨB = 1 := by
+    unfold uSirkApprox
+    calc (1 - τ • X) * (V * ΨB * Vᵀ)
+        = ((1 - τ • X) * V) * ΨB * Vᵀ := by simp only [Matrix.mul_assoc]
+      _ = (V * (1 - τ • uCompress V X)) * ΨB * Vᵀ := by rw [← hconj]
+      _ = V * ((1 - τ • uCompress V X) * ΨB) * Vᵀ := by simp only [Matrix.mul_assoc]
+      _ = V * 1 * Vᵀ := by rw [hΨB1]
+      _ = 1 := by rw [Matrix.mul_one, hVV]
+  have heq : ΨX = uSirkApprox V ΨB := by
+    calc ΨX = ΨX * ((1 - τ • X) * uSirkApprox V ΨB) := by rw [hinvL, Matrix.mul_one]
+      _ = (ΨX * (1 - τ • X)) * uSirkApprox V ΨB := by rw [Matrix.mul_assoc]
+      _ = uSirkApprox V ΨB := by rw [hΨX2, Matrix.one_mul]
+  rw [heq]
+
+/-- **Primary `2M`-dimensional `±1`-commutator U-SIRK convergence (`1 / M` in `⌊log₂ M⌋ + 3`
+steps):** on `Fin (2 * M)` (`8 ≤ M`), with `X = (tentNumMat M + 2 I)⁻¹` and `τ = 1`, any
+isometric Krylov basis containing `K_m(X, v)` of order `m = ⌊log₂ M⌋ + 3 ≤ M` computes
+`(tentNumMat M + I)⁻¹ v` within tolerance `1 / M`. -/
+theorem tent_uSirk_converges_to_M_tol (M dim : ℕ) (hM : 8 ≤ M)
+    (V : Matrix (Fin (2 * M)) (Fin dim) ℚ)
+    (ΨB : Matrix (Fin dim) (Fin dim) ℚ)
+    (v : Fin (2 * M) → ℚ)
+    (hV : Vᵀ * V = 1)
+    (hΨB1 : (1 - (1 : ℚ) • uCompress V (tentShiftInvert M 2)) * ΨB = 1)
+    (hΨB2 : ΨB * (1 - (1 : ℚ) • uCompress V (tentShiftInvert M 2)) = 1)
+    (hK : InKrylovRange V (tentShiftInvert M 2) (Nat.log 2 M + 3) v) :
+    Nat.log 2 M + 3 ≤ M ∧
+      vecSqNorm ((tentShiftedProp M 2 1).mulVec v - (uSirkApprox V ΨB).mulVec v) ≤
+        (1 / (M : ℚ)) ^ 2 * vecSqNorm v := by
+  have hX := tentShiftInvert_opBound M (γ := 2) (by norm_num)
+  obtain ⟨hΨ1, hΨ2⟩ := tentShiftedProp_inv M (γ := 2) (τ := 1) (by norm_num) (by norm_num)
+  exact uSirk_converges_to_M_tol_log_steps M hM V (tentShiftInvert M 2)
+    (tentShiftedProp M 2 1) ΨB v hV hX (by norm_num) (by norm_num)
+    hΨ1 hΨ2 hΨB1 hΨB2 hK
+
+/-- **Mehler feasibility inside the `2M`-dimensional tent physical sector:** for `8 ≤ M`, the
+logarithmic U-SIRK order `m = ⌊log₂ M⌋ + 3` stays strictly inside the physical `+1`-commutator
+sector (`m ≤ M`) and retains Mehler feasibility truth value `≥ 1 - m / M > 0`. -/
+theorem tent_uSirk_order_mehler_feasible (M : ℕ) (hM : 8 ≤ M) :
+    let m : ℕ := Nat.log 2 M + 3
+    let ρ : ℝ := 1 - 1 / (M : ℝ)
+    ∃ (hm : m < (2 * M - 1) + 1) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1),
+      m ≤ M ∧
+        1 - (m : ℝ) / (M : ℝ) ≤
+          (mehlerFeasEffect (2 * M - 1) ρ h0 h1).truthVal (Pi.single ⟨m, hm⟩ 1) := by
+  intro m ρ
+  have hm_le : m ≤ M := (log_krylov_order_bound M hM).2
+  have hm_lt : m < (2 * M - 1) + 1 := by omega
+  have hMpos : (0 : ℝ) < (M : ℝ) := by positivity
+  have hM1 : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast (by omega : 1 ≤ M)
+  have hβ0 : 0 ≤ 1 / (M : ℝ) := by positivity
+  have hβ1 : 1 / (M : ℝ) ≤ 1 := div_le_one_of_le₀ hM1 hMpos.le
+  have h0 : 0 ≤ ρ := sub_nonneg.mpr hβ1
+  have h1 : ρ ≤ 1 := by dsimp [ρ]; linarith
+  refine ⟨hm_lt, h0, h1, hm_le, ?_⟩
+  rw [mehlerFeas_grade]
+  have hbern := real_one_sub_mul_le_pow hβ0 hβ1 m
+  have heq : 1 - (m : ℝ) / (M : ℝ) = 1 - (m : ℝ) * (1 / (M : ℝ)) := by ring
+  simpa [ρ, heq] using hbern
+
+/-- On the `2M`-dimensional `±1`-commutator space, the physical sector (`0 ≤ k < M`) has
+zero interior CCR defect (`Chor = 0`), giving the tight `U4` stopping threshold
+`1 < (Δcert - tail) * M`. -/
+theorem tent_uSirk_U4_stopping (M : ℕ) (hM : 8 ≤ M)
+    {qSirk tail Δcert : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2)
+    (hhead : 1 < (Δcert - tail) * (M : ℚ)) :
+    uSirkBudget M (Nat.log 2 M + 3) qSirk 0 tail < Δcert :=
+  uSirk_constant_ccr_U4_stopping M hM hq0 hq_half hhead
+
+/-- On the `2M`-dimensional `±1`-commutator space (`Chor = 0`), the dyadic `C6`
+Cauchy-increment solver remainder along `M_q = 4^(q+2)` and `m_q = 2 q + 7` is uniformly
+at most `1 / 6`. -/
+theorem tent_uSirk_c6_bound (n : ℕ) (S S_hat ε : ℕ → ℚ)
+    {qSirk : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2)
+    (hε : ∀ q, ε q ≤ uSirkBudget (4 ^ (q + 2)) (2 * q + 7) qSirk 0 0)
+    (hcauchy : ∀ q, |S (q + 1) - S q| ≤ |S_hat (q + 1) - S_hat q| + ε (q + 1) + ε q) :
+    |S n - S 0| ≤ (∑ q ∈ Finset.range n, |S_hat (q + 1) - S_hat q|) + 1 / 6 :=
+  uSirk_constant_ccr_c6_bound n S S_hat ε hq0 hq_half hε hcauchy
+
+/-! ### Executable `2M` (`±1`-commutator) U-SIRK & `decideGram` witnesses -/
+
+theorem tent_uSirk_m2_entry00 :
+    neumannPoly (tentShiftInvert 2 2) 1 3 0 0 = 7 / 4 := by
+  simp [neumannPoly, Finset.sum_range_succ, tentShiftInvert, pow_succ]
+  norm_num
+
+theorem tent_uSirk_m2_prop00 :
+    tentShiftedProp 2 2 1 0 0 = 2 := by
+  simp [tentShiftedProp]
+  norm_num
+
+theorem tent_uSirk_m2_id4_decideGram :
+    decideGram ((1 : Matrix (Fin 4) (Fin 4) ℚ)ᵀ * 1) 4 = true := by
+  simpa using (uSirk_isometry_decideGram (1 : Matrix (Fin 4) (Fin 4) ℚ)
+    (by simp) (le_refl 4)).2
 
 end BookProof.Ultrafinitism.ChapterUltrafinitistSirk
