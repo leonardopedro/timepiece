@@ -468,6 +468,80 @@ def main():
                   f"floor = {delta_c ** (k / 2.0):.12g}")
 
     print()
+    print("Gap spectrum, one eigenvalue at 1 - (delta + eps)")
+    for k in (1, 2, 3, 4):
+        for delta_c, eps in ((0.05, 0.03), (0.2, 0.1), (0.5, 0.1)):
+            if delta_c + eps > 1.0:
+                continue
+            for i0 in range(k):
+                coeffs = [[0.0] * k for _ in range(k)]
+                for i in range(k):
+                    root = math.sqrt(1.0 - (delta_c + eps)) if i == i0 \
+                        else math.sqrt(1.0 - delta_c)
+                    coeffs[i][i] = root
+                ctc = [[sum(coeffs[i][a] * coeffs[j][a] for a in range(k))
+                        for j in range(k)] for i in range(k)]
+                diag = [ctc[i][i] for i in range(k)]
+                check(f"k={k} i0={i0}: gap Gram is diagonal",
+                      max((abs(ctc[i][j]) for i in range(k) for j in range(k)
+                           if i != j), default=0.0), 0.0)
+                check(f"k={k} i0={i0}: exceptional eigenvalue = 1 - (delta + eps)",
+                      diag[i0], 1.0 - (delta_c + eps))
+                check(f"k={k} i0={i0}: other eigenvalues = 1 - delta",
+                      max((abs(diag[i] - (1.0 - delta_c))
+                           for i in range(k) if i != i0), default=0.0), 0.0)
+                det_k = det([[ (1.0 if i == j else 0.0) - ctc[i][j]
+                              for j in range(k)] for i in range(k)])
+                expected = (delta_c ** (k - 1)) * (delta_c + eps)
+                check(f"k={k} i0={i0}: det = delta^(k-1) (delta + eps)",
+                      det_k, expected)
+                vol = math.sqrt(det_k)
+                check(f"k={k} i0={i0}: volume = sqrt(delta^(k-1) (delta + eps))",
+                      vol, math.sqrt(expected))
+                # The gap bound is an equality: compare against delta^(k/2).
+                check_le(f"k={k} i0={i0}: gap volume above the delta floor",
+                         delta_c ** (k / 2.0), vol)
+                check(f"k={k} i0={i0}: exact loss = 1 / volume",
+                      rank_k_density_loss(ctc) * vol, 1.0, tol=1e-9)
+                check_le(f"k={k} i0={i0}: exact loss <= chart loss",
+                         rank_k_density_loss(ctc),
+                         chart_density_loss(max(diag), sum(diag)), tol=1e-9)
+
+    print()
+    print("Prescribed-angle slice, C = diag(sin theta_i) at sum sin^2 = 1 - delta")
+    for k in (1, 2, 3, 4):
+        for delta_c in (0.5, 0.2, 0.1, 0.05):
+            s = math.sqrt((1.0 - delta_c) / k)
+            thetas = [math.asin(s)] * k
+            coeffs = [[math.sin(thetas[i]) if i == j else 0.0
+                       for j in range(k)] for i in range(k)]
+            ctc = [[sum(coeffs[i][a] * coeffs[j][a] for a in range(k))
+                    for j in range(k)] for i in range(k)]
+            check(f"k={k} delta={delta_c}: scaled slice row sq = sin^2 theta",
+                  max(abs(ctc[i][i] - math.sin(thetas[i]) ** 2) for i in range(k)),
+                  0.0)
+            check(f"k={k} delta={delta_c}: angle budget = 1 - delta",
+                  sum(math.sin(t) ** 2 for t in thetas), 1.0 - delta_c)
+            det_k = det([[ (1.0 if i == j else 0.0) - ctc[i][j]
+                          for j in range(k)] for i in range(k)])
+            product = 1.0
+            for t in thetas:
+                product *= math.cos(t) ** 2
+            check(f"k={k} delta={delta_c}: det = prod cos^2 theta", det_k, product)
+            vol = math.sqrt(det_k)
+            check(f"k={k} delta={delta_c}: volume = prod |cos theta|",
+                  vol, math.sqrt(product))
+            check_le(f"k={k} delta={delta_c}: scaled slice meets the floor",
+                     delta_c ** (k / 2.0), vol)
+            check(f"k={k} delta={delta_c}: exact loss = 1 / volume",
+                  rank_k_density_loss(ctc) * vol, 1.0, tol=1e-9)
+            check_le(f"k={k} delta={delta_c}: exact loss <= chart loss",
+                     rank_k_density_loss(ctc),
+                     chart_density_loss(max(math.sin(t) ** 2 for t in thetas),
+                                        sum(math.sin(t) ** 2 for t in thetas)),
+                     tol=1e-9)
+
+    print()
     print("All checks passed." if ok else "At least one check FAILED.")
     return 0 if ok else 1
 

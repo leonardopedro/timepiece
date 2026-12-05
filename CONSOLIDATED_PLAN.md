@@ -7,7 +7,24 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-05e):** "2026-12-05e — The rank-`k` margin is read off
+> **Current state entry (2026-12-05f):** "2026-12-05f — The quantitative rank-`k` gap is
+> sharp" (end of file).  `rankKTilt_volume_eq_sqrt_gap_of_eigenvalues` turns the estimate
+> `rankKTilt_volume_ge_sqrt_gap` into an equality on the tight spectrum: when every
+> eigenvalue of `Cᵀ C` except `i₀` is exactly `1 - δ` and the exceptional one is exactly
+> `1 - (δ + ε)`, the determinant is `δ^(k-1) (δ + ε)` and the volume is exactly
+> `√(δ^(k-1) (δ + ε))`.  The spectrum is written down: `rankKTiltGapCoefficients` is the
+> diagonal matrix `√(1 - δ)` except at `i₀`, where it is `√(1 - (δ + ε))`;
+> `transpose_mul_self_gapCoefficients` computes its diagonal Gram matrix,
+> `det_one_sub_diagonal` and `prod_one_sub_gapSpectrum` evaluate the determinant, and
+> `rankKTilt_volume_gapCoefficients` reads off the volume, so the quantitative bound is
+> attained and cannot be improved without excluding this spectrum.  The numeric script now
+> also checks the gap spectrum and the prescribed-angle slice (`898` checks, `+352`).
+>
+> Audit `[pass] 37433` (`6` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
+> fingerprint unchanged at `7118a907`.  The two determinant inputs and the physical gauge
+> projection remain open exactly as before.
+>
+> **Prev state entry (2026-12-05e):** "2026-12-05e — The rank-`k` margin is read off
 > the concrete columns" (end of file).  `dotProduct_transpose_mul_self` identifies the
 > quadratic form `v ⬝ᵥ (Cᵀ C) *ᵥ v` with `∑ i, (∑ j, C i j * v j) ^ 2`, and
 > `rankKTilt_quadratic_margin` applies Cauchy–Schwarz row by row: the margin follows from
@@ -37,7 +54,7 @@
 > fingerprint unchanged at `7118a907`.  The total removed length remains an input, and
 > the physical gauge projection still supplies none of the constants.
 >
-> **Prev state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
+> **Earlier state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
 > floor and the chart's SIRK budget" (end of file).  The rank-`k` slice now has a floor
 > counted in the rank.  `det_one_sub_eq_prod_eigenvalues` writes `det (1 - Cᵀ C)` as
 > `∏ i, (1 - λ i)` over the `k` eigenvalues of the Hermitian Gram matrix `Cᵀ C`, and
@@ -38007,3 +38024,58 @@ jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectat
 declarations (`25` new rows in this entry), cone `1187/1187`, `BookProof/Qym 82/82`,
 fingerprint unchanged at `7118a907` (no new imports).
 `scripts/check-mixed-slice-floor.py` exits `0` with `546` checks.
+
+## 2026-12-05f — The quantitative rank-`k` gap is sharp
+
+2026-12-05e made the rank-`k` floor strict and quantitative: one eigenvalue below the
+margin gives the volume at least `√(δ^(k-1) (δ + ε))`.  A lower bound is only as good as
+its worst case, so this entry proves the bound is attained and writes down the coefficient
+matrix that attains it.
+
+**The equality case.**  `rankKTilt_volume_eq_sqrt_gap_of_eigenvalues` states that if every
+eigenvalue of `Cᵀ C` other than `i₀` is exactly `1 - δ` and the exceptional eigenvalue is
+exactly `1 - (δ + ε)`, the volume is exactly `√(δ^(k-1) (δ + ε))`.  The proof is
+`det_one_sub_eq_prod_eigenvalues` together with `Finset.prod_erase_mul`: split off the
+exceptional factor `δ + ε`, the other `k - 1` factors are `δ` each, and
+`Finset.prod_const` counts them.  On this spectrum the inequality of
+`rankKTilt_volume_ge_sqrt_gap` is therefore an equality, so the quantitative gap cannot be
+improved as a function of the same spectral data.
+
+**A concrete gap spectrum.**  `rankKTiltGapCoefficients k δ ε i₀` is the diagonal matrix
+with entry `√(1 - δ)` everywhere except at `i₀`, where it is `√(1 - (δ + ε))`.
+`transpose_mul_self_gapCoefficients` computes the Gram matrix as the corresponding
+diagonal — `Matrix.diagonal_transpose` and `Matrix.diagonal_mul_diagonal` reduce the
+product to the squares of the entries, and `Real.mul_self_sqrt` removes the roots.
+`det_one_sub_diagonal` evaluates `det (1 - diagonal d)` as `∏ i, (1 - d i)` through
+`Matrix.diagonal_one`, `Matrix.diagonal_sub` and `Matrix.det_diagonal`, and
+`prod_one_sub_gapSpectrum` evaluates that product as `δ^(k-1) (δ + ε)` by the same
+`Finset.prod_erase_mul` split.  `rankKTilt_volume_gapCoefficients` composes them with
+`projectedVolume_rankKTilt`, giving a concrete slice of volume exactly
+`√(δ^(k-1) (δ + ε))`.  The hypotheses are `0 < ε` and `δ + ε ≤ 1`; no separate `0 < δ` is
+needed, because the entries are the square roots of the two determinant factors.
+
+**The numeric check.**  `scripts/check-mixed-slice-floor.py` gains two sections.  The gap
+section builds the diagonal matrix for `k = 1, …, 4`, several `(δ, ε)` pairs and every
+choice of `i₀`, checks the Gram matrix is diagonal with the two prescribed eigenvalues,
+checks `det = δ^(k-1) (δ + ε)` and the volume equality, and compares the exact
+`rankKDensityLoss` with `chartDensityLoss` at the spectrum's own tests.  The prescribed-angle
+section builds `C = diag (sin θ i)` at `∑ i, sin² θ i = 1 - δ`, checks the row lengths, the
+budget, the closed form `det = ∏ i, cos² θ i`, the volume `∏ i, |cos θ i|`, the
+`δ^(k/2)` floor and the two density losses.  The script is now `898` checks (`+352`), exit
+`0`.
+
+**Boundary.**  The equality is a statement about the chosen spectrum and the written-down
+diagonal matrix; it does not supply the spectrum from the physical gauge projection.  The
+two determinant inputs and the identification of the conditional volume with the physical
+measure are unchanged open orders.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds a paragraph on the equality
+case and the concrete gap matrix and six `#check`s.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
+jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
+(`154` jobs, exit `0`).  `scripts/axiom-audit` is `[pass] 37433` declarations (`6` new
+rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907`.
+`scripts/check-mixed-slice-floor.py` exits `0` with `898` checks.  `./patches/build-book.sh`
+builds the single-page HTML (`410` jobs), asserts no `<base>` and fragment links present,
+and `./patches/check-katex.sh` re-renders `7640` snippets with `0` failures.

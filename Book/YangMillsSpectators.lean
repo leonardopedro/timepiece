@@ -495,6 +495,21 @@ $`\sqrt{1-\delta}\cdot 1`$ scaled row-wise by $`\sin\theta_i/\sqrt{1-\delta}`$;
 :::
 
 :::paragraph
+The quantitative gap is itself sharp. `rankKTilt_volume_eq_sqrt_gap_of_eigenvalues`
+shows that if every eigenvalue of $`C^{\mathsf T}C`$ except $`i_0`$ is exactly
+$`1-\delta`$ and the exceptional one is exactly $`1-(\delta+\varepsilon)`$, the volume
+is exactly $`\sqrt{\delta^{k-1}(\delta+\varepsilon)}`$: the inequality of
+`rankKTilt_volume_ge_sqrt_gap` is an equality on that spectrum. The spectrum is
+realized concretely by `rankKTiltGapCoefficients`, the diagonal matrix
+$`\sqrt{1-\delta}`$ except at $`i_0`$, where it is $`\sqrt{1-(\delta+\varepsilon)}`$.
+`transpose_mul_self_gapCoefficients` computes its Gram matrix as the corresponding
+diagonal, `det_one_sub_diagonal` and `prod_one_sub_gapSpectrum` evaluate the
+determinant as $`\delta^{k-1}(\delta+\varepsilon)`$, and
+`rankKTilt_volume_gapCoefficients` reads off the volume, so the estimate cannot be
+improved without excluding this spectrum.
+:::
+
+:::paragraph
 The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
 the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
 `rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
@@ -633,6 +648,12 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_constantCoefficients
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_ge_sqrt_gap
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_eq_sqrt_gap_of_eigenvalues
+#check @BookProof.YangMillsGaussDilation.rankKTiltGapCoefficients
+#check @BookProof.YangMillsGaussDilation.transpose_mul_self_gapCoefficients
+#check @BookProof.YangMillsGaussDilation.det_one_sub_diagonal
+#check @BookProof.YangMillsGaussDilation.prod_one_sub_gapSpectrum
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_gapCoefficients
 #check @BookProof.YangMillsGaussDilation.rankKTiltScaledConstantCoefficients
 #check @BookProof.YangMillsGaussDilation.coefficient_row_sq_scaledConstant
 #check @BookProof.YangMillsGaussDilation.norm_rankKTilt_scaledConstant

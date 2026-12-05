@@ -1948,6 +1948,89 @@ theorem rankKTilt_volume_ge_sqrt_gap (n k : ℕ) (U : Fin k → TiltSpace n)
   rw [projectedVolume_rankKTilt n k U hU hO C θ]
   exact Real.sqrt_le_sqrt hdet
 
+/-- **The quantitative gap is attained on the tight spectrum.**  If every eigenvalue of
+`Cᵀ C` other than `i₀` is exactly `1 - δ` and the exceptional one is exactly
+`1 - (δ + ε)`, every determinant factor is `δ` except the exceptional `δ + ε`, so the
+volume is exactly `√(δ^(k-1) (δ + ε))`: the lower bound of
+`rankKTilt_volume_ge_sqrt_gap` is an equality there. -/
+theorem rankKTilt_volume_eq_sqrt_gap_of_eigenvalues (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {δ ε : ℝ} (i₀ : Fin k)
+    (hrest : ∀ i, i ≠ i₀ →
+      (transpose_mul_self_isHermitian C).eigenvalues i = 1 - δ)
+    (hspec : (transpose_mul_self_isHermitian C).eigenvalues i₀ = 1 - (δ + ε)) :
+    projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) =
+      Real.sqrt (δ ^ (k - 1) * (δ + ε)) := by
+  have hM := transpose_mul_self_isHermitian C
+  rw [projectedVolume_rankKTilt n k U hU hO C θ,
+    det_one_sub_eq_prod_eigenvalues (M := Cᵀ * C) hM, ← Finset.prod_erase_mul
+      Finset.univ _ (Finset.mem_univ i₀), hspec]
+  have hprod : (Finset.univ.erase i₀).prod (fun i => 1 - hM.eigenvalues i) =
+      (Finset.univ.erase i₀).prod (fun _ => δ) :=
+    Finset.prod_congr rfl fun i hi => by
+      rw [hrest i (Finset.ne_of_mem_erase hi)]
+      ring
+  rw [hprod, Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ i₀),
+    Finset.card_univ, Fintype.card_fin]
+  ring
+
+/-- A concrete coefficient matrix realizing the quantitative gap: every diagonal entry is
+`√(1 - δ)` except entry `i₀`, which is `√(1 - (δ + ε))`. -/
+noncomputable def rankKTiltGapCoefficients (k : ℕ) (δ ε : ℝ) (i₀ : Fin k) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  Matrix.diagonal fun i => if i = i₀ then Real.sqrt (1 - (δ + ε)) else Real.sqrt (1 - δ)
+
+/-- The Gram matrix of `rankKTiltGapCoefficients` is diagonal with entries
+`1 - (δ + ε)` at `i₀` and `1 - δ` elsewhere. -/
+theorem transpose_mul_self_gapCoefficients (k : ℕ) {δ ε : ℝ} (hδ : 0 ≤ 1 - δ)
+    (hε : 0 ≤ 1 - (δ + ε)) (i₀ : Fin k) :
+    (rankKTiltGapCoefficients k δ ε i₀)ᵀ * rankKTiltGapCoefficients k δ ε i₀ =
+      Matrix.diagonal (fun i => if i = i₀ then 1 - (δ + ε) else 1 - δ) := by
+  rw [rankKTiltGapCoefficients, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal]
+  congr 1
+  funext i
+  by_cases h : i = i₀
+  · rw [if_pos h, if_pos h, Real.mul_self_sqrt hε]
+  · rw [if_neg h, if_neg h, Real.mul_self_sqrt hδ]
+
+/-- The determinant of `1` minus a real diagonal matrix is the product of `1 - d i`. -/
+theorem det_one_sub_diagonal {k : ℕ} (d : Fin k → ℝ) :
+    (1 - Matrix.diagonal d).det = ∏ i, (1 - d i) := by
+  rw [← Matrix.diagonal_one, Matrix.diagonal_sub, Matrix.det_diagonal]
+
+/-- The determinant product of the tight gap spectrum: `δ` at every index but `i₀`, and
+`δ + ε` at `i₀`. -/
+theorem prod_one_sub_gapSpectrum (k : ℕ) {δ ε : ℝ} (i₀ : Fin k) :
+    (∏ i, (1 - (if i = i₀ then 1 - (δ + ε) else 1 - δ))) =
+      δ ^ (k - 1) * (δ + ε) := by
+  rw [← Finset.prod_erase_mul Finset.univ _ (Finset.mem_univ i₀)]
+  have hrest : (Finset.univ.erase i₀).prod
+      (fun i => 1 - (if i = i₀ then 1 - (δ + ε) else 1 - δ)) =
+      (Finset.univ.erase i₀).prod (fun _ => δ) :=
+    Finset.prod_congr rfl fun i hi => by
+      rw [if_neg (Finset.ne_of_mem_erase hi)]
+      ring
+  rw [hrest, if_pos rfl, Finset.prod_const,
+    Finset.card_erase_of_mem (Finset.mem_univ i₀), Finset.card_univ, Fintype.card_fin]
+  ring
+
+/-- **The concrete gap-spectrum matrix attains the quantitative bound.**  The volume is
+exactly `√(δ^(k-1) (δ + ε))`, the lower bound proved by
+`rankKTilt_volume_ge_sqrt_gap`, so that estimate cannot be improved without excluding
+this spectrum. -/
+theorem rankKTilt_volume_gapCoefficients (k : ℕ) (U : Fin k → TiltSpace k)
+    (hU : ∀ j, U j ∈ gaugeSpan k)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (θ : Fin k → ℝ) {δ ε : ℝ} (hε : 0 < ε) (hsum : δ + ε ≤ 1)
+    (i₀ : Fin k) :
+    projectedVolume (gaugeSpan k)
+        (rankKTilt k k U (rankKTiltGapCoefficients k δ ε i₀) θ) =
+      Real.sqrt (δ ^ (k - 1) * (δ + ε)) := by
+  rw [projectedVolume_rankKTilt k k U hU hO _ θ,
+    transpose_mul_self_gapCoefficients k (by linarith) (by linarith) i₀,
+    det_one_sub_diagonal, prod_one_sub_gapSpectrum]
+
 /-- **The quadratic form of `Cᵀ C` is the squared length of `C v`.**  Each coordinate of
 `C v` is the pairing of one row of `C` with `v`, so this identity is what reads the
 margin off the concrete coefficient columns. -/
