@@ -7,7 +7,18 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04p):** "2026-12-04p — The general determinant estimate, read
+> **Current state entry (2026-12-04q):** "2026-12-04q — The eigenvalue bounds from the
+> quadratic form, and the chart's measure" (end of file).  `gaugeOverlap_eigenvalues_nonneg`
+> and `gaugeOverlap_eigenvalues_le_of_quadratic` derive `δ ≤ λ i ≤ 1` from the
+> quadratic-form test (the eigenvector realizes the form, so no min–max argument),
+> `projectedVolume_conditional_of_quadratic` gives `e^{-L/(2δ)} ≤ √det G ≤ 1` from that test
+> and the trace debt alone, and `projectedMeasure` turns the volume factor into a measure on
+> the packet coordinates with `projectedMeasure_bounds(_of_quadratic)` the sandwich
+> `a·volume ≤ μ ≤ volume`.  The physical-quotient identification is still not claimed.  Audit
+> `[pass] 37,280` (`13` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+> unchanged at `7118a907`.
+>
+> **Prev state entry (2026-12-04p):** "2026-12-04p — The general determinant estimate, read
 > on the overlap's spectrum" (end of file).  `projectedGram_det_eq_prod_eigenvalues` computes
 > `det (1 - U^* P_A U) = ∏ i, (1 - λ i)` over the eigenvalues of the overlap through the
 > characteristic polynomial (no diagonal ansatz), `projectedVolume_eq_chartVolume_eigenvalues`
@@ -37325,3 +37336,86 @@ four theorems plus two generated `congr_simp` lemmas), cone `1187/1187`, `BookPr
 and the cone fingerprint moves `6864cb57 → 7118a907`: the module now imports
 `Mathlib.Analysis.Matrix.Spectrum`, which was not in its cone before, so the ledger and the
 cone are committed together.
+
+## 2026-12-04q — The eigenvalue bounds from the quadratic form, and the chart's measure
+
+§2026-12-04p computed the general chart's determinant on the spectrum and left two
+hypotheses in `projectedVolume_conditional`: `0 ≤ λ i` and `λ i ≤ c`.  This entry derives
+both from the quadratic-form test of `projectedGram_quadratic_lower`, and then turns the
+volume factor into a measure on the chart coordinates.  What is new is not a numerical
+estimate but the removal of two hypotheses and one gap between a number and a measure.
+
+**Nonnegativity is free.**  `dotProduct_gaugeOverlap` already identifies the overlap form
+with `⟪V, P_A V⟫ = ‖P_A V‖²` for `V = ∑ i, q i • U i`, so `gaugeOverlap_quadratic_nonneg`
+proves `0 ≤ q ⬝ᵥ gaugeOverlap K U *ᵥ q` with *no* hypothesis on `U`: the lower half of
+`δ ≤ λ` is a squared norm, not a spectral fact.
+
+**The upper bound is the test at one vector.**  `gaugeOverlap_eigenvalues_eq_eigenvector_form`
+reads an eigenvalue as its own quadratic form, through
+`Matrix.IsHermitian.eigenvalues_eq` (the eigenvalue is the real part of
+`star v ⬝ᵥ A *ᵥ v` at the eigenvector `v = (eigenvectorBasis i).ofLp`), and
+`gaugeOverlap_eigenvector_dotProduct` proves `v ⬝ᵥ v = 1` from the orthonormality of the
+eigenbasis (`orthonormal_iff_ite` plus `EuclideanSpace.inner_eq_star_dotProduct`).  With
+that, `gaugeOverlap_eigenvalues_le_of_quadratic` discharges the first test at the single
+vector `v`:
+
+    (∀ v, v ⬝ᵥ A *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v))  →  λ i ≤ 1 - δ.
+
+This is the min–max step in its one-vector form: the eigenvector realizes the form, so no
+variational argument is needed.  `gaugeOverlap_eigenvalues_nonneg` is the companion bound
+and `gaugeOverlap_eigenvalues_le_one` the unconditional `λ i ≤ 1`, obtained by feeding the
+nonnegativity of the projected Gram form (`projectedGram_quadratic`) back into the same
+one-vector step with `δ = 0`.
+
+**The tests now imply the bound directly.**  `projectedVolume_conditional_of_quadratic`
+composes the two eigenvalue bounds with the trace identity
+(`Matrix.IsHermitian.trace_eq_sum_eigenvalues` on `gaugeOverlap_trace`) to conclude
+
+    e^{-L/(2δ)} ≤ projectedVolume K U ≤ 1
+
+from `hB : ∀ v, v ⬝ᵥ A *ᵥ v ≤ (1 - δ)(v ⬝ᵥ v)`, `δ > 0` and `∑ i, ‖P_A U i‖² ≤ L`.  The
+quantifier over eigenvalues has disappeared; the hypotheses are now the quadratic-form
+test and the total removed length, which is what a concrete chart can be asked to supply.
+
+**From a volume factor to a measure.**  `projectedMeasure` is the packet-coordinate
+Lebesgue measure weighted by the volume factor,
+`volume.withDensity (fun _ => ofReal (projectedVolume K U))`.  `projectedMeasure_apply`
+evaluates it on a measurable coordinate set, `projectedMeasure_absolutelyContinuous` puts
+it in the absolutely continuous class of `volume`, and `projectedMeasure_bounds` turns any
+two-sided volume bound `a ≤ √det G ≤ 1` into the measure inequality
+
+    volume.withDensity (fun _ => ofReal a) ≤ projectedMeasure K U ≤ volume,
+
+the upper side by `withDensity_mono` against `ofReal 1 = 1` (`withDensity_one`).
+`projectedMeasure_bounds_of_quadratic` is the composition with the theorem above, so the
+chart's measure is confined between the reference measure and its inflation by the
+eigenvalue floor, with no separate measure-theoretic input.
+
+**Boundary.**  `projectedMeasure` lives on the packet coordinates: it is the quotient
+measure *of the chart*, and its density is the chart's volume factor, not a proved Jacobian
+of a quotient parametrization.  So this entry relates the general projected volume to the
+physical quotient measure in one direction only — it exhibits the measure the chart induces
+and bounds it — and it explicitly does not claim that this measure *is* the physical one.
+The absolutely continuous class is a restriction, not a convenience: the Mehler-tail
+results of this module (`mehlerTail_widen_singular`) show that an absolutely continuous
+reweighting cannot produce a merely widened reference law, so the identification cannot be
+discharged by reweighting alone.  The determinant tests are now derived from the quadratic
+form, but the quadratic form is still an input about the chart: no concrete gauge projection
+has been shown to satisfy `hB` or the trace debt at the physical constants.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` now names the eigenvalue derivation
+in the transverse-chart section, adds the quotient-measure paragraph
+(`projectedMeasure`, its absolute continuity, and the measure sandwich), and records the
+projected-volume bound in *Honest Boundaries* — pointwise in the chart, no limit claim, no
+uniqueness, agreement with Haar/BRST, or construction from the gauge group.  It adds eleven
+`#check`s.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`); `#print axioms` on all eleven new theorems reports only `propext`,
+`Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37,280` declarations
+(`13` new rows: the eleven theorems plus two generated `congr_simp` lemmas), cone
+`1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no new imports).
+`./patches/build-book.sh` builds `408` jobs with no `<base>` and the fragment invariant;
+`./patches/check-katex.sh` checks `7,485` snippets with `0` failures; `scripts/health.sh`
+is `2 pass / 1 baseline warn / 0 fail`.

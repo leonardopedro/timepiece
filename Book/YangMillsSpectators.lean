@@ -228,7 +228,16 @@ determinant as $`\det(1 - U^*P_A U) = \prod_i (1 - \lambda_i)`$ over the eigenva
 overlap, through the characteristic polynomial (`det (1 - A) = A.charpoly.eval 1`), with no
 diagonal ansatz; `projectedVolume_eq_chartVolume_eigenvalues` then identifies the general
 volume with the chart volume of the spectrum, and `projectedVolume_conditional` carries the
-displayed bound itself to the general chart. What the diagonal case buys is only the
+displayed bound itself to the general chart. The eigenvalue hypotheses of that last
+theorem are not extra input: `gaugeOverlap_quadratic_nonneg` reads
+$`\lambda_i \ge 0`$ off the squared-norm form of the overlap, and
+`gaugeOverlap_eigenvalues_le_of_quadratic` reads $`\lambda_i \le 1-\delta`$ off the
+first test by evaluating the form at the eigenvalue's own eigenvector — the min–max step
+in its one-vector form, with `gaugeOverlap_eigenvalues_le_one` the unconditional
+$`\lambda_i \le 1`$ companion. `projectedVolume_conditional_of_quadratic` composes those
+bounds with the trace identity `gaugeOverlap_trace` and gives
+the displayed bound directly from the quadratic-form test and the total removed length.
+What the diagonal case buys is only the
 arithmetic. The trace deficit of the chart is
 exactly $`\sum_i \mu_i` (`chart_trace_deficit`), the diagonal reading of the general
 `projectedGram_trace_eq`, and `chart_trace_deficit_eq_projected` makes that reading a
@@ -265,10 +274,25 @@ conditional density, `integral_chartJacobian_mul` divides `k` out of every integ
 `chartJacobian_bounds` scales the density's bounds by `k`, and
 `chart_jacobian_density_division` is the floor comparison at the Jacobian weight (with
 `chart_density_division` the form in which the constant factor is carried as a function).
-What is *not* proved here is the identification of $`\sqrt{\det G}` with the physical
-measure and of `chartKinetic` with the
-weighted kinetic energy: that is the remaining transverse-chart work order, recorded in the
-mass-gap plan rather than claimed by this chapter.
+:::
+
+:::paragraph
+Between the volume factor and a measure there is now one explicit step. `projectedMeasure`
+is the packet-coordinate Lebesgue measure weighted by $`\sqrt{\det G}`$:
+$`\mathrm{d}\mu = \sqrt{\det G}\,\mathrm{d}q`$, with
+`projectedMeasure_apply` giving its mass on a coordinate set.
+`projectedMeasure_absolutelyContinuous` places it in the absolutely-continuous class of the
+reference measure, and `projectedMeasure_bounds` turns any two-sided volume bound
+$`a \le \sqrt{\det G} \le 1`$ into a two-sided inequality of measures,
+$`a\cdot\mathrm{volume} \le \mu \le \mathrm{volume}`. `projectedMeasure_bounds_of_quadratic`
+is that sandwich with the volume bound supplied by the quadratic-form test, so the
+chart's measure is confined between the reference measure and its inflation by the
+density loss. What this is *not* is an identification: the measure lives on the packet
+coordinates, so `projectedMeasure` is the quotient measure only up to the chart's
+coordinate map, and its density is the chart's volume factor rather than a proved
+Jacobian of the quotient parametrization. That identification, and the one of
+`chartKinetic` with the weighted kinetic energy, remain the transverse-chart work order
+recorded in the mass-gap plan rather than claimed by this chapter.
 :::
 
 ```
@@ -279,6 +303,16 @@ mass-gap plan rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.projectedVolume_eq_chartVolume_eigenvalues
 #check @BookProof.YangMillsGaussDilation.projectedVolume_conditional
 #check @BookProof.YangMillsGaussDilation.projectedVolume_ge_delta_rpow
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_quadratic_nonneg
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_eigenvalues_nonneg
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_eigenvalues_le_of_quadratic
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_eigenvalues_le_one
+#check @BookProof.YangMillsGaussDilation.projectedVolume_conditional_of_quadratic
+#check @BookProof.YangMillsGaussDilation.projectedMeasure
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_apply
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_absolutelyContinuous
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_bounds
+#check @BookProof.YangMillsGaussDilation.projectedMeasure_bounds_of_quadratic
 #check @BookProof.YangMillsGaussDilation.chartGram
 #check @BookProof.YangMillsGaussDilation.chartVolume
 #check @BookProof.YangMillsGaussDilation.chart_conditional_volume
@@ -301,6 +335,21 @@ mass-gap plan rather than claimed by this chapter.
 ```
 
 # Honest Boundaries
+
+:::paragraph
+The projected-volume bound is *pointwise in the chart*, not a statement about the
+continuum. `projectedVolume_conditional_of_quadratic` gives
+$`e^{-L/(2\delta)} \le \sqrt{\det G} \le 1`$ from the quadratic-form test and the total
+removed length on a fixed finite packet family; it says nothing about a limit of charts,
+and the constants `c`, `L`, `δ` are hypotheses the physical gauge projection has not been
+shown to supply on any concrete chart. At the level of measures the same bound reads
+$`e^{-L/(2\delta)}\cdot\mathrm{volume} \le \mu \le \mathrm{volume}`
+(`projectedMeasure_bounds_of_quadratic`), and this is an inequality between measures on
+the packet coordinates. No claim is made that the quotient measure is unique, that it
+agrees with a Haar- or BRST-derived measure, or that the eigenvalue bounds follow from
+the gauge group rather than from the test: the two determinant tests are now derived from
+the quadratic form, but the quadratic form itself is still an input about the chart.
+:::
 
 :::paragraph
 Three statements are deliberately *not* made here. The cyclic wave-function's breaking of

@@ -27,8 +27,16 @@ gauge-velocity span `K`, `projectedGram K U` is the general `I - U^* P_A U`.
 Its quadratic form is the squared distance to `K` (`projectedGram_quotient`),
 its trace deficit is `∑ i, ‖P_A U i‖²`, and the first determinant test reads as
 a lower bound on that quadratic form.  `projectedGram_diagonal` recovers
-`chartGram` when the gauge projection acts diagonally.  The determinant volume
-bound stays on the diagonal model: a general overlap needs its eigenvalues.
+`chartGram` when the gauge projection acts diagonally.
+
+The determinant volume bound is read on the spectrum: the eigenvalues are
+nonnegative because the overlap form is a squared norm, and bounded by `1 - δ`
+by evaluating the first test at each eigenvalue's own eigenvector, so the
+two-sided volume bound follows from the quadratic-form test and the trace
+debt without eigenvalue hypotheses.  `projectedMeasure` then turns the volume
+factor into a measure on the packet coordinates and inherits the two-sided
+bound as a measure sandwich; identifying that measure with the physical
+quotient measure stays the open order.
 -/
 
 namespace BookProof.YangMillsGaussDilation
@@ -575,6 +583,158 @@ theorem projectedVolume_ge_delta_rpow {n : ℕ} (K : Submodule ℝ E)
     δ ^ ((n : ℝ) / 2) ≤ projectedVolume K U := by
   rw [projectedVolume_eq_chartVolume_eigenvalues]
   exact chartVolume_ge_delta_rpow _ hδ hlo
+
+/-! ## The eigenvalue bounds of the overlap, read off the quadratic form -/
+
+/-- The quadratic form of the gauge overlap is a squared ambient length, so it is
+nonnegative with no hypothesis on the packet family. -/
+theorem gaugeOverlap_quadratic_nonneg {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (q : Amplitudes n) :
+    0 ≤ q ⬝ᵥ gaugeOverlap K U *ᵥ q := by
+  rw [dotProduct_gaugeOverlap, inner_starProjection_self]
+  exact sq_nonneg _
+
+/-- An eigenvalue of a Hermitian matrix is the quadratic form on its own unit
+eigenvector. -/
+theorem gaugeOverlap_eigenvalues_eq_eigenvector_form {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (i : Fin n) :
+    (gaugeOverlap_isHermitian K U).eigenvalues i =
+      ((gaugeOverlap_isHermitian K U).eigenvectorBasis i).ofLp ⬝ᵥ
+        gaugeOverlap K U *ᵥ
+          ((gaugeOverlap_isHermitian K U).eigenvectorBasis i).ofLp := by
+  rw [Matrix.IsHermitian.eigenvalues_eq]
+  simp
+
+/-- The eigenvectors of the overlap are unit vectors in the packet coordinates. -/
+theorem gaugeOverlap_eigenvector_dotProduct {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (i : Fin n) :
+    ((gaugeOverlap_isHermitian K U).eigenvectorBasis i).ofLp ⬝ᵥ
+      ((gaugeOverlap_isHermitian K U).eigenvectorBasis i).ofLp = 1 := by
+  have horth := orthonormal_iff_ite.mp
+    (gaugeOverlap_isHermitian K U).eigenvectorBasis.orthonormal i i
+  rw [EuclideanSpace.inner_eq_star_dotProduct] at horth
+  simpa using horth
+
+/-- **The eigenvalues of the overlap are nonnegative**, because the overlap form is
+`‖P_A V‖²` (`dotProduct_gaugeOverlap`) — no spectral hypothesis is needed for this
+half of `δ ≤ λ`. -/
+theorem gaugeOverlap_eigenvalues_nonneg {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (i : Fin n) :
+    0 ≤ (gaugeOverlap_isHermitian K U).eigenvalues i := by
+  rw [gaugeOverlap_eigenvalues_eq_eigenvector_form]
+  exact gaugeOverlap_quadratic_nonneg K U _
+
+/-- **The first determinant test passes to the spectrum.**  If the overlap form is at
+most `(1 - δ)` times the packet quadratic form, then every eigenvalue is at most
+`1 - δ`; the test vector is the eigenvalue's own eigenvector, so this is the min–max
+step in its one-vector form rather than a variational argument. -/
+theorem gaugeOverlap_eigenvalues_le_of_quadratic {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) {δ : ℝ}
+    (hB : ∀ v : Amplitudes n, v ⬝ᵥ gaugeOverlap K U *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v))
+    (i : Fin n) :
+    (gaugeOverlap_isHermitian K U).eigenvalues i ≤ 1 - δ := by
+  rw [gaugeOverlap_eigenvalues_eq_eigenvector_form]
+  have h := hB ((gaugeOverlap_isHermitian K U).eigenvectorBasis i).ofLp
+  rwa [gaugeOverlap_eigenvector_dotProduct K U i, mul_one] at h
+
+/-- The overlap eigenvalues never exceed one: on an orthonormal packet family the
+projected Gram form is a squared distance (`projectedGram_quadratic`), so the overlap
+form is bounded by the packet form. -/
+theorem gaugeOverlap_eigenvalues_le_one {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (hU : Orthonormal ℝ U) (i : Fin n) :
+    (gaugeOverlap_isHermitian K U).eigenvalues i ≤ 1 := by
+  have hB : ∀ v : Amplitudes n,
+      v ⬝ᵥ gaugeOverlap K U *ᵥ v ≤ (1 - 0) * (v ⬝ᵥ v) := by
+    intro v
+    have hsplit : v ⬝ᵥ projectedGram K U *ᵥ v =
+        v ⬝ᵥ v - v ⬝ᵥ gaugeOverlap K U *ᵥ v := by
+      rw [projectedGram, Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec]
+    have hnon : 0 ≤ v ⬝ᵥ projectedGram K U *ᵥ v := by
+      rw [projectedGram_quadratic K U hU v]
+      exact sq_nonneg _
+    rw [hsplit] at hnon
+    linarith
+  simpa using gaugeOverlap_eigenvalues_le_of_quadratic K U hB i
+
+/-- **The two determinant tests, derived from the quadratic form.**  The first test is
+the hypothesis `hB` on the overlap form (the quadratic-form reading of
+`projectedGram_quadratic_lower`); the second is the total removed length `∑ ‖P_A U i‖²`.
+Both eigenvalue hypotheses of `projectedVolume_conditional` are now conclusions:
+nonnegativity from `gaugeOverlap_quadratic_nonneg`, the upper bound
+`λ i ≤ 1 - δ` from `gaugeOverlap_eigenvalues_le_of_quadratic`, and the total deficit
+from the trace identity `gaugeOverlap_trace`. -/
+theorem projectedVolume_conditional_of_quadratic {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) {δ L : ℝ} (hδ : 0 < δ)
+    (hB : ∀ v : Amplitudes n, v ⬝ᵥ gaugeOverlap K U *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v))
+    (htr : ∑ i, ‖K.starProjection (U i)‖^2 ≤ L) :
+    Real.exp (-L / (2 * δ)) ≤ projectedVolume K U ∧ projectedVolume K U ≤ 1 := by
+  have hA := gaugeOverlap_isHermitian K U
+  have htr' : ∑ i, hA.eigenvalues i ≤ L := by
+    have hsum : (gaugeOverlap K U).trace = ∑ i, hA.eigenvalues i := by
+      simpa using Matrix.IsHermitian.trace_eq_sum_eigenvalues hA
+    rw [← hsum, gaugeOverlap_trace]
+    exact htr
+  have hres := projectedVolume_conditional K U (c := 1 - δ) (by linarith)
+    (fun i => gaugeOverlap_eigenvalues_nonneg K U i)
+    (fun i => gaugeOverlap_eigenvalues_le_of_quadratic K U hB i) htr'
+  simpa [show (2 : ℝ) * (1 - (1 - δ)) = 2 * δ by ring] using hres
+
+/-! ## The quotient measure induced by the chart -/
+
+/-- **The chart's quotient measure.**  Pulling the packet-coordinate Lebesgue measure
+back through a transverse chart whose Gram matrix is `G` multiplies it by the volume
+factor `√det G = projectedVolume K U`.  This is the measure the chart induces on the
+packet coordinates; identifying those coordinates with the physical gauge quotient is
+the remaining extra input, so the definition makes the volume factor the density and
+leaves the identification out. -/
+noncomputable def projectedMeasure {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) : Measure (Amplitudes n) :=
+  volume.withDensity (fun _ => ENNReal.ofReal (projectedVolume K U))
+
+/-- The quotient measure is a density against the packet-coordinate measure. -/
+theorem projectedMeasure_absolutelyContinuous {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) : projectedMeasure K U ≪ volume :=
+  withDensity_absolutelyContinuous volume _
+
+/-- The mass the quotient measure gives a coordinate set is the volume factor times the
+ambient volume of that set. -/
+theorem projectedMeasure_apply {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) {s : Set (Amplitudes n)} (hs : MeasurableSet s) :
+    projectedMeasure K U s = ENNReal.ofReal (projectedVolume K U) * volume s := by
+  rw [projectedMeasure, withDensity_apply _ hs, lintegral_const, Measure.restrict_apply_univ]
+
+/-- **The quotient measure is sandwiched by the reference measure.**  A two-sided bound
+`a ≤ √det G ≤ 1` on the volume factor becomes a two-sided inequality of measures:
+`a · volume ≤ projectedMeasure ≤ volume`.  The upper side is the reason the chart can
+only shrink the reference allocation; the lower side is the same floor the SIRK budget
+is priced by. -/
+theorem projectedMeasure_bounds {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) {a : ℝ} (ha : a ≤ projectedVolume K U)
+    (hb : projectedVolume K U ≤ 1) :
+    volume.withDensity (fun _ => ENNReal.ofReal a) ≤ projectedMeasure K U ∧
+      projectedMeasure K U ≤ volume := by
+  refine ⟨?_, ?_⟩
+  · rw [projectedMeasure]
+    exact withDensity_mono (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_le_ofReal ha)
+  · calc projectedMeasure K U
+        = volume.withDensity (fun _ => ENNReal.ofReal (projectedVolume K U)) := rfl
+      _ ≤ volume.withDensity 1 := withDensity_mono
+        (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_le_one.2 hb)
+      _ = volume := withDensity_one
+
+/-- **The quotient measure from the quadratic-form test.**  Composing
+`projectedVolume_conditional_of_quadratic` with `projectedMeasure_bounds`: if the overlap
+form is at most `(1 - δ)‖q‖²` and the total removed length is at most `L`, the quotient
+measure is at least `e^{-L/(2δ)}` times the packet-coordinate measure and at most it. -/
+theorem projectedMeasure_bounds_of_quadratic {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) {δ L : ℝ} (hδ : 0 < δ)
+    (hB : ∀ v : Amplitudes n, v ⬝ᵥ gaugeOverlap K U *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v))
+    (htr : ∑ i, ‖K.starProjection (U i)‖^2 ≤ L) :
+    volume.withDensity (fun _ => ENNReal.ofReal (Real.exp (-L / (2 * δ)))) ≤
+        projectedMeasure K U ∧
+      projectedMeasure K U ≤ volume := by
+  obtain ⟨hlo, hhi⟩ := projectedVolume_conditional_of_quadratic K U hδ hB htr
+  exact projectedMeasure_bounds K U hlo hhi
 
 end ProjectedGram
 
