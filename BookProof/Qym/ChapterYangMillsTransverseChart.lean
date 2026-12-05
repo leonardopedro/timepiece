@@ -189,6 +189,55 @@ theorem chart_density_division {Ω : Type*} [MeasurableSpace Ω] (μ : Measure �
     _ ≤ k * (∫ x, ρ x * E x ∂μ) := mul_le_mul_of_nonneg_left h hk.le
     _ = _ := by ring
 
+/-- The density loss of a transverse chart: the reciprocal of the conditional-volume
+floor `exp(-L/(2(1-c)))` of `chart_conditional_volume`.  A bound proved in the reference
+measure is multiplied by this factor when it is read in the chart's conditional measure. -/
+noncomputable def chartDensityLoss (c L : ℝ) : ℝ := Real.exp (L / (2 * (1 - c)))
+
+/-- The SIRK omitted-space budget of the QYM spectator chart.  `B` is the
+reference-measure allocation of `sirk_error_le_budget` — transfer, tail, accumulated
+solves and certified rounding — and the chart's density loss inflates it to the
+conditional measure. -/
+noncomputable def chartSirkBudget (c L B : ℝ) : ℝ := chartDensityLoss c L * B
+
+/-- **The chart budget is the reference allocation divided by the volume floor.**  With
+the two determinant tests of `chart_conditional_volume` the conditional volume absorbs
+the density loss exactly: `B ≤ √det G · chartSirkBudget c L B`.  This is what it means
+to price the chart's omitted space rather than assume it. -/
+theorem chart_sirk_budget_spec {n : ℕ} (μ : Fin n → ℝ) {c L B : ℝ} (hc : c < 1)
+    (hpos : ∀ i, 0 ≤ μ i) (hlo : ∀ i, μ i ≤ c) (htr : ∑ i, μ i ≤ L) (hB : 0 ≤ B) :
+    B ≤ chartVolume μ * chartSirkBudget c L B := by
+  have hδ : 0 < 1 - c := by linarith
+  have hvol := (chart_conditional_volume μ hc hpos hlo htr).1
+  have hone : Real.exp (-L / (2 * (1 - c))) * chartDensityLoss c L = 1 := by
+    rw [chartDensityLoss, ← Real.exp_add]
+    have hzero : -L / (2 * (1 - c)) + L / (2 * (1 - c)) = 0 := by ring
+    rw [hzero, Real.exp_zero]
+  have hnon : 0 ≤ chartDensityLoss c L * B := mul_nonneg (Real.exp_pos _).le hB
+  rw [chartSirkBudget]
+  calc
+    B = (Real.exp (-L / (2 * (1 - c))) * chartDensityLoss c L) * B := by
+      rw [hone, one_mul]
+    _ = Real.exp (-L / (2 * (1 - c))) * (chartDensityLoss c L * B) := by ring
+    _ ≤ chartVolume μ * (chartDensityLoss c L * B) :=
+      mul_le_mul_of_nonneg_right hvol hnon
+
+/-- The chart budget is monotone in the total deficit `L` and in the reference
+allocation, so a bound uniform in the spatial cutoff passes to the chart: `M`, `N`, `K`
+enter only through `B`, `c` and `L`. -/
+theorem chartSirkBudget_mono {c L₁ L₂ B₁ B₂ : ℝ} (hc : c < 1)
+    (hL : L₁ ≤ L₂) (hB : 0 ≤ B₁) (hBB : B₁ ≤ B₂) :
+    chartSirkBudget c L₁ B₁ ≤ chartSirkBudget c L₂ B₂ := by
+  have hδ : 0 < 2 * (1 - c) := by linarith
+  have hle : chartDensityLoss c L₁ ≤ chartDensityLoss c L₂ := by
+    rw [chartDensityLoss]
+    exact Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hL hδ.le)
+  calc
+    chartSirkBudget c L₁ B₁ = chartDensityLoss c L₁ * B₁ := rfl
+    _ ≤ chartDensityLoss c L₂ * B₁ := mul_le_mul_of_nonneg_right hle hB
+    _ ≤ chartDensityLoss c L₂ * B₂ :=
+      mul_le_mul_of_nonneg_left hBB (Real.exp_pos _).le
+
 /-! ## The general projected Gram matrix `I - U^* P_A U` -/
 
 section ProjectedGram

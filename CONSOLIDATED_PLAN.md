@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04k):** "2026-12-04k — The chart's trace deficit and the
+> **Current state entry (2026-12-04l):** "2026-12-04l — The SIRK omitted-space budget of the
+> transverse chart" (end of file).  The spectator claim list's last open item is stated:
+> `chartSirkBudget c L B = e^{L/(2(1-c))} B` is the SIRK allocation
+> `O + T + S + F` inflated by the chart's density loss, and `chart_sirk_budget_spec` proves
+> the conditional volume pays for it, `B ≤ √det G · chartSirkBudget c L B`.
+> `chartSirkBudget_mono` makes the budget monotone in `L` and `B`, so `M`, `N`, `K` enter only
+> through those three numbers and a cutoff-uniform bound passes through the chart.
+> Audit `[pass] 37,254` (`5` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
+> fingerprint unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04k):** "2026-12-04k — The chart's trace deficit and the
 > eigenvalue-only `δ^{n/2}` bound" (end of file).  The transverse-chart claim-by-claim
 > check's last two arithmetic remarks are theorems: `chart_trace_deficit` reads the second
 > determinant test as `∑ i, μ i`, the diagonal form of `projectedGram_trace_eq`, and
@@ -37057,3 +37067,52 @@ exit `0`, no warnings on the module); `#print axioms` on the four declarations r
 declarations (`4` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at
 `6864cb57`; `./patches/build-book.sh` builds `408` jobs with the HTML invariant held, and
 `./patches/check-katex.sh` checks `7,469` snippets with `0` failures.
+
+## 2026-12-04l — The SIRK omitted-space budget of the transverse chart
+
+§2026-12-04k closed the chart's two arithmetic remarks and left one open item on the spectator
+claim list: the SIRK omitted-space budget.  That budget is now *stated*.  The identification of
+the conditional volume with the physical measure remains open — the budget is a statement about
+prices, not about the measure.
+
+**The budget.**  `chartDensityLoss c L = exp(L / (2 * (1 - c)))` is the reciprocal of the
+conditional-volume floor of `chart_conditional_volume`, and
+
+    chartSirkBudget c L B = chartDensityLoss c L * B
+
+is the chart's budget when `B` is the reference-measure SIRK allocation.  In the notation of
+`ChapterSirkEndToEnd`, `B = sirkTransferBudget + sirkTailBudget + sirkSolveBudget + F` — the
+transfer correction, the omitted leakage-plus-tail, the accumulated solves and the certified
+rounding — so the chart budget is exactly that allocation divided by the volume floor
+`ρ = exp(-L/(2(1-c)))`.
+
+**The inflation is paid, not assumed.**  `chart_sirk_budget_spec` is
+
+    B ≤ chartVolume μ * chartSirkBudget c L B,
+
+given the two determinant tests `0 ≤ μ i`, `μ i ≤ c < 1`, `∑ i, μ i ≤ L` and `0 ≤ B`.  The
+conditional volume absorbs the density loss exactly, which is the formal content of softmodes'
+"compare numerator and norm in the same Rayleigh quotient": the reference allocation is not
+overspent when the chart is read in its own measure.
+
+**Uniformity across spatial cutoffs.**  `chartSirkBudget_mono` is monotone in the total deficit
+`L` and in the allocation `B` (with `c < 1`, `0 ≤ B₁ ≤ B₂`), so `M`, `N` and `K` enter only
+through the three numbers `B`, `c` and `L`.  A bound uniform in the cutoff therefore passes
+through the chart unchanged; no per-cutoff re-derivation of the density loss is needed.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` now displays the budget
+`B/ρ = e^{L/(2(1-c))} B` with `B = O + T + S + F`, states
+`B ≤ √det G · e^{L/(2(1-c))} B` as the coverage theorem, and adds `#check`s for
+`chartDensityLoss`, `chartSirkBudget`, `chart_sirk_budget_spec` and `chartSirkBudget_mono`.
+
+**Boundary.**  The budget is stated for the diagonal chart, where the volume is `√det G` of
+`chartGram`; the general `projectedGram` overlap still needs its eigenvalues.  Nothing here
+identifies `√det G` with the physical measure or `chartKinetic` with the weighted kinetic
+energy — that identification is the remaining transverse-chart work order.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8035` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`); `#print axioms` on `chart_sirk_budget_spec` and `chartSirkBudget_mono` reports only
+`propext`, `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,254`
+declarations (`5` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at
+`6864cb57`.

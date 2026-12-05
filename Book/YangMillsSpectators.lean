@@ -227,12 +227,29 @@ this displayed bound stays on the diagonal chart. The trace deficit of the chart
 exactly $`\sum_i \mu_i` (`chart_trace_deficit`), the diagonal reading of the general
 `projectedGram_trace_eq`. A lower eigenvalue alone buys only $`\delta^{n/2} \le \sqrt{\det G}`
 (`chartVolume_ge_delta_rpow`), so it is the *total* deficit that rules out a product
-decaying in the cutoff. The chart Jacobian is a factor constant
-along the two selected coordinates, and `chart_density_division` divides it out of the
-conditional density before the floor test. What is *not* proved here is the identification
-of $`\sqrt{\det G}` with the physical measure and of `chartKinetic` with the weighted kinetic
-energy: that is the remaining transverse-chart work order, recorded in the mass-gap plan
-rather than claimed by this chapter.
+decaying in the cutoff.
+:::
+
+:::paragraph
+The SIRK side of the chart is a budget. Write $`\rho = e^{-L/(2(1-c))}` for the volume
+floor and $`B = O + T + S + F` for the reference-measure allocation of the SIRK envelope —
+transfer, omitted tail, accumulated solves and certified rounding (`sirk_error_le_budget`).
+The chart's budget is `chartSirkBudget`: $`B/\rho = e^{L/(2(1-c))}\,B`, i.e. the reference
+allocation inflated by `chartDensityLoss`. `chart_sirk_budget_spec` proves the conditional
+volume pays for that inflation,
+:::
+
+$$`B \;\le\; \sqrt{\det G}\;\cdot\; e^{L/(2(1-c))}\,B,`$$
+
+:::paragraph
+so the chart's omitted space is *priced* rather than assumed. `chartSirkBudget_mono` shows
+the budget is monotone in the total deficit and in the allocation, so a bound uniform in
+the spatial cutoff `M`, `N`, `K` passes through the chart unchanged. The chart Jacobian is a
+factor constant along the two selected coordinates, and `chart_density_division` divides it
+out of the conditional density before the floor test. What is *not* proved here is the
+identification of $`\sqrt{\det G}` with the physical measure and of `chartKinetic` with the
+weighted kinetic energy: that is the remaining transverse-chart work order, recorded in the
+mass-gap plan rather than claimed by this chapter.
 :::
 
 ```
@@ -245,6 +262,10 @@ rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.chart_trace_deficit
 #check @BookProof.YangMillsGaussDilation.chartVolume_ge_delta_rpow
 #check @BookProof.YangMillsGaussDilation.chart_density_division
+#check @BookProof.YangMillsGaussDilation.chartDensityLoss
+#check @BookProof.YangMillsGaussDilation.chartSirkBudget
+#check @BookProof.YangMillsGaussDilation.chart_sirk_budget_spec
+#check @BookProof.YangMillsGaussDilation.chartSirkBudget_mono
 #check @BookProof.YangMillsGaussDilation.horizontal_volume_bounds
 #check @BookProof.YangMillsGaussDilation.comparable_density_floor
 ```
