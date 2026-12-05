@@ -341,6 +341,23 @@ $`e^{-nt^2/(2(1-t^2))} \le \sqrt{\det G} \le 1`$ for $`t^2 < 1`$, and
 `projectedVolume_tilt` gives the exact $`\sqrt{(1-t^2)^n}`$.
 :::
 
+:::paragraph
+The common tilt is not an essential restriction: `tiltFamily` tilts mode $`i`$ by its own
+angle $`\theta_i`$, and `tilt_eq_tiltFamily_arcsin` shows the one-parameter chart is the
+constant-angle case $`\theta_i = \arcsin t`$. The overlap stays diagonal
+(`gaugeOverlap_tiltFamily`) with entries $`\sin^2\theta_i`$, so its quadratic form is
+$`\sum_i \sin^2\theta_i\, v_i^2`$ and a *uniform* margin $`\sin^2\theta_i \le 1-\delta`$
+over the modes is again the first determinant test (`tiltFamily_quadratic_test`). The
+volume factorizes mode by mode, $`\sqrt{\det G} = \prod_i |\cos\theta_i|`$
+(`projectedVolume_tiltFamily_eq_prod_abs_cos`). What the slice adds is the floor that the
+single chart states at one parameter value: with $`n`$ modes the trace debt is at most
+$`n(1-\delta)`$, so `tiltFamily_volume_uniform` yields
+$`e^{-n(1-\delta)/(2\delta)} \le \sqrt{\det G} \le 1`$ for *every* tilt profile on the
+slice, and `tiltFamily_measure_uniform` reads that floor as a measure sandwich. The
+quadratic-form test's consequence is thus uniform over the whole $`\delta`$-margin slice,
+not just at a chosen parameter value.
+:::
+
 ```
 #check @BookProof.YangMillsGaussDilation.projectedGram
 #check @BookProof.YangMillsGaussDilation.projectedGram_quotient
@@ -391,31 +408,6 @@ $`e^{-nt^2/(2(1-t^2))} \le \sqrt{\det G} \le 1`$ for $`t^2 < 1`$, and
 #check @BookProof.YangMillsGaussDilation.projectedVolume_tilt
 #check @BookProof.YangMillsGaussDilation.tilt_volume_bounds
 #check @BookProof.YangMillsGaussDilation.tilt_projectedMeasure_bounds
-#check @BookProof.YangMillsGaussDilation.weightedKineticEnergy
-#check @BookProof.YangMillsGaussDilation.weightedKineticEnergy_nonneg
-#check @BookProof.YangMillsGaussDilation.chartKinetic_eq_mul
-#check @BookProof.YangMillsGaussDilation.chartKinetic_bounds
-#check @BookProof.YangMillsGaussDilation.projectedKinetic
-#check @BookProof.YangMillsGaussDilation.projectedKinetic_bounds_of_quadratic
-#check @BookProof.YangMillsGaussDilation.projectedMeasure_map_isometry
-#check @BookProof.YangMillsGaussDilation.reframe
-#check @BookProof.YangMillsGaussDilation.gaugeOverlap_reframe
-#check @BookProof.YangMillsGaussDilation.projectedMeasure_reframe
-#check @BookProof.YangMillsGaussDilation.IsGrassmannSlice
-#check @BookProof.YangMillsGaussDilation.gaugeOverlap_of_grassmann
-#check @BookProof.YangMillsGaussDilation.projectedMeasure_of_grassmann
-#check @BookProof.YangMillsGaussDilation.projectedMeasure_of_mem_orthogonal
-#check @BookProof.YangMillsGaussDilation.grassmannSlice_quotient_measure
-#check @BookProof.YangMillsGaussDilation.TiltSpace
-#check @BookProof.YangMillsGaussDilation.gaugeSpan
-#check @BookProof.YangMillsGaussDilation.tilt
-#check @BookProof.YangMillsGaussDilation.starProjection_tilt
-#check @BookProof.YangMillsGaussDilation.gaugeOverlap_tilt
-#check @BookProof.YangMillsGaussDilation.tilt_trace
-#check @BookProof.YangMillsGaussDilation.tilt_quadratic_test
-#check @BookProof.YangMillsGaussDilation.projectedVolume_tilt
-#check @BookProof.YangMillsGaussDilation.tilt_volume_bounds
-#check @BookProof.YangMillsGaussDilation.tilt_projectedMeasure_bounds
 #check @BookProof.YangMillsGaussDilation.chart_density_division
 #check @BookProof.YangMillsGaussDilation.chartJacobian
 #check @BookProof.YangMillsGaussDilation.integral_chartJacobian_mul
@@ -428,6 +420,17 @@ $`e^{-nt^2/(2(1-t^2))} \le \sqrt{\det G} \le 1`$ for $`t^2 < 1`$, and
 #check @BookProof.YangMillsGaussDilation.chart_sirk_error_le_budget
 #check @BookProof.YangMillsGaussDilation.horizontal_volume_bounds
 #check @BookProof.YangMillsGaussDilation.comparable_density_floor
+#check @BookProof.YangMillsGaussDilation.tiltFamily
+#check @BookProof.YangMillsGaussDilation.starProjection_tiltFamily
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_tiltFamily
+#check @BookProof.YangMillsGaussDilation.tiltFamily_overlap_form
+#check @BookProof.YangMillsGaussDilation.tiltFamily_trace
+#check @BookProof.YangMillsGaussDilation.projectedVolume_tiltFamily
+#check @BookProof.YangMillsGaussDilation.projectedVolume_tiltFamily_eq_prod_abs_cos
+#check @BookProof.YangMillsGaussDilation.tiltFamily_quadratic_test
+#check @BookProof.YangMillsGaussDilation.tiltFamily_volume_uniform
+#check @BookProof.YangMillsGaussDilation.tiltFamily_measure_uniform
+#check @BookProof.YangMillsGaussDilation.tilt_eq_tiltFamily_arcsin
 ```
 
 # Honest Boundaries

@@ -1124,6 +1124,159 @@ theorem tilt_projectedMeasure_bounds (n : ℕ) {t : ℝ} (ht : t ^ 2 < 1) :
 
 end ConcreteChart
 
+/-! ## The multi-mode tilt slice -/
+
+section TiltFamily
+
+/-- The general diagonal gauge slice: mode `i` is tilted by its own angle `θ i` into its
+own gauge direction, so the slice carries one independent parameter per mode.  The
+common tilt `tilt n t` is the special case `θ i = arcsin t`. -/
+def tiltFamily (n : ℕ) (θ : Fin n → ℝ) (i : Fin n) : TiltSpace n :=
+  Real.cos (θ i) • EuclideanSpace.single (i, 0) (1 : ℝ)
+    + Real.sin (θ i) • EuclideanSpace.single (i, 1) (1 : ℝ)
+
+theorem starProjection_tiltFamily (n : ℕ) (θ : Fin n → ℝ) (i : Fin n) :
+    (gaugeSpan n).starProjection (tiltFamily n θ i) =
+      Real.sin (θ i) • EuclideanSpace.single (i, 1) (1 : ℝ) := by
+  simp [tiltFamily, starProjection_single_gauge, starProjection_single_normal]
+
+theorem inner_tiltFamily_single (n : ℕ) (θ : Fin n → ℝ) (i j : Fin n) :
+    ⟪tiltFamily n θ i, EuclideanSpace.single (j, 1) (1 : ℝ)⟫_ℝ =
+      if i = j then Real.sin (θ i) else 0 := by
+  rw [tiltFamily]
+  simp only [inner_add_left, real_inner_smul_left, EuclideanSpace.inner_single_left]
+  by_cases h : i = j <;> simp [h]
+
+/-- The overlap stays diagonal with one entry per mode, `sin² θ i`. -/
+theorem gaugeOverlap_tiltFamily (n : ℕ) (θ : Fin n → ℝ) :
+    gaugeOverlap (gaugeSpan n) (tiltFamily n θ) =
+      Matrix.diagonal (fun i : Fin n => Real.sin (θ i) ^ 2) := by
+  ext i j
+  rw [gaugeOverlap, Matrix.of_apply, starProjection_tiltFamily, real_inner_smul_right,
+    inner_tiltFamily_single, Matrix.diagonal_apply]
+  split_ifs with h
+  · subst h
+    ring
+  · ring
+
+theorem tiltFamily_overlap_form (n : ℕ) (θ : Fin n → ℝ) (v : Amplitudes n) :
+    v ⬝ᵥ gaugeOverlap (gaugeSpan n) (tiltFamily n θ) *ᵥ v =
+      ∑ i, Real.sin (θ i) ^ 2 * v i ^ 2 := by
+  have hmv : (Matrix.diagonal (fun i : Fin n => Real.sin (θ i) ^ 2) *ᵥ v) =
+      fun i => Real.sin (θ i) ^ 2 * v i := by
+    funext i
+    rw [Matrix.mulVec_diagonal]
+  rw [gaugeOverlap_tiltFamily, hmv, dotProduct]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+theorem tiltFamily_trace (n : ℕ) (θ : Fin n → ℝ) :
+    ∑ i, ‖(gaugeSpan n).starProjection (tiltFamily n θ i)‖ ^ 2 =
+      ∑ i, Real.sin (θ i) ^ 2 := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [starProjection_tiltFamily, norm_smul, EuclideanSpace.norm_single, Real.norm_eq_abs,
+    norm_one, mul_one, sq_abs]
+
+theorem projectedGram_tiltFamily (n : ℕ) (θ : Fin n → ℝ) :
+    projectedGram (gaugeSpan n) (tiltFamily n θ) =
+      chartGram (fun i : Fin n => Real.sin (θ i) ^ 2) := by
+  ext i j
+  rw [projectedGram, gaugeOverlap_tiltFamily, chartGram]
+  simp only [Matrix.sub_apply, Matrix.one_apply, Matrix.diagonal_apply]
+  by_cases h : i = j <;> simp [h]
+
+theorem projectedVolume_tiltFamily (n : ℕ) (θ : Fin n → ℝ) :
+    projectedVolume (gaugeSpan n) (tiltFamily n θ) =
+      Real.sqrt (∏ i, (1 - Real.sin (θ i) ^ 2)) := by
+  rw [projectedVolume, projectedGram_tiltFamily, chartGram_det]
+
+/-- The volume factor of the multi-mode slice is the product of the cosines: the mutual
+tilts do not interact, so the slice's Jacobian factorizes mode by mode. -/
+theorem projectedVolume_tiltFamily_eq_prod_abs_cos (n : ℕ) (θ : Fin n → ℝ) :
+    projectedVolume (gaugeSpan n) (tiltFamily n θ) =
+      ∏ i, |Real.cos (θ i)| := by
+  rw [projectedVolume_tiltFamily]
+  have hsq : ∀ i : Fin n, 1 - Real.sin (θ i) ^ 2 = Real.cos (θ i) ^ 2 := by
+    intro i
+    have h := Real.sin_sq_add_cos_sq (θ i)
+    linarith
+  simp only [hsq]
+  rw [Real.sqrt_prod Finset.univ (fun i _ => sq_nonneg (Real.cos (θ i)))]
+  simp [Real.sqrt_sq_eq_abs]
+
+/-- **The quadratic-form test on the whole slice.**  A uniform margin `sin² θ i ≤ 1 - δ`
+over the modes is exactly the first determinant test for the multi-mode chart: the overlap
+form is at most `(1 - δ)` times the packet form. -/
+theorem tiltFamily_quadratic_test (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ}
+    (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    ∀ v : Amplitudes n,
+      v ⬝ᵥ gaugeOverlap (gaugeSpan n) (tiltFamily n θ) *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v) := by
+  intro v
+  rw [tiltFamily_overlap_form, dotProduct, Finset.mul_sum]
+  exact Finset.sum_le_sum fun i _ => by
+    simpa [sq] using mul_le_mul_of_nonneg_right (hθ i) (sq_nonneg (v i))
+
+/-- The determinant and trace tests give the slice's volume sandwich at the actual
+total removed length `∑ sin² θ i`. -/
+theorem tiltFamily_volume_bounds (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    Real.exp (-(∑ i, Real.sin (θ i) ^ 2) / (2 * δ)) ≤
+        projectedVolume (gaugeSpan n) (tiltFamily n θ) ∧
+      projectedVolume (gaugeSpan n) (tiltFamily n θ) ≤ 1 :=
+  projectedVolume_conditional_of_quadratic (gaugeSpan n) (tiltFamily n θ) hδ
+    (tiltFamily_quadratic_test n θ hθ) (le_of_eq (tiltFamily_trace n θ))
+
+/-- **Uniform volume floor over the whole slice.**  Each mode carries at most `1 - δ` of
+removed length, so the total is at most `n (1 - δ)`: the volume factor can never fall below
+`exp (-(n (1 - δ)) / (2 δ))`, whatever the individual tilts are.  This is the slice-level
+form of the chart's floor, and it is uniform in `θ`. -/
+theorem tiltFamily_volume_uniform (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    Real.exp (-((n : ℝ) * (1 - δ)) / (2 * δ)) ≤
+        projectedVolume (gaugeSpan n) (tiltFamily n θ) ∧
+      projectedVolume (gaugeSpan n) (tiltFamily n θ) ≤ 1 := by
+  refine ⟨?_, (tiltFamily_volume_bounds n θ hδ hθ).2⟩
+  have hcard : ∑ i, Real.sin (θ i) ^ 2 ≤ (n : ℝ) * (1 - δ) := by
+    have h := Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin n))
+      (fun i => Real.sin (θ i) ^ 2) (1 - δ) (fun i _ => hθ i)
+    simpa [Finset.card_univ, nsmul_eq_mul] using h
+  have hmono : Real.exp (-((n : ℝ) * (1 - δ)) / (2 * δ)) ≤
+      Real.exp (-(∑ i, Real.sin (θ i) ^ 2) / (2 * δ)) := by
+    rw [Real.exp_le_exp]
+    exact div_le_div_of_nonneg_right (neg_le_neg hcard) (by linarith)
+  exact le_trans hmono (tiltFamily_volume_bounds n θ hδ hθ).1
+
+/-- The quotient measure of the multi-mode slice, sandwiched at the slice's own total
+removed length. -/
+theorem tiltFamily_measure_bounds (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    volume.withDensity (fun _ : Amplitudes n =>
+        ENNReal.ofReal (Real.exp (-(∑ i, Real.sin (θ i) ^ 2) / (2 * δ)))) ≤
+        projectedMeasure (gaugeSpan n) (tiltFamily n θ) ∧
+      projectedMeasure (gaugeSpan n) (tiltFamily n θ) ≤ volume :=
+  projectedMeasure_bounds_of_quadratic (gaugeSpan n) (tiltFamily n θ) hδ
+    (tiltFamily_quadratic_test n θ hθ) (le_of_eq (tiltFamily_trace n θ))
+
+/-- **The quotient measure's uniform floor.**  The same measure sandwich, with the mode
+count replacing the tilt profile: on the whole `δ`-margin slice the chart's measure is
+never thinner than `e^{-n(1-δ)/(2δ)}` times the packet-coordinate measure. -/
+theorem tiltFamily_measure_uniform (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    volume.withDensity (fun _ : Amplitudes n =>
+        ENNReal.ofReal (Real.exp (-((n : ℝ) * (1 - δ)) / (2 * δ)))) ≤
+        projectedMeasure (gaugeSpan n) (tiltFamily n θ) ∧
+      projectedMeasure (gaugeSpan n) (tiltFamily n θ) ≤ volume :=
+  projectedMeasure_bounds (gaugeSpan n) (tiltFamily n θ)
+    (tiltFamily_volume_uniform n θ hδ hθ).1 (tiltFamily_volume_uniform n θ hδ hθ).2
+
+/-- The common tilt chart is the multi-mode slice at a constant angle, `θ i = arcsin t`:
+the one-parameter chart is not a separate model. -/
+theorem tilt_eq_tiltFamily_arcsin (n : ℕ) {t : ℝ} (h1 : -1 ≤ t) (h2 : t ≤ 1) :
+    tilt n t = tiltFamily n (fun _ : Fin n => Real.arcsin t) := by
+  funext i
+  simp [tilt, tiltFamily, Real.sin_arcsin h1 h2, Real.cos_arcsin]
+
+end TiltFamily
+
 end
 
 end BookProof.YangMillsGaussDilation

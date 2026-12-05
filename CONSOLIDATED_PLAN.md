@@ -7,7 +7,23 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04r):** "2026-12-04r — The chart's kinetic form, its
+> **Current state entry (2026-12-05a):** "2026-12-05a — The multi-mode tilt slice and its
+> uniform floor" (end of file).  The tilt chart's single angle is generalized to one angle
+> per mode: `tiltFamily` tilts mode `i` by `θ i`, and `tilt_eq_tiltFamily_arcsin` recovers
+> the common tilt as the constant-angle case `θ i = arcsin t`.  The overlap stays diagonal
+> (`gaugeOverlap_tiltFamily`), the volume factorizes as `√det G = ∏ i, |cos (θ i)|`
+> (`projectedVolume_tiltFamily_eq_prod_abs_cos`), and a uniform margin
+> `∀ i, sin² (θ i) ≤ 1 - δ` is the first determinant test (`tiltFamily_quadratic_test`).
+> With `n` modes the trace debt is at most `n (1 - δ)`, so `tiltFamily_volume_uniform`
+> gives `e^{-n(1-δ)/(2δ)} ≤ √det G ≤ 1` for *every* profile on the slice, and
+> `tiltFamily_measure_uniform` is the same floor as a measure sandwich.  This is the
+> slice-level form of the chart's floor: uniform in the tilt parameters rather than
+> per-parameter.  Audit `[pass] 37,339` (`15` new rows), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907`.  The physical gauge
+> projection still supplies no constants, and the Grassmannian uniqueness step stays
+> quoted.
+>
+> **Prev state entry (2026-12-04r):** "2026-12-04r — The chart's kinetic form, its
 > covariance, the Grassmannian slice, and a concrete chart" (end of file).  The chart's
 > absolute kinetic form is the weighted kinetic energy times the conditional volume
 > (`chartKinetic_eq_mul`, `chartKinetic_bounds`, general `projectedKinetic` with
@@ -37524,3 +37540,68 @@ reports only `propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-aud
 `[pass] 37,324` declarations (`44` new rows, the theorems plus the `gaugeSpan` proof
 obligation and the `isGrassmannSlice_iff` simplification lemma), cone `1187/1187`,
 `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no new imports).
+
+## 2026-12-05a — The multi-mode tilt slice and its uniform floor
+
+§2026-12-04r derived the quadratic-form test on one concrete chart, at a single tilt `t`,
+and said so: a derivation on one parametrized chart does not show that the test is a
+property of the slice rather than of the parametrization.  This entry generalizes the
+chart to one angle per mode and proves that the test's consequence is uniform over the
+whole slice.
+
+**The slice.**  `tiltFamily n θ i` is
+`cos (θ i) • single (i, 0) 1 + sin (θ i) • single (i, 1) 1`: mode `i` is tilted by its own
+angle into its own gauge direction.  This is the diagonal gauge slice with one independent
+parameter per mode.  `tilt_eq_tiltFamily_arcsin` shows the one-parameter chart is the
+constant-angle case, `tilt n t = tiltFamily n (fun _ => arcsin t)` for `-1 ≤ t ≤ 1`, so
+`tilt` is a section of `tiltFamily`, not a separate model.  The projection is computed the
+same way as before: `starProjection_tiltFamily` gives `sin (θ i) • single (i, 1) 1`, and
+`inner_tiltFamily_single` makes the overlap entries read off that.
+
+**The overlap stays diagonal, and the volume factorizes.**  `gaugeOverlap_tiltFamily` is
+`diagonal (fun i => sin² (θ i))`, so `tiltFamily_overlap_form` is
+`∑ i, sin² (θ i) * (v i)²` and `tiltFamily_trace` is `∑ i, sin² (θ i)`.  Consequently
+`projectedGram_tiltFamily` is `chartGram (fun i => sin² (θ i))`,
+`projectedVolume_tiltFamily` is `√∏ i, (1 - sin² (θ i))`, and
+`projectedVolume_tiltFamily_eq_prod_abs_cos` is the geometric reading
+`√det G = ∏ i, |cos (θ i)|` — the modes do not interact, so the Jacobian is a product
+over modes.
+
+**The test, and its consequence, hold uniformly on the slice.**  A uniform margin
+`∀ i, sin² (θ i) ≤ 1 - δ` over the modes is exactly the first determinant test:
+`tiltFamily_quadratic_test` gives `v ⬝ᵥ A *ᵥ v ≤ (1 - δ) (v ⬝ᵥ v)` for every amplitude
+vector.  `tiltFamily_volume_bounds` is the sandwich at the slice's own trace debt
+`∑ i, sin² (θ i)`, and `tiltFamily_measure_bounds` is the same statement for
+`projectedMeasure`.  The new content is the passage from the per-profile debt to the mode
+count: each mode carries at most `1 - δ`, so `∑ i, sin² (θ i) ≤ n (1 - δ)` by
+`Finset.sum_le_card_nsmul`, and `tiltFamily_volume_uniform` yields
+
+    exp (-(n * (1 - δ)) / (2 * δ)) ≤ √det G ≤ 1
+
+for *every* tilt profile `θ` on the `δ`-margin slice, with `tiltFamily_measure_uniform`
+the same floor as a measure sandwich.  §2026-12-04r's floor depended on the chosen `t`
+(`e^{-nt²/(2(1-t²))}`); this one is a single constant covering the whole slice, which is
+what a slice-level statement has to be.
+
+**Boundary.**  Unchanged in kind: the slice is still a concrete chart — one tilt axis per
+mode, along that mode's own gauge copy — and not a proof that the *physical* gauge
+projection satisfies the test at the physical constants.  The floor's constant `n (1 - δ)`
+is the term-by-term bound on the trace debt; a sharper constant would need the joint
+spectrum of the overlap on the slice, which is not computed here.  The Grassmannian
+uniqueness step and the general quotient Jacobian are still quoted, as in 04r.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds a paragraph stating the
+multi-mode slice, the factorization and the uniform floor, and eleven `#check`s
+(`tiltFamily`, `tiltFamily_overlap_form`, `tiltFamily_quadratic_test`,
+`projectedVolume_tiltFamily_eq_prod_abs_cos`, `tiltFamily_volume_uniform`,
+`tiltFamily_measure_uniform`, `tilt_eq_tiltFamily_arcsin`, and the projection, trace,
+diagonal-Gram and volume lemmas).  The previously duplicated tail of that file's `#check`
+block (twenty-five repeated lines from the 04r edit) was removed in the same change.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154`
+jobs, exit `0`).  `#print axioms` on the eight load-bearing new theorems reports only
+`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is
+`[pass] 37,339` declarations (`15` new rows: the fifteen new declarations), cone
+`1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no new imports).
+`patches/build-book.sh` and `patches/check-katex.sh` were run after the chapter edit.
