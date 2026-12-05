@@ -20,12 +20,17 @@ Lean definitions), forms the gauge projection numerically, and then:
      the rank-one slice;
   3. checks the SIRK budget identity `volume * (1 - S)^(-1/2) = 1`;
   4. for the rank-two family, checks `det (1 - C C^T) = det (1 - C^T C)` and that
-     the volume is the square root of the `k x k` determinant.
+     the volume is the square root of the `k x k` determinant;
+  5. draws random rank-`k` coefficient matrices with a prescribed spectrum
+     `C^T C = Q diag(lambda) Q^T` and random orthonormal gauge directions, and
+     checks the same identities plus the dimension-counted floor
+     `delta^(k/2) <= sqrt(det (1 - C^T C))` for larger mode counts.
 
 Run:  python3 scripts/check-mixed-slice-floor.py
 """
 
 import math
+import random
 
 ok = True
 
@@ -149,6 +154,92 @@ def rank_two_columns(n, dirs, coeffs, thetas):
     return cols
 
 
+def rank_k_columns(n, dirs, coeffs, thetas):
+    """`rankKTilt`: `cos(theta_i)` of packet `i` plus the coefficient row into `dirs`."""
+    k = len(dirs)
+    cols = []
+    for i in range(n):
+        col = [0.0] * (2 * n)
+        col[2 * i] = math.cos(thetas[i])
+        for j in range(k):
+            for idx in range(2 * n):
+                col[idx] += coeffs[i][j] * dirs[j][idx]
+        cols.append(col)
+    return cols
+
+
+def random_orthogonal(k, rng):
+    """A random `k x k` orthogonal matrix, Gram-Schmidt on Gaussian vectors."""
+    cols = []
+    for _ in range(k):
+        v = [rng.gauss(0.0, 1.0) for _ in range(k)]
+        for w in cols:
+            d = sum(v[i] * w[i] for i in range(k))
+            v = [v[i] - d * w[i] for i in range(k)]
+        nv = math.sqrt(sum(x * x for x in v))
+        cols.append([x / nv for x in v])
+    return [[cols[j][i] for j in range(k)] for i in range(k)]
+
+
+def random_gauge_directions(n, k, rng):
+    """`k` orthonormal random directions in the gauge sub-copy of `R^n x R^n`."""
+    dirs = []
+    for _ in range(k):
+        v = [0.0] * (2 * n)
+        for i in range(n):
+            v[2 * i + 1] = rng.gauss(0.0, 1.0)
+        for w in dirs:
+            d = sum(v[i] * w[i] for i in range(2 * n))
+            v = [v[i] - d * w[i] for i in range(2 * n)]
+        nv = math.sqrt(sum(x * x for x in v))
+        dirs.append([x / nv for x in v])
+    return dirs
+
+
+def random_coefficients(n, k, eigvals, rng):
+    """`C` with `C^T C = Q diag(eigvals) Q^T`, so `eigvals` is its spectrum."""
+    q = random_orthogonal(k, rng)
+    coeffs = [[0.0] * k for _ in range(n)]
+    for i in range(k):
+        s = math.sqrt(eigvals[i])
+        for j in range(k):
+            coeffs[i][j] = s * q[j][i]
+    return coeffs
+
+
+def coefficient_row_norms(coeffs):
+    return [math.sqrt(sum(c * c for c in row)) for row in coeffs]
+
+
+def jacobi_eigenvalues(a, sweeps=60, tol=1e-14):
+    """Eigenvalues of a symmetric matrix by cyclic Jacobi rotations."""
+    n = len(a)
+    m = [list(row) for row in a]
+    for _ in range(sweeps):
+        off = math.sqrt(sum(m[i][j] ** 2 for i in range(n) for j in range(n)
+                            if i != j))
+        if off < tol:
+            break
+        for p in range(n - 1):
+            for q in range(p + 1, n):
+                if abs(m[p][q]) < tol:
+                    continue
+                theta = (m[q][q] - m[p][p]) / (2.0 * m[p][q])
+                t = (1.0 if theta >= 0 else -1.0) / (
+                    abs(theta) + math.sqrt(theta * theta + 1.0))
+                c = 1.0 / math.sqrt(t * t + 1.0)
+                s = t * c
+                for k2 in range(n):
+                    mkp, mkq = m[k2][p], m[k2][q]
+                    m[k2][p] = c * mkp - s * mkq
+                    m[k2][q] = s * mkp + c * mkq
+                for k2 in range(n):
+                    mpk, mqk = m[p][k2], m[q][k2]
+                    m[p][k2] = c * mpk - s * mqk
+                    m[q][k2] = s * mpk + c * mqk
+    return [m[i][i] for i in range(n)]
+
+
 # ------------------------------------------------------------------------ checks
 def tight_thetas(n, delta):
     """Profile with sum_i sin^2(theta_i) = 1 - delta, the tight point of the floor."""
@@ -241,6 +332,65 @@ def main():
           math.sqrt(det_k), tol=1e-10)
     check("rank2 trace debt = sum_i sum_j C_ij^2",
           ctc[0][0] + ctc[1][1], sum(math.sin(t) ** 2 for t in thetas))
+
+    print()
+    print("Random rank-k families, prescribed spectrum C^T C = Q diag(lambda) Q^T")
+    rng = random.Random(20261205)
+    cases = [(n, k) for n in (3, 5, 8, 12) for k in (1, 2, 3, 4) if k <= n]
+    delta = 0.05
+    for n, k in cases:
+        # Random spectrum inside the delta margin, then one tight draw.
+        eigvals = [(1.0 - delta) * rng.random() for _ in range(k)]
+        for label, lam in (("random", eigvals), ("tight", [1.0 - delta] * k)):
+            dirs = random_gauge_directions(n, k, rng)
+            coeffs = random_coefficients(n, k, lam, rng)
+            thetas = [math.asin(min(1.0, r)) for r in coefficient_row_norms(coeffs)]
+            cols = rank_k_columns(n, dirs, coeffs, thetas)
+            overlap, gram = chart(n, cols)
+
+            cc = [[sum(coeffs[i][j] * coeffs[i2][j] for j in range(k))
+                   for i2 in range(n)] for i in range(n)]
+            ctc = [[sum(coeffs[i][j] * coeffs[i][j2] for i in range(n))
+                    for j2 in range(k)] for j in range(k)]
+
+            bad = max(abs(overlap[i][i2] - cc[i][i2])
+                      for i in range(n) for i2 in range(n))
+            check(f"n={n} k={k} {label}: overlap = C C^T (max error)", bad, 0.0, tol=1e-10)
+
+            det_n = det([[ (1.0 if i == j else 0.0) - cc[i][j] for j in range(n)]
+                         for i in range(n)])
+            det_k = det([[ (1.0 if i == j else 0.0) - ctc[i][j] for j in range(k)]
+                         for i in range(k)])
+            check(f"n={n} k={k} {label}: det(1 - C C^T) = det(1 - C^T C)",
+                  det_n, det_k, tol=1e-9)
+
+            closed = 1.0
+            for x in lam:
+                closed *= 1.0 - x
+            vol2 = det(gram)
+            check(f"n={n} k={k} {label}: det G = prod (1 - lambda)",
+                  vol2, closed, tol=1e-9)
+            check_le(f"n={n} k={k} {label}: delta^(k/2) <= volume",
+                     delta ** (k / 2.0), math.sqrt(max(vol2, 0.0)))
+
+            # Every eigenvalue of G is at least `delta`, so `delta/2` is a valid
+            # shift for the inverse iteration and makes it converge in a few steps.
+            eigs = jacobi_eigenvalues(gram)
+            check(f"n={n} k={k} {label}: smallest eigenvalue = 1 - max lambda",
+                  min(eigs), 1.0 - max(lam), tol=1e-9)
+            check_le(f"n={n} k={k} {label}: smallest eigenvalue >= delta",
+                     delta, min(eigs), tol=1e-9)
+            check_le(f"n={n} k={k} {label}: volume^2 <= smallest eigenvalue",
+                     vol2, min(eigs), tol=1e-9)
+            ritz = sirk_min_ritz(gram, iters=200)
+            check_le(f"n={n} k={k} {label}: zero-shift SIRK Ritz >= delta",
+                     delta, ritz, tol=1e-6)
+            check_le(f"n={n} k={k} {label}: SIRK Ritz >= volume^2",
+                     vol2, ritz, tol=1e-6)
+            total = sum(lam)
+            note = "sum lambda exceeds 1 - delta" if total > 1.0 - delta else ""
+            print(f"        sum lambda = {total:.6f}, volume = {math.sqrt(max(vol2, 0.0)):.6g}, "
+                  f"floor = {delta ** (k / 2.0):.6g} {note}")
 
     print()
     print("All checks passed." if ok else "At least one check FAILED.")

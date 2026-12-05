@@ -1718,6 +1718,135 @@ theorem rankKTilt_charpoly (n k : ℕ) (hk : k ≤ n) (C : Matrix (Fin n) (Fin k
   have h := Matrix.charpoly_mul_comm_of_le C Cᵀ (by simpa using hk)
   simpa using h
 
+/-! ### The `δ^{k/2}` volume floor and the chart's SIRK budget -/
+
+/-- An eigenvalue of a real Hermitian matrix is the quadratic form on its own unit
+eigenvector.  This is `gaugeOverlap_eigenvalues_eq_eigenvector_form` with the overlap
+specialization removed, so it applies to the `k × k` Gram matrix `Cᵀ C`. -/
+theorem isHermitian_eigenvalues_eq_eigenvector_form {k : ℕ}
+    {M : Matrix (Fin k) (Fin k) ℝ} (hM : M.IsHermitian) (i : Fin k) :
+    hM.eigenvalues i =
+      (hM.eigenvectorBasis i).ofLp ⬝ᵥ M *ᵥ (hM.eigenvectorBasis i).ofLp := by
+  rw [Matrix.IsHermitian.eigenvalues_eq]
+  simp
+
+/-- The eigenvectors of a real Hermitian matrix are unit vectors in the coordinate
+dot product. -/
+theorem isHermitian_eigenvector_dotProduct {k : ℕ}
+    {M : Matrix (Fin k) (Fin k) ℝ} (hM : M.IsHermitian) (i : Fin k) :
+    (hM.eigenvectorBasis i).ofLp ⬝ᵥ (hM.eigenvectorBasis i).ofLp = 1 := by
+  have horth := orthonormal_iff_ite.mp hM.eigenvectorBasis.orthonormal i i
+  rw [EuclideanSpace.inner_eq_star_dotProduct] at horth
+  simpa using horth
+
+/-- The Gram matrix `Cᵀ C` of a real coefficient matrix is Hermitian — it has a real
+eigenbasis even though `C` is rectangular. -/
+theorem transpose_mul_self_isHermitian {n k : ℕ} (C : Matrix (Fin n) (Fin k) ℝ) :
+    (Cᵀ * C).IsHermitian := by
+  have h := Matrix.isHermitian_mul_conjTranspose_self (Cᵀ : Matrix (Fin k) (Fin n) ℝ)
+  simpa using h
+
+/-- **`det (1 - M)` is the product of `1 - λ` over the eigenvalues of a Hermitian
+`M`.**  This is `projectedGram_det_eq_prod_eigenvalues` with the overlap specialization
+removed; it turns the `k × k` determinant `det (1 - Cᵀ C)` into a product of `k`
+factors, which is what the dimension-counted floor is read from. -/
+theorem det_one_sub_eq_prod_eigenvalues {k : ℕ} {M : Matrix (Fin k) (Fin k) ℝ}
+    (hM : M.IsHermitian) :
+    (1 - M).det = ∏ i, (1 - hM.eigenvalues i) := by
+  have hone : (1 : Matrix (Fin k) (Fin k) ℝ) = Matrix.scalar (Fin k) (1 : ℝ) := by
+    ext i j
+    by_cases h : i = j <;> simp [Matrix.scalar_apply, Matrix.one_apply, h]
+  rw [hone, ← Matrix.eval_charpoly M 1, hM.charpoly_eq, Polynomial.eval_prod]
+  simp
+
+/-- **The rank-`k` volume read on the spectrum of `Cᵀ C`.**  The volume is the chart
+volume of the eigenvalues of the `k × k` Gram matrix, so the chart's determinant tests
+apply to the slice without any further computation. -/
+theorem rankKTilt_volume_eq_chartVolume_eigenvalues (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) :
+    projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) =
+      chartVolume (fun i => (transpose_mul_self_isHermitian C).eigenvalues i) := by
+  rw [projectedVolume_rankKTilt n k U hU hO C θ, chartVolume, chartGram_det,
+    det_one_sub_eq_prod_eigenvalues (M := Cᵀ * C) (transpose_mul_self_isHermitian C)]
+
+/-- **The `δ^{k/2}` volume floor of the rank-`k` mixed slice.**  If the `k × k` Gram
+form has the quadratic-form margin `v ⬝ᵥ (Cᵀ C) *ᵥ v ≤ (1 - δ) (v ⬝ᵥ v)`, every
+eigenvalue of `Cᵀ C` is at most `1 - δ`, so `det (1 - Cᵀ C)` is a product of `k` factors
+each at least `δ`.  Hence the volume is at least `δ^{k/2}` — the `k`-fold version of
+`mixTilt_volume_uniform`, and the reason the rank-`k` floor, like the rank-one one, does
+not decay with the mode count `n`. -/
+theorem rankKTilt_volume_floor (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hquad : ∀ v : Fin k → ℝ, v ⬝ᵥ (Cᵀ * C) *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v)) :
+    δ ^ ((k : ℝ) / 2) ≤ projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) := by
+  have hM := transpose_mul_self_isHermitian C
+  have hfactor : ∀ i : Fin k, δ ≤ 1 - hM.eigenvalues i := by
+    intro i
+    have h := hquad ((hM.eigenvectorBasis i).ofLp)
+    rw [isHermitian_eigenvector_dotProduct hM i, mul_one] at h
+    rw [isHermitian_eigenvalues_eq_eigenvector_form hM i]
+    linarith
+  have hone : (∏ _i : Fin k, δ) = δ ^ k := by simp
+  have hprod : δ ^ k ≤ (1 - Cᵀ * C).det := by
+    rw [det_one_sub_eq_prod_eigenvalues (M := Cᵀ * C) hM, ← hone]
+    exact Finset.prod_le_prod (fun i _ => hδ.le) fun i _ => hfactor i
+  have hsq : Real.sqrt (δ ^ k) ≤
+      projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) := by
+    rw [projectedVolume_rankKTilt n k U hU hO C θ]
+    exact Real.sqrt_le_sqrt hprod
+  have hrpow : δ ^ ((k : ℝ) / 2) = Real.sqrt (δ ^ k) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast δ k, ← Real.rpow_mul hδ.le]
+    congr 1
+    ring
+  rw [hrpow]
+  exact hsq
+
+/-- The exact density loss of the rank-`k` slice: the reciprocal of its volume,
+`(det (1 - Cᵀ C))^{-1/2}`. -/
+noncomputable def rankKDensityLoss {n k : ℕ} (C : Matrix (Fin n) (Fin k) ℝ) : ℝ :=
+  ((1 - Cᵀ * C).det) ^ (-(1 / 2) : ℝ)
+
+theorem rankKTilt_volume_mul_rankKDensityLoss (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ)
+    (hdet : 0 < (1 - Cᵀ * C : Matrix (Fin k) (Fin k) ℝ).det) :
+    projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) * rankKDensityLoss C = 1 := by
+  rw [projectedVolume_rankKTilt n k U hU hO C θ, rankKDensityLoss, Real.sqrt_eq_rpow,
+    ← Real.rpow_add hdet]
+  rw [show (1 / 2 : ℝ) + -(1 / 2) = 0 by ring, Real.rpow_zero]
+
+/-- **The rank-`k` slice's SIRK allocation is recovered exactly.**  The reference
+allocation `B` equals the slice volume times its exact density loss times `B`: the
+volume determinant is literally the price the chart pays for the omitted space. -/
+theorem rankKTilt_sirk_budget (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {B : ℝ}
+    (hdet : 0 < (1 - Cᵀ * C : Matrix (Fin k) (Fin k) ℝ).det) :
+    B = projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) * (rankKDensityLoss C * B) := by
+  rw [← mul_assoc, rankKTilt_volume_mul_rankKDensityLoss n k U hU hO C θ hdet, one_mul]
+
+/-- **The chart's SIRK budget prices the rank-`k` slice.**  Read on the eigenvalues of
+`Cᵀ C`, the two determinant tests — every eigenvalue at most `c < 1`, total deficit at
+most `L` — give `B ≤ √det (1 - Cᵀ C) · chartSirkBudget c L B`.  This is
+`chart_sirk_budget_spec` on the rank-`k` slice, so the chart's reference allocation is
+exactly the slice's volume times its density loss, with no new pricing constant. -/
+theorem rankKTilt_sirk_budget_le_chart (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {c L B : ℝ} (hc : c < 1)
+    (hpos : ∀ i, 0 ≤ (transpose_mul_self_isHermitian C).eigenvalues i)
+    (hlo : ∀ i, (transpose_mul_self_isHermitian C).eigenvalues i ≤ c)
+    (htr : ∑ i, (transpose_mul_self_isHermitian C).eigenvalues i ≤ L) (hB : 0 ≤ B) :
+    B ≤ projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) * chartSirkBudget c L B := by
+  rw [rankKTilt_volume_eq_chartVolume_eigenvalues n k U hU hO C θ]
+  exact chart_sirk_budget_spec _ hc hpos hlo htr hB
+
 /-- The rank-one family is the shared-direction slice of `mixTilt`: `k = 1`, direction
 `u`, coefficient `C i 0 = sin θ i`. -/
 theorem rankKTilt_one_eq_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ) :

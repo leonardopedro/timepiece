@@ -7,7 +7,30 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-05c):** "2026-12-05c — The spectral floor implies the
+> **Current state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
+> floor and the chart's SIRK budget" (end of file).  The rank-`k` slice now has a floor
+> counted in the rank.  `det_one_sub_eq_prod_eigenvalues` writes `det (1 - Cᵀ C)` as
+> `∏ i, (1 - λ i)` over the `k` eigenvalues of the Hermitian Gram matrix `Cᵀ C`, and
+> `rankKTilt_volume_floor` turns the quadratic-form margin
+> `v ⬝ᵥ (Cᵀ C) *ᵥ v ≤ (1 - δ) (v ⬝ᵥ v)` into `δ ^ (k / 2) ≤ √det (1 - Cᵀ C)`.  The
+> exponent is `k/2`, the rank of the tilt family, not the mode count `n`, so the floor
+> does not decay with the chart.  `rankKTilt_volume_eq_chartVolume_eigenvalues` reads the
+> volume as the chart volume of that spectrum, and `rankKTilt_sirk_budget_le_chart` is
+> `chart_sirk_budget_spec` on it: under the two determinant tests on the eigenvalues of
+> `Cᵀ C`, the chart's reference allocation `B` is at most the slice volume times
+> `chartSirkBudget c L B`.  `rankKDensityLoss` is the exact reciprocal
+> `(det (1 - Cᵀ C))^{-1/2}`, so `rankKTilt_sirk_budget` recovers `B` exactly.  The numeric
+> script now draws random rank-`k` families with a prescribed spectrum and random
+> orthonormal gauge directions over `n = 3, 5, 8, 12` and `k ≤ 4`, checking the ambient
+> overlap, the `n`-side/`k`-side determinant identity, the closed-form determinant, the
+> `δ^{k/2}` floor (including profiles whose total removed length exceeds `1 - δ`), the
+> Jacobi spectrum, and the zero-shift SIRK Ritz lower bound — `333` checks, all passing.
+> Audit `[pass] 37402` (`10` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
+> fingerprint unchanged at `7118a907`.  The physical gauge projection still supplies no
+> constants: the quadratic-form margin, the coefficient matrix and the gauge directions
+> are inputs, and the SIRK run is on the projected Gram, not the full mass-gap suite.
+>
+> **Prev state entry (2026-12-05c):** "2026-12-05c — The spectral floor implies the
 > exponential floor, a rank-`k` mixed slice, and a numeric SIRK check" (end of file).  The
 > two floors are now compared: `exp_neg_le_sqrt_pow` proves
 > `exp (-n (1 - δ) / (2 δ)) ≤ (√δ)^n` from `log δ ≥ (δ - 1) / δ`, and
@@ -37791,3 +37814,68 @@ jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectat
 rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no
 new imports).  `scripts/check-mixed-slice-floor.py` exits `0` with every check passing.
 `patches/build-book.sh` and `patches/check-katex.sh` were run after the chapter edit.
+
+## 2026-12-05d — The rank-`k` `δ^{k/2}` volume floor and the chart's SIRK budget
+
+**The floor.**  2026-12-05c stated the exact rank-`k` volume `√det (1 - Cᵀ C)` but no
+floor for `k > 1`.  The determinant is now read on the spectrum:
+`det_one_sub_eq_prod_eigenvalues` proves
+`det (1 - M) = ∏ i, (1 - hM.eigenvalues i)` for any real Hermitian `M`, by
+`Matrix.eval_charpoly` and the linear factorization `hM.charpoly_eq` — the same route as
+`projectedGram_det_eq_prod_eigenvalues`, with the overlap specialization removed.
+`transpose_mul_self_isHermitian` gives `Cᵀ C` a real eigenbasis although `C` is
+rectangular, and `isHermitian_eigenvalues_eq_eigenvector_form` /
+`isHermitian_eigenvector_dotProduct` evaluate an eigenvalue on its own unit eigenvector.
+Then `rankKTilt_volume_floor` proves
+`δ ^ (k / 2) ≤ √det (1 - Cᵀ C)` from the quadratic-form margin
+`v ⬝ᵥ (Cᵀ C) *ᵥ v ≤ (1 - δ) (v ⬝ᵥ v)`: every eigenvalue is at most `1 - δ`, so
+`det (1 - Cᵀ C)` is a product of `k` factors each at least `δ`.  The exponent is `k/2`,
+the rank of the tilt family, and not the mode count `n`; this is the `k`-fold form of
+`mixTilt_volume_uniform`, and like the rank-one statement it does not decay with the
+chart.  Note that the hypothesis is *per-eigenvalue* (a Loewner margin), not the total
+removed length: a total-deficit test alone would give only `√δ`, as
+`chartVolume_ge_delta_rpow` records.
+
+**The SIRK budget.**  `rankKTilt_volume_eq_chartVolume_eigenvalues` rewrites the rank-`k`
+volume as `chartVolume` of the eigenvalues of `Cᵀ C`, so the chart's two determinant tests
+on that spectrum are literally `chart_sirk_budget_spec`'s hypotheses.
+`rankKTilt_sirk_budget_le_chart` therefore gives
+`B ≤ √det (1 - Cᵀ C) * chartSirkBudget c L B` with no new pricing constant, and
+`rankKDensityLoss` is the exact reciprocal `(det (1 - Cᵀ C))^{-1/2}`, so
+`rankKTilt_volume_mul_rankKDensityLoss` and `rankKTilt_sirk_budget` recover the reference
+allocation `B` exactly.  This is the rank-`k` analogue of `mixTilt_sirk_budget` /
+`mixTilt_sirk_budget_le_chart`: the volume determinant and the chart budget are the same
+statement read on the same spectrum.
+
+**The numeric check.**  `scripts/check-mixed-slice-floor.py` keeps its rank-one,
+interior-profile and rank-two sections and adds random rank-`k` families: a seeded
+`random.Random`, random orthonormal gauge directions in the gauge sub-copy, and a
+coefficient matrix with prescribed spectrum `Cᵀ C = Q diag(λ) Qᵀ` (random orthogonal `Q`).
+It covers `n = 3, 5, 8, 12` with `k = 1, …, 4`, one random draw inside the `δ` margin and
+one tight draw `λ j = 1 - δ` per `(n, k)`.  For each it checks the ambient overlap against
+`C Cᵀ`, `det (1 - C Cᵀ) = det (1 - Cᵀ C)` across the `n`-side and `k`-side, the closed form
+`det G = ∏ (1 - λ j)`, the `δ^{k/2}` floor, a Jacobi diagonalization (`min eig = 1 - max λ`
+and `≥ δ`), and a zero-shift SIRK Ritz lower bound.  The random draws deliberately include
+profiles whose total removed length exceeds `1 - δ` — e.g. the tight `k = 4` draw has
+`∑ λ j = 3.8` — and the floor still holds, which is the numeric counterpart of the
+per-eigenvalue margin.  All `333` checks pass.
+
+**Boundary.**  The physical gauge projection still supplies no constants: the
+quadratic-form margin, the coefficient matrix `C`, and the gauge directions `U j` are
+inputs.  The SIRK run is the zero-shift recurrence on the projected Gram, not the full
+`qym_mass_gap` suite, and the decay of the reference allocation with the cutoff is not
+claimed.  The book HTML was not visually inspected.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds two paragraphs — the
+dimension-counted floor and its spectrum, and the determinant as the SIRK budget's exact
+price — plus ten `#check`s, and extends the Honest Boundaries paragraph to record that the
+margin is an input.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
+jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
+(`154` jobs, exit `0`).  `#print axioms` on the five load-bearing new theorems reports only
+`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37402`
+declarations (`10` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+unchanged at `7118a907` (no new imports).  `scripts/check-mixed-slice-floor.py` exits `0`
+with all `333` checks passing.  `patches/build-book.sh` and `patches/check-katex.sh` were
+run after the chapter edit.

@@ -414,10 +414,33 @@ with the squared Frobenius norm of $`C`$. The spectrum is computed by
 `rankKTilt_charpoly`: the characteristic polynomial of $`C C^{\mathsf T}`$ is
 $`X^{n-k}`$ times that of the compressed Gram matrix $`C^{\mathsf T} C`$, so the
 $`k`$ tilt directions carry the whole spectrum and the other $`n-k`$ eigenvalues vanish.
-`rankKTilt_one_eq_mixTilt` embeds the shared-direction slice as $`k = 1`$, which is why
-its floor is $`\sqrt{\delta}`$ and not a power of $`\delta`$; a corresponding floor for
-general $`k`$ is not claimed here, and the exact $`k \times k`$ determinant is where that
-argument would start.
+`rankKTilt_one_eq_mixTilt` embeds the shared-direction slice as $`k = 1`$.
+:::
+
+:::paragraph
+The rank-$`k`$ slice has its own dimension-counted floor. Because
+$`\det(1 - C^{\mathsf T} C)`$ is the product of $`1 - \lambda`$ over the $`k`$
+eigenvalues of the Hermitian Gram matrix $`C^{\mathsf T} C`$
+(`det_one_sub_eq_prod_eigenvalues`), a quadratic-form margin
+$`v \cdot (C^{\mathsf T} C) v \le (1-\delta) (v \cdot v)` bounds every eigenvalue by
+$`1-\delta`$ and the volume by $`\delta^{k/2}`$: this is `rankKTilt_volume_floor`,
+$`\delta^{k/2} \le \sqrt{\det(1 - C^{\mathsf T} C)}`$. The exponent $`k/2`$ is the
+rank of the tilt family, not the mode count $`n`$, so the floor again does not decay
+with the chart. The floor is exactly the $`k = 1`$ statement when $`k = 1`$, where
+$`\delta^{1/2} = \sqrt{\delta}`$.
+:::
+
+:::paragraph
+The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
+the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
+`rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
+`rankKTilt_sirk_budget` recovers the reference allocation $`B`$ exactly. Read on the
+eigenvalues of $`C^{\mathsf T} C`$, the chart's two determinant tests ($`\lambda_i \le c < 1`$,
+$`\sum_i \lambda_i \le L`$) are the hypotheses of `chart_sirk_budget_spec`, so
+`rankKTilt_sirk_budget_le_chart` gives
+$`B \le \sqrt{\det(1-C^{\mathsf T}C)} \cdot \texttt{chartSirkBudget}\; c\,L\,B`$ with
+no new pricing constant: the rank-$`k`$ volume determinant and the chart budget are the
+same statement on the same spectrum.
 :::
 
 ```
@@ -526,6 +549,16 @@ argument would start.
 #check @BookProof.YangMillsGaussDilation.rankKTilt_trace
 #check @BookProof.YangMillsGaussDilation.rankKTilt_charpoly
 #check @BookProof.YangMillsGaussDilation.rankKTilt_one_eq_mixTilt
+#check @BookProof.YangMillsGaussDilation.isHermitian_eigenvalues_eq_eigenvector_form
+#check @BookProof.YangMillsGaussDilation.isHermitian_eigenvector_dotProduct
+#check @BookProof.YangMillsGaussDilation.transpose_mul_self_isHermitian
+#check @BookProof.YangMillsGaussDilation.det_one_sub_eq_prod_eigenvalues
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_eq_chartVolume_eigenvalues
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor
+#check @BookProof.YangMillsGaussDilation.rankKDensityLoss
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
+#check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget
+#check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget_le_chart
 ```
 
 # Honest Boundaries
@@ -546,7 +579,10 @@ quadratic form, and the tilt chart computes that form from a concrete projection
 the physical gauge projection the form is still an input. The mixed slice is one such
 concrete projection: its shared gauge direction and its mixing pattern are chosen inputs,
 not consequences of the gauge group, and the exact identification of its volume factor
-with the SIRK budget is a statement about that slice alone. The Grassmannian-slice
+with the SIRK budget is a statement about that slice alone. The rank-$`k`$ floor is
+likewise conditional: `rankKTilt_volume_floor` takes the quadratic-form margin as a
+hypothesis, and neither the physical gauge projection nor the coefficient matrix has been
+shown to supply it. The Grassmannian-slice
 identification is likewise the orbit-saturated case; the upgrade from invariance to a
 unique invariant measure quotes the homogeneity of the Grassmannian rather than proving
 it.
