@@ -1913,6 +1913,41 @@ theorem rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt (n k : ℕ)
   rw [hrpow]
   exact hsqrt
 
+/-- **The strictness is quantitative.**  If every eigenvalue is at most `1 - δ` and one is
+at most `1 - (δ + ε)`, the determinant is at least `δ^(k-1) (δ + ε)`: the other `k - 1`
+factors contribute at least `δ` each and the exceptional one at least `δ + ε`. -/
+theorem rankKTilt_volume_ge_sqrt_gap (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
+    (hle : ∀ i, (transpose_mul_self_isHermitian C).eigenvalues i ≤ 1 - δ)
+    (hgap : ∃ i, (transpose_mul_self_isHermitian C).eigenvalues i ≤ 1 - (δ + ε)) :
+    Real.sqrt (δ ^ (k - 1) * (δ + ε)) ≤
+      projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) := by
+  have hM := transpose_mul_self_isHermitian C
+  obtain ⟨i₀, hi₀⟩ := hgap
+  have hf : ∀ i, δ ≤ 1 - hM.eigenvalues i := fun i => by linarith [hle i]
+  have hfi : δ + ε ≤ 1 - hM.eigenvalues i₀ := by linarith
+  have hcard : (Finset.univ.erase i₀).card = k - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ i₀), Finset.card_univ,
+      Fintype.card_fin]
+  have hrest : δ ^ (k - 1) ≤
+      (Finset.univ.erase i₀).prod (fun i => 1 - hM.eigenvalues i) := by
+    rw [← hcard, ← Finset.prod_const]
+    exact Finset.prod_le_prod (fun i _ => hδ.le) fun i _ => hf i
+  have hnonneg : 0 ≤ (Finset.univ.erase i₀).prod (fun i => 1 - hM.eigenvalues i) :=
+    Finset.prod_nonneg fun i _ => by linarith [hf i]
+  have hdet : δ ^ (k - 1) * (δ + ε) ≤ (1 - Cᵀ * C).det := by
+    rw [det_one_sub_eq_prod_eigenvalues (M := Cᵀ * C) hM]
+    calc δ ^ (k - 1) * (δ + ε)
+        ≤ ((Finset.univ.erase i₀).prod (fun i => 1 - hM.eigenvalues i)) *
+            (1 - hM.eigenvalues i₀) :=
+          mul_le_mul hrest hfi (by linarith) hnonneg
+      _ = ∏ i, (1 - hM.eigenvalues i) :=
+          Finset.prod_erase_mul Finset.univ _ (Finset.mem_univ i₀)
+  rw [projectedVolume_rankKTilt n k U hU hO C θ]
+  exact Real.sqrt_le_sqrt hdet
+
 /-- **The quadratic form of `Cᵀ C` is the squared length of `C v`.**  Each coordinate of
 `C v` is the pairing of one row of `C` with `v`, so this identity is what reads the
 margin off the concrete coefficient columns. -/
@@ -2022,6 +2057,75 @@ theorem rankKTilt_volume_floor_of_unit_columns (n k : ℕ) (U : Fin k → TiltSp
     δ ^ ((k : ℝ) / 2) ≤ projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) :=
   rankKTilt_volume_floor_of_columns n k U hU hO C θ
     (rankKTilt_coefficient_row_of_unit n k U hU hO C θ hunit) hδ hθ
+
+/-- The constant-spectrum matrix scaled row-wise to a prescribed angle profile: row `i`
+gets the factor `sin (θ i) / √(1 - δ)`, so its squared length is `sin² (θ i)` and the
+resulting `rankKTilt` columns are unit vectors. -/
+noncomputable def rankKTiltScaledConstantCoefficients (k : ℕ) (δ : ℝ) (θ : Fin k → ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  Matrix.diagonal (fun i => Real.sin (θ i) / Real.sqrt (1 - δ)) *
+    rankKTiltConstantCoefficients k δ
+
+/-- Each row of the scaled constant matrix has squared length `sin² (θ i)`. -/
+theorem coefficient_row_sq_scaledConstant (k : ℕ) {δ : ℝ} (hδ1 : δ < 1)
+    (θ : Fin k → ℝ) (i : Fin k) :
+    ∑ j, rankKTiltScaledConstantCoefficients k δ θ i j ^ 2 = Real.sin (θ i) ^ 2 := by
+  have hsqrt : Real.sqrt (1 - δ) ≠ 0 := (Real.sqrt_pos.2 (by linarith)).ne'
+  have hentry : ∀ a b : Fin k,
+      rankKTiltScaledConstantCoefficients k δ θ a b =
+        if a = b then Real.sin (θ a) else 0 := by
+    intro a b
+    simp only [rankKTiltScaledConstantCoefficients, Matrix.mul_apply, Matrix.diagonal_apply,
+      rankKTiltConstantCoefficients, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+    rw [Finset.sum_eq_single a]
+    · rw [if_pos rfl]
+      by_cases h : a = b
+      · subst h
+        simp only [if_true, mul_one]
+        field_simp
+      · simp [h]
+    · intro c _ hc
+      rw [if_neg (Ne.symm hc)]
+      ring
+    · intro hc
+      exact absurd (Finset.mem_univ a) hc
+  rw [Finset.sum_congr rfl fun b _ => by rw [hentry i b]]
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro b _ hb
+    rw [if_neg (Ne.symm hb)]
+    simp
+  · intro hb
+    exact absurd (Finset.mem_univ i) hb
+
+/-- **The scaled constant matrix gives unit columns at the prescribed angles.**  This is
+the `rankKTilt` slice whose coefficient rows have length `sin (θ i)`, built from the
+constant-spectrum matrix. -/
+theorem norm_rankKTilt_scaledConstant (k : ℕ) {δ : ℝ} (hδ1 : δ < 1)
+    (U : Fin k → TiltSpace k) (hU : ∀ j, U j ∈ gaugeSpan k)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0) (θ : Fin k → ℝ)
+    (i : Fin k) :
+    ‖rankKTilt k k U (rankKTiltScaledConstantCoefficients k δ θ) θ i‖ = 1 := by
+  have hsq := norm_sq_rankKTilt k k U hU hO (rankKTiltScaledConstantCoefficients k δ θ)
+    θ i
+  rw [coefficient_row_sq_scaledConstant k hδ1 θ i] at hsq
+  have hsquare : ‖rankKTilt k k U (rankKTiltScaledConstantCoefficients k δ θ) θ i‖ ^ 2 =
+      1 := by linarith [Real.sin_sq_add_cos_sq (θ i)]
+  rcases sq_eq_one_iff.mp hsquare with h | h
+  · exact h
+  · linarith [norm_nonneg (rankKTilt k k U (rankKTiltScaledConstantCoefficients k δ θ) θ i)]
+
+/-- **The prescribed-angle slice meets the floor.**  The unit columns are supplied by
+`norm_rankKTilt_scaledConstant`, so the only input left is the angle budget
+`∑ i, sin² (θ i) ≤ 1 - δ`. -/
+theorem rankKTilt_volume_floor_scaledConstant (k : ℕ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1)
+    (U : Fin k → TiltSpace k) (hU : ∀ j, U j ∈ gaugeSpan k)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0) (θ : Fin k → ℝ)
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    δ ^ ((k : ℝ) / 2) ≤ projectedVolume (gaugeSpan k)
+      (rankKTilt k k U (rankKTiltScaledConstantCoefficients k δ θ) θ) :=
+  rankKTilt_volume_floor_of_unit_columns k k U hU hO _ θ
+    (fun i => norm_rankKTilt_scaledConstant k hδ1 U hU hO θ i) hδ hθ
 
 /-- The exact density loss of the rank-`k` slice: the reciprocal of its volume,
 `(det (1 - Cᵀ C))^{-1/2}`. -/

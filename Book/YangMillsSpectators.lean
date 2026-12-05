@@ -482,6 +482,19 @@ from both sides on the spectrum.
 :::
 
 :::paragraph
+The strictness is quantitative. `rankKTilt_volume_ge_sqrt_gap` proves that if one
+eigenvalue is at most $`1-(\delta+\varepsilon)`, the volume is at least
+$`\sqrt{\delta^{k-1}(\delta+\varepsilon)}`$: the other $`k-1`$ determinant factors
+contribute at least $`\delta`$ each, so the deficit beyond the margin shows up in the
+volume. The constant matrix also supplies unit columns at any prescribed angles:
+`rankKTiltScaledConstantCoefficients` is
+$`\sqrt{1-\delta}\cdot 1`$ scaled row-wise by $`\sin\theta_i/\sqrt{1-\delta}`$;
+`coefficient_row_sq_scaledConstant` gives its squared row length $`\sin^2\theta_i`$,
+`norm_rankKTilt_scaledConstant` makes every `rankKTilt` column unit, and
+`rankKTilt_volume_floor_scaledConstant` reads the floor from the angle budget alone.
+:::
+
+:::paragraph
 The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
 the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
 `rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
@@ -619,6 +632,11 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.rankKTilt_constantCoefficients_eigenvalues
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_constantCoefficients
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_ge_sqrt_gap
+#check @BookProof.YangMillsGaussDilation.rankKTiltScaledConstantCoefficients
+#check @BookProof.YangMillsGaussDilation.coefficient_row_sq_scaledConstant
+#check @BookProof.YangMillsGaussDilation.norm_rankKTilt_scaledConstant
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_scaledConstant
 #check @BookProof.YangMillsGaussDilation.rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget

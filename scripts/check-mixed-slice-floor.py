@@ -31,7 +31,11 @@ Lean definitions), forms the gauge projection numerically, and then:
      tests `c = max lambda`, `L = sum lambda`, and at `c = L = sum lambda` when
      that is below one; the tight spectrum additionally checks the equality
      case `delta^(-k/2)` and the floor arithmetic
-     `exp(-k (1 - delta) / (2 delta)) <= (sqrt delta)^k`.
+     `exp(-k (1 - delta) / (2 delta)) <= (sqrt delta)^k`;
+  7. checks the concrete constant-spectrum example `C = sqrt(1 - delta) * I_k`
+     (`rankKTiltConstantCoefficients`) across `k = 1, ..., 4` and several
+     `delta`: its Gram spectrum is constant at `1 - delta`, its determinant is
+     `delta^k`, and its volume `delta^(k/2)` attains the floor with equality.
 
 Run:  python3 scripts/check-mixed-slice-floor.py
 """
@@ -435,6 +439,33 @@ def main():
                   f"loss = {exact_loss:.6g}, "
                   f"chart = {chart_density_loss(max(lam), total):.6g}, "
                   f"floor = {delta ** (k / 2.0):.6g} {note}")
+
+    print()
+    print("Constant-spectrum example, C = sqrt(1 - delta) * I_k")
+    for k in (1, 2, 3, 4):
+        for delta_c in (0.5, 0.2, 0.1, 0.05):
+            coeffs = [[math.sqrt(1.0 - delta_c) if i == j else 0.0
+                       for j in range(k)] for i in range(k)]
+            ctc = [[sum(coeffs[i][a] * coeffs[j][a] for a in range(k))
+                    for j in range(k)] for i in range(k)]
+            check(f"k={k} delta={delta_c}: C^T C = (1 - delta) I",
+                  max(abs(ctc[i][j] - ((1.0 - delta_c) if i == j else 0.0))
+                      for i in range(k) for j in range(k)), 0.0)
+            det_k = det([[ (1.0 if i == j else 0.0) - ctc[i][j] for j in range(k)]
+                         for i in range(k)])
+            vol = math.sqrt(det_k)
+            check(f"k={k} delta={delta_c}: det = delta^k", det_k, delta_c ** k)
+            check(f"k={k} delta={delta_c}: volume = delta^(k/2)",
+                  vol, delta_c ** (k / 2.0))
+            check(f"k={k} delta={delta_c}: log loss = -k/2 log delta",
+                  math.log(1.0 / vol), -k / 2.0 * math.log(delta_c))
+            eigs = jacobi_eigenvalues(ctc)
+            check(f"k={k} delta={delta_c}: spectrum constant at 1 - delta",
+                  max(abs(e - (1.0 - delta_c)) for e in eigs), 0.0)
+            check_le(f"k={k} delta={delta_c}: exact loss <= chart loss",
+                     1.0 / vol, chart_density_loss(max(eigs), sum(eigs)), tol=1e-9)
+            print(f"        k = {k}, delta = {delta_c}, volume = {vol:.12g}, "
+                  f"floor = {delta_c ** (k / 2.0):.12g}")
 
     print()
     print("All checks passed." if ok else "At least one check FAILED.")
