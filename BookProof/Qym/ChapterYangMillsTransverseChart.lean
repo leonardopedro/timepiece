@@ -1308,6 +1308,50 @@ theorem tiltFamily_volume_ge_sqrt_pow (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ} 
 
 end TiltSpectrum
 
+/-! ## The `√δ` floor dominates the exponential floor -/
+
+section ExpFloor
+
+/-- The arithmetic comparison behind the two floors: for every `δ > 0` and every mode
+count `n`, `exp (-n (1 - δ) / (2 δ)) ≤ (√δ) ^ n`.  The proof takes logarithms; the
+only input is `log δ ≥ (δ - 1) / δ`, i.e. `log x ≤ x - 1` at `x = 1 / δ`. -/
+theorem exp_neg_le_sqrt_pow {δ : ℝ} (hδ : 0 < δ) (n : ℕ) :
+    Real.exp (-((n : ℝ) * (1 - δ)) / (2 * δ)) ≤ Real.sqrt δ ^ n := by
+  have hlog : (δ - 1) / δ ≤ Real.log δ := by
+    have h := Real.log_le_sub_one_of_pos (inv_pos.mpr hδ)
+    rw [Real.log_inv] at h
+    have h' : (δ - 1) / δ = 1 - δ⁻¹ := by
+      field_simp
+    rw [h']
+    linarith
+  have hkey : -((n : ℝ) * (1 - δ)) / (2 * δ) ≤ (n : ℝ) * Real.log δ / 2 := by
+    have hm := mul_le_mul_of_nonneg_left hlog (by positivity : (0 : ℝ) ≤ (n : ℝ) / 2)
+    have heq : -((n : ℝ) * (1 - δ)) / (2 * δ) = ((n : ℝ) / 2) * ((δ - 1) / δ) := by
+      field_simp
+      ring
+    rw [heq]
+    calc ((n : ℝ) / 2) * ((δ - 1) / δ) ≤ ((n : ℝ) / 2) * Real.log δ := hm
+      _ = (n : ℝ) * Real.log δ / 2 := by ring
+  have hsqrt : Real.sqrt δ ^ n = Real.exp ((n : ℝ) * Real.log δ / 2) := by
+    conv_lhs => rw [← Real.exp_log (Real.sqrt_pos.2 hδ)]
+    rw [← Real.exp_nat_mul, Real.log_sqrt hδ.le]
+    congr 1
+    ring
+  rw [hsqrt]
+  exact Real.exp_le_exp.mpr hkey
+
+/-- **The slice's own floor implies the exponential floor.**  On the `δ`-margin slice
+the volume is at least `(√δ) ^ n`, and `(√δ) ^ n` is at least the generic conditional
+floor `exp (-n (1 - δ) / (2 δ))` of `tiltFamily_volume_uniform`.  So the spectral
+floor is strictly stronger than the trace floor, not merely a second estimate. -/
+theorem exp_neg_le_projectedVolume_tiltFamily (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ}
+    (hδ : 0 < δ) (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    Real.exp (-((n : ℝ) * (1 - δ)) / (2 * δ)) ≤
+      projectedVolume (gaugeSpan n) (tiltFamily n θ) :=
+  le_trans (exp_neg_le_sqrt_pow hδ n) (tiltFamily_volume_ge_sqrt_pow n θ hδ hθ)
+
+end ExpFloor
+
 /-! ## Tilting every mode into one shared gauge direction -/
 
 section MixedTilt
@@ -1550,6 +1594,138 @@ theorem mixedGauge_norm (n : ℕ) (i₀ i₁ : Fin n) (hne : i₀ ≠ i₁) :
   nlinarith [norm_nonneg (mixedGauge n i₀ i₁)]
 
 end MixedTilt
+
+/-! ## A general rank-`k` mixed gauge family -/
+
+section RankKMix
+
+/-- The rank-`k` mixed slice: packet column `i` keeps `cos θ i` of its own packet
+direction and tilts the coefficient vector `C i ·` into `k` gauge directions `U j`.
+The `U j` are orthonormal; the unit-column condition `∑ j, C i j ^ 2 = sin² θ i` is
+carried as a hypothesis where a mode-count-independent volume needs it, not built
+into the definition. -/
+noncomputable def rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) (i : Fin n) : TiltSpace n :=
+  Real.cos (θ i) • EuclideanSpace.single (i, 0) (1 : ℝ) + ∑ j, C i j • U j
+
+/-- Every coefficient-weighted gauge direction stays in the gauge span. -/
+theorem rankKTilt_gaugePart_mem (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n) (C : Matrix (Fin n) (Fin k) ℝ) (i : Fin n) :
+    (∑ j, C i j • U j) ∈ gaugeSpan n :=
+  Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hU j)
+
+/-- The gauge projection of a rank-`k` mixed column is exactly its gauge part. -/
+theorem starProjection_rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n) (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ)
+    (i : Fin n) :
+    (gaugeSpan n).starProjection (rankKTilt n k U C θ i) = ∑ j, C i j • U j := by
+  simp [rankKTilt, starProjection_single_normal,
+    Submodule.starProjection_eq_self_iff.mpr (rankKTilt_gaugePart_mem n k U hU C i)]
+
+/-- Packet column `i` has coefficient `C i j` against the `j`-th gauge direction: the
+packet normals are orthogonal to the gauge span and the `U j` are orthonormal. -/
+theorem inner_rankKTilt_gauge (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) (i : Fin n) (j : Fin k) :
+    inner ℝ (rankKTilt n k U C θ i) (U j) = C i j := by
+  rw [rankKTilt, inner_add_left, real_inner_smul_left,
+    inner_single_normal_gauge n (U j) (hU j) i, mul_zero, zero_add]
+  simp only [sum_inner, real_inner_smul_left]
+  rw [Finset.sum_eq_single j]
+  · rw [hO j j, if_pos rfl, mul_one]
+  · intro j' _ hj'
+    rw [hO j' j, if_neg hj']
+    ring
+  · intro hj
+    exact absurd (Finset.mem_univ j) hj
+
+/-- The overlap of two projected mixed columns is the `k`-term coefficient pairing. -/
+theorem inner_rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n) (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) (i i' : Fin n) :
+    inner ℝ ((gaugeSpan n).starProjection (rankKTilt n k U C θ i))
+      ((gaugeSpan n).starProjection (rankKTilt n k U C θ i')) = ∑ j, C i j * C i' j := by
+  rw [starProjection_rankKTilt n k U hU C θ i, starProjection_rankKTilt n k U hU C θ i']
+  simp only [sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right, hO]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_eq_single j]
+  · rw [if_pos rfl]
+    ring
+  · intro j' _ hj'
+    rw [if_neg hj']
+    ring
+  · intro hj
+    exact absurd (Finset.mem_univ j) hj
+
+/-- **The overlap of the rank-`k` slice is `C Cᵀ`.**  It depends only on the coefficient
+matrix, and its rank is at most `k` however many modes `n` the chart has. -/
+theorem gaugeOverlap_rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) :
+    gaugeOverlap (gaugeSpan n) (rankKTilt n k U C θ) = C * Cᵀ := by
+  ext i i'
+  rw [gaugeOverlap, Matrix.of_apply, starProjection_rankKTilt n k U hU C θ i',
+    Matrix.mul_apply]
+  simp only [inner_sum, real_inner_smul_right,
+    inner_rankKTilt_gauge n k U hU hO C θ i, Matrix.transpose_apply]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+theorem projectedGram_rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) :
+    projectedGram (gaugeSpan n) (rankKTilt n k U C θ) = 1 - C * Cᵀ := by
+  rw [projectedGram, gaugeOverlap_rankKTilt n k U hU hO C θ]
+
+/-- The determinant of `I` minus a product with its transpose is computed on the
+`k × k` side: `det (1 - C Cᵀ) = det (1 - Cᵀ C)`. -/
+theorem det_one_sub_mul_transpose {n k : ℕ} (C : Matrix (Fin n) (Fin k) ℝ) :
+    (1 - C * Cᵀ : Matrix (Fin n) (Fin n) ℝ).det =
+      (1 - Cᵀ * C : Matrix (Fin k) (Fin k) ℝ).det := by
+  have h := Matrix.det_one_add_mul_comm C (-Cᵀ)
+  simpa [sub_eq_add_neg] using h
+
+/-- **The volume of the rank-`k` slice, exactly.**  The `n × n` chart determinant is
+the `k × k` determinant of `1 - Cᵀ C`: only the `k` directions that receive tilt
+contribute, and the other `n - k` transverse directions keep unit length. -/
+theorem projectedVolume_rankKTilt (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) :
+    projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) =
+      Real.sqrt ((1 - Cᵀ * C : Matrix (Fin k) (Fin k) ℝ).det) := by
+  rw [projectedVolume, projectedGram_rankKTilt n k U hU hO C θ, det_one_sub_mul_transpose]
+
+/-- The removed length of the rank-`k` slice is the squared Frobenius norm of the
+coefficient matrix, `∑ i, ∑ j, C i j ^ 2`. -/
+theorem rankKTilt_trace (n k : ℕ) (U : Fin k → TiltSpace n) (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) :
+    ∑ i, ‖(gaugeSpan n).starProjection (rankKTilt n k U C θ i)‖ ^ 2 =
+      ∑ i, ∑ j, C i j ^ 2 := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← real_inner_self_eq_norm_sq, inner_rankKTilt n k U hU hO C θ i i]
+  simp [sq]
+
+/-- **The joint spectrum of the rank-`k` mixed slice.**  `C Cᵀ` is `n × n` but of rank
+at most `k`, so its characteristic polynomial is `X ^ (n - k)` times that of the
+`k × k` compressed Gram matrix `Cᵀ C`: the `k` tilt directions carry the whole
+spectrum and the remaining `n - k` eigenvalues vanish. -/
+theorem rankKTilt_charpoly (n k : ℕ) (hk : k ≤ n) (C : Matrix (Fin n) (Fin k) ℝ) :
+    (C * Cᵀ).charpoly = Polynomial.X ^ (n - k) * (Cᵀ * C).charpoly := by
+  have h := Matrix.charpoly_mul_comm_of_le C Cᵀ (by simpa using hk)
+  simpa using h
+
+/-- The rank-one family is the shared-direction slice of `mixTilt`: `k = 1`, direction
+`u`, coefficient `C i 0 = sin θ i`. -/
+theorem rankKTilt_one_eq_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ) :
+    rankKTilt n 1 (fun _ => u) (fun i _ => Real.sin (θ i)) θ = mixTilt n u θ := by
+  funext i
+  simp [rankKTilt, mixTilt]
+
+end RankKMix
 
 end TiltFamily
 

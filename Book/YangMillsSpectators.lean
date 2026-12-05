@@ -365,7 +365,12 @@ the mode tilt angles with the mode index as multiplicity. Reading the volume thr
 spectrum instead of through the trace gives the slice's own floor:
 `tiltFamily_volume_ge_sqrt_pow` proves $`(\sqrt{\delta})^n \le \sqrt{\det G}`$ on the
 $`\delta`$-margin slice, which is the exact product of the per-mode factors and replaces
-the exponential floor above.
+the exponential floor above. The replacement is formal, not rhetorical:
+`exp_neg_le_sqrt_pow` proves $`e^{-n(1-\delta)/(2\delta)} \le (\sqrt{\delta})^n`$ from
+$`\log\delta \ge (\delta-1)/\delta`$, and
+`exp_neg_le_projectedVolume_tiltFamily` composes it with the spectral floor. So the
+exponential estimate of `tiltFamily_volume_uniform` is a consequence of the per-mode one,
+and the slice needs only the determinant to see it.
 :::
 
 :::paragraph
@@ -393,6 +398,26 @@ $`-\log(1-S) \le S/(1-S)`$. The kinetic form inherits the same factor:
 weighted kinetic energy and the energy itself. In this sense the slice's Jacobian factor
 is not a separate convention from the SIRK budget: it is that budget's reciprocal, and the
 mixed slice makes the identification exact rather than an inequality.
+:::
+
+:::paragraph
+One shared direction is the rank-one case of a family. `rankKTilt` gives packet column
+$`i`$ a coefficient row $`C_{i\cdot}`$ against $`k`$ orthonormal gauge directions
+$`U_j \in K`$: the column is $`\cos\theta_i`$ of its own packet normal plus
+$`\sum_j C_{ij} U_j`$. The projection is exactly the gauge part
+(`starProjection_rankKTilt`) and the overlap is $`C C^{\mathsf T}`$
+(`gaugeOverlap_rankKTilt`), so it depends only on the coefficient matrix and is of rank
+at most $`k`$ however large $`n`$ is. `det_one_sub_mul_transpose` moves the determinant
+to the $`k \times k`$ side, and `projectedVolume_rankKTilt` states the exact volume
+$`\sqrt{\det(1 - C^{\mathsf T} C)}`$; `rankKTilt_trace` identifies the removed length
+with the squared Frobenius norm of $`C`$. The spectrum is computed by
+`rankKTilt_charpoly`: the characteristic polynomial of $`C C^{\mathsf T}`$ is
+$`X^{n-k}`$ times that of the compressed Gram matrix $`C^{\mathsf T} C`$, so the
+$`k`$ tilt directions carry the whole spectrum and the other $`n-k`$ eigenvalues vanish.
+`rankKTilt_one_eq_mixTilt` embeds the shared-direction slice as $`k = 1`$, which is why
+its floor is $`\sqrt{\delta}`$ and not a power of $`\delta`$; a corresponding floor for
+general $`k`$ is not claimed here, and the exact $`k \times k`$ determinant is where that
+argument would start.
 :::
 
 ```
@@ -487,6 +512,20 @@ mixed slice makes the identification exact rather than an inequality.
 #check @BookProof.YangMillsGaussDilation.mixedGauge
 #check @BookProof.YangMillsGaussDilation.mixedGauge_mem
 #check @BookProof.YangMillsGaussDilation.mixedGauge_norm
+#check @BookProof.YangMillsGaussDilation.exp_neg_le_sqrt_pow
+#check @BookProof.YangMillsGaussDilation.exp_neg_le_projectedVolume_tiltFamily
+#check @BookProof.YangMillsGaussDilation.rankKTilt
+#check @BookProof.YangMillsGaussDilation.rankKTilt_gaugePart_mem
+#check @BookProof.YangMillsGaussDilation.starProjection_rankKTilt
+#check @BookProof.YangMillsGaussDilation.inner_rankKTilt_gauge
+#check @BookProof.YangMillsGaussDilation.inner_rankKTilt
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_rankKTilt
+#check @BookProof.YangMillsGaussDilation.projectedGram_rankKTilt
+#check @BookProof.YangMillsGaussDilation.det_one_sub_mul_transpose
+#check @BookProof.YangMillsGaussDilation.projectedVolume_rankKTilt
+#check @BookProof.YangMillsGaussDilation.rankKTilt_trace
+#check @BookProof.YangMillsGaussDilation.rankKTilt_charpoly
+#check @BookProof.YangMillsGaussDilation.rankKTilt_one_eq_mixTilt
 ```
 
 # Honest Boundaries

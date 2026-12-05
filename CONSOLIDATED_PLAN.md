@@ -7,7 +7,31 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-05b):** "2026-12-05b — The slice's spectrum, the mixed
+> **Current state entry (2026-12-05c):** "2026-12-05c — The spectral floor implies the
+> exponential floor, a rank-`k` mixed slice, and a numeric SIRK check" (end of file).  The
+> two floors are now compared: `exp_neg_le_sqrt_pow` proves
+> `exp (-n (1 - δ) / (2 δ)) ≤ (√δ)^n` from `log δ ≥ (δ - 1) / δ`, and
+> `exp_neg_le_projectedVolume_tiltFamily` chains it with `tiltFamily_volume_ge_sqrt_pow`,
+> so the exponential estimate of `tiltFamily_volume_uniform` is a consequence of the
+> per-mode floor rather than an independent bound.  The shared-direction slice becomes the
+> rank-one case of `rankKTilt`, which tilts column `i` by a coefficient row `C i ·`
+> against `k` orthonormal gauge directions: the overlap is `C * Cᵀ`
+> (`gaugeOverlap_rankKTilt`), the volume is the exact `k × k` determinant
+> `√det (1 - Cᵀ C)` (`projectedVolume_rankKTilt`, via `det_one_sub_mul_transpose`), the
+> trace debt is `∑ i, ∑ j, C i j ^ 2` (`rankKTilt_trace`), and the spectrum is computed by
+> `rankKTilt_charpoly`, `X ^ (n - k) * (Cᵀ C).charpoly` — the `k` tilt directions carry the
+> whole spectrum and the other `n - k` eigenvalues vanish.  `rankKTilt_one_eq_mixTilt`
+> recovers the shared-direction slice at `k = 1`.  A numeric check
+> (`scripts/check-mixed-slice-floor.py`) rebuilds a three-mode chart from its ambient
+> vectors and confirms the tight-point equality `√δ ≤ √det G`, the budget identity, and a
+> zero-shift SIRK run whose smallest Ritz value is `1 - ∑ i, sin² (θ i) ≥ δ`; it also
+> confirms the `k = 2` determinant identity.  Audit `[pass] 37392` (`21` new rows), cone
+> `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907`.  The physical
+> gauge projection still supplies no constants, the rank-`k` volume carries no proved floor
+> for `k > 1`, and the numeric SIRK run is a check of the projected Gram, not of the full
+> mass-gap suite.
+>
+> **Prev state entry (2026-12-05b):** "2026-12-05b — The slice's spectrum, the mixed
 > slice, and the SIRK budget" (end of file).  The tilt slice's joint spectrum is computed:
 > `tiltFamily_charpoly` is `∏ i, (X - C (sin² θ i))`, so the spectrum is exactly the mode
 > angles, and `tiltFamily_volume_ge_sqrt_pow` reads it as the exact floor
@@ -37707,3 +37731,63 @@ jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectat
 generated equation lemmas), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
 unchanged at `7118a907` (no new imports).  `patches/build-book.sh` and
 `patches/check-katex.sh` were run after the chapter edit.
+
+## 2026-12-05c — The spectral floor implies the exponential floor, a rank-`k` mixed slice, and a numeric SIRK check
+
+**The comparison.**  2026-12-05b proved `(√δ)^n ≤ √det G` on the `δ`-margin tilt slice
+and separately the trace floor `exp (-n (1 - δ) / (2 δ)) ≤ √det G`.  The two are not
+independent: `exp_neg_le_sqrt_pow` proves
+`exp (-n (1 - δ) / (2 δ)) ≤ (√δ)^n` for every `δ > 0` and every `n`, by taking logarithms
+and using `Real.log_le_sub_one_of_pos` at `1 / δ` (equivalently
+`log δ ≥ (δ - 1) / δ`).  `exp_neg_le_projectedVolume_tiltFamily` composes that arithmetic
+with `tiltFamily_volume_ge_sqrt_pow`, so `tiltFamily_volume_uniform`'s exponential bound
+follows from the spectral one.  The spectral floor is therefore the stronger statement,
+not a second estimate.
+
+**The rank-`k` family.**  The shared-direction slice `mixTilt` is the `k = 1` case of
+`rankKTilt n k U C θ`: packet column `i` is `cos (θ i)` times its own packet normal plus
+`∑ j, C i j • U j`, where `U : Fin k → TiltSpace n` are `k` orthonormal directions in the
+gauge span and `C : Matrix (Fin n) (Fin k) ℝ` is an arbitrary coefficient matrix.  The
+projection of a column is exactly its gauge part (`starProjection_rankKTilt`,
+`inner_rankKTilt_gauge`), and the overlap is `C * Cᵀ` (`inner_rankKTilt`,
+`gaugeOverlap_rankKTilt`), hence depends only on `C` and has rank at most `k` however
+large `n` is.  `projectedGram_rankKTilt` is `1 - C * Cᵀ`; `det_one_sub_mul_transpose`
+moves the determinant to the `k × k` side by `Matrix.det_one_add_mul_comm`, and
+`projectedVolume_rankKTilt` states the exact volume `√det (1 - Cᵀ C)`.
+`rankKTilt_trace` identifies the removed length with the squared Frobenius norm of `C`.
+The spectrum is computed by `rankKTilt_charpoly`: for `k ≤ n`,
+`(C * Cᵀ).charpoly = X ^ (n - k) * (Cᵀ * C).charpoly` by
+`Matrix.charpoly_mul_comm_of_le`, so the `k` tilt directions carry the whole spectrum and
+the other `n - k` eigenvalues vanish.  `rankKTilt_one_eq_mixTilt` embeds the
+shared-direction slice as `k = 1`, which is why its floor is `√δ` and not a power of
+`δ`.
+
+**The numeric check.**  `scripts/check-mixed-slice-floor.py` is a stdlib-only check that
+does not read the Lean definitions: it builds a three-mode chart from its ambient vectors,
+forms the gauge projection by inner products, and runs the SIRK recurrence at zero shift,
+`u_{k+1} ~ G^{-1} u_k`, on the projected Gram.  On the tight profile
+`∑ i, sin² (θ i) = 1 - δ` it finds `√det G = √δ` to machine precision, the zero-shift
+Ritz value `1 - ∑ i, sin² (θ i) = δ`, and the budget identity
+`√det G · (1 - S)^(-1/2) = 1`; at the interior profile it finds `√det G > √δ`.  For the
+`k = 2` family it confirms `det (1 - C Cᵀ) = det (1 - Cᵀ C)` and the `2 × 2` volume.
+All checks pass.  This is a numeric corroboration of the algebraic identities, not a
+proof, and the SIRK run is the zero-shift recurrence on this projected Gram, not the full
+`qym_mass_gap` suite.
+
+**Boundary.**  The physical gauge projection still supplies no constants, and the
+rank-`k` family carries an exact determinant but no proved floor for `k > 1`: the
+`√δ` floor is the `k = 1` statement, and the `k × k` determinant is where a general
+floor would start.  The numeric script is a check, not a formalization; the book HTML was
+not visually inspected.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` extends the spectrum paragraph
+with the formal comparison and adds a paragraph on `rankKTilt`, its `C Cᵀ` overlap, the
+`k × k` volume and the `X ^ (n - k)` spectrum, plus fourteen `#check`s for the new
+declarations.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
+jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
+(`154` jobs, exit `0`).  `scripts/axiom-audit` is `[pass] 37392` declarations (`21` new
+rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no
+new imports).  `scripts/check-mixed-slice-floor.py` exits `0` with every check passing.
+`patches/build-book.sh` and `patches/check-katex.sh` were run after the chapter edit.
