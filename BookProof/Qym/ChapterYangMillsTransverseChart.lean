@@ -1,5 +1,6 @@
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
 import BookProof.Sirk.ChapterSirkEndToEnd
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-! # The transverse chart and its conditional volume
 
@@ -523,6 +524,57 @@ theorem projectedVolume_diagonal {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogona
     (hdiag : ∀ i, K.starProjection (U i) = μ i • U i) :
     projectedVolume K U = chartVolume μ := by
   rw [projectedVolume, projectedGram_diagonal K U hU μ hdiag, chartVolume]
+
+/-- **The determinant of the general chart is the product of `1 - λ i` over the
+eigenvalues of the gauge overlap.**  This is the general form of `chartGram_det`: the
+diagonal chart has the `μ i` themselves as eigenvalues.  The route is the
+characteristic polynomial, `det (1 - A) = A.charpoly.eval 1`, with the spectrum of
+`A` as its linear factorization — no diagonal ansatz is used. -/
+theorem projectedGram_det_eq_prod_eigenvalues {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) :
+    (projectedGram K U).det =
+      ∏ i, (1 - (gaugeOverlap_isHermitian K U).eigenvalues i) := by
+  have hA := gaugeOverlap_isHermitian K U
+  have hone : (1 : Matrix (Fin n) (Fin n) ℝ) = Matrix.scalar (Fin n) (1 : ℝ) := by
+    ext i j
+    by_cases h : i = j <;> simp [Matrix.scalar_apply, Matrix.one_apply, h]
+  rw [projectedGram, hone, ← Matrix.eval_charpoly (gaugeOverlap K U) 1, hA.charpoly_eq,
+    Polynomial.eval_prod]
+  simp
+
+/-- **The general conditional volume is the chart volume of the overlap's spectrum.**
+The determinant estimate above divides out every trace of the diagonal ansatz: whatever
+the gauge projection does to the packet columns, the conditional volume only depends on
+the eigenvalues of `U^* P_A U`. -/
+theorem projectedVolume_eq_chartVolume_eigenvalues {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) :
+    projectedVolume K U =
+      chartVolume (fun i => (gaugeOverlap_isHermitian K U).eigenvalues i) := by
+  simp only [projectedVolume, chartVolume, projectedGram_det_eq_prod_eigenvalues, chartGram_det]
+
+/-- **The general determinant estimate, read on the spectrum.**  The two determinant
+tests of the plan — eigenvalue at most `c < 1`, total deficit at most `L` — give the
+general chart the same uniform two-sided volume bound as the diagonal chart.  This is
+`chart_conditional_volume` applied to the eigenvalues, so nothing is lost by working on
+the diagonal model. -/
+theorem projectedVolume_conditional {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]
+    (U : Fin n → E) {c L : ℝ} (hc : c < 1)
+    (hpos : ∀ i, 0 ≤ (gaugeOverlap_isHermitian K U).eigenvalues i)
+    (hlo : ∀ i, (gaugeOverlap_isHermitian K U).eigenvalues i ≤ c)
+    (htr : ∑ i, (gaugeOverlap_isHermitian K U).eigenvalues i ≤ L) :
+    Real.exp (-L / (2 * (1 - c))) ≤ projectedVolume K U ∧ projectedVolume K U ≤ 1 := by
+  rw [projectedVolume_eq_chartVolume_eigenvalues]
+  exact chart_conditional_volume _ hc hpos hlo htr
+
+/-- The eigenvalue-only lower bound of `chartVolume_ge_delta_rpow` carries over to the
+general chart: a lower bound `δ ≤ 1 - λ i` alone gives only `δ^{n/2} ≤ √det G`, which
+is why the total-deficit test is the one that rules out the decay. -/
+theorem projectedVolume_ge_delta_rpow {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hlo : ∀ i, δ ≤ 1 - (gaugeOverlap_isHermitian K U).eigenvalues i) :
+    δ ^ ((n : ℝ) / 2) ≤ projectedVolume K U := by
+  rw [projectedVolume_eq_chartVolume_eigenvalues]
+  exact chartVolume_ge_delta_rpow _ hδ hlo
 
 end ProjectedGram
 

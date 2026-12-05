@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04o):** "2026-12-04o — The chart Jacobian factorization" (end
+> **Current state entry (2026-12-04p):** "2026-12-04p — The general determinant estimate, read
+> on the overlap's spectrum" (end of file).  `projectedGram_det_eq_prod_eigenvalues` computes
+> `det (1 - U^* P_A U) = ∏ i, (1 - λ i)` over the eigenvalues of the overlap through the
+> characteristic polynomial (no diagonal ansatz), `projectedVolume_eq_chartVolume_eigenvalues`
+> identifies the general conditional volume with the chart volume of the spectrum, and
+> `projectedVolume_conditional` carries the two-sided bound `e^{-L/(2(1-c))} ≤ √det G ≤ 1` to
+> the general chart.  Audit `[pass] 37,267` (`6` new rows), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint `6864cb57 → 7118a907` (the module imports
+> `Mathlib.Analysis.Matrix.Spectrum`).
+>
+> **Prev state entry (2026-12-04o):** "2026-12-04o — The chart Jacobian factorization" (end
 > of file).  The Jacobian is `chartJacobian k ρ = k · ρ`, the constant factor along the two
 > selected coordinates times the conditional density; `integral_chartJacobian_mul` divides `k`
 > out of every integral, `chartJacobian_bounds` scales the density's bounds, and
@@ -37261,3 +37271,57 @@ exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (
 exit `0`); `#print axioms` on the new theorems reports only `propext`, `Classical.choice` and
 `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,261` declarations (`4` new rows), cone
 `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04p — The general determinant estimate, read on the overlap's spectrum
+
+§2026-12-04e left two items open on the general projected Gram matrix `G = 1 - U^* P_A U`:
+the determinant estimate and the physical measure.  The determinant estimate is the one the
+diagonal model could not supply, because a general overlap is not diagonal — it "needs its
+eigenvalues".  This entry supplies it, without a diagonal ansatz and without a min–max
+argument.
+
+**The determinant, computed.**  `projectedGram_det_eq_prod_eigenvalues` proves
+
+    det (1 - U^* P_A U) = ∏ i, (1 - λ i),
+
+where `λ` are `Matrix.IsHermitian.eigenvalues` of the overlap `U^* P_A U`.  The route is
+the characteristic polynomial, not a change of basis: `Matrix.eval_charpoly` gives
+`A.charpoly.eval 1 = det (1 - A)` (the scalar matrix `scalar n 1` *is* the identity, which
+is a one-line `ext`), and `Matrix.IsHermitian.charpoly_eq` factors that polynomial linearly
+over the real spectrum.  Evaluating the product at `1` gives the stated form.  This is the
+general form of `chartGram_det`: on the diagonal chart the `μ i` *are* the eigenvalues.
+
+**The volume, identified.**  `projectedVolume_eq_chartVolume_eigenvalues` reads that
+determinant through `chartVolume`, so
+
+    √det(1 - U^* P_A U) = chartVolume (eigenvalues of U^* P_A U).
+
+The general conditional volume therefore depends on the chart only through the spectrum of
+the overlap.  Nothing about the packet family, the gauge-velocity span or the ambient space
+survives into the number.
+
+**The bound, carried over.**  `projectedVolume_conditional` applies `chart_conditional_volume`
+to the eigenvalue vector: from `0 ≤ λ i`, `λ i ≤ c < 1` and `∑ λ i ≤ L` it concludes
+`exp(-L/(2(1-c))) ≤ projectedVolume K U ≤ 1`, uniformly in the cutoff — the same displayed
+bound the diagonal chart had.  `projectedVolume_ge_delta_rpow` records the eigenvalue-only
+companion: `δ ≤ 1 - λ i` alone still gives only `δ^{n/2} ≤ √det G`, so it is the total-deficit
+test that rules out decay in the general case too.
+
+**What is still open.**  The eigenvalue bounds are hypotheses here, exactly as the two
+determinant tests are for the diagonal chart: deriving them from the quadratic-form test of
+`projectedGram_quadratic_lower` is a min–max argument (`δ ≤ λ ≤ 1` from
+`q ⬝ᵥ A *ᵥ q ≤ (1-δ) q ⬝ᵥ q` and `‖P_A‖ ≤ 1`) that is not formalized.  The physical measure
+identification of §2026-12-04b is untouched and remains the track's open order.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` replaces the sentence that called the
+non-diagonal eigenvalue reduction a gap with the determinant identity, the volume
+identification and the carried-over bound, and adds four `#check`s.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`); `#print axioms` on all four new theorems reports only `propext`, `Classical.choice`
+and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37,267` declarations (`6` new rows: the
+four theorems plus two generated `congr_simp` lemmas), cone `1187/1187`, `BookProof/Qym 82/82`,
+and the cone fingerprint moves `6864cb57 → 7118a907`: the module now imports
+`Mathlib.Analysis.Matrix.Spectrum`, which was not in its cone before, so the ledger and the
+cone are committed together.

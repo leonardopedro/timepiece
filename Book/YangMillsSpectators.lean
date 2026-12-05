@@ -222,8 +222,14 @@ $`L`, hence the conditional volume `chart_conditional_volume`:
 $$`e^{-L/(2(1-c))} \;\le\; \sqrt{\det G} \;\le\; 1,`$$
 
 :::paragraph
-uniformly in the cutoff; a non-diagonal overlap would need its eigenvalues, which is why
-this displayed bound stays on the diagonal chart. The trace deficit of the chart is
+uniformly in the cutoff. A non-diagonal overlap needs exactly its eigenvalues, and that is a
+theorem rather than a gap: `projectedGram_det_eq_prod_eigenvalues` computes the general
+determinant as $`\det(1 - U^*P_A U) = \prod_i (1 - \lambda_i)`$ over the eigenvalues of the
+overlap, through the characteristic polynomial (`det (1 - A) = A.charpoly.eval 1`), with no
+diagonal ansatz; `projectedVolume_eq_chartVolume_eigenvalues` then identifies the general
+volume with the chart volume of the spectrum, and `projectedVolume_conditional` carries the
+displayed bound itself to the general chart. What the diagonal case buys is only the
+arithmetic. The trace deficit of the chart is
 exactly $`\sum_i \mu_i` (`chart_trace_deficit`), the diagonal reading of the general
 `projectedGram_trace_eq`, and `chart_trace_deficit_eq_projected` makes that reading a
 theorem: when $`P_A U_i = \mu_i U_i` on an orthonormal packet family, the chart's trace
@@ -269,6 +275,10 @@ mass-gap plan rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.projectedGram
 #check @BookProof.YangMillsGaussDilation.projectedGram_quotient
 #check @BookProof.YangMillsGaussDilation.projectedGram_diagonal
+#check @BookProof.YangMillsGaussDilation.projectedGram_det_eq_prod_eigenvalues
+#check @BookProof.YangMillsGaussDilation.projectedVolume_eq_chartVolume_eigenvalues
+#check @BookProof.YangMillsGaussDilation.projectedVolume_conditional
+#check @BookProof.YangMillsGaussDilation.projectedVolume_ge_delta_rpow
 #check @BookProof.YangMillsGaussDilation.chartGram
 #check @BookProof.YangMillsGaussDilation.chartVolume
 #check @BookProof.YangMillsGaussDilation.chart_conditional_volume
