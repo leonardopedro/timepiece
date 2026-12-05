@@ -18719,6 +18719,7 @@ BookProof.ChapterSpectralEnergyBound.norm_evolve_apply	Classical.choice,Quot.sou
 BookProof.ReflectionPositivity.Plaquette.timeSet_subset._proof_1_7	Quot.sound,propext
 BookProof.MinMaxSpectrum.exists_eigenvector_of_minmaxGap._proof_1_4	Classical.choice,Quot.sound,propext
 BookProof.FockQuadratic.fockH._proof_2	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.rankKTilt_volume_eq_delta_rpow_of_eigenvalues	Classical.choice,Quot.sound,propext
 BookProof.ChapterConditional.pMarg_eq_diagBHB	Classical.choice,Quot.sound,propext
 BookProof.RitzCertificate.factor_nonneg_of_separation	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.CanonicalVector.ann._proof_4	Classical.choice,Quot.sound,propext

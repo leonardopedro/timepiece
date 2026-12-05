@@ -459,6 +459,15 @@ condition left over.
 :::
 
 :::paragraph
+The exponent is sharp on the constant spectrum.
+`rankKTilt_volume_eq_delta_rpow_of_eigenvalues` shows that when every eigenvalue of
+$`C^{\mathsf T} C`$ equals $`1-\delta`$, every factor of
+$`\det(1-C^{\mathsf T}C)`$ is exactly $`\delta`$, so the volume is exactly
+$`\delta^{k/2}`$. The inequality of `rankKTilt_volume_floor` is therefore an equality on
+that spectrum: the rank-$`k`$ exponent cannot be improved without excluding it.
+:::
+
+:::paragraph
 The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
 the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
 `rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
@@ -589,6 +598,7 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.norm_sq_rankKTilt
 #check @BookProof.YangMillsGaussDilation.rankKTilt_coefficient_row_of_unit
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_unit_columns
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_eq_delta_rpow_of_eigenvalues
 #check @BookProof.YangMillsGaussDilation.rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget

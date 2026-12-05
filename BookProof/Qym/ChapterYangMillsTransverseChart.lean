@@ -1805,6 +1805,28 @@ theorem rankKTilt_volume_floor (n k : ℕ) (U : Fin k → TiltSpace n)
   rw [hrpow]
   exact hsq
 
+/-- **The `δ^{k/2}` floor is tight on the constant spectrum.**  If every eigenvalue of
+`Cᵀ C` is exactly `1 - δ`, every factor of `det (1 - Cᵀ C)` is exactly `δ`, so the volume
+is exactly `δ^{k/2}`: the inequality of `rankKTilt_volume_floor` is an equality there,
+and the exponent `k/2` cannot be improved on this spectrum. -/
+theorem rankKTilt_volume_eq_delta_rpow_of_eigenvalues (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hspec : ∀ i, (transpose_mul_self_isHermitian C).eigenvalues i = 1 - δ) :
+    projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) = δ ^ ((k : ℝ) / 2) := by
+  rw [rankKTilt_volume_eq_chartVolume_eigenvalues n k U hU hO C θ, chartVolume, chartGram_det]
+  have hprod : ∏ i, (1 - (transpose_mul_self_isHermitian C).eigenvalues i) =
+      ∏ _i : Fin k, δ :=
+    Finset.prod_congr rfl fun i _ => by rw [hspec i]; ring
+  rw [hprod]
+  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  have hrpow : δ ^ ((k : ℝ) / 2) = Real.sqrt (δ ^ k) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast δ k, ← Real.rpow_mul hδ.le]
+    congr 1
+    ring
+  rw [hrpow]
+
 /-- **The quadratic form of `Cᵀ C` is the squared length of `C v`.**  Each coordinate of
 `C v` is the pairing of one row of `C` with `v`, so this identity is what reads the
 margin off the concrete coefficient columns. -/

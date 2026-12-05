@@ -21,9 +21,12 @@
 > `norm_sq_rankKTilt` then splits a column's squared length into `cos² θ i` and the gauge
 > part, `rankKTilt_coefficient_row_of_unit` derives the coefficient-row condition from a
 > unit column, and `rankKTilt_volume_floor_of_unit_columns` needs only `‖rankKTilt … i‖ = 1`
-> plus `∑ i, sin² θ i ≤ 1 - δ`.  Audit `[pass] 37408` (`6` new rows), cone `1187/1187`,
-> `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907`.  The total removed length
-> remains an input, and the physical gauge projection still supplies none of the constants.
+> plus `∑ i, sin² θ i ≤ 1 - δ`.  `rankKTilt_volume_eq_delta_rpow_of_eigenvalues` shows
+> the floor is tight on the constant spectrum: if every eigenvalue of `Cᵀ C` is exactly
+> `1 - δ`, the volume is exactly `δ^{k/2}`, so the exponent `k/2` cannot be improved there.
+> Audit `[pass] 37409` (`7` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
+> fingerprint unchanged at `7118a907`.  The total removed length remains an input, and
+> the physical gauge projection still supplies none of the constants.
 >
 > **Prev state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
 > floor and the chart's SIRK budget" (end of file).  The rank-`k` slice now has a floor
@@ -37933,6 +37936,14 @@ then takes the columns themselves as the hypothesis — `‖rankKTilt … i‖ =
 plus `∑ i, sin² θ i ≤ 1 - δ` — and drops the coefficient-row assumption entirely, so the
 floor needs no condition on `C` beyond the columns being unit vectors.
 
+**Tightness.**  `rankKTilt_volume_eq_delta_rpow_of_eigenvalues` reads the constant
+spectrum: if every eigenvalue of `Cᵀ C` is exactly `1 - δ`, every factor of
+`det (1 - Cᵀ C)` is exactly `δ`, so through `rankKTilt_volume_eq_chartVolume_eigenvalues`,
+`chartVolume`, `chartGram_det` and the arithmetic `δ^{k/2} = √(δ^k)` the volume is
+exactly `δ^{k/2}`.  The inequality of `rankKTilt_volume_floor` is therefore an equality
+on that spectrum, so the rank-`k` exponent cannot be improved without excluding the
+constant spectrum.
+
 **Boundary.**  The bound `∑ i, sin² θ i ≤ 1 - δ` is still an input on the slice's angles;
 the physical gauge projection is not shown to supply it, and the coefficient matrix and
 the gauge directions remain chosen inputs.  The unit columns are a property of the chart
@@ -37940,13 +37951,14 @@ family, not a consequence of the gauge group proved here.  Nothing here changes 
 previously recorded boundaries on the SIRK run or on the continuum.
 
 **The book chapter.**  `Book/YangMillsSpectators.lean` adds paragraphs on the derived
-margin, the composed floor and the derived unit-column condition, adds six `#check`s, and
-revises the Honest Boundaries sentence: neither the margin nor the coefficient-row length
-is an independent spectral assumption, while the total removed length remains an input.
+margin, the composed floor, the derived unit-column condition and the tightness case,
+adds seven `#check`s, and revises the Honest Boundaries sentence: neither the margin nor
+the coefficient-row length is an independent spectral assumption, while the total removed
+length remains an input.
 
 **Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
 jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
-(`154` jobs, exit `0`).  `#print axioms` on the six new theorems reports only
-`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37408`
-declarations (`6` new rows in this entry), cone `1187/1187`, `BookProof/Qym 82/82`,
+(`154` jobs, exit `0`).  `#print axioms` on the seven new theorems reports only
+`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37409`
+declarations (`7` new rows in this entry), cone `1187/1187`, `BookProof/Qym 82/82`,
 fingerprint unchanged at `7118a907` (no new imports).
