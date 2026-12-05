@@ -24,7 +24,12 @@
 > plus `∑ i, sin² θ i ≤ 1 - δ`.  `rankKTilt_volume_eq_delta_rpow_of_eigenvalues` shows
 > the floor is tight on the constant spectrum: if every eigenvalue of `Cᵀ C` is exactly
 > `1 - δ`, the volume is exactly `δ^{k/2}`, so the exponent `k/2` cannot be improved there.
-> Audit `[pass] 37409` (`7` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
+> The example is concrete — `rankKTiltConstantCoefficients = √(1 - δ) • 1` realizes the
+> constant spectrum with volume exactly `δ^{k/2}` — and
+> `rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt` proves the floor is strict when one
+> eigenvalue is below the margin.  The numeric script compares the exact `rankKDensityLoss`
+> against `chartDensityLoss` on every random rank-`k` family (`450` checks).
+> Audit `[pass] 37415` (`13` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
 > fingerprint unchanged at `7118a907`.  The total removed length remains an input, and
 > the physical gauge projection still supplies none of the constants.
 >
@@ -37944,6 +37949,26 @@ exactly `δ^{k/2}`.  The inequality of `rankKTilt_volume_floor` is therefore an 
 on that spectrum, so the rank-`k` exponent cannot be improved without excluding the
 constant spectrum.
 
+**The example and the complement.**  The equality case is non-vacuous:
+`rankKTiltConstantCoefficients k δ = √(1 - δ) • 1` is a written-down coefficient matrix,
+`transpose_mul_self_constantCoefficients` computes its Gram matrix as `(1 - δ) • 1`, and
+`isHermitian_eigenvalues_eq_of_smul_one` / `rankKTilt_constantCoefficients_eigenvalues`
+read every eigenvalue as `1 - δ` from the eigenvector equation, so
+`rankKTilt_volume_constantCoefficients` gives a concrete slice with volume exactly
+`δ^{k/2}`.  Conversely, `rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt` proves the floor
+is strict when every eigenvalue is at most `1 - δ` and one is strictly below: one
+factor of the determinant exceeds `δ`, so the product exceeds `δ^k`.  Together the two
+results pin the floor's inequality on the spectrum.
+
+**The numeric density-loss comparison.**  `scripts/check-mixed-slice-floor.py` now also
+computes `rankKDensityLoss C = (det (1 - Cᵀ C))^{-1/2}` and `chartDensityLoss c L =
+exp(L / (2 (1 - c)))` on every random rank-`k` family, at the spectrum's own tests
+`c = max λ`, `L = ∑ λ` and at `c = L = ∑ λ` when that is below one, and checks the exact
+loss is at most the chart loss and equals `1 / volume`.  The tight spectrum additionally
+checks `loss = δ^{-k/2}`, the chart value `exp(k (1 - δ) / (2 δ))` (on the log scale), and
+the floor arithmetic `exp(-k (1 - δ) / (2 δ)) ≤ (√δ)^k`; the script is `450` checks, exit
+`0`.
+
 **Boundary.**  The bound `∑ i, sin² θ i ≤ 1 - δ` is still an input on the slice's angles;
 the physical gauge projection is not shown to supply it, and the coefficient matrix and
 the gauge directions remain chosen inputs.  The unit columns are a property of the chart
@@ -37951,14 +37976,15 @@ family, not a consequence of the gauge group proved here.  Nothing here changes 
 previously recorded boundaries on the SIRK run or on the continuum.
 
 **The book chapter.**  `Book/YangMillsSpectators.lean` adds paragraphs on the derived
-margin, the composed floor, the derived unit-column condition and the tightness case,
-adds seven `#check`s, and revises the Honest Boundaries sentence: neither the margin nor
-the coefficient-row length is an independent spectral assumption, while the total removed
-length remains an input.
+margin, the composed floor, the derived unit-column condition, the tightness case and its
+concrete realization, adds thirteen `#check`s, and revises the Honest Boundaries
+sentence: neither the margin nor the coefficient-row length is an independent spectral
+assumption, while the total removed length remains an input.
 
 **Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
 jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
-(`154` jobs, exit `0`).  `#print axioms` on the seven new theorems reports only
-`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37409`
-declarations (`7` new rows in this entry), cone `1187/1187`, `BookProof/Qym 82/82`,
+(`154` jobs, exit `0`).  `#print axioms` on the new theorems reports only `propext`,
+`Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37415`
+declarations (`13` new rows in this entry), cone `1187/1187`, `BookProof/Qym 82/82`,
 fingerprint unchanged at `7118a907` (no new imports).
+`scripts/check-mixed-slice-floor.py` exits `0` with `450` checks.

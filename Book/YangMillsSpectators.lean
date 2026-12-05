@@ -468,6 +468,20 @@ that spectrum: the rank-$`k`$ exponent cannot be improved without excluding it.
 :::
 
 :::paragraph
+The equality case is not vacuous. `rankKTiltConstantCoefficients` writes down the scalar
+coefficient matrix $`\sqrt{1-\delta}\cdot 1`$; `transpose_mul_self_constantCoefficients`
+computes its Gram matrix as $`(1-\delta)\cdot 1`, and
+`rankKTilt_constantCoefficients_eigenvalues` reads every eigenvalue as $`1-\delta`$ from
+the eigenvector equation, so `rankKTilt_volume_constantCoefficients` gives a concrete
+instance of the exact volume $`\delta^{k/2}`$. At the other extreme, every eigenvalue at
+most $`1-\delta`$ with one strictly below makes the floor strict:
+`rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt` proves
+$`\delta^{k/2} < \sqrt{\det(1-C^{\mathsf T}C)}`$, since one determinant factor is strictly
+larger than $`\delta`$. The two results pin the inequality of `rankKTilt_volume_floor`
+from both sides on the spectrum.
+:::
+
+:::paragraph
 The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
 the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
 `rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
@@ -599,6 +613,12 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.rankKTilt_coefficient_row_of_unit
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_unit_columns
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_eq_delta_rpow_of_eigenvalues
+#check @BookProof.YangMillsGaussDilation.isHermitian_eigenvalues_eq_of_smul_one
+#check @BookProof.YangMillsGaussDilation.rankKTiltConstantCoefficients
+#check @BookProof.YangMillsGaussDilation.transpose_mul_self_constantCoefficients
+#check @BookProof.YangMillsGaussDilation.rankKTilt_constantCoefficients_eigenvalues
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_constantCoefficients
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt
 #check @BookProof.YangMillsGaussDilation.rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget

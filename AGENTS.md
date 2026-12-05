@@ -164,7 +164,7 @@ bare NixOS shell, so python entry points carry their `nix-shell -p python3
 | `committed-sources.sh` | shared worktree + forced-rebuild helper for measuring committed sources, sourced by `verify-invariants` and `axiom-audit --snapshot` (not run directly). |
 | `check-todo-ledger` | code files carry no `TODO`/`FIXME`/`HACK`/`XXX` marker unless reviewed in `TODO_LEDGER.md` (markdown prose is out of scan scope by policy). |
 | `check_hamiltonian_identities.py` | exact, non-Cadabra checks of the identities behind the three Hamiltonians. |
-| `check-mixed-slice-floor.py` | numeric (stdlib) check of the mixed slice's `√δ` volume floor, its SIRK budget identity, a zero-shift SIRK run on the projected Gram, the rank-`k` determinant identity, and random rank-`k` families with a prescribed spectrum over larger mode counts (the `δ^{k/2}` floor) (`python3 scripts/check-mixed-slice-floor.py`). |
+| `check-mixed-slice-floor.py` | numeric (stdlib) check of the mixed slice's `√δ` volume floor, its SIRK budget identity, a zero-shift SIRK run on the projected Gram, the rank-`k` determinant identity, and random rank-`k` families with a prescribed spectrum over larger mode counts (the `δ^{k/2}` floor, and the exact `rankKDensityLoss` against `chartDensityLoss`) (`python3 scripts/check-mixed-slice-floor.py`). |
 | `doc_index.py` | renders the `DOC_INDEX.md` backlink graph; `--check` is the freshness gate. |
 | `import_components.py` | computes the independent-parts build graph; `--check` is the consistency gate. |
 | `board_rollup.py` (+ `test_board_rollup.py`) | rolls board observations up into `CONSOLIDATED_PLAN.md`; the three safety claims of the script are those tests. |

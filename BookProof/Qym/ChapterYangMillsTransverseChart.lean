@@ -1827,6 +1827,92 @@ theorem rankKTilt_volume_eq_delta_rpow_of_eigenvalues (n k : ℕ) (U : Fin k →
     ring
   rw [hrpow]
 
+/-- A real Hermitian multiple of the identity has every eigenvalue equal to that
+multiple: the eigenvector equation `(a • 1) *ᵥ v = a • v` pairs with the unit eigenvector
+to give `a = λ`. -/
+theorem isHermitian_eigenvalues_eq_of_smul_one {k : ℕ}
+    {M : Matrix (Fin k) (Fin k) ℝ} (hM : M.IsHermitian) {a : ℝ}
+    (h : M = a • (1 : Matrix (Fin k) (Fin k) ℝ)) (i : Fin k) :
+    hM.eigenvalues i = a := by
+  set v : Fin k → ℝ := ⇑(hM.eigenvectorBasis i) with hv
+  have hsq : v ⬝ᵥ v = 1 := by
+    rw [hv]
+    exact isHermitian_eigenvector_dotProduct hM i
+  have hev : M *ᵥ v = (hM.eigenvalues i) • v := by
+    rw [hv]
+    exact hM.mulVec_eigenvectorBasis i
+  have hpair := congrArg (fun w => v ⬝ᵥ w) hev
+  simp only [dotProduct_smul, smul_eq_mul] at hpair
+  rw [hsq, mul_one] at hpair
+  have hleft : v ⬝ᵥ M *ᵥ v = a := by
+    rw [h, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul,
+      hsq, mul_one]
+  rw [hleft] at hpair
+  exact hpair.symm
+
+/-- A concrete rank-`k` coefficient matrix with constant Gram spectrum: the scalar
+matrix `√(1 - δ) • 1`. -/
+noncomputable def rankKTiltConstantCoefficients (k : ℕ) (δ : ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  Real.sqrt (1 - δ) • (1 : Matrix (Fin k) (Fin k) ℝ)
+
+/-- Its Gram matrix is `(1 - δ)` times the identity. -/
+theorem transpose_mul_self_constantCoefficients (k : ℕ) {δ : ℝ} (hδ : 0 ≤ 1 - δ) :
+    (rankKTiltConstantCoefficients k δ)ᵀ * rankKTiltConstantCoefficients k δ =
+      (1 - δ) • (1 : Matrix (Fin k) (Fin k) ℝ) := by
+  rw [rankKTiltConstantCoefficients, Matrix.transpose_smul, Matrix.transpose_one,
+    Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_one, smul_smul, Real.mul_self_sqrt hδ]
+
+/-- **The concrete constant-spectrum matrix has every eigenvalue `1 - δ`.** -/
+theorem rankKTilt_constantCoefficients_eigenvalues (k : ℕ) {δ : ℝ} (hδ1 : δ ≤ 1)
+    (i : Fin k) :
+    (transpose_mul_self_isHermitian (rankKTiltConstantCoefficients k δ)).eigenvalues i =
+      1 - δ :=
+  isHermitian_eigenvalues_eq_of_smul_one _
+    (transpose_mul_self_constantCoefficients k (by linarith)) i
+
+/-- **The concrete constant-spectrum matrix attains the floor exactly.**  This supplies a
+non-vacuous instance of `rankKTilt_volume_eq_delta_rpow_of_eigenvalues`: the coefficients
+are written down, and the Gram matrix is the scalar `(1 - δ) • 1`. -/
+theorem rankKTilt_volume_constantCoefficients (k : ℕ) (U : Fin k → TiltSpace k)
+    (hU : ∀ j, U j ∈ gaugeSpan k)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (θ : Fin k → ℝ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    projectedVolume (gaugeSpan k)
+        (rankKTilt k k U (rankKTiltConstantCoefficients k δ) θ) = δ ^ ((k : ℝ) / 2) :=
+  rankKTilt_volume_eq_delta_rpow_of_eigenvalues k k U hU hO _ θ hδ
+    (rankKTilt_constantCoefficients_eigenvalues k hδ1)
+
+/-- **The floor is strict as soon as one eigenvalue drops below `1 - δ`.**  Every factor
+of `det (1 - Cᵀ C)` is at least `δ` and one is strictly larger, so the product is strictly
+larger than `δ ^ k` and the volume strictly exceeds `δ^{k/2}`. -/
+theorem rankKTilt_volume_gt_delta_rpow_of_eigenvalue_lt (n k : ℕ)
+    (U : Fin k → TiltSpace n) (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (hle : ∀ i, (transpose_mul_self_isHermitian C).eigenvalues i ≤ 1 - δ)
+    (hlt : ∃ i, (transpose_mul_self_isHermitian C).eigenvalues i < 1 - δ) :
+    δ ^ ((k : ℝ) / 2) < projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) := by
+  have hM := transpose_mul_self_isHermitian C
+  obtain ⟨i₀, hi₀⟩ := hlt
+  have hone : (∏ _i : Fin k, δ) = δ ^ k := by simp
+  have hprod : δ ^ k < (1 - Cᵀ * C).det := by
+    rw [det_one_sub_eq_prod_eigenvalues (M := Cᵀ * C) hM, ← hone]
+    refine Finset.prod_lt_prod (fun i _ => hδ) (fun i _ => ?_)
+      ⟨i₀, Finset.mem_univ _, ?_⟩
+    · linarith [hle i]
+    · linarith
+  have hsqrt : Real.sqrt (δ ^ k) <
+      projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) := by
+    rw [projectedVolume_rankKTilt n k U hU hO C θ]
+    exact Real.sqrt_lt_sqrt (by positivity) hprod
+  have hrpow : δ ^ ((k : ℝ) / 2) = Real.sqrt (δ ^ k) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast δ k, ← Real.rpow_mul hδ.le]
+    congr 1
+    ring
+  rw [hrpow]
+  exact hsqrt
+
 /-- **The quadratic form of `Cᵀ C` is the squared length of `C v`.**  Each coordinate of
 `C v` is the pairing of one row of `C` with `v`, so this identity is what reads the
 margin off the concrete coefficient columns. -/

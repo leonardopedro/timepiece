@@ -24,7 +24,14 @@ Lean definitions), forms the gauge projection numerically, and then:
   5. draws random rank-`k` coefficient matrices with a prescribed spectrum
      `C^T C = Q diag(lambda) Q^T` and random orthonormal gauge directions, and
      checks the same identities plus the dimension-counted floor
-     `delta^(k/2) <= sqrt(det (1 - C^T C))` for larger mode counts.
+     `delta^(k/2) <= sqrt(det (1 - C^T C))` for larger mode counts;
+  6. compares the exact rank-`k` density loss `(det (1 - C^T C))^(-1/2)`
+     (`rankKDensityLoss`) against the chart's loss
+     `chartDensityLoss c L = exp(L / (2 (1 - c)))` at the spectrum's own two
+     tests `c = max lambda`, `L = sum lambda`, and at `c = L = sum lambda` when
+     that is below one; the tight spectrum additionally checks the equality
+     case `delta^(-k/2)` and the floor arithmetic
+     `exp(-k (1 - delta) / (2 delta)) <= (sqrt delta)^k`.
 
 Run:  python3 scripts/check-mixed-slice-floor.py
 """
@@ -211,6 +218,18 @@ def coefficient_row_norms(coeffs):
     return [math.sqrt(sum(c * c for c in row)) for row in coeffs]
 
 
+def chart_density_loss(c, l):
+    """`chartDensityLoss c L = exp(L / (2 * (1 - c)))` from the Lean chart."""
+    return math.exp(l / (2.0 * (1.0 - c)))
+
+
+def rank_k_density_loss(ctc):
+    """`rankKDensityLoss C = (det (1 - C^T C))^(-1/2)`, exact."""
+    k = len(ctc)
+    return det([[ (1.0 if i == j else 0.0) - ctc[i][j] for j in range(k)]
+                for i in range(k)]) ** (-0.5)
+
+
 def jacobi_eigenvalues(a, sweeps=60, tol=1e-14):
     """Eigenvalues of a symmetric matrix by cyclic Jacobi rotations."""
     n = len(a)
@@ -389,7 +408,32 @@ def main():
                      vol2, ritz, tol=1e-6)
             total = sum(lam)
             note = "sum lambda exceeds 1 - delta" if total > 1.0 - delta else ""
-            print(f"        sum lambda = {total:.6f}, volume = {math.sqrt(max(vol2, 0.0)):.6g}, "
+
+            # The exact rank-k loss against the chart's density loss, read on the
+            # spectrum's own determinant tests.
+            vol = math.sqrt(max(vol2, 0.0))
+            exact_loss = rank_k_density_loss(ctc)
+            check(f"n={n} k={k} {label}: exact loss = 1 / volume",
+                  exact_loss * vol, 1.0, tol=1e-9)
+            check_le(f"n={n} k={k} {label}: exact loss <= chart loss (c=max, L=sum)",
+                     exact_loss, chart_density_loss(max(lam), total), tol=1e-9)
+            if total < 1.0:
+                check_le(f"n={n} k={k} {label}: exact loss <= chart loss (c=L=sum)",
+                         exact_loss, chart_density_loss(total, total), tol=1e-9)
+            if label == "tight":
+                exact_tight = delta ** (-k / 2.0)
+                check(f"n={n} k={k} tight: exact loss = delta^(-k/2)",
+                      exact_loss, exact_tight, tol=1e-9)
+                check(f"n={n} k={k} tight: log chart loss = k(1-delta)/(2 delta)",
+                      math.log(chart_density_loss(max(lam), total)),
+                      k * (1.0 - delta) / (2.0 * delta), tol=1e-12)
+                check_le(f"n={n} k={k} tight: exp(-k(1-delta)/(2 delta)) <= (sqrt delta)^k",
+                         math.exp(-k * (1.0 - delta) / (2.0 * delta)),
+                         math.sqrt(delta) ** k)
+
+            print(f"        sum lambda = {total:.6f}, volume = {vol:.6g}, "
+                  f"loss = {exact_loss:.6g}, "
+                  f"chart = {chart_density_loss(max(lam), total):.6g}, "
                   f"floor = {delta ** (k / 2.0):.6g} {note}")
 
     print()
