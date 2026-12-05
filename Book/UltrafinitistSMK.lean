@@ -516,6 +516,51 @@ contours and Crouzeix hypotheses:
    remainder bound to $`1 / 6` (`uSirk_constant_ccr_U4_stopping`,
    `uSirk_constant_ccr_c6_bound`).
 
+## Why Hashimoto/SIRK Alone Cannot Replace the Ultrafinitist Mehler Formalism
+
+One might ask whether an ultrafinitist theory could discard the Mehler/Krawtchouk/Gegenbauer
+horizon altogether and take the integer maximum $`M` to be simply a large Krylov subspace
+dimension inside the Hashimoto–Nodera Shift-Invert Rational Krylov (SIRK) formalism. In the
+repository's architecture, replacing Mehler with SIRK alone is strictly weaker and incomplete,
+whereas combining both at separated scales gives the best of each:
+
+1. *Ambient space, operator, and resolvent presupposition:* Hashimoto–Nodera SIRK presupposes an
+   already-defined Hilbert space $`\mathcal{H}`, a linear operator $`A`, and a resolvent oracle
+   $`X_j = (\gamma_j I - A)^{-1}` at shifts $`\gamma_j = N - h j`. On its own, SIRK supplies no
+   finite sample space (`BitCube M` or `MultiTail D M`), no probability measure or reflection
+   positivity, no tensor-product resource accounting, and no creation/annihilation CCR algebra.
+   Collapsing the universe into the Krylov subspace itself would be circular, because
+   $`(\gamma_j I - A)^{-1}` cannot be formulated without a larger ambient operator $`A`.
+2. *Seed dependence and finite-rank obstructions:* The rational Krylov subspace
+   $`\mathcal{Q}_M(\{X_j\}, v) = \operatorname{span}\{v, X_1 v, \dots, X_{M-1}\cdots X_1 v\}`
+   is tied to a single seed vector $`v`. As `BookProof/Sirk/ChapterFiniteRankObstructions.lean`
+   proves (`finiteRank_isometry_norm_sub_ge_one`), any finite-rank projection has whole-space
+   operator-norm error at least $`1` against an isometry or non-compact resolvent (attained on
+   $`\ker V_M^*`). By contrast, `ChapterGegenbauerCCR` provides a seed-independent degree filtration
+   whose horizon inclusions `embedHorizon` are exact isometries.
+3. *Non-ultrafinitist analysis and breakdown when $`m \to N/h`:* Hashimoto–Nodera's original
+   $`O(e^{-hm})` error theorem relies on Crouzeix's inequality, Toeplitz–Hausdorff convexity,
+   Mergelyan's theorem, and complex functional calculus for $`e^z`, under the constraint
+   $`1 \le m < N/h`. Pushing the Krylov dimension up to a large integer maximum $`M` forces
+   $`N > hM`, injecting an $`e^{hM}` prefactor into $`f_{k,N}` and severely ill-conditioning the
+   late shifted solves $`(N - hm)I - A`. Making SIRK ultrafinitist therefore requires replacing
+   that analytic bound with the purely algebraic rational Neumann-transfer bound `uSirk_error_bound`
+   over $`\mathbb{Q}`.
+4. *Loss of logical and probabilistic semantics:* In $`\mathrm{U\text{-}SMK}`, the Mehler
+   semigroup $`T_\rho` is not merely a linear solver: it supplies the smooth truth-value decay
+   resolving Parikh's Sorites paradox (`sorites_consistency_theorem`, `parikh_proof_chain_drift`),
+   the transition from exact arithmetic below $`B` to Gaussian noise above $`B` (`ultraMul`), and
+   the reversible Markov kernel underlying pCN/pCNL and Euclidean reflection positivity. Pure SIRK
+   provides none of these structures.
+5. *Wasting the exponential $`m \sim \log M` separation:* Orthogonalizing and whitening a Krylov
+   subspace of dimension $`m` costs $`O(m^2)` inner products and $`O(m^3)` matrix factorization
+   work (`decideGram`). Setting the logical integer horizon equal to the Krylov dimension ($`M = m`)
+   caps $`M` at hardware matrix limits. Keeping the Mehler/Gegenbauer horizon $`M` large and
+   running Crouzeix-free `U-SIRK` inside it at logarithmic rank
+   $`m = \lfloor\log_2 M\rfloor + 3 \ll M` (`uSirk_converges_to_M_tol_log_steps`) gains SIRK's
+   operator-adapted resolvent compression for stiff or interacting Hamiltonians while keeping
+   every matrix operation inside small hardware-feasible SRAM/HBM workspaces.
+
 ```
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uHashimoto_shift_bound
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.uShiftInvert_perturbation_bound
