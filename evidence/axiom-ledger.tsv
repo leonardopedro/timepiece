@@ -9552,6 +9552,7 @@ BookProof.OSReconstruction.physForm._proof_3	Classical.choice,Quot.sound,propext
 BookProof.NsVolDomExpansion.tlM_apply	Classical.choice,Quot.sound,propext
 BookProof.MCMC.FockLangevin.polyDrift_form_bound	Classical.choice,Quot.sound,propext
 BookProof.ChapterSeparableSpectrum.separableSpace_continuousMap_of_metrizable	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.dotProduct_transpose_mul_self	Classical.choice,Quot.sound,propext
 BookProof.Phi4.MomRankTwo.toComplex._proof_2	Classical.choice,Quot.sound,propext
 BookProof.SmDiracYukawa.smFermiN_symmetricOn	Classical.choice,Quot.sound,propext
 BookProof.Phi4.Model.sector_nonneg	Classical.choice,Quot.sound,propext
@@ -12017,6 +12018,7 @@ BookProof.ChapterAtomicDecomposition.five_types_pairwise_exclusive	Classical.cho
 BookProof.QgOuterFockCoreFL.CoreData.coreN_apply	Classical.choice,Quot.sound,propext
 BookProof.ReflectionPositivity.chainMatrix_succ_det._proof_1_24	Quot.sound,propext
 BookProof.SecondQuantToy.basisFun_toBasis	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_columns	Classical.choice,Quot.sound,propext
 BookProof.SirkGapTable.one_lt_ratio	Classical.choice,Quot.sound,propext
 BookProof.DensitySpectral.density_eigenvalues_sum_one	Classical.choice,Quot.sound,propext
 BookProof.ChapterSirkEndToEnd.discardMode.eq_1	Classical.choice,Quot.sound,propext
@@ -32428,6 +32430,7 @@ BookProof.ModeQuadratic.polySym_mqQuadPoly	Classical.choice,Quot.sound,propext
 BookProof.UnboundedSpectrum.selfAdjoint_imag_mem_resolventSet	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.osForm_symm'	Classical.choice,Quot.sound,propext
 BookProof.CarlemanSimplex.rcp_nonneg	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.rankKTilt_quadratic_margin	Classical.choice,Quot.sound,propext
 BookProof.YangMillsHermite.CoreRep.op_apply	Classical.choice,Quot.sound,propext
 BookProof.Qym.IdxDBound.magOps_equiv_elem	Classical.choice,Quot.sound,propext
 BookProof.SmReverseEllipticQuartic.exists_potSelfBound_of_gradDom._simp_1_3	propext

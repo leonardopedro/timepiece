@@ -7,7 +7,22 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
+> **Current state entry (2026-12-05e):** "2026-12-05e — The rank-`k` margin is read off
+> the concrete columns" (end of file).  `dotProduct_transpose_mul_self` identifies the
+> quadratic form `v ⬝ᵥ (Cᵀ C) *ᵥ v` with `∑ i, (∑ j, C i j * v j) ^ 2`, and
+> `rankKTilt_quadratic_margin` applies Cauchy–Schwarz row by row: the margin follows from
+> the total squared coefficient length `∑ i, ∑ j, C i j ^ 2 ≤ 1 - δ`, which is exactly the
+> removed length `rankKTilt_trace` reads from the projected columns.  So the hypothesis
+> `rankKTilt_volume_floor` used to take is derived from the concrete `rankKTilt`
+> coefficients, the same Cauchy–Schwarz step as `mixTilt_quadratic_test`.
+> `rankKTilt_volume_floor_of_columns` composes the two: under the unit-column condition
+> `∑ j, C i j ^ 2 = sin² θ i` and `∑ i, sin² θ i ≤ 1 - δ`, the floor
+> `δ^{k/2} ≤ √det (1 - Cᵀ C)` holds without any spectral hypothesis on `Cᵀ C`.  Audit
+> `[pass] 37405` (`3` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+> unchanged at `7118a907`.  The unit-column condition and the total removed length remain
+> inputs, and the physical gauge projection still supplies neither.
+>
+> **Prev state entry (2026-12-05d):** "2026-12-05d — The rank-`k` `δ^{k/2}` volume
 > floor and the chart's SIRK budget" (end of file).  The rank-`k` slice now has a floor
 > counted in the rank.  `det_one_sub_eq_prod_eigenvalues` writes `det (1 - Cᵀ C)` as
 > `∏ i, (1 - λ i)` over the `k` eigenvalues of the Hermitian Gram matrix `Cᵀ C`, and
@@ -37879,3 +37894,46 @@ declarations (`10` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerpri
 unchanged at `7118a907` (no new imports).  `scripts/check-mixed-slice-floor.py` exits `0`
 with all `333` checks passing.  `patches/build-book.sh` and `patches/check-katex.sh` were
 run after the chapter edit.
+
+## 2026-12-05e — The rank-`k` margin is read off the concrete columns
+
+2026-12-05d proved the `δ^{k/2}` floor from a quadratic-form margin, but the margin was a
+hypothesis on the spectrum of `Cᵀ C`: nothing said the concrete `rankKTilt` columns
+supplied it.  This entry derives it from those columns.
+
+**The quadratic form as a squared length.**  `dotProduct_transpose_mul_self` proves
+`v ⬝ᵥ (Cᵀ C) *ᵥ v = ∑ i, (∑ j, C i j * v j) ^ 2` through `Matrix.mulVec_mulVec`,
+`Matrix.dotProduct_mulVec` and `Matrix.vecMul_transpose`: the form is the squared norm of
+`C v`, whose coordinates are the row pairings.  `rankKTilt_quadratic_margin` then applies
+`Finset.sum_mul_sq_le_sq_mul_sq` to each row, giving
+`v ⬝ᵥ (Cᵀ C) *ᵥ v ≤ (∑ i, ∑ j, C i j ^ 2) * (v ⬝ᵥ v)`, and the total squared
+coefficient length is exactly the removed length that `rankKTilt_trace` identifies from
+the projected columns.  So `∑ i, ∑ j, C i j ^ 2 ≤ 1 - δ` is the concrete condition, not a
+Loewner margin assumed on `Cᵀ C`: this is the same Cauchy–Schwarz route as
+`mixTilt_quadratic_test`, where the row pairing is the single sum
+`∑ i, sin (θ i) * v i`.
+
+**The floor from the columns.**  `rankKTilt_volume_floor_of_columns` composes the margin
+with `rankKTilt_volume_floor`: if every column is a unit vector, so its coefficient row
+has squared length `∑ j, C i j ^ 2 = sin² θ i` (the remaining `cos² θ i` is the packet
+normal), and the total removed length is at most `1 - δ`, then
+`δ ^ (k / 2) ≤ projectedVolume (gaugeSpan n) (rankKTilt n k U C θ)`.  The chain is
+therefore: concrete unit columns and their total length → Cauchy–Schwarz margin →
+`k`-factor determinant → `δ^{k/2}`, with no per-eigenvalue input.
+
+**Boundary.**  The unit-column condition and the bound `∑ i, sin² θ i ≤ 1 - δ` are still
+hypotheses on the slice's data; the physical gauge projection is not shown to supply
+them, and the coefficient matrix and the gauge directions remain chosen inputs.  Nothing
+here changes the previously recorded boundaries on the SIRK run or on the continuum.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds a paragraph on the derived
+margin and the composed floor, adds three `#check`s, and revises the Honest Boundaries
+sentence: the margin is no longer an independent spectral assumption, while the
+unit-column condition and the total removed length remain inputs.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
+jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
+(`154` jobs, exit `0`).  `#print axioms` on the three new theorems reports only
+`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37405`
+declarations (`3` new rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+unchanged at `7118a907` (no new imports).

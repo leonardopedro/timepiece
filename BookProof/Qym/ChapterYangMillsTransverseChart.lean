@@ -1805,6 +1805,56 @@ theorem rankKTilt_volume_floor (n k : ℕ) (U : Fin k → TiltSpace n)
   rw [hrpow]
   exact hsq
 
+/-- **The quadratic form of `Cᵀ C` is the squared length of `C v`.**  Each coordinate of
+`C v` is the pairing of one row of `C` with `v`, so this identity is what reads the
+margin off the concrete coefficient columns. -/
+theorem dotProduct_transpose_mul_self {n k : ℕ} (C : Matrix (Fin n) (Fin k) ℝ)
+    (v : Fin k → ℝ) :
+    v ⬝ᵥ (Cᵀ * C) *ᵥ v = ∑ i, (∑ j, C i j * v j) ^ 2 := by
+  rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
+  simp only [dotProduct, Matrix.mulVec, sq]
+
+/-- **The quadratic-form margin of the rank-`k` slice, derived from the concrete
+columns.**  Cauchy–Schwarz on each row of `C` bounds the form by the total squared
+coefficient length `∑ i, ∑ j, C i j ^ 2`, which `rankKTilt_trace` reads from the
+projected columns as the removed length.  So the margin is not an independent
+spectral assumption on `Cᵀ C`: the concrete columns supply it. -/
+theorem rankKTilt_quadratic_margin (n k : ℕ) (C : Matrix (Fin n) (Fin k) ℝ) {δ : ℝ}
+    (hC : ∑ i, ∑ j, C i j ^ 2 ≤ 1 - δ) :
+    ∀ v : Fin k → ℝ, v ⬝ᵥ (Cᵀ * C) *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v) := by
+  intro v
+  rw [dotProduct_transpose_mul_self]
+  have hnonneg : 0 ≤ v ⬝ᵥ v := by
+    rw [dotProduct]
+    exact Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
+  have hsq : ∑ j, v j ^ 2 = v ⬝ᵥ v := by
+    simp [dotProduct, sq]
+  calc ∑ i, (∑ j, C i j * v j) ^ 2
+      ≤ ∑ i, (∑ j, C i j ^ 2) * (∑ j, v j ^ 2) :=
+        Finset.sum_le_sum fun i _ =>
+          Finset.sum_mul_sq_le_sq_mul_sq Finset.univ _ _
+    _ = (∑ i, ∑ j, C i j ^ 2) * (∑ j, v j ^ 2) := by rw [Finset.sum_mul]
+    _ = (∑ i, ∑ j, C i j ^ 2) * (v ⬝ᵥ v) := by rw [hsq]
+    _ ≤ (1 - δ) * (v ⬝ᵥ v) := mul_le_mul_of_nonneg_right hC hnonneg
+
+/-- **The `δ^{k/2}` floor from the concrete rank-`k` columns.**  If every column is a
+unit vector — the coefficient row has squared length `sin² θ i`, the other part being
+the packet normal `cos² θ i` — and the total removed length `∑ i, sin² θ i` is at most
+`1 - δ`, then the volume is at least `δ^{k/2}`.  The margin fed to
+`rankKTilt_volume_floor` is derived from the columns by
+`rankKTilt_quadratic_margin`, not assumed. -/
+theorem rankKTilt_volume_floor_of_columns (n k : ℕ) (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ)
+    (hcol : ∀ i, ∑ j, C i j ^ 2 = Real.sin (θ i) ^ 2) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    δ ^ ((k : ℝ) / 2) ≤ projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) := by
+  have hC : ∑ i, ∑ j, C i j ^ 2 ≤ 1 - δ := by
+    simp only [hcol]
+    exact hθ
+  exact rankKTilt_volume_floor n k U hU hO C θ hδ (rankKTilt_quadratic_margin n k C hC)
+
 /-- The exact density loss of the rank-`k` slice: the reciprocal of its volume,
 `(det (1 - Cᵀ C))^{-1/2}`. -/
 noncomputable def rankKDensityLoss {n k : ℕ} (C : Matrix (Fin n) (Fin k) ℝ) : ℝ :=

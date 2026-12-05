@@ -431,6 +431,22 @@ $`\delta^{1/2} = \sqrt{\delta}`$.
 :::
 
 :::paragraph
+The margin itself is read off the concrete columns rather than assumed. The quadratic form
+of $`C^{\mathsf T} C`$ is the squared length of $`C v`$
+(`dotProduct_transpose_mul_self`), whose coordinates are the row pairings
+$`\sum_j C_{ij} v_j`$. Cauchy–Schwarz on each row bounds it by the squared Frobenius norm
+$`\sum_i \sum_j C_{ij}^2`$, which is exactly the removed length `rankKTilt_trace`
+computes, so `rankKTilt_quadratic_margin` produces the margin from the total coefficient
+length $`\le 1 - \delta`$ with no spectral hypothesis on $`C^{\mathsf T} C`$.
+`rankKTilt_volume_floor_of_columns` composes the two: if each column is a unit vector, so
+its coefficient row has squared length $`\sin^2 \theta_i`$, and
+$`\sum_i \sin^2 \theta_i \le 1 - \delta`$, then
+$`\delta^{k/2} \le \sqrt{\det(1 - C^{\mathsf T} C)}`$. This is the rank-$`k`$ analogue of
+`mixTilt_quadratic_test`, where the same Cauchy–Schwarz step reads the total removed
+length from the chosen angles.
+:::
+
+:::paragraph
 The determinant is also the price the chart's SIRK budget pays. `rankKDensityLoss` is
 the slice's exact density loss $`(\det(1-C^{\mathsf T}C))^{-1/2}`$, and
 `rankKTilt_volume_mul_rankKDensityLoss` states that the volume times it is one, so
@@ -555,6 +571,9 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.det_one_sub_eq_prod_eigenvalues
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_eq_chartVolume_eigenvalues
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor
+#check @BookProof.YangMillsGaussDilation.dotProduct_transpose_mul_self
+#check @BookProof.YangMillsGaussDilation.rankKTilt_quadratic_margin
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_of_columns
 #check @BookProof.YangMillsGaussDilation.rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget
@@ -580,9 +599,11 @@ the physical gauge projection the form is still an input. The mixed slice is one
 concrete projection: its shared gauge direction and its mixing pattern are chosen inputs,
 not consequences of the gauge group, and the exact identification of its volume factor
 with the SIRK budget is a statement about that slice alone. The rank-$`k`$ floor is
-likewise conditional: `rankKTilt_volume_floor` takes the quadratic-form margin as a
-hypothesis, and neither the physical gauge projection nor the coefficient matrix has been
-shown to supply it. The Grassmannian-slice
+conditional on the slice's own data: `rankKTilt_volume_floor_of_columns` derives the
+quadratic-form margin from the concrete coefficient columns, so the margin is no longer an
+independent spectral assumption, but the unit-column condition and the total removed
+length $`\sum_i \sin^2 \theta_i \le 1 - \delta`$ are still inputs, and the physical gauge
+projection has not been shown to supply them. The Grassmannian-slice
 identification is likewise the orbit-saturated case; the upgrade from invariance to a
 unique invariant measure quotes the homogeneity of the Grassmannian rather than proving
 it.
