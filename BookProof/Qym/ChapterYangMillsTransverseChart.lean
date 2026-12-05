@@ -1275,6 +1275,282 @@ theorem tilt_eq_tiltFamily_arcsin (n : ℕ) {t : ℝ} (h1 : -1 ≤ t) (h2 : t �
   funext i
   simp [tilt, tiltFamily, Real.sin_arcsin h1 h2, Real.cos_arcsin]
 
+/-! ## The joint spectrum of the slice and its exact volume floor -/
+
+section TiltSpectrum
+
+/-- **The joint spectrum of the multi-mode tilt slice.**  The overlap is diagonal with
+entry `sin² θ i`, so its characteristic polynomial is the product of one linear factor per
+mode: the spectrum is exactly `{sin² θ i}`, with the mode index as multiplicity. -/
+theorem tiltFamily_charpoly (n : ℕ) (θ : Fin n → ℝ) :
+    (gaugeOverlap (gaugeSpan n) (tiltFamily n θ)).charpoly =
+      ∏ i, (Polynomial.X - Polynomial.C (Real.sin (θ i) ^ 2)) := by
+  rw [gaugeOverlap_tiltFamily, Matrix.charpoly_diagonal]
+
+/-- **The exact volume floor of the tilt slice.**  Every spectral factor is
+`|cos θ i| = √(1 - sin² θ i) ≥ √δ` on the `δ`-margin slice, so the volume factor is at
+least `(√δ) ^ n`.  This is the slice's own floor: it uses the whole spectrum rather than
+only the trace, so it replaces the exponential bound `exp(-n(1-δ)/(2δ))`. -/
+theorem tiltFamily_volume_ge_sqrt_pow (n : ℕ) (θ : Fin n → ℝ) {δ : ℝ} (_hδ : 0 < δ)
+    (hθ : ∀ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    Real.sqrt δ ^ n ≤ projectedVolume (gaugeSpan n) (tiltFamily n θ) := by
+  rw [projectedVolume_tiltFamily_eq_prod_abs_cos]
+  have hcos : ∀ i : Fin n, Real.sqrt δ ≤ |Real.cos (θ i)| := by
+    intro i
+    rw [← Real.sqrt_sq_eq_abs]
+    refine Real.sqrt_le_sqrt ?_
+    have h := Real.sin_sq_add_cos_sq (θ i)
+    linarith [hθ i]
+  calc Real.sqrt δ ^ n = ∏ _i : Fin n, Real.sqrt δ := by
+        simp [Finset.prod_const, Finset.card_univ]
+    _ ≤ ∏ i, |Real.cos (θ i)| :=
+        Finset.prod_le_prod (fun i _ => Real.sqrt_nonneg δ) (fun i _ => hcos i)
+
+end TiltSpectrum
+
+/-! ## Tilting every mode into one shared gauge direction -/
+
+section MixedTilt
+
+/-- The mixed slice: packet column `i` is tilted toward one common unit gauge direction
+`u` instead of its own gauge copy.  The overlap is no longer diagonal. -/
+noncomputable def mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ) (i : Fin n) :
+    TiltSpace n :=
+  Real.cos (θ i) • EuclideanSpace.single (i, 0) (1 : ℝ) + Real.sin (θ i) • u
+
+/-- The packet normal direction is orthogonal to any vector of the gauge span. -/
+theorem inner_single_normal_gauge (n : ℕ) (u : TiltSpace n) (h : u ∈ gaugeSpan n)
+    (i : Fin n) : inner ℝ (EuclideanSpace.single (i, 0) (1 : ℝ)) u = 0 :=
+  (Submodule.mem_orthogonal' _ _).mp (single_normal_mem_orthogonal n i) u h
+
+theorem starProjection_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (i : Fin n) :
+    (gaugeSpan n).starProjection (mixTilt n u θ i) = Real.sin (θ i) • u := by
+  simp [mixTilt, starProjection_single_normal,
+    Submodule.starProjection_eq_self_iff.mpr huK]
+
+theorem inner_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (i : Fin n) :
+    inner ℝ (mixTilt n u θ i) u = Real.sin (θ i) * ‖u‖ ^ 2 := by
+  rw [mixTilt, inner_add_left, real_inner_smul_left, real_inner_smul_left,
+    inner_single_normal_gauge n u huK i, real_inner_self_eq_norm_sq]
+  ring
+
+/-- **The overlap of the mixed slice is rank one.**  Every entry with a different gauge
+direction cancels because the packet normals are orthogonal to the gauge span, so the
+overlap is the outer product of the sine profile with itself. -/
+theorem gaugeOverlap_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) :
+    gaugeOverlap (gaugeSpan n) (mixTilt n u θ) =
+      Matrix.vecMulVec (fun i : Fin n => Real.sin (θ i)) (fun i : Fin n => Real.sin (θ i)) := by
+  ext i j
+  rw [gaugeOverlap, Matrix.of_apply, Matrix.vecMulVec_apply,
+    starProjection_mixTilt n u θ huK j, real_inner_smul_right,
+    inner_mixTilt n u θ huK i, hu]
+  ring
+
+theorem mixTilt_overlap_form (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) (v : Amplitudes n) :
+    v ⬝ᵥ gaugeOverlap (gaugeSpan n) (mixTilt n u θ) *ᵥ v =
+      (∑ i, Real.sin (θ i) * v i) ^ 2 := by
+  rw [gaugeOverlap_mixTilt n u θ huK hu, sq, Finset.sum_mul_sum]
+  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+theorem mixTilt_trace (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) :
+    ∑ i, ‖(gaugeSpan n).starProjection (mixTilt n u θ i)‖ ^ 2 =
+      ∑ i, Real.sin (θ i) ^ 2 := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [starProjection_mixTilt n u θ huK i, norm_smul, hu, mul_one, Real.norm_eq_abs,
+    sq_abs]
+
+/-- The determinant of `I` minus a rank-one outer product: only the direction along
+`a` loses length, and it loses exactly `∑ a i ^ 2`. -/
+theorem det_one_sub_vecMulVec {m : ℕ} (a : Fin m → ℝ) :
+    (1 - Matrix.vecMulVec a a : Matrix (Fin m) (Fin m) ℝ).det = 1 - ∑ i, a i ^ 2 := by
+  have hAB : (Matrix.of fun (i : Fin m) (_ : Fin 1) => a i) *
+      (Matrix.of fun (_ : Fin 1) (j : Fin m) => -a j) = -Matrix.vecMulVec a a := by
+    ext i j
+    simp [Matrix.mul_apply, Matrix.vecMulVec_apply]
+  have hBA : (Matrix.of fun (_ : Fin 1) (j : Fin m) => -a j) *
+      (Matrix.of fun (i : Fin m) (_ : Fin 1) => a i) =
+        fun _ _ => -(∑ i, a i ^ 2) := by
+    ext i j
+    simp [Matrix.mul_apply, Finset.sum_neg_distrib, sq]
+  have h1 : (1 - Matrix.vecMulVec a a : Matrix (Fin m) (Fin m) ℝ) =
+      1 + (Matrix.of fun (i : Fin m) (_ : Fin 1) => a i) *
+        (Matrix.of fun (_ : Fin 1) (j : Fin m) => -a j) := by
+    rw [hAB]
+    abel
+  rw [h1, Matrix.det_one_add_mul_comm, hBA, Matrix.det_fin_one]
+  simp
+  ring
+
+theorem projectedGram_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) :
+    projectedGram (gaugeSpan n) (mixTilt n u θ) =
+      1 - Matrix.vecMulVec (fun i : Fin n => Real.sin (θ i))
+        (fun i : Fin n => Real.sin (θ i)) := by
+  rw [projectedGram, gaugeOverlap_mixTilt n u θ huK hu]
+
+/-- **The volume of the mixed slice, exactly.**  The rank-one overlap leaves all but one
+transverse direction at unit length, so the volume factor is `√(1 - ∑ sin² θ i)` with no
+product over modes. -/
+theorem projectedVolume_mixTilt (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) :
+    projectedVolume (gaugeSpan n) (mixTilt n u θ) =
+      Real.sqrt (1 - ∑ i, Real.sin (θ i) ^ 2) := by
+  rw [projectedVolume, projectedGram_mixTilt n u θ huK hu, det_one_sub_vecMulVec]
+
+/-- **The quadratic-form test on the mixed slice.**  The overlap form is a square, so
+Cauchy–Schwarz makes the whole slice pass the first determinant test as soon as the total
+removed length is at most `1 - δ`: no per-mode hypothesis is needed. -/
+theorem mixTilt_quadratic_test (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) {δ : ℝ}
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    ∀ v : Amplitudes n,
+      v ⬝ᵥ gaugeOverlap (gaugeSpan n) (mixTilt n u θ) *ᵥ v ≤ (1 - δ) * (v ⬝ᵥ v) := by
+  intro v
+  rw [mixTilt_overlap_form n u θ huK hu, dotProduct]
+  have hsq : (∑ i, v i ^ 2) = ∑ i, v i * v i := by simp [sq]
+  calc (∑ i, Real.sin (θ i) * v i) ^ 2
+      ≤ (∑ i, Real.sin (θ i) ^ 2) * (∑ i, v i ^ 2) :=
+        Finset.sum_mul_sq_le_sq_mul_sq Finset.univ _ _
+    _ = (∑ i, Real.sin (θ i) ^ 2) * (∑ i, v i * v i) := by rw [hsq]
+    _ ≤ (1 - δ) * (∑ i, v i * v i) :=
+        mul_le_mul_of_nonneg_right hθ (Finset.sum_nonneg fun i _ => mul_self_nonneg (v i))
+
+/-- **The uniform volume floor of the mixed slice is `√δ`.**  Because the exact volume is
+`√(1 - S)` and `S ≤ 1 - δ`, the floor does not decay with the mode count at all. -/
+theorem mixTilt_volume_uniform (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) {δ : ℝ} (_hδ : 0 < δ)
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    Real.sqrt δ ≤ projectedVolume (gaugeSpan n) (mixTilt n u θ) ∧
+      projectedVolume (gaugeSpan n) (mixTilt n u θ) ≤ 1 := by
+  have hS0 : 0 ≤ ∑ i, Real.sin (θ i) ^ 2 :=
+    Finset.sum_nonneg fun i _ => sq_nonneg (Real.sin (θ i))
+  rw [projectedVolume_mixTilt n u θ huK hu]
+  exact ⟨Real.sqrt_le_sqrt (by linarith), Real.sqrt_le_one.mpr (by linarith)⟩
+
+theorem mixTilt_measure_uniform (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) :
+    volume.withDensity (fun _ : Amplitudes n => ENNReal.ofReal (Real.sqrt δ)) ≤
+        projectedMeasure (gaugeSpan n) (mixTilt n u θ) ∧
+      projectedMeasure (gaugeSpan n) (mixTilt n u θ) ≤ volume :=
+  projectedMeasure_bounds _ _ (mixTilt_volume_uniform n u θ huK hu hδ hθ).1
+    (mixTilt_volume_uniform n u θ huK hu hδ hθ).2
+
+/-! ### The slice factor as a SIRK energy budget -/
+
+/-- The density loss of a slice of total removed length `S`: the reciprocal of its exact
+volume `√(1 - S)`. -/
+noncomputable def sliceDensityLoss (S : ℝ) : ℝ := (1 - S) ^ (-(1 / 2) : ℝ)
+
+/-- **The exact slice loss is cheaper than the generic chart loss.**  The generic chart
+prices the omitted space by `exp(S/(2(1-S)))` from the volume floor; the slice's own
+factor is `(1 - S)^{-1/2}`, and `-log(1-S) ≤ S/(1-S)` makes it no larger.  So the SIRK
+allocation, read on this slice, is never more expensive than the chart's. -/
+theorem sliceDensityLoss_le_chartDensityLoss {S : ℝ} (_h0 : 0 ≤ S) (h1 : S < 1) :
+    sliceDensityLoss S ≤ chartDensityLoss S S := by
+  have hu : 0 < 1 - S := by linarith
+  have hlog := Real.log_le_sub_one_of_pos (inv_pos.mpr hu)
+  rw [Real.log_inv] at hlog
+  have hkey : (1 - S)⁻¹ - 1 = S / (1 - S) := by
+    field_simp
+    ring
+  have hhalf : S / (2 * (1 - S)) = S / (1 - S) / 2 := by
+    field_simp
+  rw [hkey] at hlog
+  rw [sliceDensityLoss, chartDensityLoss, Real.rpow_def_of_pos hu, hhalf, Real.exp_le_exp]
+  linarith
+
+theorem mixTilt_volume_mul_sliceDensityLoss (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1)
+    (hS : ∑ i, Real.sin (θ i) ^ 2 < 1) :
+    projectedVolume (gaugeSpan n) (mixTilt n u θ) *
+        sliceDensityLoss (∑ i, Real.sin (θ i) ^ 2) = 1 := by
+  rw [projectedVolume_mixTilt n u θ huK hu, sliceDensityLoss, Real.sqrt_eq_rpow,
+    ← Real.rpow_add (by linarith : (0 : ℝ) < 1 - ∑ i, Real.sin (θ i) ^ 2)]
+  rw [show (1 / 2 : ℝ) + -(1 / 2) = 0 by ring, Real.rpow_zero]
+
+/-- **The SIRK budget on the mixed slice.**  The reference allocation `B` is recovered
+exactly by the slice's volume times its exact density loss, so the chart's volume factor is
+literally the price of the omitted space. -/
+theorem mixTilt_sirk_budget (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) {B : ℝ}
+    (hS : ∑ i, Real.sin (θ i) ^ 2 < 1) :
+    B = projectedVolume (gaugeSpan n) (mixTilt n u θ) *
+        (sliceDensityLoss (∑ i, Real.sin (θ i) ^ 2) * B) := by
+  rw [← mul_assoc, mixTilt_volume_mul_sliceDensityLoss n u θ huK hu hS, one_mul]
+
+/-- The slice's budget is dominated by the chart's: the volume factor times the exact
+loss is at most the volume factor times the chart's `chartSirkBudget` at `c = L = S`. -/
+theorem mixTilt_sirk_budget_le_chart (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    {B : ℝ} (hB : 0 ≤ B)
+    (hS0 : 0 ≤ ∑ i, Real.sin (θ i) ^ 2) (hS : ∑ i, Real.sin (θ i) ^ 2 < 1) :
+    projectedVolume (gaugeSpan n) (mixTilt n u θ) *
+        (sliceDensityLoss (∑ i, Real.sin (θ i) ^ 2) * B) ≤
+      projectedVolume (gaugeSpan n) (mixTilt n u θ) *
+        chartSirkBudget (∑ i, Real.sin (θ i) ^ 2) (∑ i, Real.sin (θ i) ^ 2) B := by
+  refine mul_le_mul_of_nonneg_left ?_ (projectedVolume_nonneg _ _)
+  rw [chartSirkBudget]
+  exact mul_le_mul_of_nonneg_right (sliceDensityLoss_le_chartDensityLoss hS0 hS) hB
+
+/-- The slice's kinetic energy budget: its volume factor multiplies the weighted kinetic
+energy from below by `√δ` and never exceeds it. -/
+theorem mixTilt_kinetic_bounds (n : ℕ) (u : TiltSpace n) (θ : Fin n → ℝ)
+    (huK : u ∈ gaugeSpan n) (hu : ‖u‖ = 1) {δ : ℝ} (hδ : 0 < δ)
+    (hθ : ∑ i, Real.sin (θ i) ^ 2 ≤ 1 - δ) (α β : ℝ) (q₁ q₂ φ : Plane → ℝ)
+    (hen : 0 ≤ weightedKineticEnergy α β q₁ q₂ φ) :
+    Real.sqrt δ * weightedKineticEnergy α β q₁ q₂ φ ≤
+        projectedKinetic (gaugeSpan n) (mixTilt n u θ) α β q₁ q₂ φ ∧
+      projectedKinetic (gaugeSpan n) (mixTilt n u θ) α β q₁ q₂ φ ≤
+        weightedKineticEnergy α β q₁ q₂ φ :=
+  projectedKinetic_bounds _ _ α β q₁ q₂ φ (mixTilt_volume_uniform n u θ huK hu hδ hθ).1
+    (mixTilt_volume_uniform n u θ huK hu hδ hθ).2 hen
+
+/-! ### A concrete gauge direction mixed across two copies -/
+
+/-- The normalized sum of two gauge basis vectors: a genuinely mixed gauge direction, not
+a basis vector of the gauge span. -/
+noncomputable def mixedGauge (n : ℕ) (i₀ i₁ : Fin n) : TiltSpace n :=
+  (Real.sqrt 2)⁻¹ • (EuclideanSpace.single (i₀, (1 : Fin 2)) (1 : ℝ)
+    + EuclideanSpace.single (i₁, (1 : Fin 2)) (1 : ℝ))
+
+theorem mixedGauge_mem (n : ℕ) (i₀ i₁ : Fin n) : mixedGauge n i₀ i₁ ∈ gaugeSpan n := by
+  rw [mixedGauge]
+  refine Submodule.smul_mem _ _ (Submodule.add_mem _ ?_ ?_)
+  · exact Submodule.subset_span ⟨i₀, rfl⟩
+  · exact Submodule.subset_span ⟨i₁, rfl⟩
+
+theorem mixedGauge_inner (n : ℕ) (i₀ i₁ : Fin n) (hne : i₀ ≠ i₁) :
+    inner ℝ (EuclideanSpace.single (i₀, (1 : Fin 2)) (1 : ℝ)
+        + EuclideanSpace.single (i₁, (1 : Fin 2)) (1 : ℝ))
+      (EuclideanSpace.single (i₀, (1 : Fin 2)) (1 : ℝ)
+        + EuclideanSpace.single (i₁, (1 : Fin 2)) (1 : ℝ)) = 2 := by
+  have h01 : (i₀, (1 : Fin 2)) ≠ (i₁, (1 : Fin 2)) := by simp [hne]
+  have h10 : (i₁, (1 : Fin 2)) ≠ (i₀, (1 : Fin 2)) := by simp [Ne.symm hne]
+  simp only [inner_add_left, inner_add_right, EuclideanSpace.inner_single_left,
+    EuclideanSpace.single_apply, h01, h10, if_true, if_false, mul_one, mul_zero,
+    add_zero, zero_add]
+  norm_num
+
+theorem mixedGauge_norm (n : ℕ) (i₀ i₁ : Fin n) (hne : i₀ ≠ i₁) :
+    ‖mixedGauge n i₀ i₁‖ = 1 := by
+  have hsq : ‖mixedGauge n i₀ i₁‖ ^ 2 = 1 := by
+    rw [← real_inner_self_eq_norm_sq, mixedGauge, real_inner_smul_left,
+      real_inner_smul_right, mixedGauge_inner n i₀ i₁ hne]
+    have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    field_simp
+    nlinarith [h2]
+  nlinarith [norm_nonneg (mixedGauge n i₀ i₁)]
+
+end MixedTilt
+
 end TiltFamily
 
 end

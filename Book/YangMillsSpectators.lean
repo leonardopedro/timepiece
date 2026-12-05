@@ -358,6 +358,43 @@ quadratic-form test's consequence is thus uniform over the whole $`\delta`$-marg
 not just at a chosen parameter value.
 :::
 
+:::paragraph
+The slice's overlap has a computable spectrum. `tiltFamily_charpoly` evaluates the
+characteristic polynomial as $`\prod_i (X - \sin^2\theta_i)`$, so the spectrum is exactly
+the mode tilt angles with the mode index as multiplicity. Reading the volume through that
+spectrum instead of through the trace gives the slice's own floor:
+`tiltFamily_volume_ge_sqrt_pow` proves $`(\sqrt{\delta})^n \le \sqrt{\det G}`$ on the
+$`\delta`$-margin slice, which is the exact product of the per-mode factors and replaces
+the exponential floor above.
+:::
+
+:::paragraph
+Tilting every mode toward one shared unit gauge direction $`u`$, instead of each toward
+its own copy, changes the overlap qualitatively: `gaugeOverlap_mixTilt` shows it is the
+rank-one outer product of the sine profile, because the packet normals are orthogonal to
+the gauge span. The quadratic form is then a single square
+(`mixTilt_overlap_form`), the volume is exactly
+$`\sqrt{1 - \sum_i \sin^2\theta_i}`$ (`projectedVolume_mixTilt`), and Cauchy–Schwarz
+(`mixTilt_quadratic_test`) needs only the *total* removed length
+$`\sum_i \sin^2\theta_i \le 1-\delta`$ - no per-mode hypothesis. The resulting floor is
+`mixTilt_volume_uniform`'s $`\sqrt{\delta} \le \sqrt{\det G} \le 1`$, independent of the
+mode count. `mixedGauge` is the normalized sum of two gauge copies, so the mixed slice is
+instantiated by a direction that is genuinely mixed rather than a basis vector.
+:::
+
+:::paragraph
+The slice's volume factor is the SIRK budget's price of the omitted space. With total
+removed length $`S`$, the exact density loss is $`(1-S)^{-1/2} = 1/\sqrt{\det G}`$, and
+`mixTilt_sirk_budget` states that the reference allocation $`B`$ is recovered by the
+volume times that loss. `mixTilt_sirk_budget_le_chart` shows the exact loss is never more
+expensive than the generic chart budget `chartDensityLoss`, by
+$`-\log(1-S) \le S/(1-S)`$. The kinetic form inherits the same factor:
+`mixTilt_kinetic_bounds` bounds `projectedKinetic` between $`\sqrt{\delta}`$ times the
+weighted kinetic energy and the energy itself. In this sense the slice's Jacobian factor
+is not a separate convention from the SIRK budget: it is that budget's reciprocal, and the
+mixed slice makes the identification exact rather than an inequality.
+:::
+
 ```
 #check @BookProof.YangMillsGaussDilation.projectedGram
 #check @BookProof.YangMillsGaussDilation.projectedGram_quotient
@@ -431,6 +468,25 @@ not just at a chosen parameter value.
 #check @BookProof.YangMillsGaussDilation.tiltFamily_volume_uniform
 #check @BookProof.YangMillsGaussDilation.tiltFamily_measure_uniform
 #check @BookProof.YangMillsGaussDilation.tilt_eq_tiltFamily_arcsin
+#check @BookProof.YangMillsGaussDilation.tiltFamily_charpoly
+#check @BookProof.YangMillsGaussDilation.tiltFamily_volume_ge_sqrt_pow
+#check @BookProof.YangMillsGaussDilation.mixTilt
+#check @BookProof.YangMillsGaussDilation.gaugeOverlap_mixTilt
+#check @BookProof.YangMillsGaussDilation.mixTilt_overlap_form
+#check @BookProof.YangMillsGaussDilation.mixTilt_trace
+#check @BookProof.YangMillsGaussDilation.det_one_sub_vecMulVec
+#check @BookProof.YangMillsGaussDilation.projectedVolume_mixTilt
+#check @BookProof.YangMillsGaussDilation.mixTilt_quadratic_test
+#check @BookProof.YangMillsGaussDilation.mixTilt_volume_uniform
+#check @BookProof.YangMillsGaussDilation.mixTilt_measure_uniform
+#check @BookProof.YangMillsGaussDilation.sliceDensityLoss
+#check @BookProof.YangMillsGaussDilation.sliceDensityLoss_le_chartDensityLoss
+#check @BookProof.YangMillsGaussDilation.mixTilt_sirk_budget
+#check @BookProof.YangMillsGaussDilation.mixTilt_sirk_budget_le_chart
+#check @BookProof.YangMillsGaussDilation.mixTilt_kinetic_bounds
+#check @BookProof.YangMillsGaussDilation.mixedGauge
+#check @BookProof.YangMillsGaussDilation.mixedGauge_mem
+#check @BookProof.YangMillsGaussDilation.mixedGauge_norm
 ```
 
 # Honest Boundaries
@@ -448,7 +504,10 @@ the packet coordinates. No claim is made that the quotient measure is unique, th
 agrees with a Haar- or BRST-derived measure, or that the eigenvalue bounds follow from
 the gauge group rather than from the test: the two determinant tests are derived from the
 quadratic form, and the tilt chart computes that form from a concrete projection, but on
-the physical gauge projection the form is still an input. The Grassmannian-slice
+the physical gauge projection the form is still an input. The mixed slice is one such
+concrete projection: its shared gauge direction and its mixing pattern are chosen inputs,
+not consequences of the gauge group, and the exact identification of its volume factor
+with the SIRK budget is a statement about that slice alone. The Grassmannian-slice
 identification is likewise the orbit-saturated case; the upgrade from invariance to a
 unique invariant measure quotes the homogeneity of the Grassmannian rather than proving
 it.

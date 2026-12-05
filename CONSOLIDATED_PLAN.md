@@ -7,7 +7,26 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-05a):** "2026-12-05a — The multi-mode tilt slice and its
+> **Current state entry (2026-12-05b):** "2026-12-05b — The slice's spectrum, the mixed
+> slice, and the SIRK budget" (end of file).  The tilt slice's joint spectrum is computed:
+> `tiltFamily_charpoly` is `∏ i, (X - C (sin² θ i))`, so the spectrum is exactly the mode
+> angles, and `tiltFamily_volume_ge_sqrt_pow` reads it as the exact floor
+> `(√δ)^n ≤ √det G` on the `δ`-margin slice.  Tilting every mode toward one shared unit
+> gauge direction instead of its own copy makes the overlap rank one
+> (`gaugeOverlap_mixTilt`), the quadratic form a single square (`mixTilt_overlap_form`),
+> and the volume exactly `√(1 - ∑ i, sin² (θ i))` (`projectedVolume_mixTilt`);
+> Cauchy–Schwarz gives the test from the *total* removed length (`mixTilt_quadratic_test`)
+> and the floor `√δ ≤ √det G ≤ 1`, independent of `n` (`mixTilt_volume_uniform`), with
+> `mixedGauge` the normalized sum of two gauge copies as a non-vacuous instance.  The
+> slice's exact density loss `(1 - S)^(-1/2)` is the reciprocal of its volume
+> (`mixTilt_sirk_budget`), no larger than the chart's `chartSirkBudget`
+> (`mixTilt_sirk_budget_le_chart`), and the kinetic form inherits the factor
+> (`mixTilt_kinetic_bounds`).  Audit `[pass] 37371` (`32` new rows), cone `1187/1187`,
+> `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907`.  The physical gauge
+> projection still supplies no constants, and the mixed slice's shared direction is an
+> input, not an output of the gauge group.
+>
+> **Prev state entry (2026-12-05a):** "2026-12-05a — The multi-mode tilt slice and its
 > uniform floor" (end of file).  The tilt chart's single angle is generalized to one angle
 > per mode: `tiltFamily` tilts mode `i` by `θ i`, and `tilt_eq_tiltFamily_arcsin` recovers
 > the common tilt as the constant-angle case `θ i = arcsin t`.  The overlap stays diagonal
@@ -37605,3 +37624,86 @@ jobs, exit `0`).  `#print axioms` on the eight load-bearing new theorems reports
 `[pass] 37,339` declarations (`15` new rows: the fifteen new declarations), cone
 `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a907` (no new imports).
 `patches/build-book.sh` and `patches/check-katex.sh` were run after the chapter edit.
+
+## 2026-12-05b — The slice's spectrum, the mixed slice, and the SIRK budget
+
+§2026-12-05a said the floor's constant `n (1 - δ)` was the term-by-term bound on the
+trace debt and that a sharper constant would need the overlap's joint spectrum on the
+slice.  This entry computes that spectrum, computes the exact volume from it, and then
+answers the two questions that spectrum raised: what happens when the modes no longer
+tilt into their own gauge copies, and what the volume factor is in the SIRK budget.
+
+**The spectrum, and the exact floor.**  `tiltFamily_charpoly` evaluates the
+characteristic polynomial of the overlap as `∏ i, (X - C (sin² (θ i)))` via
+`Matrix.charpoly_diagonal`: the spectrum is exactly the mode tilt angles, with the mode
+index as multiplicity, so the previously diagonal-only reading is now a spectral
+statement.  Evaluating the volume through the spectrum rather than the trace gives the
+slice's own floor: since each factor is `|cos (θ i)| = √(1 - sin² (θ i)) ≥ √δ`,
+`tiltFamily_volume_ge_sqrt_pow` proves
+
+    (√δ)^n ≤ √det G
+
+on the `δ`-margin slice.  This is the exact product of the per-mode factors, so it is the
+sharpest floor available from the margin alone; 05a's `exp (-(n (1 - δ)) / (2 δ))` is the
+trace-only version of the same bound.  The two-bound comparison
+`exp (-n (1 - δ) / (2 δ)) ≤ (√δ)^n` reduces to `-log δ ≤ (1 - δ) / δ`, which is standard
+but is *not* formalized here.
+
+**The mixed slice.**  `mixTilt n u θ i` tilts mode `i` toward one common unit gauge
+direction `u` instead of toward its own copy.  Because the packet normals are orthogonal
+to the gauge span (`inner_single_normal_gauge`), the cross terms cancel and the overlap is
+rank one: `gaugeOverlap_mixTilt` is
+`vecMulVec (fun i => sin (θ i)) (fun i => sin (θ i))`.  Three consequences follow.
+`mixTilt_overlap_form` turns the quadratic form into the single square
+`(∑ i, sin (θ i) * v i)^2`, so `mixTilt_quadratic_test` needs only the *total* removed
+length `∑ i, sin² (θ i) ≤ 1 - δ`; by Cauchy–Schwarz
+(`Finset.sum_mul_sq_le_sq_mul_sq`) there is no per-mode hypothesis at all.
+`mixTilt_trace` is still `∑ i, sin² (θ i)`, and `det_one_sub_vecMulVec` — the rank-one
+determinant `det (1 - vecMulVec a a) = 1 - ∑ i, (a i)^2`, proved from
+`Matrix.det_one_add_mul_comm` — makes `projectedVolume_mixTilt` exactly
+
+    √det G = √(1 - ∑ i, sin² (θ i)).
+
+So `mixTilt_volume_uniform` gives `√δ ≤ √det G ≤ 1` with **no dependence on the mode
+count**: the rank-one overlap removes length only in one transverse direction, and the
+other `n - 1` directions keep unit length.  `mixTilt_measure_uniform` is the measure
+sandwich.  `mixedGauge` instantiates `u` as the normalized sum of two gauge copies — a
+genuinely mixed direction, not a basis vector — with `mixedGauge_mem` and
+`mixedGauge_norm` showing it lies in the gauge span with unit length, so the mixed slice
+is not vacuous.
+
+**The SIRK budget, exactly.**  The chart prices its omitted space by
+`chartDensityLoss c L = exp (L / (2 (1 - c)))` (`chartSirkBudget`).  On a slice with total
+removed length `S` the exact density loss is `sliceDensityLoss S = (1 - S)^(-1/2)`, and
+`mixTilt_volume_mul_sliceDensityLoss` proves it is the reciprocal of the volume factor;
+`mixTilt_sirk_budget` therefore recovers the reference allocation `B` exactly as
+`B = √det G * (sliceDensityLoss S * B)`.  This is an identity where `chart_sirk_budget_spec`
+had an inequality.  `sliceDensityLoss_le_chartDensityLoss` shows the exact loss is never
+more expensive than the chart's, from `Real.log_le_sub_one_of_pos` applied to
+`(1 - S)^{-1}`, and `mixTilt_sirk_budget_le_chart` carries that to the volume-weighted
+budget.  The kinetic form inherits the same factor: `mixTilt_kinetic_bounds` bounds
+`projectedKinetic` between `√δ` times the weighted kinetic energy and the energy itself.
+
+**Boundary.**  The physical gauge projection still supplies no constants: the mixed
+slice is a concrete chart, and its shared direction `u` (and the two-copy mixing pattern
+of `mixedGauge`) is an input rather than an output of the gauge group.  The exact identity
+between the volume factor and the SIRK budget is a statement about this slice; the
+general chart keeps its inequality.  The `(√δ)^n`-versus-exponential comparison is noted
+but not formalized, and the Grassmannian uniqueness step stays quoted, as in 04r–05a.
+What is gained is that the slice's floor no longer decays with the mode count once the
+modes mix: `√δ` replaces `exp (-(n (1 - δ)) / (2 δ))` and the budget's price of the
+omitted space becomes the slice's own Jacobian.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds three paragraphs — the
+spectrum and the exact floor, the mixed slice and its Cauchy–Schwarz test, and the SIRK
+budget identity — plus nineteen `#check`s for the new declarations, and extends the Honest
+Boundaries paragraph to record that the mixed slice's direction is a chosen input.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
+jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
+(`154` jobs, exit `0`).  `#print axioms` on twelve load-bearing new theorems reports only
+`propext`, `Classical.choice` and `Quot.sound`.  `scripts/axiom-audit` is
+`[pass] 37371` declarations (`32` new rows for the twenty-five new declarations and their
+generated equation lemmas), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint
+unchanged at `7118a907` (no new imports).  `patches/build-book.sh` and
+`patches/check-katex.sh` were run after the chapter edit.
