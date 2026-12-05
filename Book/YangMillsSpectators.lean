@@ -225,7 +225,11 @@ $$`e^{-L/(2(1-c))} \;\le\; \sqrt{\det G} \;\le\; 1,`$$
 uniformly in the cutoff; a non-diagonal overlap would need its eigenvalues, which is why
 this displayed bound stays on the diagonal chart. The trace deficit of the chart is
 exactly $`\sum_i \mu_i` (`chart_trace_deficit`), the diagonal reading of the general
-`projectedGram_trace_eq`. A lower eigenvalue alone buys only $`\delta^{n/2} \le \sqrt{\det G}`
+`projectedGram_trace_eq`, and `chart_trace_deficit_eq_projected` makes that reading a
+theorem: when $`P_A U_i = \mu_i U_i` on an orthonormal packet family, the chart's trace
+deficit equals $`\sum_i \lVert P_A U_i\rVert^2`, with
+`chart_removed_length_eq_projected` the same identity between the two sums. A lower
+eigenvalue alone buys only $`\delta^{n/2} \le \sqrt{\det G}`
 (`chartVolume_ge_delta_rpow`), so it is the *total* deficit that rules out a product
 decaying in the cutoff.
 :::
@@ -250,8 +254,9 @@ left abstract: `chart_sirk_error_le_budget` takes `B` to be the concrete
 `sirk_error_le_budget` and concludes that the actual resolvent error
 $`\lVert R - V\widehat{B}V^*\rVert` is at most the chart budget of that number. The chart
 Jacobian is a factor constant along the two selected coordinates, and
-`chart_density_division` divides it out of the conditional density before the floor test. What is *not* proved here is the
-identification of $`\sqrt{\det G}` with the physical measure and of `chartKinetic` with the
+`chart_density_division` divides it out of the conditional density before the floor test.
+What is *not* proved here is the identification of $`\sqrt{\det G}` with the physical
+measure and of `chartKinetic` with the
 weighted kinetic energy: that is the remaining transverse-chart work order, recorded in the
 mass-gap plan rather than claimed by this chapter.
 :::
@@ -264,6 +269,8 @@ mass-gap plan rather than claimed by this chapter.
 #check @BookProof.YangMillsGaussDilation.chartVolume
 #check @BookProof.YangMillsGaussDilation.chart_conditional_volume
 #check @BookProof.YangMillsGaussDilation.chart_trace_deficit
+#check @BookProof.YangMillsGaussDilation.chart_trace_deficit_eq_projected
+#check @BookProof.YangMillsGaussDilation.chart_removed_length_eq_projected
 #check @BookProof.YangMillsGaussDilation.chartVolume_ge_delta_rpow
 #check @BookProof.YangMillsGaussDilation.chart_density_division
 #check @BookProof.YangMillsGaussDilation.chartDensityLoss

@@ -441,6 +441,26 @@ theorem projectedGram_diagonal {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalP
   · rw [if_neg h, hdiag, real_inner_smul_right, orthonormal_iff_ite.mp hU i j, if_neg h]
     simp [chartGram, h]
 
+/-- **The diagonal-chart corollary.**  When the gauge projection acts diagonally on an
+orthonormal packet family, `chart_trace_deficit` and `projectedGram_trace_eq` are the same
+statement: the general trace deficit `∑ i, ‖P_A U i‖²` is the chart's removed length
+`∑ i, μ i`, because `projectedGram K U = chartGram μ`. -/
+theorem chart_trace_deficit_eq_projected {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (hU : Orthonormal ℝ U) (μ : Fin n → ℝ)
+    (hdiag : ∀ i, K.starProjection (U i) = μ i • U i) :
+    (1 - chartGram μ).trace = ∑ i, ‖K.starProjection (U i)‖^2 := by
+  rw [← projectedGram_diagonal K U hU μ hdiag]
+  exact projectedGram_trace_eq K U
+
+/-- The same corollary as an identity between the two sums: on the diagonal chart the
+removed length is the total squared projection length. -/
+theorem chart_removed_length_eq_projected {n : ℕ} (K : Submodule ℝ E)
+    [K.HasOrthogonalProjection] (U : Fin n → E) (hU : Orthonormal ℝ U) (μ : Fin n → ℝ)
+    (hdiag : ∀ i, K.starProjection (U i) = μ i • U i) :
+    ∑ i, μ i = ∑ i, ‖K.starProjection (U i)‖^2 := by
+  rw [← chart_trace_deficit]
+  exact chart_trace_deficit_eq_projected K U hU μ hdiag
+
 /-- The conditional volume of a general transverse chart, as the square root of the
 determinant of `I - U^* P_A U`. -/
 noncomputable def projectedVolume {n : ℕ} (K : Submodule ℝ E) [K.HasOrthogonalProjection]

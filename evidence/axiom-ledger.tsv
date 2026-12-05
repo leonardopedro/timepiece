@@ -14969,6 +14969,7 @@ BookProof.ChapterAbelianDiagonalCountable.norm_diagOp_le	Classical.choice,Quot.s
 BookProof.PermSector.essentiallySelfAdjointOn_fermionic	Classical.choice,Quot.sound,propext
 BookProof.ChapterLegendrePolynomial.legendreAux_ode	Classical.choice,Quot.sound,propext
 BookProof.YangMillsGaussForm.gaussOp_closure_isClosed	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.chart_trace_deficit_eq_projected	Classical.choice,Quot.sound,propext
 BookProof.Phi4.packetModeCol_apply_other	Classical.choice,Quot.sound,propext
 BookProof.SmFullComparisonEsa.smFullComparison_esa_one_le	Classical.choice,Quot.sound,propext
 BookProof.ChapterLorentzRealRepDirect.iSup_WFam_eq_top._simp_1_4	propext
@@ -30523,6 +30524,7 @@ BookProof.MCMC.FockLangevin.polyMul_X_unbounded._simp_1_2	propext
 BookProof.SmCar.norm_annih_le	Classical.choice,Quot.sound,propext
 BookProof.HalfLineLimitCircle.testIncl._proof_6	Classical.choice,Quot.sound,propext
 BookProof.ScalaronDensitized.densConfV_bddBelow	Classical.choice,Quot.sound,propext
+BookProof.YangMillsGaussDilation.chart_removed_length_eq_projected	Classical.choice,Quot.sound,propext
 BookProof.Qym.GaussGenerator.gaussChargeSelfAdjoint._proof_6	Classical.choice,Quot.sound,propext
 BookProof.ChapterF7.mulOp._proof_1	Classical.choice,Quot.sound,propext
 BookProof.QgSymmetricSector.qgFull_dGamma_esa	Classical.choice,Quot.sound,propext

@@ -7,7 +7,15 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-04m):** "2026-12-04m — The chart budget at the concrete SIRK
+> **Current state entry (2026-12-04n):** "2026-12-04n — The diagonal-chart corollary for the
+> trace deficit" (end of file).  `chart_trace_deficit_eq_projected` rewrites the chart to the
+> general projected Gram matrix with `projectedGram_diagonal` and applies
+> `projectedGram_trace_eq`, so `(1 - chartGram μ).trace = ∑ i, ‖P_A U i‖²` on a diagonal
+> chart; `chart_removed_length_eq_projected` is the sum form `∑ i, μ i = ∑ i, ‖P_A U i‖²`.
+> Audit `[pass] 37,257` (`2` new rows), cone `1187/1187`, `BookProof/Qym 82/82`,
+> fingerprint unchanged at `6864cb57`.
+>
+> **Prev state entry (2026-12-04m):** "2026-12-04m — The chart budget at the concrete SIRK
 > allocations" (end of file).  The budget of 04l no longer carries an abstract `B`:
 > `chart_sirk_error_le_budget` composes `sirk_error_le_budget` with
 > `chart_sirk_budget_spec` and concludes
@@ -37168,3 +37176,37 @@ exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (
 exit `0`); `#print axioms` on `chart_sirk_error_le_budget` reports only `propext`,
 `Classical.choice` and `Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,255` declarations
 (`1` new row), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
+
+## 2026-12-04n — The diagonal-chart corollary for the trace deficit
+
+`chart_trace_deficit` and `projectedGram_trace_eq` each compute a trace deficit, on the
+diagonal chart and on the general projected Gram matrix respectively, but nothing had tied
+them.  This entry does.
+
+**The corollary.**  For an orthonormal packet family `U` and a gauge projection `P_A` that
+acts diagonally, `hdiag : ∀ i, K.starProjection (U i) = μ i • U i`,
+
+    chart_trace_deficit_eq_projected : (1 - chartGram μ).trace = ∑ i, ‖K.starProjection (U i)‖^2
+
+by rewriting `chartGram μ` to `projectedGram K U` with `projectedGram_diagonal` and applying
+`projectedGram_trace_eq`.  So the chart's "removed length" and the general "total squared
+projection length" are one trace, not an analogy.
+
+**The sum form.**  `chart_removed_length_eq_projected` is the same statement as
+`∑ i, μ i = ∑ i, ‖K.starProjection (U i)‖^2`, obtained by composing the corollary with
+`chart_trace_deficit`; this is the form the determinant test's second hypothesis uses.
+
+**What it does not say.**  The diagonal hypothesis is carried, not derived: `chartGram` is the
+diagonal chart and `projectedGram` the general one, and the corollary does not claim that every
+concrete gauge projection is diagonal in the packet basis.  The general determinant volume
+bound still needs the eigenvalues of `I - U^* P_A U`.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` states both theorems where the trace
+deficit was already described as "the diagonal reading of the general trace identity", and adds
+the two `#check`s.
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078` jobs,
+exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators` (`154` jobs,
+exit `0`); `#print axioms` on both theorems reports only `propext`, `Classical.choice` and
+`Quot.sound`; `bash scripts/axiom-audit` is `[pass] 37,257` declarations (`2` new rows), cone
+`1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `6864cb57`.
