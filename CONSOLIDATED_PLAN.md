@@ -7,7 +7,109 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-05f):** "2026-12-05f — The quantitative rank-`k` gap is
+> **Current state entry (2026-12-06g):** "2026-12-06g — the interacting generator at form level,
+> a concrete `C8` witness, and `C9`'s separation on the corpus's own objects" (end of file).
+> `PolymerFriedrichs` builds the scale-`N` interacting generator as the Friedrichs extension of
+> the free `PosSymOp` plus a polymer-bounded interaction (`PolymerForm`,
+> `interactingGenerator_exists` with form bound `−(C r^N)`, `polymer_form_bound_tendsto_zero`,
+> `polymerResolventAt`).  `C8Diagram` is now a predicate and `MultiplierC8` supplies two
+> instances: the multiplier model (`c8_diagram_mulModel`, `resolventAt_mulModel`,
+> `c8_generator_mulModel`) and the unconditional one-particle sector
+> (`c8_closed_oneParticle`).  `C9Separation` proves gap ⇒ convergence and unique limit,
+> and gives identity-flow counterexamples to both converses.  Boundary: norm-resolvent
+> convergence, a model-specific gap theorem and phase uniqueness remain open (the entry's
+> four-item audit).
+>
+> **Prev state entry (2026-12-06f):** "2026-12-06f — `C7`–`C8` acceptance surface and the
+> polymer-bound physical envelope" (end of file).  `ContinuumManifest` §9 adds
+> `ResolventAt` / `zero_not_resolventAt` (C7's spurious-limit guard) and `c8_diagram`
+> (intertwining, unitarity, inner products, gap transport, generator transport, assembled
+> from the proved bridge lemmas).  `BalabanRG/Convergence` turns Balaban's polymer bound
+> into the C6 physical envelope (`polymer_bound_envelope`, `c6Certificate_of_polymer`,
+> `balaban_rg_convergence_of_polymer`).  The book's new section was reviewed in the
+> rendered HTML and tightened, and a C7–C8 subsection was added.  Boundary: the analytic
+> existence of the bridge and of an interacting generator is still not constructed.
+>
+> **Prev state entry (2026-12-06e):** "2026-12-06e — `U-C4`, the `C6` certificate
+> structure and the reference-chain `C3d` increment series" (end of file).  The last
+> `U-SMK` integration packet is landed: `ContinuumManifest` §8 adds `AscentStage` / `rank`
+> and `strict_limit_order` (solver → UV/occupation → infinite volume → source removal →
+> OS reconstruction), the unbounded Stage-2 refinement (`exists_horizon_gt`,
+> `exists_spacing_lt`, `exists_schedule_uv`) and the Kopperman / `C9` boundary
+> (`phase_unique_not_forced`, `irMassGap_not_forced`, `existence_settles_neither`).
+> `BalabanRG/Convergence` names the `C6` split as `C6Certificate`
+> (`summable_increments`, `has_limit`, `cauchy`, `c6Certificate_of_geometric`,
+> `balaban_rg_convergence_of_c6`), and `psiSeq_has_limit` / `psiSeq_cauchy` are now stated
+> for any complete normed additive group.  `GaussianChainScales` proves the reference-chain
+> physical increment series (`streamCovariance_increment`,
+> `summable_streamCovariance_increment`, `tsum_streamCovariance_increment = 1/(1 − c²)`).
+> Boundary: `U-C4` is an order/boundary statement and `C3d` is the reference-chain inflow;
+> neither constructs the interacting continuum measure, whose physical increment envelope
+> remains the Bałaban / Riesz–Fischer input.
+>
+> **Prev state entry (2026-12-06d):** "2026-12-06d — `U-C2` / `U-C3`: the `M(a)` tent
+> bridge and the `C6` Cauchy-increment factorization" (end of file).  `cftproof.md`'s
+> second and third integration packets are landed: §7 of
+> `BookProof/OSReconstruction/ContinuumManifest.lean` proves that on `ChapterGegenbauerCCR`
+> §7's `tentEmbedHorizon` the grade Hamiltonian, the `±1` commutator and the shift-invert
+> resolvent commute with the horizon embedding, and that the physical tent polynomial and
+> its norm are the `M`-independent `probHermiteQ` / `k!` at every horizon
+> (`tentPoly_bridge`, `tentNormSq_bridge`), with `horizon_mono` / `spacing_antitone` /
+> `schedule_tentPoly_bridge` / `schedule_physical_commutator_near_one` and
+> `tentShiftInvert_support_bound` recorded along the schedule.  §7b of
+> `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` puts the
+> `uSirk_horizon_total_tolerance` right-hand side in `uSirkBudget` form, proves the solver
+> remainder bound `∑_{k ≤ q < n} (ε (q+1) + ε q) ≤ C / 6` on every scale interval
+> (`uSirk_dyadic_error_interval_bound`) and factors the `C6` Cauchy increment as
+> `|S n - S k| ≤ ∑ |Ŝ (q+1) - Ŝ q| + (1 + C_hor) / 6`
+> (`uSirk_c6_cauchy_increment_bound`, `tent_uSirk_c6_cauchy_increment_bound`).  Boundary:
+> the bridge carries no `M → ∞` Cauchy statement, and the physical increment sum remains the
+> Riesz–Fischer / Bałaban RG input (`C3b–C3d`).  The schedule and the `M(a)` coupling are
+> documented in `Book/EuclideanMomentHierarchy.lean`.
+>
+> **Prev state entry (2026-12-06c):** "2026-12-06c — `U-C1`: the coupled regulator
+> schedule in `ContinuumManifest`" (end of file).  The first of `cftproof.md`'s four
+> integration packets is landed as `HorizonSchedule` in
+> `BookProof/OSReconstruction/ContinuumManifest.lean` §6: the dyadic index `q ≥ 2`, reference
+> spacing, volume, `R_q`, `D_q` and precision are free data, while `a_q = a₀ 2^{-q}`,
+> `M_q = 4^q` and `m_q = ⌊log₂ M_q⌋ + 3` are derived and exposed as the C0 `PhysicalCutoff`
+> / `SolverBudget`.  `regimeA_coupling` proves `a_q² M_q = a₀²`,
+> `krylovOrder_lt_two_horizon` gives `m_q < 2 M_q`, `horizon_commutator_unitNorm` is
+> `‖[a_M, a_M†]‖_op = 1`, and `schedule_mehler_feasible` imports the tent theory's Mehler
+> feasibility.  The C0 controls hold at schedule level: `solver_never_refines_cutoff` and
+> `horizon_unique_of_cutoff_fixed` (varying `M_q` alone at fixed `(a_q, L, R_q)` is the same
+> regulated Gaussian slice).  Boundary: data with proved consistency — no `h_σ` construction,
+> no extraction along the schedule, no continuum claim.  (`U-C2` / `U-C3` landed in
+> 2026-12-06d; `U-C4` remains open.)
+>
+> **Prev state entry (2026-12-06b):** "2026-12-06b — The angle budget is computed
+> from the concrete gauge projection" (end of file).  The rank-`k` floor
+> `rankKTilt_volume_floor_scaledConstant` took `∑ i, sin² θ i ≤ 1 - δ` as an input; on
+> the concrete chart that sum is the removed length of the concrete gauge projection
+> `gaugeSpan k` on the slice columns.  `rankKTilt_trace_scaledConstant` proves the trace
+> identity, the concrete orthonormal gauge directions are `gaugeUnit`
+> (`inner_gaugeUnit`, `orthonormal_gaugeUnit`), and the uniform profile
+> `uniformTiltAngle k δ i = arcsin √((1 - δ) / k)` has `∑ i, sin² θ i = 1 - δ`
+> (`sin_sq_uniformTiltAngle`, `sum_sin_sq_uniformTiltAngle`).
+> `rankKTilt_volume_floor_uniformTilt` is the resulting `δ^{k/2}` floor with no
+> angle-budget hypothesis.  The budget remains a genuine restriction for arbitrary
+> profiles; the physical gauge projection still supplies no constants.
+>
+> **Prev state entry (2026-12-06a):** "2026-12-06a — The `2M`-tent physical-sector
+> horizon embedding" (end of file).  The open `U-S1` deliverable of `softmodes.md` is
+> landed in `BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` §7.  `tentEmbedHorizon`
+> zero-pads the physical sector `k < M₁` of `Fin (2 * M₁)` into `Fin (2 * M₂)`
+> (`M₁ ≤ M₂`; mirror closure modes are horizon-specific and dropped), and
+> `tentDot_tentEmbedHorizon` proves it is an exact `tentDot` isometry on physical-sector
+> support because the physical weights are `k + 1` in every horizon.  The one-step
+> intertwinings `tentAnnOp_tentEmbedHorizon`, `tentCreOp_tentEmbedHorizon`,
+> `tentNumOp_tentEmbedHorizon` and `tentPosOp_tentEmbedHorizon` lift to the mixed-word
+> theorem `tentWordApply_tentEmbedHorizon`: a word with `c` creations embeds exactly once
+> the source is cleared below grade `M₁ - c`, the operator-level form of
+> `L_occ + deg(H) < M`.  The dropped mirror block, the concrete `H_{M'} J = J H_M`
+> assembly and the shifted-solve residual remain open.
+>
+> **Prev state entry (2026-12-05f):** "2026-12-05f — The quantitative rank-`k` gap is
 > sharp" (end of file).  `rankKTilt_volume_eq_sqrt_gap_of_eigenvalues` turns the estimate
 > `rankKTilt_volume_ge_sqrt_gap` into an equality on the tight spectrum: when every
 > eigenvalue of `Cᵀ C` except `i₀` is exactly `1 - δ` and the exceptional one is exactly
@@ -38079,3 +38181,494 @@ rows), cone `1187/1187`, `BookProof/Qym 82/82`, fingerprint unchanged at `7118a9
 `scripts/check-mixed-slice-floor.py` exits `0` with `898` checks.  `./patches/build-book.sh`
 builds the single-page HTML (`410` jobs), asserts no `<base>` and fragment links present,
 and `./patches/check-katex.sh` re-renders `7640` snippets with `0` failures.
+
+## 2026-12-06a — The `2M`-tent physical-sector horizon embedding (`tentEmbedHorizon`)
+
+The open `U-S1` Lean deliverable of `softmodes.md` §"Compare a shifted solve at two
+`2M`-tent horizons" is landed in `BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` §7.
+`tentEmbedHorizon` zero-pads the physical sector `k < M₁` of `Fin (2 * M₁)` into
+`Fin (2 * M₂)` for `M₁ ≤ M₂`; mirror closure modes are horizon-specific and are not
+carried, which is why the isometry holds only on physical-sector support.  The pointwise
+lemmas are `tentEmbedHorizon_apply_lt` and `tentEmbedHorizon_apply_ge`, with additivity
+and `ℚ`-homogeneity in `tentEmbedHorizon_add` and `tentEmbedHorizon_smul`.
+
+Because the physical tent weights are `k + 1` in every horizon,
+`tentDot_tentEmbedHorizon` proves that the embedding is an exact `tentDot` isometry on
+vectors supported below `M₁` (the weight comparison is `tentNormSq_eq_factorial`).  On
+that support the one-step intertwinings are `tentAnnOp_tentEmbedHorizon` (no amplitude at
+the first mirror grade `M₁`), `tentCreOp_tentEmbedHorizon` (empty top physical grade
+`M₁ - 1`), `tentNumOp_tentEmbedHorizon` (unconditional), and
+`tentPosOp_tentEmbedHorizon`.  These lift to `tentWordApply_tentEmbedHorizon`: a mixed
+tent word with `c` creations embeds exactly from horizon `M₁` to any `M₂ ≥ M₁` once the
+source is cleared below grade `M₁ - c`.  This is the `2M` counterpart of
+`ladderWordApply_embedHorizon` and the operator-level form of the `U-S1` clearance
+condition `L_occ + deg(H) < M`.
+
+**Boundary.**  This is the physical-sector intertwiner only.  It does not prove
+`H_{M'} J = J H_M` for a concrete interacting `H` (that follows once `H` is written as
+a cleared `tentWordApply` combination), does not bound the dropped mirror block, and does
+not construct the shifted-solve residual `r' = A_{M'} J y - J v`; those are the next
+`U-S1`/`U-S2` items.  No physical mass-gap or continuum claim is made.
+
+**Verification.**  `lake build BookProof.Ultrafinitism.ChapterGegenbauerCCR` (`3106`
+jobs, exit `0`, no warnings on the module).  `#print axioms` gives
+`[propext, Classical.choice, Quot.sound]` for every new declaration (`tentCreOp_tentEmbedHorizon`
+needs only `[propext, Quot.sound]`).  `scripts/axiom-audit` is `[pass] 37508` declarations
+with the cone at `1187/1187`, `BookProof/Qym 82/82`; `scripts/health.sh` reports `2` pass,
+`1` baseline warn, `0` fail; `check-links` resolves `572` links over `89` documents.
+
+## 2026-12-06b — The angle budget is computed from the concrete gauge projection
+
+`rankKTilt_volume_floor_scaledConstant` took the angle budget
+`∑ i, sin² (θ i) ≤ 1 - δ` as an input.  On the concrete chart that sum is not an
+abstract property of the angles: it is the removed length of the concrete gauge
+projection `gaugeSpan k` acting on the slice columns.  This entry computes it there.
+
+**The concrete directions.**  `gaugeUnit k j = single (j, 1) 1` is the `j`-th
+second-copy coordinate vector, with `gaugeUnit_mem_gaugeSpan`,
+`inner_gaugeUnit` (`⟪gaugeUnit j, gaugeUnit j'⟫ = if j = j' then 1 else 0`) and
+`orthonormal_gaugeUnit`.  These are the orthonormal gauge directions the rank-`k`
+slice needs, fixed once and for all.
+
+**The trace identity.**  `rankKTilt_trace_scaledConstant` proves
+
+    ∑ i, ‖(gaugeSpan k).starProjection (rankKTilt ... i)‖² = ∑ i, sin² (θ i)
+
+on the scaled-constant slice, by composing `rankKTilt_trace` with the diagonal row
+length `coefficient_row_sq_scaledConstant`.  So the angle budget is exactly the
+trace deficit of the concrete projection on this slice.
+
+**The uniform profile.**  `uniformTiltAngle k δ i = arcsin √((1 - δ) / k)` is chosen so
+that `sin_sq_uniformTiltAngle` gives `sin² (θ i) = (1 - δ) / k` and
+`sum_sin_sq_uniformTiltAngle` gives `∑ i, sin² (θ i) = 1 - δ` for `0 < k`, `0 < δ < 1`
+(the bound `(1 - δ) / k ≤ 1` uses `1 ≤ k`).
+
+**The floor with no angle-budget hypothesis.**  `rankKTilt_volume_floor_uniformTilt`
+applies `rankKTilt_volume_floor_scaledConstant` to the fully concrete slice
+(`gaugeUnit k` gauge directions, `rankKTiltScaledConstantCoefficients k δ` with the
+uniform profile) and obtains `δ^{k/2} ≤ projectedVolume (gaugeSpan k) ...`.  The only
+inputs are `0 < k`, `0 < δ` and `δ < 1`.
+
+**Boundary.**  This discharges the budget for the concrete uniform-angle slice only.
+For an arbitrary prescribed profile the budget is still a genuine restriction: a unit
+column with total tilt above `1` makes `det (1 - Cᵀ C)` negative, so the budget cannot
+be derived from the projection alone for every profile.  What is removed is the
+hypothesis for the concrete instance; the physical gauge projection still supplies no
+constants for a physical slice, and no quotient-measure identification is claimed.
+
+**The numeric check.**  `scripts/check-mixed-slice-floor.py`'s prescribed-angle section
+now checks the slice's SIRK budget against the chart's, for `k = 1, …, 4`,
+`δ = 0.5, 0.2, 0.1, 0.05` and `B = 0.75, 3.5`: the exact identity
+`B = volume · (rankKDensityLoss · B)` (`rankKTilt_sirk_budget`), the chart factor
+`chartSirkBudget c L B = chartDensityLoss c L · B`, the pricing inequality
+`B ≤ volume · chartSirkBudget c L B` (`rankKTilt_sirk_budget_le_chart`, with `c` the
+largest diagonal eigenvalue and `L` the trace), and the slice-versus-chart comparison.
+The script is now `1026` checks (`+128`), exit `0`.
+
+**The book chapter.**  `Book/YangMillsSpectators.lean` adds the trace/budget paragraph
+and seven `#check`s (`gaugeUnit`, `inner_gaugeUnit`, `rankKTilt_trace_scaledConstant`,
+`uniformTiltAngle`, `sum_sin_sq_uniformTiltAngle`, `rankKTilt_volume_floor_uniformTilt`).
+
+**Verification.**  `lake build BookProof.Qym.ChapterYangMillsTransverseChart` (`8078`
+jobs, exit `0`, no warnings on the module) and `lake build Book.YangMillsSpectators`
+(`154` jobs, exit `0`).  `#print axioms` reports only `propext`, `Classical.choice` and
+`Quot.sound` for all seven new declarations.  `scripts/axiom-audit` is `[pass] 37523`
+declarations, cone `1187/1187`, `BookProof/Qym 82/82`.  `./patches/build-book.sh`
+builds `410` jobs, asserts no `<base>` and fragment links present, and
+`./patches/check-katex.sh` re-renders `7642` snippets with `0` failures; `scripts/health.sh`
+reports `2` pass, `1` baseline warn, `0` fail, `check-links` resolves `572` links over
+`89` documents, and `scripts/check-mixed-slice-floor.py` exits `0` with `1026` checks.
+
+---
+
+## State of the project — 2026-12-06c: `U-C1` — the coupled regulator schedule in `ContinuumManifest`
+
+**Work order executed.** `cftproof.md` **`U-C1`**, the first of the four integration packets
+connecting `U-SMK` to `H0–H7` / `C0–C10`: extend the C0 manifest with a finite horizon
+schedule `(a_q, L, R_q, D_q, M_q, m_q)` on the `2M_q`-dimensional `±1`-commutator tent space
+satisfying `M_q = M(a_q, L, R_q) = 4^q` and `m_q = ⌊log₂ M_q⌋ + 3 ≪ 2 M_q`, while preserving
+`krylov_not_continuum`.
+
+**What landed.** §6 of `BookProof/OSReconstruction/ContinuumManifest.lean` adds
+`HorizonSchedule`.  The **free data** are the dyadic index `q` with `q_ge_two : 2 ≤ q`, the
+reference spacing `a₀ > 0` (`reference`, `reference_pos`), the volume `L > 0`, the occupation
+cutoff `R_q` (`hermiteRank`), the coordinate capacity `D_q` (`coordCapacity`) and the
+arithmetic precision.  The coupled quantities are **derived**, so they cannot be varied
+independently of `q`:
+
+* `spacing = a₀ / 2^q` — the Regime A spacing;
+* `horizon = 4^q` — the `2M_q`-tent half-dimension, with `tentDim = 2 * M_q`;
+* `krylovOrder = ⌊log₂ M_q⌋ + 3` — the rational `U-SIRK` order;
+* `toCutoff : PhysicalCutoff` and `toSolver : SolverBudget` read the C0 records.
+
+The coupled statements:
+
+* **`regimeA_coupling`** — `a_q² · M_q = a₀²`, i.e. `M(a) = (a₀/a)²`.  This is the exact
+  bijection between the dyadic RG scale and the integer Gaussian denominator `√M = 2^q`.
+* **`krylovOrder_eq_two_q_add_three`** — `m_q = 2q + 3` (`Nat.log_pow` on `4^q = 2^{2q}`),
+  and **`krylovOrder_lt_two_horizon`** — `m_q < 2 M_q`, the sub-horizon bound.
+* **`horizon_ge_sixteen` / `horizon_ge_eight`** — `M_q ≥ 16` for `q ≥ 2`, so the tent theory's
+  `8 ≤ M` hypothesis holds.
+* **`horizon_commutator_unitNorm`** — `OpBound (tentCommMat M_q) 1`, i.e.
+  `‖[a_M, a_M†]‖_op = 1` at the schedule's horizon, from `tentCommMat_opBound_one`.
+* **`schedule_mehler_feasible`** — imports `tent_uSirk_order_mehler_feasible` at `M_q ≥ 8`:
+  `m_q ≤ M_q` and Mehler feasibility truth value `≥ 1 - m_q/M_q > 0`.
+
+Both C0 negative controls are preserved at schedule level:
+
+* **`solver_never_refines_cutoff`** — at any manifest whose cutoff is the schedule's,
+  `S.withSolver b` leaves `(a_q, L, R_q)` fixed, so `m_q → ∞` is not a spacetime continuum
+  limit.
+* **`horizon_unique_of_cutoff_fixed`** — two schedules agreeing on `(q, a₀, L, R_q)` agree on
+  `M_q` and on `toCutoff`: changing `M_q` alone at fixed `(a_q, L, R_q)` is the same regulated
+  Gaussian slice rather than a second schedule.  Only the solver side (`m_q`, precision) moves.
+
+**Boundary.** The schedule is data with proved consistency, not a constructed regulator
+family.  It does not build the inner operator `h_σ` at each `q`, does not run a
+Bałaban/archive extraction along it, and asserts no continuum statement.  Regime B's
+extensive-volume floor `D(a,L) R²/M ≲ (a/a₀)²` is **not** imposed here: `coordCapacity` is
+carried as data.  The Mehler-feasibility import is the existing tent theorem, not a new
+estimate about the physical theory.  `U-C2`–`U-C4` remain open.
+
+**Verification.** `lake build BookProof.OSReconstruction.ContinuumManifest` (`8094` jobs,
+exit `0`, no warnings on the module; lines ≤ 100, no trailing whitespace).  `#print axioms`
+on the nine new theorems reports only `propext`, `Classical.choice`, `Quot.sound`.
+`scripts/axiom-audit` is `[pass] 37,557` declarations (`+34` against the committed ledger),
+cone `1187/1187`, `BookProof/Qym 82/82`, no coverage `[warn]` and no cone-fingerprint drift.
+
+## State of the project — 2026-12-06d: `U-C2` / `U-C3` — the `M(a)` tent bridge and the `C6` Cauchy-increment factorization
+
+**Work order executed.** `cftproof.md` **`U-C2`** (Stage 0 → Stage 1: the `2M`-tent
+Gegenbauer-to-Hermite bridge along `M(a)`) and **`U-C3`** (Stage 1 → Stage 2: the summable
+Cauchy-increment factorization in `C3e` / `C6`).  (These supersede the `"U-C2–U-C4 remain
+open"` closing of the 2026-12-06c entry.)
+
+**What landed in `BookProof/OSReconstruction/ContinuumManifest.lean` §7 (`U-C2`).**  The
+physical-sector embedding is `ChapterGegenbauerCCR` §7's `tentEmbedHorizon` (zero padding of
+`k < M₁`, already an exact `tentDot` isometry on physical support and a word intertwiner);
+the new section closes the `M(a)` bridge on top of it:
+
+* `tentNumMat_mulVec_tentEmbedHorizon` — the monotone grade Hamiltonian commutes with the
+  embedding (via `tentNumMat_mulVec_eq_tentNumOp` and `tentNumOp_tentEmbedHorizon`);
+* `tentCommMat_mulVec_tentEmbedHorizon` — the `±1` commutator matrix commutes with the
+  embedding, so the `+I` sector of `tent_ccr_full` is horizon-independent;
+* `tentShiftInvert_mulVec_tentEmbedHorizon` — the shift-invert resolvent commutes with the
+  embedding;
+* `tentPoly_bridge` / `tentNormSq_bridge` — for `k ≤ M₁ ≤ M₂` the tent polynomial and its
+  squared norm are the same at both horizons, and both equal the `M`-independent
+  `probHermiteQ` / `k!`;
+* `tentShiftInvert_support_bound` — a vector supported above grade `m` contracts at least as
+  strongly as `1/(m + γ)` (the `tentShiftInvert_mirror_bound` form with the horizon and the
+  support threshold separated);
+* along the schedule: `horizon_mono` (`q ≤ q' ⇒ M_q ≤ M_{q'}`), `spacing_antitone`
+  (`q ≤ q' ⇒ a_{q'} ≤ a_q` at fixed `a₀`), `schedule_tentPoly_bridge` (the physical tent
+  polynomial is the same at scales `q` and `q' ≥ q`), `schedule_physical_commutator_near_one`
+  (Gegenbauer diagonal `O(1/λ)`-close to `+1` at every scale) and
+  `schedule_physical_commutator_plus_one` (`tent_ccr_full` is `+1` on `k < M_q`).
+
+**What landed in `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` §7b (`U-C3`).**
+
+* `uSirk_horizon_tolerance_as_budget` — the proved `uSirk_horizon_total_tolerance`
+  right-hand side `Chor / M + 2 qᵐ / (1 - q)` is exactly `uSirkBudget M m q Chor 0`, i.e.
+  the `C6` certificate's budget with `q = τ r` and `Chor = τ C_ccr / ((1 - τ r)² (e + γ)²)`.
+* `uSirk_dyadic_inv_interval_bound` — `∑_{k ≤ q < n} 4^{-(q+2)} ≤ 1/12` on every scale
+  interval (the comparison series);
+* `uSirk_dyadic_error_interval_bound` — if `ε q ≤ C / 4^(q+2)` with `0 ≤ C`, then
+  `∑_{k ≤ q < n} (ε (q+1) + ε q) ≤ C / 6` uniformly in `k, n`: the Cauchy form of
+  `∑_q ε q < ∞` on every tail, not just from the origin;
+* `uSirk_epsilon_dyadic_bound` — the `(1 + C_hor) / 4^(q+2)` envelope at `M_q = 4^(q+2)`,
+  `m_q = 2q + 7`;
+* `abs_sub_le_sum_Ico` and `uSirk_c6_increment_split` — telescoping
+  `|S n - S k| ≤ ∑_{k ≤ q < n} |S (q+1) - S q|` and the physical/solver split of that sum;
+* `uSirk_c6_cauchy_increment_bound` — `|S n - S k| ≤ ∑_{k ≤ q < n} |Ŝ (q+1) - Ŝ q| +
+  (1 + C_hor) / 6` for all `k ≤ n`, and `tent_uSirk_c6_cauchy_increment_bound` its `2M`
+  tent specialization (`C_hor = 0`, solver half `≤ 1/6`).
+
+**Book documentation.** `Book/EuclideanMomentHierarchy.lean` gains the section "The Coupled
+Regulator Schedule and the `M(a)` Coupling": the `HorizonSchedule` free/derived data, the
+`regimeA_coupling` relation `a_q² M_q = a₀²` (`M(a) = (a₀/a)²`), the sub-horizon order and
+Mehler feasibility, the two C0 controls, the §7 embedding bridge, and the exact honesty
+boundary (data with proved consistency, no `h_σ`, no extraction, no continuum claim).
+
+**Boundary.** The §7 bridge is finite algebra along the schedule: it does not prove that the
+physical Stage-0 approximants are Cauchy in `M` and does not identify the `2M` tent space
+with a continuum Hilbert space.  `U-C3` controls only the solver half of `C6`; the physical
+multiscale increment sum `∑ |Ŝ (q+1) - Ŝ q|` remains the Riesz–Fischer / Bałaban RG input
+(**C3b–C3d**), and `U-C4` (the strict limit order and Kopperman boundary) remains open.
+
+**Verification.** `lake build BookProof.OSReconstruction.ContinuumManifest
+BookProof.Ultrafinitism.ChapterUltrafinitistSirk` — `8094` jobs, exit `0`, no warnings on
+either touched module; lines ≤ 100, no trailing whitespace.  `#print axioms` on all 19 new
+declarations reports only `propext`, `Classical.choice`, `Quot.sound`.  `scripts/axiom-audit`
+is `[pass] 37,587` declarations (`+30` against the committed ledger), cone `1187/1187`,
+`BookProof/Qym 82/82`, no axiom drift.  `scripts/health.sh` is `2` pass, `1` baseline warn,
+`0` fail (after `scripts/doc_index.py`: `89` docs, `253` links); `scripts/check-links`
+resolves `575` links over `89` documents.  `./patches/build-book.sh` rebuilds
+`_out/html-single/index.html` (no `<base>`, fragment links present) and
+`./patches/check-katex.sh` checks `7,662` snippets with `0` KaTeX failures.  Environment
+note: the pinned toolchain's bundled `bin/cc` wrapper pointed at a removed Nix store path,
+so the C object/link steps were run with `LEAN_CC` pointing at a shim that forwards to
+`/usr/bin/cc` with the toolchain's `lib` on the search path; no project file encodes this.
+
+## State of the project — 2026-12-06e
+
+**`U-C4`, the `C6` certificate structure and the reference-chain `C3d` increment series are
+landed; `U-C1`–`U-C4` are all closed.**  This entry supersedes the open-item notes in
+2026-12-06d (it does not erase them).
+
+### `U-C4` — strict limit order and Kopperman boundary
+
+`BookProof/OSReconstruction/ContinuumManifest.lean` §8:
+
+* `AscentStage` — `solver`, `uvOccupation`, `infiniteVolume`, `sourceRemoval`,
+  `osReconstruction`, with `rank` and `rank_injective`;
+* `solver_lt_uv`, `uv_lt_volume`, `volume_lt_source`, `source_lt_os` — the four consecutive
+  strict order lemmas;
+* `strict_limit_order` — for every `HorizonSchedule H`, `H.krylovOrder < 2 * H.horizon`
+  together with the four order lemmas, i.e. the solver stays sub-horizon and the limits are
+  taken solver → UV/occupation → infinite volume → source removal → OS;
+* `exists_horizon_gt` (`∀ A, ∃ q, A < 4^q`), `exists_spacing_lt` (`∀ ε > 0, ∃ q,
+  a₀ / 2^q < ε`) and `exists_schedule_uv` — one scale passes any horizon bound and any
+  spacing tolerance, so `M_q = (a₀/a_q)²` is an unbounded, coupled UV refinement;
+* `phase_unique_not_forced`, `irMassGap_not_forced`, `existence_settles_neither` — the
+  Kopperman / **C9** boundary as `Prop`-level witnesses: a completed, OS-reconstructed stage
+  does not decide phase uniqueness or an infrared mass gap.
+
+The quantitative non-commutation behind the volume/source order is the existing H6 theorem
+`BookProof.ExternalSourceLimitOrder.limit_order_noncommute`; it is cited, not re-proved.
+
+**Boundary.** These are order and boundary statements.  They do not construct the interacting
+continuum measure, and the `Prop` witnesses are non-implication models, not claims about the
+physical theory.
+
+### The `C6` certificate structure
+
+`BookProof/BalabanRG/Convergence.lean` names the C6 split as data:
+
+* `C6Certificate E` (`[NormedAddCommGroup E]`) — `psi : ℕ → E`, the physical envelope
+  `physical`, the solver remainder `solver`, pointwise nonnegativity, the scale-by-scale
+  `bound : ∀ q, ‖psi (q+1) - psi q‖ ≤ physical q + solver q`, and the two summability fields
+  `physical_summable` / `solver_summable` (the physical half is the C3b–C3d input, not
+  bookkeeping);
+* `C6Certificate.summable_increments`, `.has_limit`, `.cauchy` — a certificate gives summable
+  increments, a limit and a Cauchy sequence in any complete `E`;
+* `c6Certificate_of_geometric` — a geometric physical envelope `C r^q` with `0 ≤ r < 1` plus
+  summable solver remainder instantiates a certificate;
+* `balaban_rg_convergence_of_c6` — the `FTotal` Phase-2 limit through the certificate.
+
+`psiSeq_has_limit` and `psiSeq_cauchy` were generalized to `{E} [NormedAddCommGroup E]
+[CompleteSpace E]`; every existing `FTotal` use still elaborates unchanged.  The solver half
+was already proved for the `2M` tent space (§7b of `ChapterUltrafinitistSirk`:
+`tent_uSirk_c6_cauchy_increment_bound`).
+
+### The reference-chain physical increment series (`C3d`)
+
+`BookProof/OSReconstruction/GaussianChainScales.lean`:
+
+* `streamCovariance_increment` — `streamCovariance (n+1) c - streamCovariance n c = c^(2n)`;
+* `summable_streamCovariance_increment` — summable for `c² < 1`;
+* `tsum_streamCovariance_increment` — the telescoped series is `1/(1 - c²)`.
+
+This is the physical half of the C6 split on the one system whose inflow is closed-form (the
+reference chain).  It is **not** the interacting theory's physical envelope: that remains the
+Bałaban / Riesz–Fischer input.
+
+### Verification
+
+`lake build BookProof.OSReconstruction.ContinuumManifest`,
+`BookProof.BalabanRG.Convergence`, `BookProof.OSReconstruction.GaussianChainScales` — exit `0`
+(`8094` / `8028` jobs), no warnings on the touched modules; lines ≤ 100 on all new lines, no
+trailing whitespace.  `#print axioms` on all 23 new or generalized declarations reports only
+`propext`, `Classical.choice`, `Quot.sound`.  `scripts/axiom-audit` is `[pass] 37,635`
+declarations (`+48` against the prior ledger), cone `1187/1187`, `BookProof/Qym 82/82`, no
+axiom drift.  `scripts/doc_index.py` regenerates `89` docs / `253` links; `scripts/health.sh`
+is `2` pass, `1` baseline warn, `0` fail.  `./patches/build-book.sh` rebuilds
+`_out/html-single/index.html` (no `<base>`, fragment links present) and
+`./patches/check-katex.sh` checks `7,668` snippets with `0` KaTeX failures.
+
+## State of the project — 2026-12-06f
+
+**`C7`–`C8` are closed at their acceptance surface, the interacting physical envelope is
+derived from Balaban's polymer bound, and the 2026-12-06e book section is tightened.**  This
+entry supersedes the open-item notes in 2026-12-06e (it does not erase them).
+
+### `C7` — the limiting generator's acceptance surface
+
+`BookProof/OSReconstruction/ContinuumManifest.lean` §9:
+
+* `ResolventAt E` — the bounded operator together with injectivity and dense range, the two
+  pointwise properties a resolvent must have on a nontrivial space;
+* `zero_not_resolventAt` — the zero operator is not a resolvent on a nontrivial space.  This
+  is the guard C7 states explicitly: a strong limit `R_σ → 0` cannot be reported as the
+  resolvent (hence the generator) of a limiting Hamiltonian.
+
+The analytic construction of an interacting generator is not made.  What is closed is the
+condition the guard says any such construction must meet.
+
+### `C8` — the completion diagram
+
+`c8_diagram`, for a proved `OsFockBridge B` between the OS transfer semigroup `P` and the
+Fock flow `Q`, states in one theorem:
+
+1. `B.U (P τ x) = Q τ (B.U x)` for every `τ ≥ 0` (`B.intertwines`);
+2. `Function.Bijective B.U` — the bridge is a unitary (`B.injective`, `B.surjective`);
+3. `⟪x, P τ y⟫ = ⟪B.U x, Q τ (B.U y)⟫` (`B.inner_intertwines`);
+4. `FlowGap P x m C ↔ FlowGapOn Q (B.U x) m C` (`flowGap_bridge_iff`);
+5. `B.U g = y` for the transported generator value (`generator_image_unique`).
+
+Every conjunct was already proved; the assembly is the C8 diagram the acceptance criterion
+asks for.  The analytic existence of the bridge for a given pair `(P, Q)` is the input the
+diagram does not supply.
+
+### The interacting physical envelope is the polymer bound
+
+`BookProof/BalabanRG/Convergence.lean`:
+
+* `polymer_bound_envelope` — if `‖Ψ_{N+1} − Ψ_N‖ ≤ C r^N` with `0 ≤ C`, `0 ≤ r < 1`, then
+  `q ↦ C r^q` is summable with `∑ = C/(1-r)` and the increments are summable;
+* `c6Certificate_of_polymer` — the `C6` certificate with physical envelope `C r^q` and a zero
+  solver remainder, built from the polymer estimate alone;
+* `balaban_rg_convergence_of_polymer` — the telescoping limit in any complete normed space, in
+  particular `FTotal`.
+
+So for a tower that carries the polymer bound there is no separate physical summability
+hypothesis left; the tent estimate of §7b covers the solver half, and the reference-chain
+series (`C3d`) remains the explicit closed-form model.
+
+### Book prose
+
+The rendered single-page HTML was extracted and read.  The new section was tightened: the
+duplicated attribution of the physical half to both "Balaban/Riesz–Fischer" and the
+reference chain is removed, the polymer-bound derivation now sits where the physical half is
+discussed, and a "The C7–C8 Completion Diagram" subsection documents §9 with `#check`s.
+This was a text/rendering review, not a visual one.
+
+### Verification
+
+`lake build BookProof.OSReconstruction.ContinuumManifest` and
+`BookProof.BalabanRG.Convergence` — exit `0` (`8102` / `8028` jobs), no warnings on the
+touched modules; new lines ≤ 100, no trailing whitespace.  `#print axioms` on `ResolventAt`,
+`zero_not_resolventAt`, `c8_diagram`, `polymer_bound_envelope`, `c6Certificate_of_polymer`
+and `balaban_rg_convergence_of_polymer` reports only `propext`, `Classical.choice`,
+`Quot.sound`.  `scripts/import_components.py BookProof --check` passes (the two new direct
+imports in §9 close under imports).  `scripts/axiom-audit` is `[pass] 37,646` declarations
+(`+11`), cone `1187/1187`, `BookProof/Qym 82/82`, no axiom drift.  `scripts/doc_index.py`
+indexes `89` docs / `253` links; `scripts/health.sh` is `2` pass, `1` baseline warn,
+`0` fail; `scripts/check-links` resolves `575` relative links over `89` documents (explicit
+`python3` invocation — the script is not bash).  `./patches/build-book.sh` rebuilds
+`_out/html-single/index.html` (no `<base>`, fragment links present) and
+`./patches/check-katex.sh` checks `7,670` snippets with `0` failures.
+
+## State of the project — 2026-12-06g
+
+**The interacting generator is built at form level, `C8` has a concrete witness, and `C9`'s
+separation is stated on the corpus's own objects.**  This entry supersedes the open-item notes
+of 2026-12-06f (it does not erase them), and it is the first entry that answers the `C9` row
+`CURRENT_WORK_ORDER.md` had left as a boundary note.
+
+### The interacting generator as a Friedrichs extension of the polymer-bounded form
+
+New module `BookProof/OSReconstruction/PolymerFriedrichs.lean`:
+
+* `PolymerForm F` — the interaction family `V N` of bounded symmetric operators with the
+  operator-norm polymer bound `‖V N‖ ≤ C r^N`, `0 ≤ C`, `0 ≤ r < 1`.  This is the form in
+  which `cftproof.md` C6's Balaban estimate enters an operator construction; the estimate
+  itself remains the input, exactly as in `BalabanRG/Convergence.lean`;
+* `polymerOpMap` / `polymerOp` — the shifted core `P.op + V N + (C r^N)·`, proved symmetric
+  (`polymerOp_sym` folded into the structure) and positive because the shift dominates the
+  interaction's negative part (`polymerOp.pos`).  So the free core plus a polymer-bounded
+  interaction is a `PosSymOp` and the *unbounded* Friedrichs theorem
+  (`friedrichs_extension_exists_of_complete_explicit`) applies without any boundedness
+  hypothesis;
+* `polymerOp_quadForm` / `polymerOp_quadForm_lower` — the core form explicitly, and its bound
+  `quadForm op_N x ≥ −c‖x‖²` with `c = C r^N`;
+* `interactingGenerator_exists` — at every scale there is a positive self-adjoint extension
+  `A_N` with shift-invert resolvent `S_N`, and
+  `⟪A_N y, y⟫ ≥ −(C r^N)‖y‖²` on the whole domain of `A_N`.  This is
+  `friedrichs_extension_form_gap` instantiated at the polymer core: the extension inherits the
+  core's lower bound, with the polymer rate as the defect;
+* `polymer_form_bound_tendsto_zero` — the interaction norm and the form defect both tend to
+  `0`, so the scale family is a family of forms whose defect against the free operator
+  vanishes;
+* `polymerResolventAt` — the extension's resolvent as a `C7`-shaped `ResolventAt` (injective,
+  dense range), realified because `ResolventAt` is the real-scalar structure of `C7`.
+
+Boundary: this closes the *form* half of `C7`.  Norm-resolvent convergence of the operators
+themselves is **not** claimed — that needs the second resolvent identity for these unbounded
+operators, which the corpus does not have — and the polymer estimate is consumed, not proved.
+
+### A concrete `C8` witness
+
+`ContinuumManifest.C8Diagram` now names C8's five clauses as a predicate, so a bridge *is* an
+instance of C8 rather than a proof of some conjuncts; `c8_diagram` is unchanged in content and
+now returns `C8Diagram B`.  New module `BookProof/OSReconstruction/MultiplierC8.lean`:
+
+* `c8_diagram_mulModel` — the diagram for `MulModel.bridge`, i.e. for the multiplier model's
+  isometry and multiplier law;
+* `resolventAt_mulModel` — `(λ + H)⁻¹` of `MultiplierSelfAdjoint` in `ResolventAt` shape, so
+  `zero_not_resolventAt`'s guard applies to it;
+* `c8_generator_mulModel` — the fifth clause concretely: on the resolvent range the forward
+  generator exists and `U (A y) = −U (H y)`;
+* `c7_c8_mulModel` — the three together in one statement;
+* `c8_closed_oneParticle` — **the unconditional witness**: on the one-particle sector of the
+  point-evaluation state every field of the bridge is a definition (`U = evalHphysU`), so
+  `∃ Q B, C8Diagram B` holds with no bridge hypothesis.  This is the concrete inhabitant the
+  2026-12-06f entry said the diagram did not have.
+
+Boundary: the multiplier model's closure is conditional on its multiplier law (the spectral
+input); only the one-particle sector is unconditional, at the price of a one-dimensional Fock
+space.
+
+### `C9` — separation on the corpus's own objects
+
+The `ContinuumManifest` witnesses (`phase_unique_not_forced`, `irMassGap_not_forced`,
+`existence_settles_neither`) quantify over `Prop` variables, so they are consistent but
+vacuous: they cannot detect a regression in the real `FlowGap`/`C8Diagram` statements.  New
+module `BookProof/OSReconstruction/C9Separation.lean` replaces them as *content* with:
+
+* `tendsto_exp_neg_mul_atTop_nhds_zero`, `flowGapOn_tendsto` — a positive exponential gap
+  (`FlowGapOn Q z m C`, `m > 0`) forces `Q τ y → z` from every `y`.  A gap is quantitative
+  convergence, not a relabelling of existence;
+* `flowGapOn_unique_fixed` — any fixed point of the flow equals the gap's limit `z`: a gap
+  pins the vacuum uniquely;
+* `not_flowGapOn_id` — the identity flow has no positive-rate exponential gap on a nontrivial
+  space;
+* `c9_gap_separates_existence` — the identity bridge satisfies the whole `C8Diagram` and its
+  flow has no gap, so existence plus the C8 diagram does **not** imply the mass gap;
+* `c9_existence_separates_vacuum_uniqueness` — the same flow fixes every vector, so the
+  diagram does not select a vacuum either.
+
+### Audit of the remaining `C9` gaps
+
+The audit behind this entry finds four things *absent* from the corpus, recorded so they are
+not mistaken for closed:
+
+1. **No gap theorem for a specific interacting model.**  `hamiltonianMulModel` is self-adjoint
+   and `≥ 0` in the multiplier model, but nothing bounds its spectrum away from `0` uniformly,
+   and `MultiplierSelfAdjoint`'s no-gap counterexample shows the operator norm of
+   `e^{−τH} − P` does not even converge without a density gap.  The "full ground projection and
+   cutoff-uniform decay" of C9 is a hypothesis, not a theorem.
+2. **No phase-uniqueness statement for the OS reconstruction.**  Nothing in the corpus compares
+   limits along different sequences, different regulators or different contact prescriptions;
+   `HorizonSchedule` fixes a schedule, not the independence of the limit from it.
+3. **No operator-level convergence of the polymer family.**  `PolymerFriedrichs` closes the
+   form defect and `C7`'s resolvent shape, but `‖S_N − S_0‖ → 0` is not proved (it needs the
+   second resolvent identity).
+4. **The UV/IR interchange guard is documentation only.**  `cftproof.md`'s "do not interchange
+   infrared gap and ultraviolet stability" has no Lean counterpart; `softmodes.md` U0–U6
+   remain the place where a spectral-edge claim would be tested.
+
+### Verification (this entry)
+
+`lake build` — exit `0`, no warnings on the touched modules; new non-module files
+`PolymerFriedrichs.lean`, `MultiplierC8.lean`, `C9Separation.lean` imported by `BookProof.lean`.
+`#print axioms` on every new declaration reports only `propext`, `Classical.choice`,
+`Quot.sound`.  `scripts/axiom-audit` is `[pass] 37,651` declarations (`+5` against the prior
+ledger), cone `1187/1187`, `BookProof/Qym 82/82`, no axiom drift.
+`scripts/import_components.py BookProof --check` passes (the three new imports close under
+imports).  `scripts/doc_index.py` indexes `89` docs / `253` links; `scripts/health.sh` is `2`
+pass, `1` baseline warn, `0` fail; `scripts/check-links` resolves `575` relative links over
+`89` documents (explicit `python3` invocation — the script is not bash).
+`./patches/build-book.sh` rebuilds `_out/html-single/index.html` (no `<base>`, fragment links
+present), the two new sections are present in the rendered text, and
+`./patches/check-katex.sh` checks `7,670` snippets with `0` failures.

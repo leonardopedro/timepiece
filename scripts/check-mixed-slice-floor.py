@@ -234,6 +234,11 @@ def rank_k_density_loss(ctc):
                 for i in range(k)]) ** (-0.5)
 
 
+def chart_sirk_budget(c, l, b):
+    """`chartSirkBudget c L B = chartDensityLoss c L * B` from the Lean chart."""
+    return chart_density_loss(c, l) * b
+
+
 def jacobi_eigenvalues(a, sweeps=60, tol=1e-14):
     """Eigenvalues of a symmetric matrix by cyclic Jacobi rotations."""
     n = len(a)
@@ -517,6 +522,7 @@ def main():
                        for j in range(k)] for i in range(k)]
             ctc = [[sum(coeffs[i][a] * coeffs[j][a] for a in range(k))
                     for j in range(k)] for i in range(k)]
+            diag = [ctc[i][i] for i in range(k)]
             check(f"k={k} delta={delta_c}: scaled slice row sq = sin^2 theta",
                   max(abs(ctc[i][i] - math.sin(thetas[i]) ** 2) for i in range(k)),
                   0.0)
@@ -540,6 +546,23 @@ def main():
                      chart_density_loss(max(math.sin(t) ** 2 for t in thetas),
                                         sum(math.sin(t) ** 2 for t in thetas)),
                      tol=1e-9)
+            # SIRK budget: the slice's exact allocation B is recovered by
+            # volume * (exact loss * B), and the chart budget prices it
+            # (rankKTilt_sirk_budget and rankKTilt_sirk_budget_le_chart).
+            c_chart = max(diag)
+            l_chart = sum(diag)
+            loss = rank_k_density_loss(ctc)
+            for b in (0.75, 3.5):
+                check(f"k={k} delta={delta_c} B={b}: slice SIRK budget = B",
+                      vol * (loss * b), b, tol=1e-9)
+                check(f"k={k} delta={delta_c} B={b}: chart budget factor = loss*B",
+                      chart_sirk_budget(c_chart, l_chart, b),
+                      chart_density_loss(c_chart, l_chart) * b, tol=1e-9)
+                check_le(f"k={k} delta={delta_c} B={b}: chart budget prices the slice",
+                         b, vol * chart_sirk_budget(c_chart, l_chart, b), tol=1e-9)
+                check_le(f"k={k} delta={delta_c} B={b}: slice budget <= chart budget",
+                         vol * (loss * b),
+                         vol * chart_sirk_budget(c_chart, l_chart, b), tol=1e-9)
 
     print()
     print("All checks passed." if ok else "At least one check FAILED.")

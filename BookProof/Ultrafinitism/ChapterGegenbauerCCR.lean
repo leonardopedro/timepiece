@@ -37,6 +37,11 @@ Passing directly to the discrete Hermite basis on `Fin (M + 1) → ℚ` weighted
   `M ≤ k < 2M`, with global trace `0`, bounded operator norm `‖a_M‖_op^2 ≤ M`, exact
   `probHermiteQ` match for `k ≤ M`, and `(1 + M β)^{-1}` Mehler suppression of all mirror
   modes `k ≥ M`.
+* `tentEmbedHorizon`, `tentDot_tentEmbedHorizon`, `tentAnnOp_tentEmbedHorizon`,
+  `tentCreOp_tentEmbedHorizon`, `tentNumOp_tentEmbedHorizon`, `tentPosOp_tentEmbedHorizon`,
+  `tentWordApply_tentEmbedHorizon` — the `2M`-tent physical-sector horizon embedding
+  (`k < M₁` into `Fin (2 * M₂)`, `M₁ ≤ M₂`), an exact `tentDot` isometry on physical
+  support, and the cleared-word intertwiner for arbitrary mixed tent words.
 -/
 
 namespace BookProof.Ultrafinitism.ChapterGegenbauerCCR
@@ -2481,5 +2486,365 @@ theorem tent_mirror_mehler_suppressed (M : ℕ) {β : ℝ} (hβ0 : 0 ≤ β) (h�
     pow_le_pow_of_le_one (by linarith) (by linarith) hk
   exact le_trans hpow
     (BookProof.Ultrafinitism.ChapterMehlerFeasibility.one_sub_pow_le_inv hβ0 hβ1 M)
+
+/-! ## Section 7: `2M`-tent physical-sector horizon embedding
+
+On the physical grades `0 ≤ k < M` the tent weights are `k + 1` independently of the horizon
+`M`, so the first `M` coordinates of the `2M`-tent ladder embed exactly into any larger
+`2M'`-tent ladder (`M ≤ M'`).  Mirror closure modes `M ≤ k < 2M` are horizon-specific and are
+dropped by the embedding, which is exactly why `tentDot` is preserved only on physical-sector
+support.  The one-step creation/annihilation intertwinings then lift to arbitrary mixed words
+once the source is cleared below grade `M - c` for `c` creations. -/
+
+/-- Zero-padded embedding of the physical sector `k < M₁` of `Fin (2 * M₁)` into
+`Fin (2 * M₂)` for `M₁ ≤ M₂`; mirror modes of the small horizon are not carried. -/
+def tentEmbedHorizon {M₁ M₂ : ℕ} (_hM : M₁ ≤ M₂) (v : Fin (2 * M₁) → ℚ) :
+    Fin (2 * M₂) → ℚ :=
+  fun k => if h : (k : ℕ) < M₁ then v ⟨(k : ℕ), by omega⟩ else 0
+
+theorem tentEmbedHorizon_apply_lt {M₁ M₂ : ℕ} {hM : M₁ ≤ M₂} (v : Fin (2 * M₁) → ℚ)
+    {k : Fin (2 * M₂)} (hk : (k : ℕ) < M₁) :
+    tentEmbedHorizon hM v k = v ⟨(k : ℕ), by omega⟩ :=
+  dif_pos hk
+
+theorem tentEmbedHorizon_apply_ge {M₁ M₂ : ℕ} {hM : M₁ ≤ M₂} (v : Fin (2 * M₁) → ℚ)
+    {k : Fin (2 * M₂)} (hk : M₁ ≤ (k : ℕ)) :
+    tentEmbedHorizon hM v k = 0 :=
+  dif_neg (Nat.not_lt.mpr hk)
+
+/-- The zero-padded embedding is pointwise additive. -/
+lemma tentEmbedHorizon_add {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (u v : Fin (2 * M₁) → ℚ) :
+    tentEmbedHorizon hM (fun k => u k + v k) =
+      fun k => tentEmbedHorizon hM u k + tentEmbedHorizon hM v k := by
+  ext k
+  by_cases hk : (k : ℕ) < M₁
+  · rw [tentEmbedHorizon_apply_lt _ hk, tentEmbedHorizon_apply_lt _ hk,
+      tentEmbedHorizon_apply_lt _ hk]
+  · have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt hk
+    rw [tentEmbedHorizon_apply_ge _ hge, tentEmbedHorizon_apply_ge _ hge,
+      tentEmbedHorizon_apply_ge _ hge]
+    ring
+
+/-- The zero-padded embedding is pointwise `ℚ`-homogeneous. -/
+lemma tentEmbedHorizon_smul {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (a : ℚ) (v : Fin (2 * M₁) → ℚ) :
+    tentEmbedHorizon hM (fun k => a * v k) = fun k => a * tentEmbedHorizon hM v k := by
+  ext k
+  by_cases hk : (k : ℕ) < M₁
+  · rw [tentEmbedHorizon_apply_lt _ hk, tentEmbedHorizon_apply_lt _ hk]
+  · have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt hk
+    rw [tentEmbedHorizon_apply_ge _ hge, tentEmbedHorizon_apply_ge _ hge]
+    ring
+
+/-- The embedding is an exact isometry for `tentDot` on vectors supported in the physical
+sector `k < M₁`. -/
+theorem tentDot_tentEmbedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (u v : Fin (2 * M₁) → ℚ)
+    (hu : ∀ k : Fin (2 * M₁), M₁ ≤ (k : ℕ) → u k = 0)
+    (hv : ∀ k : Fin (2 * M₁), M₁ ≤ (k : ℕ) → v k = 0) :
+    tentDot (tentEmbedHorizon hM u) (tentEmbedHorizon hM v) = tentDot u v := by
+  let f₁ : Fin (2 * M₂) → ℚ := fun k =>
+    tentNormSq M₂ k * tentEmbedHorizon hM u k * tentEmbedHorizon hM v k
+  let f₂ : Fin (2 * M₁) → ℚ := fun k => tentNormSq M₁ k * u k * v k
+  have hleft : tentDot (tentEmbedHorizon hM u) (tentEmbedHorizon hM v) =
+      ∑ k ∈ (Finset.univ.filter fun k : Fin (2 * M₂) => (k : ℕ) < M₁), f₁ k := by
+    unfold tentDot
+    rw [← Finset.sum_filter_add_sum_filter_not
+      (Finset.univ : Finset (Fin (2 * M₂))) (fun k => (k : ℕ) < M₁) f₁]
+    have hzero : (∑ k ∈ Finset.univ.filter
+        (fun k : Fin (2 * M₂) => ¬ (k : ℕ) < M₁), f₁ k) = 0 := by
+      refine Finset.sum_eq_zero fun k hk => ?_
+      have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt (Finset.mem_filter.mp hk).2
+      simp only [f₁, tentEmbedHorizon_apply_ge u hge, tentEmbedHorizon_apply_ge v hge]
+      ring
+    rw [hzero, add_zero]
+  have hright : tentDot u v =
+      ∑ k ∈ (Finset.univ.filter fun k : Fin (2 * M₁) => (k : ℕ) < M₁), f₂ k := by
+    unfold tentDot
+    rw [← Finset.sum_filter_add_sum_filter_not
+      (Finset.univ : Finset (Fin (2 * M₁))) (fun k => (k : ℕ) < M₁) f₂]
+    have hzero : (∑ k ∈ Finset.univ.filter
+        (fun k : Fin (2 * M₁) => ¬ (k : ℕ) < M₁), f₂ k) = 0 := by
+      refine Finset.sum_eq_zero fun k hk => ?_
+      have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt (Finset.mem_filter.mp hk).2
+      simp only [f₂, hu k hge, hv k hge]
+      ring
+    rw [hzero, add_zero]
+  rw [hleft, hright]
+  symm
+  refine Finset.sum_nbij (fun j : Fin (2 * M₁) => (⟨j, by omega⟩ : Fin (2 * M₂)))
+    ?_ ?_ ?_ ?_
+  · intro j hj
+    have hjlt : (j : ℕ) < M₁ := by simpa using hj
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simpa using hjlt⟩
+  · intro j₁ _ j₂ _ heq
+    exact Fin.ext (by simpa using congrArg (fun x : Fin (2 * M₂) => (x : ℕ)) heq)
+  · intro b hb
+    have hlt : (b : ℕ) < M₁ := by simpa using hb
+    refine ⟨⟨(b : ℕ), by omega⟩, Finset.mem_coe.mpr ?_, ?_⟩
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩
+    · ext
+      rfl
+  · intro j hj
+    have hjlt : (j : ℕ) < M₁ := by simpa using hj
+    have hle : ((⟨j, by omega⟩ : Fin (2 * M₂)) : ℕ) < M₁ := by simpa using hjlt
+    have hfac : tentNormSq M₂ (j : ℕ) = tentNormSq M₁ (j : ℕ) :=
+      (tentNormSq_eq_factorial (j : ℕ) M₂ (by omega)).trans
+        (tentNormSq_eq_factorial (j : ℕ) M₁ (le_of_lt hjlt)).symm
+    simp only [f₁, f₂, tentEmbedHorizon_apply_lt u hle, tentEmbedHorizon_apply_lt v hle]
+    rw [hfac]
+
+/-- The embedding intertwines annihilation exactly when the source carries no amplitude at
+the first mirror grade `M₁` (in particular on physical-sector support). -/
+theorem tentAnnOp_tentEmbedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (v : Fin (2 * M₁) → ℚ) (hv : ∀ k : Fin (2 * M₁), M₁ ≤ (k : ℕ) → v k = 0) :
+    tentAnnOp M₂ (tentEmbedHorizon hM v) = tentEmbedHorizon hM (tentAnnOp M₁ v) := by
+  ext k
+  by_cases hk : (k : ℕ) < M₁
+  · rw [tentEmbedHorizon_apply_lt (tentAnnOp M₁ v) hk]
+    have hk2 : (k : ℕ) < 2 * M₂ - 1 := by omega
+    have hk1 : (k : ℕ) < 2 * M₁ - 1 := by omega
+    have hL : tentAnnOp M₂ (tentEmbedHorizon hM v) k =
+        (tentWeight M₂ (k : ℕ) : ℚ) *
+          tentEmbedHorizon hM v ⟨(k : ℕ) + 1, by omega⟩ := by
+      rw [tentAnnOp, dif_pos hk2]
+    have hR : tentAnnOp M₁ v ⟨(k : ℕ), by omega⟩ =
+        (tentWeight M₁ (k : ℕ) : ℚ) * v ⟨(k : ℕ) + 1, by omega⟩ := by
+      rw [tentAnnOp, dif_pos hk1]
+    have hw : tentWeight M₂ (k : ℕ) = tentWeight M₁ (k : ℕ) := by
+      rw [tentWeight_physical (M := M₂) (by omega), tentWeight_physical (M := M₁) hk]
+    rw [hL, hR, hw]
+    congr 1
+    by_cases hnext : (k : ℕ) + 1 < M₁
+    · rw [tentEmbedHorizon_apply_lt v hnext]
+    · have heq : (k : ℕ) + 1 = M₁ := by omega
+      rw [tentEmbedHorizon_apply_ge v (by change M₁ ≤ (k : ℕ) + 1; omega)]
+      exact (hv ⟨(k : ℕ) + 1, by omega⟩ heq.ge).symm
+  · have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt hk
+    rw [tentEmbedHorizon_apply_ge (tentAnnOp M₁ v) hge]
+    unfold tentAnnOp
+    split_ifs with hlt
+    · rw [tentEmbedHorizon_apply_ge v (by change M₁ ≤ (k : ℕ) + 1; omega)]
+      ring
+    · rfl
+
+/-- The embedding intertwines creation exactly once the top physical grade is empty. -/
+theorem tentCreOp_tentEmbedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (v : Fin (2 * M₁) → ℚ) (hv : ∀ k : Fin (2 * M₁), (k : ℕ) + 1 = M₁ → v k = 0) :
+    tentCreOp M₂ (tentEmbedHorizon hM v) = tentEmbedHorizon hM (tentCreOp M₁ v) := by
+  ext k
+  by_cases hk : (k : ℕ) < M₁
+  · rw [tentEmbedHorizon_apply_lt (tentCreOp M₁ v) hk]
+    unfold tentCreOp
+    by_cases hk0 : (k : ℕ) = 0
+    · rw [dif_pos hk0, dif_pos hk0]
+    · rw [dif_neg hk0, dif_neg hk0]
+      rw [tentEmbedHorizon_apply_lt v (by change (k : ℕ) - 1 < M₁; omega)]
+  · have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt hk
+    rw [tentEmbedHorizon_apply_ge (tentCreOp M₁ v) hge]
+    unfold tentCreOp
+    by_cases hk0 : (k : ℕ) = 0
+    · rw [dif_pos hk0]
+    · rw [dif_neg hk0]
+      by_cases hpred : (k : ℕ) - 1 < M₁
+      · rw [tentEmbedHorizon_apply_lt v hpred]
+        exact hv ⟨(k : ℕ) - 1, by omega⟩ (by change (k : ℕ) - 1 + 1 = M₁; omega)
+      · rw [tentEmbedHorizon_apply_ge v (Nat.le_of_not_lt hpred)]
+
+/-- The embedding intertwines the grade number operator for every source. -/
+theorem tentNumOp_tentEmbedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (v : Fin (2 * M₁) → ℚ) :
+    tentNumOp M₂ (tentEmbedHorizon hM v) = tentEmbedHorizon hM (tentNumOp M₁ v) := by
+  ext k
+  by_cases hk : (k : ℕ) < M₁
+  · rw [tentEmbedHorizon_apply_lt (tentNumOp M₁ v) hk]
+    unfold tentNumOp
+    rw [tentEmbedHorizon_apply_lt v hk]
+  · have hge : M₁ ≤ (k : ℕ) := Nat.le_of_not_lt hk
+    rw [tentEmbedHorizon_apply_ge (tentNumOp M₁ v) hge]
+    unfold tentNumOp
+    rw [tentEmbedHorizon_apply_ge v hge]
+    ring
+
+/-- The embedding intertwines the symmetric quadrature operator on cleared support. -/
+theorem tentPosOp_tentEmbedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (v : Fin (2 * M₁) → ℚ)
+    (hvann : ∀ k : Fin (2 * M₁), M₁ ≤ (k : ℕ) → v k = 0)
+    (hvcre : ∀ k : Fin (2 * M₁), (k : ℕ) + 1 = M₁ → v k = 0) :
+    tentPosOp M₂ (tentEmbedHorizon hM v) = tentEmbedHorizon hM (tentPosOp M₁ v) := by
+  unfold tentPosOp
+  rw [tentCreOp_tentEmbedHorizon hM v hvcre, tentAnnOp_tentEmbedHorizon hM v hvann,
+    tentEmbedHorizon_add]
+
+/-- Action of a mixed `2M`-tent ladder word: `true` is one creation `a_M†`, `false` one
+annihilation `a_M`, applied left to right. -/
+def tentWordApply (M : ℕ) : List Bool → (Fin (2 * M) → ℚ) → Fin (2 * M) → ℚ
+  | [], v => v
+  | true :: w, v => tentWordApply M w (tentCreOp M v)
+  | false :: w, v => tentWordApply M w (tentAnnOp M v)
+
+/-- **Cleared-word horizon intertwining.**  A mixed tent word with `c` creations embeds
+exactly from horizon `M₁` to any `M₂ ≥ M₁` once the source is cleared below grade
+`M₁ - c`.  This is the `2M`-tent counterpart of `ladderWordApply_embedHorizon` and the
+operator-level form of the `U-S1` clearance condition `L_occ + deg(H) < M`. -/
+theorem tentWordApply_tentEmbedHorizon {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂)
+    (w : List Bool) (v : Fin (2 * M₁) → ℚ) (c : ℕ)
+    (hcM : c ≤ M₁) (hc : w.count true ≤ c)
+    (hsupp : ∀ k : Fin (2 * M₁), M₁ - c ≤ (k : ℕ) → v k = 0) :
+    tentWordApply M₂ w (tentEmbedHorizon hM v) =
+      tentEmbedHorizon hM (tentWordApply M₁ w v) := by
+  induction w generalizing v c with
+  | nil => rfl
+  | cons b w ih =>
+      cases b with
+      | false =>
+          have hc' : w.count true ≤ c := by simpa using hc
+          have hvann : ∀ k : Fin (2 * M₁), M₁ ≤ (k : ℕ) → v k = 0 := by
+            intro k hk
+            exact hsupp k (by omega)
+          have hsupp' : ∀ k : Fin (2 * M₁), M₁ - c ≤ (k : ℕ) → tentAnnOp M₁ v k = 0 := by
+            intro k hk
+            unfold tentAnnOp
+            split_ifs with hlt
+            · rw [mul_eq_zero_of_right]
+              exact hsupp ⟨(k : ℕ) + 1, by omega⟩ (by change M₁ - c ≤ (k : ℕ) + 1; omega)
+            · rfl
+          rw [tentWordApply, tentAnnOp_tentEmbedHorizon hM v hvann]
+          exact ih (tentAnnOp M₁ v) c hcM hc' hsupp'
+      | true =>
+          have hc' : w.count true + 1 ≤ c := by simpa using hc
+          have hvcre : ∀ k : Fin (2 * M₁), (k : ℕ) + 1 = M₁ → v k = 0 := by
+            intro k hk
+            exact hsupp k (by omega)
+          have hsupp' : ∀ k : Fin (2 * M₁), M₁ - (c - 1) ≤ (k : ℕ) →
+              tentCreOp M₁ v k = 0 := by
+            intro k hk
+            unfold tentCreOp
+            by_cases hk0 : (k : ℕ) = 0
+            · rw [dif_pos hk0]
+            · rw [dif_neg hk0]
+              exact hsupp ⟨(k : ℕ) - 1, by omega⟩ (by change M₁ - c ≤ (k : ℕ) - 1; omega)
+          have hcM' : c - 1 ≤ M₁ := by omega
+          have hc'' : w.count true ≤ c - 1 := by omega
+          rw [tentWordApply, tentCreOp_tentEmbedHorizon hM v hvcre]
+          exact ih (tentCreOp M₁ v) (c - 1) hcM' hc'' hsupp'
+
+/-- Shifted quadrature on the entire mirrored tent, in its factorial-weighted coordinates. -/
+def tentShiftedPos (M : ℕ) (σ : ℚ) (v : Fin (2 * M) → ℚ) (k : Fin (2 * M)) : ℚ :=
+  σ * v k - tentPosOp M v k
+
+/-- Across the physical-sector inclusion the shifted quadrature has exactly two boundary
+terms. The last retained output misses a lowering from the mirror, and the first omitted
+output receives a creation from the retained input. The formula includes arbitrary mirror data. -/
+theorem tentShiftedPos_embed_defect {m N : ℕ} (h : m + 1 ≤ N) (σ : ℚ)
+    (y : Fin (2 * (m + 1)) → ℚ) (k : Fin (2 * N)) :
+    tentShiftedPos N σ (tentEmbedHorizon h y) k -
+      tentEmbedHorizon h (tentShiftedPos (m + 1) σ y) k =
+      (if k.val = m then (m + 1 : ℚ) * y ⟨m + 1, by omega⟩ else 0) -
+      (if k.val = m + 1 then y ⟨m, by omega⟩ else 0) := by
+  by_cases hk : k.val < m + 1
+  · have hw : tentWeight N k = tentWeight (m + 1) k := by
+      rw [tentWeight_physical (by omega), tentWeight_physical hk]
+    have hpred : k.val - 1 < m + 1 := by omega
+    simp only [tentShiftedPos, tentPosOp, tentCreOp, tentAnnOp, tentEmbedHorizon,
+      dif_pos hk, dif_pos (show k.val < 2 * N - 1 by omega),
+      dif_pos (show k.val < 2 * (m + 1) - 1 by omega), dif_pos hpred, hw,
+      if_neg (show k.val ≠ m + 1 by omega)]
+    by_cases hlast : k.val = m
+    · simp [hlast, tentWeight_physical (show m < m + 1 by omega)]
+    · simp [hlast, show k.val + 1 < m + 1 by omega]
+  · have hnext : ¬ k.val + 1 < m + 1 := by omega
+    have hk0 : k.val ≠ 0 := by omega
+    simp only [tentShiftedPos, tentPosOp, tentCreOp, tentAnnOp, tentEmbedHorizon,
+      dif_neg hk, dif_neg hk0, dif_neg hnext, mul_zero, ite_self, dite_eq_ite,
+      if_neg (show k.val ≠ m by omega)]
+    by_cases heq : k.val = m + 1
+    · simp [heq]
+    · simp [heq, show ¬ k.val - 1 < m + 1 by omega]
+
+/-- For an exact small solve the large-horizon squared residual is a two-coordinate
+factorial-weighted sum. It is independent of every further increase in the target horizon. -/
+theorem tentShiftedPos_embed_residual_sq {m N : ℕ} (h : m + 1 ≤ N) (σ : ℚ)
+    (y v : Fin (2 * (m + 1)) → ℚ) (hy : tentShiftedPos (m + 1) σ y = v) :
+    let r := tentShiftedPos N σ (tentEmbedHorizon h y) - tentEmbedHorizon h v
+    tentDot r r = (m.factorial : ℚ) * (((m + 1 : ℚ) * y ⟨m + 1, by omega⟩) ^ 2) +
+      ((m + 1).factorial : ℚ) * y ⟨m, by omega⟩ ^ 2 := by
+  subst v
+  let i : Fin (2 * N) := ⟨m, by omega⟩
+  let j : Fin (2 * N) := ⟨m + 1, by omega⟩
+  let a := (m + 1 : ℚ) * y ⟨m + 1, by omega⟩
+  let b := y ⟨m, by omega⟩
+  let r := tentShiftedPos N σ (tentEmbedHorizon h y) -
+    tentEmbedHorizon h (tentShiftedPos (m + 1) σ y)
+  have hr (k : Fin (2 * N)) : r k = (if k = i then a else 0) - (if k = j then b else 0) := by
+    simpa [r, Fin.ext_iff, i, j, a, b] using tentShiftedPos_embed_defect h σ y k
+  have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
+  have term (k : Fin (2 * N)) : tentNormSq N k * r k * r k =
+      (if k = i then tentNormSq N i * a ^ 2 else 0) +
+      (if k = j then tentNormSq N j * b ^ 2 else 0) := by
+    rw [hr]
+    by_cases hi : k = i
+    · subst k
+      simp [hij, sq, mul_assoc]
+    · by_cases hj : k = j
+      · subst k
+        simp [hi, sq, mul_assoc]
+      · simp [hi, hj]
+  change (∑ k : Fin (2 * N), tentNormSq N k * r k * r k) = _
+  simp only [term, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  rw [tentNormSq_eq_factorial i N (by dsimp [i]; omega),
+    tentNormSq_eq_factorial j N (by dsimp [j]; omega)]
+
+/-- A rational lower singular-value estimate for shifted quadrature in the same weight as
+the horizon residual. Taking a rational upper bound for twice the square root of the horizon
+keeps the entire certificate over the rationals. -/
+theorem tentShiftedPos_lower_bound (M : ℕ) {σ B : ℚ} (hB : 0 < B) (hσ : B ≤ σ)
+    (hM : 4 * (M : ℚ) ≤ B ^ 2) (y : Fin (2 * M) → ℚ) :
+    (σ - B) ^ 2 * tentDot y y ≤
+      tentDot (tentShiftedPos M σ y) (tentShiftedPos M σ y) := by
+  let x := tentPosOp M y
+  have hx : tentDot x x ≤ B ^ 2 * tentDot y y := by
+    calc
+      tentDot x x ≤ 2 * (tentDot (tentCreOp M y) (tentCreOp M y) +
+          tentDot (tentAnnOp M y) (tentAnnOp M y)) := by
+        unfold tentDot
+        rw [mul_add, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+        apply Finset.sum_le_sum
+        intro k _
+        have hw := (tentNormSq_pos k.val k.isLt).le
+        dsimp only [x, tentPosOp]
+        nlinarith [mul_nonneg hw (sq_nonneg (tentCreOp M y k - tentAnnOp M y k))]
+      _ ≤ 4 * (M : ℚ) * tentDot y y := by
+        linarith [tentCreOp_norm_sq_le M y, tentAnnOp_norm_sq_le M y]
+      _ ≤ B ^ 2 * tentDot y y := mul_le_mul_of_nonneg_right hM (tentDot_self_nonneg _)
+  have hs : (σ - B) * (B ^ 2 * tentDot y y - tentDot x x) ≤
+      B * (tentDot (tentShiftedPos M σ y) (tentShiftedPos M σ y) -
+        (σ - B) ^ 2 * tentDot y y) := by
+    unfold tentDot
+    simp only [mul_sub, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_le_sum
+    intro k _
+    have hw := (tentNormSq_pos k.val k.isLt).le
+    change _ ≤ B * (tentNormSq M k.val * (σ * y k - x k) * (σ * y k - x k)) - _
+    nlinarith [mul_nonneg (mul_nonneg (hB.le.trans hσ) hw) (sq_nonneg (B * y k - x k))]
+  exact sub_nonneg.mp ((mul_nonneg_iff_of_pos_left hB).mp
+    ((mul_nonneg (sub_nonneg.mpr hσ) (sub_nonneg.mpr hx)).trans hs))
+
+/-- The two full shifted systems and their enlarged residual, using the physical-sector map
+which drops grades 2 and 3 of the smaller solution. -/
+theorem tentShiftedPos_two_horizon_replay :
+    let y₂ : Fin (2 * 2) → ℚ := ![110, 24, 5, 1] / (fun _ => 526)
+    let y₃ : Fin (2 * 3) → ℚ := ![2170, 478, 110, 24, 5, 1] / (fun _ => 10372)
+    let e₂ : Fin (2 * 2) → ℚ := ![1, 0, 0, 0]
+    let e₃ := tentEmbedHorizon (by decide : 2 ≤ 3) e₂
+    let r := tentShiftedPos 3 5 (tentEmbedHorizon (by decide : 2 ≤ 3) y₂) - e₃
+    tentShiftedPos 2 5 y₂ = e₂ ∧ tentShiftedPos 3 5 y₃ = e₃ ∧
+      r = ![0, 10, -24, 0, 0, 0] / (fun _ => 526) ∧ tentDot r r = 313 / 69169 := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals first
+    | (ext k; fin_cases k <;> norm_num [tentShiftedPos, tentPosOp, tentAnnOp, tentCreOp,
+        tentEmbedHorizon, tentWeight, Matrix.cons_val, Fin.isValue])
+    | norm_num [tentDot, Fin.sum_univ_succ, tentNormSq, tentShiftedPos, tentPosOp,
+        tentAnnOp, tentCreOp, tentEmbedHorizon, tentWeight, Matrix.cons_val, Fin.isValue]
 
 end BookProof.Ultrafinitism.ChapterGegenbauerCCR

@@ -60,6 +60,13 @@ zero custom axioms, and **zero unproved Crouzeix hypotheses**).
   `‖[a_M, a_M†]‖_op ≤ 1` commuting with the resolvent, `1 / (M + γ)` mirror-sector resolvent
   suppression, `1 / M` convergence in `m = ⌊log₂ M⌋ + 3` steps, `U4` / `C6` tightening, and
   `decideGram` witnesses.
+* `uSirk_horizon_tolerance_as_budget`, `uSirk_epsilon_dyadic_bound`,
+  `uSirk_dyadic_inv_interval_bound`, `uSirk_dyadic_error_interval_bound`,
+  `abs_sub_le_sum_Ico`, `uSirk_c6_increment_split`, `uSirk_c6_cauchy_increment_bound`,
+  `tent_uSirk_c6_cauchy_increment_bound` — §7b (`U-C3`): the horizon-tolerance right-hand
+  side in `C6` budget form, the scale-interval `≤ C / 6` summability of the solver remainder,
+  and the Cauchy-increment factorization `|S n - S k| ≤ ∑ |Ŝ (q+1) - Ŝ q| + (1+C_hor)/6` that
+  leaves only the physical increment sum to Riesz–Fischer (**C3b–C3d**).
 -/
 
 namespace BookProof.Ultrafinitism.ChapterUltrafinitistSirk
@@ -1615,6 +1622,167 @@ theorem uSirk_c6_telescoping_bound (n : ℕ) (S S_hat ε : ℕ → ℚ)
           rw [Finset.sum_add_distrib]
   have hsum_err := uSirk_dyadic_error_sum_bound n (by linarith : 0 ≤ 1 + Chor) ε hε_dyadic
   linarith
+
+/-! ## 7b. `U-C3` — summable Cauchy-increment factorization into `C6`
+
+Work order: `cftproof.md`, **`U-C3`** ("Stage 1 → Stage 2 summable Cauchy-increment
+factorization in `C3e` / `C6`").  `uSirk_c6_telescoping_bound` already isolates the physical
+RG increment when the solver-plus-CCR remainder is bounded scale by scale.  This section
+supplies the missing factorization pieces:
+
+* `uSirk_horizon_tolerance_as_budget` rewrites the right-hand side of the proved
+  `uSirk_horizon_total_tolerance` (horizon defect `Chor / M` plus geometric Krylov tail
+  `2 qᵐ / (1 - q)`) in exactly the `uSirkBudget` shape the `C6` certificate consumes;
+* `uSirk_dyadic_error_interval_bound` proves the solver remainder series is **summable on
+every scale interval**: `∑_{k ≤ q < n} (ε (q + 1) + ε q) ≤ C / 6` uniformly in `k ≤ n`,
+  not only from the origin — this is the Cauchy form of `∑_q ε q < ∞`;
+* `uSirk_c6_cauchy_increment_bound` states the scale-by-scale Cauchy certificate between
+  *any* two partial sums `S k`, `S n` (`k ≤ n`), leaving only the physical increment sum
+  `∑ |Ŝ (q + 1) - Ŝ q|` on the right, and `tent_uSirk_c6_cauchy_increment_bound`
+  specializes it to the `2M` tent space where `C_hor = 0` and the solver half is `≤ 1 / 6`.
+
+The section is pure rational arithmetic on the solver side.  It does not prove the physical
+increment sum is finite: that is the Riesz–Fischer / Bałaban RG input (**C3b–C3d**).
+-/
+
+/-- **`U-C3` — horizon-total-tolerance right-hand side in `C6` budget form:** the
+`uSirk_horizon_total_tolerance` bound `Chor / M + 2 qᵐ / (1 - q)` is the `uSirkBudget` with
+tail `0`.  Instantiate with `q = τ r` and `Chor = τ C_ccr / ((1 - τ r)² (e + γ)²)`. -/
+theorem uSirk_horizon_tolerance_as_budget (M m : ℕ) (qSirk Chor : ℚ) :
+    Chor / (M : ℚ) + 2 * qSirk ^ m / (1 - qSirk) = uSirkBudget M m qSirk Chor 0 := by
+  unfold uSirkBudget
+  ring
+
+/-- Telescoping `C6` increment bound between any two partial sums `k ≤ n`. -/
+theorem abs_sub_le_sum_Ico (S : ℕ → ℚ) {k n : ℕ} (hkn : k ≤ n) :
+    |S n - S k| ≤ ∑ q ∈ Finset.Ico k n, |S (q + 1) - S q| := by
+  induction n, hkn using Nat.le_induction with
+  | base => simp
+  | succ n hkn ih =>
+    rw [Finset.sum_Ico_succ_top hkn]
+    have h : S (n + 1) - S k = (S (n + 1) - S n) + (S n - S k) := by ring
+    rw [h]
+    have htri := abs_add_le (S (n + 1) - S n) (S n - S k)
+    linarith
+
+/-- The dyadic reciprocals `∑_{k ≤ q < n} 4^{-(q+2)}` are bounded by `1 / 12` on every scale
+interval: the comparison series for the solver remainder is summable. -/
+theorem uSirk_dyadic_inv_interval_bound (k n : ℕ) :
+    ∑ q ∈ Finset.Ico k n, ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) ≤ 1 / 12 := by
+  have hsub : ∑ q ∈ Finset.Ico k n, ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) ≤
+      ∑ q ∈ Finset.range n, ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) := by
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+    · intro q hq
+      exact Finset.mem_range.mpr (Finset.mem_Ico.mp hq).2
+    · intro q _ _
+      positivity
+  refine le_trans hsub ?_
+  rw [uSirk_dyadic_inv_sum_eq]
+  have hpow : (0 : ℚ) ≤ (1 / 4 : ℚ) ^ n := pow_nonneg (by norm_num) n
+  exact div_le_div_of_nonneg_right (by linarith) (by norm_num)
+
+/-- **`U-C3` — solver remainder summability on any scale interval:** if each scale has a
+solver-plus-CCR remainder `ε q ≤ C / 4^(q+2)` with `0 ≤ C`, then every interval sum obeys
+`∑_{k ≤ q < n} (ε (q + 1) + ε q) ≤ C / 6`, uniformly in `k` and `n`. -/
+theorem uSirk_dyadic_error_interval_bound (k n : ℕ) {C : ℚ} (hC : 0 ≤ C)
+    (ε : ℕ → ℚ) (hε : ∀ q, ε q ≤ C / (4 : ℚ) ^ (q + 2)) :
+    ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q) ≤ C / 6 := by
+  have hterm : ∀ q : ℕ, ε (q + 1) + ε q ≤
+      C * (5 / 4) * ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) := by
+    intro q
+    have h1 := hε (q + 1)
+    have h2 := hε q
+    have hpow : (4 : ℚ) ^ (q + 1 + 2) = 4 * (4 : ℚ) ^ (q + 2) := by
+      rw [show q + 1 + 2 = (q + 2) + 1 by omega, pow_succ']
+    rw [hpow] at h1
+    have hd : (4 : ℚ) ^ (q + 2) ≠ 0 := by positivity
+    have hsplit : C * (5 / 4) * ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) =
+        C / (4 * (4 : ℚ) ^ (q + 2)) + C / (4 : ℚ) ^ (q + 2) := by
+      field_simp
+      ring
+    rw [hsplit]
+    linarith
+  by_cases hkn : k ≤ n
+  · calc ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q)
+        ≤ ∑ q ∈ Finset.Ico k n, C * (5 / 4) * ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) :=
+          Finset.sum_le_sum fun q _ => hterm q
+      _ = C * (5 / 4) * ∑ q ∈ Finset.Ico k n, ((1 : ℚ) / (4 : ℚ) ^ (q + 2)) := by
+          rw [Finset.mul_sum]
+      _ ≤ C * (5 / 4) * (1 / 12) := by
+          refine mul_le_mul_of_nonneg_left (uSirk_dyadic_inv_interval_bound k n) ?_
+          positivity
+      _ ≤ C / 6 := by nlinarith
+  · have hempty : Finset.Ico k n = ∅ := Finset.Ico_eq_empty (by omega)
+    rw [hempty, Finset.sum_empty]
+    exact div_nonneg hC (by norm_num)
+
+/-- **`U-C3` — the dyadic `ε` envelope:** a scale-by-scale `uSirkBudget` bound at
+`M_q = 4^(q+2)`, `m_q = 2q + 7` gives the plain dyadic envelope
+`ε q ≤ (1 + C_hor) / 4^(q+2)`. -/
+theorem uSirk_epsilon_dyadic_bound (ε : ℕ → ℚ)
+    {qSirk Chor : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2)
+    (hε : ∀ q, ε q ≤ uSirkBudget (4 ^ (q + 2)) (2 * q + 7) qSirk Chor 0) :
+    ∀ q, ε q ≤ (1 + Chor) / (4 : ℚ) ^ (q + 2) := by
+  intro q
+  have hord := uSirk_dyadic_order_eq q
+  have hlog := log_krylov_order_bound (4 ^ (q + 2)) hord.1
+  rw [hord.2] at hlog
+  have hMpos : 0 < 4 ^ (q + 2) := by positivity
+  have hb := uSirkBudget_log_le hMpos hlog.1 (Chor := Chor) (tail := 0) hq0 hq_half
+  push_cast at hb
+  linarith [hε q, hb]
+
+/-- **`U-C3` — scale-by-scale physical/solver split:** the Cauchy increment sum splits into
+the physical increments plus the solver remainders, over any scale interval. -/
+theorem uSirk_c6_increment_split {k n : ℕ} (S S_hat ε : ℕ → ℚ)
+    (hcauchy : ∀ q, |S (q + 1) - S q| ≤ |S_hat (q + 1) - S_hat q| + ε (q + 1) + ε q) :
+    ∑ q ∈ Finset.Ico k n, |S (q + 1) - S q| ≤
+      (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) +
+        ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q) := by
+  calc ∑ q ∈ Finset.Ico k n, |S (q + 1) - S q|
+      ≤ ∑ q ∈ Finset.Ico k n, (|S_hat (q + 1) - S_hat q| + (ε (q + 1) + ε q)) := by
+        refine Finset.sum_le_sum fun q _ => ?_
+        linarith [hcauchy q]
+    _ = (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) +
+          ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q) := by
+        rw [Finset.sum_add_distrib]
+
+/-- **`U-C3` — `C6` Cauchy-increment factorization:** the difference between any two partial
+sums `S n`, `S k` (`k ≤ n`) is bounded by the **physical** increment sum plus the whole solver
+remainder budget `(1 + C_hor) / 6`.  Only `∑ |Ŝ (q + 1) - Ŝ q|` remains to be controlled by
+Riesz–Fischer (`C3b–C3d`). -/
+theorem uSirk_c6_cauchy_increment_bound {k n : ℕ} (hkn : k ≤ n) (S S_hat ε : ℕ → ℚ)
+    {qSirk Chor : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2) (hChor : 0 ≤ Chor)
+    (hε : ∀ q, ε q ≤ uSirkBudget (4 ^ (q + 2)) (2 * q + 7) qSirk Chor 0)
+    (hcauchy : ∀ q, |S (q + 1) - S q| ≤ |S_hat (q + 1) - S_hat q| + ε (q + 1) + ε q) :
+    |S n - S k| ≤ (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) + (1 + Chor) / 6 := by
+  have hε_dyadic : ∀ q, ε q ≤ (1 + Chor) / (4 : ℚ) ^ (q + 2) :=
+    uSirk_epsilon_dyadic_bound (qSirk := qSirk) (Chor := Chor) ε hq0 hq_half hε
+  have hsum : ∑ q ∈ Finset.Ico k n, |S (q + 1) - S q| ≤
+      (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) +
+        ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q) :=
+    uSirk_c6_increment_split (k := k) (n := n) S S_hat ε hcauchy
+  have htel : |S n - S k| ≤ ∑ q ∈ Finset.Ico k n, |S (q + 1) - S q| :=
+    abs_sub_le_sum_Ico (k := k) (n := n) S hkn
+  have hC : (0 : ℚ) ≤ 1 + Chor := by linarith
+  have herr : ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q) ≤ (1 + Chor) / 6 :=
+    uSirk_dyadic_error_interval_bound k n (C := 1 + Chor) hC ε hε_dyadic
+  have hfinal : (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) +
+        ∑ q ∈ Finset.Ico k n, (ε (q + 1) + ε q) ≤
+      (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) + (1 + Chor) / 6 :=
+    add_le_add_right herr (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|)
+  exact le_trans htel (le_trans hsum hfinal)
+
+/-- On the `2M`-dimensional `±1`-commutator tent space (`C_hor = 0`), the `C6` Cauchy
+increment between any two scales leaves only the physical increment and a solver half
+`≤ 1 / 6`. -/
+theorem tent_uSirk_c6_cauchy_increment_bound {k n : ℕ} (hkn : k ≤ n) (S S_hat ε : ℕ → ℚ)
+    {qSirk : ℚ} (hq0 : 0 ≤ qSirk) (hq_half : qSirk ≤ 1 / 2)
+    (hε : ∀ q, ε q ≤ uSirkBudget (4 ^ (q + 2)) (2 * q + 7) qSirk 0 0)
+    (hcauchy : ∀ q, |S (q + 1) - S q| ≤ |S_hat (q + 1) - S_hat q| + ε (q + 1) + ε q) :
+    |S n - S k| ≤ (∑ q ∈ Finset.Ico k n, |S_hat (q + 1) - S_hat q|) + 1 / 6 := by
+  have h := uSirk_c6_cauchy_increment_bound hkn S S_hat ε hq0 hq_half (le_refl 0) hε hcauchy
+  simpa using h
 
 /-- The diagonal Krawtchouk number Hamiltonian equals `a_M† a_M` under the constant-in-`M`
 Hermite ladder operators of `ChapterGegenbauerCCR` on all grades `0 ≤ k ≤ M`. -/

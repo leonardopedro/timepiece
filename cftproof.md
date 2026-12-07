@@ -114,11 +114,22 @@ restores covariance. Use that identity when checking gauge invariance of a
 candidate positive-time word; its agreement at one gauge representative alone
 cannot establish the insertion dictionary. [Local gauge-orbit calculation](softmodes.md)
 
-## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-11-28)
+## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-12-06)
 
 ### 1. Four-stage ascent blueprint: from `U-SMK` to Kopperman $L_{\omega_1,\omega_1}$
 
-The repository already formalizes a complete architectural bridge from a strictly finite,
+All active ultrafinitist continuum-ascent packets below (`U-C1`–`U-C4`, `H4`, and `C6`) now rest
+**strictly on the `2M`-dimensional `±1`-commutator mirrored-tent theory** (`Fin (2 * M) → ℚ`,
+`[a_M, a_M†] = ±I`, `‖tentCommMat M‖_op = 1`, `trace = 0`) formalized in
+[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) §6 and
+[ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) §8.
+Non-`±1`-commutator theories (`I - (2/M) N̂` in `ChapterDeformedCCR` and the `(M + 1)`-dim `-M`
+sharp-ceiling `I - (M + 1) Π_M` in `ChapterGegenbauerCCR` §§3–5) are **excluded** from the active
+proof plan and archived in [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean);
+`BitCube M` (`ChapterKrawtchoukTail`) and `MultiTail D M` (`ChapterUltrafinitistTensor`) remain
+strictly finite dyadic probability and coordinate-capacity carriers, never CCR ladders.
+
+The repository already formalizes an architectural bridge from this strictly finite,
 computable dyadic theory (`BookProof/Ultrafinitism/`) through a countable dense core and a
 separable Riesz–Fischer completion to the infinitary Kopperman $L_{\omega_1,\omega_1}$ / diffuse
 Gaussian framework ([PaFreeHilbert](Book/PaFreeHilbert.lean),
@@ -129,20 +140,20 @@ each stage can and cannot prove:
 
 | Ascent stage | Foundation realization (`U-SMK` $\to$ Kopperman) | CFT continuum counterpart in `cftproof.md` (`H0–H7`, `C0–C10`) | Key boundary at this stage |
 |---|---|---|---|
-| **Stage 0: Strictly finite rational pre-limit** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `BitCube M` companion (`ChapterKrawtchoukTail`, `ChapterDeformedCCR`), López–Temme Gegenbauer→Hermite & **constant-in-$M$ interior CCR** either in `(M + 1)` sharp-ceiling form $[a_M,a_M^\dagger]=I-(M+1)\Pi_M$ ($a_M^\dagger a_M=\hat{N}$) or `2M` mirrored-tent form $[a_M,a_M^\dagger]=\pm I$ (`+1` on $0\le k < M$, `-1` on mirror $M\le k < 2M$, $\|[a_M,a_M^\dagger]\|_{\mathrm{op}}=1$) (`ChapterGegenbauerCCR`), resource-accounting `MultiTail D M` (`ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), and Crouzeix-free `U-SIRK` (`ChapterUltrafinitistSirk`) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `U-SIRK` solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; pre-limit interior Hermite modes ($k < M$) have $0$ bulk CCR defect ($C_{\mathrm{hor}}=0$), leaving $1/M$ solver tolerance and either the Mehler-damped ceiling $\Pi_M$ (in $M+1$) or the Mehler-damped mirror closure sector $M \le k < 2M$ (in $2M$) |
-| **Stage 1: Countable dense computable core** | Removing $M\to\infty$ at fixed $D$: under `ChapterGegenbauerCCR` (`embedHorizon`, `gaussDot_embedHorizon`, `hermAnnOp_embedHorizon`, `constant_ccr_horizon_invariant`), enlarging $M_1 \le M_2$ is an **exact isometric algebraic inclusion** on interior grades $k < M_1$ (no $O(1/M)$ matrix deformation), while `ChapterKrawtchoukTail` remains the literal $2^M$-outcome finite sample-space companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Fixed-volume UV refinement $a\to 0, R\to\infty$ on a countable dense generating algebra of rational-smeared positive-time words $\mathcal{A}_+^{\mathrm{dense}}$ (**C4–C5**) | Countable dense approximants give no norm-limit or OS semigroup without uniform summable/tightness bounds |
-| **Stage 2: Complete separable Hilbert space** | Riesz–Fischer / Banach characterization `completeSpace_iff_summable_norm` (`ChapterRieszFischer`: `ell2_completeSpace`, `riesz_fischer_hasSum`, `completion_conservative_over_core`): Cauchy sequences $\leftrightarrow$ $\sum_n \|u_n\| < \infty$ | Half-space OS quotient completion $\mathcal{H}_{\mathrm{OS}} = \overline{\mathcal{A}_+/\mathcal{N}}$ and cyclic nested-Fock completion (**C3e / C6 / C7–C8**), where summable RG increments $\sum_q \|S_{q+1}(F)-S_q(F)\| < \infty$ (`Convergence`) play the role of $\sum_n \|u_n\| < \infty$ | Separability lets countable words pin `OsFockBridge`, but completion alone implies neither uniqueness nor mass gap |
+| **Stage 0: Strictly finite rational pre-limit (`2M` `±1`-commutator)** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `2M`-dimensional `±1`-commutator mirrored-tent Gegenbauer→Hermite (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `tent_ccr_full`, `tent_ccr_involution`, `trace_tent_ccr_eq_zero`, `tentGegenbauerCommDiag_tendsto_pm_one`, `tentPoly_eq_probHermiteQ`, monotone `tentNumOp` vs. fold-back `tentCreOp_tentAnnOp_mirror`, `ChapterGegenbauerCCR` §6), dyadic probability/capacity carriers `BitCube M` / `MultiTail D M` (`ChapterKrawtchoukTail`, `ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), and Crouzeix-free `2M` `±1`-commutator `U-SIRK` (`tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*` in `ChapterUltrafinitistSirk` §8) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `2M` `U-SIRK` solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; physical-sector modes ($0 \le k < M$) satisfy `[a_M, a_M†] = +I` with exact `probHermiteQ` agreement, leaving $1/M$ solver tolerance, $1/(M+\gamma)$ resolvent contraction and `(1+Mβ)⁻¹` Mehler damping across the mirror closure sector $M \le k < 2M$ (`‖C‖_op = 1`, zero boundary spike) |
+| **Stage 1: Countable dense computable core** | Removing $M\to\infty$ at fixed $D$: under `ChapterGegenbauerCCR` §6 (`tentPoly_eq_probHermiteQ`, `tentCreOp_tentAnnOp_physical`, `tentNumMat_eq_tentCre_tentAnn_physical`), physical-sector grades $0 \le k < M_1$ recover the $M$-independent probabilistic Hermite pairing with `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$) and `tent_mirror_mehler_suppressed` (`(1+Mβ)⁻¹`) damping $k \ge M$ (explicit `2M` physical-sector embedding `tentEmbedHorizon` with `tentPoly_bridge` / `schedule_tentPoly_bridge`, landed in `U-C2`), while `ChapterKrawtchoukTail` remains the literal $2^M$-outcome finite sample-space companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Fixed-volume UV refinement $a\to 0, R\to\infty$ on a countable dense generating algebra of rational-smeared positive-time words $\mathcal{A}_+^{\mathrm{dense}}$ (**C4–C5**) | Countable dense approximants give no norm-limit or OS semigroup without uniform summable/tightness bounds |
+| **Stage 2: Complete separable Hilbert space** | Riesz–Fischer / Banach characterization `completeSpace_iff_summable_norm` (`ChapterRieszFischer`: `ell2_completeSpace`, `riesz_fischer_hasSum`, `completion_conservative_over_core`): Cauchy sequences $\leftrightarrow$ $\sum_n \|u_n\| < \infty$, plus closed `dΓ(A)` (`isClosed_graph_closureOp`) | Half-space OS quotient completion $\mathcal{H}_{\mathrm{OS}} = \overline{\mathcal{A}_+/\mathcal{N}}$ and cyclic nested-Fock completion (**C3e / C6 / C7–C8**), where summable RG increments $\sum_q \|S_{q+1}(F)-S_q(F)\| < \infty$ (`Convergence`) play the role of $\sum_n \|u_n\| < \infty$ | Separability lets countable words pin `OsFockBridge`, but completion alone implies neither uniqueness nor mass gap |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & diffuse Gaussian tail** | Infinite product tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`): `Measure.noAtoms`, countable definability, and completeness $\neq$ logical decidability/uniqueness | Infinite-volume limit $L\to\infty$ (**H5–H7**, **C5 / C8 / C9**), `ObservablePhases.Law.trains` / `Vacua.Decomposes` phase disintegration, Kakutani orthogonality $\gamma_v \perp \gamma_0$ (`ChapterOverlapCollapse`), and separation of existence from IR mass gap (**C9**) | Infinitary continuum existence does not decide phase selection (`Wightman`), uniqueness, or an IR gap |
 
 Reference links for Stage 0–3:
 [UltrafinitistSMK](Book/UltrafinitistSMK.lean) ·
-[Krawtchouk tail](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
-[Deformed CCR](BookProof/Ultrafinitism/ChapterDeformedCCR.lean) ·
-[Gegenbauer CCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
+[UltrafinitistAlternativeCCR (archived non-±1 appendix)](Book/UltrafinitistAlternativeCCR.lean) ·
+[Krawtchouk tail (dyadic probability carrier only)](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
+[Gegenbauer CCR §6](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
 [Ultrafinitist tensor](BookProof/Ultrafinitism/ChapterUltrafinitistTensor.lean) ·
 [Mehler feasibility](BookProof/Ultrafinitism/ChapterMehlerFeasibility.lean) ·
 [Gram poly decision](BookProof/Ultrafinitism/ChapterGramPolyDecision.lean) ·
-[Ultrafinitist SIRK](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+[Ultrafinitist SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
 [Separable ell2](BookProof/Definability/ChapterEll2Separable.lean) ·
 [PA-free completion](BookProof/Definability/ChapterPaFreeCompletion.lean) ·
 [Riesz–Fischer](BookProof/Definability/ChapterRieszFischer.lean) ·
@@ -163,101 +174,128 @@ the per-coordinate bit/degree horizon $M$ strictly separate**:
   local fibre dimension $c_{\mathrm{int}}$ ($c_{\mathrm{int}} = 24$ for $3$-space $\times$ $8$-colour
   Weyl-gauge $\mathrm{SU}(3)$), $D_{3\mathrm{D}}(a, L) = c_{\mathrm{int}}(L/a)^3$; on a $4\mathrm{D}$
   Euclidean spacetime slab of time extent $T$, $D_{4\mathrm{D}}(a, L, T) = c_{4\mathrm{D}} T L^3 / a^4$.
-* **Per-coordinate degree/bit horizon $M = 4^q$** (`BitCube M` and `ChapterGegenbauerCCR`) governs the
-  dyadic Gaussian fourth-moment defect $2/M$ (`dyadicGauss_fourth_moment`), the binary-cube CCR
-  companion defect $2R/M$ (`deformed_ccr_defect_bound`), and the rational `U-SIRK` solver
-  tolerance $1/M$ (`uSirk_converges_to_M_tol_log_steps`). Crucially, in the López–Temme
-  Gegenbauer→Hermite formulation ([ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean)),
-  all interior grades $k < M$ satisfy the **constant-in-$M$ CCR** (`constant_ccr_interior`,
-  `constant_ccr_horizon_invariant`, `C_hor = 0`), while hyperspherical moments and Jacobi ladders
-  converge at $O(k^2/\lambda)$ independently of $M$ (`gegenbauerMoment_convergence_bound`,
-  `gegenbauerLadderSq_convergence_bound`).
+* **Per-coordinate degree/bit horizon $M = 4^q$** (`2M`-dim `±1`-commutator tent in
+  `ChapterGegenbauerCCR` §6 and `ChapterUltrafinitistSirk` §8, paired with the finite dyadic sample
+  carrier `BitCube M`) governs the dyadic Gaussian fourth-moment defect $2/M$
+  (`dyadicGauss_fourth_moment`), the mirror resolvent contraction $1/(M+\gamma)$
+  (`tentShiftInvert_mirror_bound`), the Mehler mirror suppression $(1+M\beta)^{-1}$
+  (`tent_mirror_mehler_suppressed`), and the rational `2M` `U-SIRK` solver tolerance $1/M$
+  (`tent_uSirk_converges_to_M_tol`). Crucially, in the `2M`-dimensional mirrored-tent
+  Gegenbauer→Hermite formulation (`ChapterGegenbauerCCR` §6), the full commutator matrix is
+  exact $\pm I$ with unit operator norm (`tent_ccr_full`, `tentCommMat_opBound_one`,
+  `trace_tent_ccr_eq_zero`), physical modes $0 \le k < M$ satisfy exact `+1` CCR and `probHermiteQ`
+  agreement (`tentPoly_eq_probHermiteQ`), and the Gegenbauer deformation converges pointwise at
+  $O(1/\lambda)$ (`tentGegenbauerCommDiag_tendsto_pm_one`).
 
 Fix a reference lattice scale $a_0 > 0$ and dyadic Bałaban blocking sequence $a_q = a_0\, 2^{-q}$. Two
 explicit coupling regimes relate $M$ and $a$:
 
 1. **Regime A — Baseline dyadic parity ($O(a^2)$ matching per mode).**
-   Choosing the per-coordinate bit horizon equal to the inverse-spacing square gives an exact
-   bijection between the Krawtchouk scale $q$, the integer Gaussian denominator $\sqrt{M} = 2^q$,
+   Choosing the per-coordinate bit/tent horizon equal to the inverse-spacing square gives an exact
+   bijection between the dyadic scale $q$, the integer Gaussian denominator $\sqrt{M} = 2^q$,
    and the dyadic RG spacing $a_q$:
    $$a(M) = \frac{a_0}{\sqrt{M}} = a_0 \cdot 2^{-q} \qquad \Longleftrightarrow \qquad M(a) = \left(\frac{a_0}{a}\right)^2 = 4^q, \qquad q = \log_2\!\left(\frac{a_0}{a}\right).$$
    Under this coupling:
    * $\sqrt{M} = 2^q = a_0 / a_q \in \mathbb{N}$, aligning `dyadicGauss q` directly with dyadic mesh
      refinement;
-   * the Krawtchouk fourth-moment error $2/M = 2(a_q/a_0)^2$ matches standard $O(a^2)$ Wilson/Strang
+   * the finite dyadic fourth-moment error $2/M = 2(a_q/a_0)^2$ matches standard $O(a^2)$ Wilson/Strang
      discretization error, while the Berry–Esseen half-space error $O(1/\sqrt{M}) = O(a_q/a_0)$
      vanishes linearly in $a_q$;
-   * `U-SIRK` reaches tolerance $1/M = (a_q/a_0)^2$ in only
-     $m(a_q) = \lfloor \log_2 M \rfloor + 3 = 2q + 3 = 2\log_2(a_0/a_q) + 3 \ll M$ Krylov steps
-     (logarithmic in $M$ and linear in the RG scale index $q$); and
-   * by `uSirk_order_mehler_feasible`, this Krylov order remains Mehler-feasible with truth value
+   * `2M` `U-SIRK` reaches tolerance $1/M = (a_q/a_0)^2$ in only
+     $m(a_q) = \lfloor \log_2 M \rfloor + 3 = 2q + 3 = 2\log_2(a_0/a_q) + 3 \ll 2M$ Krylov steps
+     (`tent_uSirk_converges_to_M_tol`, logarithmic in $M$ and linear in the RG scale index $q$); and
+   * by `tent_uSirk_order_mehler_feasible`, this Krylov order remains Mehler-feasible with truth value
      $\ge 1 - (2q+3)/4^q \to 1$.
 
    When the per-mode occupation cutoff $R(a)$ also grows slowly (e.g. $R(a) \sim \log^p(a_0/a)$ in
-   small-field windows), the two ultrafinitist modules separate cleanly: under `ChapterGegenbauerCCR`,
-   interior polynomial Hamiltonians with support clearance $R(a) + \deg(H) \le M$ carry **zero**
-   bulk CCR defect ($C_{\mathrm{hor}} = 0$), so $M(a) = (a_0/a)^2 = 4^q$ needs no $2R(a)/M$ bulk CCR
-   inflation (while any finite-sphere Gegenbauer parameter $\lambda$ is controlled independently at
-   $\lambda \gtrsim R(a)^2(a_0/a)^2$ via `gegenbauerMoment_convergence_bound` and
-   `gegenbauerLadderSq_convergence_bound`); only the discrete `BitCube M` Krawtchouk companion
-   (`ChapterDeformedCCR`) uses the $2R(a)/M$ refinement
-   $$M(a) = 4^{\lceil \log_4(R(a)(a_0/a)^2) \rceil} \qquad \Longleftrightarrow \qquad a(M) \sim a_0 \sqrt{\frac{R}{M}}.$$
+   small-field windows), interior physical modes ($0 \le k < M$) satisfy exact `+1` CCR and support
+   clearance $R(a) + \deg(H) < M$ keeps all polynomial actions away from the mirror seam without
+   needing $2R(a)/M$ bulk CCR inflation, while mirror amplitudes $M \le k < 2M$ contract by $1/(M+\gamma)$
+   under `tentShiftInvert_mirror_bound` (and any finite-sphere Gegenbauer parameter $\lambda$ is
+   controlled independently via `tentGegenbauerCommDiag_tendsto_pm_one`).
 
-2. **Regime B — Extensive local-lattice / Bałaban volume-safe coupling.**
-   Under `ChapterGegenbauerCCR`, the bulk per-coordinate CCR sum vanishes identically on interior
-   modes ($k < M$), shifting the extensive volume requirement for local nonlinear interactions
-   (e.g. $\sum_x a^3 B_{ia}(x)^2$ or $\lambda \sum_x a^3 \phi(x)^4$) from summing $2R^2/M$ bulk
-   defects to enforcing interior ceiling clearance ($R(a) + \deg(H) \le M$) or Mehler/energy-window
-   damping of either the $(M+1)$-dimensional $-M\Pi_M$ boundary spike (`constant_ccr_ceiling_mehler_suppressed`)
-   or the `2M`-dimensional mirrored-tent closure sector ($M \le k < 2M$, where $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$
-   via `tent_ccr_full` and `tent_mirror_mehler_suppressed`) across all $D(a, L)$ lattice sites. Meanwhile, for the literal $2^M$-outcome `BitCube M` companion
-   (`ChapterKrawtchoukTail` / `ChapterDeformedCCR`) or finite-$\lambda$ sphere moments, enforcing
-   $D(a, L)\, R(a)^2 / M \lesssim (a/a_0)^2$ (or $\lambda$ in place of $M$) gives:
+2. **Regime B — Mirror control & extensive local-lattice / Bałaban volume-safe coupling.**
+   On the `2M`-dimensional `±1`-commutator tent space, interior physical modes ($k < M$) have exact
+   `+1` commutator and the global commutator has unit norm `‖tentCommMat M‖_op = 1`, eliminating
+   boundary commutator spikes across all $D(a, L)$ lattice sites. The extensive volume requirement for
+   local nonlinear interactions (e.g. $\sum_x a^3 B_{ia}(x)^2$ or $\lambda \sum_x a^3 \phi(x)^4$)
+   therefore reduces to enforcing interior support clearance ($R(a) + \deg(H) < M$) together with
+   `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$ resolvent contraction using monotone `tentNumMat`)
+   and/or `tent_mirror_mehler_suppressed` (`(1 + M\beta)^{-1}` Mehler damping) across the mirror
+   closure sector $M \le k < 2M$ on all $D(a, L)$ sites. When summing dyadic `BitCube M` fourth
+   moments or finite-$\lambda$ sphere moments extensively over $D(a, L)$ sites (`MultiTail D M`),
+   enforcing $D(a, L)\, R(a)^2 / M \lesssim (a/a_0)^2$ (or $\lambda$ in place of $M$) gives:
    $$M_{\mathrm{ext}}(a, L, R) = 4^q \ge C\, D(a, L)\, R(a)^2 \left(\frac{a_0}{a}\right)^2 \asymp \begin{cases} C\,\dfrac{L^3 a_0^2 R(a)^2}{a^5} & \text{(3D spatial slice)}, \\[8pt] C\,\dfrac{T L^3 a_0^2 R(a)^2}{a^6} & \text{(4D Euclidean slab)}, \end{cases}$$
    with inverse lattice scale
    $$a(M, L, R) \asymp \left(\frac{C\, L^3 a_0^2 R^2}{M}\right)^{1/5} \text{(3D)} \qquad \text{or} \qquad \left(\frac{C\, T L^3 a_0^2 R^2}{M}\right)^{1/6} \text{(4D)}.$$
-   Even under this extensive polynomial scaling of $M$ in $L/a$, the `U-SIRK` Krylov order
-   $m(M) = \lfloor\log_2 M\rfloor + 3 = O(\log(L/a) + \log R) \ll M$ remains logarithmic in
+   Even under this extensive polynomial scaling of $M$ in $L/a$, the `2M` `U-SIRK` Krylov order
+   $m(M) = \lfloor\log_2 M\rfloor + 3 = O(\log(L/a) + \log R) \ll 2M$ remains logarithmic in
    inverse lattice spacing and volume and strictly feasible under `mehlerFeasEffect`.
 
 ### 3. Integration packets `U-C1`–`U-C4` connecting `U-SMK` to `H0–H7` and `C0–C10`
 
 These four planning packets embed the $M \leftrightarrow a$ coupling cleanly into `cftproof.md`
-without conflating numerical Krylov rank $m$, bit horizon $M$, and physical cutoffs $(a, L, R)$:
+without conflating numerical Krylov rank $m$, `2M`-tent horizon $M$, and physical cutoffs $(a, L, R)$:
 
-* **`U-C1` (Coupled regulator schedule in `ContinuumManifest`).** Extend `PhysicalCutoff` in
-  [ContinuumManifest](BookProof/OSReconstruction/ContinuumManifest.lean) with a finite horizon
-  schedule `(a_q, L, R_q, D_q, M_q, m_q)` satisfying $M_q = M(a_q, L, R_q) = 4^{q'}$ and
-  $m_q = \lfloor \log_2 M_q \rfloor + 3 \le M_q$, while preserving `krylov_not_continuum` (changing
-  $m_q$ alone never refines $a_q$ or $L$, and changing $M_q$ alone at fixed $(a_q, L, R_q)$ only
-  recovers the regulated continuous Gaussian slice).
-* **`U-C2` (Stage 0 $\to$ Stage 1 Gegenbauer/Krawtchouk-to-Hermite bridge along $M(a)$).** Connect
-  `ChapterGegenbauerCCR` (`lopez_temme_gegenbauer_to_hermite_rate`, `gegenbauerMoment_convergence_bound`,
-  `gegenbauerLadderSq_convergence_bound`, `constant_ccr_interior`, `constant_ccr_horizon_invariant`),
-  `ChapterKrawtchoukTail`, and `ChapterDeformedCCR` quantitatively to `H1` / `C1`
+* **`U-C1` (Coupled regulator schedule in `ContinuumManifest`).** **Landed 2026-12-06**, §6 of
+  [ContinuumManifest](BookProof/OSReconstruction/ContinuumManifest.lean).  `HorizonSchedule`
+  carries the finite horizon schedule `(a_q, L, R_q, D_q, M_q, m_q)` on the
+  `2M_q`-dimensional `±1`-commutator tent space with $a_q = a_0 2^{-q}$, $M_q = 4^q$ and
+  $m_q = \lfloor \log_2 M_q \rfloor + 3$, exposed as `toCutoff` / `toSolver`.  The coupled
+  statements are `regimeA_coupling` ($a_q^2 M_q = a_0^2$), `krylovOrder_eq_two_q_add_three`,
+  `krylovOrder_lt_two_horizon` ($m_q \ll 2 M_q$), `horizon_commutator_unitNorm`
+  ($\| [a_M, a_M^\dagger] \|_{\mathrm{op}} = 1$) and `schedule_mehler_feasible`.  Both C0
+  controls are re-proved at schedule level: `solver_never_refines_cutoff` (changing $m_q$ alone
+  never refines $a_q$ or $L$) and `horizon_unique_of_cutoff_fixed` (changing $M_q$ alone at
+  fixed $(a_q, L, R_q)$ is the same regulated Gaussian slice, not a second schedule).
+* **`U-C2` (Stage 0 $\to$ Stage 1 `2M`-tent Gegenbauer-to-Hermite bridge along $M(a)$). Landed
+  2026-12-06**, §7 of [ContinuumManifest](BookProof/OSReconstruction/ContinuumManifest.lean):
+  `tentNumMat_mulVec_tentEmbedHorizon` / `tentCommMat_mulVec_tentEmbedHorizon` /
+  `tentShiftInvert_mulVec_tentEmbedHorizon` (on §7's `tentEmbedHorizon`), `tentPoly_bridge` /
+  `tentNormSq_bridge`, `horizon_mono` / `spacing_antitone` / `schedule_tentPoly_bridge` /
+  `schedule_physical_commutator_near_one`, `tentShiftInvert_support_bound`.  The packet bridges
+  `ChapterGegenbauerCCR` §6 (`tent_ccr_full`, `tentGegenbauerCommDiag_tendsto_pm_one`,
+  `tentPoly_eq_probHermiteQ`, `tentCreOp_tentAnnOp_physical`, `tent_mirror_mehler_suppressed`) and
+  `ChapterUltrafinitistSirk` §8 (`tentNumMat`, `tentShiftInvert_mirror_bound`), paired with finite
+  dyadic probability moments in `ChapterKrawtchoukTail` and an explicit `2M` physical-sector
+  horizon-embedding intertwiner (`M_1 \le M_2` on $0 \le k < M_1$), quantitatively to `H1` / `C1`
   ([ChapterMehlerTransitionDensity](BookProof/ReflectionPositivity/ChapterMehlerTransitionDensity.lean),
-  [ChapterHermiteProductBasis](BookProof/Toolbox/ChapterHermiteProductBasis.lean)), proving that on
-  feasible monomials of degree $d < M$ and sphere parameter $\lambda = M/2$, the interior CCR has
-  zero bulk defect ($C_{\mathrm{hor}} = 0$) while Gegenbauer→Hermite polynomial and moment defects are
-  $O(1/M) = O((a_q/a_0)^2)$ under Regime A (and `BitCube M` retains its companion $2R/M$ bound).
-* **`U-C3` (Stage 1 $\to$ Stage 2 summable Cauchy-increment factorization in `C3e` / `C6`).**
-  Substitute `uSirk_horizon_total_tolerance` and the **proved** dyadic telescoping theorems
-  ([ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean):
+  [ChapterHermiteProductBasis](BookProof/Toolbox/ChapterHermiteProductBasis.lean)), and proves that on
+  interior modes ($0 \le k < M$) the commutator is $+I$, `probHermiteQ` matches identically,
+  Gegenbauer convergence is $O(1/\lambda)$, and mirror modes ($M \le k < 2M$) contract by
+  $1/(M+\gamma)$ under `tentShiftInvert_mirror_bound`.
+* **`U-C3` (Stage 1 $\to$ Stage 2 summable Cauchy-increment factorization in `C3e` / `C6`).
+  Landed 2026-12-06**, §7b of
+  [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean):
+  `uSirk_horizon_tolerance_as_budget`, `uSirk_dyadic_inv_interval_bound`,
+  `uSirk_dyadic_error_interval_bound`, `uSirk_epsilon_dyadic_bound`, `abs_sub_le_sum_Ico`,
+  `uSirk_c6_increment_split`, `uSirk_c6_cauchy_increment_bound`,
+  `tent_uSirk_c6_cauchy_increment_bound`.  It substitutes
+  `uSirk_horizon_total_tolerance` and the **proved** `2M` `±1`-commutator & dyadic
+  telescoping theorems ([ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean):
   `uSirk_dyadic_order_eq`, `uSirk_dyadic_inv_sum_eq`, `uSirk_dyadic_error_sum_bound`,
-  `uSirk_c6_telescoping_bound`, `uSirk_constant_ccr_c6_bound`, and `uSirk_fullSpace_block_bound`)
+  `uSirk_c6_telescoping_bound`, **`tent_uSirk_c6_bound`**, and `uSirk_fullSpace_block_bound`)
   into `C6`'s scale-by-scale Cauchy certificate
   $$|S_{q+1}(F) - S_q(F)| \le |\widehat{S}_{q+1}(F) - \widehat{S}_q(F)| + \varepsilon_{q+1}(F) + \varepsilon_q(F).$$
   At dyadic scales $M_q = 4^{q+2}$ and $m_q = \lfloor\log_2 M_q\rfloor + 3 = 2q + 7$
-  (`uSirk_dyadic_order_eq`), `uSirk_c6_telescoping_bound` and `uSirk_constant_ccr_c6_bound`
+  (`uSirk_dyadic_order_eq`), `uSirk_c6_telescoping_bound` and `tent_uSirk_c6_bound`
   **prove** that the solver-side remainder sum obeys $\sum_{q < n} (\varepsilon_{q+1} +
-  \varepsilon_q) \le 1/6$ under constant-in-$M$ interior CCR ($\le (1 + C_{\mathrm{hor}})/6$
-  in general) uniformly in $n$. This discharges the solver-summability half of `C6` and isolates
-  the remaining Riesz–Fischer / [BalabanRG/Convergence](BookProof/BalabanRG/Convergence.lean)
-  obligation cleanly to the physical multiscale increment $|\widehat{S}_{q+1}(F) - \widehat{S}_q(F)|$
-  (**C3b–C3d**) before OS/GNS completion (**C7–C8**).
+  \varepsilon_q) \le 1/6$ on the `2M`-dimensional `±1`-commutator tent space (`C_hor = 0` on
+  physical modes, `‖C‖_op = 1`; $\le (1 + C_{\mathrm{hor}})/6$ in general) uniformly in $n$. This
+  discharges the solver-summability half of `C6` and isolates the remaining Riesz–Fischer /
+  [BalabanRG/Convergence](BookProof/BalabanRG/Convergence.lean) obligation cleanly to the physical
+  multiscale increment $|\widehat{S}_{q+1}(F) - \widehat{S}_q(F)|$ (**C3b–C3d**) before OS/GNS
+  completion (**C7–C8**).  The physical half is now named as
+  `BookProof.BalabanRG.C6Certificate` (fields `physical`, `solver`, `physical_summable`,
+  `solver_summable`, and the scale-by-scale `bound`), with `C6Certificate.summable_increments`,
+  `C6Certificate.has_limit`, `C6Certificate.cauchy` and
+  `c6Certificate_of_geometric` (geometric physical envelope $C r^q$) turning it into the
+  Phase-2 limit `balaban_rg_convergence_of_c6`; `psiSeq_has_limit` / `psiSeq_cauchy` are now
+  stated for any complete normed additive group.
+  (**Landed 2026-12-06e.**)
 * **`U-C4` (Stage 2 $\to$ Stage 3 strict limit order and Kopperman boundary).** Preserve the fourfold
   limit hierarchy corresponding to Stages 0 $\to$ 3:
-  1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll M_q$ (always sub-horizon and Mehler-feasible);
+  1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll 2 M_q$ (always sub-horizon and Mehler-feasible);
   2. UV/occupation refinement $(a_q \to 0,\; R_q \to \infty,\; M_q = M(a_q, L, R_q) \to \infty)$ at fixed
      spatial volume $L$ on the countable rational smeared algebra (`Stage 1` $\to$ `Stage 2`);
   3. Infinite-volume limit $L \to \infty$ ($D(a, L) \to \infty$) **before** external source removal
@@ -265,6 +303,19 @@ without conflating numerical Krylov rank $m$, bit horizon $M$, and physical cuto
   4. Phase disintegration and OS reconstruction (`Stage 3`), maintaining the explicit honesty
      boundary from [PaFreeHilbert](Book/PaFreeHilbert.lean) and **C9** that Hilbert-space
      completeness / continuum existence settles neither uniqueness across phases nor an IR mass gap.
+
+  **Landed 2026-12-06e** in `ContinuumManifest` §8: `AscentStage` + `rank` name the five stages
+  through `rank_injective` and the four strict inequalities `solver_lt_uv`, `uv_lt_volume`,
+  `volume_lt_source`, `source_lt_os`; `strict_limit_order` conjoins them with
+  `krylovOrder_lt_two_horizon` for every `HorizonSchedule`.  Stage 2 is proved to be a genuine
+  UV refinement: `exists_horizon_gt` (`A < 4^q`), `exists_spacing_lt` (`a₀ / 2^q < ε`) and
+  `exists_schedule_uv` (one `q` does both, via `M_q = (a₀/a_q)²`).  The quantitative
+  non-commutation behind the volume/source order is the existing H6
+  `BookProof.ExternalSourceLimitOrder.limit_order_noncommute`, cited rather than re-proved.
+  The Kopperman / **C9** boundary is `phase_unique_not_forced`, `irMassGap_not_forced` and
+  `existence_settles_neither`: `Prop`-level witnesses that completion and OS reconstruction do
+  not decide uniqueness or an IR gap.  Boundary: these are order/boundary statements, not a
+  construction of the interacting continuum measure.
 
 ## Path-integral–Hamiltonian equivalence in the nested Fock / Mehler / SIRK formalism (2026-11-24, updated 2026-11-28)
 
@@ -537,16 +588,17 @@ continuum contracts enforces five structural rules:
   [ChapterSirkTruncation](BookProof/Sirk/ChapterSirkTruncation.lean) to bound the rational-Krylov
   approximation of $e^{-\tau K_\sigma} v$ from the bounded shift-invert resolvent
   $(K_\sigma + \gamma)^{-1}$ ($\gamma > 0$) with **zero Trotter time-step error**.
-* **Finite-horizon rational U-SIRK baseline.** Its strictly finite `U-SMK` counterpart
-  [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
-  (`uSirk_converges_to_M_tol_log_steps`, `uSirk_horizon_total_tolerance`,
-  `uSirk_exact_at_full_horizon`, `uSirk_isometry_decideGram`, `uSirk_fullSpace_block_bound`,
-  `uSirk_c6_telescoping_bound`) evaluates shift-transfer resolvents $(I - \tau X)^{-1}$ over
-  $\mathbb{Q}$ with **zero Crouzeix hypotheses**, reaching tolerance $1/M$ in
-  $m = \lfloor \log_2 M \rfloor + 3 \le M$ Krylov steps along the horizon–lattice map
-  $M = M(a, L, R)$ and closing the uniform $\le (1 + C_{\mathrm{hor}})/6$ solver remainder in
-  **U-C3**, while leaving the continuum unbounded-operator transfer below as its separate
-  analytic obligation.
+* **Finite-horizon `2M` `±1`-commutator U-SIRK baseline.** Its strictly finite `U-SMK`
+  counterpart [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) §8
+  (`tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`,
+  `tent_uSirk_converges_to_M_tol`, `tent_uSirk_exact_at_full_horizon`,
+  `tent_uSirk_order_mehler_feasible`, `tent_uSirk_U4_stopping`, `tent_uSirk_c6_bound`,
+  `tent_uSirk_m2_id4_decideGram`, `uSirk_isometry_decideGram`, `uSirk_fullSpace_block_bound`)
+  evaluates shift-transfer resolvents $(I - \tau X)^{-1}$ over $\mathbb{Q}$ on `Fin (2 * M) → ℚ`
+  with **zero Crouzeix hypotheses** and unit commutator norm $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$,
+  reaching tolerance $1/M$ in $m = \lfloor \log_2 M \rfloor + 3 \ll 2M$ Krylov steps along $M = M(a, L, R)$
+  and closing the uniform $\le (1 + C_{\mathrm{hor}})/6$ solver remainder in **U-C3**, while
+  leaving the continuum unbounded-operator transfer below as its separate analytic obligation.
 * **Friedrichs domain selection.** Use `hashimoto_shiftInvert_selects_friedrichs`
   ([ChapterHashimotoShiftInvert](BookProof/Sirk/ChapterHashimotoShiftInvert.lean)) to pin down
   the self-adjoint realization of $h_\sigma$ whose semigroup H2–H3 represent as a Feynman–Kac
@@ -726,14 +778,13 @@ into **C0–C10** below and targets the three continuum reference contracts expl
 
 | Packet | Implemented in `BookProof` | Next analytical identification | Reference interface in `../OpenAI-*` |
 | --- | --- | --- | --- |
-| **H0** | `ChapterOuterSemigroupFactorization` (Stone flow on tensor sectors, vacuum fixed); `ChapterYangMillsGaussHamiltonianClosure` / `Domain` / `Generator` / `Flow` (closed `[H, 𝒢_d] = 0` on core, skew-adjoint Gauss Stone flow); `ContinuumManifest` | Prove $e^{-\tau d\Gamma(h)} = \Gamma(e^{-\tau h})$ on $L^2$; discharge joint-core graph-norm regularity and local colour-rotation covariance (`softmodes.md`) | [WilsonBridge](../OpenAI-YM-20261028/WilsonBridge.lean), [PerturbativeMatching](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching.lean) (`MatchedRun.realizes`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`) |
-| **H1** | `ChapterMehlerTransitionDensity` (1D Lebesgue Mehler density, `freeTransferKernel` bridge, `mehlerKernel_detailedBalance`, `mehlerKernel_stationary`, `mehlerOp_inner_symm` (conditional `L²(γ)` symmetry)); `ChapterMehlerKernelSemigroup` (exact convolution composition, finite-mode product convolution, operator `mehlerProductOp` and conditional semigroup law, & Euler limit); `ChapterYangMillsMehlerBridge`, `GaussianMehlerControl`, `EuclideanMehlerCalibration` | Pass to the finite mode-product kernel with detailed balance in the stationary Gaussian $\gamma$-convention and calibrate physical field normalizations | [Calibration](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Calibration.lean) (`SourceRead`, `TaperHol.Matches`), [NativeLattice](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/NativeLattice.lean) (`NativeCoordinates`) |
-| **H2** | `ChapterSymmetricTimeStepOrdering` (Heisenberg/BCH Strang midpoint cancellation, Lie endpoint error, the norm bound `endpoint_defect_norm_le`, and the Lie-versus-Strang defect
-`endpoint_minus_strang_norm_le`); `ChapterQuantizationWeyl`; `ChapterNonnegSemigroup`; **`ChapterTrotterProduct`** (bounded Euclidean Lie–Trotter product formula `(e^{(T/N)a} e^{(T/N)b})^N → e^{T(a+b)}`, its heat-sign form, the commuting exactness check, and the explicit rate `‖·‖ ≤ trotterErrorConstant a b T · T²/N` and nonnegativity of both constants and the antitone-in-`N` rate, which tends to zero); **`ChapterTrotterStrong`** (Chernoff/strong product formula for contraction semigroups, `(E (T/N))^N x → S T x`) | Bounded Lie–Trotter with its `C T²/N` constant **done**; strong semigroup form **done** (one-step `O(s²)` estimate is the hypothesis); open: the form-sum one-step Duhamel estimate and Kato generator identification, the Strang `O(ε²)` step estimate, and stress Ward conservation for cross-term splittings | [VacuumReconstruction](../OpenAI-YM-20261104/lean/YangMills/VacuumReconstruction.lean) (`ContinuedStress`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`stressExpansion`), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Physics.Stress`) |
-| **H3** | `ChapterMehlerSliceReflectionPositivity`, **`ChapterStrangWeightedSliceRP`** (factorized-weight FK reflection positivity `fkWeighted_reflectionPositive`; exact Strang split `strangWeight_even_split`/`strangWeight_reflection_factor`), `ChapterFinitePathMeasure` (`pathMeasure_zero_eq_dirac`, `pathMeasure_one_eq_prod`), `ChapterPathMeasureInduction`, `ChapterPathMeasureMarginal` (`pathMeasure_marginal`, `pathMeasure_marginal_two`, `pathMeasure_marginal_iter`, `pathMeasure_eval_zero`, `pathMeasure_first_pair`), `ChapterMehlerTrajMeasure` (Ionescu–Tulcea, `mehlerPathMeasure_history`, `mehlerPathMeasure_history_projective`, `mehlerPathMeasure_first_pair`), `ChapterWeightedPathMeasure` (`partition_mass_of_action_event`, `normalized_insertion_error`/`limit`), `ChapterContinuousTimeWeight`, `GaussianChainScales` (all-order cumulants $\ge 3$ vanish) | Identify the history marginals of `mehlerPathMeasure` with the $L$-indexed `pathMeasure` family; prove $Z \ge z > 0$, $N \to \infty$ interacting Feynman–Kac weight convergence, full positive-time RP and `Fields.Slabs` Gram bounds | [Euclidean](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Euclidean.lean) (`Fields.gram`, `Fields.Slabs`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`), [VolumeLimits](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/VolumeLimits.lean) (`SmoothMeshLimit`) |
-| **H4** | `ChapterSirkSingleTimeShift`, `ChapterHashimotoShiftInvert` (`hashimoto_shiftInvert_selects_friedrichs`), `ChapterCrouzeixSelfAdjoint`, `ChapterSirkTruncation`, `ChapterHeatSemigroupBoundedTransfer`, `ChapterResolventToHeatSemigroup` | Prove unbounded strong-resolvent-to-heat Trotter–Kato transfer ($e^{-\tau K_n} \to e^{-\tau K}$) and pay regulator/SIRK budgets per selected character before continuum closure | [Massive](../OpenAI-QCD-20261104/proof/YM/Plata/Massive.lean) (`interacting_six` budget order) |
-| **H5** | `ChapterOverlapCollapse` ($\exp(-N v^2/2) \to 0$); `ChapterSymmetrizedGaussianMean` (all odd moments zero); `MultiplierSelfAdjoint`, `ChapterSmHiggsVacuum`, `ChapterScalarMehler`, `ChapterGaugeVariantVanishing` | Lift overlap collapse and symmetric-average $\langle\phi\rangle = 0$ to physical Higgs/$\phi^4$ ground states; prove $T \to \infty$ projection with $\langle\Omega_v|\Psi_a\rangle \neq 0$ | [Phases](../OpenAI-YM-20261104/lean/YangMills/Phases.lean) (`ObservablePhases.Law.trains`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`phaseAgreement`), [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (`Vacua.Decomposes`) |
-| **H6** | `ChapterShiftedVacuumEquivalence`, `ChapterDisplacedMehlerMean` (Route A); `ChapterExternalSourceLimitOrder`, `ChapterGaussianSourceExpectation` (Route B); `PriorRefinement` (`SpatialPrior.cond`) | Weyl-conjugate the interacting Hamiltonian $D(v)^\dagger h_\sigma D(v)$ (Route A) and lift the $V_3 \to \infty$-before-$J \to 0^+$ limit order to the interacting nested-Fock measure (Route B) | [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (bare-torus BC caveat), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Signals.PCAC`, `Signals.Masses`) |
+| **H0** | `ChapterOuterSemigroupFactorization` (Stone flow on tensor sectors, vacuum fixed); `ChapterYangMillsGaussHamiltonianClosure` / `Domain` / `Generator` / `Flow` (closed `[H, 𝒢_d] = 0` on core, skew-adjoint Gauss Stone flow); **`ChapterYangMillsSecondQuantizationFockGraphNorm` / `GraphNorm` / `Stone` / `99`** (closable finite-particle `dΓ(A)`, dense `closureDom`, `isClosed_graph_closureOp`); **`ChapterYangMillsTransverseChart`** (`projectedVolume_conditional_of_quadratic`, `rankKTilt_volume_floor_of_unit_columns`, `rankKTilt_sirk_budget_le_chart`); `ContinuumManifest` | Prove $e^{-\tau d\Gamma(h)} = \Gamma(e^{-\tau h})$ on $L^2$; discharge joint-core graph-norm regularity, local colour-rotation covariance (`softmodes.md`), and the uniform $\sum_i \sin^2\theta_i \le 1 - \delta$ input on a physical transverse chart | [WilsonBridge](../OpenAI-YM-20261028/WilsonBridge.lean), [PerturbativeMatching](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching.lean) (`MatchedRun.realizes`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`) |
+| **H1** | `ChapterMehlerTransitionDensity` (1D Lebesgue Mehler density, `freeTransferKernel` bridge, `mehlerKernel_detailedBalance`, `mehlerKernel_stationary`, `mehlerOp_inner_symm` (conditional `L²(γ)` symmetry)); `ChapterMehlerKernelSemigroup` (exact convolution composition, stationary finite-mode product kernel closed form, Markov normalization/stationarity, detailed balance, additivity/homogeneity/constants, operator `mehlerProductOp`, conditional semigroup law, schedule multiplicativity & Euler limit); `ChapterYangMillsMehlerBridge`, `GaussianMehlerControl`, `EuclideanMehlerCalibration` | Calibrate physical field normalizations on the finite mode-product kernel and identify with the continuum regulator family | [Calibration](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Calibration.lean) (`SourceRead`, `TaperHol.Matches`), [NativeLattice](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/NativeLattice.lean) (`NativeCoordinates`) |
+| **H2** | `ChapterSymmetricTimeStepOrdering` (Heisenberg/BCH Strang midpoint cancellation, Lie endpoint error, `endpoint_defect_norm_le`, `endpoint_minus_strang_norm_le`, commuting one-step Strang defect vanishing); `ChapterQuantizationWeyl`; `ChapterNonnegSemigroup`; `ChapterTrotterProduct` (bounded Euclidean Lie–Trotter product formula with explicit antitone `trotterErrorConstant · T²/N` rate tending to zero, commuting exactness, and nonnegative Strang step constant); `ChapterTrotterStrong` (Chernoff/strong product formula `(E (T/N))^N x → S T x`) | Open: the form-sum one-step Duhamel $O(s^2)$ estimate and Kato generator identification, the unbounded Strang $O(\epsilon^2)$ step estimate, and stress Ward conservation for cross-term splittings | [VacuumReconstruction](../OpenAI-YM-20261104/lean/YangMills/VacuumReconstruction.lean) (`ContinuedStress`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`stressExpansion`), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Physics.Stress`) |
+| **H3** | `ChapterMehlerSliceReflectionPositivity`, `ChapterStrangWeightedSliceRP` (`fkWeighted_reflectionPositive`, `strangWeight_even_split`/`reflection_factor`, `strangWeight ≤ 1` for nonnegative potential, antitone constant Strang weight); `ChapterFinitePathMeasure`, `ChapterPathMeasureInduction`, `ChapterPathMeasureMarginal` (iterated coordinate dropping & $N$-step projective marginals); `ChapterMehlerTrajMeasure` (Ionescu–Tulcea); `ChapterWeightedPathMeasure` (`partition_mass_of_action_event`, `normalized_insertion_error`/`diff_le`/`limit`, `insertion_error_mono_eps`/`antitone_z`); `ChapterContinuousTimeWeight`, `GaussianChainScales` (all-order cumulants $\ge 3$ vanish) | Identify history marginals of `mehlerPathMeasure` with the $L$-indexed `pathMeasure` family; prove $Z \ge z > 0$, $N \to \infty$ interacting Feynman–Kac weight convergence, full positive-time RP and `Fields.Slabs` Gram bounds | [Euclidean](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Euclidean.lean) (`Fields.gram`, `Fields.Slabs`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`), [VolumeLimits](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/VolumeLimits.lean) (`SmoothMeshLimit`) |
+| **H4** | `ChapterSirkSingleTimeShift`, `ChapterHashimotoShiftInvert` (`hashimoto_shiftInvert_selects_friedrichs`), `ChapterCrouzeixSelfAdjoint`, `ChapterSirkTruncation`, `ChapterHeatSemigroupBoundedTransfer`, `ChapterResolventToHeatSemigroup` (bounded identity & time continuity, commuting bounded heat factorization, heat limit at zero, reflected-edge monotonicity/range arithmetic); **`ChapterUltrafinitistSirk` §8** (`2M` `±1`-commutator U-SIRK: `tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*`) | Prove unbounded strong-resolvent-to-heat Trotter–Kato transfer ($e^{-\tau K_n} \to e^{-\tau K}$) and pay regulator/`2M`-SIRK budgets per selected character before continuum closure | [Massive](../OpenAI-QCD-20261104/proof/YM/Plata/Massive.lean) (`interacting_six` budget order) |
+| **H5** | `ChapterOverlapCollapse` ($\exp(-N v^2/2) \to 0$, translation invariance, two-shift positivity/equality case, strict antitonicity in mode count); `ChapterSymmetrizedGaussianMean` (all odd moments zero); `MultiplierSelfAdjoint`, `ChapterSmHiggsVacuum`, `ChapterScalarMehler`, `ChapterGaugeVariantVanishing` | Lift overlap collapse and symmetric-average $\langle\phi\rangle = 0$ to physical Higgs/$\phi^4$ ground states; prove $T \to \infty$ projection with $\langle\Omega_v|\Psi_a\rangle \neq 0$ | [Phases](../OpenAI-YM-20261104/lean/YangMills/Phases.lean) (`ObservablePhases.Law.trains`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`phaseAgreement`), [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (`Vacua.Decomposes`) |
+| **H6** | `ChapterShiftedVacuumEquivalence`, `ChapterDisplacedMehlerMean` (Route A) + `ChapterYangMillsHermiteAnalytic.dirichletPoly_translate`; `ChapterExternalSourceLimitOrder`, `ChapterGaussianSourceExpectation` (Route B, shift/source/volume monotonicity & strict upper bound); `PriorRefinement` (`SpatialPrior.cond`) | Weyl-conjugate the interacting Hamiltonian $D(v)^\dagger h_\sigma D(v)$ (Route A) and lift the $V_3 \to \infty$-before-$J \to 0^+$ limit order to the interacting nested-Fock measure (Route B) | [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (bare-torus BC caveat), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Signals.PCAC`, `Signals.Masses`) |
 | **H7** | `ChapterBridgeGapInvariance` (`map_stationary_space`, `ground_projection_error_eq`), `ChapterGeneratorTransport`, `ChapterEquivalenceNoGap` | Match a single selected continuum witness across `OpenAI-YM-20261028` / `OpenAI-YM-20261104` / `OpenAI-QCD-20261104` and build the physical OS bridge; prove full-complement decay separately for any mass gap | [Solution](../OpenAI-YM-20261028/Solution.lean), [PerturbativeMatching](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching.lean), [Statement](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Statement.lean) |
 
 **Additional negative controls (extending C10):** reject any proof claiming that:
@@ -748,16 +799,193 @@ into **C0–C10** below and targets the three continuum reference contracts expl
 - (i) massive-QCD quark mass signals (`Signals.Masses`/`PCAC`) imply a pure-gauge spectral gap;
 - (j) an upper bound on Strang mass normalizes weighted path expectations without a positive lower bound on $Z$ (e.g. `partition_mass_of_action_event` / `Run.Actual`);
 - (k) theorems from the Lean 4.32.0 reference archives may be postulated as untracked axioms in the Lean 4.28.0 project;
-- (l) taking the Krawtchouk/Hermite horizon $M \to \infty$ (or sphere parameter $\lambda \to \infty$) at fixed $(a, L)$ constitutes a spacetime continuum limit (it recovers only the continuous Gaussian/Hermite slice at that same $(a, L)$, leaving UV/IR removal intact);
-- (m) single-mode scaling $M = (a_0/a)^2$ controls extensive sums of nonlinear local interactions over $D(a, L)$ sites without either cancellation/smearing estimates or the extensive coupling $M_{\mathrm{ext}}(a, L, R)$ (or ceiling-clearance / Mehler damping in `ChapterGegenbauerCCR`); or
-- (n) `ChapterGegenbauerCCR`'s constant-in-$M$ interior CCR abolishes Wintner–Wielandt or removes ceiling/mirror-leakage control — in the `(M + 1)` sharp-ceiling space, $\operatorname{Tr}([a_M, a_M^\dagger]) = 0$ concentrates compensation into the $-M$ spike $-(M+1)\Pi_M$ at $k = M$ (requiring support clearance or `constant_ccr_ceiling_mehler_suppressed`), while in the `2M` mirrored-tent space ($\operatorname{Tr} = 0$, $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$ via `tent_ccr_full`), $P_{M+1},\dots,P_{2M-1}$ are mirror closure modes rather than Gegenbauer/Hermite polynomials and $a_M^\dagger a_M$ folds back as $2M - k$ on $M \le k < 2M$ (`tentCreOp_tentAnnOp_mirror`), so free/interacting Hamiltonians still require monotone grade number `tentNumOp` plus interior clearance ($R+\deg(H)\le M$) or Mehler suppression (`tent_mirror_mehler_suppressed`).
+- (l) taking the `2M`-tent horizon $M \to \infty$ (or sphere parameter $\lambda \to \infty$) at fixed $(a, L)$ constitutes a spacetime continuum limit (it recovers only the continuous Gaussian/Hermite slice at that same $(a, L)$, leaving UV/IR removal intact);
+- (m) single-mode scaling $M = (a_0/a)^2$ controls extensive sums of nonlinear local interactions over $D(a, L)$ sites without cancellation/smearing estimates, interior clearance plus `tentShiftInvert_mirror_bound` / `tent_mirror_mehler_suppressed`, or extensive `M_{\mathrm{ext}}(a, L, R)` dyadic moment control;
+- (n) the `2M`-dimensional `±1`-commutator tent (`ChapterGegenbauerCCR` §6) abolishes Wintner–Wielandt or removes mirror control — although $\operatorname{Tr}([a_M, a_M^\dagger]) = 0$ and $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$ (`tent_ccr_full`), $P_{M+1},\dots,P_{2M-1}$ are mirror closure modes rather than Gegenbauer/Hermite polynomials and $a_M^\dagger a_M$ folds back as $2M - k$ on $M \le k < 2M$ (`tentCreOp_tentAnnOp_mirror`), so free/interacting Hamiltonians must use monotone `tentNumOp`/`tentNumMat` together with interior clearance ($R+\deg(H)<M$), `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$), or `tent_mirror_mehler_suppressed`; or
+- (o) any active `U-C1`–`U-C4`, `H4`, or `C6` derivation depends on a non-`±1`-commutator ladder (`ChapterDeformedCCR` `I - (2/M) N̂` or `(M+1)` `I - (M+1) Π_M`), both archived in [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
 
 **Execution order:** **H0 → H1 → H2 → H3** (regulated Hamiltonian $\leftrightarrow$ Mehler
 Feynman–Kac equivalence), in parallel with **H4** (Euclidean SIRK transfer) and **H5 → H6**
 (vacuum projection, overlap collapse and broken-phase restoration), feeding into **H7 / C3–C9**
 for the continuum limit.
 
-### Landed status log (2026-11-25 to 2026-11-29)
+### Landed status log (2026-11-25 to 2026-12-06)
+
+**Status (2026-12-06g): the interacting generator built at form level, `C8` closed with a concrete witness, and `C9`'s separation stated on the corpus's own objects.**
+`BookProof/OSReconstruction/PolymerFriedrichs.lean` builds the scale-`N` interacting
+generator as a Friedrichs extension. `PolymerForm` is the interaction family with the
+operator-norm polymer bound `‖V N‖ ≤ C r^N`; `polymerOpMap` / `polymerOp` is the shifted
+core `P.op + V N + (C r^N)·`, symmetric and positive because the shift dominates the
+interaction's negative part, hence a `PosSymOp`; `polymerOp_quadForm_lower` gives the core
+bound. `interactingGenerator_exists` applies `friedrichs_extension_form_gap` at the polymer
+core: at every scale a positive self-adjoint extension `A_N` with shift-invert resolvent
+`S_N` and `⟪A_N y, y⟫ ≥ −(C r^N)‖y‖²` on the whole domain; `polymer_form_bound_tendsto_zero`
+shows the interaction norm and the form defect both go to `0`; `polymerResolventAt` puts
+the extension's resolvent in `ResolventAt` shape.  Boundary: this is the *form* half of C7 —
+norm-resolvent convergence `‖S_N − S_0‖ → 0` would need the second resolvent identity and is
+not claimed; the polymer estimate is consumed, not proved.
+`ContinuumManifest.C8Diagram` now names C8's five clauses as a predicate, and
+`BookProof/OSReconstruction/MultiplierC8.lean` supplies two instances. For `MulModel`:
+`c8_diagram_mulModel` (the diagram), `resolventAt_mulModel` (C7's resolvent shape for
+`(λ + H)⁻¹`) and `c8_generator_mulModel` (`U (A y) = −U (H y)` on the resolvent range), bundled
+in `c7_c8_mulModel`. Unconditionally: `c8_closed_oneParticle` is a `C8Diagram` on the
+one-particle sector of the point-evaluation state, where `U = evalHphysU` is a definition —
+the concrete witness the 2026-12-06f entry lacked.
+`BookProof/OSReconstruction/C9Separation.lean` audits C9: `flowGapOn_tendsto` (a positive
+exponential gap forces `Q τ y → z`), `flowGapOn_unique_fixed` (any fixed point equals `z`, so
+a gap pins the vacuum uniquely), `not_flowGapOn_id`, and the two separations
+`c9_gap_separates_existence` (the identity bridge satisfies the whole C8 diagram and has no
+gap) and `c9_existence_separates_vacuum_uniqueness` (the same flow fixes every vector).
+The `Prop`-level witnesses of 2026-12-06e (`phase_unique_not_forced`,
+`irMassGap_not_forced`, `existence_settles_neither`) remain as the boundary record but are
+superseded as content.  The audit records what is still missing: no gap theorem for a
+specific interacting model, no phase-uniqueness statement for the reconstruction, no
+operator-level convergence of the polymer family, and no Lean counterpart of the UV/IR
+interchange guard (see `softmodes.md` U0–U6).
+Book: `Book/EuclideanMomentHierarchy.lean` gains "The Polymer-Bounded Generator and a Concrete
+C8 Witness" and "C9: What a Flow Gap Does and Does Not Buy", with `#check`s for every new
+declaration.
+Verification: all three modules build (exit `0`, no warnings on the touched modules);
+`#print axioms` on every new declaration is `propext`, `Classical.choice`, `Quot.sound` only;
+`import_components BookProof --check` passes; `axiom-audit` is `[pass] 37,651` (`+5`, no
+drift, cone `1187/1187`); `doc_index` indexes `89` docs / `253` links and `health.sh` is
+`2` pass / `1` baseline warn / `0` fail; `check-links` resolves `575` links over `89` docs;
+the rebuilt book passes `check-katex` (`7,670` snippets, `0` failures).
+
+**Status (2026-12-06f): `C7`–`C8` closed at their acceptance surface, the interacting physical envelope derived from Balaban's polymer bound, and the new book section tightened.**
+`BookProof/OSReconstruction/ContinuumManifest.lean` §9 closes the C7–C8 acceptance surface:
+`ResolventAt` bundles the pointwise resolvent properties (injectivity, dense range) and
+`zero_not_resolventAt` proves the guard C7 names — the zero operator is not a resolvent on a
+nontrivial space, so a strong limit `R_σ → 0` cannot be reported as a generator.
+`c8_diagram` states C8's acceptance diagram in one theorem for a proved `OsFockBridge`:
+intertwining of the forward flows, unitarity (injective + dense range, hence bijective),
+agreement of inner products, gap transport in both directions
+(`flowGap_bridge_iff`) and transport of the generator value
+(`generator_image_unique`).  The assembly is new; each conjunct was already proved, and the
+analytic existence of the bridge remains the input these items do not supply.
+`BookProof/BalabanRG/Convergence.lean` derives the interacting physical envelope from the
+polymer bound: `polymer_bound_envelope` (`‖Ψ_{N+1} − Ψ_N‖ ≤ C r^N` with `0 ≤ r < 1` makes
+`C r^q` summable with sum `C/(1-r)` and the increments summable),
+`c6Certificate_of_polymer` (the `C6` certificate with zero solver remainder) and
+`balaban_rg_convergence_of_polymer` (the telescoping limit in any complete normed space,
+in particular `FTotal`).  No separate physical summability hypothesis remains for a
+tower that carries the polymer bound.
+Book: the section "The Limit Order, the `C6` Certificate and the Reference Chain" was
+reviewed in the rendered single-page HTML and tightened — the duplicated
+physical/solver attribution is gone, the polymer-bound derivation now sits where the
+physical half is discussed, and a new "The C7–C8 Completion Diagram" section documents
+§9 with `#check`s.  Rendering was inspected as extracted text, not visually.
+Verification: both modules build (exit `0`, no warnings on the touched modules);
+`#print axioms` on the six new declarations is `propext`, `Classical.choice`,
+`Quot.sound` only; `import_components BookProof --check` passes; `axiom-audit` is
+`[pass] 37,646` (`+11`, no drift); `doc_index` indexes `89` docs / `253` links and
+`health.sh` is `2` pass / `1` baseline warn / `0` fail; `check-links` resolves `575`
+links over `89` docs; the rebuilt book passes `check-katex` (`7,670` snippets,
+`0` failures).
+
+**Status (2026-12-06e): `U-C4` strict limit order + Kopperman boundary, the `C6` certificate structure and the reference-chain `C3d` increment series landed; `U-C1`–`U-C4` are now all closed.**
+`BookProof/OSReconstruction/ContinuumManifest.lean` §8 adds `AscentStage` (`solver`,
+`uvOccupation`, `infiniteVolume`, `sourceRemoval`, `osReconstruction`) with `rank`,
+`rank_injective` and the four strict order lemmas (`solver_lt_uv`, `uv_lt_volume`,
+`volume_lt_source`, `source_lt_os`); `strict_limit_order` bundles them with
+`HorizonSchedule.krylovOrder_lt_two_horizon`.  The Stage-2 UV refinement is unbounded and
+coupled: `exists_horizon_gt` (`∀ A, ∃ q, A < 4^q`), `exists_spacing_lt` (`∀ ε > 0, ∃ q,
+a₀ / 2^q < ε`) and `exists_schedule_uv` (one scale does both).  The volume/source order is
+backed quantitatively by the existing H6 `limit_order_noncommute`
+(`BookProof/ChapterExternalSourceLimitOrder.lean`), not duplicated.  The Kopperman / **C9**
+boundary is recorded as `phase_unique_not_forced`, `irMassGap_not_forced` and
+`existence_settles_neither`, `Prop`-level witnesses that completion + OS reconstruction decide
+neither phase uniqueness nor an IR mass gap.
+`BookProof/BalabanRG/Convergence.lean` names the `C6` split as `C6Certificate` (scale sequence,
+physical envelope, solver remainder, the pointwise `bound`, and the two summability fields),
+with `summable_increments`, `has_limit`, `cauchy`, the instantiation
+`c6Certificate_of_geometric` for a geometric physical envelope, and
+`balaban_rg_convergence_of_c6` for `FTotal`.  `psiSeq_has_limit` and `psiSeq_cauchy` were
+generalized to any `[NormedAddCommGroup E] [CompleteSpace E]` (existing `FTotal` uses
+unchanged).
+`BookProof/OSReconstruction/GaussianChainScales.lean` proves the physical half on the one
+system where it is closed-form (reference chain, **C3d**): `streamCovariance_increment`
+(`K_{n+1} - K_n = c^(2n)`), `summable_streamCovariance_increment` for `c² < 1`, and
+`tsum_streamCovariance_increment` (`= 1/(1 - c²)`).
+Verification: `lake build` of the three modules succeeds (`8028`/`8094` jobs, exit `0`, no
+warnings on the touched modules); `#print axioms` on all 23 new/generalized declarations is
+`propext`, `Classical.choice`, `Quot.sound` only.  Boundary: U-C4 is an order/boundary
+statement, and C3d is the reference-chain inflow — neither constructs the interacting
+continuum measure; the physical increment envelope for the interacting theory remains the
+Bałaban/Riesz–Fischer input.
+
+**Status (2026-12-06d): `U-C2` `2M`-tent Gegenbauer-to-Hermite bridge along `M(a)` and `U-C3` summable Cauchy-increment factorization landed; schedule documented in the book.**
+`BookProof/OSReconstruction/ContinuumManifest.lean` §7 writes the explicit physical-sector
+horizon embedding: on `ChapterGegenbauerCCR` §7's zero-padded physical-sector embedding
+`tentEmbedHorizon`, `tentNumMat_mulVec_tentEmbedHorizon`,
+`tentCommMat_mulVec_tentEmbedHorizon` and `tentShiftInvert_mulVec_tentEmbedHorizon` prove the
+grade Hamiltonian, the `±1` commutator and the shift-invert resolvent commute with the
+embedding (so the `+I` sector of `tent_ccr_full` is horizon-independent), and
+`tentPoly_bridge` / `tentNormSq_bridge` prove the physical tent polynomial and its norm are
+literally the `M`-independent `probHermiteQ` / `k!` at both horizons. Along the schedule, `horizon_mono`,
+`spacing_antitone`, `schedule_tentPoly_bridge` and `schedule_physical_commutator_near_one`
+(`O(1/λ)` Gegenbauer convergence) record the `M(a)` bridge, and
+`tentShiftInvert_support_bound` gives the `1/(m + γ)` mirror contraction at any support
+threshold. `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` §7b writes the `U-C3`
+pieces: `uSirk_horizon_tolerance_as_budget` puts the proved `uSirk_horizon_total_tolerance`
+right-hand side in `uSirkBudget` form; `uSirk_dyadic_inv_interval_bound` and
+`uSirk_dyadic_error_interval_bound` prove `∑_{k ≤ q < n} (ε (q+1) + ε q) ≤ C / 6` uniformly on
+every scale interval (the Cauchy form of solver-remainder summability); `uSirk_epsilon_dyadic_bound`
+is the `(1 + C_hor) / 4^(q+2)` envelope; `abs_sub_le_sum_Ico`, `uSirk_c6_increment_split` and
+`uSirk_c6_cauchy_increment_bound` give `|S n - S k| ≤ ∑_{k ≤ q < n} |Ŝ (q+1) - Ŝ q| +
+(1 + C_hor) / 6`, and `tent_uSirk_c6_cauchy_increment_bound` specializes it to the `2M` tent
+space (`C_hor = 0`, solver half `≤ 1/6`).  Boundary: the bridge is finite algebra along the
+schedule (no `M → ∞` Cauchy statement for the physical approximants, no continuum Hilbert
+space); `U-C3` controls only the solver half — the physical increment sum `∑ |Ŝ (q+1) - Ŝ q|`
+remains the Riesz–Fischer / Bałaban RG input (**C3b–C3d**).  Both modules build (`8094` jobs,
+exit `0`, no warnings on the touched modules); `#print axioms` on the new theorems is
+`propext`, `Classical.choice`, `Quot.sound` only.  [EuclideanMomentHierarchy](Book/EuclideanMomentHierarchy.lean)
+now documents `HorizonSchedule`, the `M(a) = (a₀/a)²` coupling and the §7 bridge.
+`U-C4` remains open.
+
+**Status (2026-12-06): `U-C1` coupled regulator schedule landed in `ContinuumManifest` §6.**
+`BookProof/OSReconstruction/ContinuumManifest.lean` now carries `HorizonSchedule`: the dyadic
+index `q ≥ 2`, the reference spacing `a₀ > 0`, the volume `L > 0`, the occupation cutoff
+`R_q`, the coordinate capacity `D_q` and the precision as free data, with `spacing = a₀ / 2^q`,
+`horizon = 4^q`, `tentDim = 2 M_q` and `krylovOrder = ⌊log₂ M_q⌋ + 3` derived, and
+`toCutoff` / `toSolver` reading the C0 `PhysicalCutoff` / `SolverBudget`.  `regimeA_coupling`
+proves Regime A's `a_q² M_q = a₀²`; `krylovOrder_eq_two_q_add_three` gives `m_q = 2q + 3` and
+`krylovOrder_lt_two_horizon` the sub-horizon bound; `horizon_ge_sixteen` / `horizon_ge_eight`
+put `M_q` in the tent theory's range; `horizon_commutator_unitNorm` is `‖[a_M, a_M†]‖_op = 1`
+at the schedule's horizon; and `schedule_mehler_feasible` imports
+`tent_uSirk_order_mehler_feasible` (`m_q ≤ M_q`, truth value `≥ 1 - m_q/M_q > 0`).  The two C0
+controls hold at schedule level: `solver_never_refines_cutoff` (a solver change leaves
+`(a_q, L, R_q)` fixed) and `horizon_unique_of_cutoff_fixed` (two schedules agreeing on
+`(q, a₀, L, R_q)` agree on `M_q` and the cutoff, so varying `M_q` alone is the same regulated
+Gaussian slice).  Boundary: the schedule is data with proved consistency — no `h_σ`
+construction at each `q`, no extraction along it, no continuum claim, and Regime B's
+extensive-volume floor is not imposed.  Module builds (`8094` jobs, exit `0`, no warnings);
+`#print axioms` on the new theorems is `propext`, `Classical.choice`, `Quot.sound` only.
+(`U-C2` / `U-C3` landed later the same day in 2026-12-06d; `U-C4` landed in 2026-12-06e.)
+
+**Status (2026-12-05): `2M`-dimensional `±1`-commutator U-SIRK (`ChapterUltrafinitistSirk` §8) & quarantine of non-`±1` ladders.**
+`BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` Section 8 formalizes the concrete `2M`
+`±1`-commutator U-SIRK theory (`tentNumMat`, `tentCommMat`, `tentShiftInvert`, `tentShiftedProp`,
+`tentNumMat_mirror_ge`, `tentNumMat_lowerBounded`, `tentCommMat_opBound_one`,
+`tentCommMat_mul_tentShiftInvert`, `tentShiftInvert_opBound`, `tentShiftInvert_mirror_bound`
+giving `1/(M+γ)` mirror contraction, `tentShiftedProp_inv`, `tent_uSirk_exact_at_full_horizon` at
+`m = 2M`, `tent_uSirk_converges_to_M_tol`, `tent_uSirk_order_mehler_feasible`,
+`tent_uSirk_U4_stopping`, `tent_uSirk_c6_bound`, and the `M = 2` Gram replay `tent_uSirk_m2_id4_decideGram`),
+[Book/UltrafinitistSMK.lean](Book/UltrafinitistSMK.lean) was refactored around this `±1`-commutator
+U-SIRK formulation, and non-`±1`-commutator theories (`ChapterDeformedCCR` and `(M+1)` sharp-ceiling
+Gegenbauer/U-SIRK) were moved to the appendix [Book/UltrafinitistAlternativeCCR.lean](Book/UltrafinitistAlternativeCCR.lean).
+
+**Status (2026-11-30 to 2026-12-05): `H0–H6` graph closure, transverse-chart rank-`k` volume floor, and kernel/Strang/heat lemmas.**
+Across `H0–H6`: (i) `ChapterYangMillsSecondQuantizationFockGraphNorm.lean` and
+`ChapterYangMillsSecondQuantizationGraphNorm.lean` prove finite-particle graph closability, dense
+`closureDom`, and `isClosed_graph_closureOp`; (ii) `ChapterYangMillsTransverseChart.lean` +
+`Book/YangMillsSpectators.lean` + `scripts/check-mixed-slice-floor.py` (`898` checks) close the
+non-diagonal overlap spectrum, Grassmannian slice, and sharp rank-`k` volume floor $\delta^{k/2}$
+from unit columns and $\sum_i \sin^2\theta_i \le 1 - \delta$ alongside exact SIRK omitted-space
+budget pricing; and (iii) `H1–H6` landed product-Mehler detailed balance/stationarity/multiplicativity,
+commuting Strang defect vanishing, `strangWeight ≤ 1`, bounded heat semigroup factorization &
+reflected-edge monotonicity, two-shift overlap bounds, and `dirichletPoly_translate` / response
+monotonicity.
 
 **Status (2026-11-29): `2M`-dimensional mirrored-tent Gegenbauer–Hermite ladder in `ChapterGegenbauerCCR`.**
 Section 6 of `BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean` adds the `2M`-dimensional
@@ -781,6 +1009,7 @@ rescaled Gegenbauer→Hermite convergence (`gegenbauerRescaledQ_eq_factorial_mul
 `uSirk_constant_ccr_U4_stopping`, `uSirk_constant_ccr_c6_bound`) specialize `U4` stopping to
 `1 < (Δ_cert - E_tail) M` and dyadic `C6` solver remainders to `≤ 1 / 6`. Ceiling boundary `k = M`,
 physical omitted-space norms, `C3b–C3d`, and continuum OS identification remain open targets.
+*[Superseded in active proof plans on 2026-12-05 by the `2M` `±1`-commutator U-SIRK above; the `(M+1)` sharp-ceiling development is archived in `Book/UltrafinitistAlternativeCCR.lean`.]*
 
 **Status (2026-11-27): U-SIRK finite-horizon convergence, `U2`–`U4`/`C6` bridge theorems, and $M \leftrightarrow a$ continuum-ascent blueprint.**
 `BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean` lands the rational, Crouzeix-free `U-SIRK`
@@ -2074,14 +2303,16 @@ A useful Cauchy certificate on a declared test/word norm is
 
 To infer existence from this route, prove the right-hand bound is summable for **all**
 scales with uniform test seminorm control. Finitely many good numerical comparisons are
-not that theorem. Over $\mathbb{Q}$, the solver-plus-deformed-CCR half of this Cauchy step is now
-**proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean):
-along $M_q = 4^{q+2}$ and $m_q = \lfloor\log_2 M_q\rfloor + 3 = 2q + 7$ (`uSirk_dyadic_order_eq`),
-`uSirk_dyadic_error_sum_bound`, `uSirk_c6_telescoping_bound`, and `uSirk_constant_ccr_c6_bound`
-prove the uniform remainder bound $\le (1 + C_{\mathrm{hor}})/6$ ($\le 1/6$ under the constant-in-$M$
-interior CCR of [ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean)), while
-`uSirk_fullSpace_block_bound` supplies the rational block decomposition. The Bałaban estimates still control unresolved scales (`C3b–C3d`), while U-SIRK
-certifies finite heads and supplies the summable solver-side remainder.
+not that theorem. Over $\mathbb{Q}$, the `2M` `±1`-commutator U-SIRK half of this Cauchy step is
+now **proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
+§8: along $M_q = 4^{q+2}$ and $m_q = \lfloor\log_2 M_q\rfloor + 3 = 2q + 7$
+(`uSirk_dyadic_order_eq`), `uSirk_dyadic_error_sum_bound`, `uSirk_c6_telescoping_bound`, and
+**`tent_uSirk_c6_bound`** prove the uniform remainder bound $\le (1 + C_{\mathrm{hor}})/6$
+($\le 1/6$ on the `2M`-dimensional `±1`-commutator tent space of
+[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) §6 with `‖C‖_op = 1`
+and `C_hor = 0` on physical modes `0 ≤ k < M`), while `uSirk_fullSpace_block_bound` supplies the
+rational block decomposition. The Bałaban estimates still control unresolved scales (`C3b–C3d`),
+while `2M` U-SIRK certifies finite heads and supplies the summable solver-side remainder.
 
 Do not demand finite-rank convergence in full operator norm to a unitary on an infinite
 space. Norm convergence of finite-rank resolvents also requires compactness that cannot

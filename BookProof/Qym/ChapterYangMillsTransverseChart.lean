@@ -2031,6 +2031,93 @@ theorem rankKTilt_volume_gapCoefficients (k : ℕ) (U : Fin k → TiltSpace k)
     transpose_mul_self_gapCoefficients k (by linarith) (by linarith) i₀,
     det_one_sub_diagonal, prod_one_sub_gapSpectrum]
 
+/-- The gap product of an eigenvalue profile: `δ` at every index outside `S` and
+`δ + ε` at every index of `S`. -/
+theorem prod_ite_gapProfile {k : ℕ} (S : Finset (Fin k)) {δ ε : ℝ} :
+    (∏ i, (if i ∈ S then δ + ε else δ)) = δ ^ (k - S.card) * (δ + ε) ^ S.card := by
+  rw [← Finset.prod_sdiff (Finset.subset_univ S)]
+  have hS : (∏ i ∈ S, (if i ∈ S then δ + ε else δ)) = ∏ _i ∈ S, (δ + ε) :=
+    Finset.prod_congr rfl fun i hi => if_pos hi
+  have hS' : (∏ i ∈ Finset.univ \ S, (if i ∈ S then δ + ε else δ)) =
+      ∏ _i ∈ Finset.univ \ S, δ :=
+    Finset.prod_congr rfl fun i hi => if_neg (Finset.mem_sdiff.mp hi).2
+  rw [hS', hS, Finset.prod_const, Finset.prod_const, Finset.card_sdiff, Finset.inter_univ,
+    Finset.card_univ, Fintype.card_fin]
+
+/-- **The quantitative gap is attained on any prescribed exceptional profile.**  If every
+eigenvalue outside `S` is exactly `1 - δ` and every eigenvalue in `S` is exactly
+`1 - (δ + ε)`, the determinant factors are `δ` off `S` and `δ + ε` on it, so the volume
+is exactly `√(δ^(k - S.card) (δ + ε)^S.card)`.  Taking `S` a singleton recovers
+`rankKTilt_volume_eq_sqrt_gap_of_eigenvalues`. -/
+theorem rankKTilt_volume_eq_sqrt_gap_of_eigenvalue_profile (n k : ℕ)
+    (U : Fin k → TiltSpace n)
+    (hU : ∀ j, U j ∈ gaugeSpan n)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (C : Matrix (Fin n) (Fin k) ℝ) (θ : Fin n → ℝ) {δ ε : ℝ} (S : Finset (Fin k))
+    (hprof : ∀ i, (transpose_mul_self_isHermitian C).eigenvalues i =
+      if i ∈ S then 1 - (δ + ε) else 1 - δ) :
+    projectedVolume (gaugeSpan n) (rankKTilt n k U C θ) =
+      Real.sqrt (δ ^ (k - S.card) * (δ + ε) ^ S.card) := by
+  have hM := transpose_mul_self_isHermitian C
+  have hprod : (∏ i, (1 - hM.eigenvalues i)) =
+      ∏ i, (if i ∈ S then δ + ε else δ) :=
+    Finset.prod_congr rfl fun i _ => by
+      rw [hprof i]
+      by_cases hi : i ∈ S
+      · rw [if_pos hi, if_pos hi]; ring
+      · rw [if_neg hi, if_neg hi]; ring
+  rw [projectedVolume_rankKTilt n k U hU hO C θ,
+    det_one_sub_eq_prod_eigenvalues (M := Cᵀ * C) hM, hprod, prod_ite_gapProfile S]
+
+/-- A concrete coefficient matrix realizing a whole exceptional profile: every diagonal
+entry is `√(1 - δ)` except those in `S`, which are `√(1 - (δ + ε))`. -/
+noncomputable def rankKTiltGapProfileCoefficients (k : ℕ) (δ ε : ℝ)
+    (S : Finset (Fin k)) : Matrix (Fin k) (Fin k) ℝ :=
+  Matrix.diagonal fun i => if i ∈ S then Real.sqrt (1 - (δ + ε)) else Real.sqrt (1 - δ)
+
+/-- The Gram matrix of `rankKTiltGapProfileCoefficients` is diagonal with entries
+`1 - (δ + ε)` on `S` and `1 - δ` off it. -/
+theorem transpose_mul_self_gapProfileCoefficients (k : ℕ) {δ ε : ℝ}
+    (hδ : 0 ≤ 1 - δ) (hε : 0 ≤ 1 - (δ + ε)) (S : Finset (Fin k)) :
+    (rankKTiltGapProfileCoefficients k δ ε S)ᵀ *
+        rankKTiltGapProfileCoefficients k δ ε S =
+      Matrix.diagonal (fun i => if i ∈ S then 1 - (δ + ε) else 1 - δ) := by
+  rw [rankKTiltGapProfileCoefficients, Matrix.diagonal_transpose,
+    Matrix.diagonal_mul_diagonal]
+  congr 1
+  funext i
+  by_cases h : i ∈ S
+  · rw [if_pos h, if_pos h, Real.mul_self_sqrt hε]
+  · rw [if_neg h, if_neg h, Real.mul_self_sqrt hδ]
+
+/-- The determinant product of a gap spectrum with exceptional set `S`: `δ` off `S` and
+`δ + ε` on it. -/
+theorem prod_one_sub_gapProfileSpectrum (k : ℕ) {δ ε : ℝ} (S : Finset (Fin k)) :
+    (∏ i, (1 - (if i ∈ S then 1 - (δ + ε) else 1 - δ))) =
+      δ ^ (k - S.card) * (δ + ε) ^ S.card := by
+  have h : (∏ i, (1 - (if i ∈ S then 1 - (δ + ε) else 1 - δ))) =
+      ∏ i, (if i ∈ S then δ + ε else δ) :=
+    Finset.prod_congr rfl fun i _ => by
+      by_cases hi : i ∈ S
+      · rw [if_pos hi, if_pos hi]; ring
+      · rw [if_neg hi, if_neg hi]; ring
+  rw [h, prod_ite_gapProfile S]
+
+/-- **The concrete profile matrix attains the quantitative bound.**  Its volume is
+exactly `√(δ^(k - S.card) (δ + ε)^S.card)`, so that estimate cannot be improved
+without excluding this whole eigenvalue profile. -/
+theorem rankKTilt_volume_gapProfileCoefficients (k : ℕ) (U : Fin k → TiltSpace k)
+    (hU : ∀ j, U j ∈ gaugeSpan k)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0)
+    (θ : Fin k → ℝ) {δ ε : ℝ} (hε : 0 < ε) (hsum : δ + ε ≤ 1)
+    (S : Finset (Fin k)) :
+    projectedVolume (gaugeSpan k)
+        (rankKTilt k k U (rankKTiltGapProfileCoefficients k δ ε S) θ) =
+      Real.sqrt (δ ^ (k - S.card) * (δ + ε) ^ S.card) := by
+  rw [projectedVolume_rankKTilt k k U hU hO _ θ,
+    transpose_mul_self_gapProfileCoefficients k (by linarith) (by linarith) S,
+    det_one_sub_diagonal, prod_one_sub_gapProfileSpectrum]
+
 /-- **The quadratic form of `Cᵀ C` is the squared length of `C v`.**  Each coordinate of
 `C v` is the pairing of one row of `C` with `v`, so this identity is what reads the
 margin off the concrete coefficient columns. -/
@@ -2209,6 +2296,95 @@ theorem rankKTilt_volume_floor_scaledConstant (k : ℕ) {δ : ℝ} (hδ : 0 < δ
       (rankKTilt k k U (rankKTiltScaledConstantCoefficients k δ θ) θ) :=
   rankKTilt_volume_floor_of_unit_columns k k U hU hO _ θ
     (fun i => norm_rankKTilt_scaledConstant k hδ1 U hU hO θ i) hδ hθ
+
+/-! ### The angle budget from the concrete gauge projection
+
+`rankKTilt_volume_floor_scaledConstant` takes the angle budget
+`∑ i, sin² (θ i) ≤ 1 - δ` as an input.  On this chart the budget is not an abstract
+property of the angles: it is the removed length of the concrete gauge projection
+`gaugeSpan k` on the slice columns.  `rankKTilt_trace_scaledConstant` identifies the
+removed length with `∑ i, sin² (θ i)`, and the uniform tilt profile
+`θ i = arcsin √((1 - δ) / k)` makes that removed length exactly `1 - δ`.  The floor
+then holds with no angle-budget hypothesis. -/
+
+/-- The unit gauge directions of the concrete rank-`k` chart: the `j`-th second-copy
+coordinate vector. -/
+def gaugeUnit (k : ℕ) (j : Fin k) : TiltSpace k :=
+  EuclideanSpace.single (j, (1 : Fin 2)) (1 : ℝ)
+
+theorem gaugeUnit_mem_gaugeSpan (k : ℕ) (j : Fin k) : gaugeUnit k j ∈ gaugeSpan k :=
+  Submodule.subset_span ⟨j, rfl⟩
+
+theorem inner_gaugeUnit (k : ℕ) (j j' : Fin k) :
+    inner ℝ (gaugeUnit k j) (gaugeUnit k j') = if j = j' then 1 else 0 := by
+  unfold gaugeUnit
+  rw [EuclideanSpace.inner_single_left]
+  by_cases h : j = j'
+  · subst h
+    simp
+  · simp [EuclideanSpace.single_apply, h]
+
+theorem orthonormal_gaugeUnit (k : ℕ) : Orthonormal ℝ (gaugeUnit k) :=
+  orthonormal_iff_ite.mpr (inner_gaugeUnit k)
+
+/-- **The removed length of the concrete scaled-constant slice is the sum of the
+squared sines.**  This is `rankKTilt_trace` read on the diagonal coefficient rows: the
+concrete gauge projection `gaugeSpan k` removes exactly `∑ i, sin² (θ i)` of squared
+length from the slice. -/
+theorem rankKTilt_trace_scaledConstant (k : ℕ) {δ : ℝ} (hδ1 : δ < 1)
+    (U : Fin k → TiltSpace k) (hU : ∀ j, U j ∈ gaugeSpan k)
+    (hO : ∀ j j', inner ℝ (U j) (U j') = if j = j' then 1 else 0) (θ : Fin k → ℝ) :
+    ∑ i, ‖(gaugeSpan k).starProjection
+        (rankKTilt k k U (rankKTiltScaledConstantCoefficients k δ θ) θ i)‖ ^ 2 =
+      ∑ i, Real.sin (θ i) ^ 2 := by
+  rw [rankKTilt_trace k k U hU hO _ θ]
+  exact Finset.sum_congr rfl fun i _ => coefficient_row_sq_scaledConstant k hδ1 θ i
+
+/-- The uniform tilt angle that makes the concrete gauge projection remove exactly
+`1 - δ` of squared length on `k` modes. -/
+noncomputable def uniformTiltAngle (k : ℕ) (δ : ℝ) : Fin k → ℝ :=
+  fun _ => Real.arcsin (Real.sqrt ((1 - δ) / k))
+
+theorem sin_sq_uniformTiltAngle {k : ℕ} (hk : 0 < k) {δ : ℝ} (hδ : 0 < δ)
+    (hδ1 : δ < 1) (i : Fin k) :
+    Real.sin (uniformTiltAngle k δ i) ^ 2 = (1 - δ) / k := by
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have hx0 : 0 ≤ (1 - δ) / k := div_nonneg (by linarith) hk0.le
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hx1 : (1 - δ) / k ≤ 1 := by
+    rw [div_le_one hk0]
+    linarith
+  have hsin : Real.sin (Real.arcsin (Real.sqrt ((1 - δ) / k))) =
+      Real.sqrt ((1 - δ) / k) :=
+    Real.sin_arcsin (by linarith [Real.sqrt_nonneg ((1 - δ) / k)])
+      (Real.sqrt_le_one.mpr hx1)
+  rw [uniformTiltAngle, hsin, Real.sq_sqrt hx0]
+
+/-- The uniform profile's total removed length is exactly `1 - δ`, so the angle budget
+holds by computation rather than by hypothesis. -/
+theorem sum_sin_sq_uniformTiltAngle {k : ℕ} (hk : 0 < k) {δ : ℝ} (hδ : 0 < δ)
+    (hδ1 : δ < 1) :
+    ∑ i, Real.sin (uniformTiltAngle k δ i) ^ 2 = 1 - δ := by
+  simp only [sin_sq_uniformTiltAngle hk hδ hδ1]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  field_simp
+
+/-- **The `δ^{k/2}` floor with the angle budget proved from the concrete gauge
+projection.**  The chart's gauge directions are the concrete `gaugeUnit k`, and the
+uniform tilt profile is fixed by `1 - δ`; `rankKTilt_trace_scaledConstant` and
+`sum_sin_sq_uniformTiltAngle` show that the concrete projection `gaugeSpan k` removes
+exactly `1 - δ`, so `rankKTilt_volume_floor_scaledConstant` applies with no angle-budget
+hypothesis. -/
+theorem rankKTilt_volume_floor_uniformTilt {k : ℕ} (hk : 0 < k) {δ : ℝ}
+    (hδ : 0 < δ) (hδ1 : δ < 1) :
+    δ ^ ((k : ℝ) / 2) ≤ projectedVolume (gaugeSpan k)
+      (rankKTilt k k (gaugeUnit k)
+        (rankKTiltScaledConstantCoefficients k δ (uniformTiltAngle k δ))
+        (uniformTiltAngle k δ)) :=
+  rankKTilt_volume_floor_scaledConstant k hδ hδ1 (gaugeUnit k)
+    (gaugeUnit_mem_gaugeSpan k) (inner_gaugeUnit k) (uniformTiltAngle k δ)
+    (le_of_eq (sum_sin_sq_uniformTiltAngle hk hδ hδ1))
 
 /-- The exact density loss of the rank-`k` slice: the reciprocal of its volume,
 `(det (1 - Cᵀ C))^{-1/2}`. -/

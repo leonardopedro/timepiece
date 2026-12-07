@@ -1017,11 +1017,14 @@ import BookProof.OSReconstruction.HilbertSpace
 import BookProof.OSReconstruction.KallenLehmannModel
 import BookProof.OSReconstruction.L2Multiplier
 import BookProof.OSReconstruction.MomentumBasis
+import BookProof.OSReconstruction.MultiplierGap
 import BookProof.OSReconstruction.MultiplierGenerator
 import BookProof.OSReconstruction.MultiplierSelfAdjoint
+import BookProof.OSReconstruction.OSRegulatorIndependence
 import BookProof.OSReconstruction.ObservablePrior
 import BookProof.OSReconstruction.OneParticleBridge
 import BookProof.OSReconstruction.PhysicalSpace
+import BookProof.OSReconstruction.PolymerResolvent
 import BookProof.OSReconstruction.PriorRefinement
 import BookProof.OSReconstruction.ReflectionKernel
 import BookProof.OSReconstruction.SemigroupContinuity

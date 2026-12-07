@@ -16,7 +16,16 @@ Show `psiSeq_cauchy`, `psiSeq_has_limit`".
 * `psiSeq_cauchy` — consequently the sequence is Cauchy (redundant mathematically, but it is
   the shape the plan's Phase 2 estimate is stated in, and the shape Phase 3 consumes);
 * `balaban_rg_convergence` — the assembled statement: the sequence of effective actions
-  converges, with the plan's `C · r^N` decay as the hypothesis.
+  converges, with the plan's `C · r^N` decay as the hypothesis;
+* `C6Certificate` (+ `summable_increments`, `has_limit`, `cauchy`) — the `cftproof.md` C6
+  scale-by-scale split named as data: a summable physical envelope and summable solver
+  remainder dominate the increments, and any complete normed space gets a limit;
+  `c6Certificate_of_geometric` instantiates it from a geometric physical envelope and
+  `balaban_rg_convergence_of_c6` is the `FTotal` Phase-2 limit through it;
+* `polymer_bound_envelope`, `c6Certificate_of_polymer`,
+  `balaban_rg_convergence_of_polymer` — Balaban's polymer bound `‖Ψ_{N+1} − Ψ_N‖ ≤ C r^N`
+  *is* the interactive physical envelope: it makes `C r^q` summable (sum `C/(1-r)`), yields a
+  `C6Certificate` with zero solver remainder, and gives the telescoping limit.
 
 The analytic input (Balaban's polymer bound) is a *hypothesis*: it is a hard estimate about the
 block-spin effective action, not a consequence of the bookkeeping proved in
@@ -48,11 +57,13 @@ theorem summable_of_increment_bound (u : ℕ → FTotal) (C r : ℝ) (hC : 0 ≤
   · intro n
     exact h n
 
-/-- **The limit of the sequence of effective actions** (plan Phase 2.3 `psiSeq_has_limit`):
-if the increments are summable, `Ψ_N` converges, with limit `Ψ_0 + Σ_n (Ψ_{n+1} − Ψ_n)`. -/
-theorem psiSeq_has_limit (u : ℕ → FTotal)
+/-- **The limit of a scale sequence** (plan Phase 2.3 `psiSeq_has_limit`): if the increments
+are summable, `Ψ_N` converges, with limit `Ψ_0 + Σ_n (Ψ_{n+1} − Ψ_n)`.  Stated for any
+complete normed additive group, so the `C6` certificate below applies to `FTotal` and to
+scalar data alike. -/
+theorem psiSeq_has_limit {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] (u : ℕ → E)
     (h : Summable fun n : ℕ => u (n + 1) - u n) :
-    ∃ uLim : FTotal, Tendsto u atTop (𝓝 uLim) := by
+    ∃ uLim : E, Tendsto u atTop (𝓝 uLim) := by
   refine ⟨u 0 + tsum (fun n : ℕ => u (n + 1) - u n), ?_⟩
   have htel : ∀ N : ℕ,
       u N = u 0 + Finset.sum (Finset.range N) (fun n : ℕ => u (n + 1) - u n) := by
@@ -70,7 +81,7 @@ theorem psiSeq_has_limit (u : ℕ → FTotal)
   rwa [hfun] at hshift
 
 /-- Weaker form: the sequence is Cauchy (plan Phase 2.3 `psiSeq_cauchy`). -/
-theorem psiSeq_cauchy (u : ℕ → FTotal)
+theorem psiSeq_cauchy {E : Type*} [NormedAddCommGroup E] [CompleteSpace E] (u : ℕ → E)
     (h : Summable fun n : ℕ => u (n + 1) - u n) : CauchySeq u := by
   obtain ⟨uLim, hu⟩ := psiSeq_has_limit u h
   exact hu.cauchySeq
@@ -166,6 +177,134 @@ theorem balaban_rg_convergence_blockAveraging (ψ0 : FTotal) :
     (norm_nonneg _) (by norm_num) (by norm_num)
     (psiSeq_increment_bound_of_idempotent blockAveraging blockAveraging_norm_le
       blockAveraging_idempotent ψ0 (by norm_num))
+
+/-! ## The `C6` scale-by-scale Cauchy certificate (`cftproof.md` C3e / C6)
+
+`cftproof.md` C6 asks for a scale-by-scale certificate
+
+```text
+|S_{q+1}(F) - S_q(F)| ≤ |Ŝ_{q+1}(F) - Ŝ_q(F)| + ε_{q+1}(F) + ε_q(F)
+```
+
+with the solver half summable uniformly (`tent_uSirk_c6_cauchy_increment_bound` gives
+`∑ (ε_{q+1} + ε_q) ≤ 1/6` on the `2M` tent space).  The structure below names that
+certificate as data and proves that it is exactly what the Phase-2 convergence theorem
+consumes: a summable physical envelope (the Riesz–Fischer / Bałaban input, **C3b–C3d**) and
+a summable solver remainder give summable increments, hence a limit in a complete space.
+-/
+
+/-- The `C6` certificate: a scale sequence `psi` with an absolutely summable physical
+envelope `physical` and solver remainder `solver`, dominating the increments by
+`‖psi (q+1) - psi q‖ ≤ physical q + solver q` (the norm form of the C6 split). -/
+structure C6Certificate (E : Type*) [NormedAddCommGroup E] where
+  /-- the scale-indexed partial quantities `S_q` (an effective action or an observable). -/
+  psi : ℕ → E
+  /-- the physical increment envelope `|Ŝ_{q+1} - Ŝ_q|`. -/
+  physical : ℕ → ℝ
+  /-- the solver remainder `ε_{q+1} + ε_q`. -/
+  solver : ℕ → ℝ
+  physical_nonneg : ∀ q, 0 ≤ physical q
+  solver_nonneg : ∀ q, 0 ≤ solver q
+  /-- the scale-by-scale C6 split. -/
+  bound : ∀ q, ‖psi (q + 1) - psi q‖ ≤ physical q + solver q
+  /-- the physical half is summable — this is the C3b–C3d input, not a consequence of the
+  bookkeeping. -/
+  physical_summable : Summable physical
+  /-- the solver half is summable (proved for the `2M` tent space in
+  `tent_uSirk_c6_cauchy_increment_bound`). -/
+  solver_summable : Summable solver
+
+namespace C6Certificate
+
+variable {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+
+/-- A C6 certificate makes the increments absolutely summable. -/
+theorem summable_increments (C : C6Certificate E) :
+    Summable fun q : ℕ => C.psi (q + 1) - C.psi q := by
+  refine Summable.of_norm_bounded (g := fun q => C.physical q + C.solver q)
+    (C.physical_summable.add C.solver_summable) ?_
+  intro q
+  exact C.bound q
+
+/-- A C6 certificate gives a limit of the scale sequence. -/
+theorem has_limit (C : C6Certificate E) :
+    ∃ psiLim : E, Tendsto C.psi atTop (𝓝 psiLim) :=
+  psiSeq_has_limit C.psi C.summable_increments
+
+/-- A C6 certificate makes the scale sequence Cauchy. -/
+theorem cauchy (C : C6Certificate E) : CauchySeq C.psi :=
+  psiSeq_cauchy C.psi C.summable_increments
+
+end C6Certificate
+
+/-- **A geometric physical envelope instantiates the C6 certificate** (`cftproof.md`
+`U-C3`/C6): if the physical increments obey `‖psi (q+1) - psi q‖ ≤ C r^q` with `0 ≤ r < 1`
+(the Bałaban polymer shape) and the solver remainder is summable, the certificate exists. -/
+def c6Certificate_of_geometric {E : Type*} [NormedAddCommGroup E] (psi : ℕ → E)
+    (C r : ℝ) (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hphys : ∀ q, ‖psi (q + 1) - psi q‖ ≤ C * r ^ q)
+    (solver : ℕ → ℝ) (hsolver0 : ∀ q, 0 ≤ solver q) (hsolver : Summable solver) :
+    C6Certificate E where
+  psi := psi
+  physical := fun q => C * r ^ q
+  solver := solver
+  physical_nonneg := fun q => mul_nonneg hC (pow_nonneg hr0 q)
+  solver_nonneg := hsolver0
+  bound q := by
+    have hsum : C * r ^ q ≤ C * r ^ q + solver q := le_add_of_nonneg_right (hsolver0 q)
+    exact le_trans (hphys q) hsum
+  physical_summable := (summable_geometric_of_lt_one hr0 hr1).mul_left C
+  solver_summable := hsolver
+
+/-- **The C6 limit in `FTotal`**: a C6 certificate on the effective actions gives the
+Phase-2 limit `Ψ_∞`, with the geometric physical estimate and a summable solver remainder as
+the only inputs. -/
+theorem balaban_rg_convergence_of_c6 (C : C6Certificate FTotal) :
+    ∃ psiLim : FTotal, Tendsto C.psi atTop (𝓝 psiLim) :=
+  C.has_limit
+
+/-! ## The interacting physical envelope is the polymer bound
+
+`cftproof.md` C6 splits the increment into a physical part and a solver part, and needs the
+physical part summable (**C3b–C3d**).  For the interacting theory that physical part *is*
+Balaban's polymer estimate `‖Ψ_{N+1} − Ψ_N‖ ≤ C r^N`: it is the only estimate the corpus has
+on the effective actions, and it dominates the increments directly.  The theorems below make
+that identification explicit — the polymer bound is consumed as the certificate's physical
+envelope with a zero solver remainder, so no separate physical summability hypothesis is left
+over. -/
+
+/-- **The polymer bound is the physical increment envelope**: a geometric polymer estimate
+`‖Ψ_{N+1} − Ψ_N‖ ≤ C r^N` (with `0 ≤ C`, `0 ≤ r < 1`) makes the envelope `q ↦ C r^q`
+nonnegative and summable, with sum `C/(1-r)`, and makes the increments summable. -/
+theorem polymer_bound_envelope {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    (psi : ℕ → E) (C r : ℝ) (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hpolymer : ∀ q, ‖psi (q + 1) - psi q‖ ≤ C * r ^ q) :
+    (∀ q : ℕ, 0 ≤ C * r ^ q) ∧ Summable (fun q : ℕ => C * r ^ q) ∧
+      (∑' q : ℕ, C * r ^ q) = C / (1 - r) ∧
+      Summable fun q : ℕ => psi (q + 1) - psi q := by
+  have hgeom : Summable fun q : ℕ => C * r ^ q :=
+    (summable_geometric_of_lt_one hr0 hr1).mul_left C
+  have htsum : (∑' q : ℕ, C * r ^ q) = C / (1 - r) := by
+    rw [tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1, div_eq_mul_inv]
+  exact ⟨fun q => mul_nonneg hC (pow_nonneg hr0 q), hgeom, htsum,
+    Summable.of_norm_bounded hgeom fun q => hpolymer q⟩
+
+/-- **The C6 certificate of a polymer-bounded scale tower**, with a zero solver remainder: the
+physical envelope is Balaban's `C r^q` and nothing else is assumed. -/
+def c6Certificate_of_polymer {E : Type*} [NormedAddCommGroup E] (psi : ℕ → E) (C r : ℝ)
+    (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hpolymer : ∀ q, ‖psi (q + 1) - psi q‖ ≤ C * r ^ q) : C6Certificate E :=
+  c6Certificate_of_geometric psi C r hC hr0 hr1 hpolymer (fun _ => 0) (fun _ => le_refl 0)
+    summable_zero
+
+/-- **Phase-2 convergence from the polymer bound, through the C6 certificate**: the
+telescoping limit of a polymer-bounded scale tower in any complete normed space, in
+particular `FTotal`. -/
+theorem balaban_rg_convergence_of_polymer {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+    (psi : ℕ → E) (C r : ℝ) (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hpolymer : ∀ q, ‖psi (q + 1) - psi q‖ ≤ C * r ^ q) :
+    ∃ psiLim : E, Tendsto psi atTop (𝓝 psiLim) :=
+  (c6Certificate_of_polymer psi C r hC hr0 hr1 hpolymer).has_limit
 
 end
 

@@ -20,7 +20,7 @@ For the rotation part, the first colour component of the difference in the order
 These are moments of the scalar profile. The transverse profiles below have different moments.
 The defect survives an increase of Krylov rank on this same spatial span.
 
-### Current proof order · implementation review, 2026-12-02
+### Current proof order · implementation review, 2026-12-06
 
 **Proved at fixed width for $wT^1,wT^2$.** The bracket convention is $DF_2F_1-DF_1F_2$.
 Differentiating the two affine fields gives a rotation by the product profile and the
@@ -64,23 +64,115 @@ a sufficient condition for zero defect. The two omitted terms can also cancel.
 noncommuting transverse ray whose energy on its induced curve tends to zero after minimizing
 the spatial metric over every real SU(2) Schwartz gauge tangent. Its compact amplitude wave
 has finite energy and positive norm. The physical U4 question is whether normalized states
-in the domain of the full inner form can approach those energies. We can now price two
-omitted coordinates exactly. If their fixed transverse profiles have a nonzero mixed
-bracket and their amplitudes retain independent unit-variance laws, their magnetic cost
-stays positive for every head width. With flat kinetic control in those coordinates,
-the two-mode lower bound also covers correlated amplitudes. The measured comparison
-is proved for the explicit one-parameter densities at fixed spatial width. For the full
-gauge group the plan now gives tests using either the density derivatives or the spectrum
-of the horizontal Gram matrix.
-[Widening after local Gauss minimization](#widening-after-local-gauss-minimization) ·
-[Two spectator modes](#magnetic-energy-of-two-spectator-modes)
+in the domain of the full inner form can approach those energies. One two-dimensional test now survives the full local Gauss minimization. At fixed spatial
+width, `nestedStreamPlane_horizontal` preserves the ambient metric on an entire
+noncommuting plane. The two packets have positive masses and positive mixed curvature for
+every $g\ne0$. `nestedStreamPlane_floor` gives a positive absolute energy on the induced
+plane for every smooth compactly supported complex amplitude. The test for a physical lift
+now concerns the conditional measure and energy when the other coordinates are restored.
+[Construction and horizontal metric][spectator] · [Induced energy floor][measured-spectator]
 
-On a proposed physical core, identify the quotient measure and closed kinetic form, then
-estimate the cost of the directions transverse to the trial. The fixed-input bracket
-estimate controls a spatial $L^2$ error. For the independent solver proof use the embedded
-Hermite residual. The moment and diagonal replays are routine follow-up work.
+- **Weighted spectator floors & complex closure**
+  ([Weighted spectator](BookProof/Qym/ChapterYangMillsWeightedSpectator.lean)):
+  `weighted_spectator_floor_cbrt`, `weighted_spectator_floor_complex`,
+  `exists_measured_spectator_floor_complex`, and `orbit_spectator_floor_uniform` lift the
+  two-mode cube-root floor to complex amplitudes and sequential closure, and confirm the
+  one-parameter orbit chart holds uniformly in background radius at fixed width.
+- **Transverse chart, Grassmannian slice, rank-$k$ volume floor & SIRK budget pricing**
+  ([Transverse chart](BookProof/Qym/ChapterYangMillsTransverseChart.lean),
+  [Spectator chapter](Book/YangMillsSpectators.lean), checked numerically by
+  [check-mixed-slice-floor.py](scripts/check-mixed-slice-floor.py)):
+  `projectedGram_det_eq_prod_eigenvalues` evaluates the non-diagonal overlap spectrum without a
+  diagonal ansatz; `projectedVolume_conditional_of_quadratic`, `projectedMeasure_bounds_of_quadratic`,
+  and `projectedKinetic_bounds_of_quadratic` derive the measure and kinetic-form sandwiches from the
+  quadratic-form test and total removed length; `grassmannSlice_quotient_measure` separates the
+  vanishing orbit slice from the transverse quotient; `tiltFamily_volume_ge_sqrt_pow` gives
+  $(\sqrt{\delta})^n$ on per-mode tilts and `mixTilt_volume_uniform` gives $\sqrt{\delta}$
+  independent of mode count; and the rank-$k$ tilt family `rankKTilt_volume_floor_of_unit_columns`
+  derives $\delta^{k/2}$ purely from unit columns and $\sum_i \sin^2\theta_i \le 1 - \delta$
+  (proved sharp on the constant spectrum `rankKTilt_volume_constantCoefficients`, sharp for the
+  quantitative eigenvalue gap $\sqrt{\delta^{k-1}(\delta+\varepsilon)}$ via
+  `rankKTilt_volume_gapCoefficients`, realized at prescribed angles via
+  `rankKTilt_volume_floor_scaledConstant`, and tied directly to the omitted-space SIRK budget by
+  `rankKTilt_sirk_budget`, `rankKTilt_sirk_budget_le_chart`, and `chart_sirk_error_le_budget`).
+  **Honest boundary:** on a physical local gauge projection, the uniform total-removed-length input
+  $\sum_i \sin^2\theta_i \le 1-\delta$ and uniqueness of the physical quotient measure remain to
+  be discharged.
+- **Closed second-quantized `dΓ(A)` and `2M`-dimensional `±1`-commutator U-SIRK**
+  ([Fock graph closure](BookProof/Qym/ChapterYangMillsSecondQuantizationFockGraphNorm.lean),
+  [Tensor graph closure](BookProof/Qym/ChapterYangMillsSecondQuantizationGraphNorm.lean),
+  [Stone product flow](BookProof/Qym/ChapterYangMillsSecondQuantizationStone.lean),
+  [Ultrafinitist SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean),
+  [UltrafinitistSMK](Book/UltrafinitistSMK.lean)):
+  both Fock routes now prove closability of the finite-particle graph
+  (`closure_finGraph_single_valued`), dense `closureDom`, and a closed linear graph
+  (`isClosed_graph_closureOp`). Meanwhile, the ultrafinitist spectral-ascent and U-SIRK plan
+  below now rests **solely on the `2M`-dimensional `±1`-commutator mirrored-tent theory**
+  (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `‖tentCommMat M‖_op = 1`); all non-`±1`-commutator
+  theories (`I - (2/M) N̂` and `(M+1)` `I - (M+1) Π_M`) are archived in
+  [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
+
+[Widening after local Gauss minimization](#widening-after-local-gauss-minimization) ·
+[Two spectator modes](#magnetic-energy-of-two-spectator-modes) ·
+[Finite `2M` tent U-SIRK](#ultrafinitist-to-kopperman-spectral-ascent-and-the-horizonkrylov-coupling-m--m--2026-11-27-updated-2026-12-06)
+
+On a proposed physical core, identify the quotient measure and closed kinetic form. Test
+the background dependence of its conditional density on the fixed-width pair. The fixed-input
+bracket estimate controls a spatial $L^2$ error. For the independent solver proof use the `2M`-tent
+physical-sector residual and `tentShiftInvert_mirror_bound`. The moment and diagonal replays are
+routine follow-up work.
 [Packet charge](BookProof/Qym/ChapterYangMillsPacketCharge.lean) ·
-[Two-horizon comparison](#compare-a-shifted-solve-at-two-hermite-horizons)
+[Two-horizon comparison](#compare-a-shifted-solve-at-two-2m-tent-horizons)
+
+**A strategy for U4 and its failure test.** Keep one interacting spectator pair at a
+fixed physical width $\ell$ while widening the head to $L$. For this pair the mixed
+curvature $K$ stays positive. The flat two-variable inequality is already uniform in
+the frozen connection. The missing estimate concerns the actual conditional form on
+these two coordinates in the gauge quotient. Test it first with the widened stream as
+background, allowing an arbitrary correlated complex amplitude.
+
+1. In a finite regular quotient chart, disintegrate both norm and form over the same
+   remaining coordinates $z$. Compute the conditional density $\rho_z(s,t)$, including
+   the chart Jacobian, and justify the two kinetic coefficients by the cotangent bound.
+   Verify that fibre restrictions of the physical core lie in the domain of the plane
+   inequality. If a chart ends at a gauge-slice boundary, its boundary conditions enter
+   this step.
+   For a positive reference density with a known fibre floor, bound the oscillation of
+   $\log(\rho_z/\rho_{\rm ref})$ on the whole fibre. A bound $C$ costs a factor
+   $e^{-C}$ and allows arbitrary normalization depending on $z$. For a determinant
+   density the derivative to test is $\tfrac12\operatorname{tr}(G^{-1}\partial G)$
+   plus the derivative of the log Jacobian. The weighted drift estimate is another
+   sufficient test when a density ratio is unbounded.
+2. On the third-colour background below the raw minimum eigenvalue fails, but the
+   conditional drift and the energy floor are uniform for one compact gauge generator.
+   The common-plateau calculation below extends that bound across noncommuting
+   gauge refinements, including repeated brackets. For unrestricted local Gauss
+   minimization on the same three amplitudes, the angular reduction below is formalized
+   and the exterior estimate gives a bound on paper. Restoring independent spatial
+   backgrounds and their contribution to the conditional measure is the next physical test.
+   The width $\ell$ must be available along the matched physical trajectory.
+3. Keep the energy origin of the physical one-particle Hamiltonian in this comparison.
+   If a reference subtraction is present, include its full cost. A fixed spectator
+   can contribute the same energy to the trial and the reference, as
+   `magnetic_spectator_reference_difference` shows for decoupled magnetic modes.
+   A positive floor after that accounting, uniform in $z,L$ and the regulator at
+   matched physical parameters, integrates to a floor on the physical core if the
+   selected fibres cover it. For the density-ratio test the numerical target is
+   $\inf(e^{-C}m_{\rm ref}-E_{\rm sub}-E_{\rm loc})>0$ in physical energy units.
+   Here $E_{\rm sub}$ bounds any subtraction actually present, and $E_{\rm loc}$ bounds
+   the localization error if several charts are patched by a partition of unity.
+   A single global disintegration has $E_{\rm loc}=0$. Check remaining sectors and
+   extend the inequality from a core to the closed form.
+4. If instead normalized lifts of widened trials into the **same full physical form**
+   have energies tending to zero, its absolute positive floor is impossible. The
+   induced-plane $1/L$ estimate supplies trial marginals for this test. Increasing
+   occupation or Krylov order at fixed spatial span does not decide the lift cost.
+   For a verified absolute floor $\mu$, the outer sector estimate gives $n\mu$ in
+   particle number $n$. Identification with the reconstructed continuum generator
+   is a further requirement for the Yang–Mills gap.
+
+[Magnetic reference difference][spectator] · [Conditional form comparison][measured-spectator] ·
+[Continuum generator and reconstruction](cftproof.md)
 
 **From the physical form to a mass witness.** For the outer vacuum, U4 needs an absolute floor on
 the whole physical one-particle space. For an inner excitation, U3 needs the edge above
@@ -384,28 +476,235 @@ has a small factor constant along the two selected coordinates, divide it out of
 conditional density before testing its variation.
 [Gauge-approximation obstruction][measured-spectator]
 
-**Remaining physical test.** Construct the transverse chart and identify its conditional
-volume and absolute kinetic
-form after quotienting by the full local gauge group. Either exhibit these two
-derivative directions throughout the relevant sector or control the rest of the sector
-by a separate estimate. To use the result in the SIRK omitted-space budget, bound
-$M,N,K$ and the density loss across the spatial cutoffs and pass the comparison
-through the closed physical form. The one-parameter calculation permits arbitrary
-spectator amplitudes and background radius at its fixed width.
+**A plane with zero removed length under every local gauge tangent.** Choose smooth
+compact streams $f,h$ that equal the second coordinate near zero. Take $h$ supported
+in the closed ball of radius two and $f=x_2$ on the ball of radius three. The first
+colour $S$ has spatial profile $(\partial_2 f,-\partial_1 f,0)$ and the second colour
+$T$ has profile $(0,-\partial_3 h,\partial_2 h)$. Both are divergence-free. Wherever
+$T$ can be nonzero, $S$ points along the first spatial axis, so their spatial dot
+product vanishes pointwise. At the origin their spatial wedge and colour bracket are
+both nonzero. These are precisely the two different contractions entering the proof.
+
+For $A=sS+tT$ and $V=uS+vT$, integration by parts kills the gradient pairing.
+The colour-rotation pairing against every local gauge parameter is proportional to the
+spatial dot product of the two profiles and vanishes. Hence $h_A(V,V)=\|V\|^2$ for
+all four amplitudes and every coupling. Writing $M_S=\|S\|^2$, $M_T=\|T\|^2$, the
+induced metric is $\operatorname{diag}(M_S,M_T)$ and its normalized Gram determinant
+is one. With $K=\tfrac14\sum_{ija}\|X_{ij}^a\|^2$ for the mixed curvature $X$,
+the induced form at fixed width has absolute floor $(K/(16M_SM_T))^{1/3}$ for $g\ne0$.
+Its constant volume density cancels in the Rayleigh quotient. Under spatial widening
+both masses scale by $L$ and the squared mixed curvature by $L^{-1}$, so this floor
+scales by $L^{-1}$. `nestedStreamPlane_widen_metric` supplies the metric input to
+`chartEnergy_widen`, which scales the induced Rayleigh quotient by the same factor.
+To test a physical lift, enlarge this plane by a frozen background
+$A_0$. The new pairing to estimate is $\sum_i\langle V_i,[A_{0,i},\omega]\rangle$.
+The conditional density also includes the other directions' Gram determinant.
+[Exact horizontal plane and mixed curvature][spectator] · [Complex form floor][measured-spectator]
+
+**A frozen background that defeats the raw metric bound.** Write $T=vT^2$ for the
+inner stream above and freeze $A_0=R vT^3$. Choose a smooth compact cutoff $\chi$
+equal to one on the support of $v$. In the real SU(2) bracket convention, for
+$gR\ne0$ take $\omega=\chi T^1/(gR)$. Then
+$$
+   D_{A_0}\omega=T+\frac{\nabla\chi}{gR}T^1,\qquad
+   h_{A_0}(T,T)\le\frac{\|\nabla\chi\|_2^2}{(gR)^2}.
+$$
+The same packet has strictly positive, fixed ambient mass. Increasing $|R|$ at fixed
+$g\ne0$ therefore rules out a background-uniform lower Gram eigenvalue for this raw
+coordinate even before adding more gauge generators. The inverse metric can increase
+as that eigenvalue shrinks. For the energy test, compute the **full chart's** conditional
+volume along the fibre, including all retained directions, and its kinetic form.
+A small tangent length by itself decides neither the normalized density nor the
+Rayleigh quotient. The Lean statement is `frozenStreamColour_horizontal_bound`.
+[Compact gauge-rotation bound][spectator]
+
+**The conditional energy on this background for one gauge generator.** Keep all three
+coordinates in $A=sS+tT+RB$, where $B=vT^3$. Write $M_S=\|S\|^2$, $M=\|T\|^2$,
+$J=\|\nabla\chi\|^2>0$ and $D=J+Mg^2(R^2+t^2)$. The exact cost at velocity
+$(u,v_1,w)$, minimizing over the parameter $q\chi T^1$, is the infimum of
+$$
+ M_S u^2+M\big[(v_1-qgR)^2+(w+qgt)^2\big]+Jq^2 .
+$$
+The gradient is orthogonal by integration by parts. The rotation part uses $\chi=1$
+on the inner stream support. Completing the square gives the three-dimensional
+horizontal Gram $G$. Its determinant and the dual form at any covector $p$ are
+$$
+  \det G=M_S M^2 J/D,\qquad
+  p^\top G^{-1}p=p_s^2/M_S+(p_t^2+p_R^2)/M+g^2(Rp_t-tp_R)^2/J .
+$$
+Conditioning this volume on $R$ gives density proportional to $D^{-1/2}$ in
+$(s,t)$. Taking the determinant after deleting the $R$ row and column would give
+the additional factor $\sqrt{(J+Mg^2t^2)/J}$ and a different conditional law.
+The volume per unit orbit parameter for the full three-amplitude chart is constant,
+since its squared density is $D\det G$.
+
+For the horizontal volume the log square root is $-\tfrac14\log D$ up to a constant.
+At each fixed $R$ and $g\ne0$ the density tends to zero as $|t|\to\infty$, so its
+log ratio to flat volume has unbounded oscillation. The drift test still applies.
+Only $t$ contributes. With $C=Mg^2$ and $\beta=1/(2M)$, its contribution is
+$\beta[-C/(2D)+5C^2t^2/(4D^2)]\ge-\beta C/(2J)$ for every $R$.
+Thus the conditional energy has one positive lower bound for all frozen amplitudes,
+including $|R|\to\infty$, at fixed width and $g\ne0$. The norm and the energy use the
+same horizontal volume. The small tangent coefficient in the preceding test is compatible
+with this estimate. Lean proves the spatial minimization in `streamChart_rotation_metric`,
+the inverse form in `streamRotationGram_cotangent`, and the energy estimate in
+`streamChart_conditional_floor`. [Exact spatial cost][spectator] ·
+[Gram matrix, drift and complex conditional floor][measured-spectator]
+
+**Gauge refinement on a common plateau.** Allow the first-colour smearing $f$ to
+vary outside the inner ball while it takes the constant value $q$ on $\|x\|<3$ and
+vanishes on $\|x\|>4$. Give the second and third colours independent Schwartz
+smearings $b,c$. On the three-amplitude stream chart the exact cost is
+$$
+ M_S u^2+M[(v_1-qgR)^2+(w+qgt)^2]
+       +\|\nabla f\|_2^2+\|D_A(0,b,c)\|_2^2 .
+$$
+The last square retains all cross terms between $b$ and $c$. The stream velocities
+are divergence-free, their two spatial profiles have zero pointwise dot product,
+and $\nabla f$ vanishes near the inner stream support. Together these facts kill the
+pairing between $D_A(0,b,c)$ and the first-colour residual. In particular a second
+smearing $\chi T^2$ and the bracket profile $\chi^2 T^3$ contribute zero after
+minimization. A repeated bracket can introduce $\chi^3 T^1$ and change the
+minimum translation energy. Pointwise colour brackets preserve the common plateau
+and support in all three colours at every depth. [Spatial cost and bracket closure][spectator]
+
+For any first-colour linear space $E$ with these properties and $\chi\in E$, put
+$$
+ J_E=\inf\{\|\nabla f\|_2^2:f\in E,\ f=1\text{ on }\|x\|<3\}.
+$$
+Every admissible nonzero value $q$ costs at least $q^2J_E$, and rescaling a minimizing
+sequence of unit profiles attains this infimum in energy. At $q=0$ the zero profile
+attains zero. Thus the exact Gram above uses $J_E$ in place of $J$, independently of
+the second- and third-colour spaces. This also applies to the Lie algebra generated
+by $\chi T^1,\chi T^2$: each iterated bracket is supported in a single colour, and
+its scalar profile belongs to the plateau space.
+
+There is a common positive lower bound on $J_E$. Take the fixed bump $b_0$ valued in
+$[0,1]$, equal to one on the unit ball and supported in the ball of radius two. Every
+unit profile satisfies $\|b_0\|_2^2\le\|f\|_2^2$. Integration by parts with $x_1 f$
+gives $\|f\|_2^2=-2\int x_1 f\,\partial_1 f$. Using $|x_1|\le4$ on the support and
+Cauchy–Schwarz yields
+$$
+ 0<J_*:=\|b_0\|_2^2/64\ \le\ J_E\ \le\ \|\nabla\chi\|_2^2 .
+$$
+Consequently the horizontal conditional density has drift loss at most
+$\beta Mg^2/(2J_*)$ simultaneously for every such $E$ and every frozen $R$.
+One positive fixed-width energy floor works at all these gauge refinements.
+`streamChart_refined_metric` and `streamChart_uniform_capacity_floor` take the
+infimum over the smearings before testing the conditional energy.
+[Capacity bound][spectator] · [Refined Gram and energy floor][measured-spectator]
+
+**Unrestricted local Gauss minimization on these three amplitudes.** Write
+$d=R^2+t^2$, $W=(0,R,-t)$ in velocity coordinates, and $h=h_A(W,W)$. For any
+$V=(u,v_1,w)$ set $\theta=(Rv_1-tw)/d$ off the axis and $\theta=0$ on it.
+$V-\theta W$ is divergence-free and its pairing with every local colour rotation
+vanishes after summing the spatial components. This gives
+$$
+ h_A(V,V)=\|V\|^2+\theta^2(h-Md).
+$$
+Lean proves this identity for the infimum over all three Schwartz components in
+`horizontalSq`. The resulting determinant is
+$M_S M h/d$ for $d>0$ and $M_S M^2$ on the axis. This determinant concerns the metric induced on the three retained amplitudes.
+[Full Gauss quadratic form][spectator] · [Angular Gram and determinant][measured-spectator]
+
+**A spatial estimate for the remaining angular length (proof on paper).** Set
+$Q=[-2,2]^3$, let $v$ be the inner spatial profile ($T=vT^2$), and let
+$f=\omega^1$ be an arbitrary real Schwartz smearing. Define
+$$
+ m=M^{-1}\int |v|^2 f,\qquad M=\int |v|^2.
+$$
+Write $Y=W-D_A\omega$ in spatial fields and let $E_1$ be the sum of squared $L^2$
+norms of its first-colour components. Two features of the actual packets give control
+of $f$. Along the first spatial axis, $v_1=0$ and $A_1$ has only first colour, so
+$Y_1^1=-\partial_1 f$ everywhere. In the half-space $x_1\ge5$ both packets vanish
+and $Y^1=-\nabla f$. Thus $E_1$ bounds both $\|\partial_1 f\|_2^2$ and
+$\int_{x_1\ge5}|\nabla f|^2$, uniformly in $s,t,R,g$.
+
+Translate $Q$ by $7e_1$ to $P=[5,9]\times[-2,2]^2$. The fundamental theorem of
+calculus on each segment and Cauchy–Schwarz give
+$$
+ \int_Q f^2\le 2\int_P f^2+98\|\partial_1 f\|_2^2.
+$$
+For $x\in P$, integrate from $x$ to infinity on the ray $\lambda x$. Schwartz
+decay and $\int_1^\infty\lambda^{-2}\,d\lambda=1$ give
+$|f(x)|^2\le |x|_2^2\int_1^\infty\lambda^2|\nabla f(\lambda x)|^2d\lambda$.
+Here $|x|_2^2\le89$. After Tonelli and $y=\lambda x$ the remaining weight is
+$d\lambda/\lambda$. For fixed $y$ in the dilated box,
+$\lambda\in[y_1/9,y_1/5]\cap[1,\infty)$ and $y_1\ge5$. Hence
+$$
+ \int_P f^2\le89\log(9/5)\int_{y_1\ge5}|\nabla f|^2.
+$$
+The support of $v$ lies in $Q$. Cauchy–Schwarz on its weighted mean now yields
+$E_1\ge J_0m^2$, where one can take
+$$
+ J_0=\min\!\left\{J,\frac{M^2}{(98+178\log(9/5))\int |v|^4}\right\}>0,
+ \qquad J=\|\nabla\chi\|_2^2 .
+$$
+The denominator is finite and positive because $v$ is compact, continuous and
+nonzero at the origin.
+
+For the other two colours, integration by parts kills the pairing of $W$ with the
+gradient part of $D_A\omega$. In the rotation part, $S\cdot v=0$ pointwise, giving
+$\langle W,D_A\omega\rangle=gMd\,m$. Since $W$ has zero first colour and
+$\|W\|^2=Md$, Cauchy–Schwarz bounds the remaining squared residual by
+$Md(1-gm)^2$ from below for $d>0$. These two estimates use separate colour
+components of the same residual. Minimizing $Md(1-gm)^2+J_0m^2$ over $m$ and
+testing the upper bound with $q\chi T^1$ give
+$$
+ \frac{MdJ_0}{J_0+Mg^2d}\le h\le\frac{MdJ}{J+Mg^2d}.
+$$
+The axis already has its ambient metric. Off the axis, the determinant identity
+therefore bounds the full three-amplitude horizontal density relative to the
+one-generator density between $\sqrt{J_0/J}$ and one. The inverse metric dominates
+the ambient cotangent form. The one-generator floor uses precisely those flat
+derivative coefficients and a nonnegative magnetic integrand, so the density
+comparison preserves at least $\sqrt{J_0/J}$ times that floor for all frozen $R$.
+The segment and exterior-ray estimates, the componentwise application and this final
+transfer are manuscript arguments. Lean checks the full angular reduction, determinant,
+scalar minimization and the conditional energy floor for the plateau refinements.
+[Scalar kinetic comparison and density transfer][measured-spectator]
+
+**Next physical test.** Restore an independent spatial background in the connection
+and in the Gram determinant. The exterior bound above uses a half-space where the
+connection vanishes, and the segment estimate uses one colour component insensitive
+to the connection along that segment. Determine whether comparable bounds survive on
+a family of physical backgrounds with the required form-domain coverage. Conditioning
+the larger chart also requires the determinant from its additional velocities.
+[Physical measure comparison][measured-spectator]
+
+**Remaining physical test.** The finite-dimensional transverse-chart, Grassmannian-slice,
+rank-$k$ volume-floor (`rankKTilt_volume_floor_of_unit_columns`, sharp on constant and
+single-gap spectra), measure/kinetic sandwich, and SIRK omitted-space budget pricing theorems are
+now proved in [Transverse chart](BookProof/Qym/ChapterYangMillsTransverseChart.lean) and
+[Spectator chapter](Book/YangMillsSpectators.lean) (and numerically checked in
+[check-mixed-slice-floor.py](scripts/check-mixed-slice-floor.py)). What remains open on the
+physical gauge projection is to construct the transverse chart after quotienting by the full local
+gauge group, obtain the uniform quadratic-form and trace bounds on admissible charts, or control the
+normalized conditional density by the alternative above, upgrade frame
+invariance to the unique physical quotient measure, and pass $M, N, K$ and the density loss
+through the closed physical inner form. The existing `isClosed_graph_closureOp`
+concerns the second-quantized graph. The one-parameter calculation
+permits arbitrary spectator amplitudes and background radius at its fixed width
+(`orbit_spectator_floor_uniform`).
 
 [measured-spectator]: BookProof/Qym/ChapterYangMillsWeightedSpectator.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean
 
-## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-11-28)
+## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-12-06)
 
 ### Finite packet checks before the spectral certificate
 
-The book places finite channels and Gaussian wave functions **inside the one-particle space**.
-Use the following four controls for the finite law, its head enlargement, the inner solver and
-the outer lift. The two-horizon comparison that follows them tests an interacting ladder.
-The numerical answers here are reference values for the proposed replays.
+All active ultrafinitist solver and ladder plans below now rest **strictly on the `2M`-dimensional
+`±1`-commutator mirrored-tent theory** (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`,
+`‖tentCommMat M‖_op = 1`, `trace = 0`), implemented in
+[Gegenbauer CCR §6](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) and
+[Ultrafinitist SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean). Non-`±1`-commutator
+theories (`I - (2/M) N̂` and `(M+1)` `I - (M+1) Π_M`) are quarantined in
+[UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean). The finite cube `BitCube M`
+and tensor `MultiTail D M` remain strictly as finite dyadic probability and coordinate-capacity
+carriers, never as CCR ladders.
 [Solovay tensor construction](Book/SolovayTensor.lean) ·
 [Ultrafinitist construction](Book/UltrafinitistSMK.lean)
 
@@ -415,12 +714,12 @@ The numerical answers here are reference values for the proposed replays.
    $\mathbb E[(X_iY_j-X_jY_i)^2]=1+1-0=2$. Summing the three components gives
    $\mathbb E|X\times Y|^2=6$ at **every** horizon. Thus the amplitude factor in the
    magnetic half square gives $3g^2W$ as soon as the spatial integral $W$ is supplied.
-   As a control, the same law has $\mathbb E X_1^4=3-2/M$. Exact enumeration gives
+   As a control, the same finite dyadic law has $\mathbb E X_1^4=3-2/M$. Exact enumeration gives
    $(6,1)$ at $M=1$ and $(6,5/2)$ at $M=4$ for the two observables. The Lean deliverable
    is the six-block identity from `dyadicGauss_variance`, `dyadicGauss_mean` and product
    expectation. Reuse `dyadicGauss_fourth_moment` for the one-coordinate control.
    Evaluate the electric term and signed spatial derivative pairings separately.
-   [Finite moments](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
+   [Finite dyadic moments (probability carrier only)](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
    [Product expectations](BookProof/Ultrafinitism/ChapterUltrafinitistTensor.lean)
 
 2. **Expose one longitudinal coordinate in the same finite law (U0–U1).** Start with the
@@ -429,124 +728,142 @@ The numerical answers here are reference values for the proposed replays.
    block into the observed coordinates. Verify that the old quartic still has mean six.
    Then include the new coordinate when computing the translated trial's charge, using
    the actual normalized gradient pairing. The regrouping preserves expectations exactly.
-   The translation generator acts on the Hermite core and needs its own identification.
+   The translation generator acts on the `2M`-dimensional tent core (`tentPoly_eq_probHermiteQ`
+   on physical grades `0 ≤ k < M`) and needs its own identification.
    For a polynomial comparison, record the input grade and the maximum number of creations
-   before evaluating the matrix element. Check clearance at every intermediate grade.
-   For an observable smoothed by the discrete Mehler channel, a Krawtchouk component of
-   degree $j$ is multiplied by $\rho^j$. Any use of that damping in a physical error bound
-   must identify where the channel acts and bound the change to the unsmoothed observable.
-   [Finite tensor enlargement and Mehler action](Book/UltrafinitistSMK.lean) ·
+   before evaluating the matrix element, checking interior clearance $L_{\mathrm{occ}} + \deg(H) < M$
+   at every step and never applying raw `a_M† a_M` on mirror modes $M \le k < 2M$
+   (`tentCreOp_tentAnnOp_mirror`). For an observable smoothed by the Mehler channel across
+   mirror modes $k \ge M$, apply `tent_mirror_mehler_suppressed` (`(1-β)^M ≤ (1+Mβ)⁻¹`) and
+   bound the change relative to the unsmoothed observable.
+   [Finite tensor enlargement and `2M` Mehler action](Book/UltrafinitistSMK.lean) ·
    [Translation on the packet core](BookProof/Qym/ChapterYangMillsPacketCharge.lean)
 
-3. **Replay SIRK where the omitted block is known exactly (U2–U3).** Use the book's
-   number Hamiltonian $N_M=\operatorname{diag}(0,\ldots,M)$ with $M=16$. Choose
-   $X=(N_M+2I)^{-1}$, $\tau=1$, the seed $e_0+e_1$ and the rational isometry
-   $V=[e_0,e_1]$. The contraction is $1/2$. Every Krylov iterate stays in these two
-   columns, including all seven orders requested by the logarithmic schedule. The shifted
-   target $(I-X)^{-1}X=(N_M+I)^{-1}$ has retained diagonal $(1,1/2)$. With $P=VV^\top$
+3. **Replay SIRK where the omitted block is known exactly (U2–U3).** Use the `2M`-dimensional
+   `±1`-commutator monotone number matrix `tentNumMat M = diag(0, ..., 2M - 1)` on
+   `Fin (2 * M) → ℚ` (e.g. `M = 16`, dimension `2M = 32`; the `M = 2`, dimension `4` case
+   `tent_uSirk_m2_entry00`, `tent_uSirk_m2_prop00`, `tent_uSirk_m2_id4_decideGram` is already
+   proved in Section 8 of `ChapterUltrafinitistSirk`). Choose `tentShiftInvert M 2 = (tentNumMat M + 2I)⁻¹`,
+   $\tau=1$, the seed $e_0+e_1$ and the rational isometry $V=[e_0,e_1]$. By
+   `tentCommMat_opBound_one`, the commutator matrix has norm `‖tentCommMat M‖_op ≤ 1` and
+   `tentShiftInvert_mirror_bound` contracts all mirror modes $M \le k < 2M$ by $1/(M+2)$.
+   The contraction is $1/2$. Every Krylov iterate stays in these two columns, including all seven
+   orders requested by the logarithmic schedule (`m(M) = ⌊log₂ M⌋ + 3 = 7`). The shifted
+   target `(I - X)⁻¹ X = (tentNumMat M + I)⁻¹` has retained diagonal $(1,1/2)$. With $P=VV^\top$
    and $Q=I-P$, the seed error and cross block vanish, while the omitted block has norm
-   $1/3$, attained at $e_2$. Require the rational replay to recover all three numbers.
-   For an interacting packet, assemble the inner magnetic square and pair terms before
-   compression. In unnormalized Hermite coordinates the inner product has factorial Gram
-   weights. Exhibit the isometry into the metric used by the solver, or prove the
-   corresponding weighted compression bound. Enclose the spatial integral coefficients
-   when passing from the physical form to a rational matrix.
-   [Finite shift transfer and block estimate](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
-   [Hermite pairing](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
+   $1/3$, attained at $e_2$. Require the rational replay at `M = 16` (`dim = 32`) to recover all
+   three numbers. For an interacting packet, assemble the inner magnetic square and pair terms
+   before compression. In unnormalized `2M`-tent coordinates the inner product `tentDot` carries
+   `tentNormSq` weights (matching factorial weights on `0 ≤ k ≤ M` via `tentPoly_eq_probHermiteQ`).
+   Exhibit the isometry into the metric used by the solver, or prove the corresponding weighted
+   compression bound. Enclose the spatial integral coefficients when passing from the physical
+   form to a rational matrix.
+   [`2M` U-SIRK shift transfer and block estimate](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+   [`2M` tent pairing](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
    [Solver and physical projectors](Book/SirkReliability.lean)
 
-4. **Test the outer lift on that same example (U4).** For $N_M$ the first inner excitation
-   lies one unit above grade zero. A single outer particle in inner state $e_0$ has energy
-   zero. A correct certificate therefore reports inner separation one and absolute
-   one-particle floor zero, even with an exact solve. For QYM, first identify the inner
-   form and its domain with the ones used in the lift. Supply an absolute bound
-   $h\ge\mu I$, $\mu>0$, including the omitted physical directions. Only then apply
-   the sector bound $d\Gamma(h)|_n\ge n\mu I$. The implemented QYM theorem takes its
-   form hypothesis on the 99-coordinate core. Using it for a spatially refined Gauss
-   quotient also requires a form identification or a lift on that quotient.
+4. **Test the outer lift on that same example (U4).** For `tentNumMat M`, the first inner
+   excitation lies one unit above grade zero (and mirror modes satisfy $k \ge M$ by
+   `tentNumMat_mirror_ge`). A single outer particle in inner state $e_0$ has energy zero. A
+   correct certificate therefore reports inner separation one and absolute one-particle floor
+   zero, even with an exact solve. For QYM, first identify the inner form and its closed domain
+   with the ones used in the lift. The second-quantized graph has its own closure theorem.
+   Supply an absolute bound $h\ge\mu I$, $\mu>0$, including the omitted physical directions. Only
+   then apply the sector bound $d\Gamma(h)|_n\ge n\mu I$. The implemented QYM theorem takes its
+   form hypothesis on the 99-coordinate core. Using it for a spatially refined Gauss quotient also
+   requires a form identification or a lift on that quotient.
    [One-particle restriction](Book/YangMillsQuantization.lean) ·
    [Sector bound](Book/SecondQuantizationEsa.lean) ·
+   [Fock graph closure](BookProof/Qym/ChapterYangMillsSecondQuantizationFockGraphNorm.lean) ·
    [QYM lift signature](BookProof/Qym/ChapterYangMillsFockGapChain.lean)
 
-### Compare a shifted solve at two Hermite horizons
+### Compare a shifted solve at two `2M`-tent horizons
 
 **First spectral proof.** Fix the spatial trial, coupling and shift. Let $J$ zero-pad the
-Hermite coefficients from horizon $M$ to $M'>M$. It preserves the factorial Gram pairing.
-For $A_M=H_M+\gamma I$ and a computed column $y$ with right-hand side $v$, form
+physical-sector `2M`-tent coefficients (`0 ≤ k < M`) from `Fin (2 * M) → ℚ` to
+`Fin (2 * M') → ℚ` ($M' > M$). Because `tentPoly_eq_probHermiteQ` identifies the physical sector
+with `probHermiteQ` independently of $M$, $J$ preserves `tentDot` on support cleared below $M$.
+For $A_M=H_M+\gamma I$ (`H_M` built from monotone `tentNumOp` / `tentPosOp` / `tentCreOp` / `tentAnnOp`)
+and a computed column $y$ with right-hand side $v$, form
 $$
 r'=A_{M'}Jy-Jv
    =J(A_My-v)+(H_{M'}J-JH_M)y .
 $$
-The first summand measures the solver residual in the small space. The second measures the
-action lost at its boundary, evaluated on the **solution**. If $A_{M'}\ge\alpha I$ for a certified
-$\alpha>0$, multiplication by its inverse gives
-$\|Jy-A_{M'}^{-1}Jv\|\le\|r'\|/\alpha$ in the same Gram norm. This is the comparison to
-formalize across horizons. §U2 can reuse the existing solve-error lemma after identifying the
-metric and inverse. §U-S2's `uSirk_horizon_total_tolerance` assumes two Hamiltonians on the
-*same* matrix space and a bound on their difference. An embedding between different horizons
-needs the displayed calculation. [Hermite embedding][ladders] · [Shifted solve error][shift]
+The first summand measures the solver residual in the small `2M` space. The second measures the
+action lost at its boundary/mirror interface, evaluated on the **solution**. If $A_{M'}\ge\alpha I$
+for a certified $\alpha>0$, multiplication by its inverse gives $\|Jy-A_{M'}^{-1}Jv\|\le\|r'\|/\alpha$
+in the same tent norm. §U2 can reuse `uSirk_error_bound` after identifying the metric and inverse.
+For a cleared ladder word, `tentWordApply_tentEmbedHorizon` proves exact intertwining
+when the initial support leaves room for its creations. An inverse applied to a cleared
+right-hand side can populate the entire tent. [Tent ladders][ladders] · [Shifted solve error][shift]
 
-**Exact acceptance test.** On grades $0,\ldots,M$ take
-$A_M=5I-(a_M^\dagger+a_M)$ using `hermPosOp` and take $v=e_0$. One application to $e_0$
-is already supported in grades zero and one at both horizons. All entries below are in the
-unnormalized Hermite basis. The tridiagonal determinant recurrence gives leading minors
-$5,24,110,478$. They are positive, and the Gram-normalized matrix is symmetric, so the two
-shifted solves are unique.
-
-| Horizon | Solution of $A_M y=e_0$ | Grade-zero coefficient |
-|---|---|---|
-| 2 | $(23/110,\;1/22,\;1/110)$ | $23/110$ |
-| 3 | $(50/239,\;11/239,\;5/478,\;1/478)$ | $50/239$ |
-
-The small solve is exact on its own space. Its zero extension has residual $-e_3/110$, of
-squared Gram norm $3!/110^2$. The grade-zero answer changes by $3/26290$. A scratch Lean check
-verified both shifted equations and the embedded residual using the chapter's ladder definitions.
-For a different solve, claim zero horizon error only after checking its embedded residual
-or proving exact intertwining.
-For a *polynomial* with at most $c$ creations per application, the existing
-`polyIter_embedHorizon` gives exact transport for $d$ applications with the stated support
-clearance. Its conclusion applies directly to such polynomials. [Finite ladder action][ladders]
+**Exact two-horizon solve.** For $A_M=\sigma I-(a_M^\dagger+a_M)$, $M\ge1$, the map
+$J$ retains precisely the grades below $M$. On any column $y$ the defect
+$A_{M'}Jy-JA_My$ has only two entries. At grade $M-1$ it equals $M y_M$, the omitted
+lowering term. At grade $M$ it equals $-y_{M-1}$, the creation across the cut. For an
+exact small solve the squared residual in the enlarged tent pairing is therefore
+$$
+  (M-1)!\,(M y_M)^2+M!\,y_{M-1}^2 .
+$$
+This holds at every $M'\ge M$, including when $y$ has other mirror components.
+For $\sigma=5$ and right-hand side $e_0$, the full solutions are
+$(110,24,5,1)/526$ at $M=2$ and $(2170,478,110,24,5,1)/10372$ at $M'=3$.
+The embedded residual is $(0,10,-24,0,0,0)/526$, with squared norm $313/69169$.
+The first four leading minors at $M=2$ are $5,24,110,526$; at $M'=3$ they are
+$5,24,110,478$. Only the first two and three grades, respectively, are physical.
+`tentShiftedPos_embed_defect`, `tentShiftedPos_embed_residual_sq` and
+`tentShiftedPos_two_horizon_replay` check the formula and both solves.
+`tentShiftedPos_lower_bound` gives $\|A_{M'}z\|\ge(\sigma-B)\|z\|$ for rational
+$0<B\le\sigma$ and $B^2\ge4M'$. Thus $B=7/2$ bounds the solution error for this
+replay by $\tfrac23\sqrt{313/69169}$. The diagonal number-resolvent estimate
+`tentShiftInvert_mirror_bound` applies to a different operator. [Weighted tent proofs][ladders]
 
 **From one column to a retained block.** For a matrix of right-hand sides $V$ and computed
-solutions $Y$, set $E=A_{M'}JY-JV$. In rational coordinates let $G'$ be the enlarged
-factorial Gram matrix and $G_V=V^\top G_M V>0$ the input Gram matrix. Certifying
+solutions $Y$, set $E=A_{M'}JY-JV$. In rational coordinates let $G'$ be the enlarged `2M'`
+tent Gram matrix (`tentDot`) and $G_V=V^\top G_M V>0$ the input Gram matrix. Certifying
 $\eta^2G_V-E^\top G'E\succeq0$ bounds the residual on *every* retained combination. Feed
 the symmetric rational matrix to `decideGram` at capacity equal to its dimension and use
 `isRatPSD_of_decideGram`. Take $\eta\ge0$. For real amplitudes the factorization is a sum of
 positive multiples of real squares. The inverse estimate then gives a head solve error
 $\eta/\alpha$. This certifies solutions at $M'$ on the chosen inputs. The physical U2
-budget also needs bounds beyond $M'$, on omitted spatial directions and on the complementary
-resolvent block. A finite comparison gives a stopping test once those bounds and the spectral
-margin refer to the same operator and use compatible units.
+budget also needs bounds beyond $M'$, on omitted spatial directions, mirror modes `k >= M`, and
+the complementary resolvent block (`chart_sirk_error_le_budget`).
 [Rational Gram decision][gram] · [Block estimate][sirk]
 
-### When Mehler damping can pay for a ceiling term
+### Controlling the `2M` mirror sector: resolvent contraction and Mehler damping
 
-On the sharp Hermite horizon the CCR defect relative to the identity is
-$-(M+1)\Pi_M$. The grade multiplier of $T_\rho$ is $\rho^j$, so the norm of the
-**smoothed defect** in the factorial metric is $(M+1)\rho^M$. The book's schedule
-$\rho=1-1/M$ makes grade $k=\lfloor\log_2 M\rfloor+3$ increasingly feasible, but
-its ceiling multiplier tends to $e^{-1}$. A Krylov vector can have components well above
-grade $k$, as the two-horizon solve illustrates for a grade-zero right-hand side.
-[Ultrafinitist feasibility](Book/UltrafinitistSMK.lean) · [Sharp ceiling identity][ladders]
+Unlike the archived `(M+1)` sharp-ceiling theory (which incurred a boundary commutator spike
+$-(M+1)\Pi_M$ at $k = M$, see [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean)),
+the `2M`-dimensional mirrored-tent algebra satisfies `[a_M, a_M†] = +I` on $0 \le k < M$ and
+`-I` on mirror closure modes $M \le k < 2M$ (`tent_ccr_full`). Consequently, the commutator
+matrix `tentCommMat M` is an involution of exact operator norm one (`tent_ccr_involution`,
+`tentCommMat_opBound_one`, `trace_tent_ccr_eq_zero`), completely removing the $O(M)$ boundary
+commutator blow-up.
 
-For a proposed *smoothed* calculation on $M=N^2$, $N=2^q\ge2$, try the rational choice
-$\rho=1-1/N$. On grades at most $K$, the norm of $I-T_\rho$ is at most $K/N$ by Bernoulli.
-At the ceiling, $(1-1/N)^N\le1/2$ gives $(M+1)\rho^M\le(M+1)2^{-N}$. Both errors can
-shrink when the actual tested grade satisfies $K=o(N)$. For a solve with higher grades,
-bound their weight separately. Record the input, the location of $T_\rho$ in the calculation
-and the norm in which removing it changes the physical observable. A bound for the CCR defect
-alone gives no bound for an entire Hamiltonian or its inverse. The SIRK contraction $\tau r$
-comes from the shifted operator and has its own check. [Mehler and SIRK estimates][sirk]
+Mirror modes $M \le k < 2M$ are instead controlled by two proved tools in `ChapterGegenbauerCCR`
+§6 and `ChapterUltrafinitistSirk` §8:
 
-**Outer-sector check.** After identifying the inner Hamiltonian, a bounded self-adjoint
-one-particle assembly error $D$ with $\|D\|\le\epsilon$ contributes at most $n\epsilon$
-on the $n$-particle symmetric sector by `dGammaSector_opNorm_le`. An absolute one-particle
-floor $\mu$ therefore leaves $n(\mu-\epsilon)$ there if $\epsilon<\mu$. This uses a bound on
-the Hamiltonian difference on a common space. A resolvent error must first pass U3 or U4's
-edge conversion. The 99-coordinate `yangMills_bosonicFock_l2Bridge` gives a derivative on
-finite-particle vectors under its domain and extension hypotheses. The physical quotient and
-its absolute floor remain the analytic work. [Symmetric sector estimate][sector] ·
+1. **Resolvent mirror contraction without smoothing (`tentShiftInvert_mirror_bound`):**
+   using the **monotone** energy operator `tentNumMat` (`tentNumMat_mirror_ge`, eigenvalue $k \ge M$
+   on mirror modes; **never** `a_M† a_M`, which folds back as $2M - k$), the shifted resolvent
+   `tentShiftInvert M γ = (tentNumMat M + γ I)⁻¹` automatically contracts every mirror amplitude by
+   $1 / (M + \gamma)$ for $\gamma > 0$.
+2. **Mehler damping across the mirror sector (`tent_mirror_mehler_suppressed`, `tent_uSirk_order_mehler_feasible`):**
+   whenever a Mehler smoothing factor $\rho = 1 - \beta$ ($\beta \in (0, 1)$) is applied, mirror
+   modes $M \le k < 2M$ suffer attenuation $(1 - \beta)^k \le (1 - \beta)^M \le (1 + M\beta)^{-1}$;
+   at $\beta = 1/N$ with $M = N^2$, `(1 - 1/N)^{N^2} ≤ 2^{-N}` while `tent_uSirk_order_mehler_feasible`
+   keeps scheduled Krylov grades $m(M) = \lfloor \log_2 M \rfloor + 3 \le M$ Mehler-feasible with
+   truth margin $\ge 1 - m(M)/M \to 1$. Any observable smoothing still requires recording $T_\rho$
+   and bounding the removal cost on the tested physical observable.
+
+**Outer-sector check.** After identifying the physical inner Hamiltonian and its domain, a bounded self-adjoint one-particle
+assembly error $D$ with $\|D\|\le\epsilon$ contributes at most $n\epsilon$ on the $n$-particle
+symmetric sector by `dGammaSector_opNorm_le`. An absolute one-particle floor $\mu$ therefore
+leaves $n(\mu-\epsilon)$ there if $\epsilon<\mu$. This uses a bound on the Hamiltonian difference
+on a common space. A resolvent error must first pass U3 or U4's edge conversion. The
+99-coordinate `yangMills_bosonicFock_l2Bridge` gives a derivative on finite-particle vectors under
+its domain and extension hypotheses. The physical quotient (uniform total removed length on the
+transverse chart) and its absolute floor remain the analytic work. [Symmetric sector estimate][sector] ·
 [99-coordinate domain bridge][bridge] · [Nested operator](Book/SirkReliability.lean)
 
 [ladders]: BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean
@@ -569,33 +886,38 @@ The book's four stages change what objects one can construct. Each spectral step
 a separate acceptance condition. [Foundational construction](Book/UltrafinitistSMK.lean) ·
 [Hilbert completion](Book/PaFreeHilbert.lean) · [Continuum work order](cftproof.md)
 
-1. **Finite model.** Fix the spatial profiles, a bit law or a ladder representation, the
-   occupation cutoff and the solver input. The bit law has $2^M$ outcomes per block.
-   The sharp Hermite ladder has $M+1$ grades, with an exact number operator and a boundary
-   defect. The mirrored ladder has $2M$ grades and a different boundary. Record which
-   pairing and operators enter the calculation. A square isometry and exact shifted
-   solves exhaust the chosen finite matrix. Spatial bracket leakage still has its own test.
-2. **Countable core.** At fixed spatial profiles, zero padding preserves the Hermite
-   pairing and transports ladder polynomials on support with sufficient clearance.
-   For shifted solves provide the embedded residual on the solutions. The dyadic budget
-   along $M_q=4^{q+2}$, $k_q=2q+7$ controls the sum of errors *if* each increment
-   satisfies the stated bound. Widening the unreduced profiles gives trial energies
-   proportional to $1/L_{\rm box}$ even with every inner occupation available.
-3. **Hilbert completion.** Riesz–Fischer provides a limit for summable increments.
-   Identify the Gauss-reduced measure and closed inner form on that completion. To
-   certify an edge, U2 needs a retained-block error, the coupling to its orthogonal
-   complement and an estimate there. U4 can instead use the form inequality
-   $b^2<a_{\rm head}d_{\rm tail}$ with both diagonal lower bounds positive. Finite-rank
-   norm convergence to a noncompact resolvent is obstructed.
+1. **Finite model.** Fix the spatial profiles, the **`2M`-dimensional `±1`-commutator mirrored-tent
+   ladder** (`Fin (2 * M) → ℚ`, `tentNumMat`, `tentCommMat_opBound_one`,
+   `tentShiftInvert_mirror_bound`), the finite dyadic probability companion `BitCube M` (moments
+   only), the physical occupation cutoff, and the solver input. Record the `tentDot` pairing and
+   operators entering the calculation (`tentNumOp`, never raw `a_M† a_M` on mirror modes). A
+   square isometry (`m = 2M`, `tent_uSirk_exact_at_full_horizon`) and exact shifted solves exhaust
+   the chosen finite matrix. Spatial bracket leakage still has its own test.
+2. **Countable core.** At fixed spatial profiles, `tentPoly_eq_probHermiteQ` preserves the
+   probabilistic Hermite identity on $0 \le k \le M$ while `tentShiftInvert_mirror_bound` contracts
+   mirror modes by $1/(M+\gamma)$ on the free monotone number operator. For shifted solves across horizons
+   provide the embedded residual on the solutions.
+   The dyadic budget along $M_q=4^{q+2}$, $k_q=2q+7$ (`tent_uSirk_c6_bound`) controls the sum of
+   errors *if* each increment satisfies the stated bound. Widening the unreduced profiles gives
+   trial energies proportional to $1/L_{\rm box}$ even with every inner occupation available.
+3. **Hilbert completion.** Riesz–Fischer provides a limit for summable increments, and
+   `isClosed_graph_closureOp` closes `dΓ(A)` on both Fock routes. Identify the Gauss-reduced
+   measure (`projectedMeasure_bounds_of_quadratic`, `rankKTilt_volume_floor_of_unit_columns`,
+   `rankKTilt_sirk_budget_le_chart`) and closed inner form on that completion. To certify an edge,
+   U2 needs a retained-block error, the coupling to its orthogonal complement and an estimate there.
+   U4 can instead use the form inequality $b^2<a_{\rm head}d_{\rm tail}$ with both diagonal lower
+   bounds positive. Finite-rank norm convergence to a noncompact resolvent is obstructed.
 4. **Continuum transfer.** The countable Gaussian construction and Kopperman language
    supply the setting. Transfer of a gap needs a uniform physical lower bound, transport of
    the stationary space and a matched coupling $g_\star(a)$ as the lattice spacing vanishes
    and then $L_{\rm box}$ grows. These are H7 and C9 in the continuum work order.
 
-[ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
+[ChapterGegenbauerCCR §6](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) ·
 [UltrafinitistSMK](Book/UltrafinitistSMK.lean) ·
-[Ultrafinitist SIRK](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
-[Deformed CCR](BookProof/Ultrafinitism/ChapterDeformedCCR.lean) ·
+[UltrafinitistAlternativeCCR (archived non-±1 appendix)](Book/UltrafinitistAlternativeCCR.lean) ·
+[Ultrafinitist SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+[Transverse chart](BookProof/Qym/ChapterYangMillsTransverseChart.lean) ·
+[YangMillsSpectators](Book/YangMillsSpectators.lean) ·
 [Mehler feasibility](BookProof/Ultrafinitism/ChapterMehlerFeasibility.lean) ·
 [Gram poly decision](BookProof/Ultrafinitism/ChapterGramPolyDecision.lean) ·
 [Separable ell2](BookProof/Definability/ChapterEll2Separable.lean) ·
@@ -611,23 +933,24 @@ a separate acceptance condition. [Foundational construction](Book/UltrafinitistS
 [Budget envelope](BookProof/Sirk/ChapterBudgetEnvelope.lean) ·
 [Resolvent budget](BookProof/Qym/ChapterYangMillsResolventBudget.lean).
 
-### 2. Horizon, Krylov order and retained dimension
+### 2. Horizon, Krylov order and retained dimension (`2M` `±1`-commutator U-SIRK)
 
 Use $k$ for the number of Krylov powers required by the error theorem and $m$ for the
 number of columns of $V$. The proof requires $X^jv\in\operatorname{ran}V$ for $0\le j<k$.
 A run can choose $m=k$ when those powers are independent. Early closure can give $m<k$,
 as in the two-column replay above. The notation $m(M)$ below denotes the scheduled order.
-[Finite SIRK hypotheses](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
+[Finite `2M` SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
 
 1. **Logarithmic schedule for $q_{\mathrm{sirk}}=\tau r\le1/2$ and $M=4^q\ge8$.**
-   By `uSirk_converges_to_M_tol_log_steps`, matching the Krylov truncation error
-   $2 q_{\mathrm{sirk}}^m / (1 - q_{\mathrm{sirk}}) \le 4 \cdot 2^{-m}$ to the $1/M$ horizon
-   resolution gives the following sufficient schedule on dyadic horizons:
+   By `tent_uSirk_converges_to_M_tol` (`uSirk_converges_to_M_tol_log_steps` on `Fin (2 * M)`),
+   matching the Krylov truncation error $2 q_{\mathrm{sirk}}^m / (1 - q_{\mathrm{sirk}}) \le 4 \cdot 2^{-m}$
+   to the $1/M$ horizon resolution gives the sufficient schedule on dyadic horizons:
    $$m(M) = \lfloor \log_2 M \rfloor + 3 = 2q + 3 \qquad \Longleftrightarrow \qquad M_{\mathrm{eff}}(m) = 2^{m - 3} \quad (\text{dyadic } 4^{\lfloor (m-3)/2 \rfloor}).$$
-   At this pairing, $m(M) \le M$ (`log_krylov_order_bound`), the rational U-SIRK error
+   At this pairing, $m(M) \le M$ (`log_krylov_order_bound`), the rational `2M` U-SIRK error
    for a unit seed satisfying the Krylov-range hypothesis obeys $\varepsilon_{\mathrm{SIRK}} \le 1/M = 2^{-(m-3)}$ over $\mathbb{Q}$ with zero
-   Crouzeix hypotheses, and `uSirk_order_mehler_feasible` guarantees that grade $m(M)$ remains
-   Mehler-feasible under `mehlerFeasEffect M (1 - 1/M)` with truth value $\ge 1 - m(M)/M \to 1$.
+   Crouzeix hypotheses (and `‖tentCommMat M‖_op ≤ 1`), while `tent_uSirk_order_mehler_feasible`
+   guarantees that grade $m(M)$ remains Mehler-feasible under `mehlerFeasEffect M (1 - 1/M)` with
+   truth value $\ge 1 - m(M)/M \to 1$.
 
 2. **General contraction rate $q_{\mathrm{sirk}} = 1 - \beta \in (0, 1)$.**
    * *Exponential form:* equating $\frac{2(1-\beta)^m}{\beta} \le \frac{1}{M}$ gives
@@ -636,142 +959,122 @@ as in the two-column replay above. The notation $m(M)$ below denotes the schedul
      matching $m(M) = M \iff M(m) = m$ gives an exact rational error $\le \frac{2}{\beta(1 + M\beta)}\|v\|$
      (slower $O(1/M)$ Krylov efficiency, zero transcendental functions).
 
-3. **Full-horizon ceiling (`uSirk_exact_at_full_horizon`) & multi-mode capacity (`uSirk_isometry_decideGram`).**
-   On a single $(M+1)$-dimensional Hermite/Krawtchouk coordinate space, a full orthonormal basis at $m=M+1$
-   with exact shifted inverses eliminates Krylov error identically ($\varepsilon_{\mathrm{SIRK}} = 0$). On $D$ active
-   spatial/field modes up to total degree $L_{\mathrm{occ}}$, any isometric Krylov basis of rank
-   $m$ embeds inside ambient capacity $R_{\mathrm{amb}} \le \binom{D + L_{\mathrm{occ}}}{L_{\mathrm{occ}}}$,
-   verified in $O(m^3)$ rational Schur operations by `decideGram (Vᵀ * V) R_amb = true`
-   whenever $m \le R_{\mathrm{amb}}$ (`uSirk_isometry_decideGram`).
+3. **Full-horizon exactness (`tent_uSirk_exact_at_full_horizon`) & multi-mode capacity (`uSirk_isometry_decideGram`).**
+   On a single **`2M`-dimensional** `±1`-commutator tent coordinate space (`Fin (2 * M) → ℚ`), a
+   full orthonormal basis at $m = 2M$ with exact shifted inverses (`tentShiftInvert M γ`)
+   eliminates Krylov error identically ($\varepsilon_{\mathrm{SIRK}} = 0$, instantiated at `M = 2`,
+   `dim = 4` by `tent_uSirk_m2_id4_decideGram`). On $D$ active spatial/field modes up to total
+   degree $L_{\mathrm{occ}}$, any isometric Krylov basis of rank $m$ embeds inside ambient
+   capacity $R_{\mathrm{amb}}$, verified in $O(m^3)$ rational Schur operations by
+   `decideGram (Vᵀ * V) R_amb = true` whenever $m \le R_{\mathrm{amb}}$ (`uSirk_isometry_decideGram`).
 
 4. **Triple chain $a \leftrightarrow M \leftrightarrow m$ (`cftproof.md` Regimes A & B).**
    Composing $M(a)$ from [cftproof.md](cftproof.md#2-horizonlattice-dictionary-relating-m-and-a-quantitatively)
    with $m(M) = \lfloor\log_2 M\rfloor + 3$:
-   * *Regime A ($M = (a_0/a)^2 = 4^q$):* for one application of the ladder polynomial,
-     Regime A uses the sufficient interior support clearance
-     $L_{\mathrm{occ}} + \deg(H) < M$ plus $M = (a_0/a)^2 = 4^q$ (removing bulk CCR inflation),
-     giving $m(a) = 2\log_2(a_0/a) + 3 = 2q + 3 \iff a(m) = a_0\, 2^{-(m-3)/2}$;
-   * *Regime B (ceiling-leakage damping / extensive lattice $M_{\mathrm{ext}} \asymp C L_{\mathrm{box}}^3 a_0^2 L_{\mathrm{occ}}^2 / a^5$ in 3D, or $a^{-6}$ in 4D):*
-     governs ceiling-leakage damping across $D(a, L)$ modes in `ChapterGegenbauerCCR` alongside
-     the discrete `BitCube M` / finite-$\lambda$ sphere companion, with
-     $m(a, L_{\mathrm{box}}, L_{\mathrm{occ}}) = O(\log(L_{\mathrm{box}}/a) + \log L_{\mathrm{occ}}) \ll M_{\mathrm{ext}}$.
+   * *Regime A ($M = (a_0/a)^2 = 4^q$):* on the `2M`-dimensional `±1`-commutator tent space,
+     interior physical modes $0 \le k < M$ carry exact $+1$ commutator and `probHermiteQ` agreement,
+     giving $m(a) = 2\log_2(a_0/a) + 3 = 2q + 3 \iff a(m) = a_0\, 2^{-(m-3)/2}$ with
+     $L_{\mathrm{occ}} + \deg(H) < M$;
+   * *Regime B (mirror control / extensive lattice $D(a, L)$):* prices mirror modes $M \le k < 2M$
+     across $D(a, L)$ sites via `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$) and
+     `tent_mirror_mehler_suppressed` ($(1 + M\beta)^{-1}$) with unit commutator norm
+     $\|C\|_{\mathrm{op}} = 1$ (and extensive dyadic companion `M_ext` when summing spatial
+     moments over `MultiTail D M`), keeping $m(a, L_{\mathrm{box}}, L_{\mathrm{occ}}) = O(\log(L_{\mathrm{box}}/a) + \log L_{\mathrm{occ}}) \ll 2M$.
 
 ### 3. Plugging $m(M)$ into `U2–U5` and the finite-$(M_\star, m_\star)$ stopping rule
 
 The following inequality is the **target physical budget** for the positive shifted resolvent. The rational theorem
-`uSirk_converges_to_M_tol_log_steps` bounds the error on a seed $v$ satisfying
+`tent_uSirk_converges_to_M_tol` bounds the error on a seed $v \in \mathbb{Q}^{2M}$ satisfying
 `InKrylovRange V X m v`. To enter U2, certify the compressed block in operator norm
-for the chosen reconstruction and bound both omitted blocks on the same physical space.
+for the chosen reconstruction and bound both omitted blocks (including mirror modes and transverse
+chart density loss via `chart_sirk_error_le_budget` / `rankKTilt_sirk_budget_le_chart`) on the same physical space.
 Then `uSirk_fullSpace_block_bound` combines the three estimates in the rational model.
 For a same-space Hamiltonian perturbation, the theorem compares the second inverses
 $(I-\tau R)^{-1}$ and includes the amplification $\tau/[(1-\tau r)^2(e+\gamma)^2]$.
 For a change of horizon use the embedded residual above. When charging it as a single
 error, count its small-space solve and boundary contribution only once.
 [Finite rational estimates][sirk] ·
+[Transverse-chart SIRK budget](BookProof/Qym/ChapterYangMillsTransverseChart.lean) ·
 [Hilbert-space block and edge estimates](BookProof/Qym/ChapterYangMillsResolventBudget.lean)
 
 Apply the following stopping rules **after** bounding the actual full resolvent error in
 resolvent units. Suppose it is at most the rational budget with fixed
 $0\le q_{\rm sirk}\le1/2$, $C_{\rm hor}\ge0$ and total remainder $E_{\rm tail}\ge0$.
-The remainder includes the bounded costs of omitted space, solves, Gram errors and rounding
-still outstanding. At $M\ge8$ and order $k=\lfloor\log_2 M\rfloor+3$,
+The remainder includes the bounded costs of omitted space (including chart density loss
+`chartDensityLoss` / `rankKDensityLoss`), mirror modes (`tentShiftInvert_mirror_bound`), solves,
+Gram errors and rounding still outstanding. At $M\ge8$ and order $k=\lfloor\log_2 M\rfloor+3$,
 `uSirkBudget_log_le` gives $e\le(1+C_{\rm hor})/M+E_{\rm tail}$. Monotonicity in $M$
-holds for these fixed constants. Setting $C_{\rm hor}=0$ requires an exact horizon
+holds for these fixed constants. Setting $C_{\rm hor}=0$ requires an exact `2M`-horizon
 comparison for the operator and inputs entering this budget.
 
-* **U4, one absolute edge.** For the U4 normalization with shift $\kappa$, take the
-  margin $\Delta_{\rm cert}=\kappa^{-1}-\widehat\mu_0$ below the zero-energy threshold.
-  If $1+C_{\rm hor}<M(\Delta_{\rm cert}-E_{\rm tail})$, the upper bound on the true
-  top resolvent edge lies strictly below $\kappa^{-1}$. U4 then converts the edge to a
-  positive energy. This uses full-space top-edge coverage.
-* **U3, two ordered edges.** For identified resolvent edges with estimates $r_0>r_1>0$,
-  require $2(1+C_{\rm hor})<M(r_0-r_1-2E_{\rm tail})$. Both error bars consume margin.
-  Then $r_1+e<r_0-e$ and the inverse difference is strictly positive.
+* **U4, one absolute edge (`tent_uSirk_U4_stopping`).** For the U4 normalization with shift $\kappa$,
+  take the margin $\Delta_{\rm cert}=\kappa^{-1}-\widehat\mu_0$ below the zero-energy threshold.
+  On the `2M`-dimensional `±1`-commutator tent space (`tentCommMat_opBound_one`), if
+  $1 < M(\Delta_{\rm cert}-E_{\rm tail})$ (or $1 + C_{\rm hor} < M(\Delta_{\rm cert} - E_{\rm tail})$),
+  `tent_uSirk_U4_stopping` / `uSirk_finite_M_certifies_U4_gap` guarantees the upper bound on the
+  true top resolvent edge lies strictly below $\kappa^{-1}$, and U4 converts the edge to a
+  positive energy.
+* **U3, two ordered edges (`uSirk_finite_M_certifies_U3_gap`).** For identified resolvent edges
+  with estimates $r_0>r_1>0$, require $2(1+C_{\rm hor})<M(r_0-r_1-2E_{\rm tail})$. Both error bars
+  consume margin. Then $r_1+e<r_0-e$ and the inverse difference is strictly positive.
   The ground-space identification and complement exclusion enter before this arithmetic.
 
-These are the respective hypotheses of `uSirk_finite_M_certifies_U4_gap` and
-`uSirk_finite_M_certifies_U3_gap`. If the remainder exhausts the relevant margin,
-improve its limiting term before raising the scheduled order. [Finite stopping rules][sirk]
+If the remainder exhausts the relevant margin, improve its limiting term before raising the
+scheduled order. [Finite stopping rules][sirk]
 
 ### 4. Integration packets `U-S1`–`U-S4` and negative controls
 
-* **`U-S1` (finite input).** Record the coupling, spatial and occupation cutoffs, the
-  chosen sharp or mirror ladder, its horizon, the actual Krylov rank and requested order.
-  For finite ladder words record the maximum grade reached. For shifted solves record the
-  enlarged residual. For Mehler-smoothed observables record the grade bias and the weighted
-  ceiling or mirror term. The existing budget lemmas give monotonicity in order, horizon
-  and remainder for the indicated fixed parameters. [Budget estimates][sirk]
-* **`U-S2` (resolvent).** Apply `uSirk_fullSpace_block_bound` with a bound on the whole
-  retained block and estimates of $2\|QR_gP\|+\|QR_gQ\|$ on the same physical space.
-  The two-horizon Gram comparison covers the solve on its named inputs. The local Gauss
-  form and the omitted-space estimates are still needed. [Finite block theorem][sirk]
-* **`U-S3` (absolute energy).** For a rational finite head with Hamiltonian matrix $H$ and
-  positive Gram matrix $G$, check $H^\top G=GH$ and certify $GH-aG\succeq0$ for a trial
-  lower bound $a>0$. This tests the bottom on every head direction. A Ritz residual alone
-  permits lower unseen levels. Include the effect of enclosing the physical coefficients
-  in $a$. Independently bound the entire complementary form below by $d>0$ and its coupling
-  by $b\ge0$. If $b^2<ad$, `uSirk_U4_schur_head_tail_margin` gives the rational form
-  floor $(ad-b^2)/(a+d)$ in Euclidean coordinates. In factorial coordinates supply an
-  isometry or repeat the scalar Schur comparison in the Gram norm. For the physical
-  form, establish those inequalities on a form core and pass them to its closure.
+* **`U-S1` (finite `2M` `±1`-commutator input).** Fix the **`2M`-dimensional `±1`-commutator
+  mirrored-tent ladder** (`Fin (2 * M) → ℚ`) exclusively, recording the coupling, spatial and
+  occupation cutoffs, horizon $M$, actual Krylov rank $m$, and scheduled order $\lfloor\log_2 M\rfloor+3$.
+  Ensure `tentNumMat`/`tentNumOp` (never `a_M† a_M` on mirror modes) governs the Hamiltonian,
+  check physical-sector clearance $L_{\mathrm{occ}} + \deg(H) < M$, price mirror modes by
+  `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$) and/or `tent_mirror_mehler_suppressed`, and record
+  enlarged-horizon residuals. The physical-sector embedding, weighted isometry and cleared-word intertwining
+  are proved in §7. The shifted-quadrature replay above prices both boundary entries.
+  For an interacting Hamiltonian, compute its own embedded residual on the retained block.
+  [Tent embedding and shifted quadrature][ladders] · [Budget estimates][sirk]
+* **`U-S2` (resolvent & transverse-chart budget).** Apply `uSirk_fullSpace_block_bound` with a
+  bound on the whole retained block and estimates of $2\|QR_gP\|+\|QR_gQ\|$ on the same physical
+  space, integrating `chart_sirk_error_le_budget` / `rankKTilt_sirk_budget_le_chart` once the
+  physical gauge projection supplies $\sum_i \sin^2\theta_i \le 1 - \delta$. The two-horizon
+  Gram comparison covers the solve on its named inputs; the local Gauss form and its omitted-space estimates still need an
+  identification on the physical Hilbert space before they enter `E_tail`. [Finite block theorem][sirk]
+* **`U-S3` (absolute energy).** On the rational `2M`-tent finite head with Hamiltonian matrix
+  $H$ (`tentNumMat_lowerBounded` for the free diagonal) and positive Gram matrix $G$ (`tentDot`),
+  check $H^\top G=GH$ and certify $GH-aG\succeq0$ for a trial lower bound $a>0$. This tests the
+  bottom on every head direction (a Ritz residual alone permits lower unseen levels). Independently
+  bound the entire complementary form below by $d>0$ and its coupling by $b\ge0$. If $b^2<ad$,
+  `uSirk_U4_schur_head_tail_margin` gives the rational form floor $(ad-b^2)/(a+d)$. Pass these
+  inequalities to the closed physical form through a common form core. The graph closure
+  theorem for second quantization concerns the outer operator.
   [Gram decision][gram] · [Finite Schur theorem][sirk]
 * **`U-S4` (Stage 2 $\to$ Stage 3 continuum gap transfer via [cftproof.md](cftproof.md) `U-C1`–`U-C4`):**
   obtain a width-uniform floor on the full physical form, including the cost of the
   transverse directions, and connect it to summable multiscale increments.
-  Apply `uSirk_constant_ccr_c6_bound`
-  or `uSirk_c6_telescoping_bound` once the increment inequalities have been verified for
-  the chosen observables. Transport the stationary space with `ground_projection_error_eq`
-  along a matched running coupling $g_\star(a)$.
+  Apply **`tent_uSirk_c6_bound`** and `uSirk_c6_telescoping_bound` once the increment inequalities
+  have been verified for the chosen observables. Transport the stationary space with
+  `ground_projection_error_eq` along a matched running coupling $g_\star(a)$.
 
-**Negative controls:** reject any argument that (i) promotes a positive gap certified at truncated
-$(M, m)$ to the continuum theory without pricing $E_{\mathrm{tail}}$, local Gauss reduction, and
-$1/L_{\mathrm{box}}$ widening; (ii) treats $m \to M + 1$ or $M \to \infty$ at fixed spatial span
-as continuum or IR gap removal; (iii) conflates `m(M)`'s Krylov-subspace tolerance with
-full-operator-norm convergence of finite-rank matrices to a non-compact resolvent; or (iv) treats constant-in-$M$ interior CCR (`ChapterGegenbauerCCR`) as abolishing Wintner–Wielandt or
-ignores boundary control. On the sharp ladder the ceiling commutator is $-M$ and its defect
-from the identity is $-(M+1)\Pi_M$. Use exact support clearance or price the smoothed defect
-and the change of observable as above. In the $2M$ mirrored-tent realization
-(`tent_ccr_full`, $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$, $\operatorname{Tr} = 0$),
-$P_{M+1},\dots,P_{2M-1}$ are mirror closure modes rather than Gegenbauer/Hermite polynomials and
-$a_M^\dagger a_M$ folds back to $2M - k$ on $M \le k < 2M$ (`tentCreOp_tentAnnOp_mirror`), requiring
-monotone grade number `tentNumOp` plus interior clearance or Mehler damping (`tent_mirror_mehler_suppressed`).  The support-clearance side of (iv) is now exact:
-`hermCreOp_iterate_apply` shows $d$ creations shift a vector from grade $k-d$ to grade $k$ with
-no coefficient or ceiling wrap, and `hermCreOp_iterate_clearance` turns an empty source grade into
-an empty target grade. On the annihilation side, `hermAnnOp_iterate_apply` reads grade $k+d$
-with the exact rising-factorial coefficient and `hermAnnOp_ceiling_zero` shows annihilation at grade $M$ is
-identically zero — so **creations are the only ceiling-leak channel** for ladder words.  For mixed
-words, `hermAnnOp_support_clear` and `hermCreOp_support_clear` give the one-step induction:
-vanishing above `K` survives annihilation, and vanishing above `K−1` survives creation as
-vanishing above `K`.  Assembling them, `ladderWordApply` acts on a `List Bool` word and
-`ladderWord_support` / `ladderWord_ceiling_clear` prove that a word with $c$ creations maps a
-vector empty above $K$ to one empty above $K+c$ (hence empty at grade $M$ when $K+c<M$).  At the
-polynomial level, `ladderPolyApply` is a finite $\mathbb{Q}$-linear combination of words and
-`ladderPoly_support` / `ladderPoly_ceiling_clear` carry the same bound when every word has at most
-$c$ creations. The strict bound $L_{\mathrm{occ}}+c<M$ gives zero ceiling amplitude after the
-polynomial acts.  The iterated case is now covered for this model: `polyComp` composes two ladder
-polynomials exactly (`polyComp_apply`) with additive production degree (`polyComp_degree`), and
-`polyIter` / `polyIter_degree` / `polyIter_ceiling_clear` show that `K + d·deg(H) < M` rules out
-ceiling amplitude after $d$ iterations.  At the horizon level, `ladderWordApply_embedHorizon`
-lifts the one-step embedding intertwinings to arbitrary words: a word with $c$ creations commutes
-with `embedHorizon` once the source vanishes above grade $M_1-c$; `ladderPolyApply_embedHorizon_aux`
-lifts this to a finite `ℚ`-linear combination of words whose production degree is at most $c$,
-using the pointwise additivity and homogeneity of the zero-padded embedding.  For a composition
-of two such polynomials with budgets $c_p+c_q$, `ladderPolyComp_embedHorizon` intertwines the
-embedding once the source is cleared above grade $M_1-(c_p+c_q)$; the intermediate support needed
-by the second factor is supplied by `ladderPoly_support`.  `polyIter_embedHorizon` extends this to
-$d$ iterations: with clearance $M_1-d\,c$ the iterated polynomial intertwines `embedHorizon`,
-embedding one factor at a time and using `ladderPoly_support` for the remaining clearance.  At the
-level of the `gaussDot` pairing, `gaussDot_ladderWordApply_flip` lifts the one-step adjoint
-relation: the adjoint of a ladder word is the reversed word with creation and annihilation
-swapped.  Bilinearity of `gaussDot` over `ℚ` lifts this to finite linear combinations:
-`flipPoly` reverses and flips every word while keeping its coefficient, and
-`gaussDot_ladderPolyApply_flip` gives the polynomial adjoint, and `flipPoly_flip` shows that
-adjoint is involutive.  `flipPoly_degree` bounds the adjoint's production degree by the
-original's annihilation degree, so clearance arguments apply to adjoints too.
-For shifted inverses, evaluate the enlarged-space residual on each computed solution.
-If using Mehler damping, price the bias when removing it and include the coefficient of
-the ceiling defect. [Two-horizon solve](#compare-a-shifted-solve-at-two-hermite-horizons) ·
-[Mehler ceiling estimate](#when-mehler-damping-can-pay-for-a-ceiling-term)
+**Negative controls:** reject any argument that:
+- **(i)** promotes a positive gap certified at truncated $(M, m)$ to the continuum theory without
+  pricing $E_{\mathrm{tail}}$, local Gauss reduction (`projectedVolume_conditional_of_quadratic`), and
+  $1/L_{\mathrm{box}}$ widening;
+- **(ii)** treats $m \to 2M$ or $M \to \infty$ at fixed spatial span as continuum or IR gap removal;
+- **(iii)** conflates `m(M)`'s Krylov-subspace tolerance with full-operator-norm convergence of
+  finite-rank matrices to a non-compact resolvent;
+- **(iv)** ignores mirror-mode fold-back on the `2M`-dimensional `±1`-commutator tent (`tent_ccr_full`,
+  $\|[a_M, a_M^\dagger]\|_{\mathrm{op}} = 1$, $\operatorname{Tr} = 0$): $P_{M+1},\dots,P_{2M-1}$ are
+  mirror closure modes rather than Hermite polynomials and $a_M^\dagger a_M$ folds back to
+  $2M - k$ on $M \le k < 2M$ (`tentCreOp_tentAnnOp_mirror`), so free and interacting Hamiltonians
+  must use monotone `tentNumOp`/`tentNumMat` together with mirror contraction
+  `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$) or Mehler damping `tent_mirror_mehler_suppressed`,
+  plus explicit `2M'`-space residual checks across horizons and bias accounting for any $T_\rho$; or
+- **(v)** depends on any non-`±1`-commutator ladder (`ChapterDeformedCCR` `I - (2/M) N̂` or the
+  `(M+1)` sharp-ceiling spike `I - (M+1) Π_M`), both archived in
+  [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
+[Two-horizon solve](#compare-a-shifted-solve-at-two-2m-tent-horizons) ·
+[Mirror control](#controlling-the-2m-mirror-sector-resolvent-contraction-and-mehler-damping)
 
 ## Three-profile execution record · 2026-11-26
 

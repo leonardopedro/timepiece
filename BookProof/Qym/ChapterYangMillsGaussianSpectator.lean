@@ -385,16 +385,15 @@ theorem colourPart_divergenceFree (c : Fin 3) {S : Field} (hS : DivergenceFree S
   · simpa only [colourPart, if_pos ha] using hS a
   · simp [colourPart, ha]
 
-/-- Each stream colour commutes separately. Together they have positive magnetic energy
-in their mixed curvature component for every nonzero coupling. -/
-theorem stream_mixed_positive {g : ℝ} (hg : g ≠ 0) :
-    0 < magneticNormSq (mixedCurvature g (colourPart 0 (streamField testStream))
-      (colourPart 1 (streamField testStream))) := by
-  let X := mixedCurvature g (colourPart 0 (streamField testStream))
-    (colourPart 1 (streamField testStream))
+private theorem stream_mixed_positive_of_derivatives {g : ℝ} (hg : g ≠ 0) (u v : Profile)
+    (hu : (∂_{axis 1} u) 0 = 1) (hv : (∂_{axis 1} v) 0 = 1) :
+    0 < magneticNormSq (mixedCurvature g (colourPart 0 (streamField u))
+      (colourPart 1 (streamField v))) := by
+  let X := mixedCurvature g (colourPart 0 (streamField u))
+    (colourPart 1 (streamField v))
   have hx : X 0 2 2 0 = g := by
     simp [X, mixedCurvature, colourPart, bracket_apply, cross_apply, Matrix.cons_val,
-      streamField, testStream_derivative]
+      streamField, hu, hv]
   have hp : 0 < mass (X 0 2 2) := by
     apply integral_pos_of_integrable_nonneg_nonzero (x := (0 : Space)) ((X 0 2 2).continuous.pow 2)
     · exact ((X 0 2 2).memLp 2).integrable_sq
@@ -407,6 +406,494 @@ theorem stream_mixed_positive {g : ℝ} (hg : g ≠ 0) :
   exact hp.trans_le <| (Finset.single_le_sum (fun a _ => hn 0 2 a) (Finset.mem_univ 2)).trans
     ((Finset.single_le_sum (fun j _ => row 0 j) (Finset.mem_univ 2)).trans
       (Finset.single_le_sum (fun i _ => plane i) (Finset.mem_univ 0)))
+
+/-- Each stream colour commutes separately. Together they have positive magnetic energy
+in their mixed curvature component for every nonzero coupling. -/
+theorem stream_mixed_positive {g : ℝ} (hg : g ≠ 0) :
+    0 < magneticNormSq (mixedCurvature g (colourPart 0 (streamField testStream))
+      (colourPart 1 (streamField testStream))) :=
+  stream_mixed_positive_of_derivatives hg _ _ testStream_derivative testStream_derivative
+
+/-- A wider compact stream, equal to the second coordinate throughout the support of
+the inner packet. Its first-colour velocity there points along the first spatial axis. -/
+def outerStream : Profile :=
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  let f : Space → ℝ := fun x => b x * x 1
+  have hc : HasCompactSupport f := b.hasCompactSupport.mul_right
+  hc.toSchwartzMap (b.contDiff.mul (contDiff_apply ℝ ℝ 1))
+
+private theorem outerStream_deriv {x : Space} (hx : ‖x‖ < 3) (i : Fin 3) :
+    (∂_{axis i} outerStream) x = axis i 1 := by
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  let p : Space →L[ℝ] ℝ := ContinuousLinearMap.proj 1
+  have hb : x ∈ Metric.ball 0 b.rIn := by simpa [Metric.mem_ball, b] using hx
+  have he : (outerStream : Space → ℝ) =ᶠ[nhds x] p := by
+    filter_upwards [b.eventuallyEq_one_of_mem_ball hb] with z hz
+    change b z * z 1 = z 1
+    rw [show b z = 1 from hz, one_mul]
+  rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, he.fderiv_eq, p.fderiv]
+  rfl
+
+private theorem innerStream_deriv {x : Space} (hx : 2 < ‖x‖) (i : Fin 3) :
+    (∂_{axis i} testStream) x = 0 := by
+  let b : ContDiffBump (0 : Space) := ⟨1, 2, one_pos, by norm_num⟩
+  have he : (testStream : Space → ℝ) =ᶠ[nhds x] fun _ => 0 := by
+    filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hx] with z hz
+    change b z * z 1 = 0
+    rw [b.zero_of_le_dist (by simpa [b] using hz.le), zero_mul]
+  rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, he.fderiv_eq]
+  simp
+
+private theorem stream_derivatives_disjoint (x : Space) :
+    (∂_{axis 0} outerStream) x = 0 ∨ (∂_{axis 2} testStream) x = 0 := by
+  by_cases hx : ‖x‖ < 3
+  · left
+    rw [outerStream_deriv hx]
+    simp [axis]
+  · exact Or.inr (innerStream_deriv (by linarith) 2)
+
+/-- Two independent amplitude coordinates with spatially orthogonal velocities wherever
+the two colours overlap. -/
+def nestedStreamPlane (s t : ℝ) : Field :=
+  s • colourPart 0 (streamField outerStream) + t • colourPart 1 (streamField testStream)
+
+/-- Every velocity in this plane has zero loss to the complete local Gauss tangent space
+at every background in the same plane. -/
+theorem nestedStreamPlane_horizontal (g s t u v : ℝ) :
+    horizontalSq g (nestedStreamPlane s t) (nestedStreamPlane u v) =
+      fieldMass (nestedStreamPlane u v) := by
+  apply horizontalSq_of_rotation_orthogonal
+  · intro a
+    have hs := colourPart_divergenceFree 0 (streamField_divergenceFree outerStream) a
+    have ht := colourPart_divergenceFree 1 (streamField_divergenceFree testStream) a
+    simp only [nestedStreamPlane, Pi.add_apply, Pi.smul_apply, lineDerivOp_add,
+      lineDerivOp_smul, Finset.sum_add_distrib, ← Finset.smul_sum, hs, ht, smul_zero, add_zero]
+  · intro ω x
+    rcases stream_derivatives_disjoint x with h | h <;>
+      simp [Fin.sum_univ_three, nestedStreamPlane, colourPart, streamField, bracket_apply,
+        cross_apply, Matrix.cons_val, h]
+
+/-- The spatial orthogonality leaves a nonzero curvature component at the common core. -/
+theorem nestedStreamPlane_mixed_positive {g : ℝ} (hg : g ≠ 0) :
+    0 < magneticNormSq (mixedCurvature g (colourPart 0 (streamField outerStream))
+      (colourPart 1 (streamField testStream))) := by
+  apply stream_mixed_positive_of_derivatives hg _ _ _ testStream_derivative
+  rw [outerStream_deriv (x := 0) (by simp)]
+  simp [axis]
+
+theorem fieldMass_pos_of_component (A : Field) (i a : Fin 3) (x : Space)
+    (hx : A i a x ≠ 0) : 0 < fieldMass A := by
+  have hp : 0 < mass (A i a) := integral_pos_of_integrable_nonneg_nonzero (x := x)
+    ((A i a).continuous.pow 2) (((A i a).memLp 2).integrable_sq)
+    (fun _ => sq_nonneg _) (pow_ne_zero _ hx)
+  have hn (j b) : 0 ≤ mass (A j b) := integral_nonneg fun _ => sq_nonneg _
+  exact hp.trans_le <| (Finset.single_le_sum (fun b _ => hn i b) (Finset.mem_univ a)).trans
+    (Finset.single_le_sum (fun j _ => Finset.sum_nonneg fun b _ => hn j b) (Finset.mem_univ i))
+
+theorem nestedStreamPlane_masses_pos :
+    0 < fieldMass (colourPart 0 (streamField outerStream)) ∧
+      0 < fieldMass (colourPart 1 (streamField testStream)) := by
+  constructor
+  · apply fieldMass_pos_of_component _ 0 0 0
+    change (∂_{axis 1} outerStream) 0 ≠ 0
+    rw [outerStream_deriv (by simp)]
+    simp [axis]
+  · apply fieldMass_pos_of_component _ 2 1 0
+    change (∂_{axis 1} testStream) 0 ≠ 0
+    rw [testStream_derivative]
+    exact one_ne_zero
+
+/-- Put the inner stream's second-colour spatial profile in the third colour. -/
+def frozenStreamColour (i : Fin 3) : Gauge := ![0, 0, streamField testStream i 1]
+
+/-- The compact colour rotation is constant across the inner stream support. -/
+def streamCutoff : Profile :=
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  b.hasCompactSupport.toSchwartzMap b.contDiff
+
+def streamRotation : Gauge := ![streamCutoff, 0, 0]
+
+def streamTranslation (i a : Fin 3) : Profile := ∂_{axis i} (streamRotation a)
+
+private theorem streamCutoff_mul (i : Fin 3) (x : Space) :
+    streamCutoff x * streamField testStream i 1 x = streamField testStream i 1 x := by
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  by_cases hx : ‖x‖ ≤ 3
+  · have hb : streamCutoff x = 1 :=
+      b.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, b] using hx)
+    rw [hb, one_mul]
+  · have hz := innerStream_deriv (x := x) (by linarith : 2 < ‖x‖)
+    fin_cases i <;> simp [streamField, Matrix.cons_val, hz]
+
+theorem streamTranslation_mass_pos : 0 < fieldMass streamTranslation := by
+  by_contra! h
+  have hd (x : Space) : fderiv ℝ (streamCutoff : Space → ℝ) x = 0 := by
+    apply ContinuousLinearMap.ext
+    intro w
+    have haxis (i : Fin 3) : fderiv ℝ (streamCutoff : Space → ℝ) x (axis i) = 0 := by
+      by_contra hn
+      exact h.not_gt (fieldMass_pos_of_component streamTranslation i 0 x hn)
+    rw [pi_eq_sum_univ' w, map_sum]
+    dsimp only [axis] at haxis
+    simp [haxis]
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  let z : Space := fun _ => 5
+  have h0 : streamCutoff 0 = 1 := b.one_of_mem_closedBall (Metric.mem_closedBall_self b.rIn_pos.le)
+  have hz : streamCutoff z = 0 := b.zero_of_le_dist (by
+    have hz' := norm_le_pi_norm z (0 : Fin 3)
+    change 4 ≤ dist z 0
+    rw [dist_zero_right]
+    exact le_trans (by norm_num [z]) hz')
+  have he := is_const_of_fderiv_eq_zero (streamCutoff.smooth 1 |>.differentiable (by simp))
+    hd 0 z
+  linarith
+
+/-- The two spectator coordinates and the independent third-colour amplitude. -/
+def streamChart (s t R : ℝ) (i : Fin 3) : Gauge :=
+  ![s • streamField outerStream i 0, t • streamField testStream i 1, R • streamField testStream i 1]
+
+private theorem streamChart_divFree (s t R : ℝ) : DivergenceFree (streamChart s t R) := by
+  intro a
+  fin_cases a <;> simp [streamChart, Matrix.cons_val, lineDerivOp_smul, ← Finset.smul_sum,
+    streamField_divergenceFree outerStream 0, streamField_divergenceFree testStream 1]
+
+theorem streamChart_mass (s t R : ℝ) :
+    fieldMass (streamChart s t R) = fieldMass (colourPart 0 (streamField outerStream)) * s ^ 2 +
+      fieldMass (colourPart 1 (streamField testStream)) * (t ^ 2 + R ^ 2) := by
+  have scale (c : ℝ) (p : Profile) : mass (c • p) = c ^ 2 * mass p := by
+    simp [mass, mul_pow, integral_const_mul]
+  have zeroMass : mass 0 = 0 := by simp [mass]
+  simp [fieldMass, Fin.sum_univ_three, streamChart, colourPart, Matrix.cons_val, scale, zeroMass]
+  ring
+
+/-- Exact squared tangent cost before minimizing the one real gauge parameter.
+The colour rotation mixes the two amplitudes with the same inner spatial profile. -/
+theorem streamChart_rotation_cost (g s t R u v w q : ℝ) :
+    tangentCost g (streamChart s t R) (streamChart u v w) (q • streamRotation) =
+      fieldMass (colourPart 0 (streamField outerStream)) * u ^ 2 +
+      fieldMass (colourPart 1 (streamField testStream)) *
+        ((v - q*g*R) ^ 2 + (w + q*g*t) ^ 2) + fieldMass streamTranslation * q ^ 2 := by
+  let V := streamChart u (v - q*g*R) (w + q*g*t)
+  have he (i a : Fin 3) : streamChart u v w i a - gauss g (streamChart s t R)
+      (q • streamRotation) i a = V i a - gauss 0 ((0 : ℝ) • V) (q • streamRotation) i a := by
+    ext x
+    fin_cases a <;>
+      simp [V, gauss, bracket_apply, cross_apply, streamChart, Matrix.cons_val, streamRotation]
+    · linear_combination -(q*g*R) * streamCutoff_mul i x
+    · linear_combination q*g*t * streamCutoff_mul i x
+  have hz (i a : Fin 3) : gauss 0 ((0 : ℝ) • V) (q • streamRotation) i a =
+      q • streamTranslation i a := by simp [gauss, streamTranslation, lineDerivOp_smul]
+  have hmass : fieldMass (gauss 0 ((0 : ℝ) • V) (q • streamRotation)) =
+      fieldMass streamTranslation * q ^ 2 := by
+    rw [mul_comm _ (q ^ 2)]
+    simp only [fieldMass, hz, mass, SchwartzMap.smul_apply, smul_eq_mul, mul_pow,
+      integral_const_mul, Finset.mul_sum]
+  calc
+    _ = tangentCost 0 ((0 : ℝ) • V) V (q • streamRotation) := by simp only [tangentCost, he]
+    _ = _ := by
+      rw [ray_cost_pythagoras 0 0 V (streamChart_divFree _ _ _), hmass, streamChart_mass]
+
+/-- For unrestricted local gauge parameters the loss in the full three-dimensional
+quadratic form is determined by one angular velocity, including at the colour axis. -/
+theorem streamChart_full_horizontal (g s t R u v w : ℝ) :
+    let A := streamChart s t R
+    let V := streamChart u v w
+    let W := streamChart 0 R (-t)
+    let θ := (R*v-t*w)/(R^2+t^2)
+    horizontalSq g A V = fieldMass V + θ^2*(horizontalSq g A W - fieldMass W) := by
+  intro A V W θ
+  have hθ : θ*(R^2+t^2) = R*v-t*w := by
+    by_cases h : R^2+t^2 = 0
+    · have hR : R = 0 := by nlinarith [sq_nonneg t, sq_nonneg R]
+      have ht : t = 0 := by nlinarith [sq_nonneg R, sq_nonneg t]
+      simp [hR, ht]
+    · exact div_mul_cancel₀ _ h
+  let v' := v-θ*R
+  let w' := w+θ*t
+  have hrad : v'*R - w'*t = 0 := by dsimp [v',w']; linear_combination -hθ
+  have hsplit : V - θ • W = streamChart u v' w' := by
+    funext i a
+    fin_cases a <;> simp [V, W, streamChart, Matrix.cons_val, v', w', sub_smul, add_smul,
+      smul_smul]
+  apply horizontalSq_of_pair_ratio
+  intro ω
+  apply sub_eq_zero.mp
+  rw [← fieldPair_smul_left, ← fieldPair_sub_left, hsplit]
+  apply fieldPair_gauss_zero _ _ _ _ (streamChart_divFree _ _ _)
+  intro x
+  let X (i : Fin 3) := streamField outerStream i 0 x
+  let Y (i : Fin 3) := streamField testStream i 1 x
+  have hxy : ∑ i, X i * Y i = 0 := by
+    rcases stream_derivatives_disjoint x with h | h <;>
+      simp [X, Y, Fin.sum_univ_three, streamField, Matrix.cons_val, h]
+  let k := (u*t-s*v')*ω 2 x+(s*w'-u*R)*ω 1 x
+  have hterm (i : Fin 3) : (∑ a, streamChart u v' w' i a x * bracket (A i) ω a x) =
+      k * (X i * Y i) := by
+    simp [Fin.sum_univ_three, A, k, X, Y, streamChart, bracket_apply, cross_apply, Matrix.cons_val]
+    linear_combination (ω 0 x * (streamField testStream i 1 x)^2) * hrad
+  simp only [hterm, ← Finset.mul_sum, hxy, mul_zero]
+
+/-- A first-colour profile with a constant value on the inner stream support. -/
+def StreamPlateau (f : Profile) (q : ℝ) : Prop := ∀ x : Space, ‖x‖ < 3 → f x = q
+
+theorem streamCutoff_plateau : StreamPlateau streamCutoff 1 := by
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  exact fun x hx => b.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, b] using hx.le)
+
+private theorem plateau_mul_inner {f : Profile} {q : ℝ} (hf : StreamPlateau f q)
+    (i : Fin 3) (x : Space) :
+    f x * streamField testStream i 1 x = q * streamField testStream i 1 x := by
+  by_cases hx : ‖x‖ < 3
+  · rw [hf x hx]
+  · have hz := innerStream_deriv (x := x) (by linarith : 2 < ‖x‖)
+    fin_cases i <;> simp [streamField, Matrix.cons_val, hz]
+
+private theorem plateau_deriv_mul_inner {f : Profile} {q : ℝ} (hf : StreamPlateau f q)
+    (i : Fin 3) (x : Space) :
+    (∂_{axis i} f) x * streamField testStream i 1 x = 0 := by
+  by_cases hx : ‖x‖ < 3
+  · have he : (f : Space → ℝ) =ᶠ[nhds x] fun _ => q := by
+      filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hx] with y hy
+      exact hf y hy
+    rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, he.fderiv_eq]
+    simp
+  · have hz := innerStream_deriv (x := x) (by linarith : 2 < ‖x‖)
+    fin_cases i <;> simp [streamField, Matrix.cons_val, hz]
+
+private theorem streamChart_transverse_colours (g s t R u v w : ℝ) (b c : Profile) :
+    fieldPair (streamChart u v w) (gauss g (streamChart s t R) ![0,b,c]) = 0 := by
+  apply fieldPair_gauss_zero _ _ _ _ (streamChart_divFree _ _ _)
+  intro x
+  rcases stream_derivatives_disjoint x with h | h <;>
+    simp [Fin.sum_univ_three, streamChart, streamField, bracket_apply, cross_apply,
+      Matrix.cons_val, h]
+
+/-- Every second- and third-colour smearing is orthogonal to the projected residual,
+even when the first colour has an arbitrary extension off its inner plateau. -/
+theorem streamChart_plateau_cost (g s t R u v w q : ℝ) (f b c : Profile)
+    (hf : StreamPlateau f q) :
+    tangentCost g (streamChart s t R) (streamChart u v w) ![f,b,c] =
+      fieldMass (colourPart 0 (streamField outerStream)) * u^2 +
+      fieldMass (colourPart 1 (streamField testStream)) *
+        ((v-q*g*R)^2 + (w+q*g*t)^2) + (∑ i, mass (∂_{axis i} f)) +
+      fieldMass (gauss g (streamChart s t R) ![0,b,c]) := by
+  let A := streamChart s t R
+  let V := streamChart u v w
+  let W := streamChart u (v-q*g*R) (w+q*g*t)
+  let η : Gauge := ![f,0,0]
+  let Z : Field := fun i a => ∂_{axis i} (η a)
+  let ξ : Gauge := ![0,b,c]
+  have hr : V - gauss g A η = W - Z := by
+    funext i a
+    ext x
+    fin_cases a <;> simp [V, A, W, Z, η, gauss, bracket_apply, cross_apply, streamChart,
+      Matrix.cons_val]
+    · linear_combination -(g*R) * plateau_mul_inner hf i x
+    · linear_combination g*t * plateau_mul_inner hf i x
+  have hz : fieldPair Z (gauss g A ξ) = 0 := by
+    apply fieldPair_zero_of_pointwise
+    intro x
+    apply Finset.sum_eq_zero
+    intro i _
+    rcases mul_eq_zero.mp (plateau_deriv_mul_inner hf i x) with h | h <;>
+      simp [Fin.sum_univ_three, Z, η, A, ξ, gauss, bracket_apply, cross_apply, streamChart,
+        Matrix.cons_val, h]
+  have hp : fieldPair (V - gauss g A η) (gauss g A ξ) = 0 := by
+    rw [hr, fieldPair_sub_left, hz, sub_zero]
+    exact streamChart_transverse_colours _ _ _ _ _ _ _ _ _
+  have hsum : (![f,b,c] : Gauge) = η + ξ := by
+    funext a
+    fin_cases a <;> simp [η, ξ, Matrix.cons_val]
+  have hgrad : gauss 0 ((0 : ℝ) • W) η = Z := by
+    funext i a
+    simp [gauss, Z]
+  have hmass : fieldMass Z = ∑ i, mass (∂_{axis i} f) := by
+    simp [fieldMass, Z, η, Fin.sum_univ_three, Matrix.cons_val, show mass 0 = 0 by simp [mass]]
+  change tangentCost g A V _ = _
+  rw [hsum, tangentCost_add_of_fieldPair_zero _ _ _ _ _ hp]
+  congr 1
+  calc
+    tangentCost g A V η = fieldMass (V-gauss g A η) := rfl
+    _ = tangentCost 0 ((0 : ℝ) • W) W η := by
+      change _ = fieldMass (W - gauss 0 ((0 : ℝ) • W) η)
+      rw [hr, hgrad]
+    _ = _ := by
+      rw [ray_cost_pythagoras 0 0 W (streamChart_divFree _ _ _), hgrad, hmass, streamChart_mass]
+
+/-- A common bounded smearing region controls the squared mass by one spatial derivative. -/
+private theorem stream_box_poincare (f : Profile) (hout : ∀ x : Space, 4 < ‖x‖ → f x = 0) :
+    mass f ≤ 64 * mass (∂_{axis 0} f) := by
+  let d := ∂_{axis 0} f
+  let X : Space →L[ℝ] ℝ := ContinuousLinearMap.proj 0
+  let u := SchwartzMap.smulLeftCLM ℝ (fun x : Space => X x) f
+  have hu (x : Space) : u x = x 0 * f x :=
+    SchwartzMap.smulLeftCLM_apply_apply (by fun_prop) f x
+  have hd (x : Space) : (∂_{axis 0} u) x = f x + x 0 * d x := by
+    rw [SchwartzMap.lineDerivOp_apply_eq_fderiv]
+    have he : (u : Space → ℝ) = fun x => X x * f x := funext hu
+    rw [he, fderiv_fun_mul (X.differentiableAt) f.differentiableAt, X.fderiv]
+    simp [X, axis, d, SchwartzMap.lineDerivOp_apply_eq_fderiv, add_comm]
+  have hi (p r : Profile) : Integrable (fun x => p x * r x) :=
+    (SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ) p r).integrable
+  have hibp := SchwartzMap.integral_mul_lineDerivOp_right_eq_neg_left u f (axis 0) (μ := volume)
+  have he (x : Space) : (∂_{axis 0} u) x * f x = (f x)^2 + u x * d x := by
+    rw [hu, hd]
+    ring
+  simp only [he, integral_add (f.memLp 2).integrable_sq (hi u d)] at hibp
+  have hpt (x : Space) : -(u x * d x) ≤ (f x)^2/4 + 16*(d x)^2 := by
+    rw [hu]
+    by_cases h : 4 < ‖x‖
+    · simp [hout x h, sq_nonneg]
+    · have h4 : |x 0| ≤ 4 := (norm_le_pi_norm x 0).trans (le_of_not_gt h)
+      have hprod : -(x 0 * f x * d x) ≤ 4 * |f x| * |d x| := by
+        calc
+          _ ≤ |x 0 * f x * d x| := neg_le_abs _
+          _ ≤ _ := by simp only [abs_mul]; gcongr
+      nlinarith only [hprod, sq_nonneg (|f x| / 2 - 4*|d x|), sq_abs (f x), sq_abs (d x)]
+  have hint := integral_mono (hi u d).neg
+    (((f.memLp 2).integrable_sq.div_const 4).add ((d.memLp 2).integrable_sq.const_mul 16)) hpt
+  simp only [Pi.neg_apply, integral_neg, integral_add ((f.memLp 2).integrable_sq.div_const 4)
+    ((d.memLp 2).integrable_sq.const_mul 16), integral_div, integral_const_mul] at hint
+  change (∫ x, f x ^ 2) ≤ 64 * ∫ x, d x ^ 2
+  change (∫ x, u x * d x) = -_ at hibp
+  linarith
+
+/-- Squared translation length for a scalar local gauge profile. -/
+def streamDirichlet (f : Profile) : ℝ := ∑ i, mass (∂_{axis i} f)
+
+theorem streamDirichlet_smul (q : ℝ) (f : Profile) :
+    streamDirichlet (q • f) = q^2 * streamDirichlet f := by
+  simp [streamDirichlet, mass, lineDerivOp_smul, mul_pow, integral_const_mul, Finset.mul_sum]
+
+private def innerCoreBump : Profile :=
+  let b : ContDiffBump (0 : Space) := ⟨1,2,one_pos,by norm_num⟩
+  b.hasCompactSupport.toSchwartzMap b.contDiff
+
+/-- A common positive lower bound for the energy of every unit plateau in the box. -/
+def streamCapacityFloor : ℝ := mass innerCoreBump / 64
+
+theorem streamCapacityFloor_pos : 0 < streamCapacityFloor := by
+  let b : ContDiffBump (0 : Space) := ⟨1,2,one_pos,by norm_num⟩
+  have he : innerCoreBump 0 = 1 := b.one_of_mem_closedBall (Metric.mem_closedBall_self b.rIn_pos.le)
+  exact div_pos (integral_pos_of_integrable_nonneg_nonzero (x := (0 : Space))
+    (innerCoreBump.continuous.pow 2) ((innerCoreBump.memLp 2).integrable_sq)
+    (fun _ => sq_nonneg _) (by simp [he])) (by norm_num)
+
+theorem streamCapacityFloor_le (f : Profile) (hf : StreamPlateau f 1)
+    (hout : ∀ x : Space, 4 < ‖x‖ → f x = 0) : streamCapacityFloor ≤ streamDirichlet f := by
+  let b : ContDiffBump (0 : Space) := ⟨1,2,one_pos,by norm_num⟩
+  have hm : mass innerCoreBump ≤ mass f := by
+    unfold mass
+    apply integral_mono (μ := volume) (g := fun x => (f x)^2)
+      (innerCoreBump.memLp 2).integrable_sq (f.memLp 2).integrable_sq
+    intro x
+    change b x ^ 2 ≤ f x ^ 2
+    by_cases h : ‖x‖ < 3
+    · rw [hf x h]
+      exact pow_le_pow_left₀ b.nonneg b.le_one _
+    · rw [b.zero_of_le_dist (by change 2 ≤ dist x 0; rw [dist_zero_right]; linarith)]
+      simp [sq_nonneg]
+  have hsum : mass (∂_{axis 0} f) ≤ streamDirichlet f :=
+    Finset.single_le_sum (f := fun i : Fin 3 => mass (∂_{axis i} f))
+      (fun _ _ => integral_nonneg (fun _ => sq_nonneg _)) (Finset.mem_univ 0)
+  unfold streamCapacityFloor
+  linarith [stream_box_poincare f hout]
+
+/-- The maximal scalar smearing space for this fixed plateau and outer box. -/
+def streamPlateauSpace : Submodule ℝ Profile where
+  carrier := {f | StreamPlateau f (f 0) ∧ ∀ x : Space, 4 < ‖x‖ → f x = 0}
+  zero_mem' := ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+  add_mem' := fun hf hk => ⟨fun x hx => by simp [hf.1 x hx, hk.1 x hx],
+    fun x hx => by simp [hf.2 x hx, hk.2 x hx]⟩
+  smul_mem' := fun q _ hf => ⟨fun x hx => by simp [hf.1 x hx],
+    fun x hx => by simp [hf.2 x hx]⟩
+
+theorem streamCutoff_mem_plateauSpace : streamCutoff ∈ streamPlateauSpace := by
+  let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
+  exact ⟨fun x hx => (streamCutoff_plateau x hx).trans (streamCutoff_plateau 0 (by simp)).symm,
+    fun x hx => b.zero_of_le_dist (by simpa [b] using hx.le)⟩
+
+/-- The current-algebra bracket preserves the common plateau and support at every depth. -/
+theorem streamPlateauSpace_bracket (η ω : Gauge) (hη : ∀ a, η a ∈ streamPlateauSpace)
+    (hω : ∀ a, ω a ∈ streamPlateauSpace) (a : Fin 3) : bracket η ω a ∈ streamPlateauSpace := by
+  constructor
+  · intro x hx
+    simp only [bracket_apply, fun b => (hη b).1 x hx, fun b => (hω b).1 x hx]
+  · intro x hx
+    simp [bracket_apply, fun b => (hη b).2 x hx, fun b => (hω b).2 x hx]
+
+/-- Dirichlet capacity within the chosen first-colour space, with unit plateau data. -/
+def streamCapacity (E : Submodule ℝ Profile) : ℝ :=
+  ⨅ f : {f : E // StreamPlateau f.val 1}, streamDirichlet f.val.val
+
+theorem streamCapacity_bounds (E : Submodule ℝ Profile) (hχ : streamCutoff ∈ E)
+    (hout : ∀ f ∈ E, ∀ x : Space, 4 < ‖x‖ → f x = 0) :
+    streamCapacityFloor ≤ streamCapacity E ∧ streamCapacity E ≤ streamDirichlet streamCutoff := by
+  let χ : {f : E // StreamPlateau f.val 1} := ⟨⟨streamCutoff,hχ⟩,streamCutoff_plateau⟩
+  letI : Nonempty {f : E // StreamPlateau f.val 1} := ⟨χ⟩
+  have hl (f : {f : E // StreamPlateau f.val 1}) :=
+    streamCapacityFloor_le f.val.val f.property (hout _ f.val.property)
+  exact ⟨le_ciInf hl, ciInf_le ⟨_, Set.forall_mem_range.mpr hl⟩ χ⟩
+
+theorem streamDirichlet_nonneg (f : Profile) : 0 ≤ streamDirichlet f :=
+  Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => sq_nonneg _
+
+theorem streamCapacity_mul_sq_le (E : Submodule ℝ Profile) (f : E) (q : ℝ)
+    (hf : StreamPlateau f.val q) : streamCapacity E * q^2 ≤ streamDirichlet f.val := by
+  by_cases hq : q = 0
+  · simpa [hq] using streamDirichlet_nonneg f.val
+  let v : E := q⁻¹ • f
+  have hv : StreamPlateau v.val 1 := by
+    intro x hx
+    change q⁻¹ * f.val x = 1
+    rw [hf x hx, inv_mul_cancel₀ hq]
+  let U := {z : E // StreamPlateau z.val 1}
+  have hb : BddBelow (Set.range (fun z : U => streamDirichlet z.val.val)) :=
+    ⟨0, Set.forall_mem_range.mpr (fun z => streamDirichlet_nonneg z.val.val)⟩
+  have hl : streamCapacity E ≤ streamDirichlet v.val := ciInf_le hb (⟨v,hv⟩ : U)
+  have he : streamDirichlet v.val = q⁻¹^2 * streamDirichlet f.val :=
+    streamDirichlet_smul q⁻¹ f.val
+  rw [he] at hl
+  calc
+    _ ≤ _ := mul_le_mul_of_nonneg_right hl (sq_nonneg q)
+    _ = _ := by field_simp
+
+/-- At third-colour backgrounds of increasing amplitude, the inner spectator can be
+removed by an almost constant colour rotation on its compact support. Only the cutoff
+gradient remains, with squared cost proportional to the inverse squared amplitude. -/
+theorem frozenStreamColour_horizontal_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (g R : ℝ), g * R ≠ 0 →
+      horizontalSq g (R • frozenStreamColour) (colourPart 1 (streamField testStream)) ≤
+        C / (g * R) ^ 2 := by
+  let η := streamRotation
+  let Z := streamTranslation
+  let T := colourPart 1 (streamField testStream)
+  refine ⟨fieldMass Z, Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun a _ =>
+    integral_nonneg fun _ => sq_nonneg _, ?_⟩
+  intro g R h
+  let c := (g * R)⁻¹
+  have residual (i a : Fin 3) :
+      T i a - gauss g (R • frozenStreamColour) (c • η) i a = (-c) • Z i a := by
+    ext x
+    simp only [gauss, Pi.smul_apply, lineDerivOp_smul, SchwartzMap.sub_apply,
+      SchwartzMap.add_apply, SchwartzMap.smul_apply, smul_eq_mul, Z, streamTranslation, η]
+    have hrot : bracket (R • frozenStreamColour i) (c • η) a x =
+        R * c * T i a x := by
+      fin_cases a <;> simp [frozenStreamColour, T, colourPart, η, streamRotation, bracket_apply,
+        cross_apply, Matrix.cons_val]
+      linear_combination R * c * streamCutoff_mul i x
+    rw [hrot]
+    have hcoef : g * (R * c) = 1 := by
+      rw [← mul_assoc]
+      exact mul_inv_cancel₀ h
+    linear_combination -(T i a x) * hcoef
+  have hn (ω : Gauge) : 0 ≤ tangentCost g (R • frozenStreamColour) T ω :=
+    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun a _ => integral_nonneg fun _ => sq_nonneg _
+  apply (ciInf_le_of_le ⟨0, Set.forall_mem_range.mpr hn⟩ (c • η) le_rfl).trans
+  change tangentCost g (R • frozenStreamColour) T (c • η) ≤ _
+  simp only [tangentCost, residual, mass, SchwartzMap.smul_apply, smul_eq_mul,
+    mul_pow, integral_const_mul, ← Finset.mul_sum]
+  simp [c, fieldMass, mass, div_eq_inv_mul, mul_pow, inv_pow]
 
 /-- The mixed cost survives every choice of fixed background. -/
 theorem spectator_cost_le {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]

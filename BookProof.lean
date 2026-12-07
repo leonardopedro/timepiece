@@ -688,6 +688,32 @@ import BookProof.OSReconstruction.GaussianBlockCoarseDensity
 -- accumulated covariance `K_{n+1} = 1 + c² K_n` in closed form, and the `n`-uniform bound
 -- `K_n ≤ 1/(1 − c²)` that keeps the small-field domain (`GaussianChainScales`).
 import BookProof.OSReconstruction.GaussianChainScales
+-- C7, form level: the interacting generator as the Friedrichs extension of the free core plus a
+-- polymer-bounded perturbation `‖V_N‖ ≤ C r^N` — the core form, the extension at every scale with
+-- form bound `−(C r^N)`, the vanishing form defect, and the C7 resolvent shape
+-- (`PolymerFriedrichs`).
+import BookProof.OSReconstruction.PolymerFriedrichs
+-- C8, concrete witnesses: the acceptance diagram as a predicate and its two instantiations — the
+-- multiplier model, with the C7 resolvent and the generator `A = −H` on the resolvent range, and
+-- the unconditional one-particle sector of the point-evaluation state (`MultiplierC8`).
+import BookProof.OSReconstruction.MultiplierC8
+-- C9: the separation of the flow gap from existence and uniqueness, on the corpus's own
+-- `FlowGap`/`C8Diagram` objects — gap ⇒ convergence to a unique limit, and identity-flow
+-- counterexamples for both converses (`C9Separation`).
+import BookProof.OSReconstruction.C9Separation
+-- C7's operator leg: the second resolvent identity for shift-inverts on a common domain, the
+-- Neumann resolvent `S (1 + B_N S)⁻¹` of the polymer perturbation, and its norm-resolvent
+-- convergence `‖S'_N − S‖ → 0` at the polymer rate (`PolymerResolvent`).
+import BookProof.OSReconstruction.PolymerResolvent
+-- C9, model side: the multiplier Hamiltonian has a gap `δ` whenever its density is bounded below
+-- by `δ` — resolvent norm `(λ + δ)⁻¹`, flow rate `e^{−δτ}`, and the same rate on the OS transfer
+-- (`MultiplierGap`).
+import BookProof.OSReconstruction.MultiplierGap
+-- C9, regulator side: cofinal subsequences of a convergent family see the same limit, the
+-- multiplier flow's limit is time-regulator independent, and the tent data are
+-- schedule-independent on physical grades with a directed family of schedules
+-- (`OSRegulatorIndependence`).
+import BookProof.OSReconstruction.OSRegulatorIndependence
 import BookProof.MCMC.GeometricErgodicity
 
 -- Wave (`pcnl.md` packet T0, the first review gate): the contract on Mathlib's actual `Kernel`

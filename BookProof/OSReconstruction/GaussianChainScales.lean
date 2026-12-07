@@ -577,6 +577,43 @@ theorem tendsto_integral_shellDensity_streamField_sq (c d : ℝ) (hc : c ^ 2 < 1
     rw [integral_shellDensity_streamField_sq, pow_mul]
   simpa using hsum.congr' heq
 
+/-! ## The physical increment series of the reference chain (`C3d` / `C6`)
+
+`cftproof.md` **C6** splits each scale increment into a physical part and a solver part and
+needs the physical part to be summable (**C3b–C3d**).  On the reference chain the physical
+increment is explicit: one more integrated scale adds `c^(2n)` to the accumulated covariance,
+a geometric series when `c² < 1`.  This is the physical half of
+`BookProof.BalabanRG.C6Certificate`, proved for the one system whose inflow is closed-form. -/
+
+/-- **The per-scale physical increment** of the reference chain: `K_{n+1} - K_n = c^(2n)`. -/
+theorem streamCovariance_increment (n : ℕ) (c : ℝ) :
+    streamCovariance (n + 1) c - streamCovariance n c = c ^ (2 * n) := by
+  rw [streamCovariance_closed_form, streamCovariance_closed_form, Finset.sum_range_succ,
+    ← pow_mul]
+  ring
+
+/-- **`C3d` physical-increment summability**: for `c² < 1` the per-scale increments of the
+reference chain are summable. -/
+theorem summable_streamCovariance_increment (c : ℝ) (hc : c ^ 2 < 1) :
+    Summable fun n : ℕ => streamCovariance (n + 1) c - streamCovariance n c := by
+  have hgeom : Summable fun n : ℕ => (c ^ 2) ^ n :=
+    summable_geometric_of_lt_one (sq_nonneg c) hc
+  refine hgeom.congr fun n => ?_
+  rw [streamCovariance_increment, ← pow_mul]
+
+/-- The telescoped physical increment series sums to the fixed point `1/(1 - c²)`: the
+increments are exactly the geometric pieces of `K* - K_n`. -/
+theorem tsum_streamCovariance_increment (c : ℝ) (hc : c ^ 2 < 1) :
+    ∑' n : ℕ, (streamCovariance (n + 1) c - streamCovariance n c) = 1 / (1 - c ^ 2) := by
+  have hnorm : ‖c ^ 2‖ < 1 := by
+    rwa [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg c)]
+  have hfun : (fun n : ℕ => streamCovariance (n + 1) c - streamCovariance n c) =
+      fun n : ℕ => (c ^ 2) ^ n := by
+    funext n
+    rw [streamCovariance_increment, ← pow_mul]
+  rw [hfun, one_div]
+  exact tsum_geometric_of_norm_lt_one hnorm
+
 /-! ## The large-field tail at every scale -/
 
 /-- The density of a pointwise-equal integrand is the same: the density is an iterated integral, and

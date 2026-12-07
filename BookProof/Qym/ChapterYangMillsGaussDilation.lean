@@ -157,11 +157,11 @@ private theorem mass_sub (u v : Profile) :
     ((integrable_pair u u).add (integrable_pair v v)) ((integrable_pair u v).const_mul 2),
     integral_add (integrable_pair u u) (integrable_pair v v), integral_const_mul]
 
-private theorem pairing_gauss (g q : ℝ) (A : Field) (ω : Gauge) (i a : Fin 3) :
-    pairingInt (A i a) (gauss g (q • A) ω i a) =
-      pairingInt (A i a) (∂_{axis i} (ω a)) + g * pairingInt (A i a) (bracket ((q • A) i) ω a) := by
+private theorem pairing_gauss (g : ℝ) (A V : Field) (ω : Gauge) (i a : Fin 3) :
+    pairingInt (V i a) (gauss g A ω i a) =
+      pairingInt (V i a) (∂_{axis i} (ω a)) + g * pairingInt (V i a) (bracket (A i) ω a) := by
   simp only [gauss, pairingInt, SchwartzMap.add_apply, SchwartzMap.smul_apply, smul_eq_mul,
-    mul_add, mul_left_comm (A i a _) g, integral_add (integrable_pair _ _)
+    mul_add, mul_left_comm (V i a _) g, integral_add (integrable_pair _ _)
       ((integrable_pair _ _).const_mul g), integral_const_mul]
 
 private theorem gradient_pair_sum (A : Field) (hA : DivergenceFree A) (ω : Gauge) :
@@ -200,16 +200,128 @@ private theorem fieldMass_nonneg (A : Field) : 0 ≤ fieldMass A := by
   exact Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun a _ =>
     integral_nonneg fun _ => sq_nonneg _
 
-theorem horizontalSq_ray (g q : ℝ) (A : Field) (hA : DivergenceFree A) :
-    horizontalSq g (q • A) A = fieldMass A := by
-  have h (ω : Gauge) : fieldMass A ≤ tangentCost g (q • A) A ω := by
-    rw [ray_cost_pythagoras g q A hA]
-    exact le_add_of_nonneg_right (fieldMass_nonneg _)
+private theorem horizontalSq_of_cost (g : ℝ) (A V : Field)
+    (h : ∀ ω : Gauge, fieldMass V ≤ tangentCost g A V ω) :
+    horizontalSq g A V = fieldMass V := by
   apply le_antisymm _ (le_ciInf h)
-  apply ciInf_le_of_le ⟨fieldMass A, Set.forall_mem_range.mpr h⟩ (0 : Gauge)
-  have hz (i a : Fin 3) : gauss g (q • A) (0 : Gauge) i a = 0 := by
+  apply ciInf_le_of_le ⟨fieldMass V, Set.forall_mem_range.mpr h⟩ (0 : Gauge)
+  have hz (i a : Fin 3) : gauss g A (0 : Gauge) i a = 0 := by
     fin_cases a <;> simp [gauss, bracket, prod, Matrix.cons_val]
   simp [tangentCost, hz, fieldMass]
+
+theorem horizontalSq_ray (g q : ℝ) (A : Field) (hA : DivergenceFree A) :
+    horizontalSq g (q • A) A = fieldMass A := by
+  apply horizontalSq_of_cost
+  intro ω
+  rw [ray_cost_pythagoras g q A hA]
+  exact le_add_of_nonneg_right (fieldMass_nonneg _)
+
+/-- Spatial mass pairing, summed over spatial and colour components. -/
+def fieldPair (V W : Field) : ℝ := ∑ i, ∑ a, pairingInt (V i a) (W i a)
+
+theorem fieldPair_zero_of_pointwise (V W : Field)
+    (hp : ∀ x : Space, ∑ i, ∑ a, V i a x * W i a x = 0) : fieldPair V W = 0 := by
+  unfold fieldPair pairingInt
+  simp_rw [← integral_finset_sum _ (fun _ _ => integrable_pair _ _)]
+  rw [← integral_finset_sum _ (fun i _ => integrable_finset_sum _ (fun a _ =>
+    integrable_pair (V i a) (W i a)))]
+  simp [hp]
+
+theorem fieldPair_sub_left (V W Y : Field) :
+    fieldPair (V-W) Y = fieldPair V Y - fieldPair W Y := by
+  simp only [fieldPair, pairingInt, Pi.sub_apply, SchwartzMap.sub_apply, sub_mul,
+    integral_sub (integrable_pair _ _) (integrable_pair _ _), Finset.sum_sub_distrib]
+
+theorem fieldPair_gauss_zero (g : ℝ) (A V : Field) (ω : Gauge) (hV : DivergenceFree V)
+    (hr : ∀ x : Space, ∑ i, ∑ a, V i a x * bracket (A i) ω a x = 0) :
+    fieldPair V (gauss g A ω) = 0 := by
+  have hc := fieldPair_zero_of_pointwise V (fun i => bracket (A i) ω) hr
+  unfold fieldPair at hc ⊢
+  simp only [pairing_gauss, Finset.sum_add_distrib, ← Finset.mul_sum,
+    gradient_pair_sum V hV, hc, mul_zero, add_zero]
+
+theorem gauss_add (g : ℝ) (A : Field) (η ω : Gauge) :
+    gauss g A (η+ω) = gauss g A η + gauss g A ω := by
+  funext i a
+  ext x
+  fin_cases a <;>
+    simp [gauss, lineDerivOp_add, bracket_apply, cross_apply, Matrix.cons_val] <;> ring
+
+/-- Enlarging the gauge span adds exactly the extra squared length when the new
+velocity is orthogonal to the residual from the first gauge parameter. -/
+theorem tangentCost_add_of_fieldPair_zero (g : ℝ) (A V : Field) (η ω : Gauge)
+    (h : fieldPair (V - gauss g A η) (gauss g A ω) = 0) :
+    tangentCost g A V (η+ω) = tangentCost g A V η + fieldMass (gauss g A ω) := by
+  simp only [tangentCost, gauss_add, Pi.add_apply, ← sub_sub, mass_sub (V _ _ - _),
+    Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  change _ - 2 * fieldPair (V - gauss g A η) (gauss g A ω) = _
+  rw [h, mul_zero, sub_zero]
+  rfl
+
+theorem fieldPair_smul_left (r : ℝ) (V W : Field) : fieldPair (r • V) W = r * fieldPair V W := by
+  simp only [fieldPair, pairingInt, Pi.smul_apply, SchwartzMap.smul_apply, smul_eq_mul,
+    mul_assoc, integral_const_mul, Finset.mul_sum]
+
+private theorem fieldPair_smul_right (r : ℝ) (V W : Field) :
+    fieldPair V (r • W) = r * fieldPair V W := by
+  simp only [fieldPair, pairingInt, Pi.smul_apply, SchwartzMap.smul_apply, smul_eq_mul,
+    mul_left_comm (V _ _ _) r, integral_const_mul, Finset.mul_sum]
+
+private theorem gauss_smul (g r : ℝ) (A : Field) (ω : Gauge) :
+    gauss g A (r • ω) = r • gauss g A ω := by
+  funext i a
+  ext x
+  fin_cases a <;>
+    simp [gauss, lineDerivOp_smul, bracket_apply, cross_apply, Matrix.cons_val] <;> ring
+
+private theorem fieldMass_smul (r : ℝ) (V : Field) : fieldMass (r • V) = r^2 * fieldMass V := by
+  simp [fieldMass, mass, mul_pow, integral_const_mul, Finset.mul_sum]
+
+theorem tangentCost_eq_pair (g : ℝ) (A V : Field) (ω : Gauge) :
+    tangentCost g A V ω = fieldMass V + fieldMass (gauss g A ω) - 2*fieldPair V (gauss g A ω) := by
+  simp only [tangentCost, mass_sub, fieldMass, fieldPair, Finset.sum_sub_distrib,
+    Finset.sum_add_distrib, Finset.mul_sum]
+
+/-- If two velocities pair proportionally with every local gauge tangent, their
+squared lengths lost to the full Gauss projection are in the squared ratio. -/
+theorem horizontalSq_of_pair_ratio (g : ℝ) (A V W : Field) (r : ℝ)
+    (hp : ∀ ω, fieldPair V (gauss g A ω) = r * fieldPair W (gauss g A ω)) :
+    horizontalSq g A V = fieldMass V + r^2 * (horizontalSq g A W - fieldMass W) := by
+  by_cases hr : r = 0
+  · subst r
+    simp only [zero_pow (by decide : 2 ≠ 0), zero_mul, add_zero]
+    apply horizontalSq_of_cost
+    intro ω
+    rw [tangentCost_eq_pair, hp]
+    simpa using fieldMass_nonneg (gauss g A ω)
+  have he (ω : Gauge) : tangentCost g A V (r • ω) =
+      tangentCost g A W ω * r^2 + (fieldMass V - fieldMass W*r^2) := by
+    rw [tangentCost_eq_pair, tangentCost_eq_pair, gauss_smul, fieldMass_smul, fieldPair_smul_right,
+      hp]
+    ring
+  have hs : Function.Surjective (fun ω : Gauge => r • ω) :=
+    fun ω => ⟨r⁻¹ • ω, by simp only [smul_smul, mul_inv_cancel₀ hr, one_smul]⟩
+  have hb : BddBelow (Set.range (fun ω => tangentCost g A W ω * r^2)) :=
+    ⟨0, Set.forall_mem_range.mpr fun ω => mul_nonneg (Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => sq_nonneg _) (sq_nonneg r)⟩
+  unfold horizontalSq
+  rw [← hs.iInf_comp (tangentCost g A V)]
+  simp_rw [he]
+  rw [← ciInf_add hb, ← Real.iInf_mul_of_nonneg (sq_nonneg r)]
+  ring
+
+/-- A divergence-free packet velocity retains its full length if its pointwise
+colour pairing with all local rotations vanishes after summing the spatial components. -/
+theorem horizontalSq_of_rotation_orthogonal (g : ℝ) (A V : Field) (hV : DivergenceFree V)
+    (hrot : ∀ (ω : Gauge) (x : Space), ∑ i, ∑ a, V i a x * bracket (A i) ω a x = 0) :
+    horizontalSq g A V = fieldMass V := by
+  apply horizontalSq_of_cost
+  intro ω
+  have hz := fieldPair_gauss_zero g A V ω hV (hrot ω)
+  unfold fieldPair at hz
+  simp only [tangentCost, mass_sub, Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum, hz, mul_zero, sub_zero, fieldMass, le_add_iff_nonneg_right]
+  exact fieldMass_nonneg _
 
 private theorem mixed_deriv (u : Profile) (i j : Fin 3) :
     ∂_{axis i} (∂_{axis j} u) = ∂_{axis j} (∂_{axis i} u) := by

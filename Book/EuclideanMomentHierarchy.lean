@@ -945,6 +945,206 @@ Balaban-style block-spin renormalization:
 #check @BookProof.BalabanRG.balaban_rg_convergence
 ```
 
+## The Coupled Regulator Schedule and the `M(a)` Coupling
+
+A continuum ascent has to say how the UV spacing, the finite volume, the
+occupation cutoff and the solver order move together.
+`BookProof/OSReconstruction/ContinuumManifest.lean` (§6) writes that down as
+`HorizonSchedule`: the free data are the dyadic RG index
+$`q \ge 2`, the reference spacing $`a_0 > 0`, the volume $`L > 0`, the occupation
+cutoff $`R_q`, the coordinate capacity $`D_q` and the arithmetic precision. The
+spacing $`a_q = a_0 2^{-q}`, the $`2M`-tent horizon $`M_q = 4^q` and the rational
+`U-SIRK` order $`m_q = \lfloor\log_2 M_q\rfloor + 3 = 2q + 3` are *derived*, so they
+cannot be varied independently of $`q`:
+
+```
+spacing H      = a₀ / 2 ^ q
+horizon H      = 4 ^ q
+tentDim H      = 2 * horizon H
+krylovOrder H  = Nat.log 2 (horizon H) + 3
+toCutoff H     = ⟨spacing H, volume, hermiteRank⟩
+toSolver H     = ⟨krylovOrder H, q, precision⟩
+```
+
+The Regime A coupling $`a_q^2 M_q = a_0^2`, i.e. $`M(a) = (a_0/a)^2`, is
+`regimeA_coupling`; the closed form $`m_q = 2q + 3` and the sub-horizon bound
+$`m_q \ll 2 M_q` are `krylovOrder_eq_two_q_add_three` and
+`krylovOrder_lt_two_horizon`; the unit-norm commutator and Mehler feasibility at
+$`M_q` are `horizon_commutator_unitNorm` and `schedule_mehler_feasible`. The two
+`C0` negative controls survive at schedule level: a solver change never refines
+the cutoff (`solver_never_refines_cutoff`), and at fixed `(a_q, L, R_q)` the
+horizon is not an independent knob (`horizon_unique_of_cutoff_fixed`).
+
+Because `M(a)` grows as $`a \to 0`, a Stage-0 horizon must sit inside every later
+one. §7 of the same module builds that bridge on the zero-padded physical-sector
+embedding `tentEmbedHorizon` of `ChapterGegenbauerCCR` §7: the monotone grade
+Hamiltonian, the $`\pm 1` commutator and the shift-invert resolvent commute with
+the embedding (`tentNumMat_mulVec_tentEmbedHorizon`,
+`tentCommMat_mulVec_tentEmbedHorizon`, `tentShiftInvert_mulVec_tentEmbedHorizon`),
+and the tent polynomials equal the horizon-independent `probHermiteQ` on physical
+grades, so `tentPoly_bridge` / `tentNormSq_bridge` make the physical-sector
+polynomial and its norm literal across horizons. Along the schedule,
+`spacing_antitone`, `horizon_mono`, `schedule_tentPoly_bridge` and
+`schedule_physical_commutator_near_one` record the
+`M(a)` bridge and the $`O(1/\lambda)` Gegenbauer convergence, while
+`tentShiftInvert_support_bound` gives the mirror contraction at any support
+threshold.
+
+```
+#check @BookProof.OSReconstruction.ContinuumManifest.HorizonSchedule
+#check @BookProof.OSReconstruction.ContinuumManifest.HorizonSchedule.regimeA_coupling
+#check @BookProof.OSReconstruction.ContinuumManifest.HorizonSchedule.krylovOrder_eq_two_q_add_three
+#check @BookProof.OSReconstruction.ContinuumManifest.HorizonSchedule.schedule_mehler_feasible
+#check @BookProof.OSReconstruction.ContinuumManifest.HorizonSchedule.solver_never_refines_cutoff
+#check @BookProof.OSReconstruction.ContinuumManifest.HorizonSchedule.horizon_unique_of_cutoff_fixed
+#check @BookProof.OSReconstruction.ContinuumManifest.tentNumMat_mulVec_tentEmbedHorizon
+#check @BookProof.OSReconstruction.ContinuumManifest.tentCommMat_mulVec_tentEmbedHorizon
+#check @BookProof.OSReconstruction.ContinuumManifest.tentShiftInvert_mulVec_tentEmbedHorizon
+#check @BookProof.OSReconstruction.ContinuumManifest.tentPoly_bridge
+#check @BookProof.OSReconstruction.ContinuumManifest.schedule_tentPoly_bridge
+```
+
+This is data with proved consistency, not a constructed regulator family: it does
+not build the inner operator $`h_\sigma` at each $`q`, does not prove the
+Balaban/archive extraction runs along the schedule, and asserts no continuum
+statement. Regime B's extensive-volume floor is not imposed; the coordinate
+capacity is carried as data only.
+
+## The Limit Order, the C6 Certificate and the Reference Chain
+
+§8 of `ContinuumManifest` fixes the order of the ascent, which matters: taking
+the limits in a different order changes the answer. `AscentStage` names the five
+nested limits, `rank` their position, and `solver_lt_uv` … `source_lt_os` the
+four strict inequalities. `strict_limit_order` joins them to the schedule's
+sub-horizon bound `krylovOrder_lt_two_horizon`: at every scale the rational solver
+order stays below the `2M`-tent horizon, and OS reconstruction is last. The
+Stage-2 UV refinement is unbounded and coupled — `exists_horizon_gt`,
+`exists_spacing_lt` and `exists_schedule_uv` find one scale with
+$`A < 4^q` and $`a_0/2^q < \varepsilon`, through $`M_q = (a_0/a_q)^2`. The
+volume/source non-commutation is the existing H6 `limit_order_noncommute`.
+
+The last stage has a boundary: `phase_unique_not_forced`, `irMassGap_not_forced`
+and `existence_settles_neither` are `Prop`-level witnesses that completion and OS
+reconstruction decide neither phase uniqueness nor an IR gap. They are
+non-implication models, not claims about the physical theory.
+
+```
+#check @BookProof.OSReconstruction.ContinuumManifest.AscentStage
+#check @BookProof.OSReconstruction.ContinuumManifest.AscentStage.rank
+#check @BookProof.OSReconstruction.ContinuumManifest.AscentStage.volume_lt_source
+#check @BookProof.OSReconstruction.ContinuumManifest.strict_limit_order
+#check @BookProof.OSReconstruction.ContinuumManifest.exists_schedule_uv
+#check @BookProof.OSReconstruction.ContinuumManifest.phase_unique_not_forced
+#check @BookProof.OSReconstruction.ContinuumManifest.existence_settles_neither
+```
+
+A `C6Certificate` (`BalabanRG/Convergence`) names the split as data: a scale
+sequence, a physical envelope, a solver remainder, the pointwise norm bound and the
+two summability fields. `summable_increments`, `has_limit` and `cauchy` turn a
+certificate into a limit in any complete normed space;
+`c6Certificate_of_geometric` builds one from a geometric envelope and
+`balaban_rg_convergence_of_c6` is the `FTotal` Phase-2 limit.
+
+The tent estimate of §7b is the solver half. For the interacting theory the
+physical envelope *is* Balaban's polymer estimate: `polymer_bound_envelope` proves
+that $`\|\Psi_{N+1} - \Psi_N\| \le C r^N` with $`r < 1` makes the envelope
+summable with sum $`C/(1-r)` and the increments summable, and
+`c6Certificate_of_polymer` / `balaban_rg_convergence_of_polymer` consume exactly
+that estimate, leaving no separate physical summability hypothesis.
+
+On the reference chain the physical half is closed-form (`GaussianChainScales`).
+`streamCovariance_increment` adds exactly `c^(2n)` per scale,
+`summable_streamCovariance_increment` sums the increments for `c^2 < 1`, and
+`tsum_streamCovariance_increment` gives $`1/(1-c^2)`. This is the chain's inflow,
+not the interacting theory's envelope.
+
+```
+#check @BookProof.BalabanRG.C6Certificate
+#check @BookProof.BalabanRG.C6Certificate.summable_increments
+#check @BookProof.BalabanRG.c6Certificate_of_polymer
+#check @BookProof.BalabanRG.polymer_bound_envelope
+#check @BookProof.BalabanRG.balaban_rg_convergence_of_polymer
+#check @BookProof.OSReconstruction.streamCovariance_increment
+#check @BookProof.OSReconstruction.summable_streamCovariance_increment
+#check @BookProof.OSReconstruction.tsum_streamCovariance_increment
+```
+
+## The C7–C8 Completion Diagram
+
+C7 asks for the limiting generator and C8 for the bridge that ties one hierarchy
+together. Both are closed at their acceptance surface. `zero_not_resolventAt` is
+C7's guard: the zero operator is not a resolvent on a nontrivial space, so a strong
+limit $`R_\sigma \to 0` cannot be read as a generator. `c8_diagram` assembles
+C8's diagram from the proved bridge lemmas — intertwining of the forward flows,
+unitarity, agreement of inner products, gap transport in both directions and
+transport of the generator value. The analytic existence of the bridge is the
+input these items do not supply.
+
+```
+#check @BookProof.OSReconstruction.ContinuumManifest.zero_not_resolventAt
+#check @BookProof.OSReconstruction.ContinuumManifest.c8_diagram
+```
+
+## The Polymer-Bounded Generator and a Concrete C8 Witness
+
+The form level is where the polymer bound and the generator meet. `PolymerForm` is
+an interaction family `V N` that is bounded and symmetric with `‖V N‖ ≤ C r^N`,
+the operator-norm form of Balaban's estimate. The shifted core
+`polymerOpMap P V c` is `P + V + (C r^N)`, and the shift is what makes it
+positive: `‖V N‖ ≤ C r^N` dominates the interaction's negative part. So each
+scale is a `PosSymOp`, the Friedrichs theorem applies without boundedness, and
+`interactingGenerator_exists` gives a positive self-adjoint extension `A_N` at
+every scale with `⟪A_N y, y⟫ ≥ −(C r^N)‖y‖^2` on its whole domain. The defect
+tends to zero (`polymer_form_bound_tendsto_zero`), and the extension's resolvent
+has C7's shape (`polymerResolventAt`). What is *not* claimed is norm-resolvent
+convergence of the operators themselves: that needs the second resolvent
+identity, which the corpus does not have for these unbounded operators.
+
+`C8Diagram` turns C8's five clauses into a predicate, so a bridge can *be* an
+instance of C8 rather than only a proof of some conjuncts. Two instantiations are
+landed. The multiplier model (`MulModel`) carries the isometry and the multiplier
+law, so `c8_diagram_mulModel` is the diagram for it, `resolventAt_mulModel` is
+its C7 resolvent, and `c8_generator_mulModel` is the identification
+`A = −H` on the resolvent range. The one-particle sector of the point-evaluation
+state is stronger: there `U = evalHphysU` is a definition, so
+`c8_closed_oneParticle` is a C8 diagram with no bridge hypothesis at all.
+
+```
+#check @BookProof.OSReconstruction.PolymerForm
+#check @BookProof.OSReconstruction.polymerOp
+#check @BookProof.OSReconstruction.interactingGenerator_exists
+#check @BookProof.OSReconstruction.polymer_form_bound_tendsto_zero
+#check @BookProof.OSReconstruction.polymerResolventAt
+#check @BookProof.OSReconstruction.ContinuumManifest.C8Diagram
+#check @BookProof.OSReconstruction.c8_diagram_mulModel
+#check @BookProof.OSReconstruction.c8_generator_mulModel
+#check @BookProof.OSReconstruction.c8_closed_oneParticle
+```
+
+## C9: What a Flow Gap Does and Does Not Buy
+
+C9 keeps existence, vacuum uniqueness and the infrared gap apart. On the
+corpus's own objects the provable direction is gap to convergence:
+`flowGapOn_tendsto` turns a positive exponential gap into `Q τ y → z`, and
+`flowGapOn_unique_fixed` makes every fixed point of the flow equal to `z`, so a
+gap is a quantitative uniqueness statement. The converses fail, and
+`c9_gap_separates_existence` says so inside the same objects: the identity
+bridge satisfies the whole C8 diagram, and its flow has no positive-rate
+exponential gap (`not_flowGapOn_id`). `c9_existence_separates_vacuum_uniqueness`
+adds that the same flow fixes every vector, so the diagram does not select a
+vacuum either. The syntactic witnesses in `ContinuumManifest`
+(`phase_unique_not_forced`, `irMassGap_not_forced`) are superseded as *content*
+by these statements; they remain as the boundary record.
+
+```
+#check @BookProof.OSReconstruction.flowGapOn_tendsto
+#check @BookProof.OSReconstruction.flowGapOn_unique_fixed
+#check @BookProof.OSReconstruction.not_flowGapOn_id
+#check @BookProof.OSReconstruction.c9_gap_separates_existence
+#check @BookProof.OSReconstruction.c9_existence_separates_vacuum_uniqueness
+```
+
+
 # What Is Verified, and What Is Open
 
 Five honest boundaries delimit what is proved here from the open interacting

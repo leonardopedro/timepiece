@@ -492,6 +492,12 @@ $`\sqrt{1-\delta}\cdot 1`$ scaled row-wise by $`\sin\theta_i/\sqrt{1-\delta}`$;
 `coefficient_row_sq_scaledConstant` gives its squared row length $`\sin^2\theta_i`$,
 `norm_rankKTilt_scaledConstant` makes every `rankKTilt` column unit, and
 `rankKTilt_volume_floor_scaledConstant` reads the floor from the angle budget alone.
+On the concrete chart that budget is not an input but the removed length of the concrete
+gauge projection `gaugeSpan k`: `rankKTilt_trace_scaledConstant` identifies it with
+$`\sum_i \sin^2\theta_i`, and the uniform profile `uniformTiltAngle` satisfies
+`sum_sin_sq_uniformTiltAngle`, giving removed length exactly $`1-\delta`$. The concrete
+orthonormal gauge directions are `gaugeUnit` (`inner_gaugeUnit`), and
+`rankKTilt_volume_floor_uniformTilt` is the floor with no angle-budget hypothesis left.
 :::
 
 :::paragraph
@@ -658,6 +664,12 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.coefficient_row_sq_scaledConstant
 #check @BookProof.YangMillsGaussDilation.norm_rankKTilt_scaledConstant
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_scaledConstant
+#check @BookProof.YangMillsGaussDilation.gaugeUnit
+#check @BookProof.YangMillsGaussDilation.inner_gaugeUnit
+#check @BookProof.YangMillsGaussDilation.rankKTilt_trace_scaledConstant
+#check @BookProof.YangMillsGaussDilation.uniformTiltAngle
+#check @BookProof.YangMillsGaussDilation.sum_sin_sq_uniformTiltAngle
+#check @BookProof.YangMillsGaussDilation.rankKTilt_volume_floor_uniformTilt
 #check @BookProof.YangMillsGaussDilation.rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_volume_mul_rankKDensityLoss
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget
