@@ -811,6 +811,213 @@ for the continuum limit.
 
 ### Landed status log (2026-11-25 to 2026-12-06)
 
+**Status (2026-12-07g): the KLMN closedness input is derived, and the form-relative core has a
+self-adjoint realization.**
+The 07f boundary — density of `range (1 + Q_N)` carried as a hypothesis — is now a theorem downstream
+of one scale-independent input. `exists_weak_graph_limit'` exposes the approximating domain sequence
+and its quadratic-form convergence; positivity then replaces `im σ ≠ 0` in the deficiency argument,
+so a positive essentially self-adjoint operator has trivial deficiency at `−1`
+(`deficiencyTrivialAt_neg_one_of_positive_esa`) and dense shift range
+(`dense_range_add_one_of_positive_esa`). Bounded Kato–Rellich carries essential self-adjointness
+from `P` to `Q_N`, giving `polymerCore_shiftRange_dense_of_esa`, and hence
+the operator equality `polymerNeumann_eq_friedrichsResolvent_of_esa` and norm convergence
+`polymerFriedrichsResolvent_tendsto` from `EssentiallySelfAdjointOn P.dom P.op` alone. For a
+form-relative perturbation with `a < 1`, Friedrichs applied to `relOp` gives the KLMN self-adjoint
+realization (`relOp_isPositiveSelfAdjointExtension`), with domain inside the free form domain
+(`friedrichsDomain_relOp_le_formDomain`) and unique there (`relOp_friedrichs_unique`). Density is
+not derivable from `Dense P.dom` alone — with `B = 0` and `P` the minimal `−d²` on an interval the
+shift range has a two-dimensional complement — so essential self-adjointness is the closedness
+input, and essential self-adjointness of the *perturbed* core is not claimed (it is false in
+general).
+
+**Status (2026-12-07f): the Neumann resolvent is the polymer Friedrichs resolvent on the common core,**
+**and form-domain stability reaches KLMN's relative bound.**
+The two extensions are now compared where both are defined. `polymerCore P D N` is the scale-`N`
+polymer core as a `PosSymOp` on the free domain, `(1 + Q_N)x = (1 + P)x + B_N x`
+(`polymerCore_shiftMap_eq`), and both resolvents send `(1 + Q_N)x` to `x`
+(`polymerNeumann_shift_core`, `friedrichsResolvent_shift`):
+**`polymerNeumann_eq_friedrichsResolvent_core`** is the identification on the common core, which
+lies in the common form domain. as bounded operators the equality
+(`polymerNeumann_eq_friedrichsResolvent`) needs density of `range (1 + Q_N)`, carried explicitly
+because it fails for a deficient core (minimal `−d²`: `eˣ ⊥ range (1 + P)`) and because supplying it
+without the hypothesis is exactly the KLMN form-sum theorem; with it,
+`polymerFriedrichsResolvent_tendsto` gives norm convergence at the polymer rate. Separately,
+**`c6Certificate_tendsto_of_unique_subseq_limit`** derives the schedule limit from a `C6Certificate`
+(the Cauchy half) plus the regulator-independence input. And `RelativeBoundFormDomain` extends
+form-domain stability to KLMN's *form* relative bound `|⟪x, Bx⟫| ≤ a⟪Px, x⟫ + b‖x‖²`, `a < 1`:
+`relOp` is positive on the free domain, `√(1 − a)‖x‖_P ≤ ‖x‖_Q ≤ √(1 + a + b + c)‖x‖_P`, and
+`relFormDomain_eq` is `Q(Q) = Q(P)`. The operator-relative form of the hypothesis is not claimed:
+`‖Px‖‖x‖` is not form-bounded. The self-adjointness half of Kato–Rellich/KLMN is not claimed.
+
+**Status (2026-12-07e): the existence lemma is vector-valued, and the polymer form domain is the
+free one.**
+The 07d lemmas were scalar, and the schedule family is not. The compact-set form now lives in any
+first-countable space: `tendsto_of_unique_subseq_limit_compact` and
+`exists_tendsto_of_cofinal_subseq_unique_compact` replace "bounded in `[a, b]`" by "contained in a
+compact `K`" (boundedness is not relative compactness outside finite dimensions), and the scalar
+theorems are recovered as the `K = [a, b]` instance of `isCompact_Icc`. In a complete space the
+hypothesis the corpus supplies is enough by itself: `tendsto_of_cauchy_of_unique_subseq_limit`
+concludes convergence from `CauchySeq` plus agreement of the subsequential limits, because a Cauchy
+range is totally bounded and its closure compact — the shape `C6Certificate.cauchy` has.
+Separately, C7's Neumann/Friedrichs boundary is narrowed on the form side. `polymerOp` is the free
+`PosSymOp` plus a bounded symmetric `V` and the shift `c ≥ ‖V‖`, so the form norms differ by a
+bounded factor: `formNorm_sq_polymer` gives `‖x‖²_Q = ‖x‖²_P + Re ⟪x, V x⟫ + c ‖x‖²`,
+`formNorm_le_polymer` and `formNorm_polymer_le` are `‖x‖_P ≤ ‖x‖_Q ≤ √(1 + c + ‖V‖) ‖x‖_P`, and
+the identity map of the common carrier extends to a map of the form completions, so
+`formDomain_polymerOp_le`, `formDomain_le_polymerOp` and **`formDomain_polymerOp_eq`** give
+`Q(Q_N) = Q(P)`. That is Kato–Rellich form-domain stability for a bounded perturbation with explicit
+constants; the relative-bound case for unbounded perturbations is not claimed, and no uniqueness of
+extensions is asserted. The remaining identification is now an operator comparison on the common
+form domain, and the `PolymerResolvent` header records that boundary.
+
+**Status (2026-12-07d): independence plus a bound is existence.**
+The 2026-12-06h boundary said the regulator theorems "do not prove that the interacting schedule
+family converges in the first place". That gap is now exactly located, and it is smaller than it
+reads: for a real family bounded in `[a, b]`, agreement of all cofinal-subsequence limits **is**
+convergence. `IsCompact.tendsto_subseq` supplies a cluster point in `[a, b]`, and
+`Filter.tendsto_of_subseq_tendsto` — every subsequence has a further subsequence converging to the
+chosen limit — turns it into a limit, which is `tendsto_of_unique_subseq_limit`;
+`exists_tendsto_of_cofinal_subseq_unique` states the same without naming the limit and places it
+in `[a, b]`. Neither hypothesis is removable, and the witnesses are theorems: `altSeq` is bounded
+in `[0, 1]` with two cluster points `0` and `1` (`altSeq_two_cluster_points`) and no limit
+(`altSeq_not_tendsto`), while `n ↦ n` has no convergent cofinal subsequence at all and still no
+limit (`natCast_not_tendsto`). So the open `C6`/`U-C3` input for the interacting tent family is its
+bound — equivalently, the summability of its increments — not a separate convergence theorem.
+Boundary: scalar-valued, so a vector-valued application needs a scalar observable or the
+complete-space analogue; the identification of the Neumann operator with the Friedrichs extension
+of the polymer core is untouched (the two shift-invert pairs live on different domains, so
+`IsShiftInvert.sub_eq` does not apply across them; the missing input is form-domain identification
+of a bounded perturbation), and no tent-family bound is proved.
+
+**Status (2026-12-07c): the converse fails — a one-dimensional vacuum with no rate.**
+The 2026-12-07b entry left one sentence as a boundary claim: a one-dimensional invariant subspace
+is compatible with arbitrarily slow decay, so uniqueness does not give clustering. That is now
+theorem §3 of `BookProof/OSReconstruction/PhaseUniqueness.lean`. The chart is the multiplier
+model at counting measure on `ℕ` (`slowMeasure`), the density `slowDensity` is `0` at the atom `0`
+and `1/(n+1)` elsewhere, and `ae_count_nat` (`∀ᵐ n ∂count, P n ↔ ∀ n, P n`, from
+`Measure.count_singleton`) makes every a.e. statement pointwise. `slowFlow_eq_iff` identifies the
+fixed space at any `τ > 0` as the classes vanishing off `0`, and
+`slowFlow_invariant_eq_of_apply_zero` makes it one-dimensional (an invariant class is determined
+by its value at `0`). No positive rate exists: `slowAtom N` is the indicator class of an atom with
+`norm_slowAtom : ‖slowAtom N‖ = 1`, `slowFlow_slowAtom` scales it by `e^{−τ/(N+1)}`,
+and **`slowFlow_no_flowGap`** proves `¬ FlowGapOn slowFlow 0 m C` for every `m > 0` and every `C`
+— choose `N` with `1/(N+1) < m`, and the gap inequality becomes `e^{(m − 1/(N+1))τ} ≤ C`, false for
+large `τ`. So the 07b criterion is an implication, not an equivalence.
+Boundary: a diagonal multiplier semigroup on a counting-measure `L²`, not the interacting transfer
+operator; no OS state is attached in this section, the clustering input is unchanged, and phase
+selection is not addressed.
+Verification: the module builds clean (`8055` jobs), no `sorry`; axioms on the six new theorems are
+`propext`, `Classical.choice`, `Quot.sound` only; `axiom-audit --write` adds 16 rows and the run is
+`[pass] 37,921` declarations, cone `1193/1193`, `BookProof/Qym 82/82`; the cone-fingerprint
+`[FAIL]` against `HEAD` is the expected uncommitted-cone notice recorded under 07b; the book section
+gains the witness paragraph and four `#check`s, and `check-katex` passes (`7,675` snippets).
+
+**Status (2026-12-07b): phase uniqueness as a criterion — clustering pins the invariant vacuum.**
+The 2026-12-06g audit's fourth absence — *no phase-uniqueness statement for the reconstruction* —
+now has the one direction the OS framework can decide.
+`BookProof/OSReconstruction/PhaseUniqueness.lean` defines `Invariant T F` (the Euclidean flow fixes
+`F` at every `τ ≥ 0`; a phase's vacuum, or a second invariant vector) and proves:
+`osNorm_eq_zero_of_invariant` — a centred invariant observable has zero OS norm under clustering at
+any positive rate, because `‖T_τ F‖ ≤ √C e^{−mτ}‖F‖` has the same left side at every `τ` and
+`τ → ∞` leaves `‖F‖ ≤ 0`; `invariant_sub_mem_radical` — two centred invariant observables differ
+by an element of `Radical ω`, i.e. one vacuum in `𝔄/𝔑`, which is the uniqueness statement itself;
+and `not_schwingerClustering_of_second_vacuum` — the contrapositive, that a second centred invariant
+observable of positive norm excludes clustering at every positive rate, which is the phase-mixture
+obstruction.  Satisfiability is checked on a degenerate model: the identity flow
+`idTimeTranslation` and `OneParticleBridge`'s point-evaluation state `evalZeroLF`, whose rank-one
+OS form makes the connected two-point function vanish identically, so `evalZero_clustering` holds at
+every rate with constant `0` and `evalZero_no_second_vacuum` confirms the criterion's conclusion
+there.  Boundary: the criterion, not the input — clustering is the Euclidean mass-gap estimate this
+file records as open, the implication is one-way (a one-dimensional invariant subspace is compatible
+with arbitrarily slow decay), and which phase a regulator selects is not decided
+(`phase_unique_not_forced` still records that completion and OS reconstruction force neither).
+Book: `Book/EuclideanMomentHierarchy.lean` gains "Clustering Pins the Vacuum: Phase Uniqueness as a
+Criterion" with `#check`s for all seven declarations, and item 5(d) now says what the clustering
+input would buy rather than that it holds.
+`BookProof.lean` now imports the module (and `UVIRGuard`), so `lake build BookProof` compiles
+both, and the lakefile was regenerated by `import_components --write-lakefile` with the four
+sub-system views intact.
+Verification: the module builds clean, no `sorry`; `#print axioms` is `propext`,
+`Classical.choice`, `Quot.sound` only; `axiom-audit --write` regenerated the ledger (`+190` rows)
+and the run is `[pass] 37,905` declarations, cone `1193/1193`, `BookProof/Qym 82/82`; the
+cone-fingerprint check against `HEAD` reports the expected failure while this change is
+uncommitted, and clears when the ledger and cone file are committed together; the book rebuild
+passes `check-katex` (`7,675` snippets, `0` failures).
+
+**Status (2026-12-07a): the UV/IR interchange guard, in Lean.**
+`BookProof/OSReconstruction/UVIRGuard.lean` closes the last item of the 2026-12-06g audit's
+four absences that was still open: U0 and C9 both forbid interchanging an inner excitation
+spacing with the absolute outer-vacuum gap, and both halves of that warning are now theorems.
+The inner space is the two-level model with ground energy `−1` and excited energy `M − 1`, read
+as the quadratic form `guardEnergy`, with the one-particle number operator `guardNormSq`
+playing `N_out`. The excitation mass is exactly `M` (`excitation_mass`), and on the unit sphere
+every state with no ground component lies strictly above `−1` (`ground_lt_excited` — the
+normalization is needed because the form is quadratic); no `δ > 0` bounds the space below
+(`not_uniformly_positive`), and the vacuum at `0` is not its bottom (`vacuum_not_bottom`).
+`excitation_mass_not_outer_gap` states the spacing and the missing positive floor for the same
+Hamiltonian, and the converse that a positive floor does exclude a state below the vacuum is
+`positive_bottom_has_no_negative_state`. The shift is `c N_out`, not `c I`:
+`guardShiftedEnergy_vacuum` keeps the vacuum at `0`, `guardShiftedEnergy_ground` and
+`shift_is_the_only_mover` move a one-particle energy by exactly `c`, and
+`shift_sector_dependent` proves the two sectors move differently for `c ≠ 0`, so
+`manufactured_gap` records that `c > 1` buys a positive one-particle energy for a *different*
+operator.
+Boundary: this is a guard about the implication, not a gap theorem for any interacting model,
+and not the QYM-specific instance (which needs U0's inner operator, its ground projection and
+`dΓ(h_g)`). Book: `Book/EuclideanMomentHierarchy.lean` gains "An Interchange Guard:
+Excitation Mass Versus Vacuum Gap" with `#check`s for every new declaration.
+Verification: `UVIRGuard.lean` builds clean, no `sorry`; `axiom-audit` is `[pass] 37,895`
+declarations, cone `1193/1193`, `BookProof/Qym 82/82`, no drift after regenerating the ledger
+and importing the module in `axiom_ledger.lean`; every new declaration closes over `propext`,
+`Classical.choice`, `Quot.sound` only; `lake build BookProof` succeeds; the rebuilt book contains
+the new section heading and passes `check-katex`.
+
+**Status (2026-12-06h): the second resolvent identity, norm-resolvent convergence of the polymer family, a model gap theorem, and regulator independence of the OS limit.**
+`BookProof/OSReconstruction/PolymerResolvent.lean` closes the operator-level leg of C7.  The second
+resolvent identity is stated at the level of the corpus's bounded shift-invert: if `S` inverts
+`A + γ` and `S'` inverts `A' + γ` on a common domain and `A' = A + B` there, then
+`S' = S − S' B S` (`IsShiftInvert.sub_eq`), with `‖S' − S‖ ≤ ‖B‖ ‖S'‖ ‖S‖`
+(`IsShiftInvert.norm_sub_le`) and `‖S' − S‖ ≤ ‖B‖ (γ γ)⁻¹` (`IsShiftInvert.norm_sub_le_gamma`).
+For the polymer family the perturbation is the bounded `B_N = V_N + (C r^N)·1` (`polymerShift`,
+`polymerShift_norm_le`, `polymerShift_norm_tendsto_zero`), so `1 + B_N S` is a unit
+(`isUnit_one_add_polymerShift_mul`) and the Neumann resolvent `S'_N = S (1 + B_N S)⁻¹`
+(`polymerNeumannResolvent`) inverts the shifted core exactly (`polymerNeumann_mul`,
+`polymerNeumann_shift_core`) and obeys the identity-shaped `polymerNeumann_sub_eq`.  The defect is
+bounded by `‖B_N‖ / (1 − ‖B_N‖)` (`polymerNeumann_norm_sub_le`) and tends to zero
+(`polymerNeumann_tendsto`); `polymerNeumann_resolventAt` records the family in `ResolventAt` form.
+Boundary: `S'_N` inverts `A_0 + B_N` on the *free* Friedrichs domain, and its identification with
+the Friedrichs extension of the polymer core is **not** claimed — the corpus has no uniqueness
+theorem for form-perturbed cores.
+`BookProof/OSReconstruction/MultiplierGap.lean` proves a gap theorem for a specific model: a
+density floor `δ ≤ f x` a.e. gives `‖(λ + H)⁻¹‖ ≤ (λ + δ)⁻¹` (`norm_resolventMulModel_le_gap`),
+the exponential bound `‖e^{−τH} y‖ ≤ e^{−δτ}‖y‖` and `FlowGapOn` for the multiplier flow
+(`norm_expFlow_le_gap`, `mulModel_flow_gap`, `mulModel_expFlow_gap`), the gap transported to the
+reconstructed side (`mulModel_os_gap`), and, when the density is strictly positive everywhere,
+vanishing limit projection (`limitProjection_eq_zero`, `limitMulL2_eq_zero`); `mulModel_densityGap`
+bundles the four in one statement.
+`BookProof/OSReconstruction/OSRegulatorIndependence.lean` states and proves independence of the
+limit from the regulator: in a Hausdorff space every cofinal subsequence of a convergent sequence
+has the same limit (`tendsto_subseq`, `subseq_limit_eq`, `cofinal_subseq_same_limit`), the
+multiplier flow along any unbounded time sequence converges to `limitProjection D`
+(`flow_tendsto_along_times`, `flow_times_subseq_independent`), and schedules are directed
+(`HorizonSchedule.refine`, `horizon_le_refine`, `exists_common_refinement`,
+`exists_schedule_realizing`), so grade-local tent data are schedule-free
+(`tentPoly_schedule_independent`, `tentNormSq_schedule_independent`).  Boundary: independence of
+the limit is proved; its existence remains the open interacting-continuum input.
+Book: `Book/EuclideanMomentHierarchy.lean` replaces the stale "no second resolvent identity"
+sentence and gains "The Second Resolvent Identity and Norm-Resolvent Convergence" and "A Model
+Gap, and Independence of the Regulator Schedule", with `#check`s for every new declaration.
+Verification: the three modules build (exit `0`, no warnings on the touched modules);
+`#print axioms` on the 30 new declarations is `propext`, `Classical.choice`, `Quot.sound` only;
+`axiom-audit` is `[pass] 37,874` (`+223` against the committed ledger — the 30 new declarations
+and a `Qym` module whose stale olean had hidden its proofs), cone `1193/1193` after
+`C9Separation`, `MultiplierC8` and the three new modules were added to `axiom_ledger.lean`'s
+imports; `import_components BookProof --check` passes after regenerating `lakefile.toml` (its
+roots predated several modules in HEAD) and reinstating the four targets the new import edges had
+merged, as `SUB_SYSTEM_TARGETS` views; `doc_index` indexes `89` docs / `253` links and
+`health.sh` is `3` pass / `0` warn / `0` fail; `check-links` resolves `575` links over `89` docs;
+the rebuilt book passes `check-katex` (`7,670` snippets, `0` failures).
+
 **Status (2026-12-06g): the interacting generator built at form level, `C8` closed with a concrete witness, and `C9`'s separation stated on the corpus's own objects.**
 `BookProof/OSReconstruction/PolymerFriedrichs.lean` builds the scale-`N` interacting
 generator as a Friedrichs extension. `PolymerForm` is the interaction family with the
@@ -841,7 +1048,13 @@ The `Prop`-level witnesses of 2026-12-06e (`phase_unique_not_forced`,
 superseded as content.  The audit records what is still missing: no gap theorem for a
 specific interacting model, no phase-uniqueness statement for the reconstruction, no
 operator-level convergence of the polymer family, and no Lean counterpart of the UV/IR
-interchange guard (see `softmodes.md` U0–U6).
+interchange guard (see `softmodes.md` U0–U6).  *Later:* the first, third and fourth were
+closed by 2026-12-06h and 2026-12-07a (`MultiplierGap`, `PolymerResolvent`, `UVIRGuard`); the
+phase-uniqueness statement was the one left open, and 2026-12-06h answers only its
+independence-from-regulator form.  *Later (2026-12-07b):* the fourth absence now has its
+criterion — `PhaseUniqueness` proves that clustering forces one invariant vacuum in `𝔄/𝔑`, and
+that a second invariant vector of positive norm excludes clustering; the clustering hypothesis
+itself remains the open mass-gap input, so this is a statement of what the input buys.
 Book: `Book/EuclideanMomentHierarchy.lean` gains "The Polymer-Bounded Generator and a Concrete
 C8 Witness" and "C9: What a Flow Gap Does and Does Not Buy", with `#check`s for every new
 declaration.

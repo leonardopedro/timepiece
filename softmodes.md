@@ -147,9 +147,10 @@ background, allowing an arbitrary correlated complex amplitude.
    conditional drift and the energy floor are uniform for one compact gauge generator.
    The common-plateau calculation below extends that bound across noncommuting
    gauge refinements, including repeated brackets. For unrestricted local Gauss
-   minimization on the same three amplitudes, the angular reduction below is formalized
-   and the exterior estimate gives a bound on paper. Restoring independent spatial
-   backgrounds and their contribution to the conditional measure is the next physical test.
+   minimization on the same three amplitudes, Lean verifies a positive trace capacity,
+   a two-sided relative density bound and a fixed-width conditional energy floor for
+   complex test functions, uniform in the frozen amplitude. The next physical test
+   adds an independent spatial background and its velocity to the determinant.
    The width $\ell$ must be available along the matched physical trajectory.
 3. Keep the energy origin of the physical one-particle Hamiltonian in this comparison.
    If a reference subtraction is present, include its full cost. A fixed spectator
@@ -604,10 +605,11 @@ $$
 $$
 Lean proves this identity for the infimum over all three Schwartz components in
 `horizontalSq`. The resulting determinant is
-$M_S M h/d$ for $d>0$ and $M_S M^2$ on the axis. This determinant concerns the metric induced on the three retained amplitudes.
+$M_S M h/d$ for $d>0$ and $M_S M^2$ on the axis. This is the metric induced on the three
+retained amplitudes.
 [Full Gauss quadratic form][spectator] · [Angular Gram and determinant][measured-spectator]
 
-**A spatial estimate for the remaining angular length (proof on paper).** Set
+**A spatial estimate for the remaining angular length.** Set
 $Q=[-2,2]^3$, let $v$ be the inner spatial profile ($T=vT^2$), and let
 $f=\omega^1$ be an arbitrary real Schwartz smearing. Define
 $$
@@ -617,7 +619,8 @@ Write $Y=W-D_A\omega$ in spatial fields and let $E_1$ be the sum of squared $L^2
 norms of its first-colour components. Two features of the actual packets give control
 of $f$. Along the first spatial axis, $v_1=0$ and $A_1$ has only first colour, so
 $Y_1^1=-\partial_1 f$ everywhere. In the half-space $x_1\ge5$ both packets vanish
-and $Y^1=-\nabla f$. Thus $E_1$ bounds both $\|\partial_1 f\|_2^2$ and
+and $Y^1=-\nabla f$. The component identities hold already for $x_1>2$
+(first colour only). Thus $E_1$ bounds both $\|\partial_1 f\|_2^2$ and
 $\int_{x_1\ge5}|\nabla f|^2$, uniformly in $s,t,R,g$.
 
 Translate $Q$ by $7e_1$ to $P=[5,9]\times[-2,2]^2$. The fundamental theorem of
@@ -643,6 +646,26 @@ $$
 The denominator is finite and positive because $v$ is compact, continuous and
 nonzero at the origin.
 
+Lean verifies a second trace estimate with an explicit, coarser constant. Write
+$k=|v|^2$, $B=\|k\|_{L^2(Q)}$ and $E=E_1$. Translate the average
+$\int_Q k(x)f(x+u e_1)\,dx$ from $u=0$ to $7$. Its derivative has magnitude at
+most $B\sqrt E$. For $0<z\le1$ put
+$$
+ H(z)=\int_Q k(x) f\bigl(z^{-2}(x+7e_1)\bigr)\,dx .
+$$
+The three-dimensional Jacobian gives $|H(z)|\le Bz^3\|f\|_2$. Each point sampled
+lies in the exterior half-space. Each coordinate of $x+7e_1$ has magnitude at most
+nine, so Cauchy–Schwarz bounds the derivative in the dilation factor by
+$27Bz^3\sqrt E$. The chain rule cancels $z^3$ and gives $|H'(z)|\le54B\sqrt E$.
+Taking $z\downarrow0$ and translating back yields $|Mm|\le61B\sqrt E$. In particular
+$$
+ K=\min\!\left\{J,\left(\frac{M}{1+61B}\right)^2\right\}>0,
+ \qquad K m^2\le E_1
+$$
+for every Schwartz gauge parameter and every $g,s,t,R$. The term $1+61B$ lets
+the proof use only nonnegativity of the weight norm. The sharper $J_0$ above
+comes from the exterior-ray calculation on paper. [Verified trace estimate][stream-trace]
+
 For the other two colours, integration by parts kills the pairing of $W$ with the
 gradient part of $D_A\omega$. In the rotation part, $S\cdot v=0$ pointwise, giving
 $\langle W,D_A\omega\rangle=gMd\,m$. Since $W$ has zero first colour and
@@ -659,18 +682,37 @@ one-generator density between $\sqrt{J_0/J}$ and one. The inverse metric dominat
 the ambient cotangent form. The one-generator floor uses precisely those flat
 derivative coefficients and a nonnegative magnetic integrand, so the density
 comparison preserves at least $\sqrt{J_0/J}$ times that floor for all frozen $R$.
-The segment and exterior-ray estimates, the componentwise application and this final
-transfer are manuscript arguments. Lean checks the full angular reduction, determinant,
-scalar minimization and the conditional energy floor for the plateau refinements.
-[Scalar kinetic comparison and density transfer][measured-spectator]
+With $K$ in place of $J_0$, Lean checks the componentwise cost, the scalar minimization
+and the unrestricted volume comparison, including the axis. The relative density
+constant is independent of all amplitudes and the coupling. For each fixed $g\ne0$,
+`streamChart_full_conditional_floor` integrates the ambient derivative and magnetic
+energies against the actual horizontal volume. It proves a single positive floor for
+smooth, compactly supported complex tests on every frozen-$R$ fibre. The volume is
+measurable because the angular length is an infimum of continuous tangent costs.
+[Gauss cost split][spectator] · [Unrestricted density and conditional form][measured-spectator]
 
-**Next physical test.** Restore an independent spatial background in the connection
-and in the Gram determinant. The exterior bound above uses a half-space where the
-connection vanishes, and the segment estimate uses one colour component insensitive
-to the connection along that segment. Determine whether comparable bounds survive on
-a family of physical backgrounds with the required form-domain coverage. Conditioning
-the larger chart also requires the determinant from its additional velocities.
-[Physical measure comparison][measured-spectator]
+For a finite SIRK calculation, let $b\ge0$ denote an omitted-space allocation already
+priced in the one-generator density $\rho_{\rm ref}$. With $a=\sqrt{K/J}$,
+`streamFullVolume_relative_budget` gives $\rho_{\rm ref} b\le\rho_{\rm full}(b/a)$.
+The extra factor $1/a$ is uniform over this chart and independent of the horizon and
+Krylov order. The Mehler-tail, transfer, solve and rounding errors that enter $b$
+still require their own estimates at the matched physical parameters.
+[Relative budget][measured-spectator] ·
+[SIRK allocation](BookProof/Qym/ChapterYangMillsTransverseChart.lean)
+
+**Next physical test.** Enlarge the retained velocity space as well as the background.
+A tractable first test is a divergence-free packet $Z(x)T^1$ with
+$\sum_i Z_i(x)v_i(x)=0$ pointwise and $\langle Z,X\rangle_{L^2}=0$. A translate
+of a compact solenoidal packet disjoint from both streams is one example. Adding
+$bZT^1$ leaves the first-colour residual unchanged because the first component of
+$[T^1,\omega]$ vanishes. The pointwise orthogonality also removes its contribution
+to the angular pairing. To certify this four-amplitude chart, prove the zero Gauss
+pairing of its new velocity, the resulting constant Gram block and the conditional
+floor uniformly in $b,R$. This example tests a genuinely larger determinant.
+For physical form-domain coverage, backgrounds with overlapping, noncommuting colour
+components still require a trace estimate and control of the extra Gram directions.
+The SIRK omitted-space budget must hold through that enlargement and the removal of
+the spatial regulator. [Physical measure comparison][measured-spectator]
 
 **Remaining physical test.** The finite-dimensional transverse-chart, Grassmannian-slice,
 rank-$k$ volume-floor (`rankKTilt_volume_floor_of_unit_columns`, sharp on constant and
@@ -688,6 +730,7 @@ permits arbitrary spectator amplitudes and background radius at its fixed width
 (`orbit_spectator_floor_uniform`).
 
 [measured-spectator]: BookProof/Qym/ChapterYangMillsWeightedSpectator.lean
+[stream-trace]: BookProof/Qym/ChapterYangMillsStreamTrace.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean

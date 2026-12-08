@@ -13,7 +13,7 @@ target builds exactly that part:
 
 ```
 lake build BookProofRealification        # 22 modules (BookProof/Realification/)
-lake build BookProofInducedSystems       # 20 modules, disjoint from the above
+lake build BookProofHarmonicAnalysis     # 10 modules, disjoint from the above
 lake build BookProof.ChapterBosonicCCR   # a part that is a single module
 ```
 
@@ -71,42 +71,37 @@ never default targets.
 
 ## Inventory
 
-### `BookProof` — 1009 modules, 106 independent parts (18 with more than one module)
+### `BookProof` — 1171 modules, 108 independent parts (23 with more than one module)
 
 | modules | Lake target | maximal modules (the `roots` of the target) |
 | ---: | --- | --- |
-| 825 | `BookProofOperatorCore` | `BookProof.Attention.ChapterCoherentPositionSpace`, `BookProof.Attention.ChapterDeepLearningEnsemble`, `BookProof.Attention.ChapterDeepLearningMAP`, `BookProof.Attention.ChapterSoftmaxStability`, `BookProof.BrstLongitudinalExact`, `BookProof.ChapterAbelianMixture`, … (156 in total) |
+| 995 | `BookProofOperatorCore` | `BookProof.Attention.ChapterCoherentPositionSpace`, `BookProof.Attention.ChapterDeepLearningEnsemble`, `BookProof.Attention.ChapterDeepLearningMAP`, `BookProof.Attention.ChapterSoftmaxStability`, `BookProof.BrstLongitudinalExact`, `BookProof.ChapterAbelianMixture`, … (207 in total) |
 | 22 | `BookProofRealification` | `BookProof.Realification.ChapterA1Prop5`, `BookProof.Realification.ChapterA1g`, `BookProof.Realification.ChapterA1h`, `BookProof.Realification.ChapterA2d`, `BookProof.Realification.ChapterA2e`, `BookProof.Realification.ChapterSchurFiniteDimensional`, … (9 in total) |
-| 20 | `BookProofInducedSystems` | `BookProof.InducedSystems.ChapterMackeyGeneralBase`, `BookProof.InducedSystems.ChapterMackeyInducedSystem`, `BookProof.InducedSystems.ChapterMackeyTranslation`, `BookProof.InducedSystems.ChapterPvmFibreInducedSystem`, `BookProof.InducedSystems.ChapterPvmScalarMeasure`, `BookProof.InducedSystems.ChapterWignerSymmetryInfinite`, … (7 in total) |
 | 10 | `BookProofHarmonicAnalysis` | `BookProof.HarmonicAnalysis.ChapterNote68AllModes`, `BookProof.HarmonicAnalysis.ChapterSphericalPlancherel` |
 | 9 | `BookProofGravityAlgebra` | `BookProof.GravityAlgebra.ChapterGravityGenInverse`, `BookProof.GravityAlgebra.ChapterGravityPolymomentum`, `BookProof.GravityAlgebra.ChapterGravityRankSplit`, `BookProof.GravityAlgebra.ChapterGravitySplit` |
 | 5 | `BookProofDefinability` | `BookProof.Definability.ChapterCountableDefinability`, `BookProof.Definability.ChapterEll2Separable` |
 | 5 | `BookProofReconstruction` | `BookProof.Reconstruction.ChapterDeterministic`, `BookProof.Reconstruction.ChapterSymmetryEntropy` |
+| 4 | `BookProofGaussianChain` | `BookProof.OSReconstruction.ChapterPairingCount`, `BookProof.OSReconstruction.GaussianChainScales` |
 | 3 | `BookProofLorentz` | `BookProof.Lorentz.ChapterLorentzDecomp` |
+| 3 | `BookProofMassError` | `BookProof.Sirk.ChapterWitnessCensus` |
 | 3 | `BookProofWeylSL2` | `BookProof.WeylSL2.ChapterWeylSL2Unipotent` |
 | 3 | `BookProofWignerOrbit` | `BookProof.WignerOrbit.ChapterWignerOrbitClassification` |
 | 2 | `BookProofBell` | `BookProof.Bell.ChapterTsirelson` |
 | 2 | `BookProofCausality` | `BookProof.Causality.ChapterCausality` |
+| 2 | `BookProofSourceLimitOrder` | `BookProof.OSReconstruction.ChapterGaussianSourceExpectation` |
+| 2 | `BookProofShiftedVacuum` | `BookProof.Qym.ChapterShiftedVacuumEquivalence` |
 | 2 | `BookProofConservative` | `BookProof.Conservative.ChapterSymmetryRep` |
 | 2 | `BookProofDensity` | `BookProof.Density.ChapterDensityMarginalConditional` |
 | 2 | `BookProofEnergyBand` | `BookProof.EnergyBand.ChapterEnergyBoundedEvolution` |
 | 2 | `BookProofFieldStrength` | `BookProof.FieldStrength.ChapterFreeEMField` |
+| 2 | `BookProofGaussianReference` | `BookProof.OSReconstruction.ChapterDisplacedMehlerMean` |
 | 2 | `BookProofPauli` | `BookProof.Pauli.ChapterPauliSU2` |
 | 2 | `BookProofPauliGrover` | `BookProof.PauliGrover.ChapterPauliGrover` |
+| 2 | `BookProofHeatSemigroupTransfer` | `BookProof.Sirk.ChapterResolventToHeatSemigroup` |
 
-The remaining 88 parts are single modules, each built by `lake build <module>`:
+The remaining 85 parts are single modules, each built by `lake build <module>`:
 
-`BookProof.ChapterA4`, `BookProof.ChapterA4b`, `BookProof.ChapterAbelianVonNeumannFinite`, `BookProof.ChapterAngularMomentum`, `BookProof.ChapterB3`, `BookProof.ChapterB3b`, `BookProof.ChapterBaryonAsymmetry`, `BookProof.ChapterBijectionProbability`, `BookProof.ChapterBornPhaseFiber`, `BookProof.ChapterBosonicCCR`, `BookProof.ChapterC`, `BookProof.ChapterCcrNoBounded`, `BookProof.ChapterClassicalLimit`, `BookProof.ChapterCollapseDiagonal`, `BookProof.ChapterCompactCompleteReducibility`, `BookProof.ChapterComputableScarcity`, `BookProof.ChapterConsciousnessNullMeasure`, `BookProof.ChapterCountablePartition`, `BookProof.ChapterD`, `BookProof.ChapterDampedOscillatorEnergy`, `BookProof.ChapterDutchBook`, `BookProof.ChapterE`, `BookProof.ChapterE2`, `BookProof.ChapterE3`, `BookProof.ChapterE4`, `BookProof.ChapterEntropy`, `BookProof.ChapterErrorNorms`, `BookProof.ChapterEulerComplexQuat`, `BookProof.ChapterEulerCountableChain`, `BookProof.ChapterEulerDensityMatrix`, `BookProof.ChapterEulerGenericDensity`, `BookProof.ChapterEulerNState`, `BookProof.ChapterEulerStochastic`, `BookProof.ChapterF5`, `BookProof.ChapterF6`, `BookProof.ChapterF7`, `BookProof.ChapterFiniteArithmeticPrior`, `BookProof.ChapterFockDegreesOfFreedom`, `BookProof.ChapterGaugeAdjointAlgebra`, `BookProof.ChapterGaugeUnconstrainedSpectrum`, `BookProof.ChapterGaugeVariantVanishing`, `BookProof.ChapterGaugeWeylResidual`, `BookProof.ChapterGleason2D`, `BookProof.ChapterGleasonPureMixed`, `BookProof.ChapterGravityIrrep`, `BookProof.ChapterHowlandAutonomization`, `BookProof.ChapterIPin`, `BookProof.ChapterIrreversible`, `BookProof.ChapterIrreversibleDynamics`, `BookProof.ChapterKernelBound`, `BookProof.ChapterKernelTransport`, `BookProof.ChapterLittleGroup`, `BookProof.ChapterLocalOperators`, `BookProof.ChapterLocalityConstraintNull`, `BookProof.ChapterLorentzTranslation`, `BookProof.ChapterMAPNull`, `BookProof.ChapterMajoranaClifford`, `BookProof.ChapterMajoranaProp61`, `BookProof.ChapterMajoranaProp76`, `BookProof.ChapterMaschkeFiniteGroup`, `BookProof.ChapterMassGap`, `BookProof.ChapterMaxEntropy`, `BookProof.ChapterMeasurementLLN`, `BookProof.ChapterNavierStokes`, `BookProof.ChapterNoBestPrior`, `BookProof.ChapterNoLebesgue`, `BookProof.ChapterNoUniformCountable`, `BookProof.ChapterNsAdvectionConvolution`, `BookProof.ChapterOdeComplexification`, `BookProof.ChapterParityMajoranaQuant`, `BookProof.ChapterProbabilityClockStochastic`, `BookProof.ChapterProbabilityInterface`, `BookProof.ChapterQuadraticOrdering`, `BookProof.ChapterQuantizationWeyl`, `BookProof.ChapterSmHiggsVacuum`, `BookProof.ChapterSpectralEnergyBound`, `BookProof.ChapterSpinStatistics`, `BookProof.ChapterStatisticalModelTheory`, `BookProof.ChapterSternGerlach`, `BookProof.ChapterTotalVariance`, `BookProof.ChapterUnitaryCompleteReducibility`, `BookProof.ChapterYangMillsBianchi`, `BookProof.MCMC.GroundStateConjugation`, `BookProof.MCMC.PCNGaussianFloor`, `BookProof.OSReconstruction.GaussianBlockCoarseDensity`, `BookProof.OSReconstruction.GaussianMoments`, `BookProof.ReflectionPositivity.QuadraticWick`, `BookProof.Sm.ChapterSmFreeModeExclusion`
-
-### Sub-system targets of `BookProof`
-
-A sub-system target is a *view* of one part: a coherent piece of the development that is far too connected to be a part of its own. Its `roots` are the modules it is about, and its cone is a subset of the containing part's cone, so it never duplicates work across jobs -- it only lets one job compile less.
-
-| Lake target | roots | modules in the cone | inside the part |
-| --- | --- | ---: | --- |
-| `BookProofDerivativeGauge` | `BookProof.Ns.ChapterNsBrstDerivativeGauge`, `BookProof.Ns.ChapterNsFieldMomentumInverse`, `BookProof.Qg.ChapterQgBrstDerivativeGauge` | 106 | `BookProofOperatorCore` |
-
-Unlike a part target, a sub-system target is not checked for closure: its cone is strictly larger than the sub-system, by construction. `--check` verifies instead that its roots are real modules, that they are exactly the maximal modules of the cone they generate, and that the cone stays inside a single part.
+`BookProof.ChapterA4`, `BookProof.ChapterA4b`, `BookProof.ChapterAbelianVonNeumannFinite`, `BookProof.ChapterAngularMomentum`, `BookProof.ChapterB3`, `BookProof.ChapterB3b`, `BookProof.ChapterBaryonAsymmetry`, `BookProof.ChapterBijectionProbability`, `BookProof.ChapterBornPhaseFiber`, `BookProof.ChapterBosonicCCR`, `BookProof.ChapterC`, `BookProof.ChapterCcrNoBounded`, `BookProof.ChapterClassicalLimit`, `BookProof.ChapterCollapseDiagonal`, `BookProof.ChapterCompactCompleteReducibility`, `BookProof.ChapterComputableScarcity`, `BookProof.ChapterConsciousnessNullMeasure`, `BookProof.ChapterCountablePartition`, `BookProof.ChapterD`, `BookProof.ChapterDampedOscillatorEnergy`, `BookProof.ChapterDutchBook`, `BookProof.ChapterE`, `BookProof.ChapterE2`, `BookProof.ChapterE3`, `BookProof.ChapterE4`, `BookProof.ChapterEntropy`, `BookProof.ChapterErrorNorms`, `BookProof.ChapterEulerComplexQuat`, `BookProof.ChapterEulerCountableChain`, `BookProof.ChapterEulerDensityMatrix`, `BookProof.ChapterEulerGenericDensity`, `BookProof.ChapterEulerNState`, `BookProof.ChapterEulerStochastic`, `BookProof.ChapterF5`, `BookProof.ChapterF6`, `BookProof.ChapterF7`, `BookProof.ChapterFiniteArithmeticPrior`, `BookProof.ChapterFockDegreesOfFreedom`, `BookProof.ChapterGaugeAdjointAlgebra`, `BookProof.ChapterGaugeUnconstrainedSpectrum`, `BookProof.ChapterGaugeVariantVanishing`, `BookProof.ChapterGaugeWeylResidual`, `BookProof.ChapterGleason2D`, `BookProof.ChapterGleasonPureMixed`, `BookProof.ChapterGravityIrrep`, `BookProof.ChapterHowlandAutonomization`, `BookProof.ChapterIPin`, `BookProof.ChapterIrreversible`, `BookProof.ChapterIrreversibleDynamics`, `BookProof.ChapterKernelBound`, `BookProof.ChapterKernelTransport`, `BookProof.ChapterLittleGroup`, `BookProof.ChapterLocalOperators`, `BookProof.ChapterLocalityConstraintNull`, `BookProof.ChapterLorentzTranslation`, `BookProof.ChapterMAPNull`, `BookProof.ChapterMajoranaClifford`, `BookProof.ChapterMajoranaProp61`, `BookProof.ChapterMajoranaProp76`, `BookProof.ChapterMaschkeFiniteGroup`, `BookProof.ChapterMassGap`, `BookProof.ChapterMaxEntropy`, `BookProof.ChapterMeasurementLLN`, `BookProof.ChapterNavierStokes`, `BookProof.ChapterNoBestPrior`, `BookProof.ChapterNoLebesgue`, `BookProof.ChapterNoUniformCountable`, `BookProof.ChapterOdeComplexification`, `BookProof.ChapterParityMajoranaQuant`, `BookProof.ChapterProbabilityClockStochastic`, `BookProof.ChapterProbabilityInterface`, `BookProof.ChapterQuadraticOrdering`, `BookProof.ChapterSpectralEnergyBound`, `BookProof.ChapterSpinStatistics`, `BookProof.ChapterStatisticalModelTheory`, `BookProof.ChapterSternGerlach`, `BookProof.ChapterTotalVariance`, `BookProof.ChapterUnitaryCompleteReducibility`, `BookProof.ChapterYangMillsBianchi`, `BookProof.MCMC.GroundStateConjugation`, `BookProof.MCMC.PCNGaussianFloor`, `BookProof.ReflectionPositivity.QuadraticWick`, `BookProof.Sirk.ChapterBudgetEnvelope`, `BookProof.Sirk.ChapterFiniteRankObstructions`, `BookProof.Sm.ChapterSmFreeModeExclusion`
 
 ### Sub-system targets of `BookProof`
 
@@ -115,5 +110,93 @@ A sub-system target is a *view* of one part: a coherent piece of the development
 | Lake target | roots | modules in the cone | inside the part |
 | --- | --- | ---: | --- |
 | `BookProofDerivativeGauge` | `BookProof.Ns.ChapterNsBrstDerivativeGauge`, `BookProof.Ns.ChapterNsFieldMomentumInverse`, `BookProof.Qg.ChapterQgBrstDerivativeGauge` | 106 | `BookProofOperatorCore` |
+| `BookProofInducedSystems` | `BookProof.InducedSystems.ChapterMackeyGeneralBase`, `BookProof.InducedSystems.ChapterMackeyInducedSystem`, `BookProof.InducedSystems.ChapterMackeyTranslation`, `BookProof.InducedSystems.ChapterPvmFibreInducedSystem`, `BookProof.InducedSystems.ChapterPvmScalarMeasure`, `BookProof.InducedSystems.ChapterWignerSymmetryInfinite`, `BookProof.InducedSystems.ChapterWignerSymmetryUniqueness` | 20 | `BookProofOperatorCore` |
+| `BookProofUltrafinitism` | `BookProof.Ultrafinitism.ChapterUltrafinitistSirk` | 7 | `BookProofOperatorCore` |
+| `BookProofPriorRefresh` | `BookProof.MCMC.ApproximateKernelError`, `BookProof.MCMC.PolicyDistillationReturn`, `BookProof.MCMC.PriorRefreshDoeblin` | 61 | `BookProofOperatorCore` |
+| `BookProofWeylOrdering` | `BookProof.ChapterSymmetricTimeStepOrdering` | 3 | `BookProofOperatorCore` |
 
 Unlike a part target, a sub-system target is not checked for closure: its cone is strictly larger than the sub-system, by construction. `--check` verifies instead that its roots are real modules, that they are exactly the maximal modules of the cone they generate, and that the cone stays inside a single part.
+
+### `Singularity` — 11 modules, 1 independent parts (1 with more than one module)
+
+| modules | Lake target | maximal modules (the `roots` of the target) |
+| ---: | --- | --- |
+| 11 | *(build its maximal modules directly)* | `Singularity.EnergyBounded`, `Singularity.Integration`, `Singularity.Singularity`, `Singularity.Tests` |
+
+
+### `Layout` — 1 modules, 1 independent parts (0 with more than one module)
+
+The remaining 1 parts are single modules, each built by `lake build <module>`:
+
+`Layout`
+
+
+### `RandomMap` — 5 modules, 2 independent parts (1 with more than one module)
+
+| modules | Lake target | maximal modules (the `roots` of the target) |
+| ---: | --- | --- |
+| 4 | *(build its maximal modules directly)* | `RandomMap.RandomMap2InfiniteWalk` |
+
+The remaining 1 parts are single modules, each built by `lake build <module>`:
+
+`RandomMap.RandomMap2RH`
+
+
+### `UsedRoute` — 15 modules, 3 independent parts (1 with more than one module)
+
+| modules | Lake target | maximal modules (the `roots` of the target) |
+| ---: | --- | --- |
+| 13 | *(build its maximal modules directly)* | `UsedRoute.ContourStrategy`, `UsedRoute.GaussianEuler`, `UsedRoute.MultiplicityOne`, `UsedRoute.SimplifiedStrategy` |
+
+The remaining 2 parts are single modules, each built by `lake build <module>`:
+
+`UsedRoute.SolovayHilbert`, `UsedRoute.TwoLimits`
+
+
+### `UnusedRoute` — 7 modules, 4 independent parts (1 with more than one module)
+
+| modules | Lake target | maximal modules (the `roots` of the target) |
+| ---: | --- | --- |
+| 4 | *(build its maximal modules directly)* | `UnusedRoute.RcpRandomMap2Bridge` |
+
+The remaining 3 parts are single modules, each built by `lake build <module>`:
+
+`UnusedRoute.Legacy`, `UnusedRoute.RandomMap2Phase7`, `UnusedRoute.RcpRandomMapBridge`
+
+
+### `RiemannProof` — 7 modules, 7 independent parts (0 with more than one module)
+
+The remaining 7 parts are single modules, each built by `lake build <module>`:
+
+`RiemannProof`, `RiemannProof.RandomMap2InfiniteWalk`, `RiemannProof.RandomMap2Moments`, `RiemannProof.RandomMap2RH`, `RiemannProof.RandomMap2Walk`, `RiemannProof.RcpRandomMapBridge`, `RiemannProof.SolovayHilbert`
+
+
+### `PnpProof` — 11 modules, 2 independent parts (1 with more than one module)
+
+| modules | Lake target | maximal modules (the `roots` of the target) |
+| ---: | --- | --- |
+| 10 | *(build its maximal modules directly)* | `PnpProof.GeometricTruth`, `PnpProof.Main`, `PnpProof.Skeleton` |
+
+The remaining 1 parts are single modules, each built by `lake build <module>`:
+
+`PnpProof.NPComplete`
+
+
+### `Work` — 139 modules, 133 independent parts (1 with more than one module)
+
+| modules | Lake target | maximal modules (the `roots` of the target) |
+| ---: | --- | --- |
+| 7 | *(build its maximal modules directly)* | `Work.SmGhostMinorLit`, `Work.SmGhostSectorMatrix`, `Work.SmSu3Jacobi` |
+
+The remaining 132 parts are single modules, each built by `lake build <module>`:
+
+`Work`, `Work.AuditNs`, `Work.BookBrstAudit`, `Work.CcrNoBoundedAudit`, `Work.ClosureUniquenessAudit`, `Work.ComparisonCoreEsaAudit`, `Work.ComputableScarcityAudit`, `Work.ContinuumManifestAudit`, `Work.CrouzeixSelfAdjointAudit`, `Work.DensitySectorAudit`, `Work.EnclosureEsaAudit`, `Work.EnergyBandDecompositionAudit`, `Work.EsaOneParticleAudit`, `Work.EuclideanMomentAudit`, `Work.FarisLavineOnlyAudit`, `Work.FockDegreesOfFreedomAudit`, `Work.FockSchurEsaAudit`, `Work.FockStatisticsAudit`, `Work.FockWeightedSchurEsaAudit`, `Work.FriedrichsSquareFactorizationAudit`, `Work.FullEnclosureAudit`, `Work.GaugeComprehensiveFixingAudit`, `Work.GaugeIncompleteFixingAudit`, `Work.GaugeSymmetryAudit`, `Work.GaugeUnconstrainedSpectrumAudit`, `Work.GaussianMehlerAudit`, `Work.GellMannAudit`, `Work.GibbsBridgeAudit`, `Work.GraphCoreTransferAudit`, `Work.GravityPolymomentumAudit`, `Work.HalfSpaceChainBandCovarianceAudit`, `Work.HalfSpaceChainBandHSNormAudit`, `Work.HalfSpaceChainBandReflectionPositivityAudit`, `Work.HalfSpaceChainCovarianceAudit`, `Work.HalfSpaceCovStateCovarianceAudit`, `Work.HalfSpaceCovariancePushforwardAudit`, `Work.HalfSpaceCovariantReflectionPositivityAudit`, `Work.HalfSpaceDiscreteSemigroupAudit`, `Work.HalfSpaceExpIdentificationAudit`, `Work.HalfSpaceExponentialAudit`, `Work.HalfSpaceFlowMatrixElementAudit`, `Work.HalfSpaceInfiniteBandedCovarianceAudit`, `Work.HalfSpaceInfiniteVolumeGaussianAudit`, `Work.HalfSpaceInfiniteVolumePositivityAudit`, `Work.HalfSpaceLatticeShiftSemigroupAudit`, `Work.HalfSpaceLatticeTranslationAudit`, `Work.HalfSpaceMultiplierAdjointAudit`, `Work.HalfSpaceSplitAudit`, `Work.HalfSpaceUnboundedExpAudit`, `Work.HonestBoundariesAudit`, `Work.HowlandAutonomizationAudit`, `Work.LocalityConstraintNullAudit`, `Work.MackeyConverseCrouzeixAudit`, `Work.MinMaxSpectrumAudit`, `Work.NonnegResolventAudit`, `Work.NonnegSemigroupGeneratorAudit`, `Work.NonnegSquareRootAudit`, `Work.NonnegUnitaryGroupAudit`, `Work.NsAdvectionConvolutionAudit`, `Work.NsBrstDerivativeGaugeAudit`, `Work.NsCutoffUniformityAudit`, `Work.NsFieldMomentumInverseAudit`, `Work.NsFourierEliminationAudit`, `Work.NsFullEulerianLagrangianAudit`, `Work.NsFullLagrangianFockEsaAudit`, `Work.NsLagrangianDetAudit`, `Work.NsLagrangianOuterFockAudit`, `Work.NsNonlinearFarisLavineAudit`, `Work.NsOneBodyDGammaAudit`, `Work.NsPartialFourierAudit`, `Work.NsScalarFourierAudit`, `Work.NsScalarVectorCurryAudit`, `Work.NsSpatialMomentumMultiplierAudit`, `Work.NsVolDomExpansionAudit`, `Work.NsVolDomMuLagrangianAudit`, `Work.NsVolDomMuRepairAudit`, `Work.NsVolDomReconstructionAudit`, `Work.NsVolDomShearAudit`, `Work.NumericalRangeSemigroupAudit`, `Work.OdeUnitaryFlowAudit`, `Work.PermutationSectorAudit`, `Work.Phi4Audit`, `Work.PlanExecution20260904gAudit`, `Work.PolarPartialIsometryAudit`, `Work.PositiveSquareRootUniqueAudit`, `Work.PvmCyclicDecompositionAudit`, `Work.PvmInducedSystemAudit`, `Work.QgCrossTermAudit`, `Work.QgVielbeinScalaronGaugeAudit`, `Work.QuadraticFockEsaAudit`, `Work.RWMAccept`, `Work.RelationShiftInvertAudit`, `Work.ResolventCorrespondenceAudit`, `Work.ResolventMinMaxLadderAudit`, `Work.SchurFiniteDimensionalAudit`, `Work.SchurPauliWaveAudit`, `Work.ShannonSamplingAudit`, `Work.SmBookCheck`, `Work.SmBrstQuotientAudit`, `Work.SmComparisonEsaAudit`, `Work.SmFarisLavineAudit`, `Work.SmGradDomStructuralAudit`, `Work.SmGradDomTransferAudit`, `Work.SmGradTableAudit`, `Work.SmHonestBoundariesAudit`, `Work.SmIndexGhostAudit`, `Work.SmIndexGhostDerivationAudit`, `Work.SmIndexGhostFockAudit`, `Work.SmIndexGhostRemainderAudit`, `Work.SmIndexGhostSectorAudit`, `Work.SmPhysicalReductionEsaAudit`, `Work.SmQuartetAudit`, `Work.SmQuartetConstructedAudit`, `Work.SmReverseEllipticQuarticAudit`, `Work.SmSectorFormDomainAudit`, `Work.SmStandardModelAudit`, `Work.SmYukawaCouplingAudit`, `Work.SolidHarmonicAudit`, `Work.SphericalBesselODEAudit`, `Work.SphericalPlancherelAudit`, `Work.SplitSanityCheck`, `Work.SqSumOuterSingleTimeScratch`, `Work.StatisticalModelTheoryAudit`, `Work.SymmetryEntropyAudit`, `Work.TensorSumEsaAudit`, `Work.TwoParticleSectorAudit`, `Work.UnboundedPolarAudit`, `Work.VonNeumannCoreAudit`, `Work.WeylAudit`, `Work.WignerMackeyWeylAudit`, `Work.YangMillsBandGhostAudit`, `Work.YmFockFriedrichsScalaronAudit`
+
+
+### `Audits` — 7 modules, 7 independent parts (0 with more than one module)
+
+The remaining 7 parts are single modules, each built by `lake build <module>`:
+
+`Audits`, `Audits.B1_randomMap2_axioms`, `Audits.Singularity_axioms`, `Audits.Trivial`, `Audits.Verification`, `Audits.randomMap2RH_axioms`, `Audits.randomMap2_axioms`
+
+

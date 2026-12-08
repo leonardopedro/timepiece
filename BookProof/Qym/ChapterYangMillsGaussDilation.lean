@@ -41,6 +41,14 @@ theorem bracket_apply (u v : Gauge) (a : Fin 3) (x : Space) :
 def gauss (g : ℝ) (A : Field) (ω : Gauge) (i a : Fin 3) : Profile :=
   ∂_{axis i} (ω a) + g • bracket (A i) ω a
 
+theorem continuous_gauss_connection (g : ℝ) (η : Gauge) (i a : Fin 3) :
+    Continuous (fun A : Field => gauss g A η i a) := by
+  have hp (j k : Fin 3) : Continuous (fun A : Field => prod (A i j) (η k)) :=
+    (SchwartzMap.pairing_continuous_left (ContinuousLinearMap.mul ℝ ℝ) (η k)).comp
+      ((continuous_apply j).comp (continuous_apply i))
+  fin_cases a <;> simp only [gauss, bracket] <;>
+    exact continuous_const.add (continuous_const.smul ((hp _ _).sub (hp _ _)))
+
 def curvature (g : ℝ) (A : Field) (i j a : Fin 3) : Profile :=
   ∂_{axis i} (A j a) - ∂_{axis j} (A i a) + g • bracket (A i) (A j) a
 
@@ -219,26 +227,39 @@ theorem horizontalSq_ray (g q : ℝ) (A : Field) (hA : DivergenceFree A) :
 /-- Spatial mass pairing, summed over spatial and colour components. -/
 def fieldPair (V W : Field) : ℝ := ∑ i, ∑ a, pairingInt (V i a) (W i a)
 
-theorem fieldPair_zero_of_pointwise (V W : Field)
-    (hp : ∀ x : Space, ∑ i, ∑ a, V i a x * W i a x = 0) : fieldPair V W = 0 := by
+theorem fieldPair_eq_integral (V W : Field) :
+    fieldPair V W = ∫ x, ∑ i, ∑ a, V i a x * W i a x := by
   unfold fieldPair pairingInt
   simp_rw [← integral_finset_sum _ (fun _ _ => integrable_pair _ _)]
   rw [← integral_finset_sum _ (fun i _ => integrable_finset_sum _ (fun a _ =>
     integrable_pair (V i a) (W i a)))]
-  simp [hp]
+
+theorem fieldPair_zero_of_pointwise (V W : Field)
+    (hp : ∀ x : Space, ∑ i, ∑ a, V i a x * W i a x = 0) : fieldPair V W = 0 := by
+  simp [fieldPair_eq_integral, hp]
+
+theorem fieldPair_self (V : Field) : fieldPair V V = fieldMass V := by
+  simp only [fieldPair, fieldMass, pairingInt, mass, sq]
+
+theorem fieldMass_sub (V W : Field) :
+    fieldMass (V-W) = fieldMass V + fieldMass W - 2*fieldPair V W := by
+  simp only [fieldMass, Pi.sub_apply, mass_sub, fieldPair, Finset.sum_sub_distrib,
+    Finset.sum_add_distrib, Finset.mul_sum]
 
 theorem fieldPair_sub_left (V W Y : Field) :
     fieldPair (V-W) Y = fieldPair V Y - fieldPair W Y := by
   simp only [fieldPair, pairingInt, Pi.sub_apply, SchwartzMap.sub_apply, sub_mul,
     integral_sub (integrable_pair _ _) (integrable_pair _ _), Finset.sum_sub_distrib]
 
+theorem fieldPair_gauss_of_divFree (g : ℝ) (A V : Field) (ω : Gauge) (hV : DivergenceFree V) :
+    fieldPair V (gauss g A ω) = g * fieldPair V (fun i => bracket (A i) ω) := by
+  simp only [fieldPair, pairing_gauss, Finset.sum_add_distrib, ← Finset.mul_sum,
+    gradient_pair_sum V hV, zero_add]
+
 theorem fieldPair_gauss_zero (g : ℝ) (A V : Field) (ω : Gauge) (hV : DivergenceFree V)
     (hr : ∀ x : Space, ∑ i, ∑ a, V i a x * bracket (A i) ω a x = 0) :
     fieldPair V (gauss g A ω) = 0 := by
-  have hc := fieldPair_zero_of_pointwise V (fun i => bracket (A i) ω) hr
-  unfold fieldPair at hc ⊢
-  simp only [pairing_gauss, Finset.sum_add_distrib, ← Finset.mul_sum,
-    gradient_pair_sum V hV, hc, mul_zero, add_zero]
+  rw [fieldPair_gauss_of_divFree _ _ _ _ hV, fieldPair_zero_of_pointwise _ _ hr, mul_zero]
 
 theorem gauss_add (g : ℝ) (A : Field) (η ω : Gauge) :
     gauss g A (η+ω) = gauss g A η + gauss g A ω := by
@@ -274,7 +295,7 @@ private theorem gauss_smul (g r : ℝ) (A : Field) (ω : Gauge) :
   fin_cases a <;>
     simp [gauss, lineDerivOp_smul, bracket_apply, cross_apply, Matrix.cons_val] <;> ring
 
-private theorem fieldMass_smul (r : ℝ) (V : Field) : fieldMass (r • V) = r^2 * fieldMass V := by
+theorem fieldMass_smul (r : ℝ) (V : Field) : fieldMass (r • V) = r^2 * fieldMass V := by
   simp [fieldMass, mass, mul_pow, integral_const_mul, Finset.mul_sum]
 
 theorem tangentCost_eq_pair (g : ℝ) (A V : Field) (ω : Gauge) :

@@ -270,7 +270,7 @@ theorem magnetic_two_spectators {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
     affine_magnetic_integral hμ, affine_magnetic_integral hμ]
   rfl
 
-private theorem continuous_mass : Continuous mass := by
+theorem continuous_mass : Continuous mass := by
   have he (u : Profile) : mass u = ‖u.toLp 2 volume‖^2 := by
     rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
     apply integral_congr_ae
@@ -632,6 +632,74 @@ theorem streamChart_full_horizontal (g s t R u v w : ℝ) :
     simp [Fin.sum_univ_three, A, k, X, Y, streamChart, bracket_apply, cross_apply, Matrix.cons_val]
     linear_combination (ω 0 x * (streamField testStream i 1 x)^2) * hrad
   simp only [hterm, ← Finset.mul_sum, hxy, mul_zero]
+
+/-- Squared inner spatial profile, used to average the first-colour gauge parameter. -/
+def streamWeight (x : Space) : ℝ := ∑ i, (streamField testStream i 1 x)^2
+
+theorem streamWeight_eq_zero_of_lt_norm {x : Space} (hx : 2 < ‖x‖) : streamWeight x = 0 := by
+  simp [streamWeight, Fin.sum_univ_three, streamField, Matrix.cons_val, innerStream_deriv hx]
+
+def streamMean (f : Profile) : ℝ :=
+  (∫ x, f x * streamWeight x) / fieldMass (colourPart 1 (streamField testStream))
+
+/-- The angular packet detects exactly the weighted first-colour mean of the parameter. -/
+theorem streamChart_angular_pair (g s t R : ℝ) (ω : Gauge) :
+    let A := streamChart s t R
+    let W := streamChart 0 R (-t)
+    fieldPair W (gauss g A ω) = (g * streamMean (ω 0)) * fieldMass W := by
+  intro A W
+  rw [fieldPair_gauss_of_divFree _ _ _ _ (streamChart_divFree _ _ _), fieldPair_eq_integral]
+  have he (x : Space) : (∑ i, ∑ a, W i a x * bracket (A i) ω a x) =
+      (R^2+t^2)*(ω 0 x * streamWeight x) := by
+    rcases stream_derivatives_disjoint x with h | h <;>
+      simp [W, A, streamWeight, Fin.sum_univ_three, streamChart, streamField, bracket_apply,
+        cross_apply, Matrix.cons_val, h] <;> ring
+  simp only [he, integral_const_mul, W, streamChart_mass, zero_pow (by decide : 2 ≠ 0),
+    mul_zero, zero_add, neg_sq, streamMean]
+  field_simp [nestedStreamPlane_masses_pos.2.ne']
+
+/-- The first-colour residual sees just one directional derivative on the entire space,
+and all three derivatives on the exterior half-space. -/
+theorem streamChart_first_components (g s t R : ℝ) (ω : Gauge) :
+    gauss g (streamChart s t R) ω 0 0 = ∂_{axis 0} (ω 0) ∧
+      ∀ (i : Fin 3) (x : Space), 2 < x 0 →
+        gauss g (streamChart s t R) ω i 0 x = (∂_{axis i} (ω 0)) x := by
+  constructor
+  · ext x
+    simp [gauss, streamChart, streamField, bracket_apply, cross_apply, Matrix.cons_val]
+  · intro i x hx
+    have hn : 2 < ‖x‖ := hx.trans_le ((le_abs_self _).trans (norm_le_pi_norm x 0))
+    have hz := innerStream_deriv hn
+    fin_cases i <;> simp [gauss, streamChart, streamField, bracket_apply, cross_apply,
+      Matrix.cons_val, hz]
+
+/-- The remaining angular lower bound requires only an estimate on this scalar energy. -/
+def streamFirstEnergy (g s t R : ℝ) (ω : Gauge) : ℝ :=
+  ∑ i, mass (gauss g (streamChart s t R) ω i 0)
+
+theorem streamAngular_cost_split (g s t R : ℝ) (ω : Gauge) :
+    fieldMass (colourPart 1 (streamField testStream))*(R^2+t^2)*(1-g*streamMean (ω 0))^2 +
+      streamFirstEnergy g s t R ω ≤
+        tangentCost g (streamChart s t R) (streamChart 0 R (-t)) ω := by
+  let A := streamChart s t R
+  let W := streamChart 0 R (-t)
+  let a := g * streamMean (ω 0)
+  have he : tangentCost g A W ω = (1-a)^2 * fieldMass W + tangentCost g A (a • W) ω := by
+    have hp : fieldPair W (gauss g A ω) = a * fieldMass W := streamChart_angular_pair g s t R ω
+    rw [tangentCost_eq_pair, tangentCost_eq_pair, fieldMass_smul, fieldPair_smul_left, hp]
+    ring
+  have hc : streamFirstEnergy g s t R ω ≤ tangentCost g A (a • W) ω := by
+    apply Finset.sum_le_sum
+    intro i _
+    have h := Finset.single_le_sum (f := fun j => mass ((a • W) i j - gauss g A ω i j))
+      (fun j _ => integral_nonneg (fun _ => sq_nonneg _)) (Finset.mem_univ 0)
+    simpa [W, streamChart, Matrix.cons_val, mass, sq] using h
+  change _ ≤ tangentCost g A W ω
+  rw [he]
+  have hw : fieldMass W = fieldMass (colourPart 1 (streamField testStream))*(R^2+t^2) := by
+    simp [W, streamChart_mass]
+  rw [hw, mul_comm ((1-a)^2)]
+  exact add_le_add_right hc _
 
 /-- A first-colour profile with a constant value on the inner stream support. -/
 def StreamPlateau (f : Profile) (q : ℝ) : Prop := ∀ x : Space, ‖x‖ < 3 → f x = q

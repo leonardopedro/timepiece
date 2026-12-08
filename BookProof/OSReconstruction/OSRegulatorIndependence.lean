@@ -1,6 +1,7 @@
 import Mathlib
 import BookProof.OSReconstruction.ContinuumManifest
 import BookProof.OSReconstruction.MultiplierSelfAdjoint
+import BookProof.BalabanRG.Convergence
 
 /-!
 # Subsequence / regulator independence of the OS limit
@@ -23,7 +24,10 @@ the *same* limit, and any two cofinal subsequences do:
 
 These are the abstract content of "the limit does not depend on the chosen subsequence".  They are
 about limits that *exist*: the principle removes the dependence on the subsequence, it does not
-supply convergence (which is exactly the honest boundary the audit records).
+supply convergence by itself.  What it lacks is boundedness, and that is the whole of the gap (§
+"Existence from subsequential uniqueness" below): a bounded family whose cofinal subsequences never
+disagree *does* converge, and the two witnesses at the end of that section show that neither
+hypothesis can be dropped.
 
 ## The time regulator
 
@@ -53,10 +57,13 @@ finite data to one continuum limit is not proved.
 ## Boundary
 
 The theorems here make the limit independent of the regulator *given* that it exists (or given the
-concrete limit `limitProjection` of the model flow).  They do not prove that the interacting
-schedule family converges in the first place: that is the `C6`/`U-C3` Cauchy obligation, and
-`PolymerFriedrichs`/`PolymerResolvent` only supply the norm-resolvent convergence of the bounded
-perturbation family, not of the tent data.
+concrete limit `limitProjection` of the model flow).  For a *bounded* family that is also the whole
+gap: `exists_tendsto_of_cofinal_subseq_unique` derives convergence from the agreement of cofinal
+subsequences plus a bound, and the two witnesses in that section show that neither hypothesis can
+be dropped.  So the `C6`/`U-C3` obligation for the interacting schedule family is exactly its
+bound (or, equivalently, the summability of its increments); what is not proved is that the
+tent-data family has one.  `PolymerFriedrichs`/`PolymerResolvent` supply the norm-resolvent
+convergence of the bounded perturbation family, not of the tent data.
 -/
 
 namespace BookProof.OSReconstruction
@@ -87,6 +94,182 @@ theorem cofinal_subseq_same_limit {α : Type*} [TopologicalSpace α] [T2Space α
     (ha : Tendsto x atTop (𝓝 a)) (hb : Tendsto (fun n : ℕ => x (ψ n)) atTop (𝓝 b)) :
     a = b :=
   tendsto_nhds_unique (ha.comp hψ) hb
+
+/-! ## Existence from subsequential uniqueness
+
+`cofinal_subseq_same_limit` identifies a limit that exists.  In the other direction the corpus's
+independence results are, up to one hypothesis, the same statement as existence: a family bounded
+in an interval has a cluster point by compactness, and uniqueness of cluster points makes it a
+limit.  So for a bounded family the open half of `C6`/`C9` is not "add convergence", it is "add the
+bound".
+
+* `tendsto_of_unique_subseq_limit` — a family in `[a, b]` every cofinal subsequence of which
+  converges (when it converges at all) to `L` converges to `L`;
+* `exists_tendsto_of_cofinal_subseq_unique` — the same statement without naming `L`: a family in
+  `[a, b]` whose cofinal subsequences never disagree has a limit, and the limit is in `[a, b]`.
+
+The scalar form is the `ℝ`-instance of a statement about any space, and the vector-valued form is
+the one the schedule family needs (§"The vector-valued analogue" below).  There the replacement
+for "bounded in `[a, b]`" is *compactness* of a set containing the family, not boundedness: a
+bounded subset of an infinite-dimensional Hilbert space need not be relatively compact.  In a
+complete space the hypothesis the corpus actually supplies — the `C6` certificate's Cauchy
+sequence — is enough by itself.
+
+Both hypotheses are genuinely used.  `altSeq_two_cluster_points` and `altSeq_not_tendsto` exhibit a
+bounded family with two cluster points, so uniqueness fails and there is no limit;
+`natCast_not_tendsto` exhibits a family with no convergent cofinal subsequence at all, so
+uniqueness holds vacuously and there is still no limit.
+-/
+
+/-! ### The vector-valued analogue
+
+The scalar statement is compactness in disguise: `[a, b]` is a compact set.  In an arbitrary space
+the hypothesis has to be stated as such, since a bounded set need not be relatively compact
+(otherwise every bounded sequence in a Hilbert space would converge on a subsequence).  So the
+general form replaces "bounded in `[a, b]`" by "contained in a compact `K`", and the compactness
+supplies the cluster point through `IsCompact.tendsto_subseq` exactly as before.
+
+In a complete space there is a second, weaker form: a Cauchy family's range is totally bounded, so
+its closure is compact, and the compact statement applies.  That is the shape the `C6` certificate
+produces (`BookProof.BalabanRG.C6Certificate.cauchy`), which is why it is stated separately.
+-/
+
+/-- **A family in a compact set with a single cluster point converges to it** (any topological
+space, not just `ℝ`).  Compactness gives every subsequence a convergent sub-subsequence
+(`IsCompact.tendsto_subseq`), and `Filter.tendsto_of_subseq_tendsto` turns that plus the agreement
+of all the limits into convergence. -/
+theorem tendsto_of_unique_subseq_limit_compact {F : Type*} [TopologicalSpace F]
+    [FirstCountableTopology F] {K : Set F} (hK : IsCompact K) {x : ℕ → F}
+    (hx : ∀ n, x n ∈ K) {L : F}
+    (huniq : ∀ (φ : ℕ → ℕ) (M : F), Tendsto φ atTop atTop →
+      Tendsto (fun n : ℕ => x (φ n)) atTop (𝓝 M) → M = L) :
+    Tendsto x atTop (𝓝 L) := by
+  refine Filter.tendsto_of_subseq_tendsto (fun ns hns => ?_)
+  obtain ⟨M, -, ψ, hψ, htend⟩ := hK.tendsto_subseq (fun n => hx (ns n))
+  have hcomp : Tendsto (fun n : ℕ => x (ns (ψ n))) atTop (𝓝 M) := by
+    simpa [Function.comp_def] using htend
+  refine ⟨ψ, ?_⟩
+  simpa [huniq (fun n => ns (ψ n)) M (hns.comp hψ.tendsto_atTop) hcomp] using hcomp
+
+/-- **Existence from subsequential agreement, in an arbitrary space**: a family in a compact `K`
+whose cofinal subsequences never have two different limits converges, and the common limit is in
+`K`. -/
+theorem exists_tendsto_of_cofinal_subseq_unique_compact {F : Type*} [TopologicalSpace F]
+    [FirstCountableTopology F] {K : Set F} (hK : IsCompact K) {x : ℕ → F}
+    (hx : ∀ n, x n ∈ K)
+    (huniq : ∀ (φ ψ : ℕ → ℕ) (M N : F), Tendsto φ atTop atTop →
+      Tendsto ψ atTop atTop →
+      Tendsto (fun n : ℕ => x (φ n)) atTop (𝓝 M) →
+      Tendsto (fun n : ℕ => x (ψ n)) atTop (𝓝 N) → M = N) :
+    ∃ L ∈ K, Tendsto x atTop (𝓝 L) := by
+  obtain ⟨L, hL, σ, hσ, hσt⟩ := hK.tendsto_subseq hx
+  refine ⟨L, hL, tendsto_of_unique_subseq_limit_compact hK hx ?_⟩
+  intro φ M hφ hφt
+  exact huniq φ σ M L hφ hσ.tendsto_atTop hφt hσt
+
+/-- **A Cauchy family in a complete space with a single cluster point converges to it.**  The range
+of a Cauchy sequence is totally bounded (`CauchySeq.totallyBounded_range`), so its closure is
+compact, and the compact statement applies to that closure.  This is the form in which the `C6`
+certificate would give the interacting schedule limit: `C6Certificate.cauchy` is the hypothesis, the
+agreement of the subsequential limits is the regulator-independence input, and the conclusion is
+existence. -/
+theorem tendsto_of_cauchy_of_unique_subseq_limit {F : Type*} [PseudoMetricSpace F]
+    [CompleteSpace F] {x : ℕ → F} {L : F} (hc : CauchySeq x)
+    (huniq : ∀ (φ : ℕ → ℕ) (M : F), Tendsto φ atTop atTop →
+      Tendsto (fun n : ℕ => x (φ n)) atTop (𝓝 M) → M = L) :
+    Tendsto x atTop (𝓝 L) := by
+  have hTB : TotallyBounded (closure (Set.range x)) := hc.totallyBounded_range.closure
+  have hK : IsCompact (closure (Set.range x)) := hTB.isCompact_of_isClosed isClosed_closure
+  exact tendsto_of_unique_subseq_limit_compact hK (fun n => subset_closure ⟨n, rfl⟩) huniq
+
+/-- **The interacting schedule limit from a `C6` certificate and subsequential agreement.**
+`C6Certificate.cauchy` supplies the Cauchy hypothesis — the summable physical envelope and solver
+remainder — and the regulator-independence input supplies the agreement of the subsequential
+limits.  The conclusion is existence of the limit `L`, not only its independence from the schedule:
+for a `C6`-bounded family the two are the same statement. -/
+theorem c6Certificate_tendsto_of_unique_subseq_limit {E : Type*} [NormedAddCommGroup E]
+    [CompleteSpace E] (C : BookProof.BalabanRG.C6Certificate E) {L : E}
+    (huniq : ∀ (φ : ℕ → ℕ) (M : E), Tendsto φ atTop atTop →
+      Tendsto (fun n : ℕ => C.psi (φ n)) atTop (𝓝 M) → M = L) :
+    Tendsto C.psi atTop (𝓝 L) :=
+  tendsto_of_cauchy_of_unique_subseq_limit C.cauchy huniq
+
+/-! ### The scalar case, as the `K = [a, b]` instance -/
+
+/-- **A bounded family with a single cluster point converges to it.**  `[a, b]` is compact
+(`isCompact_Icc`), so this is `tendsto_of_unique_subseq_limit_compact` in `ℝ`. -/
+theorem tendsto_of_unique_subseq_limit {x : ℕ → ℝ} {a b L : ℝ}
+    (hx : ∀ n, x n ∈ Set.Icc a b)
+    (huniq : ∀ (φ : ℕ → ℕ) (M : ℝ), Tendsto φ atTop atTop →
+      Tendsto (fun n : ℕ => x (φ n)) atTop (𝓝 M) → M = L) :
+    Tendsto x atTop (𝓝 L) :=
+  tendsto_of_unique_subseq_limit_compact (K := Set.Icc a b) isCompact_Icc hx huniq
+
+/-- **Existence from subsequential agreement.**  A family in `[a, b]` whose cofinal subsequences
+never have two different limits converges, and the common limit is the one in `[a, b]`.  This is the
+form in which the regulator-independence results would give existence: the missing hypothesis is the
+bound, not the convergence. -/
+theorem exists_tendsto_of_cofinal_subseq_unique {x : ℕ → ℝ} {a b : ℝ}
+    (hx : ∀ n, x n ∈ Set.Icc a b)
+    (huniq : ∀ (φ ψ : ℕ → ℕ) (M N : ℝ), Tendsto φ atTop atTop →
+      Tendsto ψ atTop atTop →
+      Tendsto (fun n : ℕ => x (φ n)) atTop (𝓝 M) →
+      Tendsto (fun n : ℕ => x (ψ n)) atTop (𝓝 N) → M = N) :
+    ∃ L ∈ Set.Icc a b, Tendsto x atTop (𝓝 L) :=
+  exists_tendsto_of_cofinal_subseq_unique_compact (K := Set.Icc a b) isCompact_Icc hx huniq
+
+/-! ### Neither hypothesis can be dropped -/
+
+/-- The alternating family `0, 1, 0, 1, …`: bounded, and not convergent. -/
+def altSeq (n : ℕ) : ℝ := if n % 2 = 0 then 0 else 1
+
+theorem altSeq_mem (n : ℕ) : altSeq n ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold altSeq
+  split <;> simp
+
+theorem altSeq_two_mul (n : ℕ) : altSeq (2 * n) = 0 := by
+  have : (2 * n) % 2 = 0 := by omega
+  simp [altSeq, this]
+
+theorem altSeq_two_mul_add_one (n : ℕ) : altSeq (2 * n + 1) = 1 := by
+  have : (2 * n + 1) % 2 = 1 := by omega
+  simp [altSeq, this]
+
+theorem tendsto_two_mul : Tendsto (fun n : ℕ => 2 * n) atTop atTop :=
+  tendsto_atTop_atTop_of_monotone (fun _ _ h => by omega) (fun b => ⟨b, by omega⟩)
+
+theorem tendsto_two_mul_add_one : Tendsto (fun n : ℕ => 2 * n + 1) atTop atTop :=
+  tendsto_atTop_atTop_of_monotone (fun _ _ h => by omega) (fun b => ⟨b, by omega⟩)
+
+/-- **Boundedness alone does not give convergence**: the even and the odd cofinal subsequences of
+`altSeq` converge to `0` and to `1`, so the uniqueness hypothesis of
+`exists_tendsto_of_cofinal_subseq_unique` fails. -/
+theorem altSeq_two_cluster_points :
+    Tendsto (fun n : ℕ => altSeq (2 * n)) atTop (𝓝 0) ∧
+      Tendsto (fun n : ℕ => altSeq (2 * n + 1)) atTop (𝓝 1) := by
+  constructor
+  · simp [altSeq_two_mul]
+  · simp [altSeq_two_mul_add_one]
+
+/-- `altSeq` has no limit. -/
+theorem altSeq_not_tendsto : ¬ ∃ L : ℝ, Tendsto altSeq atTop (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  obtain ⟨h0, h1⟩ := altSeq_two_cluster_points
+  have hL1 : L = 1 := tendsto_nhds_unique (hL.comp tendsto_two_mul_add_one) h1
+  have hL0 : L = 0 := tendsto_nhds_unique (hL.comp tendsto_two_mul) h0
+  linarith
+
+/-- **Subsequential agreement alone does not give convergence**: `n ↦ n` has no convergent cofinal
+subsequence, so the uniqueness hypothesis holds vacuously, and it has no limit either. -/
+theorem natCast_not_tendsto : ¬ ∃ L : ℝ, Tendsto (fun n : ℕ => (n : ℝ)) atTop (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  have hlt : ∀ᶠ n : ℕ in atTop, (n : ℝ) < L + 1 :=
+    hL.eventually (Iio_mem_nhds (lt_add_one L))
+  have hge : ∀ᶠ n : ℕ in atTop, L + 1 ≤ (n : ℝ) := by
+    obtain ⟨m, hm⟩ := exists_nat_ge (L + 1)
+    exact eventually_atTop.2 ⟨m, fun n hn => le_trans hm (by exact_mod_cast hn)⟩
+  obtain ⟨n, hn1, hn2⟩ := (hlt.and hge).exists
+  linarith
 
 /-! ## The time regulator of the multiplier flow -/
 

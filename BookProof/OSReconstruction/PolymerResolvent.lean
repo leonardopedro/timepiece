@@ -1,6 +1,8 @@
 import Mathlib
 import BookProof.OSReconstruction.PolymerFriedrichs
+import BookProof.OSReconstruction.RelativeBoundFormDomain
 import BookProof.Sirk.ChapterHashimotoShiftInvert
+import BookProof.Toolbox.ChapterKatoRellichRelative
 
 /-!
 # The second resolvent identity, and norm-resolvent convergence of the polymer family
@@ -57,15 +59,45 @@ The same object is a `ResolventAt` (`polymerNeumann_resolventAt`), so the family
 norm-convergent family *of resolvents* in the `C7` sense, and it inverts the polymer core exactly
 (`polymerNeumann_shift_core`: `S'_N ((1 + P) x + B_N x) = x`).
 
+## The identification with the polymer Friedrichs extension
+
+The Neumann resolvent and the Friedrichs extension of the polymer core are compared in
+§"The Neumann resolvent is the polymer Friedrichs resolvent".  Both invert the shifted core
+`(1 + Q_N)x = (1 + P)x + B_N x` on the free domain (`polymerNeumann_shift_core` and
+`friedrichsResolvent_shift` read together: `polymerNeumann_eq_friedrichsResolvent_core`), so they
+agree on the whole core shift range, which sits in the common form domain
+(`PolymerFriedrichs.formDomain_polymerOp_eq`).  As bounded operators they coincide as soon as that
+shift range is dense in `F` (`polymerNeumann_eq_friedrichsResolvent`).  That density is the
+closedness input of the form-sum theorem, and it is no longer assumed at each scale: it follows from
+the free shift range being dense (`polymerCore_shiftRange_dense_of_esa`), which in turn follows from
+the free core being essentially self-adjoint — the KLMN closedness input
+(`dense_range_add_one_of_positive_esa`).  The elementary density version is kept as the general
+lemma; the scale tower uses the essentially-self-adjoint form
+(`polymerNeumann_eq_friedrichsResolvent_of_esa`).
+
 ## Boundary
 
 The convergence proved here is convergence of the resolvent of `A_0 + B_N` — the free Friedrichs
-extension perturbed by the bounded polymer interaction — to the free resolvent.  That the resulting
-operator coincides with the Friedrichs extension of the *polymer core* (`polymerOp`) is **not**
-claimed: both are positive self-adjoint extensions of the same symmetric operator, but the corpus
-has no uniqueness theorem for Friedrichs extensions of form-perturbed cores, and `IsShiftInvert`
-uniqueness (`isShiftInvert_unique`) presupposes a shared bounded inverse, which is exactly what is
-being proved.  The identification is the boundary; the convergence itself is not conditional.
+extension perturbed by the bounded polymer interaction — to the free resolvent, at the polymer
+rate, and `S'_N` is exactly the Friedrichs resolvent of the polymer core on the core, where both
+are defined (`polymerNeumann_eq_friedrichsResolvent_core`).  The identification as *bounded
+operators* needs the core shift range `range ((1 + Q_N))` to be dense, and density is not a
+consequence of boundedness: a deficient core (the minimal `−d²` on an interval) leaves a nonzero
+orthogonal complement even at the free level.  What *is* proved is that free essential
+self-adjointness fills the gap at every scale: it makes `range (1 + P)` dense
+(`dense_range_add_one_of_positive_esa`), and the bounded Kato–Rellich theorem
+(`KatoRellich.essentiallySelfAdjointOn_add_bounded'`) carries that to `range (1 + Q_N)`
+(`polymerCore_shiftRange_dense_of_esa`).  So the only hypothesis is `EssentiallySelfAdjointOn P.dom
+P.op`; the per-scale density is a theorem.  `IsShiftInvert` uniqueness (`isShiftInvert_unique`)
+still cannot be used across the two pairs: it presupposes a shared bounded inverse, and the two
+resolvents have different domains.
+
+The *form* side of the identification is proved unconditionally:
+`PolymerFriedrichs.formDomain_polymerOp_eq` shows that the bounded polymer perturbation does not
+change the form domain (Kato–Rellich for a bounded perturbation, with explicit constants), so the
+two extensions act on one common form domain and agree there on the core.  The form-relative
+(unbounded) variant, and the KLMN self-adjoint realization it supplies, are in
+`BookProof.OSReconstruction.RelativeBoundFormDomain`.
 -/
 
 namespace BookProof.OSReconstruction
@@ -388,5 +420,125 @@ theorem polymerNeumann_shift_core (P : PosSymOp F) (D : PolymerForm F) (N : ℕ)
     simp [friedrichsResolvent_shift P x]
   rw [harg, friedrichsResolvent_shift P x] at hmul
   exact hmul
+
+/-! ## The Neumann resolvent is the polymer Friedrichs resolvent
+
+The polymer core at scale `N` is a `PosSymOp` on the free domain, so it has its own Friedrichs
+resolvent `T_N = friedrichsResolvent (polymerCore P D N)`.  The Neumann resolvent `S'_N` inverts the
+same shifted core on the same free domain, so the two agree wherever the shifted core is defined;
+the interest is in upgrading that to bounded operators on `F`.
+
+Write `B_N = polymerShift D N`, so `Q_N = P + B_N` as core operators and
+`(1 + Q_N)x = (1 + P)x + B_N x`.  Both resolvents send `(1 + Q_N)x` to `x`:
+`S'_N` by `polymerNeumann_shift_core`, `T_N` by `friedrichsResolvent_shift`.  So they agree on
+`range (1 + Q_N)`, which is contained in the common form domain
+(`PolymerFriedrichs.formDomain_polymerOp_eq`).  Since both are continuous linear maps, agreement on
+that range upgrades to equality of operators whenever the range is dense.
+
+Density of `range (1 + Q_N)` is *not* automatic: it fails for a core with deficiency (the minimal
+`−d²` on an interval: `eˣ` is orthogonal to `range (1 + P)`), and it is exactly the closedness input
+of the KLMN form-sum theorem.  It is carried as an explicit hypothesis rather than assumed silent.
+-/
+
+/-- **The polymer core at scale `N`**, as a `PosSymOp` on the domain of the free operator. -/
+abbrev polymerCore (P : PosSymOp F) (D : PolymerForm F) (N : ℕ) : PosSymOp F :=
+  polymerOp P (D.V N) (D.sym N) (D.C * D.r ^ N) (D.polymer N)
+
+omit [CompleteSpace F] in
+/-- The polymer core differs from the free core by the bounded shift `B_N`. -/
+theorem polymerCore_op_eq (P : PosSymOp F) (D : PolymerForm F) (N : ℕ) (x : P.dom) :
+    (polymerCore P D N).op x = P.op x + polymerShift D N (x : F) := by
+  rw [polymerOp_apply, polymerOpMap, polymerShift]
+  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply]
+  abel
+
+omit [CompleteSpace F] in
+/-- The core shift of the polymer operator is the free shift plus the perturbation:
+`(1 + Q_N)x = (1 + P)x + B_N x`. -/
+theorem polymerCore_shiftMap_eq (P : PosSymOp F) (D : PolymerForm F) (N : ℕ) (x : P.dom) :
+    (x : F) + (polymerCore P D N).op x
+      = (x : F) + P.op x + polymerShift D N (x : F) := by
+  rw [polymerCore_op_eq]
+  abel
+
+/-- **The Neumann resolvent and the polymer Friedrichs resolvent agree on the common core**: both
+send `(1 + Q_N) x` to `x`, for every `x` in the free domain.  This is the identification on the set
+where the two extensions are compared, and that set lies in the common form domain. -/
+theorem polymerNeumann_eq_friedrichsResolvent_core (P : PosSymOp F) (D : PolymerForm F)
+    (N : ℕ) (hN : ‖polymerShift D N‖ < 1) (x : P.dom) :
+    polymerNeumannResolvent P D N ((x : F) + (polymerCore P D N).op x)
+      = friedrichsResolvent (polymerCore P D N) ((x : F) + (polymerCore P D N).op x) := by
+  have h1 : polymerNeumannResolvent P D N ((x : F) + (polymerCore P D N).op x) = (x : F) := by
+    rw [polymerCore_shiftMap_eq]
+    exact polymerNeumann_shift_core P D N hN x
+  have h2 : friedrichsResolvent (polymerCore P D N)
+      ((x : F) + (polymerCore P D N).op x) = (x : F) :=
+    friedrichsResolvent_shift (polymerCore P D N) x
+  rw [h1, h2]
+
+/-- **The Neumann resolvent is the polymer Friedrichs resolvent**, given density of the core shift
+range.  The two bounded operators agree on `range (1 + Q_N)`
+(`polymerNeumann_eq_friedrichsResolvent_core`), and a continuous linear map is determined by a dense
+set.  The density hypothesis is the closedness input of the form-sum theorem; it is stated, not
+assumed silently. -/
+theorem polymerNeumann_eq_friedrichsResolvent (P : PosSymOp F) (D : PolymerForm F)
+    (N : ℕ) (hN : ‖polymerShift D N‖ < 1)
+    (hdense : Dense (Set.range fun x : P.dom =>
+      (x : F) + (polymerCore P D N).op x)) :
+    polymerNeumannResolvent P D N = friedrichsResolvent (polymerCore P D N) := by
+  refine ContinuousLinearMap.ext_on (s := Set.range fun x : P.dom =>
+    (x : F) + (polymerCore P D N).op x) ?_ ?_
+  · exact hdense.mono (fun y hy => Submodule.subset_span hy)
+  · rintro _ ⟨x, rfl⟩
+    exact polymerNeumann_eq_friedrichsResolvent_core P D N hN x
+
+/-- **The core shift range is dense when the free core is essentially self-adjoint.**  The bounded
+Kato–Rellich theorem transfers essential self-adjointness to `Q_N = P + B_N`, and a positive
+essentially self-adjoint symmetric operator has dense shift range
+(`dense_range_add_one_of_positive_esa`).  This is the closedness input of the form sum, derived
+rather than assumed. -/
+theorem polymerCore_shiftRange_dense_of_esa (P : PosSymOp F) (D : PolymerForm F) (N : ℕ)
+    (hesa : EssentiallySelfAdjointOn P.dom P.op) :
+    Dense (Set.range fun x : P.dom => (x : F) + (polymerCore P D N).op x) := by
+  have hBsym : ∀ x y : F,
+      (inner ℂ (polymerShift D N x) y : ℂ) = inner ℂ x (polymerShift D N y) := by
+    intro x y
+    simp only [polymerShift, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.one_apply, inner_add_left, inner_add_right, inner_smul_left,
+      inner_smul_right, Complex.conj_ofReal]
+    rw [D.sym N x y]
+  have hesacore : EssentiallySelfAdjointOn P.dom (polymerCore P D N).op := by
+    have h := BookProof.KatoRellich.essentiallySelfAdjointOn_add_bounded' (D := P.dom)
+      P.op P.sym hesa (polymerShift D N) hBsym
+    have hop : (P.op + (polymerShift D N).toLinearMap ∘ₗ P.dom.subtype)
+        = (polymerCore P D N).op := by
+      ext x
+      exact (polymerCore_op_eq P D N x).symm
+    rwa [hop] at h
+  exact dense_range_add_one_of_positive_esa (polymerCore P D N).sym (polymerCore P D N).pos
+    hesacore
+
+/-- **The Neumann resolvent is the polymer Friedrichs resolvent when the free core is essentially
+self-adjoint.**  This is `polymerNeumann_eq_friedrichsResolvent` with the per-scale density of the
+core shift range replaced by `EssentiallySelfAdjointOn P.dom P.op`. -/
+theorem polymerNeumann_eq_friedrichsResolvent_of_esa (P : PosSymOp F) (D : PolymerForm F)
+    (N : ℕ) (hN : ‖polymerShift D N‖ < 1)
+    (hesa : EssentiallySelfAdjointOn P.dom P.op) :
+    polymerNeumannResolvent P D N = friedrichsResolvent (polymerCore P D N) :=
+  polymerNeumann_eq_friedrichsResolvent P D N hN
+    (polymerCore_shiftRange_dense_of_esa P D N hesa)
+
+/-- **Norm-resolvent convergence of the polymer Friedrichs extensions to the free one**, from the
+free essential-self-adjointness input alone: the polymer family's limit operator is the free
+Friedrichs extension, and the rate is the polymer rate. -/
+theorem polymerFriedrichsResolvent_tendsto (P : PosSymOp F) (D : PolymerForm F)
+    (hesa : EssentiallySelfAdjointOn P.dom P.op) :
+    Tendsto (fun N : ℕ =>
+      ‖friedrichsResolvent (polymerCore P D N) - friedrichsResolvent P‖) atTop (𝓝 0) := by
+  have hsmall : ∀ᶠ N : ℕ in atTop, ‖polymerShift D N‖ < 1 :=
+    (polymerShift_norm_tendsto_zero D).eventually (Iio_mem_nhds zero_lt_one)
+  refine Tendsto.congr' ?_ (polymerNeumann_tendsto P D)
+  filter_upwards [hsmall] with N hN
+  rw [polymerNeumann_eq_friedrichsResolvent_of_esa P D N hN hesa]
 
 end

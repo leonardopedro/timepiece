@@ -228,12 +228,17 @@ for all `v` in the domain, with `⟪z, u⟫` still real — such that `z - d i u
 This is the only place where completeness of the space is used.  The proof is
 the classical one: the identity `‖H x - d i x‖² = ‖H x‖² + d²‖x‖²` makes both an
 approximating sequence and its image Cauchy. -/
-theorem exists_weak_graph_limit [CompleteSpace F] (H : D →ₗ[ℂ] F) (hH : SymmetricOn D H)
+theorem exists_weak_graph_limit' [CompleteSpace F] (H : D →ₗ[ℂ] F) (hH : SymmetricOn D H)
     (d : ℝ) (hd : d ≠ 0)
     (hdense : Dense (Set.range fun x : D => H x - ((d : ℂ) * Complex.I) • (x : F)))
     (y : F) :
-    ∃ u z : F, (∀ v : D, (inner ℂ (H v) u : ℂ) = inner ℂ (v : F) z) ∧
-      z - ((d : ℂ) * Complex.I) • u = y ∧ (inner ℂ z u : ℂ).im = 0 := by
+    ∃ (u z : F) (x : ℕ → D),
+      (∀ v : D, (inner ℂ (H v) u : ℂ) = inner ℂ (v : F) z) ∧
+      z - ((d : ℂ) * Complex.I) • u = y ∧ (inner ℂ z u : ℂ).im = 0 ∧
+      Filter.Tendsto (fun n => (x n : F)) Filter.atTop (nhds u) ∧
+      Filter.Tendsto (fun n => H (x n)) Filter.atTop (nhds z) ∧
+      Filter.Tendsto (fun n => (inner ℂ (H (x n)) (x n : F) : ℂ)) Filter.atTop
+        (nhds (inner ℂ z u)) := by
   have hdpos : 0 < |d| := abs_pos.mpr hd
   have hchoice : ∀ n : ℕ, ∃ x : D, ‖(H x - ((d : ℂ) * Complex.I) • (x : F)) - y‖ < 1 / (n + 1) := by
     intro n
@@ -284,7 +289,7 @@ theorem exists_weak_graph_limit [CompleteSpace F] (H : D →ₗ[ℂ] F) (hH : Sy
     linarith
   obtain ⟨u, hu⟩ := cauchySeq_tendsto_of_complete hxcauchy
   obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete hHxcauchy
-  refine ⟨u, z, ?_, ?_, ?_⟩
+  refine ⟨u, z, x, ?_, ?_, ?_, hu, hz, ?_⟩
   · intro v
     have h1 : Filter.Tendsto (fun n => (inner ℂ (H v) (x n : F) : ℂ)) Filter.atTop
         (nhds (inner ℂ (H v) u)) := Filter.Tendsto.inner tendsto_const_nhds hu
@@ -303,6 +308,20 @@ theorem exists_weak_graph_limit [CompleteSpace F] (H : D →ₗ[ℂ] F) (hH : Sy
       fun n => inner_apply_self_im H hH (x n)
     simp only [h3] at h2
     exact tendsto_nhds_unique h2 tendsto_const_nhds
+  · exact Filter.Tendsto.inner hz hu
+
+/-- The weak graph limit, in the form used elsewhere: only the `u`, `z` pair and the symmetry
+relation are exposed.  `exists_weak_graph_limit'` also returns the approximating domain sequence
+and its quadratic-form convergence, which a positivity argument at a *real* spectral point needs. -/
+theorem exists_weak_graph_limit [CompleteSpace F] (H : D →ₗ[ℂ] F) (hH : SymmetricOn D H)
+    (d : ℝ) (hd : d ≠ 0)
+    (hdense : Dense (Set.range fun x : D => H x - ((d : ℂ) * Complex.I) • (x : F)))
+    (y : F) :
+    ∃ u z : F, (∀ v : D, (inner ℂ (H v) u : ℂ) = inner ℂ (v : F) z) ∧
+      z - ((d : ℂ) * Complex.I) • u = y ∧ (inner ℂ z u : ℂ).im = 0 := by
+  obtain ⟨u, z, -, hu, hzy, him, -, -, -⟩ :=
+    exists_weak_graph_limit' H hH d hd hdense y
+  exact ⟨u, z, hu, hzy, him⟩
 
 /-- **The basic criterion.**  For a symmetric operator, if the deficiency space
 at one point `e i` (`e ≠ 0` real) vanishes and the range of `H - e i` is dense,

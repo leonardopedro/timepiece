@@ -78,13 +78,15 @@ COMPONENT_NAMES = {
     "BookProof.OSReconstruction.GaussianBlockCoarseDensity": "BookProofGaussianChain",
     "BookProof.Probability.ChapterFreeFieldBorn": "BookProofFreeFieldBorn",
     "BookProof.GravityAlgebra.ChapterGravityGenInverse": "BookProofGravityAlgebra",
-    "BookProof.InducedSystems.ChapterHilbertSumIntertwine": "BookProofInducedSystems",
+    # `BookProofInducedSystems`, `BookProofUltrafinitism`, `BookProofPriorRefresh` and
+    # `BookProofWeylOrdering` were independent parts until 2026-12-06h, when their
+    # import graph merged them into `BookProofOperatorCore`.  Their names now live in
+    # `SUB_SYSTEM_TARGETS` as views of that part, so they must not appear here.
     "BookProof.Probability.ChapterHolomorphic": "BookProofHolomorphic",
     "BookProof.Sirk.ChapterKrylovShiftSpan": "BookProofKrylovShiftSpan",
     # The finite-volume source limit-order benchmark and its Gaussian-measure lift form a part.
     "BookProof.ChapterExternalSourceLimitOrder": "BookProofSourceLimitOrder",
     # The satisficing target and the prior-refresh independence sampler form a part.
-    "BookProof.MCMC.PriorRefreshDoeblin": "BookProofPriorRefresh",
     # The displaced and symmetrized Gaussian reference chapters form a part.
     "BookProof.OSReconstruction.ChapterDisplacedMehlerMean": "BookProofGaussianReference",
     # The bounded heat-semigroup transfer and the H4 resolvent-to-heat bridge form a part.
@@ -94,7 +96,6 @@ COMPONENT_NAMES = {
     "BookProof.Sirk.ChapterMassErrorArithmetic": "BookProofMassError",
     # ChapterQuantizationWeyl (the Heisenberg/BCH model) and the H2 midpoint-ordering
     # chapter that imports it form their own independent part.
-    "BookProof.ChapterQuantizationWeyl": "BookProofWeylOrdering",
     # ChapterSmHiggsVacuum (the Higgs vacuum lemmas) and the H6 shifted-vacuum chapter.
     "BookProof.ChapterSmHiggsVacuum": "BookProofShiftedVacuum",
     "BookProof.Lorentz.ChapterLorentzDecomp": "BookProofLorentz",
@@ -102,7 +103,6 @@ COMPONENT_NAMES = {
     "BookProof.Pauli.ChapterPauliLorentz": "BookProofPauli",
     "BookProof.RoadmapAudit.AxiomAudit": "BookProofRoadmapAudit",
     "BookProof.RoadmapAudit.ChapterRoadmapAudit": "BookProofRoadmapAudit",
-    "BookProof.Ultrafinitism.ChapterDeformedCCR": "BookProofUltrafinitism",
     "BookProof.WeylSL2.ChapterWeylSL2Group": "BookProofWeylSL2",
     "BookProof.WignerOrbit.ChapterWignerLittleGroup": "BookProofWignerOrbit",
 }
@@ -170,6 +170,30 @@ SUB_SYSTEM_TARGETS = {
             "BookProof.Ns.ChapterNsBrstDerivativeGauge",
             "BookProof.Ns.ChapterNsFieldMomentumInverse",
             "BookProof.Qg.ChapterQgBrstDerivativeGauge",
+        ],
+        # The following four were independent parts until the import graph merged
+        # them into `BookProofOperatorCore` (2026-12-06h); they keep their names
+        # and roots as views of that part, so the documented `lake build`
+        # commands still work and still compile only their own sub-development.
+        "BookProofInducedSystems": [
+            "BookProof.InducedSystems.ChapterMackeyGeneralBase",
+            "BookProof.InducedSystems.ChapterMackeyInducedSystem",
+            "BookProof.InducedSystems.ChapterMackeyTranslation",
+            "BookProof.InducedSystems.ChapterPvmFibreInducedSystem",
+            "BookProof.InducedSystems.ChapterPvmScalarMeasure",
+            "BookProof.InducedSystems.ChapterWignerSymmetryInfinite",
+            "BookProof.InducedSystems.ChapterWignerSymmetryUniqueness",
+        ],
+        "BookProofUltrafinitism": [
+            "BookProof.Ultrafinitism.ChapterUltrafinitistSirk",
+        ],
+        "BookProofPriorRefresh": [
+            "BookProof.MCMC.ApproximateKernelError",
+            "BookProof.MCMC.PolicyDistillationReturn",
+            "BookProof.MCMC.PriorRefreshDoeblin",
+        ],
+        "BookProofWeylOrdering": [
+            "BookProof.ChapterSymmetricTimeStepOrdering",
         ],
     },
 }
