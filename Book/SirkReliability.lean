@@ -308,6 +308,57 @@ same estimate gives convergence uniform over the whole time axis.
 #check @BookProof.ChapterSirkEndToEnd.sirk_flow_error_uniform_in_time
 ```
 
+## Arbitrarily Large Finite-Precision SIRK Errors via the Chinese Remainder Theorem
+
+:::paragraph
+The Hashimoto–Nodera maximum-error theorem above (`sirk_error_opNorm_le`) treats the
+reduced operator $`\psi(B_m)` and seed vector $`v` in exact complex arithmetic over
+$`\mathbb{R}` and $`\mathbb{C}`. Any actual numerical execution runs at finite precision,
+and to relate those real bounds directly to the ultrafinitist rational scheme in
+{ref "ultrafinitist-smk"}[Ultrafinitist Solovay–Mehler–Kopperman theory] without fixing an
+a-priori ultrafinitist scalar ceiling, `BookProof/Sirk/ChapterSirkCrtPrecision.lean`
+models finite precision by an *arbitrarily large Chinese Remainder Theorem (CRT)
+residue system* (`CrtSystem k`) of pairwise coprime moduli $`m_0, \dots, m_{k-1} \ge 2`
+with total dynamic range $`P = \prod_i m_i` and fixed-point scale $`S \ge 1`.
+Because primes grow without bound (`exists_crtSystem_gt`), $`P` and $`S` can exceed any
+fixed horizon — this numerical model is deliberately finite-precision yet *not*
+ultrafinitist.
+:::
+
+:::paragraph
+Quantizing a real scalar at scale $`S` within $`2 S |x| + 1 < P` incurs rounding error
+at most $`1/(2S)` (`abs_sub_crtDecodeRat_le`), quantizing a complex scalar incurs at
+most $`1/S` (`norm_sub_crtQuantComplex_le`), and quantizing an $`m \times m` reduced
+matrix $`B` in operator norm incurs at most $`m/S` (`crt_sqMatrix_opNorm_le`).
+Feeding that operator error into `sirk_error_opNorm_le` makes the original
+Hashimoto–Nodera maximum error depend explicitly on the CRT finite precision:
+:::
+
+$$`\| \text{flow} - V_m \, \mathrm{CRT}_{P,S}(\psi(B_m)) \, V_m^{*} \| \;\le\; \mathrm{sirkBound}(C, D_{\min}, h, 1, m) + \frac{m}{S}.`
+
+:::paragraph
+At any fixed scale $`S > 0` (`sirk_fixed_precision_floor`), the finite-precision term
+keeps the total maximum-error bound at least $`1/S` even as $`m \to \infty`. When
+both the Krylov order $`m` and the CRT scale $`S_m` grow with $`m / S_m \to 0`
+(`sirk_max_error_crt_tendsto_zero`) — supported by residue systems $`P_m` large enough
+to avoid modular wraparound (`exists_crt_precision_sirk_lt`) — the combined real-plus-CRT
+maximum error vanishes below any $`\varepsilon > 0`. The same term $`m/S` attaches
+directly to the full-space U2 budget (`sirk_error_le_budget_crt`).
+:::
+
+```
+#check @BookProof.SirkCrtPrecision.CrtSystem
+#check @BookProof.SirkCrtPrecision.crt_sqMatrix_opNorm_le
+#check @BookProof.SirkCrtPrecision.sirk_error_bound_at_crt
+#check @BookProof.SirkCrtPrecision.sirk_end_to_end_crt
+#check @BookProof.SirkCrtPrecision.sirk_max_error_crt
+#check @BookProof.SirkCrtPrecision.sirk_max_error_crt_explicit
+#check @BookProof.SirkCrtPrecision.sirk_error_le_budget_crt
+#check @BookProof.SirkCrtPrecision.sirk_max_error_crt_tendsto_zero
+#check @BookProof.SirkCrtPrecision.exists_crt_precision_sirk_lt
+#check @BookProof.SirkCrtPrecision.sirk_fixed_precision_floor
+```
+
 ## Implementation Specifics: Restart, Whitening, Shift Schedules, and Gram Cutoff
 
 :::paragraph

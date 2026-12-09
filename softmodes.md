@@ -111,6 +111,24 @@ now concerns the conditional measure and energy when the other coordinates are r
   (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `‖tentCommMat M‖_op = 1`); all non-`±1`-commutator
   theories (`I - (2/M) N̂` and `(M+1)` `I - (M+1) Π_M`) are archived in
   [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
+- **Arbitrarily large (non-ultrafinitist) CRT finite-precision SIRK & real↔`2M` U-SIRK bridge**
+  ([CRT precision bridge](BookProof/Sirk/ChapterSirkCrtPrecision.lean),
+  [Budget envelope](BookProof/Sirk/ChapterBudgetEnvelope.lean),
+  [Resolvent budget](BookProof/Qym/ChapterYangMillsResolventBudget.lean),
+  [Transverse chart](BookProof/Qym/ChapterYangMillsTransverseChart.lean)):
+  models numerical finite precision by arbitrarily large CRT residue systems
+  (`CrtSystem k`, `exists_crtSystem_gt` — no ultrafinitist scalar ceiling), making the original
+  real/complex Hashimoto–Nodera maximum error depend explicitly on `(P, S)`
+  (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`, `chart_sirk_error_le_budget_crt`),
+  with vanishing limit as `m / S_m → 0` (`sirk_max_error_crt_tendsto_zero`) and fixed-precision
+  floor `1/S` (`sirk_fixed_precision_floor`, `fixed_crt_scale_unbounded`). Isometrically lifts
+  rational `2M` `±1`-commutator `U-SIRK` into complex Hilbert space (`tent_uSirk_to_real_sirk_exact`)
+  with a two-sided `O(1/S)` bridge (`real_sirk_vs_ultrafinitist_crt_bridge`,
+  `real_vs_uSirk_error_diff_le`) that collapses to exact equality on CRT-representable rational
+  inputs (`real_eq_uSirk_error_of_exact_crt`; `M = 2`, `P = 105`, `S = 4` witness
+  `crt_tent_m2_entry00_exact`), alongside explicit U2/U3/U4 CRT transfer gates
+  (`errorBudget_crt_nonGrowth`, `uniform_resolvent_envelope_crt`, `crt_u4_resolvent_gap_explicit`,
+  `crt_u4_transfer_from_uSirk`, `crt_uniform_mass_error_of_rayleigh_edges`).
 
 [Widening after local Gauss minimization](#widening-after-local-gauss-minimization) ·
 [Two spectator modes](#magnetic-energy-of-two-spectator-modes) ·
@@ -1117,6 +1135,30 @@ as in the two-column replay above. The notation $m(M)$ below denotes the schedul
      `tent_mirror_mehler_suppressed` ($(1 + M\beta)^{-1}$) with unit commutator norm
      $\|C\|_{\mathrm{op}} = 1$ (and extensive dyadic companion `M_ext` when summing spatial
      moments over `MultiTail D M`), keeping $m(a, L_{\mathrm{box}}, L_{\mathrm{occ}}) = O(\log(L_{\mathrm{box}}/a) + \log L_{\mathrm{occ}}) \ll 2M$.
+5. **Arbitrarily large (non-ultrafinitist) CRT precision bridge ($m \leftrightarrow S \leftrightarrow P$).**
+   Using [ChapterSirkCrtPrecision](BookProof/Sirk/ChapterSirkCrtPrecision.lean), original
+   real/complex Hashimoto–Nodera SIRK maximum-error bounds carry explicit finite-precision
+   dependence `(P, S)` over `CrtSystem k` (where `exists_crtSystem_gt` provides unbounded
+   dynamic range $P = \prod_i m_i$, outside any ultrafinitist ceiling):
+   * *Explicit real SIRK dependence & vanishing/floor regimes:* `sirk_max_error_crt_explicit` and
+     `sirk_error_le_budget_crt` add $m / S$ inside the modular-wraparound threshold
+     $2 S |B_{ij}| + 1 < P$. Joint refinement $m \to \infty$ with $m / S_m \to 0$ drives the total
+     error to $0$ (`sirk_max_error_crt_tendsto_zero`, `exists_crt_precision_sirk_lt`), whereas any
+     fixed scale $S$ hits an irreducible floor $\ge 1/S$ (`sirk_fixed_precision_floor`) and breaks
+     dimension-independent U2 non-growth once $m$ grows (`fixed_crt_scale_unbounded`).
+   * *Scheduled CRT precision scaling:* Keeping $S_m \ge m / F_0$ preserves rank-uniform U2/U3
+     non-growth (`errorBudget_crt_nonGrowth`, `uniform_resolvent_envelope_crt`), while matching
+     $S_q = m_q M_q$ on `HorizonSchedule` (`dyadicCrtScale`, `dyadicCrt_round_eq_inv_horizon`)
+     equates the matrix CRT rounding term $m_q / S_q$ to the `2M` tent tolerance $1 / M_q$.
+   * *Isometric lift and two-sided comparison to `2M` `±1`-commutator U-SIRK:*
+     `tent_uSirk_to_real_sirk_exact` lifts the rational `2M`-tent bound $(1/M)\|v\|$ isometrically
+     into `EuclideanSpace ℂ (Fin (2*M))`; `real_sirk_vs_ultrafinitist_crt_bridge` and
+     `real_vs_uSirk_error_diff_le` bound $|E_{\mathrm{real}} - E_{\mathrm{ultra}}|$ linearly in the
+     CRT operator, matrix, and seed mismatches $(\delta_{\mathrm{op}}, \delta_{\mathrm{approx}}, \delta_{\mathrm{seed}})$;
+     when rational inputs satisfy $q.\mathrm{den} \mid S$ inside $2 S |q| + 1 < P$, quantization
+     error vanishes (`crtRound_exact_of_dvd`), recovering $E_{\mathrm{real}} = E_{\mathrm{ultra}}$
+     (`real_eq_uSirk_error_of_exact_crt`, witnessed at $M=2, P=105, S=4$ by
+     `crt_tent_m2_entry00_exact`).
 
 ### 3. Plugging $m(M)$ into `U2–U5` and the finite-$(M_\star, m_\star)$ stopping rule
 
@@ -1124,7 +1166,12 @@ The following inequality is the **target physical budget** for the positive shif
 `tent_uSirk_converges_to_M_tol` bounds the error on a seed $v \in \mathbb{Q}^{2M}$ satisfying
 `InKrylovRange V X m v`. To enter U2, certify the compressed block in operator norm
 for the chosen reconstruction and bound both omitted blocks (including mirror modes and transverse
-chart density loss via `chart_sirk_error_le_budget` / `rankKTilt_sirk_budget_le_chart`) on the same physical space.
+chart density loss via `chart_sirk_error_le_budget`, `chart_sirk_error_le_budget_crt`, and
+`rankKTilt_sirk_budget_le_chart`) on the same physical space.
+When using finite-precision CRT execution, pair `uniform_resolvent_envelope_crt` (requiring
+`m ≤ F₀ · S_crt m` so CRT rounding stays bounded by `F₀`) with `crt_u4_resolvent_gap_explicit`,
+`crt_u4_transfer_from_uSirk` (transferring `2M` U-SIRK bounds to real resolvents via `δ_op, δ_approx`),
+and `crt_uniform_mass_error_of_rayleigh_edges`.
 Then `uSirk_fullSpace_block_bound` combines the three estimates in the rational model.
 For a same-space Hamiltonian perturbation, the theorem compares the second inverses
 $(I-\tau R)^{-1}$ and includes the amplification $\tau/[(1-\tau r)^2(e+\gamma)^2]$.
@@ -1171,12 +1218,14 @@ scheduled order. [Finite stopping rules][sirk]
   are proved in §7. The shifted-quadrature replay above prices both boundary entries.
   For an interacting Hamiltonian, compute its own embedded residual on the retained block.
   [Tent embedding and shifted quadrature][ladders] · [Budget estimates][sirk]
-* **`U-S2` (resolvent & transverse-chart budget).** Apply `uSirk_fullSpace_block_bound` with a
+* **`U-S2` (resolvent, transverse-chart & CRT precision budget).** Apply `uSirk_fullSpace_block_bound` with a
   bound on the whole retained block and estimates of $2\|QR_gP\|+\|QR_gQ\|$ on the same physical
-  space, integrating `chart_sirk_error_le_budget` / `rankKTilt_sirk_budget_le_chart` once the
-  physical gauge projection supplies $\sum_i \sin^2\theta_i \le 1 - \delta$. The two-horizon
+  space, integrating `chart_sirk_error_le_budget` / `chart_sirk_error_le_budget_crt` /
+  `rankKTilt_sirk_budget_le_chart` once the physical gauge projection supplies
+  $\sum_i \sin^2\theta_i \le 1 - \delta$, together with `crt_uniform_mass_error_of_rayleigh_edges`
+  and `crt_u4_transfer_from_uSirk` (`δ_op`, `δ_approx`, `m/S ≤ F₀`, $2 S |B_{ij}| + 1 < P$). The two-horizon
   Gram comparison covers the solve on its named inputs; the local Gauss form and its omitted-space estimates still need an
-  identification on the physical Hilbert space before they enter `E_tail`. [Finite block theorem][sirk]
+  identification on the physical Hilbert space before they enter `E_tail`. [Finite block theorem][sirk] · [CRT bridge][crt]
 * **`U-S3` (absolute energy).** On the rational `2M`-tent finite head with Hamiltonian matrix
   $H$ (`tentNumMat_lowerBounded` for the free diagonal) and positive Gram matrix $G$ (`tentDot`),
   check $H^\top G=GH$ and certify $GH-aG\succeq0$ for a trial lower bound $a>0$. This tests the
@@ -1209,9 +1258,13 @@ scheduled order. [Finite stopping rules][sirk]
   plus explicit `2M'`-space residual checks across horizons and bias accounting for any $T_\rho$; or
 - **(v)** depends on any non-`±1`-commutator ladder (`ChapterDeformedCCR` `I - (2/M) N̂` or the
   `(M+1)` sharp-ceiling spike `I - (M+1) Π_M`), both archived in
-  [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
+  [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean); or
+- **(vi)** holds CRT finite-precision scale `S` fixed while growing Krylov rank `m` (breaking U2
+  non-growth via `fixed_crt_scale_unbounded` and trapping real SIRK error above `1/S` via
+  `sirk_fixed_precision_floor`), or omits the modular no-wraparound condition `2 * S * |x| + 1 < P`.
 [Two-horizon solve](#compare-a-shifted-solve-at-two-2m-tent-horizons) ·
 [Mirror control](#controlling-the-2m-mirror-sector-resolvent-contraction-and-mehler-damping)
+[crt]: BookProof/Sirk/ChapterSirkCrtPrecision.lean
 
 ## Three-profile execution record · 2026-11-26
 
@@ -1606,13 +1659,22 @@ polynomial band width alone does not prove the needed row sums or tail coercivit
 `ChapterShiftInvertBookkeeping.compression_ne_resolvent` and include a certified Schur
 complement/solve correction before substituting the finite inverse.
 
-For finitely many solves or rounded matrix entries, allocate tolerances by operator norm.
-For example, `m` solve-column errors of norm at most `ε/√m` give a Frobenius bound at most
-`ε`; `m²` entry errors at most `ε/m` do likewise. These are sufficient budgets, not fixed
-precision promises. Increase precision or reorthogonalize as needed, certify discarded
-Gram directions, and include their cost. Fixed per-entry tolerance can make the total
-error grow with `m`. A common non-increasing **guarantee** is the acceptance criterion;
-monotonicity of the actual latest approximation is a stronger, unnecessary claim.
+For finitely many solves or rounded matrix entries, allocate tolerances by operator norm and CRT
+precision. Over an arbitrarily large (non-ultrafinitist) CRT residue system `sys : CrtSystem k` at
+scale `S > 0` satisfying `2 S |B_{ij}| + 1 < sys.modulus`, `crt_sqMatrix_opNorm_le` proves
+`‖matToCLM B - matToCLM (crtQuantMatrix sys S B)‖ ≤ m / S`, feeding directly into
+`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`, and `chart_sirk_error_le_budget_crt`.
+Accordingly, holding `S` fixed lets `m / S` grow without bound (`fixed_crt_scale_unbounded`,
+`sirk_fixed_precision_floor`), whereas scheduling `S_m` so that `m ≤ F₀ · S_m` maintains
+rank-uniform non-growth (`errorBudget_crt_nonGrowth`, `uniform_resolvent_envelope_crt`,
+`crt_uniform_mass_error_of_rayleigh_edges`), and `m / S_m → 0` drives real+CRT error to zero
+(`sirk_max_error_crt_tendsto_zero`). For example, `m` solve-column errors of norm at most `ε/√m`
+give a Frobenius bound at most `ε`; `m²` entry errors at most `ε/m` (or CRT scale `S ≥ m² / ε`) do
+likewise. These are sufficient budgets, not fixed precision promises: increase `S` and `P` (via
+`exists_crtSystem_gt`) or reorthogonalize as needed, certify discarded Gram directions, and include
+their cost. Fixed per-entry tolerance makes the total error grow with `m`. A common non-increasing
+**guarantee** is the acceptance criterion; monotonicity of the actual latest approximation is a
+stronger, unnecessary claim.
 
 ### U3. Convert the bound to mass error and exclude unseen levels
 

@@ -1,4 +1,5 @@
 import BookProof.Textbook.ChapterH6
+import BookProof.Sirk.ChapterSirkCrtPrecision
 import Mathlib.Tactic.NoncommRing
 
 /-! # Uniform resolvent and mass error bookkeeping for softmodes.md U2–U4
@@ -255,5 +256,90 @@ theorem nested_compression_envelope (R A : F →L[ℂ] F) {U V : Submodule ℂ F
   exact (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add hL hR)) hδ)
 
 end EnergyProjection
+
+section CrtPrecisionBudget
+
+open BookProof.SirkCrtPrecision
+open BookProof.ChapterSirkEndToEnd
+
+/-- Uniform resolvent envelope with an explicit CRT finite-precision rounding allocation
+`m / S_crt m`, collapsing back to a rank-independent constant `F₀` whenever the CRT scale
+grows fast enough (`m ≤ F₀ * S_crt m`). -/
+theorem uniform_resolvent_envelope_crt {q S_crt : ℕ → ℕ} {q₀ : ℕ}
+    {C D a T S O F₀ : ℝ} {err : ℕ → ℝ} {admitted : Set ℕ}
+    (hC : 0 ≤ C) (hD : 0 ≤ D) (ha : 0 ≤ a)
+    (hq : ∀ m ∈ admitted, q₀ ≤ q m)
+    (hS : ∀ m ∈ admitted, 0 < S_crt m)
+    (hscale : ∀ m ∈ admitted, (m : ℝ) ≤ F₀ * (S_crt m : ℝ))
+    (hb : ∀ m ∈ admitted, err m ≤ sirkBound C D a 1 (q m) + T + S + O + (m : ℝ) / (S_crt m : ℝ)) :
+    ∀ m ∈ admitted, err m ≤ sirkBound C D a 1 q₀ + T + S + O + F₀ := by
+  intro m hm
+  have h1 := sirk_error_bound_antitone C D a 1 hC hD zero_le_one ha (hq m hm)
+  have hSr : (0 : ℝ) < (S_crt m : ℝ) := Nat.cast_pos.mpr (hS m hm)
+  have h2 : (m : ℝ) / (S_crt m : ℝ) ≤ F₀ := (div_le_iff₀ hSr).mpr (hscale m hm)
+  linarith [hb m hm]
+
+/-- Explicit CRT U4 absolute edge test from the finite-precision Hashimoto–Nodera bound
+`sirk_max_error_crt_explicit`. -/
+theorem crt_u4_resolvent_gap_explicit {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [CompleteSpace E] {k m : ℕ} (sys : CrtSystem k)
+    {S : ℕ} (hS : 0 < S) (V : EuclideanSpace ℂ (Fin m) →L[ℂ] E) (R : E →L[ℂ] E)
+    (B : Matrix (Fin m) (Fin m) ℂ) (C Dmin h cap : ℝ) (hC : 0 ≤ C) (hD : 0 ≤ Dmin)
+    (hViso : ∀ x, ‖V x‖ = ‖x‖) (hVadj : ∀ u : E, ‖V.adjoint u‖ ≤ ‖u‖)
+    (hpoint : ∀ v : E,
+      ‖R v - sirkApprox V (matToCLM B) v‖ ≤ sirkBound C Dmin h ‖v‖ m)
+    (hre : ∀ i j, 2 * (S : ℝ) * |(B i j).re| + 1 < (sys.modulus : ℝ))
+    (him : ∀ i j, 2 * (S : ℝ) * |(B i j).im| + 1 < (sys.modulus : ℝ))
+    (hmargin : ‖sirkApprox V (matToCLM (crtQuantMatrix sys S B))‖ +
+      (sirkBound C Dmin h 1 m + (m : ℝ) / (S : ℝ)) < cap) :
+    ‖R‖ < cap := by
+  have herr := sirk_max_error_crt_explicit sys hS V R B C Dmin h hC hD hViso hVadj hpoint hre him
+  exact resolvent_norm_lt herr hmargin
+
+/-- U4 resolvent-gap transfer from an ultrafinitist `U-SIRK` error certificate `‖R_u - A_u‖ ≤ e_u`
+across explicit CRT operator and reduced-approximant discrepancies `δ_op`, `δ_approx`. -/
+theorem crt_u4_transfer_from_uSirk {N : ℕ}
+    {R_real A_real R_u A_u : EuclideanSpace ℂ (Fin N) →L[ℂ] EuclideanSpace ℂ (Fin N)}
+    {e_u δ_op δ_approx cap : ℝ}
+    (hu : ‖R_u - A_u‖ ≤ e_u)
+    (hδ_op : ‖R_real - R_u‖ ≤ δ_op)
+    (hδ_approx : ‖A_real - A_u‖ ≤ δ_approx)
+    (hmargin : ‖A_real‖ + (e_u + δ_op + δ_approx) < cap) :
+    ‖R_real‖ < cap := by
+  have herr : ‖R_real - A_real‖ ≤ e_u + δ_op + δ_approx := by
+    have hsplit : R_real - A_real = (R_real - R_u) + (R_u - A_u) + (A_u - A_real) := by
+      abel
+    rw [hsplit]
+    have h1 := norm_add_le ((R_real - R_u) + (R_u - A_u)) (A_u - A_real)
+    have h2 := norm_add_le (R_real - R_u) (R_u - A_u)
+    have hrev : ‖A_u - A_real‖ ≤ δ_approx := by rwa [norm_sub_rev]
+    linarith
+  exact resolvent_norm_lt herr hmargin
+
+/-- Rank-uniform U3 mass-error transfer under CRT finite precision: when each admitted rank `m`
+uses a CRT scale `S_crt m` obeying `m ≤ F₀ * S_crt m`, the total error budget `ε_exact + F₀`
+is independent of `m` and converts to a uniform mass gap error via `uniform_mass_error`. -/
+theorem crt_uniform_mass_error_of_rayleigh_edges {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] {R : F →L[ℂ] F} {A_crt : ℕ → F →L[ℂ] F}
+    {ground : Submodule ℂ F} {admitted : Set ℕ} {S_crt : ℕ → ℕ}
+    {est₀ est₁ : ℕ → ℝ} {μ₀ μ₁ s κ ε_exact F₀ u : ℝ}
+    (hs : 0 ≤ s) (he : 0 ≤ ε_exact + F₀) (hu : ε_exact + F₀ < u)
+    (h₀ : UpperEdgeOn R ⊤ μ₀) (h₁ : UpperEdgeOn R groundᗮ μ₁)
+    (hS : ∀ m ∈ admitted, 0 < S_crt m)
+    (hscale : ∀ m ∈ admitted, (m : ℝ) ≤ F₀ * (S_crt m : ℝ))
+    (herr : ∀ m ∈ admitted, ‖R - A_crt m‖ ≤ ε_exact + (m : ℝ) / (S_crt m : ℝ))
+    (head : ∀ m ∈ admitted, UpperEdgeOn (A_crt m) ⊤ (est₀ m) ∧ u ≤ est₀ m)
+    (rest : ∀ m ∈ admitted, UpperEdgeOn (A_crt m) groundᗮ (est₁ m) ∧ u ≤ est₁ m) :
+    ∀ m ∈ admitted,
+      |(s * (1 / μ₁ - κ) - s * (1 / μ₀ - κ)) -
+        (s * (1 / est₁ m - κ) - s * (1 / est₀ m - κ))| ≤
+        2 * (s * (ε_exact + F₀) / (u * (u - (ε_exact + F₀)))) := by
+  refine uniform_mass_error_of_rayleigh_edges hs he hu h₀ h₁ ?_ head rest
+  intro m hm
+  have hSr : (0 : ℝ) < (S_crt m : ℝ) := Nat.cast_pos.mpr (hS m hm)
+  have hdiv : (m : ℝ) / (S_crt m : ℝ) ≤ F₀ := (div_le_iff₀ hSr).mpr (hscale m hm)
+  linarith [herr m hm]
+
+end CrtPrecisionBudget
 
 end BookProof.YangMillsResolventBudget
