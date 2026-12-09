@@ -836,6 +836,13 @@ $a=(b,t,R)$ (`horizontalSq_alignedVelocity_of_parallel`), and any non-parallel $
 strictly more than its length (`horizontalSq_alignedVelocity_lt`). The value is therefore
 exactly $M|p|^2$ on the line $p\parallel a$ and strictly smaller off it
 (`horizontalSq_alignedVelocity_eq_iff`); the transverse value itself is not computed.
+The loss is quantitative: every velocity loses at least the squared pairing over one plus
+the tangent's own mass (`fieldMass_sub_horizontalSq_ge_pairMargin`), and the cutoff
+tangent in the $p\times a$ direction gives the explicit positive margin
+`horizontalSq_alignedVelocity_margin` (`alignedVelocity_margin_pos`). On the exact line
+the pointwise density squeeze is an equality at every coupling
+(`alignedStream_density_eq_ambient_iff`), and the line's own normalised volume is
+$\sqrt{\pi/M}/|a|$ (`alignedStream_line_volume`).
 [Aligned horizontal][aligned-horizontal]
 Extension to the physical core still needs coverage, the energy origin and a
 uniform SIRK omitted-space budget as the spatial regulator is removed.

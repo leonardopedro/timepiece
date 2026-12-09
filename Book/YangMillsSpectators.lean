@@ -767,6 +767,19 @@ ambient mass $`M\lvert p\rvert^2`$ on the line $`p \parallel a`$ and strictly sm
 it (`horizontalSq_alignedVelocity_eq_iff`). The transverse value itself is not computed.
 :::
 
+:::paragraph
+The strictness is quantitative. For any gauge tangent the chart velocity loses at least the
+squared pairing over one plus the tangent's own mass to the quotient
+(`fieldMass_sub_horizontalSq_ge_pairMargin`); the cutoff tangent in the $`p \times a`$
+direction turns this into the explicit margin
+$`\bigl(g\,|p\times a|^2 M\bigr)^2/(F+1)`$, where the tangent's ambient mass is $`F`$
+(`horizontalSq_alignedVelocity_margin`), and the margin is positive off the line
+(`alignedVelocity_margin_pos`). On the line the pointwise density squeeze is attained at
+every coupling (`alignedStream_density_eq_ambient_iff`), so the chart weight there is the
+ambient Gauss weight, and the line's own normalised volume is
+$`\sqrt{\pi/M}/\lvert a\rvert`$ (`alignedStream_line_volume`).
+:::
+
 ```
 #check @BookProof.YangMillsGaussDilation.alignedStream_horizontalSq_split
 #check @BookProof.YangMillsGaussDilation.alignedStream_four_mass
@@ -775,6 +788,10 @@ it (`horizontalSq_alignedVelocity_eq_iff`). The transverse value itself is not c
 #check @BookProof.YangMillsGaussDilation.alignedVelocity_bracket_pointwise
 #check @BookProof.YangMillsGaussDilation.fieldPair_alignedVelocity_gauss
 #check @BookProof.YangMillsGaussDilation.horizontalSq_alignedVelocity_eq_iff
+#check @BookProof.YangMillsGaussDilation.fieldMass_sub_horizontalSq_ge_pairMargin
+#check @BookProof.YangMillsGaussDilation.horizontalSq_alignedVelocity_margin
+#check @BookProof.YangMillsGaussDilation.alignedStream_density_eq_ambient_iff
+#check @BookProof.YangMillsGaussDilation.alignedStream_line_volume
 ```
 
 # Honest Boundaries
