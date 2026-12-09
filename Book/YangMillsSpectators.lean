@@ -676,6 +676,75 @@ same statement on the same spectrum.
 #check @BookProof.YangMillsGaussDilation.rankKTilt_sirk_budget_le_chart
 ```
 
+# The Aligned Four-Coordinate Chart
+
+:::paragraph
+Adding a fourth first-colour packet $`b\,Z\,T^1` to the connection enlarges the chart by
+one amplitude and its velocity. The resulting field is `fourStream Z s t R b`, i.e. the
+three-amplitude chart plus $`b` times `firstPacket Z`. When the packet is the inner
+stream itself, $`Z = Y`, the added velocity is a colour multiple of $`Y`; its first
+spatial component vanishes and it is supported in the radius-two ball, which is exactly
+what the covariant trace estimate of the stream-trace chapter needs.
+:::
+
+:::paragraph
+Consequently the trace estimate controls the weighted gauge mean of the aligned probe
+$`p \mapsto Yp` and the residual projection onto the three orthogonal test fields
+$`Y T^j` bounds the horizontal form below. With
+$`M = \int |Y|^2`, $`B = \lVert |Y|^2\rVert_2` on the radius-two ball and
+$`a = (b,t,R)`, the theorem `alignedStream_lower_bound` states
+:::
+
+$$`h_A(Yp)\;\ge\;\frac{|p|^2}{\bigl(M^{-1/2}+61B\,|g|\,|a|/M\bigr)^2},`$$
+
+:::paragraph
+for every $`s`$: the bound is uniform in the outer amplitude, because the outer stream's
+velocity pairs with no local gauge tangent at the enlarged connection. It is a lower
+bound on the quotient form rather than on the ambient one, and on the pure $`b`$ line it
+matches the $`|b|^{-2}`$ power of the verified upper bound on both angular squared
+lengths.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.fourStream
+#check @BookProof.YangMillsGaussDilation.alignedStream_lower_bound
+```
+
+:::paragraph
+The aligned-density chapter makes the bound two-sided. Writing
+$`V = uX + Y(qT^1 + vT^2 + wT^3)`$, with $`S`$ the outer packet mass and $`D`$ the
+denominator above, the form satisfies, for every $`(s,t,R,b)`$ and every velocity
+$`(u,v,w,q)`$,
+:::
+
+$$`S u^2 + \frac{q^2+v^2+w^2}{D^2}\;\le\;h_A(V)\;\le\;S u^2 + M\,(v^2+w^2+q^2),`$$
+
+:::paragraph
+the lower side being the aligned bound above and the upper side the ambient mass of the
+same velocity (`alignedStream_four_direction_bounds`). The form splits off the outer
+coordinate (`alignedStream_horizontalSq_split`) because that velocity pairs with no
+local gauge tangent at the enlarged connection, and the exact mass of the chart is
+`alignedStream_four_mass`; both sides hold at every frozen amplitude, so the comparison
+does not go through the one-generator reference that collapses along the fibre. Read as
+a conditional weight, the same inequality is `alignedStream_density_bounds`:
+:::
+
+$$`e^{-(S u^2 + M(v^2+w^2+q^2))}\;\le\;e^{-h_A(V)}\;\le\;
+e^{-(S u^2 + (q^2+v^2+w^2)/D^2)}.`$$
+
+:::paragraph
+This is a comparison of the horizontal form and of the unnormalised conditional density,
+not a normalised volume: the aligned chart's own Gauss Gram and determinant remain the open
+item.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.alignedStream_horizontalSq_split
+#check @BookProof.YangMillsGaussDilation.alignedStream_four_mass
+#check @BookProof.YangMillsGaussDilation.alignedStream_four_direction_bounds
+#check @BookProof.YangMillsGaussDilation.alignedStream_density_bounds
+```
+
 # Honest Boundaries
 
 :::paragraph

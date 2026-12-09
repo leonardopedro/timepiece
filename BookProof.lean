@@ -1330,6 +1330,7 @@ import BookProof.Qym.ChapterYangMillsGaussianSpectator
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
 import BookProof.Qym.ChapterYangMillsFourthPacket
 import BookProof.Qym.ChapterYangMillsAlignedBound
+import BookProof.Qym.ChapterYangMillsAlignedDensity
 import BookProof.Qym.ChapterYangMillsResolventBudget
 import BookProof.Qym.ChapterYangMillsTransverseChart
 -- Part F.11: the *second quantization* of that one-particle Hamiltonian on the

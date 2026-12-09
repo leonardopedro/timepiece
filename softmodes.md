@@ -777,11 +777,33 @@ Lean proves this as `alignedStream_lower_bound` in
 profile has zero first spatial component and is supported in the radius-two ball.
 It is uniform in the outer amplitude $s$. On the pure $b$ line it matches the
 power $|b|^{-2}$ of the verified upper bound on both angular squared lengths.
-The next physical test is a two-sided conditional density comparison for the
-aligned four-coordinate chart over the entire $(s,t)$ fibre. It must include the
-second angular direction and any frozen-coordinate normalization. Extension to the
-physical core still needs coverage, the energy origin and a uniform SIRK omitted-space
-budget as the spatial regulator is removed.
+The two-sided comparison for the aligned four-coordinate chart is proved for the whole
+$(s,t)$ fibre, including the second angular direction and the frozen-coordinate
+normalisation. With $S$ the outer packet mass, `alignedStream_four_direction_bounds`
+shows, for every $(s,t,R,b)$ and every velocity $(u,v,w,q)$,
+$$
+ S u^2+\frac{q^2+v^2+w^2}{D^2}\ \le\ h_A\big(uX+Y(qT^1+vT^2+wT^3)\big)\ \le\
+ S u^2+M\,(v^2+w^2+q^2),
+$$
+where $D=M^{-1/2}+61B\,|g|\,|a|/M$. The two sides come from the aligned lower bound
+and the ambient mass, and both hold uniformly in the frozen amplitudes, so the
+comparison does not go through the one-generator reference that collapses along the
+fibre. The form splits off the outer coordinate
+(`alignedStream_horizontalSq_split`) because that velocity pairs with no gauge tangent
+at the enlarged connection (`fieldPair_outer_aligned`), and the exact ambient mass of
+the chart is `alignedStream_four_mass`. Read as a conditional weight, the same
+inequality is `alignedStream_density_bounds`:
+$$
+ e^{-(S u^2+M(v^2+w^2+q^2))}\ \le\ e^{-h_A(V)}\ \le\
+ e^{-(S u^2+(q^2+v^2+w^2)/D^2)},
+$$
+so the aligned chart's unnormalised conditional density is squeezed between the
+ambient-mass weight and the aligned lower-form weight at every frozen amplitude.
+[Aligned bound][aligned-density]
+What is still open is the chart's own Gauss Gram: without that determinant the
+comparison above stays at the level of the horizontal form rather than the normalised
+volume. Extension to the physical core also needs coverage, the energy origin and a
+uniform SIRK omitted-space budget as the spatial regulator is removed.
 
 **Remaining physical test.** The finite-dimensional transverse-chart, Grassmannian-slice,
 rank-$k$ volume-floor (`rankKTilt_volume_floor_of_unit_columns`, sharp on constant and
@@ -802,6 +824,7 @@ permits arbitrary spectator amplitudes and background radius at its fixed width
 [fourth-packet]: BookProof/Qym/ChapterYangMillsFourthPacket.lean
 [stream-trace]: BookProof/Qym/ChapterYangMillsStreamTrace.lean
 [aligned-bound]: BookProof/Qym/ChapterYangMillsAlignedBound.lean
+[aligned-density]: BookProof/Qym/ChapterYangMillsAlignedDensity.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean
