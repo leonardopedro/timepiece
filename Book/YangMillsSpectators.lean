@@ -733,9 +733,30 @@ $$`e^{-(S u^2 + M(v^2+w^2+q^2))}\;\le\;e^{-h_A(V)}\;\le\;
 e^{-(S u^2 + (q^2+v^2+w^2)/D^2)}.`$$
 
 :::paragraph
-This is a comparison of the horizontal form and of the unnormalised conditional density,
-not a normalised volume: the aligned chart's own Gauss Gram and determinant remain the open
-item.
+The chart's Gauss Gram is $`\mathrm{diag}(S,M,M,M)`: the four coordinate pairings are computed
+by `fieldPair_chart_velocity`, and the determinant is $`S\,M^3`$ (`alignedChartGram_det`).
+The Gaussian normalisation of that Gram is explicit — the four-dimensional integral of the
+ambient weight is $`\pi^2/\sqrt{\det}`$ (`alignedChart_normalisation`) — so integrating the
+squeeze above gives the chart's normalised volume (`alignedStream_density_volume_bounds`),
+between the chart volume of the ambient Gram and that of the aligned lower form. At
+vanishing coupling the squeeze is an equality: `alignedStream_four_horizontalSq_zero`
+computes the form there, $`h_A(V) = S u^2 + M(v^2+w^2+q^2)`$, and
+`alignedStream_volume_zero_coupling` identifies the chart's normalised volume with the
+ambient Gauss normalisation exactly.
+:::
+
+```
+#check @BookProof.YangMillsGaussDilation.alignedChartGram
+#check @BookProof.YangMillsGaussDilation.alignedChartGram_det
+#check @BookProof.YangMillsGaussDilation.alignedChart_normalisation
+#check @BookProof.YangMillsGaussDilation.alignedStream_density_volume_bounds
+#check @BookProof.YangMillsGaussDilation.alignedStream_four_horizontalSq_zero
+#check @BookProof.YangMillsGaussDilation.alignedStream_volume_zero_coupling
+```
+
+:::paragraph
+What is still open is the horizontal form's own eigenvalue at nonzero coupling: away from
+$`g = 0`$ the volume is squeezed rather than computed.
 :::
 
 ```

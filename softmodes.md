@@ -818,9 +818,20 @@ $$
 so the aligned chart's unnormalised conditional density is squeezed between the
 ambient-mass weight and the aligned lower-form weight at every frozen amplitude.
 [Aligned bound][aligned-density]
-What is still open is the chart's own Gauss Gram: without that determinant the
-comparison above stays at the level of the horizontal form rather than the normalised
-volume. Extension to the physical core also needs coverage, the energy origin and a
+The chart's Gauss Gram is also settled: `fieldPair_chart_velocity` computes the four
+coordinate pairings exactly, so with $S$ the outer packet mass and $M$ the aligned mass
+the Gram is $\mathrm{diag}(S,M,M,M)$ (`alignedChartGram`, determinant $S M^3$ by
+`alignedChartGram_det`). Its Gaussian normalisation is explicit — the four-dimensional
+integral of the ambient weight is $\pi^2/\sqrt{\det}$ (`alignedChart_normalisation`) —
+and integrating the pointwise squeeze against it gives the *normalised* volume of the
+chart, `alignedStream_density_volume_bounds`, between the chart volume of the ambient
+Gram and that of the aligned lower form. At vanishing coupling the squeeze is an
+equality: `alignedStream_four_horizontalSq_zero` computes the form there,
+$h_A(V)=S u^2+M(v^2+w^2+q^2)$, and `alignedStream_volume_zero_coupling` identifies the
+chart's normalised volume with the ambient Gauss normalisation exactly. What remains
+open is the horizontal form's own eigenvalue at nonzero coupling, where the volume is
+squeezed rather than computed. [Aligned volume][aligned-volume]
+Extension to the physical core still needs coverage, the energy origin and a
 uniform SIRK omitted-space budget as the spatial regulator is removed.
 
 **Remaining physical test.** The finite-dimensional transverse-chart, Grassmannian-slice,
@@ -843,6 +854,7 @@ permits arbitrary spectator amplitudes and background radius at its fixed width
 [stream-trace]: BookProof/Qym/ChapterYangMillsStreamTrace.lean
 [aligned-bound]: BookProof/Qym/ChapterYangMillsAlignedBound.lean
 [aligned-density]: BookProof/Qym/ChapterYangMillsAlignedDensity.lean
+[aligned-volume]: BookProof/Qym/ChapterYangMillsAlignedVolume.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean
