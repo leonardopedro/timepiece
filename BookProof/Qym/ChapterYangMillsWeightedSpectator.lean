@@ -1328,12 +1328,12 @@ theorem streamAngularGram_det (S M t R h : ℝ) :
 
 /-- Splitting off the first-colour contribution to the angular cost gives this
 scalar lower bound once the residual controls the weighted first-colour mean. -/
-theorem streamAngular_lower_of_cost (g s t R M J : ℝ) (hJ : 0 < J) (hM : 0 ≤ M)
+theorem streamAngular_lower_at (A : Field) (g t R M J : ℝ) (hJ : 0 < J) (hM : 0 ≤ M)
     (hc : ∀ θ : Gauge, ∃ m : ℝ,
       M*(R^2+t^2)*(1-g*m)^2 + J*m^2 ≤
-        tangentCost g (streamChart s t R) (streamChart 0 R (-t)) θ) :
+        tangentCost g A (streamChart 0 R (-t)) θ) :
     M*(R^2+t^2)*J/(J+M*g^2*(R^2+t^2)) ≤
-      horizontalSq g (streamChart s t R) (streamChart 0 R (-t)) := by
+      horizontalSq g A (streamChart 0 R (-t)) := by
   apply le_ciInf
   intro θ
   obtain ⟨m, hm⟩ := hc θ
@@ -1341,6 +1341,47 @@ theorem streamAngular_lower_of_cost (g s t R M J : ℝ) (hJ : 0 < J) (hM : 0 ≤
   have hd : 0 < J+M*g^2*(R^2+t^2) := by positivity
   apply (div_le_iff₀ hd).mpr
   nlinarith only [sq_nonneg ((J+M*g^2*(R^2+t^2))*m - M*g*(R^2+t^2))]
+
+/-- Splitting off the first-colour contribution to the angular cost gives this
+scalar lower bound once the residual controls the weighted first-colour mean. -/
+theorem streamAngular_lower_of_cost (g s t R M J : ℝ) (hJ : 0 < J) (hM : 0 ≤ M)
+    (hc : ∀ θ : Gauge, ∃ m : ℝ,
+      M*(R^2+t^2)*(1-g*m)^2 + J*m^2 ≤
+        tangentCost g (streamChart s t R) (streamChart 0 R (-t)) θ) :
+    M*(R^2+t^2)*J/(J+M*g^2*(R^2+t^2)) ≤
+      horizontalSq g (streamChart s t R) (streamChart 0 R (-t)) :=
+  streamAngular_lower_at _ g t R M J hJ hM hc
+
+/-- Transfer the angular bounds to another connection using the angular residual and
+the cost of the same one-parameter test rotations. -/
+theorem streamAngular_bounds_at (A : Field) (g s t R K : ℝ) (hK : 0 < K)
+    (hc : ∀ η : Gauge, fieldMass (colourPart 1 (streamField testStream))*(R^2+t^2)*
+      (1-g*streamMean (η 0))^2 + K*streamMean (η 0)^2 ≤ tangentCost g A (streamChart 0 R (-t)) η)
+    (hr : ∀ q : ℝ, tangentCost g A (streamChart 0 R (-t)) (q • streamRotation) =
+      tangentCost g (streamChart s t R) (streamChart 0 R (-t)) (q • streamRotation)) :
+    let M := fieldMass (colourPart 1 (streamField testStream))
+    let J := fieldMass streamTranslation
+    let d := R^2+t^2
+    let h := horizontalSq g A (streamChart 0 R (-t))
+    M*d*K/(K+M*g^2*d) ≤ h ∧ h ≤ M*d*J/(J+M*g^2*d) := by
+  intro M J d h
+  have hM : 0 < M := nestedStreamPlane_masses_pos.2
+  have hJ : 0 < J := streamTranslation_mass_pos
+  constructor
+  · exact streamAngular_lower_at A g t R M K hK hM.le (fun η => ⟨_, hc η⟩)
+  · let D := J+M*g^2*d
+    have hD : 0 < D := by dsimp [D, d]; positivity
+    let q := M*g*d/D
+    have hn (η : Gauge) : 0 ≤ tangentCost g A (streamChart 0 R (-t)) η :=
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => sq_nonneg _
+    apply ciInf_le_of_le ⟨0, Set.forall_mem_range.mpr hn⟩ (q • streamRotation)
+    rw [hr, streamChart_rotation_cost]
+    change _ * 0^2 + M*((R-q*g*R)^2+(-t+q*g*t)^2)+J*q^2 ≤ M*d*J/D
+    apply le_of_eq
+    dsimp only [q]
+    field_simp [hD.ne']
+    dsimp only [D, d]
+    ring
 
 /-- The first-colour trace estimate gives both angular bounds for the same Gauss infimum.
 The upper bound tests the optimal multiple of the compact rotation. -/
@@ -1350,44 +1391,29 @@ theorem streamAngular_bounds_of_trace (g s t R K : ℝ) (hK : 0 < K)
     let J := fieldMass streamTranslation
     let d := R^2+t^2
     let h := horizontalSq g (streamChart s t R) (streamChart 0 R (-t))
-    M*d*K/(K+M*g^2*d) ≤ h ∧ h ≤ M*d*J/(J+M*g^2*d) := by
-  intro M J d h
-  have hM : 0 < M := nestedStreamPlane_masses_pos.2
-  have hJ : 0 < J := streamTranslation_mass_pos
-  constructor
-  · apply streamAngular_lower_of_cost _ _ _ _ _ _ hK hM.le
-    intro η
-    exact ⟨_, (add_le_add_right (ht η) _).trans (streamAngular_cost_split g s t R η)⟩
-  · let D := J+M*g^2*d
-    have hD : 0 < D := by dsimp [D, d]; positivity
-    let q := M*g*d/D
-    have hn (η : Gauge) : 0 ≤ tangentCost g (streamChart s t R) (streamChart 0 R (-t)) η :=
-      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => integral_nonneg fun _ => sq_nonneg _
-    apply ciInf_le_of_le ⟨0, Set.forall_mem_range.mpr hn⟩ (q • streamRotation)
-    rw [streamChart_rotation_cost]
-    change _ * 0^2 + M*((R-q*g*R)^2+(-t+q*g*t)^2)+J*q^2 ≤ M*d*J/D
-    apply le_of_eq
-    dsimp only [q]
-    field_simp [hD.ne']
-    dsimp only [D, d]
-    ring
+    M*d*K/(K+M*g^2*d) ≤ h ∧ h ≤ M*d*J/(J+M*g^2*d) :=
+  streamAngular_bounds_at _ g s t R K hK
+    (fun η => (add_le_add_right (ht η) _).trans (streamAngular_cost_split g s t R η))
+    (fun _ => rfl)
 
-/-- Two-sided comparison of the induced volume elements, including the colour axis. -/
-theorem streamChart_density_of_trace (g s t R K : ℝ) (hK : 0 < K)
+/-- The density comparison depends on the background only through its angular length. -/
+theorem streamAngular_density_bounds (g t R K h : ℝ) (hK : 0 < K)
     (hKJ : K ≤ fieldMass streamTranslation)
-    (ht : ∀ η : Gauge, K * streamMean (η 0)^2 ≤ streamFirstEnergy g s t R η) :
+    (hb : let M := fieldMass (colourPart 1 (streamField testStream))
+          let J := fieldMass streamTranslation
+          let d := R ^ 2 + t ^ 2
+          M * d * K / (K + M * g ^ 2 * d) ≤ h ∧ h ≤ M * d * J / (J + M * g ^ 2 * d)) :
     let S := fieldMass (colourPart 0 (streamField outerStream))
     let M := fieldMass (colourPart 1 (streamField testStream))
     let J := fieldMass streamTranslation
-    let h := horizontalSq g (streamChart s t R) (streamChart 0 R (-t))
     let full := Real.sqrt (streamAngularGram S M t R h).det
     let refVol := Real.sqrt (streamRotationGram S M J g t R).det
     Real.sqrt (K/J) * refVol ≤ full ∧ full ≤ refVol := by
-  intro S M J h full refVol
+  intro S M J full refVol
   have hS : 0 < S := nestedStreamPlane_masses_pos.1
   have hM : 0 < M := nestedStreamPlane_masses_pos.2
   have hJ : 0 < J := streamTranslation_mass_pos
-  obtain ⟨lo, hi⟩ := streamAngular_bounds_of_trace g s t R K hK ht
+  obtain ⟨lo, hi⟩ := hb
   dsimp only [full, refVol]
   rw [← Real.sqrt_mul (div_nonneg hK.le hJ.le), streamAngularGram_det,
     streamRotationGram_det _ _ _ _ _ _ hM.le hJ]
@@ -1413,6 +1439,19 @@ theorem streamChart_density_of_trace (g s t R K : ℝ) (hK : 0 < K)
     convert mul_le_mul_of_nonneg_left hi (show 0 ≤ S*M by positivity) using 1
     ring
 
+/-- Two-sided comparison of the induced volume elements, including the colour axis. -/
+theorem streamChart_density_of_trace (g s t R K : ℝ) (hK : 0 < K)
+    (hKJ : K ≤ fieldMass streamTranslation)
+    (ht : ∀ η : Gauge, K * streamMean (η 0)^2 ≤ streamFirstEnergy g s t R η) :
+    let S := fieldMass (colourPart 0 (streamField outerStream))
+    let M := fieldMass (colourPart 1 (streamField testStream))
+    let J := fieldMass streamTranslation
+    let h := horizontalSq g (streamChart s t R) (streamChart 0 R (-t))
+    let full := Real.sqrt (streamAngularGram S M t R h).det
+    let refVol := Real.sqrt (streamRotationGram S M J g t R).det
+    Real.sqrt (K/J) * refVol ≤ full ∧ full ≤ refVol :=
+  streamAngular_density_bounds g t R K _ hK hKJ (streamAngular_bounds_of_trace g s t R K hK ht)
+
 /-- Unrestricted Gauss volume at fixed spatial width, uniform in all three amplitudes. -/
 theorem streamChart_full_density_bounds (g s t R : ℝ) :
     let S := fieldMass (colourPart 0 (streamField outerStream))
@@ -1424,6 +1463,37 @@ theorem streamChart_full_density_bounds (g s t R : ℝ) :
     Real.sqrt (streamTraceCapacity/J) * refVol ≤ full ∧ full ≤ refVol :=
   streamChart_density_of_trace g s t R _ streamTraceCapacity_pos (min_le_left _ _)
     (streamFirstEnergy_controls_mean g s t R)
+
+/-- The angular Gram dominates the ambient cotangent form when its angular length is
+positive away from the axis and bounded by its ambient value. -/
+theorem streamAngularGram_cotangent_lower (S M t R h : ℝ) (hS : 0 < S) (hM : 0 < M)
+    (hh0 : 0 ≤ h) (hhi : h ≤ M*(R^2+t^2)) (hpos : 0 < R^2+t^2 → 0 < h) (p : Fin 3 → ℝ) :
+    (p 0)^2/S + ((p 1)^2+(p 2)^2)/M ≤ p ⬝ᵥ ((streamAngularGram S M t R h)⁻¹.mulVec p) := by
+  let d := R^2+t^2
+  let b := (M*d-h)/(M*h*d)
+  let B : Matrix (Fin 3) (Fin 3) ℝ :=
+    !![1/S, 0, 0; 0, 1/M+b*R^2, -b*R*t; 0, -b*R*t, 1/M+b*t^2]
+  have hdn : 0 ≤ d := by dsimp [d]; positivity
+  have hinv : streamAngularGram S M t R h * B = 1 := by
+    by_cases hz : d = 0
+    · have hR : R = 0 := by dsimp [d] at hz; nlinarith [sq_nonneg t, sq_nonneg R]
+      have ht : t = 0 := by dsimp [d] at hz; nlinarith [sq_nonneg R, sq_nonneg t]
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [streamAngularGram, B, hR, ht, Matrix.mul_apply,
+        Fin.sum_univ_three, Matrix.cons_val, hS.ne', hM.ne']
+    · have hh := (hpos (lt_of_le_of_ne hdn (Ne.symm hz))).ne'
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [streamAngularGram, B, Matrix.mul_apply, Fin.sum_univ_three, Matrix.cons_val,
+          hS.ne', b, d] <;> field_simp [hM.ne', hh, show R^2+t^2 ≠ 0 from hz] <;> ring
+  have hb : 0 ≤ b := div_nonneg (sub_nonneg.mpr hhi) (by positivity)
+  rw [Matrix.inv_eq_right_inv hinv]
+  calc
+    _ ≤ (p 0)^2/S + ((p 1)^2+(p 2)^2)/M + b*(R*p 1-t*p 2)^2 :=
+      le_add_of_nonneg_right (mul_nonneg hb (sq_nonneg _))
+    _ = _ := by
+      simp [B, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.cons_val]
+      ring
 
 /-- For the full horizontal metric, every covector retains its ambient kinetic energy.
 The angular correction is nonnegative even when the third cotangent coordinate varies. -/
@@ -1443,35 +1513,13 @@ theorem streamChart_full_cotangent (g s t R : ℝ) (p : Fin 3 → ℝ) :
   have hhi : h ≤ M*d := by
     have hu := horizontalSq_le_fieldMass g (streamChart s t R) (streamChart 0 R (-t))
     simpa [streamChart_mass, h, M, d] using hu
-  let b := (M*d-h)/(M*h*d)
-  let B : Matrix (Fin 3) (Fin 3) ℝ :=
-    !![1/S, 0, 0; 0, 1/M+b*R^2, -b*R*t; 0, -b*R*t, 1/M+b*t^2]
   have hdn : 0 ≤ d := by dsimp [d]; positivity
   have hpos (hd : 0 < d) : 0 < h := lt_of_lt_of_le
     (div_pos (mul_pos (mul_pos hM hd) streamTraceCapacity_pos)
       (add_pos_of_pos_of_nonneg streamTraceCapacity_pos (by positivity))) hlo
-  have hinv : streamAngularGram S M t R h * B = 1 := by
-    by_cases hz : d = 0
-    · have hR : R = 0 := by dsimp [d] at hz; nlinarith [sq_nonneg t, sq_nonneg R]
-      have ht : t = 0 := by dsimp [d] at hz; nlinarith [sq_nonneg R, sq_nonneg t]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [streamAngularGram, B, hR, ht, Matrix.mul_apply,
-        Fin.sum_univ_three, Matrix.cons_val, hS.ne', hM.ne']
-    · have hh := (hpos (lt_of_le_of_ne hdn (Ne.symm hz))).ne'
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [streamAngularGram, B, Matrix.mul_apply, Fin.sum_univ_three, Matrix.cons_val,
-          hS.ne', b, d] <;> field_simp [hM.ne', hh, show R^2+t^2 ≠ 0 from hz] <;> ring
   have hh0 : 0 ≤ h := (div_nonneg (mul_nonneg (mul_nonneg hM.le hdn) streamTraceCapacity_pos.le)
     (add_nonneg streamTraceCapacity_pos.le (by positivity))).trans hlo
-  have hb : 0 ≤ b := div_nonneg (sub_nonneg.mpr hhi) (by positivity)
-  rw [Matrix.inv_eq_right_inv hinv]
-  calc
-    _ ≤ (p 0)^2/S + ((p 1)^2+(p 2)^2)/M + b*(R*p 1-t*p 2)^2 :=
-      le_add_of_nonneg_right (mul_nonneg hb (sq_nonneg _))
-    _ = _ := by
-      simp [B, Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.cons_val]
-      ring
+  exact streamAngularGram_cotangent_lower S M t R h hS hM hh0 hhi hpos p
 
 /-- For any such refinement the entire horizontal Gram is the one-generator Gram with
 the Dirichlet capacity in place of its original translation mass. The other two colour
@@ -1583,6 +1631,47 @@ theorem streamLogRoot_drift {α β J C : ℝ} (hJ : 0 < J) (hC : 0 ≤ C) (hβ :
   apply mul_le_mul_of_nonneg_left _ hβ
   linarith only [hh, sq_nonneg (-(C*t/(2*(J+C*(t^2+R^2)))))]
 
+theorem streamChart_eq_plane (s t R : ℝ) :
+    streamChart s t R = R • frozenStreamColour + s • colourPart 0 (streamField outerStream) +
+      t • colourPart 1 (streamField testStream) := by
+  funext i a
+  simp only [Pi.add_apply, Pi.smul_apply]
+  fin_cases a <;> simp [streamChart, frozenStreamColour, colourPart, Matrix.cons_val]
+
+/-- A common positive floor for all refinements with a common capacity lower bound. -/
+theorem streamChart_background_reference_floor {g J₀ : ℝ} (hg : g ≠ 0) (h₀ : 0 < J₀) :
+    let S := colourPart 0 (streamField outerStream)
+    let T := colourPart 1 (streamField testStream)
+    let α := (2 * fieldMass S)⁻¹
+    let β := (2 * fieldMass T)⁻¹
+    ∃ e : ℝ, 0 < e ∧ ∀ (J : ℝ), J₀ ≤ J → ∀ (P : Field) (R : ℝ) (ψ : Plane → ℂ),
+      let l := streamLogRoot J (fieldMass T * g^2)
+      ContDiff ℝ ∞ ψ →
+      HasCompactSupport ψ →
+      e * (∫ p, Complex.normSq ((Real.exp (l R p) : ℂ) * ψ p)) ≤
+        α * (∫ p, Complex.normSq ((Real.exp (l R p) : ℂ) * complexPlaneDeriv (1,0) ψ p)) +
+        β * (∫ p, Complex.normSq ((Real.exp (l R p) : ℂ) * complexPlaneDeriv (0,1) ψ p)) +
+        ∫ p : Plane, magnetic g (P + p.1 • S + p.2 • T) *
+          Complex.normSq ((Real.exp (l R p) : ℂ) * ψ p) := by
+  intro S T α β
+  obtain ⟨hS, hT⟩ := nestedStreamPlane_masses_pos
+  have hα : 0 < α := inv_pos.mpr (mul_pos (by norm_num) hS)
+  have hβ : 0 < β := inv_pos.mpr (mul_pos (by norm_num) hT)
+  let C := fieldMass T * g^2
+  have hC : 0 ≤ C := mul_nonneg hT.le (sq_nonneg _)
+  let D := β*(C/(2*J₀))
+  have hD : 0 ≤ D := by dsimp [D]; positivity
+  obtain ⟨e, he, hf⟩ := exists_measured_spectator_floor_complex g S T
+    (colourPart_commuting 0 _) (colourPart_commuting 1 _) (nestedStreamPlane_mixed_positive hg)
+    hα hβ hD
+  refine ⟨e, he, fun J hJ₀ P R ψ => ?_⟩
+  intro l hψ hs
+  have hJ := h₀.trans_le hJ₀
+  have hbudget : β*(C/(2*J)) ≤ D := mul_le_mul_of_nonneg_left
+    (div_le_div_of_nonneg_left hC (by positivity) (by linarith)) hβ.le
+  exact hf P (l R) ψ (streamLogRoot_smooth hJ hC R) hψ hs
+    (fun p => (neg_le_neg hbudget).trans (streamLogRoot_drift hJ hC hβ.le R p))
+
 /-- A common positive floor for all refinements with a common capacity lower bound. -/
 theorem streamChart_uniform_capacity_floor {g J₀ : ℝ} (hg : g ≠ 0) (h₀ : 0 < J₀) :
     let S := colourPart 0 (streamField outerStream)
@@ -1599,28 +1688,10 @@ theorem streamChart_uniform_capacity_floor {g J₀ : ℝ} (hg : g ≠ 0) (h₀ :
         ∫ p : Plane, magnetic g (streamChart p.1 p.2 R) *
           Complex.normSq ((Real.exp (l R p) : ℂ) * ψ p) := by
   intro S T α β
-  obtain ⟨hS, hT⟩ := nestedStreamPlane_masses_pos
-  have hα : 0 < α := inv_pos.mpr (mul_pos (by norm_num) hS)
-  have hβ : 0 < β := inv_pos.mpr (mul_pos (by norm_num) hT)
-  let C := fieldMass T * g^2
-  have hC : 0 ≤ C := mul_nonneg hT.le (sq_nonneg _)
-  let D := β*(C/(2*J₀))
-  have hD : 0 ≤ D := by dsimp [D]; positivity
-  obtain ⟨e, he, hf⟩ := exists_measured_spectator_floor_complex g S T
-    (colourPart_commuting 0 _) (colourPart_commuting 1 _) (nestedStreamPlane_mixed_positive hg)
-    hα hβ hD
-  refine ⟨e, he, fun J hJ₀ R ψ => ?_⟩
-  intro l hψ hs
-  have hJ := h₀.trans_le hJ₀
-  have hbudget : β*(C/(2*J)) ≤ D := mul_le_mul_of_nonneg_left
-    (div_le_div_of_nonneg_left hC (by positivity) (by linarith)) hβ.le
-  have heq (p : Plane) : R • frozenStreamColour + p.1 • S + p.2 • T =
-      streamChart p.1 p.2 R := by
-    funext i a
-    simp only [Pi.add_apply, Pi.smul_apply]
-    fin_cases a <;> simp [streamChart, frozenStreamColour, T, S, colourPart, Matrix.cons_val]
-  simpa only [heq] using hf (R • frozenStreamColour) (l R) ψ (streamLogRoot_smooth hJ hC R)
-    hψ hs (fun p => (neg_le_neg hbudget).trans (streamLogRoot_drift hJ hC hβ.le R p))
+  obtain ⟨e, he, hf⟩ := streamChart_background_reference_floor hg h₀
+  refine ⟨e, he, fun J hJ R ψ => ?_⟩
+  simp_rw [streamChart_eq_plane]
+  exact hf J hJ (R • frozenStreamColour) R ψ
 
 /-- The full three-coordinate horizontal volume, conditioned on the third colour,
 supports a common positive floor on the two interacting amplitudes. -/
@@ -1738,18 +1809,20 @@ theorem streamFullVolume_relative_budget (g R : ℝ) (p : Plane) {B : ℝ} (hB :
     _ = (a * Real.sqrt (streamRotationGram S M J g p.2 R).det) * (B/a) := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right hlo (div_nonneg hB ha.le)
 
-private theorem streamFullVolume_measurable (g R : ℝ) : Measurable (streamFullVolume g R) := by
-  let A (p : Plane) := streamChart p.1 p.2 R
+theorem continuous_streamChart (R : ℝ) : Continuous (fun p : Plane => streamChart p.1 p.2 R) := by
+  apply continuous_pi
+  intro i
+  apply continuous_pi
+  intro a
+  fin_cases a
+  · exact continuous_fst.smul continuous_const
+  · exact continuous_snd.smul continuous_const
+  · exact continuous_const
+
+theorem streamAngularVolume_measurable (g R S M : ℝ) (A : Plane → Field) (hc : Continuous A) :
+    Measurable (fun p : Plane => Real.sqrt (streamAngularGram S M p.2 R
+      (horizontalSq g (A p) (streamChart 0 R (-p.2)))).det) := by
   let W (p : Plane) := streamChart 0 R (-p.2)
-  have hc : Continuous A := by
-    apply continuous_pi
-    intro i
-    apply continuous_pi
-    intro a
-    fin_cases a
-    · exact continuous_fst.smul continuous_const
-    · exact continuous_snd.smul continuous_const
-    · exact continuous_const
   have hw (i a : Fin 3) : Continuous (fun p => W p i a) := by
     fin_cases a
     · exact continuous_const
@@ -1763,12 +1836,14 @@ private theorem streamFullVolume_measurable (g R : ℝ) : Measurable (streamFull
       apply Continuous.upperSemicontinuous
       exact continuous_finset_sum _ fun i _ => continuous_finset_sum _ fun a _ =>
         continuous_mass.comp ((hw i a).sub ((continuous_gauss_connection g η i a).comp hc))
-  unfold streamFullVolume
   simp only [streamAngularGram_det]
   have hm := hu.measurable
   apply Real.continuous_sqrt.measurable.comp
   apply Measurable.ite (measurableSet_eq_fun (by fun_prop) measurable_const) measurable_const
   exact (measurable_const.mul hm).div (by fun_prop)
+
+private theorem streamFullVolume_measurable (g R : ℝ) : Measurable (streamFullVolume g R) :=
+  streamAngularVolume_measurable g R _ _ _ (continuous_streamChart R)
 
 private theorem stream_reference_volume (S M J g R : ℝ) (hS : 0 < S) (hM : 0 < M) (hJ : 0 < J)
     (p : Plane) :
@@ -1788,43 +1863,38 @@ private theorem stream_reference_volume (S M J g R : ℝ) (hS : 0 < S) (hM : 0 <
     exact he
   rw [he', div_eq_mul_inv]
 
-/-- Fixed-width conditional energy floor with the actual unrestricted horizontal volume.
-The flat derivative terms are the ambient cotangent lower bound. -/
-theorem streamChart_full_conditional_floor {g : ℝ} (hg : g ≠ 0) :
-    let S := fieldMass (colourPart 0 (streamField outerStream))
-    let M := fieldMass (colourPart 1 (streamField testStream))
-    ∃ e : ℝ, 0 < e ∧ ∀ (R : ℝ) (ψ : Plane → ℂ), ContDiff ℝ ∞ ψ →
-      HasCompactSupport ψ →
-      e * (∫ p, streamFullVolume g R p * Complex.normSq (ψ p)) ≤
-        ∫ p, streamFullVolume g R p *
-          ((2*S)⁻¹ * Complex.normSq (complexPlaneDeriv (1,0) ψ p) +
-           (2*M)⁻¹ * Complex.normSq (complexPlaneDeriv (0,1) ψ p) +
-           magnetic g (streamChart p.1 p.2 R) * Complex.normSq (ψ p)) := by
-  intro S M
-  let J := fieldMass streamTranslation
+/-- A common two-mode floor for every frozen magnetic background and every measurable
+volume between the reference multiples, including a positive fibre normalization. -/
+theorem stream_comparable_background_floor {g : ℝ} (hg : g ≠ 0) :
+    let X := colourPart 0 (streamField outerStream)
+    let Y := colourPart 1 (streamField testStream)
+    let S := fieldMass X
+    let M := fieldMass Y
+    let J := fieldMass streamTranslation
+    ∃ e : ℝ, 0 < e ∧ ∀ (P : Field) (R n : ℝ) (ρ : Plane → ℝ), 0 < n → Measurable ρ →
+      (∀ p, let v := Real.sqrt (streamRotationGram S M J g p.2 R).det * n
+            Real.sqrt (streamTraceCapacity/J) * v ≤ ρ p ∧ ρ p ≤ v) →
+      ∀ ψ : Plane → ℂ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ →
+      e * (∫ p, ρ p * Complex.normSq (ψ p)) ≤
+        ∫ p, ρ p * ((2*S)⁻¹ * Complex.normSq (complexPlaneDeriv (1,0) ψ p) +
+          (2*M)⁻¹ * Complex.normSq (complexPlaneDeriv (0,1) ψ p) +
+          magnetic g (P + p.1 • X + p.2 • Y) * Complex.normSq (ψ p)) := by
+  intro X Y S M J
   let a := Real.sqrt (streamTraceCapacity/J)
-  let c := Real.sqrt (S*M^2*J)
   have hS : 0 < S := nestedStreamPlane_masses_pos.1
   have hM : 0 < M := nestedStreamPlane_masses_pos.2
   have hJ : 0 < J := streamTranslation_mass_pos
   have ha : 0 < a := Real.sqrt_pos.2 (div_pos streamTraceCapacity_pos hJ)
+  obtain ⟨m, hm, hf⟩ := streamChart_background_reference_floor hg streamTranslation_mass_pos
+  refine ⟨a*m, mul_pos ha hm, fun P R n ρ hn hmeas hb₀ ψ hψ hs => ?_⟩
+  let c := Real.sqrt (S*M^2*J)*n
   have hc : 0 < c := by dsimp [c]; positivity
-  obtain ⟨m, hm, hf⟩ := streamChart_conditional_floor hg
-  refine ⟨a*m, mul_pos ha hm, fun R ψ hψ hs => ?_⟩
   let r (p : Plane) := Real.exp (streamLogRoot J (M*g^2) R p)^2
   have hr : Continuous r :=
     (Real.continuous_exp.comp (streamLogRoot_smooth hJ (by positivity) R).continuous).pow 2
-  let V (p : Plane) := magnetic g (streamChart p.1 p.2 R)
-  have hV : Continuous V := by
-    have heq (p : Plane) : streamChart p.1 p.2 R = R • frozenStreamColour +
-        p.1 • colourPart 0 (streamField outerStream) +
-        p.2 • colourPart 1 (streamField testStream) := by
-      funext i j
-      simp only [Pi.add_apply, Pi.smul_apply]
-      fin_cases j <;> simp [streamChart, frozenStreamColour, colourPart, Matrix.cons_val]
-    dsimp only [V]
-    simp_rw [heq]
-    apply continuous_spectator_magnetic <;> apply colourPart_commuting
+  let V (p : Plane) := magnetic g (P + p.1 • X + p.2 • Y)
+  have hV : Continuous V := continuous_spectator_magnetic g P X Y
+    (colourPart_commuting 0 _) (colourPart_commuting 1 _)
   let w (p : Plane) := Complex.normSq (ψ p)
   let d (v : Plane) (p : Plane) := Complex.normSq (complexPlaneDeriv v ψ p)
   have hdc (v : Plane) : Continuous (d v) := Complex.continuous_normSq.comp
@@ -1849,7 +1919,7 @@ theorem streamChart_full_conditional_floor {g : ℝ} (hg : g ≠ 0) :
   have hi {v : Plane → ℝ} (hv : Continuous v) (hs : HasCompactSupport v) :
       Integrable (fun p => r p * v p) := (hr.mul hv).integrable_of_hasCompactSupport hs.mul_left
   have hf' : m*(∫ p, r p*w p) ≤ ∫ p, r p*U p := by
-    have h := hf R ψ hψ hs
+    have h := hf J le_rfl P R ψ hψ hs
     simp only [Complex.normSq_mul, Complex.normSq_ofReal, ← sq] at h
     change m*(∫ p, r p*w p) ≤ α*(∫ p, r p*d (1,0) p) + β*(∫ p, r p*d (0,1) p) +
       ∫ p, V p*(r p*w p) at h
@@ -1864,19 +1934,20 @@ theorem streamChart_full_conditional_floor {g : ℝ} (hg : g ≠ 0) :
     apply integral_congr_ae (ae_of_all _ fun p => ?_)
     dsimp [U]
     ring
-  let ρ := streamFullVolume g R
   have hb (p : Plane) : a*(c*r p) ≤ ρ p ∧ ρ p ≤ c*r p := by
-    have h := streamChart_full_density_bounds g p.1 p.2 R
-    change a*Real.sqrt (streamRotationGram S M J g p.2 R).det ≤ ρ p ∧
-      ρ p ≤ Real.sqrt (streamRotationGram S M J g p.2 R).det at h
-    rwa [stream_reference_volume S M J g R hS hM hJ p] at h
-  have hρ (p : Plane) : 0 ≤ ρ p := Real.sqrt_nonneg _
+    have h := hb₀ p
+    dsimp only at h
+    rw [stream_reference_volume S M J g R hS hM hJ p] at h
+    have he : c*r p = (Real.sqrt (S*M^2*J)*r p)*n := by dsimp only [c]; ring
+    rwa [he]
+  have hρ (p : Plane) : 0 ≤ ρ p :=
+    (mul_nonneg ha.le (mul_nonneg hc.le (sq_nonneg _))).trans (hb p).1
   have compare (v : Plane → ℝ) (hv : Continuous v) (hs : HasCompactSupport v)
       (hn : ∀ p, 0 ≤ v p) :
       (a*c)*(∫ p, r p*v p) ≤ ∫ p, ρ p*v p ∧ (∫ p, ρ p*v p) ≤ c*(∫ p, r p*v p) := by
     have iv := hi hv hs
     have iρ : Integrable (fun p => ρ p*v p) := by
-      apply (iv.const_mul c).mono' ((streamFullVolume_measurable g R).mul hv.measurable
+      apply (iv.const_mul c).mono' (hmeas.mul hv.measurable
         |>.aestronglyMeasurable)
       filter_upwards with p
       rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hρ p) (hn p)), ← mul_assoc]
@@ -1900,6 +1971,26 @@ theorem streamChart_full_conditional_floor {g : ℝ} (hg : g ≠ 0) :
     _ ≤ (a*m)*(c*(∫ p, r p*w p)) := mul_le_mul_of_nonneg_left hw (mul_pos ha hm).le
     _ = (a*c)*(m*(∫ p, r p*w p)) := by ring
     _ ≤ _ := (mul_le_mul_of_nonneg_left hf' (mul_pos ha hc).le).trans hu
+
+/-- Fixed-width conditional energy floor with the actual unrestricted horizontal volume.
+The flat derivative terms are the ambient cotangent lower bound. -/
+theorem streamChart_full_conditional_floor {g : ℝ} (hg : g ≠ 0) :
+    let S := fieldMass (colourPart 0 (streamField outerStream))
+    let M := fieldMass (colourPart 1 (streamField testStream))
+    ∃ e : ℝ, 0 < e ∧ ∀ (R : ℝ) (ψ : Plane → ℂ), ContDiff ℝ ∞ ψ →
+      HasCompactSupport ψ →
+      e * (∫ p, streamFullVolume g R p * Complex.normSq (ψ p)) ≤
+        ∫ p, streamFullVolume g R p *
+          ((2*S)⁻¹ * Complex.normSq (complexPlaneDeriv (1,0) ψ p) +
+           (2*M)⁻¹ * Complex.normSq (complexPlaneDeriv (0,1) ψ p) +
+           magnetic g (streamChart p.1 p.2 R) * Complex.normSq (ψ p)) := by
+  intro S M
+  obtain ⟨e, he, hf⟩ := stream_comparable_background_floor hg
+  refine ⟨e, he, fun R ψ hψ hs => ?_⟩
+  have hb (p : Plane) := streamChart_full_density_bounds g p.1 p.2 R
+  have h := hf (R • frozenStreamColour) R 1 (streamFullVolume g R) zero_lt_one
+    (streamFullVolume_measurable g R) (fun p => by simpa only [mul_one] using hb p) ψ hψ hs
+  simpa only [← streamChart_eq_plane] using h
 
 end
 

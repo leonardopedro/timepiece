@@ -149,8 +149,10 @@ background, allowing an arbitrary correlated complex amplitude.
    gauge refinements, including repeated brackets. For unrestricted local Gauss
    minimization on the same three amplitudes, Lean verifies a positive trace capacity,
    a two-sided relative density bound and a fixed-width conditional energy floor for
-   complex test functions, uniform in the frozen amplitude. The next physical test
-   adds an independent spatial background and its velocity to the determinant.
+   complex test functions, uniform in the frozen amplitude. This floor also holds with
+   a fourth independent first-colour packet spatially orthogonal to the inner stream.
+   Aligning the fourth profile with the inner stream produces two collapsing directions.
+   The next measure comparison must account for both.
    The width $\ell$ must be available along the matched physical trajectory.
 3. Keep the energy origin of the physical one-particle Hamiltonian in this comparison.
    If a reference subtraction is present, include its full cost. A fixed spectator
@@ -700,19 +702,86 @@ still require their own estimates at the matched physical parameters.
 [Relative budget][measured-spectator] ·
 [SIRK allocation](BookProof/Qym/ChapterYangMillsTransverseChart.lean)
 
-**Next physical test.** Enlarge the retained velocity space as well as the background.
-A tractable first test is a divergence-free packet $Z(x)T^1$ with
-$\sum_i Z_i(x)v_i(x)=0$ pointwise and $\langle Z,X\rangle_{L^2}=0$. A translate
-of a compact solenoidal packet disjoint from both streams is one example. Adding
-$bZT^1$ leaves the first-colour residual unchanged because the first component of
-$[T^1,\omega]$ vanishes. The pointwise orthogonality also removes its contribution
-to the angular pairing. To certify this four-amplitude chart, prove the zero Gauss
-pairing of its new velocity, the resulting constant Gram block and the conditional
-floor uniformly in $b,R$. This example tests a genuinely larger determinant.
-For physical form-domain coverage, backgrounds with overlapping, noncommuting colour
-components still require a trace estimate and control of the extra Gram directions.
-The SIRK omitted-space budget must hold through that enlargement and the removal of
-the spatial regulator. [Physical measure comparison][measured-spectator]
+**A fourth spatial packet, including its velocity.** Write $X$ for the outer stream
+and $Y$ for the inner spatial profile. Add $bZ T^1$ to the connection with
+$\operatorname{div}Z=0$, $Z\cdot Y=0$ pointwise, $\langle Z,X\rangle_{L^2}=0$
+and $N=\|Z\|_2^2>0$. At the enlarged connection, $Z T^1$ pairs to zero with every
+local Gauss tangent. The Gram is exactly $G_3(h_b)\oplus[N]$, where $h_b$ is the
+angular infimum **at that connection**. The first-colour residual and the compact
+test rotation still give the same bounds on $h_b$. The fourth row multiplies the
+reference and unrestricted volumes by $\sqrt N$. The inverse Gram controls the
+four ambient cotangent coefficients. Consequently one positive energy floor at fixed
+width and fixed $g\ne0$ works for every such $Z$, every $b,R$ and every smooth
+compactly supported complex test on the conditioned plane. Lean checks the metric,
+the density with all four rows and the integrated floor. A concrete witness is the
+curl $(\partial_2 u,-\partial_1 u,0)$ of a cutoff times $x_1$ supported in the
+radius-$1/2$ ball. All three profiles are nonzero at the origin. The spatial dot
+product and the integrated orthogonality allow overlapping supports.
+[Four-coordinate metric, witness and energy floor][fourth-packet]
+
+**Where one angular density fails.** Keep $Z$ divergence-free and allow
+$Z\cdot Y\ne0$. Let $(q,v,w)$ be the velocities of $(b,t,R)$ and
+$c=(q,v,w)\times(b,t,R)$. Integration by parts gives the exact pairing
+$$
+ \langle V,D_A\eta\rangle =
+ g\int \big[c_1\eta^1|Y|^2+(c_2\eta^2+c_3\eta^3)(Z\cdot Y)\big].
+$$
+The outer amplitude and its velocity drop out through $X\cdot Y=0$. The coefficient
+map has rank two away from the colour axis origin. For $Z=Y$, at $s=t=R=0$,
+take the compact gauge parameter $\chi(0,w,-v)/(gb)$ for $gb\ne0$. Lean proves
+$$
+ h_{bY T^1}(Y(vT^2+wT^3))\le J(v^2+w^2)/(gb)^2.
+$$
+The failure also occurs **within one conditioned fibre**. Freeze $b=R=0$, set
+$s=0$ and let $|t|$ grow. The rotations now approximate $Y(qT^1+wT^3)$ with
+squared cost at most $J(q^2+w^2)/(gt)^2$. The other two squared coordinate lengths
+are bounded by their ambient masses $M_S,M$. Hadamard's inequality gives
+$\rho_4\le\sqrt{M_SM}\,J/(gt)^2$, while the one-generator reference on these
+four coordinates is $\sqrt M\sqrt{M_S M^2 J/(J+Mg^2t^2)}$. Their ratio tends to
+zero. Any positive normalization depending only on the frozen coordinates is constant
+on this fibre. The failure persists for essential lower bounds: fix the two rotation
+parameters at any one of these points. Their tangent costs vary continuously in
+$(s,t)$ and still bound the respective diagonal entries nearby. Every strict violation
+therefore holds on an open set. The angular cost estimates are formalized; this
+determinant and essential-infimum deduction is on paper. This rules out a particular
+density comparison. The conditional energy with a two-rotation reference remains open.
+[Exact rotation pairing and angular-plane bound][fourth-packet]
+
+**A trace estimate with arbitrary background.** Set $E=\|V-D_A\eta\|_2^2$. Suppose
+the first spatial component of $V$ vanishes everywhere and $V$ vanishes on $x_1>2$.
+These are conditions on the velocity alone. For
+$f_\varepsilon=\sqrt{|\eta|^2+\varepsilon^2}-\varepsilon$, antisymmetry gives
+$\eta\cdot\partial_i\eta=\eta\cdot D_i\eta$, so that
+$|\partial_i f_\varepsilon|\le |D_i\eta|$. Apply the scalar translation and
+dilation trace estimate in the controlled directions. Since
+$0\le |\eta|-f_\varepsilon\le\varepsilon$, this yields
+$$
+ \int |Y|^2 |\eta|\le61\,\||Y|^2\|_2\sqrt E
+$$
+for every Schwartz connection $A$ and every Schwartz gauge parameter. Lean proves
+this estimate without a support or size assumption on $A$. [Covariant trace][stream-trace]
+
+For the aligned profile $Z=Y$ write $a=(b,t,R)$ and take $V_i=Y_i p$ with
+$p\in\mathbb R^3$. Let $M=\int |Y|^2$, $B=\||Y|^2\|_2$ and
+$m=M^{-1}\int |Y|^2\eta$. Projecting the residual on the three orthogonal test
+fields $Y T^j$ gives $|p-g\,a\times m|\le\sqrt{E/M}$, using
+$\operatorname{div}Y=0$ and $X\cdot Y=0$. The trace bound gives
+$|m|\le61B\sqrt E/M$. The triangle inequality and the infimum over $\eta$ give
+the manuscript bound
+$$
+ h_A(Yp)\ \ge\
+ \frac{|p|^2}{(M^{-1/2}+61B\,|g|\,|a|/M)^2}.
+$$
+Lean proves this as `alignedStream_lower_bound` in
+[aligned bound][aligned-bound], including the covariant trace input: the aligned
+profile has zero first spatial component and is supported in the radius-two ball.
+It is uniform in the outer amplitude $s$. On the pure $b$ line it matches the
+power $|b|^{-2}$ of the verified upper bound on both angular squared lengths.
+The next physical test is a two-sided conditional density comparison for the
+aligned four-coordinate chart over the entire $(s,t)$ fibre. It must include the
+second angular direction and any frozen-coordinate normalization. Extension to the
+physical core still needs coverage, the energy origin and a uniform SIRK omitted-space
+budget as the spatial regulator is removed.
 
 **Remaining physical test.** The finite-dimensional transverse-chart, Grassmannian-slice,
 rank-$k$ volume-floor (`rankKTilt_volume_floor_of_unit_columns`, sharp on constant and
@@ -730,12 +799,14 @@ permits arbitrary spectator amplitudes and background radius at its fixed width
 (`orbit_spectator_floor_uniform`).
 
 [measured-spectator]: BookProof/Qym/ChapterYangMillsWeightedSpectator.lean
+[fourth-packet]: BookProof/Qym/ChapterYangMillsFourthPacket.lean
 [stream-trace]: BookProof/Qym/ChapterYangMillsStreamTrace.lean
+[aligned-bound]: BookProof/Qym/ChapterYangMillsAlignedBound.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean
 
-## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-12-06)
+## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-12-08)
 
 ### Finite packet checks before the spectral certificate
 

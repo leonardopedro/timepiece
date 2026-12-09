@@ -17,7 +17,8 @@ private abbrev box := Metric.closedBall (0 : Space) 2
 
 private theorem boxCompact : IsCompact box := isCompact_closedBall _ _
 
-private theorem affine_average_deriv (k : Space → ℝ) (hk : Continuous k) (f : Profile)
+private theorem affine_average_deriv (k : Space → ℝ) (hk : Continuous k) (f : Space → ℝ)
+    (hf₁ : ContDiff ℝ 1 f)
     (a b : Space → Space) (ha : Continuous a) (hb : Continuous b) (t : ℝ) :
     HasDerivAt (fun r : ℝ => ∫ x in box, k x * f (a x + r • b x))
       (∫ x in box, k x * fderiv ℝ f (a x + t • b x) (b x)) t := by
@@ -25,14 +26,14 @@ private theorem affine_average_deriv (k : Space → ℝ) (hk : Continuous k) (f 
   have hc : Continuous G := by
     apply (hk.comp continuous_snd).mul
     apply Continuous.clm_apply _ (hb.comp continuous_snd)
-    exact ((f.smooth 1).continuous_fderiv (by simp)).comp
+    exact (hf₁.continuous_fderiv (by simp)).comp
       ((ha.comp continuous_snd).add (continuous_fst.smul (hb.comp continuous_snd)))
   let I := Icc (t-1) (t+1)
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod boxCompact).exists_bound_of_continuousOn
     (hc.continuousOn : ContinuousOn G (I ×ˢ box))
   have hI : I ∈ 𝓝 t := Icc_mem_nhds (by linarith) (by linarith)
   have hf (r : ℝ) : Continuous (fun x => k x * f (a x + r • b x)) :=
-    hk.mul (f.continuous.comp (ha.add (continuous_const.smul hb)))
+    hk.mul (hf₁.continuous.comp (ha.add (continuous_const.smul hb)))
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict box)
     (F := fun r x => k x * f (a x + r • b x)) (F' := fun r x => G (r,x))
     (bound := fun _ => C) hI (.of_forall fun r => (hf r).aestronglyMeasurable)
@@ -45,7 +46,7 @@ private theorem affine_average_deriv (k : Space → ℝ) (hk : Continuous k) (f 
   · apply ae_of_all
     intro x r _
     apply HasDerivAt.const_mul
-    apply f.differentiableAt.hasFDerivAt.comp_hasDerivAt
+    apply ((hf₁.differentiable (by simp)) _).hasFDerivAt.comp_hasDerivAt
     simpa using ((hasDerivAt_id r).smul_const (b x)).const_add (a x)
 
 private theorem box_cauchy (k u : Space → ℝ) (hk : Continuous k) (hu : Continuous u) :
@@ -118,7 +119,8 @@ private theorem shifted_box (x : Space) (hx : x ∈ box) :
 
 /-- A direction controlled throughout space and three derivatives controlled beyond
 the packet bound its weighted mean on the radius-two cube. -/
-theorem streamBox_weighted_trace (k : Space → ℝ) (hk : Continuous k) (f : Profile)
+theorem streamBox_weighted_trace_of_integrable (k : Space → ℝ) (hk : Continuous k) (f : Space → ℝ)
+    (hf₁ : ContDiff ℝ 1 f) (hL₂ : Integrable fun x => (f x) ^ 2)
     (e : Space → ℝ) (he : Integrable e) (hn : ∀ x, 0 ≤ e x)
     (hline : ∀ x, (fderiv ℝ f x (axis 0)) ^ 2 ≤ e x)
     (hext : ∀ x : Space, 2 < x 0 → ∀ i, (fderiv ℝ f x (axis i))^2 ≤ e x) :
@@ -129,8 +131,8 @@ theorem streamBox_weighted_trace (k : Space → ℝ) (hk : Continuous k) (f : Pr
   let G (t : ℝ) := ∫ x in box, k x * f (x + t • axis 0)
   let G' (t : ℝ) := ∫ x in box, k x * fderiv ℝ f (x+t • axis 0) (axis 0)
   have hg (t : ℝ) : HasDerivAt G (G' t) t :=
-    affine_average_deriv k hk f id (fun _ => axis 0) continuous_id continuous_const t
-  have hfc := (f.smooth 1).continuous_fderiv (by simp)
+    affine_average_deriv k hk f hf₁ id (fun _ => axis 0) continuous_id continuous_const t
+  have hfc := hf₁.continuous_fderiv (by simp)
   have hgb (t : ℝ) : ‖G' t‖ ≤ K*E := by
     have hc : Continuous (fun x : Space => fderiv ℝ f (x+t • axis 0) (axis 0)) :=
       (hfc.comp (continuous_id.add continuous_const)).clm_apply continuous_const
@@ -142,7 +144,7 @@ theorem streamBox_weighted_trace (k : Space → ℝ) (hk : Continuous k) (f : Pr
   let F (r : ℝ) := ∫ x in box, k x * f (r • (x+shift))
   let F' (r : ℝ) := ∫ x in box, k x * fderiv ℝ f (r • (x+shift)) (x+shift)
   have hf (r : ℝ) : HasDerivAt F (F' r) r := by
-    simpa only [zero_add] using affine_average_deriv k hk f (fun _ => 0) (fun x => x+shift)
+    simpa only [zero_add] using affine_average_deriv k hk f hf₁ (fun _ => 0) (fun x => x+shift)
       continuous_const (continuous_id.add continuous_const) r
   have hfb (z : ℝ) (hz : 0 < z) (hz1 : z ≤ 1) :
       |F' (z^2)⁻¹| ≤ K * (27*z^3*E) := by
@@ -187,16 +189,16 @@ theorem streamBox_weighted_trace (k : Space → ℝ) (hk : Continuous k) (f : Pr
       _ ≤ (K*(27*z^3*E))*(|-2|/z^3) :=
         mul_le_mul_of_nonneg_right (hfb z hz hz1) (by positivity)
       _ = _ := by norm_num; field_simp; ring
-  have hmass (z : ℝ) (hz : 0 < z) : |H z| ≤ K * (z^3 * Real.sqrt (mass f)) := by
-    have hu := f.continuous.comp ((continuous_const (y := (z^2)⁻¹)).smul
+  have hmass (z : ℝ) (hz : 0 < z) : |H z| ≤ K * (z^3 * Real.sqrt (∫ x, (f x)^2)) := by
+    have hu := hf₁.continuous.comp ((continuous_const (y := (z^2)⁻¹)).smul
       (continuous_id.add (continuous_const (y := shift))))
-    simpa [H, F, K, mass] using box_average_bound k _ (fun x => (f x)^2) hk hu
-      ((f.memLp 2).integrable_sq) (fun _ => sq_nonneg _) 1 z zero_le_one hz shift
+    simpa [H, F, K] using box_average_bound k _ (fun x => (f x)^2) hk hu
+      hL₂ (fun _ => sq_nonneg _) 1 z zero_le_one hz shift
       (fun x _ => by simp)
   have hH : |H 1| ≤ 54*K*E := by
-    have hl : Tendsto (fun z : ℝ => 54*K*E + K*(z^3*Real.sqrt (mass f))) (𝓝[>] 0)
+    have hl : Tendsto (fun z : ℝ => 54*K*E + K*(z^3*Real.sqrt (∫ x, (f x)^2))) (𝓝[>] 0)
         (𝓝 (54*K*E)) := by
-      have hc : Continuous (fun z : ℝ => 54*K*E + K*(z^3*Real.sqrt (mass f))) := by fun_prop
+      have hc : Continuous (fun z : ℝ => 54*K*E + K*(z^3*Real.sqrt (∫ x, (f x)^2))) := by fun_prop
       simpa using (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
     apply ge_of_tendsto hl
     filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0),
@@ -219,6 +221,15 @@ theorem streamBox_weighted_trace (k : Space → ℝ) (hk : Continuous k) (f : Pr
   rw [Real.norm_eq_abs] at hg7
   change _ ≤ 61*K*E
   linarith only [ht, hg7, hH]
+
+theorem streamBox_weighted_trace (k : Space → ℝ) (hk : Continuous k) (f : Profile)
+    (e : Space → ℝ) (he : Integrable e) (hn : ∀ x, 0 ≤ e x)
+    (hline : ∀ x, (fderiv ℝ f x (axis 0)) ^ 2 ≤ e x)
+    (hext : ∀ x : Space, 2 < x 0 → ∀ i, (fderiv ℝ f x (axis i))^2 ≤ e x) :
+    |∫ x in Metric.closedBall (0 : Space) 2, k x * f x| ≤
+      61 * Real.sqrt (∫ x in Metric.closedBall (0 : Space) 2, (k x)^2) * Real.sqrt (∫ x, e x) :=
+  streamBox_weighted_trace_of_integrable k hk f (f.smooth 1) (f.memLp 2).integrable_sq
+    e he hn hline hext
 
 /-- Uniform capacity for the weighted mean detected by the angular velocity. -/
 def streamTraceCapacity : ℝ :=
@@ -273,6 +284,130 @@ theorem streamFirstEnergy_controls_mean (g s t R : ℝ) (η : Gauge) :
   refine (mul_le_mul_of_nonneg_right hcap (sq_nonneg m)).trans ?_
   have h2 := pow_le_pow_left₀ (mul_nonneg (by positivity) (abs_nonneg _)) hb 2
   simpa only [mul_pow, sq_abs, Real.sq_sqrt hE] using h2
+
+/-- Euclidean colour norm squared of an infinitesimal gauge parameter at a spatial point. -/
+def gaugeNormSq (η : Gauge) (x : Space) : ℝ := ∑ a, (η a x)^2
+
+private theorem gaugeNormSq_nonneg (η : Gauge) (x : Space) : 0 ≤ gaugeNormSq η x :=
+  Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+private def smoothGaugeNorm (η : Gauge) (ε : ℝ) (x : Space) : ℝ :=
+  Real.sqrt (ε^2 + gaugeNormSq η x) - ε
+
+private theorem gaugeNormSq_smooth (η : Gauge) : ContDiff ℝ 1 (gaugeNormSq η) :=
+  ContDiff.sum fun a _ => ((η a).smooth 1).pow 2
+
+private theorem smoothGaugeNorm_smooth (η : Gauge) {ε : ℝ} (hε : 0 < ε) :
+    ContDiff ℝ 1 (smoothGaugeNorm η ε) :=
+  ((contDiff_const.add (gaugeNormSq_smooth η)).sqrt (fun x =>
+    (add_pos_of_pos_of_nonneg (sq_pos_of_pos hε) (gaugeNormSq_nonneg η x)).ne')).sub contDiff_const
+
+/-- Antisymmetry of the colour bracket cancels the connection in the radial derivative. -/
+private theorem smoothGaugeNorm_deriv (g : ℝ) (A : Field) (η : Gauge) {ε : ℝ} (hε : 0 < ε)
+    (x : Space) (i : Fin 3) :
+    (fderiv ℝ (smoothGaugeNorm η ε) x (axis i))^2 ≤ ∑ a, (gauss g A η i a x)^2 := by
+  let L := Real.sqrt (ε^2+gaugeNormSq η x)
+  have hL2 : 0 < ε^2+gaugeNormSq η x :=
+    add_pos_of_pos_of_nonneg (sq_pos_of_pos hε) (gaugeNormSq_nonneg η x)
+  have hL : 0 < L := Real.sqrt_pos.2 hL2
+  have hd : fderiv ℝ (smoothGaugeNorm η ε) x (axis i) =
+      (∑ a, η a x * gauss g A η i a x)/L := by
+    have hc : DifferentiableAt ℝ (fun y => ε^2 + gaugeNormSq η y) x :=
+      (differentiableAt_const (ε^2)).add ((gaugeNormSq_smooth η).differentiable (by simp) x)
+    unfold smoothGaugeNorm
+    rw [fderiv_fun_sub (hc.sqrt hL2.ne') (differentiableAt_const ε), fderiv_sqrt hc hL2.ne',
+      fderiv_fun_add (differentiableAt_const (ε^2)) ((gaugeNormSq_smooth η).differentiable (by simp) x)]
+    unfold gaugeNormSq
+    rw [fderiv_fun_sum (u := Finset.univ) (A := fun a y => (η a y)^2)
+      (fun a _ => (η a).differentiableAt.pow 2)]
+    simp only [fderiv_fun_pow 2 (η _).differentiableAt, fderiv_fun_const, Pi.zero_apply,
+      zero_add, sub_zero,
+      ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply, smul_eq_mul]
+    change 1/(2*L) * _ = _/L
+    simp [gauss, bracket_apply, cross_apply, Fin.sum_univ_three, Matrix.cons_val,
+      SchwartzMap.lineDerivOp_apply_eq_fderiv]
+    field_simp
+    ring
+  rw [hd, div_pow, div_le_iff₀ (sq_pos_of_pos hL), show L^2 = _ from Real.sq_sqrt hL2.le]
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun a => η a x)
+    (fun a => gauss g A η i a x)
+  change _ ≤ gaugeNormSq η x * _ at hcs
+  have hnon : 0 ≤ ∑ a, (gauss g A η i a x)^2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  exact hcs.trans (by nlinarith only [mul_nonneg (sq_nonneg ε) hnon])
+
+/-- The trace of the full colour modulus is controlled for every connection. It suffices
+for the tested velocity to vanish on the transport axis and in the exterior half-space. -/
+theorem stream_covariant_modulus_trace (g : ℝ) (A V : Field) (η : Gauge)
+    (hline : ∀ a, V 0 a = 0)
+    (hext : ∀ (x : Space), 2 < x 0 → ∀ i a, V i a x = 0) :
+    (∫ x in Metric.closedBall (0 : Space) 2, streamWeight x * Real.sqrt (gaugeNormSq η x)) ≤
+      61 * Real.sqrt (∫ x in Metric.closedBall (0 : Space) 2, (streamWeight x)^2) *
+        Real.sqrt (tangentCost g A V η) := by
+  let e (x : Space) := ∑ i, ∑ a, ((V i a - gauss g A η i a) x)^2
+  have hi (i a : Fin 3) : Integrable (fun x => ((V i a - gauss g A η i a) x)^2) :=
+    ((V i a - gauss g A η i a).memLp 2).integrable_sq
+  have hei : Integrable e := integrable_finset_sum _ fun i _ => integrable_finset_sum _ fun a _ =>
+    hi i a
+  have hn x : 0 ≤ e x := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have he : (∫ x, e x) = tangentCost g A V η := by
+    unfold e tangentCost mass
+    rw [integral_finset_sum _ fun i _ => integrable_finset_sum _ fun a _ => hi i a]
+    simp_rw [integral_finset_sum _ fun a _ => hi _ a]
+  have hw : Continuous streamWeight :=
+    continuous_finset_sum _ fun i _ => (streamField testStream i 1).continuous.pow 2
+  have hweight x : 0 ≤ streamWeight x := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  let B := 61 * Real.sqrt (∫ x in box, (streamWeight x)^2) * Real.sqrt (tangentCost g A V η)
+  have hb (ε : ℝ) (hε : 0 < ε) :
+      (∫ x in box, streamWeight x * Real.sqrt (gaugeNormSq η x)) ≤
+        B + ε * ∫ x in box, streamWeight x := by
+    let f := smoothGaugeNorm η ε
+    have hfc := smoothGaugeNorm_smooth η hε
+    have hL₂ : Integrable (fun x => (f x)^2) := by
+      have hI : Integrable (gaugeNormSq η) :=
+        integrable_finset_sum _ fun a _ => ((η a).memLp 2).integrable_sq
+      apply hI.mono' (hfc.continuous.pow 2).aestronglyMeasurable
+      apply ae_of_all
+      intro x
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      have hq := gaugeNormSq_nonneg η x
+      have hL := Real.sq_sqrt (add_nonneg (sq_nonneg ε) hq)
+      have hle : ε ≤ Real.sqrt (ε^2+gaugeNormSq η x) := (Real.le_sqrt hε.le (by positivity)).2
+        (le_add_of_nonneg_right hq)
+      dsimp [f, smoothGaugeNorm]
+      nlinarith only [hL, mul_nonneg hε.le (sub_nonneg.mpr hle)]
+    have hbnd (i : Fin 3) (x : Space) (hz : ∀ a, V i a x = 0) :
+        (fderiv ℝ f x (axis i))^2 ≤ e x := by
+      have hs := Finset.single_le_sum (f := fun j => ∑ a, ((V j a - gauss g A η j a) x)^2)
+        (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+      apply (smoothGaugeNorm_deriv g A η hε x i).trans
+      simpa only [SchwartzMap.sub_apply, hz, zero_sub, neg_sq] using hs
+    have ht := streamBox_weighted_trace_of_integrable streamWeight hw f hfc hL₂ e hei hn
+      (fun x => hbnd 0 x fun a => by rw [hline]; rfl) (fun x hx i => hbnd i x (hext x hx i))
+    rw [he] at ht
+    have hle (x : Space) : Real.sqrt (gaugeNormSq η x) ≤ f x + ε := by
+      dsimp [f, smoothGaugeNorm]
+      rw [sub_add_cancel]
+      exact Real.sqrt_le_sqrt (le_add_of_nonneg_left (sq_nonneg ε))
+    have h₁ := ContinuousOn.integrableOn_compact (μ := volume) boxCompact
+      (hw.mul ((gaugeNormSq_smooth η).continuous.sqrt)).continuousOn
+    have h₂ := ContinuousOn.integrableOn_compact (μ := volume) boxCompact
+      (hw.mul hfc.continuous).continuousOn
+    have h₃ := (ContinuousOn.integrableOn_compact (μ := volume) boxCompact
+      hw.continuousOn).const_mul ε
+    have hsum := integral_mono h₁ (h₂.add h₃) (fun x => by
+      change streamWeight x * _ ≤ streamWeight x * f x + ε*streamWeight x
+      nlinarith only [mul_le_mul_of_nonneg_left (hle x) (hweight x)])
+    simp only [Pi.add_apply, Pi.mul_apply] at hsum
+    have h₂' : IntegrableOn (fun x => streamWeight x * f x) box := h₂
+    rw [integral_add h₂' h₃, integral_const_mul] at hsum
+    exact hsum.trans (add_le_add_left ((le_abs_self _).trans ht) _)
+  have hlim : Filter.Tendsto (fun ε : ℝ => B + ε * ∫ x in box, streamWeight x)
+      (𝓝[>] 0) (𝓝 B) := by
+    have hc : Continuous (fun ε : ℝ => B + ε * ∫ x in box, streamWeight x) := by fun_prop
+    simpa using (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))
+  apply ge_of_tendsto hlim
+  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with ε hε
+  exact hb ε hε
 
 end
 end BookProof.YangMillsGaussDilation

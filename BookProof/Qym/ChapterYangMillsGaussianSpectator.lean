@@ -422,7 +422,7 @@ def outerStream : Profile :=
   have hc : HasCompactSupport f := b.hasCompactSupport.mul_right
   hc.toSchwartzMap (b.contDiff.mul (contDiff_apply ℝ ℝ 1))
 
-private theorem outerStream_deriv {x : Space} (hx : ‖x‖ < 3) (i : Fin 3) :
+theorem outerStream_deriv {x : Space} (hx : ‖x‖ < 3) (i : Fin 3) :
     (∂_{axis i} outerStream) x = axis i 1 := by
   let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
   let p : Space →L[ℝ] ℝ := ContinuousLinearMap.proj 1
@@ -451,6 +451,11 @@ private theorem stream_derivatives_disjoint (x : Space) :
     rw [outerStream_deriv hx]
     simp [axis]
   · exact Or.inr (innerStream_deriv (by linarith) 2)
+
+theorem streamSpatial_pair_zero (x : Space) :
+    ∑ i, streamField outerStream i 0 x * streamField testStream i 1 x = 0 := by
+  rcases stream_derivatives_disjoint x with h | h <;>
+    simp [Fin.sum_univ_three, streamField, Matrix.cons_val, h]
 
 /-- Two independent amplitude coordinates with spatially orthogonal velocities wherever
 the two colours overlap. -/
@@ -515,7 +520,7 @@ def streamRotation : Gauge := ![streamCutoff, 0, 0]
 
 def streamTranslation (i a : Fin 3) : Profile := ∂_{axis i} (streamRotation a)
 
-private theorem streamCutoff_mul (i : Fin 3) (x : Space) :
+theorem streamCutoff_mul (i : Fin 3) (x : Space) :
     streamCutoff x * streamField testStream i 1 x = streamField testStream i 1 x := by
   let b : ContDiffBump (0 : Space) := ⟨3, 4, by norm_num, by norm_num⟩
   by_cases hx : ‖x‖ ≤ 3
@@ -552,7 +557,7 @@ theorem streamTranslation_mass_pos : 0 < fieldMass streamTranslation := by
 def streamChart (s t R : ℝ) (i : Fin 3) : Gauge :=
   ![s • streamField outerStream i 0, t • streamField testStream i 1, R • streamField testStream i 1]
 
-private theorem streamChart_divFree (s t R : ℝ) : DivergenceFree (streamChart s t R) := by
+theorem streamChart_divFree (s t R : ℝ) : DivergenceFree (streamChart s t R) := by
   intro a
   fin_cases a <;> simp [streamChart, Matrix.cons_val, lineDerivOp_smul, ← Finset.smul_sum,
     streamField_divergenceFree outerStream 0, streamField_divergenceFree testStream 1]
@@ -593,14 +598,13 @@ theorem streamChart_rotation_cost (g s t R u v w q : ℝ) :
     _ = _ := by
       rw [ray_cost_pythagoras 0 0 V (streamChart_divFree _ _ _), hmass, streamChart_mass]
 
-/-- For unrestricted local gauge parameters the loss in the full three-dimensional
-quadratic form is determined by one angular velocity, including at the colour axis. -/
-theorem streamChart_full_horizontal (g s t R u v w : ℝ) :
+/-- Every gauge tangent pairs with a stream velocity through its angular component. -/
+theorem streamChart_pair_ratio (g s t R u v w : ℝ) (ω : Gauge) :
     let A := streamChart s t R
     let V := streamChart u v w
     let W := streamChart 0 R (-t)
     let θ := (R*v-t*w)/(R^2+t^2)
-    horizontalSq g A V = fieldMass V + θ^2*(horizontalSq g A W - fieldMass W) := by
+    fieldPair V (gauss g A ω) = θ * fieldPair W (gauss g A ω) := by
   intro A V W θ
   have hθ : θ*(R^2+t^2) = R*v-t*w := by
     by_cases h : R^2+t^2 = 0
@@ -615,23 +619,30 @@ theorem streamChart_full_horizontal (g s t R u v w : ℝ) :
     funext i a
     fin_cases a <;> simp [V, W, streamChart, Matrix.cons_val, v', w', sub_smul, add_smul,
       smul_smul]
-  apply horizontalSq_of_pair_ratio
-  intro ω
   apply sub_eq_zero.mp
   rw [← fieldPair_smul_left, ← fieldPair_sub_left, hsplit]
   apply fieldPair_gauss_zero _ _ _ _ (streamChart_divFree _ _ _)
   intro x
   let X (i : Fin 3) := streamField outerStream i 0 x
   let Y (i : Fin 3) := streamField testStream i 1 x
-  have hxy : ∑ i, X i * Y i = 0 := by
-    rcases stream_derivatives_disjoint x with h | h <;>
-      simp [X, Y, Fin.sum_univ_three, streamField, Matrix.cons_val, h]
+  have hxy : ∑ i, X i * Y i = 0 := streamSpatial_pair_zero x
   let k := (u*t-s*v')*ω 2 x+(s*w'-u*R)*ω 1 x
   have hterm (i : Fin 3) : (∑ a, streamChart u v' w' i a x * bracket (A i) ω a x) =
       k * (X i * Y i) := by
     simp [Fin.sum_univ_three, A, k, X, Y, streamChart, bracket_apply, cross_apply, Matrix.cons_val]
     linear_combination (ω 0 x * (streamField testStream i 1 x)^2) * hrad
   simp only [hterm, ← Finset.mul_sum, hxy, mul_zero]
+
+/-- For unrestricted local gauge parameters the loss in the full three-dimensional
+quadratic form is determined by one angular velocity, including at the colour axis. -/
+theorem streamChart_full_horizontal (g s t R u v w : ℝ) :
+    let A := streamChart s t R
+    let V := streamChart u v w
+    let W := streamChart 0 R (-t)
+    let θ := (R*v-t*w)/(R^2+t^2)
+    horizontalSq g A V = fieldMass V + θ^2*(horizontalSq g A W - fieldMass W) := by
+  intro A V W θ
+  exact horizontalSq_of_pair_ratio g A V W θ (streamChart_pair_ratio g s t R u v w)
 
 /-- Squared inner spatial profile, used to average the first-colour gauge parameter. -/
 def streamWeight (x : Space) : ℝ := ∑ i, (streamField testStream i 1 x)^2
@@ -677,18 +688,18 @@ theorem streamChart_first_components (g s t R : ℝ) (ω : Gauge) :
 def streamFirstEnergy (g s t R : ℝ) (ω : Gauge) : ℝ :=
   ∑ i, mass (gauss g (streamChart s t R) ω i 0)
 
-theorem streamAngular_cost_split (g s t R : ℝ) (ω : Gauge) :
+theorem streamAngular_cost_split_at (A : Field) (g t R : ℝ) (ω : Gauge)
+    (hp : let W := streamChart 0 R (-t)
+          fieldPair W (gauss g A ω) = (g * streamMean (ω 0)) * fieldMass W) :
     fieldMass (colourPart 1 (streamField testStream))*(R^2+t^2)*(1-g*streamMean (ω 0))^2 +
-      streamFirstEnergy g s t R ω ≤
-        tangentCost g (streamChart s t R) (streamChart 0 R (-t)) ω := by
-  let A := streamChart s t R
+      (∑ i, mass (gauss g A ω i 0)) ≤ tangentCost g A (streamChart 0 R (-t)) ω := by
   let W := streamChart 0 R (-t)
   let a := g * streamMean (ω 0)
   have he : tangentCost g A W ω = (1-a)^2 * fieldMass W + tangentCost g A (a • W) ω := by
-    have hp : fieldPair W (gauss g A ω) = a * fieldMass W := streamChart_angular_pair g s t R ω
+    change fieldPair W (gauss g A ω) = a * fieldMass W at hp
     rw [tangentCost_eq_pair, tangentCost_eq_pair, fieldMass_smul, fieldPair_smul_left, hp]
     ring
-  have hc : streamFirstEnergy g s t R ω ≤ tangentCost g A (a • W) ω := by
+  have hc : (∑ i, mass (gauss g A ω i 0)) ≤ tangentCost g A (a • W) ω := by
     apply Finset.sum_le_sum
     intro i _
     have h := Finset.single_le_sum (f := fun j => mass ((a • W) i j - gauss g A ω i j))
@@ -700,6 +711,12 @@ theorem streamAngular_cost_split (g s t R : ℝ) (ω : Gauge) :
     simp [W, streamChart_mass]
   rw [hw, mul_comm ((1-a)^2)]
   exact add_le_add_right hc _
+
+theorem streamAngular_cost_split (g s t R : ℝ) (ω : Gauge) :
+    fieldMass (colourPart 1 (streamField testStream))*(R^2+t^2)*(1-g*streamMean (ω 0))^2 +
+      streamFirstEnergy g s t R ω ≤
+        tangentCost g (streamChart s t R) (streamChart 0 R (-t)) ω :=
+  streamAngular_cost_split_at _ g t R ω (streamChart_angular_pair g s t R ω)
 
 /-- A first-colour profile with a constant value on the inner stream support. -/
 def StreamPlateau (f : Profile) (q : ℝ) : Prop := ∀ x : Space, ‖x‖ < 3 → f x = q
