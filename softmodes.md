@@ -828,9 +828,15 @@ chart, `alignedStream_density_volume_bounds`, between the chart volume of the am
 Gram and that of the aligned lower form. At vanishing coupling the squeeze is an
 equality: `alignedStream_four_horizontalSq_zero` computes the form there,
 $h_A(V)=S u^2+M(v^2+w^2+q^2)$, and `alignedStream_volume_zero_coupling` identifies the
-chart's normalised volume with the ambient Gauss normalisation exactly. What remains
-open is the horizontal form's own eigenvalue at nonzero coupling, where the volume is
-squeezed rather than computed. [Aligned volume][aligned-volume]
+chart's normalised volume with the ambient Gauss normalisation exactly. At nonzero
+coupling the form is computed along the chart's own direction: the pointwise colour
+pairing collapses to `streamWeight` times $p\times a$ (`alignedVelocity_bracket_pointwise`),
+so the aligned velocity keeps its full ambient value whenever $p$ is parallel to
+$a=(b,t,R)$ (`horizontalSq_alignedVelocity_of_parallel`), and any non-parallel $p$ loses
+strictly more than its length (`horizontalSq_alignedVelocity_lt`). The value is therefore
+exactly $M|p|^2$ on the line $p\parallel a$ and strictly smaller off it
+(`horizontalSq_alignedVelocity_eq_iff`); the transverse value itself is not computed.
+[Aligned horizontal][aligned-horizontal]
 Extension to the physical core still needs coverage, the energy origin and a
 uniform SIRK omitted-space budget as the spatial regulator is removed.
 
@@ -855,6 +861,7 @@ permits arbitrary spectator amplitudes and background radius at its fixed width
 [aligned-bound]: BookProof/Qym/ChapterYangMillsAlignedBound.lean
 [aligned-density]: BookProof/Qym/ChapterYangMillsAlignedDensity.lean
 [aligned-volume]: BookProof/Qym/ChapterYangMillsAlignedVolume.lean
+[aligned-horizontal]: BookProof/Qym/ChapterYangMillsAlignedHorizontal.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean

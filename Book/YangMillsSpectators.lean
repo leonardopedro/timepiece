@@ -755,8 +755,16 @@ ambient Gauss normalisation exactly.
 ```
 
 :::paragraph
-What is still open is the horizontal form's own eigenvalue at nonzero coupling: away from
-$`g = 0`$ the volume is squeezed rather than computed.
+At nonzero coupling the form is computed along the chart's own direction. The pointwise
+colour pairing of the aligned velocity with a gauge tangent collapses to the stream weight
+times the triple product $`p \times a`$ of the aligned amplitude with the connection
+amplitude $`a = (b,t,R)`$ (`alignedVelocity_bracket_pointwise`), so the integrated pairing
+`fieldPair_alignedVelocity_gauss` is that triple product against the gauge parameter.
+Consequently the aligned velocity is exactly horizontal when $`p`$ is parallel to $`a`$
+(`horizontalSq_alignedVelocity_of_parallel`), and any non-parallel $`p`$ loses strictly
+more than its length to the quotient (`horizontalSq_alignedVelocity_lt`). The value is the
+ambient mass $`M\lvert p\rvert^2`$ on the line $`p \parallel a`$ and strictly smaller off
+it (`horizontalSq_alignedVelocity_eq_iff`). The transverse value itself is not computed.
 :::
 
 ```
@@ -764,6 +772,9 @@ $`g = 0`$ the volume is squeezed rather than computed.
 #check @BookProof.YangMillsGaussDilation.alignedStream_four_mass
 #check @BookProof.YangMillsGaussDilation.alignedStream_four_direction_bounds
 #check @BookProof.YangMillsGaussDilation.alignedStream_density_bounds
+#check @BookProof.YangMillsGaussDilation.alignedVelocity_bracket_pointwise
+#check @BookProof.YangMillsGaussDilation.fieldPair_alignedVelocity_gauss
+#check @BookProof.YangMillsGaussDilation.horizontalSq_alignedVelocity_eq_iff
 ```
 
 # Honest Boundaries
