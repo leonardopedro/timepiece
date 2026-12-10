@@ -20,7 +20,10 @@ never sees most of those coordinates.  This chapter records exactly which ones:
 * **`magPoly_invisible_directions`** — the invisible coordinates as three derivative clauses;
 * **`magPoly_eq_magLin_of_column_zero`**, **`magOps_of_column_zero`** — a *vanishing colour
   column* of `fabc` removes the quadratic half of that colour's magnetic field, leaving a pure
-  curl, so that component depends on no field coordinate at all.
+  curl, so that component depends on no field coordinate at all;
+* **`affineGraph_magnetic`** — the magnetic components are affine in the `24` visible
+  differences, so on the affine graph `b = −c(A)` the whole magnetic square is the zero
+  polynomial in the field coordinates, i.e. it vanishes at every `A`.
 
 ## The count: 48 coordinates matter, 51 do not
 
@@ -303,7 +306,183 @@ theorem magOps_of_column_zero (Φ : CoreRep 99 (polyGaussCore (d := 99)))
     magOps Φ fabc m = Φ.op (mulOp (magLin (decodeSpace m) (decodeColor m))) := by
   rw [magOps, magPoly_eq_magLin_of_column_zero fabc (decodeColor m) h (decodeSpace m)]
 
-/-! ## 4. Axiom audit -/
+/-! ## 4. The affine graph: the potential vanishes on `b = −c(A)`
+
+Write `D_{ia} := magLin i a` for the three visible differences of colour `a` (the first three
+lemmas below pin them down to the coordinate pairs `(1,2)`, `(2,0)`, `(0,1)`).  The magnetic
+component is `magPoly fabc i a = D_{ia} + c_{ia}(A)`, where `c_{ia} := magQuadSum fabc i a` is a
+polynomial in the `24` field coordinates alone.  So the component is *affine* in `D`: fixing `A`
+and setting `D_{ia} = −c_{ia}(A)` kills all three components of colour `a` at once.
+
+`graphVarAll` is a lift of that graph to the `72` derivative coordinates — it sends
+`X (idxD (i+1) (i+2) a)` to `−c_{ia}` and the reversed coordinate `X (idxD (i+2) (i+1) a)` to
+`0`, leaving the diagonal coordinates and every field coordinate alone — and
+`aeval_graphVarAll_magPoly` says that after this substitution every magnetic component is the
+zero polynomial in the field coordinates, i.e. it vanishes at every `A`.  The lift is a choice:
+only the *difference* is pinned down, which is why the graph is stated on `D`, not on the
+individual derivative coordinates.
+
+Nothing here is a statement about the spectrum; the affine graph is the geometric reason a state
+can be placed where the potential vanishes, which is one half of the hand-worked picture in §7c
+of `BookProof.YangMillsFockGapChain`. -/
+
+
+theorem magLin_zero (a : Fin 8) : magLin 0 a = X (idxD 1 2 a) - X (idxD 2 1 a) := by
+  rw [magLin]
+  simp only [Fin.sum_univ_three]
+  norm_num [levi]
+  module
+
+theorem magLin_one (a : Fin 8) : magLin 1 a = X (idxD 2 0 a) - X (idxD 0 2 a) := by
+  rw [magLin]
+  simp only [Fin.sum_univ_three]
+  norm_num [levi]
+  module
+
+theorem magLin_two (a : Fin 8) : magLin 2 a = X (idxD 0 1 a) - X (idxD 1 0 a) := by
+  rw [magLin]
+  simp only [Fin.sum_univ_three]
+  norm_num [levi]
+  module
+
+noncomputable def decodeD (i : Fin 99) : Fin 3 × Fin 3 × Fin 8 :=
+  if h : ∃ t : Fin 3 × (Fin 3 × Fin 8), idxD t.1 t.2.1 t.2.2 = i then h.choose else (0, (0, 0))
+
+theorem decodeD_idxD (p q : Fin 3) (a : Fin 8) : decodeD (idxD p q a) = (p, (q, a)) := by
+  have hex : ∃ t : Fin 3 × (Fin 3 × Fin 8), idxD t.1 t.2.1 t.2.2 = idxD p q a := ⟨(p, (q, a)), rfl⟩
+  rw [decodeD, dif_pos hex]
+  obtain ⟨hp, hq, ha⟩ := idxD_inj (Exists.choose_spec hex)
+  exact Prod.ext hp (Prod.ext hq ha)
+
+theorem decodeD_idxA (p : Fin 3) (b : Fin 8) : decodeD (idxA p b) = (0, (0, 0)) := by
+  have h : ¬ ∃ t : Fin 3 × (Fin 3 × Fin 8), idxD t.1 t.2.1 t.2.2 = idxA p b := by
+    intro hx
+    obtain ⟨t, ht⟩ := hx
+    obtain ⟨j, k, c⟩ := t
+    exact idxA_ne_idxD p b j k c ht.symm
+  rw [decodeD, dif_neg h]
+
+noncomputable def graphVarAll (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 99) :
+    MvPolynomial (Fin 99) ℂ :=
+  let t := decodeD i
+  if t.1 = (1 : Fin 3) ∧ t.2.1 = (2 : Fin 3) then -magQuadSum fabc 0 t.2.2
+  else if t.1 = (2 : Fin 3) ∧ t.2.1 = (1 : Fin 3) then 0
+  else if t.1 = (2 : Fin 3) ∧ t.2.1 = (0 : Fin 3) then -magQuadSum fabc 1 t.2.2
+  else if t.1 = (0 : Fin 3) ∧ t.2.1 = (2 : Fin 3) then 0
+  else if t.1 = (0 : Fin 3) ∧ t.2.1 = (1 : Fin 3) then -magQuadSum fabc 2 t.2.2
+  else if t.1 = (1 : Fin 3) ∧ t.2.1 = (0 : Fin 3) then 0
+  else X i
+
+theorem graphVarAll_idxD_12 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    graphVarAll fabc (idxD 1 2 a) = -magQuadSum fabc 0 a := by
+  simp only [graphVarAll, decodeD_idxD]
+  rw [if_pos (by decide)]
+
+theorem graphVarAll_idxD_21 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    graphVarAll fabc (idxD 2 1 a) = 0 := by
+  simp only [graphVarAll, decodeD_idxD]
+  rw [if_neg (by decide), if_pos (by decide)]
+
+theorem graphVarAll_idxD_20 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    graphVarAll fabc (idxD 2 0 a) = -magQuadSum fabc 1 a := by
+  simp only [graphVarAll, decodeD_idxD]
+  rw [if_neg (by decide), if_neg (by decide), if_pos (by decide)]
+
+theorem graphVarAll_idxD_02 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    graphVarAll fabc (idxD 0 2 a) = 0 := by
+  simp only [graphVarAll, decodeD_idxD]
+  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_pos (by decide)]
+
+theorem graphVarAll_idxD_01 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    graphVarAll fabc (idxD 0 1 a) = -magQuadSum fabc 2 a := by
+  simp only [graphVarAll, decodeD_idxD]
+  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide),
+    if_pos (by decide)]
+
+theorem graphVarAll_idxD_10 (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    graphVarAll fabc (idxD 1 0 a) = 0 := by
+  simp only [graphVarAll, decodeD_idxD]
+  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide),
+    if_neg (by decide), if_pos (by decide)]
+
+theorem graphVarAll_idxA (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (p : Fin 3) (b : Fin 8) :
+    graphVarAll fabc (idxA p b) = X (idxA p b) := by
+  simp only [graphVarAll, decodeD_idxA]
+  rw [if_neg (by decide), if_neg (by decide), if_neg (by decide), if_neg (by decide),
+    if_neg (by decide), if_neg (by decide)]
+
+theorem graphVarAll_idxD_diag (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (p : Fin 3) (b : Fin 8) :
+    graphVarAll fabc (idxD p p b) = X (idxD p p b) := by
+  simp only [graphVarAll, decodeD_idxD]
+  fin_cases p <;> simp
+
+theorem aeval_graphVarAll_magQuad (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8)
+    (j k : Fin 3) : aeval (graphVarAll fabc) (magQuad fabc j k a) = magQuad fabc j k a := by
+  rw [magQuad]
+  simp only [map_sum, map_smul, map_mul, aeval_X, graphVarAll_idxA]
+
+theorem aeval_graphVarAll_magQuadSum (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3)
+    (a : Fin 8) :
+    aeval (graphVarAll fabc) (magQuadSum fabc i a) = magQuadSum fabc i a := by
+  rw [magQuadSum]
+  simp only [map_sum, map_smul, aeval_graphVarAll_magQuad]
+
+theorem aeval_graphVarAll_magLin_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    aeval (graphVarAll fabc) (magLin 0 a) = -magQuadSum fabc 0 a := by
+  simp only [magLin_zero, map_sub, aeval_X, graphVarAll_idxD_12, graphVarAll_idxD_21,
+    sub_zero]
+
+theorem aeval_graphVarAll_magLin_one (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    aeval (graphVarAll fabc) (magLin 1 a) = -magQuadSum fabc 1 a := by
+  simp only [magLin_one, map_sub, aeval_X, graphVarAll_idxD_20, graphVarAll_idxD_02,
+    sub_zero]
+
+theorem aeval_graphVarAll_magLin_two (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    aeval (graphVarAll fabc) (magLin 2 a) = -magQuadSum fabc 2 a := by
+  simp only [magLin_two, map_sub, aeval_X, graphVarAll_idxD_01, graphVarAll_idxD_10,
+    sub_zero]
+
+theorem aeval_graphVarAll_magPoly_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    aeval (graphVarAll fabc) (magPoly fabc 0 a) = 0 := by
+  rw [magPoly_eq_lin_add_quad, map_add, aeval_graphVarAll_magLin_zero,
+    aeval_graphVarAll_magQuadSum]
+  exact neg_add_cancel _
+
+theorem aeval_graphVarAll_magPoly_one (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    aeval (graphVarAll fabc) (magPoly fabc 1 a) = 0 := by
+  rw [magPoly_eq_lin_add_quad, map_add, aeval_graphVarAll_magLin_one,
+    aeval_graphVarAll_magQuadSum]
+  exact neg_add_cancel _
+
+theorem aeval_graphVarAll_magPoly_two (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8) :
+    aeval (graphVarAll fabc) (magPoly fabc 2 a) = 0 := by
+  rw [magPoly_eq_lin_add_quad, map_add, aeval_graphVarAll_magLin_two,
+    aeval_graphVarAll_magQuadSum]
+  exact neg_add_cancel _
+
+theorem affineGraph_magnetic (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ∃ σ : MvPolynomial (Fin 99) ℂ →ₐ[ℂ] MvPolynomial (Fin 99) ℂ,
+      (∀ (p : Fin 3) (b : Fin 8), σ (X (idxA p b)) = X (idxA p b)) ∧
+        (∀ (p : Fin 3) (b : Fin 8), σ (X (idxD p p b)) = X (idxD p p b)) ∧
+        (∀ (i : Fin 3) (a : Fin 8), σ (magLin i a) = -magQuadSum fabc i a) ∧
+        (∀ (i : Fin 3) (a : Fin 8), σ (magPoly fabc i a) = 0) := by
+  refine ⟨MvPolynomial.aeval (graphVarAll fabc), ?_, ?_, ?_, ?_⟩
+  · intro p b
+    simpa using graphVarAll_idxA fabc p b
+  · intro p b
+    simpa using graphVarAll_idxD_diag fabc p b
+  · intro i a
+    fin_cases i
+    · exact aeval_graphVarAll_magLin_zero fabc a
+    · exact aeval_graphVarAll_magLin_one fabc a
+    · exact aeval_graphVarAll_magLin_two fabc a
+  · intro i a
+    fin_cases i
+    · exact aeval_graphVarAll_magPoly_zero fabc a
+    · exact aeval_graphVarAll_magPoly_one fabc a
+    · exact aeval_graphVarAll_magPoly_two fabc a
+
+/-! ## 5. Axiom audit -/
 
 section Audit
 
@@ -319,6 +498,28 @@ section Audit
 #print axioms magPoly_eq_magLin_of_column_zero
 #print axioms pderiv_idxA_magPoly_of_column_zero
 #print axioms magOps_of_column_zero
+#print axioms magLin_zero
+#print axioms magLin_one
+#print axioms magLin_two
+#print axioms decodeD_idxD
+#print axioms decodeD_idxA
+#print axioms graphVarAll_idxD_12
+#print axioms graphVarAll_idxD_21
+#print axioms graphVarAll_idxD_20
+#print axioms graphVarAll_idxD_02
+#print axioms graphVarAll_idxD_01
+#print axioms graphVarAll_idxD_10
+#print axioms graphVarAll_idxA
+#print axioms graphVarAll_idxD_diag
+#print axioms aeval_graphVarAll_magQuad
+#print axioms aeval_graphVarAll_magQuadSum
+#print axioms aeval_graphVarAll_magLin_zero
+#print axioms aeval_graphVarAll_magLin_one
+#print axioms aeval_graphVarAll_magLin_two
+#print axioms aeval_graphVarAll_magPoly_zero
+#print axioms aeval_graphVarAll_magPoly_one
+#print axioms aeval_graphVarAll_magPoly_two
+#print axioms affineGraph_magnetic
 
 end Audit
 
