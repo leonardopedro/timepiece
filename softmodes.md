@@ -2352,7 +2352,11 @@ second-order and multiplication identities and the norm identity added afterward
   signature is exactly a lower bound on the Ritz bottom of the concrete operator
   (`hasOneParticleFormGap_iff_le_ritzInf`), so the open input is the single inequality
   `0 < ritzInf` (`exists_pos_hasOneParticleFormGap_iff_ritzInf_pos`); the abelian instance sits at
-  the threshold `0` (`ym_abelian_ritzInf_eq_zero`).
+  the threshold `0` (`ym_abelian_ritzInf_eq_zero`). The signature and the bottom do not depend on
+  the mode enumeration — `hasOneParticleFormGap_iff_poly` and `ritzInf_coreRepBasis_eq_poly`
+  identify every `e` with the canonical `coreRepPoly 99` — so the open input has the basis-free
+  form `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) polyGaussCore`
+  (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`).
 * **C, unchanged by this module** — the second-order identity `U (−∂² + x∂) U⁻¹ = −∂² + x²/4 − ½`
   on a dense core and its `99`-coordinate product form; the `L²` isometry itself (only its
   pointwise input `gaussRoot_sq` is here); the form core and the self-adjoint-extension inputs. The
@@ -2466,6 +2470,13 @@ magnetic split and isolates the remaining analytic input.
   physical-core energy identity `⟪x, H₁x⟫ = ½Σ‖πx‖² + ½(that)`.  This is §3b's decomposition of
   `ΣB²` read component by component, so the comparison calculation now carries the full
   interacting energy in its own slot instead of only the quadratic Cartan part.
+* **U, unconditional — the quartic weight against the energy.** Exchanging the two parts gives
+  the opposite trade, `magEnergy_form_ge_comm`: `(1 − ε)Σ‖[A,A]‖² − (ε⁻¹ − 1)Σ‖∂A‖² ≤ Σ‖B‖²`.
+  It is the only unconditional comparison in which the quartic can enter as a lower bound, and it
+  bounds the quartic weight *above* by the energy plus the derivative weight
+  (`ymHamiltonian_quadForm_ge_comm`, `ymHamiltonian_quadForm_ge_comm_half` at `ε = 1/2`); at a
+  Ritz minimiser that is `quarticWeight_le_ritzInf_of_minimiser`.  The relative-bound direction
+  needed by the next bullet is not implied by it.
 * **U, conditional on one input — the assembly.** `magEnergy_form_ge_of_quart_bound`: if the
   quartic part obeys a relative bound `Σ‖[A,A]‖² ≤ κΣ‖∂A‖² + b‖x‖²`, then for `0 < ε < 1`
   `(1 − ε − (ε⁻¹ − 1)κ)Σ‖∂A‖² − (ε⁻¹ − 1)b‖x‖² ≤ Σ‖B‖²`.  `magEnergy_form_ge_quarter` is the
@@ -2484,7 +2495,7 @@ magnetic split and isolates the remaining analytic input.
   explicitly.  No unconditional `m > 0` and no `L₁ − U₀` is claimed, and no cutoff uniformity or
   IMS/localisation statement is made.
 
-Axioms audited on the seven new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
+Axioms audited on the ten new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
 
 #### S2 — the mode identification, and why the relative bound is not the route
 

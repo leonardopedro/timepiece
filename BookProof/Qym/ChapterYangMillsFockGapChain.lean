@@ -2,6 +2,7 @@ import Mathlib
 import BookProof.Toolbox.ChapterFockFieldPerturbation
 import BookProof.ChapterBandEnclosure
 import BookProof.Qym.ChapterYangMillsMehlerBridge
+import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 
 /-!
 # Chapter YangMillsFockGapChain — the abstract gap chain, instantiated for gauge-fixed QYM
@@ -51,7 +52,13 @@ This chapter connects that datum to the abstract chain.
   Ritz bottom `ritzInf (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e))`,
   so the open input is the single inequality of
   `exists_pos_hasOneParticleFormGap_iff_ritzInf_pos`; `ym_abelian_ritzInf_eq_zero` shows the
-  abelian instance sits at the threshold `0`, where that inequality fails.
+  abelian instance sits at the threshold `0`, where that inequality fails;
+* **`hasOneParticleFormGap_iff_poly`, `ritzInf_coreRepBasis_eq_poly`** — the gap and its Ritz
+  bottom do not depend on the mode enumeration, so the open input has a canonical form on
+  `coreRepPoly 99` (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`);
+* **`quarticWeight_le_ritzInf_of_minimiser`** — at a Ritz minimiser the quartic magnetic weight
+  is bounded by the Ritz bottom plus the derivative weight, the only unconditional direction
+  (`FieldStrengthSplit.ymHamiltonian_quadForm_ge_comm`).
 
 ## Honest boundary
 
@@ -305,13 +312,139 @@ theorem ym_abelian_ritzInf_eq_zero (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
       ((hasOneParticleFormGap_iff_le_ritzInf e _).mpr le_rfl)
   exact le_antisymm (le_of_not_gt hnot) hnonneg
 
-/-! ## 7. Axiom audit -/
+/-! ## 7. Independence of the enumeration, and the canonical form of the input
+
+The signature mentions a mode enumeration `e`, but the energy does not depend on it: two
+enumerations index the same Gauss–polynomial core, and `CoreRep.op_coe_eq` says the transported
+operators agree on corresponding vectors.  So the gap is a property of `fabc` alone, and the
+open inequality can be stated on the canonical `coreRepPoly 99`. -/
+
+/-- **The gap is independent of the enumeration.**  Corresponding vectors under the two
+submodule identifications have the same `L²` representative, so their energies agree. -/
+theorem hasOneParticleFormGap_iff_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {m : ℝ} :
+    HasOneParticleFormGap e fabc m ↔ HasOneParticleFormGapPoly fabc m := by
+  constructor
+  · intro h x
+    have hmem : (x : L2d 99) ∈ finiteModeDomain (coreBasis e) := by
+      rw [finiteModeDomain_coreBasis]
+      exact x.2
+    have hcoe : ((⟨(x : L2d 99), hmem⟩ : finiteModeDomain (coreBasis e)) : L2d 99)
+        = (x : L2d 99) := rfl
+    have henergy := ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc
+      (x := ⟨(x : L2d 99), hmem⟩) (y := x) hcoe
+    calc m * ‖(x : L2d 99)‖ ^ 2
+        = m * ‖((⟨(x : L2d 99), hmem⟩ : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2 := by
+          rw [hcoe]
+      _ ≤ quadForm (ymHamiltonian (coreRepBasis e) fabc) ⟨(x : L2d 99), hmem⟩ := h _
+      _ = quadForm (ymHamiltonian (coreRepPoly 99) fabc) x := henergy
+  · intro h x
+    have hmem : (x : L2d 99) ∈ polyGaussCore (d := 99) := by
+      rw [← finiteModeDomain_coreBasis]
+      exact x.2
+    have hcoe : ((x : finiteModeDomain (coreBasis e)) : L2d 99)
+        = ((⟨(x : L2d 99), hmem⟩ : polyGaussCore (d := 99)) : L2d 99) := rfl
+    have henergy := ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc
+      (x := x) (y := ⟨(x : L2d 99), hmem⟩) hcoe
+    calc m * ‖(x : L2d 99)‖ ^ 2
+        = m * ‖((⟨(x : L2d 99), hmem⟩ : polyGaussCore (d := 99)) : L2d 99)‖ ^ 2 := by simp
+      _ ≤ quadForm (ymHamiltonian (coreRepPoly 99) fabc) ⟨(x : L2d 99), hmem⟩ := h _
+      _ = quadForm (ymHamiltonian (coreRepBasis e) fabc) x := henergy.symm
+
+/-- **Two enumerations give the same gap**, as a direct corollary. -/
+theorem hasOneParticleFormGap_independent (e e' : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (m : ℝ) :
+    HasOneParticleFormGap e fabc m ↔ HasOneParticleFormGap e' fabc m :=
+  (hasOneParticleFormGap_iff_poly e fabc).trans (hasOneParticleFormGap_iff_poly e' fabc).symm
+
+/-- **The Ritz sets of the two core descriptions coincide.** -/
+theorem ritzSet_coreRepBasis_eq_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ritzSet (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e))
+      = ritzSet (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99)) := by
+  ext t
+  constructor
+  · rintro ⟨x, hx, hx1, rfl⟩
+    have hmem : (x : L2d 99) ∈ polyGaussCore (d := 99) := by
+      rw [← finiteModeDomain_coreBasis]
+      exact hx
+    refine ⟨⟨(x : L2d 99), hmem⟩, hmem, ?_, ?_⟩
+    · simpa using hx1
+    · exact ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc rfl
+  · rintro ⟨x, hx, hx1, rfl⟩
+    have hmem : (x : L2d 99) ∈ finiteModeDomain (coreBasis e) := by
+      rw [finiteModeDomain_coreBasis]
+      exact hx
+    refine ⟨⟨(x : L2d 99), hmem⟩, hmem, ?_, ?_⟩
+    · simpa using hx1
+    · exact (ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc
+        (x := ⟨(x : L2d 99), hmem⟩) (y := x) rfl).symm
+
+/-- **The Ritz bottom is independent of the enumeration**, hence a number attached to `fabc`. -/
+theorem ritzInf_coreRepBasis_eq_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ritzInf (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e))
+      = ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99)) := by
+  unfold ritzInf
+  rw [ritzSet_coreRepBasis_eq_poly]
+
+/-- **The open input, on the canonical core.**  A positive one-particle form gap exists exactly
+when the Ritz bottom of `H₁` on `polyGaussCore` is positive: no enumeration appears, so this is
+the inequality an unconditional proof of target 1 has to establish. -/
+theorem exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    (∃ mu : ℝ, 0 < mu ∧ HasOneParticleFormGapPoly fabc mu) ↔
+      0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99)) := by
+  constructor
+  · rintro ⟨mu, hmu, hgap⟩
+    have hgap' : HasOneParticleFormGap ymEnum fabc mu :=
+      (hasOneParticleFormGap_iff_poly ymEnum fabc).mpr hgap
+    have hle := (hasOneParticleFormGap_iff_le_ritzInf ymEnum fabc).mp hgap'
+    rw [ritzInf_coreRepBasis_eq_poly] at hle
+    exact lt_of_lt_of_le hmu hle
+  · intro hpos
+    have hgap : HasOneParticleFormGap ymEnum fabc
+        (ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))) := by
+      rw [← ritzInf_coreRepBasis_eq_poly]
+      exact (hasOneParticleFormGap_iff_le_ritzInf ymEnum fabc).mpr le_rfl
+    exact ⟨_, hpos, (hasOneParticleFormGap_iff_poly ymEnum fabc).mp hgap⟩
+
+/-! ## 8. The quartic magnetic weight against the Ritz bottom
+
+The energy split gives the only unconditional comparison available between the quartic part of
+the magnetic weight and the functional whose infimum is the open input
+(`FieldStrengthSplit.ymHamiltonian_quadForm_ge_comm`): at every core vector
+`(1 − ε)/2 · Σ‖C‖² − (ε⁻¹ − 1)/2 · Σ‖D‖² ≤ ⟪x, H₁x⟫`.  So at a vector that attains the Ritz
+bottom, the quartic weight is bounded by that bottom plus the derivative weight — no relative
+bound `Σ‖C‖² ≤ κ Σ‖D‖²` is claimed, and that direction is false (`not_quartic_relativeBound`). -/
+
+/-- **At a Ritz minimiser the quartic weight is bounded by the Ritz bottom.** -/
+theorem quarticWeight_le_ritzInf_of_minimiser (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {x : finiteModeDomain (coreBasis e)}
+    (hmin : quadForm (ymHamiltonian (coreRepBasis e) fabc) x
+      = ritzInf (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e)))
+    {ε : ℝ} (hε : 0 < ε) :
+    (1 - ε) / 2 * (∑ m : Fin 24, ‖(((BookProof.YangMillsFieldStrengthSplit.magCommOps
+        (coreRepBasis e) fabc m) x : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2)
+      - (ε⁻¹ - 1) / 2 * (∑ m : Fin 24, ‖(((BookProof.YangMillsFieldStrengthSplit.magDerivOps
+        (coreRepBasis e) m) x : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2)
+    ≤ ritzInf (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e)) := by
+  rw [← hmin]
+  exact BookProof.YangMillsFieldStrengthSplit.ymHamiltonian_quadForm_ge_comm
+    (coreRepBasis e) fabc x hε
+
+/-! ## 9. Axiom audit -/
 
 section Audit
 
 #print axioms hasOneParticleFormGap_iff_le_ritzInf
 #print axioms exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
 #print axioms ym_abelian_ritzInf_eq_zero
+#print axioms hasOneParticleFormGap_iff_poly
+#print axioms hasOneParticleFormGap_independent
+#print axioms ritzInf_coreRepBasis_eq_poly
+#print axioms exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
+#print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated
 #print axioms ym_isPosCol_shiftCol

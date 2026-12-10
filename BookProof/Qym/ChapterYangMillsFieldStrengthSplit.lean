@@ -1262,6 +1262,59 @@ theorem magEnergy_form_ge_split (Φ : CoreRep 99 D) (fabc : Fin 8 → Fin 8 → 
     (X := (((magDerivOps Φ m) x : D) : L2d 99))
     (Y := (((magCommOps Φ fabc m) x : D) : L2d 99)) hε
 
+set_option maxHeartbeats 1000000 in -- 3 × 3 entry checks of the Pauli-coordinate map
+-- The split is re-derived in the opposite order, with the same large normal forms.
+/-- **The quartic weight against the energy.**  Exchanging the two parts in
+`magEnergy_form_ge_split` gives the other trade: for every `ε > 0` the magnetic energy is at least
+`(1 − ε)` of the *quartic* (commutator) weight minus `(ε⁻¹ − 1)` of the quadratic (derivative)
+weight.  Unlike a relative bound, this direction is unconditional, and it is the one in which the
+quartic can enter: `∑‖C‖²` is bounded above by the energy plus the derivative weight, not by a
+multiple of `∑‖D‖²`. -/
+theorem magEnergy_form_ge_comm (Φ : CoreRep 99 D) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (x : D)
+    {ε : ℝ} (hε : 0 < ε) :
+    (1 - ε) * (∑ m : Fin 24, ‖(((magCommOps Φ fabc m) x : D) : L2d 99)‖ ^ 2)
+        - (ε⁻¹ - 1) * (∑ m : Fin 24, ‖(((magDerivOps Φ m) x : D) : L2d 99)‖ ^ 2)
+      ≤ ∑ m : Fin 24, ‖(((magOps Φ fabc m) x : D) : L2d 99)‖ ^ 2 := by
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_le_sum fun m _ => ?_
+  have hsplit : (((magOps Φ fabc m) x : D) : L2d 99)
+      = (((magCommOps Φ fabc m) x : D) : L2d 99)
+        + (((magDerivOps Φ m) x : D) : L2d 99) := by
+    rw [magOps_eq_split, LinearMap.add_apply, add_comm]
+    rfl
+  rw [hsplit]
+  exact BookProof.YangMillsSoftDirections.norm_add_sq_ge_split (E := L2d 99) hε
+
+set_option maxHeartbeats 1000000 in -- 3 × 3 entry checks of the Pauli-coordinate map
+-- The kinetic square is added on top of the large magnetic normal form.
+/-- **The quartic magnetic weight against the Ritz functional.**  On the core, `H₁`'s quadratic
+form is at least `(1 − ε)/2` of the quartic weight minus `(ε⁻¹ − 1)/2` of the derivative weight.
+Equivalently, at every core vector the quartic weight obeys
+`Σ‖C‖² ≤ (2/(1 − ε))(⟪x, H₁x⟫ + (ε⁻¹ − 1)/2 · Σ‖D‖²)` for `ε < 1`: the quartic part is bounded
+by the very functional whose infimum is the open Ritz bottom. -/
+theorem ymHamiltonian_quadForm_ge_comm (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (x : D) {ε : ℝ} (hε : 0 < ε) :
+    (1 - ε) / 2 * (∑ m : Fin 24, ‖(((magCommOps Φ fabc m) x : D) : L2d 99)‖ ^ 2)
+        - (ε⁻¹ - 1) / 2 * (∑ m : Fin 24, ‖(((magDerivOps Φ m) x : D) : L2d 99)‖ ^ 2)
+      ≤ quadForm (ymHamiltonian Φ fabc) x := by
+  have h := magEnergy_form_ge_comm Φ fabc x hε
+  have hπ : 0 ≤ ∑ m : Fin 24, ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2 :=
+    Finset.sum_nonneg fun m _ => by positivity
+  rw [ymHamiltonian_quadForm]
+  nlinarith
+
+/-- **The quartic weight against the energy, `ε = 1/2`.**  A quarter of the quartic weight is
+paid for by the energy, at the price of half the derivative weight. -/
+theorem ymHamiltonian_quadForm_ge_comm_half (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (x : D) :
+    (1 / 4) * (∑ m : Fin 24, ‖(((magCommOps Φ fabc m) x : D) : L2d 99)‖ ^ 2)
+        - (1 / 2) * (∑ m : Fin 24, ‖(((magDerivOps Φ m) x : D) : L2d 99)‖ ^ 2)
+      ≤ quadForm (ymHamiltonian Φ fabc) x := by
+  have h := ymHamiltonian_quadForm_ge_comm Φ fabc x (ε := 1 / 2) (by norm_num)
+  have h1 : (1 - (1 / 2 : ℝ)) / 2 = 1 / 4 := by norm_num
+  have h2 : ((1 / 2 : ℝ)⁻¹ - 1) / 2 = 1 / 2 := by norm_num
+  simpa only [h1, h2] using h
+
 /-- **S2 coercivity from a quartic relative bound.**  If the commutator square is relatively bounded
 by the derivative square with ratio `κ` and shift `b`,
 `Σ‖C_m x‖² ≤ κ Σ‖D_m x‖² + b‖x‖²`, then for any `0 < ε < 1` the full magnetic energy still

@@ -322,6 +322,19 @@ theorem CoreRep.coe_op (Φ : CoreRep d D) (T : Module.End ℂ (MvPolynomial (Fin
 theorem CoreRep.coe_symm (Φ : CoreRep d D) (x : D) : ((x : D) : L2d d) = pgLp (Φ.equiv.symm x) := by
   rw [← Φ.coe_equiv (Φ.equiv.symm x), LinearEquiv.apply_symm_apply]
 
+/-- **A transported operator depends only on the underlying vector.**  If two core
+representations, possibly on different submodules, are presented with vectors of the same
+`L²` element, then the transported operators agree on them: the polynomial representative
+`Φ.equiv.symm x` is unique, since `pgMap` is injective. -/
+theorem CoreRep.op_coe_eq {D' : Submodule ℂ (L2d d)} (Φ : CoreRep d D) (Ψ : CoreRep d D')
+    (T : Module.End ℂ (MvPolynomial (Fin d) ℂ)) {x : D} {y : D'}
+    (hxy : ((x : D) : L2d d) = ((y : D') : L2d d)) :
+    ((Φ.op T x : D) : L2d d) = ((Ψ.op T y : D') : L2d d) := by
+  have hp : Φ.equiv.symm x = Ψ.equiv.symm y := by
+    apply pgMap_injective
+    rw [pgMap_apply, pgMap_apply, ← Φ.coe_symm x, ← Ψ.coe_symm y, hxy]
+  rw [Φ.coe_op T x, Ψ.coe_op T y, hp]
+
 set_option maxHeartbeats 1000000 in
 -- the `L²` coercions in the rewrite chain need more than the default budget
 /-- **Gauss-symmetric polynomial operators transport to symmetric operators on the
@@ -477,6 +490,22 @@ of the Friedrichs extension theorem. -/
 theorem ymHamiltonian_quadForm_nonneg (Φ : CoreRep 99 D) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
     (x : D) : 0 ≤ quadForm (ymHamiltonian Φ fabc) x :=
   weylOpDom_quadForm_nonneg (piOps_symmetricOn Φ) (magOps_symmetricOn Φ fabc) x
+
+/-- **The energy depends only on the underlying vector.**  Two core representations of the
+same Gauss–polynomial space, presented with vectors of the same `L²` element, assign the
+same energy: every momentum and magnetic component is `CoreRep.op_coe_eq` of a fixed
+polynomial operator. -/
+theorem ymHamiltonian_quadForm_eq_of_coe_eq {D' : Submodule ℂ (L2d 99)}
+    (Φ : CoreRep 99 D) (Ψ : CoreRep 99 D') (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {x : D} {y : D'} (hxy : ((x : D) : L2d 99) = ((y : D') : L2d 99)) :
+    quadForm (ymHamiltonian Φ fabc) x = quadForm (ymHamiltonian Ψ fabc) y := by
+  rw [ymHamiltonian_quadForm, ymHamiltonian_quadForm]
+  have hπ : ∀ m : Fin 24, ((piOps Φ m x : D) : L2d 99) = ((piOps Ψ m y : D') : L2d 99) :=
+    fun m => CoreRep.op_coe_eq Φ Ψ (momOp (idxA (decodeSpace m) (decodeColor m))) hxy
+  have hB : ∀ m : Fin 24,
+      ((magOps Φ fabc m x : D) : L2d 99) = ((magOps Ψ fabc m y : D') : L2d 99) :=
+    fun m => CoreRep.op_coe_eq Φ Ψ (mulOp (magPoly fabc (decodeSpace m) (decodeColor m))) hxy
+  simp only [hπ, hB]
 
 /-! ## Instantiation of the Friedrichs and Hashimoto theorems (F.9, F.10) -/
 
