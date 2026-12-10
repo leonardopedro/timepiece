@@ -7,8 +7,24 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
-> and the Fock-gap input is reduced" (end of file).  The five aligned-chart Qym chapters
+> **Current state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
+> proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
+> coordinates plus, per colour, the three antisymmetric differences of the derivative
+> coordinates (`magLin_eq_half_diff`, `magPoly_invisible_directions`); the `3` spatial, `24`
+> diagonal and `24` symmetric directions are invisible.  A vanishing colour column leaves that
+> colour's magnetic component a pure curl with no field-coordinate dependence
+> (`magPoly_eq_magLin_of_column_zero`, `magOps_of_column_zero`), which decouples an abelian
+> sector of bottom `0` — it does **not** give `ritzInf = 0`, because the other `21` components
+> keep their `A·A` products, so the abelian squeezed-state argument stops at its first step.
+> The chapter is in `BookProof.lean` and in the audit cone: `[pass] 38,420 declarations …
+> 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `cd40d724` from
+> committed sources.  §7c of `ChapterYangMillsFockGapChain` records the same boundary and the
+> two unformalised observations (the affine graph `b = −c(A)` and the graded dilation) behind
+> the parked route.
+>
+> **Prev state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
 > `[pass] 38,396 declarations … 1203/1203 … BookProof/Qym 88/88`, no coverage `[warn]`.  The book
@@ -21,7 +37,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-2 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39481,3 +39497,75 @@ in sync; `scripts/test_cone_coverage.py` passes 21 tests.
 Commits: `580e25d0` (self-capping gate), `f118a712` (WLOG lemmas and the widened ledger cone),
 `8093c020` (the five chapters' measurement), `b2a181cf` and `ef652a93` (book prose and chapter
 docstring), `3fdfe65b` (the regression tests).
+
+## 2026-12-10b — QYM: 48 of the 99 coordinates, and what a vanishing colour column does not give
+
+Supersedes §2026-12-10 as the reading guide for the QYM track.  That entry stands as the
+record of the aligned-chart wave; this one lands the coordinate reduction the aligned
+measurements kept assuming and corrects one over-read of the abelian argument.
+
+### The symbol depends on 48 of the 99 coordinates
+
+`BookProof/Qym/ChapterYangMillsCoordinateReduction.lean` (14 theorems, `sorry`-free) makes the
+support of the one-particle symbol explicit.  `magPoly = magLin + magQuadSum`
+(`magPoly_eq_lin_add_quad`), and:
+
+* **the curl half sees only the antisymmetric differences.**
+  `magLin_eq_half_diff` proves `Σ_{jk} ε_{ijk} ∂_jA_{k,a} = ½ Σ_{jk} ε_{ijk}
+  (∂_jA_{k,a} − ∂_kA_{j,a})`, so of the nine derivative coordinates of a colour only the three
+  differences survive — `24` in all;
+* **the quadratic half sees only the field coordinates.**
+  `magQuad fabc j k a = Σ_{bc} f_{abc} A_{j,b} A_{k,c}` — `24` coordinates;
+* **the other `51` directions are invisible.**  `magPoly_invisible_directions` states it in three
+  clauses: `pderiv` vanishes at every spatial index `< 3`; it vanishes at every diagonal
+  derivative coordinate `∂_jA_{j,a}`; and the symmetric combination vanishes as
+  `pderiv (idxD p q b) + pderiv (idxD q p b) = 0`.  That is `3 + 24 + 24 = 51`, and
+  `48 + 51 = 99`.
+
+Nothing about the spectrum follows — this is a statement about the symbol only — but it is the
+right frame for the aligned-chart work, whose charts parametrise exactly the visible
+directions.
+
+### A vanishing colour column decouples one abelian sector; it does not give `ritzInf = 0`
+
+The wave was asked to prove that a vanishing colour column of `fabc` forces the Ritz bottom to
+zero, reusing the abelian squeezed-state argument of `ChapterYangMillsAbelianNoGap`.  What is
+now proved is the part of that which is true, and the rest is recorded as a boundary rather than
+asserted:
+
+* `magQuad_eq_zero_of_column_zero`, `magPoly_eq_magLin_of_column_zero` — if `fabc a₀ b c = 0`
+  for all `b, c`, then the colour-`a₀` magnetic component is the pure curl `magLin`;
+* `pderiv_idxA_magPoly_of_column_zero`, `magOps_of_column_zero` — it depends on no field
+  coordinate, so the momentum `π_{j,a₀}` acts on a coordinate its own magnetic field never sees.
+
+That sector (three momenta and three curl components on the nine derivative coordinates of
+colour `a₀`) is abelian, decoupled, and has bottom `0` — but the *other* `21` magnetic
+components keep their `Σ_{bc} f_{abc} A_{j,b} A_{k,c}` products.  The abelian argument's first
+step is that the potential does not depend on the field coordinates, which is what lets the
+state be wide there and the momentum small; for those colours a wide state makes the potential
+large.  So the bottom of the whole form is the bottom of the remaining colours, not `0`: the
+vanishing column is a decoupling statement, and `0 < ritzInf (ymHamiltonian (coreRepPoly 99)
+fabc) (polyGaussCore (d := 99))` is neither proved nor refuted by it.  The module header and §7c
+of `ChapterYangMillsFockGapChain` say this in place, and §7c also records the two hand-worked
+observations behind the parked route — the magnetic potential is affine in the `24` visible
+derivative coordinates with a quadratic constant term, so it vanishes on the graph `b = −c(A)`;
+the graded dilation `(A, b) ↦ (λA, λ²b)` scales the form as `λ⁻²·½Σπ² + λ⁴·½Σ(c)²` — both
+marked as unformalised reasoning.  Together they are why no uniform-in-`fabc` positive bound can
+exist, and why the missing input is a uniform normal-curvature bound on the commuting variety
+plus a quartic estimate at `a₁ = a₂ = a₃`, where `not_quartic_relativeBound` blocks the
+relative-bound route.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  The chapter is wired into `BookProof.lean` and into
+`axiom_ledger.lean`'s Qym block, so the gate measures it: `[pass] 38,420 declarations, all
+closures inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`.  The
+baseline was regenerated with `scripts/axiom-audit --snapshot=HEAD --write` at `cd40d724` from
+committed sources (the working tree still carries five unrelated modified chapters, and a
+working-tree run would credit them); the 24 added rows are the chapter's 14 theorems and its 10
+named proof auxiliaries, each inside `[propext, Classical.choice, Quot.sound]`.  `scripts/health.sh`
+reports 2 pass / 1 warn / 0 fail, unchanged (the import-components warn is the known baseline).
+
+Commits: `30b41239` (the chapter and its wiring), `cd40d724` (the §7c docstring),
+`ea412b09` (the refreshed ledger and cone).
