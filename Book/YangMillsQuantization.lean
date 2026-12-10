@@ -258,10 +258,42 @@ approximates from above. The abelian instance lands exactly at the threshold:
 positive constant can survive there.
 :::
 
+:::paragraph
+Neither the signature nor the Ritz bottom depends on the chosen mode enumeration: the energy of
+a core vector is a function of the underlying $`L^2` element, and two presentations of the core
+are literally the same representation (`CoreRep.instSubsingleton`, exported as
+`coreRepBasis_heq_coreRepPoly`). Hence `hasOneParticleFormGap_iff_poly` and
+`ritzInf_coreRepBasis_eq_poly` identify every enumerated core with the canonical
+`coreRepPoly 99`, and the open input has the basis-free form
+$`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})`$
+(`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`) — no enumeration appears in it.
+:::
+
+:::paragraph
+The quartic part of the magnetic weight is not relatively bounded by the derivative weight on this
+core: `not_quartic_relativeBound` exhibits, for every $`\kappa`$ and $`b`$, a single mode of large
+occupation $`N`$ with $`(dN)^2 > \kappa\,(dN) + b`$, so no inequality
+$`\sum\lVert C\rVert^2 \le \kappa\sum\lVert D\rVert^2 + b\lVert x\rVert^2`$ can hold. What survives
+unconditionally is the additive comparison
+`ymHamiltonian_quadForm_ge_comm`,
+$`\frac{1-\varepsilon}{2}\sum\lVert C\rVert^2 - \frac{\varepsilon^{-1}-1}{2}\sum\lVert D\rVert^2
+\le \langle x, H_1 x\rangle`$ for every $`\varepsilon > 0`$. At a vector attaining the Ritz bottom
+it yields `quarticWeight_le_ritzInf_of_minimiser`: the quartic weight is bounded by the Ritz bottom
+plus the derivative weight, the only direction available without proving the gap itself.
+:::
+
 ```
 #check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_le_ritzInf
 #check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
 #check @BookProof.YangMillsFockGapChain.ym_abelian_ritzInf_eq_zero
+#check @BookProof.YangMillsHermite.CoreRep.instSubsingleton
+#check @BookProof.YangMillsHermite.coreRepBasis_heq_coreRepPoly
+#check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_poly
+#check @BookProof.YangMillsFockGapChain.ritzInf_coreRepBasis_eq_poly
+#check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
+#check @BookProof.YangMillsFockGapChain.quarticWeight_le_ritzInf_of_minimiser
+#check @BookProof.YangMillsFieldStrengthSplit.ymHamiltonian_quadForm_ge_comm
+#check @BookProof.YangMillsFieldStrengthSplit.not_quartic_relativeBound
 ```
 
 ## The Unconditional Friedrichs Extension and Hashimoto/SIRK Selection

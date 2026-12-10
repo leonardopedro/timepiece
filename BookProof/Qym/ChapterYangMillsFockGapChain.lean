@@ -315,9 +315,10 @@ theorem ym_abelian_ritzInf_eq_zero (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
 /-! ## 7. Independence of the enumeration, and the canonical form of the input
 
 The signature mentions a mode enumeration `e`, but the energy does not depend on it: two
-enumerations index the same Gauss–polynomial core, and `CoreRep.op_coe_eq` says the transported
-operators agree on corresponding vectors.  So the gap is a property of `fabc` alone, and the
-open inequality can be stated on the canonical `coreRepPoly 99`. -/
+enumerations index the same Gauss–polynomial core, and `CoreRep.instSubsingleton` makes the two
+representations literally equal, so `ymHamiltonian_quadForm_eq_of_coe_eq` compares the energies
+by `rfl`.  So the gap is a property of `fabc` alone, and the open inequality can be stated on
+the canonical `coreRepPoly 99`. -/
 
 /-- **The gap is independent of the enumeration.**  Corresponding vectors under the two
 submodule identifications have the same `L²` representative, so their energies agree. -/
@@ -331,8 +332,8 @@ theorem hasOneParticleFormGap_iff_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
       exact x.2
     have hcoe : ((⟨(x : L2d 99), hmem⟩ : finiteModeDomain (coreBasis e)) : L2d 99)
         = (x : L2d 99) := rfl
-    have henergy := ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc
-      (x := ⟨(x : L2d 99), hmem⟩) (y := x) hcoe
+    have henergy := ymHamiltonian_quadForm_eq_of_coe_eq (finiteModeDomain_coreBasis e)
+      (coreRepBasis e) (coreRepPoly 99) fabc (x := ⟨(x : L2d 99), hmem⟩) (y := x) hcoe
     calc m * ‖(x : L2d 99)‖ ^ 2
         = m * ‖((⟨(x : L2d 99), hmem⟩ : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2 := by
           rw [hcoe]
@@ -344,8 +345,8 @@ theorem hasOneParticleFormGap_iff_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
       exact x.2
     have hcoe : ((x : finiteModeDomain (coreBasis e)) : L2d 99)
         = ((⟨(x : L2d 99), hmem⟩ : polyGaussCore (d := 99)) : L2d 99) := rfl
-    have henergy := ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc
-      (x := x) (y := ⟨(x : L2d 99), hmem⟩) hcoe
+    have henergy := ymHamiltonian_quadForm_eq_of_coe_eq (finiteModeDomain_coreBasis e)
+      (coreRepBasis e) (coreRepPoly 99) fabc (x := x) (y := ⟨(x : L2d 99), hmem⟩) hcoe
     calc m * ‖(x : L2d 99)‖ ^ 2
         = m * ‖((⟨(x : L2d 99), hmem⟩ : polyGaussCore (d := 99)) : L2d 99)‖ ^ 2 := by simp
       _ ≤ quadForm (ymHamiltonian (coreRepPoly 99) fabc) ⟨(x : L2d 99), hmem⟩ := h _
@@ -370,15 +371,16 @@ theorem ritzSet_coreRepBasis_eq_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
       exact hx
     refine ⟨⟨(x : L2d 99), hmem⟩, hmem, ?_, ?_⟩
     · simpa using hx1
-    · exact ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc rfl
+    · exact ymHamiltonian_quadForm_eq_of_coe_eq (finiteModeDomain_coreBasis e)
+        (coreRepBasis e) (coreRepPoly 99) fabc rfl
   · rintro ⟨x, hx, hx1, rfl⟩
     have hmem : (x : L2d 99) ∈ finiteModeDomain (coreBasis e) := by
       rw [finiteModeDomain_coreBasis]
       exact hx
     refine ⟨⟨(x : L2d 99), hmem⟩, hmem, ?_, ?_⟩
     · simpa using hx1
-    · exact (ymHamiltonian_quadForm_eq_of_coe_eq (coreRepBasis e) (coreRepPoly 99) fabc
-        (x := ⟨(x : L2d 99), hmem⟩) (y := x) rfl).symm
+    · exact (ymHamiltonian_quadForm_eq_of_coe_eq (finiteModeDomain_coreBasis e)
+        (coreRepBasis e) (coreRepPoly 99) fabc (x := ⟨(x : L2d 99), hmem⟩) (y := x) rfl).symm
 
 /-- **The Ritz bottom is independent of the enumeration**, hence a number attached to `fabc`. -/
 theorem ritzInf_coreRepBasis_eq_poly (e : ℕ ≃ (Fin 99 →₀ ℕ))
