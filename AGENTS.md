@@ -97,6 +97,24 @@ that is actually HEAD's.
 Commit the copied ledger together with the `CONE` change it belongs to. A
 dirty-tree run is a preview only — never commit its output.
 
+Two environment facts make that cold cone unsafe to launch bare. The elan `cc`
+wrapper points at a GC'd Nix store path, so every C object fails with exit 127
+unless the run carries `export LEAN_CC="$PWD/.lake/cc-shim.sh"` (the book
+wrapper sets this too). And Lake 5 has no `-j`, so `taskset` narrows the CPUs
+but not the number of parallel `lean` jobs it spawns — on a 14-core host the
+cone runs enough jobs to exhaust a 30 GB machine, which is how a ledger refresh
+becomes an OOM kill of the whole session. Cap the run in a cgroup instead:
+
+```bash
+export LEAN_CC="$PWD/.lake/cc-shim.sh"
+systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 -- \
+  bash scripts/axiom-audit
+```
+
+A runaway cone then fails inside the scope instead of taking the session with
+it; `MemoryCurrent` under `systemctl --user show` says how close it ran. The
+~14 minute figure above assumes the full job set, so expect longer under the cap.
+
 ### Building the Verso book (single-page HTML)
 
 The root manual `Book.lean` includes 47 chapters. Stock Verso v4.28.0 needs two
