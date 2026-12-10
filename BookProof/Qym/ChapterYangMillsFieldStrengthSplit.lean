@@ -269,6 +269,75 @@ theorem magComm_zero (i : Fin 3) (a : Fin 8) :
     magComm (fun _ _ _ => 0) i a = 0 := by
   simp [magComm, magBilin]
 
+/-! ### 3b.1b Only the antisymmetric part of `fabc` is physical
+
+The magnetic commutator term is an `ε`-contraction, so it sees only the antisymmetrisation of the
+structure constants in the two colour slots.  This is the polynomial-level reason the open
+one-particle input cannot be a statement about a symmetric part of `fabc`: a symmetric shift
+changes no magnetic component, hence no energy and no Ritz bottom. -/
+
+/-- The **antisymmetrisation** of the structure constants in the two colour slots. -/
+def antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) : Fin 8 → Fin 8 → Fin 8 → ℝ :=
+  fun a b c => (fabc a b c - fabc a c b) / 2
+
+/-- Swapping the two colour summation indices relabels the coefficient correspondingly. -/
+theorem sum_swap_color (a : Fin 8) (f : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) :
+    (∑ b, ∑ c, ((f a c b : ℝ) : ℂ) •
+        (X (idxA j b) * X (idxA k c) : MvPolynomial (Fin 99) ℂ))
+      = ∑ b, ∑ c, ((f a b c : ℝ) : ℂ) •
+        (X (idxA k b) * X (idxA j c) : MvPolynomial (Fin 99) ℂ) := by
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro b _
+  apply Finset.sum_congr rfl
+  intro c _
+  rw [mul_comm]
+
+/-- The commutator bilinear form of the antisymmetrised constants is the antisymmetric part. -/
+theorem magBilin_antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3)
+    (a : Fin 8) :
+    magBilin (antisymmStruct fabc) j k a
+      = (2 : ℂ)⁻¹ • (magBilin fabc j k a - magBilin fabc k j a) := by
+  unfold magBilin antisymmStruct
+  have hterm : ∀ b c, (((fabc a b c - fabc a c b) / 2 : ℝ) : ℂ) •
+      (X (idxA j b) * X (idxA k c) : MvPolynomial (Fin 99) ℂ)
+      = (2 : ℂ)⁻¹ • ((((fabc a b c : ℝ) : ℂ) •
+            (X (idxA j b) * X (idxA k c) : MvPolynomial (Fin 99) ℂ))
+          - (((fabc a c b : ℝ) : ℂ) •
+            (X (idxA j b) * X (idxA k c) : MvPolynomial (Fin 99) ℂ))) := by
+    intro b c
+    push_cast
+    rw [div_eq_mul_inv,
+      show ((↑(fabc a b c) - ↑(fabc a c b)) * (2 : ℂ)⁻¹)
+          = (2 : ℂ)⁻¹ * (↑(fabc a b c) - ↑(fabc a c b)) from by ring,
+      SemigroupAction.mul_smul (2 : ℂ)⁻¹ _ _, sub_smul]
+  simp only [hterm]
+  simp_rw [← Finset.smul_sum]
+  congr 1
+  rw [← sum_swap_color a fabc j k]
+  simp_rw [Finset.sum_sub_distrib]
+
+/-- **`magComm` depends only on the antisymmetric part of `fabc`.** -/
+theorem magComm_antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
+    magComm (antisymmStruct fabc) i a = magComm fabc i a := by
+  have hcomm := two_smul_levi_contract (fun j k => magBilin fabc j k a) i
+  have hhalf : (∑ j, ∑ k, ((levi i j k : ℝ) : ℂ) •
+        magBilin (antisymmStruct fabc) j k a)
+      = (2 : ℂ)⁻¹ • ∑ j, ∑ k, ((levi i j k : ℝ) : ℂ) •
+        (magBilin fabc j k a - magBilin fabc k j a) := by
+    simp only [magBilin_antisymmStruct, Finset.smul_sum, smul_smul]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+    rw [mul_comm]
+  unfold magComm
+  rw [hhalf, ← hcomm]
+  rw [smul_smul]
+  norm_num
+
+/-- **Every magnetic component depends only on the antisymmetric part of `fabc`.** -/
+theorem magPoly_antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (i : Fin 3) (a : Fin 8) :
+    magPoly (antisymmStruct fabc) i a = magPoly fabc i a := by
+  rw [magPoly_eq_deriv_add, magPoly_eq_deriv_add, magComm_antisymmStruct]
+
 /-! ## 3b. The full magnetic energy `Σ B²` and its parts
 
 The comparison calculation (`YangMillsFormClosureNonDiagonal`, and the quartic `:N²:` form of
@@ -289,6 +358,13 @@ separate analytic inputs.
 Hamiltonian up to the factor `½`.  It is quartic in the fields. -/
 def magEnergy (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) : MvPolynomial (Fin 99) ℂ :=
   ∑ i : Fin 3, ∑ a : Fin 8, magPoly fabc i a ^ 2
+
+/-- **The magnetic energy depends only on the antisymmetric part of `fabc`.**  It is a sum of
+squares of magnetic components, and every component is unchanged by a symmetric shift
+(`magPoly_antisymmStruct`). -/
+theorem magEnergy_antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    magEnergy (antisymmStruct fabc) = magEnergy fabc := by
+  simp only [magEnergy, magPoly_antisymmStruct]
 
 /-- The **derivative part** of the magnetic energy: `Σ_{i,a} (∂A)_{ia}²`, quadratic in the
 configuration.  This is the term the Cartan-sector comparison keeps. -/

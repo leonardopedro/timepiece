@@ -2497,6 +2497,40 @@ magnetic split and isolates the remaining analytic input.
 
 Axioms audited on the ten new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
 
+#### S2 — only the antisymmetric part of `fabc` is physical
+
+`Qym/ChapterYangMillsFieldStrengthSplit.lean` §3b.1b and
+`Qym/ChapterYangMillsFockGapChain.lean` §7b record a reduction of the open input that costs no
+analysis: the magnetic commutator is an `ε`-contraction of the structure constants, so it sees only
+the antisymmetrisation in the two colour slots.
+
+* **U — the antisymmetrisation.** `antisymmStruct fabc = (f_{abc} − f_{acb})/2`, and
+  `magBilin_antisymmStruct` is the bilinear form of the antisymmetrised constants written out as
+  `(2:ℂ)⁻¹ • (magBilin fabc j k a − magBilin fabc k j a)` (the summation swap is
+  `sum_swap_color`).  Contracting with `ε` then gives `magComm_antisymmStruct`: the commutator
+  component is unchanged, `magComm (antisymmStruct fabc) i a = magComm fabc i a`, and with the
+  derivative half untouched (`magPoly_eq_deriv_add`) every magnetic component is,
+  `magPoly_antisymmStruct`; the polynomial energy `Σ B²` is a sum of their squares, so it inherits
+  the invariance, `magEnergy_antisymmStruct`.
+* **U — the operator and the bottom.** `ymHamiltonian_antisymmStruct` is the operator identity
+  `H₁(antisymmStruct fabc) = H₁(fabc)` (`magOps` is a `funext` over the `24` components), and
+  `ritzInf_antisymmStruct` transports it to the canonical core: the Ritz bottom is a function of
+  `f_{abc} − f_{acb}` alone.
+* **U — the symmetric threshold.** `ritzInf_eq_zero_of_symm`: if `f_{abc} = f_{acb}` the
+  antisymmetric part vanishes, so the bottom is the abelian one, `0`
+  (`ym_abelian_ritzInf_eq_zero`).
+
+So the open inequality `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) polyGaussCore` of the
+previous subsection is a statement about the antisymmetric part only, and no symmetric shift of the
+structure constants can supply the missing positivity.  The abelian case and the symmetric case
+both sit exactly at the threshold, which is consistent with the coefficient model's warning above:
+positivity has to come from an analytic lower bound for the genuinely non-abelian part, not from
+the algebraic split.  This is a reduction, not progress on that bound; the `C` of §3c is unchanged.
+
+Axioms audited on the eight new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
+The book chapter's *Summary and Honest Boundaries* carries the basis-free form of the input and
+names `0 < ritzInf (H₁, polyGaussCore)` as the boundary item.
+
 #### S2 — the mode identification, and why the relative bound is not the route
 
 §3c's assembly takes a quartic relative bound as its hypothesis.  That hypothesis is **false** on

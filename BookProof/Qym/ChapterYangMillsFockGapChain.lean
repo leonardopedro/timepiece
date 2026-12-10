@@ -411,6 +411,51 @@ theorem exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
       exact (hasOneParticleFormGap_iff_le_ritzInf ymEnum fabc).mpr le_rfl
     exact ⟨_, hpos, (hasOneParticleFormGap_iff_poly ymEnum fabc).mp hgap⟩
 
+/-! ## 7b. Only the antisymmetric part of `fabc` enters the open input
+
+`magPoly` is an `ε`-contraction of the structure constants, so its commutator half sees only
+the antisymmetrisation `(f_{abc} − f_{acb})/2` (`FieldStrengthSplit.magPoly_antisymmStruct`).
+Since `ymHamiltonian` is built from `π` and these magnetic polynomials, the whole one-particle
+operator — and therefore the Ritz bottom — is unchanged by a symmetric shift of `fabc`:
+
+* `ymHamiltonian_antisymmStruct` — the operator depends only on the antisymmetrised tensor;
+* `ritzInf_antisymmStruct` — so does `ritzInf` on `polyGaussCore`;
+* `ritzInf_eq_zero_of_symm` — in particular a symmetric `fabc` sits at the abelian threshold `0`.
+
+So the open inequality of §7 is a statement about `f_{abc} − f_{acb}` alone: no symmetric part
+of the structure constants can supply the missing positivity. -/
+
+/-- **The Hamiltonian depends only on the antisymmetric part of `fabc`.** -/
+theorem ymHamiltonian_antisymmStruct {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ymHamiltonian Φ (BookProof.YangMillsFieldStrengthSplit.antisymmStruct fabc)
+      = ymHamiltonian Φ fabc := by
+  have hm : magOps Φ (BookProof.YangMillsFieldStrengthSplit.antisymmStruct fabc)
+      = magOps Φ fabc := by
+    funext m
+    simp only [magOps, BookProof.YangMillsFieldStrengthSplit.magPoly_antisymmStruct]
+  simp only [ymHamiltonian, weylOp, hm]
+
+/-- **The Ritz bottom depends only on the antisymmetric part of `fabc`.** -/
+theorem ritzInf_antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ritzInf (ymHamiltonian (coreRepPoly 99)
+        (BookProof.YangMillsFieldStrengthSplit.antisymmStruct fabc)) (polyGaussCore (d := 99))
+      = ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99)) := by
+  rw [ymHamiltonian_antisymmStruct]
+
+/-- **A symmetric `fabc` sits at the abelian threshold.**  If `f_{abc} = f_{acb}` the antisymmetric
+part vanishes, so the Ritz bottom is the abelian one, `0`. -/
+theorem ritzInf_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (hsym : ∀ a b c, fabc a b c = fabc a c b) :
+    ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99)) = 0 := by
+  have hanti : BookProof.YangMillsFieldStrengthSplit.antisymmStruct fabc
+      = fun _ _ _ => (0 : ℝ) := by
+    funext a b c
+    simp [BookProof.YangMillsFieldStrengthSplit.antisymmStruct, hsym a b c]
+  rw [← ritzInf_antisymmStruct fabc, hanti]
+  rw [← ritzInf_coreRepBasis_eq_poly ymEnum]
+  exact ym_abelian_ritzInf_eq_zero ymEnum
+
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
 
 The energy split gives the only unconditional comparison available between the quartic part of
@@ -446,6 +491,9 @@ section Audit
 #print axioms hasOneParticleFormGap_independent
 #print axioms ritzInf_coreRepBasis_eq_poly
 #print axioms exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
+#print axioms ymHamiltonian_antisymmStruct
+#print axioms ritzInf_antisymmStruct
+#print axioms ritzInf_eq_zero_of_symm
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated
