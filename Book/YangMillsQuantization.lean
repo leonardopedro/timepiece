@@ -294,6 +294,30 @@ the input, not evidence for it — it discards a component that contributes noth
 no non-abelian $`f_{abc}`$ with positive bottom.
 :::
 
+:::paragraph
+A vanishing colour column ($`f_{a_0bc} = 0`$ for every $`b,c`$) is the one structural case where a
+colour's field strength loses its quadratic half. `magPoly_eq_magLin_of_column_zero` and
+`magOps_of_column_zero` make that component a pure curl, and
+`piOps_comp_magOps_comm_of_column_zero` together with
+`magOps_comp_magOps_comm_of_column_zero` shows that the resulting *magnetic* factor commutes with
+every momentum and with every other magnetic factor: a tensor factor in that colour's nine
+derivative coordinates, and the only one. The momenta are not part of it — they act on the field
+coordinates $`A_{j,a_0}`$, which another colour's quadratic half does see. At $`f_{1,0,2} = 1`$
+the derivative $`\partial_{A_{1,0}} B_{0,1}`$ is the monomial $`A_{2,2} \ne 0`$, so
+`piOps_magOps_not_comm_singleStruct` refutes the sector reading. The energy form therefore splits
+as `restForm` plus that square (`quadForm_ymHamiltonian_eq_restForm_add`), and since the deleted
+square is a sum of squares the factorisation yields exactly one comparison,
+`restForm_sInf_le_ritzInf`: the bottom of the remaining form is at most
+$`\operatorname{ritzInf}`$, so a lower bound for it transfers to $`h`$
+(`ymHamiltonian_quadForm_ge_of_restForm`). The equality — the reading "the bottom is the bottom of
+the remaining colours" — would need an additivity of $`\operatorname{ritzInf}` over the factor,
+which is not proved here. What *is* proved is the sector's own bottom:
+`sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
+squeezed states then drive the sector energy below every $`\varepsilon\lVert x\rVert^2`$
+(`exists_core_state_small_sector`). A vanishing column therefore neither proves nor refutes the
+open inequality.
+:::
+
 ```
 #check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_le_ritzInf
 #check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
@@ -312,6 +336,16 @@ no non-abelian $`f_{abc}`$ with positive bottom.
 #check @BookProof.YangMillsFockGapChain.ritzInf_eq_zero_of_symm
 #check @BookProof.YangMillsFieldStrengthSplit.ymHamiltonian_quadForm_ge_comm
 #check @BookProof.YangMillsFieldStrengthSplit.not_quartic_relativeBound
+#check @BookProof.YangMillsCoordinateReduction.magPoly_eq_magLin_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.magOps_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.piOps_comp_magOps_comm_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.magOps_comp_magOps_comm_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.piOps_magOps_not_comm_singleStruct
+#check @BookProof.YangMillsFockGapChain.quadForm_ymHamiltonian_eq_restForm_add
+#check @BookProof.YangMillsFockGapChain.restForm_sInf_le_ritzInf
+#check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
+#check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
+#check @BookProof.YangMillsFockGapChain.exists_core_state_small_sector
 ```
 
 ## The Unconditional Friedrichs Extension and Hashimoto/SIRK Selection
