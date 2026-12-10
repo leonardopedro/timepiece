@@ -7,7 +7,21 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Current state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> and the Fock-gap input is reduced" (end of file).  The five aligned-chart Qym chapters
+> (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
+> in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
+> `[pass] 38,396 declarations … 1203/1203 … BookProof/Qym 88/88`, no coverage `[warn]`.  The book
+> states their role — bounding and normalising the aligned chart, not computing the off-line
+> horizontal form — so boundary (1) stays open.  The Fock gap's open input
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))` now carries only its
+> antisymmetric WLOG (`exists_antisymm_ritzInf_eq`, `ritzInf_antisymmStruct`,
+> `ritzInf_eq_zero_of_symm`); a symmetric `fabc` sits at the abelian threshold `0`, and no
+> nonabelian case is shown positive.  `scripts/axiom-audit` caps itself in a `systemd-run` scope
+> (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
+> unusable, with four regression tests in `scripts/test_cone_coverage.py`.
+>
+> **Prev state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39400,3 +39414,70 @@ reports only `propext`, `Classical.choice`, `Quot.sound`.  The book section *The
 and the Polymer Friedrichs Resolvent Agree on the Core* and the relative-bound paragraph in *The Form
 Domain Does Not Move* are updated with the new `#check`s.  Ledger, doc index, links, health and the
 book build are reported with the entry's commit state.
+
+## 2026-12-10 — QYM: the aligned chart is bounded and gated, and the Fock-gap input is reduced
+
+**Supersedes as a reading guide:** nothing. This entry adds to the QYM row's 2026-12-03b order;
+the closure-domain layer, its book text and its boundary stand unchanged.
+
+### The five aligned-chart chapters, measured and given a role
+
+`ChapterYangMillsAlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume` and
+`ChapterYangMillsFourthPacket` were tracked and `sorry`-free but outside the audit's import cone,
+so no gate measured them. They are now imported in `axiom_ledger.lean`'s QYM block and in
+`BookProof.lean`, and the gate reaches them: 38,396 declarations at HEAD, the cone covering
+1203/1203 expected gated-namespace modules (100.0%), `BookProof/Qym 88/88`, and no coverage
+`[warn]`.
+
+The chapters supply the part of a positivity certificate that can be checked without knowing the
+gap: `alignedProfile`'s lower bound on the horizontal quotient; the two-sided conditional-density
+comparison at every frozen amplitude; the exact Gauss Gram `diag(S, M, M, M)` of the aligned
+four-coordinate chart (`alignedChartGram`, `alignedChartGram_det`) and its `π² / √det`
+normalisation; the sharp criterion `horizontalSq_lt_fieldMass_of_pairing_ne` that an aligned
+velocity is horizontal exactly on the connection line, with
+`fieldMass_sub_horizontalSq_ge_pairMargin` the matching margin; and the `IndependentStream`
+conditions under which an extra colour packet leaves the original Gauss pairings intact.
+
+`Book/YangMillsQuantization.lean` now states that role in the honest-boundaries section: the layer
+bounds and normalises the ambient chart, it does not compute the off-line horizontal form, so
+boundary (1) stays open.
+
+### The Fock gap's open input, reduced but not proved
+
+`ChapterYangMillsFockGapChain` already reduces the one-particle form gap to
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`. Its docstring now
+records what is available for that input, and in which direction it points:
+
+* `exists_antisymm_ritzInf_eq` — replacing `fabc` by its antisymmetric part `f_abc - f_acb`
+  keeps the Ritz bottom, because `magEnergy_antisymmStruct` is idempotent and
+  `ritzInf_antisymmStruct` computes it;
+* `ritzInf_eq_zero_of_symm` — a symmetric `fabc` sits at the abelian threshold `0`.
+
+That is a WLOG reduction of the input, not a proof of the inequality: no nonabelian `fabc` is
+shown positive, and the abelian case remains exactly `0`.
+
+### The audit gate caps its own memory
+
+`scripts/axiom-audit` re-execs itself under `systemd-run --user --scope` with `MemoryMax` default
+`10G`, `MemorySwapMax=0`, and `AXIOM_AUDIT_MEMCAP` as the override. A host without a usable
+`systemd-run` runs uncapped rather than failing: the guard probes
+`systemd-run --user --scope -p MemoryMax=1G -- true` and falls back on a non-zero probe. Four
+regression tests in `scripts/test_cone_coverage.py` cover the absent binary, the failing probe,
+the single capped re-exec with the default cap, and the override; the fixture stubs `systemd-run`
+and builds a PATH symlink farm without it, so the tests do not depend on the host.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain` 8098 jobs, exit 0. Gate measured against
+the committed baseline: `[pass] 38,396 declarations, all closures inside the allowed three axioms;
+cone covers 1203/1203 expected gated-namespace modules (100.0%), 17 parked route proofs excluded;
+BookProof/Qym 88/88`, fingerprint `28c3c8b7`. The declaration count is the committed ledger's row
+count: a working-tree run reports 38,475 only because five unrelated modified chapters are credited,
+and that output was discarded rather than committed. `./patches/build-book.sh` exits 0 with
+`OK: no <base>; fragment links present`; `./patches/check-katex.sh` typesets 7783 snippets with 0
+failures; `scripts/health.sh` reports 2 pass / 1 warn / 0 fail; `scripts/check-book-sync` reports
+in sync; `scripts/test_cone_coverage.py` passes 21 tests.
+
+Commits: `580e25d0` (self-capping gate), `f118a712` (WLOG lemmas and the widened ledger cone),
+`8093c020` (the five chapters' measurement), `b2a181cf` and `ef652a93` (book prose and chapter
+docstring), `3fdfe65b` (the regression tests).
