@@ -39647,4 +39647,5 @@ two structure lemmas of `decodeD`/`graphVarAll`, each inside
 `[propext, Classical.choice, Quot.sound]`.
 
 Commits: `ed5159f0` (the chapter), `8f35208d` (§7c docstring and header bullet),
-`ef6e80d9` (the refreshed baseline).
+`ef6e80d9` (the refreshed baseline), `69c2fe8c` (this entry and the routing row),
+`ac4eea68` (the chapter's docstrings).
