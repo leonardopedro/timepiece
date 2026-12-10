@@ -60,8 +60,9 @@ This chapter connects that datum to the abstract chain.
   is bounded by the Ritz bottom plus the derivative weight, the only unconditional direction
   (`FieldStrengthSplit.ymHamiltonian_quadForm_ge_comm`);
 * **§7c** — what the symbol of `H₁` actually depends on: `BookProof.YangMillsCoordinateReduction`
-  shows that only `48` of the `99` coordinates reach the magnetic field, and that a vanishing
-  colour column of `fabc` leaves a pure curl.  That is a decoupling statement, not a vanishing
+  shows that only `48` of the `99` coordinates reach the magnetic field, that a vanishing colour
+  column of `fabc` leaves a pure curl, and that the magnetic square vanishes on the affine graph
+  `b = −c(A)` in the `24` visible differences.  That is a decoupling statement, not a vanishing
   of `ritzInf`; the paragraph in §7c says exactly why.
 
 ## Honest boundary
@@ -480,8 +481,9 @@ theorem exists_antisymm_ritzInf_eq (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
 
 /-! ## 7c. What `fabc` can and cannot be asked for
 
-Two structural facts about the symbol of `H₁` are now proved in
-`BookProof.YangMillsCoordinateReduction`, and both narrow the open inequality without proving it.
+Three structural facts about the symbol of `H₁` are now proved in
+`BookProof.YangMillsCoordinateReduction`, and all three narrow the open inequality without
+proving it.
 
 * *Only `48` of the `99` coordinates reach the magnetic field.*  The curl half of each component
   sees, per colour, the three antisymmetric differences `∂_jA_{k,a} − ∂_kA_{j,a}` out of the nine
@@ -506,17 +508,25 @@ sector (`π_{j,a₀}` together with the three curl components on `∂_{jk a₀}`
 `0`, attached to the remaining colours by tensor product: the bottom of the sum is the bottom of
 the remaining colours, so a vanishing column neither proves nor refutes the open inequality.
 
-Two further observations from working the symbol by hand are **not formalised here**, and are
-recorded as reasoning only.  Organising the `72` derivative coordinates into the `24` visible
-differences `b` and the `48` invisible directions, the magnetic potential is a sum of squares of
-*affine* functions of `b` whose constant term is quadratic in `A`; hence for every `A` it
-vanishes on the affine graph `b = −c(A)`.  A state concentrated along that graph pays for the
-correlation, and the graded dilation `(A, b) ↦ (λA, λ²b)` scales the form as
-`λ⁻²·½Σπ² + λ⁴·½Σ(c)²`, whose minimisation is positive but proportional to the size of the
-structure constants.  Those two facts are why no uniform-in-`fabc` positive bound can exist and
-why the missing input is a *uniform* bound on the normal curvature of the commuting variety
-together with a quartic estimate at `a₁ = a₂ = a₃`, where `not_quartic_relativeBound` blocks the
-relative-bound route.  None of this is a proof; the inequality above stays open.
+* *The potential vanishes on an affine graph.*  Organising the `72` derivative coordinates into
+  the `24` visible differences `b` and the `48` invisible directions, `magPoly fabc i a` is
+  `D_{ia} + c_{ia}(A)` with `D` linear in the visible differences and `c` quadratic in `A`
+  (`magPoly_eq_lin_add_quad`, and `magLin_zero`/`one`/`two` pin the three differences per colour
+  to the coordinate pairs `(1,2)`, `(2,0)`, `(0,1)`).  Hence for every `A` it vanishes on the
+  affine graph `b = −c(A)`: `affineGraph_magnetic` exhibits a substitution of the `99`
+  coordinates that fixes the `24` field coordinates and the `24` diagonal derivative coordinates,
+  sends each visible difference to `−c_{ia}(A)`, and makes every magnetic component the zero
+  polynomial in `A`.  The lift to the individual derivative coordinates is a choice — only the
+  difference is pinned down — and the statement is about the symbol, not the spectrum.
+
+One further observation from working the symbol by hand is **not formalised here** and is
+recorded as reasoning only.  A state concentrated along that graph pays for the correlation, and
+the graded dilation `(A, b) ↦ (λA, λ²b)` scales the form as `λ⁻²·½Σπ² + λ⁴·½Σ(c)²`, whose
+minimisation is positive but proportional to the size of the structure constants.  That is why no
+uniform-in-`fabc` positive bound can exist and why the missing input is a *uniform* bound on the
+normal curvature of the commuting variety together with a quartic estimate at `a₁ = a₂ = a₃`,
+where `not_quartic_relativeBound` blocks the relative-bound route.  None of this is a proof; the
+inequality above stays open.
 -/
 
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
