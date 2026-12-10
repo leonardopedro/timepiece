@@ -96,6 +96,21 @@ else
 fi
 export PATH
 
+# --- self-capping: a runaway cone fails here, not the machine ----------------
+# Lake 5 exposes no `-j`, so nothing at this level bounds how many parallel
+# `lean` jobs a cold cone spawns; on a shared host that is an OOM kill of the
+# caller's session rather than a failed build.  Re-exec once inside a
+# memory-capped scope, so the limit belongs to the gate and not to whichever
+# shell recipe invoked it.  `AXIOM_AUDIT_IN_SCOPE` keeps re-entry (the recursive
+# snapshot run) flat; `AXIOM_AUDIT_MEMCAP` raises the cap where the host allows.
+if [[ -z "${AXIOM_AUDIT_IN_SCOPE:-}" ]] && command -v systemd-run >/dev/null 2>&1 \
+        && systemd-run --user --scope -p MemoryMax=1G -- true >/dev/null 2>&1; then
+    cap="${AXIOM_AUDIT_MEMCAP:-10G}"
+    export AXIOM_AUDIT_IN_SCOPE=1
+    exec systemd-run --user --scope -q -p "MemoryMax=$cap" -p MemorySwapMax=0 \
+        -- "$script_path" "$@"
+fi
+
 MIN_DECLS=100
 LEDGER="$repo_root/evidence/axiom-ledger.tsv"
 # Where `lake` keeps the per-module `olean` products that the post-build check
