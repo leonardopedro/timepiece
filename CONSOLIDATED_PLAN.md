@@ -7,7 +7,24 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Current state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
+> vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
+> product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
+> the momenta are not part of any tensor factor.  What is a factor is the magnetic square alone —
+> a multiplication by `magLin · a₀`, in the nine derivative coordinates of that colour — and it
+> commutes with every momentum and every other magnetic factor.  With `f_{1,0,2} = 1` and a
+> vanishing colour-`0` column the derivative `∂_{A_{1,0}}B_{0,1}` is the monomial `A_{2,2}`, so
+> `π_{1,0}` fails to commute with `B_{0,1}` (`piOps_magOps_not_comm_singleStruct`), and "the
+> remaining colours" is the same `24` momenta and `21` magnetic components.  The form splits
+> exactly as `restForm` plus that square (`quadForm_ymHamiltonian_eq_restForm_add`); the square is
+> non-negative, so the only bottom comparison the factorisation gives is `sInf restForm ≤ ritzInf`
+> (`restForm_sInf_le_ritzInf`), the direction that transfers a lower bound from `restForm` to
+> `H₁`.  The equality — the sector costs nothing — needs a `ritzInf` additivity over the factor
+> that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
+> BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
+>
+> **Prev state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -21,7 +38,7 @@
 > nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
 >
-> **Prev state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> **Prev-2 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
 > vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
 > proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
 > coordinates plus, per colour, the three antisymmetric differences of the derivative
@@ -37,7 +54,7 @@
 > one unformalised observation (the graded dilation) behind the parked route — the affine graph
 > it then also described as unformalised is now `affineGraph_magnetic` (2026-12-10c).
 >
-> **Prev-2 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> **Prev-3 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
 > and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
@@ -51,7 +68,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev-3 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-4 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39649,3 +39666,67 @@ two structure lemmas of `decodeD`/`graphVarAll`, each inside
 Commits: `ed5159f0` (the chapter), `8f35208d` (§7c docstring and header bullet),
 `ef6e80d9` (the refreshed baseline), `69c2fe8c` (this entry and the routing row),
 `ac4eea68` (the chapter's docstrings).
+
+## 2026-12-10d — QYM: the vanishing column decouples one multiplication factor, not a sector
+
+**What was wrong.** The 2026-12-10b entry and §7c of `ChapterYangMillsFockGapChain` said that a
+vanishing colour column leaves "an abelian sector (`π_{j,a₀}` together with the three curl
+components on `∂_{jk a₀}`) whose own bottom is `0`, attached to the remaining colours by tensor
+product: the bottom of the sum is the bottom of the remaining colours".  That sentence is not a
+consequence of what was proved, and its sector is not a tensor factor:
+
+* the momenta `π_{j,a₀}` act on the field coordinates `A_{j,a₀}`, and another colour's quadratic
+  half *does* see those (`singleStruct`: `f_{1,0,2} = 1`, colour-`0` column zero,
+  `pderiv_idxA_magPoly_singleStruct` gives `∂_{A_{1,0}}B_{0,1} = A_{2,2} ≠ 0`, hence
+  `piOps_magOps_not_comm_singleStruct`);
+* the reading "the bottom of the remaining colours" would also require `ritzInf` to be additive
+  over the factor, which needs a narrowing construction plus the product factorisation of the
+  `L²` norm; neither is in the corpus.
+
+**What is a tensor factor, and is proved** in `BookProof/Qym/ChapterYangMillsCoordinateReduction`
+§3b: for a vanishing colour column the colour-`a₀` magnetic factor is a *multiplication* by
+`magLin · a₀`, a polynomial in the nine derivative coordinates of that colour only.  So
+
+* no other colour's magnetic field sees those nine coordinates
+  (`pderiv_idxD_magPoly_of_ne_column`);
+* the factor commutes with every momentum and every other magnetic factor
+  (`piOps_comp_magOps_comm_of_column_zero`, `magOps_comp_magOps_comm_of_column_zero`), and the
+  commutation criterion is exactly the vanishing of the field-coordinate derivative
+  (`piOps_comp_magOps_comm_iff`, with the general commutator `momOp_comp_mulOp_sub`);
+* the momenta are outside it — the counterexample above — so no sector containing them decouples.
+
+**What follows for the form** is in `ChapterYangMillsFockGapChain` §7d.  With the colour-`a₀`
+magnetic squares deleted,
+
+* `restForm` keeps all `24` momenta and the `21` remaining magnetic components;
+* `quadForm_ymHamiltonian_eq_restForm_add` is the exact split
+  `⟪x, H₁x⟫ = restForm x + ½ Σ_{m : colour a₀} ‖B_m x‖²`;
+* `restForm_le_quadForm` holds because the deleted block is a sum of squares, so
+  `restForm_sInf_le_ritzInf` is the *only* bottom comparison the factorisation gives:
+  `sInf restForm ≤ ritzInf (ymHamiltonian …)`;
+* `ymHamiltonian_quadForm_ge_of_restForm` reads that as the transfer in the useful direction — a
+  positive lower bound for `restForm` gives the one-particle form gap of the open input.
+
+**Boundary.**  `ritzInf (ymHamiltonian …) = sInf restForm` is **not** proved, and neither is any
+positivity of `restForm`; the open input stays
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  The equality needs
+a product-state narrowing in the nine coordinates together with `‖q·w‖ = ‖q‖‖w‖` for
+coordinate-disjoint polynomial states (the Fubini factorisation exists as
+`norm_pgLp_mul_of_indep`, but not the `ritzInf` additivity built on it).  The correction is
+recorded in the module header of `ChapterYangMillsCoordinateReduction` and in §7c of
+`ChapterYangMillsFockGapChain`; the old 2026-12-10b sentence stays in this append-only file and is
+superseded here.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  The gate, measured at `02a85a24` from committed
+sources with `scripts/axiom-audit --snapshot=HEAD --write`: `[pass] 38,483 declarations, all
+closures inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`
+(unchanged — no cone change).  The 38 added rows are the commutation, `singleStruct` and
+`restForm` declarations; one `decodeD` proof auxiliary dropped out of the ledger.  A no-write run
+against the committed baseline passes as well (`38,562` declarations on that dirty-tree run, the
+`[note] new declaration` lines coming from the seven pre-existing dirty files).
+
+Commits: `02a85a24` (the chapters), `ee2a7878` (the refreshed baseline), this entry and the
+routing row.
