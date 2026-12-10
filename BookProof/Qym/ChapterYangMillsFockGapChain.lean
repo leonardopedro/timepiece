@@ -58,7 +58,11 @@ This chapter connects that datum to the abstract chain.
   `coreRepPoly 99` (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`);
 * **`quarticWeight_le_ritzInf_of_minimiser`** — at a Ritz minimiser the quartic magnetic weight
   is bounded by the Ritz bottom plus the derivative weight, the only unconditional direction
-  (`FieldStrengthSplit.ymHamiltonian_quadForm_ge_comm`).
+  (`FieldStrengthSplit.ymHamiltonian_quadForm_ge_comm`);
+* **§7c** — what the symbol of `H₁` actually depends on: `BookProof.YangMillsCoordinateReduction`
+  shows that only `48` of the `99` coordinates reach the magnetic field, and that a vanishing
+  colour column of `fabc` leaves a pure curl.  That is a decoupling statement, not a vanishing
+  of `ritzInf`; the paragraph in §7c says exactly why.
 
 ## Honest boundary
 
@@ -473,6 +477,47 @@ theorem exists_antisymm_ritzInf_eq (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
   ⟨BookProof.YangMillsFieldStrengthSplit.antisymmStruct fabc,
     BookProof.YangMillsFieldStrengthSplit.antisymmStruct_antisymm fabc,
     ritzInf_antisymmStruct fabc⟩
+
+/-! ## 7c. What `fabc` can and cannot be asked for
+
+Two structural facts about the symbol of `H₁` are now proved in
+`BookProof.YangMillsCoordinateReduction`, and both narrow the open inequality without proving it.
+
+* *Only `48` of the `99` coordinates reach the magnetic field.*  The curl half of each component
+  sees, per colour, the three antisymmetric differences `∂_jA_{k,a} − ∂_kA_{j,a}` out of the nine
+  derivative coordinates (`magLin_eq_half_diff`), i.e. `24` combinations in all; the quadratic
+  half is a polynomial in the `24` field coordinates `A_{j,b}`.  The remaining `51` directions —
+  the `3` spatial coordinates, the `24` diagonal derivative coordinates and the `24` symmetric
+  combinations — are invisible (`magPoly_invisible_directions`).  So the symbol of `H₁` is a
+  function of those `48` coordinates; nothing about the spectrum follows.
+* *A vanishing colour column leaves a pure curl of that colour.*  If `fabc a₀ b c = 0` for all
+  `b, c` then `magQuad fabc j k a₀ = 0`, so `magPoly fabc j a₀ = magLin j a₀`
+  (`magPoly_eq_magLin_of_column_zero`) and the colour-`a₀` magnetic factor depends on no field
+  coordinate (`pderiv_idxA_magPoly_of_column_zero`, `magOps_of_column_zero`).
+
+**This does not force `ritzInf = 0`, and the abelian squeezed-state argument of
+`ChapterYangMillsAbelianNoGap` cannot be extended to it.**  That argument needs two things of the
+potential: it is a linear function of the derivative coordinates, and therefore *independent of
+the field coordinates*.  A vanishing column supplies both only for its own colour.  The other
+`21` magnetic components keep the products `Σ_{bc} f_{abc}A_{j,b}A_{k,c}`, so a state wide in the
+field coordinates — the first step of the abelian construction, which makes the momentum small —
+now makes the potential *large*, not small.  What the vanishing column really gives is an abelian
+sector (`π_{j,a₀}` together with the three curl components on `∂_{jk a₀}`) whose own bottom is
+`0`, attached to the remaining colours by tensor product: the bottom of the sum is the bottom of
+the remaining colours, so a vanishing column neither proves nor refutes the open inequality.
+
+Two further observations from working the symbol by hand are **not formalised here**, and are
+recorded as reasoning only.  Organising the `72` derivative coordinates into the `24` visible
+differences `b` and the `48` invisible directions, the magnetic potential is a sum of squares of
+*affine* functions of `b` whose constant term is quadratic in `A`; hence for every `A` it
+vanishes on the affine graph `b = −c(A)`.  A state concentrated along that graph pays for the
+correlation, and the graded dilation `(A, b) ↦ (λA, λ²b)` scales the form as
+`λ⁻²·½Σπ² + λ⁴·½Σ(c)²`, whose minimisation is positive but proportional to the size of the
+structure constants.  Those two facts are why no uniform-in-`fabc` positive bound can exist and
+why the missing input is a *uniform* bound on the normal curvature of the commuting variety
+together with a quartic estimate at `a₁ = a₂ = a₃`, where `not_quartic_relativeBound` blocks the
+relative-bound route.  None of this is a proof; the inequality above stays open.
+-/
 
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
 
