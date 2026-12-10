@@ -1,6 +1,7 @@
 import Mathlib
 import BookProof.Toolbox.ChapterFockFieldPerturbation
 import BookProof.ChapterBandEnclosure
+import BookProof.Qym.ChapterYangMillsMehlerBridge
 
 /-!
 # Chapter YangMillsFockGapChain — the abstract gap chain, instantiated for gauge-fixed QYM
@@ -45,7 +46,12 @@ This chapter connects that datum to the abstract chain.
   containing the Galerkin Ritz values of the concrete one-particle operator give the
   one-particle form gap through
   `BandEnclosure.friedrichs_form_gap_of_nested_ritz_bands`, hence the whole nested-Fock
-  conclusion, without ever reading a displayed Ritz value as a lower bound.
+  conclusion, without ever reading a displayed Ritz value as a lower bound;
+* **`hasOneParticleFormGap_iff_le_ritzInf`** — the signature is exactly a lower bound on the
+  Ritz bottom `ritzInf (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e))`,
+  so the open input is the single inequality of
+  `exists_pos_hasOneParticleFormGap_iff_ritzInf_pos`; `ym_abelian_ritzInf_eq_zero` shows the
+  abelian instance sits at the threshold `0`, where that inequality fails.
 
 ## Honest boundary
 
@@ -75,6 +81,7 @@ open BookProof.FockFieldPerturbation
 open BookProof.FarisLavine BookProof.HermiteGalerkin
 open BookProof.YangMillsHermite BookProof.HermiteProductCore
 open BookProof.YangMillsFriedrichs BookProof.BandEnclosure
+open BookProof.YangMillsMehlerBridge
 
 /-! ## 1. From a one-particle form gap to the matrix gap condition -/
 
@@ -234,10 +241,77 @@ theorem ym_fock_gap_of_nested_ritz_bands {mu : ℝ} (hmu : 0 ≤ mu)
   obtain ⟨hvac, hfock⟩ := ym_fock_gap_of_one_particle_form_gap e fabc hmu hgap
   exact ⟨hband, hvac, hfock⟩
 
-/-! ## 6. Axiom audit -/
+/-! ## 6. The named form gap as the positivity of one Ritz number
+
+The signature `HasOneParticleFormGap` carries no structure beyond a lower bound on the
+Rayleigh–Ritz bottom of the concrete gauge-fixed operator: the gap exists exactly when
+`ritzInf (ymHamiltonian (coreRepBasis e) fabc) (finiteModeDomain (coreBasis e))` is positive.
+This is the single number a certified-band run approximates, so the open analytic input is
+now a statement about it rather than about the quantified signature. -/
+
+/-- **The signature is a lower bound on the Ritz bottom.**  The named one-particle form gap
+holds exactly when `mu` is at most the Ritz infimum of the concrete operator on the
+Gauss–polynomial core. -/
+theorem hasOneParticleFormGap_iff_le_ritzInf {mu : ℝ} :
+    HasOneParticleFormGap e fabc mu ↔
+      mu ≤ ritzInf (ymHamiltonian (coreRepBasis e) fabc)
+        (finiteModeDomain (coreBasis e)) := by
+  rw [hasOneParticleFormGap_iff]
+  constructor
+  · intro hgap
+    refine le_csInf ?_ ?_
+    · refine ⟨quadForm (ymHamiltonian (coreRepBasis e) fabc)
+          ⟨coreBasis e 0, Submodule.subset_span ⟨0, rfl⟩⟩, ?_⟩
+      exact ⟨⟨coreBasis e 0, Submodule.subset_span ⟨0, rfl⟩⟩,
+        Submodule.subset_span ⟨0, rfl⟩, (coreBasis e).orthonormal.1 0, rfl⟩
+    · rintro t ⟨x, _hx, hx1, rfl⟩
+      simpa [hx1] using hgap x
+  · intro hm
+    exact quadForm_ge_of_le_ritzInf _ (ymHamiltonian_quadForm_nonneg _ _) hm
+
+/-- **The open input, as one inequality.**  A strictly positive one-particle form gap exists
+exactly when the Ritz bottom of the concrete gauge-fixed operator on the Gauss-polynomial
+core is positive. -/
+theorem exists_pos_hasOneParticleFormGap_iff_ritzInf_pos :
+    (∃ mu : ℝ, 0 < mu ∧ HasOneParticleFormGap e fabc mu) ↔
+      0 < ritzInf (ymHamiltonian (coreRepBasis e) fabc)
+        (finiteModeDomain (coreBasis e)) := by
+  constructor
+  · rintro ⟨mu, hmu, hgap⟩
+    exact lt_of_lt_of_le hmu ((hasOneParticleFormGap_iff_le_ritzInf e fabc).mp hgap)
+  · intro hpos
+    exact ⟨_, hpos, (hasOneParticleFormGap_iff_le_ritzInf e fabc).mpr le_rfl⟩
+
+/-- **The abelian instance sits exactly at the threshold.**  When the structure constants
+vanish the Ritz bottom is `0`: the form is non-negative but no positive form gap exists, so
+the open inequality of the previous theorem is sharp and cannot be met without `fabc`.
+-/
+theorem ym_abelian_ritzInf_eq_zero (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    ritzInf (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+      (finiteModeDomain (coreBasis e)) = 0 := by
+  have hne : (ritzSet (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+      (finiteModeDomain (coreBasis e))).Nonempty :=
+    ⟨quadForm (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+        ⟨coreBasis e 0, Submodule.subset_span ⟨0, rfl⟩⟩,
+      ⟨⟨coreBasis e 0, Submodule.subset_span ⟨0, rfl⟩⟩,
+        Submodule.subset_span ⟨0, rfl⟩, (coreBasis e).orthonormal.1 0, rfl⟩⟩
+  have hnonneg : 0 ≤ ritzInf (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+      (finiteModeDomain (coreBasis e)) :=
+    ritzInf_nonneg _ (ymHamiltonian_quadForm_nonneg _ _) _ hne
+  have hnot : ¬ 0 < ritzInf (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+      (finiteModeDomain (coreBasis e)) := by
+    intro hpos
+    exact abelian_no_one_particle_form_gap e hpos
+      ((hasOneParticleFormGap_iff_le_ritzInf e _).mpr le_rfl)
+  exact le_antisymm (le_of_not_gt hnot) hnonneg
+
+/-! ## 7. Axiom audit -/
 
 section Audit
 
+#print axioms hasOneParticleFormGap_iff_le_ritzInf
+#print axioms exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
+#print axioms ym_abelian_ritzInf_eq_zero
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated
 #print axioms ym_isPosCol_shiftCol

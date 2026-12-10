@@ -17,10 +17,11 @@ nonzero with the velocity, and the one-parameter family `r • η` pushes the co
 below the ambient mass (`horizontalSq_alignedVelocity_lt`). Together these give the sharp
 criterion `horizontalSq g A (Y p) = fieldMass (Y p) ↔ p ⨯₃ a = 0` at every nonzero
 coupling (`horizontalSq_alignedVelocity_eq_iff`). Off the connection line the form loses a
-quantitative margin: at least the squared pairing over one plus the tangent's own mass
-(`fieldMass_sub_horizontalSq_ge_pairMargin`), which the aligned cutoff tangent makes
-explicit (`horizontalSq_alignedVelocity_margin`). On the exact line the pointwise density
-squeeze of the volume chapter is an equality at every coupling
+quantitative margin: at least the squared pairing over the tangent's own mass
+(`fieldMass_sub_horizontalSq_ge_pairMargin`), the exact one-parameter optimum, which
+the aligned cutoff tangent makes explicit (`horizontalSq_alignedVelocity_margin`). On the
+exact line the pointwise density squeeze of the volume chapter is an equality at every
+coupling
 (`alignedStream_density_eq_ambient_iff`), and the line's own normalised volume is the
 one-dimensional Gauss normalisation `√(π/M)/|a|` (`alignedStream_line_volume`). Off the
 line the form is strictly smaller, but its value there is still not computed.
@@ -172,32 +173,70 @@ private theorem gauss_smul' (g r : ℝ) (A : Field) (ω : Gauge) :
   fin_cases a <;>
     simp [gauss, lineDerivOp_smul, bracket_apply, cross_apply, Matrix.cons_val] <;> ring
 
-/-- Quantitative margin: every velocity loses at least the squared pairing, over one plus
-the tangent's own mass, to the gauge quotient. The one-parameter family `δ/(F+1) • ω`
-attains the value `fieldMass V - δ²(F+2)/(F+1)²`, and `(F+2)/(F+1)² ≥ 1/(F+1)`. -/
+/-- A field of zero mass pairs with nothing: its components vanish almost everywhere, so
+every spatial pairing integral does. -/
+private theorem fieldPair_eq_zero_of_fieldMass_eq_zero (V W : Field)
+    (hW : fieldMass W = 0) : fieldPair V W = 0 := by
+  have hnn (i a : Fin 3) : 0 ≤ mass (W i a) :=
+    integral_nonneg fun _ => sq_nonneg _
+  have hinner (i : Fin 3) : ∑ a, mass (W i a) = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun i _ =>
+      Finset.sum_nonneg fun a _ => hnn i a).mp hW i (Finset.mem_univ i)
+  have hm (i a : Fin 3) : mass (W i a) = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun a _ => hnn i a).mp (hinner i) a (Finset.mem_univ a)
+  have hae (i a : Fin 3) : (fun x => W i a x) =ᵐ[volume] 0 := by
+    have hsq := (integral_eq_zero_iff_of_nonneg (μ := volume)
+      (fun x => sq_nonneg (W i a x)) ((W i a).memLp 2).integrable_sq).mp (hm i a)
+    filter_upwards [hsq] with x hx
+    exact mul_self_eq_zero.mp (by simpa [pow_two] using hx)
+  have hall : ∀ᵐ x : Space, ∀ i a, W i a x = 0 := by
+    rw [Filter.eventually_all]
+    intro i
+    rw [Filter.eventually_all]
+    intro a
+    exact hae i a
+  rw [fieldPair_eq_integral]
+  apply integral_eq_zero_of_ae
+  filter_upwards [hall] with x hx
+  simp [hx]
+
+/-- A nonzero pairing forces the tangent to have positive mass. -/
+private theorem fieldMass_gauss_pos_of_pairing_ne (g : ℝ) (A V : Field) (ω : Gauge)
+    (h : fieldPair V (gauss g A ω) ≠ 0) : 0 < fieldMass (gauss g A ω) := by
+  by_contra hpos
+  have hzero : fieldMass (gauss g A ω) = 0 :=
+    le_antisymm (not_lt.mp hpos) (fieldMass_nonneg' _)
+  exact h (fieldPair_eq_zero_of_fieldMass_eq_zero V _ hzero)
+
+/-- Quantitative margin: the one-parameter optimum of the tangent cost removes exactly the
+squared pairing over the tangent's own mass, `δ²/F`. The optimal tangent is `(δ/F) • ω`;
+when `F = 0` the right side is `0` and the bound is the trivial `horizontalSq ≤ fieldMass`.
+-/
 theorem fieldMass_sub_horizontalSq_ge_pairMargin (g : ℝ) (A V : Field) (ω : Gauge) :
     fieldMass V - horizontalSq g A V ≥
-      (fieldPair V (gauss g A ω)) ^ 2 / (fieldMass (gauss g A ω) + 1) := by
-  set δ := fieldPair V (gauss g A ω)
-  set F := fieldMass (gauss g A ω)
-  have hF0 : 0 ≤ F := fieldMass_nonneg' _
-  have hcost : tangentCost g A V ((δ / (F + 1)) • ω) =
-      fieldMass V - δ ^ 2 * (F + 2) / (F + 1) ^ 2 := by
-    rw [tangentCost_eq_pair, gauss_smul', fieldMass_smul, fieldPair_smul_right']
-    have hpos : (0 : ℝ) < F + 1 := by linarith
-    field_simp
-    ring
-  have hle : horizontalSq g A V ≤ tangentCost g A V ((δ / (F + 1)) • ω) :=
-    ciInf_le ⟨0, Set.forall_mem_range.mpr fun _ => tangentCost_nonneg' g A V _⟩ _
-  have hstep : δ ^ 2 / (F + 1) ≤ δ ^ 2 * (F + 2) / (F + 1) ^ 2 := by
-    have hpos : (0 : ℝ) < F + 1 := by linarith
-    rw [div_le_iff₀ hpos]
-    have hred : δ ^ 2 * (F + 2) / (F + 1) ^ 2 * (F + 1) =
-        δ ^ 2 * (F + 2) / (F + 1) := by
+      (fieldPair V (gauss g A ω)) ^ 2 / fieldMass (gauss g A ω) := by
+  by_cases hF : fieldMass (gauss g A ω) = 0
+  · have hle : horizontalSq g A V ≤ fieldMass V := by
+      have hg0 : gauss g A (0 : Gauge) = 0 := by
+        funext i a
+        ext x
+        fin_cases a <;> simp [gauss, bracket_apply, cross_apply, Matrix.cons_val]
+      have hcost : tangentCost g A V (0 : Gauge) = fieldMass V := by
+        simp [tangentCost, hg0, fieldMass]
+      calc horizontalSq g A V ≤ tangentCost g A V (0 : Gauge) :=
+            ciInf_le ⟨0, Set.forall_mem_range.mpr fun _ => tangentCost_nonneg' g A V _⟩ _
+        _ = fieldMass V := hcost
+    rw [hF, div_zero]
+    linarith
+  · set δ := fieldPair V (gauss g A ω)
+    set F := fieldMass (gauss g A ω)
+    have hcost : tangentCost g A V ((δ / F) • ω) = fieldMass V - δ ^ 2 / F := by
+      rw [tangentCost_eq_pair, gauss_smul', fieldMass_smul, fieldPair_smul_right']
       field_simp
-    rw [hred, le_div_iff₀ hpos]
-    nlinarith [sq_nonneg δ]
-  linarith
+      ring
+    have hle : horizontalSq g A V ≤ tangentCost g A V ((δ / F) • ω) :=
+      ciInf_le ⟨0, Set.forall_mem_range.mpr fun _ => tangentCost_nonneg' g A V _⟩ _
+    linarith
 
 /-- A chart velocity that pairs nonzero with some gauge tangent loses strictly more than
 its length: the one-parameter family `r • ω` beats the ambient mass. -/
@@ -205,10 +244,9 @@ theorem horizontalSq_lt_fieldMass_of_pairing_ne (g : ℝ) (A V : Field) (ω : Ga
     (hω : fieldPair V (gauss g A ω) ≠ 0) :
     horizontalSq g A V < fieldMass V := by
   have hmargin := fieldMass_sub_horizontalSq_ge_pairMargin g A V ω
-  have hpos : 0 < (fieldPair V (gauss g A ω)) ^ 2 / (fieldMass (gauss g A ω) + 1) := by
-    refine div_pos (sq_pos_of_ne_zero hω) ?_
-    have := fieldMass_nonneg' (gauss g A ω)
-    linarith
+  have hFpos := fieldMass_gauss_pos_of_pairing_ne g A V ω hω
+  have hpos : 0 < (fieldPair V (gauss g A ω)) ^ 2 / fieldMass (gauss g A ω) :=
+    div_pos (sq_pos_of_ne_zero hω) hFpos
   linarith
 
 /-- Off the connection direction the aligned chart's velocity loses length to the gauge
@@ -226,14 +264,14 @@ theorem horizontalSq_alignedVelocity_lt (g s t R b : ℝ) (p : Fin 3 → ℝ)
   exact horizontalSq_lt_fieldMass_of_pairing_ne g _ _ _ hne
 
 /-- The quantitative margin of the aligned chart: at nonzero coupling a non-parallel
-aligned amplitude loses at least `(g |p × a|² M)² / (F + 1)` to the gauge quotient, where
-`F` is the ambient mass of the cutoff tangent in the `p × a` direction. -/
+aligned amplitude loses at least `(g |p × a|² M)² / F` to the gauge quotient, where `F` is
+the ambient mass of the cutoff tangent in the `p × a` direction. -/
 theorem horizontalSq_alignedVelocity_margin (g s t R b : ℝ) (p : Fin 3 → ℝ) :
     horizontalSq g (fourStream alignedProfile s t R b) (alignedVelocity p) ≤
       fieldMass (alignedVelocity p) -
         (g * ((∑ a, (p ⨯₃ alignedAmplitude b t R) a ^ 2) * alignedMass)) ^ 2 /
-          (fieldMass (gauss g (fourStream alignedProfile s t R b)
-            (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff)) + 1) := by
+          fieldMass (gauss g (fourStream alignedProfile s t R b)
+            (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff)) := by
   have h := fieldMass_sub_horizontalSq_ge_pairMargin g (fourStream alignedProfile s t R b)
     (alignedVelocity p) (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff)
   rw [fieldPair_alignedVelocity_cutoff] at h
@@ -244,13 +282,15 @@ non-parallel aligned amplitude give an explicit positive loss. -/
 theorem alignedVelocity_margin_pos (g s t R b : ℝ) (p : Fin 3 → ℝ)
     (hg : g ≠ 0) (hp : p ⨯₃ alignedAmplitude b t R ≠ 0) :
     0 < (g * ((∑ a, (p ⨯₃ alignedAmplitude b t R) a ^ 2) * alignedMass)) ^ 2 /
-      (fieldMass (gauss g (fourStream alignedProfile s t R b)
-        (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff)) + 1) := by
-  refine div_pos (sq_pos_of_ne_zero ?_) ?_
-  · exact mul_ne_zero hg (mul_ne_zero (sum_sq_pos_of_ne hp).ne' alignedMass_pos.ne')
-  · have := fieldMass_nonneg' (gauss g (fourStream alignedProfile s t R b)
-      (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff))
-    linarith
+      fieldMass (gauss g (fourStream alignedProfile s t R b)
+        (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff)) := by
+  have hpair : fieldPair (alignedVelocity p)
+      (gauss g (fourStream alignedProfile s t R b)
+        (fun k => (p ⨯₃ alignedAmplitude b t R) k • streamCutoff)) ≠ 0 := by
+    rw [fieldPair_alignedVelocity_cutoff]
+    exact mul_ne_zero hg (mul_ne_zero (sum_sq_pos_of_ne hp).ne' alignedMass_pos.ne')
+  refine div_pos (sq_pos_of_ne_zero ?_) (fieldMass_gauss_pos_of_pairing_ne g _ _ _ hpair)
+  exact mul_ne_zero hg (mul_ne_zero (sum_sq_pos_of_ne hp).ne' alignedMass_pos.ne')
 
 /-- The aligned chart's horizontal form equals its ambient mass exactly when the aligned
 amplitude is parallel to the connection amplitude, at every nonzero coupling. -/

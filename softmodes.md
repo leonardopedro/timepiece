@@ -836,10 +836,11 @@ $a=(b,t,R)$ (`horizontalSq_alignedVelocity_of_parallel`), and any non-parallel $
 strictly more than its length (`horizontalSq_alignedVelocity_lt`). The value is therefore
 exactly $M|p|^2$ on the line $p\parallel a$ and strictly smaller off it
 (`horizontalSq_alignedVelocity_eq_iff`); the transverse value itself is not computed.
-The loss is quantitative: every velocity loses at least the squared pairing over one plus
-the tangent's own mass (`fieldMass_sub_horizontalSq_ge_pairMargin`), and the cutoff
-tangent in the $p\times a$ direction gives the explicit positive margin
-`horizontalSq_alignedVelocity_margin` (`alignedVelocity_margin_pos`). On the exact line
+The loss is quantitative: every velocity loses at least the squared pairing over the
+tangent's own mass (`fieldMass_sub_horizontalSq_ge_pairMargin`) — the exact one-parameter
+optimum of the tangent cost — and the cutoff tangent in the $p\times a$ direction gives
+the explicit positive margin `horizontalSq_alignedVelocity_margin`
+(`alignedVelocity_margin_pos`). On the exact line
 the pointwise density squeeze is an equality at every coupling
 (`alignedStream_density_eq_ambient_iff`), and the line's own normalised volume is
 $\sqrt{\pi/M}/|a|$ (`alignedStream_line_volume`).
@@ -2347,7 +2348,11 @@ second-order and multiplication identities and the norm identity added afterward
 * **S2 signature** — `HasOneParticleFormGap e fabc m` states target 1 as a named `Prop` on the
   concrete Gauss–polynomial core. `abelian_no_one_particle_form_gap` shows it is false for
   `fabc = 0`, so it is not a vacuous wrapper, and `no_absolute_gap_of_kernel_vector` records that a
-  nonzero kernel vector defeats every positive constant: target 2 does not imply target 1.
+  nonzero kernel vector defeats every positive constant: target 2 does not imply target 1. The
+  signature is exactly a lower bound on the Ritz bottom of the concrete operator
+  (`hasOneParticleFormGap_iff_le_ritzInf`), so the open input is the single inequality
+  `0 < ritzInf` (`exists_pos_hasOneParticleFormGap_iff_ritzInf_pos`); the abelian instance sits at
+  the threshold `0` (`ym_abelian_ritzInf_eq_zero`).
 * **C, unchanged by this module** — the second-order identity `U (−∂² + x∂) U⁻¹ = −∂² + x²/4 − ½`
   on a dense core and its `99`-coordinate product form; the `L²` isometry itself (only its
   pointwise input `gaussRoot_sq` is here); the form core and the self-adjoint-extension inputs. The

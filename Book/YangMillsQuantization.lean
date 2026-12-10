@@ -247,6 +247,23 @@ Crucially, this unitary Gaussian conjugation leaves multiplication operators unc
 #check @BookProof.YangMillsMehlerProduct.conj_dirichletVec99
 ```
 
+:::paragraph
+The signature carries no structure beyond one number. `hasOneParticleFormGap_iff_le_ritzInf`
+identifies it with a lower bound on the Rayleigh–Ritz bottom
+$`\operatorname{ritzInf}` of the concrete gauge-fixed operator on the Gauss–polynomial core,
+and `exists_pos_hasOneParticleFormGap_iff_ritzInf_pos` reads the open analytic input as the
+single strict inequality $`0 < \operatorname{ritzInf}`$ — the number every certified-band run
+approximates from above. The abelian instance lands exactly at the threshold:
+`ym_abelian_ritzInf_eq_zero` gives $`\operatorname{ritzInf} = 0`$ when $`f_{abc} = 0`$, so no
+positive constant can survive there.
+:::
+
+```
+#check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_le_ritzInf
+#check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
+#check @BookProof.YangMillsFockGapChain.ym_abelian_ritzInf_eq_zero
+```
+
 ## The Unconditional Friedrichs Extension and Hashimoto/SIRK Selection
 
 :::paragraph
