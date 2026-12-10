@@ -70,7 +70,12 @@ that once such a form gap is available for the concrete gauge-fixed one-particle
 the whole nested-Fock conclusion follows for the concrete final Hamiltonian, including
 under the separately specified linear field perturbation. The full cubic cross and quartic
 magnetic terms already belong to `H₁`; the unproved task is their absolute coercivity, not an
-additional outer vertex. Inner products and squares must be formed before applying `dΓ`:
+additional outer vertex. The input may moreover be assumed to concern only the antisymmetric
+part `f_abc - f_acb`: `exists_antisymm_ritzInf_eq` produces an antisymmetric `g` with the
+same Ritz bottom, because `magEnergy_antisymmStruct` is idempotent and `ritzInf_antisymmStruct`
+makes the bottom depend on `g` alone, while a symmetric `f_abc` sits at the abelian threshold
+`ritzInf_eq_zero_of_symm`. That is a reduction of the open inequality, not a proof of it.
+Inner products and squares must be formed before applying `dΓ`:
 `dΓ(B²)` generally differs from `dΓ(B)²`. An inner scalar shift adds `c N_out`, so it changes the
 occupied outer sectors. The vacuum lemma itself needs no gap or positivity. No mass gap of the
 physical Yang–Mills Hamiltonian is claimed. See `BookProof/HAMILTONIAN_SCOPE.md`.

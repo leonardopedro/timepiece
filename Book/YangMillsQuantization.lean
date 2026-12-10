@@ -618,3 +618,18 @@ The formal core of the Timepiece Yang–Mills quantization programme establishes
 :::paragraph
 *Honest boundaries.* No continuum Yang–Mills existence or mass-gap theorem is claimed here. Specifically, four analytic boundaries remain open outside the verified layer: (1) a uniform positive one-particle form gap $`h \ge \mu I` ($`\mu > 0`) for the non-abelian $`99`-mode Hamiltonian uniform across the $`72` derivative coordinates, equivalently the single enumeration-free inequality $`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})` (whereas the abelian case has zero infimum); (2) constructing an infinite-dimensional countable-basis occupation equivalence between `Conf` ($`\mathbb{N} \to_0 \mathbb{N}`) and the symmetric Fock space over $`L^2(\mathbb{R}^{99})` (and carrying the $`\ell^2` `CLM` bound from `tensorFock` to `bosonicFock`); (3) proving graph-norm core density for the closed Gauss charge inside the domain of the closed Hamiltonian $`\bar{H}` to obtain closure commutation; and (4) taking the continuum limit and verifying Osterwalder–Schrader axioms. For the free-field Gaussian measure and QED jet-space construction, see {ref "free-field"}[the free-field chapter]; for the corresponding Navier–Stokes operator, Faris–Lavine comparison, and Hashimoto selection theorems, see {ref "ns-one-particle-hamiltonian"}[the Navier–Stokes operator chapters].
 :::
+
+:::paragraph
+*The aligned-chart certificate layer.* Five `sorry`-free chapters now sit inside the axiom
+gate: `ChapterYangMillsAlignedBound`, `AlignedDensity`, `AlignedHorizontal`,
+`AlignedVolume`, and `ChapterYangMillsFourthPacket`. Together they supply the part of a
+positivity certificate that can be checked without knowing the gap: the aligned profile's
+lower bound on the horizontal quotient; the two-sided conditional-density comparison at
+every frozen amplitude; the exact Gauss Gram $`\operatorname{diag}(S,M,M,M)`$ of the
+aligned four-coordinate chart and its normalisation $`\pi^2/\sqrt{\det}`$; the sharp
+criterion that an aligned velocity is horizontal exactly on the connection line; and the
+independence conditions under which an extra colour packet leaves the original Gauss
+pairings intact. Their declarations are measured with clean closures. Their role is to
+bound and normalise the ambient chart, not to compute the off-line horizontal form, so they
+do not discharge boundary (1).
+:::
