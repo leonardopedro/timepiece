@@ -7,7 +7,20 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Current state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
+> sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
+> vanishing column the colour's magnetic polynomial is the pure curl
+> (`magPoly_eq_magDeriv_of_column_zero`, `magOps_eq_magDerivOps_of_column_zero`), the same
+> operator the abelian Hamiltonian carries (`magOps_zero_eq_magDerivOps`), so `sectorForm` is a
+> summand of the abelian form (`sectorForm_le_quadForm_abelian`) and the abelian squeezed states
+> drive the sector energy below every `ε‖x‖²` (`exists_core_state_small_sector`).  The chapter now
+> imports `ChapterYangMillsAbelianNoGap`.  What stays open is additivity: those states are cheap
+> in the sector and unconstrained elsewhere, so the equality `ritzInf = sInf restForm` of
+> 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
+> BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
+>
+> **Prev state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -24,7 +37,7 @@
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
 >
-> **Prev state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Prev-2 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -38,7 +51,7 @@
 > nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
 >
-> **Prev-2 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> **Prev-3 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
 > vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
 > proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
 > coordinates plus, per colour, the three antisymmetric differences of the derivative
@@ -54,7 +67,7 @@
 > one unformalised observation (the graded dilation) behind the parked route — the affine graph
 > it then also described as unformalised is now `affineGraph_magnetic` (2026-12-10c).
 >
-> **Prev-3 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> **Prev-4 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
 > and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
@@ -68,7 +81,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev-4 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-5 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39729,4 +39742,45 @@ against the committed baseline passes as well (`38,562` declarations on that dir
 `[note] new declaration` lines coming from the seven pre-existing dirty files).
 
 Commits: `02a85a24` (the chapters), `ee2a7878` (the refreshed baseline), this entry and the
+routing row.
+
+## 2026-12-10e — QYM: the vanishing colour's sector has bottom `0`
+
+**The true half of the 2026-12-10b sentence.**  That entry said the vanishing colour leaves "an
+abelian sector (`π_{j,a₀}` together with the three curl components on `∂_{jk a₀}`) whose own
+bottom is `0`".  2026-12-10d withdrew the inference drawn from it and showed that the momenta
+are not part of a tensor factor; the first half is true, and is now a theorem.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain` §7d (after the `restForm` split):
+
+* `sectorForm` — the sector's form: the `24` momenta and magnetic squares filtered to colour `a₀`;
+* `magBilin_eq_zero_of_column_zero`, `magComm_eq_zero_of_column_zero`,
+  `magPoly_eq_magDeriv_of_column_zero` — a vanishing column makes that colour's magnetic
+  polynomial the pure curl `magDeriv`;
+* `magOps_eq_magDerivOps_of_column_zero` — so its magnetic factor is exactly the operator the
+  abelian Hamiltonian carries, and `magOps_zero_eq_magDerivOps` states the abelian side;
+* `sectorForm_nonneg`, `sectorForm_le_quadForm_abelian` — the sector form is a summand of the
+  abelian form on every core vector;
+* `exists_core_state_small_sector` — consequently the abelian squeezed states of
+  `BookProof.YangMillsAbelianNoGap` drive the sector energy below every `ε‖x‖²`: the sector's
+  bottom is `0` on the core.
+
+The chapter now imports `ChapterYangMillsAbelianNoGap` (no cycle; both modules are already in the
+audit cone, so the cone fingerprint is unchanged).
+
+**Boundary.**  Additivity is untouched.  The cheap states are cheap in the sector and
+unconstrained in the remaining coordinates, and pairing them with a prescribed state of the
+remaining coordinates needs the product-state norm factorisation; so the equality
+`ritzInf (ymHamiltonian …) = sInf restForm` of 2026-12-10d remains unproved, and the open input
+stays `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0; `scripts/import_components.py BookProof --check` ok.
+Gate at `97db3781` from committed sources (`--snapshot=HEAD --write`): `[pass] 38,492
+declarations, all closures inside the allowed three axioms; cone covers 1204/1204 (100.0%), 17
+parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged).  The
+nine added ledger rows are the sector and pure-curl lemmas.
+
+Commits: `97db3781` (the chapter), `7aca3934` (the refreshed baseline), this entry and the
 routing row.
