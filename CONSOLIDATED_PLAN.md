@@ -7,7 +7,21 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> **Current state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
+> had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
+> sum of a visible difference and a polynomial in the field coordinates alone
+> (`magPoly_eq_lin_add_quad`, with `magLin_zero`/`one`/`two` pinning the three differences of a
+> colour to the coordinate pairs `(1,2)`, `(2,0)`, `(0,1)`), so on the affine graph
+> `b = −c(A)` it vanishes at every `A`.  `affineGraph_magnetic` exhibits the substitution:
+> `graphVarAll` sends `X (idxD (i+1) (i+2) a)` to `−c_{ia}` and the reversed coordinate to `0`,
+> leaves the `24` field and `24` diagonal derivative coordinates alone, and
+> `aeval_graphVarAll_magPoly` makes all `24` components the zero polynomial in `A`.  The lift to
+> the individual derivative coordinates is a choice — only the difference is pinned down — and
+> nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
+> BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
+>
+> **Prev state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
 > vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
 > proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
 > coordinates plus, per colour, the three antisymmetric differences of the derivative
@@ -20,10 +34,10 @@
 > The chapter is in `BookProof.lean` and in the audit cone: `[pass] 38,420 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `cd40d724` from
 > committed sources.  §7c of `ChapterYangMillsFockGapChain` records the same boundary and the
-> two unformalised observations (the affine graph `b = −c(A)` and the graded dilation) behind
-> the parked route.
+> one unformalised observation (the graded dilation) behind the parked route — the affine graph
+> it then also described as unformalised is now `affineGraph_magnetic` (2026-12-10c).
 >
-> **Prev state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> **Prev-2 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
 > and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
@@ -37,7 +51,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev-2 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-3 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39569,3 +39583,68 @@ reports 2 pass / 1 warn / 0 fail, unchanged (the import-components warn is the k
 
 Commits: `30b41239` (the chapter and its wiring), `cd40d724` (the §7c docstring),
 `ea412b09` (the refreshed ledger and cone).
+
+## 2026-12-10c — QYM: the magnetic square vanishes on the affine graph in the 24 visible differences
+
+§“2026-12-10b” left one observation as reasoning only, in §7c of
+`ChapterYangMillsFockGapChain`: the magnetic potential is a sum of squares of *affine* functions
+of the `24` visible derivative differences `b`, with a constant term quadratic in the field
+coordinates `A`, so for every `A` it vanishes on the affine graph `b = −c(A)`.  That part is now
+proved in `BookProof/Qym/ChapterYangMillsCoordinateReduction`; the graded-dilation observation
+of the same paragraph stays unformalised.
+
+### What is proved
+
+The affine structure is the split the 2026-12-10b entry already gated, read in the visible
+coordinates:
+
+* `magLin_zero`, `magLin_one`, `magLin_two` — the curl half of the three spatial components of
+  one colour *is* one visible difference each: `magLin 0 a = X (idxD 1 2 a) − X (idxD 2 1 a)`,
+  `magLin 1 a = X (idxD 2 0 a) − X (idxD 0 2 a)`, `magLin 2 a = X (idxD 0 1 a) − X (idxD 1 0 a)`.
+  With `magPoly_eq_lin_add_quad` this makes `magPoly fabc i a = D_{ia} + c_{ia}(A)` with
+  `c_{ia} = magQuadSum fabc i a` a polynomial in the field coordinates only.
+* `decodeD`, `decodeD_idxD`, `decodeD_idxA` — the derivative index is decoded back to its
+  `(j, k, a)` triple, so the graph can be written as one substitution on `Fin 99` rather than
+  one per colour.
+* `graphVarAll` — the lift of the graph to the `72` derivative coordinates: it sends
+  `X (idxD (i+1) (i+2) a)` to `−magQuadSum fabc i a`, the reversed coordinate
+  `X (idxD (i+2) (i+1) a)` to `0`, and leaves the diagonal derivative coordinates and every field
+  coordinate fixed (`graphVarAll_idxD_12 … _10`, `graphVarAll_idxA`, `graphVarAll_idxD_diag`).
+* `aeval_graphVarAll_magLin_zero/one/two`, `aeval_graphVarAll_magQuadSum` — on the graph each
+  visible difference is exactly the negative of the quadratic term, and the quadratic half is
+  untouched (it never sees a derivative coordinate).
+* `aeval_graphVarAll_magPoly_zero/one/two` and **`affineGraph_magnetic`** — after the
+  substitution every one of the `24` magnetic components is the zero polynomial in the field
+  coordinates, i.e. it vanishes at every `A`.
+
+### What it is not
+
+The graph is stated on the *differences*: only `D_{ia}` is pinned down, so the lift distributing
+`−c_{ia}` and `0` over the two coordinates of a pair is a choice (`graphVarAll` picks one).
+Nothing here is a statement about the spectrum, and the parked route's open input —
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))` for nonabelian
+`fabc` — is neither proved nor refuted: the affine graph is the geometric reason a state can sit
+where the potential vanishes, which is one half of the hand-worked picture behind the parked
+route's missing input (a uniform normal-curvature bound on the commuting variety plus a quartic
+estimate at `a₁ = a₂ = a₃`).
+
+### Documentation
+
+`ChapterYangMillsFockGapChain`'s §7c now lists the affine graph as its third proved structural
+fact and keeps only the graded dilation `(A, b) ↦ (λA, λ²b)` as unformalised reasoning; the
+chapter header bullet and the module header of `ChapterYangMillsCoordinateReduction` say the
+same.  No cone change: the chapter was already imported by `BookProof.lean` and
+`axiom_ledger.lean`.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  The gate, measured at `8f35208d` from committed
+sources with `scripts/axiom-audit --snapshot=HEAD`: `[pass] 38,446 declarations, all closures
+inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`
+(unchanged — the cone is the same).  The 26 added rows are the chapter's new theorems and the
+two structure lemmas of `decodeD`/`graphVarAll`, each inside
+`[propext, Classical.choice, Quot.sound]`.
+
+Commits: `ed5159f0` (the chapter), `8f35208d` (§7c docstring and header bullet),
+`ef6e80d9` (the refreshed baseline).
