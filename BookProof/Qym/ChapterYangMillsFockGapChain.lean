@@ -456,6 +456,19 @@ theorem ritzInf_eq_zero_of_symm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
   rw [← ritzInf_coreRepBasis_eq_poly ymEnum]
   exact ym_abelian_ritzInf_eq_zero ymEnum
 
+/-- **WLOG the structure constants are antisymmetric.**  Every `fabc` has the same Ritz bottom as
+its antisymmetrisation, and that tensor is antisymmetric in the two colour slots
+(`antisymmStruct_antisymm`) and fixed by antisymmetrising again (`antisymmStruct_idem`).  So the
+open inequality of §7 may be stated for antisymmetric tensors alone. -/
+theorem exists_antisymm_ritzInf_eq (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ∃ g : Fin 8 → Fin 8 → Fin 8 → ℝ,
+      (∀ a b c, g a b c = - g a c b) ∧
+        ritzInf (ymHamiltonian (coreRepPoly 99) g) (polyGaussCore (d := 99))
+          = ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99)) :=
+  ⟨BookProof.YangMillsFieldStrengthSplit.antisymmStruct fabc,
+    BookProof.YangMillsFieldStrengthSplit.antisymmStruct_antisymm fabc,
+    ritzInf_antisymmStruct fabc⟩
+
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
 
 The energy split gives the only unconditional comparison available between the quartic part of
@@ -494,6 +507,9 @@ section Audit
 #print axioms ymHamiltonian_antisymmStruct
 #print axioms ritzInf_antisymmStruct
 #print axioms ritzInf_eq_zero_of_symm
+#print axioms exists_antisymm_ritzInf_eq
+#print axioms BookProof.YangMillsFieldStrengthSplit.antisymmStruct_antisymm
+#print axioms BookProof.YangMillsFieldStrengthSplit.antisymmStruct_idem
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated

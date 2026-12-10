@@ -280,6 +280,19 @@ changes no magnetic component, hence no energy and no Ritz bottom. -/
 def antisymmStruct (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) : Fin 8 → Fin 8 → Fin 8 → ℝ :=
   fun a b c => (fabc a b c - fabc a c b) / 2
 
+/-- The antisymmetrisation is antisymmetric in the two colour slots. -/
+theorem antisymmStruct_antisymm (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a b c : Fin 8) :
+    antisymmStruct fabc a b c = - antisymmStruct fabc a c b := by
+  unfold antisymmStruct
+  ring
+
+/-- Antisymmetrising twice changes nothing: the map is a projection. -/
+theorem antisymmStruct_idem (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    antisymmStruct (antisymmStruct fabc) = antisymmStruct fabc := by
+  funext a b c
+  unfold antisymmStruct
+  ring
+
 /-- Swapping the two colour summation indices relabels the coefficient correspondingly. -/
 theorem sum_swap_color (a : Fin 8) (f : Fin 8 → Fin 8 → Fin 8 → ℝ) (j k : Fin 3) :
     (∑ b, ∑ c, ((f a c b : ℝ) : ℂ) •

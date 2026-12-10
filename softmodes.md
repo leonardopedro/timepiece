@@ -2519,6 +2519,11 @@ the antisymmetrisation in the two colour slots.
 * **U — the symmetric threshold.** `ritzInf_eq_zero_of_symm`: if `f_{abc} = f_{acb}` the
   antisymmetric part vanishes, so the bottom is the abelian one, `0`
   (`ym_abelian_ritzInf_eq_zero`).
+* **U — the WLOG form.** The antisymmetrisation is antisymmetric in its two slots
+  (`antisymmStruct_antisymm`) and fixed by a second application (`antisymmStruct_idem`), so
+  `exists_antisymm_ritzInf_eq` states the input on the antisymmetric subspace: every `fabc` has an
+  antisymmetric `g` with the same Ritz bottom.  The open inequality may be assumed to carry
+  `f_{abc} = −f_{acb}`.
 
 So the open inequality `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) polyGaussCore` of the
 previous subsection is a statement about the antisymmetric part only, and no symmetric shift of the
@@ -2527,7 +2532,7 @@ both sit exactly at the threshold, which is consistent with the coefficient mode
 positivity has to come from an analytic lower bound for the genuinely non-abelian part, not from
 the algebraic split.  This is a reduction, not progress on that bound; the `C` of §3c is unchanged.
 
-Axioms audited on the eight new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
+Axioms audited on the eleven new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
 The book chapter's *Summary and Honest Boundaries* carries the basis-free form of the input and
 names `0 < ritzInf (H₁, polyGaussCore)` as the boundary item.
 

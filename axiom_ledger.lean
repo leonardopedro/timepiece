@@ -529,6 +529,12 @@ import BookProof.Qym.ChapterShiftedVacuumEquivalence
 import BookProof.Qym.ChapterYangMillsAbelianEsa
 import BookProof.Qym.ChapterYangMillsAbelianFockEsa
 import BookProof.Qym.ChapterYangMillsAbelianNoGap
+-- The four aligned-sector chapters of the 2026-12-10 wave: landed but never
+-- imported, so their declarations were unmeasured until now.
+import BookProof.Qym.ChapterYangMillsAlignedBound
+import BookProof.Qym.ChapterYangMillsAlignedDensity
+import BookProof.Qym.ChapterYangMillsAlignedHorizontal
+import BookProof.Qym.ChapterYangMillsAlignedVolume
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsCertificateSeam
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
@@ -537,6 +543,7 @@ import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
 import BookProof.Qym.ChapterYangMillsFockSymmetric
 import BookProof.Qym.ChapterYangMillsFockGapChain
+import BookProof.Qym.ChapterYangMillsFourthPacket
 import BookProof.Qym.ChapterYangMillsFriedrichs
 import BookProof.Qym.ChapterYangMillsFriedrichsLimit
 import BookProof.Qym.ChapterYangMillsGaussBosonic
