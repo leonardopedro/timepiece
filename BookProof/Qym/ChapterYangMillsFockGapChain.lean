@@ -3,6 +3,7 @@ import BookProof.Toolbox.ChapterFockFieldPerturbation
 import BookProof.ChapterBandEnclosure
 import BookProof.Qym.ChapterYangMillsMehlerBridge
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
+import BookProof.Qym.ChapterYangMillsAbelianNoGap
 
 /-!
 # Chapter YangMillsFockGapChain — the abstract gap chain, instantiated for gauge-fixed QYM
@@ -97,6 +98,7 @@ open BookProof.FockNumberPreservingGap BookProof.FockInteractionStability
 open BookProof.FockFieldPerturbation
 open BookProof.FarisLavine BookProof.HermiteGalerkin
 open BookProof.YangMillsHermite BookProof.HermiteProductCore
+open BookProof.YangMillsFieldStrengthSplit
 open BookProof.YangMillsFriedrichs BookProof.BandEnclosure
 open BookProof.YangMillsMehlerBridge
 
@@ -640,6 +642,115 @@ theorem restForm_sInf_le_ritzInf {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D
     (restForm_le_quadForm Φ fabc a₀ x)
 
 
+/-! ### The sector's own bottom is `0`
+
+The withdrawn 2026-12-10b sentence had a true first half: the `a₀` sector — the three momenta
+and the three magnetic squares of that colour — has bottom `0` on the core.  For a vanishing
+column the sector's magnetic part is the pure curl (`magOps_eq_magDerivOps_of_column_zero`),
+the same operator the abelian Hamiltonian carries (`magOps_zero_eq_magDerivOps`), so the sector
+form is a summand of the abelian form (`sectorForm_le_quadForm_abelian`), and the abelian
+squeezed states of `BookProof.YangMillsAbelianNoGap` drive the sector energy below every `ε`
+(`exists_core_state_small_sector`).
+
+What this does *not* give is additivity: those states are cheap in the sector and unconstrained
+in the remaining coordinates, and pairing them with an arbitrary state of the remaining
+coordinates needs the product-state norm factorisation.  So the sector's own bottom being `0`
+still does not produce the equality of §7d. -/
+
+/-- The `a₀` **sector** of the form: the coloured momenta and magnetic squares only. -/
+noncomputable def sectorForm {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) : ℝ :=
+  1 / 2 * (∑ m : Fin 24, if decodeColor m = a₀ then ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2 else 0)
+    + 1 / 2 * ∑ m : Fin 24,
+        if decodeColor m = a₀ then ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 else 0
+
+/-- A vanishing colour column kills the bilinear half of that colour's field strength. -/
+theorem magBilin_eq_zero_of_column_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8)
+    (h : ∀ b c, fabc a₀ b c = 0) (j k : Fin 3) : magBilin fabc j k a₀ = 0 := by
+  rw [magBilin]
+  refine Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun c _ => ?_
+  rw [h b c, Complex.ofReal_zero, zero_smul]
+
+/-- A vanishing colour column kills the commutator half of that colour's field strength. -/
+theorem magComm_eq_zero_of_column_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8)
+    (h : ∀ b c, fabc a₀ b c = 0) (i : Fin 3) : magComm fabc i a₀ = 0 := by
+  rw [magComm]
+  exact Finset.sum_eq_zero fun j _ => Finset.sum_eq_zero fun k _ => by
+    rw [magBilin_eq_zero_of_column_zero fabc a₀ h j k, smul_zero]
+
+/-- A vanishing column makes the magnetic polynomial the pure curl. -/
+theorem magPoly_eq_magDeriv_of_column_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8)
+    (h : ∀ b c, fabc a₀ b c = 0) (i : Fin 3) : magPoly fabc i a₀ = magDeriv i a₀ := by
+  rw [magPoly_eq_deriv_add, magComm_eq_zero_of_column_zero fabc a₀ h i, add_zero]
+
+/-- **The vanishing colour's magnetic factor is the pure curl**, the same operator as in the
+abelian Hamiltonian. -/
+theorem magOps_eq_magDerivOps_of_column_zero {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (h : ∀ b c, fabc a₀ b c = 0)
+    (m : Fin 24) (hm : decodeColor m = a₀) : magOps Φ fabc m = magDerivOps Φ m := by
+  unfold magOps magDerivOps
+  rw [show magPoly fabc (decodeSpace m) (decodeColor m) = magDeriv (decodeSpace m) (decodeColor m)
+    from by
+      rw [hm]
+      exact magPoly_eq_magDeriv_of_column_zero fabc a₀ h (decodeSpace m)]
+
+/-- In the abelian Hamiltonian every magnetic factor is the pure curl. -/
+theorem magOps_zero_eq_magDerivOps {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D) (m : Fin 24) :
+    magOps Φ (fun _ _ _ => (0 : ℝ)) m = magDerivOps Φ m := by
+  unfold magOps magDerivOps
+  rw [magPoly_eq_deriv_add, magComm_zero, add_zero]
+
+set_option maxHeartbeats 1000000 in
+-- the `L²` coercions inside the sector sums exceed the default budget
+/-- The sector form is non-negative. -/
+theorem sectorForm_nonneg {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) :
+    0 ≤ sectorForm Φ fabc a₀ x := by
+  refine add_nonneg (mul_nonneg (by norm_num) ?_) (mul_nonneg (by norm_num) ?_)
+  · refine Finset.sum_nonneg fun m _ => ?_
+    by_cases h : decodeColor m = a₀ <;> simp [h]
+  · refine Finset.sum_nonneg fun m _ => ?_
+    by_cases h : decodeColor m = a₀ <;> simp [h]
+
+set_option maxHeartbeats 1000000 in
+-- the `L²` coercions inside the sector sums exceed the default budget
+/-- **The sector is a summand of the abelian form**: its momenta are three of the `24`, and its
+magnetic squares are the pure-curl operators the abelian Hamiltonian carries for every colour. -/
+theorem sectorForm_le_quadForm_abelian {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (hcol : ∀ b c, fabc a₀ b c = 0)
+    (x : D) :
+    sectorForm Φ fabc a₀ x ≤ quadForm (ymHamiltonian Φ (fun _ _ _ => (0 : ℝ))) x := by
+  have hπ : (∑ m : Fin 24,
+        if decodeColor m = a₀ then ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2 else 0)
+      ≤ ∑ m : Fin 24, ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2 := by
+    refine Finset.sum_le_sum fun m _ => ?_
+    by_cases hm : decodeColor m = a₀ <;> simp [hm]
+  have hB : (∑ m : Fin 24,
+        if decodeColor m = a₀ then ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 else 0)
+      ≤ ∑ m : Fin 24, ‖((magOps Φ (fun _ _ _ => (0 : ℝ)) m x : D) : L2d 99)‖ ^ 2 := by
+    refine Finset.sum_le_sum fun m _ => ?_
+    by_cases hm : decodeColor m = a₀
+    · rw [if_pos hm, magOps_eq_magDerivOps_of_column_zero Φ fabc a₀ hcol m hm,
+        magOps_zero_eq_magDerivOps Φ m]
+    · simp [hm]
+  rw [sectorForm, ymHamiltonian_quadForm]
+  linarith [hπ, hB]
+
+set_option maxHeartbeats 1000000 in
+-- the `L²` coercions inside the sector sums exceed the default budget
+/-- **The `a₀` sector has bottom `0` on the core**: for every `ε > 0` there is a nonzero core
+state whose sector energy is at most `ε‖x‖²`.  The state comes from the abelian theorem, where
+the sector is a summand of the whole form. -/
+theorem exists_core_state_small_sector (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (hcol : ∀ b c, fabc a₀ b c = 0)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ x : finiteModeDomain (coreBasis e), ((x : L2d 99) ≠ 0) ∧
+      sectorForm (coreRepBasis e) fabc a₀ x ≤ ε * ‖(x : L2d 99)‖ ^ 2 := by
+  obtain ⟨x, hx0, hxle⟩ := BookProof.YangMillsAbelianNoGap.exists_core_state_small_energy e hε
+  exact ⟨x, hx0,
+    (sectorForm_le_quadForm_abelian (coreRepBasis e) fabc a₀ hcol x).trans hxle⟩
+
+
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
 
 The energy split gives the only unconditional comparison available between the quartic part of
@@ -688,6 +799,15 @@ section Audit
 #print axioms ymHamiltonian_quadForm_ge_of_restForm
 #print axioms restSet_bddBelow
 #print axioms restForm_sInf_le_ritzInf
+#print axioms sectorForm
+#print axioms magBilin_eq_zero_of_column_zero
+#print axioms magComm_eq_zero_of_column_zero
+#print axioms magPoly_eq_magDeriv_of_column_zero
+#print axioms magOps_eq_magDerivOps_of_column_zero
+#print axioms magOps_zero_eq_magDerivOps
+#print axioms sectorForm_nonneg
+#print axioms sectorForm_le_quadForm_abelian
+#print axioms exists_core_state_small_sector
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated
