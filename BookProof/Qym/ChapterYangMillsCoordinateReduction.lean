@@ -326,19 +326,24 @@ Nothing here is a statement about the spectrum; the affine graph is the geometri
 can be placed where the potential vanishes, which is one half of the hand-worked picture in §7c
 of `BookProof.YangMillsFockGapChain`. -/
 
-
+/-- **The `0`-th visible difference.**  The curl half of component `0` is the difference of the
+pair `(1,2)`. -/
 theorem magLin_zero (a : Fin 8) : magLin 0 a = X (idxD 1 2 a) - X (idxD 2 1 a) := by
   rw [magLin]
   simp only [Fin.sum_univ_three]
   norm_num [levi]
   module
 
+/-- **The `1`-st visible difference.**  The curl half of component `1` is the difference of the
+pair `(2,0)`. -/
 theorem magLin_one (a : Fin 8) : magLin 1 a = X (idxD 2 0 a) - X (idxD 0 2 a) := by
   rw [magLin]
   simp only [Fin.sum_univ_three]
   norm_num [levi]
   module
 
+/-- **The `2`-nd visible difference.**  The curl half of component `2` is the difference of the
+pair `(0,1)`. -/
 theorem magLin_two (a : Fin 8) : magLin 2 a = X (idxD 0 1 a) - X (idxD 1 0 a) := by
   rw [magLin]
   simp only [Fin.sum_univ_three]
@@ -460,6 +465,11 @@ theorem aeval_graphVarAll_magPoly_two (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
     aeval_graphVarAll_magQuadSum]
   exact neg_add_cancel _
 
+/-- **The magnetic square vanishes on the affine graph `b = −c(A)`.**  One substitution of the
+`99` coordinates fixes the `24` field coordinates and the `24` diagonal derivative coordinates,
+sends each visible difference `D_{ia}` to `−c_{ia}(A)`, and makes every one of the `24` magnetic
+components the zero polynomial in `A` — so it vanishes at every `A`.  Only the differences are
+pinned down; the lift over the two coordinates of each pair is this choice. -/
 theorem affineGraph_magnetic (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
     ∃ σ : MvPolynomial (Fin 99) ℂ →ₐ[ℂ] MvPolynomial (Fin 99) ℂ,
       (∀ (p : Fin 3) (b : Fin 8), σ (X (idxA p b)) = X (idxA p b)) ∧
