@@ -1320,6 +1320,7 @@ import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
 -- gaussInt (Xᵢᵏ) · gaussInt s` with its `L²` form, and `N / √(2N − 1) → ∞`.
 import BookProof.Qym.ChapterYangMillsIdxDBound
 import BookProof.Qym.ChapterYangMillsHermite
+import BookProof.Qym.ChapterYangMillsCoordinateReduction
 import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit

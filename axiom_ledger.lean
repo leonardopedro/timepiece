@@ -568,6 +568,7 @@ import BookProof.Qym.ChapterYangMillsGaussSkewAdjointDomain
 import BookProof.Qym.ChapterYangMillsGaussianSpectator
 import BookProof.Qym.ChapterYangMillsGhostSector
 import BookProof.Qym.ChapterYangMillsHermite
+import BookProof.Qym.ChapterYangMillsCoordinateReduction
 import BookProof.Qym.ChapterYangMillsHermiteAnalytic
 import BookProof.Qym.ChapterYangMillsHermiteSpectrum
 import BookProof.Qym.ChapterYangMillsIdxDBound
