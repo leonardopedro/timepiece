@@ -503,10 +503,16 @@ potential: it is a linear function of the derivative coordinates, and therefore 
 the field coordinates*.  A vanishing column supplies both only for its own colour.  The other
 `21` magnetic components keep the products `Σ_{bc} f_{abc}A_{j,b}A_{k,c}`, so a state wide in the
 field coordinates — the first step of the abelian construction, which makes the momentum small —
-now makes the potential *large*, not small.  What the vanishing column really gives is an abelian
-sector (`π_{j,a₀}` together with the three curl components on `∂_{jk a₀}`) whose own bottom is
-`0`, attached to the remaining colours by tensor product: the bottom of the sum is the bottom of
-the remaining colours, so a vanishing column neither proves nor refutes the open inequality.
+now makes the potential *large*, not small.  What the vanishing column gives is a
+*multiplication* factor: the three curl components of colour `a₀` are a tensor factor in its nine
+derivative coordinates, and they commute with every momentum and every other magnetic factor
+(`ChapterYangMillsCoordinateReduction.piOps_comp_magOps_comm_of_column_zero`,
+`magOps_comp_magOps_comm_of_column_zero`).  The momenta `π_{j,a₀}` are **not** part of that
+factor: they act on the field coordinates `A_{j,a₀}`, which another colour's quadratic half does
+see (`piOps_magOps_not_comm_singleStruct`), so no sector containing them decouples.  The factor's
+square is non-negative, so the factorisation yields exactly one bottom comparison —
+`restForm`'s bottom `≤ ritzInf`, §7d — and a vanishing column thereby neither proves nor refutes
+the open inequality.
 
 * *The potential vanishes on an affine graph.*  Organising the `72` derivative coordinates into
   the `24` visible differences `b` and the `48` invisible directions, `magPoly fabc i a` is
@@ -528,6 +534,111 @@ normal curvature of the commuting variety together with a quartic estimate at `a
 where `not_quartic_relativeBound` blocks the relative-bound route.  None of this is a proof; the
 inequality above stays open.
 -/
+
+/-! ## 7d. The vanishing colour's magnetic square, and the one bottom comparison it gives
+
+For a vanishing colour column the colour-`a₀` magnetic square is a tensor factor of the form (see
+`ChapterYangMillsCoordinateReduction` §3b): it is a multiplication by `magLin · a₀`, it commutes
+with every momentum and every other magnetic factor, and no other colour sees those nine
+derivative coordinates.  The form therefore splits exactly,
+
+`⟪x, H₁x⟫ = restForm x + ½ Σ_{m : colour a₀} ‖B_m x‖²`
+(`quadForm_ymHamiltonian_eq_restForm_add`), where `restForm` keeps all `24` momenta and the `21`
+remaining magnetic components.
+
+The block added back is a sum of squares, so it can only *raise* the bottom:
+`restForm x ≤ ⟪x, H₁x⟫` (`restForm_le_quadForm`), hence the bottom of `restForm` is at most the
+Ritz bottom of `H₁` (`restBddBelow`, `restForm_sInf_le_ritzInf`).  That is the only comparison the
+tensor factorisation yields, and it is the direction that transfers a lower bound *from* the
+remaining form *to* `H₁` (`ymHamiltonian_quadForm_ge_of_restForm`): a positive bottom for
+`restForm` implies the open inequality.
+
+The equality `ritzInf = restForm`'s bottom — the reading "the bottom is the bottom of the
+remaining colours" — is **not** proved and does not follow from the algebra.  It needs `ritzInf`
+additivity over a tensor factor: every core state must be approachable by a product of a state in
+the remaining coordinates with one whose `magLin · a₀` energy is arbitrarily small, i.e. a
+narrowing construction with the product factorisation of the `L²` norm of
+`BookProof.YangMillsAbelianNoGap`.  That construction is not in this development.  Note also that
+the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which does not commute
+with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) — so this is not a
+reduction to a smaller set of colours.
+-/
+
+/-- The form of `H₁` with the colour-`a₀` magnetic squares deleted. -/
+noncomputable def restForm {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) : ℝ :=
+  1 / 2 * (∑ m : Fin 24, ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2)
+    + 1 / 2 * ∑ m : Fin 24,
+        if decodeColor m = a₀ then 0 else ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2
+
+set_option maxHeartbeats 1000000 in
+-- the `L²` coercions inside the two sums exceed the default budget
+/-- **The exact split**: the Yang–Mills form is `restForm` plus the colour-`a₀` magnetic squares. -/
+theorem quadForm_ymHamiltonian_eq_restForm_add {D : Submodule ℂ (L2d 99)}
+    (Φ : CoreRep 99 D) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) :
+    quadForm (ymHamiltonian Φ fabc) x
+      = restForm Φ fabc a₀ x
+        + 1 / 2 * ∑ m : Fin 24,
+            if decodeColor m = a₀ then ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 else 0 := by
+  have hsplit : (∑ m : Fin 24,
+        if decodeColor m = a₀ then 0 else ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2)
+      + (∑ m : Fin 24,
+        if decodeColor m = a₀ then ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 else 0)
+      = ∑ m : Fin 24, ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    by_cases h : decodeColor m = a₀ <;> simp [h]
+  rw [ymHamiltonian_quadForm, restForm, ← hsplit]
+  ring
+
+/-- The remaining form is non-negative. -/
+theorem restForm_nonneg {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) :
+    0 ≤ restForm Φ fabc a₀ x := by
+  refine add_nonneg (by positivity) (mul_nonneg (by norm_num) ?_)
+  refine Finset.sum_nonneg fun m _ => ?_
+  by_cases h : decodeColor m = a₀ <;> simp [h]
+
+/-- **The a₀ squares can only raise the form.** -/
+theorem restForm_le_quadForm {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) :
+    restForm Φ fabc a₀ x ≤ quadForm (ymHamiltonian Φ fabc) x := by
+  have hb : (∑ m : Fin 24,
+        if decodeColor m = a₀ then 0 else ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2)
+      ≤ ∑ m : Fin 24, ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 := by
+    refine Finset.sum_le_sum fun m _ => ?_
+    by_cases hm : decodeColor m = a₀ <;> simp [hm]
+  have hπ : (0 : ℝ) ≤ ∑ m : Fin 24, ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2 :=
+    Finset.sum_nonneg fun m _ => by positivity
+  rw [ymHamiltonian_quadForm, restForm]
+  linarith
+
+/-- **A positive bottom for the remaining form gives the one-particle form gap.** -/
+theorem ymHamiltonian_quadForm_ge_of_restForm {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) {μ : ℝ}
+    (hrest : ∀ x : D, μ * ‖(x : L2d 99)‖ ^ 2 ≤ restForm Φ fabc a₀ x) (x : D) :
+    μ * ‖(x : L2d 99)‖ ^ 2 ≤ quadForm (ymHamiltonian Φ fabc) x :=
+  (hrest x).trans (restForm_le_quadForm Φ fabc a₀ x)
+
+/-- The set of normalised `restForm` values is bounded below. -/
+theorem restSet_bddBelow {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (V : Submodule ℂ (L2d 99)) :
+    BddBelow {t : ℝ | ∃ x : D, (x : L2d 99) ∈ V ∧ ‖(x : L2d 99)‖ = 1 ∧
+      t = restForm Φ fabc a₀ x} :=
+  ⟨0, by rintro t ⟨x, _, _, rfl⟩; exact restForm_nonneg Φ fabc a₀ x⟩
+
+/-- **The bottom of the remaining-colours form is at most the Ritz bottom of `H₁`.**  This is the
+only inequality the tensor factorisation gives; the equality is §7d's open half. -/
+theorem restForm_sInf_le_ritzInf {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (V : Submodule ℂ (L2d 99))
+    (hV : (ritzSet (ymHamiltonian Φ fabc) V).Nonempty) :
+    sInf {t : ℝ | ∃ x : D, (x : L2d 99) ∈ V ∧ ‖(x : L2d 99)‖ = 1 ∧
+        t = restForm Φ fabc a₀ x} ≤ ritzInf (ymHamiltonian Φ fabc) V := by
+  refine le_csInf hV ?_
+  rintro t ⟨x, hxV, hx1, rfl⟩
+  exact (csInf_le (restSet_bddBelow Φ fabc a₀ V) ⟨x, hxV, hx1, rfl⟩).trans
+    (restForm_le_quadForm Φ fabc a₀ x)
+
 
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
 
@@ -570,6 +681,13 @@ section Audit
 #print axioms exists_antisymm_ritzInf_eq
 #print axioms BookProof.YangMillsFieldStrengthSplit.antisymmStruct_antisymm
 #print axioms BookProof.YangMillsFieldStrengthSplit.antisymmStruct_idem
+#print axioms restForm
+#print axioms quadForm_ymHamiltonian_eq_restForm_add
+#print axioms restForm_nonneg
+#print axioms restForm_le_quadForm
+#print axioms ymHamiltonian_quadForm_ge_of_restForm
+#print axioms restSet_bddBelow
+#print axioms restForm_sInf_le_ritzInf
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated
