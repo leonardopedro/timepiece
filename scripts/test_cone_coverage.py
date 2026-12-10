@@ -40,6 +40,12 @@ that derives the targets from `CONE` alone — the drift that left fourteen
 ledger imports unbuilt on a clean clone — then fails here instead of passing on
 an `.lake` populated by an earlier full build.
 
+The self-capping guard gets the same treatment, because it is a portability
+branch rather than an optimization.  A `systemd-run` on `PATH` that lacks a
+usable user scope is the normal case on many hosts: the tests require the audit
+to run uncapped in that case (probe fails, or the binary is absent from `PATH`)
+and to re-exec exactly once with the remembered cap when the probe succeeds.
+
 Usage:  python3 scripts/test_cone_coverage.py
 """
 
@@ -128,14 +134,16 @@ class ConeCoverageTest(unittest.TestCase):
             },
         )
 
-    def run_audit(self) -> tuple[int, str]:
+    def run_audit(self, path: str | None = None,
+                  extra_env: dict[str, str] | None = None) -> tuple[int, str]:
         env = {
             k: v
             for k, v in os.environ.items()
             if not k.startswith(("AXIOM_", "STUB_"))
         }
-        env["PATH"] = f"{self.repo / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"
+        env["PATH"] = f"{self.repo / 'bin'}{os.pathsep}{path or os.environ.get('PATH', '')}"
         env["HOME"] = str(self.home)
+        env.update(extra_env or {})
         proc = subprocess.run(
             ["bash", str(self.repo / "scripts" / "axiom-audit")],
             capture_output=True,
@@ -143,6 +151,93 @@ class ConeCoverageTest(unittest.TestCase):
             env=env,
         )
         return proc.returncode, proc.stdout + proc.stderr
+
+    # -- the self-capping guard ---------------------------------------------
+
+    def systemd_stub(self, body: str) -> None:
+        stub = self.repo / "bin" / "systemd-run"
+        stub.write_text("#!/usr/bin/env bash\n" + body)
+        stub.chmod(0o755)
+
+    def install_reexec_stub(self) -> Path:
+        """A `systemd-run` that records calls and executes the command after `--`."""
+        log = self.repo / "bin" / "systemd-args.log"
+        self.systemd_stub(
+            "printf '%s\\n' \"$@\" >> \"$(dirname \"$0\")/systemd-args.log\"\n"
+            "for ((i = 0; i < $#; i++)); do\n"
+            "    if [[ \"${@:$i:1}\" == \"--\" ]]; then exec \"${@:$((i+1))}\"; fi\n"
+            "done\n"
+            "exit 1\n"
+        )
+        return log
+
+    def path_without_systemd_run(self) -> str:
+        """A PATH whose search directories do not contain `systemd-run`."""
+        bindir = self.tmp / "path-no-systemd"
+        bindir.mkdir()
+        seen: set[str] = set()
+        dirs = os.environ.get("PATH", "").split(os.pathsep) + ["/usr/bin", "/bin"]
+        for d in dirs:
+            if not d or not os.path.isdir(d):
+                continue
+            for name in os.listdir(d):
+                if name == "systemd-run" or name in seen:
+                    continue
+                src = os.path.join(d, name)
+                if not os.path.isfile(src) or not os.access(src, os.X_OK):
+                    continue
+                try:
+                    os.symlink(src, bindir / name)
+                except OSError:
+                    continue
+                seen.add(name)
+        return str(bindir)
+
+    def test_capping_skipped_when_systemd_run_is_absent(self) -> None:
+        """No `systemd-run` on PATH must mean uncapped, not a failed gate."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.commit()
+        code, out = self.run_audit(path=self.path_without_systemd_run())
+        self.assertEqual(code, 0, out)
+        self.assertIn("[pass] 100 declarations", out)
+        self.assertIn("cone covers 2/2 gated-namespace modules", out)
+        self.assertNotIn("systemd-run: command not found", out)
+
+    def test_capping_skipped_when_the_user_scope_probe_fails(self) -> None:
+        """A present but unusable `systemd-run` falls back to the plain run."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.commit()
+        self.systemd_stub("exit 1\n")
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[pass] 100 declarations", out)
+        self.assertIn("cone covers 2/2 gated-namespace modules", out)
+
+    def test_capping_reexecs_once_under_the_memory_cap(self) -> None:
+        """A working `systemd-run` gets one re-exec with the default cap."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.commit()
+        log = self.install_reexec_stub()
+        code, out = self.run_audit()
+        self.assertEqual(code, 0, out)
+        self.assertIn("[pass] 100 declarations", out)
+        calls = log.read_text().splitlines()
+        self.assertEqual(sum("axiom-audit" in line for line in calls), 1, calls)
+        self.assertTrue(any("MemoryMax=10G" in line for line in calls), calls)
+        self.assertTrue(any("MemorySwapMax=0" in line for line in calls), calls)
+
+    def test_memcap_override_reaches_the_scope(self) -> None:
+        """`AXIOM_AUDIT_MEMCAP` is the one knob, and it must reach `systemd-run`."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.commit()
+        log = self.install_reexec_stub()
+        code, out = self.run_audit(extra_env={"AXIOM_AUDIT_MEMCAP": "7G"})
+        self.assertEqual(code, 0, out)
+        self.assertIn("MemoryMax=7G", log.read_text())
 
     # -- the closed case ----------------------------------------------------
 
