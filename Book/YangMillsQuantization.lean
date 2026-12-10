@@ -282,6 +282,18 @@ it yields `quarticWeight_le_ritzInf_of_minimiser`: the quartic weight is bounded
 plus the derivative weight, the only direction available without proving the gap itself.
 :::
 
+:::paragraph
+Only the antisymmetric part of $`f_{abc}`$ reaches the open inequality. `magEnergy_antisymmStruct`
+and `ritzInf_antisymmStruct` show that replacing $`f_{abc}`$ by its antisymmetrisation
+$`f_{abc} - f_{acb}`$ leaves the magnetic energy — and therefore the Ritz bottom — unchanged;
+`antisymmStruct_antisymm` and `antisymmStruct_idem` show that the replacement lands on a tensor
+antisymmetric in the two colour slots and is fixed by repeating it. `exists_antisymm_ritzInf_eq`
+packages this as a WLOG, and `ritzInf_eq_zero_of_symm` settles the complementary case: a
+symmetric $`f_{abc}`$ sits exactly at the abelian threshold $`0`$. The pair is a reduction of
+the input, not evidence for it — it discards a component that contributes nothing and exhibits
+no non-abelian $`f_{abc}`$ with positive bottom.
+:::
+
 ```
 #check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_le_ritzInf
 #check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
@@ -292,6 +304,12 @@ plus the derivative weight, the only direction available without proving the gap
 #check @BookProof.YangMillsFockGapChain.ritzInf_coreRepBasis_eq_poly
 #check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
 #check @BookProof.YangMillsFockGapChain.quarticWeight_le_ritzInf_of_minimiser
+#check @BookProof.YangMillsFieldStrengthSplit.magEnergy_antisymmStruct
+#check @BookProof.YangMillsFockGapChain.ritzInf_antisymmStruct
+#check @BookProof.YangMillsFieldStrengthSplit.antisymmStruct_antisymm
+#check @BookProof.YangMillsFieldStrengthSplit.antisymmStruct_idem
+#check @BookProof.YangMillsFockGapChain.exists_antisymm_ritzInf_eq
+#check @BookProof.YangMillsFockGapChain.ritzInf_eq_zero_of_symm
 #check @BookProof.YangMillsFieldStrengthSplit.ymHamiltonian_quadForm_ge_comm
 #check @BookProof.YangMillsFieldStrengthSplit.not_quartic_relativeBound
 ```
