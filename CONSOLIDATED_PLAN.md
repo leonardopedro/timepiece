@@ -7,7 +7,20 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> **Current state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
+> Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
+> (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
+> multiplication by a coordinate is unbounded on `L²`), and the narrowing estimate now survives an
+> arbitrary remainder in the other ninety coordinates (`norm_magPoly_zero_mul_bigP_mul_le`).  The
+> colour-a₀ magnetic energy against that remainder is `≤ (243/2)s‖x‖²`
+> (`magForm_zero_bigP_mul_le`), so through the exact split the two energies are proved to add on
+> this family.  The equality `ritzInf = sInf restForm` still needs the reverse direction and
+> remains open.  Gate: `[pass] 38,521 declarations … 1204/1204 … BookProof/Qym 89/89`,
+> fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
+> baseline: any finding is `[FAIL]`.
+>
+> **Prev state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
 > colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
 > missing pieces are now theorems in the shape that does not need independence:
 > `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
@@ -19,7 +32,7 @@
 > couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
 >
-> **Prev state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> **Prev-2 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
 > coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
 > is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
 > `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
@@ -32,7 +45,7 @@
 > `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
 > `cc` itself.
 >
-> **Prev-2 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Prev-3 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -45,7 +58,7 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
-> **Prev-3 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Prev-4 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -62,7 +75,7 @@
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
 >
-> **Prev-4 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Prev-5 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -76,7 +89,7 @@
 > nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
 >
-> **Prev-5 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> **Prev-6 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
 > vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
 > proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
 > coordinates plus, per colour, the three antisymmetric differences of the derivative
@@ -92,7 +105,7 @@
 > one unformalised observation (the graded dilation) behind the parked route — the affine graph
 > it then also described as unformalised is now `affineGraph_magnetic` (2026-12-10c).
 >
-> **Prev-6 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> **Prev-7 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
 > and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
@@ -106,7 +119,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev-7 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-8 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39898,3 +39911,54 @@ baseline of two unlisted `BookProofOperatorCore` roots.
 
 Commits: `318668c4` (the manifest), `217e4c3c` (the Lean and the book chapter), `8afb11c0` (the
 refreshed baseline), this entry and the routing row.
+
+## 2026-12-11b — QYM: the magnetic form of a general core state, and the colour-a₀ energy coupled to an arbitrary remainder
+
+The narrowing estimate of 2026-12-11 was stated on the full squeezed product.  This entry drops
+the two restrictions it did not need, and couples the colour-`a₀` energy to the rest of the state.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`:
+
+* `norm_magPoly_zero_mul_le` — the magnetic form of an **arbitrary** real-coefficient state, with no
+  product or squeeze structure: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`.  Per coordinate, Cauchy–Schwarz
+  (`norm_pgLp_mul_sq_le` with factors `X_c` and `q`) gives `‖X_c q‖² ≤ ‖X_c²‖‖q²‖`, and
+  `‖X_c²‖ = √3‖1‖` (`norm_X_mul_X`, from `gaussInt (X_c⁴) = 3 gaussInt 1`); the nine directions add
+  by Cauchy–Schwarz on the sum, with `|ε_{ijk}| ≤ 1`.  The quartic norm is the price: multiplication
+  by a coordinate is unbounded on `L²`, so no bound linear in `‖q‖²` exists.
+* `magOps_zero_norm_le_q4` — the same bound read on a core state with real coefficients.
+* `norm_prod_coordFactor_mul_rest_sq` — the product-norm factorisation with the remainder absorbed:
+  for coordinate factors and any real-coefficient remainder independent of them,
+  `‖pgLp ((∏W)·R)‖² = (∏σ)‖pgLp R‖²` (`gaussInt_prod_coordFactor` with `R*R` as its remainder).
+* `norm_magPoly_zero_mul_bigP_mul_le` — the narrowing estimate on a state made of the nine
+  colour-`a` squeezed factors times an arbitrary real-coefficient `R` independent of those nine:
+  `‖B_{ia}(φR)‖ ≤ 9√s‖φR‖`.  The `X`-multiple is the same factorisation with the `c`-th factor
+  replaced by its `X`-cost (`facWReplace`, still a `CoordFactor`).
+* `magForm_zero_bigP_mul_le` — the colour-`a₀` magnetic energy against that remainder:
+  `½ Σ_{i : Fin 3} ‖B_{i,a}(φR)‖² ≤ (243/2) s ‖φR‖²`, uniformly in `R`.
+
+**Boundary.**  This is the coupling §7d lacked, and it is still not additivity.  Through
+`quadForm_ymHamiltonian_eq_restForm_add` the total form is the remaining-colours energy plus that
+controlled `a₀` addend, so the two energies are now proved to add on this family.  The equality
+`ritzInf = sInf restForm` needs the reverse direction: that every `restForm` test state can be
+paired with an `a₀` factor of arbitrarily small energy, i.e. that the admissible remainders reach
+the bottom of the remaining form.  They do not as stated — `R` is a polynomial independent of the
+nine `a₀` coordinates — and no statement identifies the two bottoms.  The open input is unchanged:
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+**Health gate.**  `scripts/health.sh` carries no baseline any more: every finding is `[FAIL]` (the
+split-wave and doc-drift allowances had not fired since the import-component manifest was
+regenerated), the stale `BASE_*` constants and the footer notice are gone, and `test_health.py`
+drives the clean, per-finding, hard-structural, stale-index and `[gap]` branches.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  Gate at `f47fef39` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,521 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged).  The twenty added ledger rows
+are the new definitions, lemmas and corollaries.  `scripts/test_health.py` passes its seven tests
+and `bash scripts/health.sh` reports `3 pass, 0 warn, 0 gap, 0 fail`.  `./patches/build-book.sh`
+renders the updated chapter and `./patches/check-katex.sh` reports 7815 snippets, 0 failures.
+
+Commits: `f47fef39` (the Lean and the book chapter), the refreshed baseline, this entry and the
+routing row; `9cbe2eb9` (the health gate).
