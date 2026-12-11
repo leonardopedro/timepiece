@@ -3,6 +3,7 @@ import BookProof.Toolbox.ChapterFockFieldPerturbation
 import BookProof.ChapterBandEnclosure
 import BookProof.Qym.ChapterYangMillsMehlerBridge
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
+import BookProof.Qym.ChapterYangMillsCoordinateReduction
 import BookProof.Qym.ChapterYangMillsAbelianNoGap
 
 /-!
@@ -635,6 +636,23 @@ pair: the sign belongs to the chosen remainders, and nothing in the split picks 
 magnetic images have non-positive inner product, so the reverse comparison stays open for the same
 reason as before.
 
+The narrowing construction itself now has its symbol half, in
+`ChapterYangMillsCoordinateReduction`: `narrowPoly a₀ t` is the substitution `X_c ↦ t · X_c` on the
+nine derivative coordinates `narrowCoords a₀` and the identity on every other coordinate.
+`narrowPoly_magPoly_of_column_zero` makes a vanishing colour's magnetic symbol exactly
+`C t · B_{i a₀}`, so its square scales by `t²` — the factor the energy would need. The substitution
+is otherwise inert on the form's symbol: `narrowPoly_magPoly_of_ne_column` leaves every other
+colour's magnetic component unchanged term by term, `narrowPoly_idxA` fixes the `24` field
+coordinates, and `pderiv_idxA_narrowPoly` says every derivative in a field coordinate commutes
+with it, so all `24` momentum symbols see the narrowed state exactly as they see the original;
+`narrowPoly_mul_magLin_of_column_zero` carries the factor to the multiplier form in which the
+magnetic energy is written. What it does not touch is the measure: `pgLp` is a Gaussian-weighted
+embedding and `narrowPoly` changes no measure, so no inequality relates
+`‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the same obstruction `dilOp_no_bounded_extension`
+records for the graded dilation. The missing ingredient in the additivity is therefore the
+measure, not the magnetic algebra: the symbol now scales exactly as the construction requires, and
+the equality `ritzInf = sInf restForm` stays open for that reason alone.
+
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
 so this is not a reduction to a smaller set of colours.  The one case in which both bottoms are
@@ -1059,6 +1077,11 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_eq
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le_of_cross_nonpos
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le
+#print axioms BookProof.YangMillsCoordinateReduction.mem_narrowCoords
+#print axioms BookProof.YangMillsCoordinateReduction.narrowPoly_one
+#print axioms BookProof.YangMillsCoordinateReduction.narrowPoly_magPoly_of_column_zero
+#print axioms BookProof.YangMillsCoordinateReduction.narrowPoly_magPoly_of_ne_column
+#print axioms BookProof.YangMillsCoordinateReduction.pderiv_idxA_narrowPoly
 #print axioms BookProof.YangMillsAbelianNoGap.gradW_idxA
 #print axioms BookProof.YangMillsAbelianNoGap.gradW_idxD
 #print axioms BookProof.YangMillsAbelianNoGap.dilPoly

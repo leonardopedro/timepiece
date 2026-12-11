@@ -27,7 +27,12 @@ never sees most of those coordinates.  This chapter records exactly which ones:
   momentum of the vanishing colour does not commute with another colour's magnetic factor;
 * **`affineGraph_magnetic`** — the magnetic components are affine in the `24` visible
   differences, so on the affine graph `b = −c(A)` the whole magnetic square is the zero
-  polynomial in the field coordinates, i.e. it vanishes at every `A`.
+  polynomial in the field coordinates, i.e. it vanishes at every `A`;
+* **`narrowPoly`**, **`narrowPoly_magPoly_of_column_zero`**, **`narrowPoly_magPoly_of_ne_column`**
+  — the narrowing substitution `X_c ↦ t·X_c` on the nine derivative coordinates of a colour
+  scales a vanishing colour's magnetic symbol by exactly `t`, leaves every other colour's
+  magnetic component and every field-coordinate derivative unchanged, and is therefore the
+  symbol half of the narrowing construction §7d needs (the measure half stays open).
 
 ## The count: 48 coordinates matter, 51 do not
 
@@ -759,6 +764,172 @@ theorem affineGraph_magnetic (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
     · exact aeval_graphVarAll_magPoly_one fabc a
     · exact aeval_graphVarAll_magPoly_two fabc a
 
+/-! ## 4b. The narrowing substitution
+
+§7d of `ChapterYangMillsFockGapChain` names the narrowing construction as the input the equality
+`ritzInf = sInf restForm` is missing: every core state should be approachable by a product whose
+colour-`a₀` magnetic energy is arbitrarily small.  This section supplies the symbol level of that
+construction — the substitution `X_c ↦ t·X_c` on the nine derivative coordinates of colour `a₀`
+(`narrowPoly`) — and records exactly what it does and does not give.
+
+* `narrowPoly_magPoly_of_ne_column` — every *other* colour's magnetic component is built from
+  coordinates outside those nine, so narrowing leaves it unchanged, term by term;
+* `narrowPoly_magPoly_of_column_zero` — for a vanishing colour column the narrowed component is
+  exactly `C t · B_{i a₀}`: the magnetic symbol of that colour scales by `t`, so its square scales
+  by `t²`, the factor the energy would need;
+* `narrowPoly_idxA`, `pderiv_idxA_narrowPoly` — the `24` field coordinates and every derivative in
+  them are untouched, so all `24` momenta see the narrowed symbol exactly as they see the
+  original;
+* `narrowPoly_mul_magLin_of_column_zero` — multiplication by the scaled component carries the
+  same factor, which is the shape the magnetic energy is written in.
+
+**What this does not give.**  `pgLp` is a Gaussian-weighted embedding and `narrowPoly` changes no
+measure, so nothing here relates `‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the same obstruction
+that keeps the graded dilation off `L²` (`dilOp_no_bounded_extension` in
+`ChapterYangMillsAbelianNoGap`).  The additivity of the two bottoms over the tensor factor
+therefore stays open, but what is now exact is that the missing ingredient is the measure, not any
+algebraic property of the magnetic form.
+-/
+
+section Narrowing
+
+/-- The nine derivative coordinates carrying the magnetic field of colour `a`. -/
+def narrowCoords (a : Fin 8) : Finset (Fin 99) :=
+  (Finset.univ : Finset (Fin 3 × Fin 3)).image fun p => idxD p.1 p.2 a
+
+theorem mem_narrowCoords (a : Fin 8) (j k : Fin 3) : idxD j k a ∈ narrowCoords a :=
+  Finset.mem_image.mpr ⟨(j, k), Finset.mem_univ _, rfl⟩
+
+/-- Only the derivative coordinates of colour `a` lie in `narrowCoords a`. -/
+theorem eq_of_mem_narrowCoords {a b : Fin 8} {p q : Fin 3}
+    (h : idxD p q b ∈ narrowCoords a) : b = a := by
+  obtain ⟨⟨j, k⟩, -, he⟩ := Finset.mem_image.1 h
+  exact (idxD_inj he).2.2.symm
+
+/-- **The narrowing substitution**: `X_c ↦ t·X_c` on the nine derivative coordinates of colour
+`a`, the identity on every other coordinate. -/
+noncomputable def narrowPoly (a : Fin 8) (t : ℂ) :
+    MvPolynomial (Fin 99) ℂ →ₐ[ℂ] MvPolynomial (Fin 99) ℂ :=
+  MvPolynomial.aeval fun c =>
+    MvPolynomial.C (if c ∈ narrowCoords a then t else 1) * MvPolynomial.X c
+
+theorem narrowPoly_X (a : Fin 8) (t : ℂ) (c : Fin 99) :
+    narrowPoly a t (X c) = MvPolynomial.C (if c ∈ narrowCoords a then t else 1) * X c := by
+  simp [narrowPoly]
+
+theorem narrowPoly_C (a : Fin 8) (t c : ℂ) : narrowPoly a t (C c) = C c := by
+  rw [← MvPolynomial.algebraMap_eq, AlgHom.commutes, MvPolynomial.algebraMap_eq]
+
+/-- The narrowing at `1` is the identity of the symbol algebra. -/
+theorem narrowPoly_one (a : Fin 8) (p : MvPolynomial (Fin 99) ℂ) : narrowPoly a 1 p = p := by
+  induction p using MvPolynomial.induction_on with
+  | C c => simp
+  | add p q hp hq => simp [map_add, hp, hq]
+  | mul_X p i hp => rw [map_mul, hp, narrowPoly_X]; simp
+
+/-- The field coordinates are untouched by narrowing. -/
+theorem narrowPoly_idxA (a : Fin 8) (t : ℂ) (j : Fin 3) (b : Fin 8) :
+    narrowPoly a t (X (idxA j b)) = X (idxA j b) := by
+  rw [narrowPoly_X]
+  have h : idxA j b ∉ narrowCoords a := by
+    intro hm
+    obtain ⟨⟨r, s⟩, -, he⟩ := Finset.mem_image.1 hm
+    exact idxA_ne_idxD j b r s a he.symm
+  rw [if_neg h]
+  simp
+
+/-- A derivative coordinate of another colour is untouched by narrowing. -/
+theorem narrowPoly_idxD_of_ne {a b : Fin 8} (h : b ≠ a) (t : ℂ) (j k : Fin 3) :
+    narrowPoly a t (X (idxD j k b)) = X (idxD j k b) := by
+  rw [narrowPoly_X]
+  have hmem : idxD j k b ∉ narrowCoords a := fun hm => h (eq_of_mem_narrowCoords hm)
+  rw [if_neg hmem]
+  simp
+
+/-- **No other colour's magnetic component is touched by narrowing.** -/
+theorem narrowPoly_magPoly_of_ne_column (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {a a₀ : Fin 8}
+    (h : a ≠ a₀) (i : Fin 3) (t : ℂ) :
+    narrowPoly a₀ t (magPoly fabc i a) = magPoly fabc i a := by
+  have hterm : ∀ j k : Fin 3,
+      narrowPoly a₀ t (((levi i j k : ℝ) : ℂ) •
+          (X (idxD j k a) + ∑ b : Fin 8, ∑ c : Fin 8,
+            ((fabc a b c : ℝ) : ℂ) • (X (idxA j b) * X (idxA k c))))
+        = ((levi i j k : ℝ) : ℂ) •
+          (X (idxD j k a) + ∑ b : Fin 8, ∑ c : Fin 8,
+            ((fabc a b c : ℝ) : ℂ) • (X (idxA j b) * X (idxA k c))) := by
+    intro j k
+    have hS : narrowPoly a₀ t (∑ b : Fin 8, ∑ c : Fin 8,
+        ((fabc a b c : ℝ) : ℂ) • (X (idxA j b) * X (idxA k c)))
+        = ∑ b : Fin 8, ∑ c : Fin 8,
+          ((fabc a b c : ℝ) : ℂ) • (X (idxA j b) * X (idxA k c)) := by
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun c _ => ?_
+      rw [smul_eq_C_mul, map_mul, narrowPoly_C, map_mul, narrowPoly_idxA, narrowPoly_idxA]
+    rw [smul_eq_C_mul, map_mul, narrowPoly_C, map_add,
+      narrowPoly_idxD_of_ne (a := a₀) (b := a) h t j k, hS]
+  rw [magPoly]
+  simp only [map_sum]
+  exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => hterm j k
+
+/-- **The vanishing colour's magnetic symbol scales by `t`.** -/
+theorem narrowPoly_magPoly_of_column_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8)
+    (h : ∀ b c, fabc a₀ b c = 0) (i : Fin 3) (t : ℂ) :
+    narrowPoly a₀ t (magPoly fabc i a₀) = MvPolynomial.C t * magPoly fabc i a₀ := by
+  rw [magPoly_eq_magLin_of_column_zero fabc a₀ h i, magLin]
+  have hterm : ∀ j k : Fin 3,
+      narrowPoly a₀ t (((levi i j k : ℝ) : ℂ) • X (idxD j k a₀))
+        = MvPolynomial.C t * (((levi i j k : ℝ) : ℂ) • X (idxD j k a₀)) := by
+    intro j k
+    rw [smul_eq_C_mul, map_mul, narrowPoly_C, narrowPoly_X, if_pos (mem_narrowCoords a₀ j k)]
+    ring
+  simp only [map_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => hterm j k
+
+/-- **The magnetic multiplier of the vanishing colour scales with the state.** -/
+theorem narrowPoly_mul_magLin_of_column_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8)
+    (h : ∀ b c, fabc a₀ b c = 0) (i : Fin 3) (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
+    narrowPoly a₀ t (magPoly fabc i a₀ * p)
+      = MvPolynomial.C t * (magPoly fabc i a₀ * narrowPoly a₀ t p) := by
+  rw [map_mul, narrowPoly_magPoly_of_column_zero fabc a₀ h i t]
+  ring
+
+/-- **The chain rule for narrowing**, one factor `t` on each narrowed coordinate. -/
+theorem pderiv_narrowPoly (a : Fin 8) (t : ℂ) (c : Fin 99) (p : MvPolynomial (Fin 99) ℂ) :
+    pderiv c (narrowPoly a t p)
+      = MvPolynomial.C (if c ∈ narrowCoords a then t else 1) * narrowPoly a t (pderiv c p) := by
+  induction p using MvPolynomial.induction_on with
+  | C x => simp
+  | add p q hp hq => simp [map_add, hp, hq, mul_add]
+  | mul_X p i hp =>
+      have key : MvPolynomial.C (if i ∈ narrowCoords a then t else 1) * pderiv c (X i)
+          = MvPolynomial.C (if c ∈ narrowCoords a then t else 1) *
+              narrowPoly a t (pderiv c (X i)) := by
+        by_cases hci : c = i
+        · subst hci
+          simp
+        · rw [pderiv_X_of_ne (Ne.symm hci)]
+          simp
+      rw [map_mul, narrowPoly_X, pderiv_mul, hp, pderiv_C_mul]
+      conv_rhs => rw [pderiv_mul, map_add, map_mul, map_mul, narrowPoly_X, mul_add]
+      rw [key]
+      ring
+
+/-- **Every derivative in a field coordinate commutes with narrowing**: the momentum symbols are
+untouched. -/
+theorem pderiv_idxA_narrowPoly (a : Fin 8) (t : ℂ) (j : Fin 3) (b : Fin 8)
+    (p : MvPolynomial (Fin 99) ℂ) :
+    pderiv (idxA j b) (narrowPoly a t p) = narrowPoly a t (pderiv (idxA j b) p) := by
+  rw [pderiv_narrowPoly]
+  have h : idxA j b ∉ narrowCoords a := by
+    intro hm
+    obtain ⟨⟨r, s⟩, -, he⟩ := Finset.mem_image.1 hm
+    exact idxA_ne_idxD j b r s a he.symm
+  rw [if_neg h, map_one, one_mul]
+
+end Narrowing
+
 /-! ## 5. Axiom audit -/
 
 section Audit
@@ -819,6 +990,16 @@ section Audit
 #print axioms aeval_graphVarAll_magPoly_one
 #print axioms aeval_graphVarAll_magPoly_two
 #print axioms affineGraph_magnetic
+#print axioms mem_narrowCoords
+#print axioms eq_of_mem_narrowCoords
+#print axioms narrowPoly_one
+#print axioms narrowPoly_idxA
+#print axioms narrowPoly_idxD_of_ne
+#print axioms narrowPoly_magPoly_of_ne_column
+#print axioms narrowPoly_magPoly_of_column_zero
+#print axioms narrowPoly_mul_magLin_of_column_zero
+#print axioms pderiv_narrowPoly
+#print axioms pderiv_idxA_narrowPoly
 
 end Audit
 
