@@ -624,6 +624,17 @@ summands the constant `1` is strictly below the `card S` the general bound costs
 an extra hypothesis on the state, not a consequence of the split, so it sharpens the estimate
 without supplying the missing reverse comparison.
 
+For two summands the cross term is identified rather than bounded: `magForm_zero_bigP_mul_pair_eq`
+writes the energy of `φ(R₁ + R₂)` as the two individual energies plus the real part of the summed
+inner product `Σ_i ⟪B_{ia}φR₁, B_{ia}φR₂⟫`, so the `card S` factor is exactly the non-vanishing of
+that term at `S = {1, 2}`.  It follows that orthogonality is sufficient and not necessary:
+`magForm_zero_bigP_mul_pair_le_of_cross_nonpos` needs only a non-positive cross term for the
+constant `1` in the two-summand energy, and `magForm_zero_bigP_mul_pair_le` carries the
+single-product bound to that weaker hypothesis.  What the identity does not do is supply such a
+pair: the sign belongs to the chosen remainders, and nothing in the split picks a pair whose
+magnetic images have non-positive inner product, so the reverse comparison stays open for the same
+reason as before.
+
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
 so this is not a reduction to a smaller set of colours.  The one case in which both bottoms are
@@ -1045,6 +1056,9 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
 #print axioms BookProof.YangMillsAbelianNoGap.norm_sum_sq_of_pairwise_orthogonal
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_orthogonal_le
+#print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_eq
+#print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le_of_cross_nonpos
+#print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le
 #print axioms BookProof.YangMillsAbelianNoGap.gradW_idxA
 #print axioms BookProof.YangMillsAbelianNoGap.gradW_idxD
 #print axioms BookProof.YangMillsAbelianNoGap.dilPoly

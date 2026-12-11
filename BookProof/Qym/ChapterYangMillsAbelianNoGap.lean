@@ -1375,6 +1375,87 @@ theorem magForm_zero_bigP_mul_finset_orthogonal_le {ι : Type*} (S : Finset ι) 
     _ = 243 / 2 * s * ∑ j ∈ S, ‖pgLp (bigP vf Mf * R j)‖ ^ 2 := by
         rw [Finset.mul_sum]
 
+/-! ## The cross term of a two-summand state, exactly
+
+`magForm_zero_bigP_mul_finset_le` bounds the colour-`a₀` magnetic energy of a finite sum by
+`card S` times the summed individual energies, and `magForm_zero_bigP_mul_finset_orthogonal_le`
+removes the cardinality under pairwise orthogonality.  This section records what lies between
+the two.  For two summands the energy of the sum is *exactly* the sum of the individual energies
+plus the real part of the summed inner product of their magnetic images.  Orthogonality is
+therefore sufficient but not necessary for the constant `1`: the condition the identity names is
+that the cross term be non-positive, and the orthogonal case is its vanishing. -/
+
+theorem magForm_zero_bigP_mul_pair_eq (a : Fin 8) (R₁ R₂ : MvPolynomial (Fin 99) ℂ) :
+    1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * (R₁ + R₂)))‖ ^ 2)
+      = 1 / 2 * (∑ i : Fin 3,
+            ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁))‖ ^ 2)
+          + 1 / 2 * (∑ i : Fin 3,
+            ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂))‖ ^ 2)
+          + ∑ i : Fin 3,
+            (inner ℂ (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁)))
+              (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂)))).re := by
+  have hsplit : ∀ i : Fin 3,
+      pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * (R₁ + R₂)))
+        = pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁))
+          + pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂)) := by
+    intro i
+    have hpoly : magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * (R₁ + R₂))
+        = magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁)
+          + magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂) := by ring
+    rw [hpoly, ← pgMap_apply, map_add]
+    simp [pgMap_apply]
+  have hterm : ∀ i : Fin 3,
+      ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁))
+        + pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂))‖ ^ 2
+        = ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁))‖ ^ 2
+          + 2 * (inner ℂ (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁)))
+              (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂)))).re
+          + ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂))‖ ^ 2 :=
+    fun i => norm_add_sq (𝕜 := ℂ) _ _
+  simp only [hsplit]
+  rw [Finset.sum_congr rfl fun i _ => hterm i,
+    Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+  ring
+
+/-- **The constant `1` needs a non-positive cross term, not orthogonality.**  If the summed real
+part of the inner products of the two magnetic images is `≤ 0`, the magnetic energy of the sum is
+at most the sum of the two individual energies. -/
+theorem magForm_zero_bigP_mul_pair_le_of_cross_nonpos (a : Fin 8)
+    (R₁ R₂ : MvPolynomial (Fin 99) ℂ)
+    (hcross : ∑ i : Fin 3,
+      (inner ℂ (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁)))
+        (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂)))).re ≤ 0) :
+    1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * (R₁ + R₂)))‖ ^ 2)
+      ≤ 1 / 2 * (∑ i : Fin 3,
+            ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁))‖ ^ 2)
+          + 1 / 2 * (∑ i : Fin 3,
+            ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂))‖ ^ 2) := by
+  rw [magForm_zero_bigP_mul_pair_eq vf Mf a R₁ R₂]
+  linarith
+
+/-- **The two-summand coupling bound under a non-positive cross term.**  The conclusion of
+`magForm_zero_bigP_mul_finset_orthogonal_le` at two summands, with orthogonality weakened to
+`cross term ≤ 0`. -/
+theorem magForm_zero_bigP_mul_pair_le (a : Fin 8) {s : ℝ} (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a))
+    (R₁ R₂ : MvPolynomial (Fin 99) ℂ) (hReal₁ : RealCoeff R₁) (hReal₂ : RealCoeff R₂)
+    (hR₁ : ∀ j k : Fin 3, pderiv (idxD j k a) R₁ = 0)
+    (hR₂ : ∀ j k : Fin 3, pderiv (idxD j k a) R₂ = 0)
+    (hcross : ∑ i : Fin 3,
+      (inner ℂ (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₁)))
+        (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R₂)))).re ≤ 0) :
+    1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * (R₁ + R₂)))‖ ^ 2)
+      ≤ 243 / 2 * s * (‖pgLp (bigP vf Mf * R₁)‖ ^ 2 + ‖pgLp (bigP vf Mf * R₂)‖ ^ 2) := by
+  refine (magForm_zero_bigP_mul_pair_le_of_cross_nonpos vf Mf a R₁ R₂ hcross).trans ?_
+  have h1 := magForm_zero_bigP_mul_le vf Mf a hs hX hReal₁ hR₁
+  have h2 := magForm_zero_bigP_mul_le vf Mf a hs hX hReal₂ hR₂
+  linarith
+
 end FiniteSumCoupling
 
 /-! ## The graded dilation of the symbol

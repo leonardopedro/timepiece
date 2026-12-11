@@ -351,7 +351,14 @@ inner product the cardinality disappears: `magForm_zero_bigP_mul_finset_orthogon
 $`\tfrac12 \sum_i \lVert B_{ia}(\varphi\sum_j R_j)\rVert^2 \le (243/2)\,s \sum_j \lVert \varphi R_j\rVert^2`$,
 with `norm_sum_sq_of_pairwise_orthogonal` supplying the norm additivity behind it; for at least two
 summands the constant $`1`$ is strictly below the $`\#S`$ of the general bound. Orthogonality is a
-hypothesis on the state, not a consequence of the split.
+hypothesis on the state, not a consequence of the split. For two summands the cross term is
+identified rather than bounded: `magForm_zero_bigP_mul_pair_eq` writes the energy of
+$`\varphi(R_1 + R_2)`$ as the two individual energies plus the real part of
+$`\sum_i \langle B_{ia}\varphi R_1, B_{ia}\varphi R_2\rangle`$, so orthogonality is sufficient but
+not necessary — `magForm_zero_bigP_mul_pair_le_of_cross_nonpos` keeps the constant $`1`$ as soon as
+that cross term is non-positive, and `magForm_zero_bigP_mul_pair_le` carries the single-product
+bound to that hypothesis. No step of the split produces a pair with that sign, so the reverse
+comparison stays open.
 
 The operator behind the graded-dilation scaling is now in place together with its exact domain:
 the grading `gradW` (weight $`1`$ on a field coordinate, $`2`$ on a derivative coordinate), the
@@ -416,6 +423,9 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
 #check @BookProof.YangMillsAbelianNoGap.norm_sum_sq_of_pairwise_orthogonal
 #check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_orthogonal_le
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_eq
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le_of_cross_nonpos
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le
 #check @BookProof.YangMillsAbelianNoGap.gradW
 #check @BookProof.YangMillsAbelianNoGap.gradW_idxA
 #check @BookProof.YangMillsAbelianNoGap.gradW_idxD

@@ -8123,6 +8123,7 @@ BookProof.ChapterSchurIrreducible.rangeClosure._proof_1	Classical.choice,Quot.so
 BookProof.YangMillsMehlerBridge.gaussRootN_mul_invGaussN	Classical.choice,Quot.sound,propext
 BookProof.BookBrstYangMills.I_smul_gaussGen	Classical.choice,Quot.sound,propext
 BookProof.YangMillsMagneticPacket.gaussianMultiplier._proof_4	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_eq	Classical.choice,Quot.sound,propext
 BookProof.HalfLineLimitCircle.testIncl_injective	Classical.choice,Quot.sound,propext
 BookProof.WeakSecondDeriv.doubleAntideriv_congr_ae	Classical.choice,Quot.sound,propext
 BookProof.Phi4.Model.outerHam_oneParticle_eq	Classical.choice,Quot.sound,propext
@@ -9326,6 +9327,7 @@ BookProof.NavierStokesFlow.JacobiDeficiency.jacobiFun_tail_zero	Classical.choice
 BookProof.Ultrafinitism.ChapterGegenbauerCCR.tentCreOp.eq_1	Quot.sound,propext
 BookProof.SmGradTable.smB_mem	Classical.choice,Quot.sound,propext
 BookProof.ChapterShannonSampling.exists_rep	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le_of_cross_nonpos	Classical.choice,Quot.sound,propext
 BookProof.SmFullMatter.coupledParity_apply	Classical.choice,Quot.sound,propext
 BookProof.ChapterLegendrePolynomial.legendre_coeff_self_ne_zero	Classical.choice,Quot.sound,propext
 BookProof.QuadratureEsa.hermiteCore._proof_3	Classical.choice,Quot.sound,propext
@@ -30290,6 +30292,7 @@ BookProof.MCMC.PositivityCone.uniformStep_eq_targetKernel._simp_1_1	propext
 BookProof.ChapterGellMann.su3gen_traceOrthonormal	Classical.choice,Quot.sound,propext
 BookProof.QgBrstCompleted.qgBrstCharge._proof_2	Classical.choice,Quot.sound,propext
 BookProof.QgHermiteCore.expBounded_starobinskyV	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le	Classical.choice,Quot.sound,propext
 BookProof.FockQuadratic.hopT.eq_1	Classical.choice,Quot.sound,propext
 BookProof.MCMC.SatisficingTarget.softplus_hasDerivAt	Classical.choice,Quot.sound,propext
 BookProof.HermiteCore.hermiteInner_succ_left	Classical.choice,Quot.sound,propext
