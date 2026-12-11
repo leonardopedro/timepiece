@@ -631,6 +631,7 @@ BookProof.YangMillsFieldStrengthSplit.levi_contract	Classical.choice,Quot.sound,
 BookProof.YangMillsFieldStrengthSplit.colouredHamiltonian._proof_3	Classical.choice,Quot.sound,propext
 BookProof.YangMillsBandBounds.isBandDeg2_magMulOp	Classical.choice,Quot.sound,propext
 BookProof.ChapterSirkEndToEnd.sirkTransferBudget.eq_1	Classical.choice,Quot.sound,propext
+BookProof.YangMillsFockGapChain.exists_core_state_small_colour_magnetic	Classical.choice,Quot.sound,propext
 BookProof.HalfLineLimitCircle.deficiencyFun.eq_1	Classical.choice,Quot.sound,propext
 BookProof.MCMC.markovOpLpFun_coeFn	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFormClosureND.ladderDirForm_norm_le._simp_1_6	Classical.choice,Quot.sound,propext
@@ -19914,6 +19915,7 @@ PnpProof.instFintypeGate.match_5.eq_2
 BookProof.ReflectionPositivity.topPositiveCompacts._proof_1	Classical.choice,Quot.sound,propext
 BookProof.SmIndexGhostSectors.Model.Par_inner	Classical.choice,Quot.sound,propext
 BookProof.HashimotoShiftInvert.sub_natCast_ne_zero	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le	Classical.choice,Quot.sound,propext
 BookProof.HermiteProductCore.pow_mul_exp_bound	Classical.choice,Quot.sound,propext
 BookProof.MCMC.FockLangevin.driftField_sector_relative_form_bound	Classical.choice,Quot.sound,propext
 BookProof.FriedrichsExtension.FormDom.friedrichsResolvent._proof_3	Classical.choice,Quot.sound,propext
@@ -20643,6 +20645,7 @@ BookProof.ChapterPauliFundamental.G_traceOrth	Classical.choice,Quot.sound,propex
 BookProof.NsBrstDerivativeGauge.genU_uField._simp_1_1	propext
 BookProof.SirkBandLedger.hiQ_antitone._proof_1_3	Quot.sound,propext
 BookProof.OSReconstruction.HsMulModel.norm_sq_eq_integral	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_le	Classical.choice,Quot.sound,propext
 BookProof.ChapterSternGerlach.dft_unitary._simp_1_8	propext
 BookProof.NavierStokesFlow.field_evaluates_to_value	Classical.choice,Quot.sound,propext
 BookProof.ChapterWeylSL2Unipotent.bruhat_poly._proof_1_1	Quot.sound,propext
