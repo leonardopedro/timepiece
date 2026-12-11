@@ -40258,4 +40258,4 @@ lines; the tactic proof terms are much larger than the old `rfl` certificates), 
 `unfer` test docstring now says twelve certificates.  The sibling workspace's changes are left
 uncommitted here.
 
-Commit: `6387c28d` (`Layout.lean`, `AGENTS.md`, `GPU_FEDERATION_PLAN.md`, this entry).
+Commit: `db0a391e` (`Layout.lean`, `AGENTS.md`, `GPU_FEDERATION_PLAN.md`, this entry).
