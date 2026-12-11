@@ -1429,6 +1429,40 @@ theorem dilPoly_C (t : ℂ) (a : ℂ) :
     dilPoly t (MvPolynomial.C a) = MvPolynomial.C a := by
   rw [← MvPolynomial.algebraMap_eq, AlgHom.commutes, MvPolynomial.algebraMap_eq]
 
+/-- The dilation at `1` is the identity of the symbol algebra. -/
+theorem dilPoly_one (p : MvPolynomial (Fin 99) ℂ) : dilPoly 1 p = p := by
+  induction p using MvPolynomial.induction_on with
+  | C a => simp [dilPoly_C]
+  | add p q hp hq => simp [map_add, hp, hq]
+  | mul_X p i hp => rw [map_mul, hp, dilPoly_X]; simp
+
+/-- **The dilations compose**: substituting `t` after substituting `s` is the dilation at `t * s`.
+In particular `dilPoly t` and `dilPoly t⁻¹` are inverse on the symbol, so each nonzero dilation is
+an algebra automorphism of the polynomial ring — the reason the substitution is reversible even
+though it is unbounded on `L²` (`dilOp_no_bounded_extension`). -/
+theorem dilPoly_comp (t s : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
+    dilPoly t (dilPoly s p) = dilPoly (t * s) p := by
+  induction p using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp [map_add, hp, hq]
+  | mul_X p i hp =>
+      have hR : dilPoly (t * s) (p * MvPolynomial.X i) =
+          dilPoly (t * s) p *
+            (MvPolynomial.C ((t * s) ^ gradW i) * MvPolynomial.X i) := by
+        rw [map_mul, dilPoly_X]
+      have hL : dilPoly t (dilPoly s (p * MvPolynomial.X i)) =
+          dilPoly (t * s) p *
+            (MvPolynomial.C (s ^ gradW i) *
+              (MvPolynomial.C (t ^ gradW i) * MvPolynomial.X i)) := by
+        rw [map_mul, dilPoly_X, map_mul, hp, map_mul, dilPoly_C, dilPoly_X]
+      rw [hL, hR]
+      congr 1
+      rw [← mul_assoc, ← MvPolynomial.C_mul, ← mul_pow, mul_comm s t]
+
+theorem dilPoly_comp_inv (t : ℂ) (ht : t ≠ 0) (p : MvPolynomial (Fin 99) ℂ) :
+    dilPoly t (dilPoly t⁻¹ p) = p := by
+  rw [dilPoly_comp, mul_inv_cancel₀ ht, dilPoly_one]
+
 /-- **The chain rule for the graded dilation.**  A coordinate of weight `w` contributes the factor
 `t ^ w` to its own derivative — the scaling law the momentum part of the form follows. -/
 theorem pderiv_dilPoly (t : ℂ) (c : Fin 99) (p : MvPolynomial (Fin 99) ℂ) :
@@ -1534,6 +1568,32 @@ theorem dilOp_polyCoreEquiv (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
 polynomial. -/
 theorem dilOp_mem_core (t : ℂ) (v : polyGaussCore (d := 99)) :
     dilOp t v ∈ polyGaussCore (d := 99) := ⟨_, rfl⟩
+
+/-- The operator at `1` fixes its domain pointwise. -/
+theorem dilOp_one (v : polyGaussCore (d := 99)) : dilOp 1 v = v := by
+  obtain ⟨p, hp⟩ := v.property
+  have hv : v = ⟨pgLp p, pgLp_mem_core p⟩ := by
+    apply Subtype.ext
+    rw [← hp, pgMap_apply]
+  rw [hv, dilOp_apply, dilPoly_one]
+
+/-- **The operators compose on the core**: `dilOp t ∘ dilOp s = dilOp (t * s)`.  The inner value is
+put back in the core by `dilOp_mem_core`, so the statement does not need a choice of representative.
+Together with `dilOp_one` this is the operator-level image of the symbol identity; it does not
+make the dilation bounded or extend it to the closure. -/
+theorem dilOp_comp (t s : ℂ) (v : polyGaussCore (d := 99)) :
+    dilOp t ⟨dilOp s v, dilOp_mem_core s v⟩ = dilOp (t * s) v := by
+  obtain ⟨p, hp⟩ := v.property
+  have hv : v = ⟨pgLp p, pgLp_mem_core p⟩ := by
+    apply Subtype.ext
+    rw [← hp, pgMap_apply]
+  subst hv
+  have hsub : (⟨dilOp s ⟨pgLp p, pgLp_mem_core p⟩,
+      dilOp_mem_core s ⟨pgLp p, pgLp_mem_core p⟩⟩ : polyGaussCore (d := 99))
+      = ⟨pgLp (dilPoly s p), pgLp_mem_core (dilPoly s p)⟩ := by
+    apply Subtype.ext
+    exact dilOp_apply s p
+  rw [hsub, dilOp_apply, dilOp_apply, dilPoly_comp]
 
 /-- The domain of `dilOp` is dense in `L²`. -/
 theorem dilOp_domain_dense : Dense ((polyGaussCore (d := 99)) : Set (L2d 99)) :=

@@ -361,7 +361,11 @@ quadratic magnetic energy (`dilPoly_magPoly_zero_sq`). Its operator form `dilOp`
 with domain exactly the Gauss–polynomial core: the core is dense (`dilOp_domain_dense`) and
 invariant (`dilOp_mem_core`), and no bounded operator on $`L^2`$ agrees with `dilOp` there
 (`dilOp_no_bounded_extension`) — a dilation is not measure-preserving for the Gaussian weight, so
-the infimum argument itself stays reasoning.
+the infimum argument itself stays reasoning. The substitution is nevertheless reversible on the
+symbol: the dilations compose (`dilPoly_comp`), `dilPoly 1` is the identity (`dilPoly_one`), and
+each nonzero factor is inverted by `dilPoly` at its reciprocal (`dilPoly_comp_inv`); on the core the
+operator inherits both laws (`dilOp_one`, `dilOp_comp`), which says nothing about a bounded
+extension.
 In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
@@ -428,6 +432,11 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.dilOp_domain_dense
 #check @BookProof.YangMillsAbelianNoGap.dilOp_X_pow
 #check @BookProof.YangMillsAbelianNoGap.dilOp_no_bounded_extension
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_one
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_comp
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_comp_inv
+#check @BookProof.YangMillsAbelianNoGap.dilOp_one
+#check @BookProof.YangMillsAbelianNoGap.dilOp_comp
 #check @BookProof.YangMillsFockGapChain.magForm_colour_magnetic_le
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
