@@ -346,12 +346,22 @@ the remaining field coordinates. The cross terms of a finite sum cost exactly th
 summands: `magForm_zero_bigP_mul_finset_le` gives
 $`\tfrac12 \sum_i \lVert B_{ia}(\varphi\sum_j R_j)\rVert^2 \le (\#S)\,(243/2)\,s \sum_j \lVert \varphi R_j\rVert^2`$,
 so the single-product bound survives summation, but the factor $`\#S`$ does not improve as the
-summands are refined — a bound, not additivity. The operator behind the graded-dilation scaling is
-also now in place: the grading `gradW` (weight $`1`$ on a field coordinate, $`2`$ on a derivative
-coordinate), the symbol substitution `dilPoly t` and its image `dilLp t` on the core, the chain rule
-`pderiv_dilPoly` and the degree-$`2`$ homogeneity of the abelian magnetic symbol
-(`dilPoly_magPoly_zero`). That operator is defined on the core only: a dilation is not
-measure-preserving for the Gaussian weight, so the infimum argument itself stays reasoning.
+summands are refined — a bound, not additivity. When the summands are orthogonal in the Gaussian
+inner product the cardinality disappears: `magForm_zero_bigP_mul_finset_orthogonal_le` gives
+$`\tfrac12 \sum_i \lVert B_{ia}(\varphi\sum_j R_j)\rVert^2 \le (243/2)\,s \sum_j \lVert \varphi R_j\rVert^2`$,
+with `norm_sum_sq_of_pairwise_orthogonal` supplying the norm additivity behind it; for at least two
+summands the constant $`1`$ is strictly below the $`\#S`$ of the general bound. Orthogonality is a
+hypothesis on the state, not a consequence of the split.
+
+The operator behind the graded-dilation scaling is now in place together with its exact domain:
+the grading `gradW` (weight $`1`$ on a field coordinate, $`2`$ on a derivative coordinate), the
+symbol substitution `dilPoly t`, the chain rule `pderiv_dilPoly`, the degree-$`2`$ homogeneity of
+the abelian magnetic symbol (`dilPoly_magPoly_zero`) and hence the degree-$`4`$ homogeneity of the
+quadratic magnetic energy (`dilPoly_magPoly_zero_sq`). Its operator form `dilOp` acts on $`L^2`$
+with domain exactly the Gauss–polynomial core: the core is dense (`dilOp_domain_dense`) and
+invariant (`dilOp_mem_core`), and no bounded operator on $`L^2`$ agrees with `dilOp` there
+(`dilOp_no_bounded_extension`) — a dilation is not measure-preserving for the Gaussian weight, so
+the infimum argument itself stays reasoning.
 In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
@@ -398,6 +408,8 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.norm_X_mul_pow_sq
 #check @BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
 #check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
+#check @BookProof.YangMillsAbelianNoGap.norm_sum_sq_of_pairwise_orthogonal
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_orthogonal_le
 #check @BookProof.YangMillsAbelianNoGap.gradW
 #check @BookProof.YangMillsAbelianNoGap.gradW_idxA
 #check @BookProof.YangMillsAbelianNoGap.gradW_idxD
@@ -408,6 +420,14 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero
 #check @BookProof.YangMillsAbelianNoGap.dilLp
 #check @BookProof.YangMillsAbelianNoGap.dilLp_mem_core
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero_sq
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_X_pow
+#check @BookProof.YangMillsAbelianNoGap.dilOp
+#check @BookProof.YangMillsAbelianNoGap.dilOp_apply
+#check @BookProof.YangMillsAbelianNoGap.dilOp_mem_core
+#check @BookProof.YangMillsAbelianNoGap.dilOp_domain_dense
+#check @BookProof.YangMillsAbelianNoGap.dilOp_X_pow
+#check @BookProof.YangMillsAbelianNoGap.dilOp_no_bounded_extension
 #check @BookProof.YangMillsFockGapChain.magForm_colour_magnetic_le
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian

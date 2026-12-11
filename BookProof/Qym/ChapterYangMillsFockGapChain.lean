@@ -536,10 +536,14 @@ and a derivative coordinate weight `2` (`gradW_idxA`, `gradW_idxD`), `dilPoly t`
 substitution `X_c ↦ t ^ gradW c · X_c`, `dilLp t` is its image on the core
 (`dilLp_mem_core`), the chain rule `∂_c (dilPoly t p) = t ^ gradW c · dilPoly t (∂_c p)`
 (`pderiv_dilPoly`) is what carries the factor to the momentum part, and for the abelian column the
-whole magnetic symbol is homogeneous of degree `2` (`dilPoly_magPoly_zero`).  What remains
-reasoning is the *minimisation*: `dilLp` does not extend to `L²` because a dilation is not
-measure-preserving for the Gaussian weight, so the form does not scale as a scalar multiple of
-itself and no statement about its infimum follows from the chain rule.  That is why no
+whole magnetic symbol is homogeneous of degree `2` (`dilPoly_magPoly_zero`), hence the quadratic
+magnetic energy `B_{ia}²` homogeneous of degree `4` (`dilPoly_magPoly_zero_sq`).  The operator
+itself is `dilOp` (`dilOp_apply`, `dilOp_polyCoreEquiv`), a linear map on `L²` whose exact domain
+is the Gauss–polynomial core: the core is dense (`dilOp_domain_dense`) and invariant
+(`dilOp_mem_core`), and no bounded operator on `L²` agrees with `dilOp` there
+(`dilOp_no_bounded_extension`) — a dilation is not measure-preserving for the Gaussian weight, so
+the form does not scale as a scalar multiple of itself and no statement about its infimum follows
+from the chain rule.  What remains reasoning is the *minimisation*.  That is why no
 uniform-in-`fabc` positive bound can exist and why the missing input is a *uniform* bound on the
 normal curvature of the commuting variety together with a quartic estimate at `a₁ = a₂ = a₃`,
 where `not_quartic_relativeBound` blocks the relative-bound route.  The inequality above stays
@@ -610,8 +614,15 @@ which no pairing of one `φ` with the test state controls relative to `‖x‖²
 not escape the estimate: `magForm_zero_bigP_mul_finset_le` carries the coupling to a finite family
 of remainders, `½Σ_i‖B_{ia}(φ Σ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φ R_j‖²`, because the
 single-product bound is uniform in the remainder.  What the cross terms cost is exactly the
-cardinality — the factor `card S` does not improve as the summands are refined — so this is still a
-bound and not the additivity the equality would need, and the reverse implication stays open.
+cardinality — the factor `card S` does not improve as the summands are refined — so in general this
+is still a bound and not the additivity the equality would need, and the reverse implication stays
+open.  The one case where the cardinality drops out is orthogonality:
+`magForm_zero_bigP_mul_finset_orthogonal_le` gives `½Σ_i‖B_{ia}(φ Σ_j R_j)‖² ≤ (243/2)s·Σ_j‖φ R_j‖²`
+when the magnetic images of the summands are pairwise orthogonal in the Gaussian inner product
+(`norm_sum_sq_of_pairwise_orthogonal` is the norm-additivity behind it), and for at least two
+summands the constant `1` is strictly below the `card S` the general bound costs.  Orthogonality is
+an extra hypothesis on the state, not a consequence of the split, so it sharpens the estimate
+without supplying the missing reverse comparison.
 
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
@@ -1032,6 +1043,8 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
 #print axioms magForm_colour_magnetic_le
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
+#print axioms BookProof.YangMillsAbelianNoGap.norm_sum_sq_of_pairwise_orthogonal
+#print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_orthogonal_le
 #print axioms BookProof.YangMillsAbelianNoGap.gradW_idxA
 #print axioms BookProof.YangMillsAbelianNoGap.gradW_idxD
 #print axioms BookProof.YangMillsAbelianNoGap.dilPoly
@@ -1042,6 +1055,13 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.dilLp
 #print axioms BookProof.YangMillsAbelianNoGap.dilLp_mem_core
 #print axioms BookProof.YangMillsAbelianNoGap.dilLp_X
+#print axioms BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero_sq
+#print axioms BookProof.YangMillsAbelianNoGap.dilPoly_X_pow
+#print axioms BookProof.YangMillsAbelianNoGap.dilOp_apply
+#print axioms BookProof.YangMillsAbelianNoGap.dilOp_mem_core
+#print axioms BookProof.YangMillsAbelianNoGap.dilOp_domain_dense
+#print axioms BookProof.YangMillsAbelianNoGap.dilOp_X_pow
+#print axioms BookProof.YangMillsAbelianNoGap.dilOp_no_bounded_extension
 #print axioms BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap

@@ -1295,6 +1295,86 @@ theorem magForm_zero_bigP_mul_finset_le {ι : Type*} (S : Finset ι) (a : Fin 8)
           (243 / 2 * s * ∑ j ∈ S, ‖pgLp (bigP vf Mf * R j)‖ ^ 2) := by
         conv_rhs => rw [Finset.mul_sum]
 
+/-- **Pairwise orthogonal summands add in squares.**  When the Gaussian inner products of distinct
+summands vanish, the cross terms of the squared norm are absent and the square of the norm of the
+sum is the sum of the squares.  This is the hypothesis under which the finite-sum coupling below
+costs `1` instead of the number of summands. -/
+theorem norm_sum_sq_of_pairwise_orthogonal {ι : Type*} {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (S : Finset ι) (v : ι → E)
+    (h : ∀ j ∈ S, ∀ k ∈ S, j ≠ k → inner ℂ (v j) (v k) = 0) :
+    ‖∑ j ∈ S, v j‖ ^ 2 = ∑ j ∈ S, ‖v j‖ ^ 2 := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert a S ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha]
+      have horth : inner ℂ (v a) (∑ k ∈ S, v k) = 0 := by
+        rw [inner_sum]
+        exact Finset.sum_eq_zero fun k hk =>
+          h a (Finset.mem_insert_self a S) k (Finset.mem_insert_of_mem hk)
+            (fun hka => ha (hka ▸ hk))
+      have hstep : ‖v a + ∑ k ∈ S, v k‖ ^ 2 = ‖v a‖ ^ 2 + ‖∑ k ∈ S, v k‖ ^ 2 := by
+        rw [pow_two, pow_two, pow_two,
+          norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth]
+      rw [hstep, ih fun j hj k hk hjk =>
+        h j (Finset.mem_insert_of_mem hj) k (Finset.mem_insert_of_mem hk) hjk]
+
+set_option maxHeartbeats 2000000 in
+-- the summed estimate reuses the three-component bound once per summand
+/-- **The coupling bound for an orthogonal finite sum: the constant is `1`, not `card S`.**  If the
+magnetic images of the summands are pairwise orthogonal in the Gaussian inner product, the cross
+terms of the finite-sum bound vanish and
+`½ Σ_i ‖B_{ia}(φ Σ_j R_j)‖² ≤ (243/2) s Σ_j ‖φ R_j‖²`.  For a family of at least two summands this
+is strictly below the `card S` that `magForm_zero_bigP_mul_finset_le` costs. -/
+theorem magForm_zero_bigP_mul_finset_orthogonal_le {ι : Type*} (S : Finset ι) (a : Fin 8) {s : ℝ}
+    (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a))
+    (R : ι → MvPolynomial (Fin 99) ℂ) (hReal : ∀ j ∈ S, RealCoeff (R j))
+    (hR : ∀ j ∈ S, ∀ k l : Fin 3, pderiv (idxD k l a) (R j) = 0)
+    (hOrth : ∀ i : Fin 3, ∀ j ∈ S, ∀ k ∈ S, j ≠ k →
+      inner ℂ (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j)))
+        (pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R k))) = 0) :
+    1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))‖ ^ 2)
+      ≤ 243 / 2 * s * ∑ j ∈ S, ‖pgLp (bigP vf Mf * R j)‖ ^ 2 := by
+  have hsingle : ∀ j ∈ S,
+      1 / 2 * (∑ i : Fin 3,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2)
+        ≤ 243 / 2 * s * ‖pgLp (bigP vf Mf * R j)‖ ^ 2 :=
+    fun j hj => magForm_zero_bigP_mul_le vf Mf a hs hX (hReal j hj) (hR j hj)
+  have hsplit : ∀ i : Fin 3,
+      pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))
+        = ∑ j ∈ S, pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j)) := by
+    intro i
+    have hpoly : magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j)
+        = ∑ j ∈ S, magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j) := by
+      simp only [Finset.mul_sum]
+    rw [hpoly, ← pgMap_apply, map_sum]
+    simp [pgMap_apply]
+  -- orthogonality removes the cross terms: the norm adds in squares
+  have hsq : ∀ i : Fin 3,
+      ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))‖ ^ 2
+        = ∑ j ∈ S,
+            ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2 := by
+    intro i
+    rw [hsplit i]
+    exact norm_sum_sq_of_pairwise_orthogonal S _ (hOrth i)
+  calc 1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))‖ ^ 2)
+      = 1 / 2 * (∑ i : Fin 3, ∑ j ∈ S,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2) :=
+        congrArg (fun z => 1 / 2 * z) (Finset.sum_congr rfl fun i _ => hsq i)
+    _ = 1 / 2 * (∑ j ∈ S, ∑ i : Fin 3,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2) := by
+        rw [Finset.sum_comm]
+    _ ≤ ∑ j ∈ S, (243 / 2 * s * ‖pgLp (bigP vf Mf * R j)‖ ^ 2) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_le_sum fun j hj => hsingle j hj
+    _ = 243 / 2 * s * ∑ j ∈ S, ‖pgLp (bigP vf Mf * R j)‖ ^ 2 := by
+        rw [Finset.mul_sum]
+
 end FiniteSumCoupling
 
 /-! ## The graded dilation of the symbol
@@ -1310,12 +1390,18 @@ The grading gives a field coordinate `A_{j,a}` weight `1` and a derivative coord
 the `L²` operator `dilLp`.  The scaling law the form needs is the chain rule
 `∂_c (dilPoly λ p) = λ ^ gradW c · dilPoly λ (∂_c p)` (`pderiv_dilPoly`), which on a weight-`2`
 derivative coordinate is the `λ²` of the momentum part; for the abelian column it makes the whole
-magnetic symbol homogeneous of degree `2` (`dilPoly_magPoly_zero`).
+magnetic symbol homogeneous of degree `2` (`dilPoly_magPoly_zero`), hence the quadratic magnetic
+energy `B_{ia}²` homogeneous of degree `4` (`dilPoly_magPoly_zero_sq`), while for `fabc ≠ 0` the
+symbol also carries the degree-`3` and degree-`4` terms `∂A·A` and `A·A` and no single homogeneity
+holds.
 
-**Boundary.**  `dilLp` is defined on the polynomial core, not on `L²`: a dilation is not
-measure-preserving for the Gaussian weight, so it neither preserves the norm nor extends boundedly
-to the closure.  Nothing here is a statement about the spectrum, and the minimisation along the
-affine graph remains the hand computation §7c records.
+**The operator on `L²`, and its exact domain.**  `dilLp` is the same substitution read on a core
+polynomial.  Its operator form is `dilOp`, a linear map on `L²` whose domain is exactly the
+Gauss–polynomial core: the core is dense (`dilOp_domain_dense`) and invariant
+(`dilOp_mem_core`), and no bounded operator on `L²` agrees with `dilOp` on it
+(`dilOp_no_bounded_extension`) — a dilation is not measure-preserving for the Gaussian weight, so
+it does not extend to the closure.  Nothing here is a statement about the spectrum, and the
+minimisation along the affine graph remains the hand computation §7c records.
 -/
 
 section GradedDilation
@@ -1384,6 +1470,15 @@ theorem dilPoly_magPoly_zero (t : ℂ) (i : Fin 3) (a : Fin 8) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => hterm j k
 
+/-- **The quadratic magnetic symbol is homogeneous of degree `4`** under the graded dilation: the
+abelian magnetic energy `B_{ia}²` scales by `t⁴`. -/
+theorem dilPoly_magPoly_zero_sq (t : ℂ) (i : Fin 3) (a : Fin 8) :
+    dilPoly t (magPoly (fun _ _ _ => (0 : ℝ)) i a * magPoly (fun _ _ _ => (0 : ℝ)) i a)
+      = MvPolynomial.C (t ^ 4) *
+          (magPoly (fun _ _ _ => (0 : ℝ)) i a * magPoly (fun _ _ _ => (0 : ℝ)) i a) := by
+  rw [map_mul, dilPoly_magPoly_zero t i a, mul_mul_mul_comm, ← MvPolynomial.C_mul,
+    show t ^ 2 * t ^ 2 = t ^ 4 by ring]
+
 /-- **The graded dilation read in `L²`**: its value on a core polynomial. -/
 noncomputable def dilLp (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) : L2d 99 := pgLp (dilPoly t p)
 
@@ -1393,6 +1488,105 @@ theorem dilLp_mem_core (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
 theorem dilLp_X (t : ℂ) (c : Fin 99) :
     dilLp t (MvPolynomial.X c) = pgLp (MvPolynomial.C (t ^ gradW c) * MvPolynomial.X c) :=
   congrArg pgLp (dilPoly_X t c)
+
+/-- On a coordinate power the dilation is a scalar: `X_c^k ↦ t ^ (k · gradW c) · X_c^k`. -/
+theorem dilPoly_X_pow (t : ℂ) (c : Fin 99) (k : ℕ) :
+    dilPoly t ((MvPolynomial.X c : MvPolynomial (Fin 99) ℂ) ^ k)
+      = MvPolynomial.C (t ^ (k * gradW c)) * (MvPolynomial.X c) ^ k := by
+  induction k with
+  | zero => simp
+  | succ n ih =>
+      rw [pow_succ, map_mul, ih, dilPoly_X, mul_mul_mul_comm, ← MvPolynomial.C_mul,
+        ← pow_add, ← Nat.succ_mul]
+
+/-- The Gauss–polynomial core of `L²(ℝ⁹⁹)`, coordinatized by polynomials. -/
+noncomputable def dilCoreEquiv :
+    MvPolynomial (Fin 99) ℂ ≃ₗ[ℂ] polyGaussCore (d := 99) :=
+  LinearEquiv.ofInjective (pgMap (d := 99)) (pgMap_injective (d := 99))
+
+theorem dilCoreEquiv_apply (p : MvPolynomial (Fin 99) ℂ) :
+    ((dilCoreEquiv p : polyGaussCore (d := 99)) : L2d 99) = pgLp p := rfl
+
+theorem dilCoreEquiv_symm_pgLp (p : MvPolynomial (Fin 99) ℂ) :
+    dilCoreEquiv.symm ⟨pgLp p, pgLp_mem_core p⟩ = p := by
+  apply dilCoreEquiv.injective
+  rw [LinearEquiv.apply_symm_apply]
+  exact Subtype.ext rfl
+
+/-- **The graded dilation as an operator on `L²`, with exact domain the Gauss–polynomial core.**
+The substitution `X_c ↦ t ^ gradW c · X_c` does not preserve the Gaussian weight, so the dilation
+is unbounded and does not extend to the closure (`dilOp_no_bounded_extension`); the core is a dense
+subspace of `L²` (`dilOp_domain_dense`) on which the formula is defined. -/
+noncomputable def dilOp (t : ℂ) : polyGaussCore (d := 99) →ₗ[ℂ] L2d 99 :=
+  (pgMap (d := 99)).comp ((dilPoly t).toLinearMap.comp dilCoreEquiv.symm.toLinearMap)
+
+theorem dilOp_apply (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
+    dilOp t ⟨pgLp p, pgLp_mem_core p⟩ = pgLp (dilPoly t p) := by
+  simp [dilOp, dilCoreEquiv_symm_pgLp]
+
+theorem dilOp_polyCoreEquiv (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
+    dilOp t (dilCoreEquiv p) = dilLp t p := by
+  have hp : dilCoreEquiv p = ⟨pgLp p, pgLp_mem_core p⟩ := rfl
+  rw [hp, dilOp_apply]
+  rfl
+
+/-- The operator leaves its domain invariant: the dilation of a core polynomial is again a core
+polynomial. -/
+theorem dilOp_mem_core (t : ℂ) (v : polyGaussCore (d := 99)) :
+    dilOp t v ∈ polyGaussCore (d := 99) := ⟨_, rfl⟩
+
+/-- The domain of `dilOp` is dense in `L²`. -/
+theorem dilOp_domain_dense : Dense ((polyGaussCore (d := 99)) : Set (L2d 99)) :=
+  polyGaussCore_dense
+
+/-- On a coordinate power the operator is the scalar `t ^ (k · gradW c)`. -/
+theorem dilOp_X_pow (t : ℂ) (c : Fin 99) (k : ℕ) :
+    dilOp t ⟨pgLp ((MvPolynomial.X c : MvPolynomial (Fin 99) ℂ) ^ k), pgLp_mem_core _⟩
+      = t ^ (k * gradW c) • pgLp ((MvPolynomial.X c : MvPolynomial (Fin 99) ℂ) ^ k) := by
+  rw [dilOp_apply, dilPoly_X_pow, ← smul_eq_C_mul]
+  exact map_smul (pgMap (d := 99)) _ _
+
+/-- A nonzero polynomial has a nonzero image in `L²`. -/
+theorem pgLp_ne_zero_of_ne_zero {p : MvPolynomial (Fin 99) ℂ} (hp : p ≠ 0) :
+    pgLp p ≠ 0 := by
+  intro h
+  refine hp (pgMap_injective ?_)
+  rw [pgMap_apply, h, map_zero]
+
+set_option maxHeartbeats 800000 in
+-- the typeclass search for the operator norm of `T` is expensive at the default budget
+set_option synthInstance.maxHeartbeats 800000 in
+/-- **The dilation is not bounded on `L²`.**  For a real factor `u > 1` no continuous linear map
+agrees with `dilOp u` on the core: the coordinate powers `X_{A_{0,0}}^k` are scaled by `u^k` while
+their norms are fixed, so the operator is unbounded.  The core is the exact domain the formula has
+on `L²`, not a restriction chosen for convenience. -/
+theorem dilOp_no_bounded_extension {u : ℝ} (hu : 1 < u) :
+    ¬ ∃ (T : L2d 99 →L[ℂ] L2d 99), ∀ v : polyGaussCore (d := 99), T v = dilOp (u : ℂ) v := by
+  rintro ⟨T, hT⟩
+  set c : Fin 99 := idxA 0 0 with hc
+  have hw : gradW c = 1 := by rw [hc]; exact gradW_idxA 0 0
+  have hupos : (0 : ℝ) < u := lt_trans zero_lt_one hu
+  have hscale : ∀ k : ℕ, u ^ k ≤ ‖T‖ := by
+    intro k
+    set n := ‖pgLp ((MvPolynomial.X c : MvPolynomial (Fin 99) ℂ) ^ k)‖ with hn
+    set vk : polyGaussCore (d := 99) :=
+      ⟨pgLp ((MvPolynomial.X c : MvPolynomial (Fin 99) ℂ) ^ k), pgLp_mem_core _⟩ with hvk
+    have hne : pgLp ((MvPolynomial.X c : MvPolynomial (Fin 99) ℂ) ^ k) ≠ 0 :=
+      pgLp_ne_zero_of_ne_zero (pow_ne_zero _ (MvPolynomial.X_ne_zero c))
+    have hpos : 0 < n := by
+      rw [hn]
+      exact norm_pos_iff.mpr hne
+    have hnorm : ‖dilOp (u : ℂ) vk‖ = u ^ k * n := by
+      rw [hvk, dilOp_X_pow, hw, Nat.mul_one, norm_smul, norm_pow, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos hupos]
+    have hmain : u ^ k * n ≤ ‖T‖ * n := by
+      calc u ^ k * n = ‖dilOp (u : ℂ) vk‖ := hnorm.symm
+        _ = ‖T vk‖ := congrArg norm (hT vk).symm
+        _ ≤ ‖T‖ * ‖vk‖ := T.le_opNorm vk
+        _ = ‖T‖ * n := rfl
+    exact le_of_mul_le_mul_right hmain hpos
+  obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt ‖T‖ hu
+  exact absurd hk (not_lt.mpr (hscale k))
 
 end GradedDilation
 
