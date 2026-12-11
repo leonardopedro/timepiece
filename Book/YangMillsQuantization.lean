@@ -364,8 +364,10 @@ invariant (`dilOp_mem_core`), and no bounded operator on $`L^2`$ agrees with `di
 the infimum argument itself stays reasoning. The substitution is nevertheless reversible on the
 symbol: the dilations compose (`dilPoly_comp`), `dilPoly 1` is the identity (`dilPoly_one`), and
 each nonzero factor is inverted by `dilPoly` at its reciprocal (`dilPoly_comp_inv`); on the core the
-operator inherits both laws (`dilOp_one`, `dilOp_comp`), which says nothing about a bounded
-extension.
+operator inherits both laws (`dilOp_one`, `dilOp_comp`), and on the core `dilOp t⁻¹` inverts
+`dilOp t` (`dilOp_inv`), so the core-to-core map `v ↦ ⟨dilOp t v, dilOp_mem_core t v⟩` is a
+bijection for `t ≠ 0` (`dilOpCore_bijective`) and `dilOp` is injective there (`dilOp_injective`) —
+none of which says anything about a bounded extension.
 In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
@@ -437,6 +439,9 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.dilPoly_comp_inv
 #check @BookProof.YangMillsAbelianNoGap.dilOp_one
 #check @BookProof.YangMillsAbelianNoGap.dilOp_comp
+#check @BookProof.YangMillsAbelianNoGap.dilOp_inv
+#check @BookProof.YangMillsAbelianNoGap.dilOp_injective
+#check @BookProof.YangMillsAbelianNoGap.dilOpCore_bijective
 #check @BookProof.YangMillsFockGapChain.magForm_colour_magnetic_le
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian

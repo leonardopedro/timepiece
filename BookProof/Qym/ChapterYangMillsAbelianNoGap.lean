@@ -1595,6 +1595,36 @@ theorem dilOp_comp (t s : ℂ) (v : polyGaussCore (d := 99)) :
     exact dilOp_apply s p
   rw [hsub, dilOp_apply, dilOp_apply, dilPoly_comp]
 
+/-- **The nonzero dilations are invertible on the core**: `dilOp t⁻¹` undoes `dilOp t`, by
+`dilOp_comp` and `dilOp_one`.  This is the operator-level counterpart of `dilPoly_comp_inv`; it
+does not extend the operator past the core. -/
+theorem dilOp_inv (t : ℂ) (ht : t ≠ 0) (v : polyGaussCore (d := 99)) :
+    dilOp t⁻¹ ⟨dilOp t v, dilOp_mem_core t v⟩ = v := by
+  rw [dilOp_comp, inv_mul_cancel₀ ht, dilOp_one]
+
+/-- Each nonzero dilation is a linear automorphism of the Gauss–polynomial core, read as the
+core-to-core map `v ↦ ⟨dilOp t v, dilOp_mem_core t v⟩`.  (`dilOp t` is not surjective onto `L²`;
+this is a statement about the core only.) -/
+theorem dilOpCore_bijective (t : ℂ) (ht : t ≠ 0) :
+    Function.Bijective (fun v : polyGaussCore (d := 99) =>
+      (⟨dilOp t v, dilOp_mem_core t v⟩ : polyGaussCore (d := 99))) := by
+  constructor
+  · intro v w h
+    have h' := congrArg (fun u : polyGaussCore (d := 99) => dilOp t⁻¹ u) h
+    exact Subtype.ext (by simpa only [dilOp_inv t ht v, dilOp_inv t ht w] using h')
+  · intro w
+    refine ⟨⟨dilOp t⁻¹ w, dilOp_mem_core t⁻¹ w⟩, ?_⟩
+    apply Subtype.ext
+    change dilOp t ⟨dilOp t⁻¹ w, dilOp_mem_core t⁻¹ w⟩ = w
+    rw [dilOp_comp, mul_inv_cancel₀ ht, dilOp_one]
+
+theorem dilOp_injective (t : ℂ) (ht : t ≠ 0) : Function.Injective (dilOp t) := by
+  intro v w h
+  have hpair : (⟨dilOp t v, dilOp_mem_core t v⟩ : polyGaussCore (d := 99)) =
+      ⟨dilOp t w, dilOp_mem_core t w⟩ := Subtype.ext h
+  have h' := congrArg (fun u : polyGaussCore (d := 99) => dilOp t⁻¹ u) hpair
+  exact Subtype.ext (by simpa only [dilOp_inv t ht v, dilOp_inv t ht w] using h')
+
 /-- The domain of `dilOp` is dense in `L²`. -/
 theorem dilOp_domain_dense : Dense ((polyGaussCore (d := 99)) : Set (L2d 99)) :=
   polyGaussCore_dense

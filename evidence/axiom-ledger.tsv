@@ -1636,6 +1636,7 @@ BookProof.Ultrafinitism.ChapterGegenbauerCCR.tentCreOp_tentEmbedHorizon._proof_1
 BookProof.YangMillsQuarticEntry.gint_X_pow_mul_hermiteR_eq_zero._proof_1_1	Quot.sound,propext
 BookProof.Phi4.MomRankTwo.toCMat_transvPSD	Classical.choice,Quot.sound,propext
 BookProof.SmFullCommFormBlockHermitian.smPos_blockMat_norm_le	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.dilOp_inv	Classical.choice,Quot.sound,propext
 BookProof.QuadraticRotation.span_rotHermiteLp	Classical.choice,Quot.sound,propext
 BookProof.SirkFinitePrecision.exists_eigenvalue_dist_le_residual_unit	Classical.choice,Quot.sound,propext
 BookProof.NavierStokesFlow.FockOfFock.lpBasis.eq_1	Classical.choice,Quot.sound,propext
@@ -12473,6 +12474,7 @@ BookProof.SmCarContinuum.inner_cCreFin_left	Classical.choice,Quot.sound,propext
 BookProof.YangMillsCoordinateReduction.pderiv_spatial_magPoly._proof_1_1	Quot.sound,propext
 BookProof.SirkSingleTime.strongResAt_of_abs_sub_lt._simp_1_4	propext
 BookProof.YangMillsFormClosureND.amgm_weight_family_frontier._simp_1_1	propext
+BookProof.YangMillsAbelianNoGap.dilOp_injective	Classical.choice,Quot.sound,propext
 BookProof.MCMC.PositivityCone.tendsto_iter_indKernel_tv	Classical.choice,Quot.sound,propext
 BookProof.ChapterG2.brstG2base.eq_1	Classical.choice,Quot.sound,propext
 BookProof.KrylovShiftSpan.tailSpan_eq_krylovSpan._proof_1_1	Quot.sound,propext
@@ -28313,6 +28315,7 @@ BookProof.QuantumGravity3DGauge.qg3DElliptic_friedrichs_extension	Classical.choi
 BookProof.VonNeumannCore.coreRes_apply	Classical.choice,Quot.sound,propext
 BookProof.ReflectionPositivity.osForm_split	Classical.choice,Quot.sound,propext
 BookProof.Phi4.MomRankTwo.norm_synthesize_defectC_le	Classical.choice,Quot.sound,propext
+BookProof.YangMillsAbelianNoGap.dilOpCore_bijective	Classical.choice,Quot.sound,propext
 BookProof.ChapterResolventTransfer.secondEdge_lt_level	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.pairingProdSix10	Classical.choice,Quot.sound,propext
 BookProof.NsCutoffUniformity.cutoffBound_nonneg	Classical.choice,Quot.sound,propext
