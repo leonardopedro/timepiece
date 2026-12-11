@@ -40,8 +40,10 @@ formalization project.
   certificates for the GPU federation — `StateDictionary` layout bijectivity,
   the `2x + 4y ≡ 0 (mod 32)` bank-conflict / swizzle-impossibility theorem,
   and its generalization to the `(x, y) ↦ a x + b y (mod m)` family composed
-  with every bank rotation (12 certificates total). Zero imports (kernel `rfl`
-  only), registered as the `Layout` lake
+  with every bank rotation (12 certificates: ten closed `rfl` computations and
+  two general theorems, `row_image_eq` and `grid_image_eq`, over every
+  `(a, b, m)` with `0 < m`). Zero imports (kernel `rfl` and core `Nat`
+  induction only), registered as the `Layout` lake
   target (`lake build Layout`), exported via official lean4export 3.1.0 on
   the pinned 4.28.0 toolchain to
   `unfer/prob_kernel/tests/fixtures/layout_bijective.ndjson`, where nanoda
