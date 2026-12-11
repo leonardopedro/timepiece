@@ -130,7 +130,12 @@ small patches (both tracked under `patches/`, applied by `apply-verso-patches.sh
 Because `.lake/` is gitignored, the patches must be re-applied after any fresh
 clone or `lake update`. **Always build the book through the wrapper** — it runs
 the Verso patches, `lake build book`, `lake exe book`, and the mandatory HTML
-post-processing in the right order:
+post-processing in the right order. The wrapper also repairs the toolchain's
+C-compiler stub: that stub `exec`s the nix GCC wrapper it was built against, and
+once that store path is garbage-collected every object file and the final link
+fail with `cc: No such file or directory`. When the probe fails, the wrapper
+writes `.lake/cc-shim/cc` (system compiler plus the toolchain's own library
+directory) and exports `LEAN_CC`; nothing outside `.lake/` is touched:
 
 ```bash
 # One-shot book build (patches + render + postprocess). Idempotent.
