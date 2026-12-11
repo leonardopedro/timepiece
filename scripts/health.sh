@@ -3,34 +3,21 @@
 # EXISTING checks. Pattern adapted from `ax`'s `/healthz` endpoint
 # (../ax, Apache-2.0): plain, dependency-free, healthy ⇔ exit 0.
 #
-# Severity model (cf. verify-invariants' [gap] discipline; baselines recorded
-# in prove2me_workspace/PROJECT_REVIEW_AND_PLAN.md §P3-A1, verified against
-# HEAD 8901a58 on 2026-09-24):
+# Severity model (cf. verify-invariants' [gap] discipline):
 #   [pass] no findings
-#   [warn] known pre-existing findings at or below baseline — does not fail
-#   [FAIL] hard structural errors, or known finding classes ABOVE baseline
-#          (i.e. a genuine new regression)
+#   [warn] reported but does not fail (no check currently emits one)
+#   [FAIL] any finding — the split-wave and doc-drift baselines were cleared
+#          on 2026-12-11, so there is no allowance left to absorb a regression
 #
 # Checks (NO Lean compilation, no `lake build`):
 #   1. doc index freshness    scripts/doc_index.py --check
 #   2. import-component gate  scripts/import_components.py BookProof --check
 #   3. GitBook citation drift scripts/check-gitbook-drift   (skips w/o ../test)
 #
-# Known pre-existing baselines (NOT caused by this script; owned follow-ups
-# are tracked in the cross-repo plan):
-#   * 6 components without a stable name in COMPONENT_NAMES (split wave)
-#   * 86 component roots absent from lakefile.toml's roots lists (split wave)
-#   * 11 uncited-by-tree Lean identifiers in test/ prose (doc drift)
-#
 # Usage:  bash scripts/health.sh        (from repo root)
 set -u
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root" || exit 1
-
-BASE_MISSING_NAME=6
-BASE_ROOT_NOT_LISTED=86
-BASE_LEAN_MISS=11
-BASE_RUST_MISS=0
 
 PASSED=0; WARNED=0; FAILED=0; GAPS=0
 HARD_RE='cone of the roots differs|MISSING TARGET|collides with a part|not a module of|straddles'
@@ -66,11 +53,9 @@ nroot=$(echo "$IMP" | grep -c "not listed")
 if [[ "$hard" -gt 0 ]]; then
     report fail "import components gate — $hard HARD structural error(s)"
     echo "$IMP" | grep -E "$HARD_RE" | sed -n '1,8p' | sed 's/^/       /'
-elif [[ "$nname" -gt $BASE_MISSING_NAME || "$nroot" -gt $BASE_ROOT_NOT_LISTED ]]; then
-    report fail "import components gate — notices above baseline (+$((nname-BASE_MISSING_NAME)) name, +$((nroot-BASE_ROOT_NOT_LISTED)) root)"
-    echo "$IMP" | grep -E "MISSING NAME|not listed" | sed -n '1,8p' | sed 's/^/       /'
 elif [[ "$nname" -gt 0 || "$nroot" -gt 0 ]]; then
-    report warn "import components gate — at baseline ($nname unnamed comps, $nroot stale roots; known split-wave drift)"
+    report fail "import components gate — $nname unnamed comp(s), $nroot stale root(s)"
+    echo "$IMP" | grep -E "MISSING NAME|not listed" | sed -n '1,8p' | sed 's/^/       /'
 else
     report pass "import components gate"
 fi
@@ -84,16 +69,12 @@ else
     rmiss=$(echo "$DRIFT" | grep -c "\[MISS rust\]")
     if [[ "$lmiss" -eq 0 && "$rmiss" -eq 0 ]]; then
         report pass "gitbook citation drift — 0 misses"
-    elif [[ "$lmiss" -le $BASE_LEAN_MISS && "$rmiss" -le $BASE_RUST_MISS ]]; then
-        report warn "gitbook citation drift — at baseline ($lmiss lean, $rmiss rust doc-drift citations)"
-        echo "$DRIFT" | grep "\[MISS lean\]" | sed -n '1,4p' | sed 's/^/       /'
     else
-        report fail "gitbook citation drift — above baseline (lean $lmiss > $BASE_LEAN_MISS or rust $rmiss > $BASE_RUST_MISS)"
+        report fail "gitbook citation drift — $lmiss lean, $rmiss rust uncited citation(s)"
         echo "$DRIFT" | grep "MISS" | sed -n '1,8p' | sed 's/^/       /'
     fi
 fi
 
 echo "— health: $PASSED pass, $WARNED warn, $GAPS gap, $FAILED fail —"
-echo "  (baseline notices are known; see PROJECT_REVIEW_AND_PLAN.md §P3-A1)"
 [[ $FAILED -eq 0 ]] || exit 1
 exit 0
