@@ -311,11 +311,20 @@ square is a sum of squares the factorisation yields exactly one comparison,
 $`\operatorname{ritzInf}`$, so a lower bound for it transfers to $`h`$
 (`ymHamiltonian_quadForm_ge_of_restForm`). The equality — the reading "the bottom is the bottom of
 the remaining colours" — would need an additivity of $`\operatorname{ritzInf}` over the factor,
-which is not proved for non-zero structure constants. Its norm half is available
-(`norm_pgLp_prod_coordFactor`, `norm_pgLp_prod_coordFactor_pow`), but it factors only
-*coordinate-disjoint* products, whereas the narrowing factor multiplies the very state it acts
-on. In the one case where both bottoms are known, the abelian $`f_{abc} = 0`$, each is $`0`$
-(`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
+which is not proved for non-zero structure constants. Three pieces of that construction are
+proved, and none closes it. The norm factorisation
+(`norm_pgLp_prod_coordFactor`, `norm_pgLp_prod_coordFactor_pow`) applies only to
+*coordinate-disjoint* products; what survives without that independence is the Cauchy–Schwarz
+comparison `norm_pgLp_mul_sq_le`,
+$`\lVert qR\rVert^2 \le \lVert q^2\rVert\,\lVert R^2\rVert`$ for arbitrary real-coefficient
+factors — an inequality rather than a factorisation. The narrowing estimate itself is
+`norm_magPoly_zero_mul_bigP_le`: on the squeezed product state, if each of the nine derivative
+coordinates carrying $`B_{ia}`$ costs at most $`s`$ times its own factor's weight, then
+$`\lVert B_{ia}\psi\rVert \le 9\sqrt{s}\lVert\psi\rVert`$. Specialised to a vanishing column,
+`exists_core_state_small_colour_magnetic` drives the whole colour-$`a_0`$ magnetic sum below
+$`\varepsilon\lVert x\rVert^2`$; what no proved statement supplies is a coupling of that family
+to the energy of the remaining coordinates. In the one case where both bottoms are known, the
+abelian $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
 `sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
 squeezed states then drive the sector energy below every $`\varepsilon\lVert x\rVert^2`$
@@ -350,9 +359,12 @@ open inequality.
 #check @BookProof.YangMillsFockGapChain.restForm_sInf_le_ritzInf
 #check @BookProof.YangMillsFockGapChain.restForm_sInf_eq_ritzInf_of_abelian
 #check @BookProof.YangMillsAbelianNoGap.norm_pgLp_prod_coordFactor
+#check @BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
+#check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_le
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
 #check @BookProof.YangMillsFockGapChain.exists_core_state_small_sector
+#check @BookProof.YangMillsFockGapChain.exists_core_state_small_colour_magnetic
 ```
 
 ## The Unconditional Friedrichs Extension and Hashimoto/SIRK Selection

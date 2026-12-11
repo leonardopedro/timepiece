@@ -116,6 +116,50 @@ theorem norm_pgLp_sq {q : MvPolynomial (Fin d) ℂ} (hq : RealCoeff q) {r : ℝ}
   rw [hnorm] at hinner
   exact_mod_cast hinner
 
+/-! ## A general norm comparison for non-independent factors
+
+The factorisation below needs the factors to be coordinate-disjoint.  When they are not — when the
+second factor acts on the same coordinates as the first — the exact product formula has no
+analogue, but Cauchy–Schwarz still compares the two norms.  The two inner products
+`⟪qR, qR⟫` and `⟪q², R²⟫` are the same Gaussian integral (the weight is invariant under `x ↦ −x`),
+and the second is bounded by the product of the norms of `q²` and `R²`:
+
+`‖pgLp (q * R)‖² ≤ ‖pgLp (q * q)‖ * ‖pgLp (R * R)‖`.
+
+This is the comparison that survives without independence: an inequality rather than an equality,
+valid for arbitrary real-coefficient factors. -/
+
+/-- **A general norm comparison for non-independent factors.**  For real-coefficient polynomials
+`q` and `R` — sharing coordinates or not — Cauchy–Schwarz bounds the norm of the product by the
+norms of the two squares. -/
+theorem norm_pgLp_mul_sq_le {q R : MvPolynomial (Fin d) ℂ} (hq : RealCoeff q) (hR : RealCoeff R) :
+    ‖pgLp (q * R)‖ ^ 2 ≤ ‖pgLp (q * q)‖ * ‖pgLp (R * R)‖ := by
+  have hqR : RealCoeff (q * R) := hq.mul hR
+  have hqq : RealCoeff (q * q) := hq.mul hq
+  -- the two inner products are the same Gaussian integral
+  have hsame : (inner ℂ (pgLp (q * R)) (pgLp (q * R)) : ℂ)
+      = (inner ℂ (pgLp (q * q)) (pgLp (R * R)) : ℂ) := by
+    rw [inner_pgLp_pgLp, inner_pgLp_pgLp, show starP (q * R) = q * R from hqR,
+      show starP (q * q) = q * q from hqq]
+    congr 1
+    ring
+  have hnorm : (inner ℂ (pgLp (q * R)) (pgLp (q * R)) : ℂ)
+      = ((‖pgLp (q * R)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    norm_cast
+  have hsq : (‖pgLp (q * R)‖ ^ 2 : ℝ)
+      = ‖(inner ℂ (pgLp (q * q)) (pgLp (R * R)) : ℂ)‖ := by
+    have hcast : ((‖pgLp (q * R)‖ ^ 2 : ℝ) : ℂ)
+        = (inner ℂ (pgLp (q * q)) (pgLp (R * R)) : ℂ) := by
+      rw [← hnorm, hsame]
+    calc (‖pgLp (q * R)‖ ^ 2 : ℝ)
+        = ‖((‖pgLp (q * R)‖ ^ 2 : ℝ) : ℂ)‖ := by
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      _ = ‖(inner ℂ (pgLp (q * q)) (pgLp (R * R)) : ℂ)‖ :=
+          congrArg (fun z : ℂ => ‖z‖) hcast
+  rw [hsq]
+  exact norm_inner_le_norm (pgLp (q * q)) (pgLp (R * R))
+
 /-! ## The norm factorisation of coordinate-disjoint products -/
 
 theorem norm_pgLp_one_sq :
@@ -309,8 +353,6 @@ theorem norm_op_bigP_le (c : Fin d) (α γ ε : ℝ)
 
 end ProductState
 
-/-! ## The abelian Yang–Mills energy of the product state -/
-
 theorem abs_levi_le_one (i j k : Fin 3) : |levi i j k| ≤ 1 := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> norm_num [levi]
 
@@ -322,6 +364,90 @@ theorem magPoly_abelian (i : Fin 3) (a : Fin 8) :
   rw [magPoly]
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
   simp
+
+/-! ## The narrowing estimate for the linear magnetic form
+
+One magnetic component is `B_{ia} = Σ_{jk} ε_{ijk} ∂_j A_{k,a}`, a linear combination of nine
+coordinate multiplications.  On the squeezed product state its norm is therefore controlled by the
+nine per-coordinate costs of `X`, and those are what the narrow derivative factors make small.  The
+estimate is the one consumed by the abelian energy calculation, isolated and stated for an
+arbitrary narrowness `s`: if every derivative coordinate carrying `B_{ia}` costs at most `s` times
+its own factor's weight, then `‖B_{ia} ψ‖ ≤ 9 √s ‖ψ‖`. -/
+
+section MagneticNarrowing
+
+variable (vf : Fin 99 → ℝ) (Mf : Fin 99 → ℕ)
+
+/-- **The narrowing estimate for one linear magnetic component.**  If each of the nine derivative
+coordinates carrying `B_{ia}` has `X`-cost at most `s` times its squeezed factor's weight, then the
+component's form is at most `9 √s` times the state's norm. -/
+theorem norm_magPoly_zero_mul_bigP_le (i : Fin 3) (a : Fin 8) {s : ℝ} (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a)) :
+    ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * bigP vf Mf)‖
+      ≤ 9 * (Real.sqrt s * ‖pgLp (bigP vf Mf)‖) := by
+  have ht2 : Real.sqrt s ^ 2 = s := Real.sq_sqrt hs
+  -- the cost of `X` in each of the nine derivative coordinates
+  have hcoord : ∀ (j k : Fin 3),
+      ‖pgLp (X (idxD j k a) * bigP vf Mf)‖ ≤ Real.sqrt s * ‖pgLp (bigP vf Mf)‖ := by
+    intro j k
+    set c : Fin 99 := idxD j k a with hc
+    have hbound : ‖pgLp ((((1 : ℝ)) : ℂ) • (X c * bigP vf Mf)
+        + (((0 : ℝ)) : ℂ) • pderiv c (bigP vf Mf))‖ ^ 2
+        ≤ s * ‖pgLp (bigP vf Mf)‖ ^ 2 := by
+      refine norm_op_bigP_le (d := 99) vf Mf c 1 0 s ?_
+      rw [hc]
+      exact hX j k
+    have hsimp : (((1 : ℝ)) : ℂ) • (X c * bigP vf Mf) + (((0 : ℝ)) : ℂ) • pderiv c (bigP vf Mf)
+        = X c * bigP vf Mf := by
+      push_cast
+      module
+    rw [hsimp] at hbound
+    refine le_of_sq_le_sq ?_ (by positivity)
+    simpa [mul_pow, ht2] using hbound
+  -- expand the component and bound the nine terms
+  have hexp : magPoly (fun _ _ _ => (0 : ℝ)) i a * bigP vf Mf
+      = ∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * bigP vf Mf) := by
+    rw [magPoly_abelian, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [smul_mul_assoc]
+  have hsum : pgLp (∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * bigP vf Mf))
+      = ∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * bigP vf Mf) := by
+    rw [← pgMap_apply, map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [map_smul, pgMap_apply]
+  rw [hexp, hsum]
+  calc ‖∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * bigP vf Mf)‖
+      ≤ ∑ j : Fin 3, ‖∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * bigP vf Mf)‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ j : Fin 3, ∑ k : Fin 3,
+        ‖((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * bigP vf Mf)‖ :=
+        Finset.sum_le_sum fun j _ => norm_sum_le _ _
+    _ ≤ ∑ _j : Fin 3, ∑ _k : Fin 3,
+        Real.sqrt s * ‖pgLp (bigP vf Mf)‖ := by
+        refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
+        rw [norm_smul]
+        have h1 : ‖((levi i j k : ℝ) : ℂ)‖ ≤ 1 := by
+          simpa [Complex.norm_real] using abs_levi_le_one i j k
+        have h2 := hcoord j k
+        have h3 : (0 : ℝ) ≤ ‖pgLp (X (idxD j k a) * bigP vf Mf)‖ := norm_nonneg _
+        nlinarith [norm_nonneg ((((levi i j k : ℝ) : ℂ)))]
+    _ = 9 * (Real.sqrt s * ‖pgLp (bigP vf Mf)‖) := by
+        simp [Finset.sum_const, Finset.card_univ]; ring
+
+end MagneticNarrowing
+
+/-! ## The abelian Yang–Mills energy of the product state -/
 
 theorem idxA_lt (j : Fin 3) (a : Fin 8) : ((idxA j a : Fin 99) : ℕ) < 27 := by
   have hj : (j : ℕ) < 3 := j.isLt

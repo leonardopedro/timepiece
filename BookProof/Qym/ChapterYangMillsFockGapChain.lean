@@ -559,16 +559,25 @@ The equality `ritzInf = restForm`'s bottom — the reading "the bottom is the bo
 remaining colours" — is **not** proved for `fabc ≠ 0`, and it does not follow from the algebra. It
 needs `ritzInf` additivity over a tensor factor: every core state must be approachable by a
 product of a state in the remaining coordinates with one whose `magLin · a₀` energy is arbitrarily
-small, i.e. a narrowing construction.  The norm half of that factorisation is now in the
-development: `norm_pgLp_prod_coordFactor` (with the multiplicative form
-`norm_pgLp_prod_coordFactor_pow`) factors the squared norm of any coordinate-disjoint product
-through the Gaussian constants of the factors.  But it applies only to *independent* factors, and
-the narrowing factor is not independent of the state it acts on, so the factorisation alone does
-not give the additivity.  Note also that the remaining form still carries the `24` momenta —
-including `π_{j,a₀}`, which does not commute with another colour's magnetic factor
-(`piOps_magOps_not_comm_singleStruct`) — so this is not a reduction to a smaller set of colours.
-The one case in which both bottoms are known is the abelian one, where each is `0`:
-`restForm_sInf_eq_ritzInf_of_abelian` records that equality.
+small, i.e. a narrowing construction.  Three pieces of that construction are now proved, and none
+of them gives the additivity.  The norm half of the product factorisation is
+`norm_pgLp_prod_coordFactor` (multiplicative form `norm_pgLp_prod_coordFactor_pow`): it factors the
+squared norm of a coordinate-disjoint product through the Gaussian constants of the factors.  It
+applies only to *independent* factors, which is exactly what the equality would need and what the
+narrowing factor is not.  What survives without independence is the Cauchy–Schwarz comparison
+`norm_pgLp_mul_sq_le`: for arbitrary real-coefficient factors `q, R` — sharing coordinates or not
+— `‖qR‖² ≤ ‖q²‖‖R²‖`, an inequality rather than a factorisation.  The narrowing estimate itself
+is `norm_magPoly_zero_mul_bigP_le`: on the squeezed product state, if each of the nine derivative
+coordinates carrying `B_{ia}` costs at most `s` times its own factor's weight, then
+`‖B_{ia}ψ‖ ≤ 9√s‖ψ‖`.  Specialised to a vanishing column it gives
+`exists_core_state_small_colour_magnetic`: for every `ε > 0` a nonzero core state has
+`½Σ_{m : colour a₀}‖B_m x‖² ≤ ε‖x‖²`.  So the colour-`a₀` magnetic energy is small on the squeezed
+family, but that alone says nothing about the remaining coordinates: those states give no bound on
+the other colours' energy, and no proved statement couples the two.  Note also that the remaining
+form still carries the `24` momenta — including `π_{j,a₀}`, which does not commute with another
+colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) — so this is not a reduction to a
+smaller set of colours.  The one case in which both bottoms are known is the abelian one, where
+each is `0`: `restForm_sInf_eq_ritzInf_of_abelian` records that equality.
 -/
 
 /-- The form of `H₁` with the colour-`a₀` magnetic squares deleted. -/
@@ -684,12 +693,14 @@ column the sector's magnetic part is the pure curl (`magOps_eq_magDerivOps_of_co
 the same operator the abelian Hamiltonian carries (`magOps_zero_eq_magDerivOps`), so the sector
 form is a summand of the abelian form (`sectorForm_le_quadForm_abelian`), and the abelian
 squeezed states of `BookProof.YangMillsAbelianNoGap` drive the sector energy below every `ε`
-(`exists_core_state_small_sector`).
+(`exists_core_state_small_sector`); the magnetic half alone is
+`exists_core_state_small_colour_magnetic`.
 
 What this does *not* give is additivity: those states are cheap in the sector and unconstrained
 in the remaining coordinates, and pairing them with an arbitrary state of the remaining
-coordinates needs the product-state norm factorisation.  So the sector's own bottom being `0`
-still does not produce the equality of §7d. -/
+coordinates needs a product comparison that neither the coordinate-disjoint factorisation nor its
+Cauchy–Schwarz extension provides (after the pairing both factors live on the same coordinates).
+So the sector's own bottom being `0` still does not produce the equality of §7d. -/
 
 /-- The `a₀` **sector** of the form: the coloured momenta and magnetic squares only. -/
 noncomputable def sectorForm {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
@@ -785,6 +796,57 @@ theorem exists_core_state_small_sector (e : ℕ ≃ (Fin 99 →₀ ℕ))
     (sectorForm_le_quadForm_abelian (coreRepBasis e) fabc a₀ hcol x).trans hxle⟩
 
 
+set_option maxHeartbeats 1000000 in
+-- the `L²` coercions inside the colour-`a₀` sum exceed the default heartbeat budget
+/-- **The narrowing estimate for the colour-`a₀` magnetic form.**  The squeezed states that drive
+the abelian energy to `0` also drive the colour-`a₀` magnetic squares to `0`: for a vanishing
+column those squares are the pure curls the abelian Hamiltonian carries for every colour, so their
+total is at most the abelian form.  For every `ε > 0` there is a nonzero core state with
+`½ Σ_{m : colour a₀} ‖B_m x‖² ≤ ε‖x‖²`.  This isolates the magnetic half of `sectorForm`'s bottom;
+it still does not add the energy of the remaining colours (see §7d). -/
+theorem exists_core_state_small_colour_magnetic (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (hcol : ∀ b c, fabc a₀ b c = 0)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ x : finiteModeDomain (coreBasis e), ((x : L2d 99) ≠ 0) ∧
+      1 / 2 * (∑ m : Fin 24,
+        if decodeColor m = a₀ then
+          ‖((magOps (coreRepBasis e) fabc m x : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2
+        else 0)
+        ≤ ε * ‖(x : L2d 99)‖ ^ 2 := by
+  obtain ⟨x, hx0, hxle⟩ := BookProof.YangMillsAbelianNoGap.exists_core_state_small_energy e hε
+  refine ⟨x, hx0, ?_⟩
+  have hB : (∑ m : Fin 24,
+        if decodeColor m = a₀ then
+          ‖((magOps (coreRepBasis e) fabc m x : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2
+        else 0)
+      ≤ ∑ m : Fin 24,
+        ‖((magOps (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) m x :
+          finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2 := by
+    refine Finset.sum_le_sum fun m _ => ?_
+    by_cases hm : decodeColor m = a₀
+    · rw [if_pos hm,
+        magOps_eq_magDerivOps_of_column_zero (coreRepBasis e) fabc a₀ hcol m hm,
+        magOps_zero_eq_magDerivOps]
+    · simp [hm]
+  have hhalf : 1 / 2 * (∑ m : Fin 24,
+        ‖((magOps (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) m x :
+          finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2)
+      ≤ quadForm (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ))) x := by
+    rw [ymHamiltonian_quadForm]
+    have hπ : (0 : ℝ) ≤ ∑ m : Fin 24,
+        ‖((piOps (coreRepBasis e) m x : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2 :=
+      Finset.sum_nonneg fun m _ => by positivity
+    linarith
+  have hmul : 1 / 2 * (∑ m : Fin 24,
+        if decodeColor m = a₀ then
+          ‖((magOps (coreRepBasis e) fabc m x : finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2
+        else 0)
+      ≤ 1 / 2 * (∑ m : Fin 24,
+        ‖((magOps (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) m x :
+          finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2) :=
+    mul_le_mul_of_nonneg_left hB (by norm_num)
+  linarith [hmul, hhalf, hxle]
+
 /-! ## 8. The quartic magnetic weight against the Ritz bottom
 
 The energy split gives the only unconditional comparison available between the quartic part of
@@ -843,6 +905,9 @@ section Audit
 #print axioms sectorForm_nonneg
 #print axioms sectorForm_le_quadForm_abelian
 #print axioms exists_core_state_small_sector
+#print axioms exists_core_state_small_colour_magnetic
+#print axioms BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_le
+#print axioms BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated
