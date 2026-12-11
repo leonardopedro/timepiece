@@ -7,7 +7,19 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
+> **Current state entry (2026-12-11g):** "2026-12-11g — The layout certificate generalizes to the
+> swizzle family and its composition" (end of file).  `Layout.lean`'s bank-conflict certificate
+> is no longer one layout: certificates 9–10 state the image formulas for the `(a, b, m)` family —
+> the row image is `gcd(a, m)·Z/mZ`, the grid image `gcd(a, b, m)·Z/mZ`, both proper subgroups, so
+> the pigeonhole fires whenever the gcd exceeds `1` — over five enumerated instances, as set
+> equalities against `subgroupOf g m` rather than bare counts.  Certificates 11–12 compose the
+> layout with every bank rotation: the rotation is a permutation, and rotating the composed
+> layout changes neither the row image's size nor the running example's colliding pair — the "no
+> swizzle separates the collision" statement.  All four remain kernel-checked `rfl` and
+> `#print axioms` reports no axioms; `lake build Layout` exits `0` (16 s).  The `unfer` fixture
+> and its nanoda re-check live in the sibling workspace and were not re-run here.
+>
+> **Prev state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
 > oversized memory-cap override" (end of file).  A ledger refresh launched with
 > `AXIOM_AUDIT_MEMCAP=20G` on this 31.5 GB host was OOM-killed.  A cap above what the host
 > can spare is not a guard but the failure it exists to prevent, so the self-capping branch
@@ -17,7 +29,7 @@
 > recipe.  `scripts/test_cone_coverage.py` passes 22 tests, including the new oversized-
 > override case.
 >
-> **Prev state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
+> **Prev-2 state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
 > cardinality, and the graded dilation is an operator on `L²` with exact domain" (end of file).  The
 > finite sum §7d names now has a sharpened constant: `magForm_zero_bigP_mul_finset_orthogonal_le`
 > gives `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (243/2)s·Σ_j‖φR_j‖²` whenever the magnetic images of the
@@ -35,7 +47,7 @@
 > available for the split's finite sums.  The open input is unchanged,
 > `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
 >
-> **Prev-2 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
+> **Prev-3 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
 > family, and the graded dilation has its operator" (end of file).  The colour-`a₀` estimate is no
 > longer a single-product statement: `magForm_zero_bigP_mul_finset_le` gives
 > `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φR_j‖²`, so the cross terms of the finite sum
@@ -53,7 +65,7 @@
 > twelve added and none removed, every closure inside `propext`/`Classical.choice`/`Quot.sound`,
 > fingerprint `1f2668bd` unchanged since no module entered the cone.
 >
-> **Prev-3 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
+> **Prev-4 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
 > theorem, and the coupling extends to a live colour column" (end of file).  The quartic norm is
 > no longer only a remark: `not_uniform_norm_X_mul` gives, for every constant `C`, a coordinate
 > power with `‖X_c·X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the ratio as `2k+1`
@@ -68,7 +80,7 @@
 > `[pass] 38,526 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at
 > `bfd1ff0f` from committed sources.
 >
-> **Prev-4 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> **Prev-5 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
 > state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
 > Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
 > (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
@@ -81,7 +93,7 @@
 > fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
 > baseline: any finding is `[FAIL]`.
 >
-> **Prev-5 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> **Prev-6 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
 > colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
 > missing pieces are now theorems in the shape that does not need independence:
 > `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
@@ -93,7 +105,7 @@
 > couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
 >
-> **Prev-6 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> **Prev-7 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
 > coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
 > is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
 > `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
@@ -106,7 +118,7 @@
 > `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
 > `cc` itself.
 >
-> **Prev-7 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Prev-8 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -119,7 +131,7 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
-> **Prev-8 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Prev-9 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -136,7 +148,7 @@
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
 >
-> **Prev-9 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Prev-10 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -40158,3 +40170,41 @@ beside the ledger recipe, including that the refresh runs alone.
 `test_memcap_override_above_the_host_ceiling_is_clamped` (a `4096G` request prints the note and
 does not reach the scope) and the existing `7G` test that an override below the ceiling still
 reaches `systemd-run`.  The gate's behaviour on its default path is untouched.
+
+## 2026-12-11g — The layout certificate generalizes to the swizzle family and its composition
+
+`Layout.lean` had one layout — `(x, y) ↦ 2x + 4y (mod 32)` — and one impossibility argument, its
+parity plus an image count.  The claim is not particular to those coefficients: for
+`(x, y) ↦ a x + b y (mod m)` the row `y = 0` has image `gcd(a, m)·Z/mZ` and the full `m × m`
+grid `gcd(a, b, m)·Z/mZ`, both proper subgroups whenever the gcd exceeds `1`.  Certificates 9–10
+are the family: `rowOk`/`gridOk` check the gcd (`isGcd`, a finite check over `0 … m` rather than
+an unfolding of `Nat.gcd`), the image as an equal set against `subgroupOf g m`, and the strict
+count `m / g < m`, over five instances — including `(6, 10, 30)` (row gcd `6`, five banks; grid
+gcd `2`, fifteen) and `(2, 6, 8)` — through `rowBanksOf`/`gridBanksOf` and the generalized
+`bankOf`.
+
+Certificates 11–12 are the composition half, which is what a swizzle is allowed to be: a
+relabelling of the banks.  Modelled as a rotation `b ↦ (b + k) mod m`, `rotationOk` checks every
+rotation of `Z/32`, `Z/30` and `Z/8` is a bijection, `rotatedRowOk` checks the rotated row image
+keeps cardinality `m / g` (a coset of the same subgroup, so the pigeonhole's strict inequality
+survives), and `relabelKeepsTheCollision` checks the running example's colliding pair
+(`x = 0`, `x = 16` at `y = 0`) stays on one bank under every rotation.  That is the "no swizzle
+separates the collision" statement: the swizzle is a permutation, and the image-size
+certificates are invariant under composing with it.
+
+**Boundary.**  The family is diagonal — a linear `ax + by` map over `Z/mZ`, rotations as the
+swizzle group — not an arbitrary layout or an arbitrary bank permutation; the gcd formula is
+checked on the five enumerated instances, as a closed `Bool` computation, not proved in general.
+The `rfl` certificates are the statement, as before: no `decide`/`native_decide` term is
+exported, and the grid computation (`64 × 64`, and one image count per rotation) needs
+`maxHeartbeats 0` at elaboration; the check remains the kernel's.
+
+**Verification.**  `lake build Layout` exits `0` (3 jobs, 16 s), and `#print axioms` on the four
+new theorems (`swizzle_row_images_verified`, `swizzle_grid_images_verified`,
+`swizzle_rotations_verified`, `swizzle_composition_verified`) reports that each "does not depend
+on any axioms".  `Layout.lean` stays within the 100-character line limit (longest line 89) with
+no trailing whitespace.  The regenerated `unfer` fixture (12 certificates, then MM0 through
+`australVM/scripts/lean2mm0`) and its nanoda re-check are in the sibling workspace and were not
+re-run here; the file header records that recipe.
+
+Commit: `89fbf8d7` (the four certificates and the header).

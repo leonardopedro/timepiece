@@ -37,9 +37,11 @@ formalization project.
   `PnpProof/` — verified via `lake build BookProof` (see the Formalization
   State table below).
 - **`Layout.lean`** (GPU_FEDERATION_PLAN T2.1; formerly `/Layout/Layout.lean`): pure-core-Lean
-  certificates for the GPU federation — `StateDictionary` layout bijectivity
-  and the `2x + 4y ≡ 0 (mod 32)` bank-conflict / swizzle-impossibility
-  theorem. Zero imports (kernel `rfl` only), registered as the `Layout` lake
+  certificates for the GPU federation — `StateDictionary` layout bijectivity,
+  the `2x + 4y ≡ 0 (mod 32)` bank-conflict / swizzle-impossibility theorem,
+  and its generalization to the `(x, y) ↦ a x + b y (mod m)` family composed
+  with every bank rotation (12 certificates total). Zero imports (kernel `rfl`
+  only), registered as the `Layout` lake
   target (`lake build Layout`), exported via official lean4export 3.1.0 on
   the pinned 4.28.0 toolchain to
   `unfer/prob_kernel/tests/fixtures/layout_bijective.ndjson`, where nanoda
