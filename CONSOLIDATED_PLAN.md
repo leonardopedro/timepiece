@@ -7,7 +7,20 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Current state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
+> is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
+> `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
+> multiplicative form.  The cross terms vanish only for *coordinate-disjoint* factors; `L²` is not
+> a ring, so general multiplicativity is false and unclaimed.  In the one case where both bottoms
+> are known — `fabc = 0` — the equality holds: `restForm_sInf_eq_ritzInf_of_abelian` proves
+> `sInf restForm = 0 = ritzInf`.  The non-abelian equality is still open and the factorisation does
+> not close it: the narrowing factor multiplies the state it acts on, so the factors are not
+> independent.  Gate: `[pass] 38,498 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint
+> `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
+> `cc` itself.
+>
+> **Prev state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -20,7 +33,7 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
-> **Prev state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Prev-2 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -37,7 +50,7 @@
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
 >
-> **Prev-2 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Prev-3 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -51,7 +64,7 @@
 > nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
 >
-> **Prev-3 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> **Prev-4 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
 > vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
 > proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
 > coordinates plus, per colour, the three antisymmetric differences of the derivative
@@ -67,7 +80,7 @@
 > one unformalised observation (the graded dilation) behind the parked route — the affine graph
 > it then also described as unformalised is now `affineGraph_magnetic` (2026-12-10c).
 >
-> **Prev-4 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> **Prev-5 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
 > and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
@@ -81,7 +94,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev-5 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-6 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39784,3 +39797,45 @@ nine added ledger rows are the sector and pure-curl lemmas.
 
 Commits: `97db3781` (the chapter), `7aca3934` (the refreshed baseline), this entry and the
 routing row.
+
+## 2026-12-10f — QYM: the norm factorisation of coordinate-disjoint products, and the abelian equality
+
+§7d named two missing pieces for the equality of bottoms: an additivity of `ritzInf` over the
+tensor factor, and a product-state norm factorisation.  The second is now a theorem.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap` (§ "The norm factorisation of coordinate-disjoint
+products"):
+
+* `norm_pgLp_one_sq` — `‖pgLp 1‖² = (√(2π))^d`;
+* `gaussInt_prod_coordFactor_one` — the Gaussian integral of the square of a coordinate-disjoint
+  product is the product of the factors' constants times `gaussInt 1`;
+* `norm_pgLp_prod_coordFactor` — for `CoordFactor j (W j) (s j)` factors with real coefficients,
+  `‖pgLp (∏ j∈S, W j)‖² = (∏ j∈S, s j) · ‖pgLp 1‖²`;
+* `norm_pgLp_prod_coordFactor_pow` — the multiplicative form,
+  `‖pgLp (∏W)‖² · ‖pgLp 1‖^(2(|S|−1)) = ∏ j∈S, ‖pgLp (W j)‖²` for nonempty `S`.
+
+The cross terms vanish only because the factors are coordinate-disjoint.  General
+multiplicativity of `pgLp` is **false** (`L²` is not a ring) and is not claimed; this is why the
+theorem is stated through `gaussInt` rather than through a product in `L²`.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain` §7d gains the one case in which both bottoms are
+known: `restForm_sInf_eq_ritzInf_of_abelian` proves `sInf restForm = 0` for `fabc = 0` (from
+`ritzInf = 0` and `restForm ≥ 0`), matching `ym_abelian_ritzInf_eq_zero`.  So the equality the
+series has been chasing is a theorem exactly at the abelian threshold.
+
+**Boundary.**  The non-abelian equality stays open, and the new factorisation does not close it:
+it applies to *independent* factors, whereas the narrowing factor multiplies the very state it
+acts on, so no factorisation of `‖q·P‖` is available.  §7d's prose and `Book/YangMillsQuantization`
+now record exactly this.  The open input is unchanged:
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0; `import_components.py BookProof --check` ok.  Gate at
+`3e0ed102` from committed sources: `[pass] 38,498 declarations … cone 1204/1204 (100.0%) …
+BookProof/Qym 89/89`, fingerprint `1f2668bd`; the six added ledger rows are the factorisation
+lemmas and the abelian equality.  `./patches/build-book.sh` now runs in a bare shell (its new
+toolchain-`cc` repair) and `./patches/check-katex.sh` reports 7801 snippets, 0 failures.
+
+Commits: `3e0ed102` (the Lean), `20ec926a` (the refreshed baseline), this entry, the routing row
+and the chapter text.

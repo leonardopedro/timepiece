@@ -311,7 +311,12 @@ square is a sum of squares the factorisation yields exactly one comparison,
 $`\operatorname{ritzInf}`$, so a lower bound for it transfers to $`h`$
 (`ymHamiltonian_quadForm_ge_of_restForm`). The equality — the reading "the bottom is the bottom of
 the remaining colours" — would need an additivity of $`\operatorname{ritzInf}` over the factor,
-which is not proved here. What *is* proved is the sector's own bottom:
+which is not proved for non-zero structure constants. Its norm half is available
+(`norm_pgLp_prod_coordFactor`, `norm_pgLp_prod_coordFactor_pow`), but it factors only
+*coordinate-disjoint* products, whereas the narrowing factor multiplies the very state it acts
+on. In the one case where both bottoms are known, the abelian $`f_{abc} = 0`$, each is $`0`$
+(`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
+own bottom:
 `sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
 squeezed states then drive the sector energy below every $`\varepsilon\lVert x\rVert^2`$
 (`exists_core_state_small_sector`). A vanishing column therefore neither proves nor refutes the
@@ -343,6 +348,8 @@ open inequality.
 #check @BookProof.YangMillsCoordinateReduction.piOps_magOps_not_comm_singleStruct
 #check @BookProof.YangMillsFockGapChain.quadForm_ymHamiltonian_eq_restForm_add
 #check @BookProof.YangMillsFockGapChain.restForm_sInf_le_ritzInf
+#check @BookProof.YangMillsFockGapChain.restForm_sInf_eq_ritzInf_of_abelian
+#check @BookProof.YangMillsAbelianNoGap.norm_pgLp_prod_coordFactor
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
 #check @BookProof.YangMillsFockGapChain.exists_core_state_small_sector
