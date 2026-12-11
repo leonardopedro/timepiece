@@ -571,13 +571,27 @@ is `norm_magPoly_zero_mul_bigP_le`: on the squeezed product state, if each of th
 coordinates carrying `B_{ia}` costs at most `s` times its own factor's weight, then
 `‖B_{ia}ψ‖ ≤ 9√s‖ψ‖`.  Specialised to a vanishing column it gives
 `exists_core_state_small_colour_magnetic`: for every `ε > 0` a nonzero core state has
-`½Σ_{m : colour a₀}‖B_m x‖² ≤ ε‖x‖²`.  So the colour-`a₀` magnetic energy is small on the squeezed
-family, but that alone says nothing about the remaining coordinates: those states give no bound on
-the other colours' energy, and no proved statement couples the two.  Note also that the remaining
-form still carries the `24` momenta — including `π_{j,a₀}`, which does not commute with another
-colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) — so this is not a reduction to a
-smaller set of colours.  The one case in which both bottoms are known is the abelian one, where
-each is `0`: `restForm_sInf_eq_ritzInf_of_abelian` records that equality.
+`½Σ_{m : colour a₀}‖B_m x‖² ≤ ε‖x‖²`.
+
+Two further statements sharpen what "small" means, and both stop short of additivity.
+`norm_magPoly_zero_mul_bigP_mul_le` keeps the nine `a₀` factors and replaces the other ninety
+coordinates by an *arbitrary* real-coefficient polynomial independent of them:
+`‖B_{ia}(φR)‖ ≤ 9√s‖φR‖`, so the `a₀` magnetic addend of the split is bounded by
+`(243/2)s‖x‖²` (`magForm_zero_bigP_mul_le`) uniformly in the remainder.  That is the coupling
+between the two energies: by `quadForm_ymHamiltonian_eq_restForm_add` the total is the
+remaining-colours form plus a controlled `a₀` addend.  What it does not give is the reverse
+comparison needed for `ritzInf = sInf restForm`: the admissible remainders are polynomials
+independent of the nine `a₀` coordinates, not the whole remaining-coordinate space, and no
+statement identifies `sInf restForm` with the remainder states.  `norm_magPoly_zero_mul_le` drops
+the product structure entirely: for any real-coefficient state,
+`‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, a bound in the quartic norm `‖q²‖` rather than `‖q‖²` —
+multiplication by a coordinate is unbounded on `L²`, so no bound linear in `‖q‖²` exists.
+
+Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
+does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
+so this is not a reduction to a smaller set of colours.  The one case in which both bottoms are
+known is the abelian one, where each is `0`: `restForm_sInf_eq_ritzInf_of_abelian` records that
+equality.
 -/
 
 /-- The form of `H₁` with the colour-`a₀` magnetic squares deleted. -/
@@ -907,6 +921,10 @@ section Audit
 #print axioms exists_core_state_small_sector
 #print axioms exists_core_state_small_colour_magnetic
 #print axioms BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_le
+#print axioms BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_le
+#print axioms BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_mul_le
+#print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_le
+#print axioms BookProof.YangMillsAbelianNoGap.magOps_zero_norm_le_q4
 #print axioms BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap

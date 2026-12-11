@@ -447,6 +447,188 @@ theorem norm_magPoly_zero_mul_bigP_le (i : Fin 3) (a : Fin 8) {s : ℝ} (hs : 0 
 
 end MagneticNarrowing
 
+/-! ## The magnetic form of a general core state
+
+The squeezed family is not the only state the Cauchy–Schwarz comparison applies to: it holds for
+arbitrary real-coefficient factors, so it bounds a magnetic component of *any* core state.  The
+price is the quartic norm `‖pgLp (q * q)‖` in place of `‖q‖²`, and that price is unavoidable —
+multiplication by a coordinate is unbounded on `L²`, so no bound uniform in `q` and linear in
+`‖q‖²` exists.
+
+Per coordinate, Cauchy–Schwarz gives `‖X_c q‖² ≤ ‖X_c²‖ · ‖q²‖`, and `‖X_c²‖ = √3 ‖1‖`.  The nine
+directions of one magnetic component then add by Cauchy–Schwarz on the sum:
+
+`‖B_{ia} q‖² ≤ 81 √3 ‖1‖ ‖q²‖`.
+
+Nothing here is specific to the squeezed product: the state `q` is an arbitrary polynomial with
+real coefficients. -/
+
+section GeneralStateMagnetic
+
+/-- `M₄ = 3 M₀`, the two one-dimensional moments the coordinate square needs. -/
+theorem gaussMoment_four : gaussMoment 4 = 3 * gaussMoment 0 := by
+  have h2 : gaussMoment 2 = 1 * gaussMoment 0 := by
+    simpa using gaussMoment_succ 1
+  have h4 : gaussMoment 4 = 3 * gaussMoment 2 := by
+    simpa using gaussMoment_succ 3
+  rw [h4, h2]
+  ring
+
+/-- The Gaussian integral of a fourth power of one coordinate: `gaussInt (X_c⁴) = 3 gaussInt 1`. -/
+theorem gaussInt_X_pow_four (c : Fin d) :
+    gaussInt ((X c : MvPolynomial (Fin d) ℂ) ^ 4)
+      = (3 : ℂ) * gaussInt (1 : MvPolynomial (Fin d) ℂ) := by
+  have h4 : gaussInt ((X c : MvPolynomial (Fin d) ℂ) ^ 4)
+      = ((gaussMoment 4 : ℝ) : ℂ)
+        * ∏ j ∈ Finset.univ.erase c, ((gaussMoment 0 : ℝ) : ℂ) := by
+    rw [X_pow_eq_monomial, gaussInt_monomial,
+      ← Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+        (fun j => ((gaussMoment ((Finsupp.single c 4 : Fin d →₀ ℕ) j) : ℝ) : ℂ))
+        (Finset.mem_univ c), Finsupp.single_eq_same]
+    congr 1
+    exact Finset.prod_congr rfl fun j hj =>
+      congrArg (fun n => ((gaussMoment n : ℝ) : ℂ))
+        (Finsupp.single_eq_of_ne (Finset.mem_erase.1 hj).1)
+  have h0 : gaussInt (1 : MvPolynomial (Fin d) ℂ)
+      = ((gaussMoment 0 : ℝ) : ℂ)
+        * ∏ j ∈ Finset.univ.erase c, ((gaussMoment 0 : ℝ) : ℂ) := by
+    have h := gaussInt_monomial (d := d) (0 : Fin d →₀ ℕ)
+    rw [show MvPolynomial.monomial (0 : Fin d →₀ ℕ) (1 : ℂ) = 1 by simp] at h
+    rw [h, ← Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+      (fun j => ((gaussMoment ((0 : Fin d →₀ ℕ) j) : ℝ) : ℂ)) (Finset.mem_univ c)]
+    simp
+  rw [h4, h0, gaussMoment_four]
+  push_cast
+  ring
+
+/-- The squared norm of the square of one coordinate: `‖X_c²‖² = 3 ‖1‖²`. -/
+theorem norm_X_mul_X_sq (c : Fin d) :
+    ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) * X c)‖ ^ 2
+      = 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2 := by
+  have hprod : ((X c : MvPolynomial (Fin d) ℂ) * X c) * (X c * X c) = X c ^ 4 := by ring
+  refine norm_pgLp_sq (RealCoeff.mul (realCoeff_X c) (realCoeff_X c)) ?_
+  rw [hprod, gaussInt_X_pow_four, norm_pgLp_one_sq, gaussInt_one_eq]
+  push_cast
+  ring
+
+/-- `‖X_c²‖ = √3 ‖1‖`. -/
+theorem norm_X_mul_X (c : Fin d) :
+    ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) * X c)‖
+      = Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ := by
+  have hsq : ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) * X c)‖ ^ 2
+      = (Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖) ^ 2 := by
+    rw [norm_X_mul_X_sq, mul_pow, Real.sq_sqrt (by norm_num)]
+  have hb : (0 : ℝ) ≤ Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ := by positivity
+  calc ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) * X c)‖
+      = Real.sqrt (‖pgLp ((X c : MvPolynomial (Fin d) ℂ) * X c)‖ ^ 2) :=
+        (Real.sqrt_sq (norm_nonneg _)).symm
+    _ = Real.sqrt ((Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖) ^ 2) := by rw [hsq]
+    _ = Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ := Real.sqrt_sq hb
+
+/-- **The magnetic form of an arbitrary real-coefficient state.**  For a vanishing
+structure-constant column, one magnetic component is a sum of nine coordinate multiplications;
+Cauchy–Schwarz bounds
+each by the quartic norm of the state, and Cauchy–Schwarz on the sum of the nine bounds adds
+`9 · 9 = 81`:
+
+`‖B_{ia} q‖² ≤ 81 √3 ‖1‖ ‖q²‖`.
+
+The state `q` is not assumed squeezed, nor a product: only real coefficients are used. -/
+theorem norm_magPoly_zero_mul_le (i : Fin 3) (a : Fin 8)
+    {q : MvPolynomial (Fin 99) ℂ} (hq : RealCoeff q) :
+    ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * q)‖ ^ 2
+      ≤ 81 * (Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin 99) ℂ)‖) * ‖pgLp (q * q)‖ := by
+  set K : ℝ := Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin 99) ℂ)‖ with hKdef
+  have hK : (0 : ℝ) ≤ K := by positivity
+  -- one coordinate at a time, by the Cauchy–Schwarz comparison
+  have hcoord : ∀ j k : Fin 3,
+      ‖pgLp (X (idxD j k a) * q)‖ ≤ Real.sqrt (K * ‖pgLp (q * q)‖) := by
+    intro j k
+    have h := norm_pgLp_mul_sq_le
+      (q := (X (idxD j k a) : MvPolynomial (Fin 99) ℂ)) (R := q) (realCoeff_X _) hq
+    rw [norm_X_mul_X (idxD j k a), ← hKdef] at h
+    have h' : ‖pgLp (X (idxD j k a) * q)‖ ^ 2 ≤ (Real.sqrt (K * ‖pgLp (q * q)‖)) ^ 2 := by
+      rw [Real.sq_sqrt (by positivity)]
+      exact h
+    exact le_of_sq_le_sq h' (Real.sqrt_nonneg _)
+  -- expand the component into its nine coordinate multiplications
+  have hexp : magPoly (fun _ _ _ => (0 : ℝ)) i a * q
+      = ∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * q) := by
+    rw [magPoly_abelian, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [smul_mul_assoc]
+  have hsum : pgLp (∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * q))
+      = ∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * q) := by
+    rw [← pgMap_apply, map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [map_smul, pgMap_apply]
+  rw [hexp, hsum]
+  have hstep : ‖∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * q)‖
+      ≤ 9 * Real.sqrt (K * ‖pgLp (q * q)‖) := by
+    calc ‖∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * q)‖
+        ≤ ∑ j : Fin 3, ‖∑ k : Fin 3,
+            ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * q)‖ :=
+          norm_sum_le _ _
+      _ ≤ ∑ j : Fin 3, ∑ k : Fin 3,
+          ‖((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * q)‖ :=
+          Finset.sum_le_sum fun j _ => norm_sum_le _ _
+      _ ≤ ∑ _j : Fin 3, ∑ _k : Fin 3, Real.sqrt (K * ‖pgLp (q * q)‖) := by
+          refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
+          rw [norm_smul]
+          have h1 : ‖((levi i j k : ℝ) : ℂ)‖ ≤ 1 := by
+            simpa [Complex.norm_real] using abs_levi_le_one i j k
+          have h2 : (0 : ℝ) ≤ ‖pgLp (X (idxD j k a) * q)‖ := norm_nonneg _
+          calc ‖((levi i j k : ℝ) : ℂ)‖ * ‖pgLp (X (idxD j k a) * q)‖
+              ≤ 1 * ‖pgLp (X (idxD j k a) * q)‖ := by
+                exact mul_le_mul_of_nonneg_right h1 h2
+            _ ≤ Real.sqrt (K * ‖pgLp (q * q)‖) := by
+                rw [one_mul]
+                exact hcoord j k
+      _ = 9 * Real.sqrt (K * ‖pgLp (q * q)‖) := by
+          simp [Finset.sum_const, Finset.card_univ]
+          ring
+  have hsq : (9 * Real.sqrt (K * ‖pgLp (q * q)‖)) ^ 2
+      = 81 * K * ‖pgLp (q * q)‖ := by
+    have h2 : (Real.sqrt (K * ‖pgLp (q * q)‖)) ^ 2 = K * ‖pgLp (q * q)‖ :=
+      Real.sq_sqrt (by positivity)
+    calc (9 * Real.sqrt (K * ‖pgLp (q * q)‖)) ^ 2
+        = 81 * (Real.sqrt (K * ‖pgLp (q * q)‖)) ^ 2 := by ring
+      _ = 81 * (K * ‖pgLp (q * q)‖) := by rw [h2]
+      _ = 81 * K * ‖pgLp (q * q)‖ := by ring
+  calc ‖∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * q)‖ ^ 2
+      ≤ (9 * Real.sqrt (K * ‖pgLp (q * q)‖)) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hstep 2
+    _ = 81 * K * ‖pgLp (q * q)‖ := hsq
+
+/-- **The same bound read on a core state.**  For an arbitrary core vector with real coefficients —
+not necessarily a squeezed product — the colour-`a₀` magnetic component of the abelian
+Hamiltonian is bounded by the quartic norm of its polynomial representative. -/
+theorem magOps_zero_norm_le_q4 (e : ℕ ≃ (Fin 99 →₀ ℕ)) (m : Fin 24)
+    {x : finiteModeDomain (coreBasis e)}
+    (hP : RealCoeff ((coreRepBasis e).equiv.symm x)) :
+    ‖((magOps (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) m x :
+        finiteModeDomain (coreBasis e)) : L2d 99)‖ ^ 2
+      ≤ 81 * (Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin 99) ℂ)‖)
+        * ‖pgLp (((coreRepBasis e).equiv.symm x) * ((coreRepBasis e).equiv.symm x))‖ := by
+  have hcoe : ((magOps (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) m x :
+      finiteModeDomain (coreBasis e)) : L2d 99)
+      = pgLp (magPoly (fun _ _ _ => (0 : ℝ)) (decodeSpace m) (decodeColor m)
+          * (coreRepBasis e).equiv.symm x) := by
+    rw [magOps, CoreRep.coe_op, mulOp_apply]
+  rw [hcoe]
+  exact norm_magPoly_zero_mul_le (decodeSpace m) (decodeColor m) hP
+
+end GeneralStateMagnetic
+
 /-! ## The abelian Yang–Mills energy of the product state -/
 
 theorem idxA_lt (j : Fin 3) (a : Fin 8) : ((idxA j a : Fin 99) : ℕ) < 27 := by
@@ -643,6 +825,299 @@ theorem ym_abelian_no_one_particle_form_gap (e : ℕ ≃ (Fin 99 →₀ ℕ)) {m
     positivity
   have h := hgap x
   nlinarith [h, hxle, hnorm]
+
+/-! ## The colour-`a₀` magnetic energy against an arbitrary remainder
+
+The narrowing estimate is stated on the full squeezed product, one squeezed factor in every
+coordinate.  Its proof uses only the nine coordinates that carry `B_{ia}`, so the other ninety can
+be replaced by an arbitrary polynomial: the colour-`a₀` magnetic energy stays bounded by `81 s`
+times the state's squared norm however the remaining coordinates are chosen.  That is the coupling
+between the two energies — with the exact split
+`⟪x, H₁x⟫ = restForm x + ½ Σ_{colour a₀} ‖B_m x‖²` the total reads as the remaining colours'
+energy plus an addend bounded uniformly in the remainder.  It is a bound, not additivity: nothing
+here identifies the remainder with the bottom of `restForm`.
+-/
+
+section RemainderCoupling
+
+variable (vf : Fin 99 → ℝ) (Mf : Fin 99 → ℕ)
+
+/-- The nine derivative coordinates that carry the colour-`a` magnetic field. -/
+def nineCoords (a : Fin 8) : Finset (Fin 99) :=
+  (Finset.univ : Finset (Fin 3 × Fin 3)).image fun p => idxD p.1 p.2 a
+
+theorem mem_nineCoords (a : Fin 8) (j k : Fin 3) : idxD j k a ∈ nineCoords a :=
+  Finset.mem_image.mpr ⟨(j, k), Finset.mem_univ _, rfl⟩
+
+/-- A product of squeezed factors over coordinates outside `S` is independent of every coordinate
+of `S`. -/
+theorem pderiv_prod_compl_facW {S : Finset (Fin 99)} {d : Fin 99} (hd : d ∈ S) :
+    pderiv d (∏ e ∈ Sᶜ, facW vf Mf e) = 0 := by
+  refine pderiv_prod_eq_zero fun e he => ?_
+  exact (coordFactor_facW vf Mf e).1 d (fun h => Finset.mem_compl.1 he (h ▸ hd))
+
+/-- The squeezed factor of coordinate `c` replaced by its `X`-multiple — still a coordinate factor,
+with the `X`-cost as its constant. -/
+def facWReplace (c : Fin 99) (d : Fin 99) : MvPolynomial (Fin 99) ℂ :=
+  if d = c then coordCombo c (opCoef 1 0 (vf c) (Mf c)) 1 (Mf c) else facW vf Mf d
+
+/-- The constant attached to `facWReplace`. -/
+def facSReplace (c : Fin 99) (d : Fin 99) : ℝ :=
+  if d = c then coordComboSum (opCoef 1 0 (vf c) (Mf c)) 1 (Mf c) else facS vf Mf d
+
+theorem coordFactor_facWReplace (c d : Fin 99) :
+    CoordFactor d (facWReplace vf Mf c d) (facSReplace vf Mf c d) := by
+  unfold facWReplace facSReplace
+  by_cases h : d = c
+  · rw [if_pos h, if_pos h, h]
+    exact coordFactor_coordCombo c (opCoef 1 0 (vf c) (Mf c)) 1 (Mf c)
+  · rw [if_neg h, if_neg h]
+    exact coordFactor_facW vf Mf d
+
+theorem realCoeff_facWReplace (c d : Fin 99) : RealCoeff (facWReplace vf Mf c d) := by
+  unfold facWReplace
+  by_cases h : d = c
+  · rw [if_pos h]
+    exact realCoeff_coordCombo c _ _ _
+  · rw [if_neg h]
+    exact realCoeff_facW vf Mf d
+
+/-- **The norm of a product of coordinate factors against an arbitrary remainder.**  For coordinate
+factors in a finite set of coordinates and any real-coefficient remainder independent of them, the
+squared norm is the product of the factors' constants times the remainder's squared norm. -/
+theorem norm_prod_coordFactor_mul_rest_sq {S : Finset (Fin 99)}
+    {W : Fin 99 → MvPolynomial (Fin 99) ℂ} {σ : Fin 99 → ℝ}
+    (hW : ∀ d ∈ S, CoordFactor d (W d) (σ d))
+    (hRealW : ∀ d ∈ S, RealCoeff (W d))
+    {R : MvPolynomial (Fin 99) ℂ} (hReal : RealCoeff R)
+    (hR : ∀ d ∈ S, pderiv d R = 0) :
+    ‖pgLp ((∏ d ∈ S, W d) * R)‖ ^ 2 = (∏ d ∈ S, σ d) * ‖pgLp R‖ ^ 2 := by
+  have hRR : ∀ d ∈ S, pderiv d (R * R) = 0 := by
+    intro d hd
+    rw [Derivation.leibniz, hR d hd]
+    simp
+  have h := gaussInt_prod_coordFactor (S := S) (W := W) (s := σ) hW hRR
+  have hgR : gaussInt (R * R) = ((‖pgLp R‖ ^ 2 : ℝ) : ℂ) := by
+    have hin : (inner ℂ (pgLp R) (pgLp R) : ℂ) = gaussInt (starP R * R) :=
+      inner_pgLp_pgLp R R
+    rw [show starP R = R from hReal] at hin
+    rw [← hin, inner_self_eq_norm_sq_to_K]
+    norm_cast
+  refine norm_pgLp_sq ((realCoeff_prod hRealW).mul hReal) ?_
+  have hring : ((∏ d ∈ S, W d) * R) * ((∏ d ∈ S, W d) * R)
+      = (∏ d ∈ S, W d) * ((∏ d ∈ S, W d) * (R * R)) := by ring
+  rw [hring, h, hgR]
+  push_cast
+  ring
+
+/-- The product state split at the nine colour-`a` coordinates. -/
+theorem bigP_mul_eq_prod_nine (a : Fin 8) (R : MvPolynomial (Fin 99) ℂ) :
+    bigP vf Mf * R = (∏ d ∈ nineCoords a, facW vf Mf d)
+      * ((∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e) * R) := by
+  rw [bigP, ← Finset.prod_mul_prod_compl (nineCoords a) (fun d => facW vf Mf d)]
+  ring
+
+/-- The `X`-multiple of the product state, split the same way with the `c`-th factor replaced. -/
+theorem X_mul_bigP_eq_prod_replace {c : Fin 99} {a : Fin 8} (hcS : c ∈ nineCoords a)
+    (R : MvPolynomial (Fin 99) ℂ) :
+    X c * (bigP vf Mf * R)
+      = (∏ d ∈ nineCoords a, facWReplace vf Mf c d)
+        * ((∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e) * R) := by
+  have hop := op_bigP (d := 99) vf Mf c 1 0
+  simp only [Complex.ofReal_one, Complex.ofReal_zero, one_smul, zero_smul, add_zero] at hop
+  have hcompl : (∏ e ∈ (nineCoords a)ᶜ, facWReplace vf Mf c e)
+      = ∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e := by
+    refine Finset.prod_congr rfl fun e he => ?_
+    have hne : e ≠ c := fun h => Finset.mem_compl.1 he (h ▸ hcS)
+    simp [facWReplace, hne]
+  have huniv : (∏ d, facWReplace vf Mf c d)
+      = coordCombo c (opCoef 1 0 (vf c) (Mf c)) 1 (Mf c)
+        * ∏ d ∈ Finset.univ.erase c, facW vf Mf d := by
+    have herase : (∏ d ∈ Finset.univ.erase c, facWReplace vf Mf c d)
+        = ∏ d ∈ Finset.univ.erase c, facW vf Mf d := by
+      refine Finset.prod_congr rfl fun d hd => ?_
+      have hne : d ≠ c := (Finset.mem_erase.1 hd).1
+      simp [facWReplace, hne]
+    rw [← Finset.mul_prod_erase Finset.univ (fun d => facWReplace vf Mf c d)
+      (Finset.mem_univ c), herase]
+    simp [facWReplace]
+  have hperm : (∏ d ∈ nineCoords a, facWReplace vf Mf c d)
+      * ((∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e) * R)
+      = (∏ d, facWReplace vf Mf c d) * R := by
+    rw [← hcompl, ← mul_assoc, Finset.prod_mul_prod_compl]
+  rw [hperm, huniv, ← mul_assoc, hop]
+
+/-- **The squared norm of the product state against an arbitrary remainder.** -/
+theorem norm_bigP_mul_rest_sq (a : Fin 8) {R : MvPolynomial (Fin 99) ℂ} (hReal : RealCoeff R)
+    (hR : ∀ d ∈ nineCoords a, pderiv d R = 0) :
+    ‖pgLp (bigP vf Mf * R)‖ ^ 2
+      = (∏ d ∈ nineCoords a, facS vf Mf d)
+        * ‖pgLp ((∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e) * R)‖ ^ 2 := by
+  rw [bigP_mul_eq_prod_nine]
+  refine norm_prod_coordFactor_mul_rest_sq (W := facW vf Mf) (σ := facS vf Mf)
+    (fun d _ => coordFactor_facW vf Mf d) (fun d _ => realCoeff_facW vf Mf d) ?_ ?_
+  · exact (realCoeff_prod (fun e _ => realCoeff_facW vf Mf e)).mul hReal
+  · intro d hd
+    simp [Derivation.leibniz, pderiv_prod_compl_facW vf Mf hd, hR d hd]
+
+/-- **The squared norm of the `X`-multiple against an arbitrary remainder.** -/
+theorem norm_X_mul_bigP_rest_sq {c : Fin 99} {a : Fin 8} (hcS : c ∈ nineCoords a)
+    {R : MvPolynomial (Fin 99) ℂ} (hReal : RealCoeff R)
+    (hR : ∀ d ∈ nineCoords a, pderiv d R = 0) :
+    ‖pgLp (X c * (bigP vf Mf * R))‖ ^ 2
+      = (∏ d ∈ nineCoords a, facSReplace vf Mf c d)
+        * ‖pgLp ((∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e) * R)‖ ^ 2 := by
+  rw [X_mul_bigP_eq_prod_replace vf Mf hcS]
+  refine norm_prod_coordFactor_mul_rest_sq (W := facWReplace vf Mf c)
+    (σ := facSReplace vf Mf c) (fun d _ => coordFactor_facWReplace vf Mf c d)
+    (fun d _ => realCoeff_facWReplace vf Mf c d) ?_ ?_
+  · exact (realCoeff_prod (fun e _ => realCoeff_facW vf Mf e)).mul hReal
+  · intro d hd
+    simp [Derivation.leibniz, pderiv_prod_compl_facW vf Mf hd, hR d hd]
+
+/-- The abelian magnetic component expanded into its nine coordinate multiplications, with the
+state left arbitrary. -/
+theorem magPoly_zero_mul_eq_sum (i : Fin 3) (a : Fin 8) (P : MvPolynomial (Fin 99) ℂ) :
+    magPoly (fun _ _ _ => (0 : ℝ)) i a * P
+      = ∑ j : Fin 3, ∑ k : Fin 3, ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * P) := by
+  rw [magPoly_abelian, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [smul_mul_assoc]
+
+set_option maxHeartbeats 2000000 in
+-- The nine-coordinate product factors and the two norm identities exceed the default budget.
+/-- **The narrowing estimate against an arbitrary remainder.**  If each of the nine coordinates
+carrying `B_{ia}` costs at most `s` times its own factor's weight, then the component's form is at
+most `9 √s` times the state's norm — for a state made of the squeezed `a`-factors times *any*
+real-coefficient polynomial independent of those nine coordinates. -/
+theorem norm_magPoly_zero_mul_bigP_mul_le (i : Fin 3) (a : Fin 8) {s : ℝ} (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a))
+    {R : MvPolynomial (Fin 99) ℂ} (hReal : RealCoeff R)
+    (hR : ∀ j k : Fin 3, pderiv (idxD j k a) R = 0) :
+    ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R))‖
+      ≤ 9 * (Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖) := by
+  have hR9 : ∀ d ∈ nineCoords a, pderiv d R = 0 := by
+    intro d hd
+    obtain ⟨p, -, hp⟩ := Finset.mem_image.1 hd
+    rw [← hp]
+    exact hR p.1 p.2
+  have hcoord : ∀ j k : Fin 3,
+      ‖pgLp (X (idxD j k a) * (bigP vf Mf * R))‖
+        ≤ Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖ := by
+    intro j k
+    have hA := norm_bigP_mul_rest_sq vf Mf a hReal hR9
+    have hB := norm_X_mul_bigP_rest_sq vf Mf (mem_nineCoords a j k) hReal hR9
+    have herase : (∏ d ∈ (nineCoords a).erase (idxD j k a), facSReplace vf Mf (idxD j k a) d)
+        = ∏ d ∈ (nineCoords a).erase (idxD j k a), facS vf Mf d := by
+      refine Finset.prod_congr rfl fun d hd => ?_
+      have hne : d ≠ idxD j k a := (Finset.mem_erase.1 hd).1
+      simp [facSReplace, hne]
+    have hsplit : (∏ d ∈ nineCoords a, facSReplace vf Mf (idxD j k a) d)
+        = coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+          * ∏ d ∈ (nineCoords a).erase (idxD j k a), facS vf Mf d := by
+      rw [← Finset.mul_prod_erase (nineCoords a)
+        (fun d => facSReplace vf Mf (idxD j k a) d) (mem_nineCoords a j k), herase]
+      simp [facSReplace]
+    have hsplitS : (∏ d ∈ nineCoords a, facS vf Mf d)
+        = facS vf Mf (idxD j k a)
+          * ∏ d ∈ (nineCoords a).erase (idxD j k a), facS vf Mf d :=
+      (Finset.mul_prod_erase (nineCoords a) (fun d => facS vf Mf d)
+        (mem_nineCoords a j k)).symm
+    have hrest : 0 ≤ ∏ d ∈ (nineCoords a).erase (idxD j k a), facS vf Mf d :=
+      Finset.prod_nonneg fun d _ => (facS_pos vf Mf d).le
+    have hprod_le : (∏ d ∈ nineCoords a, facSReplace vf Mf (idxD j k a) d)
+        ≤ s * ∏ d ∈ nineCoords a, facS vf Mf d := by
+      rw [hsplit, hsplitS]
+      nlinarith [mul_le_mul_of_nonneg_right (hX j k) hrest]
+    have hsq : ‖pgLp (X (idxD j k a) * (bigP vf Mf * R))‖ ^ 2
+        ≤ s * ‖pgLp (bigP vf Mf * R)‖ ^ 2 := by
+      rw [hA, hB]
+      nlinarith [hprod_le,
+        sq_nonneg (‖pgLp ((∏ e ∈ (nineCoords a)ᶜ, facW vf Mf e) * R)‖)]
+    refine le_of_sq_le (Real.sqrt_nonneg s) (norm_nonneg _) ?_
+    rw [Real.sq_sqrt hs]
+    exact hsq
+  have hexp : magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R)
+      = ∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * (bigP vf Mf * R)) :=
+    magPoly_zero_mul_eq_sum i a (bigP vf Mf * R)
+  have hsum : pgLp (∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • (X (idxD j k a) * (bigP vf Mf * R)))
+      = ∑ j : Fin 3, ∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * (bigP vf Mf * R)) := by
+    rw [← pgMap_apply, map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [map_smul, pgMap_apply]
+  rw [hexp, hsum]
+  calc ‖∑ j : Fin 3, ∑ k : Fin 3,
+        ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * (bigP vf Mf * R))‖
+      ≤ ∑ j : Fin 3, ‖∑ k : Fin 3,
+          ((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * (bigP vf Mf * R))‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ j : Fin 3, ∑ k : Fin 3,
+        ‖((levi i j k : ℝ) : ℂ) • pgLp (X (idxD j k a) * (bigP vf Mf * R))‖ :=
+        Finset.sum_le_sum fun j _ => norm_sum_le _ _
+    _ ≤ ∑ _j : Fin 3, ∑ _k : Fin 3,
+        Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖ := by
+        refine Finset.sum_le_sum fun j _ => Finset.sum_le_sum fun k _ => ?_
+        rw [norm_smul]
+        have h1 : ‖((levi i j k : ℝ) : ℂ)‖ ≤ 1 := by
+          simpa [Complex.norm_real] using abs_levi_le_one i j k
+        have h2 : (0 : ℝ) ≤ ‖pgLp (X (idxD j k a) * (bigP vf Mf * R))‖ := norm_nonneg _
+        calc ‖((levi i j k : ℝ) : ℂ)‖ * ‖pgLp (X (idxD j k a) * (bigP vf Mf * R))‖
+            ≤ 1 * ‖pgLp (X (idxD j k a) * (bigP vf Mf * R))‖ :=
+              mul_le_mul_of_nonneg_right h1 h2
+          _ ≤ Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖ := by
+              rw [one_mul]
+              exact hcoord j k
+    _ = 9 * (Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖) := by
+        simp [Finset.sum_const, Finset.card_univ]
+        ring
+
+set_option maxHeartbeats 2000000 in
+-- The three-component sum reuses the nine-coordinate estimate three times.
+/-- **The coupling bound: the colour-`a₀` magnetic energy adds to an arbitrary remainder.**  Half
+the sum of the three colour-`a₀` magnetic squares is at most `(243 / 2) s` times the squared norm,
+for a state made of the squeezed `a₀` factors times any real-coefficient remainder independent of
+the nine `a₀` coordinates.  With the exact split of `quadForm_ymHamiltonian_eq_restForm_add` this
+says the total form is the remaining colours' energy plus an addend controlled by the narrowness
+`s` alone. -/
+theorem magForm_zero_bigP_mul_le (a : Fin 8) {s : ℝ} (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a))
+    {R : MvPolynomial (Fin 99) ℂ} (hReal : RealCoeff R)
+    (hR : ∀ j k : Fin 3, pderiv (idxD j k a) R = 0) :
+    1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R))‖ ^ 2)
+      ≤ 243 / 2 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2 := by
+  have hterm : ∀ i : Fin 3,
+      ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R))‖ ^ 2
+        ≤ (9 * (Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖)) ^ 2 := by
+    intro i
+    exact pow_le_pow_left₀ (norm_nonneg _)
+      (norm_magPoly_zero_mul_bigP_mul_le vf Mf i a hs hX hReal hR) 2
+  calc 1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R))‖ ^ 2)
+      ≤ 1 / 2 * (∑ _i : Fin 3,
+          (9 * (Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖)) ^ 2) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hterm i) (by norm_num)
+    _ = 243 / 2 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2 := by
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        have h2 : (9 * (Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖)) ^ 2
+            = 81 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2 := by
+          rw [mul_pow, mul_pow, Real.sq_sqrt hs]
+          ring
+        rw [h2]
+        ring
+
+end RemainderCoupling
 
 end
 

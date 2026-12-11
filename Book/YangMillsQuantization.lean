@@ -322,9 +322,20 @@ factors — an inequality rather than a factorisation. The narrowing estimate it
 coordinates carrying $`B_{ia}`$ costs at most $`s`$ times its own factor's weight, then
 $`\lVert B_{ia}\psi\rVert \le 9\sqrt{s}\lVert\psi\rVert`$. Specialised to a vanishing column,
 `exists_core_state_small_colour_magnetic` drives the whole colour-$`a_0`$ magnetic sum below
-$`\varepsilon\lVert x\rVert^2`$; what no proved statement supplies is a coupling of that family
-to the energy of the remaining coordinates. In the one case where both bottoms are known, the
-abelian $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
+$`\varepsilon\lVert x\rVert^2`$. Two further statements bound that addend without closing the
+equality. `norm_magPoly_zero_mul_bigP_mul_le` keeps the nine $`a_0`$ factors and replaces the
+other ninety coordinates by an arbitrary real-coefficient polynomial independent of them, so the
+colour-$`a_0`$ magnetic energy stays below $`(243/2)\,s`$ times the squared norm
+(`magForm_zero_bigP_mul_le`) however the remainder is chosen; through the split above the total is
+then the remaining-colours energy plus that controlled addend. It is a coupling bound, not
+additivity: the admissible remainders are polynomials independent of the nine coordinates, and
+nothing identifies $`\operatorname{sInf}\,\texttt{restForm}`$ with them. And
+`norm_magPoly_zero_mul_le` drops the product structure entirely: for an arbitrary
+real-coefficient state $`q`$,
+$`\lVert B_{ia}q\rVert^2 \le 81\sqrt{3}\,\lVert 1\rVert\,\lVert q^2\rVert`$ — a bound in the
+quartic norm, since multiplication by a coordinate is unbounded on $`L^2`$ and no bound linear in
+$`\lVert q\rVert^2`$ exists. In the one case where both bottoms are known, the abelian
+$`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
 `sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
 squeezed states then drive the sector energy below every $`\varepsilon\lVert x\rVert^2`$
@@ -361,6 +372,10 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.norm_pgLp_prod_coordFactor
 #check @BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
 #check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_le
+#check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_le
+#check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_mul_le
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_le
+#check @BookProof.YangMillsAbelianNoGap.magOps_zero_norm_le_q4
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
 #check @BookProof.YangMillsFockGapChain.exists_core_state_small_sector
