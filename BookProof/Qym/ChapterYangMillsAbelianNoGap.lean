@@ -1204,6 +1204,198 @@ theorem magForm_zero_bigP_mul_le (a : Fin 8) {s : ℝ} (hs : 0 ≤ s)
 
 end RemainderCoupling
 
+/-! ## The cross-term (finite-sum) version of the coupling bound
+
+`magForm_zero_bigP_mul_le` bounds the colour-`a₀` magnetic energy of a *single* product state.  A
+general core state is a finite sum of products, and the form of a sum carries the cross terms
+between its summands — the obstruction §7d of `ChapterYangMillsFockGapChain` names.  The sum does
+not escape the estimate: the single-product bound is uniform in the remainder, so it applies to
+every summand, and the cross terms cost exactly the number of summands.  For a finite family of
+remainders independent of the nine `a₀` coordinates,
+
+`½ Σ_i ‖B_{ia}(φ Σ_j R_j)‖² ≤ (card S) · (243/2) s · Σ_j ‖φ R_j‖²`.
+
+The factor `card S` is why this is a *bound* and not the additivity the equality
+`ritzInf = sInf restForm` would need: it does not improve as the summands are refined. -/
+
+section FiniteSumCoupling
+
+variable (vf : Fin 99 → ℝ) (Mf : Fin 99 → ℕ)
+
+set_option maxHeartbeats 2000000 in
+-- the summed estimate reuses the three-component bound once per summand
+/-- **The coupling bound for a finite sum of remainders.**  Half the colour-`a₀` magnetic energy of
+the summed state is at most the number of summands times the sum of their individual energies. -/
+theorem magForm_zero_bigP_mul_finset_le {ι : Type*} (S : Finset ι) (a : Fin 8) {s : ℝ}
+    (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a))
+    (R : ι → MvPolynomial (Fin 99) ℂ) (hReal : ∀ j ∈ S, RealCoeff (R j))
+    (hR : ∀ j ∈ S, ∀ k l : Fin 3, pderiv (idxD k l a) (R j) = 0) :
+    1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))‖ ^ 2)
+      ≤ (S.card : ℝ) *
+          (243 / 2 * s * ∑ j ∈ S, ‖pgLp (bigP vf Mf * R j)‖ ^ 2) := by
+  have hsingle : ∀ j ∈ S,
+      1 / 2 * (∑ i : Fin 3,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2)
+        ≤ 243 / 2 * s * ‖pgLp (bigP vf Mf * R j)‖ ^ 2 :=
+    fun j hj => magForm_zero_bigP_mul_le vf Mf a hs hX (hReal j hj) (hR j hj)
+  -- multiplying out puts each magnetic component on the summands
+  have hsplit : ∀ i : Fin 3,
+      pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))
+        = ∑ j ∈ S, pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j)) := by
+    intro i
+    have hpoly : magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j)
+        = ∑ j ∈ S, magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j) := by
+      simp only [Finset.mul_sum]
+    rw [hpoly, ← pgMap_apply, map_sum]
+    simp [pgMap_apply]
+  -- the cross terms cost the cardinality, and nothing more
+  have hcs : ∀ i : Fin 3,
+      ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))‖ ^ 2
+        ≤ (S.card : ℝ) * ∑ j ∈ S,
+            ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2 := by
+    intro i
+    have h1 : ‖∑ j ∈ S, pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a *
+          (bigP vf Mf * R j))‖
+        ≤ ∑ j ∈ S, ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ :=
+      norm_sum_le _ _
+    have h2 : ‖∑ j ∈ S, pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a *
+          (bigP vf Mf * R j))‖ ^ 2
+        ≤ (∑ j ∈ S, ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a *
+            (bigP vf Mf * R j))‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) h1 2
+    have h3 := Finset.sum_mul_sq_le_sq_mul_sq S
+      (fun j => ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖)
+      (fun _ => (1 : ℝ))
+    simp only [mul_one, one_pow, Finset.sum_const, nsmul_eq_mul] at h3
+    rw [hsplit i]
+    refine h2.trans ?_
+    simpa [mul_comm] using h3
+  calc 1 / 2 * (∑ i : Fin 3,
+        ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * ∑ j ∈ S, R j))‖ ^ 2)
+      ≤ 1 / 2 * (∑ i : Fin 3, (S.card : ℝ) * ∑ j ∈ S,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hcs i) (by norm_num)
+    _ = (S.card : ℝ) * (1 / 2 * ∑ i : Fin 3, ∑ j ∈ S,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2) := by
+        rw [← Finset.mul_sum]
+        ring
+    _ = (S.card : ℝ) * (1 / 2 * ∑ j ∈ S, ∑ i : Fin 3,
+          ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R j))‖ ^ 2) := by
+        rw [Finset.sum_comm]
+    _ ≤ (S.card : ℝ) *
+          ∑ j ∈ S, (243 / 2 * s * ‖pgLp (bigP vf Mf * R j)‖ ^ 2) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        rw [Finset.mul_sum]
+        exact Finset.sum_le_sum fun j hj => hsingle j hj
+    _ = (S.card : ℝ) *
+          (243 / 2 * s * ∑ j ∈ S, ‖pgLp (bigP vf Mf * R j)‖ ^ 2) := by
+        conv_rhs => rw [Finset.mul_sum]
+
+end FiniteSumCoupling
+
+/-! ## The graded dilation of the symbol
+
+§7c of `ChapterYangMillsFockGapChain` records a hand computation that is not formalised there: the
+substitution `(A, b) ↦ (λA, λ²b)` scales the momentum part of the form by `λ⁻²` and the quadratic
+magnetic part by `λ⁴`, so the form along the affine graph is positive but proportional to the size
+of the structure constants.  This section supplies the operator that statement is about.
+
+The grading gives a field coordinate `A_{j,a}` weight `1` and a derivative coordinate
+`∂_jA_{k,a}` weight `2` (`gradW`, with `gradW_idxA` and `gradW_idxD`), the symbol substitution
+`X_c ↦ λ ^ gradW c · X_c` is the algebra endomorphism `dilPoly λ`, and its image on the core is
+the `L²` operator `dilLp`.  The scaling law the form needs is the chain rule
+`∂_c (dilPoly λ p) = λ ^ gradW c · dilPoly λ (∂_c p)` (`pderiv_dilPoly`), which on a weight-`2`
+derivative coordinate is the `λ²` of the momentum part; for the abelian column it makes the whole
+magnetic symbol homogeneous of degree `2` (`dilPoly_magPoly_zero`).
+
+**Boundary.**  `dilLp` is defined on the polynomial core, not on `L²`: a dilation is not
+measure-preserving for the Gaussian weight, so it neither preserves the norm nor extends boundedly
+to the closure.  Nothing here is a statement about the spectrum, and the minimisation along the
+affine graph remains the hand computation §7c records.
+-/
+
+section GradedDilation
+
+/-- The grading of the `99` coordinates: a field coordinate `A_{j,a}` has weight `1`, a derivative
+coordinate `∂_jA_{k,a}` has weight `2`. -/
+def gradW (c : Fin 99) : ℕ := if (c : ℕ) < 27 then 1 else 2
+
+theorem gradW_idxA (j : Fin 3) (a : Fin 8) : gradW (idxA j a) = 1 := by
+  simp [gradW, idxA_lt]
+
+theorem gradW_idxD (j k : Fin 3) (a : Fin 8) : gradW (idxD j k a) = 2 := by
+  simp [gradW, Nat.not_lt.mpr (idxD_ge j k a)]
+
+/-- **The graded dilation of the symbol**: the substitution `X_c ↦ t ^ gradW c · X_c`. -/
+noncomputable def dilPoly (t : ℂ) :
+    MvPolynomial (Fin 99) ℂ →ₐ[ℂ] MvPolynomial (Fin 99) ℂ :=
+  MvPolynomial.aeval fun c => MvPolynomial.C (t ^ gradW c) * MvPolynomial.X c
+
+theorem dilPoly_X (t : ℂ) (c : Fin 99) :
+    dilPoly t (MvPolynomial.X c) = MvPolynomial.C (t ^ gradW c) * MvPolynomial.X c := by
+  simp [dilPoly]
+
+theorem dilPoly_C (t : ℂ) (a : ℂ) :
+    dilPoly t (MvPolynomial.C a) = MvPolynomial.C a := by
+  rw [← MvPolynomial.algebraMap_eq, AlgHom.commutes, MvPolynomial.algebraMap_eq]
+
+/-- **The chain rule for the graded dilation.**  A coordinate of weight `w` contributes the factor
+`t ^ w` to its own derivative — the scaling law the momentum part of the form follows. -/
+theorem pderiv_dilPoly (t : ℂ) (c : Fin 99) (p : MvPolynomial (Fin 99) ℂ) :
+    pderiv c (dilPoly t p)
+      = MvPolynomial.C (t ^ gradW c) * dilPoly t (pderiv c p) := by
+  induction p using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp [map_add, hp, hq, mul_add]
+  | mul_X p i hp =>
+      have key : MvPolynomial.C (t ^ gradW i) * pderiv c (MvPolynomial.X i)
+          = MvPolynomial.C (t ^ gradW c) *
+              dilPoly t (pderiv c (MvPolynomial.X i)) := by
+        by_cases h : c = i
+        · subst h
+          simp
+        · rw [pderiv_X_of_ne (Ne.symm h)]
+          simp
+      rw [map_mul, dilPoly_X, pderiv_mul, hp, pderiv_C_mul]
+      conv_rhs => rw [pderiv_mul, map_add, map_mul, map_mul, dilPoly_X, mul_add]
+      rw [key]
+      ring
+
+/-- **The abelian magnetic symbol is homogeneous of degree `2`** under the graded dilation: it is
+linear in the weight-`2` derivative coordinates. -/
+theorem dilPoly_magPoly_zero (t : ℂ) (i : Fin 3) (a : Fin 8) :
+    dilPoly t (magPoly (fun _ _ _ => (0 : ℝ)) i a)
+      = MvPolynomial.C (t ^ 2) * magPoly (fun _ _ _ => (0 : ℝ)) i a := by
+  have hterm : ∀ j k : Fin 3,
+      dilPoly t (((levi i j k : ℝ) : ℂ) • MvPolynomial.X (idxD j k a))
+        = MvPolynomial.C (t ^ 2) *
+            (((levi i j k : ℝ) : ℂ) • MvPolynomial.X (idxD j k a)) := by
+    intro j k
+    rw [smul_eq_C_mul, map_mul, dilPoly_C, dilPoly_X, gradW_idxD]
+    ring
+  rw [magPoly_abelian]
+  simp only [map_sum]
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun k _ => hterm j k
+
+/-- **The graded dilation read in `L²`**: its value on a core polynomial. -/
+noncomputable def dilLp (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) : L2d 99 := pgLp (dilPoly t p)
+
+theorem dilLp_mem_core (t : ℂ) (p : MvPolynomial (Fin 99) ℂ) :
+    dilLp t p ∈ polyGaussCore (d := 99) := pgLp_mem_core _
+
+theorem dilLp_X (t : ℂ) (c : Fin 99) :
+    dilLp t (MvPolynomial.X c) = pgLp (MvPolynomial.C (t ^ gradW c) * MvPolynomial.X c) :=
+  congrArg pgLp (dilPoly_X t c)
+
+end GradedDilation
+
 end
 
 end BookProof.YangMillsAbelianNoGap

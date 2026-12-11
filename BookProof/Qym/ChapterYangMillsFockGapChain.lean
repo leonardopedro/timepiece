@@ -527,14 +527,23 @@ the open inequality.
   polynomial in `A`.  The lift to the individual derivative coordinates is a choice — only the
   difference is pinned down — and the statement is about the symbol, not the spectrum.
 
-One further observation from working the symbol by hand is **not formalised here** and is
-recorded as reasoning only.  A state concentrated along that graph pays for the correlation, and
-the graded dilation `(A, b) ↦ (λA, λ²b)` scales the form as `λ⁻²·½Σπ² + λ⁴·½Σ(c)²`, whose
-minimisation is positive but proportional to the size of the structure constants.  That is why no
+One further observation from working the symbol by hand is **only partly formalised**.  A state
+concentrated along that graph pays for the correlation, and the graded dilation
+`(A, b) ↦ (λA, λ²b)` scales the form as `λ⁻²·½Σπ² + λ⁴·½Σ(c)²`, whose minimisation is positive but
+proportional to the size of the structure constants.  The *operator* that sentence is about now
+exists in `ChapterYangMillsAbelianNoGap`: the grading `gradW` gives a field coordinate weight `1`
+and a derivative coordinate weight `2` (`gradW_idxA`, `gradW_idxD`), `dilPoly t` is the symbol
+substitution `X_c ↦ t ^ gradW c · X_c`, `dilLp t` is its image on the core
+(`dilLp_mem_core`), the chain rule `∂_c (dilPoly t p) = t ^ gradW c · dilPoly t (∂_c p)`
+(`pderiv_dilPoly`) is what carries the factor to the momentum part, and for the abelian column the
+whole magnetic symbol is homogeneous of degree `2` (`dilPoly_magPoly_zero`).  What remains
+reasoning is the *minimisation*: `dilLp` does not extend to `L²` because a dilation is not
+measure-preserving for the Gaussian weight, so the form does not scale as a scalar multiple of
+itself and no statement about its infimum follows from the chain rule.  That is why no
 uniform-in-`fabc` positive bound can exist and why the missing input is a *uniform* bound on the
 normal curvature of the commuting variety together with a quartic estimate at `a₁ = a₂ = a₃`,
-where `not_quartic_relativeBound` blocks the relative-bound route.  None of this is a proof; the
-inequality above stays open.
+where `not_quartic_relativeBound` blocks the relative-bound route.  The inequality above stays
+open.
 -/
 
 /-! ## 7d. The vanishing colour's magnetic square, and the one bottom comparison it gives
@@ -597,9 +606,12 @@ non-abelian coupling stops there — it is a bound, not a vanishing addend.
 
 This is also why the equality does not follow from it.  A general core state is a finite *sum* of
 products, `Σ_j φ_j R_j`, and the form of the sum carries the cross terms between different `j`,
-which no pairing of one `φ` with the test state controls relative to `‖x‖²`; the bound above is
-proved for the single-product class.  The reverse implication would need an additivity of the form
-over that algebraic decomposition, and none is proved.
+which no pairing of one `φ` with the test state controls relative to `‖x‖²`.  The finite sum does
+not escape the estimate: `magForm_zero_bigP_mul_finset_le` carries the coupling to a finite family
+of remainders, `½Σ_i‖B_{ia}(φ Σ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φ R_j‖²`, because the
+single-product bound is uniform in the remainder.  What the cross terms cost is exactly the
+cardinality — the factor `card S` does not improve as the summands are refined — so this is still a
+bound and not the additivity the equality would need, and the reverse implication stays open.
 
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
@@ -1019,6 +1031,17 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.norm_X_mul_pow_sq
 #print axioms BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
 #print axioms magForm_colour_magnetic_le
+#print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
+#print axioms BookProof.YangMillsAbelianNoGap.gradW_idxA
+#print axioms BookProof.YangMillsAbelianNoGap.gradW_idxD
+#print axioms BookProof.YangMillsAbelianNoGap.dilPoly
+#print axioms BookProof.YangMillsAbelianNoGap.dilPoly_X
+#print axioms BookProof.YangMillsAbelianNoGap.dilPoly_C
+#print axioms BookProof.YangMillsAbelianNoGap.pderiv_dilPoly
+#print axioms BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero
+#print axioms BookProof.YangMillsAbelianNoGap.dilLp
+#print axioms BookProof.YangMillsAbelianNoGap.dilLp_mem_core
+#print axioms BookProof.YangMillsAbelianNoGap.dilLp_X
 #print axioms BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap

@@ -342,7 +342,17 @@ $`2k+1`$. For a non-vanishing column, writing $`B_{ia} = \partial B_{ia} + [A,A]
 explicitly:
 $`\tfrac12 \sum_i \lVert B_{ia}(\varphi R)\rVert^2 \le 243s\lVert\varphi R\rVert^2 + \sum_i \lVert [A,A]_{ia}(\varphi R)\rVert^2`$
 (`magForm_colour_magnetic_le`) — bounded, but not negligible, because the quadratic term acts on
-the remaining field coordinates. In the one case where both bottoms are known, the abelian
+the remaining field coordinates. The cross terms of a finite sum cost exactly the number of
+summands: `magForm_zero_bigP_mul_finset_le` gives
+$`\tfrac12 \sum_i \lVert B_{ia}(\varphi\sum_j R_j)\rVert^2 \le (\#S)\,(243/2)\,s \sum_j \lVert \varphi R_j\rVert^2`$,
+so the single-product bound survives summation, but the factor $`\#S`$ does not improve as the
+summands are refined — a bound, not additivity. The operator behind the graded-dilation scaling is
+also now in place: the grading `gradW` (weight $`1`$ on a field coordinate, $`2`$ on a derivative
+coordinate), the symbol substitution `dilPoly t` and its image `dilLp t` on the core, the chain rule
+`pderiv_dilPoly` and the degree-$`2`$ homogeneity of the abelian magnetic symbol
+(`dilPoly_magPoly_zero`). That operator is defined on the core only: a dilation is not
+measure-preserving for the Gaussian weight, so the infimum argument itself stays reasoning.
+In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
 `sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
@@ -387,6 +397,17 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.norm_X_pow_sq
 #check @BookProof.YangMillsAbelianNoGap.norm_X_mul_pow_sq
 #check @BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
+#check @BookProof.YangMillsAbelianNoGap.gradW
+#check @BookProof.YangMillsAbelianNoGap.gradW_idxA
+#check @BookProof.YangMillsAbelianNoGap.gradW_idxD
+#check @BookProof.YangMillsAbelianNoGap.dilPoly
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_X
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_C
+#check @BookProof.YangMillsAbelianNoGap.pderiv_dilPoly
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero
+#check @BookProof.YangMillsAbelianNoGap.dilLp
+#check @BookProof.YangMillsAbelianNoGap.dilLp_mem_core
 #check @BookProof.YangMillsFockGapChain.magForm_colour_magnetic_le
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
