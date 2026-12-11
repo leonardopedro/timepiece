@@ -45,7 +45,11 @@ the file is compiled as `Layout.Layout` (from a copy at `Layout/Layout.lean`):
 
 The fixture is re-checked independently in nanoda by
 `cargo test -p prob_kernel --lib layout_proof_verifies_in_nanoda`, and reaches
-MM0 through `../australVM/scripts/lean2mm0` (12 certificates).
+MM0 through `../australVM/scripts/lean2mm0` (10 certificates: the ten closed
+Bool reductions. `row_image_eq` and `grid_image_eq` are in the export and
+nanoda-checked, but are not certificates — the emitter re-derives closed Bool
+reductions only, and `cic.mm0`'s `teq` layer has no induction — so the artifact
+names them on its generated `-- not-certified:` line instead of dropping them).
 -/
 
 -- Certificate 8's `rfl` reduces a 32×32 = 1024-address dedup (the strong
