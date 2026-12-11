@@ -7,7 +7,29 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-11k):** "2026-12-11k — QYM: the cross term of a two-summand
+> **Current state entry (2026-12-11l):** "2026-12-11l — QYM: the narrowing substitution scales a
+> vanishing colour's magnetic symbol and nothing else" (end of file).  §7d's narrowing construction
+> now has its symbol half in `ChapterYangMillsCoordinateReduction`: `narrowPoly a₀ t` is the
+> substitution `X_c ↦ t·X_c` on the nine derivative coordinates `narrowCoords a₀` and the identity
+> elsewhere.  `narrowPoly_magPoly_of_column_zero` proves a vanishing colour's magnetic symbol is
+> exactly `C t · B_{i a₀}`, so its square scales by `t²` — the factor an energy needs — while the
+> substitution is inert on the rest of the form: `narrowPoly_magPoly_of_ne_column` leaves every
+> other colour's component unchanged term by term, `narrowPoly_idxA` fixes the `24` field
+> coordinates, and `pderiv_idxA_narrowPoly` gives that every derivative in a field coordinate
+> commutes with it, so all `24` momentum symbols are untouched
+> (`narrowPoly_mul_magLin_of_column_zero` carries the factor to the multiplier form in which the
+> magnetic energy is written).  **What stays outside the substitution is the measure**: `pgLp` is
+> Gaussian-weighted and `narrowPoly` changes no measure, so no inequality relates
+> `‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the obstruction `dilOp_no_bounded_extension` records
+> for the graded dilation.  The equality `ritzInf = sInf restForm` therefore stays open for
+> `fabc ≠ 0` for that one reason; the open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate at
+> `f95a090b` from committed sources (`--snapshot=HEAD --write`, taken at the same tree's pre-amend
+> hash `b0e1f61c`): `[pass] 38,583 declarations, all closures inside the allowed three axioms; cone
+> covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs excluded;
+> BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — thirteen rows added and none removed.
+>
+> **Prev state entry (2026-12-11k):** "2026-12-11k — QYM: the cross term of a two-summand
 > coupling bound is an identity" (end of file).  The distance between the finite-sum bound's
 > `card S` and the orthogonal bound's `1` is now an identity rather than a remark:
 > `magForm_zero_bigP_mul_pair_eq` writes `½Σ_i‖B_{ia}(φ(R₁+R₂))‖²` as the two individual energies
@@ -22,7 +44,7 @@
 > `80bd3b45` from committed sources: `[pass] 38,570 declarations … 1204/1204 … BookProof/Qym 89/89`,
 > fingerprint `1f2668bd` unchanged; three ledger rows added, none removed.
 >
-> **Prev state entry (2026-12-11j):** "2026-12-11j — QYM: each nonzero dilation is an
+> **Prev-2 state entry (2026-12-11j):** "2026-12-11j — QYM: each nonzero dilation is an
 > automorphism of the core" (end of file).  The composition law of §2026-12-11i gives the inverse:
 > `dilOp_inv` (`dilOp t⁻¹ ∘ dilOp t = id` on the core), `dilOp_injective`, and
 > `dilOpCore_bijective` (the core-to-core map is a bijection for `t ≠ 0`).  The statement is about
@@ -32,7 +54,7 @@
 > committed sources: `[pass] 38,567 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint
 > `1f2668bd` unchanged; three ledger rows added, none removed.
 >
-> **Prev-2 state entry (2026-12-11i):** "2026-12-11i — QYM: the graded dilation has its
+> **Prev-3 state entry (2026-12-11i):** "2026-12-11i — QYM: the graded dilation has its
 > identity and composition laws" (end of file).  The graded dilation is now an algebra on the
 > symbol and on the core: `dilPoly_one`, `dilPoly_comp` (`dilPoly t ∘ dilPoly s = dilPoly (t*s)`)
 > and `dilPoly_comp_inv` (each nonzero factor is inverted by its reciprocal), with `dilOp_one` and
@@ -42,7 +64,7 @@
 > `7e02bec0` from committed sources: `[pass] 38,564 declarations … 1204/1204 … BookProof/Qym 89/89`,
 > fingerprint `1f2668bd` unchanged; five ledger rows added, none removed.
 >
-> **Prev-3 state entry (2026-12-11h):** "2026-12-11h — The layout image formulas hold for
+> **Prev-4 state entry (2026-12-11h):** "2026-12-11h — The layout image formulas hold for
 > every `(a, b, m)`" (end of file).  Certificates 9 and 10 of `Layout.lean` no longer enumerate
 > five instances: `row_image_eq` proves, for every `a, m` with `0 < m`, that the image of
 > `x ↦ a·x (mod m)` is the subgroup `gcd(a, m)·Z/mZ` (the `m / gcd(a, m)` multiples), and
@@ -55,7 +77,7 @@
 > the nanoda test re-run green (37.6 s, on a 119,816-line export).  `lake build Layout` exits `0`
 > (3 jobs, 9 s).
 >
-> **Prev-4 state entry (2026-12-11g):** "2026-12-11g — The layout certificate generalizes to the
+> **Prev-5 state entry (2026-12-11g):** "2026-12-11g — The layout certificate generalizes to the
 > swizzle family and its composition" (end of file).  `Layout.lean`'s bank-conflict certificate
 > is no longer one layout: certificates 9–10 state the image formulas for the `(a, b, m)` family —
 > the row image is `gcd(a, m)·Z/mZ`, the grid image `gcd(a, b, m)·Z/mZ`, both proper subgroups, so
@@ -67,7 +89,7 @@
 > `#print axioms` reports no axioms; `lake build Layout` exits `0` (16 s).  The `unfer` fixture
 > and its nanoda re-check live in the sibling workspace and were not re-run here.
 >
-> **Prev-5 state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
+> **Prev-6 state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
 > oversized memory-cap override" (end of file).  A ledger refresh launched with
 > `AXIOM_AUDIT_MEMCAP=20G` on this 31.5 GB host was OOM-killed.  A cap above what the host
 > can spare is not a guard but the failure it exists to prevent, so the self-capping branch
@@ -77,7 +99,7 @@
 > recipe.  `scripts/test_cone_coverage.py` passes 22 tests, including the new oversized-
 > override case.
 >
-> **Prev-6 state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
+> **Prev-7 state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
 > cardinality, and the graded dilation is an operator on `L²` with exact domain" (end of file).  The
 > finite sum §7d names now has a sharpened constant: `magForm_zero_bigP_mul_finset_orthogonal_le`
 > gives `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (243/2)s·Σ_j‖φR_j‖²` whenever the magnetic images of the
@@ -95,7 +117,7 @@
 > available for the split's finite sums.  The open input is unchanged,
 > `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
 >
-> **Prev-7 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
+> **Prev-8 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
 > family, and the graded dilation has its operator" (end of file).  The colour-`a₀` estimate is no
 > longer a single-product statement: `magForm_zero_bigP_mul_finset_le` gives
 > `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φR_j‖²`, so the cross terms of the finite sum
@@ -113,7 +135,7 @@
 > twelve added and none removed, every closure inside `propext`/`Classical.choice`/`Quot.sound`,
 > fingerprint `1f2668bd` unchanged since no module entered the cone.
 >
-> **Prev-8 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
+> **Prev-9 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
 > theorem, and the coupling extends to a live colour column" (end of file).  The quartic norm is
 > no longer only a remark: `not_uniform_norm_X_mul` gives, for every constant `C`, a coordinate
 > power with `‖X_c·X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the ratio as `2k+1`
@@ -128,7 +150,7 @@
 > `[pass] 38,526 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at
 > `bfd1ff0f` from committed sources.
 >
-> **Prev-9 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> **Prev-10 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
 > state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
 > Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
 > (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
@@ -141,7 +163,7 @@
 > fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
 > baseline: any finding is `[FAIL]`.
 >
-> **Prev-10 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> **Prev-11 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
 > colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
 > missing pieces are now theorems in the shape that does not need independence:
 > `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
@@ -153,7 +175,7 @@
 > couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
 >
-> **Prev-11 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> **Prev-12 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
 > coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
 > is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
 > `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
@@ -166,7 +188,7 @@
 > `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
 > `cc` itself.
 >
-> **Prev-12 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Prev-13 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -179,7 +201,7 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
-> **Prev-13 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Prev-14 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -195,20 +217,6 @@
 > `H₁`.  The equality — the sector costs nothing — needs a `ritzInf` additivity over the factor
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
->
-> **Prev-14 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
-> affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
-> had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
-> sum of a visible difference and a polynomial in the field coordinates alone
-> (`magPoly_eq_lin_add_quad`, with `magLin_zero`/`one`/`two` pinning the three differences of a
-> colour to the coordinate pairs `(1,2)`, `(2,0)`, `(0,1)`), so on the affine graph
-> `b = −c(A)` it vanishes at every `A`.  `affineGraph_magnetic` exhibits the substitution:
-> `graphVarAll` sends `X (idxD (i+1) (i+2) a)` to `−c_{ia}` and the reversed coordinate to `0`,
-> leaves the `24` field and `24` diagonal derivative coordinates alone, and
-> `aeval_graphVarAll_magPoly` makes all `24` components the zero polynomial in `A`.  The lift to
-> the individual derivative coordinates is a choice — only the difference is pinned down — and
-> nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
-> BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
 >
 > **Prev state entry (2026-12-07f):** "2026-12-07f — the Neumann resolvent is the polymer
 > Friedrichs resolvent on the common core, and form-domain stability reaches KLMN's relative bound"
@@ -40404,3 +40412,48 @@ removed.  The refreshed ledger ships in that commit.
 
 Commit: `80bd3b45` (the chapter, the §7d paragraph, the book paragraph and `#check`s, the ledger);
 this entry and the routing row follow.
+
+## 2026-12-11l — QYM: the narrowing substitution scales a vanishing colour's magnetic symbol and nothing else
+
+`BookProof/Qym/ChapterYangMillsCoordinateReduction`, `section Narrowing`.  §7d names the narrowing
+construction as the missing input behind `ritzInf = sInf restForm`; this entry supplies its symbol
+half and states precisely where it stops.
+
+* `narrowCoords a₀` — the nine derivative coordinates `idxD j k a₀` that carry colour `a₀`'s
+  magnetic field (`mem_narrowCoords`), and only those (`eq_of_mem_narrowCoords`).
+* `narrowPoly a₀ t` — the substitution `X_c ↦ t·X_c` on them, the identity elsewhere.
+  `narrowPoly_one` makes `t = 1` the identity of the symbol algebra; `narrowPoly_idxA` fixes the
+  `24` field coordinates and `narrowPoly_idxD_of_ne` fixes another colour's derivative
+  coordinates.
+* `narrowPoly_magPoly_of_column_zero` — for a vanishing column the component scales exactly,
+  `narrowPoly a₀ t (B_{i a₀}) = C t · B_{i a₀}`, so its square scales by `t²`.
+* `narrowPoly_magPoly_of_ne_column` — every other colour's magnetic component is unchanged, term
+  by term, because it is built from coordinates outside the nine.
+* `narrowPoly_mul_magLin_of_column_zero` — multiplication by the scaled component carries the same
+  factor: `narrowPoly (B_{i a₀} · p) = C t · B_{i a₀} · narrowPoly p`.
+* `pderiv_narrowPoly`, `pderiv_idxA_narrowPoly` — the chain rule gives one factor `t` per scaled
+  coordinate, and since no field coordinate is scaled every derivative `∂_{A_{j,b}}` commutes with
+  the substitution, so all `24` momentum symbols see the narrowed state as they see the original.
+
+**Boundary.**  The scaling is exact and the substitution is inert everywhere else in the form, but
+it changes no measure: `pgLp` is a Gaussian-weighted embedding, so no inequality relates
+`‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the same obstruction `dilOp_no_bounded_extension`
+records for the graded dilation in `ChapterYangMillsAbelianNoGap`.  The additivity the equality
+needs is therefore missing its measure step alone, not any algebraic property of the magnetic form,
+and `ritzInf = sInf restForm` stays open for `fabc ≠ 0`.  The open input is unchanged,
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsCoordinateReduction` exit 0 (8169 jobs);
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain` exit 0 (8188 jobs);
+`lake build Book.YangMillsQuantization` exit 0 (154 jobs).  `#print axioms` on each of the ten new
+declarations printed in the two audit blocks gives `[propext, Classical.choice, Quot.sound]` — no
+`sorryAx`.  Gate at `f95a090b` from committed sources (`--snapshot=HEAD --write`, taken at the same
+tree's pre-amend hash `b0e1f61c`): `[pass] 38,583 declarations, all closures inside the allowed
+three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route
+proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — thirteen rows added and
+none removed.  The refreshed ledger ships in that commit.
+
+Commit: `f95a090b` (the chapter section, the §7d paragraph, the book paragraph and `#check`s, the
+ledger); this entry and the routing row follow.
