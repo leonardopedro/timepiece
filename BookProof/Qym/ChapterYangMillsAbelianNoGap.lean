@@ -116,6 +116,71 @@ theorem norm_pgLp_sq {q : MvPolynomial (Fin d) ℂ} (hq : RealCoeff q) {r : ℝ}
   rw [hnorm] at hinner
   exact_mod_cast hinner
 
+/-! ## The norm factorisation of coordinate-disjoint products -/
+
+theorem norm_pgLp_one_sq :
+    ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2 = (Real.sqrt (2 * Real.pi)) ^ d :=
+  norm_pgLp_sq realCoeff_one (by simpa using gaussInt_one_eq (d := d))
+
+/-- The `gaussInt` form of the factorisation: the Gaussian integral of the square of a product of
+coordinate factors is the product of their constants times the integral of `1`. -/
+theorem gaussInt_prod_coordFactor_one {S : Finset (Fin d)} {W : Fin d → MvPolynomial (Fin d) ℂ}
+    {s : Fin d → ℝ} (hW : ∀ j ∈ S, CoordFactor j (W j) (s j)) :
+    gaussInt ((∏ j ∈ S, W j) * (∏ j ∈ S, W j))
+      = (((∏ j ∈ S, s j) : ℝ) : ℂ) * gaussInt (1 : MvPolynomial (Fin d) ℂ) := by
+  have h := gaussInt_prod_coordFactor (d := d) (W := W) (s := s) hW
+    (R := (1 : MvPolynomial (Fin d) ℂ)) (fun j _ => by simp)
+  simpa using h
+
+/-- **The product-state norm factorisation.**  For coordinate-disjoint Gaussian-polynomial factors
+— each a `CoordFactor` in its own coordinate, with real coefficients — the squared norm of the
+product is the product of the factors' Gaussian constants times the squared norm of the Gaussian
+seed: `‖pgLp (∏_{j∈S} W j)‖² = (∏_{j∈S} s j) · ‖pgLp 1‖²`.  This is the norm half of the
+tensor factorisation: the cross terms of the Gaussian integral vanish because the factors are
+coordinate-disjoint. -/
+theorem norm_pgLp_prod_coordFactor {S : Finset (Fin d)} {W : Fin d → MvPolynomial (Fin d) ℂ}
+    {s : Fin d → ℝ} (hW : ∀ j ∈ S, CoordFactor j (W j) (s j))
+    (hReal : ∀ j ∈ S, RealCoeff (W j)) :
+    ‖pgLp (∏ j ∈ S, W j)‖ ^ 2
+      = (∏ j ∈ S, s j) * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2 := by
+  refine norm_pgLp_sq (realCoeff_prod hReal) ?_
+  rw [gaussInt_prod_coordFactor_one hW, norm_pgLp_one_sq, gaussInt_one_eq (d := d)]
+  push_cast
+  ring
+
+/-- The same relation solved for the product of the factors' own squared norms: for a nonempty
+index set, `‖∏_j pgLp (W j)‖` is the product of the individual squared norms divided by the seed
+once per factor beyond the first. -/
+theorem norm_pgLp_prod_coordFactor_pow {S : Finset (Fin d)}
+    {W : Fin d → MvPolynomial (Fin d) ℂ} {s : Fin d → ℝ} (hS : S.Nonempty)
+    (hW : ∀ j ∈ S, CoordFactor j (W j) (s j)) (hReal : ∀ j ∈ S, RealCoeff (W j)) :
+    ‖pgLp (∏ j ∈ S, W j)‖ ^ 2
+        * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ (2 * (S.card - 1))
+      = ∏ j ∈ S, ‖pgLp (W j)‖ ^ 2 := by
+  classical
+  have hmain := norm_pgLp_prod_coordFactor (d := d) hW hReal
+  have hsingle : ∀ j ∈ S,
+      ‖pgLp (W j)‖ ^ 2 = s j * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2 := by
+    intro j hj
+    have h := norm_pgLp_prod_coordFactor (S := {j}) (W := W) (s := s)
+      (fun i hi => hW i (Finset.mem_singleton.1 hi ▸ hj))
+      (fun i hi => hReal i (Finset.mem_singleton.1 hi ▸ hj))
+    simpa using h
+  have hcard : 1 ≤ S.card := Finset.card_pos.2 hS
+  calc ‖pgLp (∏ j ∈ S, W j)‖ ^ 2
+        * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ (2 * (S.card - 1))
+      = ((∏ j ∈ S, s j) * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2)
+          * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ (2 * (S.card - 1)) := by rw [hmain]
+    _ = (∏ j ∈ S, s j)
+          * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ (2 * S.card) := by
+        rw [mul_assoc, ← pow_add, show 2 + 2 * (S.card - 1) = 2 * S.card by omega]
+    _ = (∏ j ∈ S, s j) * (‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2) ^ S.card := by
+        rw [pow_mul]
+    _ = ∏ j ∈ S, s j * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ ^ 2 := by
+        rw [Finset.prod_mul_distrib, Finset.prod_const]
+    _ = ∏ j ∈ S, ‖pgLp (W j)‖ ^ 2 := by
+        exact Finset.prod_congr rfl fun j hj => (hsingle j hj).symm
+
 /-! ## The product state -/
 
 section ProductState

@@ -556,14 +556,19 @@ remaining form *to* `H₁` (`ymHamiltonian_quadForm_ge_of_restForm`): a positive
 `restForm` implies the open inequality.
 
 The equality `ritzInf = restForm`'s bottom — the reading "the bottom is the bottom of the
-remaining colours" — is **not** proved and does not follow from the algebra.  It needs `ritzInf`
-additivity over a tensor factor: every core state must be approachable by a product of a state in
-the remaining coordinates with one whose `magLin · a₀` energy is arbitrarily small, i.e. a
-narrowing construction with the product factorisation of the `L²` norm of
-`BookProof.YangMillsAbelianNoGap`.  That construction is not in this development.  Note also that
-the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which does not commute
-with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) — so this is not a
-reduction to a smaller set of colours.
+remaining colours" — is **not** proved for `fabc ≠ 0`, and it does not follow from the algebra. It
+needs `ritzInf` additivity over a tensor factor: every core state must be approachable by a
+product of a state in the remaining coordinates with one whose `magLin · a₀` energy is arbitrarily
+small, i.e. a narrowing construction.  The norm half of that factorisation is now in the
+development: `norm_pgLp_prod_coordFactor` (with the multiplicative form
+`norm_pgLp_prod_coordFactor_pow`) factors the squared norm of any coordinate-disjoint product
+through the Gaussian constants of the factors.  But it applies only to *independent* factors, and
+the narrowing factor is not independent of the state it acts on, so the factorisation alone does
+not give the additivity.  Note also that the remaining form still carries the `24` momenta —
+including `π_{j,a₀}`, which does not commute with another colour's magnetic factor
+(`piOps_magOps_not_comm_singleStruct`) — so this is not a reduction to a smaller set of colours.
+The one case in which both bottoms are known is the abelian one, where each is `0`:
+`restForm_sInf_eq_ritzInf_of_abelian` records that equality.
 -/
 
 /-- The form of `H₁` with the colour-`a₀` magnetic squares deleted. -/
@@ -641,6 +646,35 @@ theorem restForm_sInf_le_ritzInf {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D
   exact (csInf_le (restSet_bddBelow Φ fabc a₀ V) ⟨x, hxV, hx1, rfl⟩).trans
     (restForm_le_quadForm Φ fabc a₀ x)
 
+
+/-- **The equality of bottoms in the abelian instance.**  For `fabc = 0` the whole form has bottom
+`0` (`ym_abelian_ritzInf_eq_zero`) while the remaining-colour form is non-negative, so
+`restForm_sInf_le_ritzInf` is sharp there: `sInf restForm = 0 = ritzInf`.  This is the only case
+in the development where both bottoms are known, and it says nothing about `fabc ≠ 0` — the
+non-abelian equality stays open. -/
+theorem restForm_sInf_eq_ritzInf_of_abelian (e : ℕ ≃ (Fin 99 →₀ ℕ)) (a₀ : Fin 8) :
+    sInf {t : ℝ | ∃ x : finiteModeDomain (coreBasis e),
+        (x : L2d 99) ∈ finiteModeDomain (coreBasis e) ∧ ‖(x : L2d 99)‖ = 1 ∧
+        t = restForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ x} = 0 := by
+  have hmem : coreBasis e 0 ∈ finiteModeDomain (coreBasis e) :=
+    Submodule.subset_span ⟨0, rfl⟩
+  have hx1 : ‖(coreBasis e 0 : L2d 99)‖ = 1 := (coreBasis e).orthonormal.1 0
+  have hne : (ritzSet (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+      (finiteModeDomain (coreBasis e))).Nonempty :=
+    ⟨quadForm (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+        ⟨coreBasis e 0, hmem⟩,
+      ⟨⟨coreBasis e 0, hmem⟩, hmem, hx1, rfl⟩⟩
+  have hSne : ({t : ℝ | ∃ x : finiteModeDomain (coreBasis e),
+      (x : L2d 99) ∈ finiteModeDomain (coreBasis e) ∧ ‖(x : L2d 99)‖ = 1 ∧
+      t = restForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ x}).Nonempty :=
+    ⟨restForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ ⟨coreBasis e 0, hmem⟩,
+      ⟨coreBasis e 0, hmem⟩, hmem, hx1, rfl⟩
+  refine le_antisymm ?_ (le_csInf hSne ?_)
+  · have h := restForm_sInf_le_ritzInf (Φ := coreRepBasis e) (fabc := fun _ _ _ => (0 : ℝ))
+      a₀ (V := finiteModeDomain (coreBasis e)) hne
+    rwa [ym_abelian_ritzInf_eq_zero e] at h
+  · rintro t ⟨x, -, -, rfl⟩
+    exact restForm_nonneg (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ x
 
 /-! ### The sector's own bottom is `0`
 
@@ -799,6 +833,7 @@ section Audit
 #print axioms ymHamiltonian_quadForm_ge_of_restForm
 #print axioms restSet_bddBelow
 #print axioms restForm_sInf_le_ritzInf
+#print axioms restForm_sInf_eq_ritzInf_of_abelian
 #print axioms sectorForm
 #print axioms magBilin_eq_zero_of_column_zero
 #print axioms magComm_eq_zero_of_column_zero
