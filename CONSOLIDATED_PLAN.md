@@ -7,7 +7,22 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> **Current state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
+> theorem, and the coupling extends to a live colour column" (end of file).  The quartic norm is
+> no longer only a remark: `not_uniform_norm_X_mul` gives, for every constant `C`, a coordinate
+> power with `‖X_c·X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the ratio as `2k+1`
+> (`norm_X_pow_sq`, `gaussInt_X_pow_eq` underneath).  For a non-vanishing column the split
+> `B_{ia} = ∂B_{ia} + [A,A]_{ia}` extends the coupling: the derivative part keeps the abelian
+> bound and the quadratic part is carried explicitly,
+> `½Σ_i‖B_{ia}(φR)‖² ≤ 243s‖φR‖² + Σ_i‖[A,A]_{ia}(φR)‖²` (`magForm_colour_magnetic_le`) — bounded,
+> not negligible.  **The equality `ritzInf = sInf restForm` stays open for `fabc ≠ 0`**, and the
+> obstruction is recorded: a general core state is a finite *sum* of products, whose cross terms
+> the single-product theorems do not control.  The open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate:
+> `[pass] 38,526 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at
+> `bfd1ff0f` from committed sources.
+>
+> **Prev state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
 > state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
 > Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
 > (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
@@ -20,7 +35,7 @@
 > fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
 > baseline: any finding is `[FAIL]`.
 >
-> **Prev state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> **Prev-2 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
 > colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
 > missing pieces are now theorems in the shape that does not need independence:
 > `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
@@ -32,7 +47,7 @@
 > couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
 >
-> **Prev-2 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> **Prev-3 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
 > coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
 > is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
 > `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
@@ -45,7 +60,7 @@
 > `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
 > `cc` itself.
 >
-> **Prev-3 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Prev-4 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -58,7 +73,7 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
-> **Prev-4 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Prev-5 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -75,7 +90,7 @@
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
 >
-> **Prev-5 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Prev-6 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -89,7 +104,7 @@
 > nothing follows about the spectrum.  Gate: `[pass] 38,446 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `8f35208d` from committed sources.
 >
-> **Prev-6 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
+> **Prev-7 state entry (2026-12-10b):** "2026-12-10b — QYM: 48 of the 99 coordinates, and what a
 > vanishing colour column does not give" (end of file).  `ChapterYangMillsCoordinateReduction`
 > proves the one-particle symbol sees only `48` of the `99` coordinates: the `24` field
 > coordinates plus, per colour, the three antisymmetric differences of the derivative
@@ -105,7 +120,7 @@
 > one unformalised observation (the graded dilation) behind the parked route — the affine graph
 > it then also described as unformalised is now `affineGraph_magnetic` (2026-12-10c).
 >
-> **Prev-7 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
+> **Prev-8 state entry (2026-12-10):** "2026-12-10 — QYM: the aligned chart is bounded and gated,
 > and the Fock-gap input is reduced".  The five aligned-chart Qym chapters
 > (`AlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, `FourthPacket`) are now
 > in `axiom_ledger.lean`'s import cone and in `BookProof.lean`, so the gate measures them:
@@ -119,7 +134,7 @@
 > (default `MemoryMax=10G`, `AXIOM_AUDIT_MEMCAP` override) and runs uncapped when `systemd-run` is
 > unusable, with four regression tests in `scripts/test_cone_coverage.py`.
 >
-> **Prev-8 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
+> **Prev-9 state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and
 > the form-relative perturbed core has a self-adjoint realization" (end of file).  The per-scale
 > density of `range (1 + Q_N)` is no longer a hypothesis.  A positive symmetric operator with
 > trivial deficiency at `±i` has trivial deficiency at `−1`
@@ -39962,3 +39977,59 @@ renders the updated chapter and `./patches/check-katex.sh` reports 7815 snippets
 
 Commits: `f47fef39` (the Lean and the book chapter), the refreshed baseline, this entry and the
 routing row; `9cbe2eb9` (the health gate).
+
+## 2026-12-11c — QYM: the `L²` divergence is a theorem, and the coupling extends to a live colour column
+
+The quartic norm of 2026-12-11b was a remark about why no linear bound holds.  It is now a
+theorem, and the colour-`a₀` coupling now survives a non-vanishing structure-constant column.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`:
+
+* `gaussInt_X_pow_eq` — the Gaussian integral of one coordinate's `k`-th power,
+  `gaussInt (X_c^k) = M_k · M_0^(d−1)`, by the monomial rule and the product over the other
+  coordinates.
+* `norm_X_pow_sq` — `‖X_c^k‖² = M_{2k} · M_0^(d−1)`.  The proof needs the star map: `starP`
+  fixes a coordinate power (`starP_X` plus `starP_mul` by induction), so the inner product
+  `⟨X_c^k, X_c^k⟩` is `gaussInt (X_c^{2k})`.
+* `norm_X_mul_pow_sq` — the oscillator ratio `‖X_c · X_c^k‖² = (2k+1)‖X_c^k‖²`, i.e. `M_{2k+2} =
+  (2k+1)M_{2k}` read on the norms.
+* `not_uniform_norm_X_mul` — **for every constant `C` some coordinate power beats it**:
+  `‖X_c · X_c^k‖² > C‖X_c^k‖²`.  The state is nonzero (`X_ne_zero`, `pgMap` injective), so the
+  denominator is positive and the `2k+1` ratio exceeds `C` for large `k`.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain` (new `section ColourCoupling`):
+
+* `magForm_colour_magnetic_le` — the coupling for a **non-vanishing** column.  Writing
+  `B_{ia} = ∂B_{ia} + [A,A]_{ia}` (`magPoly_eq_deriv_add`), the derivative part is bounded as in
+  the abelian column (`norm_magPoly_zero_mul_bigP_mul_le`, with `magComm_zero` to identify
+  `magDeriv` with the vanishing-column polynomial), and norm-subadditivity plus `(a+b)² ≤
+  2a² + 2b²` carries the quadratic part explicitly:
+  `½ Σ_i ‖B_{ia}(φR)‖² ≤ 243 s ‖φR‖² + Σ_i ‖[A,A]_{ia}(φR)‖²`.  The bound keeps the same
+  remainder hypothesis as the abelian case (the nine `idxD _ _ a₀` coordinates sit in `φ`, `R` is
+  independent of them); it is a bound, not a vanishing addend, because `[A,A]_{ia}` multiplies
+  the remaining field coordinates and cannot be narrowed away.
+
+**Boundary.**  The equality `ritzInf = sInf restForm` for `fabc ≠ 0` stays open and is now
+recorded with its obstruction.  A general core state is a finite *sum* of products, `Σ_j φ_j R_j`;
+the form of the sum carries the cross terms between different `j`, and no pairing of one `φ` with
+the test state controls them relative to `‖x‖²`.  The theorems above are single-product
+statements; closing the equality would need additivity of the form over that algebraic
+decomposition, which is not proved.  The open input is unchanged:
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+The book chapter `Book/YangMillsQuantization.lean` states both: the divergence with
+`not_uniform_norm_X_mul` and the `2k+1` ratio, and the non-abelian coupling with its explicitly
+carried quadratic term.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  `#print axioms` on the five new declarations gives
+`[propext, Classical.choice, Quot.sound]` each.  Gate at `bfd1ff0f` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,526 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged — no module entered the cone).
+The five added ledger rows are exactly the new declarations.  `./patches/build-book.sh` renders
+the updated chapter and `./patches/check-katex.sh` reports 7820 snippets, 0 failures.
+
+Commits: `bfd1ff0f` (the Lean and the book chapter), `1147c52a` (the refreshed baseline), this
+entry and the routing row.
