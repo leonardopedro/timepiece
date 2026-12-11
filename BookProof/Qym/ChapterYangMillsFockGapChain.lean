@@ -586,6 +586,20 @@ statement identifies `sInf restForm` with the remainder states.  `norm_magPoly_z
 the product structure entirely: for any real-coefficient state,
 `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, a bound in the quartic norm `‖q²‖` rather than `‖q‖²` —
 multiplication by a coordinate is unbounded on `L²`, so no bound linear in `‖q‖²` exists.
+That boundary is a theorem, not only a remark: `not_uniform_norm_X_mul` gives, for every constant
+`C`, a coordinate power with `‖X_c · X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the
+ratio as `2k + 1`.  For a non-vanishing column the split that defines `magComm`
+(`magPoly_eq_deriv_add`) extends the coupling: the narrowed derivative part is still bounded by
+`243s‖φR‖²` and the quadratic part is carried explicitly,
+`½Σ_i‖B_{ia}(φR)‖² ≤ 243s‖φR‖² + Σ_i‖[A,A]_{ia}(φR)‖²` (`magForm_colour_magnetic_le`).  The
+quadratic summand multiplies the remaining field coordinates and cannot be narrowed away, so the
+non-abelian coupling stops there — it is a bound, not a vanishing addend.
+
+This is also why the equality does not follow from it.  A general core state is a finite *sum* of
+products, `Σ_j φ_j R_j`, and the form of the sum carries the cross terms between different `j`,
+which no pairing of one `φ` with the test state controls relative to `‖x‖²`; the bound above is
+proved for the single-product class.  The reverse implication would need an additivity of the form
+over that algebraic decomposition, and none is proved.
 
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
@@ -698,6 +712,81 @@ theorem restForm_sInf_eq_ritzInf_of_abelian (e : ℕ ≃ (Fin 99 →₀ ℕ)) (a
     rwa [ym_abelian_ritzInf_eq_zero e] at h
   · rintro t ⟨x, -, -, rfl⟩
     exact restForm_nonneg (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ x
+
+section ColourCoupling
+
+open BookProof.YangMillsAbelianNoGap BookProof.SqueezedGaussStates
+  BookProof.GaussCoordCombo MvPolynomial
+
+set_option maxHeartbeats 2000000 in
+-- The per-component split is squared and summed three times, exceeding the default budget.
+/-- **The coupling bound for a non-vanishing colour column.**  With the commutator term present,
+`B_{ia} = ∂B_{ia} + [A,A]_{ia}` (`magPoly_eq_deriv_add`), so the narrowed derivative part is
+bounded exactly as in the abelian column and the quadratic part is carried along explicitly:
+
+`½ Σ_i ‖B_{ia}(φR)‖² ≤ 243 s ‖φR‖² + Σ_i ‖[A,A]_{ia}(φR)‖²`.
+
+The second summand cannot be made small by narrowing — `[A,A]_{ia}` multiplies the remaining field
+coordinates — so this is where the non-abelian coupling stops: the quadratic term is bounded, not
+negligible.  The vanishing column is the case in which it is zero (`magComm_zero`). -/
+theorem magForm_colour_magnetic_le (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a : Fin 8)
+    (vf : Fin 99 → ℝ) (Mf : Fin 99 → ℕ) {s : ℝ} (hs : 0 ≤ s)
+    (hX : ∀ j k : Fin 3,
+      coordComboSum (opCoef 1 0 (vf (idxD j k a)) (Mf (idxD j k a))) 1 (Mf (idxD j k a))
+        ≤ s * facS vf Mf (idxD j k a))
+    {R : MvPolynomial (Fin 99) ℂ} (hReal : RealCoeff R)
+    (hR : ∀ j k : Fin 3, pderiv (idxD j k a) R = 0) :
+    1 / 2 * (∑ i : Fin 3, ‖pgLp (magPoly fabc i a * (bigP vf Mf * R))‖ ^ 2)
+      ≤ 243 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2
+        + ∑ i : Fin 3, ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖ ^ 2 := by
+  have hpgadd : ∀ x y : MvPolynomial (Fin 99) ℂ, pgLp (x + y) = pgLp x + pgLp y := by
+    intro x y
+    rw [← pgMap_apply, ← pgMap_apply, ← pgMap_apply, map_add]
+  have hterm : ∀ i : Fin 3,
+      ‖pgLp (magPoly fabc i a * (bigP vf Mf * R))‖ ^ 2
+        ≤ 2 * (81 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2)
+          + 2 * ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖ ^ 2 := by
+    intro i
+    have hderiv : magDeriv i a = magPoly (fun _ _ _ => (0 : ℝ)) i a := by
+      rw [magPoly_eq_deriv_add, magComm_zero, add_zero]
+    have hL := norm_magPoly_zero_mul_bigP_mul_le (vf := vf) (Mf := Mf) i a hs hX hReal hR
+    have hL2 : ‖pgLp (magDeriv i a * (bigP vf Mf * R))‖ ^ 2
+        ≤ 81 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2 := by
+      rw [hderiv]
+      have hsq := pow_le_pow_left₀ (norm_nonneg _) hL 2
+      calc ‖pgLp (magPoly (fun _ _ _ => (0 : ℝ)) i a * (bigP vf Mf * R))‖ ^ 2
+          ≤ (9 * (Real.sqrt s * ‖pgLp (bigP vf Mf * R)‖)) ^ 2 := hsq
+        _ = 81 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2 := by
+            rw [mul_pow, mul_pow, Real.sq_sqrt hs]
+            ring
+    have hb : pgLp (magPoly fabc i a * (bigP vf Mf * R))
+        = pgLp (magDeriv i a * (bigP vf Mf * R))
+          + pgLp (magComm fabc i a * (bigP vf Mf * R)) := by
+      rw [magPoly_eq_deriv_add, add_mul, hpgadd]
+    have hsum : ‖pgLp (magPoly fabc i a * (bigP vf Mf * R))‖
+        ≤ ‖pgLp (magDeriv i a * (bigP vf Mf * R))‖
+          + ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖ := by
+      rw [hb]
+      exact norm_add_le _ _
+    have hsq : ‖pgLp (magPoly fabc i a * (bigP vf Mf * R))‖ ^ 2
+        ≤ (‖pgLp (magDeriv i a * (bigP vf Mf * R))‖
+            + ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) hsum 2
+    nlinarith [hsq, hL2, sq_nonneg
+      (‖pgLp (magDeriv i a * (bigP vf Mf * R))‖
+        - ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖)]
+  calc 1 / 2 * (∑ i : Fin 3, ‖pgLp (magPoly fabc i a * (bigP vf Mf * R))‖ ^ 2)
+      ≤ 1 / 2 * (∑ i : Fin 3, (2 * (81 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2)
+          + 2 * ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖ ^ 2)) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => hterm i) (by norm_num)
+    _ = 243 * s * ‖pgLp (bigP vf Mf * R)‖ ^ 2
+        + ∑ i : Fin 3, ‖pgLp (magComm fabc i a * (bigP vf Mf * R))‖ ^ 2 := by
+        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          ← Finset.mul_sum]
+        simp only [nsmul_eq_mul]
+        ring
+
+end ColourCoupling
 
 /-! ### The sector's own bottom is `0`
 
@@ -925,6 +1014,11 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_mul_le
 #print axioms BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_le
 #print axioms BookProof.YangMillsAbelianNoGap.magOps_zero_norm_le_q4
+#print axioms BookProof.YangMillsAbelianNoGap.gaussInt_X_pow_eq
+#print axioms BookProof.YangMillsAbelianNoGap.norm_X_pow_sq
+#print axioms BookProof.YangMillsAbelianNoGap.norm_X_mul_pow_sq
+#print axioms BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
+#print axioms magForm_colour_magnetic_le
 #print axioms BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap

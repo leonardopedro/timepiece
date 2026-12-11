@@ -525,6 +525,91 @@ theorem norm_X_mul_X (c : Fin d) :
     _ = Real.sqrt ((Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖) ^ 2) := by rw [hsq]
     _ = Real.sqrt 3 * ‖pgLp (1 : MvPolynomial (Fin d) ℂ)‖ := Real.sqrt_sq hb
 
+/-- The Gaussian integral of the `k`-th power of one coordinate:
+`gaussInt (X_c^k) = M_k · M_0^(d−1)`. -/
+theorem gaussInt_X_pow_eq (c : Fin d) (k : ℕ) :
+    gaussInt ((X c : MvPolynomial (Fin d) ℂ) ^ k)
+      = ((gaussMoment k * gaussMoment 0 ^ (d - 1) : ℝ) : ℂ) := by
+  rw [X_pow_eq_monomial, gaussInt_monomial,
+    ← Finset.mul_prod_erase (Finset.univ : Finset (Fin d))
+      (fun j => ((gaussMoment ((Finsupp.single c k : Fin d →₀ ℕ) j) : ℝ) : ℂ))
+      (Finset.mem_univ c), Finsupp.single_eq_same]
+  have hcard : (Finset.univ.erase c : Finset (Fin d)).card = d - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ, Fintype.card_fin]
+  have hprod : ∏ j ∈ Finset.univ.erase c,
+      ((gaussMoment ((Finsupp.single c k : Fin d →₀ ℕ) j) : ℝ) : ℂ)
+      = ((gaussMoment 0 ^ (d - 1) : ℝ) : ℂ) := by
+    have hzero : ∀ j ∈ Finset.univ.erase c,
+        ((gaussMoment ((Finsupp.single c k : Fin d →₀ ℕ) j) : ℝ) : ℂ)
+          = ((gaussMoment 0 : ℝ) : ℂ) := by
+      intro j hj
+      rw [Finsupp.single_eq_of_ne (Finset.mem_erase.1 hj).1]
+    rw [Finset.prod_congr rfl hzero, Finset.prod_const, hcard]
+    push_cast
+    rfl
+  rw [hprod]
+  norm_cast
+
+/-- The squared norm of a coordinate power: `‖X_c^k‖² = M_{2k} · M_0^(d−1)`. -/
+theorem norm_X_pow_sq (c : Fin d) (k : ℕ) :
+    ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2
+      = gaussMoment (2 * k) * gaussMoment 0 ^ (d - 1) := by
+  have hstar : starP ((X c : MvPolynomial (Fin d) ℂ) ^ k) = (X c) ^ k := by
+    induction k with
+    | zero => simp [starP]
+    | succ n ih => rw [pow_succ, starP_mul, ih, starP_X]
+  have hst : starP ((X c : MvPolynomial (Fin d) ℂ) ^ k) * (X c) ^ k = (X c) ^ (2 * k) := by
+    rw [hstar, ← pow_add, show k + k = 2 * k by ring]
+  have hinner : (inner ℂ (pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k))
+      (pgLp ((X c) ^ k)) : ℂ)
+      = gaussInt (starP ((X c : MvPolynomial (Fin d) ℂ) ^ k) * (X c) ^ k) :=
+    inner_pgLp_pgLp _ _
+  rw [hst, gaussInt_X_pow_eq] at hinner
+  have hnorm : (inner ℂ (pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k))
+      (pgLp ((X c) ^ k)) : ℂ) = ((‖pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    norm_cast
+  rw [hnorm] at hinner
+  exact_mod_cast hinner
+
+/-- **The `X`-multiple of a coordinate power grows.**  `‖X_c · X_c^k‖² = (2k + 1) ‖X_c^k‖²`, the
+one-dimensional oscillator relation `M_{2k+2} = (2k+1) M_{2k}` read on the norms. -/
+theorem norm_X_mul_pow_sq (c : Fin d) (k : ℕ) :
+    ‖pgLp (X c * (X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2
+      = (2 * (k : ℝ) + 1) * ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2 := by
+  have hL : X c * (X c : MvPolynomial (Fin d) ℂ) ^ k = X c ^ (k + 1) := by
+    rw [pow_succ']
+  rw [hL, norm_X_pow_sq, norm_X_pow_sq]
+  have hmom : gaussMoment (2 * (k + 1)) = (2 * (k : ℝ) + 1) * gaussMoment (2 * k) := by
+    have h := gaussMoment_succ (2 * k + 1)
+    rw [show 2 * (k + 1) = 2 * k + 1 + 1 by ring]
+    simpa using h
+  rw [hmom]
+  ring
+
+/-- **No uniform `L²` bound for a coordinate multiplication.**  For every constant `C` some
+coordinate power has `‖X_c · X_c^k‖² > C ‖X_c^k‖²`: the quartic norm in
+`norm_magPoly_zero_mul_le` cannot be replaced by `‖q‖²`. -/
+theorem not_uniform_norm_X_mul (c : Fin d) (C : ℝ) :
+    ∃ k : ℕ, ‖pgLp (X c * (X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2
+      > C * ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2 := by
+  obtain ⟨k, hk⟩ := exists_nat_gt C
+  have hk' : C < 2 * (k : ℝ) + 1 := by
+    have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
+    linarith
+  have hne : (X c : MvPolynomial (Fin d) ℂ) ^ k ≠ 0 :=
+    pow_ne_zero _ (MvPolynomial.X_ne_zero c)
+  have hpg : pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k) ≠ 0 := by
+    intro h
+    refine hne (pgMap_injective ?_)
+    rw [pgMap_apply, h]
+    exact (map_zero pgMap).symm
+  have hnorm : 0 < ‖pgLp ((X c : MvPolynomial (Fin d) ℂ) ^ k)‖ ^ 2 :=
+    pow_pos (norm_pos_iff.mpr hpg) 2
+  refine ⟨k, ?_⟩
+  rw [norm_X_mul_pow_sq]
+  nlinarith
+
 /-- **The magnetic form of an arbitrary real-coefficient state.**  For a vanishing
 structure-constant column, one magnetic component is a sum of nine coordinate multiplications;
 Cauchy–Schwarz bounds

@@ -334,7 +334,15 @@ nothing identifies $`\operatorname{sInf}\,\texttt{restForm}`$ with them. And
 real-coefficient state $`q`$,
 $`\lVert B_{ia}q\rVert^2 \le 81\sqrt{3}\,\lVert 1\rVert\,\lVert q^2\rVert`$ — a bound in the
 quartic norm, since multiplication by a coordinate is unbounded on $`L^2`$ and no bound linear in
-$`\lVert q\rVert^2`$ exists. In the one case where both bottoms are known, the abelian
+$`\lVert q\rVert^2`$ exists. That boundary is itself formalised: `not_uniform_norm_X_mul` finds,
+for every constant $`C`$, a coordinate power with
+$`\lVert X_c X_c^k\rVert^2 > C\lVert X_c^k\rVert^2`$, and `norm_X_mul_pow_sq` computes the ratio as
+$`2k+1`$. For a non-vanishing column, writing $`B_{ia} = \partial B_{ia} + [A,A]_{ia}`$
+(`magPoly_eq_deriv_add`), the coupling keeps the same narrowed part and carries the quadratic part
+explicitly:
+$`\tfrac12 \sum_i \lVert B_{ia}(\varphi R)\rVert^2 \le 243s\lVert\varphi R\rVert^2 + \sum_i \lVert [A,A]_{ia}(\varphi R)\rVert^2`$
+(`magForm_colour_magnetic_le`) — bounded, but not negligible, because the quadratic term acts on
+the remaining field coordinates. In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
 `sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
@@ -376,6 +384,10 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_mul_le
 #check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_le
 #check @BookProof.YangMillsAbelianNoGap.magOps_zero_norm_le_q4
+#check @BookProof.YangMillsAbelianNoGap.norm_X_pow_sq
+#check @BookProof.YangMillsAbelianNoGap.norm_X_mul_pow_sq
+#check @BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
+#check @BookProof.YangMillsFockGapChain.magForm_colour_magnetic_le
 #check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
 #check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
 #check @BookProof.YangMillsFockGapChain.exists_core_state_small_sector
