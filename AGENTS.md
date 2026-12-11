@@ -115,6 +115,13 @@ A runaway cone then fails inside the scope instead of taking the session with
 it; `MemoryCurrent` under `systemctl --user show` says how close it ran. The
 ~14 minute figure above assumes the full job set, so expect longer under the cap.
 
+The script does this itself (default `MemoryMax=10G`, `MemorySwapMax=0`), and it
+clamps an `AXIOM_AUDIT_MEMCAP` override to half of physical memory with a floor
+of `10G` — raising the knob reports a `[note]` and uses the ceiling, because an
+override larger than the host can spare is exactly the OOM the cap prevents.
+Run the ledger refresh alone, not beside a `lake build` or another cone: the two
+share the machine's memory no matter what either scope allows.
+
 ### Building the Verso book (single-page HTML)
 
 The root manual `Book.lean` includes 47 chapters. Stock Verso v4.28.0 needs two

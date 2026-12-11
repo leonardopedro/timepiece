@@ -7,7 +7,17 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
+> **Current state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
+> oversized memory-cap override" (end of file).  A ledger refresh launched with
+> `AXIOM_AUDIT_MEMCAP=20G` on this 31.5 GB host was OOM-killed.  A cap above what the host
+> can spare is not a guard but the failure it exists to prevent, so the self-capping branch
+> now treats that variable as a request: an override above half of physical memory
+> prints a `[note]` and is replaced by `max(10G, MemTotal/2)` before `systemd-run`, leaving
+> the default `10G` measurement untouched.  `AGENTS.md` records the same beside the ledger
+> recipe.  `scripts/test_cone_coverage.py` passes 22 tests, including the new oversized-
+> override case.
+>
+> **Prev state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
 > cardinality, and the graded dilation is an operator on `L²` with exact domain" (end of file).  The
 > finite sum §7d names now has a sharpened constant: `magForm_zero_bigP_mul_finset_orthogonal_le`
 > gives `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (243/2)s·Σ_j‖φR_j‖²` whenever the magnetic images of the
@@ -25,7 +35,7 @@
 > available for the split's finite sums.  The open input is unchanged,
 > `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
 >
-> **Prev state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
+> **Prev-2 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
 > family, and the graded dilation has its operator" (end of file).  The colour-`a₀` estimate is no
 > longer a single-product statement: `magForm_zero_bigP_mul_finset_le` gives
 > `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φR_j‖²`, so the cross terms of the finite sum
@@ -43,7 +53,7 @@
 > twelve added and none removed, every closure inside `propext`/`Classical.choice`/`Quot.sound`,
 > fingerprint `1f2668bd` unchanged since no module entered the cone.
 >
-> **Prev-2 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
+> **Prev-3 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
 > theorem, and the coupling extends to a live colour column" (end of file).  The quartic norm is
 > no longer only a remark: `not_uniform_norm_X_mul` gives, for every constant `C`, a coordinate
 > power with `‖X_c·X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the ratio as `2k+1`
@@ -58,7 +68,7 @@
 > `[pass] 38,526 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at
 > `bfd1ff0f` from committed sources.
 >
-> **Prev-3 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> **Prev-4 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
 > state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
 > Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
 > (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
@@ -71,7 +81,7 @@
 > fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
 > baseline: any finding is `[FAIL]`.
 >
-> **Prev-4 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> **Prev-5 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
 > colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
 > missing pieces are now theorems in the shape that does not need independence:
 > `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
@@ -83,7 +93,7 @@
 > couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
 >
-> **Prev-5 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> **Prev-6 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
 > coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
 > is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
 > `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
@@ -96,7 +106,7 @@
 > `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
 > `cc` itself.
 >
-> **Prev-6 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Prev-7 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -109,7 +119,7 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
-> **Prev-7 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
+> **Prev-8 state entry (2026-12-10d):** "2026-12-10d — QYM: the vanishing column decouples one
 > multiplication factor, not a sector" (end of file).  §7c's and 2026-12-10b's sentence that the
 > vanishing colour's abelian sector (`π_{j,a₀}` plus the three curls) is "attached by tensor
 > product, so the bottom of the sum is the bottom of the remaining colours" is **withdrawn**:
@@ -126,7 +136,7 @@
 > that this development does not have.  Gate: `[pass] 38,483 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `02a85a24` from committed sources.
 >
-> **Prev-8 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
+> **Prev-9 state entry (2026-12-10c):** "2026-12-10c — QYM: the magnetic square vanishes on the
 > affine graph in the 24 visible differences" (end of file).  The hand-worked observation §7c
 > had marked unformalised is now a theorem: each magnetic component is `D_{ia} + c_{ia}(A)`, the
 > sum of a visible difference and a polynomial in the field coordinates alone
@@ -40131,3 +40141,20 @@ documents.
 
 Commit: `a2645400` (the Lean and the book chapter), the refreshed baseline, this entry and the
 routing row.
+
+## 2026-12-11f — The axiom audit clamps an oversized memory-cap override
+
+A ledger refresh on this 31.5 GB host was launched with `AXIOM_AUDIT_MEMCAP=20G` beside other
+work, and the session was OOM-killed even though the gate's self-cap was nominally in place: a
+cap above what the host can spare is not a guard but the failure it exists to prevent.  The
+self-capping branch of `scripts/axiom-audit` now treats the environment variable as a request:
+an override above half of physical memory is reported as a `[note]` and replaced by
+`max(10G, MemTotal/2)` before `systemd-run` is invoked, so the default `10G` measurement is
+unchanged and an oversized override can no longer exceed the machine.  `AGENTS.md` says the same
+beside the ledger recipe, including that the refresh runs alone.
+
+**Verification.**  `bash -n scripts/axiom-audit` is clean, and
+`python3 scripts/test_cone_coverage.py` passes 22 tests, including the new
+`test_memcap_override_above_the_host_ceiling_is_clamped` (a `4096G` request prints the note and
+does not reach the scope) and the existing `7G` test that an override below the ceiling still
+reaches `systemd-run`.  The gate's behaviour on its default path is untouched.

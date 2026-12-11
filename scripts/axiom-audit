@@ -106,6 +106,20 @@ export PATH
 if [[ -z "${AXIOM_AUDIT_IN_SCOPE:-}" ]] && command -v systemd-run >/dev/null 2>&1 \
         && systemd-run --user --scope -p MemoryMax=1G -- true >/dev/null 2>&1; then
     cap="${AXIOM_AUDIT_MEMCAP:-10G}"
+    # An override larger than the host can spare turns the gate's own cap into
+    # the OOM kill it exists to prevent.  The ceiling is half of physical memory
+    # and never below the 10G default, so raising the cap cannot exceed what a
+    # cold cone on this machine has actually been measured to need.
+    ceiling_gib=10
+    mem_gib=$(( $(awk '/^MemTotal:/ { print $2 }' /proc/meminfo 2>/dev/null || echo 0) \
+        / 1024 / 1024 ))
+    (( mem_gib / 2 > ceiling_gib )) && ceiling_gib=$(( mem_gib / 2 ))
+    requested_gib="${cap%[Gg]}"
+    if [[ "$requested_gib" =~ ^[0-9]+$ ]] && (( requested_gib > ceiling_gib )); then
+        echo "[note] AXIOM_AUDIT_MEMCAP=$cap is above this host's safe ceiling;" \
+            "running at ${ceiling_gib}G (half of ${mem_gib}G RAM, floor 10G)" >&2
+        cap="${ceiling_gib}G"
+    fi
     export AXIOM_AUDIT_IN_SCOPE=1
     exec systemd-run --user --scope -q -p "MemoryMax=$cap" -p MemorySwapMax=0 \
         -- "$script_path" "$@"

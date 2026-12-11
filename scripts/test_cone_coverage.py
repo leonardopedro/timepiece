@@ -44,7 +44,8 @@ The self-capping guard gets the same treatment, because it is a portability
 branch rather than an optimization.  A `systemd-run` on `PATH` that lacks a
 usable user scope is the normal case on many hosts: the tests require the audit
 to run uncapped in that case (probe fails, or the binary is absent from `PATH`)
-and to re-exec exactly once with the remembered cap when the probe succeeds.
+and to re-exec exactly once with the remembered cap when the probe succeeds, a
+requested cap above half of physical memory being clamped rather than obeyed.
 
 Usage:  python3 scripts/test_cone_coverage.py
 """
@@ -238,6 +239,17 @@ class ConeCoverageTest(unittest.TestCase):
         code, out = self.run_audit(extra_env={"AXIOM_AUDIT_MEMCAP": "7G"})
         self.assertEqual(code, 0, out)
         self.assertIn("MemoryMax=7G", log.read_text())
+
+    def test_memcap_override_above_the_host_ceiling_is_clamped(self) -> None:
+        """An oversized override must not become the OOM the cap prevents."""
+        self.write_module("BookProof/ChapterMassGap.lean", ("BookProof.Alpha",))
+        self.write_module("BookProof/Alpha.lean")
+        self.commit()
+        log = self.install_reexec_stub()
+        code, out = self.run_audit(extra_env={"AXIOM_AUDIT_MEMCAP": "4096G"})
+        self.assertEqual(code, 0, out)
+        self.assertIn("[note] AXIOM_AUDIT_MEMCAP=4096G", out)
+        self.assertNotIn("MemoryMax=4096G", log.read_text())
 
     # -- the closed case ----------------------------------------------------
 
