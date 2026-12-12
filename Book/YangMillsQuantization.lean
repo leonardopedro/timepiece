@@ -387,7 +387,11 @@ says every derivative in a field coordinate commutes with the substitution, so a
 symbols are untouched. The one thing narrowing does not touch is the measure: $`\text{pgLp}`$ is
 Gaussian-weighted and the substitution changes no measure, so no inequality relates
 $`\lVert\text{pgLp}(\text{narrowPoly}\,p)\rVert`$ to $`\lVert\text{pgLp}\,p\rVert`$ — the same
-obstruction `dilOp_no_bounded_extension` records for the graded dilation.
+obstruction `dilOp_no_bounded_extension` records for the graded dilation. On the narrowed
+coordinates that obstruction is now exact: `norm_pgLp_narrowPoly_X` computes
+$`\lVert\text{pgLp}(\text{narrowPoly}\,a_0\,t\,X_c)\rVert = |t|\,\lVert\text{pgLp}\,X_c\rVert`$ for
+$`c \in \text{narrowCoords}\,a_0`$, and `not_uniform_norm_narrowPoly` shows that every constant
+fails in both directions as $`t`$ varies — no factor is uniform in the scale.
 
 What that costs, and no more, is now a theorem. `NarrowingInterface` writes down the state-level
 property the equality needs: every unit state of the truncation is replaced by a unit state of the
@@ -400,7 +404,11 @@ proves it in the abelian instance, normalising the squeezed states of
 `exists_core_state_small_energy` with the degree-$`2`$ homogeneity of the two addends
 (`restForm_smul`, `colourMagForm_smul`), and `ritzInf_eq_sInf_restForm_of_abelian` reads the
 equality through it. For $`f_{abc} \ne 0`$ the interface stays open, so additivity of the two
-bottoms is missing its measure step, not its algebra.
+bottoms is missing its measure step, not its algebra — and that step cannot be taken by narrowing
+a given state: the interface fixes the replacement's norm at $`1`$, the substitution moves that
+norm by $`|t|`$, and both addends are homogeneous of degree $`2`$, so normalising the substituted
+state back leaves their ratio unchanged. The state has to be chosen, which is what the abelian
+proof does with the squeezed states.
 In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
@@ -469,6 +477,8 @@ open inequality.
 #check @BookProof.YangMillsCoordinateReduction.narrowPoly_magPoly_of_column_zero
 #check @BookProof.YangMillsCoordinateReduction.narrowPoly_magPoly_of_ne_column
 #check @BookProof.YangMillsCoordinateReduction.pderiv_idxA_narrowPoly
+#check @BookProof.YangMillsCoordinateReduction.norm_pgLp_narrowPoly_X
+#check @BookProof.YangMillsCoordinateReduction.not_uniform_norm_narrowPoly
 #check @BookProof.YangMillsAbelianNoGap.dilPoly_X_pow
 #check @BookProof.YangMillsAbelianNoGap.dilOp
 #check @BookProof.YangMillsAbelianNoGap.dilOp_apply

@@ -72,7 +72,10 @@ This chapter connects that datum to the abstract chain.
   **`ritzInf_eq_sInf_restForm_of_narrowing`** derives the equality from it;
   **`narrowingInterface_abelian`** shows the interface is satisfiable (abelian instance,
   `ritzInf_eq_sInf_restForm_of_abelian`), and `restForm_smul` / `colourMagForm_smul` are the
-  degree-`2` homogeneity the normalisation uses.  The interface itself is open for `fabc ≠ 0`.
+  degree-`2` homogeneity the normalisation uses.  The interface itself is open for `fabc ≠ 0`;
+  its measure half is now exact rather than prose: `norm_pgLp_narrowPoly_X` computes the Gaussian
+  norm of a narrowed coordinate, and `not_uniform_norm_narrowPoly` rules out any uniform
+  comparison of the two norms in `t` (`ChapterYangMillsCoordinateReduction`).
 
 ## Honest boundary
 
@@ -656,7 +659,10 @@ with it, so all `24` momentum symbols see the narrowed state exactly as they see
 magnetic energy is written. What it does not touch is the measure: `pgLp` is a Gaussian-weighted
 embedding and `narrowPoly` changes no measure, so no single factor relates
 `‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` for a general `p` — the same obstruction
-`dilOp_no_bounded_extension` records for the graded dilation.
+`dilOp_no_bounded_extension` records for the graded dilation. That obstruction is now quantitative
+on the narrowed coordinates: `norm_pgLp_narrowPoly_X` computes
+`‖pgLp (narrowPoly a₀ t (X c))‖ = ‖t‖·‖pgLp (X c)‖` for `c ∈ narrowCoords a₀`, and
+`not_uniform_norm_narrowPoly` shows that every constant fails in both directions as `t` varies.
 
 What that costs, and no more, is now a theorem. `NarrowingInterface` writes down the state-level
 property the equality needs: every unit state of the truncation is replaced by a unit state of
@@ -670,7 +676,12 @@ the interface itself, not an inequality between the two bottoms. The interface i
 (`restForm_smul`, `colourMagForm_smul`), and `ritzInf_eq_sInf_restForm_of_abelian` reads the
 equality through it, agreeing with the direct calculation `restForm_sInf_eq_ritzInf_of_abelian`.
 For `fabc ≠ 0` the interface stays open: its symbol half is the `narrowPoly` list above, and the
-measure half is what the Gaussian weight still withholds.
+measure half is what the Gaussian weight still withholds — with the exact scaling above fixing
+what a proof cannot do. The interface fixes the replacement state's norm at `1`, while the
+substitution moves it by `‖t‖`; since both addends are homogeneous of degree `2`, rescaling the
+substituted state back does not change their ratio. So the interface has to be met by *choosing*
+the state, not by narrowing a given one — which is why the abelian proof works from the squeezed
+states rather than from `narrowPoly`.
 
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —

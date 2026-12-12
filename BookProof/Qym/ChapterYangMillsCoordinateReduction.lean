@@ -789,6 +789,16 @@ that keeps the graded dilation off `L²` (`dilOp_no_bounded_extension` in
 `ChapterYangMillsAbelianNoGap`).  The additivity of the two bottoms over the tensor factor
 therefore stays open, but what is now exact is that the missing ingredient is the measure, not any
 algebraic property of the magnetic form.
+
+The measure half is now quantitative rather than a remark:
+
+* `norm_pgLp_narrowPoly_X` — on a narrowed coordinate the substitution scales the Gaussian norm
+  *exactly* by `‖t‖`: `‖pgLp (narrowPoly a t (X c))‖ = ‖t‖·‖pgLp (X c)‖` for `c ∈ narrowCoords a`;
+* `not_uniform_norm_narrowPoly` — hence no constant compares the two norms uniformly in `t`, in
+  either direction.  A proof of `NarrowingInterface` cannot come from `narrowPoly` at a fixed
+  scale: the interface fixes the replacement state's norm at `1`, and the substitution moves that
+  norm by `‖t‖`, so whatever smallness is bought on the colour-`a₀` component is bought in the
+  normalisation as well.  The state, not the symbol, is where the interface has to be met.
 -/
 
 section Narrowing
@@ -928,6 +938,49 @@ theorem pderiv_idxA_narrowPoly (a : Fin 8) (t : ℂ) (j : Fin 3) (b : Fin 8)
     exact idxA_ne_idxD j b r s a he.symm
   rw [if_neg h, map_one, one_mul]
 
+/-- **The measure half is exact on a narrowed coordinate**: `pgLp` is the Gaussian-weighted
+embedding, so the substitution `X_c ↦ t·X_c` scales the `L²` norm by `‖t‖`. -/
+theorem norm_pgLp_narrowPoly_X (a : Fin 8) (c : Fin 99) (hc : c ∈ narrowCoords a) (t : ℂ) :
+    ‖pgLp (d := 99) (narrowPoly a t (X c))‖ = ‖t‖ * ‖pgLp (d := 99) (X c)‖ := by
+  rw [narrowPoly_X, if_pos hc, ← MvPolynomial.smul_eq_C_mul]
+  change ‖pgMap (t • (X c : MvPolynomial (Fin 99) ℂ))‖ = ‖t‖ * ‖pgMap (X c)‖
+  rw [map_smul, norm_smul]
+
+/-- **No constant compares the Gaussian norm under narrowing.**  For every `C` some scale makes
+`‖pgLp (narrowPoly a t (X c))‖` larger than `C‖pgLp (X c)‖`, and for every `C > 0` some scale makes
+it smaller.  Together with the homogeneity of both energies (`restForm_smul`,
+`colourMagForm_smul`) this says the universal quantifier over scales cannot be discharged on the
+symbol side: §7d's measure half is a statement about the state, not about `narrowPoly`. -/
+theorem not_uniform_norm_narrowPoly (a : Fin 8) (c : Fin 99) (hc : c ∈ narrowCoords a) :
+    (∀ C : ℝ, ∃ t : ℂ, C * ‖pgLp (d := 99) (X c)‖
+        < ‖pgLp (d := 99) (narrowPoly a t (X c))‖) ∧
+      (∀ C : ℝ, 0 < C → ∃ t : ℂ, ‖pgLp (d := 99) (narrowPoly a t (X c))‖
+        < C * ‖pgLp (d := 99) (X c)‖) := by
+  have hX : (0 : ℝ) < ‖pgLp (d := 99) (X c)‖ := by
+    rw [norm_pos_iff]
+    intro h
+    have hz : pgMap (X c : MvPolynomial (Fin 99) ℂ)
+        = pgMap (0 : MvPolynomial (Fin 99) ℂ) := by
+      have h0 : pgMap (X c : MvPolynomial (Fin 99) ℂ) = 0 := by
+        rw [pgMap_apply]; exact h
+      rw [h0, map_zero]
+    exact MvPolynomial.X_ne_zero c (pgMap_injective hz)
+  constructor
+  · intro C
+    refine ⟨((C + |C| + 1 : ℝ) : ℂ), ?_⟩
+    rw [norm_pgLp_narrowPoly_X a c hc, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (by have := abs_nonneg C; have := neg_abs_le C; linarith)]
+    have h1 : C * ‖pgLp (d := 99) (X c)‖ ≤ |C| * ‖pgLp (d := 99) (X c)‖ :=
+      mul_le_mul_of_nonneg_right (le_abs_self C) (le_of_lt hX)
+    have h2 : 0 < (|C| + 1) * ‖pgLp (d := 99) (X c)‖ :=
+      mul_pos (by have := abs_nonneg C; linarith) hX
+    nlinarith
+  · intro C hC
+    refine ⟨((C / 2 : ℝ) : ℂ), ?_⟩
+    rw [norm_pgLp_narrowPoly_X a c hc, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (by linarith : (0 : ℝ) < C / 2)]
+    nlinarith [hX, hC]
+
 end Narrowing
 
 /-! ## 5. Axiom audit -/
@@ -1000,6 +1053,8 @@ section Audit
 #print axioms narrowPoly_mul_magLin_of_column_zero
 #print axioms pderiv_narrowPoly
 #print axioms pderiv_idxA_narrowPoly
+#print axioms norm_pgLp_narrowPoly_X
+#print axioms not_uniform_norm_narrowPoly
 
 end Audit
 
