@@ -7,7 +7,30 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-11m):** "2026-12-11m — QYM: the remaining-colours equality is
+> **Current state entry (2026-12-12):** "2026-12-12 — the NS square-comparison input is a
+> dense-range statement, and QYM's measure half is exact" (end of file).  NS's Eulerian
+> square-comparison input is essential self-adjointness of `N_NS = H_NS² + 1 + ‖u‖²` on the
+> Gauss core.  `essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`
+> (`Toolbox/ChapterFarisLavineDenseCore`) is the converse of the module's density lemma — a
+> positive symmetric `N` is essentially self-adjoint iff `(N + 1)` has dense range — and
+> `ChapterNsEnergySurjectivityObstruction` proves `N_NS` maps the core into itself
+> (`nsSquareComparison_mem_core`) and that `(N_NS + 1)` is **not onto** `L²(ℝᵈ)` there
+> (`not_nsSquareComparison_surjective`, the same counting obstruction as
+> `not_nsEnergy_surjective`), so the input can only be met as density
+> (`nsSquareComparison_esa_iff_dense_range`); it stays open.  QYM's §7d measure half is now a
+> computation: `norm_pgLp_narrowPoly_X` gives
+> `‖pgLp (narrowPoly a₀ t (X c))‖ = ‖t‖·‖pgLp (X c)‖` on the narrowed coordinates and
+> `not_uniform_norm_narrowPoly` shows every constant fails in both directions, so narrowing a
+> given state cannot supply `NarrowingInterface`; with `restForm_smul` / `colourMagForm_smul`
+> the energy ratio is scale-invariant, and the interface stays open for `fabc ≠ 0` with the
+> open input unchanged, `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc)
+> (polyGaussCore (d := 99))`.  Gate at `b5617ddf` from committed sources
+> (`--snapshot=HEAD --write`): `[pass] 38,600 declarations, all closures inside the allowed
+> three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked
+> route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — eight rows
+> added and none removed.  The book was rebuilt (`./patches/build-book.sh`) and
+> `./patches/check-katex.sh` re-rendered 7856 snippets with 0 failures.
+> **Prev state entry (2026-12-11m):** "2026-12-11m — QYM: the remaining-colours equality is
 > one named narrowing interface" (end of file).  §7d's prose is now a proposition:
 > `NarrowingInterface Φ fabc a₀ V` asks that each unit state of the truncation `V` be replaced by a
 > unit state of `V` whose `restForm` is no larger up to `ε` and whose colour-`a₀` magnetic addend
@@ -27,7 +50,7 @@
 > modules (100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`
 > unchanged — nine rows added and none removed.
 >
-> **Prev state entry (2026-12-11l):** "2026-12-11l — QYM: the narrowing substitution scales a
+> **Prev-2 state entry (2026-12-11l):** "2026-12-11l — QYM: the narrowing substitution scales a
 > vanishing colour's magnetic symbol and nothing else" (end of file).  §7d's narrowing construction
 > now has its symbol half in `ChapterYangMillsCoordinateReduction`: `narrowPoly a₀ t` is the
 > substitution `X_c ↦ t·X_c` on the nine derivative coordinates `narrowCoords a₀` and the identity
@@ -49,7 +72,7 @@
 > covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs excluded;
 > BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — thirteen rows added and none removed.
 >
-> **Prev-2 state entry (2026-12-11k):** "2026-12-11k — QYM: the cross term of a two-summand
+> **Prev-3 state entry (2026-12-11k):** "2026-12-11k — QYM: the cross term of a two-summand
 > coupling bound is an identity" (end of file).  The distance between the finite-sum bound's
 > `card S` and the orthogonal bound's `1` is now an identity rather than a remark:
 > `magForm_zero_bigP_mul_pair_eq` writes `½Σ_i‖B_{ia}(φ(R₁+R₂))‖²` as the two individual energies
@@ -64,7 +87,7 @@
 > `80bd3b45` from committed sources: `[pass] 38,570 declarations … 1204/1204 … BookProof/Qym 89/89`,
 > fingerprint `1f2668bd` unchanged; three ledger rows added, none removed.
 >
-> **Prev-3 state entry (2026-12-11j):** "2026-12-11j — QYM: each nonzero dilation is an
+> **Prev-4 state entry (2026-12-11j):** "2026-12-11j — QYM: each nonzero dilation is an
 > automorphism of the core" (end of file).  The composition law of §2026-12-11i gives the inverse:
 > `dilOp_inv` (`dilOp t⁻¹ ∘ dilOp t = id` on the core), `dilOp_injective`, and
 > `dilOpCore_bijective` (the core-to-core map is a bijection for `t ≠ 0`).  The statement is about
@@ -74,7 +97,7 @@
 > committed sources: `[pass] 38,567 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint
 > `1f2668bd` unchanged; three ledger rows added, none removed.
 >
-> **Prev-4 state entry (2026-12-11i):** "2026-12-11i — QYM: the graded dilation has its
+> **Prev-5 state entry (2026-12-11i):** "2026-12-11i — QYM: the graded dilation has its
 > identity and composition laws" (end of file).  The graded dilation is now an algebra on the
 > symbol and on the core: `dilPoly_one`, `dilPoly_comp` (`dilPoly t ∘ dilPoly s = dilPoly (t*s)`)
 > and `dilPoly_comp_inv` (each nonzero factor is inverted by its reciprocal), with `dilOp_one` and
@@ -84,7 +107,7 @@
 > `7e02bec0` from committed sources: `[pass] 38,564 declarations … 1204/1204 … BookProof/Qym 89/89`,
 > fingerprint `1f2668bd` unchanged; five ledger rows added, none removed.
 >
-> **Prev-5 state entry (2026-12-11h):** "2026-12-11h — The layout image formulas hold for
+> **Prev-6 state entry (2026-12-11h):** "2026-12-11h — The layout image formulas hold for
 > every `(a, b, m)`" (end of file).  Certificates 9 and 10 of `Layout.lean` no longer enumerate
 > five instances: `row_image_eq` proves, for every `a, m` with `0 < m`, that the image of
 > `x ↦ a·x (mod m)` is the subgroup `gcd(a, m)·Z/mZ` (the `m / gcd(a, m)` multiples), and
@@ -97,7 +120,7 @@
 > the nanoda test re-run green (37.6 s, on a 119,816-line export).  `lake build Layout` exits `0`
 > (3 jobs, 9 s).
 >
-> **Prev-6 state entry (2026-12-11g):** "2026-12-11g — The layout certificate generalizes to the
+> **Prev-7 state entry (2026-12-11g):** "2026-12-11g — The layout certificate generalizes to the
 > swizzle family and its composition" (end of file).  `Layout.lean`'s bank-conflict certificate
 > is no longer one layout: certificates 9–10 state the image formulas for the `(a, b, m)` family —
 > the row image is `gcd(a, m)·Z/mZ`, the grid image `gcd(a, b, m)·Z/mZ`, both proper subgroups, so
@@ -109,7 +132,7 @@
 > `#print axioms` reports no axioms; `lake build Layout` exits `0` (16 s).  The `unfer` fixture
 > and its nanoda re-check live in the sibling workspace and were not re-run here.
 >
-> **Prev-7 state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
+> **Prev-8 state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
 > oversized memory-cap override" (end of file).  A ledger refresh launched with
 > `AXIOM_AUDIT_MEMCAP=20G` on this 31.5 GB host was OOM-killed.  A cap above what the host
 > can spare is not a guard but the failure it exists to prevent, so the self-capping branch
@@ -119,7 +142,7 @@
 > recipe.  `scripts/test_cone_coverage.py` passes 22 tests, including the new oversized-
 > override case.
 >
-> **Prev-8 state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
+> **Prev-9 state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
 > cardinality, and the graded dilation is an operator on `L²` with exact domain" (end of file).  The
 > finite sum §7d names now has a sharpened constant: `magForm_zero_bigP_mul_finset_orthogonal_le`
 > gives `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (243/2)s·Σ_j‖φR_j‖²` whenever the magnetic images of the
@@ -137,7 +160,7 @@
 > available for the split's finite sums.  The open input is unchanged,
 > `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
 >
-> **Prev-9 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
+> **Prev-10 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
 > family, and the graded dilation has its operator" (end of file).  The colour-`a₀` estimate is no
 > longer a single-product statement: `magForm_zero_bigP_mul_finset_le` gives
 > `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φR_j‖²`, so the cross terms of the finite sum
@@ -155,7 +178,7 @@
 > twelve added and none removed, every closure inside `propext`/`Classical.choice`/`Quot.sound`,
 > fingerprint `1f2668bd` unchanged since no module entered the cone.
 >
-> **Prev-10 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
+> **Prev-11 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
 > theorem, and the coupling extends to a live colour column" (end of file).  The quartic norm is
 > no longer only a remark: `not_uniform_norm_X_mul` gives, for every constant `C`, a coordinate
 > power with `‖X_c·X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the ratio as `2k+1`
@@ -170,7 +193,7 @@
 > `[pass] 38,526 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at
 > `bfd1ff0f` from committed sources.
 >
-> **Prev-11 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> **Prev-12 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
 > state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
 > Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
 > (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
@@ -183,7 +206,7 @@
 > fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
 > baseline: any finding is `[FAIL]`.
 >
-> **Prev-12 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> **Prev-13 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
 > colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
 > missing pieces are now theorems in the shape that does not need independence:
 > `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
@@ -195,7 +218,7 @@
 > couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
 > 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
 >
-> **Prev-13 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> **Prev-14 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
 > coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
 > is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
 > `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
@@ -208,7 +231,7 @@
 > `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
 > `cc` itself.
 >
-> **Prev-14 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> **Prev-15 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
 > has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
 > sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
 > vanishing column the colour's magnetic polynomial is the pure curl
@@ -40506,3 +40529,80 @@ removed.  The refreshed ledger ships in that commit.
 
 Commit: `2008ad89` (the §7d section, the module header, the book paragraph and `#check`s, the
 ledger); this entry and the routing row follow.
+## State of the project — 2026-12-12: the NS square-comparison input is a dense-range statement, and QYM's measure half is exact
+
+**Supersedes 2026-12-11m as the reading guide.**  Two tracks moved.  NS's remaining
+*Eulerian square-comparison input* was put in the only form the Gauss–polynomial core can
+supply, and QYM's `NarrowingInterface` measure half stopped being prose: the narrowing
+substitution's Gaussian norm is now computed exactly, and no constant compares it.  Nothing on
+either track is newly proved as a head line — the NS input is still open, and the QYM interface
+is still open for `fabc ≠ 0`.
+
+### NS — the square-comparison input, and what it is not
+
+`nsKoopman_esa_of_squareComparison_esa` carries `EssentiallySelfAdjointOn` of
+`nsSquareComparison S` on the Gauss core, with `N_NS = H_NS² + 1 + ‖u‖²`.  Three gated
+additions:
+
+* `BookProof.Toolbox.ChapterFarisLavineDenseCore` gains the **converse** of its density
+  lemma: `deficiencyTrivialAt_of_dense_range_add_one_of_pos` and
+  **`essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`** — a positive symmetric `N`
+  is essentially self-adjoint on `D` iff `(N + 1) D` is dense.  The proof avoids the ±i
+  deficiency directly: a deficiency vector at `z` makes `(N + 1)` `(1 + z)`-eigen, and a
+  sequence `x_n` with `(N + 1) x_n → w` gives `(1 + z)·t_n → ⟪w, w⟫` for the *real* sequence
+  `t_n = ⟪x_n, (N + 1) x_n⟫`, so `Im(1 + z) = 0` unless `w = 0`.  Positive-definiteness is
+  used only to bound `‖x_n‖ ≤ ‖(N + 1)x_n‖`.
+* `ChapterNsEnergySurjectivityObstruction` gains `nsSquareComparison_mem_core` — `N_NS` maps
+  the Gauss core into itself (`subtype ∘ nsKoopmanCore`, plus the polynomial multiplication
+  `energyOp`) — and **`not_nsSquareComparison_surjective`**: `(N_NS + 1)` is not onto
+  `L²(ℝᵈ)` from the core for `d ≥ 1`, by the same countable-span/Baire counting that refutes
+  `not_nsEnergy_surjective`.
+* `nsSquareComparison_esa_iff_dense_range` reads the input as that density statement, the
+  only form left.
+
+**What this means for the order.**  The NS row's old phrase, "the Eulerian square-comparison
+input and energy surjectivity", merged two different things.  The energy *surjectivity* is
+refuted and stays refuted (F3).  The square-comparison input is correctly posed — it asks for
+essential self-adjointness, i.e. dense range — and only its onto strengthening is impossible;
+it remains **unproved**, and this entry adds no relative bound of `H_NS` against `N_NS`
+beyond the square comparison's own `‖H x‖ ≤ ‖N x‖ + ‖x‖`.
+
+### QYM — the measure half of the narrowing interface, exactly
+
+§7d's interface (`NarrowingInterface`, 2026-12-11m) splits into a symbol half (2026-12-11l's
+`narrowPoly`) and a measure half.  The measure half is now a computation, in
+`ChapterYangMillsCoordinateReduction`:
+
+* **`norm_pgLp_narrowPoly_X`** — for `c ∈ narrowCoords a₀`,
+  `‖pgLp (narrowPoly a₀ t (X c))‖ = ‖t‖ · ‖pgLp (X c)‖`.  The substitution scales the
+  Gaussian norm by exactly `‖t‖`; `pgLp`'s Gaussian weight contributes no second factor.
+* **`not_uniform_norm_narrowPoly`** — for every `C` some scale `t` makes the left side exceed
+  `C` times the right, and for every `C > 0` some scale makes it smaller.  So no constant
+  compares the two norms uniformly in `t`, in either direction.
+
+With the degree-`2` homogeneity of both addends (`restForm_smul`, `colourMagForm_smul`) this
+says a proof of `NarrowingInterface` cannot come from narrowing a given state: the interface
+fixes the replacement state's norm at `1`, the substitution moves that norm by `‖t‖`, and
+rescaling back leaves the energy ratio unchanged.  That matches the abelian proof, which
+never uses `narrowPoly` but the squeezed states of `exists_core_state_small_energy`.  It also
+rules out reading `not_uniform_norm_narrowPoly` as an obstruction to the interface: what it
+obstructs is the *shortcut*, not the statement.
+
+**Boundary unchanged.**  `NarrowingInterface` stays open for `fabc ≠ 0`, and the open input is
+still `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain Book.YangMillsQuantization
+Book.NsComparisonOperator` exit 0 (8342 jobs).  `#print axioms` on the seven new theorem rows
+gives `[propext, Classical.choice, Quot.sound]` — no `sorryAx`.  Gate at `b5617ddf` from
+committed sources (`--snapshot=HEAD --write`): `[pass] 38,600 declarations, all closures
+inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, cone fingerprint
+`1f2668bd…` unchanged — eight rows added and none removed; the refreshed ledger ships in
+`4e1b252e`.  `scripts/health.sh`: 3 pass, 0 warn, 0 gap, 0 fail.  The book was rebuilt through
+`./patches/build-book.sh` (`_out/html-single/index.html`; no `<base>`, fragment links
+present), and `./patches/check-katex.sh` re-rendered `7856` snippets with 0 failures.
+
+Commit: `4e1b252e` (the tool lemma, the NS obstruction chapter, the QYM coordinate reduction,
+both book chapters, the ledger); this entry and the routing rows follow.
