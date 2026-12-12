@@ -65,7 +65,14 @@ This chapter connects that datum to the abstract chain.
   shows that only `48` of the `99` coordinates reach the magnetic field, that a vanishing colour
   column of `fabc` leaves a pure curl, and that the magnetic square vanishes on the affine graph
   `b = −c(A)` in the `24` visible differences.  That is a decoupling statement, not a vanishing
-  of `ritzInf`; the paragraph in §7c says exactly why.
+  of `ritzInf`; the paragraph in §7c says exactly why;
+* **§7d — the narrowing interface** — `NarrowingInterface` is the state-level property the
+  equality `ritzInf = sInf restForm` needs (each unit state is replaced by one with the same
+  remaining-colours energy up to `ε` and colour-`a₀` magnetic energy at most `ε`), and
+  **`ritzInf_eq_sInf_restForm_of_narrowing`** derives the equality from it;
+  **`narrowingInterface_abelian`** shows the interface is satisfiable (abelian instance,
+  `ritzInf_eq_sInf_restForm_of_abelian`), and `restForm_smul` / `colourMagForm_smul` are the
+  degree-`2` homogeneity the normalisation uses.  The interface itself is open for `fabc ≠ 0`.
 
 ## Honest boundary
 
@@ -647,11 +654,23 @@ coordinates, and `pderiv_idxA_narrowPoly` says every derivative in a field coord
 with it, so all `24` momentum symbols see the narrowed state exactly as they see the original;
 `narrowPoly_mul_magLin_of_column_zero` carries the factor to the multiplier form in which the
 magnetic energy is written. What it does not touch is the measure: `pgLp` is a Gaussian-weighted
-embedding and `narrowPoly` changes no measure, so no inequality relates
-`‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the same obstruction `dilOp_no_bounded_extension`
-records for the graded dilation. The missing ingredient in the additivity is therefore the
-measure, not the magnetic algebra: the symbol now scales exactly as the construction requires, and
-the equality `ritzInf = sInf restForm` stays open for that reason alone.
+embedding and `narrowPoly` changes no measure, so no single factor relates
+`‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` for a general `p` — the same obstruction
+`dilOp_no_bounded_extension` records for the graded dilation.
+
+What that costs, and no more, is now a theorem. `NarrowingInterface` writes down the state-level
+property the equality needs: every unit state of the truncation is replaced by a unit state of
+the same truncation whose remaining-colours energy is no larger up to `ε` and whose colour-`a₀`
+magnetic energy is at most `ε`. `ritzInf_eq_sInf_restForm_of_narrowing` proves
+`ritzInf = sInf restForm` from it — the second direction is `restForm_sInf_le_ritzInf`, and the
+first is the replacement state's `restForm + colourMagForm` split — so the open half of §7d is
+the interface itself, not an inequality between the two bottoms. The interface is not vacuous:
+`narrowingInterface_abelian` proves it in the abelian instance from the squeezed states of
+`exists_core_state_small_energy`, normalised with the degree-`2` homogeneity of the two addends
+(`restForm_smul`, `colourMagForm_smul`), and `ritzInf_eq_sInf_restForm_of_abelian` reads the
+equality through it, agreeing with the direct calculation `restForm_sInf_eq_ritzInf_of_abelian`.
+For `fabc ≠ 0` the interface stays open: its symbol half is the `narrowPoly` list above, and the
+measure half is what the Gaussian weight still withholds.
 
 Note also that the remaining form still carries the `24` momenta — including `π_{j,a₀}`, which
 does not commute with another colour's magnetic factor (`piOps_magOps_not_comm_singleStruct`) —
@@ -736,6 +755,138 @@ theorem restForm_sInf_le_ritzInf {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D
     (restForm_le_quadForm Φ fabc a₀ x)
 
 
+/-! ### The narrowing interface: the equality as a sufficient condition
+
+§7d says the equality needs a narrowing construction without saying what statement about states
+would supply it.  The two theorems below make that statement a named proposition and prove that
+it implies the equality, so the open half of §7d is exactly this proposition and nothing else.
+
+The proposition is weaker than "every state is a product": it asks only that each *unit* state be
+replaced by a unit state with the same truncation membership, an energy that is no larger up to
+`ε`, and a colour-`a₀` magnetic energy at most `ε`.  Nothing about `pgLp` norms, products or
+`narrowPoly` appears in it — those are the instruments of a proof of the interface, not the
+interface itself. -/
+
+/-- The colour-`a₀` magnetic addend of the Yang–Mills form: the part the split
+`quadForm_ymHamiltonian_eq_restForm_add` removes. -/
+noncomputable def colourMagForm {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) : ℝ :=
+  1 / 2 * ∑ m : Fin 24,
+    if decodeColor m = a₀ then ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 else 0
+
+/-- The split of the Yang–Mills form in terms of the two named addends. -/
+theorem quadForm_eq_restForm_add_colourMag {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) :
+    quadForm (ymHamiltonian Φ fabc) x
+      = restForm Φ fabc a₀ x + colourMagForm Φ fabc a₀ x :=
+  quadForm_ymHamiltonian_eq_restForm_add Φ fabc a₀ x
+
+/-- The colour-`a₀` magnetic addend is non-negative. -/
+theorem colourMagForm_nonneg {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (x : D) :
+    0 ≤ colourMagForm Φ fabc a₀ x := by
+  refine mul_nonneg (by norm_num) (Finset.sum_nonneg fun m _ => ?_)
+  by_cases h : decodeColor m = a₀ <;> simp [h]
+
+set_option maxHeartbeats 1200000 in
+-- the two `Fin 24` sums and the `L²` coercions exceed the default heartbeat budget
+/-- The remaining-colours form is homogeneous of degree `2` under scaling. -/
+theorem restForm_smul {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (c : ℂ) (x : D) :
+    restForm Φ fabc a₀ (c • x) = ‖c‖ ^ 2 * restForm Φ fabc a₀ x := by
+  unfold restForm
+  have h1 : (∑ m, ‖((piOps Φ m (c • x) : D) : L2d 99)‖ ^ 2)
+      = ‖c‖ ^ 2 * ∑ m, ‖((piOps Φ m x : D) : L2d 99)‖ ^ 2 := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [map_smul, Submodule.coe_smul, norm_smul, mul_pow]
+  have h2 : (∑ m, if decodeColor m = a₀ then 0 else
+        ‖((magOps Φ fabc m (c • x) : D) : L2d 99)‖ ^ 2)
+      = ‖c‖ ^ 2 * ∑ m, (if decodeColor m = a₀ then 0 else
+        ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    by_cases hm : decodeColor m = a₀ <;>
+      simp [hm, map_smul, norm_smul, mul_pow]
+  rw [h1, h2]
+  ring
+
+set_option maxHeartbeats 1200000 in
+-- the `Fin 24` sum and the `L²` coercions exceed the default heartbeat budget
+/-- The colour-`a₀` magnetic addend is homogeneous of degree `2` under scaling. -/
+theorem colourMagForm_smul {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (c : ℂ) (x : D) :
+    colourMagForm Φ fabc a₀ (c • x) = ‖c‖ ^ 2 * colourMagForm Φ fabc a₀ x := by
+  unfold colourMagForm
+  have h2 : (∑ m, if decodeColor m = a₀ then
+        ‖((magOps Φ fabc m (c • x) : D) : L2d 99)‖ ^ 2 else 0)
+      = ‖c‖ ^ 2 * ∑ m, (if decodeColor m = a₀ then
+        ‖((magOps Φ fabc m x : D) : L2d 99)‖ ^ 2 else 0) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    by_cases hm : decodeColor m = a₀ <;>
+      simp [hm, map_smul, norm_smul, mul_pow]
+  rw [h2]
+  ring
+
+/-- **The narrowing interface**: every unit state of the truncation can be replaced by a unit
+state of the same truncation whose remaining-colours energy is no larger up to `ε` and whose
+colour-`a₀` magnetic energy is at most `ε`.  This is the precise statement §7d's prose was
+asking for; it is not proved for `fabc ≠ 0`, and its symbol-side ingredient is
+`ChapterYangMillsCoordinateReduction`'s `narrowPoly`. -/
+def NarrowingInterface {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (V : Submodule ℂ (L2d 99)) : Prop :=
+  ∀ x : D, (x : L2d 99) ∈ V → ‖(x : L2d 99)‖ = 1 → ∀ ε : ℝ, 0 < ε →
+    ∃ y : D, (y : L2d 99) ∈ V ∧ ‖(y : L2d 99)‖ = 1 ∧
+      restForm Φ fabc a₀ y ≤ restForm Φ fabc a₀ x + ε ∧
+      colourMagForm Φ fabc a₀ y ≤ ε
+
+/-- The values of `restForm` on the unit sphere of the truncation, as a set. -/
+def restSet {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (V : Submodule ℂ (L2d 99)) : Set ℝ :=
+  {t : ℝ | ∃ x : D, (x : L2d 99) ∈ V ∧ ‖(x : L2d 99)‖ = 1 ∧
+    t = restForm Φ fabc a₀ x}
+
+theorem restSet_nonempty_of_ritzSet_nonempty {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) {V : Submodule ℂ (L2d 99)}
+    (hV : (ritzSet (ymHamiltonian Φ fabc) V).Nonempty) : (restSet Φ fabc a₀ V).Nonempty := by
+  obtain ⟨t, x, hxV, hx1, -⟩ := hV
+  exact ⟨restForm Φ fabc a₀ x, x, hxV, hx1, rfl⟩
+
+/-- **The narrowing interface bounds the Ritz bottom by the remaining-colours bottom.**  Under
+the interface, each remaining-colours value `t` is at least `ritzInf - 2ε` for every `ε`, because
+the replacement state's total energy is `restForm + colourMagForm`. -/
+theorem ritzInf_le_sInf_restForm_of_narrowing {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (V : Submodule ℂ (L2d 99))
+    (hN : NarrowingInterface Φ fabc a₀ V)
+    (hV : (ritzSet (ymHamiltonian Φ fabc) V).Nonempty) :
+    ritzInf (ymHamiltonian Φ fabc) V ≤ sInf (restSet Φ fabc a₀ V) := by
+  refine le_csInf (restSet_nonempty_of_ritzSet_nonempty Φ fabc a₀ hV) ?_
+  rintro t ⟨x, hxV, hx1, rfl⟩
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨y, hyV, hy1, hrest, hcol⟩ := hN x hxV hx1 (ε / 2) (by linarith)
+  have hle : ritzInf (ymHamiltonian Φ fabc) V ≤ quadForm (ymHamiltonian Φ fabc) y :=
+    csInf_le (ritzSet_bddBelow _ (ymHamiltonian_quadForm_nonneg Φ fabc) V)
+      ⟨y, hyV, hy1, rfl⟩
+  calc ritzInf (ymHamiltonian Φ fabc) V
+      ≤ quadForm (ymHamiltonian Φ fabc) y := hle
+    _ = restForm Φ fabc a₀ y + colourMagForm Φ fabc a₀ y :=
+        quadForm_eq_restForm_add_colourMag Φ fabc a₀ y
+    _ ≤ (restForm Φ fabc a₀ x + ε / 2) + ε / 2 := add_le_add hrest hcol
+    _ = restForm Φ fabc a₀ x + ε := by ring
+
+/-- **The equality of bottoms follows from the narrowing interface.**  Together with
+`restForm_sInf_le_ritzInf`, the interface gives both directions: `ritzInf = sInf restForm`.  The
+open input of §7d is therefore the interface itself, not a missing inequality between the two
+bottoms. -/
+theorem ritzInf_eq_sInf_restForm_of_narrowing {D : Submodule ℂ (L2d 99)} (Φ : CoreRep 99 D)
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (a₀ : Fin 8) (V : Submodule ℂ (L2d 99))
+    (hN : NarrowingInterface Φ fabc a₀ V)
+    (hV : (ritzSet (ymHamiltonian Φ fabc) V).Nonempty) :
+    ritzInf (ymHamiltonian Φ fabc) V = sInf (restSet Φ fabc a₀ V) := by
+  refine le_antisymm (ritzInf_le_sInf_restForm_of_narrowing Φ fabc a₀ V hN hV) ?_
+  refine restForm_sInf_le_ritzInf Φ fabc a₀ V hV
+
 /-- **The equality of bottoms in the abelian instance.**  For `fabc = 0` the whole form has bottom
 `0` (`ym_abelian_ritzInf_eq_zero`) while the remaining-colour form is non-negative, so
 `restForm_sInf_le_ritzInf` is sharp there: `sInf restForm = 0 = ritzInf`.  This is the only case
@@ -764,6 +915,74 @@ theorem restForm_sInf_eq_ritzInf_of_abelian (e : ℕ ≃ (Fin 99 →₀ ℕ)) (a
     rwa [ym_abelian_ritzInf_eq_zero e] at h
   · rintro t ⟨x, -, -, rfl⟩
     exact restForm_nonneg (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ x
+
+set_option maxHeartbeats 1200000 in
+-- the two `Fin 24` sums and the `L²` coercions exceed the default heartbeat budget
+/-- **The narrowing interface is satisfiable**: it holds in the abelian instance, so
+`ritzInf_eq_sInf_restForm_of_narrowing` is not vacuous there.  The replacement state is the
+abelian squeezed state `exists_core_state_small_energy` supplies, normalised; the two energies
+are homogeneous of degree `2` (`restForm_smul`, `colourMagForm_smul`), so the normalisation
+costs only the factor `‖z‖⁻²` that the small-energy inequality already scales. -/
+theorem narrowingInterface_abelian (e : ℕ ≃ (Fin 99 →₀ ℕ)) (a₀ : Fin 8) :
+    NarrowingInterface (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀
+      (finiteModeDomain (coreBasis e)) := by
+  intro x _hxV _hx1 ε hε
+  obtain ⟨z, hz0, hz⟩ :=
+    BookProof.YangMillsAbelianNoGap.exists_core_state_small_energy e (ε := ε / 4)
+      (by linarith)
+  have hmpos : 0 < ‖(z : L2d 99)‖ := norm_pos_iff.mpr hz0
+  have hc : ‖(((‖(z : L2d 99)‖ : ℂ))⁻¹ : ℂ)‖ = (‖(z : L2d 99)‖)⁻¹ := by
+    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hmpos]
+  have hcoef : ‖(((‖(z : L2d 99)‖ : ℂ))⁻¹ : ℂ)‖ ^ 2 = ((‖(z : L2d 99)‖) ^ 2)⁻¹ := by
+    rw [hc, inv_pow]
+  refine ⟨(((‖(z : L2d 99)‖ : ℂ))⁻¹) • z,
+    (finiteModeDomain (coreBasis e)).smul_mem _ z.2, ?_, ?_, ?_⟩
+  · rw [Submodule.coe_smul, norm_smul, hc, inv_mul_cancel₀ (ne_of_gt hmpos)]
+  · have hrest_z : restForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ z
+        ≤ quadForm (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ))) z :=
+      restForm_le_quadForm _ _ a₀ z
+    have hstep : ((‖(z : L2d 99)‖) ^ 2)⁻¹
+          * restForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ z
+        ≤ ((‖(z : L2d 99)‖) ^ 2)⁻¹
+            * ((ε / 4) * ‖(z : L2d 99)‖ ^ 2) :=
+      mul_le_mul_of_nonneg_left (hrest_z.trans hz) (by positivity)
+    have hval : ((‖(z : L2d 99)‖) ^ 2)⁻¹ * ((ε / 4) * ‖(z : L2d 99)‖ ^ 2) = ε / 4 := by
+      field_simp
+    have hx_nonneg : 0 ≤ restForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ x :=
+      restForm_nonneg _ _ a₀ x
+    rw [restForm_smul, hcoef]
+    linarith
+  · have hcol_z : colourMagForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ z
+        ≤ quadForm (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ))) z := by
+      have hq := quadForm_eq_restForm_add_colourMag (coreRepBasis e)
+        (fun _ _ _ => (0 : ℝ)) a₀ z
+      have hr := restForm_nonneg (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ z
+      linarith
+    have hstep : ((‖(z : L2d 99)‖) ^ 2)⁻¹
+          * colourMagForm (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀ z
+        ≤ ((‖(z : L2d 99)‖) ^ 2)⁻¹
+            * ((ε / 4) * ‖(z : L2d 99)‖ ^ 2) :=
+      mul_le_mul_of_nonneg_left (hcol_z.trans hz) (by positivity)
+    have hval : ((‖(z : L2d 99)‖) ^ 2)⁻¹ * ((ε / 4) * ‖(z : L2d 99)‖ ^ 2) = ε / 4 := by
+      field_simp
+    rw [colourMagForm_smul, hcoef]
+    linarith
+
+/-- The abelian equality read through the interface.  `restForm_sInf_eq_ritzInf_of_abelian`
+records the same value by the direct calculation, so this is a consistency check on the interface
+rather than a new case: it is the abelian instance of the reduction the two theorems above make. -/
+theorem ritzInf_eq_sInf_restForm_of_abelian (e : ℕ ≃ (Fin 99 →₀ ℕ)) (a₀ : Fin 8) :
+    ritzInf (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+        (finiteModeDomain (coreBasis e))
+      = sInf (restSet (coreRepBasis e) (fun _ _ _ => (0 : ℝ)) a₀
+          (finiteModeDomain (coreBasis e))) := by
+  have hmem : coreBasis e 0 ∈ finiteModeDomain (coreBasis e) :=
+    Submodule.subset_span ⟨0, rfl⟩
+  refine ritzInf_eq_sInf_restForm_of_narrowing _ _ a₀ _
+    (narrowingInterface_abelian e a₀) ?_
+  exact ⟨quadForm (ymHamiltonian (coreRepBasis e) (fun _ _ _ => (0 : ℝ)))
+      ⟨coreBasis e 0, hmem⟩,
+    ⟨coreBasis e 0, hmem⟩, hmem, (coreBasis e).orthonormal.1 0, rfl⟩
 
 section ColourCoupling
 
@@ -1100,6 +1319,15 @@ section Audit
 #print axioms BookProof.YangMillsAbelianNoGap.dilOp_X_pow
 #print axioms BookProof.YangMillsAbelianNoGap.dilOp_no_bounded_extension
 #print axioms BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
+#print axioms quadForm_eq_restForm_add_colourMag
+#print axioms colourMagForm_nonneg
+#print axioms restSet_nonempty_of_ritzSet_nonempty
+#print axioms ritzInf_le_sInf_restForm_of_narrowing
+#print axioms ritzInf_eq_sInf_restForm_of_narrowing
+#print axioms restForm_smul
+#print axioms colourMagForm_smul
+#print axioms narrowingInterface_abelian
+#print axioms ritzInf_eq_sInf_restForm_of_abelian
 #print axioms quarticWeight_le_ritzInf_of_minimiser
 #print axioms isPosCol_shiftCol_opCol_of_form_gap
 #print axioms ym_fock_vacuum_annihilated

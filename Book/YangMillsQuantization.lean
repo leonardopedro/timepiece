@@ -387,8 +387,20 @@ says every derivative in a field coordinate commutes with the substitution, so a
 symbols are untouched. The one thing narrowing does not touch is the measure: $`\text{pgLp}`$ is
 Gaussian-weighted and the substitution changes no measure, so no inequality relates
 $`\lVert\text{pgLp}(\text{narrowPoly}\,p)\rVert`$ to $`\lVert\text{pgLp}\,p\rVert`$ — the same
-obstruction `dilOp_no_bounded_extension` records for the graded dilation. Additivity of the two
-bottoms is therefore missing its measure step, not its algebra.
+obstruction `dilOp_no_bounded_extension` records for the graded dilation.
+
+What that costs, and no more, is now a theorem. `NarrowingInterface` writes down the state-level
+property the equality needs: every unit state of the truncation is replaced by a unit state of the
+same truncation whose remaining-colours energy is no larger up to $`\varepsilon`$ and whose
+colour-$`a_0`$ magnetic energy is at most $`\varepsilon`$. The theorem
+`ritzInf_eq_sInf_restForm_of_narrowing` derives
+$`\text{ritzInf} = \inf\text{restForm}`$ from it, so the open half of §7d is the interface and
+not an inequality between the two bottoms. The interface is satisfiable: `narrowingInterface_abelian`
+proves it in the abelian instance, normalising the squeezed states of
+`exists_core_state_small_energy` with the degree-$`2`$ homogeneity of the two addends
+(`restForm_smul`, `colourMagForm_smul`), and `ritzInf_eq_sInf_restForm_of_abelian` reads the
+equality through it. For $`f_{abc} \ne 0`$ the interface stays open, so additivity of the two
+bottoms is missing its measure step, not its algebra.
 In the one case where both bottoms are known, the abelian
 $`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
 own bottom:
@@ -464,6 +476,12 @@ open inequality.
 #check @BookProof.YangMillsAbelianNoGap.dilOp_domain_dense
 #check @BookProof.YangMillsAbelianNoGap.dilOp_X_pow
 #check @BookProof.YangMillsAbelianNoGap.dilOp_no_bounded_extension
+#check @BookProof.YangMillsFockGapChain.NarrowingInterface
+#check @BookProof.YangMillsFockGapChain.restForm_smul
+#check @BookProof.YangMillsFockGapChain.colourMagForm_smul
+#check @BookProof.YangMillsFockGapChain.ritzInf_eq_sInf_restForm_of_narrowing
+#check @BookProof.YangMillsFockGapChain.narrowingInterface_abelian
+#check @BookProof.YangMillsFockGapChain.ritzInf_eq_sInf_restForm_of_abelian
 #check @BookProof.YangMillsAbelianNoGap.dilPoly_one
 #check @BookProof.YangMillsAbelianNoGap.dilPoly_comp
 #check @BookProof.YangMillsAbelianNoGap.dilPoly_comp_inv
