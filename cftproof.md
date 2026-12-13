@@ -114,7 +114,7 @@ restores covariance. Use that identity when checking gauge invariance of a
 candidate positive-time word; its agreement at one gauge representative alone
 cannot establish the insertion dictionary. [Local gauge-orbit calculation](softmodes.md)
 
-## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-12-06)
+## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-12-08)
 
 ### 1. Four-stage ascent blueprint: from `U-SMK` to Kopperman $L_{\omega_1,\omega_1}$
 
@@ -123,6 +123,14 @@ All active ultrafinitist continuum-ascent packets below (`U-C1`–`U-C4`, `H4`, 
 `[a_M, a_M†] = ±I`, `‖tentCommMat M‖_op = 1`, `trace = 0`) formalized in
 [ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) §6 and
 [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) §8.
+To connect the original real/complex Hashimoto–Nodera SIRK maximum-error bounds to this strictly
+finite rational `U-SIRK` layer without capping scalar precision below any fixed ultrafinitist
+ceiling, [ChapterSirkCrtPrecision](BookProof/Sirk/ChapterSirkCrtPrecision.lean) routes numerical
+finite precision through **arbitrarily large (non-ultrafinitist) Chinese Remainder Theorem (CRT)
+systems** (`CrtSystem k`, `exists_crtSystem_gt`), making real SIRK bounds explicitly depend on
+`(P, S)` (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`) and matching Stage 0's exact
+rational error up to `O(1/S)` (`real_vs_uSirk_error_diff_le`), collapsing to equality on
+CRT-representable rational inputs (`real_eq_uSirk_error_of_exact_crt`).
 Non-`±1`-commutator theories (`I - (2/M) N̂` in `ChapterDeformedCCR` and the `(M + 1)`-dim `-M`
 sharp-ceiling `I - (M + 1) Π_M` in `ChapterGegenbauerCCR` §§3–5) are **excluded** from the active
 proof plan and archived in [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean);
@@ -140,7 +148,7 @@ each stage can and cannot prove:
 
 | Ascent stage | Foundation realization (`U-SMK` $\to$ Kopperman) | CFT continuum counterpart in `cftproof.md` (`H0–H7`, `C0–C10`) | Key boundary at this stage |
 |---|---|---|---|
-| **Stage 0: Strictly finite rational pre-limit (`2M` `±1`-commutator)** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `2M`-dimensional `±1`-commutator mirrored-tent Gegenbauer→Hermite (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `tent_ccr_full`, `tent_ccr_involution`, `trace_tent_ccr_eq_zero`, `tentGegenbauerCommDiag_tendsto_pm_one`, `tentPoly_eq_probHermiteQ`, monotone `tentNumOp` vs. fold-back `tentCreOp_tentAnnOp_mirror`, `ChapterGegenbauerCCR` §6), dyadic probability/capacity carriers `BitCube M` / `MultiTail D M` (`ChapterKrawtchoukTail`, `ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), and Crouzeix-free `2M` `±1`-commutator `U-SIRK` (`tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*` in `ChapterUltrafinitistSirk` §8) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `2M` `U-SIRK` solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; physical-sector modes ($0 \le k < M$) satisfy `[a_M, a_M†] = +I` with exact `probHermiteQ` agreement, leaving $1/M$ solver tolerance, $1/(M+\gamma)$ resolvent contraction and `(1+Mβ)⁻¹` Mehler damping across the mirror closure sector $M \le k < 2M$ (`‖C‖_op = 1`, zero boundary spike) |
+| **Stage 0: Strictly finite rational pre-limit (`2M` `±1`-commutator)** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `2M`-dimensional `±1`-commutator mirrored-tent Gegenbauer→Hermite (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `tent_ccr_full`, `tent_ccr_involution`, `trace_tent_ccr_eq_zero`, `tentGegenbauerCommDiag_tendsto_pm_one`, `tentPoly_eq_probHermiteQ`, monotone `tentNumOp` vs. fold-back `tentCreOp_tentAnnOp_mirror`, `ChapterGegenbauerCCR` §6), dyadic probability/capacity carriers `BitCube M` / `MultiTail D M` (`ChapterKrawtchoukTail`, `ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), Crouzeix-free `2M` `±1`-commutator `U-SIRK` (`tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*` in `ChapterUltrafinitistSirk` §8), and arbitrarily large CRT precision bridge `CrtPrecisionBudget` (`ChapterSirkCrtPrecision`: `sirk_max_error_crt_explicit`, `real_vs_uSirk_error_diff_le`, `real_eq_uSirk_error_of_exact_crt`) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `2M` `U-SIRK` or CRT-quantized real SIRK solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; physical-sector modes ($0 \le k < M$) satisfy `[a_M, a_M†] = +I` with exact `probHermiteQ` agreement, leaving $1/M$ solver tolerance, explicit $m/S$ CRT quantization term ($P = \prod m_i$ unbounded and non-ultrafinitist), $1/(M+\gamma)$ resolvent contraction and `(1+Mβ)⁻¹` Mehler damping across $M \le k < 2M$ |
 | **Stage 1: Countable dense computable core** | Removing $M\to\infty$ at fixed $D$: under `ChapterGegenbauerCCR` §6 (`tentPoly_eq_probHermiteQ`, `tentCreOp_tentAnnOp_physical`, `tentNumMat_eq_tentCre_tentAnn_physical`), physical-sector grades $0 \le k < M_1$ recover the $M$-independent probabilistic Hermite pairing with `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$) and `tent_mirror_mehler_suppressed` (`(1+Mβ)⁻¹`) damping $k \ge M$ (explicit `2M` physical-sector embedding `tentEmbedHorizon` with `tentPoly_bridge` / `schedule_tentPoly_bridge`, landed in `U-C2`), while `ChapterKrawtchoukTail` remains the literal $2^M$-outcome finite sample-space companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Fixed-volume UV refinement $a\to 0, R\to\infty$ on a countable dense generating algebra of rational-smeared positive-time words $\mathcal{A}_+^{\mathrm{dense}}$ (**C4–C5**) | Countable dense approximants give no norm-limit or OS semigroup without uniform summable/tightness bounds |
 | **Stage 2: Complete separable Hilbert space** | Riesz–Fischer / Banach characterization `completeSpace_iff_summable_norm` (`ChapterRieszFischer`: `ell2_completeSpace`, `riesz_fischer_hasSum`, `completion_conservative_over_core`): Cauchy sequences $\leftrightarrow$ $\sum_n \|u_n\| < \infty$, plus closed `dΓ(A)` (`isClosed_graph_closureOp`) | Half-space OS quotient completion $\mathcal{H}_{\mathrm{OS}} = \overline{\mathcal{A}_+/\mathcal{N}}$ and cyclic nested-Fock completion (**C3e / C6 / C7–C8**), where summable RG increments $\sum_q \|S_{q+1}(F)-S_q(F)\| < \infty$ (`Convergence`) play the role of $\sum_n \|u_n\| < \infty$ | Separability lets countable words pin `OsFockBridge`, but completion alone implies neither uniqueness nor mass gap |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & diffuse Gaussian tail** | Infinite product tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`): `Measure.noAtoms`, countable definability, and completeness $\neq$ logical decidability/uniqueness | Infinite-volume limit $L\to\infty$ (**H5–H7**, **C5 / C8 / C9**), `ObservablePhases.Law.trains` / `Vacua.Decomposes` phase disintegration, Kakutani orthogonality $\gamma_v \perp \gamma_0$ (`ChapterOverlapCollapse`), and separation of existence from IR mass gap (**C9**) | Infinitary continuum existence does not decide phase selection (`Wightman`), uniqueness, or an IR gap |
@@ -154,6 +162,7 @@ Reference links for Stage 0–3:
 [Mehler feasibility](BookProof/Ultrafinitism/ChapterMehlerFeasibility.lean) ·
 [Gram poly decision](BookProof/Ultrafinitism/ChapterGramPolyDecision.lean) ·
 [Ultrafinitist SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+[CRT precision SIRK bridge](BookProof/Sirk/ChapterSirkCrtPrecision.lean) ·
 [Separable ell2](BookProof/Definability/ChapterEll2Separable.lean) ·
 [PA-free completion](BookProof/Definability/ChapterPaFreeCompletion.lean) ·
 [Riesz–Fischer](BookProof/Definability/ChapterRieszFischer.lean) ·
@@ -248,6 +257,12 @@ without conflating numerical Krylov rank $m$, `2M`-tent horizon $M$, and physica
   controls are re-proved at schedule level: `solver_never_refines_cutoff` (changing $m_q$ alone
   never refines $a_q$ or $L$) and `horizon_unique_of_cutoff_fixed` (changing $M_q$ alone at
   fixed $(a_q, L, R_q)$ is the same regulated Gaussian slice, not a second schedule).
+  **Extended 2026-12-08 (§6b, `CrtPrecisionBudget`):** `crt_precision_not_continuum` proves that
+  enlarging arbitrarily large CRT scale $S$ or dynamic range $P$ stays strictly on `SolverBudget`
+  without changing $(a_q, L, R_q)$; setting `HorizonSchedule.dyadicCrtScale` ($S_q = m_q M_q$)
+  matches the CRT rounding error $m_q / S_q$ to $1/M_q$ (`dyadicCrt_round_eq_inv_horizon`), while
+  `exists_crtSystem_for_envelope` and `exists_crt_precision_refinement` supply wraparound-free
+  residue systems (`2 S B + 1 < P`) for every schedule and tolerance $\varepsilon > 0$.
 * **`U-C2` (Stage 0 $\to$ Stage 1 `2M`-tent Gegenbauer-to-Hermite bridge along $M(a)$). Landed
   2026-12-06**, §7 of [ContinuumManifest](BookProof/OSReconstruction/ContinuumManifest.lean):
   `tentNumMat_mulVec_tentEmbedHorizon` / `tentCommMat_mulVec_tentEmbedHorizon` /
@@ -292,10 +307,15 @@ without conflating numerical Krylov rank $m$, `2M`-tent horizon $M$, and physica
   `c6Certificate_of_geometric` (geometric physical envelope $C r^q$) turning it into the
   Phase-2 limit `balaban_rg_convergence_of_c6`; `psiSeq_has_limit` / `psiSeq_cauchy` are now
   stated for any complete normed additive group.
-  (**Landed 2026-12-06e.**)
+  (**Landed 2026-12-06e; CRT extension landed 2026-12-08:** `C6CrtCertificate` adds an explicit
+  summable CRT finite-precision remainder `m_{q+1}/S_{q+1} + m_q/S_q`, collapsed via
+  `toC6Certificate`, while `dyadic_crt_remainder_summable` discharges summability whenever
+  $m_q \le S_q / 4^q$ and `fixed_crt_scale_not_summable` rules out fixed scale $S$ across scales.)
 * **`U-C4` (Stage 2 $\to$ Stage 3 strict limit order and Kopperman boundary).** Preserve the fourfold
   limit hierarchy corresponding to Stages 0 $\to$ 3:
-  1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll 2 M_q$ (always sub-horizon and Mehler-feasible);
+  1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll 2 M_q$ and arbitrarily large CRT
+     precision $(P_q, S_q)$ (always sub-horizon, Mehler-feasible, and strictly inside Stage 0's
+     `SolverBudget` — refining CRT precision never refines $(a_q, L, R_q)$);
   2. UV/occupation refinement $(a_q \to 0,\; R_q \to \infty,\; M_q = M(a_q, L, R_q) \to \infty)$ at fixed
      spatial volume $L$ on the countable rational smeared algebra (`Stage 1` $\to$ `Stage 2`);
   3. Infinite-volume limit $L \to \infty$ ($D(a, L) \to \infty$) **before** external source removal
@@ -599,6 +619,16 @@ continuum contracts enforces five structural rules:
   reaching tolerance $1/M$ in $m = \lfloor \log_2 M \rfloor + 3 \ll 2M$ Krylov steps along $M = M(a, L, R)$
   and closing the uniform $\le (1 + C_{\mathrm{hor}})/6$ solver remainder in **U-C3**, while
   leaving the continuum unbounded-operator transfer below as its separate analytic obligation.
+* **Arbitrarily large CRT finite-precision SIRK & real↔`2M` U-SIRK bridge.**
+  [ChapterSirkCrtPrecision](BookProof/Sirk/ChapterSirkCrtPrecision.lean) attaches explicit
+  non-ultrafinitist CRT precision `(P, S)` to real/complex Hashimoto–Nodera SIRK
+  (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`, `chart_sirk_error_le_budget_crt`),
+  proves joint convergence as $m \to \infty$ and $m/S_m \to 0$ (`sirk_max_error_crt_tendsto_zero`)
+  versus the fixed-precision floor $1/S$ (`sirk_fixed_precision_floor`), and bridges real SIRK error
+  to `2M` `±1`-commutator `U-SIRK` (`tent_uSirk_to_real_sirk_exact`,
+  `real_sirk_vs_ultrafinitist_crt_bridge`, `real_vs_uSirk_error_diff_le`,
+  `crt_u4_transfer_from_uSirk`), recovering exact equality when rational inputs satisfy
+  `q.den ∣ S` inside `2 S |q| + 1 < P` (`real_eq_uSirk_error_of_exact_crt`).
 * **Friedrichs domain selection.** Use `hashimoto_shiftInvert_selects_friedrichs`
   ([ChapterHashimotoShiftInvert](BookProof/Sirk/ChapterHashimotoShiftInvert.lean)) to pin down
   the self-adjoint realization of $h_\sigma$ whose semigroup H2–H3 represent as a Feynman–Kac
@@ -1095,6 +1125,36 @@ Verification: both modules build (exit `0`, no warnings on the touched modules);
 `health.sh` is `2` pass / `1` baseline warn / `0` fail; `check-links` resolves `575`
 links over `89` docs; the rebuilt book passes `check-katex` (`7,670` snippets,
 `0` failures).
+
+**Status (2026-12-08): Arbitrarily large (non-ultrafinitist) CRT finite-precision SIRK error theory & `2M` `±1`-commutator U-SIRK bridge integrated across `U-C1`, `U-C3`, `U2–U4`, and `C6`.**
+[BookProof/Sirk/ChapterSirkCrtPrecision.lean](BookProof/Sirk/ChapterSirkCrtPrecision.lean) formalizes
+unbounded CRT residue systems (`CrtSystem k`, `exists_crtSystem_gt`), real/complex/matrix fixed-point
+CRT quantization (`crt_sqMatrix_opNorm_le` at `m/S`), explicit CRT precision dependence in
+Hashimoto–Nodera SIRK bounds (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`,
+`sirk_max_error_crt_tendsto_zero`, `sirk_fixed_precision_floor`), and the isometric two-sided CRT
+bridge to `2M` `±1`-commutator U-SIRK (`tent_uSirk_to_real_sirk_exact`,
+`real_sirk_vs_ultrafinitist_crt_bridge`, `real_vs_uSirk_error_diff_le`,
+`real_eq_uSirk_error_of_exact_crt`, and the `M=2, P=105, S=4` witness `crt_tent_m2_entry00_exact`).
+Five downstream modules were upgraded to consume this bridge:
+- [BookProof/Sirk/ChapterBudgetEnvelope.lean](BookProof/Sirk/ChapterBudgetEnvelope.lean) §4:
+  `crtRoundingTerm`, `crtRoundingTerm_le`, `errorBudget_crt_nonGrowth`, and the fixed-scale
+  blow-up negative control `fixed_crt_scale_unbounded`.
+- [BookProof/BalabanRG/Convergence.lean](BookProof/BalabanRG/Convergence.lean): `C6CrtCertificate`
+  (separating `physical`, `solver`, and `crt`), `toC6Certificate`, `dyadic_crt_remainder_summable`
+  (when `m_q ≤ S_q / 4^q`), and `fixed_crt_scale_not_summable`.
+- [BookProof/Qym/ChapterYangMillsResolventBudget.lean](BookProof/Qym/ChapterYangMillsResolventBudget.lean):
+  `uniform_resolvent_envelope_crt`, `crt_u4_resolvent_gap_explicit`, `crt_u4_transfer_from_uSirk`,
+  and `crt_uniform_mass_error_of_rayleigh_edges`.
+- [BookProof/Qym/ChapterYangMillsTransverseChart.lean](BookProof/Qym/ChapterYangMillsTransverseChart.lean):
+  `chart_sirk_error_le_budget_crt`.
+- [BookProof/OSReconstruction/ContinuumManifest.lean](BookProof/OSReconstruction/ContinuumManifest.lean) §6b:
+  `CrtPrecisionBudget`, `crt_precision_not_continuum`, `HorizonSchedule.dyadicCrtScale`,
+  `dyadicCrt_round_eq_inv_horizon`, `exists_crtSystem_for_envelope`, and
+  `exists_crt_precision_refinement`.
+Honest boundary: this proves the finite-precision scaling, non-growth, and isometric bridge
+identities unconditionally in standard Lean axioms (`[propext, Classical.choice, Quot.sound]`),
+while constructing the gauge-invariant continuum operator and proving the Bałaban physical increment
+envelope remain the open analytic tasks in C3/C7.
 
 **Status (2026-12-06e): `U-C4` strict limit order + Kopperman boundary, the `C6` certificate structure and the reference-chain `C3d` increment series landed; `U-C1`–`U-C4` are now all closed.**
 `BookProof/OSReconstruction/ContinuumManifest.lean` §8 adds `AscentStage` (`solver`,
@@ -2507,14 +2567,15 @@ short-time/contact limit in C4. A seed-only propagation estimate does not contro
 vectors created by successive insertions. Use a growing certified word family or a
 proved energy-window/tail estimate rather than an unjustified supremum over the whole space.
 
-A useful Cauchy certificate on a declared test/word norm is
+A useful three-term Cauchy certificate on a declared test/word norm separates the physical increment,
+the exact-rational `2M` `U-SIRK` solver remainder, and the CRT finite-precision rounding term:
 
 ```text
 |S_(n+1)(F) - S_n(F)|
-  <= |S_hat_(n+1)(F) - S_hat_n(F)| + eps_(n+1)(F) + eps_n(F).
+  <= |S_hat_(n+1)(F) - S_hat_n(F)| + (eps_(n+1)(F) + eps_n(F)) + (m_(n+1)/S_(n+1) + m_n/S_n).
 ```
 
-To infer existence from this route, prove the right-hand bound is summable for **all**
+To infer existence from this route, prove all three right-hand terms are summable for **all**
 scales with uniform test seminorm control. Finitely many good numerical comparisons are
 not that theorem. Over $\mathbb{Q}$, the `2M` `±1`-commutator U-SIRK half of this Cauchy step is
 now **proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
@@ -2524,7 +2585,12 @@ now **proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltr
 ($\le 1/6$ on the `2M`-dimensional `±1`-commutator tent space of
 [ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) §6 with `‖C‖_op = 1`
 and `C_hor = 0` on physical modes `0 ≤ k < M`), while `uSirk_fullSpace_block_bound` supplies the
-rational block decomposition. The Bałaban estimates still control unresolved scales (`C3b–C3d`),
+rational block decomposition. On the non-ultrafinitist CRT execution side,
+`C6CrtCertificate` ([Convergence](BookProof/BalabanRG/Convergence.lean)) packages all three terms
+with `dyadic_crt_remainder_summable` proving summability whenever `m_q ≤ S_q / 4^q` (inside
+modular wraparound thresholds provided by `exists_crtSystem_gt` /
+`HorizonSchedule.exists_crtSystem_for_envelope`), while `fixed_crt_scale_not_summable` confirms
+that holding CRT scale `S` fixed across scales breaks summability. The Bałaban estimates still control unresolved scales (`C3b–C3d`),
 while `2M` U-SIRK certifies finite heads and supplies the summable solver-side remainder.
 
 Do not demand finite-rank convergence in full operator norm to a unitary on an infinite

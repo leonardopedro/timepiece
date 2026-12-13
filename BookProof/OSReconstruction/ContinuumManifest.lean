@@ -4,6 +4,7 @@ import BookProof.OSReconstruction.ObservablePrior
 import BookProof.OSReconstruction.ChapterBridgeGapInvariance
 import BookProof.OSReconstruction.ChapterGeneratorTransport
 import BookProof.Ultrafinitism.ChapterUltrafinitistSirk
+import BookProof.Sirk.ChapterSirkCrtPrecision
 
 /-!
 # C0 — the physical object manifest
@@ -66,6 +67,13 @@ The negative controls C0/C10 require:
   `m_q = ⌊log₂ M_q⌋ + 3`.  `regimeA_coupling` records `a_q² M_q = a₀²`,
   `schedule_mehler_feasible` imports the tent theory's Mehler feasibility, and the two
   cutoff controls above are re-proved at schedule level.
+* `CrtPrecisionBudget`, `crt_precision_not_continuum`, `HorizonSchedule.dyadicCrtScale`,
+  `HorizonSchedule.dyadicCrt_round_eq_inv_horizon`,
+  `HorizonSchedule.exists_crtSystem_for_envelope`,
+  `HorizonSchedule.exists_crt_precision_refinement` (§6b, `cftproof.md` `U-C1` / `U-C4`) —
+  arbitrarily large (non-ultrafinitist) CRT finite-precision schedules stay purely on the
+  `SolverBudget` side without refining `(a_q, L, R_q)`, and support arbitrarily small CRT
+  rounding error `m_q / S`.
 * `tentNumMat_mulVec_tentEmbedHorizon`, `tentCommMat_mulVec_tentEmbedHorizon`,
   `tentShiftInvert_mulVec_tentEmbedHorizon`, `tentPoly_bridge`, `tentNormSq_bridge`,
   `schedule_tentPoly_bridge`, `spacing_antitone`, `horizon_mono`,
@@ -690,6 +698,99 @@ theorem horizon_unique_of_cutoff_fixed {H H' : HorizonSchedule}
   simp only [toCutoff, spacing, hq, hr, hv, hR]
 
 end HorizonSchedule
+
+/-! ## 6b. Arbitrarily large CRT finite-precision schedules (`U-C1` / `U-C4`)
+
+Work order: `cftproof.md`, **`U-C1`** / **`U-C4`**.  The real/complex SIRK bounds depend
+explicitly on the finite precision `(P, S)` of the arbitrarily large (non-ultrafinitist)
+Chinese Remainder Theorem system `CrtSystem k` (`BookProof/Sirk/ChapterSirkCrtPrecision.lean`).
+Attaching a `CrtPrecisionBudget` keeps CRT refinement strictly inside `SolverBudget`: it never
+alters the physical cutoff `(a_q, L, R_q)`, while matching `S_q = m_q · M_q` aligns the matrix
+quantization overhead `m_q / S_q` with the `1 / M_q` horizon tolerance. -/
+
+section CrtSchedule
+
+open BookProof.SirkCrtPrecision
+
+/-- Arbitrarily large (non-ultrafinitist) CRT finite-precision budget: a residue system `sys`
+of dynamic range `P = sys.modulus` and a positive fixed-point scale `S`. -/
+structure CrtPrecisionBudget where
+  /-- number of coprime moduli in the CRT system. -/
+  k : ℕ
+  /-- pairwise coprime moduli with product `P`. -/
+  sys : CrtSystem k
+  /-- fixed-point rounding scale `S > 0`. -/
+  scale : ℕ
+  /-- `scale` is positive. -/
+  scale_pos : 0 < scale
+
+/-- **Enlarging CRT finite precision is not a continuum limit**: changing `precision` to
+`C.scale` leaves `S.cutoff` untouched. -/
+theorem crt_precision_not_continuum (S : NestedSpec) (C : CrtPrecisionBudget) :
+    (S.withSolver { S.solver with precision := C.scale }).cutoff = S.cutoff := rfl
+
+namespace HorizonSchedule
+
+/-- The matched dyadic CRT scale `S_q = m_q · M_q`, chosen so that the CRT matrix rounding term
+`m_q / S_q` matches the `2M` tent tolerance `1 / M_q`. -/
+def dyadicCrtScale (H : HorizonSchedule) : ℕ := H.krylovOrder * H.horizon
+
+theorem dyadicCrtScale_pos (H : HorizonSchedule) : 0 < H.dyadicCrtScale := by
+  have hm : 0 < H.krylovOrder := by
+    rw [krylovOrder]
+    omega
+  exact Nat.mul_pos hm H.horizon_pos
+
+/-- At `S_q = m_q · M_q`, the CRT matrix quantization error `m_q / S_q` equals `1 / M_q`. -/
+theorem dyadicCrt_round_eq_inv_horizon (H : HorizonSchedule) :
+    (H.krylovOrder : ℝ) / (H.dyadicCrtScale : ℝ) = 1 / (H.horizon : ℝ) := by
+  have hm0 : (H.krylovOrder : ℝ) ≠ 0 := by
+    rw [krylovOrder]
+    positivity
+  have hM0 : (H.horizon : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr H.horizon_pos.ne'
+  rw [dyadicCrtScale, Nat.cast_mul]
+  field_simp [hm0, hM0]
+
+/-- Because `CrtSystem` moduli are unbounded, every entry envelope `B` and schedule `H` admit
+a CRT system exceeding the modular wraparound threshold `2 * S_q * B + 1 < P`. -/
+theorem exists_crtSystem_for_envelope (H : HorizonSchedule) (B : ℝ) :
+    ∃ (k : ℕ) (sys : CrtSystem k),
+      2 * (H.dyadicCrtScale : ℝ) * B + 1 < (sys.modulus : ℝ) := by
+  obtain ⟨natB, hnatB⟩ := exists_nat_gt (2 * (H.dyadicCrtScale : ℝ) * B + 1)
+  obtain ⟨k, sys, hmod⟩ := exists_crtSystem_gt natB
+  refine ⟨k, sys, ?_⟩
+  have hcast : (natB : ℝ) < (sys.modulus : ℝ) := Nat.cast_lt.mpr hmod
+  linarith
+
+/-- For any schedule `H`, entry envelope `B`, and target CRT precision tolerance `ε > 0`, there
+exist a CRT system `sys` and scale `S > 0` avoiding wraparound and giving `m_q / S < ε`. -/
+theorem exists_crt_precision_refinement (H : HorizonSchedule) (B ε : ℝ) (hε : 0 < ε) :
+    ∃ (k : ℕ) (sys : CrtSystem k) (S : ℕ),
+      0 < S ∧ 2 * (S : ℝ) * B + 1 < (sys.modulus : ℝ) ∧
+        (H.krylovOrder : ℝ) / (S : ℝ) < ε := by
+  obtain ⟨S, hS_gt⟩ := exists_nat_gt ((H.krylovOrder : ℝ) / ε)
+  have hS_pos : 0 < S := by
+    by_contra h0
+    have hSz : S = 0 := by omega
+    rw [hSz, Nat.cast_zero] at hS_gt
+    have hnn : 0 ≤ (H.krylovOrder : ℝ) / ε := by positivity
+    linarith
+  have hdiv : (H.krylovOrder : ℝ) / (S : ℝ) < ε := by
+    have hSr : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS_pos
+    rw [div_lt_iff₀ hSr]
+    have hmul := mul_lt_mul_of_pos_right hS_gt hε
+    have heq : (H.krylovOrder : ℝ) / ε * ε = (H.krylovOrder : ℝ) := by
+      field_simp [hε.ne']
+    linarith
+  obtain ⟨natB, hnatB⟩ := exists_nat_gt (2 * (S : ℝ) * B + 1)
+  obtain ⟨k, sys, hmod⟩ := exists_crtSystem_gt natB
+  refine ⟨k, sys, S, hS_pos, ?_, hdiv⟩
+  have hcast : (natB : ℝ) < (sys.modulus : ℝ) := Nat.cast_lt.mpr hmod
+  linarith
+
+end HorizonSchedule
+
+end CrtSchedule
 
 /-! ## 7. `U-C2` — the `2M`-tent Gegenbauer-to-Hermite bridge along `M(a)`
 

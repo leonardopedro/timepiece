@@ -306,6 +306,97 @@ theorem balaban_rg_convergence_of_polymer {E : Type*} [NormedAddCommGroup E] [Co
     ∃ psiLim : E, Tendsto psi atTop (𝓝 psiLim) :=
   (c6Certificate_of_polymer psi C r hC hr0 hr1 hpolymer).has_limit
 
+/-! ## The C6 certificate with explicit CRT finite-precision remainders -/
+
+/-- **The C6 certificate with explicit CRT finite-precision remainders**: separates the physical
+increment envelope `physical`, the exact rational `U-SIRK` solver remainder `solver`, and the
+arbitrarily large CRT finite-precision quantization remainder `crt`. -/
+structure C6CrtCertificate (E : Type*) [NormedAddCommGroup E] where
+  /-- the scale-indexed partial quantities `S_q`. -/
+  psi : ℕ → E
+  /-- the physical increment envelope `|Ŝ_{q+1} - Ŝ_q|`. -/
+  physical : ℕ → ℝ
+  /-- the exact-rational `U-SIRK` solver remainder `ε_{q+1} + ε_q`. -/
+  solver : ℕ → ℝ
+  /-- the CRT finite-precision quantization remainder `m_{q+1}/S_{q+1} + m_q/S_q`. -/
+  crt : ℕ → ℝ
+  physical_nonneg : ∀ q, 0 ≤ physical q
+  solver_nonneg : ∀ q, 0 ≤ solver q
+  crt_nonneg : ∀ q, 0 ≤ crt q
+  /-- the three-term C6 increment split. -/
+  bound : ∀ q, ‖psi (q + 1) - psi q‖ ≤ physical q + solver q + crt q
+  physical_summable : Summable physical
+  solver_summable : Summable solver
+  crt_summable : Summable crt
+
+namespace C6CrtCertificate
+
+variable {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
+
+/-- Collapse a three-term `C6CrtCertificate` into a `C6Certificate` by bundling solver and CRT
+remainders. -/
+def toC6Certificate (C : C6CrtCertificate E) : C6Certificate E where
+  psi := C.psi
+  physical := C.physical
+  solver := fun q => C.solver q + C.crt q
+  physical_nonneg := C.physical_nonneg
+  solver_nonneg q := add_nonneg (C.solver_nonneg q) (C.crt_nonneg q)
+  bound q := by
+    have hb := C.bound q
+    linarith
+  physical_summable := C.physical_summable
+  solver_summable := C.solver_summable.add C.crt_summable
+
+/-- A `C6CrtCertificate` makes the scale increments absolutely summable. -/
+theorem summable_increments (C : C6CrtCertificate E) :
+    Summable fun q : ℕ => C.psi (q + 1) - C.psi q :=
+  C.toC6Certificate.summable_increments
+
+/-- A `C6CrtCertificate` yields a limit of the scale sequence. -/
+theorem has_limit (C : C6CrtCertificate E) :
+    ∃ psiLim : E, Tendsto C.psi atTop (𝓝 psiLim) :=
+  C.toC6Certificate.has_limit
+
+/-- A `C6CrtCertificate` makes the scale sequence Cauchy. -/
+theorem cauchy (C : C6CrtCertificate E) : CauchySeq C.psi :=
+  C.toC6Certificate.cauchy
+
+end C6CrtCertificate
+
+/-- **Summability of dyadically scheduled CRT remainders**: if `S q` grows fast enough that
+`m q ≤ S q / 4^q` at every scale `q`, then the consecutive CRT error terms `m (q+1)/S (q+1) +
+m q/S q` are summable across all scales. -/
+theorem dyadic_crt_remainder_summable (m S : ℕ → ℕ) (hS : ∀ q, 0 < S q)
+    (hscale : ∀ q, (m q : ℝ) ≤ (S q : ℝ) / (4 : ℝ) ^ q) :
+    Summable (fun q : ℕ => (m (q + 1) : ℝ) / (S (q + 1) : ℝ) + (m q : ℝ) / (S q : ℝ)) := by
+  have hsingle : Summable (fun q : ℕ => (m q : ℝ) / (S q : ℝ)) := by
+    refine Summable.of_nonneg_of_le (fun q => by positivity) (fun q => ?_)
+      (summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num : (1 / 4 : ℝ) < 1))
+    have hSr : (0 : ℝ) < (S q : ℝ) := Nat.cast_pos.mpr (hS q)
+    have hdiv : (m q : ℝ) / (S q : ℝ) ≤ ((S q : ℝ) / (4 : ℝ) ^ q) / (S q : ℝ) :=
+      div_le_div_of_nonneg_right (hscale q) hSr.le
+    have hpow : ((S q : ℝ) / (4 : ℝ) ^ q) / (S q : ℝ) = (1 / 4 : ℝ) ^ q := by
+      rw [one_div, inv_pow]
+      field_simp [hSr.ne']
+    exact hdiv.trans_eq hpow
+  exact (hsingle.comp_injective Nat.succ_injective).add hsingle
+
+/-- **Fixed-precision C6 obstruction**: if CRT scale `S` stays fixed while Krylov order
+satisfies `1 ≤ m q`, the per-scale CRT rounding remainder `m q / S` is not summable. -/
+theorem fixed_crt_scale_not_summable (m : ℕ → ℕ) (hm : ∀ q, 1 ≤ m q)
+    {S : ℕ} (hS : 0 < S) :
+    ¬ Summable (fun q : ℕ => (m q : ℝ) / (S : ℝ)) := by
+  intro hs
+  have hSr : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
+  have hzero : 0 < 1 / (S : ℝ) := div_pos zero_lt_one hSr
+  have ht := Metric.tendsto_atTop.mp hs.tendsto_atTop_zero (1 / (S : ℝ)) hzero
+  obtain ⟨N, hN⟩ := ht
+  have hlt := hN N le_rfl
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hlt
+  have hmN : (1 : ℝ) ≤ (m N : ℝ) := by exact_mod_cast hm N
+  have hge : 1 / (S : ℝ) ≤ (m N : ℝ) / (S : ℝ) := div_le_div_of_nonneg_right hmN hSr.le
+  linarith
+
 end
 
 end BookProof.BalabanRG

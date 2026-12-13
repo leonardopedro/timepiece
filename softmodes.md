@@ -20,7 +20,7 @@ For the rotation part, the first colour component of the difference in the order
 These are moments of the scalar profile. The transverse profiles below have different moments.
 The defect survives an increase of Krylov rank on this same spatial span.
 
-### Current proof order · implementation review, 2026-12-06
+### Current proof order · implementation review, 2026-12-08
 
 **Proved at fixed width for $wT^1,wT^2$.** The bracket convention is $DF_2F_1-DF_1F_2$.
 Differentiating the two affine fields gives a rotation by the product profile and the
@@ -899,7 +899,11 @@ carriers, never as CCR ladders.
    As a control, the same finite dyadic law has $\mathbb E X_1^4=3-2/M$. Exact enumeration gives
    $(6,1)$ at $M=1$ and $(6,5/2)$ at $M=4$ for the two observables. The Lean deliverable
    is the six-block identity from `dyadicGauss_variance`, `dyadicGauss_mean` and product
-   expectation. Reuse `dyadicGauss_fourth_moment` for the one-coordinate control.
+   expectation: `cubeExpect_blockProd` factors the concatenated-cube expectation over the
+   blocks, `tent_sixBlock_cross` gives the component value $2$, and
+   `tent_sixBlock_cross_total` sums the three components to $6$ at every horizon. The
+   one-coordinate control is `cubeExpect_sixGauss_fourth`, which reuses
+   `dyadicGauss_fourth_moment`.
    Evaluate the electric term and signed spatial derivative pairings separately.
    [Finite dyadic moments (probability carrier only)](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
    [Product expectations](BookProof/Ultrafinitism/ChapterUltrafinitistTensor.lean)
@@ -933,8 +937,13 @@ carriers, never as CCR ladders.
    orders requested by the logarithmic schedule (`m(M) = ⌊log₂ M⌋ + 3 = 7`). The shifted
    target `(I - X)⁻¹ X = (tentNumMat M + I)⁻¹` has retained diagonal $(1,1/2)$. With $P=VV^\top$
    and $Q=I-P$, the seed error and cross block vanish, while the omitted block has norm
-   $1/3$, attained at $e_2$. Require the rational replay at `M = 16` (`dim = 32`) to recover all
-   three numbers. For an interacting packet, assemble the inner magnetic square and pair terms
+   $1/3$, attained at $e_2$. The rational replay at `M = 16` (`dim = 32`) now recovers all
+   three numbers — `tent_uSirk_m16_retained_diag` (retained diagonal $(1,1/2)$),
+   `tent_uSirk_m16_omitted_block` ($\le 1/3$ from grade two, attained at $e_2$),
+   `tent_uSirk_m16_mirror_contraction` ($1/18 = 1/(M+2)$) — together with the two-column
+   isometry (`tentM16V_isometry`) and the seven-order Krylov invariance of the seed
+   (`tent_uSirk_m16_krylov`; the diagonal support lemma is `tentShiftInvert_pow_support`).
+   For an interacting packet, assemble the inner magnetic square and pair terms
    before compression. In unnormalized `2M`-tent coordinates the inner product `tentDot` carries
    `tentNormSq` weights (matching factorial weights on `0 ≤ k ≤ M` via `tentPoly_eq_probHermiteQ`).
    Exhibit the isometry into the metric used by the solver, or prove the corresponding weighted
