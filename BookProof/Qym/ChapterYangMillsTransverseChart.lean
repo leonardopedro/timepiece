@@ -1,5 +1,6 @@
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
 import BookProof.Sirk.ChapterSirkEndToEnd
+import BookProof.Sirk.ChapterSirkCrtPrecision
 import Mathlib.Analysis.Matrix.Spectrum
 
 /-! # The transverse chart and its conditional volume
@@ -360,6 +361,51 @@ theorem chart_sirk_error_le_budget {n : ℕ} (μ : Fin n → ℝ) {c L : ℝ} (h
     _ ≤ 1 * chartSirkBudget c L
         (sirkTransferBudget V H R z B + sirkTailBudget V R
           + (sirkSolveBudget m ε + Fg)) := mul_le_mul_of_nonneg_right hvol hnon
+    _ = _ := one_mul _
+
+open BookProof.SirkCrtPrecision in
+/-- **The chart budget with explicit CRT matrix quantization attached.** Combines the
+chart's conditional volume bound with `sirk_error_le_budget_crt`, pricing CRT rounding `m / S`
+inside `chartSirkBudget c L`. -/
+theorem chart_sirk_error_le_budget_crt {n : ℕ} (μ : Fin n → ℝ) {c L : ℝ} (hc : c < 1)
+    (hpos : ∀ i, 0 ≤ μ i) (hlo : ∀ i, μ i ≤ c) (htr : ∑ i, μ i ≤ L)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    {k m : ℕ} (sys : CrtSystem k) {S : ℕ} (hS : 0 < S)
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] E) (H R : E →L[ℂ] E) (z : ℂ)
+    (B : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))
+    (Bmat : Matrix (Fin m) (Fin m) ℂ) (ε : ℝ)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
+    (hViso : ∀ x, ‖V x‖ = ‖x‖) (hVadj : ∀ v : E, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hR : IsSelfAdjoint R) (hRright : (H - z • 1).comp R = ContinuousLinearMap.id ℂ E)
+    (hBleft : B.comp (V.adjoint.comp ((H - z • 1).comp V)) =
+      ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
+    (hBhat : ‖B - matToCLM Bmat‖ ≤ sirkSolveBudget m ε)
+    (hre : ∀ i j, 2 * (S : ℝ) * |(Bmat i j).re| + 1 < (sys.modulus : ℝ))
+    (him : ∀ i j, 2 * (S : ℝ) * |(Bmat i j).im| + 1 < (sys.modulus : ℝ))
+    (hball : 0 ≤ sirkTransferBudget V H R z B + sirkTailBudget V R
+      + (sirkSolveBudget m ε + (m : ℝ) / (S : ℝ))) :
+    ‖R - sirkApprox V (matToCLM (crtQuantMatrix sys S Bmat))‖ ≤ chartSirkBudget c L
+      (sirkTransferBudget V H R z B + sirkTailBudget V R
+        + (sirkSolveBudget m ε + (m : ℝ) / (S : ℝ))) := by
+  have herr := sirk_error_le_budget_crt sys hS V H R z B Bmat ε
+    hVV hViso hVadj hR hRright hBleft hBhat hre him
+  have hBle := chart_sirk_budget_spec μ hc hpos hlo htr hball
+  have hvol : chartVolume μ ≤ 1 := (chart_conditional_volume μ hc hpos hlo htr).2
+  have hnon : 0 ≤ chartSirkBudget c L
+      (sirkTransferBudget V H R z B + sirkTailBudget V R
+        + (sirkSolveBudget m ε + (m : ℝ) / (S : ℝ))) := by
+    rw [chartSirkBudget, chartDensityLoss]
+    exact mul_nonneg (Real.exp_pos _).le hball
+  calc
+    ‖R - sirkApprox V (matToCLM (crtQuantMatrix sys S Bmat))‖
+        ≤ sirkTransferBudget V H R z B + sirkTailBudget V R
+          + (sirkSolveBudget m ε + (m : ℝ) / (S : ℝ)) := herr
+    _ ≤ chartVolume μ * chartSirkBudget c L
+        (sirkTransferBudget V H R z B + sirkTailBudget V R
+          + (sirkSolveBudget m ε + (m : ℝ) / (S : ℝ))) := hBle
+    _ ≤ 1 * chartSirkBudget c L
+        (sirkTransferBudget V H R z B + sirkTailBudget V R
+          + (sirkSolveBudget m ε + (m : ℝ) / (S : ℝ))) := mul_le_mul_of_nonneg_right hvol hnon
     _ = _ := one_mul _
 
 end SirkAttached

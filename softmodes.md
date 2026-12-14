@@ -20,7 +20,7 @@ For the rotation part, the first colour component of the difference in the order
 These are moments of the scalar profile. The transverse profiles below have different moments.
 The defect survives an increase of Krylov rank on this same spatial span.
 
-### Current proof order · implementation review, 2026-12-06
+### Current proof order · implementation review, 2026-12-08
 
 **Proved at fixed width for $wT^1,wT^2$.** The bracket convention is $DF_2F_1-DF_1F_2$.
 Differentiating the two affine fields gives a rotation by the product profile and the
@@ -111,6 +111,24 @@ now concerns the conditional measure and energy when the other coordinates are r
   (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `‖tentCommMat M‖_op = 1`); all non-`±1`-commutator
   theories (`I - (2/M) N̂` and `(M+1)` `I - (M+1) Π_M`) are archived in
   [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
+- **Arbitrarily large (non-ultrafinitist) CRT finite-precision SIRK & real↔`2M` U-SIRK bridge**
+  ([CRT precision bridge](BookProof/Sirk/ChapterSirkCrtPrecision.lean),
+  [Budget envelope](BookProof/Sirk/ChapterBudgetEnvelope.lean),
+  [Resolvent budget](BookProof/Qym/ChapterYangMillsResolventBudget.lean),
+  [Transverse chart](BookProof/Qym/ChapterYangMillsTransverseChart.lean)):
+  models numerical finite precision by arbitrarily large CRT residue systems
+  (`CrtSystem k`, `exists_crtSystem_gt` — no ultrafinitist scalar ceiling), making the original
+  real/complex Hashimoto–Nodera maximum error depend explicitly on `(P, S)`
+  (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`, `chart_sirk_error_le_budget_crt`),
+  with vanishing limit as `m / S_m → 0` (`sirk_max_error_crt_tendsto_zero`) and fixed-precision
+  floor `1/S` (`sirk_fixed_precision_floor`, `fixed_crt_scale_unbounded`). Isometrically lifts
+  rational `2M` `±1`-commutator `U-SIRK` into complex Hilbert space (`tent_uSirk_to_real_sirk_exact`)
+  with a two-sided `O(1/S)` bridge (`real_sirk_vs_ultrafinitist_crt_bridge`,
+  `real_vs_uSirk_error_diff_le`) that collapses to exact equality on CRT-representable rational
+  inputs (`real_eq_uSirk_error_of_exact_crt`; `M = 2`, `P = 105`, `S = 4` witness
+  `crt_tent_m2_entry00_exact`), alongside explicit U2/U3/U4 CRT transfer gates
+  (`errorBudget_crt_nonGrowth`, `uniform_resolvent_envelope_crt`, `crt_u4_resolvent_gap_explicit`,
+  `crt_u4_transfer_from_uSirk`, `crt_uniform_mass_error_of_rayleigh_edges`).
 
 [Widening after local Gauss minimization](#widening-after-local-gauss-minimization) ·
 [Two spectator modes](#magnetic-energy-of-two-spectator-modes) ·
@@ -147,9 +165,12 @@ background, allowing an arbitrary correlated complex amplitude.
    conditional drift and the energy floor are uniform for one compact gauge generator.
    The common-plateau calculation below extends that bound across noncommuting
    gauge refinements, including repeated brackets. For unrestricted local Gauss
-   minimization on the same three amplitudes, the angular reduction below is formalized
-   and the exterior estimate gives a bound on paper. Restoring independent spatial
-   backgrounds and their contribution to the conditional measure is the next physical test.
+   minimization on the same three amplitudes, Lean verifies a positive trace capacity,
+   a two-sided relative density bound and a fixed-width conditional energy floor for
+   complex test functions, uniform in the frozen amplitude. This floor also holds with
+   a fourth independent first-colour packet spatially orthogonal to the inner stream.
+   Aligning the fourth profile with the inner stream produces two collapsing directions.
+   The next measure comparison must account for both.
    The width $\ell$ must be available along the matched physical trajectory.
 3. Keep the energy origin of the physical one-particle Hamiltonian in this comparison.
    If a reference subtraction is present, include its full cost. A fixed spectator
@@ -604,10 +625,11 @@ $$
 $$
 Lean proves this identity for the infimum over all three Schwartz components in
 `horizontalSq`. The resulting determinant is
-$M_S M h/d$ for $d>0$ and $M_S M^2$ on the axis. This determinant concerns the metric induced on the three retained amplitudes.
+$M_S M h/d$ for $d>0$ and $M_S M^2$ on the axis. This is the metric induced on the three
+retained amplitudes.
 [Full Gauss quadratic form][spectator] · [Angular Gram and determinant][measured-spectator]
 
-**A spatial estimate for the remaining angular length (proof on paper).** Set
+**A spatial estimate for the remaining angular length.** Set
 $Q=[-2,2]^3$, let $v$ be the inner spatial profile ($T=vT^2$), and let
 $f=\omega^1$ be an arbitrary real Schwartz smearing. Define
 $$
@@ -617,7 +639,8 @@ Write $Y=W-D_A\omega$ in spatial fields and let $E_1$ be the sum of squared $L^2
 norms of its first-colour components. Two features of the actual packets give control
 of $f$. Along the first spatial axis, $v_1=0$ and $A_1$ has only first colour, so
 $Y_1^1=-\partial_1 f$ everywhere. In the half-space $x_1\ge5$ both packets vanish
-and $Y^1=-\nabla f$. Thus $E_1$ bounds both $\|\partial_1 f\|_2^2$ and
+and $Y^1=-\nabla f$. The component identities hold already for $x_1>2$
+(first colour only). Thus $E_1$ bounds both $\|\partial_1 f\|_2^2$ and
 $\int_{x_1\ge5}|\nabla f|^2$, uniformly in $s,t,R,g$.
 
 Translate $Q$ by $7e_1$ to $P=[5,9]\times[-2,2]^2$. The fundamental theorem of
@@ -643,6 +666,26 @@ $$
 The denominator is finite and positive because $v$ is compact, continuous and
 nonzero at the origin.
 
+Lean verifies a second trace estimate with an explicit, coarser constant. Write
+$k=|v|^2$, $B=\|k\|_{L^2(Q)}$ and $E=E_1$. Translate the average
+$\int_Q k(x)f(x+u e_1)\,dx$ from $u=0$ to $7$. Its derivative has magnitude at
+most $B\sqrt E$. For $0<z\le1$ put
+$$
+ H(z)=\int_Q k(x) f\bigl(z^{-2}(x+7e_1)\bigr)\,dx .
+$$
+The three-dimensional Jacobian gives $|H(z)|\le Bz^3\|f\|_2$. Each point sampled
+lies in the exterior half-space. Each coordinate of $x+7e_1$ has magnitude at most
+nine, so Cauchy–Schwarz bounds the derivative in the dilation factor by
+$27Bz^3\sqrt E$. The chain rule cancels $z^3$ and gives $|H'(z)|\le54B\sqrt E$.
+Taking $z\downarrow0$ and translating back yields $|Mm|\le61B\sqrt E$. In particular
+$$
+ K=\min\!\left\{J,\left(\frac{M}{1+61B}\right)^2\right\}>0,
+ \qquad K m^2\le E_1
+$$
+for every Schwartz gauge parameter and every $g,s,t,R$. The term $1+61B$ lets
+the proof use only nonnegativity of the weight norm. The sharper $J_0$ above
+comes from the exterior-ray calculation on paper. [Verified trace estimate][stream-trace]
+
 For the other two colours, integration by parts kills the pairing of $W$ with the
 gradient part of $D_A\omega$. In the rotation part, $S\cdot v=0$ pointwise, giving
 $\langle W,D_A\omega\rangle=gMd\,m$. Since $W$ has zero first colour and
@@ -659,18 +702,151 @@ one-generator density between $\sqrt{J_0/J}$ and one. The inverse metric dominat
 the ambient cotangent form. The one-generator floor uses precisely those flat
 derivative coefficients and a nonnegative magnetic integrand, so the density
 comparison preserves at least $\sqrt{J_0/J}$ times that floor for all frozen $R$.
-The segment and exterior-ray estimates, the componentwise application and this final
-transfer are manuscript arguments. Lean checks the full angular reduction, determinant,
-scalar minimization and the conditional energy floor for the plateau refinements.
-[Scalar kinetic comparison and density transfer][measured-spectator]
+With $K$ in place of $J_0$, Lean checks the componentwise cost, the scalar minimization
+and the unrestricted volume comparison, including the axis. The relative density
+constant is independent of all amplitudes and the coupling. For each fixed $g\ne0$,
+`streamChart_full_conditional_floor` integrates the ambient derivative and magnetic
+energies against the actual horizontal volume. It proves a single positive floor for
+smooth, compactly supported complex tests on every frozen-$R$ fibre. The volume is
+measurable because the angular length is an infimum of continuous tangent costs.
+[Gauss cost split][spectator] · [Unrestricted density and conditional form][measured-spectator]
 
-**Next physical test.** Restore an independent spatial background in the connection
-and in the Gram determinant. The exterior bound above uses a half-space where the
-connection vanishes, and the segment estimate uses one colour component insensitive
-to the connection along that segment. Determine whether comparable bounds survive on
-a family of physical backgrounds with the required form-domain coverage. Conditioning
-the larger chart also requires the determinant from its additional velocities.
-[Physical measure comparison][measured-spectator]
+For a finite SIRK calculation, let $b\ge0$ denote an omitted-space allocation already
+priced in the one-generator density $\rho_{\rm ref}$. With $a=\sqrt{K/J}$,
+`streamFullVolume_relative_budget` gives $\rho_{\rm ref} b\le\rho_{\rm full}(b/a)$.
+The extra factor $1/a$ is uniform over this chart and independent of the horizon and
+Krylov order. The Mehler-tail, transfer, solve and rounding errors that enter $b$
+still require their own estimates at the matched physical parameters.
+[Relative budget][measured-spectator] ·
+[SIRK allocation](BookProof/Qym/ChapterYangMillsTransverseChart.lean)
+
+**A fourth spatial packet, including its velocity.** Write $X$ for the outer stream
+and $Y$ for the inner spatial profile. Add $bZ T^1$ to the connection with
+$\operatorname{div}Z=0$, $Z\cdot Y=0$ pointwise, $\langle Z,X\rangle_{L^2}=0$
+and $N=\|Z\|_2^2>0$. At the enlarged connection, $Z T^1$ pairs to zero with every
+local Gauss tangent. The Gram is exactly $G_3(h_b)\oplus[N]$, where $h_b$ is the
+angular infimum **at that connection**. The first-colour residual and the compact
+test rotation still give the same bounds on $h_b$. The fourth row multiplies the
+reference and unrestricted volumes by $\sqrt N$. The inverse Gram controls the
+four ambient cotangent coefficients. Consequently one positive energy floor at fixed
+width and fixed $g\ne0$ works for every such $Z$, every $b,R$ and every smooth
+compactly supported complex test on the conditioned plane. Lean checks the metric,
+the density with all four rows and the integrated floor. A concrete witness is the
+curl $(\partial_2 u,-\partial_1 u,0)$ of a cutoff times $x_1$ supported in the
+radius-$1/2$ ball. All three profiles are nonzero at the origin. The spatial dot
+product and the integrated orthogonality allow overlapping supports.
+[Four-coordinate metric, witness and energy floor][fourth-packet]
+
+**Where one angular density fails.** Keep $Z$ divergence-free and allow
+$Z\cdot Y\ne0$. Let $(q,v,w)$ be the velocities of $(b,t,R)$ and
+$c=(q,v,w)\times(b,t,R)$. Integration by parts gives the exact pairing
+$$
+ \langle V,D_A\eta\rangle =
+ g\int \big[c_1\eta^1|Y|^2+(c_2\eta^2+c_3\eta^3)(Z\cdot Y)\big].
+$$
+The outer amplitude and its velocity drop out through $X\cdot Y=0$. The coefficient
+map has rank two away from the colour axis origin. For $Z=Y$, at $s=t=R=0$,
+take the compact gauge parameter $\chi(0,w,-v)/(gb)$ for $gb\ne0$. Lean proves
+$$
+ h_{bY T^1}(Y(vT^2+wT^3))\le J(v^2+w^2)/(gb)^2.
+$$
+The failure also occurs **within one conditioned fibre**. Freeze $b=R=0$, set
+$s=0$ and let $|t|$ grow. The rotations now approximate $Y(qT^1+wT^3)$ with
+squared cost at most $J(q^2+w^2)/(gt)^2$. The other two squared coordinate lengths
+are bounded by their ambient masses $M_S,M$. Hadamard's inequality gives
+$\rho_4\le\sqrt{M_SM}\,J/(gt)^2$, while the one-generator reference on these
+four coordinates is $\sqrt M\sqrt{M_S M^2 J/(J+Mg^2t^2)}$. Their ratio tends to
+zero. Any positive normalization depending only on the frozen coordinates is constant
+on this fibre. The failure persists for essential lower bounds: fix the two rotation
+parameters at any one of these points. Their tangent costs vary continuously in
+$(s,t)$ and still bound the respective diagonal entries nearby. Every strict violation
+therefore holds on an open set. The angular cost estimates are formalized; this
+determinant and essential-infimum deduction is on paper. This rules out a particular
+density comparison. The conditional energy with a two-rotation reference remains open.
+[Exact rotation pairing and angular-plane bound][fourth-packet]
+
+**A trace estimate with arbitrary background.** Set $E=\|V-D_A\eta\|_2^2$. Suppose
+the first spatial component of $V$ vanishes everywhere and $V$ vanishes on $x_1>2$.
+These are conditions on the velocity alone. For
+$f_\varepsilon=\sqrt{|\eta|^2+\varepsilon^2}-\varepsilon$, antisymmetry gives
+$\eta\cdot\partial_i\eta=\eta\cdot D_i\eta$, so that
+$|\partial_i f_\varepsilon|\le |D_i\eta|$. Apply the scalar translation and
+dilation trace estimate in the controlled directions. Since
+$0\le |\eta|-f_\varepsilon\le\varepsilon$, this yields
+$$
+ \int |Y|^2 |\eta|\le61\,\||Y|^2\|_2\sqrt E
+$$
+for every Schwartz connection $A$ and every Schwartz gauge parameter. Lean proves
+this estimate without a support or size assumption on $A$. [Covariant trace][stream-trace]
+
+For the aligned profile $Z=Y$ write $a=(b,t,R)$ and take $V_i=Y_i p$ with
+$p\in\mathbb R^3$. Let $M=\int |Y|^2$, $B=\||Y|^2\|_2$ and
+$m=M^{-1}\int |Y|^2\eta$. Projecting the residual on the three orthogonal test
+fields $Y T^j$ gives $|p-g\,a\times m|\le\sqrt{E/M}$, using
+$\operatorname{div}Y=0$ and $X\cdot Y=0$. The trace bound gives
+$|m|\le61B\sqrt E/M$. The triangle inequality and the infimum over $\eta$ give
+the manuscript bound
+$$
+ h_A(Yp)\ \ge\
+ \frac{|p|^2}{(M^{-1/2}+61B\,|g|\,|a|/M)^2}.
+$$
+Lean proves this as `alignedStream_lower_bound` in
+[aligned bound][aligned-bound], including the covariant trace input: the aligned
+profile has zero first spatial component and is supported in the radius-two ball.
+It is uniform in the outer amplitude $s$. On the pure $b$ line it matches the
+power $|b|^{-2}$ of the verified upper bound on both angular squared lengths.
+The two-sided comparison for the aligned four-coordinate chart is proved for the whole
+$(s,t)$ fibre, including the second angular direction and the frozen-coordinate
+normalisation. With $S$ the outer packet mass, `alignedStream_four_direction_bounds`
+shows, for every $(s,t,R,b)$ and every velocity $(u,v,w,q)$,
+$$
+ S u^2+\frac{q^2+v^2+w^2}{D^2}\ \le\ h_A\big(uX+Y(qT^1+vT^2+wT^3)\big)\ \le\
+ S u^2+M\,(v^2+w^2+q^2),
+$$
+where $D=M^{-1/2}+61B\,|g|\,|a|/M$. The two sides come from the aligned lower bound
+and the ambient mass, and both hold uniformly in the frozen amplitudes, so the
+comparison does not go through the one-generator reference that collapses along the
+fibre. The form splits off the outer coordinate
+(`alignedStream_horizontalSq_split`) because that velocity pairs with no gauge tangent
+at the enlarged connection (`fieldPair_outer_aligned`), and the exact ambient mass of
+the chart is `alignedStream_four_mass`. Read as a conditional weight, the same
+inequality is `alignedStream_density_bounds`:
+$$
+ e^{-(S u^2+M(v^2+w^2+q^2))}\ \le\ e^{-h_A(V)}\ \le\
+ e^{-(S u^2+(q^2+v^2+w^2)/D^2)},
+$$
+so the aligned chart's unnormalised conditional density is squeezed between the
+ambient-mass weight and the aligned lower-form weight at every frozen amplitude.
+[Aligned bound][aligned-density]
+The chart's Gauss Gram is also settled: `fieldPair_chart_velocity` computes the four
+coordinate pairings exactly, so with $S$ the outer packet mass and $M$ the aligned mass
+the Gram is $\mathrm{diag}(S,M,M,M)$ (`alignedChartGram`, determinant $S M^3$ by
+`alignedChartGram_det`). Its Gaussian normalisation is explicit — the four-dimensional
+integral of the ambient weight is $\pi^2/\sqrt{\det}$ (`alignedChart_normalisation`) —
+and integrating the pointwise squeeze against it gives the *normalised* volume of the
+chart, `alignedStream_density_volume_bounds`, between the chart volume of the ambient
+Gram and that of the aligned lower form. At vanishing coupling the squeeze is an
+equality: `alignedStream_four_horizontalSq_zero` computes the form there,
+$h_A(V)=S u^2+M(v^2+w^2+q^2)$, and `alignedStream_volume_zero_coupling` identifies the
+chart's normalised volume with the ambient Gauss normalisation exactly. At nonzero
+coupling the form is computed along the chart's own direction: the pointwise colour
+pairing collapses to `streamWeight` times $p\times a$ (`alignedVelocity_bracket_pointwise`),
+so the aligned velocity keeps its full ambient value whenever $p$ is parallel to
+$a=(b,t,R)$ (`horizontalSq_alignedVelocity_of_parallel`), and any non-parallel $p$ loses
+strictly more than its length (`horizontalSq_alignedVelocity_lt`). The value is therefore
+exactly $M|p|^2$ on the line $p\parallel a$ and strictly smaller off it
+(`horizontalSq_alignedVelocity_eq_iff`); the transverse value itself is not computed.
+The loss is quantitative: every velocity loses at least the squared pairing over the
+tangent's own mass (`fieldMass_sub_horizontalSq_ge_pairMargin`) — the exact one-parameter
+optimum of the tangent cost — and the cutoff tangent in the $p\times a$ direction gives
+the explicit positive margin `horizontalSq_alignedVelocity_margin`
+(`alignedVelocity_margin_pos`). On the exact line
+the pointwise density squeeze is an equality at every coupling
+(`alignedStream_density_eq_ambient_iff`), and the line's own normalised volume is
+$\sqrt{\pi/M}/|a|$ (`alignedStream_line_volume`).
+[Aligned horizontal][aligned-horizontal]
+Extension to the physical core still needs coverage, the energy origin and a
+uniform SIRK omitted-space budget as the spatial regulator is removed.
 
 **Remaining physical test.** The finite-dimensional transverse-chart, Grassmannian-slice,
 rank-$k$ volume-floor (`rankKTilt_volume_floor_of_unit_columns`, sharp on constant and
@@ -688,11 +864,17 @@ permits arbitrary spectator amplitudes and background radius at its fixed width
 (`orbit_spectator_floor_uniform`).
 
 [measured-spectator]: BookProof/Qym/ChapterYangMillsWeightedSpectator.lean
+[fourth-packet]: BookProof/Qym/ChapterYangMillsFourthPacket.lean
+[stream-trace]: BookProof/Qym/ChapterYangMillsStreamTrace.lean
+[aligned-bound]: BookProof/Qym/ChapterYangMillsAlignedBound.lean
+[aligned-density]: BookProof/Qym/ChapterYangMillsAlignedDensity.lean
+[aligned-volume]: BookProof/Qym/ChapterYangMillsAlignedVolume.lean
+[aligned-horizontal]: BookProof/Qym/ChapterYangMillsAlignedHorizontal.lean
 [spectator]: BookProof/Qym/ChapterYangMillsGaussianSpectator.lean
 [gauss-dilation]: BookProof/Qym/ChapterYangMillsGaussDilation.lean
 [coordinate-tail]: BookProof/ChapterSolovayCoordinates.lean
 
-## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-12-06)
+## Ultrafinitist-to-Kopperman spectral ascent and the horizon–Krylov coupling M ↔ m · 2026-11-27 (updated 2026-12-08)
 
 ### Finite packet checks before the spectral certificate
 
@@ -717,7 +899,11 @@ carriers, never as CCR ladders.
    As a control, the same finite dyadic law has $\mathbb E X_1^4=3-2/M$. Exact enumeration gives
    $(6,1)$ at $M=1$ and $(6,5/2)$ at $M=4$ for the two observables. The Lean deliverable
    is the six-block identity from `dyadicGauss_variance`, `dyadicGauss_mean` and product
-   expectation. Reuse `dyadicGauss_fourth_moment` for the one-coordinate control.
+   expectation: `cubeExpect_blockProd` factors the concatenated-cube expectation over the
+   blocks, `tent_sixBlock_cross` gives the component value $2$, and
+   `tent_sixBlock_cross_total` sums the three components to $6$ at every horizon. The
+   one-coordinate control is `cubeExpect_sixGauss_fourth`, which reuses
+   `dyadicGauss_fourth_moment`.
    Evaluate the electric term and signed spatial derivative pairings separately.
    [Finite dyadic moments (probability carrier only)](BookProof/Ultrafinitism/ChapterKrawtchoukTail.lean) ·
    [Product expectations](BookProof/Ultrafinitism/ChapterUltrafinitistTensor.lean)
@@ -751,8 +937,13 @@ carriers, never as CCR ladders.
    orders requested by the logarithmic schedule (`m(M) = ⌊log₂ M⌋ + 3 = 7`). The shifted
    target `(I - X)⁻¹ X = (tentNumMat M + I)⁻¹` has retained diagonal $(1,1/2)$. With $P=VV^\top$
    and $Q=I-P$, the seed error and cross block vanish, while the omitted block has norm
-   $1/3$, attained at $e_2$. Require the rational replay at `M = 16` (`dim = 32`) to recover all
-   three numbers. For an interacting packet, assemble the inner magnetic square and pair terms
+   $1/3$, attained at $e_2$. The rational replay at `M = 16` (`dim = 32`) now recovers all
+   three numbers — `tent_uSirk_m16_retained_diag` (retained diagonal $(1,1/2)$),
+   `tent_uSirk_m16_omitted_block` ($\le 1/3$ from grade two, attained at $e_2$),
+   `tent_uSirk_m16_mirror_contraction` ($1/18 = 1/(M+2)$) — together with the two-column
+   isometry (`tentM16V_isometry`) and the seven-order Krylov invariance of the seed
+   (`tent_uSirk_m16_krylov`; the diagonal support lemma is `tentShiftInvert_pow_support`).
+   For an interacting packet, assemble the inner magnetic square and pair terms
    before compression. In unnormalized `2M`-tent coordinates the inner product `tentDot` carries
    `tentNormSq` weights (matching factorial weights on `0 ≤ k ≤ M` via `tentPoly_eq_probHermiteQ`).
    Exhibit the isometry into the metric used by the solver, or prove the corresponding weighted
@@ -980,6 +1171,30 @@ as in the two-column replay above. The notation $m(M)$ below denotes the schedul
      `tent_mirror_mehler_suppressed` ($(1 + M\beta)^{-1}$) with unit commutator norm
      $\|C\|_{\mathrm{op}} = 1$ (and extensive dyadic companion `M_ext` when summing spatial
      moments over `MultiTail D M`), keeping $m(a, L_{\mathrm{box}}, L_{\mathrm{occ}}) = O(\log(L_{\mathrm{box}}/a) + \log L_{\mathrm{occ}}) \ll 2M$.
+5. **Arbitrarily large (non-ultrafinitist) CRT precision bridge ($m \leftrightarrow S \leftrightarrow P$).**
+   Using [ChapterSirkCrtPrecision](BookProof/Sirk/ChapterSirkCrtPrecision.lean), original
+   real/complex Hashimoto–Nodera SIRK maximum-error bounds carry explicit finite-precision
+   dependence `(P, S)` over `CrtSystem k` (where `exists_crtSystem_gt` provides unbounded
+   dynamic range $P = \prod_i m_i$, outside any ultrafinitist ceiling):
+   * *Explicit real SIRK dependence & vanishing/floor regimes:* `sirk_max_error_crt_explicit` and
+     `sirk_error_le_budget_crt` add $m / S$ inside the modular-wraparound threshold
+     $2 S |B_{ij}| + 1 < P$. Joint refinement $m \to \infty$ with $m / S_m \to 0$ drives the total
+     error to $0$ (`sirk_max_error_crt_tendsto_zero`, `exists_crt_precision_sirk_lt`), whereas any
+     fixed scale $S$ hits an irreducible floor $\ge 1/S$ (`sirk_fixed_precision_floor`) and breaks
+     dimension-independent U2 non-growth once $m$ grows (`fixed_crt_scale_unbounded`).
+   * *Scheduled CRT precision scaling:* Keeping $S_m \ge m / F_0$ preserves rank-uniform U2/U3
+     non-growth (`errorBudget_crt_nonGrowth`, `uniform_resolvent_envelope_crt`), while matching
+     $S_q = m_q M_q$ on `HorizonSchedule` (`dyadicCrtScale`, `dyadicCrt_round_eq_inv_horizon`)
+     equates the matrix CRT rounding term $m_q / S_q$ to the `2M` tent tolerance $1 / M_q$.
+   * *Isometric lift and two-sided comparison to `2M` `±1`-commutator U-SIRK:*
+     `tent_uSirk_to_real_sirk_exact` lifts the rational `2M`-tent bound $(1/M)\|v\|$ isometrically
+     into `EuclideanSpace ℂ (Fin (2*M))`; `real_sirk_vs_ultrafinitist_crt_bridge` and
+     `real_vs_uSirk_error_diff_le` bound $|E_{\mathrm{real}} - E_{\mathrm{ultra}}|$ linearly in the
+     CRT operator, matrix, and seed mismatches $(\delta_{\mathrm{op}}, \delta_{\mathrm{approx}}, \delta_{\mathrm{seed}})$;
+     when rational inputs satisfy $q.\mathrm{den} \mid S$ inside $2 S |q| + 1 < P$, quantization
+     error vanishes (`crtRound_exact_of_dvd`), recovering $E_{\mathrm{real}} = E_{\mathrm{ultra}}$
+     (`real_eq_uSirk_error_of_exact_crt`, witnessed at $M=2, P=105, S=4$ by
+     `crt_tent_m2_entry00_exact`).
 
 ### 3. Plugging $m(M)$ into `U2–U5` and the finite-$(M_\star, m_\star)$ stopping rule
 
@@ -987,7 +1202,12 @@ The following inequality is the **target physical budget** for the positive shif
 `tent_uSirk_converges_to_M_tol` bounds the error on a seed $v \in \mathbb{Q}^{2M}$ satisfying
 `InKrylovRange V X m v`. To enter U2, certify the compressed block in operator norm
 for the chosen reconstruction and bound both omitted blocks (including mirror modes and transverse
-chart density loss via `chart_sirk_error_le_budget` / `rankKTilt_sirk_budget_le_chart`) on the same physical space.
+chart density loss via `chart_sirk_error_le_budget`, `chart_sirk_error_le_budget_crt`, and
+`rankKTilt_sirk_budget_le_chart`) on the same physical space.
+When using finite-precision CRT execution, pair `uniform_resolvent_envelope_crt` (requiring
+`m ≤ F₀ · S_crt m` so CRT rounding stays bounded by `F₀`) with `crt_u4_resolvent_gap_explicit`,
+`crt_u4_transfer_from_uSirk` (transferring `2M` U-SIRK bounds to real resolvents via `δ_op, δ_approx`),
+and `crt_uniform_mass_error_of_rayleigh_edges`.
 Then `uSirk_fullSpace_block_bound` combines the three estimates in the rational model.
 For a same-space Hamiltonian perturbation, the theorem compares the second inverses
 $(I-\tau R)^{-1}$ and includes the amplification $\tau/[(1-\tau r)^2(e+\gamma)^2]$.
@@ -1034,12 +1254,14 @@ scheduled order. [Finite stopping rules][sirk]
   are proved in §7. The shifted-quadrature replay above prices both boundary entries.
   For an interacting Hamiltonian, compute its own embedded residual on the retained block.
   [Tent embedding and shifted quadrature][ladders] · [Budget estimates][sirk]
-* **`U-S2` (resolvent & transverse-chart budget).** Apply `uSirk_fullSpace_block_bound` with a
+* **`U-S2` (resolvent, transverse-chart & CRT precision budget).** Apply `uSirk_fullSpace_block_bound` with a
   bound on the whole retained block and estimates of $2\|QR_gP\|+\|QR_gQ\|$ on the same physical
-  space, integrating `chart_sirk_error_le_budget` / `rankKTilt_sirk_budget_le_chart` once the
-  physical gauge projection supplies $\sum_i \sin^2\theta_i \le 1 - \delta$. The two-horizon
+  space, integrating `chart_sirk_error_le_budget` / `chart_sirk_error_le_budget_crt` /
+  `rankKTilt_sirk_budget_le_chart` once the physical gauge projection supplies
+  $\sum_i \sin^2\theta_i \le 1 - \delta$, together with `crt_uniform_mass_error_of_rayleigh_edges`
+  and `crt_u4_transfer_from_uSirk` (`δ_op`, `δ_approx`, `m/S ≤ F₀`, $2 S |B_{ij}| + 1 < P$). The two-horizon
   Gram comparison covers the solve on its named inputs; the local Gauss form and its omitted-space estimates still need an
-  identification on the physical Hilbert space before they enter `E_tail`. [Finite block theorem][sirk]
+  identification on the physical Hilbert space before they enter `E_tail`. [Finite block theorem][sirk] · [CRT bridge][crt]
 * **`U-S3` (absolute energy).** On the rational `2M`-tent finite head with Hamiltonian matrix
   $H$ (`tentNumMat_lowerBounded` for the free diagonal) and positive Gram matrix $G$ (`tentDot`),
   check $H^\top G=GH$ and certify $GH-aG\succeq0$ for a trial lower bound $a>0$. This tests the
@@ -1072,9 +1294,13 @@ scheduled order. [Finite stopping rules][sirk]
   plus explicit `2M'`-space residual checks across horizons and bias accounting for any $T_\rho$; or
 - **(v)** depends on any non-`±1`-commutator ladder (`ChapterDeformedCCR` `I - (2/M) N̂` or the
   `(M+1)` sharp-ceiling spike `I - (M+1) Π_M`), both archived in
-  [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean).
+  [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean); or
+- **(vi)** holds CRT finite-precision scale `S` fixed while growing Krylov rank `m` (breaking U2
+  non-growth via `fixed_crt_scale_unbounded` and trapping real SIRK error above `1/S` via
+  `sirk_fixed_precision_floor`), or omits the modular no-wraparound condition `2 * S * |x| + 1 < P`.
 [Two-horizon solve](#compare-a-shifted-solve-at-two-2m-tent-horizons) ·
 [Mirror control](#controlling-the-2m-mirror-sector-resolvent-contraction-and-mehler-damping)
+[crt]: BookProof/Sirk/ChapterSirkCrtPrecision.lean
 
 ## Three-profile execution record · 2026-11-26
 
@@ -1469,13 +1695,22 @@ polynomial band width alone does not prove the needed row sums or tail coercivit
 `ChapterShiftInvertBookkeeping.compression_ne_resolvent` and include a certified Schur
 complement/solve correction before substituting the finite inverse.
 
-For finitely many solves or rounded matrix entries, allocate tolerances by operator norm.
-For example, `m` solve-column errors of norm at most `ε/√m` give a Frobenius bound at most
-`ε`; `m²` entry errors at most `ε/m` do likewise. These are sufficient budgets, not fixed
-precision promises. Increase precision or reorthogonalize as needed, certify discarded
-Gram directions, and include their cost. Fixed per-entry tolerance can make the total
-error grow with `m`. A common non-increasing **guarantee** is the acceptance criterion;
-monotonicity of the actual latest approximation is a stronger, unnecessary claim.
+For finitely many solves or rounded matrix entries, allocate tolerances by operator norm and CRT
+precision. Over an arbitrarily large (non-ultrafinitist) CRT residue system `sys : CrtSystem k` at
+scale `S > 0` satisfying `2 S |B_{ij}| + 1 < sys.modulus`, `crt_sqMatrix_opNorm_le` proves
+`‖matToCLM B - matToCLM (crtQuantMatrix sys S B)‖ ≤ m / S`, feeding directly into
+`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`, and `chart_sirk_error_le_budget_crt`.
+Accordingly, holding `S` fixed lets `m / S` grow without bound (`fixed_crt_scale_unbounded`,
+`sirk_fixed_precision_floor`), whereas scheduling `S_m` so that `m ≤ F₀ · S_m` maintains
+rank-uniform non-growth (`errorBudget_crt_nonGrowth`, `uniform_resolvent_envelope_crt`,
+`crt_uniform_mass_error_of_rayleigh_edges`), and `m / S_m → 0` drives real+CRT error to zero
+(`sirk_max_error_crt_tendsto_zero`). For example, `m` solve-column errors of norm at most `ε/√m`
+give a Frobenius bound at most `ε`; `m²` entry errors at most `ε/m` (or CRT scale `S ≥ m² / ε`) do
+likewise. These are sufficient budgets, not fixed precision promises: increase `S` and `P` (via
+`exists_crtSystem_gt`) or reorthogonalize as needed, certify discarded Gram directions, and include
+their cost. Fixed per-entry tolerance makes the total error grow with `m`. A common non-increasing
+**guarantee** is the acceptance criterion; monotonicity of the actual latest approximation is a
+stronger, unnecessary claim.
 
 ### U3. Convert the bound to mass error and exclude unseen levels
 
@@ -2122,7 +2357,15 @@ second-order and multiplication identities and the norm identity added afterward
 * **S2 signature** — `HasOneParticleFormGap e fabc m` states target 1 as a named `Prop` on the
   concrete Gauss–polynomial core. `abelian_no_one_particle_form_gap` shows it is false for
   `fabc = 0`, so it is not a vacuous wrapper, and `no_absolute_gap_of_kernel_vector` records that a
-  nonzero kernel vector defeats every positive constant: target 2 does not imply target 1.
+  nonzero kernel vector defeats every positive constant: target 2 does not imply target 1. The
+  signature is exactly a lower bound on the Ritz bottom of the concrete operator
+  (`hasOneParticleFormGap_iff_le_ritzInf`), so the open input is the single inequality
+  `0 < ritzInf` (`exists_pos_hasOneParticleFormGap_iff_ritzInf_pos`); the abelian instance sits at
+  the threshold `0` (`ym_abelian_ritzInf_eq_zero`). The signature and the bottom do not depend on
+  the mode enumeration — `hasOneParticleFormGap_iff_poly` and `ritzInf_coreRepBasis_eq_poly`
+  identify every `e` with the canonical `coreRepPoly 99` — so the open input has the basis-free
+  form `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) polyGaussCore`
+  (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`).
 * **C, unchanged by this module** — the second-order identity `U (−∂² + x∂) U⁻¹ = −∂² + x²/4 − ½`
   on a dense core and its `99`-coordinate product form; the `L²` isometry itself (only its
   pointwise input `gaussRoot_sq` is here); the form core and the self-adjoint-extension inputs. The
@@ -2236,6 +2479,13 @@ magnetic split and isolates the remaining analytic input.
   physical-core energy identity `⟪x, H₁x⟫ = ½Σ‖πx‖² + ½(that)`.  This is §3b's decomposition of
   `ΣB²` read component by component, so the comparison calculation now carries the full
   interacting energy in its own slot instead of only the quadratic Cartan part.
+* **U, unconditional — the quartic weight against the energy.** Exchanging the two parts gives
+  the opposite trade, `magEnergy_form_ge_comm`: `(1 − ε)Σ‖[A,A]‖² − (ε⁻¹ − 1)Σ‖∂A‖² ≤ Σ‖B‖²`.
+  It is the only unconditional comparison in which the quartic can enter as a lower bound, and it
+  bounds the quartic weight *above* by the energy plus the derivative weight
+  (`ymHamiltonian_quadForm_ge_comm`, `ymHamiltonian_quadForm_ge_comm_half` at `ε = 1/2`); at a
+  Ritz minimiser that is `quarticWeight_le_ritzInf_of_minimiser`.  The relative-bound direction
+  needed by the next bullet is not implied by it.
 * **U, conditional on one input — the assembly.** `magEnergy_form_ge_of_quart_bound`: if the
   quartic part obeys a relative bound `Σ‖[A,A]‖² ≤ κΣ‖∂A‖² + b‖x‖²`, then for `0 < ε < 1`
   `(1 − ε − (ε⁻¹ − 1)κ)Σ‖∂A‖² − (ε⁻¹ − 1)b‖x‖² ≤ Σ‖B‖²`.  `magEnergy_form_ge_quarter` is the
@@ -2254,7 +2504,46 @@ magnetic split and isolates the remaining analytic input.
   explicitly.  No unconditional `m > 0` and no `L₁ − U₀` is claimed, and no cutoff uniformity or
   IMS/localisation statement is made.
 
-Axioms audited on the seven new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
+Axioms audited on the ten new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
+
+#### S2 — only the antisymmetric part of `fabc` is physical
+
+`Qym/ChapterYangMillsFieldStrengthSplit.lean` §3b.1b and
+`Qym/ChapterYangMillsFockGapChain.lean` §7b record a reduction of the open input that costs no
+analysis: the magnetic commutator is an `ε`-contraction of the structure constants, so it sees only
+the antisymmetrisation in the two colour slots.
+
+* **U — the antisymmetrisation.** `antisymmStruct fabc = (f_{abc} − f_{acb})/2`, and
+  `magBilin_antisymmStruct` is the bilinear form of the antisymmetrised constants written out as
+  `(2:ℂ)⁻¹ • (magBilin fabc j k a − magBilin fabc k j a)` (the summation swap is
+  `sum_swap_color`).  Contracting with `ε` then gives `magComm_antisymmStruct`: the commutator
+  component is unchanged, `magComm (antisymmStruct fabc) i a = magComm fabc i a`, and with the
+  derivative half untouched (`magPoly_eq_deriv_add`) every magnetic component is,
+  `magPoly_antisymmStruct`; the polynomial energy `Σ B²` is a sum of their squares, so it inherits
+  the invariance, `magEnergy_antisymmStruct`.
+* **U — the operator and the bottom.** `ymHamiltonian_antisymmStruct` is the operator identity
+  `H₁(antisymmStruct fabc) = H₁(fabc)` (`magOps` is a `funext` over the `24` components), and
+  `ritzInf_antisymmStruct` transports it to the canonical core: the Ritz bottom is a function of
+  `f_{abc} − f_{acb}` alone.
+* **U — the symmetric threshold.** `ritzInf_eq_zero_of_symm`: if `f_{abc} = f_{acb}` the
+  antisymmetric part vanishes, so the bottom is the abelian one, `0`
+  (`ym_abelian_ritzInf_eq_zero`).
+* **U — the WLOG form.** The antisymmetrisation is antisymmetric in its two slots
+  (`antisymmStruct_antisymm`) and fixed by a second application (`antisymmStruct_idem`), so
+  `exists_antisymm_ritzInf_eq` states the input on the antisymmetric subspace: every `fabc` has an
+  antisymmetric `g` with the same Ritz bottom.  The open inequality may be assumed to carry
+  `f_{abc} = −f_{acb}`.
+
+So the open inequality `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) polyGaussCore` of the
+previous subsection is a statement about the antisymmetric part only, and no symmetric shift of the
+structure constants can supply the missing positivity.  The abelian case and the symmetric case
+both sit exactly at the threshold, which is consistent with the coefficient model's warning above:
+positivity has to come from an analytic lower bound for the genuinely non-abelian part, not from
+the algebraic split.  This is a reduction, not progress on that bound; the `C` of §3c is unchanged.
+
+Axioms audited on the eleven new theorems: `propext`, `Classical.choice`, `Quot.sound` only.
+The book chapter's *Summary and Honest Boundaries* carries the basis-free form of the input and
+names `0 < ritzInf (H₁, polyGaussCore)` as the boundary item.
 
 #### S2 — the mode identification, and why the relative bound is not the route
 

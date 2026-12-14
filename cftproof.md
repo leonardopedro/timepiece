@@ -114,7 +114,7 @@ restores covariance. Use that identity when checking gauge invariance of a
 candidate positive-time word; its agreement at one gauge representative alone
 cannot establish the insertion dictionary. [Local gauge-orbit calculation](softmodes.md)
 
-## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-12-06)
+## Ultrafinitist-to-Kopperman ascent and the horizon–lattice coupling M ↔ a (2026-11-27, updated 2026-12-08)
 
 ### 1. Four-stage ascent blueprint: from `U-SMK` to Kopperman $L_{\omega_1,\omega_1}$
 
@@ -123,6 +123,14 @@ All active ultrafinitist continuum-ascent packets below (`U-C1`–`U-C4`, `H4`, 
 `[a_M, a_M†] = ±I`, `‖tentCommMat M‖_op = 1`, `trace = 0`) formalized in
 [ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) §6 and
 [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) §8.
+To connect the original real/complex Hashimoto–Nodera SIRK maximum-error bounds to this strictly
+finite rational `U-SIRK` layer without capping scalar precision below any fixed ultrafinitist
+ceiling, [ChapterSirkCrtPrecision](BookProof/Sirk/ChapterSirkCrtPrecision.lean) routes numerical
+finite precision through **arbitrarily large (non-ultrafinitist) Chinese Remainder Theorem (CRT)
+systems** (`CrtSystem k`, `exists_crtSystem_gt`), making real SIRK bounds explicitly depend on
+`(P, S)` (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`) and matching Stage 0's exact
+rational error up to `O(1/S)` (`real_vs_uSirk_error_diff_le`), collapsing to equality on
+CRT-representable rational inputs (`real_eq_uSirk_error_of_exact_crt`).
 Non-`±1`-commutator theories (`I - (2/M) N̂` in `ChapterDeformedCCR` and the `(M + 1)`-dim `-M`
 sharp-ceiling `I - (M + 1) Π_M` in `ChapterGegenbauerCCR` §§3–5) are **excluded** from the active
 proof plan and archived in [UltrafinitistAlternativeCCR](Book/UltrafinitistAlternativeCCR.lean);
@@ -140,7 +148,7 @@ each stage can and cannot prove:
 
 | Ascent stage | Foundation realization (`U-SMK` $\to$ Kopperman) | CFT continuum counterpart in `cftproof.md` (`H0–H7`, `C0–C10`) | Key boundary at this stage |
 |---|---|---|---|
-| **Stage 0: Strictly finite rational pre-limit (`2M` `±1`-commutator)** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `2M`-dimensional `±1`-commutator mirrored-tent Gegenbauer→Hermite (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `tent_ccr_full`, `tent_ccr_involution`, `trace_tent_ccr_eq_zero`, `tentGegenbauerCommDiag_tendsto_pm_one`, `tentPoly_eq_probHermiteQ`, monotone `tentNumOp` vs. fold-back `tentCreOp_tentAnnOp_mirror`, `ChapterGegenbauerCCR` §6), dyadic probability/capacity carriers `BitCube M` / `MultiTail D M` (`ChapterKrawtchoukTail`, `ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), and Crouzeix-free `2M` `±1`-commutator `U-SIRK` (`tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*` in `ChapterUltrafinitistSirk` §8) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `2M` `U-SIRK` solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; physical-sector modes ($0 \le k < M$) satisfy `[a_M, a_M†] = +I` with exact `probHermiteQ` agreement, leaving $1/M$ solver tolerance, $1/(M+\gamma)$ resolvent contraction and `(1+Mβ)⁻¹` Mehler damping across the mirror closure sector $M \le k < 2M$ (`‖C‖_op = 1`, zero boundary spike) |
+| **Stage 0: Strictly finite rational pre-limit (`2M` `±1`-commutator)** | `U-SMK_{D,M,ρ,B}` over $\mathbb{Q}$: `2M`-dimensional `±1`-commutator mirrored-tent Gegenbauer→Hermite (`Fin (2 * M) → ℚ`, `[a_M, a_M†] = ±I`, `tent_ccr_full`, `tent_ccr_involution`, `trace_tent_ccr_eq_zero`, `tentGegenbauerCommDiag_tendsto_pm_one`, `tentPoly_eq_probHermiteQ`, monotone `tentNumOp` vs. fold-back `tentCreOp_tentAnnOp_mirror`, `ChapterGegenbauerCCR` §6), dyadic probability/capacity carriers `BitCube M` / `MultiTail D M` (`ChapterKrawtchoukTail`, `ChapterUltrafinitistTensor`), `mehlerFeasEffect` (`ChapterMehlerFeasibility`), $O(m^3)$ `decideGram` (`ChapterGramPolyDecision`), Crouzeix-free `2M` `±1`-commutator `U-SIRK` (`tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*` in `ChapterUltrafinitistSirk` §8), and arbitrarily large CRT precision bridge `CrtPrecisionBudget` (`ChapterSirkCrtPrecision`: `sirk_max_error_crt_explicit`, `real_vs_uSirk_error_diff_le`, `real_eq_uSirk_error_of_exact_crt`) | Regulated finite-cutoff EFT at `(a, L, R)` with `D(a, L)` field modes, discrete time-slicing / Strang weights (**H0–H3**), and finite-order certified rational `2M` `U-SIRK` or CRT-quantized real SIRK solves at each cutoff (**H4 / C6**) | No $M\to\infty$ or $a\to 0$; physical-sector modes ($0 \le k < M$) satisfy `[a_M, a_M†] = +I` with exact `probHermiteQ` agreement, leaving $1/M$ solver tolerance, explicit $m/S$ CRT quantization term ($P = \prod m_i$ unbounded and non-ultrafinitist), $1/(M+\gamma)$ resolvent contraction and `(1+Mβ)⁻¹` Mehler damping across $M \le k < 2M$ |
 | **Stage 1: Countable dense computable core** | Removing $M\to\infty$ at fixed $D$: under `ChapterGegenbauerCCR` §6 (`tentPoly_eq_probHermiteQ`, `tentCreOp_tentAnnOp_physical`, `tentNumMat_eq_tentCre_tentAnn_physical`), physical-sector grades $0 \le k < M_1$ recover the $M$-independent probabilistic Hermite pairing with `tentShiftInvert_mirror_bound` ($1/(M+\gamma)$) and `tent_mirror_mehler_suppressed` (`(1+Mβ)⁻¹`) damping $k \ge M$ (explicit `2M` physical-sector embedding `tentEmbedHorizon` with `tentPoly_bridge` / `schedule_tentPoly_bridge`, landed in `U-C2`), while `ChapterKrawtchoukTail` remains the literal $2^M$-outcome finite sample-space companion feeding $\mathbb{N}\to_0\mathbb{Q}$ (`ChapterEll2Separable`, `ChapterPaFreeCompletion`) | Fixed-volume UV refinement $a\to 0, R\to\infty$ on a countable dense generating algebra of rational-smeared positive-time words $\mathcal{A}_+^{\mathrm{dense}}$ (**C4–C5**) | Countable dense approximants give no norm-limit or OS semigroup without uniform summable/tightness bounds |
 | **Stage 2: Complete separable Hilbert space** | Riesz–Fischer / Banach characterization `completeSpace_iff_summable_norm` (`ChapterRieszFischer`: `ell2_completeSpace`, `riesz_fischer_hasSum`, `completion_conservative_over_core`): Cauchy sequences $\leftrightarrow$ $\sum_n \|u_n\| < \infty$, plus closed `dΓ(A)` (`isClosed_graph_closureOp`) | Half-space OS quotient completion $\mathcal{H}_{\mathrm{OS}} = \overline{\mathcal{A}_+/\mathcal{N}}$ and cyclic nested-Fock completion (**C3e / C6 / C7–C8**), where summable RG increments $\sum_q \|S_{q+1}(F)-S_q(F)\| < \infty$ (`Convergence`) play the role of $\sum_n \|u_n\| < \infty$ | Separability lets countable words pin `OsFockBridge`, but completion alone implies neither uniqueness nor mass gap |
 | **Stage 3: Infinitary Kopperman $L_{\omega_1,\omega_1}$ & diffuse Gaussian tail** | Infinite product tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ (`ChapterSolovayCoordinates`, `ChapterKopperman`, `PaFreeHilbert`): `Measure.noAtoms`, countable definability, and completeness $\neq$ logical decidability/uniqueness | Infinite-volume limit $L\to\infty$ (**H5–H7**, **C5 / C8 / C9**), `ObservablePhases.Law.trains` / `Vacua.Decomposes` phase disintegration, Kakutani orthogonality $\gamma_v \perp \gamma_0$ (`ChapterOverlapCollapse`), and separation of existence from IR mass gap (**C9**) | Infinitary continuum existence does not decide phase selection (`Wightman`), uniqueness, or an IR gap |
@@ -154,6 +162,7 @@ Reference links for Stage 0–3:
 [Mehler feasibility](BookProof/Ultrafinitism/ChapterMehlerFeasibility.lean) ·
 [Gram poly decision](BookProof/Ultrafinitism/ChapterGramPolyDecision.lean) ·
 [Ultrafinitist SIRK §8](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean) ·
+[CRT precision SIRK bridge](BookProof/Sirk/ChapterSirkCrtPrecision.lean) ·
 [Separable ell2](BookProof/Definability/ChapterEll2Separable.lean) ·
 [PA-free completion](BookProof/Definability/ChapterPaFreeCompletion.lean) ·
 [Riesz–Fischer](BookProof/Definability/ChapterRieszFischer.lean) ·
@@ -248,6 +257,12 @@ without conflating numerical Krylov rank $m$, `2M`-tent horizon $M$, and physica
   controls are re-proved at schedule level: `solver_never_refines_cutoff` (changing $m_q$ alone
   never refines $a_q$ or $L$) and `horizon_unique_of_cutoff_fixed` (changing $M_q$ alone at
   fixed $(a_q, L, R_q)$ is the same regulated Gaussian slice, not a second schedule).
+  **Extended 2026-12-08 (§6b, `CrtPrecisionBudget`):** `crt_precision_not_continuum` proves that
+  enlarging arbitrarily large CRT scale $S$ or dynamic range $P$ stays strictly on `SolverBudget`
+  without changing $(a_q, L, R_q)$; setting `HorizonSchedule.dyadicCrtScale` ($S_q = m_q M_q$)
+  matches the CRT rounding error $m_q / S_q$ to $1/M_q$ (`dyadicCrt_round_eq_inv_horizon`), while
+  `exists_crtSystem_for_envelope` and `exists_crt_precision_refinement` supply wraparound-free
+  residue systems (`2 S B + 1 < P`) for every schedule and tolerance $\varepsilon > 0$.
 * **`U-C2` (Stage 0 $\to$ Stage 1 `2M`-tent Gegenbauer-to-Hermite bridge along $M(a)$). Landed
   2026-12-06**, §7 of [ContinuumManifest](BookProof/OSReconstruction/ContinuumManifest.lean):
   `tentNumMat_mulVec_tentEmbedHorizon` / `tentCommMat_mulVec_tentEmbedHorizon` /
@@ -292,10 +307,15 @@ without conflating numerical Krylov rank $m$, `2M`-tent horizon $M$, and physica
   `c6Certificate_of_geometric` (geometric physical envelope $C r^q$) turning it into the
   Phase-2 limit `balaban_rg_convergence_of_c6`; `psiSeq_has_limit` / `psiSeq_cauchy` are now
   stated for any complete normed additive group.
-  (**Landed 2026-12-06e.**)
+  (**Landed 2026-12-06e; CRT extension landed 2026-12-08:** `C6CrtCertificate` adds an explicit
+  summable CRT finite-precision remainder `m_{q+1}/S_{q+1} + m_q/S_q`, collapsed via
+  `toC6Certificate`, while `dyadic_crt_remainder_summable` discharges summability whenever
+  $m_q \le S_q / 4^q$ and `fixed_crt_scale_not_summable` rules out fixed scale $S$ across scales.)
 * **`U-C4` (Stage 2 $\to$ Stage 3 strict limit order and Kopperman boundary).** Preserve the fourfold
   limit hierarchy corresponding to Stages 0 $\to$ 3:
-  1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll 2 M_q$ (always sub-horizon and Mehler-feasible);
+  1. Krylov order $m_q = \lfloor\log_2 M_q\rfloor + 3 \ll 2 M_q$ and arbitrarily large CRT
+     precision $(P_q, S_q)$ (always sub-horizon, Mehler-feasible, and strictly inside Stage 0's
+     `SolverBudget` — refining CRT precision never refines $(a_q, L, R_q)$);
   2. UV/occupation refinement $(a_q \to 0,\; R_q \to \infty,\; M_q = M(a_q, L, R_q) \to \infty)$ at fixed
      spatial volume $L$ on the countable rational smeared algebra (`Stage 1` $\to$ `Stage 2`);
   3. Infinite-volume limit $L \to \infty$ ($D(a, L) \to \infty$) **before** external source removal
@@ -599,6 +619,16 @@ continuum contracts enforces five structural rules:
   reaching tolerance $1/M$ in $m = \lfloor \log_2 M \rfloor + 3 \ll 2M$ Krylov steps along $M = M(a, L, R)$
   and closing the uniform $\le (1 + C_{\mathrm{hor}})/6$ solver remainder in **U-C3**, while
   leaving the continuum unbounded-operator transfer below as its separate analytic obligation.
+* **Arbitrarily large CRT finite-precision SIRK & real↔`2M` U-SIRK bridge.**
+  [ChapterSirkCrtPrecision](BookProof/Sirk/ChapterSirkCrtPrecision.lean) attaches explicit
+  non-ultrafinitist CRT precision `(P, S)` to real/complex Hashimoto–Nodera SIRK
+  (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`, `chart_sirk_error_le_budget_crt`),
+  proves joint convergence as $m \to \infty$ and $m/S_m \to 0$ (`sirk_max_error_crt_tendsto_zero`)
+  versus the fixed-precision floor $1/S$ (`sirk_fixed_precision_floor`), and bridges real SIRK error
+  to `2M` `±1`-commutator `U-SIRK` (`tent_uSirk_to_real_sirk_exact`,
+  `real_sirk_vs_ultrafinitist_crt_bridge`, `real_vs_uSirk_error_diff_le`,
+  `crt_u4_transfer_from_uSirk`), recovering exact equality when rational inputs satisfy
+  `q.den ∣ S` inside `2 S |q| + 1 < P` (`real_eq_uSirk_error_of_exact_crt`).
 * **Friedrichs domain selection.** Use `hashimoto_shiftInvert_selects_friedrichs`
   ([ChapterHashimotoShiftInvert](BookProof/Sirk/ChapterHashimotoShiftInvert.lean)) to pin down
   the self-adjoint realization of $h_\sigma$ whose semigroup H2–H3 represent as a Feynman–Kac
@@ -811,6 +841,213 @@ for the continuum limit.
 
 ### Landed status log (2026-11-25 to 2026-12-06)
 
+**Status (2026-12-07g): the KLMN closedness input is derived, and the form-relative core has a
+self-adjoint realization.**
+The 07f boundary — density of `range (1 + Q_N)` carried as a hypothesis — is now a theorem downstream
+of one scale-independent input. `exists_weak_graph_limit'` exposes the approximating domain sequence
+and its quadratic-form convergence; positivity then replaces `im σ ≠ 0` in the deficiency argument,
+so a positive essentially self-adjoint operator has trivial deficiency at `−1`
+(`deficiencyTrivialAt_neg_one_of_positive_esa`) and dense shift range
+(`dense_range_add_one_of_positive_esa`). Bounded Kato–Rellich carries essential self-adjointness
+from `P` to `Q_N`, giving `polymerCore_shiftRange_dense_of_esa`, and hence
+the operator equality `polymerNeumann_eq_friedrichsResolvent_of_esa` and norm convergence
+`polymerFriedrichsResolvent_tendsto` from `EssentiallySelfAdjointOn P.dom P.op` alone. For a
+form-relative perturbation with `a < 1`, Friedrichs applied to `relOp` gives the KLMN self-adjoint
+realization (`relOp_isPositiveSelfAdjointExtension`), with domain inside the free form domain
+(`friedrichsDomain_relOp_le_formDomain`) and unique there (`relOp_friedrichs_unique`). Density is
+not derivable from `Dense P.dom` alone — with `B = 0` and `P` the minimal `−d²` on an interval the
+shift range has a two-dimensional complement — so essential self-adjointness is the closedness
+input, and essential self-adjointness of the *perturbed* core is not claimed (it is false in
+general).
+
+**Status (2026-12-07f): the Neumann resolvent is the polymer Friedrichs resolvent on the common core,**
+**and form-domain stability reaches KLMN's relative bound.**
+The two extensions are now compared where both are defined. `polymerCore P D N` is the scale-`N`
+polymer core as a `PosSymOp` on the free domain, `(1 + Q_N)x = (1 + P)x + B_N x`
+(`polymerCore_shiftMap_eq`), and both resolvents send `(1 + Q_N)x` to `x`
+(`polymerNeumann_shift_core`, `friedrichsResolvent_shift`):
+**`polymerNeumann_eq_friedrichsResolvent_core`** is the identification on the common core, which
+lies in the common form domain. as bounded operators the equality
+(`polymerNeumann_eq_friedrichsResolvent`) needs density of `range (1 + Q_N)`, carried explicitly
+because it fails for a deficient core (minimal `−d²`: `eˣ ⊥ range (1 + P)`) and because supplying it
+without the hypothesis is exactly the KLMN form-sum theorem; with it,
+`polymerFriedrichsResolvent_tendsto` gives norm convergence at the polymer rate. Separately,
+**`c6Certificate_tendsto_of_unique_subseq_limit`** derives the schedule limit from a `C6Certificate`
+(the Cauchy half) plus the regulator-independence input. And `RelativeBoundFormDomain` extends
+form-domain stability to KLMN's *form* relative bound `|⟪x, Bx⟫| ≤ a⟪Px, x⟫ + b‖x‖²`, `a < 1`:
+`relOp` is positive on the free domain, `√(1 − a)‖x‖_P ≤ ‖x‖_Q ≤ √(1 + a + b + c)‖x‖_P`, and
+`relFormDomain_eq` is `Q(Q) = Q(P)`. The operator-relative form of the hypothesis is not claimed:
+`‖Px‖‖x‖` is not form-bounded. The self-adjointness half of Kato–Rellich/KLMN is not claimed.
+
+**Status (2026-12-07e): the existence lemma is vector-valued, and the polymer form domain is the
+free one.**
+The 07d lemmas were scalar, and the schedule family is not. The compact-set form now lives in any
+first-countable space: `tendsto_of_unique_subseq_limit_compact` and
+`exists_tendsto_of_cofinal_subseq_unique_compact` replace "bounded in `[a, b]`" by "contained in a
+compact `K`" (boundedness is not relative compactness outside finite dimensions), and the scalar
+theorems are recovered as the `K = [a, b]` instance of `isCompact_Icc`. In a complete space the
+hypothesis the corpus supplies is enough by itself: `tendsto_of_cauchy_of_unique_subseq_limit`
+concludes convergence from `CauchySeq` plus agreement of the subsequential limits, because a Cauchy
+range is totally bounded and its closure compact — the shape `C6Certificate.cauchy` has.
+Separately, C7's Neumann/Friedrichs boundary is narrowed on the form side. `polymerOp` is the free
+`PosSymOp` plus a bounded symmetric `V` and the shift `c ≥ ‖V‖`, so the form norms differ by a
+bounded factor: `formNorm_sq_polymer` gives `‖x‖²_Q = ‖x‖²_P + Re ⟪x, V x⟫ + c ‖x‖²`,
+`formNorm_le_polymer` and `formNorm_polymer_le` are `‖x‖_P ≤ ‖x‖_Q ≤ √(1 + c + ‖V‖) ‖x‖_P`, and
+the identity map of the common carrier extends to a map of the form completions, so
+`formDomain_polymerOp_le`, `formDomain_le_polymerOp` and **`formDomain_polymerOp_eq`** give
+`Q(Q_N) = Q(P)`. That is Kato–Rellich form-domain stability for a bounded perturbation with explicit
+constants; the relative-bound case for unbounded perturbations is not claimed, and no uniqueness of
+extensions is asserted. The remaining identification is now an operator comparison on the common
+form domain, and the `PolymerResolvent` header records that boundary.
+
+**Status (2026-12-07d): independence plus a bound is existence.**
+The 2026-12-06h boundary said the regulator theorems "do not prove that the interacting schedule
+family converges in the first place". That gap is now exactly located, and it is smaller than it
+reads: for a real family bounded in `[a, b]`, agreement of all cofinal-subsequence limits **is**
+convergence. `IsCompact.tendsto_subseq` supplies a cluster point in `[a, b]`, and
+`Filter.tendsto_of_subseq_tendsto` — every subsequence has a further subsequence converging to the
+chosen limit — turns it into a limit, which is `tendsto_of_unique_subseq_limit`;
+`exists_tendsto_of_cofinal_subseq_unique` states the same without naming the limit and places it
+in `[a, b]`. Neither hypothesis is removable, and the witnesses are theorems: `altSeq` is bounded
+in `[0, 1]` with two cluster points `0` and `1` (`altSeq_two_cluster_points`) and no limit
+(`altSeq_not_tendsto`), while `n ↦ n` has no convergent cofinal subsequence at all and still no
+limit (`natCast_not_tendsto`). So the open `C6`/`U-C3` input for the interacting tent family is its
+bound — equivalently, the summability of its increments — not a separate convergence theorem.
+Boundary: scalar-valued, so a vector-valued application needs a scalar observable or the
+complete-space analogue; the identification of the Neumann operator with the Friedrichs extension
+of the polymer core is untouched (the two shift-invert pairs live on different domains, so
+`IsShiftInvert.sub_eq` does not apply across them; the missing input is form-domain identification
+of a bounded perturbation), and no tent-family bound is proved.
+
+**Status (2026-12-07c): the converse fails — a one-dimensional vacuum with no rate.**
+The 2026-12-07b entry left one sentence as a boundary claim: a one-dimensional invariant subspace
+is compatible with arbitrarily slow decay, so uniqueness does not give clustering. That is now
+theorem §3 of `BookProof/OSReconstruction/PhaseUniqueness.lean`. The chart is the multiplier
+model at counting measure on `ℕ` (`slowMeasure`), the density `slowDensity` is `0` at the atom `0`
+and `1/(n+1)` elsewhere, and `ae_count_nat` (`∀ᵐ n ∂count, P n ↔ ∀ n, P n`, from
+`Measure.count_singleton`) makes every a.e. statement pointwise. `slowFlow_eq_iff` identifies the
+fixed space at any `τ > 0` as the classes vanishing off `0`, and
+`slowFlow_invariant_eq_of_apply_zero` makes it one-dimensional (an invariant class is determined
+by its value at `0`). No positive rate exists: `slowAtom N` is the indicator class of an atom with
+`norm_slowAtom : ‖slowAtom N‖ = 1`, `slowFlow_slowAtom` scales it by `e^{−τ/(N+1)}`,
+and **`slowFlow_no_flowGap`** proves `¬ FlowGapOn slowFlow 0 m C` for every `m > 0` and every `C`
+— choose `N` with `1/(N+1) < m`, and the gap inequality becomes `e^{(m − 1/(N+1))τ} ≤ C`, false for
+large `τ`. So the 07b criterion is an implication, not an equivalence.
+Boundary: a diagonal multiplier semigroup on a counting-measure `L²`, not the interacting transfer
+operator; no OS state is attached in this section, the clustering input is unchanged, and phase
+selection is not addressed.
+Verification: the module builds clean (`8055` jobs), no `sorry`; axioms on the six new theorems are
+`propext`, `Classical.choice`, `Quot.sound` only; `axiom-audit --write` adds 16 rows and the run is
+`[pass] 37,921` declarations, cone `1193/1193`, `BookProof/Qym 82/82`; the cone-fingerprint
+`[FAIL]` against `HEAD` is the expected uncommitted-cone notice recorded under 07b; the book section
+gains the witness paragraph and four `#check`s, and `check-katex` passes (`7,675` snippets).
+
+**Status (2026-12-07b): phase uniqueness as a criterion — clustering pins the invariant vacuum.**
+The 2026-12-06g audit's fourth absence — *no phase-uniqueness statement for the reconstruction* —
+now has the one direction the OS framework can decide.
+`BookProof/OSReconstruction/PhaseUniqueness.lean` defines `Invariant T F` (the Euclidean flow fixes
+`F` at every `τ ≥ 0`; a phase's vacuum, or a second invariant vector) and proves:
+`osNorm_eq_zero_of_invariant` — a centred invariant observable has zero OS norm under clustering at
+any positive rate, because `‖T_τ F‖ ≤ √C e^{−mτ}‖F‖` has the same left side at every `τ` and
+`τ → ∞` leaves `‖F‖ ≤ 0`; `invariant_sub_mem_radical` — two centred invariant observables differ
+by an element of `Radical ω`, i.e. one vacuum in `𝔄/𝔑`, which is the uniqueness statement itself;
+and `not_schwingerClustering_of_second_vacuum` — the contrapositive, that a second centred invariant
+observable of positive norm excludes clustering at every positive rate, which is the phase-mixture
+obstruction.  Satisfiability is checked on a degenerate model: the identity flow
+`idTimeTranslation` and `OneParticleBridge`'s point-evaluation state `evalZeroLF`, whose rank-one
+OS form makes the connected two-point function vanish identically, so `evalZero_clustering` holds at
+every rate with constant `0` and `evalZero_no_second_vacuum` confirms the criterion's conclusion
+there.  Boundary: the criterion, not the input — clustering is the Euclidean mass-gap estimate this
+file records as open, the implication is one-way (a one-dimensional invariant subspace is compatible
+with arbitrarily slow decay), and which phase a regulator selects is not decided
+(`phase_unique_not_forced` still records that completion and OS reconstruction force neither).
+Book: `Book/EuclideanMomentHierarchy.lean` gains "Clustering Pins the Vacuum: Phase Uniqueness as a
+Criterion" with `#check`s for all seven declarations, and item 5(d) now says what the clustering
+input would buy rather than that it holds.
+`BookProof.lean` now imports the module (and `UVIRGuard`), so `lake build BookProof` compiles
+both, and the lakefile was regenerated by `import_components --write-lakefile` with the four
+sub-system views intact.
+Verification: the module builds clean, no `sorry`; `#print axioms` is `propext`,
+`Classical.choice`, `Quot.sound` only; `axiom-audit --write` regenerated the ledger (`+190` rows)
+and the run is `[pass] 37,905` declarations, cone `1193/1193`, `BookProof/Qym 82/82`; the
+cone-fingerprint check against `HEAD` reports the expected failure while this change is
+uncommitted, and clears when the ledger and cone file are committed together; the book rebuild
+passes `check-katex` (`7,675` snippets, `0` failures).
+
+**Status (2026-12-07a): the UV/IR interchange guard, in Lean.**
+`BookProof/OSReconstruction/UVIRGuard.lean` closes the last item of the 2026-12-06g audit's
+four absences that was still open: U0 and C9 both forbid interchanging an inner excitation
+spacing with the absolute outer-vacuum gap, and both halves of that warning are now theorems.
+The inner space is the two-level model with ground energy `−1` and excited energy `M − 1`, read
+as the quadratic form `guardEnergy`, with the one-particle number operator `guardNormSq`
+playing `N_out`. The excitation mass is exactly `M` (`excitation_mass`), and on the unit sphere
+every state with no ground component lies strictly above `−1` (`ground_lt_excited` — the
+normalization is needed because the form is quadratic); no `δ > 0` bounds the space below
+(`not_uniformly_positive`), and the vacuum at `0` is not its bottom (`vacuum_not_bottom`).
+`excitation_mass_not_outer_gap` states the spacing and the missing positive floor for the same
+Hamiltonian, and the converse that a positive floor does exclude a state below the vacuum is
+`positive_bottom_has_no_negative_state`. The shift is `c N_out`, not `c I`:
+`guardShiftedEnergy_vacuum` keeps the vacuum at `0`, `guardShiftedEnergy_ground` and
+`shift_is_the_only_mover` move a one-particle energy by exactly `c`, and
+`shift_sector_dependent` proves the two sectors move differently for `c ≠ 0`, so
+`manufactured_gap` records that `c > 1` buys a positive one-particle energy for a *different*
+operator.
+Boundary: this is a guard about the implication, not a gap theorem for any interacting model,
+and not the QYM-specific instance (which needs U0's inner operator, its ground projection and
+`dΓ(h_g)`). Book: `Book/EuclideanMomentHierarchy.lean` gains "An Interchange Guard:
+Excitation Mass Versus Vacuum Gap" with `#check`s for every new declaration.
+Verification: `UVIRGuard.lean` builds clean, no `sorry`; `axiom-audit` is `[pass] 37,895`
+declarations, cone `1193/1193`, `BookProof/Qym 82/82`, no drift after regenerating the ledger
+and importing the module in `axiom_ledger.lean`; every new declaration closes over `propext`,
+`Classical.choice`, `Quot.sound` only; `lake build BookProof` succeeds; the rebuilt book contains
+the new section heading and passes `check-katex`.
+
+**Status (2026-12-06h): the second resolvent identity, norm-resolvent convergence of the polymer family, a model gap theorem, and regulator independence of the OS limit.**
+`BookProof/OSReconstruction/PolymerResolvent.lean` closes the operator-level leg of C7.  The second
+resolvent identity is stated at the level of the corpus's bounded shift-invert: if `S` inverts
+`A + γ` and `S'` inverts `A' + γ` on a common domain and `A' = A + B` there, then
+`S' = S − S' B S` (`IsShiftInvert.sub_eq`), with `‖S' − S‖ ≤ ‖B‖ ‖S'‖ ‖S‖`
+(`IsShiftInvert.norm_sub_le`) and `‖S' − S‖ ≤ ‖B‖ (γ γ)⁻¹` (`IsShiftInvert.norm_sub_le_gamma`).
+For the polymer family the perturbation is the bounded `B_N = V_N + (C r^N)·1` (`polymerShift`,
+`polymerShift_norm_le`, `polymerShift_norm_tendsto_zero`), so `1 + B_N S` is a unit
+(`isUnit_one_add_polymerShift_mul`) and the Neumann resolvent `S'_N = S (1 + B_N S)⁻¹`
+(`polymerNeumannResolvent`) inverts the shifted core exactly (`polymerNeumann_mul`,
+`polymerNeumann_shift_core`) and obeys the identity-shaped `polymerNeumann_sub_eq`.  The defect is
+bounded by `‖B_N‖ / (1 − ‖B_N‖)` (`polymerNeumann_norm_sub_le`) and tends to zero
+(`polymerNeumann_tendsto`); `polymerNeumann_resolventAt` records the family in `ResolventAt` form.
+Boundary: `S'_N` inverts `A_0 + B_N` on the *free* Friedrichs domain, and its identification with
+the Friedrichs extension of the polymer core is **not** claimed — the corpus has no uniqueness
+theorem for form-perturbed cores.
+`BookProof/OSReconstruction/MultiplierGap.lean` proves a gap theorem for a specific model: a
+density floor `δ ≤ f x` a.e. gives `‖(λ + H)⁻¹‖ ≤ (λ + δ)⁻¹` (`norm_resolventMulModel_le_gap`),
+the exponential bound `‖e^{−τH} y‖ ≤ e^{−δτ}‖y‖` and `FlowGapOn` for the multiplier flow
+(`norm_expFlow_le_gap`, `mulModel_flow_gap`, `mulModel_expFlow_gap`), the gap transported to the
+reconstructed side (`mulModel_os_gap`), and, when the density is strictly positive everywhere,
+vanishing limit projection (`limitProjection_eq_zero`, `limitMulL2_eq_zero`); `mulModel_densityGap`
+bundles the four in one statement.
+`BookProof/OSReconstruction/OSRegulatorIndependence.lean` states and proves independence of the
+limit from the regulator: in a Hausdorff space every cofinal subsequence of a convergent sequence
+has the same limit (`tendsto_subseq`, `subseq_limit_eq`, `cofinal_subseq_same_limit`), the
+multiplier flow along any unbounded time sequence converges to `limitProjection D`
+(`flow_tendsto_along_times`, `flow_times_subseq_independent`), and schedules are directed
+(`HorizonSchedule.refine`, `horizon_le_refine`, `exists_common_refinement`,
+`exists_schedule_realizing`), so grade-local tent data are schedule-free
+(`tentPoly_schedule_independent`, `tentNormSq_schedule_independent`).  Boundary: independence of
+the limit is proved; its existence remains the open interacting-continuum input.
+Book: `Book/EuclideanMomentHierarchy.lean` replaces the stale "no second resolvent identity"
+sentence and gains "The Second Resolvent Identity and Norm-Resolvent Convergence" and "A Model
+Gap, and Independence of the Regulator Schedule", with `#check`s for every new declaration.
+Verification: the three modules build (exit `0`, no warnings on the touched modules);
+`#print axioms` on the 30 new declarations is `propext`, `Classical.choice`, `Quot.sound` only;
+`axiom-audit` is `[pass] 37,874` (`+223` against the committed ledger — the 30 new declarations
+and a `Qym` module whose stale olean had hidden its proofs), cone `1193/1193` after
+`C9Separation`, `MultiplierC8` and the three new modules were added to `axiom_ledger.lean`'s
+imports; `import_components BookProof --check` passes after regenerating `lakefile.toml` (its
+roots predated several modules in HEAD) and reinstating the four targets the new import edges had
+merged, as `SUB_SYSTEM_TARGETS` views; `doc_index` indexes `89` docs / `253` links and
+`health.sh` is `3` pass / `0` warn / `0` fail; `check-links` resolves `575` links over `89` docs;
+the rebuilt book passes `check-katex` (`7,670` snippets, `0` failures).
+
 **Status (2026-12-06g): the interacting generator built at form level, `C8` closed with a concrete witness, and `C9`'s separation stated on the corpus's own objects.**
 `BookProof/OSReconstruction/PolymerFriedrichs.lean` builds the scale-`N` interacting
 generator as a Friedrichs extension. `PolymerForm` is the interaction family with the
@@ -841,7 +1078,13 @@ The `Prop`-level witnesses of 2026-12-06e (`phase_unique_not_forced`,
 superseded as content.  The audit records what is still missing: no gap theorem for a
 specific interacting model, no phase-uniqueness statement for the reconstruction, no
 operator-level convergence of the polymer family, and no Lean counterpart of the UV/IR
-interchange guard (see `softmodes.md` U0–U6).
+interchange guard (see `softmodes.md` U0–U6).  *Later:* the first, third and fourth were
+closed by 2026-12-06h and 2026-12-07a (`MultiplierGap`, `PolymerResolvent`, `UVIRGuard`); the
+phase-uniqueness statement was the one left open, and 2026-12-06h answers only its
+independence-from-regulator form.  *Later (2026-12-07b):* the fourth absence now has its
+criterion — `PhaseUniqueness` proves that clustering forces one invariant vacuum in `𝔄/𝔑`, and
+that a second invariant vector of positive norm excludes clustering; the clustering hypothesis
+itself remains the open mass-gap input, so this is a statement of what the input buys.
 Book: `Book/EuclideanMomentHierarchy.lean` gains "The Polymer-Bounded Generator and a Concrete
 C8 Witness" and "C9: What a Flow Gap Does and Does Not Buy", with `#check`s for every new
 declaration.
@@ -882,6 +1125,36 @@ Verification: both modules build (exit `0`, no warnings on the touched modules);
 `health.sh` is `2` pass / `1` baseline warn / `0` fail; `check-links` resolves `575`
 links over `89` docs; the rebuilt book passes `check-katex` (`7,670` snippets,
 `0` failures).
+
+**Status (2026-12-08): Arbitrarily large (non-ultrafinitist) CRT finite-precision SIRK error theory & `2M` `±1`-commutator U-SIRK bridge integrated across `U-C1`, `U-C3`, `U2–U4`, and `C6`.**
+[BookProof/Sirk/ChapterSirkCrtPrecision.lean](BookProof/Sirk/ChapterSirkCrtPrecision.lean) formalizes
+unbounded CRT residue systems (`CrtSystem k`, `exists_crtSystem_gt`), real/complex/matrix fixed-point
+CRT quantization (`crt_sqMatrix_opNorm_le` at `m/S`), explicit CRT precision dependence in
+Hashimoto–Nodera SIRK bounds (`sirk_max_error_crt_explicit`, `sirk_error_le_budget_crt`,
+`sirk_max_error_crt_tendsto_zero`, `sirk_fixed_precision_floor`), and the isometric two-sided CRT
+bridge to `2M` `±1`-commutator U-SIRK (`tent_uSirk_to_real_sirk_exact`,
+`real_sirk_vs_ultrafinitist_crt_bridge`, `real_vs_uSirk_error_diff_le`,
+`real_eq_uSirk_error_of_exact_crt`, and the `M=2, P=105, S=4` witness `crt_tent_m2_entry00_exact`).
+Five downstream modules were upgraded to consume this bridge:
+- [BookProof/Sirk/ChapterBudgetEnvelope.lean](BookProof/Sirk/ChapterBudgetEnvelope.lean) §4:
+  `crtRoundingTerm`, `crtRoundingTerm_le`, `errorBudget_crt_nonGrowth`, and the fixed-scale
+  blow-up negative control `fixed_crt_scale_unbounded`.
+- [BookProof/BalabanRG/Convergence.lean](BookProof/BalabanRG/Convergence.lean): `C6CrtCertificate`
+  (separating `physical`, `solver`, and `crt`), `toC6Certificate`, `dyadic_crt_remainder_summable`
+  (when `m_q ≤ S_q / 4^q`), and `fixed_crt_scale_not_summable`.
+- [BookProof/Qym/ChapterYangMillsResolventBudget.lean](BookProof/Qym/ChapterYangMillsResolventBudget.lean):
+  `uniform_resolvent_envelope_crt`, `crt_u4_resolvent_gap_explicit`, `crt_u4_transfer_from_uSirk`,
+  and `crt_uniform_mass_error_of_rayleigh_edges`.
+- [BookProof/Qym/ChapterYangMillsTransverseChart.lean](BookProof/Qym/ChapterYangMillsTransverseChart.lean):
+  `chart_sirk_error_le_budget_crt`.
+- [BookProof/OSReconstruction/ContinuumManifest.lean](BookProof/OSReconstruction/ContinuumManifest.lean) §6b:
+  `CrtPrecisionBudget`, `crt_precision_not_continuum`, `HorizonSchedule.dyadicCrtScale`,
+  `dyadicCrt_round_eq_inv_horizon`, `exists_crtSystem_for_envelope`, and
+  `exists_crt_precision_refinement`.
+Honest boundary: this proves the finite-precision scaling, non-growth, and isometric bridge
+identities unconditionally in standard Lean axioms (`[propext, Classical.choice, Quot.sound]`),
+while constructing the gauge-invariant continuum operator and proving the Bałaban physical increment
+envelope remain the open analytic tasks in C3/C7.
 
 **Status (2026-12-06e): `U-C4` strict limit order + Kopperman boundary, the `C6` certificate structure and the reference-chain `C3d` increment series landed; `U-C1`–`U-C4` are now all closed.**
 `BookProof/OSReconstruction/ContinuumManifest.lean` §8 adds `AscentStage` (`solver`,
@@ -2294,14 +2567,15 @@ short-time/contact limit in C4. A seed-only propagation estimate does not contro
 vectors created by successive insertions. Use a growing certified word family or a
 proved energy-window/tail estimate rather than an unjustified supremum over the whole space.
 
-A useful Cauchy certificate on a declared test/word norm is
+A useful three-term Cauchy certificate on a declared test/word norm separates the physical increment,
+the exact-rational `2M` `U-SIRK` solver remainder, and the CRT finite-precision rounding term:
 
 ```text
 |S_(n+1)(F) - S_n(F)|
-  <= |S_hat_(n+1)(F) - S_hat_n(F)| + eps_(n+1)(F) + eps_n(F).
+  <= |S_hat_(n+1)(F) - S_hat_n(F)| + (eps_(n+1)(F) + eps_n(F)) + (m_(n+1)/S_(n+1) + m_n/S_n).
 ```
 
-To infer existence from this route, prove the right-hand bound is summable for **all**
+To infer existence from this route, prove all three right-hand terms are summable for **all**
 scales with uniform test seminorm control. Finitely many good numerical comparisons are
 not that theorem. Over $\mathbb{Q}$, the `2M` `±1`-commutator U-SIRK half of this Cauchy step is
 now **proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltrafinitistSirk.lean)
@@ -2311,7 +2585,12 @@ now **proved** in [ChapterUltrafinitistSirk](BookProof/Ultrafinitism/ChapterUltr
 ($\le 1/6$ on the `2M`-dimensional `±1`-commutator tent space of
 [ChapterGegenbauerCCR](BookProof/Ultrafinitism/ChapterGegenbauerCCR.lean) §6 with `‖C‖_op = 1`
 and `C_hor = 0` on physical modes `0 ≤ k < M`), while `uSirk_fullSpace_block_bound` supplies the
-rational block decomposition. The Bałaban estimates still control unresolved scales (`C3b–C3d`),
+rational block decomposition. On the non-ultrafinitist CRT execution side,
+`C6CrtCertificate` ([Convergence](BookProof/BalabanRG/Convergence.lean)) packages all three terms
+with `dyadic_crt_remainder_summable` proving summability whenever `m_q ≤ S_q / 4^q` (inside
+modular wraparound thresholds provided by `exists_crtSystem_gt` /
+`HorizonSchedule.exists_crtSystem_for_envelope`), while `fixed_crt_scale_not_summable` confirms
+that holding CRT scale `S` fixed across scales breaks summability. The Bałaban estimates still control unresolved scales (`C3b–C3d`),
 while `2M` U-SIRK certifies finite heads and supplies the summable solver-side remainder.
 
 Do not demand finite-rank convergence in full operator norm to a unitary on an infinite

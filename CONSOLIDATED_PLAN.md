@@ -7,7 +7,340 @@
 > pointer below is stated once, in prose, at the top of a document that keeps growing past
 > its own header.
 >
-> **Current state entry (2026-12-06g):** "2026-12-06g — the interacting generator at form level,
+> **Current state entry (2026-12-12):** "2026-12-12 — the NS square-comparison input is a
+> dense-range statement, and QYM's measure half is exact" (end of file).  NS's Eulerian
+> square-comparison input is essential self-adjointness of `N_NS = H_NS² + 1 + ‖u‖²` on the
+> Gauss core.  `essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`
+> (`Toolbox/ChapterFarisLavineDenseCore`) is the converse of the module's density lemma — a
+> positive symmetric `N` is essentially self-adjoint iff `(N + 1)` has dense range — and
+> `ChapterNsEnergySurjectivityObstruction` proves `N_NS` maps the core into itself
+> (`nsSquareComparison_mem_core`) and that `(N_NS + 1)` is **not onto** `L²(ℝᵈ)` there
+> (`not_nsSquareComparison_surjective`, the same counting obstruction as
+> `not_nsEnergy_surjective`), so the input can only be met as density
+> (`nsSquareComparison_esa_iff_dense_range`); it stays open.  QYM's §7d measure half is now a
+> computation: `norm_pgLp_narrowPoly_X` gives
+> `‖pgLp (narrowPoly a₀ t (X c))‖ = ‖t‖·‖pgLp (X c)‖` on the narrowed coordinates and
+> `not_uniform_norm_narrowPoly` shows every constant fails in both directions, so narrowing a
+> given state cannot supply `NarrowingInterface`; with `restForm_smul` / `colourMagForm_smul`
+> the energy ratio is scale-invariant, and the interface stays open for `fabc ≠ 0` with the
+> open input unchanged, `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc)
+> (polyGaussCore (d := 99))`.  Gate at `b5617ddf` from committed sources
+> (`--snapshot=HEAD --write`): `[pass] 38,600 declarations, all closures inside the allowed
+> three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked
+> route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — eight rows
+> added and none removed.  The book was rebuilt (`./patches/build-book.sh`) and
+> `./patches/check-katex.sh` re-rendered 7856 snippets with 0 failures.
+> **Prev state entry (2026-12-11m):** "2026-12-11m — QYM: the remaining-colours equality is
+> one named narrowing interface" (end of file).  §7d's prose is now a proposition:
+> `NarrowingInterface Φ fabc a₀ V` asks that each unit state of the truncation `V` be replaced by a
+> unit state of `V` whose `restForm` is no larger up to `ε` and whose colour-`a₀` magnetic addend
+> `colourMagForm` is at most `ε`, and `ritzInf_eq_sInf_restForm_of_narrowing` proves
+> `ritzInf = sInf restForm` from it: `restForm_sInf_le_ritzInf` was the only direction the split
+> gave, and the replacement state supplies the other through
+> `quadForm_eq_restForm_add_colourMag`.  The interface is satisfiable —
+> `narrowingInterface_abelian` proves it in the abelian instance, normalising the squeezed states
+> of `exists_core_state_small_energy` with the degree-2 homogeneity `restForm_smul` /
+> `colourMagForm_smul`, and `ritzInf_eq_sInf_restForm_of_abelian` reads the equality through it,
+> agreeing with `restForm_sInf_eq_ritzInf_of_abelian`.  **The interface itself stays open for
+> `fabc ≠ 0`**: its symbol half is 2026-12-11l's `narrowPoly` list, its measure half is what the
+> Gaussian weight withholds, so nothing here bounds `ritzInf` below and the open input is
+> unchanged, `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate
+> at `2008ad89` from committed sources (`--snapshot=HEAD --write`): `[pass] 38,592 declarations,
+> all closures inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace
+> modules (100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`
+> unchanged — nine rows added and none removed.
+>
+> **Prev-2 state entry (2026-12-11l):** "2026-12-11l — QYM: the narrowing substitution scales a
+> vanishing colour's magnetic symbol and nothing else" (end of file).  §7d's narrowing construction
+> now has its symbol half in `ChapterYangMillsCoordinateReduction`: `narrowPoly a₀ t` is the
+> substitution `X_c ↦ t·X_c` on the nine derivative coordinates `narrowCoords a₀` and the identity
+> elsewhere.  `narrowPoly_magPoly_of_column_zero` proves a vanishing colour's magnetic symbol is
+> exactly `C t · B_{i a₀}`, so its square scales by `t²` — the factor an energy needs — while the
+> substitution is inert on the rest of the form: `narrowPoly_magPoly_of_ne_column` leaves every
+> other colour's component unchanged term by term, `narrowPoly_idxA` fixes the `24` field
+> coordinates, and `pderiv_idxA_narrowPoly` gives that every derivative in a field coordinate
+> commutes with it, so all `24` momentum symbols are untouched
+> (`narrowPoly_mul_magLin_of_column_zero` carries the factor to the multiplier form in which the
+> magnetic energy is written).  **What stays outside the substitution is the measure**: `pgLp` is
+> Gaussian-weighted and `narrowPoly` changes no measure, so no inequality relates
+> `‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the obstruction `dilOp_no_bounded_extension` records
+> for the graded dilation.  The equality `ritzInf = sInf restForm` therefore stays open for
+> `fabc ≠ 0` for that one reason; the open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate at
+> `f95a090b` from committed sources (`--snapshot=HEAD --write`, taken at the same tree's pre-amend
+> hash `b0e1f61c`): `[pass] 38,583 declarations, all closures inside the allowed three axioms; cone
+> covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs excluded;
+> BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — thirteen rows added and none removed.
+>
+> **Prev-3 state entry (2026-12-11k):** "2026-12-11k — QYM: the cross term of a two-summand
+> coupling bound is an identity" (end of file).  The distance between the finite-sum bound's
+> `card S` and the orthogonal bound's `1` is now an identity rather than a remark:
+> `magForm_zero_bigP_mul_pair_eq` writes `½Σ_i‖B_{ia}(φ(R₁+R₂))‖²` as the two individual energies
+> plus `Σ_i ⟪B_{ia}φR₁, B_{ia}φR₂⟫.re`, so the cardinality at two summands is exactly that term's
+> non-vanishing.  Orthogonality is therefore sufficient and not necessary: a non-positive cross
+> term already keeps the constant `1` (`magForm_zero_bigP_mul_pair_le_of_cross_nonpos`, and
+> `magForm_zero_bigP_mul_pair_le` with the single-product bound on each summand).  The equality
+> `ritzInf = sInf restForm` for `fabc ≠ 0` **stays open**: the sign belongs to the chosen pair of
+> remainders and the split supplies no pair with it, so the missing input is still the narrowing
+> construction.  The open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate at
+> `80bd3b45` from committed sources: `[pass] 38,570 declarations … 1204/1204 … BookProof/Qym 89/89`,
+> fingerprint `1f2668bd` unchanged; three ledger rows added, none removed.
+>
+> **Prev-4 state entry (2026-12-11j):** "2026-12-11j — QYM: each nonzero dilation is an
+> automorphism of the core" (end of file).  The composition law of §2026-12-11i gives the inverse:
+> `dilOp_inv` (`dilOp t⁻¹ ∘ dilOp t = id` on the core), `dilOp_injective`, and
+> `dilOpCore_bijective` (the core-to-core map is a bijection for `t ≠ 0`).  The statement is about
+> the core only — `dilOp t` is not onto `L²` and `dilOp_no_bounded_extension` stands; nothing follows
+> about the spectrum or the form's infimum.  The equality `ritzInf = sInf restForm` for `fabc ≠ 0`
+> and `0 < ritzInf …` stay open, and no further algebra lemma is queued.  Gate at `3ef9728a` from
+> committed sources: `[pass] 38,567 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint
+> `1f2668bd` unchanged; three ledger rows added, none removed.
+>
+> **Prev-5 state entry (2026-12-11i):** "2026-12-11i — QYM: the graded dilation has its
+> identity and composition laws" (end of file).  The graded dilation is now an algebra on the
+> symbol and on the core: `dilPoly_one`, `dilPoly_comp` (`dilPoly t ∘ dilPoly s = dilPoly (t*s)`)
+> and `dilPoly_comp_inv` (each nonzero factor is inverted by its reciprocal), with `dilOp_one` and
+> `dilOp_comp` carrying them to the exact Gauss–polynomial domain.  The boundary is unchanged:
+> the laws are core statements, and `dilOp_no_bounded_extension` still rules out a bounded
+> extension.  The equality `ritzInf = sInf restForm` and `0 < ritzInf …` stay open.  Gate at
+> `7e02bec0` from committed sources: `[pass] 38,564 declarations … 1204/1204 … BookProof/Qym 89/89`,
+> fingerprint `1f2668bd` unchanged; five ledger rows added, none removed.
+>
+> **Prev-6 state entry (2026-12-11h):** "2026-12-11h — The layout image formulas hold for
+> every `(a, b, m)`" (end of file).  Certificates 9 and 10 of `Layout.lean` no longer enumerate
+> five instances: `row_image_eq` proves, for every `a, m` with `0 < m`, that the image of
+> `x ↦ a·x (mod m)` is the subgroup `gcd(a, m)·Z/mZ` (the `m / gcd(a, m)` multiples), and
+> `grid_image_eq` proves the same for `(x, y) ↦ a·x + b·y (mod m)` with `gcd(gcd(a, b), m)`.
+> The proofs use only core `Lean` (still zero imports): `coprime_inv` computes a unit's inverse by
+> Euclid's recursion on `m`, `coprime_mul_surj` makes multiplication by it surjective on residues,
+> and `step_swap`/`two_coeff_emod` fold a value of `(a % b, b)` back into `(a, b)` so the grid needs
+> no Bézout identity.  `#print axioms` on both theorems gives `[propext, Quot.sound]` — no `sorryAx`
+> and no `Classical.choice`.  The pinned `unfer` fixture was regenerated on the pinned toolchain and
+> the nanoda test re-run green (37.6 s, on a 119,816-line export).  `lake build Layout` exits `0`
+> (3 jobs, 9 s).
+>
+> **Prev-7 state entry (2026-12-11g):** "2026-12-11g — The layout certificate generalizes to the
+> swizzle family and its composition" (end of file).  `Layout.lean`'s bank-conflict certificate
+> is no longer one layout: certificates 9–10 state the image formulas for the `(a, b, m)` family —
+> the row image is `gcd(a, m)·Z/mZ`, the grid image `gcd(a, b, m)·Z/mZ`, both proper subgroups, so
+> the pigeonhole fires whenever the gcd exceeds `1` — over five enumerated instances, as set
+> equalities against `subgroupOf g m` rather than bare counts.  Certificates 11–12 compose the
+> layout with every bank rotation: the rotation is a permutation, and rotating the composed
+> layout changes neither the row image's size nor the running example's colliding pair — the "no
+> swizzle separates the collision" statement.  All four remain kernel-checked `rfl` and
+> `#print axioms` reports no axioms; `lake build Layout` exits `0` (16 s).  The `unfer` fixture
+> and its nanoda re-check live in the sibling workspace and were not re-run here.
+>
+> **Prev-8 state entry (2026-12-11f):** "2026-12-11f — The axiom audit clamps an
+> oversized memory-cap override" (end of file).  A ledger refresh launched with
+> `AXIOM_AUDIT_MEMCAP=20G` on this 31.5 GB host was OOM-killed.  A cap above what the host
+> can spare is not a guard but the failure it exists to prevent, so the self-capping branch
+> now treats that variable as a request: an override above half of physical memory
+> prints a `[note]` and is replaced by `max(10G, MemTotal/2)` before `systemd-run`, leaving
+> the default `10G` measurement untouched.  `AGENTS.md` records the same beside the ledger
+> recipe.  `scripts/test_cone_coverage.py` passes 22 tests, including the new oversized-
+> override case.
+>
+> **Prev-9 state entry (2026-12-11e):** "2026-12-11e — QYM: orthogonal summands cost `1`, not the
+> cardinality, and the graded dilation is an operator on `L²` with exact domain" (end of file).  The
+> finite sum §7d names now has a sharpened constant: `magForm_zero_bigP_mul_finset_orthogonal_le`
+> gives `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (243/2)s·Σ_j‖φR_j‖²` whenever the magnetic images of the
+> summands are pairwise orthogonal in the Gaussian inner product — the norm additivity is
+> `norm_sum_sq_of_pairwise_orthogonal` — so for at least two summands the constant `1` is strictly
+> below the `card S` of `magForm_zero_bigP_mul_finset_le`.  Orthogonality is a hypothesis on the
+> state, not a consequence of the split.  The graded dilation `(A,b) ↦ (λA, λ²b)` is now an
+> operator on `L²` with its exact domain: `dilOp` (`dilOp_apply`, `dilOp_polyCoreEquiv`) is defined
+> on the Gauss–polynomial core, which is dense (`dilOp_domain_dense`) and invariant
+> (`dilOp_mem_core`), and no bounded operator on `L²` agrees with it there
+> (`dilOp_no_bounded_extension`, via `dilPoly_X_pow` and the coordinate powers `X^k` scaled by
+> `u^k`); the quadratic magnetic energy is homogeneous of degree `4` at the symbol level
+> (`dilPoly_magPoly_zero_sq`).  **The equality `ritzInf = sInf restForm` stays open for
+> `fabc ≠ 0`**: the dilation still does not extend to the closure, and orthogonality is not
+> available for the split's finite sums.  The open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+>
+> **Prev-10 state entry (2026-12-11d):** "2026-12-11d — QYM: the coupling sums over a finite
+> family, and the graded dilation has its operator" (end of file).  The colour-`a₀` estimate is no
+> longer a single-product statement: `magForm_zero_bigP_mul_finset_le` gives
+> `½Σ_i‖B_{ia}(φΣ_j R_j)‖² ≤ (card S)·(243/2)s·Σ_j‖φR_j‖²`, so the cross terms of the finite sum
+> §7d names cost exactly the number of summands — a bound, not additivity, because the factor grows
+> with the family and does not improve as the summands are refined.  The graded dilation
+> `(A,b) ↦ (λA, λ²b)` that §7c recorded as reasoning now has its operator: `gradW` (weight `1` on
+> a field coordinate, `2` on a derivative coordinate), `dilPoly t` (`X_c ↦ t^gradW c·X_c`), `dilLp`
+> on the core, the chain rule `pderiv_dilPoly` and the abelian homogeneity
+> `dilPoly_magPoly_zero`.  **The equality `ritzInf = sInf restForm` stays open for `fabc ≠ 0`**:
+> the dilation is defined on the core only — it is not measure-preserving for the Gaussian weight,
+> so it neither preserves the norm nor extends to `L²`, and no statement about the infimum follows
+> from it.  The open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate at
+> `1a7f2a05` from committed sources: `[pass]` — the snapshot's ledger was copied back, 38,538 rows,
+> twelve added and none removed, every closure inside `propext`/`Classical.choice`/`Quot.sound`,
+> fingerprint `1f2668bd` unchanged since no module entered the cone.
+>
+> **Prev-11 state entry (2026-12-11c):** "2026-12-11c — QYM: the `L²` divergence is a
+> theorem, and the coupling extends to a live colour column" (end of file).  The quartic norm is
+> no longer only a remark: `not_uniform_norm_X_mul` gives, for every constant `C`, a coordinate
+> power with `‖X_c·X_c^k‖² > C‖X_c^k‖²`, and `norm_X_mul_pow_sq` computes the ratio as `2k+1`
+> (`norm_X_pow_sq`, `gaussInt_X_pow_eq` underneath).  For a non-vanishing column the split
+> `B_{ia} = ∂B_{ia} + [A,A]_{ia}` extends the coupling: the derivative part keeps the abelian
+> bound and the quadratic part is carried explicitly,
+> `½Σ_i‖B_{ia}(φR)‖² ≤ 243s‖φR‖² + Σ_i‖[A,A]_{ia}(φR)‖²` (`magForm_colour_magnetic_le`) — bounded,
+> not negligible.  **The equality `ritzInf = sInf restForm` stays open for `fabc ≠ 0`**, and the
+> obstruction is recorded: a general core state is a finite *sum* of products, whose cross terms
+> the single-product theorems do not control.  The open input is unchanged,
+> `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  Gate:
+> `[pass] 38,526 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at
+> `bfd1ff0f` from committed sources.
+>
+> **Prev-12 state entry (2026-12-11b):** "2026-12-11b — QYM: the magnetic form of a general core
+> state, and the colour-a₀ energy coupled to an arbitrary remainder" (end of file).  The
+> Cauchy–Schwarz comparison now applies to an **arbitrary** real-coefficient state
+> (`norm_magPoly_zero_mul_le`: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`, in the quartic norm, since
+> multiplication by a coordinate is unbounded on `L²`), and the narrowing estimate now survives an
+> arbitrary remainder in the other ninety coordinates (`norm_magPoly_zero_mul_bigP_mul_le`).  The
+> colour-a₀ magnetic energy against that remainder is `≤ (243/2)s‖x‖²`
+> (`magForm_zero_bigP_mul_le`), so through the exact split the two energies are proved to add on
+> this family.  The equality `ritzInf = sInf restForm` still needs the reverse direction and
+> remains open.  Gate: `[pass] 38,521 declarations … 1204/1204 … BookProof/Qym 89/89`,
+> fingerprint `1f2668bd`, at `f47fef39` from committed sources.  `scripts/health.sh` now carries no
+> baseline: any finding is `[FAIL]`.
+>
+> **Prev-13 state entry (2026-12-11):** "2026-12-11 — QYM: the narrowing estimate for the
+> colour-a₀ magnetic form, and a norm comparison without independence" (end of file).  §7d's
+> missing pieces are now theorems in the shape that does not need independence:
+> `norm_pgLp_mul_sq_le` bounds `‖pgLp (q * R)‖²` by `‖pgLp (q * q)‖ · ‖pgLp (R * R)‖` by
+> Cauchy–Schwarz for arbitrary real-coefficient factors (an inequality, not a factorisation), and
+> `norm_magPoly_zero_mul_bigP_le` is the narrowing estimate on the squeezed product state: if each
+> of the nine derivative coordinates carrying `B_{ia}` costs at most `s` times its factor's weight,
+> then `‖B_{ia}ψ‖ ≤ 9√s‖ψ‖`.  For a vanishing colour column `exists_core_state_small_colour_magnetic`
+> drives `½Σ_{m : colour a₀}‖B_m x‖²` below `ε‖x‖²`.  Additivity is still not proved: nothing
+> couples that family to the remaining colours' energy.  Gate: `[pass] 38,501 declarations …
+> 1204/1204 … BookProof/Qym 89/89`, fingerprint `1f2668bd`, at `217e4c3c` from committed sources.
+>
+> **Prev-14 state entry (2026-12-10f):** "2026-12-10f — QYM: the norm factorisation of
+> coordinate-disjoint products, and the abelian equality" (end of file).  §7d's missing norm half
+> is a theorem: `norm_pgLp_prod_coordFactor` gives `‖pgLp (∏W)‖² = (∏ s_j)·‖pgLp 1‖²` for
+> `CoordFactor` factors with real coefficients, and `norm_pgLp_prod_coordFactor_pow` is the
+> multiplicative form.  The cross terms vanish only for *coordinate-disjoint* factors; `L²` is not
+> a ring, so general multiplicativity is false and unclaimed.  In the one case where both bottoms
+> are known — `fabc = 0` — the equality holds: `restForm_sInf_eq_ritzInf_of_abelian` proves
+> `sInf restForm = 0 = ritzInf`.  The non-abelian equality is still open and the factorisation does
+> not close it: the narrowing factor multiplies the state it acts on, so the factors are not
+> independent.  Gate: `[pass] 38,498 declarations … 1204/1204 … BookProof/Qym 89/89`, fingerprint
+> `1f2668bd`, at `3e0ed102` from committed sources; the book wrapper now repairs a dead toolchain
+> `cc` itself.
+>
+> **Prev-15 state entry (2026-12-10e):** "2026-12-10e — QYM: the vanishing colour's sector
+> has bottom `0`" (end of file).  The withdrawn sentence's first half is now a theorem: the `a₀`
+> sector — its three momenta and its three magnetic squares — has bottom `0` on the core.  For a
+> vanishing column the colour's magnetic polynomial is the pure curl
+> (`magPoly_eq_magDeriv_of_column_zero`, `magOps_eq_magDerivOps_of_column_zero`), the same
+> operator the abelian Hamiltonian carries (`magOps_zero_eq_magDerivOps`), so `sectorForm` is a
+> summand of the abelian form (`sectorForm_le_quadForm_abelian`) and the abelian squeezed states
+> drive the sector energy below every `ε‖x‖²` (`exists_core_state_small_sector`).  The chapter now
+> imports `ChapterYangMillsAbelianNoGap`.  What stays open is additivity: those states are cheap
+> in the sector and unconstrained elsewhere, so the equality `ritzInf = sInf restForm` of
+> 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
+> BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
+>
+> **Prev state entry (2026-12-07f):** "2026-12-07f — the Neumann resolvent is the polymer
+> Friedrichs resolvent on the common core, and form-domain stability reaches KLMN's relative bound"
+> (end of file).  Three follow-ups on the `C6`/`C7` boundary: `polymerNeumann_eq_friedrichsResolvent_core`
+> identifies the Neumann resolvent with `friedrichsResolvent (polymerCore P D N)` on the core shift
+> range `(1 + Q_N)P.dom`, which lies in the common form domain (`formDomain_polymerOp_eq`);
+> `polymerNeumann_eq_friedrichsResolvent` upgrades that to bounded operators given density of the
+> core shift range (the KLMN closedness input, carried as an explicit hypothesis — it fails for a
+> deficient core), and `polymerFriedrichsResolvent_tendsto` gives norm convergence at the polymer
+> rate.  `c6Certificate_tendsto_of_unique_subseq_limit` derives the schedule limit from a
+> `C6Certificate` plus the regulator-independence input.  `RelativeBoundFormDomain` extends
+> form-domain stability from bounded to form-relative perturbations with relative bound `a < 1`
+> (`FormRelativePerturbation`, `relOp`, `relFormNorm_le`, `relFormNorm_ge`, `relFormDomain_eq`); the
+> operator-relative form and the self-adjointness half were not claimed at 07f.
+>
+> **Prev state entry (2026-12-07e):** "2026-12-07e — the existence lemma is vector-valued, and
+> the polymer form domain is the free one" (end of file).  Two follow-ups to 07d: the compact-set
+> form of the existence lemma now lives in any first-countable space
+> (`tendsto_of_unique_subseq_limit_compact`, `exists_tendsto_of_cofinal_subseq_unique_compact`; the
+> scalar theorems are the `K = [a, b]` instance), and in a complete space
+> `tendsto_of_cauchy_of_unique_subseq_limit` turns `CauchySeq` plus agreement of the subsequential
+> limits into convergence — the shape `C6Certificate.cauchy` supplies.  Separately the bounded
+> polymer perturbation does not move the form domain: `formNorm_sq_polymer` and the two-sided
+> comparison with constants `1` and `√(1 + c + ‖V‖)` (`formNorm_le_polymer`,
+> `formNorm_polymer_le`) give `formDomain_polymerOp_le`, `formDomain_le_polymerOp` and
+> `formDomain_polymerOp_eq`, i.e. Kato–Rellich form-domain stability for a bounded perturbation with
+> explicit constants.  Boundary: the Neumann/Friedrichs identification is still open, now as an
+> operator comparison on the common form domain; the unbounded relative-bound case is not claimed.
+>
+> **Prev state entry (2026-12-07d):** "2026-12-07d — the schedule limit exists once it is
+> bounded: independence is existence" (end of file).  The 06h boundary said the regulator
+> statements "do not prove that the interacting schedule family converges in the first place".
+> That gap is now narrower and precisely located: a real family bounded in `[a, b]` has a cluster
+> point by compactness (`IsCompact.tendsto_subseq`), so if its cofinal subsequences never disagree
+> the cluster point is the limit — `tendsto_of_unique_subseq_limit`, and
+> `exists_tendsto_of_cofinal_subseq_unique` without naming the limit.  Neither hypothesis can be
+> dropped, and both witnesses are explicit: `altSeq` is bounded with two cluster points and no
+> limit (`altSeq_two_cluster_points`, `altSeq_not_tendsto`), and `n ↦ n` has no convergent cofinal
+> subsequence yet no limit (`natCast_not_tendsto`).  So for the interacting tent family the open
+> input is its bound (equivalently, increment summability), not a separate convergence theorem.
+> Boundary: scalar-valued statement; the identification of the Neumann operator with the Friedrichs
+> extension of the polymer core is untouched and still open.
+>
+> **Prev state entry (2026-12-07c):** "2026-12-07c — the converse fails: a one-dimensional
+> invariant vacuum with no exponential rate" (end of file).  The 2026-12-07b boundary said that a
+> one-dimensional invariant subspace is compatible with arbitrarily slow decay; that sentence is
+> now a theorem.  On the multiplier model with counting measure on `ℕ` and density `0` at the atom
+> `0`, `1/(n+1)` elsewhere, `slowFlow_eq_iff` reads the fixed space pointwise (`ae_count_nat`) as
+> the classes vanishing off `0` and `slowFlow_invariant_eq_of_apply_zero` makes it one-dimensional,
+> while `slowFlow_no_flowGap` proves no `FlowGapOn` at any positive rate and constant exists — the
+> atom `N` is a unit vector scaled by `e^{−τ/(N+1)}` (`slowFlow_slowAtom`, `norm_slowAtom`).  So
+> the 07b criterion is an implication, not an equivalence: uniqueness does not give clustering.
+> Boundary: no physical model and no weakening of the clustering input, which remains open.
+>
+> **Prev state entry (2026-12-07b):** "2026-12-07b — phase uniqueness as a criterion:
+> clustering pins the invariant vacuum to the radical" (end of file).  `PhaseUniqueness` proves the
+> direction of `cftproof.md` C9's phase-uniqueness question that the OS framework can decide: a
+> centred observable fixed by the Euclidean flow at every nonnegative time has zero OS norm under
+> clustering at any positive rate (`osNorm_eq_zero_of_invariant`), so two invariant observables
+> differ by a radical element (`invariant_sub_mem_radical`) — one vacuum in `𝔄/𝔑` — and a second
+> centred invariant observable of positive norm excludes clustering at every positive rate
+> (`not_schwingerClustering_of_second_vacuum`).  The degenerate identity-flow / point-evaluation
+> model makes the hypotheses satisfiable (`evalZero_clustering`, constant `0`) and its conclusion
+> true (`evalZero_no_second_vacuum`).  Boundary: the criterion, not the input — clustering is the
+> Euclidean mass-gap estimate and remains open, the implication is one-way (uniqueness does not
+> give exponential decay), and which phase a regulator selects is not decided.
+>
+> **Prev state entry (2026-12-07a):** "2026-12-07a — the UV/IR interchange guard: an inner
+> excitation mass is not the outer-vacuum gap, and `c I` is `c N_out`" (end of file).
+> `UVIRGuard` proves both halves of the guard on the two-level inner space whose excitation mass is
+> exactly `M` (`excitation_mass`, `ground_lt_excited`) while no `δ > 0` bounds it below
+> (`not_uniformly_positive`) and the vacuum is not its bottom (`vacuum_not_bottom`), bundled in
+> `excitation_mass_not_outer_gap`; the shift moves the vacuum energy by `0` and a one-particle
+> energy by `c` (`shift_sector_dependent`, `shift_is_the_only_mover`), so a gap bought with `c > 1`
+> belongs to a different operator (`manufactured_gap`).  Boundary: a guard about the implication,
+> not a gap theorem for any interacting model.  This entry also restores the four `lake build`
+> targets the 06h lakefile regeneration had dropped
+> (`BookProofInducedSystems`, `BookProofUltrafinitism`, `BookProofPriorRefresh`,
+> `BookProofWeylOrdering`), now `SUB_SYSTEM_TARGETS` views of `BookProofOperatorCore`.
+>
+> **Prev state entry (2026-12-06h):** "2026-12-06h — the second resolvent identity and
+> norm-resolvent convergence of the polymer family, a model gap theorem, and
+> subsequence/regulator independence of the OS limit" (end of file).  `PolymerResolvent` proves the
+> second resolvent identity for shift-inverts on a common domain (`IsShiftInvert.sub_eq`,
+> `norm_sub_le`, `norm_sub_le_gamma`), builds the Neumann resolvent
+> `S'_N = S (1 + B_N S)⁻¹` of the bounded polymer perturbation, bounds the defect by
+> `‖B_N‖/(1 − ‖B_N‖)` (`polymerNeumann_norm_sub_le`) and proves `‖S'_N − S‖ → 0`
+> (`polymerNeumann_tendsto`), with `polymerNeumann_resolventAt` and
+> `polymerNeumann_shift_core`.  `MultiplierGap` turns the multiplier model's density floor into a
+> gap theorem (`norm_resolventMulModel_le_gap`, `norm_expFlow_le_gap`, `mulModel_expFlow_gap`,
+> `mulModel_os_gap`, `limitProjection_eq_zero`, bundled in `mulModel_densityGap`).
+> `OSRegulatorIndependence` proves cofinal-subsequence and schedule-refinement independence
+> (`tendsto_subseq`, `subseq_limit_eq`, `cofinal_subseq_same_limit`, `flow_tendsto_along_times`,
+> `exists_common_refinement`, `tentPoly_schedule_independent`, `exists_schedule_realizing`).
+> Boundary: identification of the Neumann operator with the Friedrichs extension of the polymer
+> core, and existence (not merely independence) of the interacting schedule limit, remain open.
+>
+> **Prev state entry (2026-12-06g):** "2026-12-06g — the interacting generator at form level,
 > a concrete `C8` witness, and `C9`'s separation on the corpus's own objects" (end of file).
 > `PolymerFriedrichs` builds the scale-`N` interacting generator as the Friedrichs extension of
 > the free `PosSymOp` plus a polymer-bounded interaction (`PolymerForm`,
@@ -38672,3 +39005,1604 @@ pass, `1` baseline warn, `0` fail; `scripts/check-links` resolves `575` relative
 `./patches/build-book.sh` rebuilds `_out/html-single/index.html` (no `<base>`, fragment links
 present), the two new sections are present in the rendered text, and
 `./patches/check-katex.sh` checks `7,670` snippets with `0` failures.
+
+## State of the project — 2026-12-06h
+
+The 2026-12-06g audit listed four absences after `C9`: no gap theorem for a specific interacting
+model, no phase-uniqueness statement, no operator-level convergence of the polymer family, and no
+Lean counterpart of the UV/IR interchange guard.  This entry closes the first and third, and
+answers the second in the only form the corpus can support — independence of the limit from the
+regulator rather than uniqueness of a limit whose existence is open.
+
+### The second resolvent identity, and norm-resolvent convergence
+
+`BookProof/OSReconstruction/PolymerResolvent.lean` proves the identity at the level of the
+corpus's bounded shift-invert, so it needs no self-adjointness and no operator theory beyond the
+two inverse laws:
+
+* `IsShiftInvert.sub_eq` — if `S` inverts `A + γ`, `S'` inverts `A' + γ` on a common domain and
+  `A' x = A x + B x` there, then `S' = S − S' B S`;
+* `IsShiftInvert.norm_sub_le` — hence `‖S' − S‖ ≤ ‖B‖ ‖S'‖ ‖S‖`;
+* `IsShiftInvert.norm_sub_le_gamma` — and with `‖S‖, ‖S'‖ ≤ γ⁻¹`, `‖S' − S‖ ≤ ‖B‖ (γ γ)⁻¹`.
+
+The polymer perturbation is bounded, `polymerShift D N = V_N + (C r^N)·1`, so the identity can be
+solved rather than merely estimated:
+
+* `polymerShift_norm_le` — `‖B_N‖ ≤ 2 C r^N`; `polymerShift_norm_tendsto_zero` — `‖B_N‖ → 0`;
+* `isUnit_one_add_polymerShift_mul` — `1 + B_N S` is a unit when `‖B_N‖ < 1`;
+* `polymerNeumannResolvent` — `S'_N = S (1 + B_N S)⁻¹`;
+* `polymerNeumann_mul`, `polymerNeumann_sub_eq`, `polymerNeumann_shift_core` — `S'_N` is a
+  right inverse of `1 + B_N S`, satisfies `S'_N = S − S'_N B_N S`, and inverts the shifted core
+  (`S'_N ((1 + P) x + B_N x) = x`);
+* `polymerNeumann_norm_sub_le` — `‖S'_N − S‖ ≤ ‖B_N‖ / (1 − ‖B_N‖)`;
+* `polymerNeumann_tendsto` — `‖S'_N − S‖ → 0`: norm-resolvent convergence at the polymer rate;
+* `polymerNeumann_resolventAt` — the same family in `ResolventAt` form.
+
+**Boundary.**  `S'_N` inverts `A_0 + B_N` on the *free* Friedrichs domain
+`range (friedrichsResolvent P)`.  The identification of its limit with the Friedrichs extension of
+the polymer core (`polymerOp`) is **not** claimed: both are positive self-adjoint extensions of the
+same symmetric operator, but the corpus has no uniqueness theorem for form-perturbed cores, and
+`IsShiftInvert` uniqueness presupposes the shared bounded inverse that is being constructed.  The
+module header states this.
+
+### A model gap theorem
+
+`BookProof/OSReconstruction/MultiplierGap.lean` takes the multiplier model's density floor
+`∀ᵐ x, δ ≤ f x` as the gap input and derives, for one specific model, what C9 previously carried as
+a hypothesis:
+
+* `norm_resolventMulModel_le_gap` — `‖(λ + H)⁻¹‖ ≤ (λ + δ)⁻¹`;
+* `norm_expFlow_le_gap` — `‖e^{−τH} y‖ ≤ e^{−δτ} ‖y‖` for `τ ≥ 0`;
+* `mulModel_flow_gap`, `mulModel_expFlow_gap` — `FlowGapOn` for the multiplier flow;
+* `mulModel_os_gap` — the same gap on the reconstructed flow, through `flowGap_bridge_iff`;
+* `limitProjection_eq_zero`, `limitMulL2_eq_zero` — a strictly positive density forces the limit
+  projection and the limit multiplier to vanish;
+* `mulModel_densityGap` — the package in one statement (resolvent, flow rate, `FlowGapOn` at the
+  vacuum, and the transported OS-side gap).
+
+The gap is still an input on `f`, as in the model's definition; what is now proved is that it
+propagates to the resolvent, the heat flow and the OS side, and that it is uniform in the model's
+parameters.
+
+### Subsequence and regulator independence
+
+`BookProof/OSReconstruction/OSRegulatorIndependence.lean` proves the independence statements:
+
+* `tendsto_subseq`, `subseq_limit_eq`, `cofinal_subseq_same_limit` — in a Hausdorff space a
+  convergent sequence's cofinal subsequences share its limit, so a limit computed along one
+  regulator subsequence cannot differ from another's;
+* `flow_tendsto_along_times`, `flow_times_subseq_independent` — the multiplier flow along any
+  unbounded time sequence converges to `limitProjection D`, and along any cofinal subsequence of
+  such a sequence too;
+* `HorizonSchedule.refine`, `refine_q`, `refine_reference`, `horizon_le_refine` — schedules are
+  refined without shrinking the horizon;
+* `exists_common_refinement`, `exists_schedule_realizing` — schedules are directed, and any target
+  scale is realized by some schedule;
+* `tentPoly_schedule_independent`, `tentNormSq_schedule_independent` — grade-local tent data agree
+  across every schedule carrying the grade.
+
+**Boundary.**  These are independence statements: they presuppose that the relevant limits exist
+and identify them.  Existence of the interacting continuum limit — the `C6`/`C3` analytic input —
+is unchanged and remains open, as do phase uniqueness and the Lean UV/IR guard (items 2 and 4 of
+the 2026-12-06g audit).
+
+### Verification (this entry)
+
+`lake build` — exit `0` on `BookProof`, no warnings on the touched modules.  `#print axioms` on the
+30 new declarations reports only `propext`, `Classical.choice`, `Quot.sound`.  The three modules are
+imported by `BookProof.lean` and by `axiom_ledger.lean`, so they are inside the per-declaration
+gate; `C9Separation` and `MultiplierC8` were added to the ledger's imports in the same change,
+because the gate listed both as measured-namespace modules outside the cone.  `scripts/axiom-audit`
+is `[pass] 37,874` declarations (`+223` against the committed ledger: the 30 new ones plus the
+`Qym` module whose stale olean had hidden its proofs), cone `1193/1193`, `BookProof/Qym 82/82`, no
+axiom drift.  `scripts/import_components.py BookProof --check` passes; it needed
+`--write-lakefile` first, because the committed `roots` predated the modules landed by the
+"m" commits.  That regeneration showed four former independent parts (`BookProofInducedSystems`,
+`BookProofUltrafinitism`, `BookProofPriorRefresh`, `BookProofWeylOrdering`) merged into
+`BookProofOperatorCore` by the new import edges, which had silently deleted their documented
+`lake build` targets; they are now `SUB_SYSTEM_TARGETS` entries — views of `BookProofOperatorCore`
+with their historical roots — so the commands run again (`lake build BookProofWeylOrdering`
+builds its 3-module cone).  `BUILD_COMPONENTS.md`'s inventory was regenerated from the tool.  The same batch of uncommitted work had left
+`BookProof/Qym/ChapterYangMillsWeightedSpectator.lean` unbuildable: a `ring` that needed
+`← inv_pow` and a binder named `ω`, which is a scoped notation token in that file's context;
+both are repaired minimally (`θ`), no statement changed.  `scripts/doc_index.py` indexes `89`
+docs / `253` links; `scripts/health.sh` is `3` pass, `0` warn, `0` fail; `scripts/check-links`
+resolves `575` relative links over `89` documents (explicit `python3` invocation).
+`./patches/build-book.sh` rebuilds `_out/html-single/index.html` (no `<base>`, fragment links
+present, the two new sections extracted from the rendered text) and `./patches/check-katex.sh`
+checks `7,670` snippets with `0` failures.
+
+## State of the project — 2026-12-07a
+
+The 2026-12-06h entry left one of the 06g audit's four absences untouched: *no Lean counterpart
+of the UV/IR interchange guard*.  `softmodes.md` U0 and `cftproof.md` C9 both state the guard in
+prose, and it has two independent halves — an inner excitation spacing is not the absolute
+outer-vacuum gap, and adding `c I` inside the inner Hamiltonian is `c N_out` outside, not `c I`.
+`BookProof/OSReconstruction/UVIRGuard.lean` now proves both, on the smallest inner space that
+separates the two notions, so the refutation is a statement about energies rather than about a
+syntactic pair of `Prop`s.
+
+### The model, and why it is the honest one
+
+The two-level inner space is the least structure that separates the notions: ground energy `−1`
+with a one-dimensional ground projection, excited energy `M − 1`, and the energy read as the
+quadratic form `v ↦ −(v 0)² + (M − 1)(v 1)²` (`guardEnergy`), with the one-particle number
+operator `v ↦ (v 0)² + (v 1)²` (`guardNormSq`) playing `N_out`.
+
+* `excitation_mass` — the spacing between the excited and ground vectors is exactly `M`, so
+  `M > 0` is precisely the excitation-mass hypothesis;
+* `ground_lt_excited` — on the unit sphere every state with no ground component lies strictly
+  above `−1`, so `M` is a genuine spectral spacing (the normalization hypothesis is necessary:
+  the energy is a quadratic form, and an unnormalized vector can dive below any level);
+* `not_uniformly_positive` — no `δ > 0` bounds the whole inner space below, because the ground
+  vector has energy `−1`; this is the hypothesis the outer-vacuum gap needs and does not have;
+* `vacuum_not_bottom` — a unit vector with negative energy, so the outer vacuum at `0` is not the
+  bottom of the spectrum;
+* `excitation_mass_not_outer_gap` — both halves at once, for the same Hamiltonian; C9's "do not
+  interchange the inner excitation spacing and the absolute outer-vacuum gap" is a spectral
+  statement, not a bookkeeping convention;
+* `positive_bottom_has_no_negative_state` — the converse that *is* available, and the reason the
+  missing hypothesis is exactly a positive lower bound.
+
+### The shift is `c N_out`
+
+`guardShiftedEnergy M c v = guardEnergy M v + c·guardNormSq v` is `h_g + c I` read on the sector.
+
+* `guardShiftedEnergy_vacuum` — the zero-particle state keeps energy `0` for every `c`;
+* `guardShiftedEnergy_ground`, `shift_is_the_only_mover` — a one-particle energy moves by exactly
+  `c`, so no choice of `c` shifts the two sectors together;
+* `shift_sector_dependent` — for `c ≠ 0` the vacuum and the one-particle sector provably move
+  differently, which is the formal content of "adds `c N_out` outside, not `c I`";
+* `manufactured_gap` — `c > 1` makes the one-particle sector positive while the unshifted bottom
+  stays at `−1`: the manufactured gap belongs to a different operator, which is why U0 forbids
+  using the shift to supply the outer-vacuum gap.
+
+**Boundary.**  The module does not build the QYM inner operator, its ground projection, or the
+nested Fock Hamiltonian `dΓ(h_g)`; it reads the two guard statements off the spectra, with the
+one-particle number operator standing in for `N_out`.  It asserts no gap for any interacting
+model, in either sense, and it does not prove the QYM-specific version of the guard (that needs
+the inner operator of U0 itself).  What the audit lacked — a Lean statement of the *implication*,
+checkable against the energies — is now present.
+
+### Restored build targets
+
+The 06h lakefile regeneration was correct as tool output but dropped four documented
+`lake build` targets whose components the new import edges had merged into
+`BookProofOperatorCore`.  `scripts/import_components.py` now lists them in
+`SUB_SYSTEM_TARGETS` — `BookProofInducedSystems` (20 modules), `BookProofUltrafinitism` (7),
+`BookProofPriorRefresh` (61), `BookProofWeylOrdering` (3) — each a view of `BookProofOperatorCore`
+with its historical roots; their dead `COMPONENT_NAMES` entries were removed, since those
+components no longer exist as parts.  `lake build BookProofWeylOrdering` builds its 3-module cone
+again, and `BUILD_COMPONENTS.md` lists all four under the sub-system table.  One honest change:
+`BookProofPriorRefresh`'s cone is 61 modules now, not its historical 8, because its
+sub-development is no longer closed — the target is a view, and it compiles a larger part.
+
+### Verification
+
+`lake build BookProof` succeeds; `lake env lean BookProof/OSReconstruction/UVIRGuard.lean` is
+clean (no warnings of its own, no `sorry`).  `scripts/axiom-audit` is `[pass]` with `37,895`
+declarations, cone `1193/1193`, `BookProof/Qym 82/82`, no drift against the regenerated ledger —
+every new declaration closes over exactly `propext`, `Classical.choice`, `Quot.sound`
+(`evidence/axiom-ledger.tsv`).  `import_components BookProof --check` passes with the four
+restored views; `doc_index` indexes `89` docs / `253` links; `scripts/health.sh` is `3` pass,
+`0` warn, `0` fail; `scripts/check-links` resolves `575` relative links over `89` documents.
+`./patches/build-book.sh` rebuilds `_out/html-single/index.html` and the new section
+*An Interchange Guard: Excitation Mass Versus Vacuum Gap* is present in the rendered text;
+`./patches/check-katex.sh` passes.
+
+## State of the project — 2026-12-07b
+
+The 2026-12-06g audit listed four absences; 2026-12-06h and 2026-12-07a closed three of them,
+and the fourth — *no phase-uniqueness statement for the reconstruction* — is the subject of this
+entry.  It cannot be closed in the form "the interacting theory has a unique phase", because that
+is the Euclidean mass-gap input again.  What the OS framework *can* decide is the criterion, and
+the criterion is what was missing: `cftproof.md` C9 says to keep phase uniqueness separate from
+existence, but nothing in the corpus said what uniqueness means once the transfer operator exists,
+or which hypothesis would give it.
+
+### The criterion
+
+A phase keeps an observable fixed by the Euclidean flow: `Invariant T F` is `T τ F = F` for every
+`τ ≥ 0`, read on the observables (`BookProof/OSReconstruction/PhaseUniqueness.lean`).  Two phases
+with distinct vacua therefore differ by a second invariant observable, and clustering decides
+whether it can have positive norm.
+
+* **`osNorm_eq_zero_of_invariant`** — if `F` is centred (`ω F = 0`) and invariant, the clustering
+  bound `‖T_τ F‖ ≤ √C e^{−mτ}‖F‖` has the *same* left side at every `τ`; letting `τ → ∞` at a
+  positive rate leaves `‖F‖ ≤ 0`.  Only `m > 0` and `0 ≤ C` are used: the size of the clustering
+  constant is irrelevant;
+* **`invariant_sub_mem_radical`** — two centred invariant observables satisfy `F − G ∈ Radical ω`,
+  i.e. they name the same vector of `𝔄/𝔑`: one invariant vacuum in the physical Hilbert space.
+  This is the uniqueness statement itself, and it is the form C9 asks for;
+* **`not_schwingerClustering_of_second_vacuum`** — the contrapositive, which is the phase-mixture
+  obstruction: a second centred invariant observable of positive OS norm excludes clustering at
+  *every* positive rate.  A theory that keeps two invariant vacua is not clustering; a clustering
+  theory has one vacuum in the OS sense.
+
+### Satisfiability, on the degenerate model
+
+An implication is only as honest as its antecedent, so the module carries a model where the
+hypotheses hold.  `idTimeTranslation` is the identity flow `T_τ = id`; `evalZeroLF` is
+`OneParticleBridge`'s point-evaluation state, whose OS form is rank one.  There the connected
+two-point function is `F 0 · G 0 − F 0 · G 0 = 0` identically, so:
+
+* `evalZero_transferSymmetric` — the identity flow is symmetric for the OS form;
+* **`evalZero_clustering`** — clustering holds at *every* rate with constant `0`;
+* **`evalZero_no_second_vacuum`** — and the criterion's conclusion is the true one in that model:
+  a centred observable of the point-evaluation state already has zero OS norm.
+
+**Boundary.**  This is the criterion, not the input.  Clustering is the Euclidean mass-gap
+estimate that `OSReconstruction.Clustering` records as open (Bałaban's infrared analysis / the
+cluster expansion), so the theorem says what a proof of clustering would buy, not that any
+interacting model has a unique phase.  The implication is one-way: a one-dimensional invariant
+subspace is compatible with arbitrarily slow, non-exponential decay, so uniqueness does not give
+clustering.  Nor does anything here decide *which* phase a regulator family selects — that is the
+regulator-independence question, closed only in its subsequence form by
+`OSRegulatorIndependence` — and `ContinuumManifest.phase_unique_not_forced` stays as the record
+that completion plus OS reconstruction alone force neither uniqueness nor an IR gap.  The model of
+the previous paragraph is degenerate by construction (rank-one OS form, identity flow), so it
+certifies satisfiability and nothing about a physical theory.
+
+### Book and documentation
+
+`Book/EuclideanMomentHierarchy.lean` gains the section *Clustering Pins the Vacuum: Phase
+Uniqueness as a Criterion*, with `#check`s for all seven declarations, and item 5(d) of "What Is
+Verified, and What Is Open" now says that this section shows what the clustering input would buy
+rather than that it holds.  `BookProof.lean` now imports both `PhaseUniqueness` and the still
+unimported `UVIRGuard`, so `lake build BookProof` compiles the two OS modules that had been
+sitting outside the aggregate, and `scripts/import_components.py BookProof --write-lakefile`
+regenerated `lakefile.toml` (the new module is a root of `BookProofOperatorCore`, now 996
+modules) and `BUILD_COMPONENTS.md`; the four `SUB_SYSTEM_TARGETS` views are preserved by the
+regeneration.
+
+### Verification
+
+`lake env lean BookProof/OSReconstruction/PhaseUniqueness.lean` is clean (no warnings of its own,
+no `sorry`); `lake build BookProof.OSReconstruction.PhaseUniqueness` succeeds (`8052` jobs).
+`#print axioms` on the six theorems reports only `propext`, `Classical.choice`, `Quot.sound`.
+`axiom_ledger.lean` imports the module, and `scripts/axiom-audit --write` regenerated
+`evidence/axiom-ledger.tsv` (`+190` rows) and the cone fingerprint.  The run is
+`[pass] 37,905` declarations, cone `1193/1193`, `BookProof/Qym 82/82`, no axiom drift.  The
+cone-fingerprint check against `HEAD` reports the expected `[FAIL] the gated cone changed since the
+ledger was regenerated` while this change is uncommitted — it clears when the ledger and the cone
+file are committed together, which is exactly what the gate asks for.  `import_components
+BookProof --check` passes after the lakefile regeneration (`BookProofOperatorCore` 996 modules,
+closed under imports); `lake build BookProof` succeeds (`9206` jobs), with only the pre-existing
+long-line warning in the aggregator file.
+`doc_index` indexes `89` docs / `253` links; `scripts/health.sh` is `3` pass, `0` warn, `0` fail;
+`scripts/check-links` resolves `575` relative links over `89` documents.
+`./patches/build-book.sh` rebuilds `_out/html-single/index.html` (no `<base>`, fragment links
+present, the new section present in the rendered text) and `./patches/check-katex.sh` checks
+`7,675` snippets with `0` failures.
+
+## State of the project — 2026-12-07c
+
+The 2026-12-07b entry proved one direction of `cftproof.md` C9's phase-uniqueness question and
+recorded the other as a boundary sentence: *"a one-dimensional invariant subspace is compatible
+with arbitrarily slow, non-exponential decay, so the implication is one-way."*  A boundary sentence
+that is asserted is a debt.  This entry pays it: the witness is now a theorem, in the same module
+(`BookProof/OSReconstruction/PhaseUniqueness.lean`, §3).
+
+### The witness
+
+The chart is the multiplier model's `L²` space at counting measure on `ℕ` (`slowMeasure`), and the
+density is `slowDensity n = 0` at the single atom `0` and `1/(n+1)` elsewhere.  Counting measure
+has no nonempty null sets, so a.e. equality is pointwise equality:
+
+* `ae_count_nat` — `∀ᵐ n ∂count, P n ↔ ∀ n, P n`, the lemma that lets every a.e. statement below be
+  read at every index.  The proof is that a singleton has measure `1` (`Measure.count_singleton`),
+  so a null set containing `n` would force `1 ≤ 0`;
+* `slowDensity_zero`, `slowDensity_pos`, `slowDensity_nonneg` — the density's two behaviours.
+
+### One-dimensional fixed space
+
+* `slowFlow` — the witness flow, `expFlow` at that density;
+* `slowFlow_eq_iff` — at any `τ > 0`, a class is fixed iff it vanishes off the atom.  Where the
+  density is positive the multiplier is strictly below `1`, and where it is zero the multiplier is
+  `1`;
+* `slowFlow_invariant_eq_of_apply_zero` — so the fixed space is one-dimensional: two invariant
+  classes that agree at `0` are equal, because both vanish at every other index.  This is the
+  uniqueness half: the invariant vacuum is a line, exactly as in §1's conclusion.
+
+### No exponential rate
+
+* `slowAtom N` — the class of the indicator of the atom `N`, with `norm_slowAtom : ‖slowAtom N‖ = 1`;
+* `slowFlow_slowAtom` — the flow scales it by `e^{−τ·slowDensity N}`, i.e. by `e^{−τ/(N+1)}`;
+* **`slowFlow_no_flowGap`** — for every `m > 0` and every constant `C`, the flow is **not**
+  `FlowGapOn` at rate `m`.  Given `m > 0`, choose `N` with `1/(N+1) < m` (`exists_nat_gt`); then
+  `‖e^{−τH} (slowAtom N)‖ = e^{−τ/(N+1)}` while the gap predicts `≤ C e^{−mτ}`, and multiplying by
+  `e^{mτ}` gives `e^{(m − 1/(N+1))τ} ≤ C`, which fails for large `τ`.
+
+Together the last two paragraphs are the statement the 07b boundary recorded: uniqueness of the
+invariant vacuum does not give a clustering (FlowGap) rate.  So §1's criterion is an implication,
+not an equivalence.
+
+**Boundary.**  This is a model statement, not a physical one: the flow is a diagonal multiplier
+semigroup on a counting-measure `L²`, not the interacting transfer operator, and no OS state is
+attached to it in this module.  It neither strengthens nor weakens the clustering input, which
+remains the Euclidean mass-gap estimate, and it says nothing about which phase a regulator selects.
+
+### Verification
+
+`lake env lean BookProof/OSReconstruction/PhaseUniqueness.lean` is clean (no warnings of its own,
+no `sorry`); `lake build BookProof.OSReconstruction.PhaseUniqueness` succeeds (`8055` jobs).
+`#print axioms` on `ae_count_nat`, `slowFlow_eq_iff`, `slowFlow_invariant_eq_of_apply_zero`,
+`norm_slowAtom`, `slowFlow_slowAtom` and `slowFlow_no_flowGap` reports only `propext`,
+`Classical.choice`, `Quot.sound`.  `scripts/axiom-audit --write` adds the 16 new rows to
+`evidence/axiom-ledger.tsv` (`+206` rows over the committed ledger, the 07b module's 190 plus
+these); the run is `[pass] 37,921` declarations, cone `1193/1193`, `BookProof/Qym 82/82`, no axiom
+drift.  (The cone-fingerprint check against `HEAD` still reports the expected uncommitted-cone
+failure recorded in 07b.)  The book section *Clustering Pins the Vacuum: Phase Uniqueness as a
+Criterion* gains the witness paragraph and four `#check`s, and item 5(d) now records both
+directions; `./patches/build-book.sh` rebuilds the page and `./patches/check-katex.sh` checks
+`7,675` snippets with `0` failures.
+
+## State of the project — 2026-12-07d
+
+The 2026-12-06h entry named what `OSRegulatorIndependence` deliberately left undone: *"They do not
+prove that the interacting schedule family converges in the first place: that is the `C6`/`U-C3`
+Cauchy obligation."*  The 06g audit lists two items behind that sentence — the identification of
+the polymer Neumann operator with the Friedrichs extension of the polymer core, and the *existence*
+(not merely the independence) of the schedule limit.  This entry moves the second: for a bounded
+family, the independence results already in the module **are** existence, and the module now proves
+the step.
+
+### Independence plus a bound is existence
+
+A real family bounded in `[a, b]` has a cluster point: `IsCompact.tendsto_subseq` applied to
+`Set.Icc a b` produces a strictly monotone subsequence converging in `[a, b]`.  If every cofinal
+subsequence that converges at all converges to the same `L`, the cluster point is a limit, and
+`Filter.tendsto_of_subseq_tendsto` — every subsequence has a further subsequence converging to `L`
+— turns that into convergence of the family:
+
+* **`tendsto_of_unique_subseq_limit`** — `x` in `[a, b]`, and every convergent cofinal subsequence
+  of `x` tending to `L`, gives `x → L`;
+* **`exists_tendsto_of_cofinal_subseq_unique`** — the same without naming `L`: a family in
+  `[a, b]` whose cofinal subsequences never disagree has a limit, and the limit lies in `[a, b]`.
+
+So the corpus's independence statements were not a weaker stand-in for existence: they are the
+existence theorem with its boundedness hypothesis removed, and the boundedness of the interacting
+tent family (equivalently, the summability of its increments, the `C6` obligation) is the only
+missing input.  That is a sharper reading than the 06h boundary, which left "convergence" and
+"independence" as two separate debts.
+
+### Neither hypothesis is removable
+
+Both hypotheses are used, and the witnesses are explicit rather than argued:
+
+* `altSeq` is `0, 1, 0, 1, …` (`altSeq_mem` bounds it in `[0, 1]`); `altSeq_two_mul` and
+  `altSeq_two_mul_add_one` read the two branches, and `altSeq_two_cluster_points` shows the even and
+  odd cofinal subsequences converging to `0` and to `1` (the index maps are
+  `tendsto_two_mul`/`tendsto_two_mul_add_one`).  So boundedness alone does not suffice:
+  `altSeq_not_tendsto` proves the family has no limit at all, because a limit would have to equal
+  both cluster points;
+* `n ↦ n` has *no* convergent cofinal subsequence, so the uniqueness hypothesis holds vacuously,
+  and `natCast_not_tendsto` shows there is no limit either — the eventual bound `x n < L + 1` that
+  any limit would force contradicts `L + 1 ≤ n` for large `n`.
+
+### Boundary
+
+The statements are scalar-valued: an application to the corpus's vector-valued approximants needs
+either a scalar observable to test against or the complete-space analogue of the argument, and no
+such analogue is claimed here.  The identification of the polymer Neumann operator with the
+Friedrichs extension of the polymer core (`PolymerResolvent`'s boundary) is untouched and remains
+open, and this entry records why the obvious route is blocked: the two shift-invert pairs live on
+different domains — `range (friedrichsResolvent P)` for the free core and
+`range (friedrichsResolvent (polymerOp …))` for the polymer one — so `IsShiftInvert.sub_eq` cannot
+be applied across them, and what is missing is the form-domain identification of a bounded
+perturbation (Kato–Rellich / form-sum uniqueness), which the corpus does not have.  Nothing here
+bounds the tent family, so the `C6`/`U-C3` analytic input is unchanged in content; what changed is
+that its content is now exactly the bound.
+
+### Verification
+
+`lake env lean BookProof/OSReconstruction/OSRegulatorIndependence.lean` is clean (no warnings, no
+`sorry`); `lake build BookProof.OSReconstruction.OSRegulatorIndependence` succeeds (`8108` jobs).
+`#print axioms` on `tendsto_of_unique_subseq_limit`, `exists_tendsto_of_cofinal_subseq_unique`,
+`altSeq_two_cluster_points`, `altSeq_not_tendsto` and `natCast_not_tendsto` reports only `propext`,
+`Classical.choice`, `Quot.sound`.  `axiom_ledger.lean` already imports the module (2026-12-06h), so
+`scripts/axiom-audit --write` records the 17 new rows (eleven declarations plus the generated
+`_proof_`/`eq_1` helpers) and the run is `[pass] 37,938` declarations, cone `1193/1193`,
+`BookProof/Qym 82/82`, no axiom drift.  The cone-fingerprint check against `HEAD` still reports the
+expected `[FAIL] the gated cone changed since the ledger was regenerated` while this change is
+uncommitted; it clears when the ledger, its cone and the module are committed together.  The book
+section *Existence, Not Just Independence* follows the regulator-independence section of
+`Book/EuclideanMomentHierarchy.lean` with the two theorems, the two witnesses and five `#check`s,
+and the preceding section's closing sentence now points at it.  `lake build BookProof` succeeds
+(`9206` jobs, only the pre-existing long-line warning in the aggregator), the chapter elaborates
+(`lake env lean Book/EuclideanMomentHierarchy.lean`, exit `0`), `./patches/build-book.sh` rebuilds
+`_out/html-single/index.html` (no `<base>`, fragment links present, the new section in the rendered
+text) and `./patches/check-katex.sh` checks `7,677` snippets with `0` failures.  `import_components
+BookProof --check` passes with the four views intact; `doc_index` indexes `89` docs / `253` links;
+`scripts/health.sh` is `3` pass, `0` warn, `0` gap, `0` fail; `scripts/check-links` resolves `575`
+relative links over `89` documents.
+
+## State of the project — 2026-12-07e
+
+Three follow-ups to 2026-12-07d's boundary landed together, and two of them close debts that entry
+and the 06h audit had recorded: the existence lemma is now vector-valued, and the form domain of the
+polymer core is now proved to be the free one.  That is the Kato–Rellich form-domain stability
+statement for a *bounded* perturbation, which is exactly what `polymerOp` is.
+
+### The vector-valued existence lemma
+
+2026-12-07d's statements were scalar.  The schedule family is not, so the argument is now carried to
+an arbitrary space.  The scalar hypothesis "bounded in `[a, b]`" is compactness in disguise, and a
+bounded set need not be relatively compact outside finite dimensions, so the general form assumes a
+compact `K`:
+
+* `tendsto_of_unique_subseq_limit_compact` — a family in a compact `K` (first-countable space)
+  every convergent cofinal subsequence of which tends to `L` converges to `L`;
+* `exists_tendsto_of_cofinal_subseq_unique_compact` — the same without naming `L`, with the limit in
+  `K`.
+
+The scalar theorems are now the `K = [a, b]` instance (`isCompact_Icc`), so there is one proof, not
+two.  In a complete space the hypothesis the corpus actually supplies is enough on its own:
+`CauchySeq.totallyBounded_range` makes the range totally bounded, `TotallyBounded.isCompact_of_isClosed`
+makes its closure compact, and **`tendsto_of_cauchy_of_unique_subseq_limit`** concludes convergence
+from `CauchySeq x` plus agreement of the subsequential limits.  `C6Certificate.cauchy` is exactly the
+first hypothesis, so the interacting schedule limit follows from the certificate and the
+regulator-independence input, with no separate convergence theorem.
+
+### The form domain does not move
+
+`polymerOp P V hV c hc` is the free `PosSymOp` plus a *bounded* symmetric `V` and the shift
+`c ≥ ‖V‖`, on the free domain definitionally (`PolymerFriedrichs`).  Boundedness makes the two form
+norms comparable with explicit constants, and the comparison is what carries the completions:
+
+* `formNorm_sq_polymer` — `‖x‖²_Q = ‖x‖²_P + Re ⟪x, V x⟫ + c ‖x‖²`;
+* `formNorm_le_polymer` — `‖x‖_P ≤ ‖x‖_Q`, constant `1`: the shift absorbs the interaction;
+* `formNorm_polymer_le` — `‖x‖_Q ≤ √(1 + c + ‖V‖) ‖x‖_P`, because the free form norm dominates the
+  ambient norm;
+* `formDomain_polymerOp_le` / `formDomain_le_polymerOp` — the identity map of the common carrier is
+  continuous for the two form norms, so it extends to a map of the form completions
+  (`ContinuousLinearMap.extend`), and the two embeddings agree on the dense set of domain vectors
+  (`Continuous.ext_on`, `formExt_coe`); the two estimates give the two inclusions;
+* **`formDomain_polymerOp_eq`** — `Q(Q_N) = Q(P)`.
+
+This is Kato–Rellich form-domain stability (Kato, Thm VI.1.38; Reed–Simon II, Thm X.17 for bounded
+`V`) in its bounded-perturbation case, with the constants explicit.  The relative-bound form for
+unbounded perturbations is **not** claimed, and neither is any uniqueness of the extensions.
+
+### What this does and does not close
+
+The identification of the Neumann resolvent with the Friedrichs extension of the polymer core is
+*not* proved, but the reason it was open has changed: the two extensions now act on one common form
+domain, so the remaining step is the comparison of the operators there, not of the domains.  The
+`IsShiftInvert` route recorded in 2026-12-06h still cannot be used across the two pairs — their
+domains are the two Friedrichs domains, which the new theorem shows have the same *form* domain but
+not the same operator domain — and the uniqueness theorem that would finish the job is the equality
+of the two Friedrichs extensions as operators, which is the form-sum identification itself.  The
+`PolymerResolvent` header now records the new boundary in those terms.
+
+### Verification
+
+`lake env lean` is clean on `PolymerFriedrichs`, `PolymerResolvent` and `OSRegulatorIndependence`
+(no `sorry`, no warnings of their own); the three build together with
+`lake build BookProof.OSReconstruction.PolymerFriedrichs` and siblings (`8132` jobs, exit `0`).
+`#print axioms` on the six form-domain declarations and on the three vector-valued ones reports only
+`propext`, `Classical.choice`, `Quot.sound`.  `Book/EuclideanMomentHierarchy.lean` gains the section
+*The Form Domain Does Not Move* (six `#check`s) and the vector-valued paragraph plus three more
+`#check`s in *Existence, Not Just Independence*; the chapter elaborates (`lake env lean`, exit `0`).
+The ledger, doc index, link check, health gate and book build are reported with the entry's commit
+state below.
+
+## State of the project — 2026-12-07f
+
+Three follow-ups to 2026-12-07e, all in the `C6`/`C7` boundary: the polymer Friedrichs resolvent is
+identified with the Neumann resolvent on the common core (and as operators modulo one explicit
+density input), the `C6` certificate is wired to the subsequence-existence lemma, and form-domain
+stability is extended to KLMN's form-relative case.
+
+### The Neumann resolvent is the polymer Friedrichs resolvent
+
+2026-12-07e left the comparison of the two extensions as "an operator comparison on the common form
+domain".  The comparison is now made on the core where both are defined.
+
+`polymerCore P D N` names the scale-`N` polymer core as a `PosSymOp` on the free domain
+(`polymerOp P (D.V N) (D.sym N) (C r^N)`), and `polymerCore_shiftMap_eq` records
+`(1 + Q_N)x = (1 + P)x + B_N x` with `B_N = polymerShift D N`.  The Neumann resolvent sends
+`(1 + Q_N)x` to `x` (`polymerNeumann_shift_core`) and the polymer Friedrichs resolvent does too
+(`friedrichsResolvent_shift`), so:
+
+* **`polymerNeumann_eq_friedrichsResolvent_core`** — the two resolvents agree on the core shift
+  range, i.e. on the common core, which lies in the common form domain;
+* **`polymerNeumann_eq_friedrichsResolvent`** — they are equal as bounded operators given
+  *density of the core shift range* `range (1 + Q_N)` (`ContinuousLinearMap.ext_on`);
+* **`polymerFriedrichsResolvent_tendsto`** — consequently the polymer Friedrichs resolvents converge
+  to the free one in operator norm, at the polymer rate.
+
+The density hypothesis is not removable from this argument and is stated, not hidden: for the
+minimal `−d²` on an interval, `eˣ` is orthogonal to `range (1 + P)`, so the shift range need not be
+dense; the closedness input that would give the operator equality without it is precisely the KLMN
+form-sum theorem, which the corpus does not have.  The `PolymerResolvent` header now records this
+boundary, and drops the older claim that the identification was out of reach entirely.
+
+### The `C6` certificate plus subsequential agreement gives the limit
+
+**`c6Certificate_tendsto_of_unique_subseq_limit`** is the `C6` instance of 2026-12-07e's
+`tendsto_of_cauchy_of_unique_subseq_limit`: `C6Certificate.cauchy` supplies the Cauchy half (the
+summable physical envelope and solver remainder), the regulator-independence input supplies the
+agreement of the subsequential limits, and the conclusion is existence of the named limit `L` — not
+only its independence from the schedule.
+
+### Form-domain stability for a form-relative perturbation
+
+`RelativeBoundFormDomain` extends `formDomain_polymerOp_eq` from a bounded perturbation to KLMN's
+hypothesis, a *form* relative bound `|⟪x, Bx⟫| ≤ a⟪Px, x⟫ + b‖x‖²` with `a < 1`:
+
+* `FormRelativePerturbation` packages the perturbation, its relative bound and its symmetry;
+* `relOp` is the perturbed core as a `PosSymOp` on the free domain, positive because
+  `⟪Qx, x⟫ ≥ (1 − a)⟪Px, x⟫ + (c − b)‖x‖²` once `b ≤ c` (`relOpMap_quadForm_nonneg`);
+* `relFormNorm_sq`, `relFormNorm_le`, `relFormNorm_ge` —
+  `‖x‖²_Q = ‖x‖²_P + Re⟪x, Bx⟫ + c‖x‖²` and
+  `√(1 − a)‖x‖_P ≤ ‖x‖_Q ≤ √(1 + a + b + c)‖x‖_P`;
+* `relFormDomain_le`, `relFormDomain_ge`, `relFormDomain_eq` — `Q(Q) = Q(P)`, by the same
+  completion transfer as the bounded case.
+
+The hypothesis is the **form** relative bound.  An operator relative bound
+`‖Bx‖ ≤ a‖Px‖ + b‖x‖` does not imply it by these means: `‖Px‖‖x‖` is not controlled by the form
+norm `(‖x‖² + ⟪Px, x⟫)^{1/2}` (spectral mass can sit at large `λ` with small average energy), so the
+operator form is not claimed.  The self-adjointness half of Kato–Rellich/KLMN is not claimed either.
+
+### Verification
+
+`lake env lean` clean on `PolymerResolvent`, `RelativeBoundFormDomain`, `OSRegulatorIndependence` and
+the book chapter; `lake build` of the three modules: 8133 jobs, exit 0.  `#print axioms` on the four
+new identification/C6 declarations and on `relOp`, `relFormDomain_eq`: only `propext`,
+`Classical.choice`, `Quot.sound`.  `import_components BookProof` regenerated with the new module, and
+`--check` passes; the book gains *The Neumann Resolvent and the Polymer Friedrichs Resolvent Agree on
+the Core*, the relative-bound paragraph in *The Form Domain Does Not Move*, and the `C6` `#check`.
+Ledger, doc index, links, health and the book build are reported with the entry's commit state.
+
+## 2026-12-07g — the KLMN closedness input is derived, and the form-relative core has a self-adjoint realization
+
+The 07f entry carried density of the core shift range `range (1 + Q_N)` as an explicit hypothesis on
+`polymerNeumann_eq_friedrichsResolvent` and `polymerFriedrichsResolvent_tendsto`.  That hypothesis is
+now *derived* from a single scale-independent input, and the self-adjoint half of KLMN is proved for
+a form-relative perturbation with bound below one.
+
+### The real-point deficiency lemma
+
+`exists_weak_graph_limit` in `BookProof/Toolbox/ChapterFarisLavineCore.lean` now has a primed form,
+`exists_weak_graph_limit'`, that also returns the approximating domain sequence `x n` and the
+convergence of its quadratic form `⟪H (x n), x n⟫` to `⟪z, u⟫`.  The unprimed lemma is derived from
+it, so no call site changes.
+
+With that sequence available, positivity replaces the `im σ ≠ 0` hypothesis that the non-real
+deficiency criterion uses: `deficiencyTrivialAt_neg_one_of_positive_esa` proves that a positive
+symmetric operator with trivial deficiency at `±i` has trivial deficiency at `−1`.  The graph-limit
+sequence for the perturbing vector is fixed by triviality at `i` (the `σ = −1` instance), and the
+quadratic form of every term is nonnegative, so `−‖w‖² ≥ 0`.  Equivalently,
+`dense_range_add_one_of_positive_esa`: a positive essentially self-adjoint operator has dense
+`range (x ↦ x + T x)`.  This is the closedness input of the form sum.
+
+### The polymer identification without a per-scale density hypothesis
+
+In `PolymerResolvent`, `polymerCore_shiftRange_dense_of_esa` composes two theorems: bounded
+Kato–Rellich (`KatoRellich.essentiallySelfAdjointOn_add_bounded'`) carries essential
+self-adjointness from the free core `P` to `Q_N = polymerCore P D N`, and the real-point deficiency
+lemma gives density of `range (1 + Q_N)`.  Consequently
+`polymerNeumann_eq_friedrichsResolvent_of_esa` proves the operator equality from
+`EssentiallySelfAdjointOn P.dom P.op` alone, and `polymerFriedrichsResolvent_tendsto` — now taking
+that single hypothesis instead of the former `∀ᶠ N, Dense …` — gives norm convergence at the polymer
+rate with an `N`-independent input.  The elementary density version is kept as the general lemma.
+
+Density genuinely cannot be derived from `Dense P.dom` alone: with `B = 0` and `P` the minimal `−d²`
+on an interval, equivalently `a = b = 0`, the shift range has a two-dimensional orthogonal
+complement.  Essential self-adjointness is the missing closedness input, and it is now the only
+hypothesis.
+
+### KLMN, self-adjoint half
+
+For a form-relative perturbation `K : FormRelativePerturbation P` with `a < 1`, the perturbed core
+`relOp P K c hc` is a `PosSymOp` (07f).  Applying Friedrichs to it gives the self-adjoint half:
+
+* `relOp_isPositiveSelfAdjointExtension` — the Friedrichs extension of the perturbed core is a
+  positive self-adjoint realization of `P + B + c`;
+* `friedrichsDomain_relOp_le_formDomain` — its domain lies in the *free* form domain `Q(P)`, since
+  `relFormDomain_eq` says the form domain did not move;
+* `relOp_friedrichs_unique` — it is the unique positive self-adjoint extension of the perturbed core
+  whose domain lies in `Q(P)`.
+
+So the realization is the form sum on the free form domain, which is the KLMN conclusion in this
+abstract setting.  The boundary is stated, not hidden: essential self-adjointness of the perturbed
+core on `P.dom` is strictly stronger and false in general (again `B = 0`, minimal `−d²`).  The free
+core's essential self-adjointness is the closedness input; KLMN supplies the form sum, not a core.
+
+### Verification
+
+`lake env lean` clean on `ChapterFarisLavineCore`, `RelativeBoundFormDomain` and `PolymerResolvent`;
+`lake build` of both OS modules exits 0.  `#print axioms` on all nine new declarations (the real-point
+deficiency lemma, the shift-range density, the two polymer theorems, and the three KLMN statements)
+reports only `propext`, `Classical.choice`, `Quot.sound`.  The book section *The Neumann Resolvent
+and the Polymer Friedrichs Resolvent Agree on the Core* and the relative-bound paragraph in *The Form
+Domain Does Not Move* are updated with the new `#check`s.  Ledger, doc index, links, health and the
+book build are reported with the entry's commit state.
+
+## 2026-12-10 — QYM: the aligned chart is bounded and gated, and the Fock-gap input is reduced
+
+**Supersedes as a reading guide:** nothing. This entry adds to the QYM row's 2026-12-03b order;
+the closure-domain layer, its book text and its boundary stand unchanged.
+
+### The five aligned-chart chapters, measured and given a role
+
+`ChapterYangMillsAlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume` and
+`ChapterYangMillsFourthPacket` were tracked and `sorry`-free but outside the audit's import cone,
+so no gate measured them. They are now imported in `axiom_ledger.lean`'s QYM block and in
+`BookProof.lean`, and the gate reaches them: 38,396 declarations at HEAD, the cone covering
+1203/1203 expected gated-namespace modules (100.0%), `BookProof/Qym 88/88`, and no coverage
+`[warn]`.
+
+The chapters supply the part of a positivity certificate that can be checked without knowing the
+gap: `alignedProfile`'s lower bound on the horizontal quotient; the two-sided conditional-density
+comparison at every frozen amplitude; the exact Gauss Gram `diag(S, M, M, M)` of the aligned
+four-coordinate chart (`alignedChartGram`, `alignedChartGram_det`) and its `π² / √det`
+normalisation; the sharp criterion `horizontalSq_lt_fieldMass_of_pairing_ne` that an aligned
+velocity is horizontal exactly on the connection line, with
+`fieldMass_sub_horizontalSq_ge_pairMargin` the matching margin; and the `IndependentStream`
+conditions under which an extra colour packet leaves the original Gauss pairings intact.
+
+`Book/YangMillsQuantization.lean` now states that role in the honest-boundaries section: the layer
+bounds and normalises the ambient chart, it does not compute the off-line horizontal form, so
+boundary (1) stays open.
+
+### The Fock gap's open input, reduced but not proved
+
+`ChapterYangMillsFockGapChain` already reduces the one-particle form gap to
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`. Its docstring now
+records what is available for that input, and in which direction it points:
+
+* `exists_antisymm_ritzInf_eq` — replacing `fabc` by its antisymmetric part `f_abc - f_acb`
+  keeps the Ritz bottom, because `magEnergy_antisymmStruct` is idempotent and
+  `ritzInf_antisymmStruct` computes it;
+* `ritzInf_eq_zero_of_symm` — a symmetric `fabc` sits at the abelian threshold `0`.
+
+That is a WLOG reduction of the input, not a proof of the inequality: no nonabelian `fabc` is
+shown positive, and the abelian case remains exactly `0`.
+
+### The audit gate caps its own memory
+
+`scripts/axiom-audit` re-execs itself under `systemd-run --user --scope` with `MemoryMax` default
+`10G`, `MemorySwapMax=0`, and `AXIOM_AUDIT_MEMCAP` as the override. A host without a usable
+`systemd-run` runs uncapped rather than failing: the guard probes
+`systemd-run --user --scope -p MemoryMax=1G -- true` and falls back on a non-zero probe. Four
+regression tests in `scripts/test_cone_coverage.py` cover the absent binary, the failing probe,
+the single capped re-exec with the default cap, and the override; the fixture stubs `systemd-run`
+and builds a PATH symlink farm without it, so the tests do not depend on the host.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain` 8098 jobs, exit 0. Gate measured against
+the committed baseline: `[pass] 38,396 declarations, all closures inside the allowed three axioms;
+cone covers 1203/1203 expected gated-namespace modules (100.0%), 17 parked route proofs excluded;
+BookProof/Qym 88/88`, fingerprint `28c3c8b7`. The declaration count is the committed ledger's row
+count: a working-tree run reports 38,475 only because five unrelated modified chapters are credited,
+and that output was discarded rather than committed. `./patches/build-book.sh` exits 0 with
+`OK: no <base>; fragment links present`; `./patches/check-katex.sh` typesets 7783 snippets with 0
+failures; `scripts/health.sh` reports 2 pass / 1 warn / 0 fail; `scripts/check-book-sync` reports
+in sync; `scripts/test_cone_coverage.py` passes 21 tests.
+
+Commits: `580e25d0` (self-capping gate), `f118a712` (WLOG lemmas and the widened ledger cone),
+`8093c020` (the five chapters' measurement), `b2a181cf` and `ef652a93` (book prose and chapter
+docstring), `3fdfe65b` (the regression tests).
+
+## 2026-12-10b — QYM: 48 of the 99 coordinates, and what a vanishing colour column does not give
+
+Supersedes §2026-12-10 as the reading guide for the QYM track.  That entry stands as the
+record of the aligned-chart wave; this one lands the coordinate reduction the aligned
+measurements kept assuming and corrects one over-read of the abelian argument.
+
+### The symbol depends on 48 of the 99 coordinates
+
+`BookProof/Qym/ChapterYangMillsCoordinateReduction.lean` (14 theorems, `sorry`-free) makes the
+support of the one-particle symbol explicit.  `magPoly = magLin + magQuadSum`
+(`magPoly_eq_lin_add_quad`), and:
+
+* **the curl half sees only the antisymmetric differences.**
+  `magLin_eq_half_diff` proves `Σ_{jk} ε_{ijk} ∂_jA_{k,a} = ½ Σ_{jk} ε_{ijk}
+  (∂_jA_{k,a} − ∂_kA_{j,a})`, so of the nine derivative coordinates of a colour only the three
+  differences survive — `24` in all;
+* **the quadratic half sees only the field coordinates.**
+  `magQuad fabc j k a = Σ_{bc} f_{abc} A_{j,b} A_{k,c}` — `24` coordinates;
+* **the other `51` directions are invisible.**  `magPoly_invisible_directions` states it in three
+  clauses: `pderiv` vanishes at every spatial index `< 3`; it vanishes at every diagonal
+  derivative coordinate `∂_jA_{j,a}`; and the symmetric combination vanishes as
+  `pderiv (idxD p q b) + pderiv (idxD q p b) = 0`.  That is `3 + 24 + 24 = 51`, and
+  `48 + 51 = 99`.
+
+Nothing about the spectrum follows — this is a statement about the symbol only — but it is the
+right frame for the aligned-chart work, whose charts parametrise exactly the visible
+directions.
+
+### A vanishing colour column decouples one abelian sector; it does not give `ritzInf = 0`
+
+The wave was asked to prove that a vanishing colour column of `fabc` forces the Ritz bottom to
+zero, reusing the abelian squeezed-state argument of `ChapterYangMillsAbelianNoGap`.  What is
+now proved is the part of that which is true, and the rest is recorded as a boundary rather than
+asserted:
+
+* `magQuad_eq_zero_of_column_zero`, `magPoly_eq_magLin_of_column_zero` — if `fabc a₀ b c = 0`
+  for all `b, c`, then the colour-`a₀` magnetic component is the pure curl `magLin`;
+* `pderiv_idxA_magPoly_of_column_zero`, `magOps_of_column_zero` — it depends on no field
+  coordinate, so the momentum `π_{j,a₀}` acts on a coordinate its own magnetic field never sees.
+
+That sector (three momenta and three curl components on the nine derivative coordinates of
+colour `a₀`) is abelian, decoupled, and has bottom `0` — but the *other* `21` magnetic
+components keep their `Σ_{bc} f_{abc} A_{j,b} A_{k,c}` products.  The abelian argument's first
+step is that the potential does not depend on the field coordinates, which is what lets the
+state be wide there and the momentum small; for those colours a wide state makes the potential
+large.  So the bottom of the whole form is the bottom of the remaining colours, not `0`: the
+vanishing column is a decoupling statement, and `0 < ritzInf (ymHamiltonian (coreRepPoly 99)
+fabc) (polyGaussCore (d := 99))` is neither proved nor refuted by it.  The module header and §7c
+of `ChapterYangMillsFockGapChain` say this in place, and §7c also records the two hand-worked
+observations behind the parked route — the magnetic potential is affine in the `24` visible
+derivative coordinates with a quadratic constant term, so it vanishes on the graph `b = −c(A)`;
+the graded dilation `(A, b) ↦ (λA, λ²b)` scales the form as `λ⁻²·½Σπ² + λ⁴·½Σ(c)²` — both
+marked as unformalised reasoning.  Together they are why no uniform-in-`fabc` positive bound can
+exist, and why the missing input is a uniform normal-curvature bound on the commuting variety
+plus a quartic estimate at `a₁ = a₂ = a₃`, where `not_quartic_relativeBound` blocks the
+relative-bound route.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  The chapter is wired into `BookProof.lean` and into
+`axiom_ledger.lean`'s Qym block, so the gate measures it: `[pass] 38,420 declarations, all
+closures inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`.  The
+baseline was regenerated with `scripts/axiom-audit --snapshot=HEAD --write` at `cd40d724` from
+committed sources (the working tree still carries five unrelated modified chapters, and a
+working-tree run would credit them); the 24 added rows are the chapter's 14 theorems and its 10
+named proof auxiliaries, each inside `[propext, Classical.choice, Quot.sound]`.  `scripts/health.sh`
+reports 2 pass / 1 warn / 0 fail, unchanged (the import-components warn is the known baseline).
+
+Commits: `30b41239` (the chapter and its wiring), `cd40d724` (the §7c docstring),
+`ea412b09` (the refreshed ledger and cone).
+
+## 2026-12-10c — QYM: the magnetic square vanishes on the affine graph in the 24 visible differences
+
+§“2026-12-10b” left one observation as reasoning only, in §7c of
+`ChapterYangMillsFockGapChain`: the magnetic potential is a sum of squares of *affine* functions
+of the `24` visible derivative differences `b`, with a constant term quadratic in the field
+coordinates `A`, so for every `A` it vanishes on the affine graph `b = −c(A)`.  That part is now
+proved in `BookProof/Qym/ChapterYangMillsCoordinateReduction`; the graded-dilation observation
+of the same paragraph stays unformalised.
+
+### What is proved
+
+The affine structure is the split the 2026-12-10b entry already gated, read in the visible
+coordinates:
+
+* `magLin_zero`, `magLin_one`, `magLin_two` — the curl half of the three spatial components of
+  one colour *is* one visible difference each: `magLin 0 a = X (idxD 1 2 a) − X (idxD 2 1 a)`,
+  `magLin 1 a = X (idxD 2 0 a) − X (idxD 0 2 a)`, `magLin 2 a = X (idxD 0 1 a) − X (idxD 1 0 a)`.
+  With `magPoly_eq_lin_add_quad` this makes `magPoly fabc i a = D_{ia} + c_{ia}(A)` with
+  `c_{ia} = magQuadSum fabc i a` a polynomial in the field coordinates only.
+* `decodeD`, `decodeD_idxD`, `decodeD_idxA` — the derivative index is decoded back to its
+  `(j, k, a)` triple, so the graph can be written as one substitution on `Fin 99` rather than
+  one per colour.
+* `graphVarAll` — the lift of the graph to the `72` derivative coordinates: it sends
+  `X (idxD (i+1) (i+2) a)` to `−magQuadSum fabc i a`, the reversed coordinate
+  `X (idxD (i+2) (i+1) a)` to `0`, and leaves the diagonal derivative coordinates and every field
+  coordinate fixed (`graphVarAll_idxD_12 … _10`, `graphVarAll_idxA`, `graphVarAll_idxD_diag`).
+* `aeval_graphVarAll_magLin_zero/one/two`, `aeval_graphVarAll_magQuadSum` — on the graph each
+  visible difference is exactly the negative of the quadratic term, and the quadratic half is
+  untouched (it never sees a derivative coordinate).
+* `aeval_graphVarAll_magPoly_zero/one/two` and **`affineGraph_magnetic`** — after the
+  substitution every one of the `24` magnetic components is the zero polynomial in the field
+  coordinates, i.e. it vanishes at every `A`.
+
+### What it is not
+
+The graph is stated on the *differences*: only `D_{ia}` is pinned down, so the lift distributing
+`−c_{ia}` and `0` over the two coordinates of a pair is a choice (`graphVarAll` picks one).
+Nothing here is a statement about the spectrum, and the parked route's open input —
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))` for nonabelian
+`fabc` — is neither proved nor refuted: the affine graph is the geometric reason a state can sit
+where the potential vanishes, which is one half of the hand-worked picture behind the parked
+route's missing input (a uniform normal-curvature bound on the commuting variety plus a quartic
+estimate at `a₁ = a₂ = a₃`).
+
+### Documentation
+
+`ChapterYangMillsFockGapChain`'s §7c now lists the affine graph as its third proved structural
+fact and keeps only the graded dilation `(A, b) ↦ (λA, λ²b)` as unformalised reasoning; the
+chapter header bullet and the module header of `ChapterYangMillsCoordinateReduction` say the
+same.  No cone change: the chapter was already imported by `BookProof.lean` and
+`axiom_ledger.lean`.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  The gate, measured at `8f35208d` from committed
+sources with `scripts/axiom-audit --snapshot=HEAD`: `[pass] 38,446 declarations, all closures
+inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`
+(unchanged — the cone is the same).  The 26 added rows are the chapter's new theorems and the
+two structure lemmas of `decodeD`/`graphVarAll`, each inside
+`[propext, Classical.choice, Quot.sound]`.
+
+Commits: `ed5159f0` (the chapter), `8f35208d` (§7c docstring and header bullet),
+`ef6e80d9` (the refreshed baseline), `69c2fe8c` (this entry and the routing row),
+`ac4eea68` (the chapter's docstrings).
+
+## 2026-12-10d — QYM: the vanishing column decouples one multiplication factor, not a sector
+
+**What was wrong.** The 2026-12-10b entry and §7c of `ChapterYangMillsFockGapChain` said that a
+vanishing colour column leaves "an abelian sector (`π_{j,a₀}` together with the three curl
+components on `∂_{jk a₀}`) whose own bottom is `0`, attached to the remaining colours by tensor
+product: the bottom of the sum is the bottom of the remaining colours".  That sentence is not a
+consequence of what was proved, and its sector is not a tensor factor:
+
+* the momenta `π_{j,a₀}` act on the field coordinates `A_{j,a₀}`, and another colour's quadratic
+  half *does* see those (`singleStruct`: `f_{1,0,2} = 1`, colour-`0` column zero,
+  `pderiv_idxA_magPoly_singleStruct` gives `∂_{A_{1,0}}B_{0,1} = A_{2,2} ≠ 0`, hence
+  `piOps_magOps_not_comm_singleStruct`);
+* the reading "the bottom of the remaining colours" would also require `ritzInf` to be additive
+  over the factor, which needs a narrowing construction plus the product factorisation of the
+  `L²` norm; neither is in the corpus.
+
+**What is a tensor factor, and is proved** in `BookProof/Qym/ChapterYangMillsCoordinateReduction`
+§3b: for a vanishing colour column the colour-`a₀` magnetic factor is a *multiplication* by
+`magLin · a₀`, a polynomial in the nine derivative coordinates of that colour only.  So
+
+* no other colour's magnetic field sees those nine coordinates
+  (`pderiv_idxD_magPoly_of_ne_column`);
+* the factor commutes with every momentum and every other magnetic factor
+  (`piOps_comp_magOps_comm_of_column_zero`, `magOps_comp_magOps_comm_of_column_zero`), and the
+  commutation criterion is exactly the vanishing of the field-coordinate derivative
+  (`piOps_comp_magOps_comm_iff`, with the general commutator `momOp_comp_mulOp_sub`);
+* the momenta are outside it — the counterexample above — so no sector containing them decouples.
+
+**What follows for the form** is in `ChapterYangMillsFockGapChain` §7d.  With the colour-`a₀`
+magnetic squares deleted,
+
+* `restForm` keeps all `24` momenta and the `21` remaining magnetic components;
+* `quadForm_ymHamiltonian_eq_restForm_add` is the exact split
+  `⟪x, H₁x⟫ = restForm x + ½ Σ_{m : colour a₀} ‖B_m x‖²`;
+* `restForm_le_quadForm` holds because the deleted block is a sum of squares, so
+  `restForm_sInf_le_ritzInf` is the *only* bottom comparison the factorisation gives:
+  `sInf restForm ≤ ritzInf (ymHamiltonian …)`;
+* `ymHamiltonian_quadForm_ge_of_restForm` reads that as the transfer in the useful direction — a
+  positive lower bound for `restForm` gives the one-particle form gap of the open input.
+
+**Boundary.**  `ritzInf (ymHamiltonian …) = sInf restForm` is **not** proved, and neither is any
+positivity of `restForm`; the open input stays
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  The equality needs
+a product-state narrowing in the nine coordinates together with `‖q·w‖ = ‖q‖‖w‖` for
+coordinate-disjoint polynomial states (the Fubini factorisation exists as
+`norm_pgLp_mul_of_indep`, but not the `ritzInf` additivity built on it).  The correction is
+recorded in the module header of `ChapterYangMillsCoordinateReduction` and in §7c of
+`ChapterYangMillsFockGapChain`; the old 2026-12-10b sentence stays in this append-only file and is
+superseded here.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  The gate, measured at `02a85a24` from committed
+sources with `scripts/axiom-audit --snapshot=HEAD --write`: `[pass] 38,483 declarations, all
+closures inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd`
+(unchanged — no cone change).  The 38 added rows are the commutation, `singleStruct` and
+`restForm` declarations; one `decodeD` proof auxiliary dropped out of the ledger.  A no-write run
+against the committed baseline passes as well (`38,562` declarations on that dirty-tree run, the
+`[note] new declaration` lines coming from the seven pre-existing dirty files).
+
+Commits: `02a85a24` (the chapters), `ee2a7878` (the refreshed baseline), this entry and the
+routing row.
+
+## 2026-12-10e — QYM: the vanishing colour's sector has bottom `0`
+
+**The true half of the 2026-12-10b sentence.**  That entry said the vanishing colour leaves "an
+abelian sector (`π_{j,a₀}` together with the three curl components on `∂_{jk a₀}`) whose own
+bottom is `0`".  2026-12-10d withdrew the inference drawn from it and showed that the momenta
+are not part of a tensor factor; the first half is true, and is now a theorem.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain` §7d (after the `restForm` split):
+
+* `sectorForm` — the sector's form: the `24` momenta and magnetic squares filtered to colour `a₀`;
+* `magBilin_eq_zero_of_column_zero`, `magComm_eq_zero_of_column_zero`,
+  `magPoly_eq_magDeriv_of_column_zero` — a vanishing column makes that colour's magnetic
+  polynomial the pure curl `magDeriv`;
+* `magOps_eq_magDerivOps_of_column_zero` — so its magnetic factor is exactly the operator the
+  abelian Hamiltonian carries, and `magOps_zero_eq_magDerivOps` states the abelian side;
+* `sectorForm_nonneg`, `sectorForm_le_quadForm_abelian` — the sector form is a summand of the
+  abelian form on every core vector;
+* `exists_core_state_small_sector` — consequently the abelian squeezed states of
+  `BookProof.YangMillsAbelianNoGap` drive the sector energy below every `ε‖x‖²`: the sector's
+  bottom is `0` on the core.
+
+The chapter now imports `ChapterYangMillsAbelianNoGap` (no cycle; both modules are already in the
+audit cone, so the cone fingerprint is unchanged).
+
+**Boundary.**  Additivity is untouched.  The cheap states are cheap in the sector and
+unconstrained in the remaining coordinates, and pairing them with a prescribed state of the
+remaining coordinates needs the product-state norm factorisation; so the equality
+`ritzInf (ymHamiltonian …) = sInf restForm` of 2026-12-10d remains unproved, and the open input
+stays `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0; `scripts/import_components.py BookProof --check` ok.
+Gate at `97db3781` from committed sources (`--snapshot=HEAD --write`): `[pass] 38,492
+declarations, all closures inside the allowed three axioms; cone covers 1204/1204 (100.0%), 17
+parked route proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged).  The
+nine added ledger rows are the sector and pure-curl lemmas.
+
+Commits: `97db3781` (the chapter), `7aca3934` (the refreshed baseline), this entry and the
+routing row.
+
+## 2026-12-10f — QYM: the norm factorisation of coordinate-disjoint products, and the abelian equality
+
+§7d named two missing pieces for the equality of bottoms: an additivity of `ritzInf` over the
+tensor factor, and a product-state norm factorisation.  The second is now a theorem.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap` (§ "The norm factorisation of coordinate-disjoint
+products"):
+
+* `norm_pgLp_one_sq` — `‖pgLp 1‖² = (√(2π))^d`;
+* `gaussInt_prod_coordFactor_one` — the Gaussian integral of the square of a coordinate-disjoint
+  product is the product of the factors' constants times `gaussInt 1`;
+* `norm_pgLp_prod_coordFactor` — for `CoordFactor j (W j) (s j)` factors with real coefficients,
+  `‖pgLp (∏ j∈S, W j)‖² = (∏ j∈S, s j) · ‖pgLp 1‖²`;
+* `norm_pgLp_prod_coordFactor_pow` — the multiplicative form,
+  `‖pgLp (∏W)‖² · ‖pgLp 1‖^(2(|S|−1)) = ∏ j∈S, ‖pgLp (W j)‖²` for nonempty `S`.
+
+The cross terms vanish only because the factors are coordinate-disjoint.  General
+multiplicativity of `pgLp` is **false** (`L²` is not a ring) and is not claimed; this is why the
+theorem is stated through `gaussInt` rather than through a product in `L²`.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain` §7d gains the one case in which both bottoms are
+known: `restForm_sInf_eq_ritzInf_of_abelian` proves `sInf restForm = 0` for `fabc = 0` (from
+`ritzInf = 0` and `restForm ≥ 0`), matching `ym_abelian_ritzInf_eq_zero`.  So the equality the
+series has been chasing is a theorem exactly at the abelian threshold.
+
+**Boundary.**  The non-abelian equality stays open, and the new factorisation does not close it:
+it applies to *independent* factors, whereas the narrowing factor multiplies the very state it
+acts on, so no factorisation of `‖q·P‖` is available.  §7d's prose and `Book/YangMillsQuantization`
+now record exactly this.  The open input is unchanged:
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0; `import_components.py BookProof --check` ok.  Gate at
+`3e0ed102` from committed sources: `[pass] 38,498 declarations … cone 1204/1204 (100.0%) …
+BookProof/Qym 89/89`, fingerprint `1f2668bd`; the six added ledger rows are the factorisation
+lemmas and the abelian equality.  `./patches/build-book.sh` now runs in a bare shell (its new
+toolchain-`cc` repair) and `./patches/check-katex.sh` reports 7801 snippets, 0 failures.
+
+Commits: `3e0ed102` (the Lean), `20ec926a` (the refreshed baseline), this entry, the routing row
+and the chapter text.
+
+## 2026-12-11 — QYM: the narrowing estimate for the colour-a₀ magnetic form, and a norm comparison without independence
+
+§7d named the narrowing construction and the product-state norm factorisation as what the
+non-abelian equality of bottoms needs.  Both are now stated in the shape that does not assume
+independence, and the boundary is recorded.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`:
+
+* `norm_pgLp_mul_sq_le` — the general comparison for non-independent factors: for arbitrary
+  real-coefficient `q, R`, `‖pgLp (q * R)‖² ≤ ‖pgLp (q * q)‖ · ‖pgLp (R * R)‖`.  The inner
+  products `⟪qR, qR⟫` and `⟪q², R²⟫` are the same Gaussian integral, and Cauchy–Schwarz
+  (`norm_inner_le_norm`) bounds the second by the product of the norms of the squares.  Dropping
+  coordinate-disjointness costs the equality, not the comparison.
+* `norm_magPoly_zero_mul_bigP_le` — the narrowing estimate for a linear magnetic component on the
+  squeezed product state: if each of the nine derivative coordinates carrying `B_{ia}` has
+  `X`-cost at most `s` times its squeeze factor's weight, then `‖B_{ia}ψ‖ ≤ 9√s‖ψ‖` (nine
+  summands, `|ε_{ijk}| ≤ 1`).  The per-coordinate input is `norm_op_bigP_le`.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain`:
+
+* `exists_core_state_small_colour_magnetic` — for a vanishing colour column the squeezed states
+  that carry the abelian energy to zero carry the colour-`a₀` magnetic sum to zero: for every
+  `ε > 0` a nonzero core state has `½ Σ_{m : colour a₀} ‖B_m x‖² ≤ ε‖x‖²`.  The proof identifies
+  the colour-`a₀` squares with the abelian pure curls
+  (`magOps_eq_magDerivOps_of_column_zero`, `magOps_zero_eq_magDerivOps`) and compares with the
+  abelian form.
+
+**Boundary.**  This is not additivity.  The estimate bounds one colour's magnetic energy on one
+family of states; those states give no bound on the remaining colours' energy, and no proved
+statement couples the two.  So `ritzInf = sInf restForm` stays open for `fabc ≠ 0`, and the open
+input is unchanged: `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc)
+(polyGaussCore (d := 99))`.  §7d and `Book/YangMillsQuantization` record exactly this.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  Gate at `217e4c3c` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,501 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged).  The three added ledger rows
+are the two new theorems and the corollary.  `./patches/build-book.sh` renders the updated
+chapter and `./patches/check-katex.sh` reports 7807 snippets, 0 failures.  The import-component
+manifest was regenerated in the same wave: the gate now passes instead of sitting at the known
+baseline of two unlisted `BookProofOperatorCore` roots.
+
+Commits: `318668c4` (the manifest), `217e4c3c` (the Lean and the book chapter), `8afb11c0` (the
+refreshed baseline), this entry and the routing row.
+
+## 2026-12-11b — QYM: the magnetic form of a general core state, and the colour-a₀ energy coupled to an arbitrary remainder
+
+The narrowing estimate of 2026-12-11 was stated on the full squeezed product.  This entry drops
+the two restrictions it did not need, and couples the colour-`a₀` energy to the rest of the state.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`:
+
+* `norm_magPoly_zero_mul_le` — the magnetic form of an **arbitrary** real-coefficient state, with no
+  product or squeeze structure: `‖B_{ia}q‖² ≤ 81√3‖1‖‖q²‖`.  Per coordinate, Cauchy–Schwarz
+  (`norm_pgLp_mul_sq_le` with factors `X_c` and `q`) gives `‖X_c q‖² ≤ ‖X_c²‖‖q²‖`, and
+  `‖X_c²‖ = √3‖1‖` (`norm_X_mul_X`, from `gaussInt (X_c⁴) = 3 gaussInt 1`); the nine directions add
+  by Cauchy–Schwarz on the sum, with `|ε_{ijk}| ≤ 1`.  The quartic norm is the price: multiplication
+  by a coordinate is unbounded on `L²`, so no bound linear in `‖q‖²` exists.
+* `magOps_zero_norm_le_q4` — the same bound read on a core state with real coefficients.
+* `norm_prod_coordFactor_mul_rest_sq` — the product-norm factorisation with the remainder absorbed:
+  for coordinate factors and any real-coefficient remainder independent of them,
+  `‖pgLp ((∏W)·R)‖² = (∏σ)‖pgLp R‖²` (`gaussInt_prod_coordFactor` with `R*R` as its remainder).
+* `norm_magPoly_zero_mul_bigP_mul_le` — the narrowing estimate on a state made of the nine
+  colour-`a` squeezed factors times an arbitrary real-coefficient `R` independent of those nine:
+  `‖B_{ia}(φR)‖ ≤ 9√s‖φR‖`.  The `X`-multiple is the same factorisation with the `c`-th factor
+  replaced by its `X`-cost (`facWReplace`, still a `CoordFactor`).
+* `magForm_zero_bigP_mul_le` — the colour-`a₀` magnetic energy against that remainder:
+  `½ Σ_{i : Fin 3} ‖B_{i,a}(φR)‖² ≤ (243/2) s ‖φR‖²`, uniformly in `R`.
+
+**Boundary.**  This is the coupling §7d lacked, and it is still not additivity.  Through
+`quadForm_ymHamiltonian_eq_restForm_add` the total form is the remaining-colours energy plus that
+controlled `a₀` addend, so the two energies are now proved to add on this family.  The equality
+`ritzInf = sInf restForm` needs the reverse direction: that every `restForm` test state can be
+paired with an `a₀` factor of arbitrarily small energy, i.e. that the admissible remainders reach
+the bottom of the remaining form.  They do not as stated — `R` is a polynomial independent of the
+nine `a₀` coordinates — and no statement identifies the two bottoms.  The open input is unchanged:
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+**Health gate.**  `scripts/health.sh` carries no baseline any more: every finding is `[FAIL]` (the
+split-wave and doc-drift allowances had not fired since the import-component manifest was
+regenerated), the stale `BASE_*` constants and the footer notice are gone, and `test_health.py`
+drives the clean, per-finding, hard-structural, stale-index and `[gap]` branches.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  Gate at `f47fef39` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,521 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged).  The twenty added ledger rows
+are the new definitions, lemmas and corollaries.  `scripts/test_health.py` passes its seven tests
+and `bash scripts/health.sh` reports `3 pass, 0 warn, 0 gap, 0 fail`.  `./patches/build-book.sh`
+renders the updated chapter and `./patches/check-katex.sh` reports 7815 snippets, 0 failures.
+
+Commits: `f47fef39` (the Lean and the book chapter), the refreshed baseline, this entry and the
+routing row; `9cbe2eb9` (the health gate).
+
+## 2026-12-11c — QYM: the `L²` divergence is a theorem, and the coupling extends to a live colour column
+
+The quartic norm of 2026-12-11b was a remark about why no linear bound holds.  It is now a
+theorem, and the colour-`a₀` coupling now survives a non-vanishing structure-constant column.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`:
+
+* `gaussInt_X_pow_eq` — the Gaussian integral of one coordinate's `k`-th power,
+  `gaussInt (X_c^k) = M_k · M_0^(d−1)`, by the monomial rule and the product over the other
+  coordinates.
+* `norm_X_pow_sq` — `‖X_c^k‖² = M_{2k} · M_0^(d−1)`.  The proof needs the star map: `starP`
+  fixes a coordinate power (`starP_X` plus `starP_mul` by induction), so the inner product
+  `⟨X_c^k, X_c^k⟩` is `gaussInt (X_c^{2k})`.
+* `norm_X_mul_pow_sq` — the oscillator ratio `‖X_c · X_c^k‖² = (2k+1)‖X_c^k‖²`, i.e. `M_{2k+2} =
+  (2k+1)M_{2k}` read on the norms.
+* `not_uniform_norm_X_mul` — **for every constant `C` some coordinate power beats it**:
+  `‖X_c · X_c^k‖² > C‖X_c^k‖²`.  The state is nonzero (`X_ne_zero`, `pgMap` injective), so the
+  denominator is positive and the `2k+1` ratio exceeds `C` for large `k`.
+
+`BookProof/Qym/ChapterYangMillsFockGapChain` (new `section ColourCoupling`):
+
+* `magForm_colour_magnetic_le` — the coupling for a **non-vanishing** column.  Writing
+  `B_{ia} = ∂B_{ia} + [A,A]_{ia}` (`magPoly_eq_deriv_add`), the derivative part is bounded as in
+  the abelian column (`norm_magPoly_zero_mul_bigP_mul_le`, with `magComm_zero` to identify
+  `magDeriv` with the vanishing-column polynomial), and norm-subadditivity plus `(a+b)² ≤
+  2a² + 2b²` carries the quadratic part explicitly:
+  `½ Σ_i ‖B_{ia}(φR)‖² ≤ 243 s ‖φR‖² + Σ_i ‖[A,A]_{ia}(φR)‖²`.  The bound keeps the same
+  remainder hypothesis as the abelian case (the nine `idxD _ _ a₀` coordinates sit in `φ`, `R` is
+  independent of them); it is a bound, not a vanishing addend, because `[A,A]_{ia}` multiplies
+  the remaining field coordinates and cannot be narrowed away.
+
+**Boundary.**  The equality `ritzInf = sInf restForm` for `fabc ≠ 0` stays open and is now
+recorded with its obstruction.  A general core state is a finite *sum* of products, `Σ_j φ_j R_j`;
+the form of the sum carries the cross terms between different `j`, and no pairing of one `φ` with
+the test state controls them relative to `‖x‖²`.  The theorems above are single-product
+statements; closing the equality would need additivity of the form over that algebraic
+decomposition, which is not proved.  The open input is unchanged:
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+The book chapter `Book/YangMillsQuantization.lean` states both: the divergence with
+`not_uniform_norm_X_mul` and the `2k+1` ratio, and the non-abelian coupling with its explicitly
+carried quadratic term.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  `#print axioms` on the five new declarations gives
+`[propext, Classical.choice, Quot.sound]` each.  Gate at `bfd1ff0f` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,526 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` (unchanged — no module entered the cone).
+The five added ledger rows are exactly the new declarations.  `./patches/build-book.sh` renders
+the updated chapter and `./patches/check-katex.sh` reports 7820 snippets, 0 failures.
+
+Commits: `bfd1ff0f` (the Lean and the book chapter), `1147c52a` (the refreshed baseline), this
+entry and the routing row.
+## 2026-12-11d — QYM: the coupling sums over a finite family, and the graded dilation has its operator
+
+Two statements the earlier entries left as single-product or as reasoning are now theorems, and
+both come with the boundary that keeps them from closing the equality.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`, new `section FiniteSumCoupling`:
+
+* `magForm_zero_bigP_mul_finset_le` — the coupling for a **finite sum** of remainders,
+  `½Σ_i‖B_{ia}(φ Σ_{j∈S} R_j)‖² ≤ (card S)·(243/2)s·Σ_{j∈S}‖φ R_j‖²`.  No new hypothesis is
+  needed: `magForm_zero_bigP_mul_le` is uniform in the remainder, and `RealCoeff` and the vanishing
+  `pderiv`s are closed under finite sums, so every summand satisfies it.  Each magnetic component
+  distributes over the sum (`Finset.mul_sum`, and the additivity of `pgLp` through `pgMap`), and
+  the cross terms are bounded by `Finset.sum_mul_sq_le_sq_mul_sq` — Cauchy–Schwarz in the index set
+  `S`.  **This is a bound, not the additivity the equality would need**: the constant is `card S`,
+  so refining the family does not improve it, and the reverse comparison stays unproved.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`, new `section GradedDilation` — the operator behind
+the graded-dilation sentence that §7c of `ChapterYangMillsFockGapChain` had recorded as reasoning:
+
+* `gradW` — the grading: `1` on the field coordinates (`gradW_idxA`), `2` on the derivative
+  coordinates (`gradW_idxD`).
+* `dilPoly t` — the symbol substitution `X_c ↦ t ^ gradW c · X_c` (`dilPoly_X`, `dilPoly_C`).
+* `pderiv_dilPoly` — the chain rule `∂_c (dilPoly t p) = t ^ gradW c · dilPoly t (∂_c p)`, by
+  `MvPolynomial.induction_on`; this is the law the momentum part of the form follows.
+* `dilPoly_magPoly_zero` — for the abelian column the whole magnetic symbol is homogeneous of
+  degree `2` (`magPoly_abelian` plus `gradW_idxD`).
+* `dilLp t` — its image on the core, with `dilLp_mem_core` and `dilLp_X`.
+
+**Boundary.**  §7c's *minimisation* is still not formalised, and the new material says why: a
+dilation is not measure-preserving for the Gaussian weight, so `dilLp` is a core-level map that
+neither preserves the norm nor extends to `L²`, and the form does not scale as a scalar multiple of
+itself.  §7c now states the operator and leaves the infimum alone.  §7d now states the finite-sum
+bound and repeats that the equality `ritzInf = sInf restForm` for `fabc ≠ 0` is open; the open
+input is unchanged, `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+The book chapter `Book/YangMillsQuantization.lean` states both additions with eleven `#check`s, and
+§7d's `#print axioms` block covers the new declarations.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  `#print axioms` on the new declarations gives
+`[propext, Classical.choice, Quot.sound]` each (`gradW_idxA` and `gradW_idxD` drop
+`Classical.choice`); §7d's audit block prints them on every build.  Gate at `1a7f2a05` from
+committed sources (`--snapshot=HEAD --write`): `[pass]` — the snapshot's ledger was copied back, 38,538 rows, twelve added and none removed, every closure inside `propext`/`Classical.choice`/`Quot.sound`, fingerprint `1f2668bd` unchanged since no module entered the cone.  `./patches/build-book.sh` renders the
+updated chapter, `./patches/check-katex.sh` reports 7825 snippets with 0 failures, and
+`scripts/health.sh` is `3 pass, 0 warn, 0 gap, 0 fail`.
+
+Commit: `1a7f2a05` (the Lean and the book chapter), the refreshed baseline, this entry and the
+routing row.
+## 2026-12-11e — QYM: orthogonal summands cost `1`, not the cardinality, and the graded dilation is an operator on `L²` with exact domain
+
+Three additions, each sharpening or stating what the previous entry left open, and none of them
+closing the equality.
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`, `section FiniteSumCoupling`:
+
+* `norm_sum_sq_of_pairwise_orthogonal` — a general lemma: for a family of vectors in a complex
+  inner-product space whose distinct members have zero inner product,
+  `‖Σ_{j∈S} v_j‖² = Σ_{j∈S}‖v_j‖²`.  Induction on the Finset, with the cross term killed by
+  `norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero`; no RCLike generalisation is needed.
+* `magForm_zero_bigP_mul_finset_orthogonal_le` — when the magnetic images `pgLp (B_{ia}·(φ R_j))`
+  are pairwise orthogonal in the Gaussian inner product, the finite-sum coupling is
+  `½Σ_i‖B_{ia}(φΣ_{j∈S} R_j)‖² ≤ (243/2)s·Σ_{j∈S}‖φR_j‖²`.  The constant `1` replaces the `card S`
+  of `magForm_zero_bigP_mul_finset_le`, and for `2 ≤ card S` it is strictly smaller.  The
+  hypothesis is on the state: the split's finite sums do not supply it, so this sharpens the
+  estimate without the additivity the equality needs.
+
+`section GradedDilation`:
+
+* `dilPoly_magPoly_zero_sq` — the quadratic magnetic energy `B_{ia}²` is homogeneous of degree `4`
+  under `dilPoly t` (the degree-`2` homogeneity applied twice).  For `fabc ≠ 0` the symbol also
+  carries the degree-`3` and degree-`4` terms `∂A·A` and `A·A`, so no single homogeneity holds
+  there; the docstring records that boundary.
+* `dilOp` — the dilation as an operator on `L²` with exact domain the Gauss–polynomial core, which
+  `dilCoreEquiv` coordinatizes by polynomials: `dilOp_apply`, `dilOp_polyCoreEquiv`.  The domain is
+  dense (`dilOp_domain_dense`, from `polyGaussCore_dense`) and invariant (`dilOp_mem_core`).
+* `dilOp_X_pow` — on a coordinate power the operator is the scalar `t ^ (k·gradW c)`, through
+  `dilPoly_X_pow`.
+* `dilOp_no_bounded_extension` — for a real factor `u > 1` no continuous linear map on `L²` agrees
+  with `dilOp u` on the core: the coordinate power `X_{A_{0,0}}^k` is scaled by `u^k` while its norm
+  is unchanged (`pgLp_ne_zero_of_ne_zero` keeps it nonzero), so `u^k ≤ ‖T‖` for every `k`, against
+  `pow_unbounded_of_one_lt`.  This makes the earlier "core, not `L²`" a theorem rather than a
+  choice: a dilation is not measure-preserving for the Gaussian weight.
+
+**Boundary.**  §7c's minimisation stays reasoning — the operator does not extend to the closure, so
+the form still does not scale as a scalar multiple of itself, and no statement about the infimum
+follows.  §7d's equality `ritzInf = sInf restForm` for `fabc ≠ 0` stays open, and neither addition
+touches it: the orthogonal bound needs a hypothesis the split does not supply, and the dilation is
+not bounded.  The open input is unchanged,
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+The book chapter `Book/YangMillsQuantization.lean` states both additions with eleven `#check`s, §7c
+and §7d of `ChapterYangMillsFockGapChain` are updated, and its `#print axioms` block covers the new
+declarations.
+
+### Verification
+
+`lake build BookProof` 9215 jobs, exit 0.  `#print axioms` on the thirteen new declarations gives
+`[propext, Classical.choice, Quot.sound]` each.  Gate at `a2645400` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,559 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — no module entered the cone.  The
+twenty-one added ledger rows are the new declarations with their equation lemmas and proof terms,
+none removed.  `./patches/build-book.sh` renders the updated chapter (`OK: no <base>; fragment
+links present`) and `./patches/check-katex.sh` reports 7831 snippets with 0 failures;
+`scripts/health.sh` is `3 pass, 0 warn, 0 gap, 0 fail` and `check-links` resolves 598 links in 89
+documents.
+
+Commit: `a2645400` (the Lean and the book chapter), the refreshed baseline, this entry and the
+routing row.
+
+## 2026-12-11f — The axiom audit clamps an oversized memory-cap override
+
+A ledger refresh on this 31.5 GB host was launched with `AXIOM_AUDIT_MEMCAP=20G` beside other
+work, and the session was OOM-killed even though the gate's self-cap was nominally in place: a
+cap above what the host can spare is not a guard but the failure it exists to prevent.  The
+self-capping branch of `scripts/axiom-audit` now treats the environment variable as a request:
+an override above half of physical memory is reported as a `[note]` and replaced by
+`max(10G, MemTotal/2)` before `systemd-run` is invoked, so the default `10G` measurement is
+unchanged and an oversized override can no longer exceed the machine.  `AGENTS.md` says the same
+beside the ledger recipe, including that the refresh runs alone.
+
+**Verification.**  `bash -n scripts/axiom-audit` is clean, and
+`python3 scripts/test_cone_coverage.py` passes 22 tests, including the new
+`test_memcap_override_above_the_host_ceiling_is_clamped` (a `4096G` request prints the note and
+does not reach the scope) and the existing `7G` test that an override below the ceiling still
+reaches `systemd-run`.  The gate's behaviour on its default path is untouched.
+
+## 2026-12-11g — The layout certificate generalizes to the swizzle family and its composition
+
+`Layout.lean` had one layout — `(x, y) ↦ 2x + 4y (mod 32)` — and one impossibility argument, its
+parity plus an image count.  The claim is not particular to those coefficients: for
+`(x, y) ↦ a x + b y (mod m)` the row `y = 0` has image `gcd(a, m)·Z/mZ` and the full `m × m`
+grid `gcd(a, b, m)·Z/mZ`, both proper subgroups whenever the gcd exceeds `1`.  Certificates 9–10
+are the family: `rowOk`/`gridOk` check the gcd (`isGcd`, a finite check over `0 … m` rather than
+an unfolding of `Nat.gcd`), the image as an equal set against `subgroupOf g m`, and the strict
+count `m / g < m`, over five instances — including `(6, 10, 30)` (row gcd `6`, five banks; grid
+gcd `2`, fifteen) and `(2, 6, 8)` — through `rowBanksOf`/`gridBanksOf` and the generalized
+`bankOf`.
+
+Certificates 11–12 are the composition half, which is what a swizzle is allowed to be: a
+relabelling of the banks.  Modelled as a rotation `b ↦ (b + k) mod m`, `rotationOk` checks every
+rotation of `Z/32`, `Z/30` and `Z/8` is a bijection, `rotatedRowOk` checks the rotated row image
+keeps cardinality `m / g` (a coset of the same subgroup, so the pigeonhole's strict inequality
+survives), and `relabelKeepsTheCollision` checks the running example's colliding pair
+(`x = 0`, `x = 16` at `y = 0`) stays on one bank under every rotation.  That is the "no swizzle
+separates the collision" statement: the swizzle is a permutation, and the image-size
+certificates are invariant under composing with it.
+
+**Boundary.**  The family is diagonal — a linear `ax + by` map over `Z/mZ`, rotations as the
+swizzle group — not an arbitrary layout or an arbitrary bank permutation; the gcd formula is
+checked on the five enumerated instances, as a closed `Bool` computation, not proved in general.
+The `rfl` certificates are the statement, as before: no `decide`/`native_decide` term is
+exported, and the grid computation (`64 × 64`, and one image count per rotation) needs
+`maxHeartbeats 0` at elaboration; the check remains the kernel's.
+
+**Verification.**  `lake build Layout` exits `0` (3 jobs, 16 s), and `#print axioms` on the four
+new theorems (`swizzle_row_images_verified`, `swizzle_grid_images_verified`,
+`swizzle_rotations_verified`, `swizzle_composition_verified`) reports that each "does not depend
+on any axioms".  `Layout.lean` stays within the 100-character line limit (longest line 89) with
+no trailing whitespace.  The regenerated `unfer` fixture (12 certificates, then MM0 through
+`australVM/scripts/lean2mm0`) and its nanoda re-check are in the sibling workspace and were not
+re-run here; the file header records that recipe.
+
+Commit: `89fbf8d7` (the four certificates and the header).
+
+## 2026-12-11h — The layout image formulas hold for every `(a, b, m)`
+
+The five-enumerated-instance version of certificates 9 and 10 is replaced by general theorems in
+`Layout.lean`.  For `0 < m`:
+
+* `row_image_eq` — `(∃ x, (a * x) % m = v) ↔ ∃ i, i < m / gcd a m ∧ v = (gcd a m * i) % m`:
+  the row image of `x ↦ a·x (mod m)` is exactly the subgroup `g·Z/mZ`, `g = gcd(a, m)`, i.e. the
+  `m / g` multiples of `g` reduced modulo `m`.
+* `grid_image_eq` — the same statement for `(x, y) ↦ a·x + b·y (mod m)` with `h = gcd(gcd a b) m`,
+  so the full `m × m` grid lands in the subgroup `h·Z/mZ` of `m / h` banks.
+
+The proofs stay inside core Lean — the file still has no imports — and they are *not* closed `rfl`
+computations.  The ingredients are `gcd_mod_left`, `coprime_inv` (a unit modulo `m` has an inverse,
+by Euclid's recursion on `m`), `coprime_mul_surj`, `swap_coeff`, `step_swap`, `two_coeff_emod_aux`
+and `two_coeff_emod`.  The last three fold a value of `(a % b, b)` back into a value of `(a, b)` by
+absorbing the negative coefficient into a multiple of `m`; that is what makes every multiple of
+`gcd(a, b)` attainable without a Bézout identity, which core Lean does not provide.
+
+The Boolean scaffolding the instances needed (`divides`, `isGcd`, `subgroupOf`, `sameImage`,
+`rowOk`, `gridOk`, `gridBanksOf`) is deleted.  Certificates 11 and 12 remain closed `rfl`
+computations and use only `bankOf`/`rowBanksOf`.
+
+**Boundary.**  These are the image formulas only.  They give the `m / gcd`-term subgroup, but the
+entry does not add a separate cardinality theorem; `Nat.div_lt_self` supplies `m / g < m` for
+`g > 1` in prose.  Nothing else about the layout changes.
+
+**Verification.**  `lake build Layout` exits `0` (3 jobs, 9 s); `#print axioms` on `row_image_eq`
+and `grid_image_eq` reports `[propext, Quot.sound]` each (no `Classical.choice`, no `sorryAx`), and
+`Layout.lean` stays within the 100-character line limit with no trailing whitespace.  The
+`unfer` fixture `prob_kernel/tests/fixtures/layout_bijective.ndjson` was regenerated from a
+`Layout.Layout` copy with official lean4export 3.1.0 on the pinned Lean 4.28.0 toolchain (119,816
+lines; the tactic proof terms are much larger than the old `rfl` certificates), and
+`cargo test -p prob_kernel --lib layout_proof_verifies_in_nanoda` re-verifies it in 37.55 s.  The
+`unfer` test docstring now says twelve certificates.  The sibling workspace's changes are left
+uncommitted here.
+
+Commit: `db0a391e` (`Layout.lean`, `AGENTS.md`, `GPU_FEDERATION_PLAN.md`, this entry).
+
+## 2026-12-11i — QYM: the graded dilation has its identity and composition laws
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`, `section GradedDilation`, gets the algebra the
+dilation was missing:
+
+* `dilPoly_one` — `dilPoly 1 p = p`.
+* `dilPoly_comp` — `dilPoly t (dilPoly s p) = dilPoly (t * s) p`: substituting `t` after
+  substituting `s` is the dilation at the product.
+* `dilPoly_comp_inv` — for `t ≠ 0`, `dilPoly t (dilPoly t⁻¹ p) = p`, so each nonzero dilation is
+  an algebra automorphism of the symbol.
+* `dilOp_one` and `dilOp_comp` — the same two laws on the exact core domain:
+  `dilOp 1 v = v` and `dilOp t ⟨dilOp s v, dilOp_mem_core s v⟩ = dilOp (t * s) v`.
+
+The book chapter `Book/YangMillsQuantization.lean` states them with five `#check`s, and its
+paragraph on the dilation now records that the substitution is reversible on the symbol.
+
+**Boundary.**  The laws are on the Gauss–polynomial core.  They do not make the dilation bounded
+or extend it to the closure (`dilOp_no_bounded_extension` stands), and they say nothing about the
+spectrum, the minimisation along the affine graph, or the equality `ritzInf = sInf restForm` for
+`fabc ≠ 0`.  The open input is unchanged,
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsAbelianNoGap` exit 0 (8060 jobs); `#print axioms` on the
+five new declarations gives `[propext, Classical.choice, Quot.sound]` each, and
+`lake build Book.YangMillsQuantization` exit 0 (154 jobs).  Gate at `7e02bec0` from committed
+sources (`--snapshot=HEAD --write`): `[pass] 38,564 declarations, all closures inside the allowed
+three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route
+proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — five rows added, none
+removed.  The refreshed ledger ships in that commit.
+
+Commit: `7e02bec0` (the chapter, the book paragraph and `#check`s, the ledger); this entry and the
+routing row follow.
+
+## 2026-12-11j — QYM: each nonzero dilation is an automorphism of the core
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`, `section GradedDilation`, reads the composition law of
+§2026-12-11i as an inverse:
+
+* `dilOp_inv` — for `t ≠ 0`, `dilOp t⁻¹ ⟨dilOp t v, dilOp_mem_core t v⟩ = v`.
+* `dilOp_injective` — `dilOp t` is injective for `t ≠ 0`.
+* `dilOpCore_bijective` — the core-to-core map `v ↦ ⟨dilOp t v, dilOp_mem_core t v⟩` is bijective
+  for `t ≠ 0`.
+
+So the core is not only invariant under each nonzero dilation: it is acted on by a group of linear
+bijections.  The book paragraph and its `#check` list state the same three, with the boundary in the
+same sentence.
+
+**Boundary.**  `dilOp t` has codomain `L²`, and it is *not* surjective onto `L²` — the theorem is
+stated for the core-to-core map, and its docstring says so.  No bounded extension exists
+(`dilOp_no_bounded_extension` stands) and nothing follows about the spectrum, the minimisation, or
+`ritzInf = sInf restForm` for `fabc ≠ 0`.  The missing input is the narrowing construction §7d names:
+no statement makes an arbitrary core state approachable by a product whose `a₀` magnetic energy is
+arbitrarily small.  The open input is unchanged,
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.  No further lemma on
+this algebra is queued.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsAbelianNoGap` exit 0 (8060 jobs); `#print axioms` on the
+three new declarations gives `[propext, Classical.choice, Quot.sound]` each, and
+`lake build Book.YangMillsQuantization` exit 0 (154 jobs).  Gate at `3ef9728a` from committed sources
+(`--snapshot=HEAD --write`): `[pass] 38,567 declarations, all closures inside the allowed three
+axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route proofs
+excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — three rows added, none removed.
+The refreshed ledger ships in that commit.
+
+Commit: `3ef9728a` (the chapter, the book paragraph and `#check`s, the ledger); this entry and the
+routing row follow.
+
+## 2026-12-11k — QYM: the cross term of a two-summand coupling bound is an identity
+
+`BookProof/Qym/ChapterYangMillsAbelianNoGap`, `section FiniteSumCoupling`.  §7d of
+`ChapterYangMillsFockGapChain` said the cross terms of a finite sum cost exactly the number of
+summands.  For two summands that sentence is now a theorem rather than a remark:
+
+* `magForm_zero_bigP_mul_pair_eq` — for remainders `R₁, R₂`,
+  `½Σ_i‖B_{ia}(φ(R₁+R₂))‖² = ½Σ_i‖B_{ia}φR₁‖² + ½Σ_i‖B_{ia}φR₂‖² + Σ_i re⟪B_{ia}φR₁, B_{ia}φR₂⟫`.
+* `magForm_zero_bigP_mul_pair_le_of_cross_nonpos` — the energy of the sum is at most the sum of the
+  two individual energies once the summed real part is `≤ 0`.
+* `magForm_zero_bigP_mul_pair_le` — with the single-product bound `magForm_zero_bigP_mul_le` on
+  each summand, `½Σ_i‖B_{ia}(φ(R₁+R₂))‖² ≤ (243/2)s(‖φR₁‖² + ‖φR₂‖²)` under that weaker
+  hypothesis — the two-summand instance of `magForm_zero_bigP_mul_finset_orthogonal_le`.
+
+So orthogonality is sufficient for the constant `1` and not necessary; what the identity names is
+the sign of one summed inner product.  The book paragraph and its `#check` list state the same,
+with the boundary in the same sentence.
+
+**Boundary.**  The identity does not supply a pair with a non-positive cross term: the sign belongs
+to the chosen remainders, and nothing in the split picks one.  It is therefore a sharper statement
+of the obstruction, not the additivity the equality needs, and `ritzInf = sInf restForm` stays open
+for `fabc ≠ 0` with the same missing input — a narrowing construction making every core state
+approachable by a product whose `a₀` magnetic energy is arbitrarily small.  The open input is
+unchanged, `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsAbelianNoGap` exit 0 (8060 jobs);
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain` exit 0 (8098 jobs); `#print axioms` on the
+three new declarations gives `[propext, Classical.choice, Quot.sound]` each, and
+`lake build Book.YangMillsQuantization` exit 0 (154 jobs).  Gate at `80bd3b45` from committed
+sources (`--snapshot=HEAD --write`): `[pass] 38,570 declarations, all closures inside the allowed
+three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route
+proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — three rows added, none
+removed.  The refreshed ledger ships in that commit.
+
+Commit: `80bd3b45` (the chapter, the §7d paragraph, the book paragraph and `#check`s, the ledger);
+this entry and the routing row follow.
+
+## 2026-12-11l — QYM: the narrowing substitution scales a vanishing colour's magnetic symbol and nothing else
+
+`BookProof/Qym/ChapterYangMillsCoordinateReduction`, `section Narrowing`.  §7d names the narrowing
+construction as the missing input behind `ritzInf = sInf restForm`; this entry supplies its symbol
+half and states precisely where it stops.
+
+* `narrowCoords a₀` — the nine derivative coordinates `idxD j k a₀` that carry colour `a₀`'s
+  magnetic field (`mem_narrowCoords`), and only those (`eq_of_mem_narrowCoords`).
+* `narrowPoly a₀ t` — the substitution `X_c ↦ t·X_c` on them, the identity elsewhere.
+  `narrowPoly_one` makes `t = 1` the identity of the symbol algebra; `narrowPoly_idxA` fixes the
+  `24` field coordinates and `narrowPoly_idxD_of_ne` fixes another colour's derivative
+  coordinates.
+* `narrowPoly_magPoly_of_column_zero` — for a vanishing column the component scales exactly,
+  `narrowPoly a₀ t (B_{i a₀}) = C t · B_{i a₀}`, so its square scales by `t²`.
+* `narrowPoly_magPoly_of_ne_column` — every other colour's magnetic component is unchanged, term
+  by term, because it is built from coordinates outside the nine.
+* `narrowPoly_mul_magLin_of_column_zero` — multiplication by the scaled component carries the same
+  factor: `narrowPoly (B_{i a₀} · p) = C t · B_{i a₀} · narrowPoly p`.
+* `pderiv_narrowPoly`, `pderiv_idxA_narrowPoly` — the chain rule gives one factor `t` per scaled
+  coordinate, and since no field coordinate is scaled every derivative `∂_{A_{j,b}}` commutes with
+  the substitution, so all `24` momentum symbols see the narrowed state as they see the original.
+
+**Boundary.**  The scaling is exact and the substitution is inert everywhere else in the form, but
+it changes no measure: `pgLp` is a Gaussian-weighted embedding, so no inequality relates
+`‖pgLp (narrowPoly a₀ t p)‖` to `‖pgLp p‖` — the same obstruction `dilOp_no_bounded_extension`
+records for the graded dilation in `ChapterYangMillsAbelianNoGap`.  The additivity the equality
+needs is therefore missing its measure step alone, not any algebraic property of the magnetic form,
+and `ritzInf = sInf restForm` stays open for `fabc ≠ 0`.  The open input is unchanged,
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsCoordinateReduction` exit 0 (8169 jobs);
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain` exit 0 (8188 jobs);
+`lake build Book.YangMillsQuantization` exit 0 (154 jobs).  `#print axioms` on each of the ten new
+declarations printed in the two audit blocks gives `[propext, Classical.choice, Quot.sound]` — no
+`sorryAx`.  Gate at `f95a090b` from committed sources (`--snapshot=HEAD --write`, taken at the same
+tree's pre-amend hash `b0e1f61c`): `[pass] 38,583 declarations, all closures inside the allowed
+three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route
+proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — thirteen rows added and
+none removed.  The refreshed ledger ships in that commit.
+
+Commit: `f95a090b` (the chapter section, the §7d paragraph, the book paragraph and `#check`s, the
+ledger); this entry and the routing row follow.
+
+## 2026-12-11m — QYM: the remaining-colours equality is one named narrowing interface
+
+`BookProof/Qym/ChapterYangMillsFockGapChain`, §7d.  2026-12-11l supplied the symbol half of the
+narrowing construction and left the equality `ritzInf = sInf restForm` open on the measure.  This
+entry removes the prose from that boundary: the equality is now a theorem *from* a named
+hypothesis, and the hypothesis is the open input.
+
+* `colourMagForm` — the colour-`a₀` magnetic addend the split removes, with
+  `quadForm_eq_restForm_add_colourMag` the split written in the two named parts and
+  `colourMagForm_nonneg` its non-negativity.
+* `NarrowingInterface Φ fabc a₀ V` — the state-level property: each unit state of the truncation
+  `V` is replaced by a unit state of `V` whose `restForm` is no larger up to `ε` and whose
+  `colourMagForm` is at most `ε`.  It mentions no `pgLp` norm, no product and no `narrowPoly`;
+  those are instruments of a proof of the interface, not the statement.
+* `ritzInf_le_sInf_restForm_of_narrowing`, `ritzInf_eq_sInf_restForm_of_narrowing` — the interface
+  gives `ritzInf ≤ sInf restForm` (each remaining-colours value is the replacement state's total
+  energy minus at most `ε`, by `quadForm_eq_restForm_add_colourMag`), and with
+  `restForm_sInf_le_ritzInf` the equality.  §7d's open half is therefore exactly the interface.
+* `restForm_smul`, `colourMagForm_smul` — both addends are homogeneous of degree `2` under
+  scaling, which is what makes a normalisation free.
+* `narrowingInterface_abelian` — the interface holds in the abelian instance, built from the
+  squeezed states of `exists_core_state_small_energy` normalised by the degree-`2` homogeneity;
+  `ritzInf_eq_sInf_restForm_of_abelian` reads the equality through it and agrees with the direct
+  `restForm_sInf_eq_ritzInf_of_abelian`.  The reduction is not vacuous.
+
+**Boundary.**  For `fabc ≠ 0` the interface is not proved.  Its symbol half is 2026-12-11l's
+`narrowPoly` list; its measure half is what the Gaussian weight withholds — the obstruction
+`dilOp_no_bounded_extension` records for the graded dilation.  Nothing here bounds `ritzInf` from
+below, and the open input is unchanged,
+`0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain` exit 0 (8188 jobs); `#print axioms` on
+each of the nine new theorem rows in the chapter's audit block gives
+`[propext, Classical.choice, Quot.sound]` — no `sorryAx` — and the three new definitions
+(`colourMagForm`, `NarrowingInterface`, `restSet`) carry no ledger row;
+`lake build Book.YangMillsQuantization` exit 0 (154 jobs).  Gate at `2008ad89` from committed
+sources (`--snapshot=HEAD --write`): `[pass] 38,592 declarations, all closures inside the allowed
+three axioms; cone covers 1204/1204 expected gated-namespace modules (100.0%), 17 parked route
+proofs excluded; BookProof/Qym 89/89`, fingerprint `1f2668bd` unchanged — nine rows added and none
+removed.  The refreshed ledger ships in that commit.
+
+Commit: `2008ad89` (the §7d section, the module header, the book paragraph and `#check`s, the
+ledger); this entry and the routing row follow.
+## State of the project — 2026-12-12: the NS square-comparison input is a dense-range statement, and QYM's measure half is exact
+
+**Supersedes 2026-12-11m as the reading guide.**  Two tracks moved.  NS's remaining
+*Eulerian square-comparison input* was put in the only form the Gauss–polynomial core can
+supply, and QYM's `NarrowingInterface` measure half stopped being prose: the narrowing
+substitution's Gaussian norm is now computed exactly, and no constant compares it.  Nothing on
+either track is newly proved as a head line — the NS input is still open, and the QYM interface
+is still open for `fabc ≠ 0`.
+
+### NS — the square-comparison input, and what it is not
+
+`nsKoopman_esa_of_squareComparison_esa` carries `EssentiallySelfAdjointOn` of
+`nsSquareComparison S` on the Gauss core, with `N_NS = H_NS² + 1 + ‖u‖²`.  Three gated
+additions:
+
+* `BookProof.Toolbox.ChapterFarisLavineDenseCore` gains the **converse** of its density
+  lemma: `deficiencyTrivialAt_of_dense_range_add_one_of_pos` and
+  **`essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`** — a positive symmetric `N`
+  is essentially self-adjoint on `D` iff `(N + 1) D` is dense.  The proof avoids the ±i
+  deficiency directly: a deficiency vector at `z` makes `(N + 1)` `(1 + z)`-eigen, and a
+  sequence `x_n` with `(N + 1) x_n → w` gives `(1 + z)·t_n → ⟪w, w⟫` for the *real* sequence
+  `t_n = ⟪x_n, (N + 1) x_n⟫`, so `Im(1 + z) = 0` unless `w = 0`.  Positive-definiteness is
+  used only to bound `‖x_n‖ ≤ ‖(N + 1)x_n‖`.
+* `ChapterNsEnergySurjectivityObstruction` gains `nsSquareComparison_mem_core` — `N_NS` maps
+  the Gauss core into itself (`subtype ∘ nsKoopmanCore`, plus the polynomial multiplication
+  `energyOp`) — and **`not_nsSquareComparison_surjective`**: `(N_NS + 1)` is not onto
+  `L²(ℝᵈ)` from the core for `d ≥ 1`, by the same countable-span/Baire counting that refutes
+  `not_nsEnergy_surjective`.
+* `nsSquareComparison_esa_iff_dense_range` reads the input as that density statement, the
+  only form left.
+
+**What this means for the order.**  The NS row's old phrase, "the Eulerian square-comparison
+input and energy surjectivity", merged two different things.  The energy *surjectivity* is
+refuted and stays refuted (F3).  The square-comparison input is correctly posed — it asks for
+essential self-adjointness, i.e. dense range — and only its onto strengthening is impossible;
+it remains **unproved**, and this entry adds no relative bound of `H_NS` against `N_NS`
+beyond the square comparison's own `‖H x‖ ≤ ‖N x‖ + ‖x‖`.
+
+### QYM — the measure half of the narrowing interface, exactly
+
+§7d's interface (`NarrowingInterface`, 2026-12-11m) splits into a symbol half (2026-12-11l's
+`narrowPoly`) and a measure half.  The measure half is now a computation, in
+`ChapterYangMillsCoordinateReduction`:
+
+* **`norm_pgLp_narrowPoly_X`** — for `c ∈ narrowCoords a₀`,
+  `‖pgLp (narrowPoly a₀ t (X c))‖ = ‖t‖ · ‖pgLp (X c)‖`.  The substitution scales the
+  Gaussian norm by exactly `‖t‖`; `pgLp`'s Gaussian weight contributes no second factor.
+* **`not_uniform_norm_narrowPoly`** — for every `C` some scale `t` makes the left side exceed
+  `C` times the right, and for every `C > 0` some scale makes it smaller.  So no constant
+  compares the two norms uniformly in `t`, in either direction.
+
+With the degree-`2` homogeneity of both addends (`restForm_smul`, `colourMagForm_smul`) this
+says a proof of `NarrowingInterface` cannot come from narrowing a given state: the interface
+fixes the replacement state's norm at `1`, the substitution moves that norm by `‖t‖`, and
+rescaling back leaves the energy ratio unchanged.  That matches the abelian proof, which
+never uses `narrowPoly` but the squeezed states of `exists_core_state_small_energy`.  It also
+rules out reading `not_uniform_norm_narrowPoly` as an obstruction to the interface: what it
+obstructs is the *shortcut*, not the statement.
+
+**Boundary unchanged.**  `NarrowingInterface` stays open for `fabc ≠ 0`, and the open input is
+still `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`.
+
+### Verification
+
+`lake build BookProof.Qym.ChapterYangMillsFockGapChain Book.YangMillsQuantization
+Book.NsComparisonOperator` exit 0 (8342 jobs).  `#print axioms` on the seven new theorem rows
+gives `[propext, Classical.choice, Quot.sound]` — no `sorryAx`.  Gate at `b5617ddf` from
+committed sources (`--snapshot=HEAD --write`): `[pass] 38,600 declarations, all closures
+inside the allowed three axioms; cone covers 1204/1204 expected gated-namespace modules
+(100.0%), 17 parked route proofs excluded; BookProof/Qym 89/89`, cone fingerprint
+`1f2668bd…` unchanged — eight rows added and none removed; the refreshed ledger ships in
+`4e1b252e`.  `scripts/health.sh`: 3 pass, 0 warn, 0 gap, 0 fail.  The book was rebuilt through
+`./patches/build-book.sh` (`_out/html-single/index.html`; no `<base>`, fragment links
+present), and `./patches/check-katex.sh` re-rendered `7856` snippets with 0 failures.
+
+Commit: `4e1b252e` (the tool lemma, the NS obstruction chapter, the QYM coordinate reduction,
+both book chapters, the ledger); this entry and the routing rows follow.

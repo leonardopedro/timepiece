@@ -247,6 +247,266 @@ Crucially, this unitary Gaussian conjugation leaves multiplication operators unc
 #check @BookProof.YangMillsMehlerProduct.conj_dirichletVec99
 ```
 
+:::paragraph
+The signature carries no structure beyond one number. `hasOneParticleFormGap_iff_le_ritzInf`
+identifies it with a lower bound on the Rayleigh–Ritz bottom
+$`\operatorname{ritzInf}` of the concrete gauge-fixed operator on the Gauss–polynomial core,
+and `exists_pos_hasOneParticleFormGap_iff_ritzInf_pos` reads the open analytic input as the
+single strict inequality $`0 < \operatorname{ritzInf}`$ — the number every certified-band run
+approximates from above. The abelian instance lands exactly at the threshold:
+`ym_abelian_ritzInf_eq_zero` gives $`\operatorname{ritzInf} = 0`$ when $`f_{abc} = 0`$, so no
+positive constant can survive there.
+:::
+
+:::paragraph
+Neither the signature nor the Ritz bottom depends on the chosen mode enumeration: the energy of
+a core vector is a function of the underlying $`L^2` element, and two presentations of the core
+are literally the same representation (`CoreRep.instSubsingleton`, exported as
+`coreRepBasis_heq_coreRepPoly`). Hence `hasOneParticleFormGap_iff_poly` and
+`ritzInf_coreRepBasis_eq_poly` identify every enumerated core with the canonical
+`coreRepPoly 99`, and the open input has the basis-free form
+$`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})`$
+(`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`) — no enumeration appears in it.
+:::
+
+:::paragraph
+The quartic part of the magnetic weight is not relatively bounded by the derivative weight on this
+core: `not_quartic_relativeBound` exhibits, for every $`\kappa`$ and $`b`$, a single mode of large
+occupation $`N`$ with $`(dN)^2 > \kappa\,(dN) + b`$, so no inequality
+$`\sum\lVert C\rVert^2 \le \kappa\sum\lVert D\rVert^2 + b\lVert x\rVert^2`$ can hold. What survives
+unconditionally is the additive comparison
+`ymHamiltonian_quadForm_ge_comm`,
+$`\frac{1-\varepsilon}{2}\sum\lVert C\rVert^2 - \frac{\varepsilon^{-1}-1}{2}\sum\lVert D\rVert^2
+\le \langle x, H_1 x\rangle`$ for every $`\varepsilon > 0`$. At a vector attaining the Ritz bottom
+it yields `quarticWeight_le_ritzInf_of_minimiser`: the quartic weight is bounded by the Ritz bottom
+plus the derivative weight, the only direction available without proving the gap itself.
+:::
+
+:::paragraph
+Only the antisymmetric part of $`f_{abc}`$ reaches the open inequality. `magEnergy_antisymmStruct`
+and `ritzInf_antisymmStruct` show that replacing $`f_{abc}`$ by its antisymmetrisation
+$`f_{abc} - f_{acb}`$ leaves the magnetic energy — and therefore the Ritz bottom — unchanged;
+`antisymmStruct_antisymm` and `antisymmStruct_idem` show that the replacement lands on a tensor
+antisymmetric in the two colour slots and is fixed by repeating it. `exists_antisymm_ritzInf_eq`
+packages this as a WLOG, and `ritzInf_eq_zero_of_symm` settles the complementary case: a
+symmetric $`f_{abc}`$ sits exactly at the abelian threshold $`0`$. The pair is a reduction of
+the input, not evidence for it — it discards a component that contributes nothing and exhibits
+no non-abelian $`f_{abc}`$ with positive bottom.
+:::
+
+:::paragraph
+A vanishing colour column ($`f_{a_0bc} = 0`$ for every $`b,c`$) is the one structural case where a
+colour's field strength loses its quadratic half. `magPoly_eq_magLin_of_column_zero` and
+`magOps_of_column_zero` make that component a pure curl, and
+`piOps_comp_magOps_comm_of_column_zero` together with
+`magOps_comp_magOps_comm_of_column_zero` shows that the resulting *magnetic* factor commutes with
+every momentum and with every other magnetic factor: a tensor factor in that colour's nine
+derivative coordinates, and the only one. The momenta are not part of it — they act on the field
+coordinates $`A_{j,a_0}`$, which another colour's quadratic half does see. At $`f_{1,0,2} = 1`$
+the derivative $`\partial_{A_{1,0}} B_{0,1}`$ is the monomial $`A_{2,2} \ne 0`$, so
+`piOps_magOps_not_comm_singleStruct` refutes the sector reading. The energy form therefore splits
+as `restForm` plus that square (`quadForm_ymHamiltonian_eq_restForm_add`), and since the deleted
+square is a sum of squares the factorisation yields exactly one comparison,
+`restForm_sInf_le_ritzInf`: the bottom of the remaining form is at most
+$`\operatorname{ritzInf}`$, so a lower bound for it transfers to $`h`$
+(`ymHamiltonian_quadForm_ge_of_restForm`). The equality — the reading "the bottom is the bottom of
+the remaining colours" — would need an additivity of $`\operatorname{ritzInf}` over the factor,
+which is not proved for non-zero structure constants. Three pieces of that construction are
+proved, and none closes it. The norm factorisation
+(`norm_pgLp_prod_coordFactor`, `norm_pgLp_prod_coordFactor_pow`) applies only to
+*coordinate-disjoint* products; what survives without that independence is the Cauchy–Schwarz
+comparison `norm_pgLp_mul_sq_le`,
+$`\lVert qR\rVert^2 \le \lVert q^2\rVert\,\lVert R^2\rVert`$ for arbitrary real-coefficient
+factors — an inequality rather than a factorisation. The narrowing estimate itself is
+`norm_magPoly_zero_mul_bigP_le`: on the squeezed product state, if each of the nine derivative
+coordinates carrying $`B_{ia}`$ costs at most $`s`$ times its own factor's weight, then
+$`\lVert B_{ia}\psi\rVert \le 9\sqrt{s}\lVert\psi\rVert`$. Specialised to a vanishing column,
+`exists_core_state_small_colour_magnetic` drives the whole colour-$`a_0`$ magnetic sum below
+$`\varepsilon\lVert x\rVert^2`$. Two further statements bound that addend without closing the
+equality. `norm_magPoly_zero_mul_bigP_mul_le` keeps the nine $`a_0`$ factors and replaces the
+other ninety coordinates by an arbitrary real-coefficient polynomial independent of them, so the
+colour-$`a_0`$ magnetic energy stays below $`(243/2)\,s`$ times the squared norm
+(`magForm_zero_bigP_mul_le`) however the remainder is chosen; through the split above the total is
+then the remaining-colours energy plus that controlled addend. It is a coupling bound, not
+additivity: the admissible remainders are polynomials independent of the nine coordinates, and
+nothing identifies $`\operatorname{sInf}\,\texttt{restForm}`$ with them. And
+`norm_magPoly_zero_mul_le` drops the product structure entirely: for an arbitrary
+real-coefficient state $`q`$,
+$`\lVert B_{ia}q\rVert^2 \le 81\sqrt{3}\,\lVert 1\rVert\,\lVert q^2\rVert`$ — a bound in the
+quartic norm, since multiplication by a coordinate is unbounded on $`L^2`$ and no bound linear in
+$`\lVert q\rVert^2`$ exists. That boundary is itself formalised: `not_uniform_norm_X_mul` finds,
+for every constant $`C`$, a coordinate power with
+$`\lVert X_c X_c^k\rVert^2 > C\lVert X_c^k\rVert^2`$, and `norm_X_mul_pow_sq` computes the ratio as
+$`2k+1`$. For a non-vanishing column, writing $`B_{ia} = \partial B_{ia} + [A,A]_{ia}`$
+(`magPoly_eq_deriv_add`), the coupling keeps the same narrowed part and carries the quadratic part
+explicitly:
+$`\tfrac12 \sum_i \lVert B_{ia}(\varphi R)\rVert^2 \le 243s\lVert\varphi R\rVert^2 + \sum_i \lVert [A,A]_{ia}(\varphi R)\rVert^2`$
+(`magForm_colour_magnetic_le`) — bounded, but not negligible, because the quadratic term acts on
+the remaining field coordinates. The cross terms of a finite sum cost exactly the number of
+summands: `magForm_zero_bigP_mul_finset_le` gives
+$`\tfrac12 \sum_i \lVert B_{ia}(\varphi\sum_j R_j)\rVert^2 \le (\#S)\,(243/2)\,s \sum_j \lVert \varphi R_j\rVert^2`$,
+so the single-product bound survives summation, but the factor $`\#S`$ does not improve as the
+summands are refined — a bound, not additivity. When the summands are orthogonal in the Gaussian
+inner product the cardinality disappears: `magForm_zero_bigP_mul_finset_orthogonal_le` gives
+$`\tfrac12 \sum_i \lVert B_{ia}(\varphi\sum_j R_j)\rVert^2 \le (243/2)\,s \sum_j \lVert \varphi R_j\rVert^2`$,
+with `norm_sum_sq_of_pairwise_orthogonal` supplying the norm additivity behind it; for at least two
+summands the constant $`1`$ is strictly below the $`\#S`$ of the general bound. Orthogonality is a
+hypothesis on the state, not a consequence of the split. For two summands the cross term is
+identified rather than bounded: `magForm_zero_bigP_mul_pair_eq` writes the energy of
+$`\varphi(R_1 + R_2)`$ as the two individual energies plus the real part of
+$`\sum_i \langle B_{ia}\varphi R_1, B_{ia}\varphi R_2\rangle`$, so orthogonality is sufficient but
+not necessary — `magForm_zero_bigP_mul_pair_le_of_cross_nonpos` keeps the constant $`1`$ as soon as
+that cross term is non-positive, and `magForm_zero_bigP_mul_pair_le` carries the single-product
+bound to that hypothesis. No step of the split produces a pair with that sign, so the reverse
+comparison stays open.
+
+The operator behind the graded-dilation scaling is now in place together with its exact domain:
+the grading `gradW` (weight $`1`$ on a field coordinate, $`2`$ on a derivative coordinate), the
+symbol substitution `dilPoly t`, the chain rule `pderiv_dilPoly`, the degree-$`2`$ homogeneity of
+the abelian magnetic symbol (`dilPoly_magPoly_zero`) and hence the degree-$`4`$ homogeneity of the
+quadratic magnetic energy (`dilPoly_magPoly_zero_sq`). Its operator form `dilOp` acts on $`L^2`$
+with domain exactly the Gauss–polynomial core: the core is dense (`dilOp_domain_dense`) and
+invariant (`dilOp_mem_core`), and no bounded operator on $`L^2`$ agrees with `dilOp` there
+(`dilOp_no_bounded_extension`) — a dilation is not measure-preserving for the Gaussian weight, so
+the infimum argument itself stays reasoning. The substitution is nevertheless reversible on the
+symbol: the dilations compose (`dilPoly_comp`), `dilPoly 1` is the identity (`dilPoly_one`), and
+each nonzero factor is inverted by `dilPoly` at its reciprocal (`dilPoly_comp_inv`); on the core the
+operator inherits both laws (`dilOp_one`, `dilOp_comp`), and on the core `dilOp t⁻¹` inverts
+`dilOp t` (`dilOp_inv`), so the core-to-core map `v ↦ ⟨dilOp t v, dilOp_mem_core t v⟩` is a
+bijection for `t ≠ 0` (`dilOpCore_bijective`) and `dilOp` is injective there (`dilOp_injective`) —
+none of which says anything about a bounded extension.
+
+The narrowing construction §7d names now has its symbol half as well: `narrowPoly a₀ t` scales the
+nine derivative coordinates of one colour by $`t`$ (`narrowCoords`), and `narrowPoly_one` makes
+the factor $`1`$ the identity. For a vanishing colour column
+`narrowPoly_magPoly_of_column_zero` proves the magnetic symbol scales exactly,
+$`B_{ia_0} \mapsto t\,B_{ia_0}`$ — so its square scales by $`t^2`$, the factor an energy would need
+— while `narrowPoly_magPoly_of_ne_column` leaves every other colour's magnetic component unchanged
+term by term, `narrowPoly_idxA` fixes the $`24`$ field coordinates, and `pderiv_idxA_narrowPoly`
+says every derivative in a field coordinate commutes with the substitution, so all $`24`$ momentum
+symbols are untouched. The one thing narrowing does not touch is the measure: $`\text{pgLp}`$ is
+Gaussian-weighted and the substitution changes no measure, so no inequality relates
+$`\lVert\text{pgLp}(\text{narrowPoly}\,p)\rVert`$ to $`\lVert\text{pgLp}\,p\rVert`$ — the same
+obstruction `dilOp_no_bounded_extension` records for the graded dilation. On the narrowed
+coordinates that obstruction is now exact: `norm_pgLp_narrowPoly_X` computes
+$`\lVert\text{pgLp}(\text{narrowPoly}\,a_0\,t\,X_c)\rVert = |t|\,\lVert\text{pgLp}\,X_c\rVert`$ for
+$`c \in \text{narrowCoords}\,a_0`$, and `not_uniform_norm_narrowPoly` shows that every constant
+fails in both directions as $`t`$ varies — no factor is uniform in the scale.
+
+What that costs, and no more, is now a theorem. `NarrowingInterface` writes down the state-level
+property the equality needs: every unit state of the truncation is replaced by a unit state of the
+same truncation whose remaining-colours energy is no larger up to $`\varepsilon`$ and whose
+colour-$`a_0`$ magnetic energy is at most $`\varepsilon`$. The theorem
+`ritzInf_eq_sInf_restForm_of_narrowing` derives
+$`\text{ritzInf} = \inf\text{restForm}`$ from it, so the open half of §7d is the interface and
+not an inequality between the two bottoms. The interface is satisfiable: `narrowingInterface_abelian`
+proves it in the abelian instance, normalising the squeezed states of
+`exists_core_state_small_energy` with the degree-$`2`$ homogeneity of the two addends
+(`restForm_smul`, `colourMagForm_smul`), and `ritzInf_eq_sInf_restForm_of_abelian` reads the
+equality through it. For $`f_{abc} \ne 0`$ the interface stays open, so additivity of the two
+bottoms is missing its measure step, not its algebra — and that step cannot be taken by narrowing
+a given state: the interface fixes the replacement's norm at $`1`$, the substitution moves that
+norm by $`|t|`$, and both addends are homogeneous of degree $`2`$, so normalising the substituted
+state back leaves their ratio unchanged. The state has to be chosen, which is what the abelian
+proof does with the squeezed states.
+In the one case where both bottoms are known, the abelian
+$`f_{abc} = 0`$, each is $`0`$ (`restForm_sInf_eq_ritzInf_of_abelian`). What *is* proved for a vanishing column is the sector's
+own bottom:
+`sectorForm_le_quadForm_abelian` exhibits the sector form as a summand of the abelian form, whose
+squeezed states then drive the sector energy below every $`\varepsilon\lVert x\rVert^2`$
+(`exists_core_state_small_sector`). A vanishing column therefore neither proves nor refutes the
+open inequality.
+:::
+
+```
+#check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_le_ritzInf
+#check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGap_iff_ritzInf_pos
+#check @BookProof.YangMillsFockGapChain.ym_abelian_ritzInf_eq_zero
+#check @BookProof.YangMillsHermite.CoreRep.instSubsingleton
+#check @BookProof.YangMillsHermite.coreRepBasis_heq_coreRepPoly
+#check @BookProof.YangMillsFockGapChain.hasOneParticleFormGap_iff_poly
+#check @BookProof.YangMillsFockGapChain.ritzInf_coreRepBasis_eq_poly
+#check @BookProof.YangMillsFockGapChain.exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos
+#check @BookProof.YangMillsFockGapChain.quarticWeight_le_ritzInf_of_minimiser
+#check @BookProof.YangMillsFieldStrengthSplit.magEnergy_antisymmStruct
+#check @BookProof.YangMillsFockGapChain.ritzInf_antisymmStruct
+#check @BookProof.YangMillsFieldStrengthSplit.antisymmStruct_antisymm
+#check @BookProof.YangMillsFieldStrengthSplit.antisymmStruct_idem
+#check @BookProof.YangMillsFockGapChain.exists_antisymm_ritzInf_eq
+#check @BookProof.YangMillsFockGapChain.ritzInf_eq_zero_of_symm
+#check @BookProof.YangMillsFieldStrengthSplit.ymHamiltonian_quadForm_ge_comm
+#check @BookProof.YangMillsFieldStrengthSplit.not_quartic_relativeBound
+#check @BookProof.YangMillsCoordinateReduction.magPoly_eq_magLin_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.magOps_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.piOps_comp_magOps_comm_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.magOps_comp_magOps_comm_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.piOps_magOps_not_comm_singleStruct
+#check @BookProof.YangMillsFockGapChain.quadForm_ymHamiltonian_eq_restForm_add
+#check @BookProof.YangMillsFockGapChain.restForm_sInf_le_ritzInf
+#check @BookProof.YangMillsFockGapChain.restForm_sInf_eq_ritzInf_of_abelian
+#check @BookProof.YangMillsAbelianNoGap.norm_pgLp_prod_coordFactor
+#check @BookProof.YangMillsAbelianNoGap.norm_pgLp_mul_sq_le
+#check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_le
+#check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_le
+#check @BookProof.YangMillsAbelianNoGap.norm_magPoly_zero_mul_bigP_mul_le
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_le
+#check @BookProof.YangMillsAbelianNoGap.magOps_zero_norm_le_q4
+#check @BookProof.YangMillsAbelianNoGap.norm_X_pow_sq
+#check @BookProof.YangMillsAbelianNoGap.norm_X_mul_pow_sq
+#check @BookProof.YangMillsAbelianNoGap.not_uniform_norm_X_mul
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_le
+#check @BookProof.YangMillsAbelianNoGap.norm_sum_sq_of_pairwise_orthogonal
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_finset_orthogonal_le
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_eq
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le_of_cross_nonpos
+#check @BookProof.YangMillsAbelianNoGap.magForm_zero_bigP_mul_pair_le
+#check @BookProof.YangMillsAbelianNoGap.gradW
+#check @BookProof.YangMillsAbelianNoGap.gradW_idxA
+#check @BookProof.YangMillsAbelianNoGap.gradW_idxD
+#check @BookProof.YangMillsAbelianNoGap.dilPoly
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_X
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_C
+#check @BookProof.YangMillsAbelianNoGap.pderiv_dilPoly
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero
+#check @BookProof.YangMillsAbelianNoGap.dilLp
+#check @BookProof.YangMillsAbelianNoGap.dilLp_mem_core
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_magPoly_zero_sq
+#check @BookProof.YangMillsCoordinateReduction.narrowCoords
+#check @BookProof.YangMillsCoordinateReduction.narrowPoly
+#check @BookProof.YangMillsCoordinateReduction.narrowPoly_one
+#check @BookProof.YangMillsCoordinateReduction.narrowPoly_magPoly_of_column_zero
+#check @BookProof.YangMillsCoordinateReduction.narrowPoly_magPoly_of_ne_column
+#check @BookProof.YangMillsCoordinateReduction.pderiv_idxA_narrowPoly
+#check @BookProof.YangMillsCoordinateReduction.norm_pgLp_narrowPoly_X
+#check @BookProof.YangMillsCoordinateReduction.not_uniform_norm_narrowPoly
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_X_pow
+#check @BookProof.YangMillsAbelianNoGap.dilOp
+#check @BookProof.YangMillsAbelianNoGap.dilOp_apply
+#check @BookProof.YangMillsAbelianNoGap.dilOp_mem_core
+#check @BookProof.YangMillsAbelianNoGap.dilOp_domain_dense
+#check @BookProof.YangMillsAbelianNoGap.dilOp_X_pow
+#check @BookProof.YangMillsAbelianNoGap.dilOp_no_bounded_extension
+#check @BookProof.YangMillsFockGapChain.NarrowingInterface
+#check @BookProof.YangMillsFockGapChain.restForm_smul
+#check @BookProof.YangMillsFockGapChain.colourMagForm_smul
+#check @BookProof.YangMillsFockGapChain.ritzInf_eq_sInf_restForm_of_narrowing
+#check @BookProof.YangMillsFockGapChain.narrowingInterface_abelian
+#check @BookProof.YangMillsFockGapChain.ritzInf_eq_sInf_restForm_of_abelian
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_one
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_comp
+#check @BookProof.YangMillsAbelianNoGap.dilPoly_comp_inv
+#check @BookProof.YangMillsAbelianNoGap.dilOp_one
+#check @BookProof.YangMillsAbelianNoGap.dilOp_comp
+#check @BookProof.YangMillsAbelianNoGap.dilOp_inv
+#check @BookProof.YangMillsAbelianNoGap.dilOp_injective
+#check @BookProof.YangMillsAbelianNoGap.dilOpCore_bijective
+#check @BookProof.YangMillsFockGapChain.magForm_colour_magnetic_le
+#check @BookProof.YangMillsFockGapChain.ymHamiltonian_quadForm_ge_of_restForm
+#check @BookProof.YangMillsFockGapChain.sectorForm_le_quadForm_abelian
+#check @BookProof.YangMillsFockGapChain.exists_core_state_small_sector
+#check @BookProof.YangMillsFockGapChain.exists_core_state_small_colour_magnetic
+```
+
 ## The Unconditional Friedrichs Extension and Hashimoto/SIRK Selection
 
 :::paragraph
@@ -563,8 +823,24 @@ The formal core of the Timepiece Yang–Mills quantization programme establishes
 * the concrete realization of $`H_1 = \tfrac12\sum \pi^2 + \tfrac12\sum B^2` on the dense product Hermite core of $`L^2(\mathbb{R}^{99})`, the unitary Mehler bridge, the general unbounded Friedrichs extension theorem and Hashimoto/Galerkin selection, and *unconditional essential self-adjointness* (`ym_h_esa`, `ym_dGamma_esa`) for arbitrary real structure constants;
 * the full fermionic (CAR) and graded Fock spaces $`\Gamma^s \otimes \Gamma^a`, symmetric Fock ESA (`ym_bosonicFock_esa`), the Stone-flow product-to-sum bridge $`\Gamma(e^{-itA}) \leftrightarrow d\Gamma(-iA)` on both tensor and symmetric Fock spaces, and the general finite-label occupation-basis isometry `sectorIsometryGen` alongside the basis-free finite-support sector;
 * the complete resolution of the $`(\deg + 1)^2` weighted-commutator gate (`wCommBound_symm_iff_abelian`): proved with explicit bounds for symmetric $`f_{abc}` and refuted on a quartic row for asymmetric $`f_{abc}`;
+* enumeration-independence of the one-particle Ritz input (`hasOneParticleFormGap_iff_poly`, `ritzInf_coreRepBasis_eq_poly`), whose canonical, enumeration-free form is $`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})` (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`), together with the additive quartic comparison `ymHamiltonian_quadForm_ge_comm`, the Ritz-bottom bound `quarticWeight_le_ritzInf_of_minimiser`, and the refutation `not_quartic_relativeBound` of any relative bound of the quartic weight by the derivative weight, together with the reduction of that input to the antisymmetric part $`f_{abc} - f_{acb}` of the structure constants (`magPoly_antisymmStruct`, `magEnergy_antisymmStruct`, `ritzInf_antisymmStruct`, `exists_antisymm_ritzInf_eq`), which places every symmetric $`f_{abc}` at the abelian threshold $`0` (`ritzInf_eq_zero_of_symm`);
 * skew-adjointness of the residual Gauss charge closure, its Stone unitary group identification `gaussFlowOp_eq_stoneU`, the `idxD` refutation of per-monomial domination, and the three-profile $`18.5` packet floor, $`1/L` widening scaling, and two-profile Gauss-charge diagnostics.
 
 :::paragraph
-*Honest boundaries.* No continuum Yang–Mills existence or mass-gap theorem is claimed here. Specifically, four analytic boundaries remain open outside the verified layer: (1) a uniform positive one-particle form gap $`h \ge \mu I` ($`\mu > 0`) for the non-abelian $`99`-mode Hamiltonian uniform across the $`72` derivative coordinates (whereas the abelian case has zero infimum); (2) constructing an infinite-dimensional countable-basis occupation equivalence between `Conf` ($`\mathbb{N} \to_0 \mathbb{N}`) and the symmetric Fock space over $`L^2(\mathbb{R}^{99})` (and carrying the $`\ell^2` `CLM` bound from `tensorFock` to `bosonicFock`); (3) proving graph-norm core density for the closed Gauss charge inside the domain of the closed Hamiltonian $`\bar{H}` to obtain closure commutation; and (4) taking the continuum limit and verifying Osterwalder–Schrader axioms. For the free-field Gaussian measure and QED jet-space construction, see {ref "free-field"}[the free-field chapter]; for the corresponding Navier–Stokes operator, Faris–Lavine comparison, and Hashimoto selection theorems, see {ref "ns-one-particle-hamiltonian"}[the Navier–Stokes operator chapters].
+*Honest boundaries.* No continuum Yang–Mills existence or mass-gap theorem is claimed here. Specifically, four analytic boundaries remain open outside the verified layer: (1) a uniform positive one-particle form gap $`h \ge \mu I` ($`\mu > 0`) for the non-abelian $`99`-mode Hamiltonian uniform across the $`72` derivative coordinates, equivalently the single enumeration-free inequality $`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})` (whereas the abelian case has zero infimum); (2) constructing an infinite-dimensional countable-basis occupation equivalence between `Conf` ($`\mathbb{N} \to_0 \mathbb{N}`) and the symmetric Fock space over $`L^2(\mathbb{R}^{99})` (and carrying the $`\ell^2` `CLM` bound from `tensorFock` to `bosonicFock`); (3) proving graph-norm core density for the closed Gauss charge inside the domain of the closed Hamiltonian $`\bar{H}` to obtain closure commutation; and (4) taking the continuum limit and verifying Osterwalder–Schrader axioms. For the free-field Gaussian measure and QED jet-space construction, see {ref "free-field"}[the free-field chapter]; for the corresponding Navier–Stokes operator, Faris–Lavine comparison, and Hashimoto selection theorems, see {ref "ns-one-particle-hamiltonian"}[the Navier–Stokes operator chapters].
+:::
+
+:::paragraph
+*The aligned-chart certificate layer.* Five `sorry`-free chapters now sit inside the axiom
+gate: `ChapterYangMillsAlignedBound`, `AlignedDensity`, `AlignedHorizontal`,
+`AlignedVolume`, and `ChapterYangMillsFourthPacket`. Together they supply the part of a
+positivity certificate that can be checked without knowing the gap: the aligned profile's
+lower bound on the horizontal quotient; the two-sided conditional-density comparison at
+every frozen amplitude; the exact Gauss Gram $`\operatorname{diag}(S,M,M,M)`$ of the
+aligned four-coordinate chart and its normalisation $`\pi^2/\sqrt{\det}`$; the sharp
+criterion that an aligned velocity is horizontal exactly on the connection line; and the
+independence conditions under which an extra colour packet leaves the original Gauss
+pairings intact. Their declarations are measured with clean closures. Their role is to
+bound and normalise the ambient chart, not to compute the off-line horizontal form, so they
+do not discharge boundary (1).
 :::

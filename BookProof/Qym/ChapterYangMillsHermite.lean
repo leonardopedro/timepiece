@@ -322,6 +322,21 @@ theorem CoreRep.coe_op (Φ : CoreRep d D) (T : Module.End ℂ (MvPolynomial (Fin
 theorem CoreRep.coe_symm (Φ : CoreRep d D) (x : D) : ((x : D) : L2d d) = pgLp (Φ.equiv.symm x) := by
   rw [← Φ.coe_equiv (Φ.equiv.symm x), LinearEquiv.apply_symm_apply]
 
+/-- **A Gauss–polynomial core representation is unique.**  The isomorphism is determined by the
+submodule it maps onto, and the coherence proof is a `Prop`, so two presentations of the same core
+are the same representation definitionally — no energy computation is needed to compare them. -/
+instance CoreRep.instSubsingleton (d : ℕ) (D : Submodule ℂ (L2d d)) :
+    Subsingleton (CoreRep d D) :=
+  ⟨fun Φ Ψ => by
+    cases Φ with
+    | mk e he =>
+      cases Ψ with
+      | mk e' he' =>
+        have h : e = e' :=
+          LinearEquiv.ext fun p => Subtype.ext ((he p).trans (he' p).symm)
+        subst h
+        exact congrArg (CoreRep.mk e) (Subsingleton.elim he he')⟩
+
 set_option maxHeartbeats 1000000 in
 -- the `L²` coercions in the rewrite chain need more than the default budget
 /-- **Gauss-symmetric polynomial operators transport to symmetric operators on the
@@ -354,6 +369,19 @@ theorem finiteModeDomain_coreBasis (e : ℕ ≃ (Fin d →₀ ℕ)) :
 for `finiteModeDomain`, be instantiated by the field-space operators. -/
 def coreRepBasis (e : ℕ ≃ (Fin d →₀ ℕ)) : CoreRep d (finiteModeDomain (coreBasis e)) :=
   CoreRep.ofRangeEq (finiteModeDomain_coreBasis e).symm
+
+/-- Two core representations over identified submodules are heterogeneously equal. -/
+theorem CoreRep.heq_of_submodule_eq {D' : Submodule ℂ (L2d d)} (h : D = D')
+    (Φ : CoreRep d D) (Ψ : CoreRep d D') : HEq Φ Ψ := by
+  subst h
+  exact heq_of_eq (Subsingleton.elim Φ Ψ)
+
+/-- **The enumerated and the canonical descriptions of the core are the same representation.**
+With `CoreRep.instSubsingleton` no transport argument is needed: the two `CoreRep`s differ only
+by the submodule equality `finiteModeDomain (coreBasis e) = polyGaussCore`. -/
+theorem coreRepBasis_heq_coreRepPoly (e : ℕ ≃ (Fin d →₀ ℕ)) :
+    HEq (coreRepBasis e) (coreRepPoly d) :=
+  CoreRep.heq_of_submodule_eq (finiteModeDomain_coreBasis e) _ _
 
 end Transport
 
@@ -477,6 +505,18 @@ of the Friedrichs extension theorem. -/
 theorem ymHamiltonian_quadForm_nonneg (Φ : CoreRep 99 D) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
     (x : D) : 0 ≤ quadForm (ymHamiltonian Φ fabc) x :=
   weylOpDom_quadForm_nonneg (piOps_symmetricOn Φ) (magOps_symmetricOn Φ fabc) x
+
+/-- **The energy depends only on the underlying vector.**  Once the two submodules are
+identified, `CoreRep.instSubsingleton` makes the representations equal, and vectors with the
+same `L²` element are the same vector: the energies agree by `rfl`. -/
+theorem ymHamiltonian_quadForm_eq_of_coe_eq {D' : Submodule ℂ (L2d 99)} (hD : D = D')
+    (Φ : CoreRep 99 D) (Ψ : CoreRep 99 D') (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {x : D} {y : D'} (hxy : ((x : D) : L2d 99) = ((y : D') : L2d 99)) :
+    quadForm (ymHamiltonian Φ fabc) x = quadForm (ymHamiltonian Ψ fabc) y := by
+  subst hD
+  have hxy' : x = y := Subtype.ext hxy
+  subst hxy'
+  rw [Subsingleton.elim Φ Ψ]
 
 /-! ## Instantiation of the Friedrichs and Hashimoto theorems (F.9, F.10) -/
 

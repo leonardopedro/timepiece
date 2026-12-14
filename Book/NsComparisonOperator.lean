@@ -257,15 +257,25 @@ whose other instance is the Lagrangian system of
 ```
 #check @BookProof.FarisLavine.essentiallySelfAdjointOn_of_farisLavine_dense
 #check @BookProof.FarisLavine.dense_range_add_one_of_esa_of_pos
+#check @BookProof.FarisLavine.essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos
 #check @BookProof.FarisLavine.essentiallySelfAdjointOn_of_square_comparison
 #check @BookProof.NsNonlinearFarisLavine.nsKoopman_esa_of_squareComparison_esa
+#check @BookProof.NsEnergySurjectivityObstruction.not_nsSquareComparison_surjective
+#check @BookProof.NsEnergySurjectivityObstruction.nsSquareComparison_esa_iff_dense_range
 #check @BookProof.KoopmanLyapunov.kvnGen_esa_of_lyapunov
 ```
 
 :::paragraph
-*Boundary.*  Essential self-adjointness of `N_NS` (equivalently, by the lemma above, density
-of `(N_NS + 1)` applied to the core) is an explicit hypothesis and is *not* proved: this is a
-reduction, not a proof, for the mainstream generator.  Why no simpler comparison works is
+*Boundary.*  Essential self-adjointness of `N_NS` is an explicit hypothesis and is *not* proved:
+this is a reduction, not a proof, for the mainstream generator.  For the positive symmetric
+`N_NS` it is *equivalent* to density of `(N_NS + 1)` applied to the core
+(`essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`, the converse of
+`dense_range_add_one_of_esa_of_pos`), and that is the only form available:
+`not_nsSquareComparison_surjective` shows `(N_NS + 1)` cannot be onto $`L^2`$ from the
+Gauss–polynomial core — the same counting obstruction that refutes the Leray-energy
+surjectivity (`not_nsEnergy_surjective`).  So the Eulerian square-comparison input is correctly
+posed as an essential-self-adjointness statement, and the onto strengthening that was refuted
+is not what it asks for (`nsSquareComparison_esa_iff_dense_range`).  Why no simpler comparison works is
 recorded informally in the module — the quadratic advection stretches momenta at a rate
 proportional to $`\|u\|`, so no polynomial harmonic-type `N` satisfies the bound — and with
 *all* Fourier modes the constant $`2\nu\Lambda` is infinite, which is the formal face of the
@@ -468,8 +478,9 @@ the two closing statements carry their `#print axioms` lines in
 `BookProof/Ns/ChapterNsLagrangianDetFarisLavine.lean`: Galerkin truncation (finite `K`), the volume
 penalty at finite bulk modulus `κ` (no $`\kappa \to \infty` limit), the viscous term evaluated at
 $`F = I`; no continuum NS regularity and no mass gap.  The *Eulerian*
-square-comparison hypothesis (`nsKoopman_esa_of_squareComparison_esa`) and the energy
-surjectivity input stay open.  And under the final-Hamiltonian convention nothing
+square-comparison hypothesis (`nsKoopman_esa_of_squareComparison_esa`) stays open — its onto
+strengthening is refuted (`not_nsSquareComparison_surjective`), so only the dense-range form
+is live — and the energy surjectivity input is refuted outright (`not_nsEnergy_surjective`).  And under the final-Hamiltonian convention nothing
 changes about what is enclosed: `N_L` is a comparison operator and is never enclosed —
 the NS record remains $`d\Gamma(h)` (resp. $`d\Gamma(H_{\rm sp})`), creation left,
 annihilation right.

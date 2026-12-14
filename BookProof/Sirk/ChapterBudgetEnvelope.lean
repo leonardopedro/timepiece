@@ -110,4 +110,42 @@ theorem dmin_lower_bound_does_not_control {C r d₀ E : ℝ}
   have hle := h D hD₀
   linarith
 
+/-! ## 4. CRT finite-precision rounding allocation in the U2 envelope -/
+
+/-- The normalized CRT fixed-point rounding term `m / S` for an `m × m` matrix at scale `S`. -/
+def crtRoundingTerm (m S : ℕ) : ℝ := (m : ℝ) / (S : ℝ)
+
+/-- If the CRT precision scale `S` satisfies `m ≤ F₀ * S`, the CRT rounding term stays within
+    the uniform rounding allowance `F₀`. -/
+theorem crtRoundingTerm_le {m S : ℕ} {F₀ : ℝ} (hS : 0 < S)
+    (hscale : (m : ℝ) ≤ F₀ * (S : ℝ)) :
+    crtRoundingTerm m S ≤ F₀ := by
+  have hSr : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
+  rw [crtRoundingTerm, div_le_iff₀ hSr]
+  exact hscale
+
+/-- **U2 CRT non-growth:** when both the rational order `q_m` is nondecreasing and the CRT
+    precision scale grows at least as fast as `m / F₀`, substituting the explicit CRT matrix
+    rounding allocation `m / S_crt m` preserves the U2 envelope at `m₀`. -/
+theorem errorBudget_crt_nonGrowth {q : ℕ → ℝ} (hqmono : Monotone q) {S_crt : ℕ → ℕ}
+    {Cbar Dbar a T S_sol O F₀ : ℝ} (hC : 0 ≤ Cbar) (hD : 0 ≤ Dbar) (ha : 0 < a)
+    {m₀ m : ℕ} (hm : m₀ ≤ m) (hS : 0 < S_crt m)
+    (hscale : (m : ℝ) ≤ F₀ * (S_crt m : ℝ)) :
+    errorBudget Cbar Dbar a T S_sol O (crtRoundingTerm m (S_crt m)) (q m) ≤
+      errorBudget Cbar Dbar a T S_sol O F₀ (q m₀) := by
+  have hrat := (rationalBudget_antitone hC hD ha) (hqmono hm)
+  have hcrt := crtRoundingTerm_le hS hscale
+  dsimp [errorBudget]
+  linarith
+
+/-- **Fixed-precision obstruction for U2:** at any fixed CRT scale `S > 0`, the `m / S`
+    matrix quantization overhead exceeds every fixed bound `B` once `m` is large enough. -/
+theorem fixed_crt_scale_unbounded {S : ℕ} (hS : 0 < S) (B : ℝ) :
+    ∃ m : ℕ, B < crtRoundingTerm m S := by
+  have hSr : (0 : ℝ) < (S : ℝ) := Nat.cast_pos.mpr hS
+  obtain ⟨m, hm⟩ := exists_nat_gt (B * (S : ℝ))
+  refine ⟨m, ?_⟩
+  rw [crtRoundingTerm, lt_div_iff₀ hSr]
+  exact hm
+
 end BookProof.BudgetEnvelope

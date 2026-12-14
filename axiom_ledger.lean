@@ -529,6 +529,12 @@ import BookProof.Qym.ChapterShiftedVacuumEquivalence
 import BookProof.Qym.ChapterYangMillsAbelianEsa
 import BookProof.Qym.ChapterYangMillsAbelianFockEsa
 import BookProof.Qym.ChapterYangMillsAbelianNoGap
+-- The four aligned-sector chapters of the 2026-12-10 wave: landed but never
+-- imported, so their declarations were unmeasured until now.
+import BookProof.Qym.ChapterYangMillsAlignedBound
+import BookProof.Qym.ChapterYangMillsAlignedDensity
+import BookProof.Qym.ChapterYangMillsAlignedHorizontal
+import BookProof.Qym.ChapterYangMillsAlignedVolume
 import BookProof.Qym.ChapterYangMillsBandBounds
 import BookProof.Qym.ChapterYangMillsCertificateSeam
 import BookProof.Qym.ChapterYangMillsCoreBasisGates
@@ -537,6 +543,7 @@ import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
 import BookProof.Qym.ChapterYangMillsFockFriedrichs
 import BookProof.Qym.ChapterYangMillsFockSymmetric
 import BookProof.Qym.ChapterYangMillsFockGapChain
+import BookProof.Qym.ChapterYangMillsFourthPacket
 import BookProof.Qym.ChapterYangMillsFriedrichs
 import BookProof.Qym.ChapterYangMillsFriedrichsLimit
 import BookProof.Qym.ChapterYangMillsGaussBosonic
@@ -561,6 +568,7 @@ import BookProof.Qym.ChapterYangMillsGaussSkewAdjointDomain
 import BookProof.Qym.ChapterYangMillsGaussianSpectator
 import BookProof.Qym.ChapterYangMillsGhostSector
 import BookProof.Qym.ChapterYangMillsHermite
+import BookProof.Qym.ChapterYangMillsCoordinateReduction
 import BookProof.Qym.ChapterYangMillsHermiteAnalytic
 import BookProof.Qym.ChapterYangMillsHermiteSpectrum
 import BookProof.Qym.ChapterYangMillsIdxDBound
@@ -951,6 +959,7 @@ import UnusedRoute.SchoenfeldMatrix
 import UsedRoute.Basic
 import UsedRoute.RectangleWinding
 import UsedRoute.SolovayHilbert
+import BookProof.OSReconstruction.C9Separation
 import BookProof.OSReconstruction.ChapterBridgeGapInvariance
 import BookProof.OSReconstruction.ChapterContinuousTimeWeight
 import BookProof.OSReconstruction.ChapterDisplacedMehlerMean
@@ -1017,20 +1026,24 @@ import BookProof.OSReconstruction.HilbertSpace
 import BookProof.OSReconstruction.KallenLehmannModel
 import BookProof.OSReconstruction.L2Multiplier
 import BookProof.OSReconstruction.MomentumBasis
+import BookProof.OSReconstruction.MultiplierC8
 import BookProof.OSReconstruction.MultiplierGap
 import BookProof.OSReconstruction.MultiplierGenerator
 import BookProof.OSReconstruction.MultiplierSelfAdjoint
 import BookProof.OSReconstruction.OSRegulatorIndependence
 import BookProof.OSReconstruction.ObservablePrior
+import BookProof.OSReconstruction.PhaseUniqueness
 import BookProof.OSReconstruction.OneParticleBridge
 import BookProof.OSReconstruction.PhysicalSpace
 import BookProof.OSReconstruction.PolymerResolvent
+import BookProof.OSReconstruction.RelativeBoundFormDomain
 import BookProof.OSReconstruction.PriorRefinement
 import BookProof.OSReconstruction.ReflectionKernel
 import BookProof.OSReconstruction.SemigroupContinuity
 import BookProof.OSReconstruction.SemigroupGenerator
 import BookProof.OSReconstruction.TransferSelfAdjoint
 import BookProof.OSReconstruction.TransferSemigroupRight
+import BookProof.OSReconstruction.UVIRGuard
 import BookProof.OSReconstruction.YangMillsBridge
 -- The `BookProof.Toolbox` Stone chain (17 modules).  `Toolbox` was outside the
 -- cone: its chapters are the shared substrate every sector's flow argument

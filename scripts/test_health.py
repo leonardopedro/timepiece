@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""test_health — regression tests for `scripts/health.sh`'s baseline reporting.
+"""test_health — regression tests for `scripts/health.sh`'s verdicts.
 
-`health.sh` turns "known pre-existing findings" into `[warn]` (exit 0) and
-everything *above* the recorded baseline into `[FAIL]` (exit 1).  That rule is
-the whole gate: a baseline that silently absorbs a new finding is the same as no
-gate at all, and a baseline that fails on its own recorded counts is unusable.
+`health.sh` passes only a clean run (exit 0); every finding is `[FAIL]`
+(exit 1), since the split-wave and doc-drift baselines were cleared.  A gate
+that silently absorbs a finding is the same as no gate at all, and a skipped
+check is a `[gap]`, never a pass.
 
 The tests do not run the real checks.  They copy `health.sh` into a temporary
 repository next to stub `doc_index.py` / `import_components.py` /
@@ -12,10 +12,9 @@ repository next to stub `doc_index.py` / `import_components.py` /
 so each test drives exactly one branch of the classification:
 
   * clean           → three `[pass]`, exit 0
-  * at baseline     → `[warn]`, exit 0 (6 unnamed components, 86 stale roots,
-                      11 uncited Lean identifiers is the recorded state)
-  * above baseline  → `[FAIL]`, exit 1 (7 / 87 / 12 — one over each)
-  * hard structural → `[FAIL]` even when every count is at baseline
+  * any finding     → `[FAIL]`, exit 1 (unnamed components, stale roots,
+                      uncited identifiers)
+  * hard structural → `[FAIL]`, exit 1
   * stale doc index → `[FAIL]`, exit 1
   * no ../test      → `[gap]`, exit 0 (the drift check is skipped, not passed)
 
@@ -71,8 +70,8 @@ exit 0
 '''
 
 
-class HealthBaselineTest(unittest.TestCase):
-    """Each test drives one branch of `health.sh`'s baseline classification."""
+class HealthGateTest(unittest.TestCase):
+    """Each test drives one branch of `health.sh`'s classification."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="health-test-"))
@@ -106,46 +105,33 @@ class HealthBaselineTest(unittest.TestCase):
         self.assertIn("[pass] doc index fresh", out)
         self.assertIn("[pass] import components gate", out)
         self.assertIn("— health: 3 pass, 0 warn, 0 gap, 0 fail —", out)
+        self.assertNotIn("baseline", out)
 
-    # -- the baseline is a warning, not a failure --------------------------
+    # -- every finding is a failure ----------------------------------------
 
-    def test_import_findings_at_baseline_warn(self) -> None:
-        code, out = self.run_health(IMP_NAMES="6", IMP_ROOTS="86")
-        self.assertEqual(code, 0, out)
-        self.assertIn("[warn] import components gate — at baseline (6 unnamed comps, 86 stale roots", out)
-        self.assertIn("— health: 2 pass, 1 warn, 0 gap, 0 fail —", out)
-
-    def test_gitbook_citations_at_baseline_warn(self) -> None:
-        code, out = self.run_health(DRIFT_LEAN="11")
-        self.assertEqual(code, 0, out)
-        self.assertIn("[warn] gitbook citation drift — at baseline (11 lean, 0 rust", out)
-
-    # -- one finding over the baseline is a regression ---------------------
-
-    def test_one_unnamed_component_above_baseline_fails(self) -> None:
-        code, out = self.run_health(IMP_NAMES="7", IMP_ROOTS="86")
+    def test_unnamed_component_fails(self) -> None:
+        code, out = self.run_health(IMP_NAMES="1")
         self.assertEqual(code, 1, out)
-        self.assertIn("[FAIL] import components gate — notices above baseline (+1 name", out)
+        self.assertIn("[FAIL] import components gate — 1 unnamed comp(s), 0 stale root(s)", out)
         self.assertIn("— health: 2 pass, 0 warn, 0 gap, 1 fail —", out)
 
-    def test_one_stale_root_above_baseline_fails(self) -> None:
-        code, out = self.run_health(IMP_NAMES="6", IMP_ROOTS="87")
+    def test_stale_root_fails(self) -> None:
+        code, out = self.run_health(IMP_ROOTS="1")
         self.assertEqual(code, 1, out)
-        self.assertIn("[FAIL] import components gate — notices above baseline", out)
-        self.assertIn("+1 root", out)
+        self.assertIn("[FAIL] import components gate — 0 unnamed comp(s), 1 stale root(s)", out)
 
-    def test_one_citation_above_baseline_fails(self) -> None:
-        code, out = self.run_health(DRIFT_LEAN="12")
+    def test_uncited_citation_fails(self) -> None:
+        code, out = self.run_health(DRIFT_LEAN="1")
         self.assertEqual(code, 1, out)
-        self.assertIn("[FAIL] gitbook citation drift — above baseline", out)
+        self.assertIn("[FAIL] gitbook citation drift — 1 lean, 0 rust uncited citation(s)", out)
 
-    # -- hard errors fail regardless of the counts -------------------------
+    # -- hard errors are reported as such ----------------------------------
 
-    def test_hard_structural_error_fails_at_baseline_counts(self) -> None:
-        code, out = self.run_health(IMP_NAMES="6", IMP_ROOTS="86", IMP_HARD="1")
+    def test_hard_structural_error_fails(self) -> None:
+        code, out = self.run_health(IMP_NAMES="1", IMP_HARD="1")
         self.assertEqual(code, 1, out)
         self.assertIn("[FAIL] import components gate — 1 HARD structural error", out)
-        self.assertNotIn("at baseline", out)
+        self.assertNotIn("unnamed comp", out)
 
     def test_stale_doc_index_fails(self) -> None:
         code, out = self.run_health(DOC_STALE="1")

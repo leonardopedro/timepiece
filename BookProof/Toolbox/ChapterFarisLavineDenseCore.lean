@@ -365,6 +365,161 @@ theorem dense_range_add_one_of_esa_of_pos [CompleteSpace F] (N : D →ₗ[ℂ] F
       tendsto_one_div_add_atTop_nhds_zero_nat
   exact tendsto_nhds_unique hlimw hlim0
 
+/-- **Density of `(N + 1) D` is essential self-adjointness** for a positive symmetric `N`:
+the converse of `dense_range_add_one_of_esa_of_pos`.  If `w` were in the deficiency space of
+`N` at `z`, then `(N + 1)` would be `(1 + z)`-eigen at `w`, and testing against a sequence
+`x_n` with `(N + 1) x_n → w` would force `Im((1 + z) * ⟪x_n, (N + 1) x_n⟫) → Im ⟪w, w⟫`; but
+that sequence is real, so `Im(1 + z) = 0` unless `w = 0`. -/
+theorem deficiencyTrivialAt_of_dense_range_add_one_of_pos [CompleteSpace F]
+    (N : D →ₗ[ℂ] F) (hN : SymmetricOn D N) (hNpos : ∀ x : D, 0 ≤ quadForm N x)
+    (hdense : Dense (Set.range fun x : D => N x + (x : F))) {z : ℂ} (hz : (1 + z).im ≠ 0) :
+    DeficiencyTrivialAt D N z := by
+  intro w hw
+  have hkey : ∀ v : D, (inner ℂ (N v + (v : F)) w : ℂ) = (1 + z) * inner ℂ (v : F) w := by
+    intro v
+    rw [inner_add_left, hw v]
+    ring
+  -- a sequence with `(N + 1) x_n → w`
+  have hex : ∀ n : ℕ, ∃ x : D, ‖N x + (x : F) - w‖ < 1 / ((n : ℝ) + 1) := by
+    intro n
+    obtain ⟨y, ⟨x, rfl⟩, hy⟩ :=
+      hdense.exists_dist_lt w (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 1))
+    exact ⟨x, by rw [← dist_eq_norm, dist_comm]; exact hy⟩
+  choose x hx using hex
+  have hinv_le : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := by
+    intro n
+    rw [div_le_one (by positivity)]; linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+  have hNw : Tendsto (fun n => N (x n) + (x n : F)) atTop (𝓝 w) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    exact squeeze_zero (fun n => norm_nonneg _) (fun n => (hx n).le)
+      tendsto_one_div_add_atTop_nhds_zero_nat
+  -- uniform bounds
+  have hbdd : ∀ n, ‖N (x n) + (x n : F)‖ ≤ ‖w‖ + 1 := by
+    intro n
+    have hy : N (x n) + (x n : F) = w + (N (x n) + (x n : F) - w) := by abel
+    rw [hy]
+    calc ‖w + (N (x n) + (x n : F) - w)‖ ≤ ‖w‖ + ‖N (x n) + (x n : F) - w‖ :=
+          norm_add_le _ _
+      _ ≤ ‖w‖ + 1 := by linarith [hx n, hinv_le n]
+  have hM0 : (0 : ℝ) ≤ ‖w‖ + 1 := by positivity
+  have hnormSq : ∀ n, (inner ℂ (x n : F) (x n : F) : ℂ).re = ‖(x n : F)‖ ^ 2 := fun n => by
+    simpa using inner_self_eq_norm_sq (𝕜 := ℂ) (x n : F)
+  have hxb : ∀ n, ‖(x n : F)‖ ≤ ‖w‖ + 1 := by
+    intro n
+    have ht : ‖(x n : F)‖ ^ 2
+        ≤ (inner ℂ (x n : F) (N (x n) + (x n : F)) : ℂ).re := by
+      have h2 : (inner ℂ (x n : F) (N (x n) + (x n : F)) : ℂ).re
+          = quadForm N (x n) + ‖(x n : F)‖ ^ 2 := by
+        rw [inner_add_right, Complex.add_re, quadForm, hnormSq n]
+      rw [h2]; linarith [hNpos (x n)]
+    have h3 : (inner ℂ (x n : F) (N (x n) + (x n : F)) : ℂ).re
+        ≤ ‖(x n : F)‖ * ‖N (x n) + (x n : F)‖ :=
+      (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
+    nlinarith [hbdd n, norm_nonneg (x n : F)]
+  -- `(1 + z) * ⟪x_n, w⟫ → ⟪w, w⟫`
+  have hxw : Tendsto (fun n => (1 + z) * inner ℂ (x n : F) w) atTop (𝓝 (inner ℂ w w)) := by
+    have hlim1 : Tendsto (fun n => (inner ℂ (N (x n) + (x n : F)) w : ℂ)) atTop
+        (𝓝 (inner ℂ w w)) :=
+      ((continuous_inner.comp (Continuous.prodMk continuous_id continuous_const)).tendsto w).comp
+        hNw
+    exact hlim1.congr (fun n => hkey (x n))
+  -- the error term vanishes
+  have herr : Tendsto (fun n => inner ℂ (x n : F) ((N (x n) + (x n : F)) - w)) atTop (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hle : ∀ n : ℕ, ‖(inner ℂ (x n : F) ((N (x n) + (x n : F)) - w) : ℂ)‖
+        ≤ (‖w‖ + 1) * (1 / ((n : ℝ) + 1)) := by
+      intro n
+      calc ‖(inner ℂ (x n : F) ((N (x n) + (x n : F)) - w) : ℂ)‖
+          ≤ ‖(x n : F)‖ * ‖(N (x n) + (x n : F)) - w‖ := norm_inner_le_norm _ _
+        _ ≤ (‖w‖ + 1) * (1 / ((n : ℝ) + 1)) := by
+            refine mul_le_mul (hxb n) (hx n).le (norm_nonneg _) ?_
+            linarith [hM0]
+    have hb : Tendsto (fun n : ℕ => (‖w‖ + 1) * (1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+      have := tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (‖w‖ + 1)
+      simpa using this
+    exact squeeze_zero (fun n => norm_nonneg _) hle hb
+  have hte : Tendsto (fun n => (1 + z) * (inner ℂ (x n : F) (N (x n) + (x n : F))
+      - inner ℂ (x n : F) w)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n => (1 + z) * inner ℂ (x n : F)
+        ((N (x n) + (x n : F)) - w)) atTop (𝓝 0) := by
+      have := herr.const_mul (1 + z)
+      simpa using this
+    refine h1.congr (fun n => ?_)
+    rw [inner_sub_right]
+  have hsum : Tendsto (fun n => (1 + z) * inner ℂ (x n : F) (N (x n) + (x n : F))) atTop
+      (𝓝 (inner ℂ w w)) := by
+    have h := hxw.add hte
+    simp only [add_zero] at h
+    refine h.congr (fun n => ?_)
+    ring
+  -- the quadratic form is real, so the sequence `t_n` is real
+  have hreal : ∀ n, ((quadForm N (x n) + ‖(x n : F)‖ ^ 2 : ℝ) : ℂ)
+      = inner ℂ (x n : F) (N (x n) + (x n : F)) := by
+    intro n
+    refine Complex.ext ?_ ?_
+    · rw [Complex.ofReal_re, inner_add_right, Complex.add_re, quadForm, hnormSq n]
+    · rw [Complex.ofReal_im, inner_add_right, Complex.add_im, quadForm_im N hN (x n)]
+      rw [zero_add]
+      exact (inner_self_im (𝕜 := ℂ) (x n : F)).symm
+  have hz1 : (1 + z) ≠ 0 := by
+    intro h
+    exact hz (by rw [h]; simp)
+  have htend : Tendsto (fun n => ((quadForm N (x n) + ‖(x n : F)‖ ^ 2 : ℝ) : ℂ)) atTop
+      (𝓝 ((1 + z)⁻¹ * inner ℂ w w)) := by
+    have h2 : Tendsto (fun n => (1 + z)⁻¹ * ((1 + z) *
+        inner ℂ (x n : F) (N (x n) + (x n : F)))) atTop (𝓝 ((1 + z)⁻¹ * inner ℂ w w)) := by
+      have := hsum.const_mul ((1 + z)⁻¹)
+      simpa using this
+    refine h2.congr (fun n => ?_)
+    calc (1 + z)⁻¹ * ((1 + z) * inner ℂ (x n : F) (N (x n) + (x n : F)))
+        = ((1 + z)⁻¹ * (1 + z)) * inner ℂ (x n : F) (N (x n) + (x n : F)) := by ring
+      _ = inner ℂ (x n : F) (N (x n) + (x n : F)) := by
+          rw [inv_mul_cancel₀ hz1, one_mul]
+      _ = ((quadForm N (x n) + ‖(x n : F)‖ ^ 2 : ℝ) : ℂ) := (hreal n).symm
+  -- a real sequence has real limit
+  have him0 : ((1 + z)⁻¹ * inner ℂ w w : ℂ).im = 0 := by
+    have hcont : Tendsto (fun n => (((quadForm N (x n) + ‖(x n : F)‖ ^ 2 : ℝ) : ℂ)).im)
+        atTop (𝓝 ((1 + z)⁻¹ * inner ℂ w w : ℂ).im) :=
+      (Complex.continuous_im.tendsto _).comp htend
+    have hzero : Tendsto (fun n => (((quadForm N (x n) + ‖(x n : F)‖ ^ 2 : ℝ) : ℂ)).im)
+        atTop (𝓝 0) := by
+      have hconst : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0) := tendsto_const_nhds
+      refine hconst.congr (fun n => ?_)
+      exact (Complex.ofReal_im (quadForm N (x n) + ‖(x n : F)‖ ^ 2)).symm
+    exact tendsto_nhds_unique hcont hzero
+  -- hence `‖w‖ = 0`
+  have hw2 : ‖w‖ ^ 2 = 0 := by
+    have hsq : (inner ℂ w w : ℂ) = ((‖w‖ ^ 2 : ℝ) : ℂ) := by
+      simp
+    rw [hsq] at him0
+    rw [Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, mul_zero, zero_add] at him0
+    have hci : ((1 + z)⁻¹ : ℂ).im ≠ 0 := by
+      rw [Complex.inv_im]
+      have hns : Complex.normSq (1 + z) ≠ 0 := by
+        intro h
+        exact hz1 (Complex.normSq_eq_zero.mp h)
+      exact div_ne_zero (neg_ne_zero.mpr hz) hns
+    exact (mul_eq_zero.mp him0).resolve_left hci
+  have hwn : ‖w‖ = 0 := by
+    have := hw2
+    exact pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0) |>.mp this
+  exact norm_eq_zero.mp hwn
+
+/-- **A positive symmetric operator is essentially self-adjoint iff `(N + 1) D` is dense.**
+Together with `dense_range_add_one_of_esa_of_pos` this identifies the density hypothesis of
+`essentiallySelfAdjointOn_of_farisLavine_dense` with essential self-adjointness of `N`. -/
+theorem essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos [CompleteSpace F]
+    (N : D →ₗ[ℂ] F) (hN : SymmetricOn D N) (hNpos : ∀ x : D, 0 ≤ quadForm N x) :
+    EssentiallySelfAdjointOn D N ↔ Dense (Set.range fun x : D => N x + (x : F)) := by
+  constructor
+  · exact dense_range_add_one_of_esa_of_pos N hN hNpos
+  · intro hd
+    refine ⟨deficiencyTrivialAt_of_dense_range_add_one_of_pos N hN hNpos hd ?_,
+      deficiencyTrivialAt_of_dense_range_add_one_of_pos N hN hNpos hd ?_⟩
+    · simp
+    · have : (1 + -Complex.I : ℂ).im = -1 := by simp
+      rw [this]; norm_num
+
 /-! ## The square comparison `N = H² + E` -/
 
 /-- The quadratic form of the square comparison: `⟪x, (H² + E) x⟫ = ‖H x‖² + ⟪x, E x⟫`. -/

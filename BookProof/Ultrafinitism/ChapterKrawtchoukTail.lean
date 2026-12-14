@@ -29,6 +29,11 @@ zero `sorry`, zero custom axioms).
 * `dyadicGauss_mean`, `dyadicGauss_variance`, `dyadicGauss_fourth_moment` — for
   `M = 4 ^ q`, the scaled sum `dyadicGauss q` is an exact dyadic rational with
   mean `0`, variance `1`, and fourth moment `3 - 2 / 4 ^ q`.
+* `cubeExpect_blockProd`, `sixGauss`, `tent_sixBlock_cross`, `tent_sixBlock_cross_total` —
+  six independent dyadic blocks on `BitCube (6 * 4 ^ q)`; the transverse cross
+  component of two standardized amplitudes has second moment `2`, and the three
+  components total `6` at every horizon (`cubeExpect_sixGauss_fourth` is the
+  one-coordinate fourth-moment control).
 * `walsh_expansion`, `card_walsh_basis`, `parity_low_degree_l2_error`,
   `discreteMehler_parity`, `pointInd_sq_expect`, `pointInd_walshCoeff` — exact
   degree-`2^M` representation and low-degree / `L²` approximation obstructions.
@@ -746,5 +751,273 @@ theorem pointInd_walshCoeff (M : ℕ) (a : BitCube M) (S : Finset (Fin M)) :
     refine Finset.sum_congr rfl fun x _ => by split_ifs <;> simp
   rw [hsum, Finset.sum_ite_eq']
   simp
+
+open scoped BigOperators
+
+/-- The coordinate of block `a`, bit `i`, inside the concatenated cube `Fin (n * M)`. -/
+def blockCoord {n M : ℕ} (a : Fin n) (i : Fin M) : Fin (n * M) := finProdFinEquiv (a, i)
+
+/-- Uniform expectation over the concatenated cube factors over its blocks. -/
+theorem cubeExpect_blockProd (n M : ℕ) (f : Fin n → BitCube M → ℚ) :
+    cubeExpect (n * M)
+      (fun x => ∏ a : Fin n, f a (fun i : Fin M => x (blockCoord a i))) =
+      ∏ a : Fin n, cubeExpect M (f a) := by
+  let E : BitCube (n * M) ≃ (Fin n → Fin M → Bool) :=
+    (Equiv.arrowCongr (finProdFinEquiv (m := n) (n := M)).symm (Equiv.refl Bool)).trans
+      (Equiv.curry (Fin n) (Fin M) Bool)
+  have hnum : (∑ x : BitCube (n * M),
+      ∏ a : Fin n, f a (fun i : Fin M => x (blockCoord a i))) =
+      ∏ a : Fin n, ∑ y : BitCube M, f a y := by
+    rw [← Equiv.sum_comp E.symm (fun x : BitCube (n * M) =>
+      ∏ a : Fin n, f a (fun i : Fin M => x (blockCoord a i)))]
+    have hpt : ∀ y : Fin n → Fin M → Bool,
+        (∏ a : Fin n, f a (fun i : Fin M => (E.symm y) (blockCoord a i))) =
+          ∏ a : Fin n, f a (y a) := by
+      intro y
+      congr 1
+      funext a
+      congr 1
+      funext i
+      simp [E, blockCoord, Equiv.arrowCongr, Equiv.curry]
+    simp only [hpt]
+    exact (Fintype.prod_sum (fun a b => f a b)).symm
+  unfold cubeExpect
+  rw [hnum, Finset.prod_div_distrib]
+  congr 1
+  push_cast
+  rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul, Nat.mul_comm]
+
+/-- The `a`-th standardized dyadic Gaussian block. -/
+def sixGauss (q : ℕ) (a : Fin 6) (x : BitCube (6 * 4 ^ q)) : ℚ :=
+  dyadicGauss q (fun i : Fin (4 ^ q) => x (blockCoord a i))
+
+/-- A product with two distinguished distinct indices. -/
+theorem prod_two_singles {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Type*}
+    [CommMonoid M] {a b : ι} (hab : a ≠ b) (A B : M) :
+    (∏ c : ι, (if c = a then A else if c = b then B else 1)) = A * B := by
+  classical
+  rw [← Finset.prod_erase_mul (s := Finset.univ) (a := a) (f := fun c : ι =>
+    if c = a then A else if c = b then B else 1) (Finset.mem_univ a)]
+  rw [← Finset.prod_erase_mul (s := Finset.univ.erase a) (a := b) (f := fun c : ι =>
+    if c = a then A else if c = b then B else 1)
+    (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
+  have hinner : (∏ c ∈ (Finset.univ.erase a).erase b,
+      (if c = a then A else if c = b then B else 1)) = 1 := by
+    refine Finset.prod_eq_one fun c hc => ?_
+    have hc' : c ≠ a ∧ c ≠ b := by
+      simpa [Finset.mem_erase, and_comm] using hc
+    simp [hc'.1, hc'.2]
+  rw [hinner]
+  simp [hab.symm, mul_comm]
+
+/-- A product with four distinguished distinct indices. -/
+theorem prod_four_singles {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Type*}
+    [CommMonoid M] {a b c d : ι} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) (A B C D : M) :
+    (∏ e : ι, (if e = a then A else if e = b then B else if e = c then C
+      else if e = d then D else 1)) = A * B * C * D := by
+  classical
+  rw [← Finset.prod_erase_mul (s := Finset.univ) (a := a) (f := fun e : ι =>
+    if e = a then A else if e = b then B else if e = c then C else if e = d then D else 1)
+    (Finset.mem_univ a)]
+  rw [← Finset.prod_erase_mul (s := Finset.univ.erase a) (a := b) (f := fun e : ι =>
+    if e = a then A else if e = b then B else if e = c then C else if e = d then D else 1)
+    (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
+  rw [← Finset.prod_erase_mul (s := (Finset.univ.erase a).erase b) (a := c) (f := fun e : ι =>
+    if e = a then A else if e = b then B else if e = c then C else if e = d then D else 1)
+    (Finset.mem_erase.mpr ⟨hbc.symm, Finset.mem_erase.mpr ⟨hac.symm, Finset.mem_univ c⟩⟩)]
+  rw [← Finset.prod_erase_mul (s := ((Finset.univ.erase a).erase b).erase c) (a := d)
+    (f := fun e : ι =>
+      if e = a then A else if e = b then B else if e = c then C else if e = d then D else 1)
+    (Finset.mem_erase.mpr ⟨hcd.symm, Finset.mem_erase.mpr
+      ⟨hbd.symm, Finset.mem_erase.mpr ⟨had.symm, Finset.mem_univ d⟩⟩⟩)]
+  have hinner : (∏ e ∈ (((Finset.univ.erase a).erase b).erase c).erase d,
+      (if e = a then A else if e = b then B else if e = c then C
+        else if e = d then D else 1)) = 1 := by
+    refine Finset.prod_eq_one fun e he => ?_
+    simp only [Finset.mem_erase] at he
+    simp [he.1, he.2.1, he.2.2.1, he.2.2.2]
+  rw [hinner]
+  simp [hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm, hcd.symm, mul_comm,
+    mul_left_comm]
+
+/-- The `a`-th block has mean zero. -/
+theorem cubeExpect_sixGauss (q : ℕ) (a : Fin 6) :
+    cubeExpect (6 * 4 ^ q) (fun x => sixGauss q a x) = 0 := by
+  let f : Fin 6 → BitCube (4 ^ q) → ℚ :=
+    fun c y => if c = a then dyadicGauss q y else 1
+  have h : (fun x => sixGauss q a x) =
+      fun x => ∏ c : Fin 6, f c (fun i : Fin (4 ^ q) => x (blockCoord c i)) := by
+    funext x
+    change dyadicGauss q (fun i => x (blockCoord a i)) =
+      ∏ c : Fin 6, f c (fun i => x (blockCoord c i))
+    rw [Finset.prod_eq_single a]
+    · simp [f]
+    · intro c _ hc
+      simp [f, hc]
+    · intro h
+      exact absurd (Finset.mem_univ a) h
+  rw [h, cubeExpect_blockProd]
+  exact Finset.prod_eq_zero (Finset.mem_univ a) (by simp [f, dyadicGauss_mean])
+
+/-- The `a`-th block has unit second moment. -/
+theorem cubeExpect_sixGauss_sq (q : ℕ) (a : Fin 6) :
+    cubeExpect (6 * 4 ^ q) (fun x => (sixGauss q a x) ^ 2) = 1 := by
+  let f : Fin 6 → BitCube (4 ^ q) → ℚ :=
+    fun c y => if c = a then (dyadicGauss q y) ^ 2 else 1
+  have h : (fun x => (sixGauss q a x) ^ 2) =
+      fun x => ∏ c : Fin 6, f c (fun i : Fin (4 ^ q) => x (blockCoord c i)) := by
+    funext x
+    change (dyadicGauss q (fun i => x (blockCoord a i))) ^ 2 =
+      ∏ c : Fin 6, f c (fun i => x (blockCoord c i))
+    rw [Finset.prod_eq_single a]
+    · simp [f]
+    · intro c _ hc
+      simp [f, hc]
+    · intro h
+      exact absurd (Finset.mem_univ a) h
+  rw [h, cubeExpect_blockProd]
+  rw [Finset.prod_eq_single a]
+  · simp [f, dyadicGauss_variance]
+  · intro c _ hc
+    simp [f, hc, cubeExpect_const]
+  · intro h
+    exact absurd (Finset.mem_univ a) h
+
+/-- Two distinct blocks have independent squared amplitudes. -/
+theorem cubeExpect_sixGauss_sq_sq (q : ℕ) {a b : Fin 6} (hab : a ≠ b) :
+    cubeExpect (6 * 4 ^ q)
+      (fun x => (sixGauss q a x) ^ 2 * (sixGauss q b x) ^ 2) = 1 := by
+  let f : Fin 6 → BitCube (4 ^ q) → ℚ := fun c y =>
+    if c = a then (dyadicGauss q y) ^ 2 else if c = b then (dyadicGauss q y) ^ 2 else 1
+  have h : (fun x => (sixGauss q a x) ^ 2 * (sixGauss q b x) ^ 2) =
+      fun x => ∏ c : Fin 6, f c (fun i : Fin (4 ^ q) => x (blockCoord c i)) := by
+    funext x
+    rw [show (∏ c : Fin 6, f c (fun i => x (blockCoord c i))) =
+        ∏ c : Fin 6, (if c = a then (sixGauss q a x) ^ 2
+          else if c = b then (sixGauss q b x) ^ 2 else 1) from ?_]
+    · rw [prod_two_singles hab]
+    · refine Finset.prod_congr rfl fun c _ => ?_
+      by_cases hca : c = a
+      · simp [f, sixGauss, hca]
+      by_cases hcb : c = b <;> simp [f, sixGauss, hca, hcb, hab.symm]
+  rw [h, cubeExpect_blockProd]
+  refine Finset.prod_eq_one fun c _ => ?_
+  by_cases hca : c = a
+  · subst hca
+    simp [f, dyadicGauss_variance]
+  by_cases hcb : c = b
+  · subst hcb
+    simp [f, hca, dyadicGauss_variance]
+  · simp [f, hca, hcb, cubeExpect_const]
+
+/-- Four distinct blocks have vanishing mixed fourth moment. -/
+theorem cubeExpect_sixGauss_four (q : ℕ) {a b c d : Fin 6}
+    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
+    (hcd : c ≠ d) :
+    cubeExpect (6 * 4 ^ q)
+      (fun x => sixGauss q a x * sixGauss q b x * sixGauss q c x * sixGauss q d x) = 0 := by
+  let f : Fin 6 → BitCube (4 ^ q) → ℚ := fun e y =>
+    if e = a then dyadicGauss q y else if e = b then dyadicGauss q y
+    else if e = c then dyadicGauss q y else if e = d then dyadicGauss q y else 1
+  have h : (fun x => sixGauss q a x * sixGauss q b x * sixGauss q c x * sixGauss q d x) =
+      fun x => ∏ e : Fin 6, f e (fun i : Fin (4 ^ q) => x (blockCoord e i)) := by
+    funext x
+    rw [show (∏ e : Fin 6, f e (fun i => x (blockCoord e i))) =
+        ∏ e : Fin 6, (if e = a then sixGauss q a x else if e = b then sixGauss q b x
+          else if e = c then sixGauss q c x else if e = d then sixGauss q d x else 1) from ?_]
+    · rw [prod_four_singles hab hac had hbc hbd hcd]
+    · refine Finset.prod_congr rfl fun e _ => ?_
+      by_cases hea : e = a
+      · simp [f, sixGauss, hea]
+      by_cases heb : e = b
+      · simp [f, sixGauss, heb, hab.symm]
+      by_cases hec : e = c
+      · simp [f, sixGauss, hec, hac.symm, hbc.symm]
+      by_cases hed : e = d <;> simp [f, sixGauss, hea, heb, hec, hed, had.symm,
+        hbd.symm, hcd.symm]
+  rw [h, cubeExpect_blockProd]
+  exact Finset.prod_eq_zero (Finset.mem_univ a) (by simp [f, dyadicGauss_mean])
+
+/-- The first three blocks carry the `X` amplitude. -/
+def xBlock (i : Fin 3) : Fin 6 := ⟨i, by omega⟩
+
+/-- The last three blocks carry the `Y` amplitude. -/
+def yBlock (i : Fin 3) : Fin 6 := ⟨i + 3, by omega⟩
+
+theorem xBlock_ne_yBlock (i j : Fin 3) : xBlock i ≠ yBlock j := by
+  intro h
+  have hv := congrArg Fin.val h
+  simp [xBlock, yBlock] at hv
+  omega
+
+theorem xBlock_ne_xBlock {i j : Fin 3} (hij : i ≠ j) : xBlock i ≠ xBlock j := by
+  intro h
+  exact hij (Fin.ext (by simpa [xBlock] using congrArg Fin.val h))
+
+theorem yBlock_ne_yBlock {i j : Fin 3} (hij : i ≠ j) : yBlock i ≠ yBlock j := by
+  intro h
+  exact hij (Fin.ext (by simpa [yBlock] using congrArg Fin.val h))
+
+/-- The transverse interaction at unit width: one cross component of two independent
+standardized dyadic amplitudes has second moment two. -/
+theorem tent_sixBlock_cross (q : ℕ) (i j : Fin 3) (hij : i ≠ j) :
+    cubeExpect (6 * 4 ^ q) (fun x =>
+      (sixGauss q (xBlock i) x * sixGauss q (yBlock j) x -
+       sixGauss q (xBlock j) x * sixGauss q (yBlock i) x) ^ 2) = 2 := by
+  have hpt : (fun x => (sixGauss q (xBlock i) x * sixGauss q (yBlock j) x -
+        sixGauss q (xBlock j) x * sixGauss q (yBlock i) x) ^ 2) = fun x =>
+      (sixGauss q (xBlock i) x) ^ 2 * (sixGauss q (yBlock j) x) ^ 2
+        - 2 * (sixGauss q (xBlock i) x * sixGauss q (yBlock j) x *
+          sixGauss q (xBlock j) x * sixGauss q (yBlock i) x)
+        + (sixGauss q (xBlock j) x) ^ 2 * (sixGauss q (yBlock i) x) ^ 2 := by
+    funext x
+    ring
+  rw [hpt, cubeExpect_add, cubeExpect_sub, cubeExpect_smul,
+    cubeExpect_sixGauss_sq_sq q (xBlock_ne_yBlock i j),
+    cubeExpect_sixGauss_four q (xBlock_ne_yBlock i j) (xBlock_ne_xBlock hij)
+      (xBlock_ne_yBlock i i) (xBlock_ne_yBlock j j).symm (yBlock_ne_yBlock (Ne.symm hij))
+      (xBlock_ne_yBlock j i),
+    cubeExpect_sixGauss_sq_sq q (xBlock_ne_yBlock j i)]
+  norm_num
+
+/-- The one-coordinate fourth-moment control on a single block. -/
+theorem cubeExpect_sixGauss_fourth (q : ℕ) (a : Fin 6) :
+    cubeExpect (6 * 4 ^ q) (fun x => (sixGauss q a x) ^ 4) =
+      3 - 2 / ((4 ^ q : ℕ) : ℚ) := by
+  let f : Fin 6 → BitCube (4 ^ q) → ℚ :=
+    fun c y => if c = a then (dyadicGauss q y) ^ 4 else 1
+  have h : (fun x => (sixGauss q a x) ^ 4) =
+      fun x => ∏ c : Fin 6, f c (fun i : Fin (4 ^ q) => x (blockCoord c i)) := by
+    funext x
+    change (dyadicGauss q (fun i => x (blockCoord a i))) ^ 4 =
+      ∏ c : Fin 6, f c (fun i => x (blockCoord c i))
+    rw [Finset.prod_eq_single a]
+    · simp [f]
+    · intro c _ hc
+      simp [f, hc]
+    · intro h
+      exact absurd (Finset.mem_univ a) h
+  rw [h, cubeExpect_blockProd]
+  rw [Finset.prod_eq_single a]
+  · simp [f, dyadicGauss_fourth_moment]
+  · intro c _ hc
+    simp [f, hc, cubeExpect_const]
+  · intro h
+    exact absurd (Finset.mem_univ a) h
+
+/-- The total transverse second moment at unit width is six at every horizon. -/
+theorem tent_sixBlock_cross_total (q : ℕ) :
+    cubeExpect (6 * 4 ^ q) (fun x =>
+      (sixGauss q (xBlock 0) x * sixGauss q (yBlock 1) x -
+        sixGauss q (xBlock 1) x * sixGauss q (yBlock 0) x) ^ 2
+      + (sixGauss q (xBlock 1) x * sixGauss q (yBlock 2) x -
+        sixGauss q (xBlock 2) x * sixGauss q (yBlock 1) x) ^ 2
+      + (sixGauss q (xBlock 2) x * sixGauss q (yBlock 0) x -
+        sixGauss q (xBlock 0) x * sixGauss q (yBlock 2) x) ^ 2) = 6 := by
+  rw [cubeExpect_add, cubeExpect_add,
+    tent_sixBlock_cross q 0 1 (by decide), tent_sixBlock_cross q 1 2 (by decide),
+    tent_sixBlock_cross q 2 0 (by decide)]
+  norm_num
 
 end BookProof.Ultrafinitism.ChapterKrawtchoukTail

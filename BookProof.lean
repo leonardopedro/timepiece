@@ -702,9 +702,14 @@ import BookProof.OSReconstruction.MultiplierC8
 -- counterexamples for both converses (`C9Separation`).
 import BookProof.OSReconstruction.C9Separation
 -- C7's operator leg: the second resolvent identity for shift-inverts on a common domain, the
--- Neumann resolvent `S (1 + B_N S)⁻¹` of the polymer perturbation, and its norm-resolvent
--- convergence `‖S'_N − S‖ → 0` at the polymer rate (`PolymerResolvent`).
+-- Neumann resolvent `S (1 + B_N S)⁻¹` of the polymer perturbation, its norm-resolvent convergence
+-- `‖S'_N − S‖ → 0` at the polymer rate, and its identification with the polymer Friedrichs
+-- resolvent on the common core (`PolymerResolvent`).
 import BookProof.OSReconstruction.PolymerResolvent
+-- Kato–Rellich form-domain stability beyond the bounded case: a form-relative perturbation with
+-- relative bound `a < 1` keeps the free form domain, with the two-sided constant
+-- `√(1 − a) ≤ ‖x‖_Q/‖x‖_P ≤ √(1 + a + b + c)` (`RelativeBoundFormDomain`).
+import BookProof.OSReconstruction.RelativeBoundFormDomain
 -- C9, model side: the multiplier Hamiltonian has a gap `δ` whenever its density is bounded below
 -- by `δ` — resolvent norm `(λ + δ)⁻¹`, flow rate `e^{−δτ}`, and the same rate on the OS transfer
 -- (`MultiplierGap`).
@@ -714,6 +719,15 @@ import BookProof.OSReconstruction.MultiplierGap
 -- schedule-independent on physical grades with a directed family of schedules
 -- (`OSRegulatorIndependence`).
 import BookProof.OSReconstruction.OSRegulatorIndependence
+-- C9, uniqueness side: clustering pins the invariant vacuum — a centred observable fixed by the
+-- Euclidean flow has zero OS norm, two invariant observables differ by a radical element, and a
+-- second invariant vector of positive norm excludes clustering at every positive rate
+-- (`PhaseUniqueness`).
+import BookProof.OSReconstruction.PhaseUniqueness
+-- U0's interchange guard: an inner excitation mass is not the absolute outer-vacuum gap, and a
+-- shift of the inner Hamiltonian moves the vacuum by `0` and a one-particle energy by `c` — it is
+-- `c N_out`, not `c I` (`UVIRGuard`).
+import BookProof.OSReconstruction.UVIRGuard
 import BookProof.MCMC.GeometricErgodicity
 
 -- Wave (`pcnl.md` packet T0, the first review gate): the contract on Mathlib's actual `Kernel`
@@ -1306,6 +1320,7 @@ import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
 -- gaussInt (Xᵢᵏ) · gaussInt s` with its `L²` form, and `N / √(2N − 1) → ∞`.
 import BookProof.Qym.ChapterYangMillsIdxDBound
 import BookProof.Qym.ChapterYangMillsHermite
+import BookProof.Qym.ChapterYangMillsCoordinateReduction
 import BookProof.Qym.ChapterYangMillsPacketCharge
 import BookProof.Qym.ChapterYangMillsPacketFloor
 import BookProof.Qym.ChapterYangMillsFieldStrengthSplit
@@ -1314,6 +1329,11 @@ import BookProof.Qym.ChapterYangMillsPacketBracket
 import BookProof.Qym.ChapterYangMillsGaussDilation
 import BookProof.Qym.ChapterYangMillsGaussianSpectator
 import BookProof.Qym.ChapterYangMillsWeightedSpectator
+import BookProof.Qym.ChapterYangMillsFourthPacket
+import BookProof.Qym.ChapterYangMillsAlignedBound
+import BookProof.Qym.ChapterYangMillsAlignedDensity
+import BookProof.Qym.ChapterYangMillsAlignedVolume
+import BookProof.Qym.ChapterYangMillsAlignedHorizontal
 import BookProof.Qym.ChapterYangMillsResolventBudget
 import BookProof.Qym.ChapterYangMillsTransverseChart
 -- Part F.11: the *second quantization* of that one-particle Hamiltonian on the
@@ -5297,3 +5317,4 @@ import BookProof.Ultrafinitism.ChapterUltrafinitistTensor
 import BookProof.Ultrafinitism.ChapterMehlerFeasibility
 import BookProof.Ultrafinitism.ChapterGramPolyDecision
 import BookProof.Ultrafinitism.ChapterUltrafinitistSirk
+import BookProof.Sirk.ChapterSirkCrtPrecision

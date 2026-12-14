@@ -1096,9 +1096,8 @@ scale is a `PosSymOp`, the Friedrichs theorem applies without boundedness, and
 `interactingGenerator_exists` gives a positive self-adjoint extension `A_N` at
 every scale with `⟪A_N y, y⟫ ≥ −(C r^N)‖y‖^2` on its whole domain. The defect
 tends to zero (`polymer_form_bound_tendsto_zero`), and the extension's resolvent
-has C7's shape (`polymerResolventAt`). What is *not* claimed is norm-resolvent
-convergence of the operators themselves: that needs the second resolvent
-identity, which the corpus does not have for these unbounded operators.
+has C7's shape (`polymerResolventAt`). Norm-resolvent convergence of the family
+itself is proved through the second resolvent identity in the next section.
 
 `C8Diagram` turns C8's five clauses into a predicate, so a bridge can *be* an
 instance of C8 rather than only a proof of some conjuncts. Two instantiations are
@@ -1144,6 +1143,369 @@ by these statements; they remain as the boundary record.
 #check @BookProof.OSReconstruction.c9_existence_separates_vacuum_uniqueness
 ```
 
+## The Second Resolvent Identity and Norm-Resolvent Convergence
+
+The form half of C7 left `‖S_N − S_0‖ → 0` open, on the ground that it needs the
+second resolvent identity. The identity is algebraic once both resolvents are
+bounded shift-inverts of the same shift on a shared domain: if `A' = A + B`
+there, then `S' = S − S' B S` (`IsShiftInvert.sub_eq`). The proof uses nothing
+but the two inverse laws — applying `A' + γ` to `S u − S' u` produces `B (S u)`,
+the same image that `S' (B (S u))` has, and `A' + γ` is injective — so it holds
+without any self-adjointness. Taking norms gives
+`‖S' − S‖ ≤ ‖B‖ ‖S'‖ ‖S‖` (`IsShiftInvert.norm_sub_le`); with the shift-invert
+bound `‖S‖ ≤ γ⁻¹` on both sides this is `‖S' − S‖ ≤ ‖B‖ (γ γ)⁻¹`
+(`IsShiftInvert.norm_sub_le_gamma`).
+
+For the polymer family the perturbation is bounded, so the identity solves
+itself. `polymerShift D N` is `V_N + (C r^N)·1`, the difference between the
+polymer core and the free core, with operator norm at most `2 C r^N`
+(`polymerShift_norm_le`) and hence tending to zero
+(`polymerShift_norm_tendsto_zero`). When that norm is below one, `1 + B_N S` is a
+unit (`isUnit_one_add_polymerShift_mul`), and the Neumann resolvent
+`S'_N = S (1 + B_N S)⁻¹` (`polymerNeumannResolvent`) inverts the shifted core
+exactly: `S'_N ((1 + P) x + B_N x) = x` (`polymerNeumann_shift_core`), with the
+right-inverse identity `polymerNeumann_mul` and the identity-shaped
+`polymerNeumann_sub_eq`. The second resolvent identity then bounds the defect by
+`‖B_N‖ / (1 − ‖B_N‖)` (`polymerNeumann_norm_sub_le`) and therefore
+`‖S'_N − S‖ → 0` (`polymerNeumann_tendsto`): norm-resolvent convergence, at the
+rate Balaban's polymer bound supplies. `polymerNeumann_resolventAt` records the
+same family as a `ResolventAt`, so it is a convergent family *of resolvents* in
+C7's sense, not a merely resolvent-shaped sequence of operators.
+
+The boundary was an identification, not a convergence statement: `S'_N` inverts
+`A_0 + B_N` on the free Friedrichs domain, and the limit operator was not shown
+to be the Friedrichs extension of the polymer core itself, because the corpus
+had no form-perturbed uniqueness theorem and shift-invert uniqueness assumes the
+shared bounded inverse that is being constructed. The form side of that
+identification is now proved: the perturbation is *bounded*, so the two form
+norms differ by a bounded factor and the form domains coincide.
+
+```
+#check @BookProof.OSReconstruction.IsShiftInvert.sub_eq
+#check @BookProof.OSReconstruction.IsShiftInvert.norm_sub_le
+#check @BookProof.OSReconstruction.polymerShift
+#check @BookProof.OSReconstruction.polymerShift_norm_tendsto_zero
+#check @BookProof.OSReconstruction.polymerNeumannResolvent
+#check @BookProof.OSReconstruction.polymerNeumann_shift_core
+#check @BookProof.OSReconstruction.polymerNeumann_norm_sub_le
+#check @BookProof.OSReconstruction.polymerNeumann_tendsto
+#check @BookProof.OSReconstruction.polymerNeumann_resolventAt
+```
+
+## The Neumann Resolvent and the Polymer Friedrichs Resolvent Agree on the Core
+
+The Neumann resolvent inverts the shifted core `(1 + Q_N)x = (1 + P)x + B_N x` on
+the free domain (`polymerNeumann_shift_core`), and so does the Friedrichs
+resolvent of the polymer core `Q_N = polymerOp P (V N) (sym N) (C r^N)`
+(`friedrichsResolvent_shift`). Both therefore send `(1 + Q_N)x` to `x` for every
+`x` in the free domain: `polymerNeumann_eq_friedrichsResolvent_core`. That set is
+the common core of the two extensions, and it lies in the common form domain
+(`formDomain_polymerOp_eq` above).
+
+Since both sides are bounded operators, agreement on the core upgrades to
+equality as operators once the core shift range `range (1 + Q_N)` is dense
+(`polymerNeumann_eq_friedrichsResolvent`). That density is not automatic — for
+the minimal `−d²` on an interval, `eˣ` is orthogonal to `range (1 + P)` — but it
+no longer has to be assumed scale by scale. Free essential self-adjointness makes
+`range (1 + P)` dense (`dense_range_add_one_of_positive_esa`: a positive
+essentially self-adjoint operator has trivial deficiency at `−1`, because a
+graph-limit sequence has nonnegative quadratic form and would force
+`−‖w‖² ≥ 0`). The bounded Kato–Rellich theorem transfers essential
+self-adjointness to `Q_N`, giving `range (1 + Q_N)` dense
+(`polymerCore_shiftRange_dense_of_esa`), and the identification follows
+(`polymerNeumann_eq_friedrichsResolvent_of_esa`). The polymer Friedrichs
+resolvents then converge to the free one at the polymer rate
+(`polymerFriedrichsResolvent_tendsto`), with `EssentiallySelfAdjointOn P.dom P.op`
+as the only hypothesis — the KLMN closedness input, derived rather than assumed.
+
+```
+#check @BookProof.OSReconstruction.polymerCore
+#check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent_core
+#check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent
+#check @BookProof.OSReconstruction.dense_range_add_one_of_positive_esa
+#check @BookProof.OSReconstruction.polymerCore_shiftRange_dense_of_esa
+#check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent_of_esa
+#check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto
+```
+
+## The Form Domain Does Not Move
+
+`polymerOp` is the free `PosSymOp` plus a bounded symmetric `V` and the shift
+`c ≥ ‖V‖`, on the free domain definitionally. The polymer form norm squared is
+therefore the free one plus the interaction form and the shift
+(`formNorm_sq_polymer`), and since `|⟪x, V x⟫| ≤ ‖V‖ ‖x‖²` the two are
+comparable with explicit constants: `‖x‖_P ≤ ‖x‖_Q` (`formNorm_le_polymer`, the
+constant is `1` because the shift absorbs the interaction) and
+`‖x‖_Q ≤ √(1 + c + ‖V‖) ‖x‖_P` (`formNorm_polymer_le`).
+
+That is enough to identify the completions. The identity map of the common
+carrier is continuous for the two form norms, so it extends to a map of the
+completions, and the two embeddings into the ambient space agree on the dense
+set of domain vectors: `formDomain_polymerOp_le` is `Q(Q_N) ⊆ Q(P)`, the reverse
+inclusion `formDomain_le_polymerOp` uses the other constant, and
+`formDomain_polymerOp_eq` is the equality `Q(Q_N) = Q(P)`.
+
+This is the bounded-perturbation case of Kato–Rellich form-domain stability
+(Kato, Thm VI.1.38) with the constants explicit; no uniqueness of the extensions
+is asserted. What it changes is where the remaining identification sits: the two
+extensions act on one common form domain, so the open step is the comparison of
+the operators there, not of the domains.
+
+The same argument works one step further out, for a perturbation that is only
+bounded *relative to the form* — KLMN's hypothesis
+`|⟪x, Bx⟫| ≤ a⟪Px, x⟫ + b‖x‖²` with `a < 1`. The relative bound is exactly
+what makes the form norms comparable: `√(1 − a)‖x‖_P ≤ ‖x‖_Q ≤ √(1 + a + b + c)‖x‖_P`
+(`relFormNorm_le`, `relFormNorm_ge`), the perturbed core is positive because
+`⟪Qx, x⟫ ≥ (1 − a)⟪Px, x⟫ + (c − b)‖x‖²` (`relOp`), and the completions carry the
+same transfer (`relFormDomain_le`, `relFormDomain_ge`, `relFormDomain_eq`). A
+*form* relative bound is not implied by an operator relative bound `‖Bx‖ ≤ a‖Px‖ + b‖x‖`:
+`‖Px‖‖x‖` is not controlled by the form norm, so the operator form of the
+hypothesis is not claimed to give this conclusion.
+
+The **self-adjoint half of KLMN** is then Friedrichs applied to the perturbed
+core, and the form-domain equality is what makes it the form sum: the perturbed
+core is a `PosSymOp` (`relOp`), so its Friedrichs extension is a positive
+self-adjoint realization (`relOp_isPositiveSelfAdjointExtension`), its domain
+lies in the free form domain (`friedrichsDomain_relOp_le_formDomain`), and it is
+the *unique* such extension (`relOp_friedrichs_unique`). What is not claimed is
+essential self-adjointness of the perturbed core on `P.dom`: that is strictly
+stronger, and false in general — with `B = 0` and `P` the minimal `−d²` on an
+interval, `P.dom` holds a two-dimensional deficiency space. KLMN supplies the
+form sum, not a core.
+
+```
+#check @BookProof.OSReconstruction.formNorm_sq_polymer
+#check @BookProof.OSReconstruction.formNorm_le_polymer
+#check @BookProof.OSReconstruction.formNorm_polymer_le
+#check @BookProof.OSReconstruction.formDomain_polymerOp_le
+#check @BookProof.OSReconstruction.formDomain_le_polymerOp
+#check @BookProof.OSReconstruction.formDomain_polymerOp_eq
+#check @BookProof.OSReconstruction.FormRelativePerturbation
+#check @BookProof.OSReconstruction.relFormNorm_le
+#check @BookProof.OSReconstruction.relFormNorm_ge
+#check @BookProof.OSReconstruction.relFormDomain_eq
+#check @BookProof.OSReconstruction.relOp_isPositiveSelfAdjointExtension
+#check @BookProof.OSReconstruction.friedrichsDomain_relOp_le_formDomain
+#check @BookProof.OSReconstruction.relOp_friedrichs_unique
+```
+
+## A Model Gap, and Independence of the Regulator Schedule
+
+`MulModel`'s multiplier `f` is a density, so a pointwise floor `δ ≤ f x` is the
+model's spectral-gap input, and it produces a gap theorem rather than only a
+transport statement. `norm_resolventMulModel_le_gap` bounds the resolvent,
+`‖(λ + H)⁻¹‖ ≤ (λ + δ)⁻¹`; `norm_expFlow_le_gap` and `mulModel_expFlow_gap` turn
+the same floor into `‖e^{−τH} y‖ ≤ e^{−δτ} ‖y‖` and a `FlowGapOn` for the
+exponential flow; `mulModel_os_gap` carries that gap to the reconstructed flow
+through `flowGap_bridge_iff`, and `mulModel_densityGap` bundles all four. When
+the density is strictly positive everywhere, `limitProjection_eq_zero` and
+`limitMulL2_eq_zero` say the limit projection and the limit multiplier
+vanishes — the gap is maximal, not merely positive.
+
+Regulator independence is a statement about limits that are already known to
+exist, and it is proved in that form. Given a convergent sequence in a Hausdorff
+space, every cofinal subsequence converges to the same point
+(`cofinal_subseq_same_limit`, with `tendsto_subseq` and `subseq_limit_eq` as the
+two halves), so a limit obtained from one regulator schedule cannot differ from
+one obtained from another. On the multiplier flow the same holds along any
+unbounded time sequence: `flow_tendsto_along_times` and
+`flow_times_subseq_independent` show that every such sequence selects
+`limitProjection D`. Schedules themselves are directed: `HorizonSchedule.refine`
+enlarges the horizon at or above a requested scale (`horizon_le_refine`),
+`exists_common_refinement` puts any two schedules under a third, and
+`exists_schedule_realizing` realizes any target scale at all. Grade-local tent
+data are therefore schedule-free — `tentPoly_schedule_independent` and
+`tentNormSq_schedule_independent` prove the tent polynomial and its norm agree at
+every horizon that carries the grade. Existence of the continuum limit remains
+the open input, but the next section shows how little of it is actually missing:
+for a bounded family, independence *is* existence.
+
+```
+#check @BookProof.OSReconstruction.norm_resolventMulModel_le_gap
+#check @BookProof.OSReconstruction.norm_expFlow_le_gap
+#check @BookProof.OSReconstruction.mulModel_expFlow_gap
+#check @BookProof.OSReconstruction.mulModel_os_gap
+#check @BookProof.OSReconstruction.limitProjection_eq_zero
+#check @BookProof.OSReconstruction.mulModel_densityGap
+#check @BookProof.OSReconstruction.cofinal_subseq_same_limit
+#check @BookProof.OSReconstruction.flow_tendsto_along_times
+#check @BookProof.OSReconstruction.ContinuumManifest.exists_common_refinement
+#check @BookProof.OSReconstruction.ContinuumManifest.tentPoly_schedule_independent
+#check @BookProof.OSReconstruction.ContinuumManifest.exists_schedule_realizing
+```
+
+## Existence, Not Just Independence
+
+The independence statements above are one-directional, and the gap they leave is
+narrower than it looks. A real family bounded in an interval $`[a, b]` has a
+cluster point by compactness (`IsCompact.tendsto_subseq`), so if its cofinal
+subsequences never disagree, the cluster point is a limit:
+`tendsto_of_unique_subseq_limit` turns boundedness plus agreement of all the
+subsequential limits into convergence, and
+`exists_tendsto_of_cofinal_subseq_unique` states the same without naming the
+limit — a bounded family whose cofinal subsequences never disagree converges,
+and the limit lies in $`[a, b]`. So for such a family the open half of `C6`/`C9`
+is not "add convergence" but "add the bound".
+
+Neither hypothesis can be dropped, and the two witnesses are explicit. The
+alternating family `altSeq` is bounded and has two cluster points, `0` along the
+even indices and `1` along the odd ones (`altSeq_two_cluster_points`), and it has
+no limit (`altSeq_not_tendsto`): boundedness alone does not suffice. The
+identity family `n ↦ n` has no convergent cofinal subsequence at all, so the
+uniqueness hypothesis holds vacuously, and it has no limit either
+(`natCast_not_tendsto`): agreement alone does not suffice.
+
+The schedule family itself is vector-valued, so the statement is carried to an
+arbitrary space. Boundedness in `[a, b]` is compactness in disguise, and a
+bounded set need not be relatively compact outside finite dimensions, so the
+general form assumes a compact `K`: `tendsto_of_unique_subseq_limit_compact` and
+`exists_tendsto_of_cofinal_subseq_unique_compact` are the two scalar theorems
+with `[a, b]` replaced by `K`, and the scalar versions are recovered from
+`isCompact_Icc`. In a complete space the hypothesis the corpus actually supplies
+is enough on its own: a Cauchy family's range is totally bounded, its closure is
+compact, and `tendsto_of_cauchy_of_unique_subseq_limit` concludes convergence
+from `CauchySeq` plus agreement of the subsequential limits. That is the shape
+of `C6Certificate.cauchy`, so the interacting schedule limit would follow from
+the certificate and the regulator-independence input alone.
+
+What remains open for the interacting schedule family is exactly its bound —
+or, equivalently, the summability of its increments — not a separate
+convergence theorem.
+
+```
+#check @BookProof.OSReconstruction.tendsto_of_unique_subseq_limit
+#check @BookProof.OSReconstruction.exists_tendsto_of_cofinal_subseq_unique
+#check @BookProof.OSReconstruction.tendsto_of_unique_subseq_limit_compact
+#check @BookProof.OSReconstruction.exists_tendsto_of_cofinal_subseq_unique_compact
+#check @BookProof.OSReconstruction.tendsto_of_cauchy_of_unique_subseq_limit
+#check @BookProof.OSReconstruction.c6Certificate_tendsto_of_unique_subseq_limit
+#check @BookProof.OSReconstruction.altSeq_two_cluster_points
+#check @BookProof.OSReconstruction.altSeq_not_tendsto
+#check @BookProof.OSReconstruction.natCast_not_tendsto
+```
+
+## An Interchange Guard: Excitation Mass Versus Vacuum Gap
+
+Two energies are routinely conflated, and `cftproof.md` (C9, and `softmodes.md`
+U0) forbids the interchange. An *inner excitation mass* is a spacing above a
+ground energy `E₀` that may be negative; the *outer-vacuum gap* is a positive
+lower bound on the entire inner spectrum. The guard is proved on the smallest
+inner space that exhibits the difference: ground energy `−1` and excited energy
+`M − 1`, so the excitation mass is exactly `M` (`excitation_mass`) and every
+normalized excited vector lies above the ground when `M > 0`
+(`ground_lt_excited`). Yet no `δ > 0` bounds that inner space below
+(`not_uniformly_positive`): the ground vector has energy `−1`, so the vacuum at
+`0` is not the bottom of the spectrum (`vacuum_not_bottom`).
+`excitation_mass_not_outer_gap` states both halves for the same Hamiltonian, so
+the implication is refuted by a spectrum rather than by a syntactic pair of
+propositions; the converse is available and is what the gap hypothesis actually
+supplies — a positive floor leaves no state below the vacuum
+(`positive_bottom_has_no_negative_state`).
+
+The second half of the guard concerns the shift `c I` inside the inner
+Hamiltonian. Read on the one-particle sector it is `c` times the number
+operator, not `c` times the identity: the vacuum energy stays `0`
+(`guardShiftedEnergy_vacuum`) while every one-particle energy moves by `c`
+(`guardShiftedEnergy_ground`, `shift_is_the_only_mover`), so the two sectors
+provably move differently (`shift_sector_dependent`). A positive one-particle
+energy can therefore be bought by taking `c > 1` (`manufactured_gap`), which is
+exactly why U0 forbids using the shift to supply the outer-vacuum gap: the
+resulting gap belongs to a different operator, not to the model.
+
+```
+#check @BookProof.OSReconstruction.excitation_mass
+#check @BookProof.OSReconstruction.ground_lt_excited
+#check @BookProof.OSReconstruction.not_uniformly_positive
+#check @BookProof.OSReconstruction.vacuum_not_bottom
+#check @BookProof.OSReconstruction.excitation_mass_not_outer_gap
+#check @BookProof.OSReconstruction.positive_bottom_has_no_negative_state
+#check @BookProof.OSReconstruction.shift_sector_dependent
+#check @BookProof.OSReconstruction.guardShiftedEnergy_vacuum
+#check @BookProof.OSReconstruction.shift_is_the_only_mover
+#check @BookProof.OSReconstruction.manufactured_gap
+```
+
+## Clustering Pins the Vacuum: Phase Uniqueness as a Criterion
+
+The 06g audit listed four absences; three were closed by the resolvent, gap and
+guard sections above. The fourth — *no phase-uniqueness statement for the
+reconstruction* — is a question that has exactly one direction the OS framework
+can decide. A phase keeps an invariant vacuum: an observable $`F` fixed by the
+Euclidean flow at every nonnegative time (`Invariant T F`). Two phases with
+distinct vacua therefore differ by a *second* invariant observable, and
+clustering decides whether such an observable can have positive norm.
+
+The argument is one line of spectral reasoning. Clustering bounds
+$`\|T_\tau F\|` by $`\sqrt{C} e^{-m\tau}\|F\|` off the vacuum, and an invariant
+`F` makes the left-hand side `\|F\|` for every $`\tau`. Letting
+$`\tau \to \infty` at a positive rate leaves `\|F\| \le 0`, with no smallness
+assumption on `C`:
+
+```
+#check @BookProof.OSReconstruction.Invariant
+#check @BookProof.OSReconstruction.osNorm_eq_zero_of_invariant
+```
+
+Read in the physical Hilbert space, that is the uniqueness statement itself:
+two centred invariant observables differ by an element of the radical `𝔑`, so
+they name the same vector of `𝔄/𝔑` (`invariant_sub_mem_radical`). The
+contrapositive is the phase-mixture obstruction a clustering theory cannot
+have: a second centred invariant observable of positive OS norm excludes
+clustering at every positive rate (`not_schwingerClustering_of_second_vacuum`).
+A theory that keeps two invariant vacua is therefore not clustering; a
+theory whose Schwinger functions cluster has one vacuum in the OS sense.
+
+```
+#check @BookProof.OSReconstruction.invariant_sub_mem_radical
+#check @BookProof.OSReconstruction.not_schwingerClustering_of_second_vacuum
+```
+
+The statement is not vacuous, and the model that shows it is deliberately
+degenerate: the identity flow `idTimeTranslation` and the point-evaluation
+state `evalZeroLF`. Its OS form is rank one, so the connected two-point
+function vanishes identically and clustering holds at *every* rate with
+constant `0` (`evalZero_clustering`); then the criterion's conclusion is the
+true one there, since a centred observable of that state already has zero OS
+norm (`evalZero_no_second_vacuum`).
+
+```
+#check @BookProof.OSReconstruction.idTimeTranslation
+#check @BookProof.OSReconstruction.evalZero_clustering
+#check @BookProof.OSReconstruction.evalZero_no_second_vacuum
+```
+
+The implication is one-way, and the other direction is now a theorem rather
+than a remark. On the multiplier model with counting measure on `ℕ` and the
+density `0` at the single atom `0` and `1/(n+1)` elsewhere, the flow's fixed
+space is read pointwise by `ae_count_nat`, and it is exactly the line of the
+atom: `slowFlow_eq_iff` says fixed iff vanishing off `0`, and
+`slowFlow_invariant_eq_of_apply_zero` says an invariant class is determined by
+its value at `0`. The rates `1/(n+1)` have infimum `0`, so no positive
+exponential rate bounds the flow at all: the atom `N` is a unit vector
+(`norm_slowAtom`) scaled by `e^{−τ/(N+1)}` (`slowFlow_slowAtom`), which beats
+`C e^{−mτ}` once `1/(N+1) < m`, and `slowFlow_no_flowGap` turns that into the
+negation of `FlowGapOn` for every `m > 0` and every constant. A one-dimensional
+invariant vacuum is therefore compatible with arbitrarily slow decay, and
+uniqueness alone does not give clustering.
+
+```
+#check @BookProof.OSReconstruction.ae_count_nat
+#check @BookProof.OSReconstruction.slowFlow_eq_iff
+#check @BookProof.OSReconstruction.slowFlow_invariant_eq_of_apply_zero
+#check @BookProof.OSReconstruction.slowFlow_no_flowGap
+```
+
+The boundary is the one the corpus keeps repeating: this is the *criterion*,
+not the input. Clustering is the Euclidean mass-gap estimate (item 5(d)
+below), so the theorem says that a proof of clustering would also settle
+uniqueness, not that either is proved for an interacting model. The witness
+above closes the converse, so the criterion is an implication and not an
+equivalence. And it does not say which phase a regulator family selects —
+that is the regulator-independence question, settled in its subsequence form,
+and (for a bounded family) equivalent to existence; `phase_unique_not_forced`
+remains the record that completion and OS reconstruction alone force neither
+uniqueness nor a gap.
+
 
 # What Is Verified, and What Is Open
 
@@ -1175,7 +1537,10 @@ continuum limits:
    continuous-time $`\varepsilon = T/N \to 0` interacting Feynman–Kac limit of
    `mehlerPathMeasure`; (c) non-perturbative dynamical Balaban polymer bounds and
    thermodynamic/continuum limits; (d) proving Euclidean exponential clustering
-   dynamically rather than taking it as an input; and (e) the spectral theorem
+   dynamically rather than taking it as an input — the phase-uniqueness section
+   shows what that input would buy (a unique invariant vacuum) and, conversely,
+   that uniqueness alone buys no rate — not that either holds for a model; and
+   (e) the spectral theorem
    and Borel functional calculus for the unbounded Osterwalder–Schrader transfer
    generator. In `BookProof/ChapterSpectralPvm.lean`, `spectralPvm` constructs
    the projection-valued measure of a *bounded* normal operator with a cyclic

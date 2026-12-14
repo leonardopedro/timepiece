@@ -37,9 +37,13 @@ formalization project.
   `PnpProof/` — verified via `lake build BookProof` (see the Formalization
   State table below).
 - **`Layout.lean`** (GPU_FEDERATION_PLAN T2.1; formerly `/Layout/Layout.lean`): pure-core-Lean
-  certificates for the GPU federation — `StateDictionary` layout bijectivity
-  and the `2x + 4y ≡ 0 (mod 32)` bank-conflict / swizzle-impossibility
-  theorem. Zero imports (kernel `rfl` only), registered as the `Layout` lake
+  certificates for the GPU federation — `StateDictionary` layout bijectivity,
+  the `2x + 4y ≡ 0 (mod 32)` bank-conflict / swizzle-impossibility theorem,
+  and its generalization to the `(x, y) ↦ a x + b y (mod m)` family composed
+  with every bank rotation (12 certificates: ten closed `rfl` computations and
+  two general theorems, `row_image_eq` and `grid_image_eq`, over every
+  `(a, b, m)` with `0 < m`). Zero imports (kernel `rfl` and core `Nat`
+  induction only), registered as the `Layout` lake
   target (`lake build Layout`), exported via official lean4export 3.1.0 on
   the pinned 4.28.0 toolchain to
   `unfer/prob_kernel/tests/fixtures/layout_bijective.ndjson`, where nanoda
@@ -97,6 +101,31 @@ that is actually HEAD's.
 Commit the copied ledger together with the `CONE` change it belongs to. A
 dirty-tree run is a preview only — never commit its output.
 
+Two environment facts make that cold cone unsafe to launch bare. The elan `cc`
+wrapper points at a GC'd Nix store path, so every C object fails with exit 127
+unless the run carries `export LEAN_CC="$PWD/.lake/cc-shim.sh"` (the book
+wrapper sets this too). And Lake 5 has no `-j`, so `taskset` narrows the CPUs
+but not the number of parallel `lean` jobs it spawns — on a 14-core host the
+cone runs enough jobs to exhaust a 30 GB machine, which is how a ledger refresh
+becomes an OOM kill of the whole session. Cap the run in a cgroup instead:
+
+```bash
+export LEAN_CC="$PWD/.lake/cc-shim.sh"
+systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=0 -- \
+  bash scripts/axiom-audit
+```
+
+A runaway cone then fails inside the scope instead of taking the session with
+it; `MemoryCurrent` under `systemctl --user show` says how close it ran. The
+~14 minute figure above assumes the full job set, so expect longer under the cap.
+
+The script does this itself (default `MemoryMax=10G`, `MemorySwapMax=0`), and it
+clamps an `AXIOM_AUDIT_MEMCAP` override to half of physical memory with a floor
+of `10G` — raising the knob reports a `[note]` and uses the ceiling, because an
+override larger than the host can spare is exactly the OOM the cap prevents.
+Run the ledger refresh alone, not beside a `lake build` or another cone: the two
+share the machine's memory no matter what either scope allows.
+
 ### Building the Verso book (single-page HTML)
 
 The root manual `Book.lean` includes 47 chapters. Stock Verso v4.28.0 needs two
@@ -112,7 +141,12 @@ small patches (both tracked under `patches/`, applied by `apply-verso-patches.sh
 Because `.lake/` is gitignored, the patches must be re-applied after any fresh
 clone or `lake update`. **Always build the book through the wrapper** — it runs
 the Verso patches, `lake build book`, `lake exe book`, and the mandatory HTML
-post-processing in the right order:
+post-processing in the right order. The wrapper also repairs the toolchain's
+C-compiler stub: that stub `exec`s the nix GCC wrapper it was built against, and
+once that store path is garbage-collected every object file and the final link
+fail with `cc: No such file or directory`. When the probe fails, the wrapper
+writes `.lake/cc-shim/cc` (system compiler plus the toolchain's own library
+directory) and exports `LEAN_CC`; nothing outside `.lake/` is touched:
 
 ```bash
 # One-shot book build (patches + render + postprocess). Idempotent.
@@ -153,7 +187,7 @@ bare NixOS shell, so python entry points carry their `nix-shell -p python3
 | `verify-invariants` | invariant/drift gate; a missing tool is an explained `[gap]`, never a false failure. |
 | `check-links` | relative markdown links resolve (CI: `.github/workflows/linkcheck.yml`); the default scan is git-tracked `*.md`, an explicit `FILE` is always checked, and a target outside the repo root (a sibling workspace's `../unfer/…`, `../papers/…`) is out of scope. |
 | `test_check_links.py` | the scope tests for `check-links` (tracked vs untracked vs git-ignored vs explicit, in-root `..` vs out-of-root targets, and the no-git fallback); CI runs it in `linkcheck.yml`. |
-| `test_health.py` | regression tests for `health.sh`'s baseline rule: at baseline is `[warn]`, one finding over is `[FAIL]`, a skipped check is `[gap]`, never a pass. Runs stub checks in a temporary repo (stdlib only); CI runs it in `ci.yml`. |
+| `test_health.py` | regression tests for `health.sh`'s verdict rule: any finding is `[FAIL]` (the split-wave and doc-drift baselines were cleared 2026-12-11), a skipped check is `[gap]`, never a pass. Runs stub checks in a temporary repo (stdlib only); CI runs it in `ci.yml`. |
 | `check-gitbook-drift` | identifiers cited by `../test`'s GitBook pages still exist here (skips when `../test` is absent). |
 | `pending-lemmas.txt` | data, not a script: the reviewed forward-reference ledger the drift gate consults. A MISS listed there is `[pending]` (a planned lemma for the Lean4 specialist, not rot); an unlisted MISS fails; a listed identifier that now resolves is `[stale]` — remove it in the change that lands the lemma. |
 | `check-witness-census` | the U5 search census in `BookProof/Sirk/ChapterWitnessCensus.lean` still matches the recorded `../unfer` gauge-fixed campaign fixtures (10 solves / 20 manifest rows / zero certified-positive). Run with `nix-shell -p python3 --run "python3 scripts/check-witness-census"`. |

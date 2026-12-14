@@ -2104,4 +2104,112 @@ theorem tent_uSirk_m2_id4_decideGram :
   simpa using (uSirk_isometry_decideGram (1 : Matrix (Fin 4) (Fin 4) ℚ)
     (by simp) (le_refl 4)).2
 
+/-- At `M = 16` the retained two-grade diagonal of `(N̂ + I)⁻¹` is `(1, 1/2)`. -/
+theorem tent_uSirk_m16_retained_diag :
+    tentShiftInvert 16 1 0 0 = 1 ∧ tentShiftInvert 16 1 1 1 = 1 / 2 := by
+  constructor <;> norm_num [tentShiftInvert]
+
+/-- The omitted block of `(N̂ + I)⁻¹` is bounded by `1/3` from grade two on, and the
+bound is attained at grade two. -/
+theorem tent_uSirk_m16_omitted_block :
+    tentShiftInvert 16 1 2 2 = 1 / 3 ∧
+      ∀ k : Fin 32, 2 ≤ (k : ℕ) → tentShiftInvert 16 1 k k ≤ 1 / 3 := by
+  constructor
+  · simp [tentShiftInvert]
+    norm_num
+  · intro k hk
+    rw [tentShiftInvert, Matrix.diagonal_apply_eq]
+    have h3 : (3 : ℚ) ≤ (k : ℚ) + 1 := by
+      have : ((3 : ℕ) : ℚ) ≤ (k : ℚ) + 1 := by
+        exact_mod_cast (show 3 ≤ (k : ℕ) + 1 by omega)
+      simpa using this
+    exact one_div_le_one_div_of_le (by norm_num) h3
+
+/-- At `M = 16`, `γ = 2` the mirror modes contract by `1/18`. -/
+theorem tent_uSirk_m16_mirror_contraction (v : Fin 32 → ℚ)
+    (hv : ∀ k : Fin 32, (k : ℕ) < 16 → v k = 0) :
+    vecSqNorm ((tentShiftInvert 16 2).mulVec v) ≤
+      (1 / 18) ^ 2 * vecSqNorm v := by
+  have h := tentShiftInvert_mirror_bound 16 (γ := 2) (by norm_num) v hv
+  norm_num at h ⊢
+  exact h
+
+/-- The two-column isometry `[e₀, e₁]` on the `M = 16` tent. -/
+def tentM16V : Matrix (Fin 32) (Fin 2) ℚ := fun i j => if (i : ℕ) = (j : ℕ) then 1 else 0
+
+theorem tentM16V_isometry : tentM16V.transpose * tentM16V = 1 := by
+  ext i j
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  by_cases hij : i = j
+  · subst hij
+    rw [if_pos rfl, Finset.sum_eq_single (⟨(i : ℕ), by have := i.isLt; omega⟩ : Fin 32)]
+    · simp [tentM16V, Matrix.transpose_apply]
+    · intro k _ hk
+      have hne : (k : ℕ) ≠ (i : ℕ) := fun h => hk (Fin.ext h)
+      simp [tentM16V, Matrix.transpose_apply, hne]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  · rw [if_neg hij]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    by_cases hki : (k : ℕ) = (i : ℕ)
+    · have hne : ¬ (i : ℕ) = (j : ℕ) := fun h => hij (Fin.ext h)
+      simp [tentM16V, Matrix.transpose_apply, hki, hne]
+    · simp [tentM16V, Matrix.transpose_apply, hki]
+
+/-- The seed `e₀ + e₁`. -/
+def tentM16Seed : Fin 32 → ℚ := fun i => if (i : ℕ) < 2 then 1 else 0
+
+theorem tentM16Seed_support (i : Fin 32) (h0 : (i : ℕ) ≠ 0) (h1 : (i : ℕ) ≠ 1) :
+    tentM16Seed i = 0 := by
+  simp only [tentM16Seed]
+  rw [if_neg]
+  omega
+
+/-- Powers of the diagonal tent resolvent preserve support on grades `0, 1`. -/
+theorem tentShiftInvert_pow_support (M j : ℕ) (γ : ℚ) (v : Fin (2 * M) → ℚ)
+    (hv : ∀ i : Fin (2 * M), (i : ℕ) ≠ 0 → (i : ℕ) ≠ 1 → v i = 0) :
+    ∀ i : Fin (2 * M), (i : ℕ) ≠ 0 → (i : ℕ) ≠ 1 →
+      ((tentShiftInvert M γ ^ j).mulVec v) i = 0 := by
+  intro i h0 h1
+  rw [show tentShiftInvert M γ = Matrix.diagonal
+      (fun k : Fin (2 * M) => 1 / ((k : ℚ) + γ)) from rfl,
+    Matrix.diagonal_pow, Matrix.mulVec_diagonal, hv i h0 h1, mul_zero]
+
+theorem tentM16V_proj_mulVec (w : Fin 32 → ℚ)
+    (hw : ∀ i : Fin 32, (i : ℕ) ≠ 0 → (i : ℕ) ≠ 1 → w i = 0) :
+    (tentM16V * tentM16V.transpose).mulVec w = w := by
+  have hcol (j : Fin 2) :
+      (tentM16V.transpose.mulVec w) j = w ⟨(j : ℕ), by have := j.isLt; omega⟩ := by
+    rw [Matrix.mulVec, dotProduct,
+      Finset.sum_eq_single (⟨(j : ℕ), by have := j.isLt; omega⟩ : Fin 32)]
+    · simp [tentM16V, Matrix.transpose_apply]
+    · intro k _ hk
+      have hne : (k : ℕ) ≠ (j : ℕ) := by
+        intro h
+        exact hk (Fin.ext h)
+      simp [tentM16V, Matrix.transpose_apply, hne]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  have hfun : tentM16V.transpose.mulVec w =
+      fun j : Fin 2 => w ⟨(j : ℕ), by have := j.isLt; omega⟩ := funext hcol
+  funext i
+  rw [← Matrix.mulVec_mulVec, hfun, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  by_cases h0 : (i : ℕ) = 0
+  · have hi : i = ⟨0, by omega⟩ := Fin.ext h0
+    rw [hi]
+    norm_num [tentM16V]
+  by_cases h1 : (i : ℕ) = 1
+  · have hi : i = ⟨1, by omega⟩ := Fin.ext h1
+    rw [hi]
+    norm_num [tentM16V]
+  rw [hw i h0 h1]
+  simp [tentM16V, h0, h1]
+
+/-- Every Krylov iterate of the seed stays in the two retained columns. -/
+theorem tent_uSirk_m16_krylov :
+    InKrylovRange tentM16V (tentShiftInvert 16 2) 7 tentM16Seed := by
+  intro j hj
+  exact tentM16V_proj_mulVec _ (fun i h0 h1 =>
+    tentShiftInvert_pow_support 16 j 2 tentM16Seed tentM16Seed_support i h0 h1)
+
 end BookProof.Ultrafinitism.ChapterUltrafinitistSirk

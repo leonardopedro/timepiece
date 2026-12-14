@@ -353,6 +353,12 @@ U-SIRK instantiations using deformed or sharp-ceiling commutators are kept in
      `uSirk_isometry_decideGram`, `uSirk_ritz_residual_bound`, `uSirk_fullSpace_block_bound`,
      `uSirk_U4_schur_head_tail_margin`, and the $`M = 2` (`Fin 4`) witnesses
      `tent_uSirk_m2_entry00`, `tent_uSirk_m2_prop00`, and `tent_uSirk_m2_id4_decideGram`.
+   * *Rational replay at $`M = 16` (`dim = 32`):* `tent_uSirk_m16_retained_diag` checks the
+     retained diagonal $`(1, 1/2)` of $`(\hat N + I)^{-1}`, `tent_uSirk_m16_omitted_block`
+     bounds the omitted block by $`1/3` with the bound attained at $`e_2`, and
+     `tent_uSirk_m16_mirror_contraction` recovers the $`1/18 = 1/(M+2)` mirror contraction;
+     `tentM16V_isometry` and `tent_uSirk_m16_krylov` check the two-column isometry and that
+     every Krylov iterate up to the scheduled order $`m(16) = 7` stays in those two columns.
 
 ## Why Hashimoto/SIRK Alone Cannot Replace the Ultrafinitist Mehler Formalism
 
@@ -435,6 +441,58 @@ whereas combining both at separated scales gives the best of each:
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m2_entry00
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m2_prop00
 #check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m2_id4_decideGram
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m16_retained_diag
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m16_omitted_block
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m16_mirror_contraction
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tentM16V_isometry
+#check @BookProof.Ultrafinitism.ChapterUltrafinitistSirk.tent_uSirk_m16_krylov
+```
+
+## Relating Original Real SIRK and Ultrafinitist U-SIRK via CRT Finite Precision
+
+To connect the Crouzeix-free rational `2M`-dimensional `±1`-commutator U-SIRK bounds
+above back to the classical complex/real SIRK bounds in {ref "sirk-reliability"}[SIRK
+reliability], `BookProof/Sirk/ChapterSirkCrtPrecision.lean` routes both through
+*arbitrarily large (non-ultrafinitist) CRT finite-precision arithmetic*
+(`CrtSystem k`, using `ZMod.prodEquivPi` to encode centered integers $`2|z| < P` as
+tuples in $`\prod_{i < k} \mathbb{Z}/m_i\mathbb{Z}`, `crtDecodeInt_crtEncode`):
+
+1. *Unbounded dynamic range without an ultrafinitist wall:* By `exists_crtSystem_gt`,
+   for every integer bound $`B` there is a CRT system of primes with modulus
+   $`P = \prod_i m_i > B`. Together with scale $`S \ge 1`, real and complex SIRK
+   data quantize with error $`O(1/S)` (`crtQuantRealVec_error_le`,
+   `sirk_max_error_crt_explicit`), making the original SIRK maximum error depend on
+   the chosen finite precision $`(P, S)`.
+2. *Exact lossless representation of rational U-SIRK inputs:* Whenever a rational
+   number $`q \in \mathbb{Q}` has denominator dividing $`S` and satisfies
+   $`2 S |q| + 1 < P`, CRT encode-followed-by-decode reproduces $`q` with *zero*
+   rounding error (`crtRound_exact_of_dvd`, `crtDecodeRat_crtEncodeReal_exact_of_rat`).
+   The concrete $`M = 2` (`Fin 4`) U-SIRK entry $`7/4` round-trips losslessly through
+   the 3-modulus system `[3, 5, 7]` (`P = 105`, `S = 4`, `crt_tent_m2_entry00_exact`).
+3. *Isometric lift and two-sided error comparison:* Embedding $`\mathbb{Q}^N`
+   isometrically into `EuclideanSpace ℂ (Fin N)` (`norm_sq_ratToEuclidC`,
+   `ratMatToCLM_isometry`) lifts both `uSirk_error_bound` (`uSirk_to_real_sirk_exact`)
+   and the $`2M`-dimensional $`\pm 1`-commutator bound (`tent_uSirk_to_real_sirk_exact`)
+   verbatim to complex Hilbert-space norms. On general real inputs,
+   `real_sirk_vs_ultrafinitist_crt_bridge` and `real_vs_uSirk_error_diff_le` bound
+   $`|E_{\mathrm{real}} - E_{\mathrm{ultra}}|` linearly in the CRT operator, reduced
+   matrix, and seed quantization mismatches; when the data come from the exact CRT
+   rational carrier (`q.den ∣ S` inside `(-P/2, P/2)`), those mismatches vanish and
+   `real_eq_uSirk_error_of_exact_crt` recovers exact equality $`E_{\mathrm{real}} = E_{\mathrm{ultra}}`.
+
+```
+#check @BookProof.SirkCrtPrecision.CrtSystem
+#check @BookProof.SirkCrtPrecision.CrtSystem.crtDecodeInt_crtEncode
+#check @BookProof.SirkCrtPrecision.exists_crtSystem_gt
+#check @BookProof.SirkCrtPrecision.crtRound_exact_of_dvd
+#check @BookProof.SirkCrtPrecision.crtDecodeRat_crtEncodeReal_exact_of_rat
+#check @BookProof.SirkCrtPrecision.uSirk_to_real_sirk_exact
+#check @BookProof.SirkCrtPrecision.tent_uSirk_to_real_sirk_exact
+#check @BookProof.SirkCrtPrecision.crtQuantRealVec_error_le
+#check @BookProof.SirkCrtPrecision.real_sirk_vs_ultrafinitist_crt_bridge
+#check @BookProof.SirkCrtPrecision.real_vs_uSirk_error_diff_le
+#check @BookProof.SirkCrtPrecision.real_eq_uSirk_error_of_exact_crt
+#check @BookProof.SirkCrtPrecision.crt_tent_m2_entry00_exact
 ```
 
 # Polynomial Approximation and the P versus NP Problem

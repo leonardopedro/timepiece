@@ -469,6 +469,14 @@ theorem hasOneParticleFormGap_iff (e : ℕ ≃ (Fin 99 →₀ ℕ))
         m * ‖(x : L2d 99)‖ ^ 2 ≤ quadForm (ymHamiltonian (coreRepBasis e) fabc) x :=
   Iff.rfl
 
+/-- **The signature without a chosen enumeration.**  On the canonical core representation
+`coreRepPoly 99` the statement mentions no basis, so it is the form of the target that an
+unconditional proof would have to establish.  `hasOneParticleFormGap_iff_poly` shows it is
+equivalent to every `HasOneParticleFormGap e`. -/
+def HasOneParticleFormGapPoly (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (m : ℝ) : Prop :=
+  ∀ x : polyGaussCore (d := 99),
+    m * ‖(x : L2d 99)‖ ^ 2 ≤ quadForm (ymHamiltonian (coreRepPoly 99) fabc) x
+
 /-- **The signature is not vacuous.**  For the abelian structure constants no positive `m` satisfies
 it, so S2 cannot be discharged by an empty constant: the structure constants are essential. -/
 theorem abelian_no_one_particle_form_gap (e : ℕ ≃ (Fin 99 →₀ ℕ)) {m : ℝ} (hm : 0 < m) :
