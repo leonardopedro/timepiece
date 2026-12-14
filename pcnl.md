@@ -13,9 +13,9 @@ This revision inspects Lean source (`timepiece` `6721fa8`), Rust source and reco
 (`../unfer` `74a7ef8`), and documentation (`../test` `ba734fa`); it runs no new Lean build or
 numerical experiment and claims no newly proved theorems beyond those already built at `6721fa8`.
 **RLCD / Edge0 is permanently discontinued and scheduled for full code, test, example, and CI
-removal in `../unfer/pcnl/RESEARCH_PLAN.md` §R15.6** (per 2026-12-04 user direction); zero
+removal in `../unfer/pcnl/RESEARCH_PCNL.md` §R15.6** (per 2026-12-04 user direction); zero
 Lean proofs are scheduled for RLCD or Edge0.
-[R15 plan](../unfer/pcnl/RESEARCH_PLAN.md) ·
+[R15 plan](../unfer/pcnl/RESEARCH_PCNL.md) ·
 [Results ledger](../unfer/docs/PCNL_STATUS.md) ·
 [R14 gate logs](../unfer/logs/pcnl_r14_gates/README.md) ·
 [R15 gate logs](../unfer/logs/pcnl_r15_gates/README.md) ·
@@ -121,7 +121,7 @@ remains reusable inside the active **S0–S6** proof packets below.
 This revision inspects Lean source (`timepiece` `58642e7`), Rust source and recorded logs
 (`../unfer` `a53714f`), and documentation (`../test` `454bb7a`); it runs no new Lean build or
 numerical experiment and claims no newly proved theorem.
-[R14 research plan](../unfer/pcnl/RESEARCH_PLAN.md) ·
+[R14 research plan](../unfer/pcnl/RESEARCH_PCNL.md) ·
 [R14 development plan](../unfer/pcnl/DEVELOPMENT_PLAN.md) ·
 [Results ledger](../unfer/docs/PCNL_STATUS.md) ·
 [nGPT documentation](../test/unfer/ngpt.md)
@@ -594,7 +594,7 @@ including its working changes to the rotation head, tests and results ledger. Nu
 values below are recorded experiments. The unfer results ledger's **R12 cross-chain
 retention and mixing audit** supersedes earlier draw summaries and the unfixed-retention
 description in the R12 plan. Q0–Q7 below give the mathematical details for this order.
-[Research plan](../unfer/pcnl/RESEARCH_PLAN.md) · [Results ledger](../unfer/docs/PCNL_STATUS.md)
+[Research plan](../unfer/pcnl/RESEARCH_PCNL.md) · [Results ledger](../unfer/docs/PCNL_STATUS.md)
 
 ### What the results establish
 
@@ -717,7 +717,7 @@ cost. [Core estimates](BookProof/MCMC/FockLangevinOperator.lean) ·
 These research packets supply the mathematical details for the specialist work order above.
 They refine T0–T5 and supersede older priorities that make a Fock drift bound the only missing
 step. Coordinate it with the active programme in
-[the crate research plan](../unfer/pcnl/RESEARCH_PLAN.md) and
+[the crate research plan](../unfer/pcnl/RESEARCH_PCNL.md) and
 [the new development plan](../unfer/pcnl/DEVELOPMENT_PLAN.md).
 The required new application track is **R9**, specified in
 [the Edge0/RLCD plan](../unfer/pcnl/EDGE0_RLCD_PLAN.md) and executed through development
@@ -1016,7 +1016,7 @@ artifacts. They refine this work order without superseding its mathematical corr
   identification, ground-sector alignment and independent spectral exclusion.
 * [ngpt.md](../test/unfer/ngpt.md), §3.2, §4.3, §6.5.9, §6.6 and §9: the experimental
   motivation, epsilon/schedule corrections, dimension-budget hypothesis and readout tasks.
-* [unfer/pcnl/RESEARCH_PLAN.md](../unfer/pcnl/RESEARCH_PLAN.md): the crate execution
+* [unfer/pcnl/RESEARCH_PCNL.md](../unfer/pcnl/RESEARCH_PCNL.md): the crate execution
   plan R0–R6. It owns numerical audits and experiments; this file owns the mathematical
   operator/representation contracts and Lean targets. Keep their conclusions consistent.
 

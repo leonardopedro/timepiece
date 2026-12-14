@@ -1196,7 +1196,7 @@
 >
 > **Newest pCNL refinement (2026-11-15c):** “State of the project — 2026-11-15c:
 > pCNL property certificates and development gates” (end of file); `pcnl.md` Q0–Q7
-> synchronizes with `../unfer/pcnl/RESEARCH_PLAN.md` R8 and its new development plan.
+> synchronizes with `../unfer/pcnl/RESEARCH_PCNL.md` R8 and its new development plan.
 > Other tracks retain the current entries below.
 >
 > **Newest mass-gap refinement (2026-11-15b):** “State of the project — 2026-11-15b:
@@ -20936,7 +20936,7 @@ that the same number bounds the multiplication operator `polyMul (∂ⱼΦ_ε)` 
 paragraph and its "not proved" section all say so in the same words.
 
 **Gate repair: `check-links` scope.**  The gate failed on six links that point at sibling
-workspaces (`../papers/Hashimoto.md`, `../test/unfer/ngpt.md`, `../unfer/pcnl/RESEARCH_PLAN.md`) —
+workspaces (`../papers/Hashimoto.md`, `../test/unfer/ngpt.md`, `../unfer/pcnl/RESEARCH_PCNL.md`) —
 files this checkout cannot contain.  `check-links` now treats a target that resolves **outside the
 repository root** as out of scope (`inside_root`), counting it with the external skips; `..` that
 stays inside the root is still checked, and the rule is guarded by three new tests in
@@ -26948,7 +26948,7 @@ may depend on an uninstantiated `UniformError` or `StrongCouplingWitness` assump
 This refines the **pCNL/BayesianTransformer work order**, preserving the existing T0–T5
 mathematical corrections and measured R0–R7 outcomes. The active formal packets are now
 [pcnl.md](pcnl.md), **Q0–Q7**; the research and implementation counterparts are
-`../unfer/pcnl/RESEARCH_PLAN.md` **R8** and the new
+`../unfer/pcnl/RESEARCH_PCNL.md` **R8** and the new
 `../unfer/pcnl/DEVELOPMENT_PLAN.md` **D0–D7**. Other track priorities are unchanged.
 This is a source/documentation update: no compilation, test or experiment was run.
 
