@@ -699,10 +699,14 @@ estimate are now formalized for bounded generators:
    bounds the one-step symmetric Strang defect
    $`\|e^{-(\varepsilon/2)a} e^{-\varepsilon b} e^{-(\varepsilon/2)a} - e^{-\varepsilon(a+b)}\| \le K(a, b, T)\,\varepsilon^2`
    (`strang_local_le`), and deduces strong convergence of the $`n`-fold Strang
-   product (`strang_product_tendsto`) for bounded $`a, b \ge 0`. Honestly, the
-   step estimate proved here is second order ($`O(\varepsilon^2)`), giving
-   global $`O(1/N)` consistency rather than the sharper $`O(\varepsilon^3)`
-   step / $`O(1/N^2)` global cancellation.
+   product (`strang_product_tendsto`) for bounded $`a, b \ge 0`. It also lands
+   the sharp third-order step: the exponential cubic remainder
+   (`norm_exp_sub_quadratic_le`), the expansion through the commutator term
+   (`norm_exp_mul_exp_sub_exp_add_third_le`), the exact cancellation of the two
+   leading commutators (`strang_decomp_third`, `norm_strang_exp_third_le`), and
+   the resulting `O(ε³)` step estimate (`strang_local_third_le`,
+   `norm_strang_step_third_le`) and `O(1/N²)` global rate
+   (`strang_product_norm_le_third`, `strang_product_expNeg_norm_le_third`).
  * `BookProof/OSReconstruction/ChapterDuhamelEstimate.lean` proves the bounded
    Duhamel step bound (`duhamel_bounded_one_step`, `norm_expNegR_duhamel`) and
    instantiates Chernoff's formula with the non-negative semigroup `expNegR`
@@ -712,6 +716,11 @@ estimate are now formalized for bounded generators:
 ```
 #check @BookProof.StrangOperator.exp_mul_exp_sub_exp_add_eq
 #check @BookProof.StrangOperator.strang_local_le
+#check @BookProof.StrangOperator.norm_exp_sub_quadratic_le
+#check @BookProof.StrangOperator.norm_exp_mul_exp_sub_exp_add_third_le
+#check @BookProof.StrangOperator.norm_strang_exp_third_le
+#check @BookProof.StrangOperator.strang_local_third_le
+#check @BookProof.StrangOperator.strang_product_norm_le_third
 #check @BookProof.StrangOperator.strang_product_tendsto
 #check @BookProof.DuhamelEstimate.duhamel_bounded_one_step
 #check @BookProof.DuhamelEstimate.norm_expNegR_duhamel
@@ -762,6 +771,142 @@ discrete-time Mehler path construction:
    (`mehlerPathMeasure_step`), reproduces the Mehler kernel at time $`1`
    (`mehlerPathMeasure_eval_one`), and has compatible projective finite
    marginals (`mehlerPathMeasure_history`, `mehlerPathMeasure_history_projective`).
+   Its finite-dimensional laws are the `Fin`-indexed finite-slice family:
+   `mehlerPathMeasure_firstFin` proves that pushing to the first $`n + 1`
+   coordinates gives `pathMeasure x (fun j : Fin n => ρ j)`, through the
+   last-coordinate splitting `pathMeasure_split_last`.
+
+The endpoint marginal of the path measure is explicit for every schedule:
+`pathMeasure_last_schedule` identifies it with the closed Mehler density at the product
+`∏ i, ρ i`, and `pathMeasure_last_const` is the special case `ρ ^ (N + 1)`.
+`pathMeasure_last_exp_schedule` shows that the exponential schedule `ρ = exp(−T/(N+1))`
+gives exactly the continuous-time kernel `mehlerKernel (exp(−T))`, and
+`mehlerPathMeasure_endpoint_succ` transfers this to the positive-time endpoint of the
+infinite trajectory measure.
+
+The continuous-time kernel is `mehlerHeatKernel t x y = mehlerKernel (exp(−t)) x y`.
+For positive times it is positive, integrates to one, satisfies the semigroup law
+`mehlerHeatKernel_comp`, and depends continuously on its parameter
+(`continuousAt_mehlerKernel`).  For the uniform schedule `ρ = exp(−T/N)`, the law of
+coordinate `k+1` is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
+the continuum kernel at time `s` when `T(k+1)/(k+1+d) → s`
+(`tendsto_uniform_eval_succ_kernel`).  These are the first P0 inputs; the continuum bridge
+measure and finite-dimensional marginal convergence remain open.
+
+```
+#check @BookProof.PathMeasureMarginal.pathMeasure_last_schedule
+#check @BookProof.PathMeasureMarginal.pathMeasure_last_const
+#check @BookProof.PathMeasureMarginal.pathMeasure_last_exp_schedule
+#check @BookProof.MehlerTrajMeasure.mehlerPathMeasure_endpoint_succ
+#check @BookProof.MehlerKernelSemigroup.mehlerHeatKernel
+#check @BookProof.MehlerKernelSemigroup.mehlerHeatKernel_comp
+#check @BookProof.MehlerKernelSemigroup.continuousAt_mehlerKernel
+#check @BookProof.PathMeasureMarginal.pathMeasure_eval_succ_coord
+#check @BookProof.PathMeasureMarginal.pathMeasure_uniform_eval_succ
+#check @BookProof.PathMeasureMarginal.tendsto_uniform_eval_succ_kernel
+```
+
+The finite-slice weighted partition mass is bounded below for bounded Strang potentials:
+`strangWeight_ge_of_ceiling` and `weighted_pathMeasure_real_ge` give
+`∫ w d(pathMeasure) ≥ exp(−ε N M) > 0` (`weightedPathMeasure_partition_pos`).  The box-event
+version handles potentials bounded only above on `[−R, R]`: `pathMeasure_box_pos` proves the
+box has positive path-measure mass, and `weighted_pathMeasure_box_pos` proves the partition
+integral is strictly positive.
+
+```
+#check @BookProof.WeightedPathMeasure.strangWeight_ge_of_ceiling
+#check @BookProof.WeightedPathMeasure.weightedPathMeasure_partition_pos
+#check @BookProof.WeightedPathMeasure.pathMeasure_box_pos
+#check @BookProof.WeightedPathMeasure.weighted_pathMeasure_box_pos
+```
+
+The Strang weight is also attached to the infinite Mehler trajectory measure.
+`weightedMehlerPathMeasure` defines the weighted trajectory law,
+`weightedMehlerPathMeasure_firstFin` identifies its finite coordinate marginal with the
+weighted finite-slice path measure, and `weightedMehlerPathMeasure_univ_pos` proves that its
+total mass is positive for a bounded measurable potential.
+
+Its total mass equals the finite-slice weighted partition integral
+(`weightedMehlerPathMeasure_univ_eq`), is bounded above by `exp(−ε N m)` for a potential
+bounded below (`weightedMehlerPathMeasure_univ_le`), and is finite
+(`weightedMehlerPathMeasure_isFiniteMeasure`).  Cylinder integrals of measurable functions
+of the first `N + 1` coordinates agree with the weighted finite-slice measure
+(`weightedMehlerPathMeasure_integral_cyl`), and the normalized cylinder expectation agrees
+with the normalized finite-slice weighted expectation
+(`weightedMehlerPathMeasure_normalized_cyl`).
+
+Integrating against the weighted finite-slice measure rewrites to a Strang-weighted
+`pathMeasure` integral (`weighted_pathMeasure_integral_eq`), so the weighted trajectory cylinder
+integral and normalized expectation take the explicit path-integral form
+`∫ w·F dμ` (`weightedMehlerPathMeasure_integral_cyl_pathMeasure`,
+`weightedMehlerPathMeasure_real_univ_eq`, `weightedMehlerPathMeasure_normalized_cyl_pathMeasure`).
+For a bounded potential the real trajectory mass is at least `exp(−ε N M)`, and a finite-slice
+residual bound gives the normalized cylinder error bar `δ / exp(−ε N M)`
+(`weightedMehlerPathMeasure_real_univ_ge`, `weightedMehlerPathMeasure_real_univ_pos`,
+`weightedMehlerPathMeasure_normalized_cyl_error`).  The weighted trajectory marginal one slice
+beyond the weight horizon extends the weighted finite-slice law by one free Mehler transition
+(`weightedMehlerPathMeasure_firstFin_succ`).  The same identification holds at any horizon
+`N + k` past the weight horizon (`weightedMehlerPathMeasure_firstFin_add`), and a measurable
+cylinder observable of the first `N + k + 1` coordinates has the truncated-weight
+`pathMeasure` integral (`weightedMehlerPathMeasure_integral_cyl_firstFin_add`).
+
+At fixed total time `T`, the uniform schedule `ε = T / N` sampled along a path reduces the
+Strang action to the trapezoidal rule (`strangAction_uniform_schedule`).  For a `C²` potential
+along the path the sampled action converges to `∫₀ᵀ V(q t) dt`
+(`tendsto_strangAction_uniform_schedule`), and the finite-slice Strang weight converges to the
+continuum weight `exp(−∫₀ᵀ V(q t) dt)` (`tendsto_strangWeight_uniform_schedule`).
+
+At the same fixed total time `T ≥ 0`, a pathwise floor `m ≤ V(q t)` on `[0, T]` and ceiling
+`V(q t) ≤ M` bound the sampled action by `T m` and `T M` independently of `N`
+(`strangAction_uniform_schedule_ge`, `strangAction_uniform_schedule_le`), and hence bound the
+sampled Strang weight between `exp(−T M)` and `exp(−T m)`
+(`strangWeight_uniform_schedule_ge_of_ceiling`, `strangWeight_uniform_schedule_le_of_floor`).
+These are the `N`-independent domination bounds for the later measure-valued transfer.
+
+On a fixed finite measure space of paths, pointwise convergence and those domination bounds
+pass the limit through the integral: for bounded measurable `F`, the integrals
+`∫ sampledStrangWeight T V N (path ω) · F ω dμ` converge to
+`∫ exp(−∫₀ᵀ V(path ω t) dt) · F ω dμ`
+(`tendsto_integral_sampledStrangWeight`), with `sampledStrangWeight` and its measurability
+supplied by `sampledStrangWeight` and `measurable_sampledStrangWeight`.  The same convergence
+holds for an `N`-dependent bounded observable `F N` that converges pointwise almost everywhere
+(`tendsto_integral_sampledStrangWeight_of_tendsto`).  When the limiting continuum weight has
+positive total mass, the ratio of the sampled-weight integrals converges to the ratio of the
+continuum-weight integrals (`tendsto_normalized_integral_sampledStrangWeight`).
+
+```
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_firstFin
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_univ_pos
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_univ_eq
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_univ_le
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_isFiniteMeasure
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_integral_cyl
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_normalized_cyl
+#check @BookProof.WeightedPathMeasure.weighted_pathMeasure_integral_eq
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_integral_cyl_pathMeasure
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_real_univ_eq
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_normalized_cyl_pathMeasure
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_real_univ_ge
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_real_univ_pos
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_normalized_cyl_error
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_firstFin_succ
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_firstFin_add
+#check @BookProof.WeightedPathMeasure.weightedMehlerPathMeasure_integral_cyl_firstFin_add
+#check @BookProof.WeightedPathMeasure.strangAction_uniform_schedule
+#check @BookProof.WeightedPathMeasure.tendsto_strangAction_uniform_schedule
+#check @BookProof.WeightedPathMeasure.tendsto_strangWeight_uniform_schedule
+#check @BookProof.WeightedPathMeasure.strangAction_ge_of_range
+#check @BookProof.WeightedPathMeasure.strangAction_uniform_schedule_le
+#check @BookProof.WeightedPathMeasure.strangAction_uniform_schedule_ge
+#check @BookProof.WeightedPathMeasure.strangWeight_uniform_schedule_le_of_floor
+#check @BookProof.WeightedPathMeasure.strangWeight_uniform_schedule_ge_of_ceiling
+#check @BookProof.WeightedPathMeasure.sampledStrangWeight
+#check @BookProof.WeightedPathMeasure.measurable_sampledStrangWeight
+#check @BookProof.WeightedPathMeasure.tendsto_integral_sampledStrangWeight
+#check @BookProof.WeightedPathMeasure.tendsto_integral_sampledStrangWeight_of_tendsto
+#check @BookProof.WeightedPathMeasure.tendsto_normalized_integral_sampledStrangWeight
+```
 
 ```
 #check @BookProof.MehlerKernelSemigroup.mehlerKernel_integral_mul
@@ -777,6 +922,8 @@ discrete-time Mehler path construction:
 #check @BookProof.MehlerTrajMeasure.mehlerPathMeasure_eval_one
 #check @BookProof.MehlerTrajMeasure.mehlerPathMeasure_history
 #check @BookProof.MehlerTrajMeasure.mehlerPathMeasure_history_projective
+#check @BookProof.MehlerTrajMeasure.mehlerPathMeasure_firstFin
+#check @BookProof.PathMeasureInduction.pathMeasure_split_last
 ```
 
 # Symmetry Breaking, Clustering, Källén–Lehmann, and the Yang–Mills Loop Bridge

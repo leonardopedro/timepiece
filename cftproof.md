@@ -594,6 +594,70 @@ continuum contracts enforces five structural rules:
   lower-bound control for normalized insertions, $N \to \infty$ interacting Feynman–Kac identity
   at fixed $(a, L, R)$, and derived positive-time reflection positivity with slab Gram bounds.
 
+#### H3 plan reset · 2026-12-15
+
+**The goal.** Produce one continuum object at each fixed spatial regulator $(a, L, R)$: the
+interacting Mehler–Feynman–Kac measure for a fixed time horizon $T > 0$.  Its finite-time
+cylinder expectations must equal the H2 semigroup matrix elements, its total mass must be
+positive, and its positive-time OS form must be nonnegative with the slab Gram bound.  A pile
+of fixed-$N$ or fixed-path-space lemmas is not H3 completion.
+
+**Completion package.** H3 is closed only when one theorem package proves, at fixed $(a, L, R)$
+and $T > 0$, all four statements:
+
+1. a free continuum Mehler–OU bridge exists on the path space, and its finite-slice
+   approximants converge to it in finite-dimensional marginals;
+2. with the Strang potential weight attached to the same schedule, the weighted finite-slice
+   measures converge to a finite measure $\mu_T^V$ with positive total mass $Z_T^V$;
+3. every bounded cylinder expectation of $\mu_T^V$ equals the $T$-time matrix element of the
+   Hamiltonian $h_\sigma$, matching the H2 transfer;
+4. $\mu_T^V$ is reflection positive on positive-time observables, and prepending a bounded
+   time-slab word gives the `Fields.Slabs` Gram bound.
+
+**Fix one time-slicing convention first.** Use $N$ transitions on $[0,T]$ with step
+$\varepsilon_N = T/N$ and Mehler parameter $\rho_N = e^{-\varepsilon_N}$.  Then the free endpoint
+kernel is exactly the continuum kernel at parameter $e^{-T}$, and the Strang weight uses the
+same $\varepsilon_N$ at both endpoints and interior slices.  Do not mix this with the earlier
+$N+1$-slice exponential schedule.  Fix a bounded measurable potential class and a floor
+$m \le V_\sigma$ before proving convergence; relax one assumption at a time only after the
+package is closed on that class.
+
+**Critical path.**
+
+1. **P0 — Free continuum bridge (blocking).** `mehlerPathMeasure` supplies discrete-time laws,
+   not the continuum bridge.  Define the target free bridge on the chosen continuous path space
+   (or its cylinder $\sigma$-algebra), prove consistency from the finite-slice laws, and prove
+   convergence of finite-dimensional marginals under the fixed convention above.  No weight
+   convergence statement can close H3 while the underlying free measure changes with $N$ and
+   has no continuum limit theorem.
+   **Status (2026-12-15).**  The continuous-time kernel `mehlerHeatKernel` and its semigroup
+   law `mehlerHeatKernel_comp` are in place.  For the fixed uniform schedule, the exact law of
+   coordinate $k+1$ is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
+   the continuum kernel along times $T(k+1)/(k+1+d) \to s$ (`tendsto_uniform_eval_succ_kernel`).
+   Still missing for P0: one coordinate measure convergence (not only density convergence),
+   every finite time tuple, consistency of these cylinder laws, and construction of the free
+   continuum bridge measure itself.
+2. **P1 — Interacting measure and mass.** Attach the Strang weight to the P0 approximants.
+   Use uniform action bounds, domination, and a positive lower bound on $Z_T^V$ to prove
+   convergence of total mass and of cylinder integrals.  The sampled-path convergence and
+   dominated-convergence lemmas already landed are inputs to this gate; add another such lemma
+   only if P0 or P1 names the exact convergence statement it unlocks.
+3. **P2 — Transfer identity.** Identify cylinder expectations of $\mu_T^V$ with the interacting
+   Feynman–Kac formula for $h_\sigma$ and the H2 transfer.  Decide the proof route now:
+   either identify finite-$N$ expectations with the Strang product operator and pass the limit
+   through the H2 Trotter–Strang convergence, or prove the continuum Duhamel/Feynman–Kac
+   identity directly and match it to the measure.  Choose one route and record its required
+   convergence rate before starting.
+4. **P3 — Reflection positivity and slab Gram bound.** First prove the finite-$N$ weighted OS
+   inequality with the exact fixed schedule (using the DLS factorization already available),
+   then pass it to $\mu_T^V$ by weak/cylinder convergence and closedness of the positive cone.
+   Derive the `Fields.Slabs` bound from the limiting OS form, not from a separate lattice model.
+
+**Definition of done.** A single named theorem (or small theorem package) states P0–P3 together
+at fixed $(a,L,R),T$.  Until then, report status by P0–P3 gates, not by the number of lemmas or
+slices.  The existing finite-slice, endpoint-marginal, Strang-weight, partition-lower-bound,
+and fixed-path convergence results are supporting inputs only.
+
 ### H4 — SIRK certification without time-discretization error
 
 *Integrates the project's SIRK/Hashimoto machinery into the [cft_path.md](cft_path.md) equivalence.*
@@ -811,7 +875,7 @@ into **C0–C10** below and targets the three continuum reference contracts expl
 | **H0** | `ChapterOuterSemigroupFactorization` (Stone flow on tensor sectors, vacuum fixed); `ChapterYangMillsGaussHamiltonianClosure` / `Domain` / `Generator` / `Flow` (closed `[H, 𝒢_d] = 0` on core, skew-adjoint Gauss Stone flow); **`ChapterYangMillsSecondQuantizationFockGraphNorm` / `GraphNorm` / `Stone` / `99`** (closable finite-particle `dΓ(A)`, dense `closureDom`, `isClosed_graph_closureOp`); **`ChapterYangMillsTransverseChart`** (`projectedVolume_conditional_of_quadratic`, `rankKTilt_volume_floor_of_unit_columns`, `rankKTilt_sirk_budget_le_chart`); `ContinuumManifest` | Prove $e^{-\tau d\Gamma(h)} = \Gamma(e^{-\tau h})$ on $L^2$; discharge joint-core graph-norm regularity, local colour-rotation covariance (`softmodes.md`), and the uniform $\sum_i \sin^2\theta_i \le 1 - \delta$ input on a physical transverse chart | [WilsonBridge](../OpenAI-YM-20261028/WilsonBridge.lean), [PerturbativeMatching](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching.lean) (`MatchedRun.realizes`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`) |
 | **H1** | `ChapterMehlerTransitionDensity` (1D Lebesgue Mehler density, `freeTransferKernel` bridge, `mehlerKernel_detailedBalance`, `mehlerKernel_stationary`, `mehlerOp_inner_symm` (conditional `L²(γ)` symmetry)); `ChapterMehlerKernelSemigroup` (exact convolution composition, stationary finite-mode product kernel closed form, Markov normalization/stationarity, detailed balance, additivity/homogeneity/constants, operator `mehlerProductOp`, conditional semigroup law, schedule multiplicativity & Euler limit); `ChapterYangMillsMehlerBridge`, `GaussianMehlerControl`, `EuclideanMehlerCalibration` | Calibrate physical field normalizations on the finite mode-product kernel and identify with the continuum regulator family | [Calibration](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Calibration.lean) (`SourceRead`, `TaperHol.Matches`), [NativeLattice](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/NativeLattice.lean) (`NativeCoordinates`) |
 | **H2** | `ChapterSymmetricTimeStepOrdering` (Heisenberg/BCH Strang midpoint cancellation, Lie endpoint error, `endpoint_defect_norm_le`, `endpoint_minus_strang_norm_le`, commuting one-step Strang defect vanishing); `ChapterQuantizationWeyl`; `ChapterNonnegSemigroup`; `ChapterTrotterProduct` (bounded Euclidean Lie–Trotter product formula with explicit antitone `trotterErrorConstant · T²/N` rate tending to zero, commuting exactness, and nonnegative Strang step constant); `ChapterTrotterStrong` (Chernoff/strong product formula `(E (T/N))^N x → S T x`) | Open: the form-sum one-step Duhamel $O(s^2)$ estimate and Kato generator identification, the unbounded Strang $O(\epsilon^2)$ step estimate, and stress Ward conservation for cross-term splittings | [VacuumReconstruction](../OpenAI-YM-20261104/lean/YangMills/VacuumReconstruction.lean) (`ContinuedStress`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`stressExpansion`), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Physics.Stress`) |
-| **H3** | `ChapterMehlerSliceReflectionPositivity`, `ChapterStrangWeightedSliceRP` (`fkWeighted_reflectionPositive`, `strangWeight_even_split`/`reflection_factor`, `strangWeight ≤ 1` for nonnegative potential, antitone constant Strang weight); `ChapterFinitePathMeasure`, `ChapterPathMeasureInduction`, `ChapterPathMeasureMarginal` (iterated coordinate dropping & $N$-step projective marginals); `ChapterMehlerTrajMeasure` (Ionescu–Tulcea); `ChapterWeightedPathMeasure` (`partition_mass_of_action_event`, `normalized_insertion_error`/`diff_le`/`limit`, `insertion_error_mono_eps`/`antitone_z`); `ChapterContinuousTimeWeight`, `GaussianChainScales` (all-order cumulants $\ge 3$ vanish) | Identify history marginals of `mehlerPathMeasure` with the $L$-indexed `pathMeasure` family; prove $Z \ge z > 0$, $N \to \infty$ interacting Feynman–Kac weight convergence, full positive-time RP and `Fields.Slabs` Gram bounds | [Euclidean](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Euclidean.lean) (`Fields.gram`, `Fields.Slabs`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`), [VolumeLimits](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/VolumeLimits.lean) (`SmoothMeshLimit`) |
+| **H3** | `ChapterMehlerSliceReflectionPositivity`, `ChapterStrangWeightedSliceRP` (`fkWeighted_reflectionPositive`, `strangWeight_even_split`/`reflection_factor`, `strangWeight ≤ 1` for nonnegative potential, antitone constant Strang weight); `ChapterFinitePathMeasure`, `ChapterPathMeasureInduction`, `ChapterPathMeasureMarginal` (iterated coordinate dropping & $N$-step projective marginals); `ChapterMehlerTrajMeasure` (Ionescu–Tulcea); `ChapterWeightedPathMeasure` (`partition_mass_of_action_event`, `normalized_insertion_error`/`diff_le`/`limit`, `insertion_error_mono_eps`/`antitone_z`); `ChapterContinuousTimeWeight`, `GaussianChainScales` (all-order cumulants $\ge 3$ vanish) | History marginals are identified (`mehlerPathMeasure_firstFin`); finite-slice partition mass is positive for bounded measurable Strang potentials (`weightedPathMeasure_partition_pos`) and for box-event-bounded measurable potentials bounded below globally (`weighted_pathMeasure_box_pos`); arbitrary-schedule endpoint marginal is identified with the exact Mehler kernel (`pathMeasure_last_schedule`, `pathMeasure_last_const`, `pathMeasure_last_exp_schedule`, `mehlerPathMeasure_endpoint_succ`); the Strang weight is attached to the infinite trajectory measure with finite marginals equal to the weighted finite-slice path measure, exact mass identity `weightedMehlerPathMeasure_univ_eq`, mass bound `weightedMehlerPathMeasure_univ_le`, finite total mass `weightedMehlerPathMeasure_isFiniteMeasure`, cylinder integral identity `weightedMehlerPathMeasure_integral_cyl`, normalized cylinder expectation `weightedMehlerPathMeasure_normalized_cyl`, the Strang-weighted `pathMeasure` integral form `weighted_pathMeasure_integral_eq` / `weightedMehlerPathMeasure_integral_cyl_pathMeasure` / `weightedMehlerPathMeasure_real_univ_eq` / `weightedMehlerPathMeasure_normalized_cyl_pathMeasure`, real mass lower bound and normalized cylinder error bound `weightedMehlerPathMeasure_real_univ_ge` / `weightedMehlerPathMeasure_real_univ_pos` / `weightedMehlerPathMeasure_normalized_cyl_error`, one-slice-beyond-horizon marginal `weightedMehlerPathMeasure_firstFin_succ`, arbitrary-horizon marginal `weightedMehlerPathMeasure_firstFin_add` and cylinder integral `weightedMehlerPathMeasure_integral_cyl_firstFin_add`, uniform-schedule action/weight convergence `strangAction_uniform_schedule` / `tendsto_strangAction_uniform_schedule` / `tendsto_strangWeight_uniform_schedule`, pathwise uniform-in-`N` action and weight bounds `strangAction_ge_of_range` / `strangAction_uniform_schedule_le` / `strangAction_uniform_schedule_ge` / `strangWeight_uniform_schedule_le_of_floor` / `strangWeight_uniform_schedule_ge_of_ceiling`, integrated uniform-schedule weight convergence `sampledStrangWeight` / `measurable_sampledStrangWeight` / `tendsto_integral_sampledStrangWeight` / `tendsto_integral_sampledStrangWeight_of_tendsto` / `tendsto_normalized_integral_sampledStrangWeight`, and positive total mass (`weightedMehlerPathMeasure`, `weightedMehlerPathMeasure_firstFin`, `weightedMehlerPathMeasure_univ_pos`); prove $N \to \infty$ interacting Feynman–Kac weight convergence, full positive-time RP and `Fields.Slabs` Gram bounds | [Euclidean](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Euclidean.lean) (`Fields.gram`, `Fields.Slabs`), [Tower](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Tower.lean) (`Run.Actual`), [VolumeLimits](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/VolumeLimits.lean) (`SmoothMeshLimit`) |
 | **H4** | `ChapterSirkSingleTimeShift`, `ChapterHashimotoShiftInvert` (`hashimoto_shiftInvert_selects_friedrichs`), `ChapterCrouzeixSelfAdjoint`, `ChapterSirkTruncation`, `ChapterHeatSemigroupBoundedTransfer`, `ChapterResolventToHeatSemigroup` (bounded identity & time continuity, commuting bounded heat factorization, heat limit at zero, reflected-edge monotonicity/range arithmetic); **`ChapterUltrafinitistSirk` §8** (`2M` `±1`-commutator U-SIRK: `tentNumMat`, `tentCommMat_opBound_one`, `tentShiftInvert_mirror_bound`, `tent_uSirk_*`) | Prove unbounded strong-resolvent-to-heat Trotter–Kato transfer ($e^{-\tau K_n} \to e^{-\tau K}$) and pay regulator/`2M`-SIRK budgets per selected character before continuum closure | [Massive](../OpenAI-QCD-20261104/proof/YM/Plata/Massive.lean) (`interacting_six` budget order) |
 | **H5** | `ChapterOverlapCollapse` ($\exp(-N v^2/2) \to 0$, translation invariance, two-shift positivity/equality case, strict antitonicity in mode count); `ChapterSymmetrizedGaussianMean` (all odd moments zero); `MultiplierSelfAdjoint`, `ChapterSmHiggsVacuum`, `ChapterScalarMehler`, `ChapterGaugeVariantVanishing` | Lift overlap collapse and symmetric-average $\langle\phi\rangle = 0$ to physical Higgs/$\phi^4$ ground states; prove $T \to \infty$ projection with $\langle\Omega_v|\Psi_a\rangle \neq 0$ | [Phases](../OpenAI-YM-20261104/lean/YangMills/Phases.lean) (`ObservablePhases.Law.trains`), [Correlations](../OpenAI-YM-20261104/lean/YangMills/PerturbativeMatching/Correlations.lean) (`phaseAgreement`), [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (`Vacua.Decomposes`) |
 | **H6** | `ChapterShiftedVacuumEquivalence`, `ChapterDisplacedMehlerMean` (Route A) + `ChapterYangMillsHermiteAnalytic.dirichletPoly_translate`; `ChapterExternalSourceLimitOrder`, `ChapterGaussianSourceExpectation` (Route B, shift/source/volume monotonicity & strict upper bound); `PriorRefinement` (`SpatialPrior.cond`) | Weyl-conjugate the interacting Hamiltonian $D(v)^\dagger h_\sigma D(v)$ (Route A) and lift the $V_3 \to \infty$-before-$J \to 0^+$ limit order to the interacting nested-Fock measure (Route B) | [Wightman](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Wightman.lean) (bare-torus BC caveat), [Physics](../OpenAI-QCD-20261104/comparator/frozen/reference/YM/Massive/Target/Physics.lean) (`Signals.PCAC`, `Signals.Masses`) |
@@ -4975,3 +5039,464 @@ for all twelve new declarations (402 rows in the ledger). `lake build BookProof`
 `OK: no <base>; fragment links present`. `scripts/health.sh` reports 2 pass, 1 warn (the known
 import-components baseline), 0 gap, 0 fail; `check-links` resolves 402 relative links over 88
 documents.
+
+**Landed 2026-12-15, twenty-fourth slice: the third-order Strang step and the global `O(1/N²)`
+rate (H2).** The twenty-third slice left the symmetric Strang scheme with only its second-order
+`O(ε²)` step estimate (`strang_local_le`), and named the missing `O(ε³)` cancellation as open
+because `noncomm_ring`/`module` did not normalize the distributed scalar coefficients.  This
+slice lands that third-order estimate in `BookProof/OSReconstruction/ChapterStrangOperator.lean`
+for an arbitrary real Banach algebra, with a bounded Hilbert-space specialization.  All new
+declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **The cubic exponential remainder.** `norm_exp_sub_quadratic_le` proves
+  `‖e^z − 1 − z − ½z²‖ ≤ ‖z‖³ e^{‖z‖}`, by shifting the exponential series by three places
+  exactly as the existing second-order remainder is proved with a two-place shift.
+* **Expansion through the commutator.** `exp_mul_exp_sub_exp_add_eq_third` writes
+  `e^P e^Q − e^{P+Q}` as `½(PQ − QP)` plus the explicit cubic polynomial terms
+  `½PQ² + ½P²Q + ¼P²Q²` and the remainders `(1+P+½P²)R_Q + R_P(1+Q+½Q²) + R_P R_Q − R_{P+Q}`.
+  `norm_exp_mul_exp_sub_exp_add_third_le` bounds the defect from `½(PQ − QP)` by
+  `20 ρ³ (1+ρ)⁴ e^{2ρ}` for `‖P‖,‖Q‖ ≤ ρ`.  The scalar identity is proved by `noncomm_ring`
+  followed by `module`, which normalizes the `ℝ`-scalar coefficients.
+* **Cancellation in the symmetric triple product.** `strang_decomp_third` splits
+  `e^P e^Q e^P − e^{P+Q+P}` into the three remainder terms plus `½(PQ−QP)P`, and
+  `norm_strang_exp_third_le` proves `‖e^P e^Q e^P − e^{P+Q+P}‖ ≤ 4000 ρ³ (1+ρ)⁴ e^{4ρ}`.
+  The two leading commutator contributions `½(PQ−QP)` and `½((P+Q)P − P(P+Q))` cancel exactly.
+* **The third-order step and global rate.** `norm_strang_step_third_le` gives the explicit
+  constant `strangStepThirdCoefficient a b T` with
+  `‖e^{(ε/2)a} e^{εb} e^{(ε/2)a} − e^{ε(a+b)}‖ ≤ K₃(a,b,T) ε³` for `0 ≤ ε ≤ T`;
+  `strang_product_norm_le_third` telescopes the `N`-fold symmetric product to
+  `O(T³/N²)` with `strangErrorThirdConstant`, and `strang_heat_norm_le_third` gives the heat
+  sign.  In the bounded Hilbert-space section, `strang_local_third_le` and
+  `strang_product_expNeg_norm_le_third` state the same estimates directly for
+  `BookProof.NonnegSemigroup.expNeg`.
+* **The module boundary is updated.** The bounded hypothesis remains: the new theorems are
+  finite Banach-algebra estimates for `a, b : F →L[ℂ] F` (or elements of a Banach algebra), not
+  the unbounded form-sum semigroup or Kato identification.  No path measure, reflection
+  positivity or midpoint/Weyl cross-term ordering claim is added.
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` replaces the old second-order-only
+  sentence with the third-order declarations and adds `#check`s for them.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterStrangOperator` succeeds with no
+warnings; `lake build Book.EuclideanMomentHierarchy` succeeds.  `#print axioms` on the nine new
+main declarations reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was
+not regenerated in this environment, since a full `axiom-audit` run needs the committed
+worktree and a cold `BookProof` cone.
+
+**Landed 2026-12-15, twenty-fifth slice: the finite marginals of `mehlerPathMeasure` are the
+`pathMeasure` family (H3).** The twenty-third slice left the identification of the finite
+marginals of the Ionescu–Tulcea Mehler path measure with the `Fin`-indexed finite-slice
+`pathMeasure` family open; this slice proves it.  All new declarations close over
+`[propext, Classical.choice, Quot.sound]` only.
+
+* **Last-coordinate splitting (`ChapterPathMeasureInduction`).**
+  `pathMeasure_split_last` proves that pushing `pathMeasure x ρ` through
+  `MeasurableEquiv.piFinSuccAbove` at the last coordinate yields
+  `(volume.prod (pathMeasure x tail)).withDensity` with density the final Mehler kernel
+  `mehlerKernel (ρ (Fin.last N)) (p.2 (Fin.last N)) p.1`.  The proof reindexes the density
+  with `density_symm_last`, transports the base measure with `pathBase_split`, and uses
+  `prod_withDensity_right` and `lintegral_withDensity_eq_lintegral_mul`.
+* **Finite marginal identification (`ChapterMehlerTrajMeasure`).**
+  `iicEquivFin` and `histEquiv` reindex the history space `Finset.Iic n → ℝ` by
+  `Fin (n + 1) → ℝ`, with `firstFin` the restriction of an infinite path.  The helper
+  `map_swap_compProd_mehlerStep` identifies the swapped one-step kernel law with the
+  last-coordinate density form.  Then `mehlerPathMeasure_firstFin` proves by induction on `n`
+  that
+  `(mehlerPathMeasure ρ hρ x).map (firstFin n) = pathMeasure x (fun j : Fin n => ρ j)`.
+* **Boundary.** The identification is for the free Mehler transitions at discrete time only:
+  it does not take the continuum limit `ε = T/N → 0`, does not add the interacting Strang
+  weight, and does not prove a lower bound on the partition function `Z`, full positive-time
+  reflection positivity, or the `Fields.Slabs` Gram bounds.  The Markov kernel family remains
+  `mehlerStep ρ hρ` for arbitrary `ρ` with `(ρ n)^2 < 1`.
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records `mehlerPathMeasure_firstFin` and
+  `pathMeasure_split_last`, with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureInduction` succeeds
+with the pre-existing unscoped-option warning only; `lake build
+BookProof.OSReconstruction.ChapterMehlerTrajMeasure` succeeds with no new warnings.
+`lake build Book.EuclideanMomentHierarchy` succeeds.  `#print axioms` on
+`pathMeasure_split_last`, `mehlerPathMeasure_firstFin`, `map_swap_compProd_mehlerStep`, and
+`histEquiv` reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not
+regenerated, since a full `axiom-audit` run needs the committed worktree and a cold `BookProof`
+cone.
+
+**Landed 2026-12-15, twenty-sixth slice: finite-slice partition lower bound for bounded Strang
+potentials (H3).**  The twenty-fifth slice left the lower bound `Z ≥ z > 0` open.  This slice
+proves it for a Strang potential bounded between `m` and `M` on the finite-slice path measure.
+All new declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Ceiling estimate (`ChapterWeightedPathMeasure`).**  `strangWeight_ge_of_ceiling` proves
+  `exp(−ε N M) ≤ strangWeight ε V N z` when `V ≤ M` and `0 ≤ ε`, mirroring
+  `strangWeight_le_of_floor`.
+* **Measurability and integrability.**  `measurable_pathToSeq_apply` and
+  `measurable_strangWeight_pathToSeq` show the composed weight is measurable for measurable
+  `V`; `strangWeight_integrable_of_floor` proves it is integrable against `pathMeasure` under
+  a lower bound on `V`.
+* **Partition lower bound.**  `weighted_pathMeasure_ge_of_ceiling` gives the ENNReal integral
+  bound, and `weighted_pathMeasure_real_ge` gives
+  `∫ z, strangWeight ε V N (pathToSeq z) ∂pathMeasure x ρ ≥ exp(−ε N M)` from the lower and
+  upper bounds on `V`.  `weightedPathMeasure_partition_pos` records the strict positivity
+  `0 < Z`.
+* **Boundary.**  The potential must be bounded between `m` and `M` and measurable; an
+  event-based lower bound for an unbounded potential (using `partition_mass_of_action_event`
+  and a positive-probability action event) is still open.  The continuum limit, interacting
+  reflection positivity, and the `Fields.Slabs` Gram bounds are unchanged.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the ceiling estimate and the
+  partition positivity theorem, with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on the seven new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated, since a
+full `axiom-audit` run needs the committed worktree and a cold `BookProof` cone.
+
+**Landed 2026-12-15, twenty-seventh slice: event-based partition positivity for box-bounded
+potentials (H3).**  The twenty-sixth slice proved `Z > 0` for a potential bounded between `m`
+and `M` everywhere.  This slice replaces the global upper bound with an upper bound only on
+the box `[−R, R]`, via an explicit positive-measure path event.  All new declarations close
+over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Box event and density floor.**  `pathDensityReal` and `pathDensity_eq_ofReal` expose the
+  finite-slice density as a real product of Mehler kernels.  `pathBox`, `measurableSet_pathBox`
+  and `pathBase_box` compute the box event and its base mass `(2R)^N` when the start `x` is in
+  the box.  `continuous_pathDensityReal` and `exists_pathDensityReal_floor` produce a strict
+  positive density floor on the compact cube.  `pathMeasure_box_ge` and `pathMeasure_box_pos`
+  turn that floor into positive `pathMeasure` mass of the box.
+* **Action ceiling on the box.**  `strangAction` is the Strang exponent, with
+  `strangWeight_eq_exp_neg_strangAction`.  `strangAction_le_of_range` bounds the action by
+  `ε N M` when `V ≤ M` on the finite slice range.
+* **Event lower bound.**  `weighted_pathMeasure_box_lower` applies
+  `partition_mass_of_action_event` to the box event and gives
+  `μ(box) exp(−ε N M) ≤ ∫ w d(pathMeasure)`.  `weighted_pathMeasure_box_pos` adds positivity
+  of the box mass and records `0 < ∫ w d(pathMeasure)`.
+* **Boundary.**  The potential is still required to be measurable and bounded below globally;
+  its upper bound is needed only on `[−R, R]`, and the path must start in the box for the
+  positivity conclusion.  The continuum limit, interacting reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the box mass and event-based
+  partition positivity, with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on the fourteen new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated, since a
+full `axiom-audit` run needs the committed worktree and a cold `BookProof` cone.
+
+**Landed 2026-12-15, twenty-eighth slice: the constant-schedule endpoint marginal is the
+closed Mehler kernel (H3).**  The twenty-seventh slice bounded the finite-slice partition
+mass.  This slice identifies the endpoint law of the free finite-slice path measure and links
+it to the continuous-time kernel of `ChapterMehlerKernelSemigroup`.  All new declarations
+close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Kernel convolution and marginal step (`ChapterPathMeasureMarginal`).**
+  `integrable_mehlerKernel_mul` proves integrability of a product of two Mehler kernels;
+  `lintegral_mehlerKernel_mul` turns the convolution law into an ENNReal integral, and
+  `lintegral_mehler_withDensity` integrates a Mehler kernel against a Mehler density.
+  `endpoint_density_step` computes the first-coordinate marginal of a product measure weighted
+  by a final Mehler kernel, via Tonelli and `lintegral_map`.
+* **Endpoint marginal.**  `pathMeasure_last_const` proves by induction that after `N + 1`
+  identical steps the final slice has density `mehlerKernel (ρ ^ (N + 1)) x`.  With the
+  exponential schedule `ρ = exp(−T/(N+1))`, `pathMeasure_last_exp_schedule` gives exactly
+  `mehlerKernel (exp(−T)) x` for every `N`, the measure-level counterpart of
+  `pathIntegral_exp_schedule`.
+* **Boundary.**  The schedule is constant and the potential is absent; the interacting
+  Feynman–Kac weight, its measure-valued `N → ∞` transfer, full positive-time reflection
+  positivity, and the `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the two endpoint theorems with
+  `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds
+with the pre-existing unscoped-option and flexible-`simp` warnings only; `lake build
+Book.EuclideanMomentHierarchy` succeeds.  `#print axioms` on the six new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated, since a
+full `axiom-audit` run needs the committed worktree and a cold `BookProof` cone.
+
+**Landed 2026-12-15, twenty-ninth slice: arbitrary-schedule and trajectory endpoint law
+(H3).**  The twenty-eighth slice proved the endpoint law for a constant schedule.  This slice
+generalizes it to an arbitrary non-constant schedule and transfers it to the infinite Mehler
+trajectory measure.  All new declarations close over `[propext, Classical.choice, Quot.sound]`
+only.
+
+* **General schedule endpoint (`ChapterPathMeasureMarginal`).**  `prod_sq_lt_one` proves that a
+  finite product of parameters with squares below `1` still has square below `1`;
+  `pathMeasure_last_schedule` proves by induction that the endpoint marginal of
+  `pathMeasure x ρ` has density `mehlerKernel (∏ i, ρ i) x`.  The constant-schedule theorem
+  `pathMeasure_last_const` is now its corollary.
+* **Trajectory endpoint (`ChapterMehlerTrajMeasure`).**  `mehlerPathMeasure_endpoint_succ`
+  combines `mehlerPathMeasure_firstFin` with `pathMeasure_last_schedule`: at time `N + 1` the
+  endpoint law of `mehlerPathMeasure ρ hρ x` has density
+  `mehlerKernel (∏ j : Fin (N + 1), ρ j) x`.
+* **Boundary.**  The endpoint law is still free (no Strang weight) and the time step is fixed;
+  the interacting continuum transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the general-schedule and
+  trajectory endpoint theorems with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` and
+`lake build BookProof.OSReconstruction.ChapterMehlerTrajMeasure` succeed with pre-existing
+warnings only; `lake build Book.EuclideanMomentHierarchy` succeeds.  `#print axioms` on
+`prod_sq_lt_one`, `pathMeasure_last_schedule`, `pathMeasure_last_const`, and
+`mehlerPathMeasure_endpoint_succ` reports `[propext, Classical.choice, Quot.sound]` only.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-15, thirtieth slice: Strang-weighted trajectory measure and its finite
+marginals (H3).**  The twenty-ninth slice identified the free trajectory endpoint law.  This
+slice attaches the finite-time Strang weight to the infinite Mehler trajectory measure and
+proves that its finite coordinate marginals are the weighted finite-slice measures.  All new
+declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Density transfer (`ChapterWeightedPathMeasure`).**  `map_withDensity_comp` pushes a density
+  through a measurable factor map.  `pathToSeq_firstFin_apply` and `strangWeight_firstFin`
+  show that the Strang weight depends only on the first `N + 1` trajectory coordinates.
+* **Weighted trajectory measure.**  `weightedMehlerPathMeasure` is the density
+  `strangWeight ε V N` on `mehlerPathMeasure`.  `weightedMehlerPathMeasure_firstFin` proves
+  that its pushforward under `firstFin N` is the finite-slice `pathMeasure` weighted by the
+  same Strang factor.  `weightedMehlerPathMeasure_univ_pos` proves that this weighted
+  trajectory measure has strictly positive total mass for any bounded measurable potential.
+* **Boundary.**  The slice still works at one fixed finite `N`; the interacting continuum
+  transfer, full positive-time reflection positivity, and the `Fields.Slabs` Gram bounds
+  remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the weighted trajectory
+  definition, marginal identity, and partition positivity with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `#print axioms` on the six new
+declarations reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not
+regenerated.
+
+**Landed 2026-12-15, thirty-first slice: weighted trajectory mass and cylinder expectations
+(H3).**  The thirtieth slice attached the Strang weight to the infinite Mehler trajectory
+measure.  This slice identifies its total mass and its cylinder integrals.  All new
+declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Mass identity (`ChapterWeightedPathMeasure`).**  `weightedMehlerPathMeasure_univ_eq`
+  proves that the total weighted trajectory mass equals the finite-slice Strang partition
+  integral `∫ strangWeight ∂pathMeasure` as an ENNReal.  For a potential bounded below by `m`
+  and `0 ≤ ε`, `weightedMehlerPathMeasure_univ_le` bounds the mass by `exp(−ε N m)`, and
+  `weightedMehlerPathMeasure_isFiniteMeasure` records finiteness.
+* **Cylinder expectations.**  `weightedMehlerPathMeasure_integral_cyl` proves that integrating
+  a measurable function `F` of the first `N + 1` coordinates against the weighted trajectory
+  measure equals `∫ F ∂ν_N`, where `ν_N` is the weighted finite-slice path measure.
+  `weightedMehlerPathMeasure_normalized_cyl` divides by the total mass on both sides.
+* **Boundary.**  The slice still works at one fixed finite `N` and only for cylinder
+  functions of the first `N + 1` coordinates; the interacting continuum transfer, full
+  positive-time reflection positivity, and the `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the mass identity, mass bound,
+  finiteness, and cylinder expectation theorems with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `#print axioms` on the five new
+declarations reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not
+regenerated.
+
+**Landed 2026-12-15, thirty-second slice: finite-time weighted trajectory expectations in
+path-integral form (H3).**  The thirty-first slice identified cylinder integrals against the
+weighted finite-slice measure.  This slice rewrites them as Strang-weighted `pathMeasure`
+integrals.  All new declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Density integral (`ChapterWeightedPathMeasure`).**  `weighted_pathMeasure_integral_eq`
+  proves `∫ F ∂(μ.withDensity (ofReal ∘ strangWeight)) = ∫ strangWeight · F ∂μ` for the
+  finite-slice path measure `μ`.
+* **Path-integral form.**  `weightedMehlerPathMeasure_integral_cyl_pathMeasure` gives the
+  cylinder integral of the weighted trajectory measure as a Strang-weighted `pathMeasure`
+  integral.  `weightedMehlerPathMeasure_real_univ_eq` identifies the real total mass with the
+  finite-slice partition integral.  `weightedMehlerPathMeasure_normalized_cyl_pathMeasure`
+  states the normalized cylinder expectation as a ratio of Strang-weighted `pathMeasure`
+  integrals.
+* **Boundary.**  The identities hold at one fixed finite `N` and for cylinder observables of
+  the first `N + 1` coordinates; the interacting continuum transfer, full positive-time
+  reflection positivity, and the `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the density integral and the
+  path-integral form with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `#print axioms` on the four new
+declarations reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not
+regenerated.
+
+
+**Landed 2026-12-15, thirty-third slice: real mass lower bound and cylinder error bar (H3).**
+This slice turns the positive-mass result into an explicit lower bound and transports the
+finite-slice insertion error to the weighted trajectory measure.  All new declarations close
+over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Real mass lower bound.**  `weightedMehlerPathMeasure_real_univ_ge` proves
+  `exp(−ε N M) ≤ mass` for a bounded measurable Strang potential; `_real_univ_pos` is the
+  strict positivity corollary.
+* **Cylinder error.**  `weightedMehlerPathMeasure_normalized_cyl_error` gives the normalized
+  cylinder expectation error bound `δ / exp(−ε N M)` from a finite-slice residual bound `δ`.
+* **Boundary.**  The error bound is at one fixed finite `N` and for cylinder observables; the
+  interacting continuum transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the three declarations with
+  `#check`s.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `#print axioms` on the three new
+declarations reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not
+regenerated.
+
+
+**Landed 2026-12-15, thirty-fourth slice: weighted trajectory marginal one slice past the weight
+horizon (H3).**  The Strang weight of horizon `N` depends only on the first `N + 1` coordinates.
+`weightedMehlerPathMeasure_firstFin_succ` proves that the marginal on `Fin (N + 2)` is the
+finite-slice path measure on `N + 1` steps weighted by that same horizon-`N` weight after
+truncating the last coordinate.  It is the free Mehler extension of the weighted finite-slice
+law by one transition.  The declaration closes over `[propext, Classical.choice, Quot.sound]`
+only; the book note records it with a `#check`.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `#print axioms` on
+`weightedMehlerPathMeasure_firstFin_succ` reports `[propext, Classical.choice, Quot.sound]`
+only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-15, thirty-fifth slice: weighted trajectory marginal and cylinder integral at
+any horizon past the weight horizon (H3).**  The thirty-fourth slice extended the weighted
+trajectory marginal by one free Mehler transition past the weight horizon.  This slice extends
+the identification to every later horizon `N + k` and gives its cylinder integral in
+path-integral form.  All new declarations close over `[propext, Classical.choice, Quot.sound]`
+only.
+
+* **Arbitrary-horizon marginal (`ChapterWeightedPathMeasure`).**
+  `truncFin` truncates `Fin (N + k + 1) → ℝ` to the first `N + 1` coordinates;
+  `weightedMehlerPathMeasure_firstFin_add` proves that the marginal of the horizon-`N`
+  weighted trajectory measure on `Fin (N + k + 1)` is the finite-slice path measure on
+  `N + k` steps weighted by the horizon-`N` Strang weight of the truncated coordinates.
+* **Cylinder integral.**  `pathMeasure_integral_withDensity` rewrites a general
+  `ofReal ∘ w` density integral over `pathMeasure` as the `w`-weighted integral, and
+  `weightedMehlerPathMeasure_integral_cyl_firstFin_add` gives the cylinder integral of a
+  measurable function of the first `N + k + 1` coordinates as the truncated-weight
+  `pathMeasure` integral.
+* **Boundary.**  The results hold at one fixed finite horizon and weight horizon `N`; the
+  interacting continuum transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the arbitrary-horizon
+  marginal and cylinder integral with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `#print axioms` on the seven new
+declarations reports `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not
+regenerated.
+
+**Landed 2026-12-15, thirty-sixth slice: uniform-schedule Strang action and weight convergence
+(H3).**  The thirty-fifth slice identified weighted trajectory marginals at any horizon.  This
+slice starts the `N → ∞` weight comparison at fixed total time `T = ε N`, along a sampled
+continuous path.  All new declarations close over `[propext, Classical.choice, Quot.sound]`
+only.
+
+* **Trapezoidal form (`ChapterWeightedPathMeasure`).**  `strangAction_uniform_schedule` proves
+  that with `ε = T / N` and sampled values `q (T j / N)`, the Strang action is exactly the
+  `N`-trapezoid rule `trapezoidal_integral (fun t => V (q t)) N 0 T`.
+* **Action and weight convergence.**  For a `C²` potential along the path with bounded second
+derivative, `tendsto_strangAction_uniform_schedule` applies the Mathlib trapezoidal error bound
+  and proves convergence to `∫₀ᵀ V(q t) dt`; `tendsto_strangWeight_uniform_schedule` exponentiates
+  it to convergence of the Strang weight to `exp(−∫₀ᵀ V(q t) dt)`.
+* **Boundary.**  This is pointwise convergence along one sampled continuous path with a `C²`
+  derivative bound; the measure-valued `N → ∞` transfer, full positive-time reflection
+  positivity, and the `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the uniform-schedule action and
+  weight convergence with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on the three new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-15, thirty-seventh slice: uniform-in-`N` pathwise action and weight bounds
+(H3).**  The thirty-sixth slice proved pointwise convergence of the uniform-schedule Strang
+action and weight along a sampled `C²` path.  This slice adds `N`-independent enclosure bounds
+on that action and weight under pathwise floor and ceiling assumptions.  All new declarations
+close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Range action bound (`ChapterWeightedPathMeasure`).**  `strangAction_ge_of_range` is the
+  lower counterpart of `strangAction_le_of_range`: a floor `m` on the first `N + 1` sampled
+  values gives `ε N m ≤ strangAction ε V N z`.
+* **Sampled interval and action bounds.**  `sampled_mem_Icc` places every sample point
+  `T j / N` (`j ≤ N`, `T ≥ 0`) in `[0, T]`.  From it, `strangAction_uniform_schedule_ge` and
+  `strangAction_uniform_schedule_le` bound the uniform-schedule action below by `T m` and above
+  by `T M` when the potential along the path satisfies `m ≤ V(q t)` and `V(q t) ≤ M` on
+  `[0, T]`.
+* **Weight domination.**  Exponentiating gives the two-sided `N`-independent bounds
+  `exp(−T M) ≤ strangWeight (T/N) V N (sampled q) ≤ exp(−T m)`
+  (`strangWeight_uniform_schedule_ge_of_ceiling`,
+  `strangWeight_uniform_schedule_le_of_floor`).  These are the domination estimates a
+  dominated-convergence step needs for the measure-valued `N → ∞` transfer.
+* **Boundary.**  The bounds are pathwise, not yet integrated against a changing path measure;
+  the measure-valued `N → ∞` transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the pathwise action bounds and
+  weight enclosure with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on the six new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-15, thirty-eighth slice: integrated uniform-schedule weight convergence on a
+fixed path space (H3).**  The thirty-seventh slice added the `N`-independent pathwise weight
+bounds.  This slice uses them to pass the `N → ∞` limit through an integral against a fixed
+finite path measure.  All new declarations close over `[propext, Classical.choice, Quot.sound]`
+only.
+
+* **Sampled weight and measurability (`ChapterWeightedPathMeasure`).**  `sampledStrangWeight`
+  names the uniform-schedule weight sampled along a path.  If every coordinate
+  `ω ↦ V(path ω t)` is measurable, `measurable_sampledStrangWeight` proves the sampled weight
+  is measurable in `ω` for each `N`.
+* **Dominated convergence.**  `tendsto_integral_sampledStrangWeight` assumes that almost every
+  path in a fixed finite measure has `C²` potential `t ↦ V(path ω t)` on `uIcc 0 T` with a
+  pathwise bounded second derivative, and that a common floor `m ≤ V(path ω t)` holds almost
+  everywhere on `[0, T]`.  For bounded measurable `F`, dominated convergence gives
+  `∫ sampledStrangWeight T V N (path ω) · F ω dμ → ∫ exp(−∫₀ᵀ V(path ω t) dt) · F ω dμ`.
+* **Boundary.**  The path measure is fixed and finite; the free Mehler path law still changes
+  with `N`, so the measure-valued transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the sampled weight, its
+  measurability, and the integrated convergence with `#check`s added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on the three new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-15, thirty-ninth slice: normalized expectation convergence on a fixed path
+space (H3).**  The thirty-eighth slice passed the `N → ∞` weight limit through an unnormalized
+integral on a fixed finite path measure.  This slice divides by the weighted mass and proves
+the corresponding normalized expectation limit.  The new declaration closes over
+`[propext, Classical.choice, Quot.sound]` only.
+
+* **Normalized limit (`ChapterWeightedPathMeasure`).**
+  `tendsto_normalized_integral_sampledStrangWeight` applies the unnormalized convergence to
+  both `F` and `1`, then uses `Tendsto.div`.  Under the same fixed-path-space assumptions and
+  a positive limiting mass `0 < ∫ exp(−∫₀ᵀ V(path ω t) dt) dμ`, it proves
+  `(∫ w_N · F dμ) / (∫ w_N dμ) → (∫ w_∞ · F dμ) / (∫ w_∞ dμ)`.
+* **Boundary.**  The path measure is fixed and finite; the free Mehler path law still changes
+  with `N`, so the measure-valued transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the normalized expectation
+  convergence with a `#check` added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on `tendsto_normalized_integral_sampledStrangWeight` reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-15, fortieth slice: integrated convergence with an `N`-dependent bounded
+observable (H3).**  The thirty-eighth slice passed the `N → ∞` weight limit through an
+integral against a fixed finite path measure.  This slice allows the observable to depend on
+the mesh, as a cylinder evaluation at a moving time slice does.  The new declaration closes
+over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Moving observable (`ChapterWeightedPathMeasure`).**
+  `tendsto_integral_sampledStrangWeight_of_tendsto` takes measurable `F N` with a common bound
+  `|F N ω| ≤ C` and pointwise convergence `F N ω → f ω`.  Under the same sampled-path
+  assumptions and pathwise floor `m`, dominated convergence gives
+  `∫ w_N · F N dμ → ∫ exp(−∫₀ᵀ V(path ω t) dt) · f dμ`.
+* **Boundary.**  The path measure is fixed and finite; the free Mehler path law still changes
+  with `N`, so the measure-valued transfer, full positive-time reflection positivity, and the
+  `Fields.Slabs` Gram bounds remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the moving-observable
+  convergence with a `#check` added.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
+with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
+succeeds.  `#print axioms` on `tendsto_integral_sampledStrangWeight_of_tendsto` reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.

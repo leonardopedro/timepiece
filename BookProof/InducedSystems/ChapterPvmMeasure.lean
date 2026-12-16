@@ -147,6 +147,24 @@ theorem add_of_disjoint {E F : Set X} (hE : MeasurableSet E) (hF : MeasurableSet
   rw [hval]
   simp
 
+/-- **Push-forward of a projection-valued measure** along a measurable map
+`f : X → Y`: `E ↦ P.p (f ⁻¹' E)`. -/
+def map {Y : Type*} [MeasurableSpace Y] (P : Pvm X H) {f : X → Y} (hf : Measurable f) :
+    Pvm Y H where
+  p E := P.p (f ⁻¹' E)
+  symm := fun {E} hE u v => P.symm (hf hE) u v
+  inter := fun {E F} hE hF u => by
+    rw [Set.preimage_inter]
+    exact P.inter (hf hE) (hf hF) u
+  univ := fun u => by simpa only [Set.preimage_univ] using P.univ u
+  hasSum := fun g hg hdisj u => by
+    have h := P.hasSum (fun i => f ⁻¹' g i) (fun i => hf (hg i))
+      (fun i j hij => (hdisj hij).preimage f) u
+    rwa [← Set.preimage_iUnion] at h
+
+@[simp] theorem map_p (P : Pvm X H) {Y : Type*} [MeasurableSpace Y] {f : X → Y}
+    (hf : Measurable f) (E : Set Y) : (P.map hf).p E = P.p (f ⁻¹' E) := rfl
+
 end Pvm
 
 /-! ## The scalar measure attached to a vector -/
@@ -171,6 +189,20 @@ variable (P : Pvm X H) (ψ : H)
 @[simp] theorem pvmMeasure_apply {E : Set X} (hE : MeasurableSet E) :
     pvmMeasure P ψ E = ENNReal.ofReal (‖P.p E ψ‖ ^ 2) :=
   Measure.ofMeasurable_apply E hE
+
+namespace Pvm
+
+/-- The scalar measure of the push-forward is the push-forward of the scalar
+measure. -/
+theorem pvmMeasure_map {Y : Type*} [MeasurableSpace Y] (P : Pvm X H) {f : X → Y}
+    (hf : Measurable f) (ψ : H) :
+    pvmMeasure (P.map hf) ψ = (pvmMeasure P ψ).map f := by
+  refine Measure.ext fun E hE => ?_
+  rw [pvmMeasure_apply (P.map hf) ψ hE, Measure.map_apply hf hE,
+    pvmMeasure_apply P ψ (hf hE)]
+  rfl
+
+end Pvm
 
 theorem pvmMeasure_univ : pvmMeasure P ψ Set.univ = ENNReal.ofReal (‖ψ‖ ^ 2) := by
   rw [pvmMeasure_apply P ψ MeasurableSet.univ, P.univ]

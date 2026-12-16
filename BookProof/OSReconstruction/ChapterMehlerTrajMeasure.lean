@@ -1,6 +1,8 @@
 import Mathlib
 import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 import BookProof.OSReconstruction.ChapterTwoSlicePathMeasure
+import BookProof.OSReconstruction.ChapterPathMeasureInduction
+import BookProof.OSReconstruction.ChapterPathMeasureMarginal
 
 /-!
 # Chapter MehlerTrajMeasure — H3's infinite Mehler path measure
@@ -18,9 +20,12 @@ Dirac mass `x` and iterates these kernels; it is a probability measure by the Io
 construction, and `mehlerPathMeasure_step` identifies the joint law of the history up to `n`
 and the next position as the history law composed with the kernel.
 
-This is the infinite-time measure with discrete steps only.  It does not identify its finite
-marginals with the `Fin`-indexed `pathMeasure`, does not take the continuum limit
-`ε = T/N → 0`, and does not add the interacting Strang weight.  H3's Feynman–Kac convergence to
+The finite marginals are identified in `mehlerPathMeasure_firstFin`: pushing
+`mehlerPathMeasure ρ hρ x` to its first `n + 1` coordinates gives the finite-slice
+`pathMeasure x (fun j : Fin n => ρ j)`.  `mehlerPathMeasure_endpoint_succ` applies the
+arbitrary-schedule endpoint theorem to this marginal, so the law of `ω (N + 1)` has density
+`mehlerKernel (∏ j : Fin (N + 1), ρ j) x`.  The module still does not take the continuum limit
+`ε = T/N → 0` and does not add the interacting Strang weight, so H3's Feynman–Kac convergence to
 continuous time remains open.
 -/
 
@@ -33,6 +38,8 @@ namespace BookProof.MehlerTrajMeasure
 open MeasureTheory ProbabilityTheory Kernel Filter Topology Preorder Finset Function
 open BookProof.MehlerTransitionDensity
 open BookProof.TwoSlicePathMeasure
+open BookProof.FinitePathMeasure BookProof.PathMeasureInduction
+open BookProof.PathMeasureMarginal
 
 /-- The Mehler one-step Markov kernel: given the history up to time `n`, the next position has
     density `mehlerKernel (ρ n) (last coordinate)` against Lebesgue measure. -/
@@ -336,5 +343,228 @@ theorem mehlerPathMeasure_first_pair (ρ : ℕ → ℝ) (hρ : ∀ n, (ρ n) ^ 2
     rw [show Prod.mk x ⁻¹' s = {y : ℝ | (x, y) ∈ s} by rfl]
   rw [hright] at hmapped
   exact hmapped
+
+/-- Reindex `Finset.Iic n` by `Fin (n + 1)`. -/
+def iicEquivFin (n : ℕ) : Finset.Iic n ≃ Fin (n + 1) where
+  toFun i := ⟨i.val, Nat.lt_succ_of_le (Finset.mem_Iic.mp i.2)⟩
+  invFun j := ⟨j.val, Finset.mem_Iic.mpr (Nat.lt_succ_iff.mp j.isLt)⟩
+  left_inv := fun _ => by ext; rfl
+  right_inv := fun _ => by ext; rfl
+
+/-- Reindex the finite history space `Finset.Iic n → ℝ` by `Fin (n + 1) → ℝ`. -/
+noncomputable def histEquiv (n : ℕ) : (Fin (n + 1) → ℝ) ≃ᵐ (Finset.Iic n → ℝ) :=
+  MeasurableEquiv.piCongrLeft (fun _ : Finset.Iic n => ℝ) (iicEquivFin n).symm
+
+@[simp] lemma histEquiv_apply {n : ℕ} (h : Fin (n + 1) → ℝ) (i : Finset.Iic n) :
+    histEquiv n h i = h (iicEquivFin n i) := by
+  have := MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ : Finset.Iic n => ℝ)
+    (e := (iicEquivFin n).symm) h ((iicEquivFin n) i)
+  simpa [histEquiv, iicEquivFin] using this
+
+/-- Restrict an infinite path to its first `n + 1` coordinates. -/
+def firstFin (n : ℕ) (ω : ℕ → ℝ) : Fin (n + 1) → ℝ := fun j => ω j.val
+
+lemma measurable_firstFin (n : ℕ) : Measurable (firstFin n) := by
+  exact measurable_pi_lambda _ (fun j => measurable_pi_apply j.val)
+
+lemma frestrictLe_eq_histEquiv (n : ℕ) (ω : ℕ → ℝ) :
+    frestrictLe n ω = histEquiv n (firstFin n ω) := by
+  funext i
+  simp [firstFin, histEquiv_apply, iicEquivFin]
+
+lemma histEquiv_symm_frestrictLe (n : ℕ) (ω : ℕ → ℝ) :
+    (histEquiv n).symm (frestrictLe n ω) = firstFin n ω := by
+  rw [frestrictLe_eq_histEquiv]
+  exact (histEquiv n).symm_apply_apply (firstFin n ω)
+
+lemma histEquiv_symm_last {n : ℕ} (hist : Finset.Iic n → ℝ) :
+    ((histEquiv n).symm hist) (Fin.last n) = hist ⟨n, by simp⟩ := by
+  have h : histEquiv n ((histEquiv n).symm hist) = hist :=
+    (histEquiv n).apply_symm_apply hist
+  have := congrFun h ⟨n, by simp⟩
+  simpa [histEquiv_apply] using this
+
+/-- Swapping the history coordinate with the new time and reindexing gives the density form of
+the finite path measure. -/
+lemma map_swap_compProd_mehlerStep {N : ℕ} (ρ : ℕ → ℝ) (hρ : ∀ n, (ρ n) ^ 2 < 1)
+    (ν : Measure (Fin (N + 1) → ℝ)) [IsFiniteMeasure ν] :
+    Measure.map (fun p : (Finset.Iic N → ℝ) × ℝ =>
+        (p.2, (histEquiv N).symm p.1))
+      (Measure.compProd (Measure.map (histEquiv N) ν) (mehlerStep ρ hρ N)) =
+    (volume.prod ν).withDensity
+      (fun p : ℝ × (Fin (N + 1) → ℝ) =>
+        ENNReal.ofReal (mehlerKernel (ρ N) (p.2 (Fin.last N)) p.1)) := by
+  classical
+  set g : (Finset.Iic N → ℝ) × ℝ → ℝ × (Fin (N + 1) → ℝ) :=
+    fun p => (p.2, (histEquiv N).symm p.1) with hg_def
+  have hg : Measurable g := by
+    refine Measurable.prod measurable_snd ?_
+    exact (histEquiv N).symm.measurable.comp measurable_fst
+  set K : ℝ × (Fin (N + 1) → ℝ) → ENNReal := fun p =>
+    ENNReal.ofReal (mehlerKernel (ρ N) (p.2 (Fin.last N)) p.1) with hK_def
+  have hK_meas : Measurable K := by
+    have hc : Continuous (fun p : ℝ × (Fin (N + 1) → ℝ) =>
+        mehlerKernel (ρ N) (p.2 (Fin.last N)) p.1) := by
+      unfold mehlerKernel
+      fun_prop
+    simpa [hK_def] using hc.measurable.ennreal_ofReal
+  ext s hs
+  rw [Measure.map_apply hg hs]
+  rw [Measure.compProd_apply (hs.preimage hg)]
+  rw [withDensity_apply _ hs]
+  have hright : ∫⁻ p in s, K p ∂(volume.prod ν) =
+      ∫⁻ h : Fin (N + 1) → ℝ,
+        (∫⁻ y : ℝ, (s.indicator K) (y, h) ∂volume) ∂ν := by
+    rw [← lintegral_indicator hs K]
+    rw [MeasureTheory.lintegral_prod_symm (s.indicator K) (hK_meas.indicator hs).aemeasurable]
+  rw [hright]
+  have hset : ∀ (hist : Finset.Iic N → ℝ) (y : ℝ),
+      ((hist, y) ∈ g ⁻¹' s) ↔ (y, (histEquiv N).symm hist) ∈ s := by
+    intro hist y
+    simp [hg_def]
+  have hinner : ∀ hist : Finset.Iic N → ℝ,
+      (mehlerStep ρ hρ N) hist (Prod.mk hist ⁻¹' (g ⁻¹' s)) =
+        ∫⁻ y : ℝ, (s.indicator K) (y, (histEquiv N).symm hist) ∂volume := by
+    intro hist
+    rw [show Prod.mk hist ⁻¹' (g ⁻¹' s) =
+        {y : ℝ | (y, (histEquiv N).symm hist) ∈ s} by
+      ext y
+      exact hset hist y]
+    dsimp [mehlerStep]
+    rw [Kernel.withDensity_apply _ (mehlerStep_meas ρ hρ N)]
+    rw [Kernel.const_apply]
+    have hsetmeas : MeasurableSet {y : ℝ | (y, (histEquiv N).symm hist) ∈ s} :=
+      hs.preimage (Measurable.prod measurable_id
+        (measurable_const : Measurable (fun _ : ℝ => (histEquiv N).symm hist)))
+    rw [withDensity_apply _ hsetmeas, ← lintegral_indicator hsetmeas]
+    apply lintegral_congr
+    intro y
+    by_cases hy : (y, (histEquiv N).symm hist) ∈ s
+    · rw [Set.indicator_of_mem
+        (show y ∈ {y : ℝ | (y, (histEquiv N).symm hist) ∈ s} from hy)]
+      rw [Set.indicator_of_mem hy]
+      have hk : (histEquiv N).symm hist (Fin.last N) = hist ⟨N, by simp⟩ :=
+        histEquiv_symm_last hist
+      rw [hK_def]
+      simp [hk]
+    · rw [Set.indicator_of_notMem
+        (show y ∉ {y : ℝ | (y, (histEquiv N).symm hist) ∈ s} from hy)]
+      rw [Set.indicator_of_notMem hy]
+  simp_rw [hinner]
+  have hf : Measurable (fun h : Fin (N + 1) → ℝ =>
+      ∫⁻ y : ℝ, (s.indicator K) (y, h) ∂volume) :=
+    (hK_meas.indicator hs).lintegral_prod_left'
+  have hf' : Measurable (fun hist : Finset.Iic N → ℝ =>
+      ∫⁻ y : ℝ, (s.indicator K) (y, (histEquiv N).symm hist) ∂volume) :=
+    hf.comp (histEquiv N).symm.measurable
+  rw [lintegral_map hf' (histEquiv N).measurable]
+  apply lintegral_congr
+  intro h
+  rw [(histEquiv N).symm_apply_apply]
+
+/-- **The finite marginals of the Mehler path measure are the finite-slice `pathMeasure`
+family.**  Pushing `mehlerPathMeasure ρ hρ x` to its first `n + 1` coordinates gives exactly
+`pathMeasure x (fun j : Fin n => ρ j)`. -/
+theorem mehlerPathMeasure_firstFin (ρ : ℕ → ℝ) (hρ : ∀ n, (ρ n) ^ 2 < 1) (x : ℝ) (n : ℕ) :
+    (mehlerPathMeasure ρ hρ x).map (firstFin n) =
+      pathMeasure x (fun j : Fin n => ρ j) := by
+  classical
+  induction n with
+  | zero =>
+      have hfirst : firstFin 0 =
+          (fun y : ℝ => fun _ : Fin 1 => y) ∘ (fun ω : ℕ → ℝ => ω 0) := by
+        funext ω j
+        fin_cases j
+        rfl
+      set g0 : ℝ → (Fin 1 → ℝ) := fun y => fun _ : Fin 1 => y with hg0
+      have hg0_meas : Measurable g0 := measurable_pi_lambda _ (fun _ : Fin 1 => measurable_id)
+      have hf0_meas : Measurable (fun ω : ℕ → ℝ => ω 0) := by fun_prop
+      rw [hfirst, ← Measure.map_map hg0_meas hf0_meas]
+      rw [mehlerPathMeasure_eval_zero]
+      rw [Measure.map_dirac hg0_meas]
+      rw [← pathMeasure_zero_eq_dirac x]
+      rfl
+  | succ N ih =>
+      let P := mehlerPathMeasure ρ hρ x
+      set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (N + 2) => ℝ)
+        (Fin.last (N + 1)) with he
+      have he_comp : ∀ ω : ℕ → ℝ, e (firstFin (N + 1) ω) = (ω (N + 1), firstFin N ω) := by
+        intro ω
+        rw [MeasurableEquiv.piFinSuccAbove_apply, Fin.insertNthEquiv_symm_apply]
+        congr 1
+        funext j
+        simp [firstFin, Fin.init]
+      have hpair_meas : Measurable (fun ω : ℕ → ℝ => (frestrictLe N ω, ω (N + 1))) :=
+        Measurable.prod (measurable_frestrictLe N) (measurable_pi_apply (N + 1))
+      have hg_meas : Measurable (fun p : (Finset.Iic N → ℝ) × ℝ =>
+          (p.2, (histEquiv N).symm p.1)) :=
+        Measurable.prod measurable_snd
+          ((histEquiv N).symm.measurable.comp measurable_fst)
+      have h1 : Measure.map e (P.map (firstFin (N + 1))) =
+          P.map (fun ω => (ω (N + 1), firstFin N ω)) := by
+        rw [Measure.map_map e.measurable (measurable_firstFin (N + 1))]
+        congr 1
+        funext ω
+        exact he_comp ω
+      have h2 : P.map (fun ω => (ω (N + 1), firstFin N ω)) =
+          Measure.map (fun p : (Finset.Iic N → ℝ) × ℝ => (p.2, (histEquiv N).symm p.1))
+            (P.map (fun ω => (frestrictLe N ω, ω (N + 1)))) := by
+        have hfun : (fun ω : ℕ → ℝ => (ω (N + 1), firstFin N ω)) =
+            (fun p : (Finset.Iic N → ℝ) × ℝ => (p.2, (histEquiv N).symm p.1)) ∘
+              (fun ω : ℕ → ℝ => (frestrictLe N ω, ω (N + 1))) := by
+          funext ω
+          simp [histEquiv_symm_frestrictLe]
+        rw [hfun, Measure.map_map hg_meas hpair_meas]
+      have hstep := mehlerPathMeasure_step ρ hρ x N
+      rw [hstep] at h2
+      have hhist : P.map (frestrictLe N) =
+          Measure.map (histEquiv N) (P.map (firstFin N)) := by
+        have hfun : (frestrictLe N : (ℕ → ℝ) → (Finset.Iic N → ℝ)) =
+            (histEquiv N) ∘ firstFin N := by
+          funext ω
+          exact frestrictLe_eq_histEquiv N ω
+        rw [hfun, ← Measure.map_map (histEquiv N).measurable (measurable_firstFin N)]
+      rw [hhist, ih] at h2
+      haveI : IsProbabilityMeasure (pathMeasure x (fun j : Fin N => ρ j)) :=
+        ⟨by rw [pathMeasure_univ N (fun j : Fin N => ρ j) (fun i => hρ i) x]⟩
+      have hswap := map_swap_compProd_mehlerStep ρ hρ
+        (pathMeasure x (fun j : Fin N => ρ j))
+      rw [hswap] at h2
+      have hsplit := pathMeasure_split_last (ρ := fun j : Fin (N + 1) => ρ j)
+        (fun i => hρ i) x
+      have hgoal_e : Measure.map e (P.map (firstFin (N + 1))) =
+          Measure.map e (pathMeasure x (fun j : Fin (N + 1) => ρ j)) := by
+        rw [h1, h2, hsplit]
+        congr 1
+      have hinj : ∀ μ : Measure (Fin (N + 2) → ℝ),
+          Measure.map e.symm (Measure.map e μ) = μ := by
+        intro μ
+        rw [Measure.map_map e.symm.measurable e.measurable]
+        have hcomp : e.symm ∘ e = id := by
+          funext z
+          exact e.symm_apply_apply z
+        rw [hcomp, Measure.map_id]
+      have hfinal := congrArg (fun μ => Measure.map e.symm μ) hgoal_e
+      dsimp only at hfinal
+      rw [hinj (P.map (firstFin (N + 1))),
+        hinj (pathMeasure x (fun j : Fin (N + 1) => ρ j))] at hfinal
+      exact hfinal
+
+/-- **Positive-time endpoint law of the Mehler trajectory measure.**  At time `N + 1`, the
+    endpoint marginal of `mehlerPathMeasure` has the closed Mehler density at the product of the
+    schedule parameters. -/
+theorem mehlerPathMeasure_endpoint_succ (ρ : ℕ → ℝ) (hρ : ∀ n, (ρ n) ^ 2 < 1)
+    (x : ℝ) (N : ℕ) :
+    (mehlerPathMeasure ρ hρ x).map (fun ω : ℕ → ℝ => ω (N + 1)) =
+      volume.withDensity (fun y : ℝ =>
+        ENNReal.ofReal (mehlerKernel (∏ j : Fin (N + 1), ρ j) x y)) := by
+  have hfirst := mehlerPathMeasure_firstFin ρ hρ x (N + 1)
+  have hfun : (fun ω : ℕ → ℝ => ω (N + 1)) =
+      (fun z : Fin (N + 2) → ℝ => z (Fin.last (N + 1))) ∘ firstFin (N + 1) := by
+    funext ω
+    rfl
+  rw [hfun, ← Measure.map_map (measurable_pi_apply (Fin.last (N + 1)))
+    (measurable_firstFin (N + 1)), hfirst]
+  exact pathMeasure_last_schedule N (fun j : Fin (N + 1) => ρ j) (fun j => hρ j) x
 
 end BookProof.MehlerTrajMeasure

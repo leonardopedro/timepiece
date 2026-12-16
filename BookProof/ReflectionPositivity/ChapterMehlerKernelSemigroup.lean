@@ -31,6 +31,7 @@ open MeasureTheory
 theorem mehlerKernel_integral_mul {ρ σ x y : ℝ} (hρ : ρ ^ 2 < 1) (hσ : σ ^ 2 < 1) :
     (∫ z : ℝ, mehlerKernel ρ x z * mehlerKernel σ z y) =
       mehlerKernel (ρ * σ) x y := by
+  -- the continuous-time heat kernel below composes from this identity
   have ha : 0 < 1 - ρ ^ 2 := by linarith
   have hb : 0 < 1 - σ ^ 2 := by linarith
   have hprod : (ρ * σ) ^ 2 < 1 := by nlinarith [sq_nonneg (ρ ^ 2 - σ ^ 2)]
@@ -438,4 +439,53 @@ theorem mehlerProductOp_comp {d : ℕ} (ρ σ : Fin d → ℝ)
           congr 1
           funext z
           rw [mehlerProductKernel_integral_mul ρ σ hρ hσ]
+/-- The continuous-time Mehler heat kernel at time `t`: the one-slice kernel at parameter
+    `exp(−t)`. -/
+def mehlerHeatKernel (t x z : ℝ) : ℝ :=
+  mehlerKernel (Real.exp (-t)) x z
+
+lemma exp_neg_sq_lt_one {t : ℝ} (ht : 0 < t) : (Real.exp (-t)) ^ 2 < 1 := by
+  have hlt : Real.exp (-t) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hpos : 0 < Real.exp (-t) := Real.exp_pos _
+  nlinarith
+
+/-- Positivity of the continuum Mehler heat kernel for positive time. -/
+theorem mehlerHeatKernel_pos {t : ℝ} (ht : 0 < t) (x z : ℝ) :
+    0 < mehlerHeatKernel t x z :=
+  mehlerKernel_pos (exp_neg_sq_lt_one ht) x z
+
+/-- Unit mass of the continuum Mehler heat kernel. -/
+theorem mehlerHeatKernel_integral {t : ℝ} (ht : 0 < t) (x : ℝ) :
+    (∫ z : ℝ, mehlerHeatKernel t x z) = 1 :=
+  mehlerKernel_integral (exp_neg_sq_lt_one ht) x
+
+/-- **Semigroup law of the continuum Mehler heat kernel.**  Two positive time steps compose
+    to one step at the summed time. -/
+theorem mehlerHeatKernel_comp {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (x y : ℝ) :
+    (∫ z : ℝ, mehlerHeatKernel s x z * mehlerHeatKernel t z y) =
+      mehlerHeatKernel (s + t) x y := by
+  unfold mehlerHeatKernel
+  rw [mehlerKernel_integral_mul (exp_neg_sq_lt_one hs) (exp_neg_sq_lt_one ht)]
+  congr 1
+  rw [← Real.exp_add]
+  ring
+
+/-- **Continuity of the one-slice kernel in its parameter.**  On the domain `ρ² < 1` the
+    Mehler density depends continuously on `ρ` at fixed endpoints. -/
+theorem continuousAt_mehlerKernel (ρ0 x y : ℝ) (hρ0 : ρ0 ^ 2 < 1) :
+    ContinuousAt (fun ρ : ℝ => mehlerKernel ρ x y) ρ0 := by
+  unfold mehlerKernel
+  have hden : 0 < Real.pi * (1 - ρ0 ^ 2) :=
+    mul_pos Real.pi_pos (by linarith)
+  have hsqrt : Real.sqrt (Real.pi * (1 - ρ0 ^ 2)) ≠ 0 :=
+    ne_of_gt (Real.sqrt_pos.mpr hden)
+  have hdenne : 1 - ρ0 ^ 2 ≠ 0 := by linarith
+  fun_prop (disch := assumption)
+
+/-- **Detailed balance of the continuum heat kernel** in the stationary Gaussian convention. -/
+theorem mehlerHeatKernel_detailedBalance {t : ℝ} (ht : 0 < t) (x y : ℝ) :
+    Real.exp (-(x ^ 2)) * mehlerHeatKernel t x y =
+      Real.exp (-(y ^ 2)) * mehlerHeatKernel t y x :=
+  mehlerKernel_detailedBalance _ x y (exp_neg_sq_lt_one ht)
+
 end BookProof.MehlerKernelSemigroup

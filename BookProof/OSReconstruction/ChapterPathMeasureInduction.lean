@@ -112,4 +112,65 @@ theorem pathMeasure_univ : ∀ (N : ℕ) (ρ : Fin N → ℝ), (∀ i, (ρ i) ^ 
               exact hc.measurable.ennreal_ofReal
             exact (htail_meas.mul hk_meas).aemeasurable
 
+/-- Splitting the finite path measure at its last coordinate: pushing through
+`MeasurableEquiv.piFinSuccAbove` at the last coordinate writes it as the product of Lebesgue
+measure on the last coordinate and the smaller path measure, weighted by the final Mehler
+kernel density. -/
+theorem pathMeasure_split_last {N : ℕ} (ρ : Fin (N + 1) → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (x : ℝ) :
+    Measure.map (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (N + 2) => ℝ)
+        (Fin.last (N + 1))) (pathMeasure x ρ) =
+      (volume.prod (pathMeasure x (fun j : Fin N => ρ j.castSucc))).withDensity
+        (fun p : ℝ × (Fin (N + 1) → ℝ) =>
+          ENNReal.ofReal (mehlerKernel (ρ (Fin.last N)) (p.2 (Fin.last N)) p.1)) := by
+  classical
+  set e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (N + 2) => ℝ)
+    (Fin.last (N + 1)) with he
+  set ρ' : Fin N → ℝ := fun j => ρ j.castSucc with hρ'e
+  set K : ℝ × (Fin (N + 1) → ℝ) → ENNReal := fun p =>
+    ENNReal.ofReal (mehlerKernel (ρ (Fin.last N)) (p.2 (Fin.last N)) p.1) with hKe
+  have hK_meas : Measurable K := by
+    have hc : Continuous (fun p : ℝ × (Fin (N + 1) → ℝ) =>
+        mehlerKernel (ρ (Fin.last N)) (p.2 (Fin.last N)) p.1) := by
+      unfold mehlerKernel
+      fun_prop
+    simpa [hKe] using hc.measurable.ennreal_ofReal
+  have hρ' : ∀ i : Fin N, (ρ' i) ^ 2 < 1 := fun i => hρ i.castSucc
+  ext s hs
+  rw [Measure.map_apply e.measurable hs, withDensity_apply _ hs]
+  simp only [pathMeasure]
+  have hLHS : ((pathBase x (N + 1)).withDensity (pathDensity ρ)) (e ⁻¹' s) =
+      ∫⁻ p in s, pathDensity ρ (e.symm p) ∂(Measure.map e (pathBase x (N + 1))) := by
+    rw [withDensity_apply _ (hs.preimage e.measurable)]
+    rw [← lintegral_indicator (hs.preimage e.measurable)]
+    rw [← lintegral_indicator hs]
+    have hmap := lintegral_map (μ := pathBase x (N + 1))
+      (f := s.indicator (fun p : ℝ × (Fin (N + 1) → ℝ) => pathDensity ρ (e.symm p)))
+      (((pathDensity_measurable ρ hρ).comp e.symm.measurable).indicator hs) e.measurable
+    rw [hmap]
+    apply lintegral_congr
+    intro z
+    by_cases hz : z ∈ e ⁻¹' s
+    · rw [Set.indicator_of_mem hz, Set.indicator_of_mem (show e z ∈ s from hz)]
+      rw [e.symm_apply_apply]
+    · rw [Set.indicator_of_notMem hz, Set.indicator_of_notMem (show e z ∉ s from hz)]
+  rw [hLHS, pathBase_split]
+  have hdens : ∀ p : ℝ × (Fin (N + 1) → ℝ), pathDensity ρ (e.symm p) =
+      pathDensity ρ' p.2 * K p := by
+    intro p
+    have := density_symm_last ρ p
+    simpa [hρ'e, hKe, e] using this
+  simp_rw [hdens]
+  rw [prod_withDensity_right (pathDensity_measurable ρ' hρ')]
+  rw [← lintegral_indicator hs, ← lintegral_indicator hs]
+  have hg : Measurable (fun p : ℝ × (Fin (N + 1) → ℝ) => pathDensity ρ' p.2) :=
+    (pathDensity_measurable ρ' hρ').comp measurable_snd
+  rw [lintegral_withDensity_eq_lintegral_mul _ hg (hK_meas.indicator hs)]
+  apply lintegral_congr
+  intro p
+  rw [Pi.mul_apply]
+  by_cases hp : p ∈ s
+  · rw [Set.indicator_of_mem hp, Set.indicator_of_mem hp]
+  · rw [Set.indicator_of_notMem hp, Set.indicator_of_notMem hp, mul_zero]
+
 end BookProof.PathMeasureInduction

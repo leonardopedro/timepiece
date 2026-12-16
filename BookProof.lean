@@ -4683,6 +4683,9 @@ import BookProof.Phi4.ChapterScalarSpectral
 import BookProof.Phi4.ChapterScalarInnerSpectral
 import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Phi4.ChapterScalarResolventIntegral
+import BookProof.Phi4.ChapterScalarSpectralPvm
+import BookProof.Phi4.ChapterScalarSirkIntegration
+import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit

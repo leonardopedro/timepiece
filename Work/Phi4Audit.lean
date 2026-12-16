@@ -32,6 +32,9 @@ import BookProof.Phi4.ChapterScalarSpectral
 import BookProof.Phi4.ChapterScalarInnerSpectral
 import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Phi4.ChapterScalarResolventIntegral
+import BookProof.Phi4.ChapterScalarSpectralPvm
+import BookProof.Phi4.ChapterScalarSirkIntegration
+import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Toolbox.ChapterTensorLowerBound
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -574,3 +577,39 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.outerCayley_spectralMeasure_singleton_one_eq_zero
 #audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_resolvent
 #audit_axioms BookProof.Phi4.outerSpectralMeasure_integral_resolvent_res
+
+-- `R2` (see `PHI4_IMPROVEMENT_PLAN.md`): the outer and inner spectral PVMs.
+#audit_axioms BookProof.ChapterPvmMeasure.Pvm.map
+#audit_axioms BookProof.ChapterPvmMeasure.Pvm.pvmMeasure_map
+#audit_axioms BookProof.Phi4.outerPvm
+#audit_axioms BookProof.Phi4.outerPvm_p_apply
+#audit_axioms BookProof.Phi4.pvmMeasure_outerPvm
+#audit_axioms BookProof.Phi4.outerBorelCalculus_indep_at_one
+#audit_axioms BookProof.Phi4.innerSelfAdjoint
+#audit_axioms BookProof.Phi4.innerStoneFlow
+#audit_axioms BookProof.Phi4.innerCayleyCLM
+#audit_axioms BookProof.Phi4.innerPvm
+#audit_axioms BookProof.Phi4.pvmMeasure_innerPvm
+
+-- `R3` (see `PHI4_IMPROVEMENT_PLAN.md`): window flow convergence at a single time
+-- and the shift-invert Crouzeix domains of the scalar model.
+#audit_axioms BookProof.Phi4.window_flow_tendsto
+#audit_axioms BookProof.Phi4.window_flow_tendsto_of_strongResAt
+#audit_axioms BookProof.Phi4.phi4_sirk_crouzeix_domain
+#audit_axioms BookProof.Phi4.phi4_sirk_flow_error_bound
+#audit_axioms BookProof.Phi4.phi4_sirk_flow_error_tendsto_zero
+#audit_axioms BookProof.Phi4.phi4_sirk_crouzeix_domain_complex
+
+-- `R4` (see `PHI4_IMPROVEMENT_PLAN.md`): the combined momentum and wall floor
+-- and the sharp unit odd-parity floor `39/64`.
+#audit_axioms BookProof.Phi4.dispersion_wall_combined_floor
+#audit_axioms BookProof.Phi4.combined_floor_mono
+#audit_axioms BookProof.Phi4.dispersion_wall_single_well
+#audit_axioms BookProof.Phi4.harmonic_lower_bound_odd_half
+#audit_axioms BookProof.Phi4.unitMomCont_inner_gap_odd
+#audit_axioms BookProof.Phi4.unitMomCont_oddSeed_column
+#audit_axioms BookProof.Phi4.unitMomCont_oddSeed_expectation
+#audit_axioms BookProof.Phi4.unitMomCont_vacuum_expectation
+#audit_axioms BookProof.Phi4.phi4_seeded_ritz_error
+#audit_axioms BookProof.Phi4.phi4_seeded_ritz_error_odd
+#audit_axioms BookProof.Phi4.phi4_seeded_ritz_error_vacuum

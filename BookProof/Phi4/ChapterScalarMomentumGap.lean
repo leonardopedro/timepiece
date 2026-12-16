@@ -1381,4 +1381,220 @@ theorem spatialParity_comm_innerHam (p : Parameters) (ψ : polyGaussCore (d := 4
   rotPoly_innerHam_comm p spatialReflMatrix spatialReflMatrix_orth
     spatialReflMatrix_diag spatialReflMatrix_sign ψ
 
+/-! ## Combined momentum and wall completion
+
+With an effective momentum-squared floor `k₂` on the gradient term, completing the
+wall square around the shifted centre `v² + (α² − k₂)/λ` gives the combined floor
+`μ = α/2 + λv⁴/4 − (λ/4)(v² + (α² − k₂)/λ)²`. -/
+
+private noncomputable def centerQc (p : Parameters) (m : ℝ) :
+    polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp (X 0 * X 0 - C (m : ℂ) : MvPolynomial (Fin 4) ℂ))
+
+private noncomputable def centerQ (p : Parameters) (m : ℝ) :
+    polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  polyGaussCore.subtype.comp (centerQc p m)
+
+set_option maxHeartbeats 1000000 in
+private theorem centerQ_symmetric (p : Parameters) (m : ℝ) :
+    SymmetricOn (polyGaussCore (d := 4)) (centerQ p m) := by
+  refine (coreRepPoly 4).symmetricOn_op (mulOp_polySym ?_)
+  change starP (X 0 * X 0 - C (m : ℂ) : MvPolynomial (Fin 4) ℂ) =
+    X 0 * X 0 - C (m : ℂ)
+  simp [starP_mul, starP_C, Complex.conj_ofReal]
+
+set_option maxHeartbeats 1000000 in
+private theorem center_wall_completion_core (p : Parameters) (m : ℝ)
+    (ψ : polyGaussCore (d := 4)) :
+    ((1 / 2 : ℝ) : ℂ) • pField0c p (pField0c p ψ) =
+      ((p.coupling * (m - p.vev ^ 2) / 2 : ℝ) : ℂ) • pCoreXc (pCoreXc ψ) +
+        ((p.coupling * (p.vev ^ 4 - m ^ 2) / 4 : ℝ) : ℂ) • ψ +
+        ((p.coupling / 4 : ℝ) : ℂ) • centerQc p m (centerQc p m ψ) := by
+  let q := (coreRepPoly 4).equiv.symm ψ
+  have hψ : (coreRepPoly 4).equiv q = ψ := LinearEquiv.apply_symm_apply _ _
+  have hC (c : ℂ) (r : MvPolynomial (Fin 4) ℂ) :
+      (coreRepPoly 4).equiv (C c * r) = c • (coreRepPoly 4).equiv r := by
+    apply Subtype.ext
+    rw [CoreRep.coe_equiv, Submodule.coe_smul, CoreRep.coe_equiv]
+    rw [← smul_eq_C_mul]
+    rw [← HermiteProductCore.pgMap_apply, map_smul, HermiteProductCore.pgMap_apply]
+  have hform : (momContModel p).form 0 =
+      wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2) := rfl
+  have h := congrArg (fun r => (coreRepPoly 4).equiv r) (wall_completion p m q)
+  simp only [map_smul, map_add, hC, hψ] at h
+  simpa [q, pField0c, centerQc, pCoreXc, CoreRep.op_apply, mulOp, hψ, mul_assoc,
+    pow_two, hform] using h
+
+set_option maxHeartbeats 4000000 in
+private theorem pField_norm_at (p : Parameters) (m : ℝ) (ψ : polyGaussCore (d := 4)) :
+    ‖pField0 p ψ‖ ^ 2 =
+      p.coupling * (m - p.vev ^ 2) * ‖coreX 0 ψ‖ ^ 2 +
+        p.coupling * (p.vev ^ 4 - m ^ 2) / 2 * ‖(ψ : L2d 4)‖ ^ 2 +
+        p.coupling / 2 * ‖centerQ p m ψ‖ ^ 2 := by
+  have hcore := center_wall_completion_core p m ψ
+  have h0 : inner ℂ (ψ : L2d 4) ((pField0c p (pField0c p ψ) : L2d 4)) =
+      ‖pField0 p ψ‖ ^ 2 := by
+    have hs := pField0_symmetric p ψ (pField0c p ψ)
+    change inner ℂ (pField0 p ψ) ((pField0c p ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((pField0c p (pField0c p ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (pField0 p ψ)
+  have hX : inner ℂ (ψ : L2d 4) ((pCoreXc (pCoreXc ψ) : L2d 4)) =
+      ‖coreX 0 ψ‖ ^ 2 := by
+    have hs := coreX_symmetric 0 ψ (pCoreXc ψ)
+    change inner ℂ (coreX 0 ψ) ((pCoreXc ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((pCoreXc (pCoreXc ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (coreX 0 ψ)
+  have hQ : inner ℂ (ψ : L2d 4) ((centerQc p m (centerQc p m ψ) : L2d 4)) =
+      ‖centerQ p m ψ‖ ^ 2 := by
+    have hs := centerQ_symmetric p m ψ (centerQc p m ψ)
+    change inner ℂ (centerQ p m ψ) ((centerQc p m ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((centerQc p m (centerQc p m ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (centerQ p m ψ)
+  have hψn : inner ℂ (ψ : L2d 4) (ψ : L2d 4) = ‖(ψ : L2d 4)‖ ^ 2 :=
+    mod_cast inner_self_eq_norm_sq_to_K (ψ : L2d 4)
+  have h2 := congrArg (fun z : polyGaussCore (d := 4) => inner ℂ (ψ : L2d 4) (z : L2d 4))
+    hcore
+  simp only [Submodule.coe_smul, Submodule.coe_add] at h2
+  simp only [inner_add_right, inner_smul_right] at h2
+  rw [h0, hX, hQ, hψn] at h2
+  have h2r := congrArg Complex.re h2
+  simp only [Complex.mul_re, Complex.add_re, ← Complex.ofReal_pow, Complex.ofReal_re,
+    Complex.ofReal_im] at h2r
+  norm_num at h2r
+  linear_combination 2 * h2r
+
+set_option maxHeartbeats 4000000 in
+/-- **Combined momentum and wall floor.**  For any `k₂, α ≥ 0` with `0 < α`, if the
+continuous gradient energy dominates `k₂/2 ‖X₀ ψ‖²`, then the inner energy dominates
+`(α/2 + λv⁴/4 − (λ/4)(v² + (α² − k₂)/λ)²) ‖ψ‖²`. -/
+theorem dispersion_wall_combined_floor (p : Parameters) {k₂ α : ℝ} (hk : 0 ≤ k₂)
+    (hα : 0 < α) (ψ : polyGaussCore (d := 4))
+    (hgrad : (1 / 2) * k₂ * ‖coreX 0 ψ‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2) :
+    (α / 2 + p.coupling * p.vev ^ 4 / 4 -
+        (p.coupling / 4) * (p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling) ^ 2) *
+        ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  have hpair := congrArg Complex.re (pInner_pair p ψ ψ)
+  simp only [Complex.mul_re, Complex.re_sum] at hpair
+  norm_num at hpair
+  simp only [← Complex.ofReal_pow, Complex.ofReal_re] at hpair
+  have hnorm_i : ∀ i, (inner ℂ (pFactor p i ψ) (pFactor p i ψ)).re =
+      ‖pFactor p i ψ‖ ^ 2 :=
+    fun i => by simpa only [RCLike.re_to_complex] using
+      (inner_self_eq_norm_sq (𝕜 := ℂ) (x := pFactor p i ψ))
+  have hsum2 : ‖pFactor p (Sum.inl 0) ψ‖ ^ 2 +
+      ∑ x : Fin 4, ‖pFactor p (Sum.inr x) ψ‖ ^ 2 =
+      ‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2 +
+        ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2 := by
+    have h0 : pFactor p (Sum.inl 0) ψ = coreP 0 ψ := rfl
+    have h1 : pFactor p (Sum.inr 0) ψ = pField0 p ψ := rfl
+    have h2 : ∀ i : Fin 3, pFactor p (Sum.inr i.succ) ψ = momContGrad i ψ :=
+      fun i => congrArg (fun L : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 => L ψ)
+        (pFactor_inr_succ p i)
+    rw [Fin.sum_univ_succ]
+    rw [h0, h1]
+    have hs : (∑ i : Fin 3, ‖pFactor p (Sum.inr i.succ) ψ‖ ^ 2) =
+        ∑ i : Fin 3, ‖momContGrad i ψ‖ ^ 2 :=
+      Finset.sum_congr rfl fun i _ => by rw [h2 i]
+    rw [hs, add_assoc]
+  have henergy : (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2 +
+      ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2) ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+    rw [hpair, hsum2]
+  set m : ℝ := p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling
+  have hfield := pField_norm_at p m ψ
+  have hc : p.coupling ≠ 0 := ne_of_gt p.coupling_pos
+  have hm : m - p.vev ^ 2 = (α ^ 2 - k₂) / p.coupling := by
+    dsimp [m]
+    ring
+  rw [hm] at hfield
+  have hmul : p.coupling * ((α ^ 2 - k₂) / p.coupling) = α ^ 2 - k₂ := by
+    field_simp
+  have hmul2 : p.coupling * (p.vev ^ 4 - m ^ 2) / 2 =
+      p.coupling * p.vev ^ 4 / 2 - p.coupling * m ^ 2 / 2 := by ring
+  rw [hmul, hmul2] at hfield
+  have hharm := harmonic_lower_bound (d := 4) 0 hα ψ
+  have hQ : 0 ≤ p.coupling / 4 * ‖centerQ p m ψ‖ ^ 2 := by
+    have := p.coupling_pos
+    positivity
+  have he : ‖pField0 p ψ‖ ^ 2 = (α ^ 2 - k₂) * ‖coreX 0 ψ‖ ^ 2 +
+      (p.coupling * p.vev ^ 4 / 2 - p.coupling * m ^ 2 / 2) * ‖(ψ : L2d 4)‖ ^ 2 +
+      p.coupling / 2 * ‖centerQ p m ψ‖ ^ 2 := hfield
+  have hcomb : (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + ‖pField0 p ψ‖ ^ 2 +
+      ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2) ≥
+      (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + α ^ 2 * ‖coreX 0 ψ‖ ^ 2) +
+        (p.coupling * p.vev ^ 4 / 4 - p.coupling * m ^ 2 / 4) * ‖(ψ : L2d 4)‖ ^ 2 +
+        p.coupling / 4 * ‖centerQ p m ψ‖ ^ 2 := by
+    rw [he]
+    nlinarith [hgrad]
+  have hscalar : (α / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + α ^ 2 * ‖coreX 0 ψ‖ ^ 2) := hharm
+  have hfinal : (α / 2 + p.coupling * p.vev ^ 4 / 4 -
+      (p.coupling / 4) * m ^ 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+    have h := hcomb.trans henergy
+    nlinarith [hscalar, hQ, h]
+  simpa [m] using hfinal
+
+/-- The combined floor is nondecreasing in the effective momentum-squared floor `k₂`, in
+the range where the completion centre `v² + (α² − k₂)/λ` stays nonnegative. -/
+theorem combined_floor_mono (p : Parameters) {α k₁ k₂ : ℝ}
+    (hm₁ : 0 ≤ p.vev ^ 2 + (α ^ 2 - k₁) / p.coupling)
+    (hm₂ : 0 ≤ p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling)
+    (hk : k₁ ≤ k₂) :
+    α / 2 + p.coupling * p.vev ^ 4 / 4 -
+        (p.coupling / 4) * (p.vev ^ 2 + (α ^ 2 - k₁) / p.coupling) ^ 2 ≤
+      α / 2 + p.coupling * p.vev ^ 4 / 4 -
+        (p.coupling / 4) * (p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling) ^ 2 := by
+  set m₁ : ℝ := p.vev ^ 2 + (α ^ 2 - k₁) / p.coupling
+  set m₂ : ℝ := p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling
+  have hc := p.coupling_pos
+  have hm₁0 : 0 ≤ m₁ := by simpa [m₁] using hm₁
+  have hm₂0 : 0 ≤ m₂ := by simpa [m₂] using hm₂
+  have hmle : m₂ ≤ m₁ := by
+    have : (α ^ 2 - k₂) / p.coupling ≤ (α ^ 2 - k₁) / p.coupling := by
+      apply div_le_div_of_nonneg_right ?_ (le_of_lt hc)
+      linarith
+    linarith
+  have hsq : m₂ ^ 2 ≤ m₁ ^ 2 := by nlinarith
+  have hmul := mul_le_mul_of_nonneg_left hsq (show 0 ≤ p.coupling / 4 by positivity)
+  linarith
+
+/-- **Single-well high-momentum closure.**  When `k₂ > λv²`, the combined floor
+attained at `α = √(k₂ − λv²)` is `½√(k₂ − λv²) + λv⁴/4`, retaining the
+constant `λv⁴/4`. -/
+theorem dispersion_wall_single_well (p : Parameters) {k₂ : ℝ}
+    (hk : p.coupling * p.vev ^ 2 < k₂) (ψ : polyGaussCore (d := 4))
+    (hgrad : (1 / 2) * k₂ * ‖coreX 0 ψ‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2) :
+    (Real.sqrt (k₂ - p.coupling * p.vev ^ 2) / 2 + p.coupling * p.vev ^ 4 / 4) *
+        ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  set s : ℝ := k₂ - p.coupling * p.vev ^ 2
+  have hs : 0 < s := by linarith
+  have hα : 0 < Real.sqrt s := Real.sqrt_pos.mpr hs
+  have hα2 : Real.sqrt s ^ 2 = s := Real.sq_sqrt hs.le
+  have hk0 : 0 ≤ k₂ := by
+    have := p.coupling_pos; have := p.vev_pos
+    have hv2 : 0 < p.vev ^ 2 := pow_pos this 2
+    have : 0 < p.coupling * p.vev ^ 2 := mul_pos ‹_› hv2
+    linarith
+  have hfloor := dispersion_wall_combined_floor p hk0 hα ψ hgrad
+  have hcentre : p.vev ^ 2 + (Real.sqrt s ^ 2 - k₂) / p.coupling = p.vev ^ 2 + (-p.vev ^ 2) := by
+    rw [hα2]
+    have h1 : s - k₂ = -(p.coupling * p.vev ^ 2) := by dsimp [s]; ring
+    rw [h1]
+    have hc : p.coupling ≠ 0 := ne_of_gt p.coupling_pos
+    field_simp [hc]
+  have hzero : p.vev ^ 2 + (-p.vev ^ 2) = 0 := by ring
+  have hcenter0 : p.vev ^ 2 + (Real.sqrt s ^ 2 - k₂) / p.coupling = 0 := hcentre.trans hzero
+  have hval : Real.sqrt s / 2 + p.coupling * p.vev ^ 4 / 4 -
+      (p.coupling / 4) * (p.vev ^ 2 + (Real.sqrt s ^ 2 - k₂) / p.coupling) ^ 2 =
+      Real.sqrt s / 2 + p.coupling * p.vev ^ 4 / 4 := by rw [hcenter0]; ring
+  rwa [hval] at hfloor
+
 end BookProof.Phi4

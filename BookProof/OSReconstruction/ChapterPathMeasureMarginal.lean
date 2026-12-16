@@ -1,5 +1,6 @@
 import Mathlib
 import BookProof.OSReconstruction.ChapterPathMeasureInduction
+import BookProof.ReflectionPositivity.ChapterMehlerKernelSemigroup
 
 /-!
 # Chapter PathMeasureMarginal — H3's projective consistency at the last slice
@@ -8,7 +9,11 @@ The finite path measures `pathMeasure x ρ` of `ChapterFinitePathMeasure` form a
 family: marginalizing away the final time slice recovers the path measure with the final
 transition kernel removed.  This is the consistency input for an Ionescu–Tulcea / Kolmogorov
 extension of the Mehler path measures to continuous time, and completes the structure half of
-H3's `N → ∞` limit.  No continuum limit or interacting measure is claimed here.
+H3's `N → ∞` limit.  The endpoint marginal is also identified: for an arbitrary schedule
+`ρ : Fin (N + 1) → ℝ`, `pathMeasure_last_schedule` proves that the final slice has the closed
+Mehler density at parameter `∏ i, ρ i`.  `pathMeasure_last_const` is its constant-schedule
+case, and `pathMeasure_last_exp_schedule` with `ρ = exp(−T/(N+1))` gives the exact
+continuous-time kernel at parameter `exp(−T)`.  No interacting measure is claimed here.
 
 The proof splits the path at its last coordinate via `MeasurableEquiv.piFinSuccAbove`, rewrites
 the set integral as a pushforward integral (`lintegral_map`), applies Tonelli and the kernel
@@ -27,6 +32,7 @@ open BookProof.FinitePathMeasure
 open BookProof.PathMeasureInduction
 open BookProof.TwoSlicePathMeasure
 open BookProof.MehlerTransitionDensity
+open BookProof.MehlerKernelSemigroup
 
 /-- The projection dropping the last time slice. -/
 def dropLast {N : ℕ} (z : Fin (N + 2) → ℝ) : Fin (N + 1) → ℝ := fun i => z i.castSucc
@@ -323,5 +329,418 @@ theorem pathMeasure_first_pair {M : ℕ} (x : ℝ) (ρ : Fin (1 + M) → ℝ)
     intro i
     exact hρ 0
   simpa using (pathMeasure_one_eq_prod x (fun _ : Fin 1 => ρ 0) hσ)
+
+lemma integrable_mehlerKernel_mul {ρ σ x y : ℝ}
+    (hρ : ρ ^ 2 < 1) (hσ : σ ^ 2 < 1) :
+    Integrable (fun z : ℝ => mehlerKernel ρ x z * mehlerKernel σ z y) volume := by
+  have ha : 0 < 1 - ρ ^ 2 := by linarith
+  have hb : 0 < 1 - σ ^ 2 := by linarith
+  let a : ℝ := 1 - ρ ^ 2
+  let b : ℝ := 1 - σ ^ 2
+  let A : ℝ := 1 / a + σ ^ 2 / b
+  let B : ℝ := ρ * x / a + σ * y / b
+  let C : ℝ := ρ ^ 2 * x ^ 2 / a + y ^ 2 / b
+  have ha0 : a ≠ 0 := by dsimp [a]; linarith
+  have hb0 : b ≠ 0 := by dsimp [b]; linarith
+  have hA : 0 < A := by dsimp [A]; positivity
+  have hA0 : A ≠ 0 := ne_of_gt hA
+  have hbap : 0 < b + a * σ ^ 2 := by
+    have hpos : 0 < A * (a * b) := mul_pos hA (mul_pos ha hb)
+    have heq : A * (a * b) = b + a * σ ^ 2 := by
+      dsimp [A]
+      field_simp [ha0, hb0]
+    rwa [heq] at hpos
+  have hbap0 : b + a * σ ^ 2 ≠ 0 := ne_of_gt hbap
+  have hdecomp : ∀ z : ℝ,
+      -(z - ρ * x) ^ 2 / a - (y - σ * z) ^ 2 / b =
+        -A * (z - B / A) ^ 2 + (B ^ 2 / A - C) := by
+    intro z
+    dsimp [A, B, C]
+    field_simp [ha0, hb0, hA0, hbap0]
+    ring_nf
+  have hexp : ∀ z : ℝ, Real.exp (-(z - ρ * x) ^ 2 / a) *
+      Real.exp (-(y - σ * z) ^ 2 / b) =
+        Real.exp (B ^ 2 / A - C) * Real.exp (-A * (z - B / A) ^ 2) := by
+    intro z
+    have hz := hdecomp z
+    calc
+      Real.exp (-(z - ρ * x) ^ 2 / a) * Real.exp (-(y - σ * z) ^ 2 / b)
+          = Real.exp (-(z - ρ * x) ^ 2 / a + -(y - σ * z) ^ 2 / b) := by
+              rw [Real.exp_add]
+      _ = Real.exp (-(z - ρ * x) ^ 2 / a - (y - σ * z) ^ 2 / b) := by ring_nf
+      _ = Real.exp (-A * (z - B / A) ^ 2 + (B ^ 2 / A - C)) := by rw [hz]
+      _ = Real.exp (B ^ 2 / A - C) * Real.exp (-A * (z - B / A) ^ 2) := by
+              rw [Real.exp_add]; ring_nf
+  have hEq : (fun z : ℝ => mehlerKernel ρ x z * mehlerKernel σ z y) =
+      fun z : ℝ => ((Real.sqrt (Real.pi * a))⁻¹ * (Real.sqrt (Real.pi * b))⁻¹ *
+        Real.exp (B ^ 2 / A - C)) * Real.exp (-A * (z - B / A) ^ 2) := by
+    funext z
+    dsimp [mehlerKernel]
+    change (Real.sqrt (Real.pi * a))⁻¹ * Real.exp (-(z - ρ * x) ^ 2 / a) *
+        ((Real.sqrt (Real.pi * b))⁻¹ * Real.exp (-(y - σ * z) ^ 2 / b)) = _
+    calc
+      (Real.sqrt (Real.pi * a))⁻¹ * Real.exp (-(z - ρ * x) ^ 2 / a) *
+          ((Real.sqrt (Real.pi * b))⁻¹ * Real.exp (-(y - σ * z) ^ 2 / b))
+          = ((Real.sqrt (Real.pi * a))⁻¹ * (Real.sqrt (Real.pi * b))⁻¹) *
+              (Real.exp (-(z - ρ * x) ^ 2 / a) *
+                Real.exp (-(y - σ * z) ^ 2 / b)) := by ring
+      _ = ((Real.sqrt (Real.pi * a))⁻¹ * (Real.sqrt (Real.pi * b))⁻¹) *
+            (Real.exp (B ^ 2 / A - C) * Real.exp (-A * (z - B / A) ^ 2)) := by
+            rw [hexp z]
+      _ = ((Real.sqrt (Real.pi * a))⁻¹ * (Real.sqrt (Real.pi * b))⁻¹ *
+            Real.exp (B ^ 2 / A - C)) * Real.exp (-A * (z - B / A) ^ 2) := by ring
+  rw [hEq]
+  have hbase : Integrable (fun z : ℝ => Real.exp (-A * (z - B / A) ^ 2)) volume :=
+    (integrable_exp_neg_mul_sq hA).comp_sub_right (B / A)
+  exact hbase.const_mul _
+
+lemma lintegral_mehlerKernel_mul {ρ σ x y : ℝ} (hρ : ρ ^ 2 < 1) (hσ : σ ^ 2 < 1) :
+    (∫⁻ z : ℝ, ENNReal.ofReal (mehlerKernel ρ x z * mehlerKernel σ z y) ∂volume) =
+      ENNReal.ofReal (mehlerKernel (ρ * σ) x y) := by
+  have hInt := integrable_mehlerKernel_mul (x := x) (y := y) hρ hσ
+  have hnn : 0 ≤ᵐ[volume] fun z : ℝ => mehlerKernel ρ x z * mehlerKernel σ z y :=
+    Filter.Eventually.of_forall fun z =>
+      mul_nonneg (le_of_lt (mehlerKernel_pos hρ x z))
+        (le_of_lt (mehlerKernel_pos hσ z y))
+  rw [← MeasureTheory.ofReal_integral_eq_lintegral_ofReal hInt hnn]
+  rw [mehlerKernel_integral_mul hρ hσ]
+
+lemma lintegral_mehler_withDensity {ρ σ x y : ℝ} (hρ : ρ ^ 2 < 1) (hσ : σ ^ 2 < 1) :
+    (∫⁻ t : ℝ, ENNReal.ofReal (mehlerKernel σ t y)
+      ∂(volume.withDensity (fun t : ℝ => ENNReal.ofReal (mehlerKernel ρ x t)))) =
+      ENNReal.ofReal (mehlerKernel (ρ * σ) x y) := by
+  have hKmeas : Measurable (fun t : ℝ => ENNReal.ofReal (mehlerKernel ρ x t)) := by
+    have hc : Continuous (fun t : ℝ => mehlerKernel ρ x t) := by
+      unfold mehlerKernel
+      fun_prop
+    exact hc.measurable.ennreal_ofReal
+  have hfmeas : Measurable (fun t : ℝ => ENNReal.ofReal (mehlerKernel σ t y)) := by
+    have hc : Continuous (fun t : ℝ => mehlerKernel σ t y) := by
+      unfold mehlerKernel
+      fun_prop
+    exact hc.measurable.ennreal_ofReal
+  rw [lintegral_withDensity_eq_lintegral_mul _ hKmeas hfmeas]
+  change (∫⁻ t : ℝ, ENNReal.ofReal (mehlerKernel ρ x t) *
+      ENNReal.ofReal (mehlerKernel σ t y) ∂volume) =
+    ENNReal.ofReal (mehlerKernel (ρ * σ) x y)
+  have hprod : (fun t : ℝ => ENNReal.ofReal (mehlerKernel ρ x t) *
+      ENNReal.ofReal (mehlerKernel σ t y)) =
+      fun t : ℝ => ENNReal.ofReal (mehlerKernel ρ x t * mehlerKernel σ t y) := by
+    funext t
+    rw [ENNReal.ofReal_mul (le_of_lt (mehlerKernel_pos hρ x t))]
+  rw [hprod, lintegral_mehlerKernel_mul hρ hσ]
+
+lemma endpoint_density_step {N : ℕ} (ν : Measure (Fin (N + 1) → ℝ)) [IsFiniteMeasure ν]
+    {ρ : ℝ} :
+    Measure.map Prod.fst
+      ((volume.prod ν).withDensity (fun p : ℝ × (Fin (N + 1) → ℝ) =>
+        ENNReal.ofReal (mehlerKernel ρ (p.2 (Fin.last N)) p.1))) =
+      volume.withDensity (fun y : ℝ =>
+        ∫⁻ t : ℝ, ENNReal.ofReal (mehlerKernel ρ t y)
+          ∂(ν.map (fun z : Fin (N + 1) → ℝ => z (Fin.last N)))) := by
+  classical
+  ext s hs
+  rw [Measure.map_apply measurable_fst hs]
+  have hset : Prod.fst ⁻¹' s = s ×ˢ (Set.univ : Set (Fin (N + 1) → ℝ)) := by
+    ext p
+    simp
+  rw [hset, withDensity_apply _ (hs.prod MeasurableSet.univ)]
+  let K : ℝ × (Fin (N + 1) → ℝ) → ENNReal := fun p =>
+    ENNReal.ofReal (mehlerKernel ρ (p.2 (Fin.last N)) p.1)
+  have hKmeas : Measurable K := by
+    have hc : Continuous (fun p : ℝ × (Fin (N + 1) → ℝ) =>
+        mehlerKernel ρ (p.2 (Fin.last N)) p.1) := by
+      unfold mehlerKernel
+      fun_prop
+    exact hc.measurable.ennreal_ofReal
+  have hinner : ∀ y : ℝ,
+      (∫⁻ b : Fin (N + 1) → ℝ,
+          ENNReal.ofReal (mehlerKernel ρ (b (Fin.last N)) y) ∂ν) =
+        ∫⁻ t : ℝ, ENNReal.ofReal (mehlerKernel ρ t y)
+          ∂(ν.map (fun z : Fin (N + 1) → ℝ => z (Fin.last N))) := by
+    intro y
+    have hfun_meas : Measurable (fun t : ℝ => ENNReal.ofReal (mehlerKernel ρ t y)) := by
+      have hc : Continuous (fun t : ℝ => mehlerKernel ρ t y) := by
+        unfold mehlerKernel
+        fun_prop
+      exact hc.measurable.ennreal_ofReal
+    exact (MeasureTheory.lintegral_map hfun_meas (measurable_pi_apply (Fin.last N))).symm
+  rw [show (∫⁻ p in s ×ˢ Set.univ, K p ∂(volume.prod ν)) =
+      ∫⁻ y in s, ∫⁻ b : Fin (N + 1) → ℝ in Set.univ, K (y, b) ∂ν ∂volume from
+    MeasureTheory.setLIntegral_prod (μ := volume) (ν := ν) (s := s) (t := Set.univ)
+      K hKmeas.aemeasurable]
+  simp_rw [setLIntegral_univ]
+  change (∫⁻ y in s, (∫⁻ b : Fin (N + 1) → ℝ,
+      ENNReal.ofReal (mehlerKernel ρ (b (Fin.last N)) y) ∂ν) ∂volume) = _
+  simp_rw [hinner]
+  rw [withDensity_apply _ hs]
+
+lemma prod_sq_lt_one {n : ℕ} (a : Fin (n + 1) → ℝ) (ha : ∀ i, (a i) ^ 2 < 1) :
+    (∏ i, a i) ^ 2 < 1 := by
+  have ha_abs : ∀ i, |a i| < 1 := by
+    intro i
+    rw [abs_lt]
+    constructor <;> nlinarith [ha i]
+  have hprod_abs : ∏ i, |a i| < 1 := by
+    have haux : ∀ s : Finset (Fin (n + 1)), s.Nonempty →
+        (∀ i ∈ s, |a i| < 1) → ∏ i ∈ s, |a i| < 1 := by
+      intro s hs
+      induction s using Finset.induction_on with
+      | empty => simp at hs
+      | insert x s hx ih =>
+          intro hbounds
+          rw [Finset.prod_insert hx]
+          have hxlt : |a x| < 1 := hbounds x (Finset.mem_insert_self _ _)
+          have hsbound : ∀ i ∈ s, |a i| < 1 := fun i hi =>
+            hbounds i (Finset.mem_insert_of_mem hi)
+          by_cases hs' : s = ∅
+          · subst hs'
+            simp [hxlt]
+          · have hsne : s.Nonempty := Finset.nonempty_iff_ne_empty.mpr hs'
+            have hsp : ∏ i ∈ s, |a i| < 1 := ih hsne hsbound
+            have hsnonneg : 0 ≤ ∏ i ∈ s, |a i| :=
+              Finset.prod_nonneg (fun _ _ => abs_nonneg _)
+            have hxle : |a x| ≤ 1 := le_of_lt hxlt
+            calc
+              |a x| * ∏ i ∈ s, |a i| ≤ 1 * ∏ i ∈ s, |a i| :=
+                mul_le_mul_of_nonneg_right hxle hsnonneg
+              _ = ∏ i ∈ s, |a i| := one_mul _
+              _ < 1 := hsp
+    exact haux Finset.univ Finset.univ_nonempty (fun i _ => ha_abs i)
+  have h : |∏ i, a i| < 1 := by
+    rw [Finset.abs_prod]
+    exact hprod_abs
+  rw [← sq_abs]
+  nlinarith [abs_nonneg (∏ i, a i)]
+
+/-- **Endpoint marginal for an arbitrary schedule.**  For any schedule `ρ : Fin (N + 1) → ℝ`
+    of Mehler parameters, the endpoint marginal of `pathMeasure x ρ` has density
+    `mehlerKernel (∏ i, ρ i) x`.  This is the measure-level composition law for non-constant
+    time steps, and specializes to `pathMeasure_last_const`. -/
+theorem pathMeasure_last_schedule (N : ℕ) (ρ : Fin (N + 1) → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (x : ℝ) :
+    (pathMeasure x ρ).map (fun z : Fin (N + 2) → ℝ => z (Fin.last (N + 1))) =
+    volume.withDensity (fun y : ℝ =>
+      ENNReal.ofReal (mehlerKernel (∏ i, ρ i) x y)) := by
+  classical
+  induction N with
+  | zero =>
+      let ρ0 := ρ (Fin.last 0)
+      have hρ0 : ρ0 ^ 2 < 1 := hρ (Fin.last 0)
+      let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin 2 => ℝ) (Fin.last 1)
+      have hfst : (fun z : Fin 2 → ℝ => z (Fin.last 1)) = Prod.fst ∘ e := by
+        funext z
+        simp [e, MeasurableEquiv.piFinSuccAbove, Fin.insertNthEquiv_symm_apply]
+      have hmap := pathMeasure_split_last ρ hρ x
+      rw [hfst, ← Measure.map_map measurable_fst e.measurable, hmap]
+      let ν : Measure (Fin 1 → ℝ) :=
+        pathMeasure x (fun j : Fin 0 => ρ j.castSucc)
+      haveI : IsProbabilityMeasure ν := by
+        refine ⟨?_⟩
+        dsimp [ν]
+        rw [pathMeasure_univ 0 (fun j : Fin 0 => ρ j.castSucc)
+          (fun j => hρ j.castSucc) x]
+      change Measure.map Prod.fst
+        ((volume.prod ν).withDensity (fun p : ℝ × (Fin 1 → ℝ) =>
+          ENNReal.ofReal (mehlerKernel (ρ (Fin.last 0)) (p.2 (Fin.last 0)) p.1))) = _
+      have hstep := endpoint_density_step (N := 0) ν (ρ := ρ0)
+      change Measure.map Prod.fst
+        ((volume.prod ν).withDensity (fun p : ℝ × (Fin 1 → ℝ) =>
+          ENNReal.ofReal (mehlerKernel ρ0 (p.2 (Fin.last 0)) p.1))) = _ at hstep
+      rw [show ρ (Fin.last 0) = ρ0 by rfl, hstep]
+      have htail : ν.map (fun z : Fin 1 → ℝ => z (Fin.last 0)) = Measure.dirac x := by
+        dsimp [ν]
+        have hsch : (fun j : Fin 0 => ρ j.castSucc) = (fun i : Fin 0 => i.elim0) := by
+          funext j
+          exact j.elim0
+        rw [hsch, pathMeasure_zero_eq_dirac x]
+        rw [Measure.map_dirac (by fun_prop)]
+      have hprod1 : (∏ i : Fin 1, ρ i) = ρ0 := by
+        rw [Fin.prod_univ_one]
+        rfl
+      have hfun : (fun y : ℝ => ∫⁻ t : ℝ, ENNReal.ofReal (mehlerKernel ρ0 t y)
+          ∂(ν.map (fun z : Fin 1 → ℝ => z (Fin.last 0)))) =
+          fun y : ℝ => ENNReal.ofReal (mehlerKernel (∏ i : Fin 1, ρ i) x y) := by
+        funext y
+        rw [htail, lintegral_dirac, hprod1]
+      rw [hfun]
+  | succ N ih =>
+      let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (N + 3) => ℝ) (Fin.last (N + 2))
+      have hfst : (fun z : Fin (N + 3) → ℝ => z (Fin.last (N + 2))) = Prod.fst ∘ e := by
+        funext z
+        simp [e, MeasurableEquiv.piFinSuccAbove]
+      have hmap := pathMeasure_split_last ρ hρ x
+      rw [hfst, ← Measure.map_map measurable_fst e.measurable, hmap]
+      let ρ' : Fin (N + 1) → ℝ := fun j => ρ j.castSucc
+      have hρ' : ∀ j, (ρ' j) ^ 2 < 1 := fun j => hρ j.castSucc
+      let ν : Measure (Fin (N + 2) → ℝ) := pathMeasure x ρ'
+      haveI : IsProbabilityMeasure ν := by
+        refine ⟨?_⟩
+        dsimp [ν]
+        rw [pathMeasure_univ (N + 1) ρ' hρ' x]
+      have hstep := endpoint_density_step (N := N + 1) ν (ρ := ρ (Fin.last (N + 1)))
+      change Measure.map Prod.fst
+        ((volume.prod ν).withDensity (fun p : ℝ × (Fin (N + 2) → ℝ) =>
+          ENNReal.ofReal (mehlerKernel (ρ (Fin.last (N + 1)))
+            (p.2 (Fin.last (N + 1))) p.1))) = _
+      rw [hstep]
+      have hprodprev : (∏ i : Fin (N + 1), ρ' i) ^ 2 < 1 := prod_sq_lt_one ρ' hρ'
+      have hprod : ((∏ i : Fin (N + 1), ρ' i) * ρ (Fin.last (N + 1))) ^ 2 < 1 := by
+        rw [mul_pow]
+        set a : ℝ := (∏ i : Fin (N + 1), ρ' i) ^ 2
+        set b : ℝ := (ρ (Fin.last (N + 1))) ^ 2
+        have ha0 : 0 ≤ a := sq_nonneg _
+        have hb0 : 0 ≤ b := sq_nonneg _
+        have hb1 : b < 1 := hρ _
+        have ha1 : a < 1 := hprodprev
+        have hmul : a * b ≤ a := by
+          simpa using mul_le_mul_of_nonneg_left (le_of_lt hb1) ha0
+        change a * b < 1
+        linarith
+      have hinner : (fun y : ℝ => ∫⁻ t : ℝ,
+          ENNReal.ofReal (mehlerKernel (ρ (Fin.last (N + 1))) t y)
+          ∂(ν.map (fun z : Fin (N + 2) → ℝ => z (Fin.last (N + 1))))) =
+          fun y : ℝ => ENNReal.ofReal (mehlerKernel (∏ i : Fin (N + 2), ρ i) x y) := by
+        funext y
+        have hν : ν.map (fun z : Fin (N + 2) → ℝ => z (Fin.last (N + 1))) =
+            volume.withDensity (fun t : ℝ =>
+              ENNReal.ofReal (mehlerKernel (∏ i : Fin (N + 1), ρ' i) x t)) := by
+          dsimp [ν]
+          exact ih ρ' hρ'
+        rw [hν]
+        have hprodid : (∏ i : Fin (N + 2), ρ i) =
+            (∏ i : Fin (N + 1), ρ' i) * ρ (Fin.last (N + 1)) := by
+          rw [Fin.prod_univ_castSucc]
+        rw [lintegral_mehler_withDensity (ρ := ∏ i : Fin (N + 1), ρ' i)
+          (σ := ρ (Fin.last (N + 1))) (x := x) (y := y) hprodprev (hρ _), hprodid]
+      rw [hinner]
+
+/-- **Endpoint marginal of the constant-schedule path measure.**  After `N + 1` identical
+    Mehler steps the final slice has the closed Mehler density at the product parameter.
+    This identifies the finite-slice path measure's endpoint with the kernel of
+    `ChapterMehlerKernelSemigroup`, not only the nested path integral. -/
+theorem pathMeasure_last_const (N : ℕ) {ρ : ℝ} (hρ : ρ ^ 2 < 1) (x : ℝ) :
+    (pathMeasure x (fun _ : Fin (N + 1) => ρ)).map
+      (fun z : Fin (N + 2) → ℝ => z (Fin.last (N + 1))) =
+    volume.withDensity (fun y : ℝ =>
+      ENNReal.ofReal (mehlerKernel (ρ ^ (N + 1)) x y)) := by
+  have h := pathMeasure_last_schedule N (fun _ : Fin (N + 1) => ρ) (fun _ => hρ) x
+  have hprod : (∏ _ : Fin (N + 1), ρ) = ρ ^ (N + 1) := by simp
+  rw [hprod] at h
+  exact h
+
+/-- **Continuous-time endpoint law from `N + 1` slices.**  With the exponential schedule
+    `ρ = exp(−T/(N+1))`, the endpoint marginal of the finite-slice path measure is exactly
+    the continuous-time Mehler kernel at parameter `exp(−T)`. -/
+theorem pathMeasure_last_exp_schedule {T : ℝ} (hT : 0 < T) (N : ℕ) (x : ℝ) :
+    (pathMeasure x (fun _ : Fin (N + 1) => Real.exp (-T / ((N : ℝ) + 1)))).map
+        (fun z : Fin (N + 2) → ℝ => z (Fin.last (N + 1))) =
+      volume.withDensity (fun y : ℝ =>
+        ENNReal.ofReal (mehlerKernel (Real.exp (-T)) x y)) := by
+  let ρ : ℝ := Real.exp (-T / ((N : ℝ) + 1))
+  have hρ : ρ ^ 2 < 1 := by
+    dsimp [ρ]
+    have hNr : 0 < ((N : ℝ) + 1) := by positivity
+    have hneg : -T / ((N : ℝ) + 1) < 0 := div_neg_of_neg_of_pos (by linarith) hNr
+    have hlt : Real.exp (-T / ((N : ℝ) + 1)) < 1 := Real.exp_lt_one_iff.mpr hneg
+    have hpos : 0 < Real.exp (-T / ((N : ℝ) + 1)) := Real.exp_pos _
+    nlinarith
+  have h := pathMeasure_last_const N hρ x
+  have hpow : (ρ ^ (N + 1)) = Real.exp (-T) := by
+    dsimp [ρ]
+    rw [← Real.exp_nat_mul]
+    congr 1
+    rw [show ((N + 1 : ℕ) : ℝ) = (N : ℝ) + 1 by norm_num]
+    have hN0 : ((N : ℝ) + 1) ≠ 0 := by positivity
+    field_simp [hN0]
+  rw [h, hpow]
+
+/-- **Marginal at an arbitrary positive coordinate.**  For a schedule on `k + 1 + d` moves, the
+    law of coordinate `k + 1` depends only on the first `k + 1` schedule entries and has the
+    closed Mehler density at their product.  Later transitions drop out by iterated last-slice
+    marginalization. -/
+theorem pathMeasure_eval_succ_coord (k d : ℕ) (ρ : Fin (k + 1 + d) → ℝ)
+    (hρ : ∀ i, (ρ i) ^ 2 < 1) (x : ℝ) :
+    (pathMeasure x ρ).map (fun z : Fin (k + 1 + d + 1) → ℝ =>
+      z ⟨k + 1, by omega⟩) =
+      volume.withDensity (fun y : ℝ =>
+        ENNReal.ofReal (mehlerKernel
+          (∏ j : Fin (k + 1), ρ (Fin.castLE (by omega : k + 1 ≤ k + 1 + d) j)) x y)) := by
+  let e : (Fin (k + 1 + 1) → ℝ) → ℝ := fun w => w (Fin.last (k + 1))
+  have he : Measurable e := measurable_pi_apply _
+  have hcomp : (fun z : Fin (k + 1 + d + 1) → ℝ => z ⟨k + 1, by omega⟩) =
+      e ∘ dropLastIter (N := k + 1) d := by
+    funext z
+    dsimp [e]
+    rw [dropLastIter_apply]
+    congr 1
+  rw [hcomp, ← Measure.map_map he (measurable_dropLastIter (N := k + 1) d)]
+  rw [pathMeasure_marginal_iter (N := k + 1) (d := d) ρ hρ x]
+  let ρ' : Fin (k + 1) → ℝ := fun j => ρ (Fin.castLE (by omega : k + 1 ≤ k + 1 + d) j)
+  have hρ' : ∀ i, (ρ' i) ^ 2 < 1 := fun i => hρ _
+  have hlast := pathMeasure_last_schedule (N := k) ρ' hρ' x
+  change Measure.map e (pathMeasure x ρ') = _
+  exact hlast
+
+/-- The product of a constant exponential step over `m` coordinates. -/
+lemma prod_fin_const_exp_neg (T : ℝ) (m N : ℕ) :
+    (∏ _j : Fin m, Real.exp (-T / (N : ℝ))) =
+      Real.exp (-(T * (m : ℝ) / (N : ℝ))) := by
+  rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  rw [← Real.exp_nat_mul]
+  congr 1
+  ring
+
+/-- **Uniform-schedule marginal at coordinate `k + 1`.**  With `N = k + 1 + d` equal steps
+    `exp(−T/N)`, the law of coordinate `k + 1` has the closed Mehler density at parameter
+    `exp(−T(k+1)/N)`. -/
+theorem pathMeasure_uniform_eval_succ {T : ℝ} (hT : 0 < T) (k d : ℕ) (x : ℝ) :
+    (pathMeasure x (fun _ : Fin (k + 1 + d) =>
+      Real.exp (-T / ((k + 1 + d : ℕ) : ℝ)))).map
+        (fun z : Fin (k + 1 + d + 1) → ℝ => z ⟨k + 1, by omega⟩) =
+      volume.withDensity (fun y : ℝ =>
+        ENNReal.ofReal (mehlerKernel
+          (Real.exp (-(T * ((k + 1 : ℕ) : ℝ) /
+            ((k + 1 + d : ℕ) : ℝ)))) x y)) := by
+  have hN : 0 < k + 1 + d := by omega
+  have hρ : ∀ i : Fin (k + 1 + d),
+      (Real.exp (-T / ((k + 1 + d : ℕ) : ℝ))) ^ 2 < 1 := by
+    intro i
+    have ht : 0 < T / ((k + 1 + d : ℕ) : ℝ) :=
+      div_pos hT (by exact_mod_cast hN)
+    simpa [neg_div] using exp_neg_sq_lt_one ht
+  have h := pathMeasure_eval_succ_coord k d
+    (fun _ : Fin (k + 1 + d) => Real.exp (-T / ((k + 1 + d : ℕ) : ℝ))) hρ x
+  have hprod : (∏ j : Fin (k + 1),
+      (fun _ : Fin (k + 1 + d) =>
+        Real.exp (-T / ((k + 1 + d : ℕ) : ℝ)))
+          (Fin.castLE (by omega : k + 1 ≤ k + 1 + d) j)) =
+      Real.exp (-(T * ((k + 1 : ℕ) : ℝ) /
+        ((k + 1 + d : ℕ) : ℝ))) := by
+    simpa using prod_fin_const_exp_neg T (k + 1) (k + 1 + d)
+  rw [hprod] at h
+  exact h
+
+/-- **Pointwise continuum limit of the uniform-schedule coordinate density.**  If the sampled
+    time `T(k+1)/(k+1+d)` tends to `s > 0`, the closed Mehler density of the coordinate law
+    converges pointwise to the continuum Mehler heat kernel at time `s`. -/
+theorem tendsto_uniform_eval_succ_kernel {T s : ℝ} (hs : 0 < s)
+    (k d : ℕ → ℕ)
+    (hlim : Tendsto (fun n : ℕ =>
+      T * ((k n + 1 : ℕ) : ℝ) / ((k n + 1 + d n : ℕ) : ℝ)) atTop (𝓝 s))
+    (x y : ℝ) :
+    Tendsto (fun n : ℕ => mehlerKernel
+      (Real.exp (-(T * ((k n + 1 : ℕ) : ℝ) /
+        ((k n + 1 + d n : ℕ) : ℝ)))) x y) atTop
+      (𝓝 (mehlerKernel (Real.exp (-s)) x y)) := by
+  have harg : Tendsto (fun n : ℕ =>
+      -(T * ((k n + 1 : ℕ) : ℝ) / ((k n + 1 + d n : ℕ) : ℝ))) atTop (𝓝 (-s)) :=
+    hlim.neg
+  have hexp : Tendsto (fun n : ℕ =>
+      Real.exp (-(T * ((k n + 1 : ℕ) : ℝ) /
+        ((k n + 1 + d n : ℕ) : ℝ)))) atTop (𝓝 (Real.exp (-s))) :=
+    (Real.continuous_exp.tendsto (-s)).comp harg
+  exact (continuousAt_mehlerKernel (Real.exp (-s)) x y
+    (exp_neg_sq_lt_one hs)).tendsto.comp hexp
 
 end BookProof.PathMeasureMarginal
