@@ -1,4 +1,5 @@
 import BookProof.Phi4.ChapterScalarMomentum
+import BookProof.Ultrafinitism.ChapterUltrafinitistSirk
 
 /-!
 # Exact `S₃`-symmetric rank-two Hashimoto–SIRK certificate
@@ -474,5 +475,104 @@ theorem synthesis_inner (a b : Fin 11 → ℂ) :
   ring
 
 end
+
+end BookProof.Phi4.MomRankTwo
+
+namespace BookProof.Phi4.MomRankTwo
+
+section UltrafinitistSirk
+
+open BookProof.Ultrafinitism.ChapterUltrafinitistSirk
+open scoped Matrix
+
+/-- Exact rational symmetric energy matrix `metric * hWin` of the `S₃` three-mode
+retained window of `unitMomCont`. -/
+def hWinSymQ : Matrix (Fin 3) (Fin 3) ℚ := !![
+    17/8, 19/4, 3;
+    19/4, 125/4, 6;
+    3, 6, 99/4]
+
+/-- Each rational entry of `hWinSymQ` lifts to the real part of `metric * hWin`. -/
+theorem hWinSymQ_eq_metric_mul_hWin :
+    ∀ i j : Fin 3, q (hWinSymQ i j) = (metric * hWin) i j := by
+  decide +kernel
+
+/-- The rational energy matrix `hWinSymQ` is symmetric. -/
+theorem hWinSymQ_symm : hWinSymQᵀ = hWinSymQ := by
+  decide +kernel
+
+/-- Exact inverse `(hWinSymQ + 5I)⁻¹` over `ℚ` at real Hashimoto shift `γ = 5`. -/
+def res5RealQ : Matrix (Fin 3) (Fin 3) ℚ := !![
+    133432/844913, -15784/844913, -10272/844913;
+    -15784/844913, 25980/844913, -3648/844913;
+    -10272/844913, -3648/844913, 30172/844913]
+
+/-- Exact rational shift-invert witness `(hWinSymQ + 5I) * res5RealQ = 1` and
+`res5RealQ * (hWinSymQ + 5I) = 1`. -/
+theorem res5RealQ_isRatShiftInvert : IsRatShiftInvert hWinSymQ 5 res5RealQ := by
+  constructor <;> decide +kernel
+
+/-- Explicit `LDLᵀ` sum-of-squares coercivity of the three-mode rational window
+`hWinSymQ ≥ (7/64) I`: matches `unitMomCont`'s exact inner spectral floor `7/64`
+purely in `ℚ` without `Real.sqrt`. -/
+theorem hWinSymQ_lowerBounded : IsLowerBounded hWinSymQ (7 / 64) := by
+  intro v
+  rw [← sub_nonneg]
+  have h00 : hWinSymQ 0 0 = 17 / 8 := by decide +kernel
+  have h01 : hWinSymQ 0 1 = 19 / 4 := by decide +kernel
+  have h02 : hWinSymQ 0 2 = 3 := by decide +kernel
+  have h10 : hWinSymQ 1 0 = 19 / 4 := by decide +kernel
+  have h11 : hWinSymQ 1 1 = 125 / 4 := by decide +kernel
+  have h12 : hWinSymQ 1 2 = 6 := by decide +kernel
+  have h20 : hWinSymQ 2 0 = 3 := by decide +kernel
+  have h21 : hWinSymQ 2 1 = 6 := by decide +kernel
+  have h22 : hWinSymQ 2 2 = 99 / 4 := by decide +kernel
+  have hdef : BookProof.Ultrafinitism.ChapterGramPolyDecision.ratQuad hWinSymQ v -
+      7 / 64 * vecSqNorm v =
+      (v 0 * (17 / 8 * v 0 + (19 / 4 * v 1 + 3 * v 2)) +
+        (v 1 * (19 / 4 * v 0 + (125 / 4 * v 1 + 6 * v 2)) +
+          v 2 * (3 * v 0 + (6 * v 1 + 99 / 4 * v 2)))) -
+        7 / 64 * (v 0 * v 0 + (v 1 * v 1 + v 2 * v 2)) := by
+    rw [ratQuad_eq_vecDot, vecDot, vecSqNorm]
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Fin.isValue, pow_two,
+      h00, h01, h02, h10, h11, h12, h20, h21, h22]
+    ring
+  rw [hdef]
+  have hident :
+      (v 0 * (17 / 8 * v 0 + (19 / 4 * v 1 + 3 * v 2)) +
+        (v 1 * (19 / 4 * v 0 + (125 / 4 * v 1 + 6 * v 2)) +
+          v 2 * (3 * v 0 + (6 * v 1 + 99 / 4 * v 2)))) -
+        7 / 64 * (v 0 * v 0 + (v 1 * v 1 + v 2 * v 2)) =
+      (129 / 64) * (v 0 + (304 / 129) * v 1 + (64 / 43) * v 2) ^ 2 +
+        (164681 / 8256) * (v 1 - (8832 / 164681) * v 2) ^ 2 +
+        (212036785 / 10539584) * (v 2) ^ 2 := by ring
+  rw [hident]
+  positivity
+
+/-- Rational operator bound on `(hWinSymQ + 5I)⁻¹`: `‖res5RealQ‖ ≤ (7/64 + 5)⁻¹ = 64/327`. -/
+theorem res5RealQ_opBound : OpBound res5RealQ (64 / 327) := by
+  have hb := uShiftInvert_opBound hWinSymQ_lowerBounded (by norm_num)
+    res5RealQ_isRatShiftInvert
+  simpa only [show (1 : ℚ) / (7 / 64 + 5) = 64 / 327 by norm_num] using hb
+
+/-- **Ultrafinitist U-SIRK error bound on the 3-mode `S₃` `momCont` window.**
+For any rational isometry `V : Matrix (Fin 3) (Fin m) ℚ` and real step `τ ≥ 0`
+with `τ * (64/327) < 1`, the rational Krylov approximant of `(I - τ res5RealQ)⁻¹`
+satisfies the exact computable geometric error bound with `q = τ * (64/327)`. -/
+theorem phi4_rank2_uSirk_error_bound {m : ℕ} (V : Matrix (Fin 3) (Fin m) ℚ)
+    (ΨX : Matrix (Fin 3) (Fin 3) ℚ) (ΨB : Matrix (Fin m) (Fin m) ℚ)
+    {τ : ℚ} (k : ℕ) (v : Fin 3 → ℚ)
+    (hV : Vᵀ * V = 1) (hτ : 0 ≤ τ) (hq : τ * (64 / 327) < 1)
+    (hΨX1 : (1 - τ • res5RealQ) * ΨX = 1)
+    (hΨX2 : ΨX * (1 - τ • res5RealQ) = 1)
+    (hΨB1 : (1 - τ • uCompress V res5RealQ) * ΨB = 1)
+    (hΨB2 : ΨB * (1 - τ • uCompress V res5RealQ) = 1)
+    (hK : InKrylovRange V res5RealQ k v) :
+    vecSqNorm (ΨX.mulVec v - (uSirkApprox V ΨB).mulVec v) ≤
+      (2 * (τ * (64 / 327)) ^ k / (1 - τ * (64 / 327))) ^ 2 * vecSqNorm v :=
+  uSirk_error_bound V res5RealQ ΨX ΨB k v hV res5RealQ_opBound hτ hq
+    hΨX1 hΨX2 hΨB1 hΨB2 hK
+
+end UltrafinitistSirk
 
 end BookProof.Phi4.MomRankTwo

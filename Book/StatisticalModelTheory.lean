@@ -3,12 +3,24 @@ import VersoManual
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Statistical Model Theory, and Statements as Operators" =>
+#doc (Manual) "Appendix: Classical Model Theory, Uncountable Cardinals, and Sharp Projections" =>
 %%%
 tag := "statistical-model-theory"
+number := false
 %%%
 
 # Orientation and Status
+
+:::paragraph
+*Why this chapter is in the Appendices:* Although this model-theoretic chapter connects
+to {ref "solovay-tensor"}[the Solovay–Kopperman tensor product], two of its main topics
+conflict with the strictly finite $`\mathrm{U\text{-}SMK}_{2M}` formalism: (i) upward
+Löwenheim–Skolem uncountable cardinals $`\kappa \ge \mathfrak{c}` and second-order
+categoricity of uncountable $`\mathbb{R}`, and (ii) sharp idempotent projections
+$`P^2 = P`, which are incompatible with Sorites-consistent ultrafinitist reasoning and
+are replaced in {ref "ultrafinitist-smk"}[Foundations] by Mehler-damped effects
+`FiniteEffect`. Both classical studies are preserved here (`sorry`-free) for reference.
+:::
 
 :::paragraph
 This model-theoretic chapter builds on

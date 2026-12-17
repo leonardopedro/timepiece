@@ -3,18 +3,26 @@ import VersoManual
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Null-Measure Sets Need Not Be Small" =>
+#doc (Manual) "Appendix: Uncountable Null-Measure Sets and Standard Borel Classification" =>
 %%%
 tag := "null-measure"
+number := false
 %%%
 
 # Orientation and Status
 
 :::paragraph
-The measure-theoretic caution of Part X: a null event is not automatically
-special, and null does not mean structurally small — the Cantor set is
-uncountable and still null. It keeps the irreversibility argument honest and
-the priors of the Bayesian chapters disciplined.
+*Why this chapter is in the Appendices:* Uncountable Lebesgue-null Cantor sets and
+continuum standard-Borel observable classifications rely intrinsically on uncountable
+ZFC measure spaces rather than finite rational carriers. It is preserved here (`sorry`-free)
+as a measure-theoretic caution keeping the continuum Bayesian and prior discussions
+disciplined.
+:::
+
+:::paragraph
+A null event is not automatically special, and null does not mean structurally small —
+the Cantor set is uncountable and still null. It keeps the irreversibility appendix
+honest and the priors of the Bayesian chapters disciplined.
 :::
 
 :::paragraph
@@ -130,7 +138,7 @@ coordinates multiplies the density by a Jacobian, and there is no coordinate-inv
 {ref "sequential-bayes"}[the Bayesian-updating chapter] (Part I). It looks back
 to {ref "max-entropy"}[the maximum-entropy chapter] (Part I), where a uniform
 prior existed only because the space was *finite* (and even there only relative
-to a labeling), and forward to Part XI
+to a labeling), and back to {ref "solovay-tensor"}[Foundations]
 ({ref "solovay-tensor"}[the Solovay–Kopperman tail]), where the limiting
 Gaussian (Mehler) prior on $`\mathbb{R}^{\mathbb{N}}` is uniquely pinned down
 once one specifies all standard Gaussian finite-dimensional marginals (and

@@ -18,7 +18,10 @@ positivity, multiscale block coarse-graining, product-formula path integrals,
 and infinite-horizon path measures. This chapter develops the verified Euclidean
 reconstruction machinery across `BookProof/OSReconstruction/`,
 `BookProof/ReflectionPositivity/`, `BookProof/EuclideanFock4D/`, and
-`BookProof/BalabanRG/`.
+`BookProof/BalabanRG/`. Together with `tentEmbedHorizon` and `ContinuumManifest`'s CRT
+precision schedule, these finite-cutoff Mehler and regulator constructions form the
+Euclidean companion on the Kopperman-bridge side of
+{ref "ultrafinitist-smk"}[Ultrafinitist SMK ($`\mathrm{U\text{-}SMK}_{2M}`)].
 :::
 
 :::paragraph
@@ -1689,11 +1692,16 @@ continuum limits:
    that uniqueness alone buys no rate — not that either holds for a model; and
    (e) the spectral theorem
    and Borel functional calculus for the unbounded Osterwalder–Schrader transfer
-   generator. In `BookProof/ChapterSpectralPvm.lean`, `spectralPvm` constructs
-   the projection-valued measure of a *bounded* normal operator with a cyclic
-   vector; bridging an unbounded symmetric `LinearPMap` transfer generator to a
-   self-adjoint spectral measure for `KallenLehmannModel` remains open.
+   generator. In `BookProof/ChapterSpectralPvm.lean` (cyclic case) and
+   `BookProof/InducedSystems/ChapterSpectralPvmGeneral.lean` together with
+   `ChapterBorelFunctionalCalculus.lean` (general non-cyclic bounded normal
+   operators and bounded $`L^\infty(\mu)` Borel calculus, lifted to unbounded
+   self-adjoint generators via the Cayley transform in
+   `BookProof/Phi4/ChapterScalarSpectralPvm.lean`), the bounded projection-valued
+   measure is constructed; bridging an unbounded symmetric `LinearPMap` transfer
+   generator to a self-adjoint spectral measure for `KallenLehmannModel` remains open.
 
 ```
 #check @BookProof.ChapterSpectralPvm.spectralPvm
+#check @BookProof.ChapterSpectralPvmGeneral.spectralPvmGeneral
 ```

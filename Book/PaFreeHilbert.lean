@@ -11,9 +11,11 @@ tag := "pa-free-chapter"
 # Orientation and Status
 
 :::paragraph
-This is the first chapter of the tour, and its foundation: the only place where
-the *sample space* itself is built. Nothing from the rest of the book is
-assumed beyond the Introduction.
+This chapter sits immediately after {ref "ultrafinitist-smk"}[Ultrafinitist
+Solovay–Mehler–Kopperman Theory] in the Foundations part, supplying the *Kopperman
+separable-substrate half of the bridge* between the strictly finite $`2M`-dimensional
+$`\pm 1`-commutator object theory and ZFC Hilbert-space Quantum Hamiltonians. Nothing
+from Parts I–X is assumed beyond the Introduction.
 :::
 
 :::paragraph
@@ -65,6 +67,7 @@ syntax, semantics, completeness and compactness outside the formalized scope:
 ```
 #check @BookProof.ChapterKopperman.kopperman_substrate_separable
 #check @BookProof.ChapterKopperman.all_formalism_models_separable
+#check @BookProof.ChapterKopperman.standard_pi02_truth_invariant
 ```
 
 Separability supplies countable dense approximants. An effective presentation

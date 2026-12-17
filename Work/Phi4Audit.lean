@@ -35,6 +35,10 @@ import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarOddGap
+import BookProof.Phi4.ChapterScalarAmplitudeDefect
+import BookProof.Phi4.ChapterScalarCrtCertificate
+import BookProof.Phi4.ChapterScalarExchangeChain
+import BookProof.ChapterSecondQuantizationFriedrichs
 import BookProof.Toolbox.ChapterTensorLowerBound
 import BookProof.RoadmapAudit.AxiomAudit
 
@@ -613,3 +617,148 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_seeded_ritz_error
 #audit_axioms BookProof.Phi4.phi4_seeded_ritz_error_odd
 #audit_axioms BookProof.Phi4.phi4_seeded_ritz_error_vacuum
+#audit_axioms BookProof.Phi4.unitMomCont_closure_floor_odd
+
+-- `S1` (`ChapterScalarAmplitudeDefect`): general finite-rank Duhamel state/amplitude/restart
+-- and orthogonality-defect bounds.
+#audit_axioms BookProof.Phi4.duhamel_inner_eq
+#audit_axioms BookProof.Phi4.duhamel_inner_eq_all
+#audit_axioms BookProof.Phi4.duhamel_state_error_bound
+#audit_axioms BookProof.Phi4.duhamel_signed_amplitude_bound
+#audit_axioms BookProof.Phi4.return_prob_error_of_amplitude_error
+#audit_axioms BookProof.Phi4.norm_sq_sub_of_orthogonality_defect
+#audit_axioms BookProof.Phi4.restarted_duhamel_state_error_bound
+
+-- `S2` (`ChapterScalarSpectralPvm`): inner Cayley independence, gap PVM vanishing,
+-- and zero-energy eigenprojection identity.
+#audit_axioms BookProof.Phi4.innerCayley_sub_one_injective
+#audit_axioms BookProof.Phi4.innerCayley_spectralMeasure_singleton_one_eq_zero
+#audit_axioms BookProof.Phi4.innerBorelCalculus_indep_at_one
+#audit_axioms BookProof.Phi4.not_mem_spectrum_cayley_of_coercive
+#audit_axioms BookProof.Phi4.innerPvm_Iio_contGap_eq_zero
+#audit_axioms BookProof.Phi4.outerPvm_Iio_zero_eq_zero
+#audit_axioms BookProof.Phi4.outerPvm_Ioo_zero_contGap_eq_zero
+#audit_axioms BookProof.Phi4.outerPvm_singleton_zero_eq_vacuumProj
+
+-- `S3` / `S4` (`ChapterScalarSirkIntegration`, `ChapterSecondQuantizationFriedrichs`):
+-- `C = 1` / leaky SIRK bounds, `outerStoneFlow = Γ(innerStoneFlow)`, `n`-particle tensor-power
+-- return probability error, and outer `Γ(P)` parity commutation.
+#audit_axioms BookProof.Phi4.phi4_sirk_error_bound_selfAdjoint
+#audit_axioms BookProof.Phi4.phi4_sirk_error_bound_leaky
+#audit_axioms BookProof.Phi4.momCont_innerStoneFlow_eq_friedrichs
+#audit_axioms BookProof.Phi4.momCont_outerStoneFlow_eq_gammaBosonic
+#audit_axioms BookProof.Phi4.momCont_outer_purePow_return_amplitude
+#audit_axioms BookProof.Phi4.momCont_outer_return_prob_error
+#audit_axioms BookProof.Phi4.fieldParityL2_comm_innerStoneFlow
+#audit_axioms BookProof.Phi4.spatialParityL2_comm_innerStoneFlow
+#audit_axioms BookProof.Phi4.outerFieldParity_comm_outerStoneFlow
+#audit_axioms BookProof.Phi4.outerSpatialParity_comm_outerStoneFlow
+#audit_axioms BookProof.SecondQuantizationFriedrichs.dGamma_friedrichs_eq_closure
+#audit_axioms BookProof.SecondQuantizationFriedrichs.gammaFock_stoneU_eq_friedrichs_stoneU
+#audit_axioms BookProof.SecondQuantizationFriedrichs.hbosonic_dGamma_friedrichs_eq_closure
+#audit_axioms BookProof.SecondQuantizationFriedrichs.gammaBosonic_stoneU_eq_friedrichs_stoneU
+
+-- `S7` (`ChapterScalarCrtCertificate`) and `ChapterScalarExchangeChain`:
+#audit_axioms BookProof.Phi4.neumann_inv_perturbation
+#audit_axioms BookProof.Phi4.dyadic_crt_exact_recovery
+#audit_axioms BookProof.Phi4.dyadic_crt_matrix_exact_recovery
+#audit_axioms BookProof.Phi4.phi4_crt_duhamel_return_bound
+#audit_axioms BookProof.Phi4.phi4_dyadic_crt_duhamel_return_bound
+#audit_axioms BookProof.Phi4.packetExchangeFam_two_unbounded_below
+
+-- `U1` (`ChapterScalarSpectralPvm`): bounded and unbounded Borel functional calculus,
+-- Stone flow = `exp (-i t E)`, resolvent recovery, and unitary PVM commutation.
+#audit_axioms BookProof.Phi4.borelCalculus_add
+#audit_axioms BookProof.Phi4.borelCalculus_smul
+#audit_axioms BookProof.Phi4.borelCalculus_sub
+#audit_axioms BookProof.Phi4.star_cayleyCLM
+#audit_axioms BookProof.Phi4.cayley_mem_unitary
+#audit_axioms BookProof.Phi4.cayley_spectrum_norm
+#audit_axioms BookProof.Phi4.cayley_sub_one_injective
+#audit_axioms BookProof.Phi4.cayley_spectralMeasure_singleton_one_eq_zero
+#audit_axioms BookProof.Phi4.cayley_borelCalculus_indep_at_one
+#audit_axioms BookProof.Phi4.energyOfCayley
+#audit_axioms BookProof.Phi4.measurable_energyOfCayley
+#audit_axioms BookProof.Phi4.energyOfCayley_coe
+#audit_axioms BookProof.Phi4.energyOfCayley_add_I_inv
+#audit_axioms BookProof.Phi4.energyOfCayley_sub_I_inv
+#audit_axioms BookProof.Phi4.norm_energyOfCayley_add_I_inv_le
+#audit_axioms BookProof.Phi4.norm_energyOfCayley_sub_I_inv_le
+#audit_axioms BookProof.Phi4.borelCalculus_inv_energy_add_I
+#audit_axioms BookProof.Phi4.borelCalculus_inv_energy_sub_I
+#audit_axioms BookProof.Phi4.innerBorelCalculus_res_neg_one_eq
+#audit_axioms BookProof.Phi4.outerBorelCalculus_res_neg_one_eq
+#audit_axioms BookProof.Phi4.borelCalculus_exp_eq_stoneU
+#audit_axioms BookProof.Phi4.innerBorelCalculus_exp_eq_innerStoneFlow
+#audit_axioms BookProof.Phi4.outerBorelCalculus_exp_eq_outerStoneFlow
+#audit_axioms BookProof.Phi4.unboundedBorelDom
+#audit_axioms BookProof.Phi4.unboundedBorelApply
+#audit_axioms BookProof.Phi4.tendsto_unboundedBorelApply
+#audit_axioms BookProof.Phi4.norm_sq_unboundedBorelApply
+#audit_axioms BookProof.Phi4.unboundedBorelApply_of_bounded
+#audit_axioms BookProof.Phi4.unboundedBorelApply_id
+#audit_axioms BookProof.Phi4.innerUnboundedBorel
+#audit_axioms BookProof.Phi4.outerUnboundedBorel
+#audit_axioms BookProof.Phi4.cfcHom_comm_of_comm_unitary
+#audit_axioms BookProof.Phi4.spectralMeasure_unitary_eq
+#audit_axioms BookProof.Phi4.borelCalculus_comm_of_comm_unitary
+#audit_axioms BookProof.Phi4.pvm_comm_of_comm_unitary
+
+-- `U2a` (`ChapterScalarOddGap`): general `(λ, v)` odd-parity quartic floor `contGapOdd p`.
+#audit_axioms BookProof.Phi4.harmonic_lower_bound_odd_poly
+#audit_axioms BookProof.Phi4.harmonic_lower_bound_odd
+#audit_axioms BookProof.Phi4.contGapOdd
+#audit_axioms BookProof.Phi4.contGapOdd_pos
+#audit_axioms BookProof.Phi4.contGapOdd_unit
+#audit_axioms BookProof.Phi4.momCont_inner_gap_odd
+#audit_axioms BookProof.Phi4.momCont_closure_floor_odd
+
+-- `U2b` (`ChapterScalarMomentumGap`, `ChapterScalarFourierIntegral`):
+-- general `(λ, v)` closure dispersion-wall floor & ball-mass transfer.
+#audit_axioms BookProof.Phi4.momCont_closure_dispersion_wall_floor
+#audit_axioms BookProof.Phi4.momCont_closure_dispersion_wall_single_well
+#audit_axioms BookProof.Phi4.coreGrad_inner_eq_sum_momContGrad_norm_sq
+#audit_axioms BookProof.Phi4.dispersion_wall_floor_of_ball_mass
+#audit_axioms BookProof.Phi4.dispersion_wall_single_well_of_ball_mass
+
+-- `U2c` (`ChapterScalarSirkIntegration`): unitary PVM parity commutation & outer `Γ(conjL2)`.
+#audit_axioms BookProof.Phi4.unitary_comm_cayley_of_comm_stoneU
+#audit_axioms BookProof.Phi4.fieldParityL2_comm_innerPvm
+#audit_axioms BookProof.Phi4.spatialParityL2_comm_innerPvm
+#audit_axioms BookProof.Phi4.outerFieldParity_comm_outerPvm
+#audit_axioms BookProof.Phi4.outerSpatialParity_comm_outerPvm
+#audit_axioms BookProof.Phi4.outerConj
+#audit_axioms BookProof.Phi4.outerConj_apply
+#audit_axioms BookProof.Phi4.outerConj_involutive
+#audit_axioms BookProof.Phi4.norm_outerConj
+#audit_axioms BookProof.Phi4.inner_outerConj
+#audit_axioms BookProof.Phi4.outerConj_purePowBosonicState
+#audit_axioms BookProof.Phi4.outerConj_outerStoneFlow
+
+-- `U3` (`ChapterScalarSirkIntegration`, `ChapterScalarMomRankTwo`):
+-- corpus SIRK Crouzeix / budget / restart / window-cutoff bounds & rational `uSirk` witness.
+#audit_axioms BookProof.Phi4.phi4_sirk_numericalBall_error_bound
+#audit_axioms BookProof.Phi4.phi4_sirk_numericalRange_decay_bound
+#audit_axioms BookProof.Phi4.phi4_sirk_budget_nonGrowth
+#audit_axioms BookProof.Phi4.phi4_sirk_shifts_positive
+#audit_axioms BookProof.Phi4.phi4_sirk_restart_accumulation
+#audit_axioms BookProof.Phi4.phi4_window_singleTime_shiftInvert_tendsto
+#audit_axioms BookProof.Phi4.phi4_window_flow_error_bound
+#audit_axioms BookProof.Phi4.phi4_window_return_prob_error_bound
+#audit_axioms BookProof.Phi4.phi4_window_zero_leakage_of_mem_window
+#audit_axioms BookProof.Phi4.MomRankTwo.hWinSymQ
+#audit_axioms BookProof.Phi4.MomRankTwo.hWinSymQ_eq_metric_mul_hWin
+#audit_axioms BookProof.Phi4.MomRankTwo.hWinSymQ_symm
+#audit_axioms BookProof.Phi4.MomRankTwo.res5RealQ
+#audit_axioms BookProof.Phi4.MomRankTwo.res5RealQ_isRatShiftInvert
+#audit_axioms BookProof.Phi4.MomRankTwo.hWinSymQ_lowerBounded
+#audit_axioms BookProof.Phi4.MomRankTwo.res5RealQ_opBound
+#audit_axioms BookProof.Phi4.MomRankTwo.phi4_rank2_uSirk_error_bound
+
+-- `U4b` (`ChapterScalarCrtCertificate`): dyadic CRT & Horner interval return certificates.
+#audit_axioms BookProof.Phi4.dyadic_den_dvd_pow_two
+#audit_axioms BookProof.Phi4.crtSystem_3_5_7_11
+#audit_axioms BookProof.Phi4.crtSystem_3_5_7_11_modulus
+#audit_axioms BookProof.Phi4.phi4_ieee_dyadic_crt_duhamel_return_bound
+#audit_axioms BookProof.Phi4.phi4_rank2_dyadic_crt_return_certificate
+#audit_axioms BookProof.Phi4.phi4_horner_certInterval_duhamel_return_bound

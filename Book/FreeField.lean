@@ -53,6 +53,10 @@ reappears as the infinite-dimensional Gaussian factor. From {ref "born-reproduce
 Born-rule chapters] it inherits the push from the sphere to the probability simplex, and
 its Fock-space perturbation and QED sections feed directly into
 {ref "second-quantization-esa"}[the outer second-quantization convention] $`H = d\Gamma(h)`.
+At the foundational level, this continuous Mehler/Gaussian sphere and its Hermite
+ladder are the large-$`M` Kopperman-bridge counterparts of
+{ref "ultrafinitist-smk"}[the $`2M`-dimensional $`\pm 1`-commutator mirrored-tent algebra]
+(`tentPoly_eq_probHermiteQ` and `tentGegenbauerCommDiag_tendsto_pm_one`).
 :::
 
 # The Problem: There Is No Infinite-Dimensional Lebesgue Measure
@@ -354,7 +358,11 @@ normal ordering introduces a correction. On an infinite-dimensional Fock space, 
 ordering of quadratic expressions produces divergent vacuum expectation values, which
 motivates *quadratic ordering*: normal ordering only number-conserving quadratic blocks
 so each block has zero vacuum expectation value while preserving algebraic exponential
-identities.
+identities. For an unbounded positive symmetric one-particle operator $`h`, this
+exponential-preservation principle lifts directly to the Stone flow identity
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` formalized in
+`BookProof/ChapterSecondQuantizationFriedrichs.lean`
+({ref "second-quantization-esa"}[Second quantization]).
 :::
 
 :::paragraph

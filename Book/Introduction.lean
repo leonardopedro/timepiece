@@ -180,6 +180,34 @@ probability-conserving quantum Hamiltonian even when energy is not conserved, an
 even when nonlinear dynamics makes a classical Hamiltonian unwieldy.
 :::
 
+The central architectural claim of this edition goes one step further: for
+mathematics involving *Quantum Hamiltonians*, the strictly finite $`2M`-dimensional
+$`\pm 1`-commutator ultrafinitist Mehler–Kopperman–Hashimoto–SIRK formalism
+($`\mathrm{U\text{-}SMK}_{2M}`, developed upfront in {ref "ultrafinitist-smk"}[Foundations])
+is a viable alternative to ZFC set theory. Through the Kopperman separable-substrate and
+Solovay–Kopperman bridge ({ref "pa-free-chapter"}[Completeness without PA],
+{ref "solovay-tensor"}[the Solovay–Kopperman tensor product], and
+`BookProof.Ultrafinitism.ChapterKoppermanBridge`), finite-horizon rational U-SIRK
+computations match ZFC complex Hilbert-space resolvent predictions arbitrarily closely
+for large enough horizons $`M` and CRT precision scales $`S`. Classical constructions
+incompatible with strict ultrafinitism — alternative non-$`\pm 1` commutators, upward
+Löwenheim–Skolem uncountable cardinals, idempotent projections, injective-not-surjective
+infinite maps, uncountable Cantor null sets, and infinite i.i.d. sequences — are collected
+in {ref "part-appendices"}[the Appendices].
+
+:::paragraph
+Consequently, Physics, Statistics, and Numerics need neither ZFC nor any non-ultrafinitist
+subset of it: $`\mathrm{U\text{-}SMK}_{2M}` is more than enough. This removes empirical
+science as evidence for the consistency of ZFC. Moreover, now that AI-assisted
+formalization allows proof sizes to grow exponentially beyond human ceilings, the
+historical argument that "no contradiction in ZFC has been found so far" reverses: the
+absence of a smaller, human-scale inconsistency proof is irrelevant to what exponentially
+larger proof searches may uncover. This does not make ZFC mathematics useless—many ideas
+and proofs, even AI-generated ones, can be reimplemented in an ultrafinitist theory—yet
+Lean proofs alone are clearly not enough, since Lean itself requires ZFC-strength
+foundations (see {ref "ultrafinitist-smk"}[Ultrafinitist SMK]).
+:::
+
 # Why "Timepiece"
 
 :::paragraph
@@ -382,15 +410,20 @@ and signature verified in `BookProof` when building the proof library via
 # Roadmap
 
 :::paragraph
-The book is organized as a tour in eleven parts, followed by the proof-plan and
-glossary appendices. The order is deliberate: the probability toolkit comes
-first, then the Born-rule parametrization and its quantum-foundations
-consequences, then the operator and nested-Fock infrastructure, then the
-relativistic, gravitational, fluid, ODE, and Euclidean reconstruction sectors,
-and finally the Bayesian agency/learning, entropy/arrow-of-time, and
-decidable/ultrafinitist foundations. Each part opens with its own *How to read
-this part* note; the list below is the map, in reading order.
+The book opens with its foundational core, proceeds through ten numbered parts of the
+Quantum-Hamiltonian and probabilistic tour, and closes with appendices isolating
+non-$`\pm 1` commutators, non-ultrafinitist studies, proof plans, and glossary.
+Each part opens with its own *How to read this part* note; the list below is the map,
+in reading order.
 :::
+
+: Foundations: The Ultrafinitist $`\pm 1`-Commutator Formalism and the Kopperman Bridge
+
+  The strictly finite $`2M`-dimensional $`\pm 1`-commutator Mehler–Kopperman–Hashimoto–SIRK
+  formalism ($`\mathrm{U\text{-}SMK}_{2M}`) as a viable alternative to ZFC for Quantum
+  Hamiltonians, together with the Kopperman separable-substrate and Solovay–Kopperman
+  tensor-product bridge that proves approximate numerical compatibility with ZFC for large
+  enough $`M`.
 
 : Probability as Coherent Belief
 
@@ -461,24 +494,19 @@ this part* note; the list below is the map, in reading order.
   geometry, satisficing targets, Doeblin contraction, and intra-basin SWA; and
   the coherent-state reading of Softmax attention.
 
-: Entropy, Irreversibility, and the Arrow of Time
+: Finite Non-Invertibility and Cosmological Scaling
 
-  How an irreversible, entropy-increasing dynamics coexists with deterministic
-  evolution: injective-but-not-surjective maps, the vanishing probability that a
-  random map is invertible, uncountable null-measure sets and abelian observable
-  algebras, cosmological amplification in FLRW, and the strong law of large
-  numbers.
+  Combinatorial sparsity of bijections among finite discrete functions $`\mathrm{Fin}\, n \to
+  \mathrm{Fin}\, n` and flat-FLRW / TEGR cosmological scaling of the matter/radiation
+  ratio.
 
-: Decidable, Ultrafinitist, and Model-Theoretic Foundations
+: Appendices: Alternative Commutators, Non-Ultrafinitist Studies, and Reference
 
-  Analytic completeness without Peano arithmetic; the Solovay–Kopperman tensor
-  product and Gaussian hypersphere prior; Löwenheim–Skolem and projection
-  truth values; and the strictly finite dyadic Krawtchouk–Mehler pre-limit.
-
-: Appendices: Proof Plans and Glossary
-
-  Open mathematical frontiers, dependency maps, and a quick-reference glossary
-  of terms used throughout the book.
+  Alternative non-$`\pm 1` finite-horizon commutators (`UltrafinitistAlternativeCCR`),
+  classical model theory and sharp projections (`StatisticalModelTheory`),
+  infinite-space irreversibility (`Irreversibility`), uncountable null-measure sets
+  (`NullMeasure`), infinite-sequence SLLN (`MeasurementLLN`), open mathematical
+  frontiers (`ProofPlans`), and a quick-reference glossary (`Glossary`).
 
 :::paragraph
 Two reading paths are worth knowing. For the *idea*, the shortest route through

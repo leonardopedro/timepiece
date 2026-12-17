@@ -154,7 +154,7 @@ private theorem annCore_hermiteMvLp (a : Fin 4 →₀ ℕ) :
   rw [annCore_pgLp]
   exact annPoly_hermiteMvLp (0 : Fin 4) a
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 private theorem norm_le_annPoly_of_field_odd (p : MvPolynomial (Fin 4) ℂ)
     (hodd : rotPoly fieldReflMatrix p = -p) :
     ‖pgLp p‖ ^ 2 ≤ ‖pgLp (annPoly 0 p)‖ ^ 2 := by
@@ -309,7 +309,7 @@ private theorem norm_sq_mulOp_X0_eq (p : MvPolynomial (Fin 4) ℂ) :
     BookProof.YangMillsHermite.inner_pgLp_pgLp]
   exact mulOp_polySym (d := 4) (realCoeff_X (d := 4) 0) p (mulOp (X 0) p)
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 -- The adjointness rewrite on the Gaussian core needs a larger elaboration budget.
 private theorem norm_sq_annPoly_eq (p : MvPolynomial (Fin 4) ℂ) :
     ((‖pgLp (annPoly 0 p)‖ ^ 2 : ℝ) : ℂ) =
@@ -321,7 +321,7 @@ private theorem norm_sq_annPoly_eq (p : MvPolynomial (Fin 4) ℂ) :
   rw [hself]
   exact (BookProof.HermiteLadder.inner_pgLp_crePoly (0 : Fin 4) (annPoly 0 p) p).symm
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 private theorem harmonic_lower_bound_odd_half_poly (p : MvPolynomial (Fin 4) ℂ)
     (hodd : rotPoly fieldReflMatrix p = -p) :
     (3 / 4 : ℝ) * ‖pgLp p‖ ^ 2 ≤
@@ -410,7 +410,7 @@ private noncomputable def uFactor : Fin 1 ⊕ Fin 4 → polyGaussCore (d := 4) �
       ((coreRepPoly 4).op (momOp (unitMomCont.momentum i))))
     (fun j => polyGaussCore.subtype.comp ((coreRepPoly 4).op (mulOp (unitMomCont.form j))))
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 private theorem unit_inner_pair (x y : polyGaussCore (d := 4)) :
     inner ℂ (x : L2d 4) (Model.innerHam unitMomCont y) = (1 / 2 : ℂ) *
       ∑ i, inner ℂ (uFactor i x) (uFactor i y) := by
@@ -449,13 +449,13 @@ private noncomputable def coreXc (j : Fin 4) :
 private theorem uField0_symmetric : SymmetricOn (polyGaussCore (d := 4)) uField0 :=
   (coreRepPoly 4).symmetricOn_op (mulOp_polySym (unitMomCont.real_form 0))
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 private theorem uFieldQ_symmetric : SymmetricOn (polyGaussCore (d := 4)) uFieldQ := by
   refine (coreRepPoly 4).symmetricOn_op (mulOp_polySym ?_)
   change starP (X 0 * X 0 - C (5 / 4 : ℂ)) = X 0 * X 0 - C (5 / 4 : ℂ)
   simp [starP_mul, map_div₀, map_ofNat]
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 /-- The completed-square identity transported to the Gaussian core. -/
 private theorem unit_wall_completion_core (ψ : polyGaussCore (d := 4)) :
     (1 / 2 : ℂ) • uField0c (uField0c ψ) =
@@ -473,7 +473,7 @@ private theorem unit_wall_completion_core (ψ : polyGaussCore (d := 4)) :
   simp only [map_smul, map_add, map_sub, hC, hψ] at h
   simpa [p, uField0c, uFieldQc, coreXc, CoreRep.op_apply, mulOp, hψ, mul_assoc, pow_two] using h
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 /-- The field part of the unit energy is the completed square `½ V²`. -/
 private theorem unit_field_norm (ψ : polyGaussCore (d := 4)) :
     ‖uField0 ψ‖ ^ 2 =
@@ -517,7 +517,7 @@ private theorem unit_field_norm (ψ : polyGaussCore (d := 4)) :
   ring_nf at h2' ⊢
   linarith
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 4000000 in -- symmetric factorization and Cauchy-Schwarz steps
 -- The unit gap expansion combines several inner-product identities and needs a larger budget.
 /-- **Sharp unit odd-parity floor `39/64`.**  On the field-odd Gaussian core the
 unit inner Hamiltonian is bounded below by `39/64` times the squared norm. -/
@@ -696,7 +696,7 @@ private theorem oddInner_zero (b : Fin 4 →₀ ℕ) (hb : oidx 0 1 ≠ b) :
   rw [Complex.ofReal_eq_zero]
   exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [hermiteInner_eq, if_neg hi])
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 -- The Hermite expansion of the odd seed column needs a larger elaboration budget.
 /-- The odd first Hermite seed `X₀` has unit-Hamiltonian expectation `59/8`. -/
 theorem unitMomCont_oddSeed_expectation :
@@ -931,7 +931,7 @@ private theorem inner_hermiteMv_eq_zero (a b : Fin 4 →₀ ℕ) (h : a ≠ b) :
   rw [Complex.ofReal_eq_zero]
   exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [hermiteInner_eq, if_neg hi])
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
 -- The Hermite expansion of the vacuum column needs a larger elaboration budget.
 /-- The vacuum `1` has unit-Hamiltonian expectation `17/8`. -/
 theorem unitMomCont_vacuum_expectation :
@@ -1109,6 +1109,637 @@ theorem phi4_seeded_ritz_error_vacuum {S : Set (polyGaussCore (d := 4))} {E Erit
       ⟨hermiteMvLp (0 : Fin 4 →₀ ℕ), hermiteMvLp_mem_core _⟩ ≤ (17 / 8 : ℝ) := by
     rw [unitCoreEnergy_vacuum]
   exact phi4_seeded_ritz_error (Set.subset_univ S) hfloor hE hritz hseedS hnorm hseedE
+
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
+/-- **Sharp unit odd-parity floor `39/64` on the closed operator domain.**
+For every vector `x ∈ clDom unitMomCont.innerHam` satisfying `fieldParityL2 x = -x`,
+`39/64 · ‖x‖² ≤ Re ⟪x, clExt unitMomCont.innerHam x⟫`. -/
+theorem unitMomCont_closure_floor_odd
+    (x : BookProof.EsaClosure.clDom unitMomCont.innerHam)
+    (hodd : fieldParityL2 (x : L2d 4) = -(x : L2d 4)) :
+    (39 / 64 : ℝ) * ‖(x : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (x : L2d 4)
+        (BookProof.EsaClosure.clExt unitMomCont.innerHam
+          (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x)).re := by
+  let p0 : Parameters := ⟨1, by norm_num, 1, by norm_num⟩
+  have hunit : unitMomCont = momContModel p0 := rfl
+  let P_odd : L2d 4 →L[ℂ] L2d 4 :=
+    (1 / 2 : ℂ) • ((1 : L2d 4 →L[ℂ] L2d 4) - fieldParityL2.toContinuousLinearMap)
+  have hP_apply : ∀ v : L2d 4, P_odd v = (1 / 2 : ℂ) • (v - fieldParityL2 v) := fun _ => rfl
+  let S : Set (L2d 4 × L2d 4) :=
+    {q | (39 / 64 : ℝ) * ‖P_odd q.1‖ ^ 2 ≤ (inner ℂ (P_odd q.1) (P_odd q.2)).re}
+  have hS_closed : IsClosed S := by
+    have h1 : Continuous fun q : L2d 4 × L2d 4 => (39 / 64 : ℝ) * ‖P_odd q.1‖ ^ 2 :=
+      continuous_const.mul ((P_odd.continuous.comp continuous_fst).norm.pow 2)
+    have h2 : Continuous fun q : L2d 4 × L2d 4 =>
+        (inner ℂ (P_odd q.1) (P_odd q.2)).re :=
+      Complex.continuous_re.comp
+        ((P_odd.continuous.comp continuous_fst).inner (P_odd.continuous.comp continuous_snd))
+    exact isClosed_le h1 h2
+  have hcl_sub : ((BookProof.EsaClosure.clGraph unitMomCont.innerHam :
+      Submodule ℂ (L2d 4 × L2d 4)) : Set (L2d 4 × L2d 4)) ⊆ S := by
+    refine BookProof.EsaClosure.clGraph_subset_of_isClosed hS_closed fun v => ?_
+    let w : polyGaussCore (d := 4) := (1 / 2 : ℂ) • (v - fieldParity v)
+    have hw_coe : (w : L2d 4) = P_odd (v : L2d 4) := by
+      rw [hP_apply, fieldParityL2_extends]
+      rfl
+    have hw_odd : fieldParity w = -w := by
+      simp only [w, map_smul, map_sub, fieldParity_involutive]
+      module
+    have hw_op : (Model.innerHam unitMomCont w : L2d 4) =
+        P_odd (Model.innerHam unitMomCont v) := by
+      rw [hP_apply]
+      change (momContInnerDom p0 w : L2d 4) =
+        (1 / 2 : ℂ) • ((momContInnerDom p0 v : L2d 4) -
+          fieldParityL2 (momContInnerDom p0 v : L2d 4))
+      rw [fieldParityL2_comm_innerHam p0 v]
+      have hlin : momContInnerDom p0 w =
+          (1 / 2 : ℂ) • (momContInnerDom p0 v - momContInnerDom p0 (fieldParity v)) := by
+        simp only [w, map_smul, map_sub]
+      rw [hlin, fieldParity_comm_innerHam p0 v]
+      rfl
+    change (39 / 64 : ℝ) * ‖P_odd (v : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (P_odd (v : L2d 4)) (P_odd (Model.innerHam unitMomCont v))).re
+    rw [← hw_coe, ← hw_op]
+    exact unitMomCont_inner_gap_odd w hw_odd
+  have hx_mem : ((x : L2d 4),
+      BookProof.EsaClosure.clExt unitMomCont.innerHam
+        (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x) ∈ S := by
+    have hspec := BookProof.EsaClosure.clFun_spec unitMomCont.innerHam x
+    rw [← BookProof.EsaClosure.clExt_apply unitMomCont.innerHam
+      (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x] at hspec
+    exact hcl_sub hspec
+  have hPx : P_odd (x : L2d 4) = (x : L2d 4) := by
+    rw [hP_apply, hodd, sub_neg_eq_add, ← two_smul ℂ (x : L2d 4), smul_smul]
+    norm_num
+  have hcl_odd : fieldParityL2 (BookProof.EsaClosure.clExt unitMomCont.innerHam
+      (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x) =
+      -(BookProof.EsaClosure.clExt unitMomCont.innerHam
+        (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x) := by
+    have hcl_comm := fieldParityL2_clExt p0 x
+    have hx_neg : (⟨fieldParityL2 (x : L2d 4), fieldParityL2_mem_clDom p0 x.2⟩ :
+        BookProof.EsaClosure.clDom (momContModel p0).innerHam) = -x := Subtype.ext hodd
+    change BookProof.EsaClosure.clExt (momContModel p0).innerHam
+        (polyGaussCore_dense (d := 4)) (momContModel p0).symmetric
+        ⟨fieldParityL2 (x : L2d 4), fieldParityL2_mem_clDom p0 x.2⟩ = _ at hcl_comm
+    rw [hx_neg, map_neg] at hcl_comm
+    exact hcl_comm.symm
+  have hPAx : P_odd (BookProof.EsaClosure.clExt unitMomCont.innerHam
+      (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x) =
+      BookProof.EsaClosure.clExt unitMomCont.innerHam
+        (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x := by
+    rw [hP_apply, hcl_odd, sub_neg_eq_add, ← two_smul ℂ _, smul_smul]
+    norm_num
+  change (39 / 64 : ℝ) * ‖P_odd (x : L2d 4)‖ ^ 2 ≤
+    (inner ℂ (P_odd (x : L2d 4)) (P_odd (BookProof.EsaClosure.clExt unitMomCont.innerHam
+      (polyGaussCore_dense (d := 4)) unitMomCont.symmetric x))).re at hx_mem
+  rwa [hPx, hPAx] at hx_mem
+
+/-! ## General-`(λ, v)` odd-parity floor `contGapOdd p = (39 / 32) contAlpha p` -/
+
+section GeneralOddGap
+
+open BookProof.HermiteQuadraticEsa
+
+private theorem cpoly_mulOp_X0 (p : MvPolynomial (Fin 4) ℂ) :
+    cpoly (X 0 * p) = X 0 * cpoly p := by
+  rw [cpoly_mul, cpoly_X]
+
+private theorem odd_poly_exists_mul_X0 (p : MvPolynomial (Fin 4) ℂ)
+    (hodd : rotPoly fieldReflMatrix p = -p) :
+    ∃ q : MvPolynomial (Fin 4) ℂ, p = X 0 * q := by
+  let r0 : MvPolynomial (Fin 4) ℂ →ₐ[ℂ] MvPolynomial (Fin 4) ℂ :=
+    MvPolynomial.aeval fun j : Fin 4 => if j = 0 then (0 : MvPolynomial (Fin 4) ℂ) else X j
+  have hr0_rot : ∀ j : Fin 4, r0 (rotPoly fieldReflMatrix (X j)) = r0 (X j) := fun j => by
+    have hrot : rotPoly fieldReflMatrix (X j) =
+        ∑ k : Fin 4, C ((fieldReflMatrix k j : ℝ) : ℂ) * X k := by
+      simpa using rotPoly_X fieldReflMatrix j
+    rw [hrot, map_sum]
+    fin_cases j
+    · simp only [Fin.isValue, Fin.sum_univ_four, fieldReflMatrix]
+      simp [r0]
+    · simp only [Fin.isValue, Fin.sum_univ_four, fieldReflMatrix]
+      simp [r0]
+    · simp only [Fin.isValue, Fin.sum_univ_four, fieldReflMatrix]
+      simp [r0]
+    · simp only [Fin.isValue, Fin.sum_univ_four, fieldReflMatrix]
+      simp [r0]
+  have hr0_comp : r0.comp (rotPoly fieldReflMatrix) = r0 :=
+    MvPolynomial.algHom_ext fun j => hr0_rot j
+  have hr0_zero : r0 p = 0 := by
+    have h1 : r0 (rotPoly fieldReflMatrix p) = r0 p :=
+      congrArg (fun f : MvPolynomial (Fin 4) ℂ →ₐ[ℂ] MvPolynomial (Fin 4) ℂ => f p) hr0_comp
+    have h2 : r0 (rotPoly fieldReflMatrix p) = r0 (-p) := by rw [hodd]
+    rw [map_neg, h1] at h2
+    have h2p : (2 : MvPolynomial (Fin 4) ℂ) * r0 p = 0 := by
+      have hsum : r0 p + r0 p = 0 := by nth_rewrite 1 [h2]; ring
+      rw [two_mul]
+      exact hsum
+    have hmul : C (2 : ℂ) * r0 p = 0 := by simpa using h2p
+    exact (mul_eq_zero.mp hmul).resolve_left (by simp)
+  let e0 : Fin 4 →₀ ℕ := Finsupp.single 0 1
+  let q : MvPolynomial (Fin 4) ℂ :=
+    ∑ a ∈ p.support, if a 0 = 0 then 0 else MvPolynomial.monomial (a - e0) (p.coeff a)
+  refine ⟨q, ?_⟩
+  have hsub : p - r0 p = X 0 * q := by
+    conv_lhs => rw [p.as_sum]
+    rw [map_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    by_cases ha0 : a 0 = 0
+    · have hr0_mon : r0 (MvPolynomial.monomial a (p.coeff a)) =
+          MvPolynomial.monomial a (p.coeff a) := by
+        rw [MvPolynomial.monomial_eq, Finsupp.prod, map_mul, MvPolynomial.aeval_C, map_prod]
+        congr 1
+        refine Finset.prod_congr rfl fun j _ => ?_
+        by_cases hj : j = 0
+        · subst hj; simp [ha0]
+        · simp [r0, hj]
+      simp [ha0, hr0_mon]
+    · have hr0_mon : r0 (MvPolynomial.monomial a (p.coeff a)) = 0 := by
+        rw [MvPolynomial.monomial_eq, Finsupp.prod, map_mul, map_prod]
+        have hzero : ∏ j ∈ a.support, r0 (X j ^ a j) = 0 := by
+          refine Finset.prod_eq_zero (Finsupp.mem_support_iff.mpr ha0) ?_
+          simp [r0, ha0]
+        rw [hzero, mul_zero]
+      have ha_ge : e0 ≤ a := by
+        intro j
+        by_cases hj : j = 0
+        · subst hj
+          simp only [e0, Finsupp.single_apply, ↓reduceIte]
+          omega
+        · simp [e0, hj]
+      have hmon_mul : MvPolynomial.monomial a (p.coeff a) =
+          X 0 * MvPolynomial.monomial (a - e0) (p.coeff a) := by
+        rw [show (X 0 : MvPolynomial (Fin 4) ℂ) = MvPolynomial.monomial e0 (1 : ℂ) from rfl,
+          MvPolynomial.monomial_mul, one_mul, add_tsub_cancel_of_le ha_ge]
+      rw [if_neg ha0, hr0_mon, sub_zero, hmon_mul]
+  simpa [hr0_zero, sub_zero] using hsub
+
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
+/-- **Exact general-`α` odd-parity harmonic inequality** on polynomials:
+`3 α ‖p‖² ≤ ‖P₀ p‖² + α² ‖X₀ p‖²` for every `α : ℝ` and every odd polynomial `p`.
+Proof: with `p = X₀ q` and `r = coreD₀ p + α (X₀ p) - q`, `0 ≤ ‖r‖²` simplifies
+(with `‖q‖²` cancelling identically!) to `‖P₀ p‖² + α² ‖X₀ p‖² - 3 α ‖p‖²`. -/
+theorem harmonic_lower_bound_odd_poly (α : ℝ) (p : MvPolynomial (Fin 4) ℂ)
+    (hodd : rotPoly fieldReflMatrix p = -p) :
+    3 * α * ‖pgLp p‖ ^ 2 ≤
+      ‖pgLp (momOp 0 p)‖ ^ 2 + α ^ 2 * ‖pgLp (mulOp (X 0) p)‖ ^ 2 := by
+  obtain ⟨q, hpq⟩ := odd_poly_exists_mul_X0 p hodd
+  let A : MvPolynomial (Fin 4) ℂ := coreD 0 p
+  let B : MvPolynomial (Fin 4) ℂ := C (α : ℂ) * (X 0 * p)
+  let r : MvPolynomial (Fin 4) ℂ := A + B - q
+  have hnonneg : (0 : ℝ) ≤ (gaussInt (cpoly r * r)).re := by
+    rw [gaussInt_self, Complex.ofReal_re]
+    exact sq_nonneg _
+  have hr_exp : cpoly r * r =
+      (cpoly A * A) + (cpoly B * B) + (cpoly q * q) +
+        (cpoly A * B + cpoly B * A) -
+        (cpoly A * q + cpoly q * A) -
+        (cpoly B * q + cpoly q * B) := by
+    have hcr : cpoly r = cpoly A + cpoly B - cpoly q := by
+      simp only [r, sub_eq_add_neg, HermiteQuadraticEsa.cpoly_add, show -q = C (-1 : ℂ) * q by
+        rw [map_neg, map_one, neg_mul, one_mul]]
+      have hcneg : cpoly (C (-1 : ℂ) * q) = -cpoly q := by
+        rw [cpoly_mul, cpoly_C]
+        simp [neg_mul]
+      rw [hcneg]
+    rw [hcr]
+    ring
+  have hAA : gaussInt (cpoly A * A) = ((‖pgLp (momOp 0 p)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [gaussInt_self]
+    have hmom : momOp 0 p = (-Complex.I) • A := by
+      rw [momOp_apply]
+      congr 1
+      dsimp only [A, QgHermiteFriedrichs.coreD]
+      simp only [smul_eq_C_mul]
+      norm_num
+    rw [hmom, pgLp_smul', norm_smul, norm_neg, Complex.norm_I, one_mul]
+  have hBB : gaussInt (cpoly B * B) = ((α ^ 2 * ‖pgLp (mulOp (X 0) p)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [gaussInt_self]
+    have hB : B = (α : ℂ) • mulOp (X 0) p := by simp [B, mulOp, smul_eq_C_mul]
+    rw [hB, pgLp_smul', norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+  have hqq : gaussInt (cpoly q * q) = ((‖pgLp q‖ ^ 2 : ℝ) : ℂ) := gaussInt_self q
+  have hAB : gaussInt (cpoly A * B + cpoly B * A) = -((α * ‖pgLp p‖ ^ 2 : ℝ) : ℂ) := by
+    have hB : B = C (α : ℂ) * (X 0 * p) := rfl
+    have hcB : cpoly B = C (α : ℂ) * cpoly (X 0 * p) := by
+      rw [hB, cpoly_mul, cpoly_C, Complex.conj_ofReal]
+    have hl : cpoly A * B = C (α : ℂ) * (cpoly A * (X 0 * p)) := by
+      rw [hB]; ring
+    have hr : cpoly B * A = C (α : ℂ) * (cpoly (X 0 * p) * A) := by
+      rw [hcB]; ring
+    have hsmul : gaussInt (C (α : ℂ) * (cpoly A * (X 0 * p) + cpoly (X 0 * p) * A)) =
+        (α : ℂ) * (gaussInt (cpoly A * (X 0 * p)) + gaussInt (cpoly (X 0 * p) * A)) := by
+      rw [← smul_eq_C_mul, gaussInt_smul, gaussInt_add]
+    have hcross := gaussInt_cross (d := 4) 0 p
+    have hcr' : gaussInt (cpoly A * (X 0 * p)) + gaussInt (cpoly (X 0 * p) * A) =
+        -((‖pgLp p‖ ^ 2 : ℝ) : ℂ) := by
+      have hcX : cpoly (X 0 * p) * A = cpoly p * (X 0 * coreD 0 p) := by
+        rw [cpoly_mulOp_X0]
+        simp only [A]
+        ring
+      rw [hcX, hcross, gaussInt_self]
+    rw [hl, hr, ← mul_add, hsmul, hcr']
+    push_cast
+    ring
+  have hAq : gaussInt (cpoly A * q + cpoly q * A) = ((‖pgLp q‖ ^ 2 : ℝ) : ℂ) := by
+    rw [gaussInt_add]
+    have h1 : gaussInt (cpoly A * q) = -gaussInt (cpoly p * coreD 0 q) := by
+      simpa [A] using gaussInt_coreD (d := 4) 0 p q
+    have h2 : gaussInt (cpoly q * A) = gaussInt (cpoly q * q) + gaussInt (cpoly p * coreD 0 q) := by
+      change gaussInt (cpoly q * coreD 0 p) = _
+      rw [hpq, coreD_X_mul, mul_add, gaussInt_add]
+      have hcomm : cpoly q * (X 0 * coreD 0 q) = cpoly p * coreD 0 q := by
+        rw [hpq, cpoly_mulOp_X0]
+        ring
+      rw [hcomm, ← hpq]
+    rw [h1, h2, ← gaussInt_self q]
+    ring
+  have hBq : gaussInt (cpoly B * q + cpoly q * B) = ((2 * α * ‖pgLp p‖ ^ 2 : ℝ) : ℂ) := by
+    have hl : cpoly B * q = C (α : ℂ) * (cpoly p * p) := by
+      rw [show B = C (α : ℂ) * (X 0 * p) from rfl, cpoly_mul, cpoly_C, Complex.conj_ofReal,
+        hpq, cpoly_mulOp_X0]
+      ring
+    have hr : cpoly q * B = C (α : ℂ) * (cpoly p * p) := by
+      rw [show B = C (α : ℂ) * (X 0 * p) from rfl, hpq, cpoly_mulOp_X0]
+      ring
+    rw [gaussInt_add, hl, hr,
+      show gaussInt (C (α : ℂ) * (cpoly p * p)) = (α : ℂ) * gaussInt (cpoly p * p) from by
+        simpa [smul_eq_C_mul] using gaussInt_smul (d := 4) (α : ℂ) (cpoly p * p),
+      gaussInt_self]
+    push_cast
+    ring
+  have hsum : gaussInt (cpoly r * r) =
+      (((‖pgLp (momOp 0 p)‖ ^ 2 + α ^ 2 * ‖pgLp (mulOp (X 0) p)‖ ^ 2 -
+        3 * α * ‖pgLp p‖ ^ 2 : ℝ)) : ℂ) := by
+    rw [hr_exp, YangMillsHermite.gaussInt_sub, YangMillsHermite.gaussInt_sub,
+      gaussInt_add, gaussInt_add, gaussInt_add, hAA, hBB, hqq, hAB, hAq, hBq]
+    push_cast
+    ring
+  rw [hsum, Complex.ofReal_re] at hnonneg
+  linarith
+
+/-- **General-`α` odd harmonic lower bound on the Gaussian core**:
+`(3α/2) ‖ψ‖² ≤ ½(‖p_φ ψ‖² + α² ‖φ ψ‖²)` for every field-odd `ψ`. -/
+theorem harmonic_lower_bound_odd (α : ℝ) (ψ : polyGaussCore (d := 4))
+    (hodd : fieldParity ψ = -ψ) :
+    (3 * α / 2) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + α ^ 2 * ‖coreX 0 ψ‖ ^ 2) := by
+  let p : MvPolynomial (Fin 4) ℂ := (coreRepPoly 4).equiv.symm ψ
+  have hψL2 : (ψ : L2d 4) = pgLp p := (coreRepPoly 4).coe_symm ψ
+  have hp_eq : rotPoly fieldReflMatrix p = -p := by
+    have h := congrArg (coreRepPoly 4).equiv.symm hodd
+    have hleft : (coreRepPoly 4).equiv.symm (fieldParity ψ) =
+        rotPoly fieldReflMatrix p := by
+      change (coreRepPoly 4).equiv.symm
+        ((coreRepPoly 4).op (rotPoly fieldReflMatrix).toLinearMap ψ) =
+          rotPoly fieldReflMatrix p
+      rw [CoreRep.op_apply, LinearEquiv.symm_apply_apply]
+      rfl
+    have hright : (coreRepPoly 4).equiv.symm (-ψ) = -p := by rw [map_neg]
+    rw [hleft, hright] at h
+    exact h
+  have hP : coreP 0 ψ = pgLp (momOp 0 p) := by
+    unfold coreP
+    change (((coreRepPoly 4).op (momOp 0) ψ : polyGaussCore (d := 4)) : L2d 4) =
+      pgLp (momOp 0 p)
+    rw [CoreRep.coe_op]
+  have hX : coreX 0 ψ = pgLp (mulOp (X 0) p) := by
+    unfold coreX
+    change (((coreRepPoly 4).op (mulOp (X 0)) ψ : polyGaussCore (d := 4)) : L2d 4) =
+      pgLp (mulOp (X 0) p)
+    rw [CoreRep.coe_op]
+  rw [hψL2, hP, hX]
+  nlinarith [harmonic_lower_bound_odd_poly α p hp_eq]
+
+/-- **The general-`(λ, v)` odd-parity inner gap**: `(39/32) contAlpha p` (equal to `39/64` at
+unit parameters `λ = v = 1`). -/
+def contGapOdd (p : Parameters) : ℝ := (39 / 32 : ℝ) * contAlpha p
+
+theorem contGapOdd_pos (p : Parameters) : 0 < contGapOdd p :=
+  mul_pos (by norm_num) (by
+    have h := div_pos (contGap_pos p) (by norm_num : (0 : ℝ) < 7 / 32)
+    simpa [contGap] using h)
+
+theorem contGapOdd_unit :
+    contGapOdd ⟨1, by norm_num, 1, by norm_num⟩ = 39 / 64 := by
+  unfold contGapOdd contAlpha
+  norm_num
+
+private noncomputable def oddPFactor (p : Parameters) :
+    Fin 1 ⊕ Fin 4 → polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  Sum.elim (fun i => polyGaussCore.subtype.comp
+      ((coreRepPoly 4).op (momOp ((momContModel p).momentum i))))
+    (fun j => polyGaussCore.subtype.comp ((coreRepPoly 4).op (mulOp ((momContModel p).form j))))
+
+private noncomputable def oddPField0c (p : Parameters) :
+    polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp ((momContModel p).form 0))
+
+private noncomputable def oddPField0 (p : Parameters) : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  polyGaussCore.subtype.comp (oddPField0c p)
+
+private noncomputable def oddPFieldQc (p : Parameters) :
+    polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp (X 0 * X 0 - C (contCentre p : ℂ) : MvPolynomial (Fin 4) ℂ))
+
+private noncomputable def oddPFieldQ (p : Parameters) : polyGaussCore (d := 4) →ₗ[ℂ] L2d 4 :=
+  polyGaussCore.subtype.comp (oddPFieldQc p)
+
+private noncomputable def oddPCoreXc : polyGaussCore (d := 4) →ₗ[ℂ] polyGaussCore (d := 4) :=
+  (coreRepPoly 4).op (mulOp (X 0))
+
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
+private theorem oddPInner_pair (p : Parameters) (x y : polyGaussCore (d := 4)) :
+    inner ℂ (x : L2d 4) (Model.innerHam (momContModel p) y) = (1 / 2 : ℂ) *
+      ∑ i, inner ℂ (oddPFactor p i x) (oddPFactor p i y) := by
+  rw [Model.innerHam, weylPoly, weylOp_apply, inner_smul_right, inner_add_right, inner_sum,
+    inner_sum]
+  conv_rhs => arg 2; rw [Fintype.sum_sum_type]
+  have hpi (i : Fin 1) := (coreRepPoly 4).symmetricOn_op
+    (momOp_polySym ((momContModel p).momentum i)) x
+    ((coreRepPoly 4).op (momOp ((momContModel p).momentum i)) y)
+  have hf (j : Fin 4) := (coreRepPoly 4).symmetricOn_op
+    (mulOp_polySym ((momContModel p).real_form j)) x
+    ((coreRepPoly 4).op (mulOp ((momContModel p).form j)) y)
+  simp only [LinearMap.comp_apply, Submodule.subtype_apply] at hpi hf
+  simp only [oddPFactor, Sum.elim_inl, Sum.elim_inr, LinearMap.comp_apply,
+    Submodule.subtype_apply, hpi, hf, Complex.ofReal_div, Complex.ofReal_one,
+    Complex.ofReal_ofNat]
+
+set_option maxHeartbeats 4000000 in -- symmetric factorization and Cauchy-Schwarz steps
+private theorem oddPField_norm (p : Parameters) (ψ : polyGaussCore (d := 4)) :
+    ‖oddPField0 p ψ‖ ^ 2 =
+      p.coupling * (contCentre p - p.vev ^ 2) * ‖coreX 0 ψ‖ ^ 2 +
+        p.coupling * (p.vev ^ 4 - contCentre p ^ 2) / 2 * ‖(ψ : L2d 4)‖ ^ 2 +
+        p.coupling / 2 * ‖oddPFieldQ p ψ‖ ^ 2 := by
+  have hform : (momContModel p).form 0 = wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2) := rfl
+  let q := (coreRepPoly 4).equiv.symm ψ
+  have hψ : (coreRepPoly 4).equiv q = ψ := LinearEquiv.apply_symm_apply _ _
+  have hC (c : ℂ) (s : MvPolynomial (Fin 4) ℂ) :
+      (coreRepPoly 4).equiv (C c * s) = c • (coreRepPoly 4).equiv s := by
+    apply Subtype.ext
+    rw [CoreRep.coe_equiv, Submodule.coe_smul, CoreRep.coe_equiv, ← smul_eq_C_mul,
+      ← HermiteProductCore.pgMap_apply, map_smul, HermiteProductCore.pgMap_apply]
+  have hcore : ((1 / 2 : ℝ) : ℂ) • oddPField0c p (oddPField0c p ψ) =
+      ((p.coupling * (contCentre p - p.vev ^ 2) / 2 : ℝ) : ℂ) • oddPCoreXc (oddPCoreXc ψ) +
+        ((p.coupling * (p.vev ^ 4 - contCentre p ^ 2) / 4 : ℝ) : ℂ) • ψ +
+        ((p.coupling / 4 : ℝ) : ℂ) • oddPFieldQc p (oddPFieldQc p ψ) := by
+    have h := congrArg (fun s => (coreRepPoly 4).equiv s) (wall_completion p (contCentre p) q)
+    simp only [map_smul, map_add, hC, hψ] at h
+    simpa [q, oddPField0c, oddPFieldQc, oddPCoreXc, CoreRep.op_apply, mulOp, hψ, mul_assoc,
+      pow_two, hform] using h
+  have hs0 : SymmetricOn (polyGaussCore (d := 4)) (oddPField0 p) :=
+    (coreRepPoly 4).symmetricOn_op (mulOp_polySym ((momContModel p).real_form 0))
+  have hsQ : SymmetricOn (polyGaussCore (d := 4)) (oddPFieldQ p) := by
+    refine (coreRepPoly 4).symmetricOn_op (mulOp_polySym ?_)
+    change starP (X 0 * X 0 - C (contCentre p : ℂ) : MvPolynomial (Fin 4) ℂ) =
+      X 0 * X 0 - C (contCentre p : ℂ)
+    simp [starP_mul, starP_C, Complex.conj_ofReal]
+  have h0 : inner ℂ (ψ : L2d 4) ((oddPField0c p (oddPField0c p ψ) : L2d 4)) =
+      ‖oddPField0 p ψ‖ ^ 2 := by
+    have hs := hs0 ψ (oddPField0c p ψ)
+    change inner ℂ (oddPField0 p ψ) ((oddPField0c p ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((oddPField0c p (oddPField0c p ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (oddPField0 p ψ)
+  have hX : inner ℂ (ψ : L2d 4) ((oddPCoreXc (oddPCoreXc ψ) : L2d 4)) = ‖coreX 0 ψ‖ ^ 2 := by
+    have hs := coreX_symmetric 0 ψ (oddPCoreXc ψ)
+    change inner ℂ (coreX 0 ψ) ((oddPCoreXc ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((oddPCoreXc (oddPCoreXc ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (coreX 0 ψ)
+  have hQ : inner ℂ (ψ : L2d 4) ((oddPFieldQc p (oddPFieldQc p ψ) : L2d 4)) =
+      ‖oddPFieldQ p ψ‖ ^ 2 := by
+    have hs := hsQ ψ (oddPFieldQc p ψ)
+    change inner ℂ (oddPFieldQ p ψ) ((oddPFieldQc p ψ : L2d 4)) =
+      inner ℂ (ψ : L2d 4) ((oddPFieldQc p (oddPFieldQc p ψ) : L2d 4)) at hs
+    rw [← hs]
+    exact_mod_cast inner_self_eq_norm_sq_to_K (oddPFieldQ p ψ)
+  have hψn : inner ℂ (ψ : L2d 4) (ψ : L2d 4) = ‖(ψ : L2d 4)‖ ^ 2 :=
+    mod_cast inner_self_eq_norm_sq_to_K (ψ : L2d 4)
+  have h2 := congrArg (fun z : polyGaussCore (d := 4) => inner ℂ (ψ : L2d 4) (z : L2d 4)) hcore
+  simp only [Submodule.coe_smul, Submodule.coe_add] at h2
+  simp only [inner_add_right, inner_smul_right] at h2
+  rw [h0, hX, hQ, hψn] at h2
+  have h2r := congrArg Complex.re h2
+  simp only [Complex.mul_re, Complex.add_re, ← Complex.ofReal_pow, Complex.ofReal_re,
+    Complex.ofReal_im] at h2r
+  norm_num at h2r
+  linear_combination 2 * h2r
+
+set_option maxHeartbeats 4000000 in -- symmetric factorization and Cauchy-Schwarz steps
+/-- **Sharp general-`(λ, v)` odd-parity core floor `contGapOdd p = (39/32) contAlpha p`.** -/
+theorem momCont_inner_gap_odd (p : Parameters) (ψ : polyGaussCore (d := 4))
+    (hodd : fieldParity ψ = -ψ) :
+    contGapOdd p * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  have hpair := congrArg Complex.re (oddPInner_pair p ψ ψ)
+  simp only [Complex.mul_re, Complex.re_sum] at hpair
+  norm_num at hpair
+  simp only [← Complex.ofReal_pow, Complex.ofReal_re] at hpair
+  have hnonneg : ∀ i, 0 ≤ (inner ℂ (oddPFactor p i ψ) (oddPFactor p i ψ)).re := fun i =>
+    inner_self_nonneg (𝕜 := ℂ) (x := oddPFactor p i ψ)
+  have hsum : (∑ i, (inner ℂ (oddPFactor p i ψ) (oddPFactor p i ψ)).re) =
+      (inner ℂ (oddPFactor p (Sum.inl 0) ψ) (oddPFactor p (Sum.inl 0) ψ)).re +
+        (inner ℂ (oddPFactor p (Sum.inr 0) ψ) (oddPFactor p (Sum.inr 0) ψ)).re +
+        ∑ i : Fin 3, (inner ℂ (oddPFactor p (Sum.inr i.succ) ψ)
+          (oddPFactor p (Sum.inr i.succ) ψ)).re := by
+    rw [Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_succ]
+    abel
+  have hdrop : (∑ i, (inner ℂ (oddPFactor p i ψ) (oddPFactor p i ψ)).re) ≥
+      (inner ℂ (oddPFactor p (Sum.inl 0) ψ) (oddPFactor p (Sum.inl 0) ψ)).re +
+        (inner ℂ (oddPFactor p (Sum.inr 0) ψ) (oddPFactor p (Sum.inr 0) ψ)).re := by
+    rw [hsum]
+    exact le_add_of_nonneg_right (Finset.sum_nonneg fun i _ => hnonneg _)
+  have hP : oddPFactor p (Sum.inl 0) ψ = coreP 0 ψ := rfl
+  have hF : oddPFactor p (Sum.inr 0) ψ = oddPField0 p ψ := rfl
+  have hnorm_i : ∀ i, (inner ℂ (oddPFactor p i ψ) (oddPFactor p i ψ)).re =
+      ‖oddPFactor p i ψ‖ ^ 2 := fun i =>
+    by simpa only [RCLike.re_to_complex] using
+      (inner_self_eq_norm_sq (𝕜 := ℂ) (x := oddPFactor p i ψ))
+  have hPnorm : (inner ℂ (coreP 0 ψ) (coreP 0 ψ)).re = ‖coreP 0 ψ‖ ^ 2 := by
+    simpa [hP] using hnorm_i (Sum.inl 0)
+  have hFnorm : (inner ℂ (oddPField0 p ψ) (oddPField0 p ψ)).re = ‖oddPField0 p ψ‖ ^ 2 := by
+    simpa [hF] using hnorm_i (Sum.inr 0)
+  have hdrop_norm : (∑ i, ‖oddPFactor p i ψ‖ ^ 2) ≥ ‖coreP 0 ψ‖ ^ 2 + ‖oddPField0 p ψ‖ ^ 2 := by
+    calc (∑ i, ‖oddPFactor p i ψ‖ ^ 2) =
+          ∑ i, (inner ℂ (oddPFactor p i ψ) (oddPFactor p i ψ)).re :=
+        Finset.sum_congr rfl fun i _ => (hnorm_i i).symm
+      _ ≥ (inner ℂ (oddPFactor p (Sum.inl 0) ψ) (oddPFactor p (Sum.inl 0) ψ)).re +
+            (inner ℂ (oddPFactor p (Sum.inr 0) ψ) (oddPFactor p (Sum.inr 0) ψ)).re := hdrop
+      _ = ‖coreP 0 ψ‖ ^ 2 + ‖oddPField0 p ψ‖ ^ 2 := by rw [hP, hF, hPnorm, hFnorm]
+  have hsum_norm : (∑ i, ‖oddPFactor p i ψ‖ ^ 2) =
+      ‖coreP 0 ψ‖ ^ 2 + ∑ x, ‖oddPFactor p (Sum.inr x) ψ‖ ^ 2 := by
+    calc (∑ i, ‖oddPFactor p i ψ‖ ^ 2) =
+          ∑ i, (inner ℂ (oddPFactor p i ψ) (oddPFactor p i ψ)).re :=
+        Finset.sum_congr rfl fun i _ => (hnorm_i i).symm
+      _ = (inner ℂ (oddPFactor p (Sum.inl 0) ψ) (oddPFactor p (Sum.inl 0) ψ)).re +
+            (inner ℂ (oddPFactor p (Sum.inr 0) ψ) (oddPFactor p (Sum.inr 0) ψ)).re +
+            ∑ i : Fin 3, (inner ℂ (oddPFactor p (Sum.inr i.succ) ψ)
+              (oddPFactor p (Sum.inr i.succ) ψ)).re := hsum
+      _ = ‖coreP 0 ψ‖ ^ 2 + ∑ x, ‖oddPFactor p (Sum.inr x) ψ‖ ^ 2 := by
+        conv_rhs => rw [Fin.sum_univ_succ]
+        rw [hP, hF, hPnorm, hFnorm]
+        rw [show (∑ i : Fin 3, (inner ℂ (oddPFactor p (Sum.inr i.succ) ψ)
+              (oddPFactor p (Sum.inr i.succ) ψ)).re) =
+            ∑ i : Fin 3, ‖oddPFactor p (Sum.inr i.succ) ψ‖ ^ 2 from
+          Finset.sum_congr rfl fun i _ => hnorm_i _]
+        abel
+  rw [hP] at hpair
+  have henergy : (1 / 2) * (‖coreP 0 ψ‖ ^ 2 + ‖oddPField0 p ψ‖ ^ 2) ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+    rw [hpair]
+    nlinarith [hdrop_norm, hsum_norm]
+  have hc : p.coupling ≠ 0 := ne_of_gt p.coupling_pos
+  have hm1 : p.coupling * (contCentre p - p.vev ^ 2) = contAlpha p ^ 2 := by
+    rw [contCentre]
+    have hsub : p.vev ^ 2 + contAlpha p ^ 2 / p.coupling - p.vev ^ 2 =
+        contAlpha p ^ 2 / p.coupling := by ring
+    rw [hsub, div_eq_mul_inv]
+    field_simp
+  have hm2 : p.coupling * (p.vev ^ 4 - contCentre p ^ 2) / 2 =
+      -(contAlpha p ^ 2 * p.vev ^ 2 + contAlpha p ^ 4 / (2 * p.coupling)) := by
+    rw [contCentre]
+    field_simp
+    ring
+  have hfield := oddPField_norm p ψ
+  rw [hm1, hm2] at hfield
+  have hharm := harmonic_lower_bound_odd (contAlpha p) ψ hodd
+  have hα0 : 0 < contAlpha p := by
+    have := contGap_pos p
+    have h := div_pos this (by norm_num : (0 : ℝ) < 7 / 32)
+    simpa [contGap] using h
+  have hαv : contAlpha p ≤ 1 / (2 * p.vev ^ 2) := min_le_left _ _
+  have hα2 : contAlpha p ≤ 1 / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hαc : contAlpha p ≤ p.coupling / 2 := (min_le_right _ _).trans (min_le_right _ _)
+  have hv : 0 < p.vev ^ 2 := pow_pos p.vev_pos 2
+  have hb1 : contAlpha p ^ 2 * p.vev ^ 2 / 2 ≤ contAlpha p / 4 := by
+    have h1 : contAlpha p * p.vev ^ 2 ≤ 1 / 2 := by
+      have h2 : contAlpha p * p.vev ^ 2 ≤ (1 / (2 * p.vev ^ 2)) * p.vev ^ 2 :=
+        mul_le_mul_of_nonneg_right hαv (le_of_lt hv)
+      have h3 : (1 / (2 * p.vev ^ 2)) * p.vev ^ 2 = 1 / 2 := by
+        have hvne : p.vev ≠ 0 := ne_of_gt p.vev_pos
+        field_simp
+      rwa [h3] at h2
+    nlinarith [hα0, h1]
+  have hb2 : contAlpha p ^ 4 / (4 * p.coupling) ≤ contAlpha p / 32 := by
+    have h1 : contAlpha p / p.coupling ≤ 1 / 2 := by
+      rw [div_le_iff₀ p.coupling_pos]
+      linarith [hαc]
+    have h3 : contAlpha p ^ 3 / 8 ≤ contAlpha p / 32 := by nlinarith [hα0, hα2]
+    have h4 : contAlpha p ^ 4 / (4 * p.coupling) ≤ contAlpha p ^ 3 / 8 := by
+      calc contAlpha p ^ 4 / (4 * p.coupling) =
+            (contAlpha p ^ 3 / 4) * (contAlpha p / p.coupling) := by field_simp
+        _ ≤ (contAlpha p ^ 3 / 4) * (1 / 2) := mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = contAlpha p ^ 3 / 8 := by ring
+    linarith
+  have hQ : 0 ≤ p.coupling / 4 * ‖oddPFieldQ p ψ‖ ^ 2 := by
+    have := p.coupling_pos
+    positivity
+  have hmain : (3 * contAlpha p / 2) * ‖(ψ : L2d 4)‖ ^ 2 +
+      (-(contAlpha p ^ 2 * p.vev ^ 2 / 2 + contAlpha p ^ 4 / (4 * p.coupling))) *
+        ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+    have he : 1 / 2 * (‖coreP 0 ψ‖ ^ 2 + ‖oddPField0 p ψ‖ ^ 2) =
+        1 / 2 * (‖coreP 0 ψ‖ ^ 2 + contAlpha p ^ 2 * ‖coreX 0 ψ‖ ^ 2) +
+          (-(contAlpha p ^ 2 * p.vev ^ 2 / 2 + contAlpha p ^ 4 / (4 * p.coupling))) *
+            ‖(ψ : L2d 4)‖ ^ 2 +
+          p.coupling / 4 * ‖oddPFieldQ p ψ‖ ^ 2 := by
+      rw [hfield]
+      ring
+    rw [he] at henergy
+    linarith [henergy, hharm, hQ]
+  have hcoef : (39 / 32) * contAlpha p ≤
+      3 * contAlpha p / 2 - contAlpha p ^ 2 * p.vev ^ 2 / 2 -
+        contAlpha p ^ 4 / (4 * p.coupling) := by
+    linarith [hb1, hb2]
+  change (39 / 32 : ℝ) * contAlpha p * ‖(ψ : L2d 4)‖ ^ 2 ≤ _
+  nlinarith [hmain, hcoef, sq_nonneg ‖(ψ : L2d 4)‖]
+
+set_option maxHeartbeats 1000000 in -- polynomial identity and Gaussian integral expansion
+/-- **Sharp general-`(λ, v)` odd-parity floor `contGapOdd p` on the closed operator domain.**
+For every vector `x ∈ clDom (momContModel p).innerHam` satisfying `fieldParityL2 x = -x`,
+`contGapOdd p · ‖x‖² ≤ Re ⟪x, clExt (momContModel p).innerHam x⟫`. -/
+theorem momCont_closure_floor_odd (p : Parameters)
+    (x : BookProof.EsaClosure.clDom (momContModel p).innerHam)
+    (hodd : fieldParityL2 (x : L2d 4) = -(x : L2d 4)) :
+    contGapOdd p * ‖(x : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (x : L2d 4)
+        (BookProof.EsaClosure.clExt (momContModel p).innerHam
+          (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x)).re := by
+  let P_odd : L2d 4 →L[ℂ] L2d 4 :=
+    (1 / 2 : ℂ) • ((1 : L2d 4 →L[ℂ] L2d 4) - fieldParityL2.toContinuousLinearMap)
+  have hP_apply : ∀ v : L2d 4, P_odd v = (1 / 2 : ℂ) • (v - fieldParityL2 v) := fun _ => rfl
+  let S : Set (L2d 4 × L2d 4) :=
+    {q | contGapOdd p * ‖P_odd q.1‖ ^ 2 ≤ (inner ℂ (P_odd q.1) (P_odd q.2)).re}
+  have hS_closed : IsClosed S := by
+    have h1 : Continuous fun q : L2d 4 × L2d 4 => contGapOdd p * ‖P_odd q.1‖ ^ 2 :=
+      continuous_const.mul ((P_odd.continuous.comp continuous_fst).norm.pow 2)
+    have h2 : Continuous fun q : L2d 4 × L2d 4 =>
+        (inner ℂ (P_odd q.1) (P_odd q.2)).re :=
+      Complex.continuous_re.comp
+        ((P_odd.continuous.comp continuous_fst).inner (P_odd.continuous.comp continuous_snd))
+    exact isClosed_le h1 h2
+  have hcl_sub : ((BookProof.EsaClosure.clGraph (momContModel p).innerHam :
+      Submodule ℂ (L2d 4 × L2d 4)) : Set (L2d 4 × L2d 4)) ⊆ S := by
+    refine BookProof.EsaClosure.clGraph_subset_of_isClosed hS_closed fun v => ?_
+    let w : polyGaussCore (d := 4) := (1 / 2 : ℂ) • (v - fieldParity v)
+    have hw_coe : (w : L2d 4) = P_odd (v : L2d 4) := by
+      rw [hP_apply, fieldParityL2_extends]
+      rfl
+    have hw_odd : fieldParity w = -w := by
+      simp only [w, map_smul, map_sub, fieldParity_involutive]
+      module
+    have hw_op : (Model.innerHam (momContModel p) w : L2d 4) =
+        P_odd (Model.innerHam (momContModel p) v) := by
+      rw [hP_apply]
+      change (momContInnerDom p w : L2d 4) =
+        (1 / 2 : ℂ) • ((momContInnerDom p v : L2d 4) -
+          fieldParityL2 (momContInnerDom p v : L2d 4))
+      rw [fieldParityL2_comm_innerHam p v]
+      have hlin : momContInnerDom p w =
+          (1 / 2 : ℂ) • (momContInnerDom p v - momContInnerDom p (fieldParity v)) := by
+        simp only [w, map_smul, map_sub]
+      rw [hlin, fieldParity_comm_innerHam p v]
+      rfl
+    change contGapOdd p * ‖P_odd (v : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (P_odd (v : L2d 4)) (P_odd (Model.innerHam (momContModel p) v))).re
+    rw [← hw_coe, ← hw_op]
+    exact momCont_inner_gap_odd p w hw_odd
+  have hx_mem : ((x : L2d 4),
+      BookProof.EsaClosure.clExt (momContModel p).innerHam
+        (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x) ∈ S := by
+    have hspec := BookProof.EsaClosure.clFun_spec (momContModel p).innerHam x
+    rw [← BookProof.EsaClosure.clExt_apply (momContModel p).innerHam
+      (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x] at hspec
+    exact hcl_sub hspec
+  have hPx : P_odd (x : L2d 4) = (x : L2d 4) := by
+    rw [hP_apply, hodd, sub_neg_eq_add, ← two_smul ℂ (x : L2d 4), smul_smul]
+    norm_num
+  have hcl_odd : fieldParityL2 (BookProof.EsaClosure.clExt (momContModel p).innerHam
+      (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x) =
+      -(BookProof.EsaClosure.clExt (momContModel p).innerHam
+        (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x) := by
+    have hcl_comm := fieldParityL2_clExt p x
+    have hx_neg : (⟨fieldParityL2 (x : L2d 4), fieldParityL2_mem_clDom p x.2⟩ :
+        BookProof.EsaClosure.clDom (momContModel p).innerHam) = -x := Subtype.ext hodd
+    change BookProof.EsaClosure.clExt (momContModel p).innerHam
+        (polyGaussCore_dense (d := 4)) (momContModel p).symmetric
+        ⟨fieldParityL2 (x : L2d 4), fieldParityL2_mem_clDom p x.2⟩ = _ at hcl_comm
+    rw [hx_neg, map_neg] at hcl_comm
+    exact hcl_comm.symm
+  have hPAx : P_odd (BookProof.EsaClosure.clExt (momContModel p).innerHam
+      (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x) =
+      BookProof.EsaClosure.clExt (momContModel p).innerHam
+        (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x := by
+    rw [hP_apply, hcl_odd, sub_neg_eq_add, ← two_smul ℂ _, smul_smul]
+    norm_num
+  change contGapOdd p * ‖P_odd (x : L2d 4)‖ ^ 2 ≤
+    (inner ℂ (P_odd (x : L2d 4)) (P_odd (BookProof.EsaClosure.clExt (momContModel p).innerHam
+      (polyGaussCore_dense (d := 4)) (momContModel p).symmetric x))).re at hx_mem
+  rwa [hPx, hPAx] at hx_mem
+
+end GeneralOddGap
 
 end
 

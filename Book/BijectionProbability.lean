@@ -11,12 +11,12 @@ tag := "bijection-probability"
 # Orientation and Status
 
 :::paragraph
-The second chapter of Part X (the arrow-of-time argument): a uniformly random
-discrete map on an $`n`-cell partition is invertible with probability
-$`n!/n^n \sim \sqrt{2\pi n}\,e^{-n} \to 0`. With
-{ref "irreversibility"}[the previous chapter] this makes non-invertibility
-*generic*, while {ref "null-measure"}[the next chapter] supplies the
-measure-theoretic caution that keeps the continuum argument honest.
+The opening chapter of Part X (Finite Non-Invertibility and Cosmological Scaling): a
+uniformly random discrete map on an $`n`-cell partition is invertible with probability
+$`n!/n^n \sim \sqrt{2\pi n}\,e^{-n} \to 0`. Unlike
+{ref "irreversibility"}[the infinite-space irreversibility appendix] (which relies on
+non-surjective injective maps impossible on finite sets), these finite combinatorial
+counting laws hold strictly inside the ultrafinitist framework.
 :::
 
 :::paragraph

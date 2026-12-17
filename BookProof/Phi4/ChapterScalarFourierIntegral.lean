@@ -1025,6 +1025,139 @@ theorem dispersion_floor_of_momentum_and_field_support {k₀ : ℝ}
   have hgrad := grad_floor_of_support ψ hfield
   nlinarith [hmom, hgrad]
 
+set_option maxHeartbeats 2000000 in
+-- `L²` coercion and Fin 3 integral sum rewrites exceed the default heartbeat limit.
+/-- **Exact gradient quadratic form equals the sum of component `momContGrad` norms.**
+Identifies `⟨ψ, |k|² φ² ψ⟩.re` on `polyGaussCore` with `∑ r : Fin 3, ‖momContGrad r ψ‖²`. -/
+theorem coreGrad_inner_eq_sum_momContGrad_norm_sq (ψ : polyGaussCore (d := 4)) :
+    (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re = ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2 := by
+  set q := (BookProof.YangMillsHermite.coreRepPoly 4).equiv.symm ψ with hq
+  have hψ : (ψ : L2d 4) = pgLp q :=
+    (BookProof.YangMillsHermite.coreRepPoly 4).coe_symm ψ
+  have hterm : ∀ r : Fin 3,
+      ‖momContGrad r ψ‖ ^ 2 =
+        ∫ x : Vd 4, (x r.succ * x 0) ^ 2 * ‖pgFun q x‖ ^ 2 := fun r => by
+    have hr : momContGrad r ψ =
+        pgLp ((MvPolynomial.X r.succ * MvPolynomial.X 0) * q) := by
+      simpa [momContGrad, BookProof.YangMillsHermite.mulOp_apply, hq] using
+        (BookProof.YangMillsHermite.coreRepPoly 4).coe_op
+          (BookProof.YangMillsHermite.mulOp
+            (MvPolynomial.X r.succ * MvPolynomial.X 0)) ψ
+    have hc : ∀ x : Vd 4,
+        MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ))
+          (MvPolynomial.X r.succ * MvPolynomial.X 0) =
+            ((x r.succ * x 0 : ℝ) : ℂ) := fun x => by
+      rw [map_mul, MvPolynomial.eval_X, MvPolynomial.eval_X]
+      push_cast
+      ring
+    rw [hr, pgLp_norm_sq_eq_integral _ (fun x => x r.succ * x 0) hc q]
+  have hint : ∀ r : Fin 3,
+      Integrable (fun x : Vd 4 => (x r.succ * x 0) ^ 2 * ‖pgFun q x‖ ^ 2) := fun r => by
+    have hc : ∀ x : Vd 4,
+        MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ))
+          ((MvPolynomial.X r.succ * MvPolynomial.X 0) ^ 2) =
+            (((x r.succ * x 0) ^ 2 : ℝ) : ℂ) := fun x => by
+      rw [map_pow, map_mul, MvPolynomial.eval_X, MvPolynomial.eval_X]
+      push_cast
+      ring
+    refine (integrable_mul_weight ((MvPolynomial.X r.succ * MvPolynomial.X 0) ^ 2)
+      (fun x => (x r.succ * x 0) ^ 2) hc ψ).congr ?_
+    filter_upwards [pgLp_coeFn q] with x hx
+    rw [hψ, hx]
+  have hL : (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re =
+      ∫ x : Vd 4, ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2 *
+        ‖pgFun q x‖ ^ 2 := by
+    have hc : (coreGrad ψ : L2d 4) = pgLp (gradPoly * q) := by
+      simpa [coreGrad, gradPoly, kSqPoly, BookProof.YangMillsHermite.mulOp_apply, hq] using
+        (BookProof.YangMillsHermite.coreRepPoly 4).coe_op
+          (BookProof.YangMillsHermite.mulOp gradPoly) ψ
+    rw [hψ, hc, pgLp_inner_eq_integral gradPoly
+      (fun x => ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2) gradPoly_eval q]
+  rw [hL]
+  simp_rw [hterm]
+  rw [← integral_finset_sum Finset.univ (fun r _ => hint r)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  dsimp only
+  rw [Fin.sum_univ_three]
+  change ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) * (x 0) ^ 2 * ‖pgFun q x‖ ^ 2 =
+    (x 1 * x 0) ^ 2 * ‖pgFun q x‖ ^ 2 + (x 2 * x 0) ^ 2 * ‖pgFun q x‖ ^ 2 +
+      (x 3 * x 0) ^ 2 * ‖pgFun q x‖ ^ 2
+  ring
+
+set_option maxHeartbeats 2000000 in
+-- Combines the ball-mass leakage multiplier inequality with `dispersion_wall_combined_floor`.
+/-- **Ball-mass composition with `dispersion_wall_combined_floor`.**  If at most the
+fraction `δ ∈ [0, 1)` of the field-weighted mass `∫ φ² |ψ|²` lies in `{‖k‖ < k₀}`, then
+with `k₂ = k₀² (1 − δ)` the inner Hamiltonian of `momContModel p` obeys the combined
+momentum-and-wall floor. -/
+theorem dispersion_wall_floor_of_ball_mass (p : Parameters) {k₀ δ α : ℝ}
+    (hk₀ : 0 ≤ k₀) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hα : 0 < α)
+    (ψ : polyGaussCore (d := 4))
+    (hleak : ∫ x in {x : Vd 4 | ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2},
+        (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2 ≤
+      δ * ∫ x : Vd 4, (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) :
+    (α / 2 + p.coupling * p.vev ^ 4 / 4 -
+        (p.coupling / 4) *
+          (p.vev ^ 2 + (α ^ 2 - k₀ ^ 2 * (1 - δ)) / p.coupling) ^ 2) *
+        ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  let A : Vd 4 → ℝ := fun x => (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2
+  let m : Vd 4 → ℝ := fun x => (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2
+  have hA : ∀ x, 0 ≤ A x := fun x => mul_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hm : ∀ x, 0 ≤ m x := fun x => by positivity
+  have hmm : Measurable m := by fun_prop
+  have hmAint : Integrable (fun x => m x * A x) :=
+    (integrable_grad_weight ψ).congr (Filter.Eventually.of_forall fun _ => mul_assoc _ _ _)
+  have hmult := multiplier_floor_of_ball_mass hA (integrable_field_weight ψ)
+    hm hmm hmAint hleak
+  have hintA : ∫ x : Vd 4, A x = ‖coreX (0 : Fin 4) ψ‖ ^ 2 :=
+    (coreX_zero_norm_sq_eq_integral ψ).symm
+  have hintMA : ∫ x : Vd 4, m x * A x = (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
+    simpa [m, A, mul_assoc] using (coreGrad_inner_eq_integral ψ).symm
+  rw [hintA, hintMA, coreGrad_inner_eq_sum_momContGrad_norm_sq] at hmult
+  have hgrad : (1 / 2) * (k₀ ^ 2 * (1 - δ)) * ‖coreX 0 ψ‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2 := by
+    have hk2 : 0 ≤ k₀ ^ 2 := sq_nonneg k₀
+    nlinarith [hmult]
+  have hk2nn : 0 ≤ k₀ ^ 2 * (1 - δ) := mul_nonneg (sq_nonneg k₀) (sub_nonneg.mpr hδ1)
+  have _ := hk₀
+  have _ := hδ0
+  exact dispersion_wall_combined_floor p hk2nn hα ψ hgrad
+
+set_option maxHeartbeats 2000000 in
+-- Combines the ball-mass leakage multiplier inequality with `dispersion_wall_single_well`.
+/-- **Single-well ball-mass composition.**  When the effective momentum floor
+`k₂ = k₀² (1 − δ)` exceeds `λ v²`, the inner Hamiltonian of `momContModel p` has the
+single-well floor `√(k₀²(1 − δ) − λv²)/2 + λv⁴/4`. -/
+theorem dispersion_wall_single_well_of_ball_mass (p : Parameters) {k₀ δ : ℝ}
+    (hδ1 : δ ≤ 1) (hk : p.coupling * p.vev ^ 2 < k₀ ^ 2 * (1 - δ))
+    (ψ : polyGaussCore (d := 4))
+    (hleak : ∫ x in {x : Vd 4 | ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2) < k₀ ^ 2},
+        (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2 ≤
+      δ * ∫ x : Vd 4, (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2) :
+    (Real.sqrt (k₀ ^ 2 * (1 - δ) - p.coupling * p.vev ^ 2) / 2 +
+        p.coupling * p.vev ^ 4 / 4) * ‖(ψ : L2d 4)‖ ^ 2 ≤
+      (inner ℂ (ψ : L2d 4) (Model.innerHam (momContModel p) ψ)).re := by
+  let A : Vd 4 → ℝ := fun x => (x 0) ^ 2 * ‖(ψ : L2d 4) x‖ ^ 2
+  let m : Vd 4 → ℝ := fun x => (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2
+  have hA : ∀ x, 0 ≤ A x := fun x => mul_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hm : ∀ x, 0 ≤ m x := fun x => by positivity
+  have hmm : Measurable m := by fun_prop
+  have hmAint : Integrable (fun x => m x * A x) :=
+    (integrable_grad_weight ψ).congr (Filter.Eventually.of_forall fun _ => mul_assoc _ _ _)
+  have hmult := multiplier_floor_of_ball_mass hA (integrable_field_weight ψ)
+    hm hmm hmAint hleak
+  have hintA : ∫ x : Vd 4, A x = ‖coreX (0 : Fin 4) ψ‖ ^ 2 :=
+    (coreX_zero_norm_sq_eq_integral ψ).symm
+  have hintMA : ∫ x : Vd 4, m x * A x = (inner ℂ (ψ : L2d 4) (coreGrad ψ)).re := by
+    simpa [m, A, mul_assoc] using (coreGrad_inner_eq_integral ψ).symm
+  rw [hintA, hintMA, coreGrad_inner_eq_sum_momContGrad_norm_sq] at hmult
+  have hgrad : (1 / 2) * (k₀ ^ 2 * (1 - δ)) * ‖coreX 0 ψ‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r ψ‖ ^ 2 := by
+    nlinarith [hmult]
+  have _ := hδ1
+  exact dispersion_wall_single_well p hk ψ hgrad
+
 end
 
 end BookProof.Phi4

@@ -1597,4 +1597,75 @@ theorem dispersion_wall_single_well (p : Parameters) {k₂ : ℝ}
       Real.sqrt s / 2 + p.coupling * p.vev ^ 4 / 4 := by rw [hcenter0]; ring
   rwa [hval] at hfloor
 
+set_option maxHeartbeats 1000000 in
+-- Graph-norm limit passes the combined momentum-and-wall core inequality to `clDom`.
+/-- **Combined momentum and wall floor on `clDom`.**  If `x` in the closed operator
+domain is the graph-norm limit of core vectors `u n` satisfying the effective
+momentum-squared floor `(k₂/2) ‖X₀ (u n)‖² ≤ ½ ∑ᵣ ‖momContGrad r (u n)‖²`, then the
+combined gap `α/2 + λv⁴/4 − (λ/4)(v² + (α² − k₂)/λ)²` holds on `x` in the closed form. -/
+theorem momCont_closure_dispersion_wall_floor (p : Parameters) {k₂ α : ℝ}
+    (hk : 0 ≤ k₂) (hα : 0 < α) (x : clDom (momContModel p).innerHam)
+    (u : ℕ → polyGaussCore (d := 4))
+    (hu : Filter.Tendsto (fun n => (u n : L2d 4)) Filter.atTop (nhds (x : L2d 4)))
+    (hHu : Filter.Tendsto (fun n => (momContModel p).innerHam (u n)) Filter.atTop
+      (nhds (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+        (momContModel p).symmetric x)))
+    (hgrad : ∀ n, (1 / 2) * k₂ * ‖coreX 0 (u n)‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r (u n)‖ ^ 2) :
+    (α / 2 + p.coupling * p.vev ^ 4 / 4 -
+        (p.coupling / 4) * (p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling) ^ 2) *
+        ‖(x : L2d 4)‖ ^ 2 ≤
+      FarisLavine.quadForm
+        (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+          (momContModel p).symmetric) x := by
+  let c : ℝ := α / 2 + p.coupling * p.vev ^ 4 / 4 -
+    (p.coupling / 4) * (p.vev ^ 2 + (α ^ 2 - k₂) / p.coupling) ^ 2
+  have hlhs : Filter.Tendsto (fun n => c * ‖(u n : L2d 4)‖ ^ 2) Filter.atTop
+      (nhds (c * ‖(x : L2d 4)‖ ^ 2)) :=
+    (hu.norm.pow 2).const_mul c
+  have hrhs : Filter.Tendsto
+      (fun n => (inner ℂ (u n : L2d 4) ((momContModel p).innerHam (u n))).re)
+      Filter.atTop
+      (nhds (FarisLavine.quadForm
+        (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+          (momContModel p).symmetric) x)) :=
+    (Complex.continuous_re.tendsto _).comp (hu.inner hHu)
+  exact le_of_tendsto_of_tendsto hlhs hrhs
+    (Filter.Eventually.of_forall fun n =>
+      dispersion_wall_combined_floor p hk hα (u n) (hgrad n))
+
+set_option maxHeartbeats 1000000 in
+-- Graph-norm limit passes the single-well high-`k` core inequality to `clDom`.
+/-- **Single-well momentum and wall floor on `clDom`.**  When `k₂ > λ v²` along a
+graph-convergent core sequence `(u n) → x`, the exact closed-form energy dominates
+`(√(k₂ − λ v²)/2 + λ v⁴/4) ‖x‖²`. -/
+theorem momCont_closure_dispersion_wall_single_well (p : Parameters) {k₂ : ℝ}
+    (hk : p.coupling * p.vev ^ 2 < k₂) (x : clDom (momContModel p).innerHam)
+    (u : ℕ → polyGaussCore (d := 4))
+    (hu : Filter.Tendsto (fun n => (u n : L2d 4)) Filter.atTop (nhds (x : L2d 4)))
+    (hHu : Filter.Tendsto (fun n => (momContModel p).innerHam (u n)) Filter.atTop
+      (nhds (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+        (momContModel p).symmetric x)))
+    (hgrad : ∀ n, (1 / 2) * k₂ * ‖coreX 0 (u n)‖ ^ 2 ≤
+      (1 / 2) * ∑ r : Fin 3, ‖momContGrad r (u n)‖ ^ 2) :
+    (Real.sqrt (k₂ - p.coupling * p.vev ^ 2) / 2 + p.coupling * p.vev ^ 4 / 4) *
+        ‖(x : L2d 4)‖ ^ 2 ≤
+      FarisLavine.quadForm
+        (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+          (momContModel p).symmetric) x := by
+  let c : ℝ := Real.sqrt (k₂ - p.coupling * p.vev ^ 2) / 2 + p.coupling * p.vev ^ 4 / 4
+  have hlhs : Filter.Tendsto (fun n => c * ‖(u n : L2d 4)‖ ^ 2) Filter.atTop
+      (nhds (c * ‖(x : L2d 4)‖ ^ 2)) :=
+    (hu.norm.pow 2).const_mul c
+  have hrhs : Filter.Tendsto
+      (fun n => (inner ℂ (u n : L2d 4) ((momContModel p).innerHam (u n))).re)
+      Filter.atTop
+      (nhds (FarisLavine.quadForm
+        (clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+          (momContModel p).symmetric) x)) :=
+    (Complex.continuous_re.tendsto _).comp (hu.inner hHu)
+  exact le_of_tendsto_of_tendsto hlhs hrhs
+    (Filter.Eventually.of_forall fun n =>
+      dispersion_wall_single_well p hk (u n) (hgrad n))
+
 end BookProof.Phi4

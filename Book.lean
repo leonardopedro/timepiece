@@ -70,10 +70,15 @@ shortTitle := "Timepiece"
 
 This book is a pedagogical, machine-verified tour of the mathematical ideas behind
 the _Timepiece_ programme: the observation that an ordinary probability measure can
-be *parametrized by a wave-function*, and that this single change of variables
-naturally reproduces the structural backbone of quantum mechanics — Born's rule,
-unitary time-evolution, gauge symmetry, quantization, and the classical limit — as
-theorems of probability theory rather than as physical postulates.
+be *parametrized by a wave-function* — naturally reproducing the structural backbone
+of quantum mechanics (Born's rule, unitary time-evolution, gauge symmetry,
+quantization, and the classical limit) — together with an *ultrafinitist foundation*
+for Quantum-Hamiltonian mathematics built on the $`2M`-dimensional $`\pm 1`-commutator
+Mehler–Kopperman–Hashimoto–SIRK formalism ($`\mathrm{U\text{-}SMK}_{2M}`). Through
+the Kopperman bridge and Chinese Remainder Theorem (CRT) finite-precision scaling,
+this ultrafinitist formalism serves as a viable alternative to ZFC for Quantum
+Hamiltonians while remaining approximately numerically compatible with ZFC at large
+enough horizons $`M`.
 
 Every mathematical claim that can be made precise here is backed by a formal proof
 in the Lean 4 proof assistant, checked against the Mathlib library. The companion
@@ -130,6 +135,10 @@ which applies the Verso patches, renders `_out/html-single/index.html`, strips t
 
 *Reading paths.* Pick the route that fits your interest, or read straight through:
 
+ * *Ultrafinitist Foundation & Kopperman Bridge Path* —
+   {ref "ultrafinitist-smk"}[Ultrafinitist SMK ($`2M`, $`\pm 1` commutator)] →
+   {ref "pa-free-chapter"}[Completeness without PA] →
+   {ref "solovay-tensor"}[Solovay–Kopperman tensor product].
  * *Idea & Probability Path* — {ref "introduction"}[Introduction] →
    {ref "dutch-book"}[Dutch book] → {ref "probability-clock"}[Probability clock] →
    {ref "deterministic-transformations"}[Determinism and complementarity] →
@@ -143,8 +152,8 @@ which applies the Verso patches, renders `_out/html-single/index.html`, strips t
    {ref "euclidean-moments"}[Part VIII (Continuum limit)].
  * *Machine Learning & Agency Path* — {ref "dutch-book"}[Part I (Probability)] →
    {ref "consciousness-bayesian-prior"}[Part IX (Consciousness, deep learning, pCNL, coherent-state attention)].
- * *Metamathematics, Entropy & Ultrafinitism Path* — {ref "irreversibility"}[Part X (Arrow of time)] →
-   {ref "pa-free-chapter"}[Part XI (Decidable, ultrafinitist, and model-theoretic foundations)].
+ * *Combinatorial Scaling & Appendices Path* — {ref "bijection-probability"}[Part X (Finite non-invertibility & cosmological scaling)] →
+   {ref "part-appendices"}[Appendices (alternative commutators, non-ultrafinitist studies, proof plans, glossary)].
 
 Every technical term introduced along the way also has a one-line pointer in
 {ref "glossary"}[the Glossary].
@@ -158,10 +167,19 @@ deliberately replaced here:
    its expanded, operator-theoretic form ({ref "ode-chapter"}[Resolution of the
    singularity of an ODE]);
  * the chapters on _P versus NP_ and on the _Riemann Hypothesis_ are replaced by a
-   self-contained metamathematical foundation
-   ({ref "pa-free-chapter"}[Completeness without Peano Arithmetic] and its
-   {ref "ultrafinitist-smk"}[ultrafinitist companion]) that captures the distinction
-   between analytic completeness and effective decidability.
+   self-contained ultrafinitist foundation ({ref "ultrafinitist-smk"}[Ultrafinitist
+   Solovay–Mehler–Kopperman Theory] and its {ref "pa-free-chapter"}[Kopperman] and
+   {ref "solovay-tensor"}[Solovay–Kopperman] bridge chapters) that separates finite
+   $`2M`-dimensional Quantum-Hamiltonian decidability from general ZFC set theory;
+ * chapters whose mathematics is incompatible with strict ultrafinitism (other
+   commutators than $`\pm 1` in {ref "ultrafinitist-alt-ccr"}[the alternative-commutators
+   appendix], upward Löwenheim–Skolem uncountable cardinals and idempotent projections in
+   {ref "statistical-model-theory"}[classical model theory], infinite-space irreversibility in
+   {ref "irreversibility"}[infinite-space irreversibility], uncountable Cantor sets in
+   {ref "null-measure"}[uncountable null-measure sets], and infinite i.i.d. sequences in
+   {ref "measurement-lln"}[infinite-sequence LLN]) are placed in the Appendices, leaving
+   the main body centered on Quantum Hamiltonians, certified numerics, and probabilistic
+   structure.
 
 *A note on what remains open.* Where a statement is mathematically relevant to the
 narrative but is not yet proved in `BookProof`, we say so explicitly and give a
@@ -169,6 +187,41 @@ detailed proof plan in {ref "proof-plans"}[Appendix: Proof Plans]. Nothing in th
 verified layer is asserted without a proof; the open items are quarantined there.
 
 {include 0 Book.Introduction}
+
+# Foundations: The Ultrafinitist ±1-Commutator Formalism and the Kopperman Bridge
+%%%
+tag := "part-ultrafinitist-foundation"
+number := false
+%%%
+
+Before developing the probability calculus and the continuous Quantum-Hamiltonian
+sectors, this foundational part sets out the primary formal system of the edition:
+the strictly finite $`2M`-dimensional $`\pm 1`-commutator ultrafinitist
+Mehler–Kopperman–Hashimoto–SIRK formalism ($`\mathrm{U\text{-}SMK}_{2M}`), together
+with the Kopperman separable-substrate and Solovay–Kopperman tensor-product bridge
+that connects it to ZFC Hilbert-space calculations for large enough horizons $`M`.
+
+*How to read this part.* Read {ref "ultrafinitist-smk"}[Ultrafinitist SMK] first for
+the complete $`\mathrm{U\text{-}SMK}_{2M}` core (`2M`-dimensional mirrored-tent $`\pm 1`
+commutator, resource-accounting tensor product, polynomial-time rational Gram decision,
+Mehler-damped Sorites consistency, rational U-SIRK, and the Kopperman–CRT bridge theorem
+`kopperman_tent2M_zfc_numerical_compatibility`), together with its foundational discussion
+explaining why Physics, Statistics, and Numerics require no non-ultrafinitist subset of
+ZFC, why empirical science therefore offers no evidence for ZFC's consistency, why
+exponential AI-driven proof growth reverses the historical "no short contradiction found"
+heuristic, and why ZFC mathematics remains valuable for ideas and proofs (including
+AI-generated ones) that can be reimplemented ultrafinitistically—while Lean proofs alone
+are not enough because Lean itself requires ZFC-strength foundations. Then read
+{ref "pa-free-chapter"}[Completeness without Peano Arithmetic] and
+{ref "solovay-tensor"}[the Solovay–Kopperman tensor product] for the separable
+substrate, `Π⁰₂` arithmetic invariance, and infinite-tail Gaussian limit to which the
+continuous Quantum-Hamiltonian chapters in Parts IV–VIII connect as large-$`M` targets.
+
+{include 0 Book.UltrafinitistSMK}
+
+{include 0 Book.PaFreeHilbert}
+
+{include 0 Book.SolovayTensor}
 
 # Probability as Coherent Belief
 %%%
@@ -279,8 +332,9 @@ tag := "part-operator-foundations"
 %%%
 
 Before turning to concrete relativistic field theories, fluids, and gravity, this
-part builds the shared mathematical and operator-theoretic infrastructure. We study
-gauge symmetry as parametrization redundancy, build the rotation-invariant Gaussian
+part builds the shared mathematical and operator-theoretic infrastructure connecting the
+large-$`M` Kopperman-bridged regime of {ref "ultrafinitist-smk"}[Foundations] to
+continuum Quantum Hamiltonians. We study gauge symmetry as parametrization redundancy, build the rotation-invariant Gaussian
 (Mehler) measure as the substitute for an infinite-dimensional Lebesgue measure,
 derive the spin–statistics dichotomy, establish the resolvent and Yosida chain that
 turns commuting self-adjoint generators into commuting unitary flows, tame
@@ -314,8 +368,9 @@ by all models.
 tag := "part-relativity"
 %%%
 
-The programme's relativistic particle and gauge-theory sectors. We establish real
-representations of the Lorentz and Poincaré groups, Wigner's little-group and
+The programme's relativistic particle and gauge-theory Quantum Hamiltonians (the large-$`M`
+Kopperman-bridged companions of the rational `2M` `±1`-commutator formalism in
+{ref "ultrafinitist-smk"}[Foundations]). We establish real representations of the Lorentz and Poincaré groups, Wigner's little-group and
 Mackey's imprimitivity theorems, Majorana spinors, the CPT theorem, and the
 spin-$`\tfrac12` localization theorem; physical parity and antiparticles; the
 quantization of Yang–Mills theory from time-evolution, its symmetric-Fock product
@@ -361,7 +416,8 @@ we eliminate spatial derivative variables by Fourier convolution, construct the
 positive one-particle Navier–Stokes generator $`H_{\mathrm{sp}}`, establish its
 Faris–Lavine comparison operators on both Eulerian and Lagrangian tracks, and
 contrast them with the signed Koopman–Hashimoto fiber. The final three chapters
-present the SIRK–Hashimoto certification pipeline and the physical and fluid
+present the SIRK–Hashimoto certification pipeline (bridged to $`2M` $`\pm 1`-commutator
+U-SIRK via `ChapterKoppermanBridge` and CRT precision) and the physical and fluid
 numerical suites.
 
 *How to read this part.* Read {ref "fourier-elimination"}[Fourier elimination]
@@ -413,8 +469,9 @@ and quantum gravity side by side.
 tag := "part-continuum-limit"
 %%%
 
-The Euclidean reconstruction programme, connecting finite-mode regulator moments to
-Osterwalder–Schrader reflection positivity, Strang/Duhamel product estimates, and
+The Euclidean reconstruction programme, connecting finite-mode regulator moments (paired
+with `tentEmbedHorizon` and the `ContinuumManifest` CRT bridge from
+{ref "ultrafinitist-smk"}[Foundations]) to Osterwalder–Schrader reflection positivity, Strang/Duhamel product estimates, and
 infinite-horizon Mehler path measures. The chapter shows how the Euclidean moment
 hierarchy is built from a reference vector and $`e^{-tK}`, why time reflection
 turns the reflected form into a squared norm at arbitrary order, how Dyson–Lieb–Simon
@@ -456,70 +513,64 @@ Part II.
 
 {include 0 Book.CoherentState}
 
-# Entropy, Irreversibility, and the Arrow of Time
+# Finite Non-Invertibility and Cosmological Scaling
 %%%
 tag := "part-entropy"
 %%%
 
-How irreversible, entropy-increasing dynamics coexists with deterministic,
-time-symmetric evolution. We characterize irreversibility as injective-but-not-surjective
-dynamics, show that a finite random map is almost surely non-invertible, exhibit
-uncountable null-measure sets alongside the classification of abelian observable
-algebras, quantify the cosmological amplification of the matter/radiation ratio,
-and close with the strong law of large numbers that gives Born probabilities their
-empirical meaning.
+This part keeps the finite combinatorial and dynamical scaling threads that remain
+compatible with a finite-horizon framework: the combinatorial sparsity of permutations
+among discrete functions on $`\mathrm{Fin}\, n` and the cosmological amplification of
+the matter/radiation ratio along the flat-FLRW / TEGR continuity equations. Chapters on
+infinite-space irreversibility (`Irreversibility`), uncountable null-measure sets
+(`NullMeasure`), and infinite-sequence almost-sure limits (`MeasurementLLN`) are placed
+in {ref "part-appendices"}[Appendices] because they depend on actual infinity or
+uncountable carriers incompatible with strict ultrafinitism.
 
-*How to read this part.* {ref "irreversibility"}[Irreversibility] and
-{ref "bijection-probability"}[the vanishing probability of bijections] establish
-why non-invertibility is generic, {ref "null-measure"}[null-measure sets] supplies
-measure-theoretic caution, {ref "baryon-asymmetry"}[baryon asymmetry] gives the
-FLRW cosmological application, and {ref "measurement-lln"}[the law of large numbers]
-closes the empirical loop back to Parts I and II.
-
-{include 0 Book.Irreversibility}
+*How to read this part.* {ref "bijection-probability"}[The vanishing probability of
+bijections] proves the finite $`n!/n^n` counting bound, while
+{ref "baryon-asymmetry"}[baryon asymmetry] supplies the FLRW cosmological scaling
+connected to the TEGR identity in Part VI.
 
 {include 0 Book.BijectionProbability}
 
-{include 0 Book.NullMeasure}
-
 {include 0 Book.BaryonAsymmetry}
 
-{include 0 Book.MeasurementLLN}
-
-# Decidable, Ultrafinitist, and Model-Theoretic Foundations
+# Appendices: Alternative Commutators, Non-Ultrafinitist Studies, and Reference
 %%%
-tag := "part-pa-free"
+tag := "part-appendices"
+number := false
 %%%
 
-The closing foundational part examines the logical and finitary architecture
-underlying the continuous constructions of the rest of the book. We separate
-analytic completeness from logical decidability without Peano arithmetic; construct
-the Solovay–Kopperman tensor framework of a finite channel space tensored with an
-infinite Gaussian Hilbert tail; examine what first-order versus second-order
-model theory can pin down (and model statements as Hilbert-space projections); and
-finally pass to an ultrafinitist pre-limit where dyadic Krawtchouk modes replace
-continuous Hermite functions and a deformed CCR dissolves the Wintner–Wielandt
-unboundedness obstruction.
+These appendices collect every module from the programme that either uses commutators
+other than $`\pm 1`, depends on non-ultrafinitist constructions incompatible with the
+strictly finite $`\mathrm{U\text{-}SMK}_{2M}` formalism (uncountable Löwenheim–Skolem
+models, idempotent projections, injective-but-not-surjective infinite maps, uncountable
+Cantor null sets, or infinite i.i.d. sequences), or serves as architectural reference:
 
-*How to read this part.* Read {ref "pa-free-chapter"}[Completeness without Peano
-Arithmetic] for the Riesz–Fischer completion and the discipline of avoiding named
-infinite constants, {ref "solovay-tensor"}[the Solovay–Kopperman tensor product]
-for the Gaussian hypersphere prior and finite-query decidability,
-{ref "statistical-model-theory"}[statistical model theory] for Löwenheim–Skolem
-and projection truth values, {ref "ultrafinitist-smk"}[ultrafinitist SMK] for
-the strictly finite $`2M`-dimensional $`\pm 1`-commutator pre-limit and its U-SIRK solver,
-and {ref "ultrafinitist-alt-ccr"}[the alternative-commutators appendix] for earlier
-$`(M + 1)`-dimensional deformed and sharp-ceiling commutators.
+ * {ref "ultrafinitist-alt-ccr"}[Appendix: Alternative Finite-Horizon Commutators and Legacy U-SIRK] —
+   the earlier $`(M + 1)`-dimensional Krawtchouk deformed-CCR ($`I - \tfrac{2}{M}\hat{N}`)
+   and sharp-ceiling ($`I - (M + 1)\Pi_M`) constructions and their legacy U-SIRK instantiations;
+ * {ref "statistical-model-theory"}[Appendix: Classical Model Theory, Uncountable Cardinals, and Sharp Projections] —
+   upward Löwenheim–Skolem uncountable models, second-order categoricity of $`\mathbb{R}`, and
+   idempotent Hilbert-space projections $`P^2 = P`;
+ * {ref "irreversibility"}[Appendix: Infinite-Space Irreversibility (Injective but Not Surjective)] —
+   non-surjective injective dynamics, impossible on finite sets by the pigeonhole principle;
+ * {ref "null-measure"}[Appendix: Uncountable Null-Measure Sets and Standard Borel Classification] —
+   uncountable Lebesgue-null Cantor sets and continuum abelian observable algebras;
+ * {ref "measurement-lln"}[Appendix: Infinite-Sequence Strong Law of Large Numbers] —
+   almost-sure convergence over infinite i.i.d. sequences $`(M_i)_{i \in \mathbb{N}}`;
+ * {ref "proof-plans"}[Appendix: Proof Plans] and {ref "glossary"}[Appendix: Glossary].
 
-{include 0 Book.PaFreeHilbert}
-
-{include 0 Book.SolovayTensor}
+{include 0 Book.UltrafinitistAlternativeCCR}
 
 {include 0 Book.StatisticalModelTheory}
 
-{include 0 Book.UltrafinitistSMK}
+{include 0 Book.Irreversibility}
 
-{include 0 Book.UltrafinitistAlternativeCCR}
+{include 0 Book.NullMeasure}
+
+{include 0 Book.MeasurementLLN}
 
 {include 0 Book.ProofPlans}
 

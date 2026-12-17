@@ -3,18 +3,26 @@ import VersoManual
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Measurements Reproduce the Distribution" =>
+#doc (Manual) "Appendix: Infinite-Sequence Strong Law of Large Numbers" =>
 %%%
 tag := "measurement-lln"
+number := false
 %%%
 
 # Orientation and Status
 
 :::paragraph
-This chapter closes Part X (Entropy, Irreversibility, and the Arrow of Time)
-by supplying the empirical bridge from abstract probability measures to
-observed measurement frequencies. The formal results cited below establish the
-*strong law of large numbers* in full: assuming a probability space
+*Why this chapter is in the Appendices:* The almost-sure convergence statement (`∀ᵐ ω ∂μ`,
+`N → ∞`) quantifies over infinite i.i.d. measurement sequences $`(M_i)_{i \in \mathbb{N}}`
+and `Filter.atTop` limits, which live outside the strictly finite $`\mathrm{U\text{-}SMK}_{2M}`
+object theory (whereas the finite-sample Chebyshev $`O(1/\sqrt{N})` variance bound in
+`TotalVariance` holds finitarily at every finite horizon $`N`).
+:::
+
+:::paragraph
+This appendix supplies the classical infinite-sequence empirical bridge from abstract
+probability measures to observed measurement frequencies. The formal results cited below
+establish the *strong law of large numbers* in full: assuming a probability space
 $`(\Omega, \mu)` and a sequence of measurable, pairwise independent,
 identically distributed $`\mathrm{Fin}\, k`-valued measurements $`(M_i)_{i \in \mathbb{N}}`,
 both empirical outcome frequencies and running averages of any observable

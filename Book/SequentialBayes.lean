@@ -345,6 +345,6 @@ cumulative distribution function, so uniformity and maximum-entropy optimality a
 properties of a coordinate system rather than objective absences of assumptions. On
 countably infinite spaces no uniform probability measure exists at all, while on
 infinite-dimensional spaces the uniform hypersphere limit passes to the Gaussian
-Mehler measure studied in {ref "solovay-tensor"}[Part XI] and
+Mehler measure studied in {ref "solovay-tensor"}[the Foundations part] and
 {ref "free-field"}[Part IV].
 :::

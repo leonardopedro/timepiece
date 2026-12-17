@@ -22,7 +22,7 @@ open BookProof.YangMillsHermite BookProof.YangMillsNonAbelianEsa
 open BookProof.EsaClosure BookProof.ChapterStoneResolvent BookProof.StoneBridge
 open BookProof.FarisLavine
 open MeasureTheory Complex
-open scoped InnerProductSpace
+open scoped InnerProductSpace Topology
 
 noncomputable section
 
@@ -162,7 +162,7 @@ open BookProof.YangMillsHermite BookProof.YangMillsNonAbelianEsa
 open BookProof.EsaClosure BookProof.ChapterStoneResolvent BookProof.StoneBridge
 open BookProof.FarisLavine
 open MeasureTheory Complex
-open scoped InnerProductSpace
+open scoped InnerProductSpace Topology
 
 noncomputable section
 
@@ -378,6 +378,364 @@ theorem innerHam_time_reversal_seed (p : Parameters) {ψ : L2d 4}
   rw [innerHam_time_reversal p (-τ)]
   simp only [conjTimeFlowCLM_apply, neg_neg]
   rw [hψ]
+
+/-! ## General finite-rank Duhamel state and signed return-amplitude bounds (`S1`) -/
+
+section Duhamel
+
+open intervalIntegral
+
+private theorem inner_stoneU_neg {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (T : UnboundedSelfAdjoint H) (t : ℝ) (x y : H) :
+    ⟪T.stoneU (-t) x, y⟫_ℂ = ⟪x, T.stoneU t y⟫_ℂ := by
+  have h1 : T.stoneU t (T.stoneU (-t) x) = x := by
+    rw [T.stoneU_apply_stoneU, add_neg_cancel, T.stoneU_zero]
+    rfl
+  calc ⟪T.stoneU (-t) x, y⟫_ℂ
+      = ⟪T.stoneU t (T.stoneU (-t) x), T.stoneU t y⟫_ℂ :=
+        (BookProof.ChapterStoneMeasurable.WeakMeasurableUnitaryGroup.inner_stoneU_map_map
+          T t (T.stoneU (-t) x) y).symm
+    _ = ⟪x, T.stoneU t y⟫_ℂ := by rw [h1]
+
+/-- **Duhamel integral identity on the domain of any unbounded self-adjoint operator**:
+if `w : ℝ → H` stays in `T.domain` on `[0, t]` with derivative `w'` and continuous defect
+`r(s) = w'(s) + i T(w(s))`, then for every `y ∈ T.domain`,
+`⟪y, w(t) - e^{-itT} w(0)⟫ = ∫₀ᵗ ⟪e^{-i(s-t)T} y, r(s)⟫ ds`. -/
+theorem duhamel_inner_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (T : UnboundedSelfAdjoint H) {t : ℝ} (_ht : 0 ≤ t)
+    {w w' r : ℝ → H}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t), r s = w' s + Complex.I • T.op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (y : T.domain) :
+    ⟪(y : H), w t - T.stoneU t (w 0)⟫_ℂ =
+      ∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) (y : H), r s⟫_ℂ := by
+  let f : ℝ → ℂ := fun s => ⟪T.stoneU (s - t) (y : H), w s⟫_ℂ
+  let g : ℝ → ℂ := fun s => ⟪T.stoneU (s - t) (y : H), r s⟫_ℂ
+  have hderiv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt f (g s) s := by
+    intro s hs
+    have h1' : HasDerivAt (fun τ : ℝ => T.stoneU τ (y : H))
+        (T.stoneU (s - t) ((-Complex.I) • T.op y)) (s - t) :=
+      T.hasDerivAt_stoneU y (s - t)
+    have hsub : HasDerivAt (fun τ : ℝ => τ - t) (1 : ℝ) s := (hasDerivAt_id s).sub_const t
+    have h1 : HasDerivAt (fun τ : ℝ => T.stoneU (τ - t) (y : H))
+        (T.stoneU (s - t) ((-Complex.I) • T.op y)) s := by
+      simpa using HasDerivAt.scomp s h1' hsub
+    have h2 : HasDerivAt w (w' s) s := hw_deriv s hs
+    have hi := HasDerivAt.inner ℂ h1 h2
+    let u : T.domain := ⟨T.stoneU (s - t) (y : H), T.stoneU_mem_domain (s - t) y⟩
+    have hsym := T.symmetric u ⟨w s, hw_dom s hs⟩
+    have hop : T.stoneU (s - t) (T.op y) = T.op u := (T.stoneU_op (s - t) y).symm
+    have hterm : ⟪T.stoneU (s - t) ((-Complex.I) • T.op y), w s⟫_ℂ =
+        ⟪T.stoneU (s - t) (y : H), Complex.I • T.op ⟨w s, hw_dom s hs⟩⟫_ℂ := by
+      rw [map_smul, hop, inner_smul_left, Complex.conj_neg_I, hsym, inner_smul_right]
+    have hval : ⟪T.stoneU (s - t) (y : H), w' s⟫_ℂ +
+        ⟪T.stoneU (s - t) ((-Complex.I) • T.op y), w s⟫_ℂ = g s := by
+      rw [hterm, ← inner_add_right, ← hr_eq s hs]
+    exact hval ▸ hi
+  have hcont_U : Continuous (fun s : ℝ => T.stoneU (s - t) (y : H)) :=
+    ((isStoneFlow_stoneU T).continuous (y : H)).comp (continuous_id.sub continuous_const)
+  have hg_cont : ContinuousOn g (Set.uIcc 0 t) := hcont_U.continuousOn.inner hr_cont
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hg_cont.intervalIntegrable
+  have hdiff : f t - f 0 = ⟪(y : H), w t - T.stoneU t (w 0)⟫_ℂ := by
+    have hft : f t = ⟪(y : H), w t⟫_ℂ := by
+      simp only [f, sub_self, T.stoneU_zero, ContinuousLinearMap.one_apply]
+    have hf0 : f 0 = ⟪(y : H), T.stoneU t (w 0)⟫_ℂ := by
+      simp only [f, zero_sub, inner_stoneU_neg]
+    rw [hft, hf0, inner_sub_right]
+  exact hdiff.symm.trans hint.symm
+
+/-- **Duhamel integral identity for all vectors `y : H`** (by density of `T.domain`). -/
+theorem duhamel_inner_eq_all {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (T : UnboundedSelfAdjoint H) {t : ℝ} (ht : 0 ≤ t)
+    {w w' r : ℝ → H}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t), r s = w' s + Complex.I • T.op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (y : H) :
+    ⟪y, w t - T.stoneU t (w 0)⟫_ℂ =
+      ∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) y, r s⟫_ℂ := by
+  have hpick' : ∀ m : ℕ, ∃ z : T.domain, ‖(z : H) - y‖ < 1 / ((m : ℝ) + 1) := by
+    intro m
+    obtain ⟨z, hz, hdz⟩ := Metric.mem_closure_iff.mp (T.denseDomain.closure_eq ▸ Set.mem_univ y)
+      (1 / ((m : ℝ) + 1)) (by positivity)
+    exact ⟨⟨z, hz⟩, by simpa [dist_eq_norm, norm_sub_rev] using hdz⟩
+  choose z hz using hpick'
+  have hz_tend : Filter.Tendsto (fun m => (z m : H)) Filter.atTop (𝓝 y) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
+    refine ⟨N, fun m hm => ?_⟩
+    rw [dist_eq_norm]
+    have hle : (1 : ℝ) / ((m : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+      one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.succ_le_succ hm)
+    exact lt_of_lt_of_le (hz m) (hle.trans hN.le)
+  have hlhs : Filter.Tendsto (fun m => ⟪(z m : H), w t - T.stoneU t (w 0)⟫_ℂ)
+      Filter.atTop (𝓝 ⟪y, w t - T.stoneU t (w 0)⟫_ℂ) :=
+    (hz_tend.inner tendsto_const_nhds)
+  let I0 : ℝ := ∫ s in (0 : ℝ)..t, ‖r s‖
+  have hrhs_tend : Filter.Tendsto
+      (fun m => ∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) (z m : H), r s⟫_ℂ)
+      Filter.atTop (𝓝 (∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) y, r s⟫_ℂ)) := by
+    have hU_cont : ∀ v : H,
+        ContinuousOn (fun s => ⟪T.stoneU (s - t) v, r s⟫_ℂ) (Set.uIcc 0 t) := fun v =>
+      (((isStoneFlow_stoneU T).continuous v).comp
+        (continuous_id.sub continuous_const)).continuousOn.inner hr_cont
+    have hbound : ∀ m : ℕ,
+        ‖(∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) (z m : H), r s⟫_ℂ) -
+          (∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) y, r s⟫_ℂ)‖ ≤
+          ‖(z m : H) - y‖ * I0 := by
+      intro m
+      rw [← intervalIntegral.integral_sub (hU_cont (z m)).intervalIntegrable
+        (hU_cont y).intervalIntegrable]
+      have hdiff_eq : (fun s => ⟪T.stoneU (s - t) (z m : H), r s⟫_ℂ -
+          ⟪T.stoneU (s - t) y, r s⟫_ℂ) =
+          fun s => ⟪T.stoneU (s - t) ((z m : H) - y), r s⟫_ℂ := by
+        funext s
+        rw [map_sub, inner_sub_left]
+      rw [hdiff_eq]
+      have h1 := intervalIntegral.norm_integral_le_of_norm_le
+        (μ := MeasureTheory.volume) (a := 0) (b := t) ht
+        (f := fun s => ⟪T.stoneU (s - t) ((z m : H) - y), r s⟫_ℂ)
+        (g := fun s => ‖(z m : H) - y‖ * ‖r s‖)
+        (Filter.Eventually.of_forall fun s _ => by
+          calc ‖⟪T.stoneU (s - t) ((z m : H) - y), r s⟫_ℂ‖
+              ≤ ‖T.stoneU (s - t) ((z m : H) - y)‖ * ‖r s‖ := norm_inner_le_norm _ _
+            _ = ‖(z m : H) - y‖ * ‖r s‖ := by rw [T.norm_stoneU_apply])
+        (ContinuousOn.mul continuousOn_const (ContinuousOn.norm hr_cont)).intervalIntegrable
+      simpa only [intervalIntegral.integral_const_mul] using h1
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    have hI0_nonneg : 0 ≤ I0 := intervalIntegral.integral_nonneg ht (fun _ _ => norm_nonneg _)
+    let C : ℝ := I0 + 1
+    have hC : 0 < C := by linarith
+    obtain ⟨M, hM⟩ := Metric.tendsto_atTop.mp hz_tend (ε / C) (div_pos hε hC)
+    refine ⟨M, fun m hm => ?_⟩
+    rw [dist_eq_norm]
+    have hm' : ‖(z m : H) - y‖ < ε / C := by simpa [dist_eq_norm] using hM m hm
+    calc ‖(∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) (z m : H), r s⟫_ℂ) -
+          (∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) y, r s⟫_ℂ)‖
+        ≤ ‖(z m : H) - y‖ * I0 := hbound m
+      _ ≤ ‖(z m : H) - y‖ * C := mul_le_mul_of_nonneg_left (by linarith) (norm_nonneg _)
+      _ < (ε / C) * C := mul_lt_mul_of_pos_right hm' hC
+      _ = ε := by field_simp
+  have hseq : (fun m => ⟪(z m : H), w t - T.stoneU t (w 0)⟫_ℂ) =
+      fun m => ∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) (z m : H), r s⟫_ℂ := by
+    funext m
+    exact duhamel_inner_eq T ht hw_dom hw_deriv hr_eq hr_cont (z m)
+  rw [hseq] at hlhs
+  exact tendsto_nhds_unique hlhs hrhs_tend
+
+/-- **General finite-rank Duhamel state error bound.**  For any seed `ψ`,
+`‖e^{-itT} ψ - w(t)‖ ≤ ‖ψ - w(0)‖ + ∫₀ᵗ ‖r(s)‖ ds`, with `r(s) = w'(s) + i T(w(s))`. -/
+theorem duhamel_state_error_bound {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (T : UnboundedSelfAdjoint H) {t : ℝ} (ht : 0 ≤ t)
+    {w w' r : ℝ → H}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t), r s = w' s + Complex.I • T.op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t)) (ψ : H) :
+    ‖T.stoneU t ψ - w t‖ ≤ ‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖ := by
+  let z : H := w t - T.stoneU t (w 0)
+  have hz_le : ‖z‖ ≤ ∫ s in (0 : ℝ)..t, ‖r s‖ := by
+    by_cases hz0 : z = 0
+    · rw [hz0, norm_zero]
+      exact intervalIntegral.integral_nonneg ht (fun _ _ => norm_nonneg _)
+    have hz_pos : 0 < ‖z‖ := norm_pos_iff.mpr hz0
+    have hid := duhamel_inner_eq_all T ht hw_dom hw_deriv hr_eq hr_cont z
+    have hsq : ‖z‖ ^ 2 = ‖⟪z, z⟫_ℂ‖ := by
+      simp [inner_self_eq_norm_sq_to_K]
+    have hbound := intervalIntegral.norm_integral_le_of_norm_le
+      (μ := MeasureTheory.volume) (a := 0) (b := t) ht
+      (f := fun s => ⟪T.stoneU (s - t) z, r s⟫_ℂ) (g := fun s => ‖z‖ * ‖r s‖)
+      (Filter.Eventually.of_forall fun s _ => by
+        calc ‖⟪T.stoneU (s - t) z, r s⟫_ℂ‖
+            ≤ ‖T.stoneU (s - t) z‖ * ‖r s‖ := norm_inner_le_norm _ _
+          _ = ‖z‖ * ‖r s‖ := by rw [T.norm_stoneU_apply])
+      (ContinuousOn.mul continuousOn_const (ContinuousOn.norm hr_cont)).intervalIntegrable
+    rw [intervalIntegral.integral_const_mul, ← hid, ← hsq] at hbound
+    nlinarith
+  have hsplit : T.stoneU t ψ - w t = T.stoneU t (ψ - w 0) - z := by
+    simp only [z, map_sub]
+    abel
+  calc ‖T.stoneU t ψ - w t‖
+      = ‖T.stoneU t (ψ - w 0) - z‖ := by rw [hsplit]
+    _ ≤ ‖T.stoneU t (ψ - w 0)‖ + ‖z‖ := norm_sub_le _ _
+    _ = ‖ψ - w 0‖ + ‖z‖ := by rw [T.norm_stoneU_apply]
+    _ ≤ ‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖ := add_le_add le_rfl hz_le
+
+/-- **Signed return-amplitude Duhamel bound for real-symmetric `(h_cont, ψ)`** (`S1`, matching
+`sm_defect.rs` `R7` and `innerHam_time_reversal_seed`): splits the exact Duhamel overlap
+using `e^{+i(t-s)H} ψ = conjL2 4 (e^{-i(t-s)H} ψ)` into initial leakage, the coherent signed
+overlap integral against `conjL2 4 (w (t - s))`, and the second-order replacement term. -/
+theorem duhamel_signed_amplitude_bound (p : Parameters) {ψ : L2d 4} (hψ : conjL2 4 ψ = ψ)
+    {t : ℝ} (ht : 0 ≤ t) {w w' r : ℝ → L2d 4}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ (innerSelfAdjoint p).domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t)) :
+    ‖⟪ψ, (innerSelfAdjoint p).stoneU t ψ⟫_ℂ - ⟪ψ, w t⟫_ℂ‖ ≤
+      ‖ψ - w 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t, ⟪conjL2 4 (w (t - s)), r s⟫_ℂ‖ +
+        ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ := by
+  let T := innerSelfAdjoint p
+  have hw_cont : ContinuousOn w (Set.uIcc 0 t) := fun s hs =>
+    (hw_deriv s hs).continuousAt.continuousWithinAt
+  have hid := duhamel_inner_eq_all T ht hw_dom hw_deriv hr_eq hr_cont ψ
+  have hsplit_lhs : ⟪ψ, T.stoneU t ψ⟫_ℂ - ⟪ψ, w t⟫_ℂ =
+      ⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ - (⟪ψ, w t - T.stoneU t (w 0)⟫_ℂ) := by
+    rw [map_sub, inner_sub_right, inner_sub_right]
+    ring
+  rw [hsplit_lhs, hid]
+  have hsub_icc : ∀ {s : ℝ}, s ∈ Set.uIcc 0 t → Set.uIcc 0 (t - s) ⊆ Set.uIcc 0 t := by
+    intro s hs u hu
+    rw [Set.uIcc_of_le ht] at hs ⊢
+    rw [Set.uIcc_of_le (by linarith [hs.1, hs.2])] at hu
+    exact ⟨hu.1, by linarith [hu.2, hs.1]⟩
+  let f1 : ℝ → ℂ := fun s => ⟪conjL2 4 (w (t - s)), r s⟫_ℂ
+  let f2 : ℝ → ℂ := fun s => ⟪conjL2 4 (T.stoneU (t - s) ψ - w (t - s)), r s⟫_ℂ
+  have hmap_ts : Set.MapsTo (fun s : ℝ => t - s) (Set.uIcc 0 t) (Set.uIcc 0 t) := by
+    intro s hs
+    rw [Set.uIcc_of_le ht] at hs ⊢
+    exact ⟨by linarith [hs.2], by linarith [hs.1]⟩
+  have hw_rev_cont : ContinuousOn (fun s => w (t - s)) (Set.uIcc 0 t) :=
+    hw_cont.comp (continuous_const.sub continuous_id).continuousOn hmap_ts
+  have hc1 : ContinuousOn f1 (Set.uIcc 0 t) :=
+    ((conjL2CLM 4).continuous.comp_continuousOn hw_rev_cont).inner hr_cont
+  have hU_rev_cont : ContinuousOn (fun s => T.stoneU (t - s) ψ) (Set.uIcc 0 t) :=
+    (((isStoneFlow_stoneU T).continuous ψ).comp (continuous_const.sub continuous_id)).continuousOn
+  have hc2 : ContinuousOn f2 (Set.uIcc 0 t) :=
+    ((conjL2CLM 4).continuous.comp_continuousOn (hU_rev_cont.sub hw_rev_cont)).inner hr_cont
+  have hfun_eq : (fun s => ⟪T.stoneU (s - t) ψ, r s⟫_ℂ) = fun s => f1 s + f2 s := by
+    funext s
+    have hrev : s - t = -(t - s) := by ring
+    rw [hrev, innerHam_time_reversal_seed p hψ (t - s)]
+    have hdecomp : T.stoneU (t - s) ψ = w (t - s) + (T.stoneU (t - s) ψ - w (t - s)) := by abel
+    conv_lhs => rw [hdecomp, conjL2_add, inner_add_left]
+  have hint_split : (∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) ψ, r s⟫_ℂ) =
+      (∫ s in (0 : ℝ)..t, f1 s) + ∫ s in (0 : ℝ)..t, f2 s := by
+    rw [hfun_eq, intervalIntegral.integral_add hc1.intervalIntegrable hc2.intervalIntegrable]
+  have hf2_le : ‖∫ s in (0 : ℝ)..t, f2 s‖ ≤
+      ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ := by
+    let g : ℝ → ℝ := fun s => (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖
+    have hI_cont : ContinuousOn (fun x => ∫ u in (0 : ℝ)..x, ‖r u‖) (Set.uIcc 0 t) := by
+      have hcont_r : ContinuousOn (fun u => ‖r u‖) (Set.uIcc 0 t) := ContinuousOn.norm hr_cont
+      exact intervalIntegral.continuousOn_primitive_interval (a := 0) (b := t)
+        hcont_r.integrableOn_uIcc
+    have hg_cont : ContinuousOn g (Set.uIcc 0 t) := by
+      have hcI : ContinuousOn (fun s => ∫ u in (0 : ℝ)..(t - s), ‖r u‖) (Set.uIcc 0 t) :=
+        hI_cont.comp (continuous_const.sub continuous_id).continuousOn hmap_ts
+      exact (continuousOn_const.add hcI).mul (ContinuousOn.norm hr_cont)
+    refine intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume) ht
+      (Filter.Eventually.of_forall fun s hs => ?_) hg_cont.intervalIntegrable
+    have hts_nonneg : 0 ≤ t - s := by linarith [hs.2]
+    have hs_u : s ∈ Set.uIcc 0 t := Set.uIcc_of_le ht ▸ Set.Ioc_subset_Icc_self hs
+    have hsub := hsub_icc hs_u
+    have herr := duhamel_state_error_bound T hts_nonneg
+      (fun u hu => hw_dom u (hsub hu)) (fun u hu => hw_deriv u (hsub hu))
+      (fun u hu => hr_eq u (hsub hu)) (hr_cont.mono hsub) ψ
+    calc ‖f2 s‖
+        ≤ ‖conjL2 4 (T.stoneU (t - s) ψ - w (t - s))‖ * ‖r s‖ := norm_inner_le_norm _ _
+      _ = ‖T.stoneU (t - s) ψ - w (t - s)‖ * ‖r s‖ := by rw [norm_conjL2]
+      _ ≤ (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ :=
+          mul_le_mul_of_nonneg_right herr (norm_nonneg _)
+  have hleak : ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ‖ ≤ ‖ψ - w 0‖ * ‖ψ‖ := by
+    calc ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ‖
+        ≤ ‖ψ‖ * ‖T.stoneU t (ψ - w 0)‖ := norm_inner_le_norm _ _
+      _ = ‖ψ - w 0‖ * ‖ψ‖ := by rw [T.norm_stoneU_apply, mul_comm]
+  calc ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ - ∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) ψ, r s⟫_ℂ‖
+      ≤ ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ‖ + ‖∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) ψ, r s⟫_ℂ‖ :=
+        norm_sub_le _ _
+    _ ≤ ‖ψ - w 0‖ * ‖ψ‖ + (‖∫ s in (0 : ℝ)..t, f1 s‖ + ‖∫ s in (0 : ℝ)..t, f2 s‖) := by
+        rw [hint_split]
+        exact add_le_add hleak (norm_add_le _ _)
+    _ ≤ ‖ψ - w 0‖ * ‖ψ‖ + ‖∫ s in (0 : ℝ)..t, f1 s‖ +
+          ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ := by
+        linarith [hf2_le]
+
+/-- **Return-probability error from amplitude error**: `||a|² - |b|²| ≤ 2|a - b| + |a - b|²`
+whenever `‖a‖ ≤ 1`. -/
+theorem return_prob_error_of_amplitude_error {a b : ℂ} (ha : ‖a‖ ≤ 1) :
+    |‖a‖ ^ 2 - ‖b‖ ^ 2| ≤ 2 * ‖a - b‖ + ‖a - b‖ ^ 2 := by
+  have hba : ‖b‖ - ‖a‖ ≤ ‖a - b‖ := by
+    calc ‖b‖ - ‖a‖ ≤ ‖b - a‖ := norm_sub_norm_le b a
+      _ = ‖a - b‖ := norm_sub_rev b a
+  have hab : ‖a‖ - ‖b‖ ≤ ‖a - b‖ := norm_sub_norm_le a b
+  have hsum : ‖a‖ + ‖b‖ ≤ 2 + ‖a - b‖ := by linarith
+  have hdiff : |‖a‖ - ‖b‖| ≤ ‖a - b‖ := abs_norm_sub_norm_le a b
+  have hprod : |‖a‖ ^ 2 - ‖b‖ ^ 2| = |‖a‖ - ‖b‖| * (‖a‖ + ‖b‖) := by
+    rw [sq_sub_sq, abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg a) (norm_nonneg b)), mul_comm]
+  rw [hprod]
+  calc |‖a‖ - ‖b‖| * (‖a‖ + ‖b‖)
+      ≤ ‖a - b‖ * (2 + ‖a - b‖) :=
+        mul_le_mul hdiff hsum (add_nonneg (norm_nonneg a) (norm_nonneg b)) (norm_nonneg _)
+    _ = 2 * ‖a - b‖ + ‖a - b‖ ^ 2 := by ring
+
+/-- **Orthogonality-defect norm-squared bound**: if `‖V∗ V - 1‖ ≤ δ`, then
+`|‖V c‖² - ‖c‖²| ≤ δ · ‖c‖²`. -/
+theorem norm_sq_sub_of_orthogonality_defect {E F : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (V : E →L[ℂ] F) {δ : ℝ} (hδ : ‖V.adjoint.comp V - 1‖ ≤ δ) (c : E) :
+    |‖V c‖ ^ 2 - ‖c‖ ^ 2| ≤ δ * ‖c‖ ^ 2 := by
+  have hinner : (‖V c‖ ^ 2 - ‖c‖ ^ 2 : ℝ) = (⟪c, (V.adjoint.comp V - 1) c⟫_ℂ).re := by
+    have hVc : (‖V c‖ ^ 2 : ℝ) = (⟪V c, V c⟫_ℂ).re := by
+      have h := inner_self_eq_norm_sq (𝕜 := ℂ) (x := V c)
+      simpa using h.symm
+    have hc : (‖c‖ ^ 2 : ℝ) = (⟪c, c⟫_ℂ).re := by
+      have h := inner_self_eq_norm_sq (𝕜 := ℂ) (x := c)
+      simpa using h.symm
+    have hadj : ⟪c, V.adjoint (V c)⟫_ℂ = ⟪V c, V c⟫_ℂ :=
+      ContinuousLinearMap.adjoint_inner_right V c (V c)
+    rw [hVc, hc]
+    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.one_apply, inner_sub_right, Complex.sub_re, hadj]
+  have hre : |Complex.re ⟪c, (V.adjoint.comp V - 1) c⟫_ℂ| ≤
+      ‖⟪c, (V.adjoint.comp V - 1) c⟫_ℂ‖ :=
+    Complex.abs_re_le_norm _
+  rw [hinner]
+  calc |Complex.re ⟪c, (V.adjoint.comp V - 1) c⟫_ℂ|
+      ≤ ‖⟪c, (V.adjoint.comp V - 1) c⟫_ℂ‖ := hre
+    _ ≤ ‖c‖ * ‖(V.adjoint.comp V - 1) c‖ := norm_inner_le_norm _ _
+    _ ≤ ‖c‖ * (‖V.adjoint.comp V - 1‖ * ‖c‖) :=
+        mul_le_mul_of_nonneg_left ((V.adjoint.comp V - 1).le_opNorm c) (norm_nonneg _)
+    _ ≤ ‖c‖ * (δ * ‖c‖) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hδ (norm_nonneg _)) (norm_nonneg _)
+    _ = δ * ‖c‖ ^ 2 := by ring
+
+/-- **Multi-step restarted Duhamel state error accumulation**: chaining one-step Duhamel bounds of
+step `Δt` over `K` restarts accumulates errors additively by unitarity of `T.stoneU`. -/
+theorem restarted_duhamel_state_error_bound {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (T : UnboundedSelfAdjoint H) (Δt : ℝ) (ψ : ℕ → H) (ε : ℕ → ℝ) (K : ℕ)
+    (hstep : ∀ k < K, ‖T.stoneU Δt (ψ k) - ψ (k + 1)‖ ≤ ε k) :
+    ‖T.stoneU ((K : ℝ) * Δt) (ψ 0) - ψ K‖ ≤ ∑ k ∈ Finset.range K, ε k := by
+  induction K with
+  | zero => simp [T.stoneU_zero]
+  | succ K ih =>
+      have hK : ∀ k < K, ‖T.stoneU Δt (ψ k) - ψ (k + 1)‖ ≤ ε k := fun k hk =>
+        hstep k (Nat.lt_succ_of_lt hk)
+      have hadd : (((K + 1 : ℕ) : ℝ) * Δt) = Δt + (K : ℝ) * Δt := by
+        push_cast
+        ring
+      have hsplit : T.stoneU (((K + 1 : ℕ) : ℝ) * Δt) (ψ 0) - ψ (K + 1) =
+          T.stoneU Δt (T.stoneU ((K : ℝ) * Δt) (ψ 0) - ψ K) +
+            (T.stoneU Δt (ψ K) - ψ (K + 1)) := by
+        rw [hadd, T.stoneU_add, ContinuousLinearMap.mul_apply, map_sub]
+        abel
+      rw [hsplit, Finset.sum_range_succ]
+      calc ‖T.stoneU Δt (T.stoneU ((K : ℝ) * Δt) (ψ 0) - ψ K) +
+              (T.stoneU Δt (ψ K) - ψ (K + 1))‖
+          ≤ ‖T.stoneU Δt (T.stoneU ((K : ℝ) * Δt) (ψ 0) - ψ K)‖ +
+              ‖T.stoneU Δt (ψ K) - ψ (K + 1)‖ := norm_add_le _ _
+        _ = ‖T.stoneU ((K : ℝ) * Δt) (ψ 0) - ψ K‖ +
+              ‖T.stoneU Δt (ψ K) - ψ (K + 1)‖ := by rw [T.norm_stoneU_apply]
+        _ ≤ (∑ k ∈ Finset.range K, ε k) + ε K := add_le_add (ih hK) (hstep K (Nat.lt_succ_self K))
+
+end Duhamel
 
 end
 end BookProof.Phi4

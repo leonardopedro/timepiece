@@ -4686,6 +4686,8 @@ import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarOddGap
+import BookProof.Phi4.ChapterScalarAmplitudeDefect
+import BookProof.Phi4.ChapterScalarCrtCertificate
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
@@ -5321,3 +5323,5 @@ import BookProof.Ultrafinitism.ChapterMehlerFeasibility
 import BookProof.Ultrafinitism.ChapterGramPolyDecision
 import BookProof.Ultrafinitism.ChapterUltrafinitistSirk
 import BookProof.Sirk.ChapterSirkCrtPrecision
+import BookProof.Ultrafinitism.ChapterKoppermanBridge
+import BookProof.ChapterSecondQuantizationFriedrichs

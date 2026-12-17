@@ -20,7 +20,11 @@ sits between the Navier–Stokes operator chapters
 {ref "ns-comparison-operator"}[comparison operator]) and the field-theory sectors that
 consume the lift ({ref "quantization-time-evolution"}[Yang–Mills],
 {ref "lambda4-sector"}[$`\lambda\phi^4`], {ref "standard-model"}[the Standard Model],
-and {ref "qg-elimination"}[quantum gravity]).
+and {ref "qg-elimination"}[quantum gravity]). Through the Kopperman–CRT bridge
+(`BookProof.Ultrafinitism.ChapterKoppermanBridge`), these nested-Fock operators supply
+the ZFC continuum Quantum-Hamiltonian targets approximated at large finite horizons $`M`
+by the $`2M`-dimensional $`\pm 1`-commutator formalism in
+{ref "ultrafinitist-smk"}[Foundations].
 :::
 
 :::paragraph
@@ -33,8 +37,12 @@ fourth, the sequence of one-particle weakenings culminating in essential self-ad
 from $`h` alone; fifth, the Standard-Model and non-abelian Yang–Mills discharges; sixth,
 restriction to the symmetric and antisymmetric sectors; seventh, general one-particle
 comparison cores, stability moves, and tensor sums; eighth, the product-flow group
-$`\Gamma(e^{-itA})` and general occupation orthonormal basis; and ninth, the graph-norm
-domain on which the closure of $`d\Gamma(A)` is a closed operator.
+$`\Gamma(e^{-itA})` and general occupation orthonormal basis; ninth, the graph-norm
+domain on which the closure of $`d\Gamma(A)` is a closed operator; and tenth, the
+unconditional conservation of the canonical Friedrichs extension under both
+$`h \mapsto d\Gamma(h)` and its unitary flow $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` on
+completed tensor and bosonic Fock spaces without assuming one-particle essential
+self-adjointness or boundedness.
 :::
 
 :::paragraph
@@ -45,10 +53,11 @@ scalar, flow), `BookProof/Toolbox/ChapterTensorSumEsa.lean` and
 (`ChapterReducingSubspaceEsa`, `ChapterGroupAverageEsa`, `ChapterTensorPermutation`,
 `ChapterPermutationSectorEsa`, `ChapterFockStatisticsEsa`,
 `ChapterFockStatisticsCompletion`), `ChapterComparisonCoreEsa`, `ChapterSelfAdjointCoreEsa`,
-and the `BookProof/Qym/` product-flow, occupation-basis and graph-norm modules
+the `BookProof/Qym/` product-flow, occupation-basis and graph-norm modules
 (`ChapterYangMillsSecondQuantizationTensorCLM`, `Sharpness`, `Fock`, `SymmetricFock`,
 `ChapterYangMillsOccupationBasis`, `ChapterYangMillsSecondQuantizationGraphNorm`, and
-`ChapterYangMillsSecondQuantizationFockGraphNorm`).
+`ChapterYangMillsSecondQuantizationFockGraphNorm`), and
+`BookProof/ChapterSecondQuantizationFriedrichs.lean`.
 :::
 
 # Nested Fock Space, Concretely
@@ -96,7 +105,13 @@ operators, then we can consider instead a new Fock-space where the base Hilbert 
 the original Fock-space. The new Hamiltonian is quadratic in the creation/annihilation
 operators."* (The historical signed inner operator is distinct from the positive eliminated
 Navier–Stokes operator in the table below; the quotation defines the recursive enclosure
-architecture, not an equality between those two inner operators.)
+architecture, not an equality between those two inner operators.) Combined with
+Quadratic Ordering ({ref "free-field"}[Free fields]), non-derivative interactions such as
+the $`\lambda\phi^4` double well remain inside the inner one-particle operator $`h`,
+keeping the outer Hamiltonian purely quadratic $`d\Gamma(h)` with null outer-vacuum
+expectation value and preserving exponential/unitary flow laws without introducing outer
+quartic couplings (which would arise only if spatial-derivative field couplings were placed
+outside $`h`).
 :::
 
 :::paragraph
@@ -753,7 +768,8 @@ preserves the symmetric subspace (`GammaProd_mem_sector`), it descends to
 yielding `gammaBosonicFockOp_stoneFlow_hasDerivAt` and `yangMills_bosonicFock_gammaBridge`.
 (Honest boundary: `gammaBosonicFockOp` is assembled on the finite-particle symmetric
 subspace `bosonicFockFin`, while the full `ℓ²` continuous-linear-map assembly is proved on
-`tensorFock`.)
+`tensorFock`; for positive symmetric one-particle generators, the next section removes this
+restriction on `hbosonicFock` as well via `gammaBosonicCompleteCLM`.)
 :::
 
 :::paragraph
@@ -856,4 +872,70 @@ completion (`inner_dGammaGraph_self`, `inner_dGammaGraphCompletion_self`).
 #check @BookProof.SecondQuantFockGraphNorm.closure_finGraph_eq_graph
 #check @BookProof.SecondQuantFockGraphNorm.isClosed_graph_closureOp
 #check @BookProof.SecondQuantFockGraphNorm.closureOp_coe_fin
+```
+
+# Conservation of the Friedrichs Extension and Its Stone Flow
+
+:::paragraph
+All earlier lifts of essential self-adjointness and Stone flows to Fock space assumed
+either that the one-particle operator was already essentially self-adjoint
+(`ChapterFlowDGammaEsa`, `ChapterFockStatisticsCompletion`) or that it was bounded (as in
+the `norm_dGamma_le_number` graph-norm route). When the inner one-particle operator is
+only given as a densely defined, positive symmetric operator `P : PosSymOp Hs.carrier`,
+one has its canonical one-particle Friedrichs extension $`h_F`, its outer Friedrichs
+extension $`(d\Gamma(h))_F`, and the question whether second quantization and the product
+flow $`\Gamma(e^{-it h_F})` agree with the outer Friedrichs dynamics without assuming
+one-particle essential self-adjointness or boundedness. `BookProof/ChapterSecondQuantizationFriedrichs.lean`
+(namespace `BookProof.SecondQuantizationFriedrichs`) answers both questions affirmatively in
+five steps:
+:::
+
+1. *Unconditional sector positivity.* Writing any $`n`-particle domain tensor with
+   orthonormal right legs (`exists_orthonormal_expansion_left`), the sector quadratic form
+   is non-negative (`derPow_quadForm_nonneg`, `fockSectorOp_quadForm_nonneg`), packaging
+   $`d\Gamma(h)` as `PosSymOp` objects `dGammaPosSymOp P` on `FockH Hs` and
+   `hbosonicDGammaPosSymOp P` on `hbosonicFock Hs`.
+2. *Form-domain lift without ESA.* On elementary tensors, the multiplicative form-norm
+   bound `norm_mkSectorFormDom_tmul_le` allows one-particle form-domain Cauchy sequences to
+   lift slot-by-slot by induction, proving $`(\mathrm{formDomain}\,P)^{\otimes n} \le \mathrm{formDomain}(d\Gamma(P)^{(n)})`
+   (`fockSectorDom_formDomain_le`) and, along `lp.single 2 n`, the outer inclusion
+   `dGammaFDom_le_formDomain` (so `friedrichsOp (dGammaPosSymOp P)` extends $`d\Gamma(h_F)` on
+   `dGammaFDom P`).
+3. *Friedrichs conservation on `FockH`.* Stone's theorem gives the unitary flow of
+   $`h_F`, `ChapterFlowDGammaEsa` makes $`d\Gamma(h_F)^{(n)}` essentially self-adjoint on
+   each sector, and `ChapterDirectSumEsa` yields essential self-adjointness of
+   $`d\Gamma(h_F)` on `dGammaFDom P` (`dGammaFOp_esa`). Uniqueness of self-adjoint
+   extensions of an ESA operator then identifies the canonical Friedrichs extension with the
+   operator closure: $`(d\Gamma(h))_F = \overline{d\Gamma(h_F)}`
+   (`dGamma_friedrichs_eq_closure`).
+4. *Unitary flow conservation on `FockH`.* Assembling $`\Gamma(U)^{(n)}` into the full
+   $`\ell^2` continuous linear map `gammaFockCompleteCLM` and differentiating along
+   `OneParticleFlow.fockOrbit` on the dense core `dGammaFDom P` identifies the Schrödinger
+   generator via `eq_stoneU_of_dense_core`, proving
+   $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` (`gammaFock_stoneU_eq_friedrichs_stoneU`,
+   `gammaFock_isStoneFlow_friedrichs`).
+5. *Descent to the completed bosonic Fock space `hbosonicFock`.* The bounded orthogonal
+   symmetrization projection `cbosonicProjCLM` is a form-norm contraction that commutes
+   with both $`d\Gamma(h)^{(n)}` and $`\Gamma(U)^{(n)}` (`gammaSectorCLM_comm_cpermRep`).
+   Transferring the form-domain inclusion gives `hbosonicDGammaFDom_le_formDomain` and
+   restricting `gammaSectorCLM` yields the completed bosonic flow `gammaBosonicCompleteCLM`,
+   establishing both $`(d\Gamma(h))_F = \overline{d\Gamma(h_F)}`
+   (`hbosonic_dGamma_friedrichs_eq_closure`) and
+   $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` (`gammaBosonic_stoneU_eq_friedrichs_stoneU`)
+   on `hbosonicFock Hs`.
+
+```
+#check @BookProof.SecondQuantizationFriedrichs.dGammaPosSymOp
+#check @BookProof.SecondQuantizationFriedrichs.fockSectorDom_formDomain_le
+#check @BookProof.SecondQuantizationFriedrichs.dGammaFDom_le_formDomain
+#check @BookProof.SecondQuantizationFriedrichs.dGammaFOp_esa
+#check @BookProof.SecondQuantizationFriedrichs.dGamma_friedrichs_eq_closure
+#check @BookProof.SecondQuantizationFriedrichs.gammaFockCompleteCLM
+#check @BookProof.SecondQuantizationFriedrichs.gammaFock_stoneU_eq_friedrichs_stoneU
+#check @BookProof.SecondQuantizationFriedrichs.gammaFock_isStoneFlow_friedrichs
+#check @BookProof.SecondQuantizationFriedrichs.hbosonicDGammaPosSymOp
+#check @BookProof.SecondQuantizationFriedrichs.hbosonicDGammaFDom_le_formDomain
+#check @BookProof.SecondQuantizationFriedrichs.hbosonic_dGamma_friedrichs_eq_closure
+#check @BookProof.SecondQuantizationFriedrichs.gammaBosonicCompleteCLM
+#check @BookProof.SecondQuantizationFriedrichs.gammaBosonic_stoneU_eq_friedrichs_stoneU
 ```

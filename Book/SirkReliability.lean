@@ -17,7 +17,11 @@ a computation is a proof*. It is the book's honesty layer for the companion
 solver work, and it needs the operator chapters of the part behind it
 ({ref "ns-one-particle-hamiltonian"}[the one-particle Hamiltonian],
 {ref "ns-comparison-operator"}[the comparison operator],
-{ref "navier-stokes-hashimoto"}[the Hashimoto selection]).
+{ref "navier-stokes-hashimoto"}[the Hashimoto selection]), while connecting directly back to
+{ref "ultrafinitist-smk"}[Foundations' $`2M`-dimensional $`\pm 1`-commutator U-SIRK] via
+the CRT finite-precision and Kopperman compatibility theorems in
+`BookProof.Ultrafinitism.ChapterKoppermanBridge` (`kopperman_tent2M_zfc_numerical_compatibility`
+and `kopperman_tent2M_exact_rational_agreement`).
 :::
 
 :::paragraph
@@ -357,6 +361,36 @@ directly to the full-space U2 budget (`sirk_error_le_budget_crt`).
 #check @BookProof.SirkCrtPrecision.sirk_max_error_crt_tendsto_zero
 #check @BookProof.SirkCrtPrecision.exists_crt_precision_sirk_lt
 #check @BookProof.SirkCrtPrecision.sirk_fixed_precision_floor
+```
+
+:::paragraph
+In {ref "lambda4-sector"}[the scalar $`\lambda\phi^4` chapter], this general
+SIRK/CRT machinery is specialized to the continuous-momentum scalar model across
+three modules: `BookProof/Phi4/ChapterScalarSirkIntegration.lean` instantiates
+the unconditional $`C = 1` self-adjoint and leaky truncated-basis SIRK bounds
+(`phi4_sirk_error_bound_selfAdjoint`, `phi4_sirk_error_bound_leaky`),
+`BookProof/Phi4/ChapterScalarAmplitudeDefect.lean` proves general finite-rank
+Duhamel state, second-order signed-amplitude, orthogonality-defect, and
+multi-step restart bounds (`duhamel_state_error_bound`,
+`duhamel_signed_amplitude_bound`, `restarted_duhamel_state_error_bound`), and
+`BookProof/Phi4/ChapterScalarCrtCertificate.lean` proves Banach-algebra Neumann
+inverse perturbation (`neumann_inv_perturbation`), exact dyadic CRT recovery at
+scale $`S = 2^K` (`dyadic_crt_exact_recovery`, `dyadic_crt_matrix_exact_recovery`),
+and the combined CRT–Duhamel return-probability bounds
+(`phi4_crt_duhamel_return_bound`, `phi4_dyadic_crt_duhamel_return_bound`).
+:::
+
+```
+#check @BookProof.Phi4.phi4_sirk_error_bound_selfAdjoint
+#check @BookProof.Phi4.phi4_sirk_error_bound_leaky
+#check @BookProof.Phi4.duhamel_state_error_bound
+#check @BookProof.Phi4.duhamel_signed_amplitude_bound
+#check @BookProof.Phi4.restarted_duhamel_state_error_bound
+#check @BookProof.Phi4.neumann_inv_perturbation
+#check @BookProof.Phi4.dyadic_crt_exact_recovery
+#check @BookProof.Phi4.dyadic_crt_matrix_exact_recovery
+#check @BookProof.Phi4.phi4_crt_duhamel_return_bound
+#check @BookProof.Phi4.phi4_dyadic_crt_duhamel_return_bound
 ```
 
 ## Implementation Specifics: Restart, Whitening, Shift Schedules, and Gram Cutoff

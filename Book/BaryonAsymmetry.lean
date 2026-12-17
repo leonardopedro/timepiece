@@ -20,15 +20,17 @@ kinematic calculation alone.
 :::
 
 :::paragraph
-In Part X this is the cosmological application — the one place the
-arrow-of-time part connects to the gravity thread, via the flat-FLRW continuity
-law and the Teleparallel Equivalent of General Relativity (TEGR) divergence
-identity used in {ref "diffeomorphisms-gravity"}[Diffeomorphisms and Gravity]
-and {ref "starobinsky-scalaron"}[the Starobinsky scalaron chapter]. The route:
-a small asymmetry amplified; the FRW scaling of densities; the linear growth of
-the matter/radiation ratio; a quantitative cosmological amplification estimate;
-the flat-FLRW Ricci scalar and TEGR divergence identity; and the closing caution
-that amplification is not an explanation of the origin.
+In Part X (Finite Non-Invertibility and Cosmological Scaling), this is the
+cosmological application — the place the scaling thread connects to the gravity
+thread, via the flat-FLRW continuity law and the Teleparallel Equivalent of General
+Relativity (TEGR) divergence identity used in
+{ref "diffeomorphisms-gravity"}[Diffeomorphisms and Gravity] and
+{ref "starobinsky-scalaron"}[the Starobinsky scalaron chapter]. Infinite-space
+irreversibility, uncountable null sets, and infinite-sequence SLLN now sit in
+{ref "part-appendices"}[Appendices]. The route: a small asymmetry amplified; the FRW
+scaling of densities; the linear growth of the matter/radiation ratio; a quantitative
+cosmological amplification estimate; the flat-FLRW Ricci scalar and TEGR divergence
+identity; and the closing caution that amplification is not an explanation of the origin.
 :::
 
 :::paragraph

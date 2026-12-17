@@ -3,22 +3,30 @@ import VersoManual
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Irreversibility: Injective but Not Surjective" =>
+#doc (Manual) "Appendix: Infinite-Space Irreversibility (Injective but Not Surjective)" =>
 %%%
 tag := "irreversibility"
+number := false
 %%%
 
 # Orientation and Status
 
 :::paragraph
-The opening chapter of Part X (Entropy, Irreversibility, and the Arrow of Time):
-what *irreversible* means precisely (injective but not surjective), why a
+*Why this chapter is in the Appendices:* An injective-but-not-surjective deterministic map
+$`f : S \to S` is impossible on any finite carrier `Fin M` by the pigeonhole principle, so
+this continuum mechanism requires an actually infinite state space ($`\mathbb{N}` or
+$`[0,1]`) outside the strictly finite $`\mathrm{U\text{-}SMK}_{2M}` framework. The finite
+combinatorial counting side (`bijProb(n) = n!/n^n`) remains in Part X
+({ref "bijection-probability"}[vanishing probability of bijections]).
+:::
+
+:::paragraph
+What *irreversible* means precisely (injective but not surjective), why a
 *finite* state space cannot host an irreversible deterministic dynamics, how the
 arrow of time emerges from *unitarity* and generic non-invertibility even under
 exact CPT invariance, and how a non-singular measure-contracting map on the
 continuum realizes irreversibility concretely. With
-{ref "bijection-probability"}[the next chapter] it forms one argument:
-irreversibility is generic.
+{ref "bijection-probability"}[Part X] it contrasts continuum and finite non-invertibility.
 :::
 
 :::paragraph

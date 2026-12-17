@@ -60,10 +60,20 @@ chapter that develops it in detail.
    supporting decidable finite-query fragments without Peano arithmetic
    ({ref "pa-free-chapter"}[Completeness without PA],
    {ref "solovay-tensor"}[Solovay–Kopperman tensor product]).
- * *Krawtchouk–Mehler tail* — the strictly finite Boolean-hypercube
-   pre-limit replacing continuous Hermite polynomials by integer Krawtchouk
-   modes and replacing $`[a, a^\dagger] = I` with a bounded deformed CCR
-   ({ref "ultrafinitist-smk"}[Ultrafinitist SMK]).
+ * *`2M`-dimensional `±1`-commutator mirrored-tent algebra (`U-SMK_{2M}`)* — the active
+   strictly finite rational ladder algebra on `Fin (2 * M) → ℚ` with `[a_M, a_M†] = ±I`,
+   zero trace, and rational Crouzeix-free U-SIRK, serving as the book's ultrafinitist
+   alternative to ZFC for Quantum Hamiltonians ({ref "ultrafinitist-smk"}[Ultrafinitist SMK]).
+ * *Kopperman bridge (to ZFC Quantum Hamiltonians)* — the combination of the separable
+   Kopperman substrate, `Π⁰₂` arithmetic invariance, Solovay–Kopperman Mehler tensor product,
+   and CRT finite precision proving approximate numerical compatibility between
+   `U-SMK_{2M}` and ZFC Quantum Hamiltonians at large enough $`M`
+   ({ref "ultrafinitist-smk"}[Ultrafinitist SMK], {ref "pa-free-chapter"}[Completeness without PA],
+   {ref "solovay-tensor"}[Solovay–Kopperman tensor product]).
+ * *Alternative non-`±1` finite-horizon commutators* — the retired $`(M + 1)`-dimensional
+   Krawtchouk deformed-CCR ($`I - \tfrac{2}{M}\hat{N}`) and sharp-ceiling ($`I - (M + 1)\Pi_M`)
+   constructions quarantined in
+   {ref "ultrafinitist-alt-ccr"}[Appendix: Alternative Finite-Horizon Commutators].
  * *Satisficing target and pCNL* — a plateau-shaped potential
    $`\Phi_{\tau,\kappa,\alpha}` combined with preconditioned Crank–Nicolson
    Langevin proposals that remain well-defined in high or infinite dimension
@@ -93,7 +103,10 @@ chapter that develops it in detail.
    ({ref "second-quantization-esa"}[Second quantization]).
  * *Friedrichs extension* — the canonical self-adjoint extension of a symmetric
    operator that is bounded below, constructed via closure of its quadratic
-   form ({ref "quantization-time-evolution"}[Yang–Mills quantization]).
+   form and conserved under both second quantization $`d\Gamma(h)` and its
+   unitary flow $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}`
+   ({ref "quantization-time-evolution"}[Yang–Mills quantization],
+   {ref "second-quantization-esa"}[Second quantization]).
  * *Koopman–von Neumann generator* — a classical flow lifted to a first-order
    self-adjoint differential operator on $`L^2`; whether it is ESA depends
    crucially on the choice of coordinate chart

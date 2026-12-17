@@ -20,6 +20,15 @@ question that quantifies over an entire Hilbert space.
 :::
 
 :::paragraph
+In the architecture of this book, the Solovay–Kopperman tensor product
+$`V \widehat\otimes K` is the analytic half of the *Kopperman bridge* connecting the
+strictly finite $`2M`-dimensional $`\pm 1`-commutator formalism
+({ref "ultrafinitist-smk"}[Ultrafinitist SMK]) to the continuous Quantum-Hamiltonian
+chapters in Parts IV–VIII ({ref "free-field"}[Free fields] and
+{ref "second-quantization-esa"}[Second quantization]).
+:::
+
+:::paragraph
 Two ingredients enter at different steps. The uniform hypersphere supplies the
 Gaussian law seen by finitely many coordinates as the dimension grows.
 Kopperman's Hilbert-space formalism motivates the choice of a completed
@@ -823,7 +832,10 @@ In the nested-Fock physics chapters ({ref "free-field"}[Free fields] and
 {ref "second-quantization-esa"}[Second quantization]), this Gaussian
 wave-function Hilbert space $`L^2(\Omega,\gamma)` serves as the inner
 one-particle carrier on which the complete interacting operator $`h` acts before
-the outer lift $`H = d\Gamma(h)`. The Gaussian reference prior fixes the inner
+the outer lift $`H = d\Gamma(h)`. Together with {ref "ultrafinitist-smk"}[Ultrafinitist
+SMK] and `BookProof.Ultrafinitism.ChapterKoppermanBridge`, it connects finite-horizon
+$`2M` $`\pm 1`-commutator computations at large $`M` to the continuum Quantum
+Hamiltonians of Parts IV–VIII. The Gaussian reference prior fixes the inner
 kinematics and vacua, while the dynamical spectrum and essential
 self-adjointness are governed by the full operator $`h` and its domain.
 :::
