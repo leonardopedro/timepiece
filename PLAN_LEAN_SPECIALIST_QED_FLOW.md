@@ -134,6 +134,25 @@ refuted routes.
 | **D4** | **DONE for ghost core and abelian book BRST nilpotency; physical quotient open** | `BookProof/Qed/ChapterQedBrstScope.lean`: ghost-number conservation, re-exported ghost scope, `abelianGaugeAlgebra`, `qed_bookOmega_nilpotent` (`Ω² = 0`), `qed_book_gauss_bracket`. No physical `ker Ω / im Ω` quotient or Gribov-free algebra is constructed. |
 | **D5** | **DONE (gates run)** | Strict Cadabra replay `PASS 28 FAIL 0 UNAVAILABLE 0 NOTE 4` with `docs/qed_abelian_maxwell.cdb` added (7 zero checks); targeted Cargo QED suites pass (`qed_extended_validation` 4, `qed_abelian_reduction` 6, `qed_live_certificate` 3); `check-mass-gap-claims` and doc-count gates pass; docs `VERIFY_NESTED_FOCK_ENCLOSURE.md`, `NUMERICAL_VALIDATION_GUIDE.md`, `MASS_GAP_SPEC.md` updated; fixture SHAs locked. Aeneas identity proofs are unchanged and remain open as recorded in `Book/SirkReliability.lean`; no Aeneas regeneration is claimed. |
 
+## Next Wave (`D6`–`D11`, 2026-12-18 — Applying PHI4 `V1`–`V4`/`W1`–`W5` Lessons)
+
+Companion cross-repo plans: [`QED analytic & Cadabra2 plan`](../unfer/docs/QED_ANALYTIC_PLAN.md) ·
+[`QED numerical Hashimoto–SIRK plan`](../unfer/docs/QED_NUMERICAL_PLAN.md).
+
+Applying [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md) (`V1`–`V4`/`W1`–`W5`) and
+[`book.tex`](book.tex) decoupling upgrades the abelian/free-field thread from static 3-mode
+checks (`ChapterQedLiveCert.lean` `{1/2, 1, 3/2}`) and discrete forward-SIRK validations to a
+continuous-momentum Maxwell + charged-matter nested-Fock formalization:
+
+| ID | Gap / task | Required deliverable | Done criterion |
+|---|---|---|---|
+| **D6** | Continuous-momentum Maxwell fibre `qedMomContModel` (`L²(ℝ³_k × ℝ³_A)`) | Define the exact `6`-coordinate continuous-momentum Maxwell operator `h_QED^cont(k, A) = ½|π_A|² + ½|k × A|² = ½ Σ π_j² + ½(|k|²|A|² - (k·A)²)` (QED peer of PHI4 `momContModel`, zero static derivative coords and zero discrete momentum lattice!). Prove `qedMomCont_inner_esa`, `qedMomCont_outer_esa`, unconditional `qedMomCont_outerStoneFlow_eq_gammaBosonic` via [`ChapterSecondQuantizationFriedrichs.lean`](BookProof/ChapterSecondQuantizationFriedrichs.lean), continuous Gauss commutation `[k·π_A, h_QED^cont] = 0`, transverse dispersion `ω(k) = |k|`, and continuous IR no-gap theorem (`photon_no_one_particle_gap` analogue). | Targeted Lean build passes; audited; continuous $\mathbb{R}^3_k$ throughout; no photon gap claimed. |
+| **D7** | Pushforward Borel PVMs & continuous IR spectrum | Following [`ChapterScalarSpectralPvm.lean`](BookProof/Phi4/ChapterScalarSpectralPvm.lean), build `qedInnerPvm` / `qedOuterPvm` via `Pvm.map`, prove `qedInnerPvm.p (0, ε) ≠ 0` for all `ε > 0` (continuous spectrum reaching `0`), separate longitudinal Gauss zero-modes from transverse states, and prove parity/charge-conjugation/rotation PVM commutation + `outerConj = Γ(conjL2)`. | Targeted module builds; `sorry`-free; `[propext, Classical.choice, Quot.sound]` only. |
+| **D8** | Dynamical Shift-Invert SIRK telescope & CRT–Taylor live certificate | Transfer [`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean), degree-`+2` boundary-band cutoff decay `O((C+1)^{-k} t)` (`ChapterScalarWindows` pattern — quadratic `h_QED^cont` has half of PHI4's `+4` degree jump), and `phi4_taylor_duhamel_return_bound` + `crtSystem_47` into `ChapterQedDynamicLiveCert.lean`, certifying genuine real-time `e^{-it h_QED^cont}` and displaced static-charge evolution (upgrading [`ChapterQedLiveCert.lean`](BookProof/Qed/ChapterQedLiveCert.lean)). | Targeted Lean build + Rust `qed_live_certificate` exporter pass (`PASS / FAIL 0`). |
+| **D9** | Commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`e` Dyson remainder | Prove `[dΓ(h₀), dΓ(A·J)] = dΓ([h₀, A·J])` and outer $U(1)$ Gauss invariance `[dΓ(h_QED^cont), dΓ(k·π_A)] = 0` on `hbosonicFock` core vectors (contrasting `dΓ(A)dΓ(B) ≠ dΓ(AB)`), plus `O(e^{K+1})` Dyson remainder bounds (`h_0 + e A·J`) cross-checked at weak and physical coupling $e = \sqrt{4\pi\alpha} \approx 0.3028$. | Targeted module builds; audited; matches `../unfer/docs/QED_NUMERICAL_PLAN.md` `DN2`. |
+| **D10** | Explicit minimal-coupling charged-matter inhabitant of `ChargedMatterQedInterface` | Upgrade `D2`'s uninhabited `ChargedMatterQedInterface` by constructing a continuous-momentum Maxwell + static-charge / Dirac-spinor matter inner operator on `L²(ℝ³_k × ℝ³_A) ⊗ ℂ⁴` (or graded `ℤ₂⁴` spinor Fock core) with every minimal-coupling term inside `h`, explicit domain, symmetry, and lower-boundedness before lifting to `dΓ(h)` (keeping $\gamma \leftrightarrow e^+e^-$ positron-first ordering per `AGENTS.md` S32). | Targeted module builds; audited; continuum QED renormalization / Landau pole kept explicitly out of scope. |
+| **D11** | Strict Cadabra2 upgrade & Rust Shift-Invert migration (`DA1`–`DA5` / `DN1`–`DN5`) | Keep `docs/qed_abelian_maxwell.cdb` (`cadabra2-cli 2.5.15 private` strict replay), continuous `QedMomCont` Shift-Invert suites, perturbation-vs-SIRK cross-checks, and doc-count/non-claim gates synchronized across `timepiece` and `unfer`. | `PASS / FAIL 0` strict replay, targeted Cargo tests, and link/non-claim gates exit `0`. |
+
 ## Verification commands and honest boundary
 
 ```bash
@@ -143,19 +162,21 @@ lake build BookProof.Qed.<ChangedModule> Work.<AuditModule>
 
 # Rust / strict Cadabra (unfer)
 cd ../unfer
-cargo test -p fock_sirk --release --test qed_extended_validation --test qed_abelian_reduction
+cargo test -p fock_sirk --release --test qed_extended_validation --test qed_abelian_reduction --test qed_live_certificate
 nix develop "git+file://$PWD#symbolic" -c bash scripts/verify_cdb_modules.sh --strict
+bash scripts/check-non-claims
 nix-shell -p python3 --run "python3 scripts/check-phi4-doc-counts.py"
 ```
 
-**Honest boundary.**  The free abelian realization, the absence of a photon gap, the
-infrared-regulated/Proca comparison gaps, and ghost decoupling are the proved QED
-content.  Charged-matter interacting QED, the 3D/4D common-slice identification, the
-physical BRST/gauge-invariant quotient, a physical photon mass gap, and any continuum
-Millennium statement remain out of scope until `D1`/`D2`/`D4` supply the exact bridges,
-and `D3` provides the live certificate.  This plan applies the PHI4 and Verso-book lessons
-by protecting the exact book formulation with the guardrail table, reusing proved
-second-quantization/Friedrichs/reader theorems, recording the book's no-gap and
-number-changing negative results, separating realization from coercivity/spectrum,
-replacing trusted decimals by exact live certificates, and enforcing strict replay and
-audit gates. 
+**Honest boundary.**  The free abelian realization (`D1`–`D5`), the absence of a photon
+gap, infrared-regulated/Proca comparison gaps, and ghost decoupling on the ghost core are
+the proved QED content, with `D6`–`D11` queued to add the continuous-momentum `L²(ℝ³_k × ℝ³_A)`
+Maxwell fibre, Borel PVMs, dynamical CRT–Taylor certificates, commutator/Dyson cross-checks,
+and an explicit minimal-coupling `ChargedMatterQedInterface` instance.  The 3D (`99`/`31`) $\leftrightarrow$
+4D (`164`/`39`) time-slice/BRST intertwiner, physical `ker Ω / im Ω` cohomology, a physical
+photon mass gap (which is disproved in the IR), and continuum QED renormalization / Landau-pole
+analysis remain out of scope and are never claimed.  This plan applies the PHI4 and Verso-book
+lessons by protecting the exact book formulation with the guardrail table, reusing proved
+second-quantization/Friedrichs/reader theorems, recording the book's no-gap and number-changing
+negative results, separating realization from spectrum, replacing trusted floats/static cells
+by exact live Shift-Invert certificates, and enforcing strict replay and audit gates. 
