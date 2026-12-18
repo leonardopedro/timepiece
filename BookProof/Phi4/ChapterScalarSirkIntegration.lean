@@ -2496,6 +2496,69 @@ theorem phi4_window_return_prob_error_of_hn_moment_bound
         (C + 1 : ℝ) ^ k * t) := by ring
   rwa [hgoal] at h
 
+set_option maxHeartbeats 1000000 in
+-- reason: combining the polynomial-window Hermite bound with flow norm conservation.
+theorem phi4_window_hn_moment_bound (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x) ≤
+      ENNReal.ofReal (((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) * ‖x‖ ^ 2) := by
+  intro s hs
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  have hws : BookProof.BrstLeakage.flow (truncGen T V hV) s x ∈ V :=
+    flow_truncGen_mem T V hV s hx
+  have hb := hn_polyWindow_le (d := 4) (by norm_num)
+    (2 * k + phi4LadderOrder p) C hws
+  have hnorm : ‖BookProof.BrstLeakage.flow (truncGen T V hV) s x‖ = ‖x‖ :=
+    norm_flow_apply (truncGen_isSelfAdjoint T V hV) s x
+  have h0 : hn 0 (BookProof.BrstLeakage.flow (truncGen T V hV) s x) =
+      ENNReal.ofReal (‖x‖ ^ 2) := by rw [hn_zero_eq, hnorm]
+  refine hb.trans ?_
+  rw [h0]
+  have hcast : (((C + 1 : ℕ) : ℝ≥0∞) ^ (2 * k + phi4LadderOrder p)) =
+      ENNReal.ofReal ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) := by
+    have hbase : ((C + 1 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((C + 1 : ℕ) : ℝ) :=
+      (ENNReal.ofReal_natCast (C + 1)).symm
+    rw [hbase, ← ENNReal.ofReal_pow (Nat.cast_nonneg (C + 1))]
+    congr 1
+    push_cast
+    rfl
+  rw [hcast, ← ENNReal.ofReal_mul (by positivity)]
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the unconditional window moment bound.
+theorem phi4_window_return_prob_error_unconditional
+    (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C) :
+    |‖⟪x, BookProof.BrstLeakage.flow
+            (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+              (polyWindow_le_domain p C)) t x⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) * ‖x‖ ^ 2) /
+        (C + 1 : ℝ) ^ k * t) := by
+  let M : ℝ := Real.sqrt (((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) * ‖x‖ ^ 2)
+  have hM : 0 ≤ M := Real.sqrt_nonneg _
+  have hbound := phi4_window_hn_moment_bound p C k hC ht hx
+  have hMsq : M ^ 2 =
+      ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) * ‖x‖ ^ 2 := by
+    dsimp only [M]
+    exact Real.sq_sqrt (by positivity)
+  have hbound' : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x) ≤ ENNReal.ofReal (M ^ 2) := by
+    intro s hs
+    rw [hMsq]
+    exact hbound s hs
+  exact phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound'
+
 end NumberMomentCutoffRate
 
 end

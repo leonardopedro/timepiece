@@ -620,6 +620,30 @@ lemma polyWindow_term_le {d : ℕ} (hd : 0 < d) (C k : ℕ) (v : L2d d)
 
 set_option maxHeartbeats 800000 in
 -- reason: ENNReal tsum coefficient split across the degree cutoff.
+/-- A vector in the degree-`C` polynomial window has a uniform weighted
+Hermite moment bound in terms of its `L²` norm: `‖v‖²_m ≤ (C + 1)^m ‖v‖²`. -/
+lemma hn_polyWindow_le {d : ℕ} (hd : 0 < d) (m C : ℕ) {v : L2d d}
+    (hv : v ∈ polyWindow d C) :
+    hn m v ≤ (((C + 1 : ℕ) : ℝ≥0∞) ^ m) * hn 0 v := by
+  unfold hn
+  rw [← ENNReal.tsum_mul_left]
+  refine ENNReal.tsum_le_tsum fun a => ?_
+  by_cases hdeg : a.degree ≤ C
+  · have hwt : wt m a ≤ (((C + 1 : ℕ) : ℝ≥0∞) ^ m) := by
+      rw [wt]
+      refine ENNReal.pow_le_pow_left ?_
+      exact_mod_cast Nat.succ_le_succ hdeg
+    simpa [wt_zero] using mul_le_mul_left hwt (‖coef a v‖ₑ ^ 2)
+  · have hgt : C < totalDeg a := by
+      have htot : totalDeg a = a.degree := totalDeg_eq_degree a
+      omega
+    have horth := hermiteMvLp_mem_orthogonal_polyWindow_of_totalDeg_gt hd hgt
+    rw [Submodule.mem_orthogonal'] at horth
+    have hzero : coef a v = 0 := by
+      unfold coef
+      exact horth v hv
+    simp [hzero]
+
 lemma norm_sq_sub_projOp_polyWindow_le {d : ℕ} (hd : 0 < d) (C k : ℕ) {v : L2d d}
     {B : ℝ} (hB : 0 ≤ B) (hbound : hn k v ≤ ENNReal.ofReal B) :
     ‖v - projOp (polyWindow d C) v‖ ^ 2 ≤ B / (C + 1 : ℝ) ^ k := by

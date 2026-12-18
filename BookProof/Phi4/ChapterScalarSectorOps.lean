@@ -255,6 +255,273 @@ theorem cbosonicSectorOp_oneParticle (A : D →ₗ[ℂ] Hs.carrier) (a : D)
 
 end OneParticle
 
+section Commutator
+
+variable {Hs : IPSpace} {D : Submodule ℂ Hs.carrier}
+
+/-- The tensor-power derivation `dΓ(A)⁽ⁿ⁾` for an endomorphism `A` of the one-particle
+core `D`, acting inside `D^{⊗n}` by the Leibniz recursion. -/
+def coreDer (Hs : IPSpace) (D : Submodule ℂ Hs.carrier) (A : D →ₗ[ℂ] D) :
+    ∀ n : ℕ, ((domSpace Hs D).pow n) →ₗ[ℂ] ((domSpace Hs D).pow n)
+  | 0 => 0
+  | n + 1 =>
+      TensorProduct.map A
+          (LinearMap.id : ((domSpace Hs D).pow n) →ₗ[ℂ] ((domSpace Hs D).pow n))
+        + TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D) (coreDer Hs D A n)
+
+@[simp] theorem coreDer_tmul (A : D →ₗ[ℂ] D) (n : ℕ) (a : D)
+    (b : ((domSpace Hs D).pow n)) :
+    coreDer Hs D A (n + 1) (a ⊗ₜ[ℂ] b) =
+      (A a) ⊗ₜ[ℂ] b + a ⊗ₜ[ℂ] coreDer Hs D A n b := by
+  change TensorProduct.map A (LinearMap.id) (a ⊗ₜ[ℂ] b)
+      + TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D) (coreDer Hs D A n) (a ⊗ₜ[ℂ] b) = _
+  simp [TensorProduct.map_tmul]
+
+/-- The extended tensor derivation `derPow` of `D.subtype ∘ A` is the isometric inclusion
+of the core derivation `coreDer A`. -/
+theorem derPow_coreDer (A : D →ₗ[ℂ] D) (n : ℕ) :
+    derPow Hs D (D.subtype.comp A) n =
+      (inclPow Hs D n).toLinearMap.comp (coreDer Hs D A n) := by
+  induction n with
+  | zero =>
+      apply LinearMap.ext
+      intro x
+      simp [derPow, coreDer]
+  | succ n ih =>
+      refine TensorProduct.ext' fun a b => ?_
+      change derPow Hs D (D.subtype.comp A) (n + 1) (a ⊗ₜ[ℂ] b) =
+        inclPow Hs D (n + 1) (coreDer Hs D A (n + 1) (a ⊗ₜ[ℂ] b))
+      rw [derPow_tmul Hs D (D.subtype.comp A) n a b]
+      rw [coreDer_tmul]
+      simp only [map_add, inclPow_tmul]
+      have hb : derPow Hs D (D.subtype.comp A) n b =
+          inclPow Hs D n (coreDer Hs D A n b) := by
+        have := congrArg (fun f => f b) ih
+        simpa [LinearMap.comp_apply] using this
+      rw [hb]
+      rfl
+
+/-- Head and tail tensor maps commute. -/
+theorem tensor_map_head_tail (A : D →ₗ[ℂ] D) {X : Type*}
+    [AddCommGroup X] [Module ℂ X] (f : X →ₗ[ℂ] X) :
+    (TensorProduct.map A (LinearMap.id : X →ₗ[ℂ] X)).comp
+        (TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D) f) =
+      (TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D) f).comp
+        (TensorProduct.map A (LinearMap.id : X →ₗ[ℂ] X)) := by
+  refine TensorProduct.ext' fun a x => ?_
+  simp
+
+/-- The tensor derivations commute as derivations: `[dΓ(A), dΓ(B)] = dΓ([A, B])`. -/
+theorem coreDer_comm (A B : D →ₗ[ℂ] D) (n : ℕ) :
+    (coreDer Hs D A n).comp (coreDer Hs D B n) -
+        (coreDer Hs D B n).comp (coreDer Hs D A n) =
+      coreDer Hs D (A.comp B - B.comp A) n := by
+  induction n with
+  | zero =>
+      apply LinearMap.ext
+      intro x
+      simp [coreDer]
+  | succ n ih =>
+      set PA : _ →ₗ[ℂ] _ :=
+        TensorProduct.map A (LinearMap.id : ((domSpace Hs D).pow n) →ₗ[ℂ] _) with hPA
+      set PB : _ →ₗ[ℂ] _ :=
+        TensorProduct.map B (LinearMap.id : ((domSpace Hs D).pow n) →ₗ[ℂ] _) with hPB
+      set QA : _ →ₗ[ℂ] _ :=
+        TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D) (coreDer Hs D A n) with hQA
+      set QB : _ →ₗ[ℂ] _ :=
+        TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D) (coreDer Hs D B n) with hQB
+      have hcomm1 : PA.comp QB = QB.comp PA := tensor_map_head_tail (Hs := Hs) (D := D) A _
+      have hcomm2 : QA.comp PB = PB.comp QA := by
+        rw [hQA, hPB]
+        exact (tensor_map_head_tail (Hs := Hs) (D := D) B (coreDer Hs D A n)).symm
+      have hhead : PA.comp PB - PB.comp PA =
+          TensorProduct.map (A.comp B - B.comp A)
+            (LinearMap.id : ((domSpace Hs D).pow n) →ₗ[ℂ] _) := by
+        rw [hPA, hPB]
+        refine TensorProduct.ext' fun a b => ?_
+        simp only [LinearMap.comp_apply, LinearMap.sub_apply, TensorProduct.map_tmul,
+          LinearMap.id_apply]
+        rw [← TensorProduct.sub_tmul]
+      have htail : QA.comp QB - QB.comp QA =
+          TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D)
+            (coreDer Hs D (A.comp B - B.comp A) n) := by
+        rw [hQA, hQB]
+        refine TensorProduct.ext' fun a b => ?_
+        simp only [LinearMap.comp_apply, LinearMap.sub_apply, TensorProduct.map_tmul,
+          LinearMap.id_apply]
+        rw [← TensorProduct.tmul_sub]
+        congr 1
+        have := congrArg (fun f => f b) ih
+        simpa [LinearMap.comp_apply, LinearMap.sub_apply] using this
+      change (PA + QA).comp (PB + QB) - (PB + QB).comp (PA + QA) = _
+      have hexp : (PA + QA).comp (PB + QB) - (PB + QB).comp (PA + QA) =
+          (PA.comp PB - PB.comp PA) + (QA.comp QB - QB.comp QA)
+            + (PA.comp QB - QB.comp PA) + (QA.comp PB - PB.comp QA) := by
+        simp only [LinearMap.comp_add, LinearMap.add_comp]
+        abel
+      rw [hexp, hcomm1, hcomm2]
+      simp only [sub_self, add_zero]
+      rw [hhead, htail]
+      have hsum : TensorProduct.map (A.comp B - B.comp A)
+            (LinearMap.id : ((domSpace Hs D).pow n) →ₗ[ℂ] _)
+          + TensorProduct.map (LinearMap.id : D →ₗ[ℂ] D)
+            (coreDer Hs D (A.comp B - B.comp A) n) =
+          coreDer Hs D (A.comp B - B.comp A) (n + 1) := rfl
+      exact hsum
+
+/-- Every core tensor maps into the completed sector domain. -/
+theorem mem_fockSectorDom_of_core (n : ℕ)
+    (y : ((domSpace Hs D).pow n)) :
+    sectorEmb Hs n (inclPow Hs D n y) ∈ fockSectorDom Hs D n :=
+  mem_pushDom (sectorEmb Hs n)
+    (⟨inclPow Hs D n y, ⟨y, rfl⟩⟩ : sectorDom Hs D n)
+
+/-- The completed sector derivation of an endomorphism `A` of the core acts on a core
+representative by `coreDer A`. -/
+theorem fockSectorOp_apply_of_coreRep (A : D →ₗ[ℂ] D) (n : ℕ)
+    (x : fockSectorDom Hs D n) (y : ((domSpace Hs D).pow n))
+    (hx : (x : fockSector Hs n) = sectorEmb Hs n (inclPow Hs D n y)) :
+    fockSectorOp Hs D (D.subtype.comp A) n x =
+      sectorEmb Hs n (inclPow Hs D n (coreDer Hs D A n y)) := by
+  let v : sectorDom Hs D n := ⟨inclPow Hs D n y, ⟨y, rfl⟩⟩
+  have h1 : fockSectorOp Hs D (D.subtype.comp A) n x =
+      sectorEmb Hs n (sectorOp Hs D (D.subtype.comp A) n v) :=
+    pushOp_apply (sectorEmb Hs n) (sectorOp Hs D (D.subtype.comp A) n) x v hx
+  rw [h1, sectorOp_apply Hs D (D.subtype.comp A) n v y rfl, derPow_coreDer]
+  rfl
+
+/-- Every core-representative `x` has a core representative `y` with
+`x = sectorEmb (inclPow y)`. -/
+theorem exists_coreRep_of_mem_fockSectorDom (n : ℕ) (x : fockSectorDom Hs D n) :
+    ∃ y : ((domSpace Hs D).pow n),
+      (x : fockSector Hs n) = sectorEmb Hs n (inclPow Hs D n y) := by
+  obtain ⟨v, hv, hvx⟩ := x.2
+  obtain ⟨y, hy⟩ := hv
+  refine ⟨y, ?_⟩
+  rw [← hvx, ← hy]
+  rfl
+
+/-- The completed sector derivation preserves the sector domain for a core-preserving
+one-particle operator. -/
+theorem fockSectorOp_mem_fockSectorDom (A : D →ₗ[ℂ] D) (n : ℕ)
+    (x : fockSectorDom Hs D n) :
+    fockSectorOp Hs D (D.subtype.comp A) n x ∈ fockSectorDom Hs D n := by
+  obtain ⟨y, hy⟩ := exists_coreRep_of_mem_fockSectorDom (Hs := Hs) (D := D) n x
+  rw [fockSectorOp_apply_of_coreRep A n x y hy]
+  exact mem_fockSectorDom_of_core n (coreDer Hs D A n y)
+
+/-- **Commutator of sector derivations** on the completed sector domain:
+`[dΓ(A), dΓ(B)] = dΓ([A, B])`. -/
+theorem fockSectorOp_comm (A B : D →ₗ[ℂ] D) (n : ℕ) (x : fockSectorDom Hs D n) :
+    fockSectorOp Hs D (D.subtype.comp A) n
+        ⟨fockSectorOp Hs D (D.subtype.comp B) n x,
+          fockSectorOp_mem_fockSectorDom B n x⟩
+      - fockSectorOp Hs D (D.subtype.comp B) n
+        ⟨fockSectorOp Hs D (D.subtype.comp A) n x,
+          fockSectorOp_mem_fockSectorDom A n x⟩
+      = fockSectorOp Hs D (D.subtype.comp (A.comp B - B.comp A)) n x := by
+  obtain ⟨y, hy⟩ := exists_coreRep_of_mem_fockSectorDom (Hs := Hs) (D := D) n x
+  have hA : fockSectorOp Hs D (D.subtype.comp A) n x =
+      sectorEmb Hs n (inclPow Hs D n (coreDer Hs D A n y)) :=
+    fockSectorOp_apply_of_coreRep A n x y hy
+  have hB : fockSectorOp Hs D (D.subtype.comp B) n x =
+      sectorEmb Hs n (inclPow Hs D n (coreDer Hs D B n y)) :=
+    fockSectorOp_apply_of_coreRep B n x y hy
+  have hAB : fockSectorOp Hs D (D.subtype.comp (A.comp B - B.comp A)) n x =
+      sectorEmb Hs n (inclPow Hs D n
+        (coreDer Hs D (A.comp B - B.comp A) n y)) :=
+    fockSectorOp_apply_of_coreRep (A.comp B - B.comp A) n x y hy
+  have hAval : (⟨fockSectorOp Hs D (D.subtype.comp A) n x,
+      fockSectorOp_mem_fockSectorDom A n x⟩ : fockSectorDom Hs D n) =
+      ⟨sectorEmb Hs n (inclPow Hs D n (coreDer Hs D A n y)),
+        mem_fockSectorDom_of_core n _⟩ := Subtype.ext hA
+  have hBval : (⟨fockSectorOp Hs D (D.subtype.comp B) n x,
+      fockSectorOp_mem_fockSectorDom B n x⟩ : fockSectorDom Hs D n) =
+      ⟨sectorEmb Hs n (inclPow Hs D n (coreDer Hs D B n y)),
+        mem_fockSectorDom_of_core n _⟩ := Subtype.ext hB
+  rw [hAval, hBval]
+  rw [fockSectorOp_apply_of_coreRep A n _ _ rfl,
+    fockSectorOp_apply_of_coreRep B n _ _ rfl, hAB]
+  have hcomm' : coreDer Hs D A n (coreDer Hs D B n y)
+      - coreDer Hs D B n (coreDer Hs D A n y) =
+      coreDer Hs D (A.comp B - B.comp A) n y := by
+    have hcomm := congrArg (fun f => f y) (coreDer_comm (Hs := Hs) (D := D) A B n)
+    simpa [LinearMap.comp_apply, LinearMap.sub_apply] using hcomm
+  rw [← map_sub (sectorEmb Hs n), ← map_sub (inclPow Hs D n)]
+  rw [hcomm']
+
+/-- The symmetrized sector derivation preserves the sector domain. -/
+theorem cbosonicSectorOp_mem_fockSectorDom (A : D →ₗ[ℂ] D) (n : ℕ)
+    (x : redDom (cbosonicProj Hs n) (fockSectorDom Hs D n)) :
+    (cbosonicSectorOp Hs D (D.subtype.comp A) n x : fockSector Hs n)
+      ∈ fockSectorDom Hs D n := by
+  simp only [cbosonicSectorOp, redOp_coe]
+  exact fockSectorOp_mem_fockSectorDom A n
+    (redIncl (cbosonicProj Hs n) (fockSectorDom Hs D n) x)
+
+/-- **Commutator of symmetrized sector derivations** on the bosonic domain:
+`[dΓ(A), dΓ(B)] = dΓ([A, B])`. -/
+theorem cbosonicSectorOp_comm (A B : D →ₗ[ℂ] D) (n : ℕ)
+    (x : redDom (cbosonicProj Hs n) (fockSectorDom Hs D n)) :
+    cbosonicSectorOp Hs D (D.subtype.comp A) n
+        ⟨cbosonicSectorOp Hs D (D.subtype.comp B) n x,
+          cbosonicSectorOp_mem_fockSectorDom B n x⟩
+      - cbosonicSectorOp Hs D (D.subtype.comp B) n
+        ⟨cbosonicSectorOp Hs D (D.subtype.comp A) n x,
+          cbosonicSectorOp_mem_fockSectorDom A n x⟩
+      = cbosonicSectorOp Hs D (D.subtype.comp (A.comp B - B.comp A)) n x := by
+  apply Subtype.ext
+  simp only [Submodule.coe_sub, cbosonicSectorOp, redOp_coe]
+  exact fockSectorOp_comm (Hs := Hs) (D := D) A B n
+    (redIncl (cbosonicProj Hs n) (fockSectorDom Hs D n) x)
+
+/-- Component formula for the bosonic Fock derivation. -/
+theorem hbosonicFockOp_apply (A : D →ₗ[ℂ] Hs.carrier) (Φ : hbosonicFockDom Hs D) (n : ℕ) :
+    ((hbosonicFockOp Hs D A Φ : hbosonicFock Hs) n) =
+      cbosonicSectorOp Hs D A n ⟨((Φ : hbosonicFock Hs) : ∀ n, _) n, Φ.2.2 n⟩ := rfl
+
+/-- The bosonic Fock derivation `dΓ(A)` preserves the Fock domain when `A` preserves the
+one-particle core. -/
+theorem hbosonicFockOp_mem_dom (A : D →ₗ[ℂ] D)
+    (Φ : hbosonicFockDom Hs D) :
+    hbosonicFockOp Hs D (D.subtype.comp A) Φ ∈ hbosonicFockDom Hs D := by
+  change (hbosonicFockOp Hs D (D.subtype.comp A) Φ) ∈ dsCore _
+  rw [mem_dsCore]
+  have hΦmem : (Φ : hbosonicFock Hs) ∈ dsCore _ := Φ.2
+  rw [mem_dsCore] at hΦmem
+  obtain ⟨hfin, hmem⟩ := hΦmem
+  constructor
+  · refine Set.Finite.subset hfin (fun n hn h0 => ?_)
+    apply hn
+    simp only [Set.mem_setOf_eq] at hn ⊢
+    rw [hbosonicFockOp_apply]
+    have hsub : (⟨((Φ : hbosonicFock Hs) : ∀ n, _) n, hmem n⟩ :
+        redDom (cbosonicProj Hs n) (fockSectorDom Hs D n)) = 0 := Subtype.ext h0
+    rw [hsub, map_zero]
+  · intro n
+    rw [hbosonicFockOp_apply]
+    exact cbosonicSectorOp_mem_fockSectorDom A n
+      ⟨((Φ : hbosonicFock Hs) : ∀ n, _) n, hmem n⟩
+
+/-- **The Lie-algebra homomorphism** `[dΓ(A), dΓ(B)] = dΓ([A, B])` on the completed
+bosonic Fock domain, for core-preserving one-particle operators `A` and `B`. -/
+theorem hbosonicFockOp_comm (A B : D →ₗ[ℂ] D)
+    (Φ : hbosonicFockDom Hs D) :
+    hbosonicFockOp Hs D (D.subtype.comp A)
+        ⟨hbosonicFockOp Hs D (D.subtype.comp B) Φ, hbosonicFockOp_mem_dom B Φ⟩
+      - hbosonicFockOp Hs D (D.subtype.comp B)
+        ⟨hbosonicFockOp Hs D (D.subtype.comp A) Φ, hbosonicFockOp_mem_dom A Φ⟩
+      = hbosonicFockOp Hs D (D.subtype.comp (A.comp B - B.comp A)) Φ := by
+  apply lp.ext
+  funext n
+  apply Subtype.ext
+  simpa only [lp.coeFn_sub, Pi.sub_apply, hbosonicFockOp_apply] using
+    congrArg (fun z : sector (cbosonicProj Hs n) => (z : fockSector Hs n))
+      (cbosonicSectorOp_comm (Hs := Hs) (D := D) A B n
+        ⟨((Φ : hbosonicFock Hs) : ∀ n, _) n, Φ.2.2 n⟩)
+
+end Commutator
+
 section Model
 
 variable {d k r : ℕ} (M : Model d k r)
@@ -316,6 +583,49 @@ theorem outerHam_oneParticle_eq (u : polyGaussCore (d := d)) :
     rfl
   exact cbosonicSectorOp_oneParticle (Hs := L2dSpace d) (D := polyGaussCore (d := d))
     M.innerHam u ⟨(oneParticle u : hbosonicFock (L2dSpace d)) 1, (oneParticle u).2.2 1⟩ hx
+
+/-- The polynomial-level one-particle Hamiltonian of a model `M`. -/
+def innerHamPoly : Module.End ℂ (MvPolynomial (Fin d) ℂ) :=
+  ((1 / 2 : ℝ) : ℂ) • ((∑ i, momOp (M.momentum i) * momOp (M.momentum i))
+    + ∑ j, mulOp (M.form j) * mulOp (M.form j))
+
+/-- The one-particle Hamiltonian `M.innerHam` as a core-preserving endomorphism of
+`polyGaussCore`. -/
+def innerHamCore : polyGaussCore (d := d) →ₗ[ℂ] polyGaussCore (d := d) :=
+  (coreRepPoly d).op (M.innerHamPoly)
+
+/-- The core endomorphism `innerHamCore M` has the same `L²` action as `M.innerHam`. -/
+theorem innerHamCore_coe (u : polyGaussCore (d := d)) :
+    ((M.innerHamCore u : polyGaussCore (d := d)) : L2d d) = M.innerHam u := by
+  let q : MvPolynomial (Fin d) ℂ := (coreRepPoly d).equiv.symm u
+  have hq : (⟨pgLp q, pgLp_mem_core q⟩ : polyGaussCore (d := d)) = u :=
+    Subtype.ext ((coreRepPoly d).coe_symm u).symm
+  have hinner : M.innerHam u = pgLp (((1 / 2 : ℝ) : ℂ) •
+      ((∑ i, momOp (M.momentum i) (momOp (M.momentum i) q))
+        + ∑ j, M.form j * (M.form j * q))) := by
+    rw [← hq]
+    exact innerHam_pgLp (M := M) q
+  change pgLp (M.innerHamPoly q) = M.innerHam u
+  rw [hinner]
+  congr 1
+  simp [innerHamPoly, mulOp_apply]
+
+/-- The linear map `innerHamCore M` extends to `M.innerHam`. -/
+theorem subtype_innerHamCore (u : polyGaussCore (d := d)) :
+    (polyGaussCore (d := d)).subtype (M.innerHamCore u) = M.innerHam u :=
+  M.innerHamCore_coe u
+
+/-- The outer Hamiltonian equals `dΓ` of the core endomorphism `innerHamCore M`. -/
+theorem outerHam_eq_hbosonicFockOp_core
+    (Φ : hbosonicFockDom (L2dSpace d) (polyGaussCore (d := d))) :
+    M.outerHam Φ = hbosonicFockOp (L2dSpace d) (polyGaussCore (d := d))
+      ((polyGaussCore (d := d)).subtype.comp M.innerHamCore) Φ := by
+  have hmap : ((polyGaussCore (d := d)).subtype.comp M.innerHamCore) = M.innerHam := by
+    apply LinearMap.ext
+    intro u
+    exact M.subtype_innerHamCore u
+  rw [hmap]
+  rfl
 
 end Model
 

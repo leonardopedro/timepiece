@@ -277,18 +277,24 @@ record:
    Extend `phi4_sirk_apriori_complexShift_decay` beyond the bounded-disc condition `R < ‖c‖` (which
    excludes `z = 0` and thus restricts the single power series to bounded spectral windows) to an
    unbounded spectral half-line / contour multi-shift rational envelope over `[contGap p, ∞)`.
-2. **`W2` — A-priori uniform Hermite moment bound on `w_C` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`):**
-   Derive `∀ s ∈ [0, t], hn (2k + phi4LadderOrder p) (w_C s) ≤ M^2` from core regularity
-   `x ∈ polyGaussCore` via degree-`≤ 4` ladder commutator bounds and Grönwall on `polyWindow`,
-   making `phi4_window_return_prob_error_of_hn_moment_bound` unconditional.
+2. **`W2` — A-priori uniform Hermite moment bound on `w_C` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`, DONE `2026-12-18`):**
+   `hn_polyWindow_le` proves `hn m v ≤ (C+1)^m ‖v‖²` for `v ∈ polyWindow d C`; combined with
+   `flow_truncGen_mem` and `norm_flow_apply`, `phi4_window_hn_moment_bound` gives the uniform
+   (in `s`) bound with `M² = (C+1)^(2k + phi4LadderOrder p) ‖x‖²`, and
+   `phi4_window_return_prob_error_unconditional` discharges the hypothesis. (Audited in
+   `Work/Phi4Audit.lean`.)
 3. **`W3` — Matrix-to-charge Lean checker (`ChapterScalarLiveCert.lean`):**
    Discharge `hre_eq`, `him_eq`, `hrem`, and `hcharge` directly from exported `ℚ[i]` dyadic
    `(V, HV, G, c)` matrices and analytical Taylor integrals inside Lean for `C ≥ 8, m ≥ 4`.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
-   Prove `dGamma_comm_eq_comm_dGamma` on `hbosonicFock` core vectors (pairwise cancellation of
-   cross-particle terms, contrasting `dΓ(A) dΓ(B) ≠ dΓ(AB)`), deduce the interaction-picture lift
-   `e^{is dΓ(h₀)} dΓ(V) e^{-is dΓ(h₀)} = dΓ(e^{is h₀} V e^{-is h₀})`, and prove `O(λ^{K+1})`
-   Dyson perturbation remainder bounds matching `../unfer/fock_sirk/examples/phi4_perturbation_sirk.rs`.
+   **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
+   proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts
+   `fockSectorOp_comm`, `cbosonicSectorOp_comm`, and `hbosonicFockOp_comm` on `hbosonicFockDom`
+   (with `hbosonicFockOp_mem_dom`, `hbosonicFockOp_apply`, and `derPow_coreDer`), plus the scalar
+   specialization `innerHamCore` / `outerHam_eq_hbosonicFockOp_core`.
+   **Remaining Part 2:** the interaction-picture lift
+   `e^{is dΓ(h₀)} dΓ(V) e^{-is dΓ(h₀)} = dΓ(e^{is h₀} V e^{-is h₀})` and the `O(λ^{K+1})` Dyson
+   remainder module `ChapterScalarPerturbation.lean` (matching the Rust perturbation example).
 
 ## Explicit Boundaries — Existence/Uniqueness & Bounded-Error Status (`2026-12-18`)
 

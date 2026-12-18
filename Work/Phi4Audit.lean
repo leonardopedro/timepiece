@@ -446,6 +446,25 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.Model.cbosonicSectorOp_oneParticle
 #audit_axioms BookProof.Phi4.Model.outerHam_add_const
 #audit_axioms BookProof.Phi4.Model.outerHam_oneParticle_eq
+#audit_axioms BookProof.Phi4.Model.coreDer_tmul
+#audit_axioms BookProof.Phi4.Model.derPow_coreDer
+#audit_axioms BookProof.Phi4.Model.tensor_map_head_tail
+#audit_axioms BookProof.Phi4.Model.coreDer_comm
+#audit_axioms BookProof.Phi4.Model.mem_fockSectorDom_of_core
+#audit_axioms BookProof.Phi4.Model.fockSectorOp_apply_of_coreRep
+#audit_axioms BookProof.Phi4.Model.exists_coreRep_of_mem_fockSectorDom
+#audit_axioms BookProof.Phi4.Model.fockSectorOp_mem_fockSectorDom
+#audit_axioms BookProof.Phi4.Model.fockSectorOp_comm
+#audit_axioms BookProof.Phi4.Model.cbosonicSectorOp_mem_fockSectorDom
+#audit_axioms BookProof.Phi4.Model.cbosonicSectorOp_comm
+#audit_axioms BookProof.Phi4.Model.hbosonicFockOp_apply
+#audit_axioms BookProof.Phi4.Model.hbosonicFockOp_mem_dom
+#audit_axioms BookProof.Phi4.Model.hbosonicFockOp_comm
+#audit_axioms BookProof.Phi4.Model.innerHamPoly
+#audit_axioms BookProof.Phi4.Model.innerHamCore
+#audit_axioms BookProof.Phi4.Model.innerHamCore_coe
+#audit_axioms BookProof.Phi4.Model.subtype_innerHamCore
+#audit_axioms BookProof.Phi4.Model.outerHam_eq_hbosonicFockOp_core
 
 /-! ## `ChapterScalarPacketForm` -/
 
@@ -825,6 +844,9 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_bound
 #audit_axioms BookProof.Phi4.phi4_window_return_prob_error_of_hn_moment_integral
 #audit_axioms BookProof.Phi4.phi4_window_return_prob_error_of_hn_moment_bound
+#audit_axioms BookProof.Phi4.hn_polyWindow_le
+#audit_axioms BookProof.Phi4.phi4_window_hn_moment_bound
+#audit_axioms BookProof.Phi4.phi4_window_return_prob_error_unconditional
 
 -- `V3b` (`ChapterScalarLiveCert`): live Rust-exported dyadic CRT certificate constants and
 -- return-probability enclosures for the `C = 2, m = 2` and `C = 8, m = 4` cells.
