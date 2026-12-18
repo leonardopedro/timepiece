@@ -569,6 +569,27 @@ IEEE-754 dyadic and Horner-interval CRT–Duhamel return-probability bounds
 #check @BookProof.Phi4.phi4_ieee_dyadic_crt_duhamel_return_bound
 #check @BookProof.Phi4.phi4_rank2_dyadic_crt_return_certificate
 #check @BookProof.Phi4.phi4_horner_certInterval_duhamel_return_bound
+#check @BookProof.Phi4.norm_apply_exp_sub_taylor_le
+#check @BookProof.Phi4.phi4_taylor_duhamel_return_bound
+#check @BookProof.Phi4.phi4_window_duhamel_vector_tail
+#check @BookProof.Phi4.phi4_shiftInvert_numBall
+#check @BookProof.Phi4.phi4_sirk_apriori_realShift_decay
+#check @BookProof.Phi4.phi4_sirk_apriori_complexShift_decay
+#check @BookProof.Phi4.phi4_flowSymbol
+#check @BookProof.Phi4.phi4_flowSymbol_taylor_bound
+#check @BookProof.Phi4.polyWindow
+#check @BookProof.Phi4.phi4_window_boundary_band_bound
+#check @BookProof.Phi4.phi4_window_cutoff_rate_of_moment_bound
+#check @BookProof.Phi4.norm_sq_sub_projOp_polyWindow_le
+#check @BookProof.Phi4.hn_phi4PolyHam_le
+#check @BookProof.Phi4.phi4_window_residual_le_of_hn_moment
+#check @BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_integral
+#check @BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_bound
+#check @BookProof.Phi4.phi4_window_return_prob_error_of_hn_moment_integral
+#check @BookProof.Phi4.phi4_window_return_prob_error_of_hn_moment_bound
+#check @BookProof.Phi4.LiveCert.c8_live_crt_duhamel_certificate
+#check @BookProof.Phi4.LiveCert.c8_live_return_enclosure
+#check @BookProof.Phi4.LiveCert.c2_live_return_enclosure
 ```
 
 # What This Chapter Does Not Claim
@@ -593,10 +614,27 @@ $`C = 1`/leaky/numerical-range SIRK, rational U-SIRK, finite-window
 `truncDefect`, $`n`-particle, and IEEE-754 dyadic CRT/Horner error bounds,
 `phi4_sirk_numericalBall_error_bound` and `phi4_sirk_numericalRange_decay_bound`
 take the analytic Taylor-coefficient decay $`\|a_n\| \le D/R^n` as an explicit
-hypothesis, and `phi4_window_flow_error_bound` bounds finite-window error linearly
-in `‖truncDefect (innerSelfAdjoint p) V hV‖` rather than deriving a closed-form
-decay rate in Hermite degree $`C`; the Lean content is exactly the declarations
-cited above.
+hypothesis, while `V1` supplies explicit instances:
+`phi4_shiftInvert_numBall`, `phi4_sirk_apriori_realShift_decay`,
+`phi4_sirk_apriori_complexShift_decay`, `phi4_flowSymbol`, and
+`phi4_flowSymbol_taylor_bound`. The finite-window estimate
+`phi4_window_duhamel_vector_tail` replaces the worst-case defect norm by the
+actual state residual, `phi4_window_boundary_band_bound` proves the degree-shift
+inclusion for the polynomial-degree window `polyWindow`, and
+`phi4_window_cutoff_rate_of_moment_bound` turns a uniform residual bound into
+the explicit cutoff rate, and `norm_sq_sub_projOp_polyWindow_le` plus
+`phi4_window_cutoff_rate_of_hn_moment_bound` turn a uniform Hermite weighted
+moment bound into the explicit `O((C+1)^{-k} t)` cutoff rate,
+`phi4_window_cutoff_rate_of_hn_moment_integral` integrates a time-dependent
+moment bound, `phi4_window_cutoff_rate_of_hn_moment_bound` is its uniform-M
+corollary, and `phi4_window_return_prob_error_of_hn_moment_integral` and its uniform-M
+corollary `phi4_window_return_prob_error_of_hn_moment_bound` give the
+corresponding return-probability errors. The Taylor-remainder bridge `norm_apply_exp_sub_taylor_le`
+and `phi4_taylor_duhamel_return_bound` link exact matrix exponentials to finite
+Taylor polynomials with explicit remainder, and `ChapterScalarLiveCert` ingests
+the live Rust-exported `C = 2, m = 2` and `C = 8, m = 4` dyadic certificates as
+exact `ℚ` constants with kernel-checked margin, CRT-range, and return-interval
+enclosures. The Lean content is exactly the declarations cited above.
 :::
 
 :::paragraph

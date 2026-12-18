@@ -24,9 +24,16 @@ acting on each tensor factor, restricted to the intended statistics.
   separate from physical representation identification and absolute coercivity.
 
 - QED. Inner operator and reusable proof: [Abelian
-  consolidation](Qed/ChapterQedAbelianConsolidation.lean) and [photon
-  dispersion](Qed/ChapterQedFockGapChain.lean). Boundary: Photon/abelian theorems do not construct
-  all charged-matter interactions; infrared accumulation obstructs a strict photon gap.
+  consolidation](Qed/ChapterQedAbelianConsolidation.lean), [free-field
+  quadratic flow](Qed/ChapterQedFreeFieldFlow.lean), [live exact
+  certificate](Qed/ChapterQedLiveCert.lean), and [photon
+  dispersion](Qed/ChapterQedFockGapChain.lean). Boundary: charged-matter interactions are
+  named by the missing interface
+  `QedChargedMatter.ChargedMatterQedInterface`
+  ([boundary](Qed/ChapterQedChargedMatterBoundary.lean)), not constructed; the 3D `99`/`31`
+  object and the 4D `164`/`39` section have no time-slice/BRST bridge; infrared accumulation
+  obstructs a strict photon gap. The BRST/ghost scope is recorded in
+  [BRST scope](Qed/ChapterQedBrstScope.lean).
 
 - QG. Inner operator and reusable proof: R² vielbein realization with
   `V(φ)=M⁴/(16α)(1-exp(-sqrt(2/3)φ/M))²`, no Taylor expansion, and every interaction; [eliminated

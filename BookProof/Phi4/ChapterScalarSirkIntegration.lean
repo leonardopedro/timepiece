@@ -1517,7 +1517,986 @@ theorem phi4_window_zero_leakage_of_mem_window (p : Parameters) (V : Submodule �
   rw [hdef0, norm_zero, zero_mul, zero_mul] at hb
   exact sub_eq_zero.mp (norm_le_zero_iff.mp hb)
 
+set_option maxHeartbeats 800000 in
+-- reason: instantiating the Duhamel state bound on the scalar self-adjoint operator
+-- needs extra elaboration beats.
+/-- **Vector-specific finite-window Duhamel tail (`V1`/`V2` bridge).**  Applying the
+finite-rank Duhamel state estimate to the compressed flow `w(s) = flow (truncGen T V) s x`
+replaces the worst-case operator norm `‖truncDefect T V hV‖` by the actual state residual
+`‖(1 - projOp V) (T.op (w s))‖` integrated over `[0,t]`. -/
+theorem phi4_window_duhamel_vector_tail (p : Parameters) (V : Submodule ℂ (L2d 4))
+    [FiniteDimensional ℂ V] (hV : V ≤ (innerSelfAdjoint p).domain)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ V) :
+    ‖BookProof.BrstLeakage.flow
+        (truncGen (innerSelfAdjoint p) V hV) t x - innerStoneFlow p t x‖ ≤
+      ∫ s in (0 : ℝ)..t,
+        ‖(1 - projOp V) ((innerSelfAdjoint p).op
+          ⟨BookProof.BrstLeakage.flow (truncGen (innerSelfAdjoint p) V hV) s x,
+            flow_truncGen_mem_domain (innerSelfAdjoint p) V hV s hx⟩)‖ := by
+  set T := innerSelfAdjoint p
+  set B := truncGen T V hV
+  let w : ℝ → L2d 4 := fun s => BookProof.BrstLeakage.flow B s x
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain :=
+    fun s _ => flow_truncGen_mem_domain T V hV s hx
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt w ((-Complex.I) • B (w s)) s :=
+    fun s _ => hasDerivAt_flow B x s
+  let r : ℝ → L2d 4 := fun s => Complex.I • truncDefect T V hV (w s)
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = ((-Complex.I) • B (w s)) + Complex.I • T.op ⟨w s, hw_dom s hs⟩ := by
+    intro s hs
+    have hmem : w s ∈ V := flow_truncGen_mem T V hV s hx
+    have hop : T.op ⟨w s, hw_dom s hs⟩ = opProj T V hV (w s) :=
+      (opProj_apply_of_mem T V hV hmem).symm
+    have hdef : T.op ⟨w s, hw_dom s hs⟩ - B (w s) =
+        truncDefect T V hV (w s) :=
+      defect_eq_truncDefect T V hV hmem
+    simp only [r]
+    calc Complex.I • truncDefect T V hV (w s)
+        = Complex.I • (T.op ⟨w s, hw_dom s hs⟩ - B (w s)) := by rw [hdef]
+      _ = Complex.I • T.op ⟨w s, hw_dom s hs⟩ + (-Complex.I) • B (w s) := by
+          rw [smul_sub, neg_smul, sub_eq_add_neg]
+      _ = ((-Complex.I) • B (w s)) + Complex.I • T.op ⟨w s, hw_dom s hs⟩ := by
+          rw [add_comm]
+  have hr_cont : ContinuousOn r (Set.uIcc 0 t) := by
+    have hw_cont : Continuous w := continuous_iff_continuousAt.mpr fun s =>
+      (hasDerivAt_flow B x s).continuousAt
+    exact (continuous_const.smul
+      ((truncDefect T V hV).continuous.comp hw_cont)).continuousOn
+  have hduh := duhamel_state_error_bound T ht hw_dom hw_deriv hr_eq hr_cont x
+  -- `w 0 = x`, and `‖T.stoneU t x - w t‖ = ‖w t - T.stoneU t x‖`.
+  have hw0 : w 0 = x := by simp [w, BookProof.BrstLeakage.flow]
+  rw [hw0, sub_self, norm_zero, zero_add, norm_sub_rev] at hduh
+  rw [isStoneFlow_eq_stoneU (innerStoneFlow_isStoneFlow p) t]
+  refine hduh.trans_eq ?_
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  have hmem : w s ∈ V := flow_truncGen_mem T V hV s hx
+  have hs' : s ∈ Set.uIcc 0 t := by
+    simpa [Set.uIcc_of_le ht] using hs
+  have hop : T.op ⟨w s, hw_dom s hs'⟩ = opProj T V hV (w s) :=
+    (opProj_apply_of_mem T V hV hmem).symm
+  have hRn : ‖r s‖ = ‖(1 - projOp V) (T.op ⟨w s, hw_dom s hs'⟩)‖ := by
+    simp only [r, norm_smul, Complex.norm_I, one_mul, truncDefect,
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.one_apply, hop]
+  exact hRn
+
 end CorpusSirkAndWindowError
+
+/-! ## V1 a-priori SIRK rank-decay bounds -/
+
+section AprioriSirkDecay
+
+open BookProof.SirkSingleTime BookProof.ChapterSirkCrouzeixNumericalRange
+open BookProof.ChapterNumericalRangeCrouzeix BookProof.YangMillsFriedrichs
+
+/-! ## V1 generic lemmas -/
+
+private lemma norm_sq_real_add_I_real (r s : ℝ) :
+    ‖((r:ℝ):ℂ) + Complex.I * ((s:ℝ):ℂ)‖^2 = r^2 + s^2 := by
+  rw [show ((r:ℝ):ℂ) + Complex.I * ((s:ℝ):ℂ) = (r:ℂ) + (s:ℂ) * Complex.I by ring]
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  simp
+  ring
+
+/-- **Sharp numerical ball for the complex shift-invert.**  For a symmetric operator `A`
+and positive shift `l`, the Hashimoto resolvent `X = (i l - A)⁻¹` has numerical range in the
+closed disc with centre `-i/(2 l)` and radius `1/(2 l)` (the circle with diameter `[0, -i/l]`). -/
+theorem numBallLE_shiftInvertC {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F} {l : ℝ} (hl : 0 < l)
+    (hsym : SymmetricOn Dom A) {X : F →L[ℂ] F}
+    (hX : IsShiftInvertC A ((l : ℂ) * Complex.I) X) :
+    NumBallLE X (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) (1 / (2 * l)) := by
+  rw [NumBallLE, NumRadiusLE]
+  intro x
+  set y : Dom := ⟨X x, hX.mem x⟩
+  have hy_eq : (y : F) = X x := rfl
+  have hx_eq : x = ((l : ℂ) * Complex.I) • (y : F) - A y := by
+    simpa [cshiftMap_apply, y] using (hX.shift_apply x).symm
+  have hquad : (inner ℂ (y : F) (A y) : ℂ) = ((quadForm A y : ℝ) : ℂ) := by
+    have him := quadForm_im A hsym y
+    apply Complex.ext
+    · simp [quadForm]
+    · simpa [quadForm] using him
+  have hAy : (inner ℂ (A y) (y : F) : ℂ) = ((quadForm A y : ℝ) : ℂ) := by
+    rw [hsym y y, hquad]
+  have hinner_y : (inner ℂ (y : F) (y : F) : ℂ) = ((‖(y : F)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    norm_cast
+  have hinner : (inner ℂ x (X x) : ℂ) =
+      -((quadForm A y : ℝ) : ℂ) - Complex.I * ((l * ‖(y : F)‖ ^ 2 : ℝ) : ℂ) := by
+    have hXx : X x = (y : F) := rfl
+    rw [hXx, hx_eq, inner_sub_left, inner_smul_left, hinner_y, hAy]
+    simp only [Complex.conj_I, Complex.conj_ofReal, map_mul, Complex.ofReal_mul]
+    ring
+  -- norm identity for x
+  have hnorm_x : ‖x‖ ^ 2 = l ^ 2 * ‖(y : F)‖ ^ 2 + ‖A y‖ ^ 2 := by
+    have h1 : ‖x‖ ^ 2 = ‖((l : ℂ) * Complex.I) • (y : F) - A y‖ ^ 2 := by rw [← hx_eq]
+    rw [h1]
+    have hcross : (inner ℂ (((l : ℂ) * Complex.I) • (y : F)) (A y) : ℂ) =
+        -Complex.I * l * ((quadForm A y : ℝ) : ℂ) := by
+      rw [inner_smul_left, hquad]
+      simp only [map_mul, Complex.conj_I, Complex.conj_ofReal]
+      ring
+    have hcross_re : (inner ℂ (((l : ℂ) * Complex.I) • (y : F)) (A y) : ℂ).re = 0 := by
+      rw [hcross]
+      simp
+    have hpy : ‖((l : ℂ) * Complex.I) • (y : F)‖ = l * ‖(y : F)‖ := by
+      rw [norm_smul]
+      have h : ‖(l : ℂ) * Complex.I‖ = l := by
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hl, Complex.norm_I, mul_one]
+      rw [h]
+    have hsq := norm_sub_sq (𝕜 := ℂ) (((l : ℂ) * Complex.I) • (y : F)) (A y)
+    rw [hsq, show RCLike.re ⟪((l : ℂ) * Complex.I) • (y : F), A y⟫_ℂ = 0 from hcross_re,
+      hpy, mul_pow]
+    ring
+  -- Cauchy-Schwarz for the quadratic form
+  have hcauchy : (quadForm A y : ℝ) ^ 2 ≤ ‖A y‖ ^ 2 * ‖(y : F)‖ ^ 2 := by
+    have hle : |(quadForm A y : ℝ)| ≤ ‖(inner ℂ (A y) (y : F) : ℂ)‖ := by
+      have : (quadForm A y : ℝ) = (inner ℂ (A y) (y : F) : ℂ).re := by
+        rw [hAy]; simp
+      rw [this]
+      exact Complex.abs_re_le_norm _
+    have h2 : ‖(inner ℂ (A y) (y : F) : ℂ)‖ ≤ ‖A y‖ * ‖(y : F)‖ :=
+      norm_inner_le_norm _ _
+    have habs : (quadForm A y : ℝ) ^ 2 = |(quadForm A y : ℝ)| ^ 2 := (sq_abs _).symm
+    rw [habs]
+    calc |(quadForm A y : ℝ)| ^ 2 ≤ ‖(inner ℂ (A y) (y : F) : ℂ)‖ ^ 2 :=
+          pow_le_pow_left₀ (abs_nonneg _) hle 2
+      _ ≤ (‖A y‖ * ‖(y : F)‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h2 2
+      _ = ‖A y‖ ^ 2 * ‖(y : F)‖ ^ 2 := by ring
+  -- main algebraic inequality: l * (a^2 + b^2) ≤ b * ‖x‖^2 with b = l * ‖y‖^2
+  set a : ℝ := quadForm A y
+  set b : ℝ := l * ‖(y : F)‖ ^ 2
+  set n : ℝ := ‖x‖ ^ 2
+  have hbn : l * (a ^ 2 + b ^ 2) ≤ b * n := by
+    have hn' : n = l ^ 2 * ‖(y : F)‖ ^ 2 + ‖A y‖ ^ 2 := hnorm_x
+    rw [hn']
+    have hb_def : b = l * ‖(y : F)‖ ^ 2 := rfl
+    have h1 : l * a ^ 2 ≤ l * (‖A y‖ ^ 2 * ‖(y : F)‖ ^ 2) :=
+      mul_le_mul_of_nonneg_left hcauchy hl.le
+    have h2 : l * a ^ 2 ≤ b * ‖A y‖ ^ 2 := by
+      calc l * a ^ 2 ≤ l * (‖A y‖ ^ 2 * ‖(y : F)‖ ^ 2) := h1
+        _ = (l * ‖(y : F)‖ ^ 2) * ‖A y‖ ^ 2 := by ring
+        _ = b * ‖A y‖ ^ 2 := by rw [hb_def]
+    have h3 : l * b ^ 2 = b * (l ^ 2 * ‖(y : F)‖ ^ 2) := by
+      rw [hb_def]; ring
+    have hsum : l * (a ^ 2 + b ^ 2) = l * a ^ 2 + l * b ^ 2 := by ring
+    rw [hsum, h3]
+    calc l * a ^ 2 + b * (l ^ 2 * ‖(y : F)‖ ^ 2)
+        ≤ b * ‖A y‖ ^ 2 + b * (l ^ 2 * ‖(y : F)‖ ^ 2) := by linarith
+      _ = b * (l ^ 2 * ‖(y : F)‖ ^ 2 + ‖A y‖ ^ 2) := by ring
+  -- conclude via squared norms
+  have hcval : (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) =
+      -(Complex.I * ((1 / (2 * l) : ℝ) : ℂ)) := by
+    ring
+  have hsub : (X - (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) • (1 : F →L[ℂ] F)) x =
+      X x - (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) • x := by
+    simp [ContinuousLinearMap.smul_apply]
+  rw [hsub]
+  have hinner_sub : (inner ℂ x (X x - (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) • x) : ℂ) =
+      (inner ℂ x (X x) : ℂ) -
+        (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) * ((n : ℝ) : ℂ) := by
+    rw [inner_sub_right, inner_smul_right]
+    congr 1
+    -- n = ‖x‖^2
+    have : (inner ℂ x x : ℂ) = ((n : ℝ) : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K]
+      simp [n]
+    rw [this]
+  rw [hinner_sub, hinner]
+  -- express as -a + I * (n/(2l) - b)
+  have hcomplex : -((a : ℝ) : ℂ) - Complex.I * ((b : ℝ) : ℂ) -
+      (-(Complex.I) * ((1 / (2 * l) : ℝ) : ℂ)) * ((n : ℝ) : ℂ) =
+      ((-a : ℝ) : ℂ) + Complex.I * ((n / (2 * l) - b : ℝ) : ℂ) := by
+    push_cast
+    have hlne : (l : ℂ) ≠ 0 := by exact_mod_cast hl.ne'
+    field_simp
+    ring
+  rw [hcomplex]
+  -- norm squared equals...
+  have hnorm_sq : ‖((-a : ℝ) : ℂ) + Complex.I * ((n / (2 * l) - b : ℝ) : ℂ)‖ ^ 2 =
+      a ^ 2 + (n / (2 * l) - b) ^ 2 := by
+    rw [show ((-a : ℝ) : ℂ) + Complex.I * ((n / (2 * l) - b : ℝ) : ℂ) =
+        (((-a : ℝ) : ℂ)) + Complex.I * ((n / (2 * l) - b : ℝ) : ℂ) by rfl]
+    rw [show ((-a : ℝ) : ℂ) = ((-a : ℝ) : ℂ) by rfl]
+    rw [show ‖((-a : ℝ) : ℂ) + Complex.I * ((n / (2 * l) - b : ℝ) : ℂ)‖ ^ 2 =
+        ‖((-a : ℝ) : ℂ) + ((n / (2 * l) - b : ℝ) : ℂ) * Complex.I‖ ^ 2 by ring_nf]
+    rw [show ‖((-a : ℝ) : ℂ) + ((n / (2 * l) - b : ℝ) : ℂ) * Complex.I‖ ^ 2 =
+        ‖(((-a : ℝ) : ℂ)) + Complex.I * (((n / (2 * l) - b : ℝ) : ℂ))‖ ^ 2 by ring_nf]
+    have := norm_sq_real_add_I_real (-a) (n / (2 * l) - b)
+    rw [this]
+    ring
+  have hsqle : ‖((-a : ℝ) : ℂ) + Complex.I * ((n / (2 * l) - b : ℝ) : ℂ)‖ ^ 2 ≤
+      ((1 / (2 * l)) * n) ^ 2 := by
+    rw [hnorm_sq]
+    have h2 : a ^ 2 + (n / (2 * l) - b) ^ 2 ≤ (n / (2 * l)) ^ 2 := by
+      have hlpos : 0 < l := hl
+      have hbn' : l * (a ^ 2 + b ^ 2) ≤ b * n := hbn
+      have hrewrite : a ^ 2 + (n / (2 * l) - b) ^ 2 = a ^ 2 + b ^ 2 - b * n / l +
+          (n / (2 * l)) ^ 2 := by
+        field_simp
+        ring
+      rw [hrewrite]
+      have hdiv : b * n / l ≥ a ^ 2 + b ^ 2 := by
+        rw [ge_iff_le, ← sub_nonneg]
+        have : b * n / l - (a ^ 2 + b ^ 2) = (b * n - l * (a ^ 2 + b ^ 2)) / l := by
+          field_simp
+        rw [this]
+        exact div_nonneg (by linarith) hl.le
+      linarith
+    calc a ^ 2 + (n / (2 * l) - b) ^ 2 ≤ (n / (2 * l)) ^ 2 := h2
+      _ = ((1 / (2 * l)) * n) ^ 2 := by field_simp
+  have hnonneg_lhs : 0 ≤ ‖((-a : ℝ) : ℂ) +
+      Complex.I * ((n / (2 * l) - b : ℝ) : ℂ)‖ := norm_nonneg _
+  have hnonneg_rhs : 0 ≤ (1 / (2 * l)) * n := by positivity
+  exact (sq_le_sq₀ hnonneg_lhs hnonneg_rhs).mp hsqle
+
+/-- **Real-shift segment with a ground-state floor.**  If `R = (A + γ)⁻¹` is the
+shift-invert of a positive symmetric operator with `quadForm A ≥ μ ‖·‖²`, then the
+numerical range of `R` lies in the real segment `[0, (γ + μ)⁻¹]`. -/
+theorem numRange_subset_realSegment_shiftInvert_edge {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [CompleteSpace F] {Dom : Submodule ℂ F}
+    {A : Dom →ₗ[ℂ] F} {γ μ : ℝ}
+    {R : F →L[ℂ] F} (hR : IsShiftInvert A γ R) (hsym : SymmetricOn Dom A)
+    (hbot : ∀ x : Dom, μ * ‖(x : F)‖ ^ 2 ≤ quadForm A x) (hγ : 0 < γ) (hμ : 0 ≤ μ) :
+    numRange R ⊆ realSegment 0 (γ + μ)⁻¹ := by
+  have hpos : ∀ x : Dom, 0 ≤ quadForm A x := fun x =>
+    le_trans (mul_nonneg hμ (sq_nonneg _)) (hbot x)
+  rintro c ⟨x, hx, rfl⟩
+  have hsa : IsSelfAdjoint R := hR.isSelfAdjoint hsym
+  have hsymm : ∀ u v : F, (inner ℂ (R u) v : ℂ) = inner ℂ u (R v) :=
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hsa
+  refine ⟨?_, ?_, ?_⟩
+  · have h1 : (starRingEnd ℂ) (inner ℂ x (R x) : ℂ) = (inner ℂ x (R x) : ℂ) := by
+      rw [inner_conj_symm, hsymm x x]
+    have := Complex.conj_eq_iff_im.mp h1
+    simpa using this
+  · simpa using hR.inner_nonneg hpos hγ x
+  · set y : Dom := ⟨R x, hR.mem x⟩
+    have hxy : (inner ℂ x (R x) : ℂ) = (inner ℂ (A y) (y : F) : ℂ) +
+        (γ : ℂ) * (inner ℂ (y : F) (y : F) : ℂ) := by
+      have hshift : A y + (γ : ℂ) • R x = x := hR.shift_apply x
+      nth_rewrite 1 [← hshift]
+      rw [inner_add_left, inner_smul_left]
+      simp [y]
+    have hAy : (inner ℂ (A y) (y : F) : ℂ) = ((quadForm A y : ℝ) : ℂ) := by
+      rw [hsym y y]
+      have him := quadForm_im A hsym y
+      apply Complex.ext
+      · simp [quadForm]
+      · simpa [quadForm] using him
+    have hyy : (inner ℂ (y : F) (y : F) : ℂ) = ((‖(y : F)‖ ^ 2 : ℝ) : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K]
+      norm_cast
+    have hre : (inner ℂ x (R x) : ℂ).re = quadForm A y + γ * ‖(y : F)‖ ^ 2 := by
+      rw [hxy, hAy, hyy]
+      simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+        mul_zero, sub_zero]
+    have hfloor : (γ + μ) * ‖(y : F)‖ ^ 2 ≤ (inner ℂ x (R x) : ℂ).re := by
+      rw [hre]
+      nlinarith [hbot y]
+    have hnorm : (inner ℂ x (R x) : ℂ).re ≤ ‖(y : F)‖ := by
+      have h1 : (inner ℂ x (R x) : ℂ).re ≤ ‖(inner ℂ x (R x) : ℂ)‖ :=
+        Complex.re_le_norm _
+      have h2 : ‖(inner ℂ x (R x) : ℂ)‖ ≤ ‖x‖ * ‖R x‖ := norm_inner_le_norm _ _
+      have h3 : ‖R x‖ = ‖(y : F)‖ := rfl
+      rw [hx, one_mul, h3] at h2
+      exact le_trans h1 h2
+    have hposg : 0 < γ + μ := by linarith
+    have hy_nonneg : 0 ≤ ‖(y : F)‖ := norm_nonneg _
+    have hle : (γ + μ) * ‖(y : F)‖ ^ 2 ≤ ‖(y : F)‖ := le_trans hfloor hnorm
+    have hy_le : ‖(y : F)‖ ≤ (γ + μ)⁻¹ := by
+      rcases eq_or_lt_of_le hy_nonneg with h0 | hposy
+      · rw [← h0]; positivity
+      · have h1 : (γ + μ) * ‖(y : F)‖ ≤ 1 := by
+          nlinarith [hle, hposy]
+        rw [inv_eq_one_div, le_div_iff₀ hposg]
+        linarith
+    exact le_trans hnorm hy_le
+
+/-- **Inner gap floor on the domain of `innerSelfAdjoint p`.** -/
+theorem innerSelfAdjoint_floor (p : Parameters) (x : (innerSelfAdjoint p).domain) :
+    contGap p * ‖(x : L2d 4)‖ ^ 2 ≤ quadForm (innerSelfAdjoint p).op x := by
+  let T_F := friedrichsUSA (momContPosSymOp p) (polyGaussCore_dense (d := 4))
+  have hpos := friedrichsOp_isPositiveSelfAdjointExtension (momContPosSymOp p)
+    (polyGaussCore_dense (d := 4))
+  have hextF : IsSelfAdjointExtension (momContModel p).innerHam T_F.op :=
+    isSelfAdjointExtension_of_positive hpos
+  have hextI := innerStoneFlow_isSelfAdjointExtension p
+  obtain ⟨hdom, hval⟩ :=
+    isSelfAdjointExtension_unique_of_esa (momContModel p).inner_esa hextI hextF
+  obtain ⟨hdomC, hvalC⟩ := positiveExtension_eq_closure_of_esa (polyGaussCore_dense (d := 4))
+    (momContModel p).symmetric (momContModel p).inner_esa hpos
+  have hxT : (x : L2d 4) ∈ T_F.domain := by
+    rw [← hdom]
+    exact x.2
+  have hx_cl : (x : L2d 4) ∈ clDom (momContModel p).innerHam := by
+    have hxF : (x : L2d 4) ∈ friedrichsDomain (momContPosSymOp p) := hxT
+    rw [hdomC] at hxF
+    exact hxF
+  have hcl := momCont_closure_floor p ⟨(x : L2d 4), hx_cl⟩
+  have hopI : (innerSelfAdjoint p).op x =
+      clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+        (momContModel p).symmetric ⟨(x : L2d 4), hx_cl⟩ := by
+    have h1 := hval (x : L2d 4) x.2 hxT
+    have h2 := hvalC (x : L2d 4) hxT hx_cl
+    exact h1.trans h2
+  rw [quadForm, hopI]
+  exact hcl
+
+/-- **V1: a-priori numerical-ball and real-segment bounds for the `φ⁴` shift-inverts.** -/
+theorem phi4_shiftInvert_numBall (p : Parameters) {γ : ℝ} (hγ : 0 < γ) {m : ℕ}
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] L2d 4)
+    (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m))) :
+    NumBallLE (-((innerSelfAdjoint p).resCLM γ))
+        (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) (1 / (2 * γ)) ∧
+      NumBallLE (V.adjoint.comp ((-((innerSelfAdjoint p).resCLM γ)).comp V))
+        (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) (1 / (2 * γ)) ∧
+      ∃ R : L2d 4 →L[ℂ] L2d 4,
+        IsShiftInvert (innerSelfAdjoint p).op γ R ∧
+        numRange R ⊆ realSegment 0 (1 / (γ + contGap p)) ∧
+        convexHull ℝ (numRange (compress V R)) ⊆ realSegment 0 (1 / (γ + contGap p)) := by
+  have hX : IsShiftInvertC (innerSelfAdjoint p).op ((γ : ℂ) * Complex.I)
+      (-((innerSelfAdjoint p).resCLM γ)) :=
+    isShiftInvertC_neg_resCLM_shift (innerSelfAdjoint p) hγ.ne'
+  have hball := numBallLE_shiftInvertC hγ (innerSelfAdjoint p).symmetric hX
+  have hballB := numBallLE_compress V hViso hVV hball
+  refine ⟨hball, hballB, ?_⟩
+  have hfloor := innerSelfAdjoint_floor p
+  have hpos : ∀ x : (innerSelfAdjoint p).domain, 0 ≤ quadForm (innerSelfAdjoint p).op x :=
+    fun x => le_trans (mul_nonneg (contGap_pos p).le (sq_nonneg _)) (hfloor x)
+  have hsa : ∀ w u : L2d 4,
+      (∀ v : (innerSelfAdjoint p).domain,
+        (inner ℂ ((innerSelfAdjoint p).op v) w : ℂ) = inner ℂ (v : L2d 4) u) →
+      ∃ h : w ∈ (innerSelfAdjoint p).domain, (innerSelfAdjoint p).op ⟨w, h⟩ = u := by
+    intro w u hwu
+    have hw' : w ∈ (innerSelfAdjoint p).domain :=
+      (innerSelfAdjoint p).mem_domain_of_inner (phi := w) (eta := u) hwu
+    exact ⟨hw', (innerSelfAdjoint p).op_eq_of_inner hw' hwu⟩
+  obtain ⟨R, hR⟩ := exists_isShiftInvert hpos hγ
+    (shiftMap_surjective (innerSelfAdjoint p).symmetric hpos hsa hγ)
+  have hseg := numRange_subset_realSegment_shiftInvert_edge hR (innerSelfAdjoint p).symmetric
+    hfloor hγ (contGap_pos p).le
+  have hseg' : numRange R ⊆ realSegment 0 (1 / (γ + contGap p)) := by
+    simpa [one_div] using hseg
+  refine ⟨R, hR, hseg', ?_⟩
+  exact crouzeix_domain_transfer V R hViso _ (convex_realSegment 0 (1 / (γ + contGap p))) hseg'
+
+/-- **V1: a-priori real-shift geometric decay.**  With the sharpened segment
+`[0, 1/(γ + contGap p)]`, the scalar marker error is bounded by `ρ^q` and hence by the
+explicit exponential `exp(-(-log ρ) q)` with `ρ = 1/(γ + contGap p)`. -/
+theorem phi4_sirk_apriori_realShift_decay (p : Parameters) {γ : ℝ} (hγ : 0 < γ) :
+    ∃ (Dom : Submodule ℂ (L2d 4)) (A : Dom →ₗ[ℂ] L2d 4) (R : L2d 4 →L[ℂ] L2d 4),
+      IsPositiveSelfAdjointExtension (momContModel p).innerHam A ∧
+        IsShiftInvert A γ R ∧ IsSelfAdjoint R ∧
+        numRange R ⊆ realSegment 0 (1 / (γ + contGap p)) ∧
+        ∀ (q : ℕ) (t : ℝ), 0 ≤ t → t ≤ 1 / (γ + contGap p) →
+          |1 / (1 + t) - geomMarker q t| ≤
+            Real.exp (-((-Real.log (1 / (γ + contGap p))) * q)) := by
+  obtain ⟨Dom, A, hA⟩ := (momContModel p).positive_extension
+  obtain ⟨hdomC, hvalC⟩ := positiveExtension_eq_closure_of_esa (polyGaussCore_dense (d := 4))
+    (momContModel p).symmetric (momContModel p).inner_esa hA
+  have hfloor : ∀ x : Dom, contGap p * ‖(x : L2d 4)‖ ^ 2 ≤ quadForm A x := by
+    intro x
+    have hx_cl : (x : L2d 4) ∈ clDom (momContModel p).innerHam := hdomC ▸ x.2
+    have hcl := momCont_closure_floor p ⟨(x : L2d 4), hx_cl⟩
+    have hop : A x = clExt (momContModel p).innerHam (polyGaussCore_dense (d := 4))
+        (momContModel p).symmetric ⟨(x : L2d 4), hx_cl⟩ := hvalC (x : L2d 4) x.2 hx_cl
+    rw [quadForm, hop]
+    exact hcl
+  have hpos : ∀ x : Dom, 0 ≤ quadForm A x := fun x =>
+    le_trans (mul_nonneg (contGap_pos p).le (sq_nonneg _)) (hfloor x)
+  have hsym : SymmetricOn Dom A := hA.2.1
+  have hsa : ∀ w u : L2d 4,
+      (∀ v : Dom, (inner ℂ (A v) w : ℂ) = inner ℂ (v : L2d 4) u) →
+      ∃ h : w ∈ Dom, A ⟨w, h⟩ = u := hA.2.2.2
+  obtain ⟨R, hR⟩ := exists_isShiftInvert hpos hγ (shiftMap_surjective hsym hpos hsa hγ)
+  have hRsa : IsSelfAdjoint R := hR.isSelfAdjoint hsym
+  have hseg := numRange_subset_realSegment_shiftInvert_edge hR hsym hfloor hγ (contGap_pos p).le
+  have hseg' : numRange R ⊆ realSegment 0 (1 / (γ + contGap p)) := by
+    simpa [one_div] using hseg
+  have hρpos : 0 < 1 / (γ + contGap p) :=
+    one_div_pos.mpr (by linarith [contGap_pos p, hγ])
+  refine ⟨Dom, A, R, hA, hR, hRsa, hseg', ?_⟩
+  intro q t ht htρ
+  have h1 := geomMarker_error_le q t (1 / (γ + contGap p)) ht htρ
+  have h2 := geomMarker_rate (1 / (γ + contGap p)) hρpos q
+  rw [h2] at h1
+  exact h1
+
+/-! ## V1 complex-shift Taylor majorant -/
+
+/-- **Cauchy coefficient bound** for an analytic function bounded by `M` on the closed
+ball of radius `R` about `c`. -/
+theorem cauchy_coeff_bound {f : ℂ → ℂ} {c : ℂ} {R M : ℝ} (hR : 0 < R)
+    (hd : DifferentiableOn ℂ f (Metric.closedBall c R))
+    (hf : ∀ z ∈ Metric.closedBall c R, ‖f z‖ ≤ M) (n : ℕ) :
+    ‖iteratedDeriv n f c / (n.factorial : ℂ)‖ ≤ M / R ^ n := by
+  have hformula := hd.circleIntegral_one_div_sub_center_pow_smul hR n
+  have hC : ∀ z ∈ Metric.sphere c R,
+      ‖(1 / (z - c) ^ (n + 1)) • f z‖ ≤ M / R ^ (n + 1) := by
+    intro z hz
+    have hzc : ‖z - c‖ = R := by
+      simpa [Metric.mem_sphere, dist_eq_norm] using hz
+    have hzn : z - c ≠ 0 := by
+      intro h0
+      rw [h0, norm_zero] at hzc
+      linarith
+    rw [norm_smul, norm_div, norm_one, norm_pow, hzc]
+    have hfz : ‖f z‖ ≤ M := hf z (Metric.sphere_subset_closedBall hz)
+    have hRpow : 0 < R ^ (n + 1) := pow_pos hR _
+    rw [div_mul_eq_mul_div, div_le_div_iff₀ hRpow hRpow]
+    nlinarith [norm_nonneg (f z), pow_pos hR n, hfz]
+  have hint := circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hR.le hC
+  have hsmul : (2 * (Real.pi : ℂ) * Complex.I : ℂ)⁻¹ • ∮ z in C(c, R),
+      (1 / (z - c) ^ (n + 1)) • f z = iteratedDeriv n f c / (n.factorial : ℂ) := by
+    rw [hformula]
+    have hfac : (n.factorial : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+    have h2pi : (2 * (Real.pi : ℂ) * Complex.I : ℂ) ≠ 0 := by
+      simp [Real.pi_ne_zero, Complex.I_ne_zero]
+    rw [smul_smul]
+    have hcoef : (2 * (Real.pi : ℂ) * Complex.I : ℂ)⁻¹ *
+        (2 * (Real.pi : ℂ) * Complex.I / (n.factorial : ℂ)) =
+        ((n.factorial : ℂ))⁻¹ := by
+      field_simp
+    rw [hcoef, smul_eq_mul, div_eq_mul_inv]
+    ring
+  rw [hsmul] at hint
+  have hval : R * (M / R ^ (n + 1)) = M / R ^ n := by
+    have hRne : R ≠ 0 := hR.ne'
+    field_simp
+    ring
+  rwa [hval] at hint
+
+/-- The unitary evolution symbol as a function of the complex shift-invert `z`. -/
+def phi4_flowSymbol (t γ : ℝ) (z : ℂ) : ℂ :=
+  Complex.exp (-Complex.I * (t : ℂ) * (Complex.I / z - Complex.I * (γ : ℂ)))
+
+/-- **Explicit Taylor majorant for `phi4_flowSymbol`** on any closed disc in `ℂ \ {0}`. -/
+theorem phi4_flowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
+    (hR : 0 < R) (hRc : R < ‖c‖) (n : ℕ) :
+    ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t / (‖c‖ - R) - t * γ) / R ^ n := by
+  have hdist : 0 < ‖c‖ - R := by linarith
+  have hne : ∀ z ∈ Metric.closedBall c R, z ≠ 0 := by
+    intro z hz h0
+    have hz' : ‖z - c‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    rw [h0] at hz'
+    have hc : ‖c‖ ≤ R := by simpa using hz'
+    linarith
+  have hdiff : DifferentiableOn ℂ (phi4_flowSymbol t γ) (Metric.closedBall c R) := by
+    intro z hz
+    have hz0 : z ≠ 0 := hne z hz
+    unfold phi4_flowSymbol
+    have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w - Complex.I * (γ : ℂ)) z := by
+      have hdiv : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w) z :=
+        (differentiableAt_const _).div differentiableAt_id hz0
+      exact hdiv.sub (differentiableAt_const _)
+    exact (h1.const_mul (-Complex.I * (t : ℂ))).cexp.differentiableWithinAt
+  have hbound : ∀ z ∈ Metric.closedBall c R, ‖phi4_flowSymbol t γ z‖ ≤
+      Real.exp (t / (‖c‖ - R) - t * γ) := by
+    intro z hz
+    have hz0 : z ≠ 0 := hne z hz
+    have hz' : ‖z - c‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    have hzn : ‖c‖ - R ≤ ‖z‖ := by
+      have hc : ‖c‖ ≤ ‖z - c‖ + ‖z‖ := by
+        calc ‖c‖ = ‖(c - z) + z‖ := by ring_nf
+          _ ≤ ‖c - z‖ + ‖z‖ := norm_add_le _ _
+          _ = ‖z - c‖ + ‖z‖ := by rw [norm_sub_rev]
+      linarith
+    have hznpos : 0 < ‖z‖ := lt_of_lt_of_le hdist hzn
+    have hre : (-Complex.I * (t : ℂ) * (Complex.I / z - Complex.I * (γ : ℂ))).re =
+        t * (1 / z).re - t * γ := by
+      have hcomplex : -Complex.I * (t : ℂ) * (Complex.I / z - Complex.I * (γ : ℂ)) =
+          (t : ℂ) * (1 / z) - (t : ℂ) * (γ : ℂ) := by
+        have hz0c : (z : ℂ) ≠ 0 := hz0
+        field_simp
+        simp only [Complex.I_sq]
+        ring
+      rw [hcomplex]
+      simp [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im]
+    rw [phi4_flowSymbol, Complex.norm_exp, hre]
+    have hre_le : (1 / z).re ≤ 1 / ‖z‖ := by
+      have h1 : (1 / z).re ≤ |(1 / z).re| := le_abs_self _
+      have h2 : |(1 / z).re| ≤ ‖1 / z‖ := Complex.abs_re_le_norm _
+      have h3 : ‖1 / z‖ = 1 / ‖z‖ := by
+        rw [norm_div, norm_one]
+      linarith
+    have h1 : t * (1 / z).re ≤ t * (1 / ‖z‖) :=
+      mul_le_mul_of_nonneg_left hre_le ht
+    have h2 : 1 / ‖z‖ ≤ 1 / (‖c‖ - R) := by
+      exact one_div_le_one_div_of_le hdist hzn
+    have h3 : t * (1 / ‖z‖) ≤ t * (1 / (‖c‖ - R)) :=
+      mul_le_mul_of_nonneg_left h2 ht
+    have h4 : t * (1 / (‖c‖ - R)) = t / (‖c‖ - R) := by ring
+    have hexp : t * (1 / z).re - t * γ ≤ t / (‖c‖ - R) - t * γ := by
+      linarith
+    exact Real.exp_le_exp.mpr hexp
+  exact cauchy_coeff_bound hR hdiff hbound n
+
+/-- **V1: a-priori complex-shift decay** feeding the explicit Taylor majorant of
+`phi4_flowSymbol` into the numerical-ball SIRK error bound.  The disc `closedBall c R`
+must stay inside `ℂ \ {0}` (`R < ‖c‖`), so the Möbius pole at `z = 0` is outside. -/
+theorem phi4_sirk_apriori_complexShift_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ t)
+    {c : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hRr : r < R) (hRc : R < ‖c‖)
+    {X : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4)}
+    (hX : NumBallLE X c r)
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] hbosonicFock (L2dSpace 4))
+    (phiA psiX rX : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))
+    (psiB rB : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))
+    (hphi : phiA = psiX) (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVadj : ∀ v, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
+    (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
+    (hdiffX : psiX - rX = analyticFC
+      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (X - c • (1 : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))))
+    (hdiffB : psiB - rB = analyticFC
+      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (compress V X - c • (1 : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))))
+    (v : hbosonicFock (L2dSpace 4)) :
+    ‖phiA v - V (psiB (V.adjoint v))‖ ≤
+      2 * (1 + 2 * r / (R - r)) * Real.exp (t / (‖c‖ - R) - t * γ) * ‖v‖ := by
+  have hR0 : 0 < R := lt_of_le_of_lt hr hRr
+  have hD : 0 ≤ Real.exp (t / (‖c‖ - R) - t * γ) := Real.exp_nonneg _
+  have hB : NumBallLE (compress V X) c r := numBallLE_compress V hViso hVV hX
+  have ha : ∀ n, ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t / (‖c‖ - R) - t * γ) / R ^ n :=
+    fun n => phi4_flowSymbol_taylor_bound ht hR0 hRc n
+  exact phi4_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
+    hdiffX hdiffB hphi hViso hVadj hrt v
+
+end AprioriSirkDecay
+
+/-! ## V2 vector-specific cutoff rate -/
+
+section WindowCutoffRate
+
+open BookProof.BrstUnboundedLeakage BookProof.BrstLeakage
+
+set_option maxHeartbeats 800000 in
+-- reason: instantiating the Duhamel vector tail and the continuous residual integrand
+-- needs extra elaboration beats.
+theorem phi4_window_cutoff_rate_of_moment_bound
+    (p : Parameters) (V : Submodule ℂ (L2d 4)) [FiniteDimensional ℂ V]
+    (hV : V ≤ (innerSelfAdjoint p).domain)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ V)
+    {C K M : ℝ} {k : ℕ} (hK : 0 ≤ K) (hM : 0 ≤ M) (hC : 2 < C)
+    (hres : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖(1 - projOp V) ((innerSelfAdjoint p).op
+        ⟨BookProof.BrstLeakage.flow (truncGen (innerSelfAdjoint p) V hV) s x,
+          flow_truncGen_mem_domain (innerSelfAdjoint p) V hV s hx⟩)‖ ≤
+        K * (C + 4) ^ 2 * (M / (C - 2) ^ k)) :
+    ‖BookProof.BrstLeakage.flow (truncGen (innerSelfAdjoint p) V hV) t x -
+        innerStoneFlow p t x‖ ≤
+      K * (C + 4) ^ 2 * (M / (C - 2) ^ k) * t := by
+  set T := innerSelfAdjoint p
+  set B := truncGen T V hV
+  let w : ℝ → L2d 4 := fun s => BookProof.BrstLeakage.flow B s x
+  let R : ℝ → ℝ := fun s => ‖(1 - projOp V) (T.op ⟨w s,
+    flow_truncGen_mem_domain T V hV s hx⟩)‖
+  have htail := phi4_window_duhamel_vector_tail p V hV ht hx
+  refine htail.trans ?_
+  have hw_cont : Continuous w := continuous_iff_continuousAt.mpr fun s =>
+    (hasDerivAt_flow B x s).continuousAt
+  have hR_eq : ∀ s, R s = ‖(1 - projOp V) (opProj T V hV (w s))‖ := by
+    intro s
+    have hmem : w s ∈ V := flow_truncGen_mem T V hV s hx
+    have hop : T.op ⟨w s, flow_truncGen_mem_domain T V hV s hx⟩ =
+        opProj T V hV (w s) := (opProj_apply_of_mem T V hV hmem).symm
+    simp only [R, hop]
+  have hR_cont : ContinuousOn R (Set.uIcc (0 : ℝ) t) := by
+    have hc : Continuous (fun s => ‖(1 - projOp V) (opProj T V hV (w s))‖) :=
+      ((1 - projOp V).continuous.comp ((opProj T V hV).continuous.comp hw_cont)).norm
+    exact hc.continuousOn.congr (fun s _ => hR_eq s)
+  have hconst_nonneg : 0 ≤ K * (C + 4) ^ 2 * (M / (C - 2) ^ k) := by
+    have hCpos : 0 < C - 2 := by linarith
+    have hpowpos : 0 < (C - 2) ^ k := pow_pos hCpos k
+    have hdiv : 0 ≤ M / (C - 2) ^ k := div_nonneg hM hpowpos.le
+    positivity
+  have hint : ∫ s in (0 : ℝ)..t, R s ≤
+      ∫ _s in (0 : ℝ)..t, K * (C + 4) ^ 2 * (M / (C - 2) ^ k) := by
+    refine intervalIntegral.integral_mono_on ht ?_ ?_ ?_
+    · exact hR_cont.intervalIntegrable
+    · exact intervalIntegrable_const
+    · intro s hs
+      simpa [R, w, B, T] using hres s hs
+  have hconst_int : ∫ _s in (0 : ℝ)..t, K * (C + 4) ^ 2 * (M / (C - 2) ^ k) =
+      K * (C + 4) ^ 2 * (M / (C - 2) ^ k) * t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rwa [hconst_int] at hint
+
+
+end WindowCutoffRate
+
+/-! ## V2 number-moment cutoff rate and Hermite Chebyshev passage -/
+
+section NumberMomentCutoffRate
+
+open BookProof.BrstUnboundedLeakage BookProof.BrstLeakage BookProof.HermiteLadder
+open BookProof.QuadFockEsa BookProof.YangMillsHermite
+open BookProof.DegSchrodinger BookProof.QgHermiteFriedrichs
+open scoped ENNReal
+
+noncomputable def phi4PolyHam (p : Parameters) :
+    MvPolynomial (Fin 4) ℂ →ₗ[ℂ] MvPolynomial (Fin 4) ℂ :=
+  (((1 / 2 : ℝ) : ℂ)) • hamPolyL
+    (Finset.univ.image (momContModel p).momentum)
+    (∑ j : Fin 4, (momContModel p).form j * (momContModel p).form j)
+
+set_option maxHeartbeats 800000 in
+-- reason: expanding the polynomial action of the continuous-momentum Hamiltonian.
+lemma phi4PolyHam_apply (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    phi4PolyHam p q =
+      ((1 / 2 : ℝ) : ℂ) • ((∑ i : Fin 1, momOp ((momContModel p).momentum i)
+        (momOp ((momContModel p).momentum i) q)) +
+        ∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * q)) := by
+  simp only [phi4PolyHam, LinearMap.smul_apply, hamPolyL_apply, kinPolyS,
+    smul_add, momOp_momOp_d]
+  congr 1
+  · have himg : Finset.univ.image (momContModel p).momentum = ({0} : Finset (Fin 4)) := by
+      ext i
+      simp [momContModel]
+    rw [himg, Fin.sum_univ_one]
+    simp [momContModel]
+  · simp [Finset.sum_mul, mul_assoc]
+
+lemma phi4PolyHam_ladderOrd (p : Parameters) :
+    ∃ n, LadderOrd (phi4PolyHam p) n := by
+  obtain ⟨n, hn⟩ := exists_ladderOrd_hamPolyL
+    (Finset.univ.image (momContModel p).momentum)
+    (∑ j : Fin 4, (momContModel p).form j * (momContModel p).form j)
+  exact ⟨n, hn.smul _⟩
+
+noncomputable def phi4LadderOrder (p : Parameters) : ℕ :=
+  Classical.choose (phi4PolyHam_ladderOrd p)
+
+lemma phi4LadderOrder_spec (p : Parameters) :
+    LadderOrd (phi4PolyHam p) (phi4LadderOrder p) :=
+  Classical.choose_spec (phi4PolyHam_ladderOrd p)
+
+noncomputable def phi4LadderConst (p : Parameters) (m : ℕ) : ℝ :=
+  (Classical.choose (phi4LadderOrder_spec p m)).toReal
+
+lemma phi4LadderConst_nonneg (p : Parameters) (m : ℕ) :
+    0 ≤ phi4LadderConst p m := ENNReal.toReal_nonneg
+
+lemma hn_phi4PolyHam_le (p : Parameters) (m : ℕ) (q : MvPolynomial (Fin 4) ℂ) :
+    hn m (pgLp (phi4PolyHam p q)) ≤
+      ENNReal.ofReal (phi4LadderConst p m) *
+        hn (m + phi4LadderOrder p) (pgLp q) := by
+  have hspec := Classical.choose_spec (phi4LadderOrder_spec p m)
+  have hne := hspec.1
+  have hle := hspec.2 q
+  have hof : ENNReal.ofReal (phi4LadderConst p m) =
+      Classical.choose (phi4LadderOrder_spec p m) := by
+    rw [phi4LadderConst, ENNReal.ofReal_toReal hne]
+  rwa [hof]
+
+lemma phi4PolyHam_agree (p : Parameters) (q : MvPolynomial (Fin 4) ℂ)
+    (hq : pgLp q ∈ (innerSelfAdjoint p).domain) :
+    (innerSelfAdjoint p).op ⟨pgLp q, hq⟩ = pgLp (phi4PolyHam p q) := by
+  have hcore : pgLp q ∈ polyGaussCore (d := 4) := pgLp_mem_core q
+  obtain ⟨hdom, hval⟩ := (innerStoneFlow_isSelfAdjointExtension p).1 ⟨pgLp q, hcore⟩
+  have hsub : (⟨pgLp q, hq⟩ : (innerSelfAdjoint p).domain) = ⟨pgLp q, hdom⟩ :=
+    Subtype.ext rfl
+  rw [hsub, hval, Model.innerHam_pgLp]
+  congr 1
+  exact (phi4PolyHam_apply p q).symm
+
+set_option maxHeartbeats 2000000 in
+-- reason: combining the boundary-band cutoff with the Hermite moment tail.
+lemma phi4_window_residual_le_of_hn_moment (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {w : L2d 4} (hw : w ∈ polyWindow 4 C) {M : ℝ} (hM : 0 ≤ M)
+    (hbound : hn (2 * k + phi4LadderOrder p) w ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖(1 - projOp (polyWindow 4 C)) ((innerSelfAdjoint p).op
+        ⟨w, polyWindow_le_domain p C hw⟩)‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) * M / (C + 1 : ℝ) ^ k := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  set W := polyWindow 4 (C - 4)
+  let low : L2d 4 := projOp W w
+  have hlowW : low ∈ W := projOp_apply_mem W w
+  have hlowV : low ∈ V := polyWindow_mono (by omega : C - 4 ≤ C) hlowW
+  let v : L2d 4 := w - low
+  have hvV : v ∈ V := Submodule.sub_mem _ hw hlowV
+  have hw_dom : w ∈ T.domain := polyWindow_le_domain p C hw
+  have hlow_dom : low ∈ T.domain := polyWindow_le_domain p (C - 4) hlowW
+  have hv_dom : v ∈ T.domain := polyWindow_le_domain p C hvV
+  have hlow_bound : T.op ⟨low, hlow_dom⟩ ∈ V :=
+    phi4_window_boundary_band_bound p C hC low hlowW
+  have hproj_low : projOp V (T.op ⟨low, hlow_dom⟩) = T.op ⟨low, hlow_dom⟩ :=
+    projOp_eq_self_of_mem V hlow_bound
+  have hTw : T.op ⟨w, hw_dom⟩ = T.op ⟨low, hlow_dom⟩ + T.op ⟨v, hv_dom⟩ := by
+    have hw_sub : (⟨w, hw_dom⟩ : T.domain) =
+        (⟨low, hlow_dom⟩ : T.domain) + ⟨v, hv_dom⟩ := by
+      apply Subtype.ext
+      simp [v, low]
+    rw [hw_sub, T.op.map_add]
+  have hres_eq : (1 - projOp V) (T.op ⟨w, hw_dom⟩) =
+      (1 - projOp V) (T.op ⟨v, hv_dom⟩) := by
+    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply]
+    rw [hTw, map_add, hproj_low]
+    abel
+  have hvcore : v ∈ polyGaussCore (d := 4) := polyWindow_le_core C hvV
+  let q : MvPolynomial (Fin 4) ℂ :=
+    (coreRepPoly (d := 4)).equiv.symm ⟨v, hvcore⟩
+  have hqval : v = pgLp q := (coreRepPoly (d := 4)).coe_symm ⟨v, hvcore⟩
+  have hq_dom : pgLp q ∈ T.domain := by
+    rw [← hqval]
+    exact hv_dom
+  have hTv : T.op ⟨v, hv_dom⟩ = pgLp (phi4PolyHam p q) := by
+    have hsubT : (⟨v, hv_dom⟩ : T.domain) = ⟨pgLp q, hq_dom⟩ := by
+      apply Subtype.ext
+      exact hqval
+    rw [hsubT]
+    exact phi4PolyHam_agree p q hq_dom
+  have hcle' : hn (2 * k) (T.op ⟨v, hv_dom⟩) ≤
+      ENNReal.ofReal (phi4LadderConst p (2 * k)) *
+        hn (2 * k + phi4LadderOrder p) v := by
+    rw [hTv]
+    have h := hn_phi4PolyHam_le p (2 * k) q
+    rwa [← hqval] at h
+  have htail : hn (2 * k + phi4LadderOrder p) v ≤
+      hn (2 * k + phi4LadderOrder p) w := by
+    simpa [v, low, W] using hn_sub_projOp_polyWindow_le (d := 4) (by norm_num)
+      (2 * k + phi4LadderOrder p) (C - 4) w
+  have hTbound : hn (2 * k) (T.op ⟨v, hv_dom⟩) ≤
+      ENNReal.ofReal (phi4LadderConst p (2 * k) * M ^ 2) := by
+    calc hn (2 * k) (T.op ⟨v, hv_dom⟩)
+        ≤ ENNReal.ofReal (phi4LadderConst p (2 * k)) *
+            hn (2 * k + phi4LadderOrder p) v := hcle'
+      _ ≤ ENNReal.ofReal (phi4LadderConst p (2 * k)) *
+            hn (2 * k + phi4LadderOrder p) w := by
+          gcongr
+      _ ≤ ENNReal.ofReal (phi4LadderConst p (2 * k)) * ENNReal.ofReal (M ^ 2) := by
+          gcongr
+      _ = ENNReal.ofReal (phi4LadderConst p (2 * k) * M ^ 2) := by
+          rw [ENNReal.ofReal_mul (phi4LadderConst_nonneg p (2 * k))]
+  have hB : 0 ≤ phi4LadderConst p (2 * k) * M ^ 2 :=
+    mul_nonneg (phi4LadderConst_nonneg p (2 * k)) (sq_nonneg M)
+  have hcheb := norm_sq_sub_projOp_polyWindow_le (d := 4) (by norm_num) C (2 * k)
+    hB hTbound
+  set RHS : ℝ := phi4LadderConst p (2 * k) * M ^ 2 / (C + 1 : ℝ) ^ (2 * k)
+  set D : ℝ := Real.sqrt RHS
+  have hDsq : D ^ 2 = RHS := Real.sq_sqrt (by positivity)
+  have hnormSq : ‖(1 - projOp V) (T.op ⟨w, hw_dom⟩)‖ ^ 2 ≤ D ^ 2 := by
+    rw [hDsq, hres_eq]
+    simpa [V, ContinuousLinearMap.sub_apply] using hcheb
+  have hsq := Real.sqrt_le_sqrt hnormSq
+  rw [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (Real.sqrt_nonneg RHS)] at hsq
+  have htarget : D = Real.sqrt (phi4LadderConst p (2 * k)) * M / (C + 1 : ℝ) ^ k := by
+    have hDnonneg : 0 ≤ D := Real.sqrt_nonneg _
+    have htarget_nonneg : 0 ≤
+        Real.sqrt (phi4LadderConst p (2 * k)) * M / (C + 1 : ℝ) ^ k := by positivity
+    have hD2 : D ^ 2 = (Real.sqrt (phi4LadderConst p (2 * k)) * M /
+        (C + 1 : ℝ) ^ k) ^ 2 := by
+      rw [hDsq]
+      simp only [RHS]
+      have hpow : (C + 1 : ℝ) ^ (2 * k) = ((C + 1 : ℝ) ^ k) ^ 2 := by
+        rw [show 2 * k = k * 2 by omega, pow_mul]
+      rw [hpow, div_pow]
+      congr 1
+      rw [mul_pow, Real.sq_sqrt (phi4LadderConst_nonneg p (2 * k))]
+    have hroot := congrArg Real.sqrt hD2
+    rwa [Real.sqrt_sq hDnonneg, Real.sqrt_sq htarget_nonneg] at hroot
+  exact hsq.trans_eq htarget
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the Duhamel vector tail and a time-dependent moment integrand.
+theorem phi4_window_cutoff_rate_of_hn_moment_integral
+    (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Mf : ℝ → ℝ} (hMint : IntervalIntegrable Mf volume (0 : ℝ) t)
+    (hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ Mf s)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal (Mf s ^ 2)) :
+    ‖BookProof.BrstLeakage.flow
+        (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+          (polyWindow_le_domain p C)) t x - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k *
+        ∫ s in (0 : ℝ)..t, Mf s := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  have hxV : x ∈ V := by simpa [V] using hx
+  let w : ℝ → L2d 4 := fun s =>
+    BookProof.BrstLeakage.flow (truncGen T V hV) s x
+  let R : ℝ → ℝ := fun s =>
+    ‖(1 - projOp V) (T.op ⟨w s, flow_truncGen_mem_domain T V hV s hxV⟩)‖
+  have htail := phi4_window_duhamel_vector_tail p V hV ht hxV
+  refine htail.trans ?_
+  have hw_cont : Continuous w := continuous_iff_continuousAt.mpr fun s =>
+    (hasDerivAt_flow (truncGen T V hV) x s).continuousAt
+  have hR_eq : ∀ s,
+      R s = ‖(1 - projOp V) (opProj T V hV (w s))‖ := by
+    intro s
+    have hmem : w s ∈ V := flow_truncGen_mem T V hV s hxV
+    have hop : T.op ⟨w s, flow_truncGen_mem_domain T V hV s hxV⟩ =
+        opProj T V hV (w s) := (opProj_apply_of_mem T V hV hmem).symm
+    simp only [R, hop]
+  have hR_cont : ContinuousOn R (Set.uIcc (0 : ℝ) t) := by
+    have hc : Continuous (fun s =>
+        ‖(1 - projOp V) (opProj T V hV (w s))‖) :=
+      ((1 - projOp V).continuous.comp ((opProj T V hV).continuous.comp hw_cont)).norm
+    exact hc.continuousOn.congr (fun s _ => hR_eq s)
+  have hpt : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      R s ≤ (Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s := by
+    intro s hs
+    have hws : w s ∈ V := flow_truncGen_mem T V hV s hxV
+    have hres := phi4_window_residual_le_of_hn_moment p C k hC hws
+      (hMnonneg s hs) (hbound s hs)
+    calc R s ≤ Real.sqrt (phi4LadderConst p (2 * k)) * Mf s / (C + 1 : ℝ) ^ k :=
+          by simpa [R, w, T, V] using hres
+      _ = (Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s := by ring
+  have hint : ∫ s in (0 : ℝ)..t, R s ≤
+      ∫ s in (0 : ℝ)..t,
+        (Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s := by
+    refine intervalIntegral.integral_mono_on ht ?_ ?_ ?_
+    · exact hR_cont.intervalIntegrable
+    · exact hMint.const_mul _
+    · exact hpt
+  have hconst : ∫ s in (0 : ℝ)..t,
+      (Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s =
+      (Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k) *
+        ∫ s in (0 : ℝ)..t, Mf s := by
+    rw [intervalIntegral.integral_const_mul]
+  rwa [hconst] at hint
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the time-dependent moment cutoff bound and the observable estimate.
+theorem phi4_window_return_prob_error_of_hn_moment_integral
+    (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Mf : ℝ → ℝ} (hMint : IntervalIntegrable Mf volume (0 : ℝ) t)
+    (hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ Mf s)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal (Mf s ^ 2)) :
+    |‖⟪x, BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) t x⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) /
+        (C + 1 : ℝ) ^ k * ∫ s in (0 : ℝ)..t, Mf s) := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  have hxV : x ∈ V := by simpa [V] using hx
+  let w := BookProof.BrstLeakage.flow (truncGen T V hV) t x
+  let u := innerStoneFlow p t x
+  let E : ℝ := Real.sqrt (phi4LadderConst p (2 * k)) /
+    (C + 1 : ℝ) ^ k * ∫ s in (0 : ℝ)..t, Mf s
+  have hflow : ‖w - u‖ ≤ E :=
+    phi4_window_cutoff_rate_of_hn_moment_integral p C k hC ht hx hMint hMnonneg hbound
+  have hE : 0 ≤ E := (norm_nonneg (w - u)).trans hflow
+  have hw_norm : ‖w‖ = ‖x‖ :=
+    norm_flow_apply (truncGen_isSelfAdjoint T V hV) t x
+  have hu_norm : ‖u‖ = ‖x‖ := (innerStoneFlow_isStoneFlow p).2.2.1 t x
+  have hdiff : |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖| ≤ ‖x‖ * E := by
+    calc |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖|
+        ≤ ‖⟪x, w⟫_ℂ - ⟪x, u⟫_ℂ‖ := abs_norm_sub_norm_le _ _
+      _ = ‖⟪x, w - u⟫_ℂ‖ := by rw [← inner_sub_right]
+      _ ≤ ‖x‖ * ‖w - u‖ := norm_inner_le_norm x (w - u)
+      _ ≤ ‖x‖ * E := mul_le_mul_of_nonneg_left hflow (norm_nonneg x)
+  have hsum : ‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖ ≤ 2 * ‖x‖ ^ 2 := by
+    have ha : ‖⟪x, w⟫_ℂ‖ ≤ ‖x‖ ^ 2 := by
+      calc ‖⟪x, w⟫_ℂ‖ ≤ ‖x‖ * ‖w‖ := norm_inner_le_norm x w
+        _ = ‖x‖ ^ 2 := by rw [hw_norm, sq]
+    have hb : ‖⟪x, u⟫_ℂ‖ ≤ ‖x‖ ^ 2 := by
+      calc ‖⟪x, u⟫_ℂ‖ ≤ ‖x‖ * ‖u‖ := norm_inner_le_norm x u
+        _ = ‖x‖ ^ 2 := by rw [hu_norm, sq]
+    linarith
+  have hfactor : ‖⟪x, w⟫_ℂ‖ ^ 2 - ‖⟪x, u⟫_ℂ‖ ^ 2 =
+      (‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖) * (‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖) := by ring
+  rw [hfactor, abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+  calc |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖| *
+        (‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖)
+      ≤ (‖x‖ * E) * (2 * ‖x‖ ^ 2) :=
+        mul_le_mul hdiff hsum (add_nonneg (norm_nonneg _) (norm_nonneg _))
+          (mul_nonneg (norm_nonneg x) hE)
+    _ = 2 * ‖x‖ ^ 3 * E := by ring
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the Duhamel vector tail and the Hermite moment integrand.
+theorem phi4_window_cutoff_rate_of_hn_moment_bound
+    (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖BookProof.BrstLeakage.flow
+        (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+          (polyWindow_le_domain p C)) t x - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by
+  have hMint : IntervalIntegrable (fun _ : ℝ => M) volume (0 : ℝ) t :=
+    intervalIntegrable_const
+  have hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ (fun _ : ℝ => M) s :=
+    fun _ _ => hM
+  have h := phi4_window_cutoff_rate_of_hn_moment_integral p C k hC ht hx
+    (Mf := fun _ : ℝ => M) hMint hMnonneg hbound
+  have hInt : ∫ s in (0 : ℝ)..t, (fun _ : ℝ => M) s = M * t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [hInt] at h
+  calc ‖BookProof.BrstLeakage.flow
+        (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+          (polyWindow_le_domain p C)) t x - innerStoneFlow p t x‖
+      ≤ Real.sqrt (phi4LadderConst p (2 * k)) / (C + 1 : ℝ) ^ k * (M * t) := h
+    _ = Real.sqrt (phi4LadderConst p (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by
+      ring
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the Hermite moment cutoff bound and the observable estimate.
+theorem phi4_window_return_prob_error_of_hn_moment_bound
+    (p : Parameters) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal (M ^ 2)) :
+    |‖⟪x, BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) t x⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) * M /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hMint : IntervalIntegrable (fun _ : ℝ => M) volume (0 : ℝ) t :=
+    intervalIntegrable_const
+  have hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ (fun _ : ℝ => M) s :=
+    fun _ _ => hM
+  have h := phi4_window_return_prob_error_of_hn_moment_integral p C k hC ht hx
+    (Mf := fun _ : ℝ => M) hMint hMnonneg hbound
+  have hInt : ∫ s in (0 : ℝ)..t, (fun _ : ℝ => M) s = M * t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [hInt] at h
+  have hgoal : 2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) /
+        (C + 1 : ℝ) ^ k * (M * t)) =
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) * M /
+        (C + 1 : ℝ) ^ k * t) := by ring
+  rwa [hgoal] at h
+
+end NumberMomentCutoffRate
 
 end
 

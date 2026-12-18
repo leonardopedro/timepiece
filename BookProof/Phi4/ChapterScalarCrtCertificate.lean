@@ -448,6 +448,253 @@ theorem phi4_horner_certInterval_duhamel_return_bound (p : Parameters) {k K : �
   rw [← hpoly]
   exact CertInterval.polyEval_le_of_mem [0, 2, 1] I hI
 
+/-! ## 5. Taylor-polynomial remainder bridge (`V3a`) -/
+
+/-- `m! * n! ≤ (m + n)!` for all `m, n : ℕ`. -/
+private lemma factorial_mul_factorial_le_add (m n : ℕ) :
+    m.factorial * n.factorial ≤ (m + n).factorial := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      have h1 : (m + 1).factorial * n.factorial =
+          (m + 1) * (m.factorial * n.factorial) := by rw [Nat.factorial_succ]; ring
+      rw [h1, show m + 1 + n = (m + n) + 1 by omega, Nat.factorial_succ]
+      calc (m + 1) * (m.factorial * n.factorial)
+          ≤ (m + 1) * (m + n).factorial := Nat.mul_le_mul_left _ ih
+        _ ≤ (m + n + 1) * (m + n).factorial := by
+            gcongr
+            omega
+
+theorem norm_apply_exp_sub_taylor_le
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    (G : E →L[ℂ] E) (s : ℝ) (d : ℕ) (c : E) :
+    ‖NormedSpace.exp ((s : ℂ) • G) c -
+        ∑ k ∈ Finset.range (d + 1),
+          (((s : ℂ) ^ k / (k.factorial : ℂ)) • (G ^ k)) c‖ ≤
+      (‖G‖ * |s|) ^ (d + 1) / ((d + 1).factorial : ℝ) *
+        Real.exp (‖G‖ * |s|) * ‖c‖ := by
+  set A : E →L[ℂ] E := (s : ℂ) • G with hA_def
+  set r : ℝ := ‖G‖ * |s| with hr_def
+  have hAnorm : ‖A‖ = r := by
+    rw [hr_def, hA_def, norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_comm]
+  have hpow : ∀ k : ℕ, A ^ k = ((s : ℂ) ^ k) • G ^ k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+        rw [pow_succ, ih, smul_mul_assoc, mul_smul_comm, smul_smul, ← pow_succ, ← pow_succ]
+  have hterm_eq : ∀ k : ℕ,
+      ((((s : ℂ) ^ k / (k.factorial : ℂ)) • (G ^ k)) c) =
+        ((((k.factorial : ℂ)⁻¹) • A ^ k) c) := by
+    intro k
+    rw [hpow k, div_eq_mul_inv, mul_comm ((s : ℂ) ^ k), smul_smul]
+  have hsumCLM : Summable
+      (fun n : ℕ => (((n.factorial : ℂ)⁻¹) • A ^ n)) :=
+    NormedSpace.expSeries_summable' (𝕂 := ℂ) (𝔸 := E →L[ℂ] E) A
+  have happly := (ContinuousLinearMap.apply ℂ E c).map_tsum hsumCLM
+  have hspace : (NormedSpace.exp A) c =
+      ∑' n : ℕ, ((((n.factorial : ℂ)⁻¹) • A ^ n) c) := by
+    have hexp : NormedSpace.exp A =
+        ∑' n : ℕ, (((n.factorial : ℂ)⁻¹) • A ^ n) := by
+      simpa using congrFun (NormedSpace.exp_eq_tsum ℂ) A
+    rw [hexp]
+    exact happly
+  let f : ℕ → E := fun n => ((((n.factorial : ℂ)⁻¹) • A ^ n) c)
+  have hsumF : Summable f :=
+    hsumCLM.mapL (ContinuousLinearMap.apply ℂ E c)
+  have hf : HasSum f (NormedSpace.exp A c) := by
+    rw [hspace]
+    exact hsumF.hasSum
+  have hpartial : ∑ k ∈ Finset.range (d + 1),
+      ((((s : ℂ) ^ k / (k.factorial : ℂ)) • (G ^ k)) c) =
+      ∑ k ∈ Finset.range (d + 1), f k := by
+    simp [f, hterm_eq]
+  rw [hpartial]
+  have htail : HasSum (fun k : ℕ => f (k + (d + 1)))
+      ((NormedSpace.exp A) c - ∑ k ∈ Finset.range (d + 1), f k) :=
+    (hasSum_nat_add_iff' (d + 1)).mpr hf
+  have hpow_norm : ∀ n : ℕ, ‖A ^ n‖ ≤ r ^ n := by
+    intro n
+    induction n with
+    | zero =>
+        rw [pow_zero]
+        have h1 : ‖(1 : E →L[ℂ] E)‖ ≤ 1 := by
+          refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) ?_
+          intro x
+          simp
+        simpa using h1
+    | succ n ih =>
+        rw [pow_succ, pow_succ]
+        calc ‖A ^ n * A‖ ≤ ‖A ^ n‖ * ‖A‖ := norm_mul_le _ _
+          _ ≤ r ^ n * r := by
+              exact mul_le_mul ih (le_of_eq hAnorm) (norm_nonneg A)
+                (pow_nonneg (by rw [← hAnorm]; exact norm_nonneg A) n)
+  have hterm_le : ∀ k : ℕ,
+      ‖f (k + (d + 1))‖ ≤
+        (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) * (r ^ k / (k.factorial : ℝ)) := by
+    intro k
+    have hcast : ‖(((k + (d + 1)).factorial : ℂ)⁻¹ : ℂ)‖ =
+        1 / ((k + (d + 1)).factorial : ℝ) := by
+      rw [norm_inv, Complex.norm_natCast, one_div]
+    have hbound : ‖f (k + (d + 1))‖ ≤
+        ‖(((k + (d + 1)).factorial : ℂ)⁻¹ : ℂ)‖ *
+          ‖A ^ (k + (d + 1))‖ * ‖c‖ := by
+      calc ‖f (k + (d + 1))‖
+          = ‖(((k + (d + 1)).factorial : ℂ)⁻¹ : ℂ)‖ *
+              ‖(A ^ (k + (d + 1))) c‖ := by
+            simp [f, ContinuousLinearMap.smul_apply, norm_smul]
+        _ ≤ ‖(((k + (d + 1)).factorial : ℂ)⁻¹ : ℂ)‖ *
+              (‖A ^ (k + (d + 1))‖ * ‖c‖) := by
+            gcongr
+            exact ContinuousLinearMap.le_opNorm _ _
+        _ = ‖(((k + (d + 1)).factorial : ℂ)⁻¹ : ℂ)‖ *
+              ‖A ^ (k + (d + 1))‖ * ‖c‖ := by ring
+    have hpow_le : ‖A ^ (k + (d + 1))‖ ≤ r ^ (k + (d + 1)) := hpow_norm _
+    have hfac : ((d + 1).factorial * k.factorial : ℕ) ≤ (k + (d + 1)).factorial := by
+      simpa [Nat.add_comm] using factorial_mul_factorial_le_add (d + 1) k
+    have hfacpos : (0 : ℝ) < (((d + 1).factorial * k.factorial : ℕ) : ℝ) := by
+      positivity
+    have hfacle : (((d + 1).factorial * k.factorial : ℕ) : ℝ) ≤
+        ((k + (d + 1)).factorial : ℝ) := by exact_mod_cast hfac
+    have hprod : (((d + 1).factorial * k.factorial : ℕ) : ℝ) =
+        ((d + 1).factorial : ℝ) * (k.factorial : ℝ) := by push_cast; ring
+    have hinv : (1 : ℝ) / ((k + (d + 1)).factorial : ℝ) ≤
+        1 / (((d + 1).factorial : ℝ) * (k.factorial : ℝ)) := by
+      have := one_div_le_one_div_of_le hfacpos hfacle
+      simpa [hprod] using this
+    calc ‖f (k + (d + 1))‖
+        ≤ (1 / ((k + (d + 1)).factorial : ℝ)) * r ^ (k + (d + 1)) * ‖c‖ := by
+          rw [hcast] at hbound
+          exact hbound.trans (by
+            gcongr)
+      _ ≤ (1 / (((d + 1).factorial : ℝ) * (k.factorial : ℝ))) *
+            r ^ (k + (d + 1)) * ‖c‖ := by
+          gcongr
+      _ = (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) *
+            (r ^ k / (k.factorial : ℝ)) := by
+          rw [pow_add]
+          field_simp
+  have hgeo_sum : Summable (fun k : ℕ => r ^ k / (k.factorial : ℝ)) := by
+    have hbase : Summable (fun n : ℕ => (((n.factorial : ℝ)⁻¹) • r ^ n : ℝ)) :=
+      NormedSpace.expSeries_summable' (𝕂 := ℝ) (𝔸 := ℝ) r
+    exact hbase.congr fun n => by simp [div_eq_mul_inv, mul_comm]
+  have hbound_sum : Summable (fun k : ℕ =>
+      (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) *
+        (r ^ k / (k.factorial : ℝ))) := hgeo_sum.mul_left _
+  have htail_norm : Summable (fun k : ℕ => ‖f (k + (d + 1))‖) :=
+    Summable.of_nonneg_of_le (fun k => norm_nonneg _) hterm_le hbound_sum
+  have hsum_le : ‖∑' k : ℕ, f (k + (d + 1))‖ ≤
+      ∑' k : ℕ, ‖f (k + (d + 1))‖ :=
+    norm_tsum_le_tsum_norm htail_norm
+  have htsum_le : ∑' k : ℕ, ‖f (k + (d + 1))‖ ≤
+      ∑' k : ℕ, (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) *
+        (r ^ k / (k.factorial : ℝ)) :=
+    htail_norm.tsum_le_tsum hterm_le hbound_sum
+  have hexp_r : ∑' k : ℕ, r ^ k / (k.factorial : ℝ) = Real.exp r := by
+    have hh : Real.exp r = ∑' n : ℕ, (((n.factorial : ℝ)⁻¹) • r ^ n) := by
+      rw [Real.exp_eq_exp_ℝ]
+      simpa using congrFun (NormedSpace.exp_eq_tsum ℝ) r
+    rw [hh]
+    refine tsum_congr fun k => ?_
+    simp [div_eq_mul_inv, mul_comm]
+  have htsum_eq : ∑' k : ℕ,
+      (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) *
+        (r ^ k / (k.factorial : ℝ)) =
+      (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) * Real.exp r := by
+    rw [tsum_mul_left, hexp_r]
+  calc ‖(NormedSpace.exp A) c - ∑ k ∈ Finset.range (d + 1), f k‖
+      = ‖∑' k : ℕ, f (k + (d + 1))‖ := by rw [← htail.tsum_eq]
+    _ ≤ ∑' k : ℕ, ‖f (k + (d + 1))‖ := hsum_le
+    _ ≤ ∑' k : ℕ, (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) *
+          (r ^ k / (k.factorial : ℝ)) := htsum_le
+    _ = (r ^ (d + 1) / ((d + 1).factorial : ℝ) * ‖c‖) * Real.exp r := htsum_eq
+    _ = r ^ (d + 1) / ((d + 1).factorial : ℝ) * Real.exp r * ‖c‖ := by ring
+
+
+/-- **Taylor-remainder Duhamel return-probability bound (`V3a`).**  When the finite-rank
+Duhamel state `w(s)` is tracked by its degree-`d` Taylor polynomial `p_d(s)` to within
+`rem` on `[0,t]` (for example `rem = rem_d(‖G‖, t)` from
+`norm_apply_exp_sub_taylor_le` for `p_d(s) = V(∑_{k≤d} (s^k/k!) G^k c)`), and
+the amplitude `⟪ψ, p_d t⟫` is dyadic at scale `K` inside the CRT range, then replacing the
+numerical amplitude `⟪ψ, w t⟫` by `⟪ψ, p_d t⟫` adds `rem` to the Duhamel charge and the
+Dyadic CRT map reproduces `⟪ψ, p_d t⟫` exactly.  The return-probability discrepancy is
+bounded purely by `η_duh + rem`. -/
+theorem phi4_taylor_duhamel_return_bound (p : Parameters) {k K : ℕ} (sys : CrtSystem k)
+    (ψ : L2d 4) (hψ : conjL2 4 ψ = ψ) (hnorm : ‖ψ‖ ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) {w w' r : ℝ → L2d 4}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ (innerSelfAdjoint p).domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (p_d : ℝ → L2d 4) (rem : ℝ)
+    (hrem : ∀ s ∈ Set.uIcc 0 t, ‖w s - p_d s‖ ≤ rem)
+    (q_re q_im : ℚ)
+    (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (q_re : ℝ))
+    (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (q_im : ℝ))
+    (hre_dvd : q_re.den ∣ 2 ^ K) (him_dvd : q_im.den ∣ 2 ^ K)
+    (hre_range : 2 * ((2 ^ K : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).re| + 1 < (sys.modulus : ℝ))
+    (him_range : 2 * ((2 ^ K : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).im| + 1 < (sys.modulus : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, innerStoneFlow p t ψ⟫_ℂ
+    let a_crt : ℂ := crtQuantComplex sys (2 ^ K) ⟪ψ, p_d t⟫_ℂ
+    let η_duh : ℝ :=
+      ‖ψ - w 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t, ⟪conjL2 4 (w (t - s)), r s⟫_ℂ‖ +
+        ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖
+    a_crt = ⟪ψ, p_d t⟫_ℂ ∧
+      |‖a_exact‖ ^ 2 - ‖a_crt‖ ^ 2| ≤ 2 * (η_duh + rem) + (η_duh + rem) ^ 2 := by
+  intro a_exact a_crt η_duh
+  have hcrt_eq : a_crt = ⟪ψ, p_d t⟫_ℂ := by
+    apply Complex.ext
+    · simp only [a_crt, crtQuantComplex, Complex.add_re, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.mul_re, Complex.I_re, mul_zero, Complex.I_im, mul_one,
+        sub_zero, add_zero]
+      have hq : crtDecodeRat sys (2 ^ K)
+          (crtEncodeReal sys (2 ^ K) (⟪ψ, p_d t⟫_ℂ).re) = q_re := by
+        rw [hre_eq]
+        exact dyadic_crt_exact_recovery sys K q_re hre_dvd
+          (by simpa [hre_eq] using hre_range)
+      rw [hq, ← hre_eq]
+    · simp only [a_crt, crtQuantComplex, Complex.add_im, Complex.ofReal_im, Complex.mul_im,
+        Complex.ofReal_re, Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero, zero_add]
+      have hq : crtDecodeRat sys (2 ^ K)
+          (crtEncodeReal sys (2 ^ K) (⟪ψ, p_d t⟫_ℂ).im) = q_im := by
+        rw [him_eq]
+        exact dyadic_crt_exact_recovery sys K q_im him_dvd
+          (by simpa [him_eq] using him_range)
+      rw [hq, ← him_eq]
+  refine ⟨hcrt_eq, ?_⟩
+  have ht_mem : t ∈ Set.uIcc 0 t := Set.right_mem_uIcc
+  have hduh : ‖a_exact - ⟪ψ, w t⟫_ℂ‖ ≤ η_duh := by
+    have hst := duhamel_signed_amplitude_bound p hψ ht hw_dom hw_deriv hr_eq hr_cont
+    have heq : innerStoneFlow p t = (innerSelfAdjoint p).stoneU t :=
+      innerStoneFlow_eq_stoneU p t
+    simpa only [a_exact, heq] using hst
+  have hinner_rem : ‖⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ‖ ≤ rem := by
+    rw [← inner_sub_right]
+    calc ‖⟪ψ, w t - p_d t⟫_ℂ‖
+        ≤ ‖ψ‖ * ‖w t - p_d t‖ := norm_inner_le_norm _ _
+      _ ≤ 1 * rem := mul_le_mul hnorm (hrem t ht_mem) (norm_nonneg _) zero_le_one
+      _ = rem := one_mul _
+  have hsplit : a_exact - ⟪ψ, p_d t⟫_ℂ =
+      (a_exact - ⟪ψ, w t⟫_ℂ) + (⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ) := by abel
+  have hamp_raw : ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ ≤ η_duh + rem := by
+    rw [hsplit]
+    exact (norm_add_le _ _).trans (add_le_add hduh hinner_rem)
+  have hamp : ‖a_exact - a_crt‖ ≤ η_duh + rem := by rwa [hcrt_eq]
+  have ha_le : ‖a_exact‖ ≤ 1 := by
+    calc ‖a_exact‖ = ‖⟪ψ, innerStoneFlow p t ψ⟫_ℂ‖ := rfl
+      _ ≤ ‖ψ‖ * ‖innerStoneFlow p t ψ‖ := norm_inner_le_norm _ _
+      _ = ‖ψ‖ * ‖ψ‖ := by rw [(innerStoneFlow_isStoneFlow p).2.2.1 t ψ]
+      _ ≤ 1 * 1 := mul_le_mul hnorm hnorm (norm_nonneg _) zero_le_one
+      _ = 1 := one_mul 1
+  have hret := return_prob_error_of_amplitude_error (b := a_crt) ha_le
+  have hnn : 0 ≤ ‖a_exact - a_crt‖ := norm_nonneg _
+  have htot_nn : 0 ≤ η_duh + rem := le_trans hnn hamp
+  have hsq : ‖a_exact - a_crt‖ ^ 2 ≤ (η_duh + rem) ^ 2 :=
+    pow_le_pow_left₀ hnn hamp 2
+  linarith
+
 end
 
 end BookProof.Phi4

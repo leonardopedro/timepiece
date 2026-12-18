@@ -1,7 +1,11 @@
 import BookProof.Phi4.ChapterScalarMehler
+import BookProof.Phi4.ChapterScalarMomentum
+import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.ChapterBrstUnboundedLeakage
 import BookProof.ChapterFiniteSectionSingleTime
 import BookProof.Toolbox.ChapterDegreeEnumeration
+import BookProof.Toolbox.ChapterHermiteBridgePhases
+import BookProof.Toolbox.ChapterHermiteLadderOrder
 import BookProof.ChapterQuadraticFockEsa
 
 /-!
@@ -70,3 +74,584 @@ theorem window_solve_convergence :
 
 end
 end BookProof.Phi4.Model
+
+/-! ## V2 polynomial-degree window and boundary-band degree shift -/
+
+namespace BookProof.Phi4
+
+open MvPolynomial BookProof.HermiteProductCore BookProof.YangMillsHermite
+open BookProof.DegreeEnumeration BookProof.HermiteGalerkin
+
+noncomputable section
+
+lemma totalDegree_pderiv_le {d : ℕ} (i : Fin d) (p : MvPolynomial (Fin d) ℂ) :
+    (pderiv i p).totalDegree ≤ p.totalDegree := by
+  classical
+  conv_lhs => rw [MvPolynomial.as_sum p]
+  rw [map_sum]
+  refine (totalDegree_finsetSum_le fun s hs => ?_)
+  rw [pderiv_monomial]
+  by_cases h : s i = 0
+  · simp [h]
+  · have hcoeff : MvPolynomial.coeff s p ≠ 0 := MvPolynomial.mem_support_iff.mp hs
+    have hc : MvPolynomial.coeff s p * (s i : ℂ) ≠ 0 :=
+      mul_ne_zero hcoeff (by exact_mod_cast h)
+    rw [totalDegree_monomial _ hc]
+    have hsub : (s - Finsupp.single i 1 : Fin d →₀ ℕ) ≤ s := by
+      intro j
+      rw [Finsupp.tsub_apply, Finsupp.single_apply]
+      split_ifs <;> omega
+    have hle : (s - Finsupp.single i 1).sum (fun _ e => e) ≤ s.sum (fun _ e => e) :=
+      Finsupp.sum_le_sum_index hsub (fun _ _ => monotone_id) (fun _ _ => rfl)
+    exact hle.trans (MvPolynomial.le_totalDegree hs)
+
+lemma totalDegree_derOp_le {d : ℕ} (j : Fin d) (p : MvPolynomial (Fin d) ℂ) :
+    (derOp j p).totalDegree ≤ p.totalDegree + 1 := by
+  rw [derOp_apply]
+  refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
+  · exact (totalDegree_pderiv_le j p).trans (Nat.le_succ _)
+  · refine (totalDegree_smul_le _ _).trans ?_
+    calc (X j * p).totalDegree ≤ (X j).totalDegree + p.totalDegree := totalDegree_mul _ _
+      _ ≤ p.totalDegree + 1 := by
+          rw [totalDegree_X]
+          omega
+
+lemma totalDegree_momOp_le {d : ℕ} (j : Fin d) (p : MvPolynomial (Fin d) ℂ) :
+    (momOp j p).totalDegree ≤ p.totalDegree + 1 := by
+  rw [momOp_apply]
+  refine (totalDegree_smul_le _ _).trans ?_
+  exact totalDegree_derOp_le j p
+
+lemma totalDegree_momOp_sq_le {d : ℕ} (j : Fin d) (p : MvPolynomial (Fin d) ℂ) :
+    (momOp j (momOp j p)).totalDegree ≤ p.totalDegree + 2 := by
+  calc (momOp j (momOp j p)).totalDegree
+      ≤ (momOp j p).totalDegree + 1 := totalDegree_momOp_le j _
+    _ ≤ (p.totalDegree + 1) + 1 := Nat.add_le_add_right (totalDegree_momOp_le j p) 1
+    _ = p.totalDegree + 2 := by omega
+
+set_option maxHeartbeats 800000 in
+-- reason: finite case split on the four scalar momentum-form coordinates.
+lemma totalDegree_form_momContModel_le_two (p : Parameters) (j : Fin 4) :
+    ((momContModel p).form j).totalDegree ≤ 2 := by
+  fin_cases j
+  · change (wall 0 (Real.sqrt (p.coupling / 2)) (p.vev ^ 2)).totalDegree ≤ 2
+    rw [wall]
+    refine (totalDegree_smul_le _ _).trans ?_
+    refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
+    · calc (X 0 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree
+          ≤ (X 0).totalDegree + (X 0).totalDegree := totalDegree_mul _ _
+        _ = 2 := by norm_num
+    · have hC : (MvPolynomial.C (((p.vev ^ 2 : ℝ) : ℂ)) :
+          MvPolynomial (Fin 4) ℂ).totalDegree = 0 := totalDegree_C _
+      rw [hC]
+      norm_num
+  · change (X 1 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree ≤ 2
+    calc (X 1 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree
+        ≤ (X 1).totalDegree + (X 0).totalDegree := totalDegree_mul _ _
+      _ = 2 := by rw [totalDegree_X, totalDegree_X]
+  · change (X 2 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree ≤ 2
+    calc (X 2 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree
+        ≤ (X 2).totalDegree + (X 0).totalDegree := totalDegree_mul _ _
+      _ = 2 := by rw [totalDegree_X, totalDegree_X]
+  · change (X 3 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree ≤ 2
+    calc (X 3 * X 0 : MvPolynomial (Fin 4) ℂ).totalDegree
+        ≤ (X 3).totalDegree + (X 0).totalDegree := totalDegree_mul _ _
+      _ = 2 := by rw [totalDegree_X, totalDegree_X]
+
+set_option maxHeartbeats 800000 in
+-- reason: sums over the finite scalar momentum and quartic form indices.
+lemma totalDegree_innerHam_poly_le (p : Parameters) (q : MvPolynomial (Fin 4) ℂ) :
+    ∃ r : MvPolynomial (Fin 4) ℂ,
+      (momContModel p).innerHam ⟨pgLp q, pgLp_mem_core q⟩ = pgLp r ∧
+        r.totalDegree ≤ q.totalDegree + 4 := by
+  refine ⟨((1 / 2 : ℝ) : ℂ) • ((∑ i : Fin 1, momOp ((momContModel p).momentum i)
+      (momOp ((momContModel p).momentum i) q)) +
+        ∑ j : Fin 4, (momContModel p).form j * ((momContModel p).form j * q)), ?_, ?_⟩
+  · exact (momContModel p).innerHam_pgLp q
+  · refine (totalDegree_smul_le _ _).trans ?_
+    refine (totalDegree_add _ _).trans (max_le ?_ ?_)
+    · refine (totalDegree_finset_sum _ _).trans ?_
+      refine Finset.sup_le fun i _ => ?_
+      dsimp only
+      calc (momOp ((momContModel p).momentum i)
+            (momOp ((momContModel p).momentum i) q)).totalDegree
+          ≤ q.totalDegree + 2 := totalDegree_momOp_sq_le _ q
+        _ ≤ q.totalDegree + 4 := by omega
+    · refine (totalDegree_finset_sum _ _).trans ?_
+      refine Finset.sup_le fun j _ => ?_
+      calc ((momContModel p).form j * ((momContModel p).form j * q)).totalDegree
+          ≤ ((momContModel p).form j).totalDegree +
+              ((momContModel p).form j * q).totalDegree := totalDegree_mul _ _
+        _ ≤ 2 + (((momContModel p).form j).totalDegree + q.totalDegree) := by
+            exact Nat.add_le_add (totalDegree_form_momContModel_le_two p j)
+              (totalDegree_mul _ _)
+        _ ≤ 2 + (2 + q.totalDegree) := by
+            exact Nat.add_le_add_left (Nat.add_le_add_right
+              (totalDegree_form_momContModel_le_two p j) _) 2
+        _ ≤ q.totalDegree + 4 := by omega
+
+/-- The polynomial-degree window of total polynomial degree `≤ C`. -/
+noncomputable def polyWindow (d C : ℕ) : Submodule ℂ (L2d d) :=
+  Submodule.span ℂ (Set.range (fun s : {s : Fin d →₀ ℕ // totalDeg s ≤ C} =>
+    pgLp (MvPolynomial.monomial s.1 1)))
+
+instance polyWindow_finiteDimensional (d C : ℕ) :
+    FiniteDimensional ℂ (polyWindow d C) := by
+  have hfin : Set.Finite (Set.range (fun s : {s : Fin d →₀ ℕ // totalDeg s ≤ C} =>
+      pgLp (MvPolynomial.monomial s.1 1))) := by
+    let f : {s : Fin d →₀ ℕ // totalDeg s ≤ C} → (Fin d → Fin (C + 1)) := fun s i =>
+      ⟨s.1 i, Nat.lt_succ_of_le (le_trans (le_totalDeg s.1 i) s.2)⟩
+    have hinj : Function.Injective f := by
+      intro a b h
+      apply Subtype.ext
+      ext i
+      have hi := congrFun h i
+      exact Fin.ext_iff.mp hi
+    haveI : Fintype {s : Fin d →₀ ℕ // totalDeg s ≤ C} :=
+      Fintype.ofInjective f hinj
+    exact Set.toFinite _
+  exact FiniteDimensional.span_of_finite ℂ hfin
+
+lemma pgLp_mem_polyWindow {d C : ℕ} {q : MvPolynomial (Fin d) ℂ}
+    (hq : q.totalDegree ≤ C) : pgLp q ∈ polyWindow d C := by
+  classical
+  have hsum : q = ∑ s ∈ q.support, MvPolynomial.monomial s (MvPolynomial.coeff s q) :=
+    MvPolynomial.as_sum q
+  change pgMap q ∈ polyWindow d C
+  rw [hsum, map_sum]
+  refine Submodule.sum_mem _ fun s hs => ?_
+  have hsdeg : totalDeg s ≤ C := by
+    have hsum_eq : s.sum (fun _ e => e) = ∑ i, s i := by
+      rw [Finsupp.sum_fintype]
+      simp
+    rw [totalDeg_eq_sum, ← hsum_eq]
+    exact (MvPolynomial.le_totalDegree hs).trans hq
+  have hmem : pgMap (MvPolynomial.monomial s 1) ∈ polyWindow d C :=
+    Submodule.subset_span ⟨⟨s, hsdeg⟩, rfl⟩
+  change pgMap (MvPolynomial.monomial s (MvPolynomial.coeff s q)) ∈ polyWindow d C
+  have hmono : MvPolynomial.monomial s (MvPolynomial.coeff s q) =
+      MvPolynomial.coeff s q • MvPolynomial.monomial s 1 := by
+    rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one]
+  rw [hmono, map_smul]
+  exact Submodule.smul_mem _ _ hmem
+
+lemma polyWindow_le_core (C : ℕ) : polyWindow 4 C ≤ polyGaussCore (d := 4) := by
+  rw [polyWindow]
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨⟨s, _⟩, rfl⟩
+  exact pgLp_mem_core _
+
+lemma polyWindow_mono {d : ℕ} {C₁ C₂ : ℕ} (hC : C₁ ≤ C₂) :
+    polyWindow d C₁ ≤ polyWindow d C₂ := by
+  intro x hx
+  rw [polyWindow] at hx ⊢
+  exact Submodule.span_mono
+    (by
+      rintro _ ⟨⟨s, hs⟩, rfl⟩
+      exact ⟨⟨s, hs.trans hC⟩, rfl⟩) hx
+
+lemma polyWindow_le_domain (p : Parameters) (C : ℕ) :
+    polyWindow 4 C ≤ (innerSelfAdjoint p).domain := by
+  intro x hx
+  obtain ⟨h, _⟩ := (innerStoneFlow_isSelfAdjointExtension p).1
+    ⟨x, polyWindow_le_core C hx⟩
+  exact h
+
+set_option maxHeartbeats 800000 in
+-- reason: span induction through the polynomial-degree window and the extension identity.
+theorem phi4_window_boundary_band_bound (p : Parameters) (C : ℕ) (hC : 4 ≤ C) :
+    ∀ x (hx : x ∈ polyWindow 4 (C - 4)),
+      (innerSelfAdjoint p).op
+        ⟨x, polyWindow_le_domain p (C - 4) hx⟩ ∈ polyWindow 4 C := by
+  intro x hx
+  let opAt : ∀ (z : L2d 4), z ∈ polyWindow 4 (C - 4) → L2d 4 :=
+    fun z hz => (innerSelfAdjoint p).op ⟨z, polyWindow_le_domain p (C - 4) hz⟩
+  have hzero : ∀ Hy : (0 : L2d 4) ∈ polyWindow 4 (C - 4), opAt 0 Hy ∈ polyWindow 4 C := by
+    intro Hy
+    have h0 : opAt 0 Hy = 0 := by
+      simp only [opAt]
+      have hz : (⟨0, polyWindow_le_domain p (C - 4) Hy⟩ :
+          (innerSelfAdjoint p).domain) = 0 := by
+        apply Subtype.ext
+        rfl
+      rw [hz]
+      exact (innerSelfAdjoint p).op.map_zero
+    rw [h0]
+    exact (polyWindow 4 C).zero_mem
+  have hspan : ∀ z (hz : z ∈ polyWindow 4 (C - 4)), opAt z hz ∈ polyWindow 4 C := by
+    intro z hz
+    change z ∈ Submodule.span ℂ (Set.range
+      (fun s : {s : Fin 4 →₀ ℕ // totalDeg s ≤ C - 4} =>
+        pgLp (MvPolynomial.monomial s.1 1))) at hz
+    refine Submodule.span_induction
+      (s := Set.range (fun s : {s : Fin 4 →₀ ℕ // totalDeg s ≤ C - 4} =>
+        pgLp (MvPolynomial.monomial s.1 1)))
+      (p := fun y hy => opAt y hy ∈ polyWindow 4 C) ?_ ?_ ?_ ?_ hz
+    · rintro y ⟨⟨s, hs⟩, rfl⟩
+      set q : MvPolynomial (Fin 4) ℂ := MvPolynomial.monomial s 1 with hq
+      have hqdeg : q.totalDegree ≤ C - 4 := by
+        rw [hq, totalDegree_monomial _ one_ne_zero]
+        have hsum_eq : s.sum (fun _ e => e) = ∑ i, s i := by
+          rw [Finsupp.sum_fintype]
+          simp
+        rw [hsum_eq, ← totalDeg_eq_sum]
+        exact hs
+      have hqcore : pgLp q ∈ polyGaussCore (d := 4) := pgLp_mem_core q
+      obtain ⟨r, hr_eq, hr_deg⟩ := totalDegree_innerHam_poly_le p q
+      have hop : opAt (pgLp q) (Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩) = pgLp r := by
+        simp only [opAt]
+        obtain ⟨h, hval⟩ :=
+          (innerStoneFlow_isSelfAdjointExtension p).1 ⟨pgLp q, hqcore⟩
+        have hval' : (innerSelfAdjoint p).op ⟨pgLp q, h⟩ =
+            (momContModel p).innerHam ⟨pgLp q, hqcore⟩ := hval
+        have hsub : (⟨pgLp q, polyWindow_le_domain p (C - 4)
+              (Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩)⟩ :
+            (innerSelfAdjoint p).domain) = ⟨pgLp q, h⟩ := by
+          apply Subtype.ext
+          rfl
+        rw [hsub, hval', hr_eq]
+      rw [hop]
+      exact pgLp_mem_polyWindow (hr_deg.trans (by omega))
+    · exact hzero (polyWindow 4 (C - 4)).zero_mem
+    · intro a b ha hb hpa hpb
+      have hsum : opAt (a + b) (Submodule.add_mem _ ha hb) =
+          opAt a ha + opAt b hb := by
+        simp only [opAt]
+        have hsub : (⟨a + b, polyWindow_le_domain p (C - 4) (Submodule.add_mem _ ha hb)⟩ :
+            (innerSelfAdjoint p).domain) =
+            (⟨a, polyWindow_le_domain p (C - 4) ha⟩ : (innerSelfAdjoint p).domain) +
+            (⟨b, polyWindow_le_domain p (C - 4) hb⟩ : (innerSelfAdjoint p).domain) := by
+          apply Subtype.ext
+          rfl
+        rw [hsub]
+        exact (innerSelfAdjoint p).op.map_add _ _
+      rw [hsum]
+      exact Submodule.add_mem _ hpa hpb
+    · intro c a ha hpa
+      have hsmul : opAt (c • a) (Submodule.smul_mem _ c ha) = c • opAt a ha := by
+        simp only [opAt]
+        have hsub : (⟨c • a, polyWindow_le_domain p (C - 4) (Submodule.smul_mem _ c ha)⟩ :
+            (innerSelfAdjoint p).domain) =
+            c • (⟨a, polyWindow_le_domain p (C - 4) ha⟩ :
+              (innerSelfAdjoint p).domain) := by
+          apply Subtype.ext
+          rfl
+        rw [hsub]
+        exact (innerSelfAdjoint p).op.map_smul _ _
+      rw [hsmul]
+      exact Submodule.smul_mem _ c hpa
+  exact hspan x hx
+
+/-- The discarded block `(1 - P_C) H P_C` vanishes on the sub-window of degree `≤ C - 4`.
+Consequently the finite-window defect at cutoff `C` is supported only on the four boundary
+shells `C - 3, ..., C`. -/
+theorem phi4_window_polyWindow_truncDefect_eq_zero
+    (p : Parameters) (C : ℕ) (hC : 4 ≤ C) :
+    ∀ x, x ∈ polyWindow 4 (C - 4) →
+      BookProof.BrstUnboundedLeakage.truncDefect (innerSelfAdjoint p)
+        (polyWindow 4 C) (polyWindow_le_domain p C) x = 0 := by
+  intro x hx
+  set T := innerSelfAdjoint p with hT
+  set V := polyWindow 4 C with hVdef
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  have hxV : x ∈ V := polyWindow_mono (by omega : C - 4 ≤ C) hx
+  have hlow := phi4_window_boundary_band_bound p C hC x hx
+  have hop : BookProof.BrstUnboundedLeakage.opProj T V hV x =
+      T.op ⟨x, hV hxV⟩ :=
+    BookProof.BrstUnboundedLeakage.opProj_apply_of_mem T V hV hxV
+  have hsub : (⟨x, hV hxV⟩ : T.domain) =
+      ⟨x, polyWindow_le_domain p (C - 4) hx⟩ := by
+    apply Subtype.ext
+    rfl
+  have hmemT : T.op ⟨x, hV hxV⟩ ∈ V := by
+    rw [hsub]
+    exact hlow
+  have hproj : BookProof.BrstUnboundedLeakage.projOp V (T.op ⟨x, hV hxV⟩) =
+      T.op ⟨x, hV hxV⟩ :=
+    BookProof.BrstUnboundedLeakage.projOp_eq_self_of_mem V hmemT
+  change BookProof.BrstUnboundedLeakage.truncDefect T V hV x = 0
+  rw [BookProof.BrstUnboundedLeakage.truncDefect]
+  simp only [ContinuousLinearMap.comp_apply]
+  rw [hop]
+  change T.op ⟨x, hV hxV⟩ -
+    BookProof.BrstUnboundedLeakage.projOp V (T.op ⟨x, hV hxV⟩) = 0
+  rw [hproj, sub_self]
+
+/-! ## V2 Markov/Chebyshev passage from Hermite number moments -/
+
+section NumberMomentChebyshev
+
+open BookProof.DegreeEnumeration BookProof.QuadFockEsa BookProof.FockGramSchmidtProjection
+open BookProof.HermiteBridgePhases BookProof.HermiteLadder BookProof.HermiteProductBasis
+open BookProof.BrstUnboundedLeakage
+open scoped ENNReal InnerProductSpace
+
+lemma totalDeg_eq_degree {d : ℕ} (a : Fin d →₀ ℕ) : totalDeg a = a.degree := by
+  rw [totalDeg_eq_sum, Finsupp.degree_eq_sum]
+
+lemma polyWindow_eq_monomialSpanLp (d C : ℕ) :
+    polyWindow d C = monomialSpanLp d (C + 1) := by
+  unfold polyWindow monomialSpanLp
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨⟨s, hs⟩, rfl⟩
+    refine ⟨s, ?_, rfl⟩
+    rw [← totalDeg_eq_sum]
+    omega
+  · rintro ⟨b, hb, rfl⟩
+    refine ⟨⟨b, ?_⟩, rfl⟩
+    rw [totalDeg_eq_sum]
+    omega
+
+set_option maxHeartbeats 800000 in
+-- reason: strong induction through the triangular core-family decomposition.
+lemma gsSpan_coreFamily_eq_galerkinSpan {d : ℕ}
+    (e : ℕ ≃ (Fin d →₀ ℕ)) (hdeg : DegreeCompatible e) (N : ℕ) :
+    gsSpan (coreFamily e) N = galerkinSpan (hermBasisN e) N := by
+  apply le_antisymm
+  · have hf : ∀ k, coreFamily e k ∈ galerkinSpan (hermBasisN e) (k + 1) := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        have hdecomp := coreFamily_sub_hermiteMvLp_mem e hdeg k
+        rw [gsSpan_eq_span_Iio] at hdecomp
+        have hw : coreFamily e k -
+            ((hermiteMvNorm (e k) : ℝ) : ℂ) • hermiteMvLp (e k)
+            ∈ galerkinSpan (hermBasisN e) (k + 1) :=
+          Submodule.span_induction
+            (p := fun x _ => x ∈ galerkinSpan (hermBasisN e) (k + 1))
+            (fun x hx => by
+              rcases hx with ⟨j, hj, rfl⟩
+              have hj' : j < k := Set.mem_Iio.mp hj
+              exact galerkinSpan_mono (hermBasisN e)
+                (Nat.succ_le_succ (le_of_lt hj')) (ih j hj'))
+            (Submodule.zero_mem _)
+            (fun _ _ _ _ hx hy => Submodule.add_mem _ hx hy)
+            (fun c _ _ hx => Submodule.smul_mem _ c hx) hdecomp
+        have hpsi : ((hermiteMvNorm (e k) : ℝ) : ℂ) • hermiteMvLp (e k)
+            ∈ galerkinSpan (hermBasisN e) (k + 1) := by
+          refine Submodule.smul_mem _ _ ?_
+          simpa [hermBasisN_apply] using
+            basis_mem_galerkinSpan (hermBasisN e) (Nat.lt_succ_self k)
+        have heq : coreFamily e k =
+            (coreFamily e k - ((hermiteMvNorm (e k) : ℝ) : ℂ) • hermiteMvLp (e k)) +
+              ((hermiteMvNorm (e k) : ℝ) : ℂ) • hermiteMvLp (e k) := by
+          abel
+        rw [heq]
+        exact Submodule.add_mem _ hw hpsi
+    rw [gsSpan_eq_span_Iio, Submodule.span_le]
+    rintro _ ⟨k, hk, rfl⟩
+    have hkN : k < N := Set.mem_Iio.mp hk
+    exact galerkinSpan_mono (hermBasisN e) (Nat.succ_le_of_lt hkN) (hf k)
+  · rw [galerkinSpan, Submodule.span_le]
+    rintro _ ⟨k, hk, rfl⟩
+    rw [hermBasisN_apply]
+    have hdecomp := coreFamily_sub_hermiteMvLp_mem e hdeg k
+    set c : ℂ := ((hermiteMvNorm (e k) : ℝ) : ℂ)
+    set w : L2d d := coreFamily e k - c • hermiteMvLp (e k)
+    have hmono : gsSpan (coreFamily e) k ≤ gsSpan (coreFamily e) N := by
+      rw [gsSpan_eq_span_Iio, gsSpan_eq_span_Iio]
+      exact Submodule.span_mono (Set.image_mono (Set.Iio_subset_Iio (le_of_lt hk)))
+    have hw : w ∈ gsSpan (coreFamily e) N := hmono hdecomp
+    have hf_in : coreFamily e k ∈ gsSpan (coreFamily e) N := by
+      rw [gsSpan_eq_span_Iio]
+      exact Submodule.subset_span ⟨k, Set.mem_Iio.mpr hk, rfl⟩
+    have hc : c ≠ 0 := by
+      simpa [c] using hermiteMvNorm_ne_zero (e k)
+    have hψ : hermiteMvLp (e k) = c⁻¹ • (coreFamily e k - w) := by
+      simp only [w, smul_smul, inv_mul_cancel₀ hc, one_smul, sub_sub_cancel]
+    rw [hψ]
+    exact Submodule.smul_mem _ _ (Submodule.sub_mem _ hf_in hw)
+
+lemma polyWindow_eq_galerkinSpan {d : ℕ} (hd : 0 < d) (C : ℕ) :
+    polyWindow d C =
+      galerkinSpan (hermBasisN (degreeEnum hd)) (offset d (C + 1)) := by
+  rw [polyWindow_eq_monomialSpanLp,
+    ← gsSpan_coreFamily_eq_galerkinSpan (degreeEnum hd) (degreeEnum_degreeCompatible hd)]
+  set e := degreeEnum hd
+  set N := offset d (C + 1)
+  apply le_antisymm
+  · rw [monomialSpanLp, Submodule.span_le]
+    rintro x ⟨b, hb, rfl⟩
+    have hk : rank b < N := by
+      have h1 := rank_lt b
+      have hdeg : totalDeg b = ∑ i, b i := totalDeg_eq_sum b
+      have hsucc : totalDeg b + 1 ≤ C + 1 := by omega
+      exact lt_of_lt_of_le h1 (offset_mono (d := d) hsucc)
+    have hxeq : pgLp (MvPolynomial.monomial b (1 : ℂ)) = coreFamily e (rank b) := by
+      rw [coreFamily, degreeEnum_apply_rank hd b]
+    rw [hxeq, gsSpan_eq_span_Iio]
+    exact Submodule.subset_span ⟨rank b, Set.mem_Iio.mpr hk, rfl⟩
+  · rw [gsSpan_eq_span_Iio, Submodule.span_le]
+    rintro _ ⟨k, hk, rfl⟩
+    have hkN : k < N := Set.mem_Iio.mp hk
+    have hdeg : ∑ i, e k i < C + 1 := by
+      by_contra hle
+      push_neg at hle
+      have hrank : rank (e k) = k := degreeEnum_rank hd k
+      have hbase : offset d (∑ i, e k i) ≤ rank (e k) := by
+        rw [rank]
+        have htd : totalDeg (e k) = ∑ i, e k i := totalDeg_eq_sum (e k)
+        rw [htd]
+        exact Nat.le_add_right _ _
+      have hoff : N ≤ offset d (∑ i, e k i) :=
+        offset_mono (d := d) hle
+      omega
+    exact Submodule.subset_span ⟨e k, hdeg, rfl⟩
+
+lemma hermiteMvLp_mem_polyWindow_of_totalDeg_le {d : ℕ} (hd : 0 < d) {C : ℕ}
+    {a : Fin d →₀ ℕ} (ha : totalDeg a ≤ C) :
+    hermiteMvLp (d := d) a ∈ polyWindow d C := by
+  rw [polyWindow_eq_galerkinSpan hd]
+  set e := degreeEnum hd
+  have hk : e.symm a < offset d (C + 1) := by
+    have hrank : rank (e (e.symm a)) = e.symm a := degreeEnum_rank hd (e.symm a)
+    have hval : e (e.symm a) = a := e.apply_symm_apply a
+    have h1 : rank a < offset d (totalDeg a + 1) := rank_lt a
+    have h2 : offset d (totalDeg a + 1) ≤ offset d (C + 1) :=
+      offset_mono (d := d) (by omega)
+    rw [hval] at hrank
+    omega
+  have hmem : hermBasisN e (e.symm a) ∈
+      galerkinSpan (hermBasisN e) (offset d (C + 1)) :=
+    basis_mem_galerkinSpan _ hk
+  simpa [hermBasisN_apply] using hmem
+
+lemma hermiteMvLp_mem_orthogonal_polyWindow_of_totalDeg_gt {d : ℕ} (hd : 0 < d) {C : ℕ}
+    {a : Fin d →₀ ℕ} (ha : C < totalDeg a) :
+    hermiteMvLp (d := d) a ∈ (polyWindow d C)ᗮ := by
+  rw [polyWindow_eq_galerkinSpan hd]
+  set e := degreeEnum hd
+  set N := offset d (C + 1)
+  have hk : N ≤ e.symm a := by
+    by_contra hlt
+    push_neg at hlt
+    have hrank : rank (e (e.symm a)) = e.symm a := degreeEnum_rank hd (e.symm a)
+    have hval : e (e.symm a) = a := e.apply_symm_apply a
+    have hoff : offset d (C + 1) ≤ offset d (totalDeg a) :=
+      offset_mono (d := d) (by omega)
+    have hbase : offset d (totalDeg a) ≤ rank a := by
+      rw [rank]
+      exact Nat.le_add_right _ _
+    rw [hval] at hrank
+    omega
+  have hb : hermiteMvLp (d := d) a = hermBasisN e (e.symm a) := by
+    simp [hermBasisN_apply]
+  rw [hb, Submodule.mem_orthogonal']
+  intro w hw
+  rw [galerkinSpan] at hw
+  refine Submodule.span_induction
+    (p := fun w _ => ⟪hermBasisN e (e.symm a), w⟫_ℂ = 0) ?_ ?_ ?_ ?_ hw
+  · rintro _ ⟨i, hi, rfl⟩
+    have hne : i ≠ e.symm a := by
+      intro h
+      have hi' : i < N := Set.mem_Iio.mp hi
+      rw [h] at hi'
+      omega
+    rw [orthonormal_iff_ite.mp (hermBasisN e).orthonormal (e.symm a) i,
+      if_neg (Ne.symm hne)]
+  · simp
+  · intro x y _ _ hx hy
+    rw [inner_add_right, hx, hy, add_zero]
+  · intro c x _ hx
+    rw [inner_smul_right, hx, mul_zero]
+
+lemma coef_sub_projOp_polyWindow {d : ℕ} (hd : 0 < d) (C : ℕ) (a : Fin d →₀ ℕ)
+    (v : L2d d) :
+    coef a (v - projOp (polyWindow d C) v) =
+      if totalDeg a ≤ C then 0 else coef a v := by
+  set V := polyWindow d C
+  have hproj_mem : projOp V v ∈ V := projOp_apply_mem V v
+  have hu_orth : v - projOp V v ∈ Vᗮ :=
+    Submodule.sub_starProjection_mem_orthogonal v
+  rw [Submodule.mem_orthogonal'] at hu_orth
+  by_cases ha : totalDeg a ≤ C
+  · rw [if_pos ha]
+    have hψV : hermiteMvLp (d := d) a ∈ V :=
+      hermiteMvLp_mem_polyWindow_of_totalDeg_le hd ha
+    have hzero : ⟪hermiteMvLp (d := d) a, v - projOp V v⟫_ℂ = 0 := by
+      have h := hu_orth _ hψV
+      have h' := congrArg (starRingEnd ℂ) h
+      simpa [inner_conj_symm] using h'
+    exact hzero
+  · have hgt : C < totalDeg a := by omega
+    have hψorth : hermiteMvLp (d := d) a ∈ Vᗮ :=
+      hermiteMvLp_mem_orthogonal_polyWindow_of_totalDeg_gt hd hgt
+    have hψorth' := hψorth
+    rw [Submodule.mem_orthogonal'] at hψorth'
+    have hzeroP : ⟪hermiteMvLp (d := d) a, projOp V v⟫_ℂ = 0 :=
+      hψorth' _ hproj_mem
+    rw [if_neg ha]
+    unfold coef
+    rw [inner_sub_right, hzeroP, sub_zero]
+
+lemma hn_sub_projOp_polyWindow_le {d : ℕ} (hd : 0 < d) (m C : ℕ) (v : L2d d) :
+    hn m (v - projOp (polyWindow d C) v) ≤ hn m v := by
+  unfold hn
+  refine ENNReal.tsum_le_tsum fun a => ?_
+  rw [coef_sub_projOp_polyWindow hd C a v]
+  split_ifs with ha
+  · simp
+  · exact le_rfl
+
+lemma polyWindow_term_le {d : ℕ} (hd : 0 < d) (C k : ℕ) (v : L2d d)
+    (a : Fin d →₀ ℕ) :
+    (((C + 1 : ℕ) : ℝ≥0∞) ^ k) *
+        ‖coef a (v - projOp (polyWindow d C) v)‖ₑ ^ 2 ≤
+      wt k a * ‖coef a (v - projOp (polyWindow d C) v)‖ₑ ^ 2 := by
+  set u := v - projOp (polyWindow d C) v
+  by_cases ha : totalDeg a ≤ C
+  · have hzero : coef a u = 0 := by
+      have hc := coef_sub_projOp_polyWindow hd C a v
+      simpa [u] using hc.trans (if_pos ha)
+    rw [hzero]
+    simp
+  · have hC1 : C + 1 ≤ a.degree + 1 := by
+      have hdeg : a.degree = totalDeg a := (totalDeg_eq_degree a).symm
+      have : C < totalDeg a := by omega
+      omega
+    have hpow : (((C + 1 : ℕ) : ℝ≥0∞) ^ k) ≤
+        (((a.degree + 1 : ℕ) : ℝ≥0∞) ^ k) := by
+      rw [← Nat.cast_pow, ← Nat.cast_pow, Nat.cast_le]
+      exact Nat.pow_le_pow_left hC1 k
+    rw [wt]
+    exact mul_le_mul_left hpow _
+
+set_option maxHeartbeats 800000 in
+-- reason: ENNReal tsum coefficient split across the degree cutoff.
+lemma norm_sq_sub_projOp_polyWindow_le {d : ℕ} (hd : 0 < d) (C k : ℕ) {v : L2d d}
+    {B : ℝ} (hB : 0 ≤ B) (hbound : hn k v ≤ ENNReal.ofReal B) :
+    ‖v - projOp (polyWindow d C) v‖ ^ 2 ≤ B / (C + 1 : ℝ) ^ k := by
+  set W := polyWindow d C
+  set u := v - projOp W v
+  have hsum : ((((C + 1 : ℕ) : ℝ≥0∞) ^ k)) * hn 0 u ≤ hn k u := by
+    unfold hn
+    rw [← ENNReal.tsum_mul_left]
+    refine ENNReal.tsum_le_tsum ?_
+    intro a
+    simpa [wt_zero, u, W] using polyWindow_term_le hd C k v a
+  have hlev : hn k u ≤ ENNReal.ofReal B :=
+    le_trans (by simpa [u, W] using hn_sub_projOp_polyWindow_le hd k C v) hbound
+  have hchain :
+      ((((C + 1 : ℕ) : ℝ≥0∞) ^ k)) * ENNReal.ofReal (‖u‖ ^ 2) ≤
+        ENNReal.ofReal B := by
+    rw [← hn_zero_eq u]
+    exact le_trans hsum hlev
+  have hreal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hchain
+  have hreal' : (((C + 1 : ℕ) : ℝ) ^ k) * ‖u‖ ^ 2 ≤ B := by
+    simpa [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_natCast,
+      ENNReal.toReal_ofReal (sq_nonneg (‖u‖)), ENNReal.toReal_ofReal hB] using hreal
+  have hcast : (((C + 1 : ℕ) : ℝ) ^ k) = (C + 1 : ℝ) ^ k := by norm_num
+  have hden : 0 < (C + 1 : ℝ) ^ k := pow_pos (by positivity) k
+  have hfinal : ‖u‖ ^ 2 * (C + 1 : ℝ) ^ k ≤ B := by
+    rw [← hcast]
+    simpa [mul_comm] using hreal'
+  have hdiv : ‖u‖ ^ 2 ≤ B / (C + 1 : ℝ) ^ k := (le_div_iff₀ hden).mpr hfinal
+  exact hdiv
+
+end NumberMomentChebyshev
+
+end
+
+end BookProof.Phi4

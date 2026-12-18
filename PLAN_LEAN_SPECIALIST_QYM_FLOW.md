@@ -37,6 +37,156 @@ and cited from `Book/YangMillsQuantization.lean`.  The Part D *identification of
 the SIRK limit with the Friedrichs extension* remains a research conjecture and is
 recorded in prose only (see the note at the end of Part D).
 
+## 2026-12-17 PHI4-style improvement work order (current reading guide)
+
+This section applies the lessons of [PHI4_IMPROVEMENT_PLAN.md](PHI4_IMPROVEMENT_PLAN.md)
+to QYM.  It supersedes the older status banners below as a reading guide, while keeping
+Parts A–F as the proved baseline.  The main lesson is to separate four claims that must
+never be mixed: (1) the exact `book.tex` field-space operator, (2) its Hilbert-space
+realization, (3) conditional numerical bounds and certificate arithmetic, and (4) the
+physical continuum existence/mass-gap question, which stays open.
+
+### Exact `book.tex` object and anti-mixing guardrails
+
+`book.tex` (§“Pure SU(3) Yang–Mills theory”, ~7002–7120; pure YM ~7280–7360) defines
+the Weyl-gauge theory on the graded Fock space over
+`L²(ℝ⁹⁹ × ℤ₂³¹)`: `99` bosonic coordinates are the `3` spatial coordinates, the
+`3·8 = 24` components `A_{k a}`, and their `72` spatial derivatives; the `31` fermionic
+degrees are the `8` ghosts `ψ_a`, their `24` spatial derivatives, minus one factor from
+the symmetric/antisymmetric Fock tensor product.  The field strength is
+`B_{i a} = ½ ε_{ijk}(∂_j A_{k a} − ∂_k A_{j a} − g f_{abc} A_{j b} A_{k c})`, with
+`[A_{j a}, π^k_b] = i δ^k_j δ_{ab}`.  `book.tex` writes the Weyl-gauge Hamiltonian
+with an overall minus sign (`−½ππ − ½BB`, ~7077); the Lean formalization fixes the
+positive-sum-of-squares convention `H₁ = ½Σπ² + ½ΣB²` through `ymHamiltonian`, with
+the `πA` cross terms Weyl-ordered by `weylProd`.  The ghost/BRST sector is governed by
+the book's `Ω` (~7078–7082) and is not the same object as the one-particle gauge sector.
+
+| Topic | **DO (exact `book.tex` QYM object)** | **DO NOT (forbidden mixing)** |
+|---|---|---|
+| Field-space arena | Keep the `L²(ℝ⁹⁹)` product-Hermite core, the full `99` coordinates, and the graded ghost/Fock tensor product; keep the `3D` Weyl-gauge slices of the book. | **NEVER** replace the formalization object by `unfer`'s lattice builder (`qym_lattice_validation`), a finite lattice, or the `siteModel`; keep lattice/plaquette and occupation-parity calculations strictly comparison-only. |
+| Inner Hamiltonian | Include all kinetic, cubic cross, quartic magnetic, Weyl-ordering, and structure-constant terms in the inner `H₁` (`ymHamiltonian`, `magOps`, `weylProd`); use `polyGaussCore`/`coreBasis` on `L²(ℝ⁹⁹)`. | **NEVER** drop the nonabelian `f_{abc}` terms or the `πA` commutator; **NEVER** substitute the abelian `f=0` model for QYM; **NEVER** use the `book.tex` minus sign as a reason to call the positive inner operator a different theory — record the convention. |
+| Outer lift | Assemble the full inner `H₁` first, then lift once as `H = dΓ(H₁)` with creation left and annihilation right (`ymFockCol`, `dGamma`); ghost sector `ymGhostHam 0 ω` is handled separately. | **NEVER** use `dΓ(B²) = dΓ(B)²`; **NEVER** add outer number-changing quartic terms; **NEVER** identify the ghost-vacuum fibre with the gauge sector; **NEVER** infer `[H,R]` or occupation parity from the lattice reference. |
+| Gauge/BRST scope | State the Weyl-gauge remnant symmetry, the book's BRST `Ω`, and any gauge-invariant-algebra claim only with its proved domain and hypotheses. | **NEVER** equate essential self-adjointness of `H₁`/`dΓ(H₁)` with a proved physical gauge quotient, Gribov resolution, or spectrum of the continuum Millennium theory. |
+| Mass-gap terms | Distinguish: outer vacuum annihilation `dΓ(H₁)Ω = 0`; one-particle form gap `⟪x,H₁x⟫ ≥ μ‖x‖²`; nested-Fock lift of `μ`; a finite-order Ritz/certified truncated gap; the open physical continuum gap. | **NEVER** call a truncated Ritz value or `exampleNdjson`'s `1.932` a proof of the physical mass gap; **NEVER** call `E₁−E₀` of a truncated matrix an outer mass gap. |
+| Certificates & numerics | Parse exact decimals/rationals, check arithmetic with `decide`/`norm_num`, require outward-rounded intervals, keep all analytic enclosures as explicit hypotheses until proved, and record the live JSON source and SHA. | **NEVER** trust an `f64` value, a displayed Ritz number, or a transcribed decimal as a lower bound; **NEVER** present `exampleNdjson` as a live `qcd_mass_gap_certified` export. |
+| Tooling & audit | Run explicit Lean targets (`BookProof.Qym.* Work.*`), strict `cadabra2-cli` replay through the Nix flake `.#symbolic` shell, targeted Cargo tests, and the QYM fixture/doc gates. | **NEVER** run bare `lake build`, concurrent `lake build`s, or a bare workspace `cargo test`; **NEVER** treat `[NOTE]` as a Cadabra PASS. |
+
+### Book-derived proved tools and hard negative boundaries
+
+Use the Verso chapters as the proof ledger; do not reprove their results or retry their
+refuted routes.
+
+- **Proved outer/Fock tools to reuse:** [Book/SecondQuantizationEsa.lean](Book/SecondQuantizationEsa.lean)
+  and [Book/Lambda4Scalar.lean](Book/Lambda4Scalar.lean) record the unconditional Friedrichs
+  conservation `dGamma_friedrichs_eq_closure`,
+  `gammaFock_stoneU_eq_friedrichs_stoneU`, `hbosonic_dGamma_friedrichs_eq_closure`, and
+  `gammaBosonic_stoneU_eq_friedrichs_stoneU`; for QYM the book already lists `ym_h_esa`,
+  `ym_dGamma_esa`, `ym_bosonicFock_esa`, `gammaFockCLM`, `gammaFockCLM_flow`,
+  `gammaFockOp_stoneFlow_hasDerivAt`, `yangMills_fock_gammaBridge`,
+  `yangMills_bosonicFock_gammaBridge`, `dGammaSumCLM`, `closure_finGraph_eq_graph`, and
+  `dense_closureDom`.  Reuse these instead of proving duplicate QYM copies.
+- **Book's proved negative boundaries (do not retry as positive tasks):**
+  - [Book/YangMillsQuantization.lean](Book/YangMillsQuantization.lean) proves the weighted
+    gate dichotomy `wCommBound_symm_iff_abelian`: it holds with explicit bounds for symmetric
+    `f_{abc}`, but is refuted for physical asymmetric constants by
+    `not_wCommBound_ymHermCol` (quartic row).  Physical ESA uses `ym_h_esa` and
+    `ym_dGamma_esa`/`ym_bosonicFock_esa`, not that weighted gate.
+  - `not_monomialDomination` (`BookProof/Qym/ChapterYangMillsIdxDBound.lean`) refutes
+    per-monomial control `‖v_i ∂_i x‖ ≤ C(‖Hx‖+‖x‖)` for non-abelian `f_{012} ≠ 0`; the
+    Gauss graph-norm core-density route must use cancellation across the full Gauss sum.
+  - `not_quartic_relativeBound` (`ChapterYangMillsFieldStrengthSplit.lean`) refutes every
+    relative bound of the quartic magnetic weight by the derivative weight; do not base a
+    form-gap proof on such a comparison.  The proved reductions
+    `exists_antisymm_ritzInf_eq` and `ritzInf_eq_zero_of_symm` put the open input on the
+    antisymmetric part of `f_{abc}` and show symmetric constants sit at the abelian threshold.
+  - The aligned-chart certificate chapters bound and normalise the ambient chart but do not
+    compute the off-line horizontal form; they do not discharge the form-gap boundary.
+- **Finite-precision and certificate lessons from [Book/SirkReliability.lean](Book/SirkReliability.lean):**
+  every certified width is the explicit sum `‖r‖ + c(n) u ‖Ĝ‖ + h_O`
+  (`exists_eigenvalue_dist_le_residual`, `backward_error_weyl`, `CertInterval.mem_widen`);
+  raw floats are never consumed, and interval certificates can fail to close but never lie.
+  The exact decimal reader `SirkCertificateReader` (`parseDec_example`, `parseDec_reject`,
+  `gap_ge_of_ndjson`, `gap_pos_of_ndjson`) and `CertInterval` are the existing template for
+  a live QYM reader.  The emitted gap theorem is exported to `lean4export` NDJSON and checked
+  by nanoda; Aeneas identity proofs remain open.
+- **Historical number vs object of record:** [Book/SirkReliability.lean](Book/SirkReliability.lean)
+  states that the recorded `1.932` certificate is the historical lattice-era truncated value.
+  The object of record is the 3D gauge-fixed Yang–Mills operator on the nested Fock space,
+  with exact reflection symmetry `R : (A_0,A_1) ↦ (−A_1,−A_0)` (not lattice occupation parity)
+  and a truncated gap of order `0.09` at `g = 1`.  They are two uses of the abstract gap
+  theorem, not two measurements of one number; neither proves a continuum gap.
+- **Open Book frontiers (carry into the work order):** [Book/YangMillsQuantization.lean](Book/YangMillsQuantization.lean)
+  and [Book/ProofPlans.lean](Book/ProofPlans.lean) list: (1) the one-particle form gap
+  `0 < ritzInf ...`; (2) the infinite-dimensional occupation/Fock isometry
+  `ℓ²(Conf) ≃_li bosonicFock (L²(ℝ⁹⁹))` and non-diagonal sum-form `dΓ(A)` lift (only the
+  finite-label `sectorIsometryGen` is proved; the weighted-gate route on `Conf` is ruled out
+  for asymmetric `f_{abc}`); (3) Gauss-charge graph-norm density `HamControlsChargeOnCore`
+  for closure commutation; and (4) the continuum limit and Osterwalder–Schrader axioms.
+  [Book/SirkReliability.lean](Book/SirkReliability.lean) adds gap-preserving convergence of
+  the SIRK truncation family and the Aeneas identity proofs as open.
+
+### Current baseline and open boundary
+
+| Item | Current status | Anchor |
+|---|---|---|
+| Parts A–F: Weyl-gauge form, Friedrichs/Hashimoto, field-space Hermite realization, second quantization | **DONE** (historical baseline; `sorry`-free) | `PLAN_LEAN_SPECIALIST_QYM_FLOW.md` Parts A–F; [`BookProof/Qym/ChapterYangMillsHermite.lean`](BookProof/Qym/ChapterYangMillsHermite.lean) |
+| Nonabelian one-particle/Fock ESA, closure uniqueness, Stone flow | **DONE** | [`BookProof/Qym/ChapterYangMillsNonAbelianEsa.lean`](BookProof/Qym/ChapterYangMillsNonAbelianEsa.lean), [`BookProof/Qym/ChapterYangMillsSecondQuantizationStone.lean`](BookProof/Qym/ChapterYangMillsSecondQuantizationStone.lean) |
+| Abelian/QED comparison (`f_{abc}=0`) | **DONE as abelian specialization**, not a charged-matter QED construction; no abelian gap | [`BookProof/Qym/ChapterYangMillsAbelianNoGap.lean`](BookProof/Qym/ChapterYangMillsAbelianNoGap.lean), [`BookProof/Qed/ChapterQedAbelianConsolidation.lean`](BookProof/Qed/ChapterQedAbelianConsolidation.lean) |
+| Gap chain conditional on a one-particle form gap `μ` | **DONE conditionally** (`ym_fock_mass_gap_of_one_particle_form_gap`, `ym_fock_vacuum_annihilated`) | [`BookProof/Qym/ChapterYangMillsFockGapChain.lean`](BookProof/Qym/ChapterYangMillsFockGapChain.lean) |
+| Coercivity / Ritz bottom | **OPEN:** `0 < ritzInf (ymHamiltonian (coreRepPoly 99) fabc) (polyGaussCore (d := 99))`; `NarrowingInterface` is open for `fabc ≠ 0` (abelian instance proved; measure half exact via `norm_pgLp_narrowPoly_X` / `not_uniform_norm_narrowPoly`) | [`ChapterYangMillsFockGapChain.lean`](BookProof/Qym/ChapterYangMillsFockGapChain.lean), [`ChapterYangMillsCoordinateReduction.lean`](BookProof/Qym/ChapterYangMillsCoordinateReduction.lean) |
+| Certificate seam | **CONDITIONAL/EXAMPLE ONLY:** `MatrixBoundRecord` checks exact decimal arithmetic, but only `mu` is transcribed and the truncated/diagonal/tail enclosures are hypotheses; `exampleNdjson` is an illustration | [`BookProof/Qym/ChapterYangMillsCertificateSeam.lean`](BookProof/Qym/ChapterYangMillsCertificateSeam.lean), [`Work/PlanExecution20260904gAudit.lean`](Work/PlanExecution20260904gAudit.lean) |
+| Ghost/BRST sector | **DONE** for the ghost Hamiltonian/symmetry/decoupling on its stated core; physical BRST cohomology is not claimed | [`BookProof/Qym/ChapterYangMillsGhostSector.lean`](BookProof/Qym/ChapterYangMillsGhostSector.lean), [`Book/YangMillsQuantization.lean`](Book/YangMillsQuantization.lean) |
+| Infinite-dimensional occupation/Fock isometry and non-diagonal `dΓ(A)` | **OPEN** (finite-label `sectorIsometryGen` proved; weighted gate on `Conf` ruled out for asymmetric `f_{abc}`) | [`Book/YangMillsQuantization.lean`](Book/YangMillsQuantization.lean), [`Book/ProofPlans.lean`](Book/ProofPlans.lean) |
+| Gauss graph-norm core density / closure commutation | **OPEN** (`HamControlsChargeOnCore`; per-monomial route refuted by `not_monomialDomination`) | [`BookProof/Qym/ChapterYangMillsIdxDBound.lean`](BookProof/Qym/ChapterYangMillsIdxDBound.lean), [`Book/ProofPlans.lean`](Book/ProofPlans.lean) |
+| Continuum limit and OS axioms | **OPEN / out of current formalization scope**; no continuum existence or mass-gap claim | [`Book/ProofPlans.lean`](Book/ProofPlans.lean), [`Book/YangMillsQuantization.lean`](Book/YangMillsQuantization.lean) |
+| External CAS/Rust consistency | Existing `.cdb` files replay under strict Cadabra; QYM numeric suites are comparison/validation evidence, not a proof of the open `ritzInf` inequality | [`../unfer/docs/mass_gap_norm_residual.cdb`](../unfer/docs/mass_gap_norm_residual.cdb), [`../unfer/docs/qym_magnetic_packet.cdb`](../unfer/docs/qym_magnetic_packet.cdb), [`../unfer/docs/MASS_GAP_SPEC.md`](../unfer/docs/MASS_GAP_SPEC.md) |
+
+### Gap-closure work order (`Y1`–`Y5`) and verification gates
+
+| ID | Gap / task | Required deliverable | Done criterion |
+|---|---|---|---|
+| **Y1** | Live exact certificate seam replaces the transcribed example | Add a deterministic Rust exporter for a real QYM `qcd_mass_gap_certified`/`qym_mass_gap` cell (no synthesized decimal `mu`), emitting exact rational/dyadic data for `m`, matrix dimensions, and all four bounds; parse it through the existing `SirkCertificateReader`/`CertInterval` discipline (or a proved extension), check dimensions and `0 ≤ eps < mu ≤ dmin − rmax`, and feed the checked record to `ym_fock_gap_of_matrix_certificate`. Keep every analytic enclosure as a named hypothesis, document the historical `1.932` vs object-of-record distinction, export the instantiated theorem for nanoda checking, and add a `Work/` audit entry. | Targeted Lean build passes; only `[propext, Classical.choice, Quot.sound]`; Rust export test passes; no `f64` trusted; `lean4export`/nanoda check succeeds or its exact remaining gap is recorded; the example is explicitly marked non-live or replaced. |
+| **Y2** | Close or reduce the nonabelian coercivity input | Prove `NarrowingInterface` for `fabc ≠ 0` (or a strictly stronger/equivalent named lower-bound interface), using the exact symbol/measure halves in `CoordinateReduction`; keep `0 < ritzInf ...` as the single open analytic input and never assume it under another name. Use the proved reduction `exists_antisymm_ritzInf_eq` to the antisymmetric part; do not retry the refuted quartic relative bound or per-monomial comparison. | Every new declaration is stated for `polyGaussCore`/`L²(ℝ⁹⁹)` or an explicitly equivalent core; no `sorry`/custom axiom; if blocked, record the exact counterexample or missing lemma, not a weakened theorem. |
+| **Y3** | Infinite-dimensional occupation/Fock isometry and non-diagonal `dΓ(A)` lift | Extend `sectorIsometryGen` from finite labels to the countable basis of `L²(ℝ⁹⁹)` (or prove a common-core substitute), construct `ℓ²(Conf) ≃_li bosonicFock (L²(ℝ⁹⁹))`, and carry the `tensorFock` `γ`-bridge/`dΓ(A)` sum form to `bosonicFock`; do not use the refuted asymmetric weighted-gate route on `Conf`. | The new isometry/lift is `sorry`-free and audited; it is stated on the book's countable occupation space, not a finite toy; no duplicate reproof of `ym_bosonicFock_esa` unless needed for transfer; boundary text updated in `Book/YangMillsQuantization.lean` and `Book/ProofPlans.lean`. |
+| **Y4** | Gauss graph-norm density, BRST/field-space identification, and remaining open boundary | Prove graph-norm core density `HamControlsChargeOnCore` for the closed Gauss charge inside `dom H̄` (using full-sum cancellation, not per-monomial domination) to obtain closure commutation; write the focused bridge from `ymHamiltonian`/`ymFockCol`/`ymGhostHam` to the book's `99`-bosonic + `31`-fermionic construction, Weyl ordering, sign convention, and `Ω`. Record explicitly that continuum/OS limits remain open. | Target module builds; every new bridge theorem audited; `Book/YangMillsQuantization.lean` cites the exact scope; no claim of mass gap, continuum existence, or physical BRST quotient beyond proved statements. |
+| **Y5** | Strict tooling, fixtures, timing and cross-repo gates | Run `nix develop "git+file://$PWD#symbolic" -c bash scripts/verify_cdb_modules.sh --strict`; verify the QYM `.cdb` modules and any new QYM `.cdb`; lock SHA-256/fixture bytes in `../unfer/docs/`; run targeted Rust suites (`qym_mass_gap`, `qcd_mass_gap_certified`, `outer_vacuum_ground_validation`, `bands_program_gauge_fixed` as applicable), Aeneas identity check or its recorded gap, and the QYM doc gates. | `PASS`/`FAIL 0` strict replay; fixture and doc-count/timing checks pass; counts/timings in `../unfer/docs/MASS_GAP_SPEC.md`, `VERIFY_MASS_GAP_NORM_RESIDUAL.md`, and `NUMERICAL_VALIDATION_GUIDE.md` agree with the tests; interval certificates are outward-rounded and no `[NOTE]` is counted as pass. |
+
+### Execution status (2026-12-17)
+
+| ID | Status | Evidence and remaining boundary |
+|---|---|---|
+| **Y1** | **DONE** | `fock_sirk/src/qym_certificate.rs` deterministically computes the real non-abelian cell `g = 0.5`, two-mode basis `n₀ + n₁ ≤ 2`, `rows = cols = 6`, `m = 3`, with all four bounds derived from that matrix and rounded outward to a dyadic grid: `mu = 0.90837478637695312500`, `eps = 0.89016628265380859375`, `dmin = 2.02343654632568359375`, `rmax = 0.97227287292480468750`. Test `qym_live_certificate.rs` passes (2 tests) and pins `../unfer/docs/fixtures/qym_live_cert_g05n2.json` (SHA-256 `72966e15460375a8ba68cfa5e5a210b863db6fbf77479a1b13a410a60d0a78f5`). `BookProof/Qym/ChapterYangMillsLiveCert.lean` parses the exact line, proves the dimensions and `0 ≤ eps < mu ≤ dmin − rmax`, and instantiates `ym_fock_gap_of_matrix_certificate` as `live_ym_fock_gap`/`live_ym_fock_mass_gap`; `Work/QymLiveCertAudit.lean` reports only `[propext, Classical.choice, Quot.sound]`. `exampleNdjson` is marked historical/non-live, and the remaining nanoda gap (Mathlib-dependent closure of the instantiated theorem) is recorded in the module header. Analytic enclosures stay named hypotheses. |
+| **Y2** | **OPEN** | No proof of `NarrowingInterface` for `fabc ≠ 0` and no proof of `0 < ritzInf (ymHamiltonian ...) (polyGaussCore (d := 99))` was added. The existing reduction `exists_antisymm_ritzInf_eq`, the conditional `ritzInf_eq_sInf_restForm_of_narrowing`, and the abelian instance `narrowingInterface_abelian` remain the only proved statements. The refuted quartic relative bound and per-monomial comparison were not retried. |
+| **Y3** | **OPEN** | The infinite-dimensional occupation/Fock isometry `ℓ²(Conf) ≃ₗᵢ bosonicFock (L²(ℝ⁹⁹))` and the non-diagonal `dΓ(A)` lift are still missing; `ChapterYangMillsFockSymmetric` continues to record the three missing pieces (tensor-power basis, symmetrization, `lp` reindexing). No duplicate proof was added. |
+| **Y4** | **OPEN** | `HamControlsChargeOnCore` is still open; no graph-norm core-density proof or new `99`-bosonic/`31`-fermionic bridge was added beyond the existing finite-precision and ghost/BRST statements. Continuum/OS limits remain out of scope. |
+| **Y5** | **DONE (gates run)** | Strict replay: `PASS 27  FAIL 0  UNAVAILABLE 0  NOTE 4` (engine `2.5.15 private`). Targeted Rust: `sm_defect` lib `2 passed`; `qym_mass_gap` `10 passed`; `qcd_mass_gap_certified` `5 passed`; `qym_live_certificate` `2 passed`. `bash scripts/check-mass-gap-claims` PASS (10 rows ↔ 10 tests); `python3 scripts/check-phi4-doc-counts.py` ok. No new QYM `.cdb` was added; the live fixture SHA and cell are recorded in `../unfer/docs/MASS_GAP_SPEC.md`. Aeneas identity remains the recorded open gap. |
+
+**Verification commands (run from the repository named in each line; never concurrent):**
+
+```bash
+# Lean (timepiece)
+export PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.28.0/bin:$PATH"
+lake build BookProof.Qym.<ChangedModule> Work.<AuditModule>
+# Rust / fixtures / Cadabra (unfer)
+cd ../unfer
+cargo test -p fock_sirk --release --lib sm_defect
+cargo test -p fock_sirk --release --test qym_mass_gap --test qcd_mass_gap_certified
+nix develop "git+file://$PWD#symbolic" -c bash scripts/verify_cdb_modules.sh --strict
+bash scripts/check-mass-gap-claims
+```
+
+**PHI4 and Verso-book lessons carried into this work order:** protect the exact `book.tex`
+arena with a DO/DO NOT table; keep realization (ESA/Stone/Friedrichs) separate from
+coercivity and from the continuum limit; reuse the book's proved unconditional
+second-quantization/Friedrichs and finite-precision/reader theorems; record the book's
+refuted gates (`not_wCommBound_ymHermCol`, `not_monomialDomination`,
+`not_quartic_relativeBound`, symmetric `ritzInf = 0`) as hard negative boundaries instead
+of retrying them; replace hypothesis-only/example certificates by live exact Rust→Lean
+data with outward intervals and an external nanoda check; use strict pinned-tool replay,
+byte-identical fixtures, and focused Cargo/Lean checks; audit every new theorem; and keep
+the physical mass gap as an explicit open boundary rather than a consequence of a
+truncated number.
+
 ## The setting
 
 The 3D gauge-fixed Yang–Mills Hamiltonian (`book.tex` ~7037–7120) is, in the Weyl

@@ -37,6 +37,7 @@ import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate
+import BookProof.Phi4.ChapterScalarLiveCert
 import BookProof.Phi4.ChapterScalarExchangeChain
 import BookProof.ChapterSecondQuantizationFriedrichs
 import BookProof.Toolbox.ChapterTensorLowerBound
@@ -762,3 +763,136 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_ieee_dyadic_crt_duhamel_return_bound
 #audit_axioms BookProof.Phi4.phi4_rank2_dyadic_crt_return_certificate
 #audit_axioms BookProof.Phi4.phi4_horner_certInterval_duhamel_return_bound
+
+-- `V1` (`ChapterScalarSirkIntegration`): a-priori SIRK rank-decay bounds.
+#audit_axioms BookProof.Phi4.numBallLE_shiftInvertC
+#audit_axioms BookProof.Phi4.numRange_subset_realSegment_shiftInvert_edge
+#audit_axioms BookProof.Phi4.innerSelfAdjoint_floor
+#audit_axioms BookProof.Phi4.phi4_shiftInvert_numBall
+#audit_axioms BookProof.Phi4.phi4_sirk_apriori_realShift_decay
+#audit_axioms BookProof.Phi4.cauchy_coeff_bound
+#audit_axioms BookProof.Phi4.phi4_flowSymbol
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_taylor_bound
+#audit_axioms BookProof.Phi4.phi4_sirk_apriori_complexShift_decay
+
+-- `V2`/`V3a` (`ChapterScalarSirkIntegration`, `ChapterScalarCrtCertificate`): vector tail and
+-- operator-exponential Taylor remainder.
+#audit_axioms BookProof.Phi4.phi4_window_duhamel_vector_tail
+#audit_axioms BookProof.Phi4.norm_apply_exp_sub_taylor_le
+#audit_axioms BookProof.Phi4.phi4_taylor_duhamel_return_bound
+
+-- `V2` (`ChapterScalarWindows`, `ChapterScalarSirkIntegration`): polynomial-degree window,
+-- boundary-band degree shift, and vector-specific cutoff rate.
+#audit_axioms BookProof.Phi4.totalDegree_pderiv_le
+#audit_axioms BookProof.Phi4.totalDegree_derOp_le
+#audit_axioms BookProof.Phi4.totalDegree_momOp_le
+#audit_axioms BookProof.Phi4.totalDegree_momOp_sq_le
+#audit_axioms BookProof.Phi4.totalDegree_form_momContModel_le_two
+#audit_axioms BookProof.Phi4.totalDegree_innerHam_poly_le
+#audit_axioms BookProof.Phi4.polyWindow
+#audit_axioms BookProof.Phi4.polyWindow_finiteDimensional
+#audit_axioms BookProof.Phi4.pgLp_mem_polyWindow
+#audit_axioms BookProof.Phi4.polyWindow_le_core
+#audit_axioms BookProof.Phi4.polyWindow_le_domain
+#audit_axioms BookProof.Phi4.polyWindow_mono
+#audit_axioms BookProof.Phi4.phi4_window_boundary_band_bound
+#audit_axioms BookProof.Phi4.phi4_window_polyWindow_truncDefect_eq_zero
+#audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_moment_bound
+
+-- `V2` (`ChapterScalarWindows`, `ChapterScalarSirkIntegration`): Hermite number-moment
+-- Chebyshev passage and the unconditional moment-based cutoff rate.
+#audit_axioms BookProof.Phi4.totalDeg_eq_degree
+#audit_axioms BookProof.Phi4.polyWindow_eq_monomialSpanLp
+#audit_axioms BookProof.Phi4.gsSpan_coreFamily_eq_galerkinSpan
+#audit_axioms BookProof.Phi4.polyWindow_eq_galerkinSpan
+#audit_axioms BookProof.Phi4.hermiteMvLp_mem_polyWindow_of_totalDeg_le
+#audit_axioms BookProof.Phi4.hermiteMvLp_mem_orthogonal_polyWindow_of_totalDeg_gt
+#audit_axioms BookProof.Phi4.coef_sub_projOp_polyWindow
+#audit_axioms BookProof.Phi4.hn_sub_projOp_polyWindow_le
+#audit_axioms BookProof.Phi4.polyWindow_term_le
+#audit_axioms BookProof.Phi4.norm_sq_sub_projOp_polyWindow_le
+#audit_axioms BookProof.Phi4.phi4PolyHam
+#audit_axioms BookProof.Phi4.phi4PolyHam_apply
+#audit_axioms BookProof.Phi4.phi4PolyHam_ladderOrd
+#audit_axioms BookProof.Phi4.phi4LadderOrder
+#audit_axioms BookProof.Phi4.phi4LadderOrder_spec
+#audit_axioms BookProof.Phi4.phi4LadderConst
+#audit_axioms BookProof.Phi4.phi4LadderConst_nonneg
+#audit_axioms BookProof.Phi4.hn_phi4PolyHam_le
+#audit_axioms BookProof.Phi4.phi4PolyHam_agree
+#audit_axioms BookProof.Phi4.phi4_window_residual_le_of_hn_moment
+#audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_integral
+#audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_bound
+#audit_axioms BookProof.Phi4.phi4_window_return_prob_error_of_hn_moment_integral
+#audit_axioms BookProof.Phi4.phi4_window_return_prob_error_of_hn_moment_bound
+
+-- `V3b` (`ChapterScalarLiveCert`): live Rust-exported dyadic CRT certificate constants and
+-- return-probability enclosures for the `C = 2, m = 2` and `C = 8, m = 4` cells.
+#audit_axioms BookProof.Phi4.LiveCert.c2Schema
+#audit_axioms BookProof.Phi4.LiveCert.c2Vrows
+#audit_axioms BookProof.Phi4.LiveCert.c2Vcols
+#audit_axioms BookProof.Phi4.LiveCert.c2K
+#audit_axioms BookProof.Phi4.LiveCert.c2Re
+#audit_axioms BookProof.Phi4.LiveCert.c2Im
+#audit_axioms BookProof.Phi4.LiveCert.c2Duh
+#audit_axioms BookProof.Phi4.LiveCert.c2Margin
+#audit_axioms BookProof.Phi4.LiveCert.c2Lo
+#audit_axioms BookProof.Phi4.LiveCert.c2Hi
+#audit_axioms BookProof.Phi4.LiveCert.c2LoWide
+#audit_axioms BookProof.Phi4.LiveCert.c2HiWide
+#audit_axioms BookProof.Phi4.LiveCert.c2AmpNormLo
+#audit_axioms BookProof.Phi4.LiveCert.c2AmpNormHi
+#audit_axioms BookProof.Phi4.LiveCert.c8Schema
+#audit_axioms BookProof.Phi4.LiveCert.c8Vrows
+#audit_axioms BookProof.Phi4.LiveCert.c8Vcols
+#audit_axioms BookProof.Phi4.LiveCert.c8K
+#audit_axioms BookProof.Phi4.LiveCert.c8Re
+#audit_axioms BookProof.Phi4.LiveCert.c8Im
+#audit_axioms BookProof.Phi4.LiveCert.c8Duh
+#audit_axioms BookProof.Phi4.LiveCert.c8Margin
+#audit_axioms BookProof.Phi4.LiveCert.c8Lo
+#audit_axioms BookProof.Phi4.LiveCert.c8Hi
+#audit_axioms BookProof.Phi4.LiveCert.c8LoWide
+#audit_axioms BookProof.Phi4.LiveCert.c8HiWide
+#audit_axioms BookProof.Phi4.LiveCert.c8AmpNormLo
+#audit_axioms BookProof.Phi4.LiveCert.c8AmpNormHi
+#audit_axioms BookProof.Phi4.LiveCert.crtSystem_live
+#audit_axioms BookProof.Phi4.LiveCert.crtSystem_live_modulus
+#audit_axioms BookProof.Phi4.LiveCert.c2_margin_lt_one
+#audit_axioms BookProof.Phi4.LiveCert.c8_margin_lt_one
+#audit_axioms BookProof.Phi4.LiveCert.c2_crt_range_re
+#audit_axioms BookProof.Phi4.LiveCert.c2_crt_range_im
+#audit_axioms BookProof.Phi4.LiveCert.c8_crt_range_re
+#audit_axioms BookProof.Phi4.LiveCert.c8_crt_range_im
+#audit_axioms BookProof.Phi4.LiveCert.c2_live_crt_duhamel_certificate
+#audit_axioms BookProof.Phi4.LiveCert.c8_live_crt_duhamel_certificate
+#audit_axioms BookProof.Phi4.LiveCert.c8_live_return_enclosure
+#audit_axioms BookProof.Phi4.LiveCert.c2_live_return_enclosure
+
+-- `V3b` (`ChapterScalarLiveCert`): scalar definitions and concrete certificates in the
+-- top-level `BookProof.Phi4` namespace.
+#audit_axioms BookProof.Phi4.crtSystem_47
+#audit_axioms BookProof.Phi4.crtSystem_47_modulus
+#audit_axioms BookProof.Phi4.c2_amp_re
+#audit_axioms BookProof.Phi4.c2_amp_im
+#audit_axioms BookProof.Phi4.c2_duh
+#audit_axioms BookProof.Phi4.c2_margin
+#audit_axioms BookProof.Phi4.c2_amp_lo
+#audit_axioms BookProof.Phi4.c2_amp_hi
+#audit_axioms BookProof.Phi4.c2_prob_lo
+#audit_axioms BookProof.Phi4.c2_prob_hi
+#audit_axioms BookProof.Phi4.c8_amp_re
+#audit_axioms BookProof.Phi4.c8_amp_im
+#audit_axioms BookProof.Phi4.c8_duh
+#audit_axioms BookProof.Phi4.c8_margin
+#audit_axioms BookProof.Phi4.c8_amp_lo
+#audit_axioms BookProof.Phi4.c8_amp_hi
+#audit_axioms BookProof.Phi4.c8_prob_lo
+#audit_axioms BookProof.Phi4.c8_prob_hi
+#audit_axioms BookProof.Phi4.c2_arithmetic
+#audit_axioms BookProof.Phi4.c8_arithmetic
+#audit_axioms BookProof.Phi4.c2_crt_range
+#audit_axioms BookProof.Phi4.c8_crt_range
+#audit_axioms BookProof.Phi4.live_cell_return_interval
+#audit_axioms BookProof.Phi4.live_c2m2_return_certificate
+#audit_axioms BookProof.Phi4.live_c8m4_return_certificate
