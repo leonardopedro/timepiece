@@ -5330,4 +5330,9 @@ import BookProof.Ultrafinitism.ChapterGramPolyDecision
 import BookProof.Ultrafinitism.ChapterUltrafinitistSirk
 import BookProof.Sirk.ChapterSirkCrtPrecision
 import BookProof.Ultrafinitism.ChapterKoppermanBridge
+import BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram
+import BookProof.Ultrafinitism.ChapterUltraQuerySeparation
+import BookProof.Ultrafinitism.ChapterUltraL2VsLinf
+import BookProof.Ultrafinitism.ChapterUltraGeometricTruth
+import BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds
 import BookProof.ChapterSecondQuantizationFriedrichs

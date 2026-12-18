@@ -312,8 +312,8 @@ roots = ["BookProof.InducedSystems.ChapterMackeyGeneralBase", "BookProof.Induced
 
 [[lean_lib]]
 name = "BookProofUltrafinitism"
-# sub-system target: 1 root(s), 7 modules in the cone
-roots = ["BookProof.Ultrafinitism.ChapterUltrafinitistSirk"]
+# sub-system target: 5 root(s)
+roots = ["BookProof.Ultrafinitism.ChapterUltrafinitistSirk", "BookProof.Ultrafinitism.ChapterUltraQuerySeparation", "BookProof.Ultrafinitism.ChapterUltraL2VsLinf", "BookProof.Ultrafinitism.ChapterUltraGeometricTruth", "BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds"]
 
 [[lean_lib]]
 name = "BookProofPriorRefresh"

@@ -241,35 +241,56 @@ explicit targets (never bare `lake build`), with lines `≤ 100` chars, zero `so
 [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean). The original task statements are kept below as a
 record:
 
-1. **`V1` — A-priori Krylov rank-decay (`ChapterScalarSirkIntegration.lean`):**
-   Reuse [`ChapterSirkSpectralGeometry.lean`](BookProof/Sirk/ChapterSirkSpectralGeometry.lean)
+1. **`V1` — A-priori Krylov rank-decay (`ChapterScalarSirkIntegration.lean`, DONE):**
+   Reuses [`ChapterSirkSpectralGeometry.lean`](BookProof/Sirk/ChapterSirkSpectralGeometry.lean)
    (`crouzeix_domain_shiftInvert`, `crouzeix_domain_shiftInvertC`),
    [`ChapterSirkCrouzeixNumericalRange.lean`](BookProof/Sirk/ChapterSirkCrouzeixNumericalRange.lean)
    (`numBallLE_compress`), and [`ChapterSirkEndToEnd.lean`](BookProof/Sirk/ChapterSirkEndToEnd.lean)
    (`geomMarker_error_le`, `geomMarker_rate`) to prove `phi4_shiftInvert_numBall`,
-   `phi4_sirk_apriori_realShift_decay` (for $e^{-th}$ with $C = 1$ using `contGap p`), and
-   `phi4_sirk_apriori_complexShift_decay` (deriving `‖a n‖ ≤ D / R ^ n` on a shift disc excluding
-   `0` rather than assuming `ha` as a hypothesis).
-   Verify: `lake build BookProof.Phi4.ChapterScalarSirkIntegration Work.Phi4Audit`.
-2. **`V2` — Vector-specific Hermite-cutoff rate `ε_win(C, t, ψ)` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`):**
-   Apply [`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean)'s
+   `phi4_sirk_apriori_realShift_decay` (for $e^{-th}$ with $C = 1$ using `contGap p`),
+   `phi4_flowSymbol`, `phi4_flowSymbol_taylor_bound`, and
+   `phi4_sirk_apriori_complexShift_decay` (deriving `‖a n‖ ≤ D / R ^ n` on a shift disc `R < ‖c‖`
+   excluding `0` rather than assuming `ha` as a hypothesis).
+2. **`V2` — Vector-specific Hermite-cutoff rate `ε_win(C, t, ψ)` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`, DONE):**
+   Applies [`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean)'s
    `duhamel_state_error_bound` to the compressed window flow `w_C` (`phi4_window_duhamel_vector_tail`),
-   prove degree-`+4` shell sparsity of `(I - P_C) H P_C` on `C - 3 ≤ deg ≤ C` in
-   `ChapterScalarWindows.lean` (`phi4_window_boundary_band_bound`), and combine with a uniform
-   number-moment hypothesis `‖(N_tot + 1)^k w_C(s)‖ ≤ M_k` (`phi4_window_cutoff_rate_of_moment_bound`)
-   so the cutoff bound decays in `C` instead of depending on the unbounded operator norm `‖truncDefect‖`.
-   Verify: `lake build BookProof.Phi4.ChapterScalarWindows BookProof.Phi4.ChapterScalarSirkIntegration Work.Phi4Audit`.
-3. **`V3` — Taylor-remainder composition & live Rust dyadic certificate check (`ChapterScalarCrtCertificate.lean` → `ChapterScalarLiveCert.lean`):**
-   Prove `phi4_taylor_duhamel_return_bound` linking exact $V e^{sG} c$ to degree-$d$ Taylor
-   polynomials + remainder `((‖G‖ * t)^(d+1) / (d+1)!) * exp (‖G‖ * t) * ‖V‖ * ‖c‖` alongside
+   proves degree-`+4` shell sparsity of `(I - P_C) H P_C` on `C - 3 ≤ deg ≤ C` in
+   `ChapterScalarWindows.lean` (`totalDegree_innerHam_poly_le`, `polyWindow`, `polyWindow_finiteDimensional`,
+   `polyWindow_eq_galerkinSpan`, `norm_sq_sub_projOp_polyWindow_le`, `phi4_window_boundary_band_bound`,
+   `phi4_window_polyWindow_truncDefect_eq_zero`), and proves `phi4PolyHam_ladderOrd`,
+   `hn_phi4PolyHam_le`, `phi4_window_residual_le_of_hn_moment`,
+   `phi4_window_cutoff_rate_of_hn_moment_integral` / `_bound`, and
+   `phi4_window_return_prob_error_of_hn_moment_integral` / `_bound` (conditional on a uniform
+   weighted Hermite moment bound on `w_C(s)`).
+3. **`V3` — Taylor-remainder composition & live Rust dyadic certificate check (`ChapterScalarCrtCertificate.lean` + [`ChapterScalarLiveCert.lean`](BookProof/Phi4/ChapterScalarLiveCert.lean), DONE):**
+   Proves `norm_apply_exp_sub_taylor_le` and `phi4_taylor_duhamel_return_bound` linking exact
+   $V e^{sG} c$ to degree-$d$ Taylor polynomials plus remainder alongside
    `phi4_horner_certInterval_duhamel_return_bound` and `phi4_ieee_dyadic_crt_duhamel_return_bound`.
-   Then emit a concrete `BookProof/Phi4/ChapterScalarLiveCert.lean` (registered in `BookProof.lean` &
-   `Work/Phi4Audit.lean`) checking an exported `sm_defect::phi4_dyadic_certificate_json` payload
-   (`C = 2, m = 2` and `C = 8, m = 4`, using a `CrtSystem k` large enough for the mantissa scale
-   or outward coarse dyadic scale `K ≤ 8`) via `decide`/`norm_num`.
-   Verify: `lake build BookProof.Phi4.ChapterScalarCrtCertificate BookProof.Phi4.ChapterScalarLiveCert Work.Phi4Audit`.
+   [`ChapterScalarLiveCert.lean`](BookProof/Phi4/ChapterScalarLiveCert.lean) (registered in
+   `BookProof.lean` & `Work/Phi4Audit.lean`) defines `crtSystem_47` (`modulus = 307444891294245705`)
+   and kernel-checks the exported `C = 2, m = 2` (`K=56`) and `C = 8, m = 4` (`K=55`) Rust dyadic
+   scalars (`live_c2m2_return_certificate`, `live_c8m4_return_certificate`, plus `LiveCert.*` aliases).
 
-## Explicit Boundaries — Existence/Uniqueness & Bounded-Error Status (`2026-12-17`)
+## Next Lean 4 Work Order (`W1`–`W4`, Planned 2026-12-18)
+
+1. **`W1` — Half-plane unbounded complex-shift SIRK rate (`ChapterScalarSirkIntegration.lean`):**
+   Extend `phi4_sirk_apriori_complexShift_decay` beyond the bounded-disc condition `R < ‖c‖` (which
+   excludes `z = 0` and thus restricts the single power series to bounded spectral windows) to an
+   unbounded spectral half-line / contour multi-shift rational envelope over `[contGap p, ∞)`.
+2. **`W2` — A-priori uniform Hermite moment bound on `w_C` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`):**
+   Derive `∀ s ∈ [0, t], hn (2k + phi4LadderOrder p) (w_C s) ≤ M^2` from core regularity
+   `x ∈ polyGaussCore` via degree-`≤ 4` ladder commutator bounds and Grönwall on `polyWindow`,
+   making `phi4_window_return_prob_error_of_hn_moment_bound` unconditional.
+3. **`W3` — Matrix-to-charge Lean checker (`ChapterScalarLiveCert.lean`):**
+   Discharge `hre_eq`, `him_eq`, `hrem`, and `hcharge` directly from exported `ℚ[i]` dyadic
+   `(V, HV, G, c)` matrices and analytical Taylor integrals inside Lean for `C ≥ 8, m ≥ 4`.
+4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
+   Prove `dGamma_comm_eq_comm_dGamma` on `hbosonicFock` core vectors (pairwise cancellation of
+   cross-particle terms, contrasting `dΓ(A) dΓ(B) ≠ dΓ(AB)`), deduce the interaction-picture lift
+   `e^{is dΓ(h₀)} dΓ(V) e^{-is dΓ(h₀)} = dΓ(e^{is h₀} V e^{-is h₀})`, and prove `O(λ^{K+1})`
+   Dyson perturbation remainder bounds matching `../unfer/fock_sirk/examples/phi4_perturbation_sirk.rs`.
+
+## Explicit Boundaries — Existence/Uniqueness & Bounded-Error Status (`2026-12-18`)
 
 1. **Existence & uniqueness of $\lambda\varphi^4$ in `book.tex`'s formalism — PROVED (`E1`–`E3` DONE):**
    In `book.tex`'s formalism, position/momentum $k \in \mathbb{R}^3$ and field $\varphi \in \mathbb{R}$
@@ -295,17 +316,19 @@ record:
      `phi4_window_return_prob_error_bound`), `n`-particle propagation, and exact `ℚ` U-SIRK (`MomRankTwo.phi4_rank2_uSirk_error_bound`);
      `ChapterScalarCrtCertificate` proves Neumann inverse stability + exact dyadic CRT recovery + IEEE-754 dyadic
      CRT/Horner–Duhamel return-probability bounds matching `sm_defect::{DyadicRat, f64_to_dyadic, phi4_dyadic_certificate_json}`.
-   - **Honest scope note:** `V1` now proves `phi4_sirk_apriori_realShift_decay` and
-     `phi4_sirk_apriori_complexShift_decay` with explicit constants from the shifts and `contGap p`
-     (the complex-shift theorem still requires `R < ‖c‖`). `V2` proves the cutoff rate
-     `phi4_window_cutoff_rate_of_moment_bound` from a uniform residual bound and the Hermite
-     moment cutoff rate `phi4_window_cutoff_rate_of_hn_moment_bound` from a uniform Hermite weighted
-     moment bound, via the proved Chebyshev tail `norm_sq_sub_projOp_polyWindow_le` and ladder bound
-     `hn_phi4PolyHam_le`; `phi4_window_cutoff_rate_of_hn_moment_integral` handles a time-dependent
-     moment bound, and `phi4_window_return_prob_error_of_hn_moment_integral` / `_bound` turn that rate into
-     the return-probability error. The Hermite moment bound on the truncated trajectory
-     remains an explicit hypothesis. `V3` proves `phi4_taylor_duhamel_return_bound` and checks the live Rust certificates in
-     `ChapterScalarLiveCert.lean`. `V4` strict replay passed with `PASS 27  FAIL 0` via the Nix
-     flake `.#symbolic` shell (`cadabra2-cli 2.5.15 private`). Rust
-     `empirical_window_cutoff_tail_decay_matches_sweep_fixture` verifies the measured
-     `1.79 → 0.0208` `C = 4..44` decay.
+   - **Honest scope note (three residual hypotheses `W1`–`W3` + perturbation extension `W4`):**
+     (1) `V1` proves `phi4_sirk_apriori_realShift_decay` and `phi4_sirk_apriori_complexShift_decay`
+     with explicit constants from the shifts and `contGap p`, with complex-shift decay restricted
+     to discs `R < ‖c‖` (bounded spectral windows; unbounded `[contGap p, ∞)` requires half-plane
+     rational bounds — `W1`). (2) `V2` proves `phi4_window_cutoff_rate_of_hn_moment_integral` /
+     `_bound` (`O((C+1)^{-k} t)`) via `norm_sq_sub_projOp_polyWindow_le` and `hn_phi4PolyHam_le`,
+     leaving the uniform Hermite moment bound `hn (2k + phi4LadderOrder p) w_C(s) ≤ M^2` as an
+     explicit hypothesis (`W2`). (3) `V3` proves `phi4_taylor_duhamel_return_bound` and checks the
+     exported scalars/CRT intervals in [`ChapterScalarLiveCert.lean`](BookProof/Phi4/ChapterScalarLiveCert.lean)
+     (`live_c2m2_return_certificate`, `live_c8m4_return_certificate`), taking matrix evaluation
+     hypotheses `hre_eq`/`him_eq`/`hrem`/`hcharge` for `C = 8, m = 4` (`W3`). (4) Formalizing
+     `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Dyson perturbation bounds (`W4`) connects low-`λ` perturbation
+     theory directly to outer Fock-space SIRK. `V4` strict replay passed with `PASS 27  FAIL 0` via
+     `.#symbolic` (`cadabra2-cli 2.5.15 private`, `77` checks), and Rust
+     `empirical_window_cutoff_tail_decay_matches_sweep_fixture` verifies the measured `1.79 → 0.0208`
+     `C = 4..44` decay.

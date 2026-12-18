@@ -671,7 +671,10 @@ $`\mathrm{P}` versus $`\mathrm{NP}`:
    by *filtering out* high-degree observables, not by computing them. Notice also that
    polynomial degree over $`\mathbb{Q}` does not even coincide with $`\mathrm{P}`:
    parity is trivially computable in linear time $`O(M)` over $`\mathbb{F}_2` (hence
-   in $`\mathrm{P}`), yet has maximal Walsh degree $`M`.
+   in $`\mathrm{P}`), yet has maximal Walsh degree $`M`. Workstream 5 makes this
+   concrete: `parity_in_linear_circ` constructs an explicit $`\le 4M + 1`-gate circuit,
+   while `parity_not_in_low_deg_walsh` shows every degree-`< M` rational Walsh
+   polynomial incurs error at least $`1` in both $`L^2` and $`L^\infty`.
 
 3. *Average-case $`L^2` approximation misses worst-case $`\mathrm{NP}` witnesses:*
    Consider the indicator `pointInd a` of a single satisfying assignment $`a \in \Omega_M`
@@ -710,6 +713,79 @@ $`\mathrm{P} = \mathrm{NP}` or $`\mathrm{P} \neq \mathrm{NP}`.
 #check @BookProof.Ultrafinitism.ChapterKrawtchoukTail.discreteMehler_parity
 #check @BookProof.Ultrafinitism.ChapterKrawtchoukTail.pointInd_sq_expect
 #check @BookProof.Ultrafinitism.ChapterKrawtchoukTail.pointInd_walshCoeff
+```
+
+## Ultra-Finite Complexity Workstreams (`PLAN_ULTRAFINITIST_PNP`)
+
+The finite-horizon complexity picture above is developed by five constructive
+workstreams in `BookProof/Ultrafinitism/`, all over `ℕ`/`Bool`/`ℚ` with no `sorry`:
+
+1. *Horizon phase diagram* (`ChapterHorizonPhaseDiagram.lean`): the pure formula
+   gate model `UltraGate` / `UltraCircuit` collapses at exponential budget
+   (`all_bool_in_circ_exp`, `finite_P_eq_NP_at_exp_budget`), separates at
+   polynomial budget beyond an explicit computable crossover
+   (`exists_poly_exp_crossover`, `shannon_fraction_beyond_crossover`), and obeys the
+   finite-ceiling reversal `poly_exceeds_exp_below_ceiling`. The concrete
+   `FiniteCircModel` (built on `Reduction`) gives
+   `finite_circ_closed_under_reductions` and `finite_npc_lower_bound`.
+2. *Finite-horizon oracle separation* (`ChapterUltraQuerySeparation.lean`):
+   decision-tree lower bounds (`det_query_or_lower_bound`,
+   `rand_query_unique_sat_bound`), a one-query witness verifier plus an
+   $`O(\log N)`-gate comparator circuit (`verify_oracle_one_query_comparator`),
+   and the combined separation `ultra_oracle_P_ne_NP`.
+3. *Quantitative $`L^2`-versus-$`L^\infty` separations* (`ChapterUltraL2VsLinf.lean`):
+   `pointInd_l2_small_linf_large` gives an exact $`2^M` ratio between
+   $`L^\infty` and squared $`L^2` errors, `parity_l2_and_linf_lower_bound`
+   establishes the parity lower bound in both norms, `one_sub_pow_le_inv_rat` and
+   `mehler_visibility_horizon` give a pure-rational Mehler attenuation threshold,
+   and `ml_safety_distance_vs_measure_gap` captures the gap between small average
+   $`L^2` loss and worst-case catastrophic failure.
+4. *Constructive bounded geometric truth* (`ChapterUltraGeometricTruth.lean`):
+   `BoundedPi02`, the computable search `okOfFin`, the physical-sector vector
+   `psiOfFin`, the residual criterion `tentDot_psiOfFin_sub_eq_zero_iff`, horizon
+   coherence `psiOfFin_horizon_coherent`, and the $`2 \times 2` rational Gram
+   certificate `psiOfFin_decideGram_cert`. The honesty theorem
+   `geometric_restatement_not_decision` records that the bounded search takes
+   $`O(M \cdot B)` steps and stores its result rather than deciding SAT.
+5. *Explicit non-oracle separations* (`ChapterUltraExplicitLowerBounds.lean`):
+   `parity_in_linear_circ` gives a $`\le 4M + 1`-gate linear-size circuit for
+   parity, `parity_not_in_low_deg_walsh` separates linear circuits from
+   low-degree rational Walsh polynomials, and `or_witness_cheap_walsh_full`
+   states that `OR_M` has a one-step witness check while its exact Walsh
+   expansion needs a nonzero full-degree coefficient; `or_exact_walsh_degree_eq_M`
+   records that the exact Walsh degree is `M`.
+
+```
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.UltraGate
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.UltraCircuit
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.all_bool_in_circ_exp
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.finite_P_eq_NP_at_exp_budget
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.exists_poly_exp_crossover
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.shannon_fraction_beyond_crossover
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.poly_exceeds_exp_below_ceiling
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.finite_circ_closed_under_reductions
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.FiniteCircModel
+#check @BookProof.Ultrafinitism.ChapterHorizonPhaseDiagram.finite_npc_lower_bound
+#check @BookProof.Ultrafinitism.ChapterUltraQuerySeparation.det_query_or_lower_bound
+#check @BookProof.Ultrafinitism.ChapterUltraQuerySeparation.rand_query_unique_sat_bound
+#check @BookProof.Ultrafinitism.ChapterUltraQuerySeparation.verify_oracle_one_query_comparator
+#check @BookProof.Ultrafinitism.ChapterUltraQuerySeparation.ultra_oracle_P_ne_NP
+#check @BookProof.Ultrafinitism.ChapterUltraL2VsLinf.pointInd_l2_small_linf_large
+#check @BookProof.Ultrafinitism.ChapterUltraL2VsLinf.parity_l2_and_linf_lower_bound
+#check @BookProof.Ultrafinitism.ChapterUltraL2VsLinf.one_sub_pow_le_inv_rat
+#check @BookProof.Ultrafinitism.ChapterUltraL2VsLinf.mehler_visibility_horizon
+#check @BookProof.Ultrafinitism.ChapterUltraL2VsLinf.ml_safety_distance_vs_measure_gap
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.BoundedPi02
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.okOfFin
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.psiOfFin
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.tentDot_psiOfFin_sub_eq_zero_iff
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.psiOfFin_horizon_coherent
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.psiOfFin_decideGram_cert
+#check @BookProof.Ultrafinitism.ChapterUltraGeometricTruth.geometric_restatement_not_decision
+#check @BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds.parity_in_linear_circ
+#check @BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds.parity_not_in_low_deg_walsh
+#check @BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds.or_witness_cheap_walsh_full
+#check @BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds.or_exact_walsh_degree_eq_M
 ```
 
 # Honest Boundary
