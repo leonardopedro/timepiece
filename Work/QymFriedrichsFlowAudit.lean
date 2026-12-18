@@ -1,0 +1,23 @@
+import BookProof.Qym.ChapterYangMillsFriedrichsFlow
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the `Y6` Yang–Mills Friedrichs/Stone-flow factorization
+(`BookProof.Qym.ChapterYangMillsFriedrichsFlow`).  Every declaration must rest on
+`propext`, `Classical.choice`, `Quot.sound` only.
+-/
+
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymPosSymOp
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymPosSymOp_dense
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymInnerFriedrichsUSA
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymOuterFriedrichsUSA
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymInnerStoneFlow
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymOuterStoneFlow
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ym_outerStoneFlow_eq_gammaBosonic
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymPurePowBosonicState
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ym_outer_purePow_return_amplitude
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymOuterReturnProb
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ymInnerReturnProb
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ym_outer_purePow_return_prob_eq
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ym_outer_return_prob_error
+#audit_axioms BookProof.YangMillsFriedrichsFlow.ym_outer_return_prob_power_error
