@@ -234,6 +234,16 @@ Companion cross-repo plans: [`QYM analytic & Cadabra2 plan`](../unfer/docs/QYM_A
 | **Y10** | Quadratic-in-`g` Dyson perturbation remainder (`h_0 + g V_3 + g² V_4`) | Prove `O(g^{K+1})` Duhamel remainder bounds on finite-moment core states where `h_0` is free QED, plus 2-particle `U₂^(1) = U₁^(0) ∨ U₁^(1) + U₁^(1) ∨ U₁^(0)` factorization, matching `../unfer/docs/QYM_NUMERICAL_PLAN.md` (`YN1`). | Targeted module builds; audited in `Work/`; matches Van Loan `PT2` vs SIRK crossover. |
 | **Y11** | Continuous-momentum parity-even QYM fibre `ymMomContModel` | Formalize `ymMomContModel` on continuous `L²(ℝ³_k × ℝ^{3 N_c}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord) with continuous-momentum ESA, Friedrichs flow, and continuous Simon-valley dispersion contrast — kept strictly separate from the 99-coord cubic model. | Targeted module builds; audited; no discrete momentum space or mixing with 99-coord cubic terms. |
 
+**Status (2026-12-18): Y6 DONE.** `BookProof/Qym/ChapterYangMillsFriedrichsFlow.lean`
+instantiates `BookProof.SecondQuantizationFriedrichs` on
+`ymHamiltonian (coreRepPoly 99) fabc` over `L²(ℝ⁹⁹)`:
+`ymPosSymOp`, `ymInnerFriedrichsUSA`, `ymOuterFriedrichsUSA`,
+`ym_outerStoneFlow_eq_gammaBosonic`, `ymPurePowBosonicState`,
+`ym_outer_purePow_return_amplitude`, `ym_outer_purePow_return_prob_eq`,
+`ym_outer_return_prob_error`, and `ym_outer_return_prob_power_error`
+(`|Pₙ - P₁ⁿ| ≤ n ε₁`). `Work/QymFriedrichsFlowAudit.lean` reports only
+`[propext, Classical.choice, Quot.sound]`. No `Y2`/`Y3`/`Y4` input is used.
+
 *(Honest boundary unchanged: self-adjoint realization and conditional/windowed/finite-time certificates are proved only within their stated hypotheses; full-spectrum `ritzInf > 0` (`Y2`), continuum Yang–Mills existence on `L²(ℝ⁹⁹ × ℤ₂³¹)`, Osterwalder–Schrader axioms, and the continuum Millennium mass gap remain OPEN.)*
 
 ## The setting

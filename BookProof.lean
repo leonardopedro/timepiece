@@ -4676,6 +4676,11 @@ import BookProof.Sm.ChapterSmCrossTermHessian
 -- reduced Navier–Stokes sector: every `redHam n` (`redHam_esa`) and the outer operator
 -- `nsRedFullFockHam` on its finite-parcel core (`nsRedFullFockHam_esa`).
 import BookProof.Qym.ChapterYangMillsNonAbelianEsa
+-- `ChapterYangMillsFriedrichsFlow` (Y6): unconditional Friedrichs/Stone-flow
+-- `n`-particle factorization on `hbosonicFock (L²(ℝ⁹⁹))` for the non-abelian
+-- Yang–Mills Hamiltonian: `ym_outerStoneFlow_eq_gammaBosonic`,
+-- `ym_outer_purePow_return_amplitude`, and the return-probability error bounds.
+import BookProof.Qym.ChapterYangMillsFriedrichsFlow
 import BookProof.Sm.ChapterSmFockEsa
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarSirk
