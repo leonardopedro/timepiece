@@ -43,6 +43,7 @@ declaration.
 | Holomorphic fields (Cauchy–Riemann $`\iff` analyticity) | proved on real-differentiable functions (`BookProof.ChapterHolomorphic`); distributional Weyl lemma not formalized |
 | Unbounded Fock perturbation ladder (degrees 1–4) | proved at model level (`BookProof.FockFieldPerturbation`, `BookProof.FockPairPerturbation`, `BookProof.FockCubicUnbounded`, `BookProof.FockCubicQuarticStability`) |
 | QED photon sector | proved: positivity with no gap for massless photons; gaps proved only for IR-regulated and Proca dispersions (`BookProof.QedFockGapChain`) |
+| QED free-field flow and scope | proved: abelian quadratic flow and Hermite action (`BookProof.QedFreeFieldFlow`), live exact energy interval (`BookProof.QedLiveCert`), abelian BRST nilpotency (`BookProof.QedBrstScope`); charged-matter interface named only (`BookProof.QedChargedMatter`) |
 | Jet and ghost degree-of-freedom counts | proved (`BookProof.FockDegreesOfFreedom`) |
 
 :::paragraph
@@ -569,6 +570,47 @@ $`\omega_k = \sqrt{p_k^2 + m^2}` with $`m > 0` gives `proca_fock_mass_gap`.
 #check @BookProof.QedFockGapChain.proca_fock_mass_gap
 ```
 
+:::paragraph
+The abelian free-field flow is recorded in `BookProof/Qed/ChapterQedFreeFieldFlow.lean`:
+`qedOneParticleHamiltonian` is the abelian `f_{abc}=0` operator
+`ymHamiltonian (coreRepPoly 99) 0` on the book's `L²(ℝ⁹⁹)` core; `qedOneParticlePoly_apply`
+records the Weyl-ordered sum `½∑π_m²+½∑B_m²`, `qedOneParticlePoly_eq_fqPoly` identifies
+it as the general quadratic symbol `fqPoly ymFqP ymFqQ 0 0 0`, and `qed_hermite_action`
+gives its exact ladder action on product Hermite states.
+:::
+
+:::paragraph
+Two scope boundaries are recorded, not hidden. The 3D `99`/`31` Lean object and the 4D
+`164`/`39` free-field section are linked only by the proved coordinate counts
+`qed_3d_4d_counts`; no time-slice or BRST intertwiners are constructed. Interacting
+charged matter is named by the missing interface
+`BookProof.QedChargedMatter.ChargedMatterQedInterface`
+(`BookProof/Qed/ChapterQedChargedMatterBoundary.lean`), and no free-photon theorem assumes
+it; quartic number-changing exchange is not lifted outside `h`. The ghost and BRST
+scope is in `BookProof/Qed/ChapterQedBrstScope.lean`: ghost-number conservation and
+ghost-vacuum decoupling on the exact core, and `qed_bookOmega_nilpotent`, the nilpotency
+`Ω²=0` of the book's concrete abelian BRST charge. The physical BRST cohomology
+`ker Ω / im Ω`, a Gribov-free quotient, and charged-matter extensions remain open.
+:::
+
+:::paragraph
+The live exact certificate in `BookProof/Qed/ChapterQedLiveCert.lean` consumes the
+free-photon energy-interval line emitted by `fock_sirk::qed_certificate`: exact dyadic mode
+energies `ω₀=1/2`, `ω₁=1`, `ω₂=3/2` from `p_k=(k+1)/2`, parsed as exact decimals with no
+`f64` trusted. The kernel checks the interval predicates and connects the values to
+`diagOnePart_quadForm_basis`. This is a finite energy interval, not a physical photon
+gap; `qed_live_record_not_a_gap_claim` re-exports the infrared obstruction.
+:::
+
+```
+#check @BookProof.QedFreeFieldFlow.qedOneParticleHamiltonian_eq_ymHamiltonian
+#check @BookProof.QedFreeFieldFlow.qedOneParticlePoly_apply
+#check @BookProof.QedFreeFieldFlow.qed_hermite_action
+#check @BookProof.QedFreeFieldFlow.qed_3d_4d_counts
+#check @BookProof.QedLiveCert.qed_live_photon_three_modes
+#check @BookProof.QedBrstScope.qed_bookOmega_nilpotent
+```
+
 # Degree-of-Freedom Bookkeeping for One-Particle Jet Spaces
 
 :::paragraph
@@ -659,7 +701,9 @@ Each result carries an explicit scope boundary:
 * *Perturbation ladder and QED:* the perturbation theorems control model linear, pair,
   and single-mode cubic–quartic perturbations (giving semiboundedness, not a mass gap,
   at cubic–quartic order), and QED gap claims apply only to infrared-regulated or massive
-  Proca dispersions.
+  Proca dispersions. Interacting charged-matter QED, the 3D/4D free-field time-slice
+  bridge, a physical BRST/gauge-invariant quotient, and any physical photon mass gap are
+  not constructed.
 * *Jet bookkeeping vs. analytic dynamics:* `FockDegreesOfFreedom` verifies the finite
   variable counts of the manuscript's jet spaces; the construction of dynamical
   Hamiltonians, Stone flows, and sector gaps belongs to

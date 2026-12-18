@@ -220,17 +220,24 @@ theorem ym_fock_mass_gap_of_matrix_certificate (c : MatrixBoundRecord)
     htrunc (fun i hi => hdiag i hi) (fun i hi => hrow i hi)
     (fun _ _ => hdomR) hblockrow hblockcol
 
-/-! ## 4. The wire format worked through
+/-! ## 4. The wire format worked through (historical non-live example)
 
 The transcribed datum of the recorded `g = 2`, `m = 4` run (`MASS_GAP_CERTIFIED.md`,
 `GapCertificate.lean`) is the certified band `[1.932, 2.043]`, whose lower end is the level
 gap `μ = 1.9320` of the order-`4` truncation.  The three remaining numbers of the line —
 the Schur coupling bound and the two Gershgorin tail numbers — are **not** transcribed
 data: they illustrate the wire format, and the theorems consume them only through the
-enclosure hypotheses. -/
+enclosure hypotheses.
 
-/-- An emitted matrix-bound certificate in the wire format.  Only `mu` is transcribed data;
-the other three numbers illustrate the format. -/
+**This example is historical and non-live.**  The live exact cell exported from `unfer`'s
+`fock_sirk::qym_certificate` (non-abelian `g = 0.5`, two-mode basis `n₀ + n₁ ≤ 2`,
+`rows = cols = 6`, `m = 3`) is checked in
+`BookProof/Qym/ChapterYangMillsLiveCert.lean`; the `1.932` band is the historical
+lattice-era value, not the gauge-fixed object-of-record gap (~`0.09` at `g = 1`). -/
+
+/-- A historical, non-live matrix-bound certificate in the wire format.  Only `mu` is
+transcribed data; the other three numbers illustrate the format.  The live cell is
+`BookProof.YangMillsLiveCert.liveCellNdjson`. -/
 def exampleNdjson : String :=
   "{\"m\":4,\"mu\":1.9320,\"eps\":0.0300,\"dmin\":2.0000,\"rmax\":0.0500}\n"
 

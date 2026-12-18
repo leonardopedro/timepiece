@@ -186,7 +186,7 @@ cubic neighbors).
   `innerBorelCalculus_indep_at_one`, `not_mem_spectrum_cayley_of_coercive`), spectral-gap vanishing
   (`innerPvm_Iio_contGap_eq_zero`, `outerPvm_Iio_zero_eq_zero`, `outerPvm_Ioo_zero_contGap_eq_zero`),
   and the exact zero-energy eigenprojection **`outerPvm_singleton_zero_eq_vacuumProj`** (`(outerPvm p).p {0} = vacuumProj`).
-  *(Open in `U1`: explicit identification of `borelCalculus (e^{-it·energy})` with `outerStoneFlow`/`innerStoneFlow`, and unbounded Borel functional calculus.)*
+  *(Addressed in `U1` below: `borelCalculus_exp_eq_stoneU` identifies Borel calculus with the Stone flows, and `unboundedBorelApply` supplies unbounded Borel calculus.)*
 - **Time reversal & complete general finite-rank Duhamel bounds (`S1` DONE):** [`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean)
   is registered in `BookProof.lean` and audited in `Work/Phi4Audit.lean`: `conjL2`, `innerHam_time_reversal`,
   `innerHam_time_reversal_seed`, plus `duhamel_inner_eq`, `duhamel_inner_eq_all`, `duhamel_state_error_bound`,
@@ -230,14 +230,16 @@ cubic neighbors).
   [`Book/ProofPlans.lean`](Book/ProofPlans.lean), [`Book/SirkReliability.lean`](Book/SirkReliability.lean),
   [`Book/EuclideanMomentHierarchy.lean`](Book/EuclideanMomentHierarchy.lean), and [`Book/Glossary.lean`](Book/Glossary.lean).
 
-## Next Lean 4 Work Order (`V1`–`V3` in [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md), Ready for Implementation)
+## Closed Lean 4 Work Order (`V1`–`V4` DONE in [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md))
 
 Existence and uniqueness of `momContModel p` and $H = d\Gamma(h_{\mathrm{cont}})$ inside
-[`book.tex`](book.tex)'s formalism are complete (`E1`–`E3` DONE). Only the following three Lean
-formalization tasks remain to close **a-priori** SIRK decay rates and **end-to-end live-run
-certificate checking** (all builds MUST pass explicit targets — never bare `lake build` — with lines
-`≤ 100` chars, zero `sorry`, `-- reason:` under any `set_option maxHeartbeats`, and `#audit_axioms`
-in [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean)):
+[`book.tex`](book.tex)'s formalism are complete (`E1`–`E3` DONE), and the four tasks below are
+**DONE** (`V1`–`V4`): they close **a-priori** SIRK decay rates, the cutoff rate,
+**end-to-end live-run certificate checking**, and the strict `cadabra2-cli` replay. All builds used
+explicit targets (never bare `lake build`), with lines `≤ 100` chars, zero `sorry`,
+`-- reason:` under any `set_option maxHeartbeats`, and `#audit_axioms` in
+[`Work/Phi4Audit.lean`](Work/Phi4Audit.lean). The original task statements are kept below as a
+record:
 
 1. **`V1` — A-priori Krylov rank-decay (`ChapterScalarSirkIntegration.lean`):**
    Reuse [`ChapterSirkSpectralGeometry.lean`](BookProof/Sirk/ChapterSirkSpectralGeometry.lean)
@@ -293,8 +295,17 @@ in [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean)):
      `phi4_window_return_prob_error_bound`), `n`-particle propagation, and exact `ℚ` U-SIRK (`MomRankTwo.phi4_rank2_uSirk_error_bound`);
      `ChapterScalarCrtCertificate` proves Neumann inverse stability + exact dyadic CRT recovery + IEEE-754 dyadic
      CRT/Horner–Duhamel return-probability bounds matching `sm_defect::{DyadicRat, f64_to_dyadic, phi4_dyadic_certificate_json}`.
-   - **Honest scope note:** `phi4_sirk_numericalBall_error_bound` and `phi4_sirk_numericalRange_decay_bound`
-     accept the analytic Taylor-coefficient bound `‖a n‖ ≤ D / R ^ n` as an explicit hypothesis, and
-     `phi4_window_flow_error_bound` / `phi4_window_return_prob_error_bound` bound finite-window error linearly
-     in `‖truncDefect (innerSelfAdjoint p) V hV‖` rather than proving a closed-form analytic decay rate in Hermite degree `C`
-     (Rust `empirical_window_cutoff_tail_decay_matches_sweep_fixture` verifies the measured `1.79 → 0.0208` `C = 4..44` decay).
+   - **Honest scope note:** `V1` now proves `phi4_sirk_apriori_realShift_decay` and
+     `phi4_sirk_apriori_complexShift_decay` with explicit constants from the shifts and `contGap p`
+     (the complex-shift theorem still requires `R < ‖c‖`). `V2` proves the cutoff rate
+     `phi4_window_cutoff_rate_of_moment_bound` from a uniform residual bound and the Hermite
+     moment cutoff rate `phi4_window_cutoff_rate_of_hn_moment_bound` from a uniform Hermite weighted
+     moment bound, via the proved Chebyshev tail `norm_sq_sub_projOp_polyWindow_le` and ladder bound
+     `hn_phi4PolyHam_le`; `phi4_window_cutoff_rate_of_hn_moment_integral` handles a time-dependent
+     moment bound, and `phi4_window_return_prob_error_of_hn_moment_integral` / `_bound` turn that rate into
+     the return-probability error. The Hermite moment bound on the truncated trajectory
+     remains an explicit hypothesis. `V3` proves `phi4_taylor_duhamel_return_bound` and checks the live Rust certificates in
+     `ChapterScalarLiveCert.lean`. `V4` strict replay passed with `PASS 27  FAIL 0` via the Nix
+     flake `.#symbolic` shell (`cadabra2-cli 2.5.15 private`). Rust
+     `empirical_window_cutoff_tail_decay_matches_sweep_fixture` verifies the measured
+     `1.79 → 0.0208` `C = 4..44` decay.

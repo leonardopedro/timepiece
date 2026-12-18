@@ -1,0 +1,161 @@
+# PLAN_LEAN_SPECIALIST_QED_FLOW.md — Quantum Electrodynamics: the abelian/free-field route
+
+This plan is the QED counterpart of
+[PLAN_LEAN_SPECIALIST_QYM_FLOW.md](PLAN_LEAN_SPECIALIST_QYM_FLOW.md) and applies the
+lessons of [PHI4_IMPROVEMENT_PLAN.md](PHI4_IMPROVEMENT_PLAN.md) to the `book.tex`
+formalism.
+
+This plan uses the Verso chapters [Book/FreeField.lean](Book/FreeField.lean),
+[Book/YangMillsQuantization.lean](Book/YangMillsQuantization.lean),
+[Book/SecondQuantizationEsa.lean](Book/SecondQuantizationEsa.lean),
+[Book/SirkReliability.lean](Book/SirkReliability.lean),
+[Book/Lambda4Scalar.lean](Book/Lambda4Scalar.lean), and
+[Book/ProofPlans.lean](Book/ProofPlans.lean) as the proof ledger and applies the lessons
+of [PHI4_IMPROVEMENT_PLAN.md](PHI4_IMPROVEMENT_PLAN.md).
+
+**Status (2026-12-17): the abelian/free-field thread is settled only at the
+realization, no-gap, and ghost-decoupling level.**  The existing modules are
+[`BookProof/Qed/ChapterQedAbelianConsolidation.lean`](BookProof/Qed/ChapterQedAbelianConsolidation.lean)
+(the index of the abelian thread) and
+[`BookProof/Qed/ChapterQedFockGapChain.lean`](BookProof/Qed/ChapterQedFockGapChain.lean)
+(free-photon positivity and the no-gap obstruction).  No charged-matter interacting QED
+Hamiltonian is constructed here.  There is no photon mass gap: the massless dispersion
+`ω_k = |k|` and the infrared-accumulating obstruction
+`photon_no_one_particle_gap` are proved.  The infrared-regulated (`irPhoton`) and
+massive (`proca`) models are comparison/regulator statements only, not physical QED.
+No physical continuum existence or Millennium-prize claim is made.
+
+## Exact `book.tex` object and anti-mixing guardrails
+
+`book.tex` (§“Quantization due to time-evolution: Yang-Mills and Classical Statistical
+Field Theory”, especially ~6486–6530, ~7002–7120, ~7280–7360, and §“Free
+electromagnetic field: an exact example”, ~7412–7430) obtains free electromagnetism as
+the abelian specialization of the Weyl-gauge Yang–Mills formalism: keep the same
+field-space/Fock construction, set the `SU(N)` index structure constants `f_{abc}` to
+zero, and use `B_i = ½ ε_{ijk}(∂_j A_k − ∂_k A_j)` with no nonabelian cubic/quartic
+term.  The book's Hilbert space is the graded Fock space over
+`L²(ℝ⁹⁹ × ℤ₂³¹)` (the `99` bosonic and `31` fermionic coordinates inherited from the
+`SU(3)` presentation), and the Weyl-gauge electric/magnetic energy is quadratic, so the
+book calls the free-field evolution exactly solvable.  The book also keeps the BRST
+charge `Ω` and the ghost fields; the Lean abelian thread uses `ymHamiltonian (coreRepPoly
+99) 0` and `ymAbelianHermCol e`, with the positive-sum-of-squares convention and Weyl
+ordering already fixed in `ChapterYangMillsHermite.lean`.
+
+| Topic | **DO (exact `book.tex` QED/abelian object)** | **DO NOT (forbidden mixing)** |
+|---|---|---|
+| Field-space arena | Work on the same `L²(ℝ⁹⁹)` product-Hermite core and the same 3D graded Fock arena as the book's abelian specialization (`f_{abc}=0`), or prove an explicit common-core/time-slice equivalence to the book's 4D `164`/`39` free-field section and to any smaller coordinate model. | **NEVER** silently identify the 3D `99`/`31` Weyl-gauge model with the 4D `164`/`39` book section without a proof; **NEVER** silently reduce `99` coordinates to a hand-picked few-mode or lattice model; **NEVER** use `qym_lattice_validation` or a spatial lattice as the formalization object. |
+| Abelian Hamiltonian | Use `f_{abc}=0` in `ymHamiltonian`/`magOps`, preserving the kinetic term, `B_i` curl square, Weyl ordering, and the exact sign convention; define any reduced QED operator only after a core equality. | **NEVER** retain a nonzero `f_{abc}` while calling it QED; **NEVER** drop the `πA` ordering subtlety; **NEVER** equate the abelian gauge sector with a charged-matter QED Hamiltonian. |
+| Charged matter | If interacting QED is attempted, put every matter/gauge-coupling term inside its specified inner `h`, specify its domain and pairing, and prove the common-core/self-adjointness bridge before the outer lift `dΓ(h)`. | **NEVER** present `f_{abc}=0` pure gauge as full interacting QED; **NEVER** add unproved matter couplings outside the inner `h`; **NEVER** use `dΓ(B²)=dΓ(B)²`; **NEVER** lift a number-changing quartic exchange outside `h`, since `packetExchangeFam_two_unbounded_below` proves that route unbounded below. |
+| Mass gap and photons | State positivity and the absence of a photon gap exactly: `photon_fock_positivity` gives nonnegativity, `photon_no_one_particle_gap` gives the infrared obstruction for every `m > 0`; `qed_no_one_particle_form_gap` gives the abelian pure-gauge obstruction. The shift law `dΓ(h+cI)=dΓ(h)+cN` changes the theory and cannot hide a photon gap. | **NEVER** claim a positive photon gap; **NEVER** sell `irPhoton_fock_mass_gap` or `proca_fock_mass_gap` as physical QED (they are regulated/massive comparison models); **NEVER** call a truncated Ritz value a continuum gap; **NEVER** add a constant to the inner operator and call the result the same massless theory. |
+| Ghost/BRST sector | Keep the free Faddeev–Popov ghost Hamiltonian `ymGhostHam 0 ω`, its symmetry/ESA, and ghost-vacuum decoupling as separate proved statements; state the exact BRST/gauge-invariant-algebra bridge if claimed. | **NEVER** infer physical gauge-invariant spectrum or BRST cohomology merely from ghost decoupling; **NEVER** omit the ghost constraint when claiming a gauge-fixed theory. |
+| Numerics/certificates | Use the book's finite-precision decomposition `‖r‖ + c(n)u‖Ĝ‖ + h_O` (`SirkFinitePrecision`), `CertInterval` outward rounding, the exact decimal reader `SirkCertificateReader`, and kernel-checked arithmetic; distinguish a certified free-quadratic return/energy interval from a physical mass-gap claim; record live source and SHA. | **NEVER** trust an `f64` value or a displayed decimal as a lower bound; **NEVER** call sampled floating-point output `"certified"`; **NEVER** consume a raw float; interval certificates may fail to close, but they never lie. |
+| Tooling/audit | Run explicit Lean targets, strict `cadabra2-cli` replay through the Nix flake `.#symbolic` shell, targeted Cargo suites, and fixture/doc gates; keep every new theorem audited. | **NEVER** run bare `lake build`, concurrent `lake build`s, or bare workspace `cargo test`; **NEVER** treat `[NOTE]` as a Cadabra PASS. |
+
+## Book-derived proved tools and hard negative boundaries
+
+Use the Verso chapters as the proof ledger; do not reprove their results or retry their
+refuted routes.
+
+- **Outer/Fock tools already proved (reuse):** [Book/SecondQuantizationEsa.lean](Book/SecondQuantizationEsa.lean)
+  records the unconditional conservation `dGamma_friedrichs_eq_closure`,
+  `gammaFock_stoneU_eq_friedrichs_stoneU`, `hbosonic_dGamma_friedrichs_eq_closure`, and
+  `gammaBosonic_stoneU_eq_friedrichs_stoneU`.  The QED row of that chapter says
+  \"specified abelian operator with its interactions; photon results keep their infrared
+  scope\"; it does not supply charged-matter QED.  Use these general theorems when the
+  abelian inner `h` is fixed instead of duplicating them.
+- **Masslessness and shift obstructions from [Book/FreeField.lean](Book/FreeField.lean):**
+  `photon_fock_positivity`, `diagOnePart_no_form_gap`, and `photon_no_one_particle_gap`
+  prove positivity without a gap and the infrared obstruction for every `m > 0`; no
+  relabeling or Fock lift can manufacture a photon gap.  The gapped results
+  `irPhoton_fock_mass_gap` and `proca_fock_mass_gap` are comparison models.  Shifting the
+  inner operator obeys `dΓ(h + cI) = dΓ(h) + cN` (the PHI4 shift law
+  `outerHam_add_const` is the scalar instance), so it changes the theory rather than hiding
+  a gap.
+- **Exact coordinate bookkeeping (`FockDegreesOfFreedom`):** `YangMills3D.jetCard = 99`
+  and `ghostRawCard_yangMills3D`/`ghostSplit`/`card_ghost_eq_two_mul` certify the book's
+  `99`/`31` 3D count; `YangMills4D.jetCard = 164`, `ghostRawCard_yangMills4D` certify the
+  `164`/`39` 4D count used in the book's 4D free-field presentation.  The 3D QED Lean
+  object and the 4D book free-field section must be connected by an explicit time-slice/BRST
+  reduction or kept as separate statements.
+- **Finite-precision and certificate lessons from [Book/SirkReliability.lean](Book/SirkReliability.lean):**
+  every certified width is `‖r‖ + c(n)u‖Ĝ‖ + h_O` (`exists_eigenvalue_dist_le_residual`,
+  `backward_error_weyl`, `CertInterval.mem_widen`); raw floats are never consumed, and
+  interval certificates can fail to close but never lie.  `SirkCertificateReader`
+  (`parseDec_example`, `parseDec_reject`, `gap_ge_of_ndjson`, `gap_pos_of_ndjson`) is the
+  existing exact-decimal reader; the emitted certificate theorem is exported to
+  `lean4export` NDJSON and checked by nanoda.  The Aeneas identity proofs remain open.
+  The book also records `1.932` as the historical lattice-era truncated value, distinct
+  from the 3D gauge-fixed object of record and from any physical QED gap.
+- **Lessons from [Book/Lambda4Scalar.lean](Book/Lambda4Scalar.lean) and [Book/SecondQuantizationEsa.lean](Book/SecondQuantizationEsa.lean):**
+  keep interactions inside `h` before `dΓ(h)`; `dΓ(B²) ≠ dΓ(B)²` and
+  `packetExchangeFam_two_unbounded_below` show that lifting number-changing quartic exchange
+  outside `h` is not a harmless reformulation.  The scalar chapter also models the
+  PHI4-style pattern: proved realization/gap theorems, explicit SIRK/CRT and live exact
+  `LiveCert` checks, and a clearly named open boundary instead of a weaker theorem.
+- **Open Book frontiers to carry:** [Book/ProofPlans.lean](Book/ProofPlans.lean) lists the
+  general operator-foundations gaps (non-eigenbasis common-core invariance and general
+  unbounded `dΓ` closability) and the QYM gap/occupation/Gauss/continuum boundaries.  For
+  QED the additional open frontiers are the 4D/3D free-field identification, the
+  charged-matter inner `h` and its domain, and the BRST/gauge-invariant-algebra bridge.
+
+## Current baseline (proved or proved-conditionally)
+
+| Item | Status | Anchor |
+|---|---|---|
+| Abelian one-particle ESA and unitary Stone flow | **DONE** | `qed_one_particle_esa`, `qed_one_particle_stone_flow` in [`ChapterQedAbelianConsolidation.lean`](BookProof/Qed/ChapterQedAbelianConsolidation.lean) |
+| Fock ESA, Friedrichs extension, single-time package | **DONE** | `qed_fock_esa`, `qed_fock_friedrichs_extension`, `qed_fock_exists_selfAdjoint_realization`, `qed_fock_time_translation` |
+| No one-particle/abelian gap; no photon gap in the IR | **DONE** | `qed_no_one_particle_form_gap`, `qed_photon_no_one_particle_gap`, `photon_fock_positivity`, `photon_no_one_particle_gap` in [`ChapterQedFockGapChain.lean`](BookProof/Qed/ChapterQedFockGapChain.lean) |
+| Regulated/massive comparison models | **DONE as comparison statements only** | `irPhoton_fock_mass_gap`, `proca_fock_mass_gap` |
+| Ghost symmetry/ESA/decoupling | **DONE** | `qed_ghost_symmetric`, `qed_ghost_esa`, `qed_ghost_vacuum_decouples` |
+| Exact free-field evolution / book's "quadratic exact example" on a common core | **OPEN as an explicit theorem** (the existing results give the Stone flow and realization, not the book's closed-form evolution) | Task `D1` below |
+| Interacting charged-matter QED | **NOT CONSTRUCTED**; boundary recorded in `ChapterQedAbelianConsolidation.lean` and [`BookProof/HAMILTONIAN_SCOPE.md`](BookProof/HAMILTONIAN_SCOPE.md) | Task `D2` below |
+| Live exact QED certificate | **OPEN**; no QED analogue of the PHI4 live Rust→Lean certificate exists yet | Task `D3` below |
+| 3D `99`/`31` abelian model vs 4D `164`/`39` book free-field section | **OPEN as an explicit common-core/time-slice/BRST bridge** | Task `D1` below; `Book/FreeField.lean` |
+| BRST/gauge-invariant-algebra bridge | **OPEN**; ghost decoupling is proved on the ghost core, not a physical quotient | Task `D4` below; `BookProof/ChapterBookBrstYangMills.lean` |
+| Strict tooling/fixture/doc synchronization | **OPEN as a QED-specific gate**; existing QYM `.cdb` and Cargo validation are shared evidence only | Task `D5` below |
+
+## Gap-closure work order (`D1`–`D5`)
+
+| ID | Gap / task | Required deliverable | Done criterion |
+|---|---|---|---|
+| **D1** | Identify the exact `book.tex` free-electromagnetic quadratic flow | In a QED module (or an extension of `ChapterQedAbelianConsolidation`), define the abelian `f_{abc}=0` one-particle Hamiltonian on `polyGaussCore (d := 99)`, prove it equals `ymHamiltonian (coreRepPoly 99) 0` (or a named common-core equivalent), and prove the corresponding quadratic/Weyl evolution identity or the exact core action that justifies the book's \"exactly solvable\" sentence. Separately prove the time-slice/BRST relation between the 3D `99`/`31` Lean object and the 4D `164`/`39` free-field section, or record the exact missing bridge. Keep the sign and Weyl-ordering convention explicit. | Targeted Lean module builds; every new theorem audited with `[propext, Classical.choice, Quot.sound]`; the theorem is about the book's exact coordinate core, not a reduced toy model; the 3D/4D boundary is explicit; no photon gap claimed. |
+| **D2** | Charged-matter boundary and interface | State precisely what an interacting charged-matter QED inner operator would require (matter fields, minimal coupling, ordering, domain, common core). If a concrete model is proposed, implement it only as an inner `h` with a proved symmetric/positive common-core bridge before lifting to `dΓ(h)`; otherwise record a named missing interface and forbid its use as a hypothesis in the free-photon theorems. Do not lift number-changing quartic exchange outside `h` (`packetExchangeFam_two_unbounded_below`). | A named boundary/interface with no false implication; if implemented, `h` is explicit and audited; no free-photon theorem silently assumes charged matter; `BookProof/HAMILTONIAN_SCOPE.md`, `Book/FreeField.lean`, and the QED index agree. |
+| **D3** | Live exact QED certificate | Add a deterministic Rust exporter for a concrete free-QED/quadratic observable (for example an exact free-photon return matrix element or energy interval) using rational/dyadic integer output, no trusted `f64`. Reuse the `SirkCertificateReader` exact-decimal format and `CertInterval` outward rounding (or a proved extension); kernel-check dimensions and record predicates; connect the checked record to the QED theorem; export the instantiated theorem for nanoda checking or record the exact gap. Add an audit entry. | Targeted Rust export test passes; Lean target builds; audit closure only `[propext, Classical.choice, Quot.sound]`; the recorded interval is not a physical mass-gap claim; docs name the live source and SHA; no raw float is consumed. |
+| **D4** | BRST/gauge-invariant and ghost scope | Map the existing `qed_ghost_*` statements and the book's BRST `Ω`/gauge-invariant-algebra discussion to the abelian QED object. Prove the available decoupling/quotient statements on their exact core; state precisely what physical BRST cohomology, Gribov-free quotient, and charged-matter extensions remain open (`BookProof/ChapterBookBrstYangMills.lean`, `BookProof/Qym/ChapterYangMillsGhostSector.lean`). | Target module builds; every new bridge theorem audited; `Book/YangMillsQuantization.lean`/`Book/FreeField.lean` cite the exact scope; no physical quotient or photon mass is claimed beyond proved statements. |
+| **D5** | Strict external replay, fixtures, timing and cross-repo docs | Run strict `cadabra2-cli` replay through `nix develop "git+file://$PWD#symbolic" -c bash scripts/verify_cdb_modules.sh --strict`; add or check an abelian/QED `.cdb` module with exact Maxwell/abelian-limit, no-gap mutation control, and ghost-decoupling checks if a new symbolic identity is used; lock fixture SHA-256s; update `../unfer/docs/VERIFY_NESTED_FOCK_ENCLOSURE.md`, `NUMERICAL_VALIDATION_GUIDE.md`, and the relevant QED/QYM notes/counts/timings; check the Aeneas identity proofs or record the exact gap. | Strict replay reports `PASS` and `FAIL 0`; fixtures byte-identical; targeted `cargo test -p fock_sirk --release --test qed_extended_validation --test qed_abelian_reduction` and Lean/doc gates pass; no `[NOTE]` counted as pass. |
+
+## Execution status (2026-12-17)
+
+| ID | Status | Evidence |
+|---|---|---|
+| **D1** | **DONE for the 3D `99` quadratic flow; 3D/4D bridge recorded as open** | `BookProof/Qed/ChapterQedFreeFieldFlow.lean`: `qedOneParticleHamiltonian`, `qedOneParticlePoly_apply`, `qedOneParticlePoly_eq_fqPoly`, `qedOneParticleHamiltonian_eq_fqOp`, `qed_hermite_action` (exact product-Hermite action), `qed_3d_4d_counts`. The 4D `164`/`39` section has no time-slice/BRST intertwiner in the tree; the gap is explicit. |
+| **D2** | **DONE as a named missing interface, no inhabitant** | `BookProof/Qed/ChapterQedChargedMatterBoundary.lean`: `ChargedMatterQedInterface` specifies the common core, explicit inner `h`, symmetry and positivity; `qed_free_photon_independent_of_charged_matter` re-exports the unconditional photon statement. Scope updated in `BookProof/HAMILTONIAN_SCOPE.md` and `Book/FreeField.lean`. |
+| **D3** | **DONE for the live exact free-photon energy interval; nanoda Mathlib export gap recorded** | `../unfer/fock_sirk/src/qed_certificate.rs` and `tests/qed_live_certificate.rs` (3 tests): exact dyadic `ω₀=1/2, ω₁=1, ω₂=3/2`, interval `[1/2, 3/2]`, plus abelian `g=0` cell. Fixtures `../unfer/docs/fixtures/qed_photon_energy_v1.json` (SHA-256 `68bede68a4488379b5cdcf565503d090270a72f4fb63d7073a1bd0dfc046873f`) and `qed_live_cert_g0n2.json` (SHA-256 `7209c3c3e72fff77a4970076cba91900f1aaac4b548aa9396aaba8ed901f25cc`). Lean: `BookProof/Qed/ChapterQedLiveCert.lean`, audited by `Work/QedLiveCertAudit.lean`. |
+| **D4** | **DONE for ghost core and abelian book BRST nilpotency; physical quotient open** | `BookProof/Qed/ChapterQedBrstScope.lean`: ghost-number conservation, re-exported ghost scope, `abelianGaugeAlgebra`, `qed_bookOmega_nilpotent` (`Ω² = 0`), `qed_book_gauss_bracket`. No physical `ker Ω / im Ω` quotient or Gribov-free algebra is constructed. |
+| **D5** | **DONE (gates run)** | Strict Cadabra replay `PASS 28 FAIL 0 UNAVAILABLE 0 NOTE 4` with `docs/qed_abelian_maxwell.cdb` added (7 zero checks); targeted Cargo QED suites pass (`qed_extended_validation` 4, `qed_abelian_reduction` 6, `qed_live_certificate` 3); `check-mass-gap-claims` and doc-count gates pass; docs `VERIFY_NESTED_FOCK_ENCLOSURE.md`, `NUMERICAL_VALIDATION_GUIDE.md`, `MASS_GAP_SPEC.md` updated; fixture SHAs locked. Aeneas identity proofs are unchanged and remain open as recorded in `Book/SirkReliability.lean`; no Aeneas regeneration is claimed. |
+
+## Verification commands and honest boundary
+
+```bash
+# Lean (timepiece; explicit targets only, never bare lake build)
+export PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.28.0/bin:$PATH"
+lake build BookProof.Qed.<ChangedModule> Work.<AuditModule>
+
+# Rust / strict Cadabra (unfer)
+cd ../unfer
+cargo test -p fock_sirk --release --test qed_extended_validation --test qed_abelian_reduction
+nix develop "git+file://$PWD#symbolic" -c bash scripts/verify_cdb_modules.sh --strict
+nix-shell -p python3 --run "python3 scripts/check-phi4-doc-counts.py"
+```
+
+**Honest boundary.**  The free abelian realization, the absence of a photon gap, the
+infrared-regulated/Proca comparison gaps, and ghost decoupling are the proved QED
+content.  Charged-matter interacting QED, the 3D/4D common-slice identification, the
+physical BRST/gauge-invariant quotient, a physical photon mass gap, and any continuum
+Millennium statement remain out of scope until `D1`/`D2`/`D4` supply the exact bridges,
+and `D3` provides the live certificate.  This plan applies the PHI4 and Verso-book lessons
+by protecting the exact book formulation with the guardrail table, reusing proved
+second-quantization/Friedrichs/reader theorems, recording the book's no-gap and
+number-changing negative results, separating realization from coercivity/spectrum,
+replacing trusted decimals by exact live certificates, and enforcing strict replay and
+audit gates. 

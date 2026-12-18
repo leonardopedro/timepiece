@@ -2121,6 +2121,7 @@ import BookProof.Qym.ChapterYangMillsAbelianEsa
 -- Yang–Mills conclusion of `ChapterSchurGershgorinGap` follows with the explicit constant
 -- `μ − ε`.  No displayed Ritz value is read as a lower bound.
 import BookProof.Qym.ChapterYangMillsCertificateSeam
+import BookProof.Qym.ChapterYangMillsLiveCert
 import BookProof.Qg.ChapterQgPhysicalSectorIdentity
 -- `ChapterQgCouplingDGammaSum` (plan QG-3.2-exec (i)): the coupling sum in differing
 -- bases — second quantization is additive in the one-particle datum, so the lifted
@@ -3368,6 +3369,10 @@ import BookProof.Qym.ChapterYangMillsGhostSector
 -- the single-time package, the absence of a one-particle form gap, the photon no-gap
 -- obstruction, and the ghost sector.  Re-exports only.
 import BookProof.Qed.ChapterQedAbelianConsolidation
+import BookProof.Qed.ChapterQedFreeFieldFlow
+import BookProof.Qed.ChapterQedChargedMatterBoundary
+import BookProof.Qed.ChapterQedBrstScope
+import BookProof.Qed.ChapterQedLiveCert
 
 -- `ChapterFarisLavineOnly` (2026-09-11 wave): essential self-adjointness **only through
 -- Faris–Lavine**.  `CoreData.esa_on_core` brings the Faris–Lavine conclusion back from the
@@ -4688,6 +4693,7 @@ import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate
+import BookProof.Phi4.ChapterScalarLiveCert
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
