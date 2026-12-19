@@ -26,6 +26,7 @@ open BookProof.OccupationGeneral BookProof.OccupationBasis
 open BookProof.MCMC BookProof.HermiteProductCore
 open BookProof.FockSecondQuantization BookProof.YangMillsFockSymmetric
 open BookProof.NavierStokesFlow
+open BookProof.FarisLavine BookProof.YangMillsNonAbelianEsa
 open BookProof.SecondQuantSum BookProof.YangMillsHermite BookProof.YangMillsCoreComparison
 open BookProof.HermiteGalerkin BookProof.GraphCore BookProof.YangMillsBandBounds
 
@@ -958,7 +959,7 @@ theorem inner_occFockVec_hbosonicFockOp_eq_dGamma_of_deg_eq
     (inner ℂ (occFockVecAt e (occDegree γ) γ)
         (hbosonicFockOp Hs99 D99 (A99 fabc)
           ⟨occFockVecAt e (occDegree α) α,
-            occFockBasis_mem_hbosonicFockDom e α⟩) : ℂ)
+            occFockVecAt_mem_hbosonicFockDom e (occDegree α) α⟩) : ℂ)
       = dGamma (ymFockCol e fabc) (basisVec α) γ := by
   classical
   rw [hdeg]
@@ -988,7 +989,7 @@ theorem inner_occFockVec_hbosonicFockOp_eq_zero_of_deg_ne
     (inner ℂ (occFockVecAt e (occDegree γ) γ)
         (hbosonicFockOp Hs99 D99 (A99 fabc)
           ⟨occFockVecAt e (occDegree α) α,
-            occFockBasis_mem_hbosonicFockDom e α⟩) : ℂ) = 0 := by
+            occFockVecAt_mem_hbosonicFockDom e (occDegree α) α⟩) : ℂ) = 0 := by
   classical
   rw [hbosonicFockOp_occFockVecAt]
   unfold occFockVecAt
@@ -1006,7 +1007,7 @@ theorem fockEquiv_basisVec_coe (α : Conf) :
   · subst h
     simp [Finsupp.single_eq_same]
   · have h' : β ≠ α := fun hh => h hh.symm
-    simp [Finsupp.single_eq_of_ne h, Pi.single_eq_of_ne h']
+    simp [Finsupp.single_eq_of_ne h', Pi.single_eq_of_ne h']
 
 theorem fockEquivHbosonicFock_fockConfBasis (e : ℕ ≃ (Fin 99 →₀ ℕ)) (α : Conf) :
     fockEquivHbosonicFock e (fockConfBasis α) = occFockBasis e α := by
@@ -1022,13 +1023,11 @@ theorem inner_occFockBasis_hbosonicFockOp_eq_dGamma
             occFockBasis_mem_hbosonicFockDom e α⟩) : ℂ)
       = dGamma (ymFockCol e fabc) (basisVec α) γ := by
   classical
+  simp only [occFockBasis_apply]
   by_cases hdeg : occDegree γ = occDegree α
-  · have h := inner_occFockVec_hbosonicFockOp_eq_dGamma_of_deg_eq e fabc α γ hdeg
-    simpa [occFockBasis] using h
-  · have h0 := inner_occFockVec_hbosonicFockOp_eq_zero_of_deg_ne e fabc α γ hdeg
-    have hz := dGamma_basisVec_apply_eq_zero_of_deg_ne e fabc α γ hdeg
-    rw [hz]
-    simpa [occFockBasis] using h0
+  · exact inner_occFockVec_hbosonicFockOp_eq_dGamma_of_deg_eq e fabc α γ hdeg
+  · rw [dGamma_basisVec_apply_eq_zero_of_deg_ne e fabc α γ hdeg]
+    exact inner_occFockVec_hbosonicFockOp_eq_zero_of_deg_ne e fabc α γ hdeg
 
 theorem inner_occFockBasis_fockEquiv_dGammaOp
     (e : ℕ ≃ (Fin 99 →₀ ℕ)) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
@@ -1060,6 +1059,468 @@ theorem fockEquivHbosonicFock_dGammaOp_basisVec
   rw [HilbertBasis.repr_apply_apply, HilbertBasis.repr_apply_apply]
   rw [inner_occFockBasis_fockEquiv_dGammaOp]
   rw [inner_occFockBasis_hbosonicFockOp_eq_dGamma]
+
+theorem D99_eq_span_coreBasis (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    D99 = Submodule.span ℂ (Set.range (coreBasis (d := 99) e)) := by
+  change polyGaussCore (d := 99) = _
+  rw [← finiteModeDomain_coreBasis (d := 99) e]
+  rfl
+
+theorem purePow_mem_span_coreBasis (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    ∀ (n : ℕ) (g : Fin n → Hs99.carrier),
+      (∀ i, g i ∈ D99) →
+      purePow Hs99 n g ∈ Submodule.span ℂ
+        (Set.range fun f : Fin n → ℕ =>
+          purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))) := by
+  intro n
+  induction n with
+  | zero =>
+      intro g hg
+      refine Submodule.subset_span ⟨fun i => Fin.elim0 i, ?_⟩
+      rfl
+  | succ n ih =>
+      intro g hg
+      let W : Submodule ℂ (Hs99.pow (n + 1)).carrier :=
+        Submodule.span ℂ (Set.range fun f : Fin (n + 1) → ℕ =>
+          purePow Hs99 (n + 1) (fun i => coreBasis (d := 99) e (f i)))
+      have htail : purePow Hs99 n (Fin.tail g) ∈ Submodule.span ℂ
+          (Set.range fun f : Fin n → ℕ =>
+            purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))) :=
+        ih (Fin.tail g) (fun i => hg i.succ)
+      have hraw : ∀ (j : ℕ) (y : (Hs99.pow n).carrier),
+          y ∈ Submodule.span ℂ (Set.range fun f : Fin n → ℕ =>
+            purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))) →
+          coreBasis (d := 99) e j ⊗ₜ[ℂ] y ∈ W := by
+        intro j y hy
+        refine Submodule.span_induction
+          (p := fun y _ => coreBasis (d := 99) e j ⊗ₜ[ℂ] y ∈ W) ?_ ?_ ?_ ?_ hy
+        · rintro _ ⟨f, rfl⟩
+          refine Submodule.subset_span ⟨Fin.cons j f, ?_⟩
+          simp [purePow_succ, Fin.tail_def, Fin.cons_succ]
+        · change coreBasis (d := 99) e j ⊗ₜ[ℂ] (0 : (Hs99.pow n).carrier) ∈ W
+          rw [TensorProduct.tmul_zero]
+          exact Submodule.zero_mem W
+        · intro a b _ _ ha hb
+          rw [TensorProduct.tmul_add]
+          exact Submodule.add_mem W ha hb
+        · intro c a _ ha
+          rw [TensorProduct.tmul_smul]
+          exact Submodule.smul_mem W c ha
+      have hg0mem : g 0 ∈ D99 := hg 0
+      rw [D99_eq_span_coreBasis e] at hg0mem
+      have hxmem : g 0 ⊗ₜ[ℂ] purePow Hs99 n (Fin.tail g) ∈ W := by
+        refine Submodule.span_induction
+          (p := fun x _ => x ⊗ₜ[ℂ] purePow Hs99 n (Fin.tail g) ∈ W) ?_ ?_ ?_ ?_ hg0mem
+        · rintro _ ⟨j, rfl⟩
+          exact hraw j (purePow Hs99 n (Fin.tail g)) htail
+        · change (0 : Hs99.carrier) ⊗ₜ[ℂ] purePow Hs99 n (Fin.tail g) ∈ W
+          rw [TensorProduct.zero_tmul]
+          exact Submodule.zero_mem W
+        · intro a b _ _ ha hb
+          rw [TensorProduct.add_tmul]
+          exact Submodule.add_mem W ha hb
+        · intro c a _ ha
+          rw [← TensorProduct.smul_tmul']
+          exact Submodule.smul_mem W c ha
+      simpa [purePow_succ] using hxmem
+
+theorem sectorDom_le_span_purePow_coreBasis (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (n : ℕ) :
+    sectorDom Hs99 D99 n ≤ Submodule.span ℂ
+      (Set.range fun f : Fin n → ℕ =>
+        purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))) := by
+  classical
+  intro x hx
+  obtain ⟨z, rfl⟩ := hx
+  have hz : z ∈ Submodule.span ℂ
+      (Set.range (purePow (domSpace Hs99 D99) n)) := by
+    rw [span_purePow_eq_top]
+    exact Submodule.mem_top
+  refine Submodule.span_induction
+    (p := fun z _ => inclPow Hs99 D99 n z ∈ Submodule.span ℂ
+      (Set.range fun f : Fin n → ℕ =>
+        purePow Hs99 n (fun i => coreBasis (d := 99) e (f i)))) ?_ ?_ ?_ ?_ hz
+  · rintro _ ⟨a, rfl⟩
+    rw [purePow_inclPow]
+    exact purePow_mem_span_coreBasis e n (fun i => (show D99 from a i).val)
+      (fun i => (show D99 from a i).2)
+  · simp
+  · intro u v _ _ hu hv
+    rw [map_add]
+    exact Submodule.add_mem _ hu hv
+  · intro c u _ hu
+    rw [map_smul]
+    exact Submodule.smul_mem _ c hu
+
+theorem fockSectorDom_le_span_sectorEmb_purePow_coreBasis
+    (e : ℕ ≃ (Fin 99 →₀ ℕ)) (n : ℕ) :
+    fockSectorDom Hs99 D99 n ≤ Submodule.span ℂ
+      (Set.range fun f : Fin n → ℕ =>
+        sectorEmb Hs99 n
+          (purePow Hs99 n (fun i => coreBasis (d := 99) e (f i)))) := by
+  classical
+  intro x hx
+  obtain ⟨u, hu, rfl⟩ := hx
+  have huspan := sectorDom_le_span_purePow_coreBasis e n hu
+  refine Submodule.span_induction
+    (p := fun u _ => sectorEmb Hs99 n u ∈ Submodule.span ℂ
+      (Set.range fun f : Fin n → ℕ =>
+        sectorEmb Hs99 n
+          (purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))))) ?_ ?_ ?_ ?_ huspan
+  · rintro _ ⟨f, rfl⟩
+    exact Submodule.subset_span ⟨f, rfl⟩
+  · simp
+  · intro u v _ _ hu hv
+    rw [map_add]
+    exact Submodule.add_mem _ hu hv
+  · intro c u _ hu
+    rw [map_smul]
+    exact Submodule.smul_mem _ c hu
+
+theorem cbosonicProj_sectorEmb_purePow_coreBasis_mem (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (n : ℕ) (f : Fin n → ℕ) :
+    cbosonicProj Hs99 n (sectorEmb Hs99 n
+        (purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))))
+      ∈ Submodule.span ℂ
+        (Set.range fun α : {α : Conf // occDegree α = n} =>
+          (occSectorVecAt e n α.1 : fockSector Hs99 n)) := by
+  classical
+  let α : Conf := occConf f
+  have hα : occDegree α = n := occDegree_occConf f
+  have hsum : (∑ σ : Equiv.Perm (Fin n),
+      (permRep Hs99 n).act σ
+        (purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))))
+      = ∑ σ : Equiv.Perm (Fin n),
+        purePow Hs99 n (fun j => coreBasis (d := 99) e (f (σ j))) := by
+    refine Fintype.sum_bijective (fun σ : Equiv.Perm (Fin n) => σ⁻¹)
+      ⟨fun a b h => by simpa using congrArg Inv.inv h,
+        fun b => ⟨b⁻¹, by simp⟩⟩ _ _ (fun σ => ?_)
+    rw [permRep_act, permOp_purePow]
+    rfl
+  let c : ℂ := (Fintype.card (Equiv.Perm (Fin n)) : ℂ)⁻¹ *
+      ((Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
+        permFamily f σ = permFamily f 1).card : ℂ)
+  have hproj : cbosonicProj Hs99 n (sectorEmb Hs99 n
+        (purePow Hs99 n (fun i => coreBasis (d := 99) e (f i))))
+      = c • sectorEmb Hs99 n (orbitAlg e n α) := by
+    rw [cbosonicProj_sectorEmb]
+    rw [bosonicProj, UnitaryRep.avgProj_apply]
+    rw [map_smul]
+    rw [hsum]
+    rw [sum_perm_purePow_eq e f]
+    rw [map_smul, smul_smul]
+  rw [hproj]
+  have hpos : 0 < (occFamilies n α).card := by
+    rw [← hα]
+    exact occFamilies_card_pos α
+  have hwne : occWeightAt n α ≠ 0 := occWeightAt_ne_zero n α hpos
+  have hocc : (occSectorVecAt e n α : fockSector Hs99 n)
+      = occWeightAt n α • sectorEmb Hs99 n (orbitAlg e n α) := by
+    rw [occSectorVecAt]
+    change sectorEmb Hs99 n (occAlgVecAt e n α) = _
+    rw [occAlgVecAt, map_smul]
+  have hsc : sectorEmb Hs99 n (orbitAlg e n α)
+      = (occWeightAt n α)⁻¹ • (occSectorVecAt e n α : fockSector Hs99 n) := by
+    rw [hocc, smul_smul, inv_mul_cancel₀ hwne, one_smul]
+  rw [hsc, smul_smul]
+  refine Submodule.smul_mem _ _ (Submodule.subset_span ?_)
+  exact ⟨⟨α, hα⟩, rfl⟩
+
+theorem mem_span_sector_of_coe_mem_span {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    (P : F →ₗ[ℂ] F) (S : Set (sector P)) (x : sector P)
+    (h : (x : F) ∈ Submodule.span ℂ
+      ((fun s : sector P => (s : F)) '' S)) :
+    x ∈ Submodule.span ℂ S := by
+  have hm := h
+  change (x : F) ∈ Submodule.span ℂ ((sector P).subtype '' S) at hm
+  rw [← Submodule.map_span (sector P).subtype S] at hm
+  obtain ⟨y, hy, hyx⟩ := hm
+  have hyeq : y = x := Subtype.ext hyx
+  rwa [hyeq] at hy
+
+theorem redDom_eq_span_occSectorVecAt (e : ℕ ≃ (Fin 99 →₀ ℕ)) (n : ℕ) :
+    redDom (cbosonicProj Hs99 n) (fockSectorDom Hs99 D99 n)
+      = Submodule.span ℂ
+        (Set.range fun α : {α : Conf // occDegree α = n} =>
+          occSectorVecAt e n α.1) := by
+  classical
+  refine le_antisymm ?_ ?_
+  · intro x hx
+    let xs : sector (cbosonicProj Hs99 n) := x
+    let S : Set (sector (cbosonicProj Hs99 n)) :=
+      Set.range fun α : {α : Conf // occDegree α = n} => occSectorVecAt e n α.1
+    have hfix : cbosonicProj Hs99 n (xs : fockSector Hs99 n) =
+        (xs : fockSector Hs99 n) :=
+      (isReducingProjection_cbosonicProj (Hs := Hs99) n).apply_of_mem_range xs.2
+    have hxspan := fockSectorDom_le_span_sectorEmb_purePow_coreBasis e n hx
+    have hmem : cbosonicProj Hs99 n (xs : fockSector Hs99 n) ∈
+        Submodule.span ℂ
+          (Set.range fun α : {α : Conf // occDegree α = n} =>
+            (occSectorVecAt e n α.1 : fockSector Hs99 n)) := by
+      refine Submodule.span_induction
+        (p := fun y _ => cbosonicProj Hs99 n y ∈ Submodule.span ℂ
+          (Set.range fun α : {α : Conf // occDegree α = n} =>
+            (occSectorVecAt e n α.1 : fockSector Hs99 n))) ?_ ?_ ?_ ?_ hxspan
+      · rintro _ ⟨f, rfl⟩
+        exact cbosonicProj_sectorEmb_purePow_coreBasis_mem e n f
+      · simp
+      · intro y z _ _ hy hz
+        rw [map_add]
+        exact Submodule.add_mem _ hy hz
+      · intro c y _ hy
+        rw [map_smul]
+        exact Submodule.smul_mem _ c hy
+    rw [hfix] at hmem
+    have hmem' : (xs : fockSector Hs99 n) ∈ Submodule.span ℂ
+        ((fun s : sector (cbosonicProj Hs99 n) => (s : fockSector Hs99 n)) '' S) := by
+      rw [show S = Set.range (fun α : {α : Conf // occDegree α = n} =>
+        occSectorVecAt e n α.1) from rfl]
+      rw [← Set.range_comp]
+      exact hmem
+    exact mem_span_sector_of_coe_mem_span (cbosonicProj Hs99 n) S xs hmem'
+  · rw [Submodule.span_le]
+    rintro x ⟨α, rfl⟩
+    exact occSectorVecAt_coe_mem_fockSectorDom e n α.1
+
+theorem fockConfBasis_mem_lpFiniteModes (α : Conf) :
+    fockConfBasis α ∈ lpFiniteModes Conf := by
+  rw [fockConfBasis_apply]
+  exact lpSingle_mem_lpFiniteModes α (1 : ℂ)
+
+theorem Fock_eq_sum_fockConfBasis_of_mem {y : Fock} (hy : y ∈ lpFiniteModes Conf) :
+    y = ∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+      ((y : Conf → ℂ) α) • fockConfBasis α := by
+  classical
+  have hfin := mem_lpFiniteModes.mp hy
+  refine lp.ext (funext fun β => ?_)
+  rw [lp.coeFn_sum, Finset.sum_apply]
+  simp only [lp.coeFn_smul, Pi.smul_apply, fockConfBasis_apply, lp.single_apply,
+    Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  rw [Finset.sum_ite_eq hfin.toFinset β (fun α => ((y : Conf → ℂ) α))]
+  by_cases hβ : β ∈ hfin.toFinset
+  · rw [if_pos hβ]
+  · have h0 : ((y : Conf → ℂ) β) = 0 := by
+      by_contra hne
+      exact hβ (hfin.mem_toFinset.mpr hne)
+    rw [if_neg hβ, h0]
+
+theorem pushDom_lpFiniteModes_le_hbosonicFockDom (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf)
+      ≤ hbosonicFockDom Hs99 D99 := by
+  classical
+  intro x hx
+  obtain ⟨y, hy, rfl⟩ := hx
+  rw [Fock_eq_sum_fockConfBasis_of_mem hy]
+  rw [map_sum]
+  refine Submodule.sum_mem _ fun α _ => ?_
+  rw [map_smul]
+  refine Submodule.smul_mem _ _ ?_
+  change fockEquivHbosonicFock e (fockConfBasis α) ∈ hbosonicFockDom Hs99 D99
+  rw [fockEquivHbosonicFock_fockConfBasis]
+  exact occFockBasis_mem_hbosonicFockDom e α
+
+theorem single_occSectorVec_mem_pushDom (e : ℕ ≃ (Fin 99 →₀ ℕ)) (n : ℕ)
+    (α : {α : Conf // occDegree α = n}) :
+    lp.single 2 n (occSectorVecAt e n α.1) ∈
+      pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf) := by
+  classical
+  have heq : lp.single 2 n (occSectorVecAt e n α.1) = occFockBasis e α.1 := by
+    rw [occFockBasis_apply, occFockVecAt, α.2]
+  rw [heq, ← fockEquivHbosonicFock_fockConfBasis e α.1]
+  exact mem_pushDom (fockEquivHbosonicFock e).toLinearIsometry
+    ⟨fockConfBasis α.1, fockConfBasis_mem_lpFiniteModes α.1⟩
+
+theorem single_mem_pushDom_of_mem_span_occ (e : ℕ ≃ (Fin 99 →₀ ℕ)) (n : ℕ)
+    {y : sector (cbosonicProj Hs99 n)}
+    (hy : y ∈ Submodule.span ℂ
+      (Set.range fun α : {α : Conf // occDegree α = n} => occSectorVecAt e n α.1)) :
+    lp.single 2 n y ∈
+      pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf) := by
+  classical
+  refine Submodule.span_induction
+    (p := fun y _ => lp.single 2 n y ∈
+      pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf))
+    ?_ ?_ ?_ ?_ hy
+  · rintro _ ⟨α, rfl⟩
+    exact single_occSectorVec_mem_pushDom e n α
+  · change (lp.single (E := fun m : ℕ => sector (cbosonicProj Hs99 m)) 2 n
+        (0 : sector (cbosonicProj Hs99 n))) ∈ _
+    rw [lp.single_zero]
+    exact Submodule.zero_mem _
+  · intro u v _ _ hu hv
+    rw [lp.single_add]
+    exact Submodule.add_mem _ hu hv
+  · intro c u _ hu
+    rw [lp.single_smul]
+    exact Submodule.smul_mem _ c hu
+
+theorem hbosonicFockDom_le_pushDom_lpFiniteModes (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    hbosonicFockDom Hs99 D99 ≤
+      pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf) := by
+  classical
+  intro x hx
+  have hfin : {n | (x : ∀ n : ℕ, sector (cbosonicProj Hs99 n)) n ≠ 0}.Finite := hx.1
+  rw [eq_sum_single_of_finite hfin]
+  refine Submodule.sum_mem _ fun n hn => ?_
+  have hspan : (x : hbosonicFock Hs99) n ∈ Submodule.span ℂ
+      (Set.range fun α : {α : Conf // occDegree α = n} => occSectorVecAt e n α.1) := by
+    have hmem := hx.2 n
+    dsimp only at hmem
+    rw [redDom_eq_span_occSectorVecAt e n] at hmem
+    exact hmem
+  exact single_mem_pushDom_of_mem_span_occ e n hspan
+
+theorem pushDom_lpFiniteModes_eq_span_occFockBasis (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf)
+      = Submodule.span ℂ (Set.range fun α : Conf => occFockBasis e α) := by
+  classical
+  refine le_antisymm ?_ ?_
+  · intro x hx
+    obtain ⟨y, hy, rfl⟩ := hx
+    rw [Fock_eq_sum_fockConfBasis_of_mem hy]
+    rw [map_sum]
+    refine Submodule.sum_mem _ fun α _ => ?_
+    rw [map_smul]
+    have hU : (fockEquivHbosonicFock e).toLinearIsometry.toLinearMap (fockConfBasis α)
+        = occFockBasis e α := by
+      change fockEquivHbosonicFock e (fockConfBasis α) = occFockBasis e α
+      rw [fockEquivHbosonicFock_fockConfBasis]
+    rw [hU]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨α, rfl⟩)
+  · rw [Submodule.span_le]
+    rintro x ⟨α, rfl⟩
+    change occFockBasis e α ∈ pushDom (fockEquivHbosonicFock e).toLinearIsometry
+      (lpFiniteModes Conf)
+    have hU : (fockEquivHbosonicFock e).toLinearIsometry.toLinearMap (fockConfBasis α)
+        = occFockBasis e α := by
+      change fockEquivHbosonicFock e (fockConfBasis α) = occFockBasis e α
+      rw [fockEquivHbosonicFock_fockConfBasis]
+    rw [← hU]
+    exact mem_pushDom (fockEquivHbosonicFock e).toLinearIsometry
+      ⟨fockConfBasis α, fockConfBasis_mem_lpFiniteModes α⟩
+
+theorem pushDom_lpFiniteModes_eq_hbosonicFockDom (e : ℕ ≃ (Fin 99 →₀ ℕ)) :
+    pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf)
+      = hbosonicFockDom Hs99 D99 :=
+  le_antisymm (pushDom_lpFiniteModes_le_hbosonicFockDom e)
+    (hbosonicFockDom_le_pushDom_lpFiniteModes e)
+
+theorem pushOp_dGammaOp_apply (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf)) :
+    pushOp (fockEquivHbosonicFock e).toLinearIsometry (dGammaOp (ymFockCol e fabc)) x
+      = hbosonicFockOp Hs99 D99 (A99 fabc)
+          ⟨(x : hbosonicFock Hs99), by
+            rw [← pushDom_lpFiniteModes_eq_hbosonicFockDom e]
+            exact x.2⟩ := by
+  classical
+  obtain ⟨y, hy, hyx⟩ := x.2
+  have hyD : (⟨y, hy⟩ : lpFiniteModes Conf) =
+      ∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+        ((y : Conf → ℂ) α) • fockEquiv (basisVec α) := by
+    apply Subtype.ext
+    have hF := Fock_eq_sum_fockConfBasis_of_mem hy
+    simpa [← fockEquiv_basisVec_coe] using hF
+  have hL : pushOp (fockEquivHbosonicFock e).toLinearIsometry
+        (dGammaOp (ymFockCol e fabc)) x
+      = ∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+          ((y : Conf → ℂ) α) • hbosonicFockOp Hs99 D99 (A99 fabc)
+            ⟨occFockBasis e α, occFockBasis_mem_hbosonicFockDom e α⟩ := by
+    have h1 := pushOp_apply (fockEquivHbosonicFock e).toLinearIsometry
+      (dGammaOp (ymFockCol e fabc)) x ⟨y, hy⟩ hyx.symm
+    rw [h1]
+    have h2 : dGammaOp (ymFockCol e fabc) ⟨y, hy⟩
+        = ∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+            ((y : Conf → ℂ) α) • dGammaOp (ymFockCol e fabc) (fockEquiv (basisVec α)) := by
+      conv_lhs => rw [hyD]
+      simp [map_sum, map_smul]
+    rw [h2]
+    simp only [map_sum, map_smul]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    change ((y : Conf → ℂ) α) • fockEquivHbosonicFock e
+        (dGammaOp (ymFockCol e fabc) (fockEquiv (basisVec α)))
+      = ((y : Conf → ℂ) α) • hbosonicFockOp Hs99 D99 (A99 fabc)
+          ⟨occFockBasis e α, occFockBasis_mem_hbosonicFockDom e α⟩
+    rw [fockEquivHbosonicFock_dGammaOp_basisVec]
+  have hxU : (x : hbosonicFock Hs99) =
+      fockEquivHbosonicFock e (y : Fock) := hyx.symm
+  have hx2sum : (⟨(x : hbosonicFock Hs99), by
+        rw [← pushDom_lpFiniteModes_eq_hbosonicFockDom e]
+        exact x.2⟩ : hbosonicFockDom Hs99 D99) =
+      ∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+        ((y : Conf → ℂ) α) • (⟨occFockBasis e α,
+          occFockBasis_mem_hbosonicFockDom e α⟩ : hbosonicFockDom Hs99 D99) := by
+    apply Subtype.ext
+    rw [hxU]
+    have hFU : fockEquivHbosonicFock e (y : Fock)
+        = fockEquivHbosonicFock e
+            (∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+              ((y : Conf → ℂ) α) • fockConfBasis α) :=
+      congrArg (fun v => fockEquivHbosonicFock e v)
+        (Fock_eq_sum_fockConfBasis_of_mem hy)
+    rw [hFU]
+    simp only [map_sum, map_smul, fockEquivHbosonicFock_fockConfBasis]
+    simp
+  have hR : hbosonicFockOp Hs99 D99 (A99 fabc)
+        ⟨(x : hbosonicFock Hs99), by
+          rw [← pushDom_lpFiniteModes_eq_hbosonicFockDom e]
+          exact x.2⟩
+      = ∑ α ∈ (mem_lpFiniteModes.mp hy).toFinset,
+          ((y : Conf → ℂ) α) • hbosonicFockOp Hs99 D99 (A99 fabc)
+            ⟨occFockBasis e α, occFockBasis_mem_hbosonicFockDom e α⟩ := by
+    rw [hx2sum, map_sum]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [map_smul]
+  rw [hL, hR]
+
+theorem essentiallySelfAdjointOn_congr_op {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {D : Submodule ℂ F} {T₁ T₂ : D →ₗ[ℂ] F}
+    (hT : ∀ x : D, T₁ x = T₂ x)
+    (h : EssentiallySelfAdjointOn D T₂) :
+    EssentiallySelfAdjointOn D T₁ := by
+  constructor
+  · intro w hw
+    apply h.1 w
+    intro v
+    rw [← hT v]
+    exact hw v
+  · intro w hw
+    apply h.2 w
+    intro v
+    rw [← hT v]
+    exact hw v
+
+theorem essentiallySelfAdjointOn_of_eq_dom {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {D₁ D₂ : Submodule ℂ F} (hD : D₁ = D₂)
+    {T₁ : D₁ →ₗ[ℂ] F} {T₂ : D₂ →ₗ[ℂ] F}
+    (hT : ∀ x : D₁, T₁ x = T₂ ⟨(x : F), by simpa [hD] using x.2⟩)
+    (h : EssentiallySelfAdjointOn D₂ T₂) :
+    EssentiallySelfAdjointOn D₁ T₁ := by
+  subst D₂
+  exact essentiallySelfAdjointOn_congr_op (fun x => by simpa using hT x) h
+
+theorem ymFockCol_esa_hbosonic_bridge (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    EssentiallySelfAdjointOn
+      (pushDom (fockEquivHbosonicFock e).toLinearIsometry (lpFiniteModes Conf))
+      (pushOp (fockEquivHbosonicFock e).toLinearIsometry
+        (dGammaOp (ymFockCol e fabc))) := by
+  have hb : EssentiallySelfAdjointOn (hbosonicFockDom Hs99 D99)
+      (hbosonicFockOp Hs99 D99 (A99 fabc)) :=
+    hbosonicFock_esa (A99 fabc) polyGaussCore_dense
+      (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc) (ym_h_esa fabc)
+  exact essentiallySelfAdjointOn_of_eq_dom
+    (pushDom_lpFiniteModes_eq_hbosonicFockDom e)
+    (fun x => pushOp_dGammaOp_apply e fabc x) hb
+
+theorem ymFockCol_esa_of_hbosonic (e : ℕ ≃ (Fin 99 →₀ ℕ))
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    EssentiallySelfAdjointOn (lpFiniteModes Conf) (dGammaOp (ymFockCol e fabc)) :=
+  essentiallySelfAdjointOn_of_pushOp (fockEquivHbosonicFock e).toLinearIsometry
+    (dGammaOp (ymFockCol e fabc)) (ymFockCol_esa_hbosonic_bridge e fabc)
 
 end
 

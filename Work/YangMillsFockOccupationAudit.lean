@@ -5,7 +5,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 Axiom audit for the `Y3` countable occupation basis and completed bosonic
 Fock isometry (`BookProof.Qym.ChapterYangMillsFockOccupation`).  Every
 declaration must rest on `propext`, `Classical.choice`, `Quot.sound` only.
-The non-diagonal `dΓ(A)` lift remains the recorded open boundary.
+The non-diagonal `dΓ(A)` lift has its own audit in
+`Work/YangMillsFockOccupationLiftAudit.lean`.
 -/
 
 #audit_axioms BookProof.YangMillsFockOccupation.tensorBasis

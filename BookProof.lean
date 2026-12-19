@@ -4696,6 +4696,10 @@ import BookProof.Qym.ChapterYangMillsMomCont
 -- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
 -- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
 import BookProof.Qym.ChapterYangMillsFockOccupation
+-- `ChapterYangMillsFockOccupationLift` (Y3, lift part): identification of the
+-- completed symmetric Fock core with `lpFiniteModes Conf`, the `dΓ`-intertwining law and
+-- essential self-adjointness of `dGammaOp (ymFockCol e fabc)`.
+import BookProof.Qym.ChapterYangMillsFockOccupationLift
 import BookProof.Sm.ChapterSmFockEsa
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarSirk
