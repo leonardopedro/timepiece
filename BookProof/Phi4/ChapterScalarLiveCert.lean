@@ -117,7 +117,7 @@ theorem live_cell_return_interval (p : Parameters) {k K : ℕ} (sys : CrtSystem 
       r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
     (hr_cont : ContinuousOn r (Set.uIcc 0 t))
     (p_d : ℝ → L2d 4) (rem : ℝ)
-    (hrem : ∀ s ∈ Set.uIcc 0 t, ‖w s - p_d s‖ ≤ rem)
+    (hrem : ‖w t - p_d t‖ ≤ rem)
     (q_re q_im : ℚ) {B amp_lo amp_hi prob_lo prob_hi : ℚ}
     (hB : 0 ≤ (B : ℝ))
     (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (q_re : ℝ))
@@ -156,8 +156,7 @@ theorem live_cell_return_interval (p : Parameters) {k K : ℕ} (sys : CrtSystem 
     rw [← inner_sub_right]
     calc ‖⟪ψ, w t - p_d t⟫_ℂ‖
         ≤ ‖ψ‖ * ‖w t - p_d t‖ := norm_inner_le_norm _ _
-      _ ≤ 1 * rem := mul_le_mul hnorm (hrem t Set.right_mem_uIcc)
-          (norm_nonneg _) zero_le_one
+      _ ≤ 1 * rem := mul_le_mul hnorm hrem (norm_nonneg _) zero_le_one
       _ = rem := one_mul _
   have hamp : ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ ≤ (B : ℝ) := by
     have hsplit : a_exact - ⟪ψ, p_d t⟫_ℂ =
@@ -205,6 +204,73 @@ theorem live_cell_return_interval (p : Parameters) {k K : ℕ} (sys : CrtSystem 
     pow_le_pow_left₀ (norm_nonneg _) hA_hi 2
   exact ⟨le_trans hprob_lo hsq_lower, le_trans hsq_upper hprob_hi⟩
 
+/-- **Exact-Stone-flow live-cell enclosure.**  Taking `w` to be the exact
+inner flow and `r = 0` discharges the arbitrary Duhamel-charge hypothesis:
+the charge terms vanish, so the only remaining data are the endpoint
+approximation error `rem ≤ B` and the finite-vector inner products. -/
+theorem live_cell_return_interval_of_innerStoneFlow (p : Parameters) {k K : ℕ}
+    (sys : CrtSystem k)
+    (ψ : L2d 4) (hψ : conjL2 4 ψ = ψ) (hnorm : ‖ψ‖ ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) (hψdom : ψ ∈ (innerSelfAdjoint p).domain)
+    (p_d : ℝ → L2d 4) (rem : ℝ)
+    (hrem : ‖innerStoneFlow p t ψ - p_d t‖ ≤ rem)
+    (q_re q_im : ℚ) {B amp_lo amp_hi prob_lo prob_hi : ℚ}
+    (hB : 0 ≤ (B : ℝ))
+    (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (q_re : ℝ))
+    (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (q_im : ℝ))
+    (hre_dvd : q_re.den ∣ 2 ^ K) (him_dvd : q_im.den ∣ 2 ^ K)
+    (hre_range : 2 * ((2 ^ K : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).re| + 1 < (sys.modulus : ℝ))
+    (him_range : 2 * ((2 ^ K : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).im| + 1 < (sys.modulus : ℝ))
+    (hB_le_lo : (B : ℝ) ≤ (amp_lo : ℝ)) (hhi_nn : 0 ≤ (amp_hi : ℝ))
+    (hsq_lo : (amp_lo : ℝ) ^ 2 ≤ (q_re : ℝ) ^ 2 + (q_im : ℝ) ^ 2)
+    (hsq_hi : (q_re : ℝ) ^ 2 + (q_im : ℝ) ^ 2 ≤ (amp_hi : ℝ) ^ 2)
+    (hprob_lo : (prob_lo : ℝ) ≤ ((amp_lo : ℝ) - (B : ℝ)) ^ 2)
+    (hprob_hi : ((amp_hi : ℝ) + (B : ℝ)) ^ 2 ≤ (prob_hi : ℝ))
+    (hrem_le : rem ≤ (B : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, innerStoneFlow p t ψ⟫_ℂ
+    let a_crt : ℂ := crtQuantComplex sys (2 ^ K) ⟪ψ, p_d t⟫_ℂ
+    a_crt = ⟪ψ, p_d t⟫_ℂ ∧
+      (prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (prob_hi : ℝ) := by
+  intro a_exact a_crt
+  have hflow := innerStoneFlow_isStoneFlow p
+  let w : ℝ → L2d 4 := fun s => innerStoneFlow p s ψ
+  let hdom : ∀ s, w s ∈ (innerSelfAdjoint p).domain :=
+    fun s => (hflow.2.2.2 ψ hψdom s).choose
+  let w' : ℝ → L2d 4 := fun s =>
+    (-Complex.I) • (innerSelfAdjoint p).op ⟨w s, hdom s⟩
+  let r : ℝ → L2d 4 := fun _ => 0
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ (innerSelfAdjoint p).domain :=
+    fun s _ => hdom s
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s := by
+    intro s _
+    simpa [w, w', hdom] using (hflow.2.2.2 ψ hψdom s).choose_spec
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩ := by
+    intro s hs
+    have hsame : (⟨w s, hw_dom s hs⟩ : (innerSelfAdjoint p).domain) =
+        ⟨w s, hdom s⟩ := Subtype.ext rfl
+    have hcancel : (-Complex.I) • (innerSelfAdjoint p).op ⟨w s, hdom s⟩ +
+        Complex.I • (innerSelfAdjoint p).op ⟨w s, hdom s⟩ = 0 := by
+      rw [← add_smul, neg_add_cancel, zero_smul]
+    simp only [r, w']
+    rw [hsame]
+    exact hcancel.symm
+  have hr_cont : ContinuousOn r (Set.uIcc 0 t) := continuousOn_const
+  have hcharge : (‖ψ - w 0‖ * ‖ψ‖ +
+      ‖∫ s in (0 : ℝ)..t, ⟪conjL2 4 (w (t - s)), r s⟫_ℂ‖ +
+      ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) *
+        ‖r s‖) + rem ≤ (B : ℝ) := by
+    have hcharge_eq : (‖ψ - w 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t, ⟪conjL2 4 (w (t - s)), r s⟫_ℂ‖ +
+        ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) *
+          ‖r s‖) = 0 := by
+      simp [w, r, hflow.1]
+    rw [hcharge_eq, zero_add]
+    exact hrem_le
+  exact live_cell_return_interval p sys ψ hψ hnorm ht hw_dom hw_deriv hr_eq hr_cont
+    p_d rem hrem q_re q_im hB hre_eq him_eq hre_dvd him_dvd hre_range him_range
+    hB_le_lo hhi_nn hsq_lo hsq_hi hprob_lo hprob_hi hcharge
+
 /-- Concrete `C = 2, m = 2, t = 0.01` live certificate enclosure. -/
 theorem live_c2m2_return_certificate (p : Parameters)
     (ψ : L2d 4) (hψ : conjL2 4 ψ = ψ) (hnorm : ‖ψ‖ ≤ 1)
@@ -215,7 +281,7 @@ theorem live_c2m2_return_certificate (p : Parameters)
       r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
     (hr_cont : ContinuousOn r (Set.uIcc 0 t))
     (p_d : ℝ → L2d 4) (rem : ℝ)
-    (hrem : ∀ s ∈ Set.uIcc 0 t, ‖w s - p_d s‖ ≤ rem)
+    (hrem : ‖w t - p_d t‖ ≤ rem)
     (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (c2_amp_re : ℝ))
     (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (c2_amp_im : ℝ))
     (hcharge : (‖ψ - w 0‖ * ‖ψ‖ +
@@ -250,7 +316,7 @@ theorem live_c8m4_return_certificate (p : Parameters)
       r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
     (hr_cont : ContinuousOn r (Set.uIcc 0 t))
     (p_d : ℝ → L2d 4) (rem : ℝ)
-    (hrem : ∀ s ∈ Set.uIcc 0 t, ‖w s - p_d s‖ ≤ rem)
+    (hrem : ‖w t - p_d t‖ ≤ rem)
     (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (c8_amp_re : ℝ))
     (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (c8_amp_im : ℝ))
     (hcharge : (‖ψ - w 0‖ * ‖ψ‖ +
@@ -274,6 +340,60 @@ theorem live_c8m4_return_certificate (p : Parameters)
   exact live_cell_return_interval p crtSystem_47 ψ hψ hnorm ht hw_dom hw_deriv
     hr_eq hr_cont p_d rem hrem c8_amp_re c8_amp_im hduh0 hre_eq him_eq
     hre_dvd him_dvd hre_range him_range hduhlo hhinn hsqlo hsqhi hplo hphi hcharge
+
+/-- Exact-Stone-flow form of the `C = 2, m = 2, t = 0.01` live certificate. -/
+theorem live_c2m2_return_certificate_of_innerStoneFlow (p : Parameters)
+    (ψ : L2d 4) (hψ : conjL2 4 ψ = ψ) (hnorm : ‖ψ‖ ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) (hψdom : ψ ∈ (innerSelfAdjoint p).domain)
+    (p_d : ℝ → L2d 4) (rem : ℝ)
+    (hrem : ‖innerStoneFlow p t ψ - p_d t‖ ≤ rem)
+    (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (c2_amp_re : ℝ))
+    (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (c2_amp_im : ℝ))
+    (hrem_le : rem ≤ (c2_duh : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, innerStoneFlow p t ψ⟫_ℂ
+    let a_crt : ℂ := crtQuantComplex crtSystem_47 (2 ^ 56) ⟪ψ, p_d t⟫_ℂ
+    a_crt = ⟪ψ, p_d t⟫_ℂ ∧
+      (c2_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c2_prob_hi : ℝ) := by
+  rcases c2_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  rcases c2_crt_range with ⟨hrr, hir⟩
+  have hre_dvd : c2_amp_re.den ∣ 2 ^ 56 := by norm_num [c2_amp_re]
+  have him_dvd : c2_amp_im.den ∣ 2 ^ 56 := by norm_num [c2_amp_im]
+  have hre_range :
+      2 * ((2 ^ 56 : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).re| + 1 <
+        (crtSystem_47.modulus : ℝ) := by rw [hre_eq]; exact hrr
+  have him_range :
+      2 * ((2 ^ 56 : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).im| + 1 <
+        (crtSystem_47.modulus : ℝ) := by rw [him_eq]; exact hir
+  exact live_cell_return_interval_of_innerStoneFlow p crtSystem_47 ψ hψ hnorm ht hψdom
+    p_d rem hrem c2_amp_re c2_amp_im hduh0 hre_eq him_eq
+    hre_dvd him_dvd hre_range him_range hduhlo hhinn hsqlo hsqhi hplo hphi hrem_le
+
+/-- Exact-Stone-flow form of the `C = 8, m = 4, t = 0.05` live certificate. -/
+theorem live_c8m4_return_certificate_of_innerStoneFlow (p : Parameters)
+    (ψ : L2d 4) (hψ : conjL2 4 ψ = ψ) (hnorm : ‖ψ‖ ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) (hψdom : ψ ∈ (innerSelfAdjoint p).domain)
+    (p_d : ℝ → L2d 4) (rem : ℝ)
+    (hrem : ‖innerStoneFlow p t ψ - p_d t‖ ≤ rem)
+    (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (c8_amp_re : ℝ))
+    (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (c8_amp_im : ℝ))
+    (hrem_le : rem ≤ (c8_duh : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, innerStoneFlow p t ψ⟫_ℂ
+    let a_crt : ℂ := crtQuantComplex crtSystem_47 (2 ^ 55) ⟪ψ, p_d t⟫_ℂ
+    a_crt = ⟪ψ, p_d t⟫_ℂ ∧
+      (c8_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c8_prob_hi : ℝ) := by
+  rcases c8_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  rcases c8_crt_range with ⟨hrr, hir⟩
+  have hre_dvd : c8_amp_re.den ∣ 2 ^ 55 := by norm_num [c8_amp_re]
+  have him_dvd : c8_amp_im.den ∣ 2 ^ 55 := by norm_num [c8_amp_im]
+  have hre_range :
+      2 * ((2 ^ 55 : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).re| + 1 <
+        (crtSystem_47.modulus : ℝ) := by rw [hre_eq]; exact hrr
+  have him_range :
+      2 * ((2 ^ 55 : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).im| + 1 <
+        (crtSystem_47.modulus : ℝ) := by rw [him_eq]; exact hir
+  exact live_cell_return_interval_of_innerStoneFlow p crtSystem_47 ψ hψ hnorm ht hψdom
+    p_d rem hrem c8_amp_re c8_amp_im hduh0 hre_eq him_eq
+    hre_dvd him_dvd hre_range him_range hduhlo hhinn hsqlo hsqhi hplo hphi hrem_le
 
 /- Published `LiveCert` namespace aliases matching the audit and book interface. -/
 namespace LiveCert

@@ -294,8 +294,55 @@ record:
    (degree 6, `≤ 1/10^10`) and `c8_taylor_amp_export_bound` (degree 8, `≤ 1/10^6`) against
    the exported dyadic amplitudes. It also proves `c2_matrix_data_bounds` and
    `c8_matrix_data_bounds`, bounding the orthonormality defect `‖V†V - 1‖_F²` and the Frobenius
-   norms of `G`, `c`, and `HV`. The remaining `W3` residual is the charge/remainder evaluation
-   `hrem`/`hcharge` and the bridge from these finite matrices to `innerStoneFlow`.
+   norms of `G`, `c`, and `HV`. It further proves the matrix operator-norm bounds
+   `c2G_linfty_le` (`≤ 20`) and `c8G_linfty_le` (`≤ 30`), the general matrix Taylor-remainder
+   bound `matrix_taylor_amp_remainder_bound`, and the concrete exponential-to-Taylor amplitude
+   bounds `c2_matrix_taylor_amp_remainder_bound` (`≤ 1/10^7`) and
+   `c8_matrix_taylor_amp_remainder_bound` (`≤ 3/1000`) for the complexified finite matrices.
+   It also proves `c2_matrix_exp_amp_export_bound` (`≤ 501/5·10^9`) and
+   `c8_matrix_exp_amp_export_bound` (`≤ 1501/5·10^5`), and shows both finite-matrix
+   exponential amplitudes lie strictly within the exported Duhamel bounds `c2_duh` and
+   `c8_duh` (`c2_matrix_exp_amp_export_lt_duh`, `c8_matrix_exp_amp_export_lt_duh`).
+   It also weakens the remainder hypothesis in `phi4_taylor_duhamel_return_bound` and the live
+   certificate theorems to the endpoint bound `‖w t - p_d t‖ ≤ rem`, and proves
+   `live_cell_return_interval_of_innerStoneFlow` plus the concrete
+   `live_c2m2_return_certificate_of_innerStoneFlow` and
+   `live_c8m4_return_certificate_of_innerStoneFlow`: with `w` the exact `innerStoneFlow` and
+   `r = 0`, all Duhamel charge terms vanish, so `hcharge` reduces to `rem ≤ B`.
+   It further proves the concrete vector-valued Taylor remainder bounds
+   `c2_matrix_taylor_vec_remainder_bound` (`≤ 1/50·10^6`) and
+   `c8_matrix_taylor_vec_remainder_bound` (`≤ 1/1000`), which lie strictly below `c2_duh`
+   and `c8_duh` (`c2_matrix_taylor_vec_remainder_lt_duh`,
+   `c8_matrix_taylor_vec_remainder_lt_duh`), giving the finite-matrix vector error needed
+   for the `hrem` bridge. It also proves `matrixExpVec_hasDerivAt`,
+   `innerStoneFlow_eq_of_orbit`, and `innerStoneFlow_embedding`: any isometric embedding
+   `FiniteSubspaceEmbedding p G` that maps into `innerSelfAdjoint p`'s domain and intertwines
+   `-i H` with the finite generator `G` identifies the matrix exponential orbit with the exact
+   inner Stone flow. The concrete corollaries `live_c2m2_return_certificate_of_embedding`
+   and `live_c8m4_return_certificate_of_embedding` discharge `hψdom` and replace `hrem` by
+   the matrix-vector difference.
+   It also kernel-checks the finite leakage between the exported operator image and the finite
+   generator: `c2_leakage_frob_bound` (`frobSq (HV - V G) ≤ 787`),
+   `c8_leakage_frob_bound` (`≤ 3003`), `c2_leakage_linfty_le` (`‖HV - V G‖ ≤ 40`), and
+   `c8_leakage_linfty_le` (`≤ 110`), using `rowSq_le_frobSq` and
+   `lininfty_norm_toCMat_le_of_frobSq`.
+   The flow-relevant intertwining defect `(-i) HV - V G` is bounded separately:
+   `c2IntertwineDefect_frob_bound` (`≤ 311`), `c8IntertwineDefect_frob_bound` (`≤ 1623`),
+   `c2IntertwineDefect_linfty_le` (`≤ 25`), and `c8IntertwineDefect_linfty_le` (`≤ 81`).
+   The approximate embedding structure `ApproxFiniteSubspaceEmbedding p G` carries an explicit
+   defect `η`, and `matrixExpVec_norm_le` plus
+   `approxFiniteSubspaceEmbedding_residual_le` bound the orbit residual by
+   `η * (1 + ‖G‖ |s| exp (‖G‖ |s|)) * ‖c‖`.
+   `approxFiniteSubspaceEmbedding_flow_error_le` then bounds the exact inner Stone flow
+   against the embedded matrix exponential by
+   `η t (1 + ‖G‖ |t| exp (‖G‖ |t|)) ‖c‖`, and the approximate-embedding certificate
+   corollaries `live_c2m2_return_certificate_of_approxEmbedding` and
+   `live_c8m4_return_certificate_of_approxEmbedding` feed that bound into the Duhamel
+   budget while keeping `hre_eq`/`him_eq` as explicit hypotheses.
+   The remaining `W3` residual is to construct `FiniteSubspaceEmbedding p c2G` and
+   `FiniteSubspaceEmbedding p c8G` (or approximate embeddings with the defect bounds) from
+   the exported `(V, HV)` label data and to discharge the endpoint inner-product equalities
+   `hre_eq`/`him_eq` for the matrix-derived `p_d`.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
    **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
    proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts
@@ -356,10 +403,12 @@ record:
      leaving the uniform Hermite moment bound `hn (2k + phi4LadderOrder p) w_C(s) ≤ M^2` as an
      explicit hypothesis (`W2`). (3) `V3` proves `phi4_taylor_duhamel_return_bound` and checks the
      exported scalars/CRT intervals in [`ChapterScalarLiveCert.lean`](BookProof/Phi4/ChapterScalarLiveCert.lean)
-     (`live_c2m2_return_certificate`, `live_c8m4_return_certificate`), taking matrix evaluation
+     (     `live_c2m2_return_certificate`, `live_c8m4_return_certificate`), taking matrix evaluation
      hypotheses `hre_eq`/`him_eq`/`hrem`/`hcharge` for `C = 8, m = 4`; `W3` now also
-     kernel-checks the exact `ℚ[i]` matrix Taylor amplitudes from exported `(G, c)` in
-     `ChapterScalarLiveMatrix.lean`, leaving `(V, HV)` and the `innerStoneFlow` bridge open.
+     kernel-checks the exact `ℚ[i]` matrix Taylor amplitudes from exported `(G, c)`, bounds the
+     `(V, HV)` data and matrix operator norms, and proves exponential-to-Taylor amplitude
+     remainder bounds in `ChapterScalarLiveMatrix.lean`, leaving the Duhamel charge and the
+     infinite-dimensional `innerStoneFlow` bridge open.
      (4) Formalizing
      `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Dyson perturbation bounds (`W4`) connects low-`λ` perturbation
      theory directly to outer Fock-space SIRK. `V4` strict replay passed with `PASS 27  FAIL 0` via

@@ -628,7 +628,7 @@ theorem phi4_taylor_duhamel_return_bound (p : Parameters) {k K : ℕ} (sys : Crt
       r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
     (hr_cont : ContinuousOn r (Set.uIcc 0 t))
     (p_d : ℝ → L2d 4) (rem : ℝ)
-    (hrem : ∀ s ∈ Set.uIcc 0 t, ‖w s - p_d s‖ ≤ rem)
+    (hrem : ‖w t - p_d t‖ ≤ rem)
     (q_re q_im : ℚ)
     (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (q_re : ℝ))
     (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (q_im : ℝ))
@@ -664,7 +664,6 @@ theorem phi4_taylor_duhamel_return_bound (p : Parameters) {k K : ℕ} (sys : Crt
           (by simpa [him_eq] using him_range)
       rw [hq, ← him_eq]
   refine ⟨hcrt_eq, ?_⟩
-  have ht_mem : t ∈ Set.uIcc 0 t := Set.right_mem_uIcc
   have hduh : ‖a_exact - ⟪ψ, w t⟫_ℂ‖ ≤ η_duh := by
     have hst := duhamel_signed_amplitude_bound p hψ ht hw_dom hw_deriv hr_eq hr_cont
     have heq : innerStoneFlow p t = (innerSelfAdjoint p).stoneU t :=
@@ -674,7 +673,7 @@ theorem phi4_taylor_duhamel_return_bound (p : Parameters) {k K : ℕ} (sys : Crt
     rw [← inner_sub_right]
     calc ‖⟪ψ, w t - p_d t⟫_ℂ‖
         ≤ ‖ψ‖ * ‖w t - p_d t‖ := norm_inner_le_norm _ _
-      _ ≤ 1 * rem := mul_le_mul hnorm (hrem t ht_mem) (norm_nonneg _) zero_le_one
+      _ ≤ 1 * rem := mul_le_mul hnorm hrem (norm_nonneg _) zero_le_one
       _ = rem := one_mul _
   have hsplit : a_exact - ⟪ψ, p_d t⟫_ℂ =
       (a_exact - ⟪ψ, w t⟫_ℂ) + (⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ) := by abel
