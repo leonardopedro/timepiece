@@ -274,27 +274,50 @@ record:
 ## Next Lean 4 Work Order (`W1`–`W4`, Planned 2026-12-18)
 
 1. **`W1` — Half-plane unbounded complex-shift SIRK rate (`ChapterScalarSirkIntegration.lean`):**
-   Extend `phi4_sirk_apriori_complexShift_decay` beyond the bounded-disc condition `R < ‖c‖` (which
-   excludes `z = 0` and thus restricts the single power series to bounded spectral windows) to an
-   unbounded spectral half-line / contour multi-shift rational envelope over `[contGap p, ∞)`.
+   **Partial DONE (`2026-12-18`, audited):** `phi4_flowSymbol_leftHalfPlane_taylor_bound` and
+   `phi4_sirk_apriori_leftHalfPlane_decay` remove the `exp(t/(‖c‖-R))` blow-up on discs inside
+   `Re z < 0`, giving majorant `exp(-tγ)/R^n`.  The unbounded tail approaching `z = 0` remains
+   outside a single disc because `phi4_flowSymbol` has an essential singularity at `z = 0`;
+   it is not covered uniformly by a finite-shift polynomial envelope.
 2. **`W2` — A-priori uniform Hermite moment bound on `w_C` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`, DONE `2026-12-18`):**
    `hn_polyWindow_le` proves `hn m v ≤ (C+1)^m ‖v‖²` for `v ∈ polyWindow d C`; combined with
    `flow_truncGen_mem` and `norm_flow_apply`, `phi4_window_hn_moment_bound` gives the uniform
    (in `s`) bound with `M² = (C+1)^(2k + phi4LadderOrder p) ‖x‖²`, and
    `phi4_window_return_prob_error_unconditional` discharges the hypothesis. (Audited in
    `Work/Phi4Audit.lean`.)
-3. **`W3` — Matrix-to-charge Lean checker (`ChapterScalarLiveCert.lean`):**
+3. **`W3` — Matrix-to-charge Lean checker (`ChapterScalarLiveCert.lean` + `ChapterScalarLiveMatrix.lean`):**
    Discharge `hre_eq`, `him_eq`, `hrem`, and `hcharge` directly from exported `ℚ[i]` dyadic
    `(V, HV, G, c)` matrices and analytical Taylor integrals inside Lean for `C ≥ 8, m ≥ 4`.
+   **Partial DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarLiveMatrix.lean`
+   transcribes the exported `(V, HV, G, c)` matrices for both cells into exact `ℚ[i]`, defines
+   the finite matrix Taylor amplitude `taylorAmp`, and proves `c2_taylor_amp_export_bound`
+   (degree 6, `≤ 1/10^10`) and `c8_taylor_amp_export_bound` (degree 8, `≤ 1/10^6`) against
+   the exported dyadic amplitudes. It also proves `c2_matrix_data_bounds` and
+   `c8_matrix_data_bounds`, bounding the orthonormality defect `‖V†V - 1‖_F²` and the Frobenius
+   norms of `G`, `c`, and `HV`. The remaining `W3` residual is the charge/remainder evaluation
+   `hrem`/`hcharge` and the bridge from these finite matrices to `innerStoneFlow`.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
    **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
    proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts
    `fockSectorOp_comm`, `cbosonicSectorOp_comm`, and `hbosonicFockOp_comm` on `hbosonicFockDom`
    (with `hbosonicFockOp_mem_dom`, `hbosonicFockOp_apply`, and `derPow_coreDer`), plus the scalar
    specialization `innerHamCore` / `outerHam_eq_hbosonicFockOp_core`.
-   **Remaining Part 2:** the interaction-picture lift
-   `e^{is dΓ(h₀)} dΓ(V) e^{-is dΓ(h₀)} = dΓ(e^{is h₀} V e^{-is h₀})` and the `O(λ^{K+1})` Dyson
-   remainder module `ChapterScalarPerturbation.lean` (matching the Rust perturbation example).
+   **Part 2 interaction-picture lift DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):**
+   `ChapterScalarPerturbation.lean` proves `coreDer_interaction_lift` and
+   `fockSectorOp_interaction_lift`, i.e. `dΓ(P.U t V P.U (-t)) (Φ_t z) = Φ_t (dΓ(V) z)` for
+   any one-particle flow `P` (including `ofSelfAdjoint (innerSelfAdjoint p)`).
+   **Part 2 first-order Dyson remainder DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):**
+   `ChapterScalarPerturbation.lean` proves the exact operator Duhamel identity
+   `flow_add_sub_flow_eq_integral` and the second-order bound `flow_perturbation_second_order`
+   (`O(λ² t² ‖B‖²)` around the first-order interaction-picture term) for bounded self-adjoint
+   generators. **Part 2 two-particle identity DONE (`2026-12-18`, audited):**
+   `firstOrderDysonTerm`, `flow_perturbation_hasDerivAt`, and
+   `twoParticle_first_order_tensor_identity` prove the first-order `λ`-derivative of the
+   flow and the tensor-square identity `U₁^(1) ⊗ U₁^(0) + U₁^(0) ⊗ U₁^(1)` on elementary
+   tensor products. **Part 2 general-`K` Dyson remainder DONE (`2026-12-18`, audited):**
+   `dysonTerm` and `flow_perturbation_dyson_remainder` in `ChapterScalarPerturbation.lean`
+   prove the `K`-th order expansion of `e^{-it(A+λB)}` for bounded self-adjoint `A, B`
+   with remainder `‖flow(A+λB)t - ∑_{k≤K} G_k(t)‖ ≤ (|λ|‖B‖t)^{K+1}/(K+1)!`.
 
 ## Explicit Boundaries — Existence/Uniqueness & Bounded-Error Status (`2026-12-18`)
 
@@ -324,15 +347,20 @@ record:
      CRT/Horner–Duhamel return-probability bounds matching `sm_defect::{DyadicRat, f64_to_dyadic, phi4_dyadic_certificate_json}`.
    - **Honest scope note (three residual hypotheses `W1`–`W3` + perturbation extension `W4`):**
      (1) `V1` proves `phi4_sirk_apriori_realShift_decay` and `phi4_sirk_apriori_complexShift_decay`
-     with explicit constants from the shifts and `contGap p`, with complex-shift decay restricted
-     to discs `R < ‖c‖` (bounded spectral windows; unbounded `[contGap p, ∞)` requires half-plane
-     rational bounds — `W1`). (2) `V2` proves `phi4_window_cutoff_rate_of_hn_moment_integral` /
+     with explicit constants from the shifts and `contGap p`.  `W1` adds the left-half-plane
+     majorant `phi4_flowSymbol_leftHalfPlane_taylor_bound` and
+     `phi4_sirk_apriori_leftHalfPlane_decay` on discs inside `Re z < 0` (no `‖c‖` blow-up);
+     the unbounded tail approaching the essential singularity `z = 0` still needs separate
+     treatment. (2) `V2` proves `phi4_window_cutoff_rate_of_hn_moment_integral` /
      `_bound` (`O((C+1)^{-k} t)`) via `norm_sq_sub_projOp_polyWindow_le` and `hn_phi4PolyHam_le`,
      leaving the uniform Hermite moment bound `hn (2k + phi4LadderOrder p) w_C(s) ≤ M^2` as an
      explicit hypothesis (`W2`). (3) `V3` proves `phi4_taylor_duhamel_return_bound` and checks the
      exported scalars/CRT intervals in [`ChapterScalarLiveCert.lean`](BookProof/Phi4/ChapterScalarLiveCert.lean)
      (`live_c2m2_return_certificate`, `live_c8m4_return_certificate`), taking matrix evaluation
-     hypotheses `hre_eq`/`him_eq`/`hrem`/`hcharge` for `C = 8, m = 4` (`W3`). (4) Formalizing
+     hypotheses `hre_eq`/`him_eq`/`hrem`/`hcharge` for `C = 8, m = 4`; `W3` now also
+     kernel-checks the exact `ℚ[i]` matrix Taylor amplitudes from exported `(G, c)` in
+     `ChapterScalarLiveMatrix.lean`, leaving `(V, HV)` and the `innerStoneFlow` bridge open.
+     (4) Formalizing
      `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Dyson perturbation bounds (`W4`) connects low-`λ` perturbation
      theory directly to outer Fock-space SIRK. `V4` strict replay passed with `PASS 27  FAIL 0` via
      `.#symbolic` (`cadabra2-cli 2.5.15 private`, `77` checks), and Rust

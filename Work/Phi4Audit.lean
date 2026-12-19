@@ -26,6 +26,7 @@ import BookProof.Phi4.ChapterScalarOuter
 import BookProof.Phi4.ChapterScalarEnergy
 import BookProof.Phi4.ChapterScalarWindows
 import BookProof.Phi4.ChapterScalarSectorOps
+import BookProof.Phi4.ChapterScalarPerturbation
 import BookProof.Phi4.ChapterScalarParityL2
 import BookProof.Phi4.ChapterScalarZeroVacuum
 import BookProof.Phi4.ChapterScalarSpectral
@@ -38,6 +39,7 @@ import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate
 import BookProof.Phi4.ChapterScalarLiveCert
+import BookProof.Phi4.ChapterScalarLiveMatrix
 import BookProof.Phi4.ChapterScalarExchangeChain
 import BookProof.ChapterSecondQuantizationFriedrichs
 import BookProof.Toolbox.ChapterTensorLowerBound
@@ -466,6 +468,19 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.Model.subtype_innerHamCore
 #audit_axioms BookProof.Phi4.Model.outerHam_eq_hbosonicFockOp_core
 
+/-! ## `ChapterScalarPerturbation` -/
+
+#audit_axioms BookProof.Phi4.Perturbation.interactionConj
+#audit_axioms BookProof.Phi4.Perturbation.coreDer_interaction_lift
+#audit_axioms BookProof.Phi4.Perturbation.fockSectorOp_interaction_lift
+#audit_axioms BookProof.Phi4.Perturbation.flow_add_sub_flow_eq_integral
+#audit_axioms BookProof.Phi4.Perturbation.flow_perturbation_second_order
+#audit_axioms BookProof.Phi4.Perturbation.firstOrderDysonTerm
+#audit_axioms BookProof.Phi4.Perturbation.flow_perturbation_hasDerivAt
+#audit_axioms BookProof.Phi4.Perturbation.twoParticle_first_order_tensor_identity
+#audit_axioms BookProof.Phi4.Perturbation.dysonTerm
+#audit_axioms BookProof.Phi4.Perturbation.flow_perturbation_dyson_remainder
+
 /-! ## `ChapterScalarPacketForm` -/
 
 #audit_axioms BookProof.Phi4.packetGram_isSymm
@@ -793,6 +808,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_flowSymbol
 #audit_axioms BookProof.Phi4.phi4_flowSymbol_taylor_bound
 #audit_axioms BookProof.Phi4.phi4_sirk_apriori_complexShift_decay
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_leftHalfPlane_taylor_bound
+#audit_axioms BookProof.Phi4.phi4_sirk_apriori_leftHalfPlane_decay
 
 -- `V2`/`V3a` (`ChapterScalarSirkIntegration`, `ChapterScalarCrtCertificate`): vector tail and
 -- operator-exponential Taylor remainder.
@@ -918,3 +935,29 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.live_cell_return_interval
 #audit_axioms BookProof.Phi4.live_c2m2_return_certificate
 #audit_axioms BookProof.Phi4.live_c8m4_return_certificate
+
+-- `W3` (`ChapterScalarLiveMatrix`): exact `ℚ[i]` matrix-level Taylor data for the
+-- two exported live certificate cells.
+#audit_axioms BookProof.Phi4.LiveMatrix.QI
+#audit_axioms BookProof.Phi4.LiveMatrix.Mat
+#audit_axioms BookProof.Phi4.LiveMatrix.q
+#audit_axioms BookProof.Phi4.LiveMatrix.qi
+#audit_axioms BookProof.Phi4.LiveMatrix.qq
+#audit_axioms BookProof.Phi4.LiveMatrix.taylorPoly
+#audit_axioms BookProof.Phi4.LiveMatrix.qdot
+#audit_axioms BookProof.Phi4.LiveMatrix.taylorAmp
+#audit_axioms BookProof.Phi4.LiveMatrix.c2G
+#audit_axioms BookProof.Phi4.LiveMatrix.c2c
+#audit_axioms BookProof.Phi4.LiveMatrix.c8G
+#audit_axioms BookProof.Phi4.LiveMatrix.c8c
+#audit_axioms BookProof.Phi4.LiveMatrix.c2_taylor_amp_export_bound
+#audit_axioms BookProof.Phi4.LiveMatrix.c8_taylor_amp_export_bound
+#audit_axioms BookProof.Phi4.LiveMatrix.normSqQI
+#audit_axioms BookProof.Phi4.LiveMatrix.frobSqVec
+#audit_axioms BookProof.Phi4.LiveMatrix.frobSq
+#audit_axioms BookProof.Phi4.LiveMatrix.c2V
+#audit_axioms BookProof.Phi4.LiveMatrix.c2HV
+#audit_axioms BookProof.Phi4.LiveMatrix.c8V
+#audit_axioms BookProof.Phi4.LiveMatrix.c8HV
+#audit_axioms BookProof.Phi4.LiveMatrix.c2_matrix_data_bounds
+#audit_axioms BookProof.Phi4.LiveMatrix.c8_matrix_data_bounds
