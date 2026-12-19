@@ -2070,6 +2070,96 @@ theorem phi4_sirk_apriori_complexShift_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ 
   exact phi4_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
     hdiffX hdiffB hphi hViso hVadj hrt v
 
+/-- **Left-half-plane Taylor majorant for `phi4_flowSymbol`.**  If the closed disc
+`closedBall c R` stays inside the open left half-plane `Re z < 0` (`R < -Re c`), then on
+that disc `Re(1/z) ≤ 0`, so the flow symbol is bounded by `exp(-t γ)` and its Taylor
+coefficients at `c` satisfy `‖aₙ‖ ≤ exp(-t γ) / R^n`.  This removes the
+`t / (‖c‖ - R)` blow-up of `phi4_flowSymbol_taylor_bound` on left-half-plane discs. -/
+theorem phi4_flowSymbol_leftHalfPlane_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ}
+    {R : ℝ} (hR : 0 < R) (hRc : R < -c.re) (n : ℕ) :
+    ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (-t * γ) / R ^ n := by
+  have hleft : ∀ z ∈ Metric.closedBall c R, z.re < 0 := by
+    intro z hz
+    have hz' : ‖z - c‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    have hsub : (z - c).re ≤ ‖z - c‖ :=
+      (le_abs_self _).trans (Complex.abs_re_le_norm _)
+    have hre : z.re ≤ c.re + R := by
+      have hzc : (z - c).re = z.re - c.re := Complex.sub_re z c
+      linarith
+    linarith
+  have hne : ∀ z ∈ Metric.closedBall c R, z ≠ 0 := by
+    intro z hz h0
+    have hre := hleft z hz
+    rw [h0] at hre
+    simp at hre
+  have hdiff : DifferentiableOn ℂ (phi4_flowSymbol t γ) (Metric.closedBall c R) := by
+    intro z hz
+    have hz0 : z ≠ 0 := hne z hz
+    unfold phi4_flowSymbol
+    have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w - Complex.I * (γ : ℂ)) z := by
+      have hdiv : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w) z :=
+        (differentiableAt_const _).div differentiableAt_id hz0
+      exact hdiv.sub (differentiableAt_const _)
+    exact (h1.const_mul (-Complex.I * (t : ℂ))).cexp.differentiableWithinAt
+  have hbound : ∀ z ∈ Metric.closedBall c R, ‖phi4_flowSymbol t γ z‖ ≤
+      Real.exp (-t * γ) := by
+    intro z hz
+    have hzre : z.re < 0 := hleft z hz
+    have hz0 : z ≠ 0 := hne z hz
+    have hinv_re : (1 / z).re ≤ 0 := by
+      rw [one_div, Complex.inv_re]
+      have hns : 0 < Complex.normSq z := Complex.normSq_pos.mpr hz0
+      exact div_nonpos_of_nonpos_of_nonneg hzre.le hns.le
+    have hcomplex : -Complex.I * (t : ℂ) * (Complex.I / z - Complex.I * (γ : ℂ)) =
+        (t : ℂ) * (1 / z) - (t : ℂ) * (γ : ℂ) := by
+      have hz0c : (z : ℂ) ≠ 0 := hz0
+      field_simp
+      simp only [Complex.I_sq]
+      ring
+    have hre : (-Complex.I * (t : ℂ) * (Complex.I / z - Complex.I * (γ : ℂ))).re =
+        t * (1 / z).re - t * γ := by
+      rw [hcomplex]
+      simp [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im]
+    rw [phi4_flowSymbol, Complex.norm_exp, hre]
+    have h1 : t * (1 / z).re ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos ht hinv_re
+    exact Real.exp_le_exp.mpr (by linarith)
+  exact cauchy_coeff_bound hR hdiff hbound n
+
+/-- **Left-half-plane a-priori complex-shift decay.**  The counterpart of
+`phi4_sirk_apriori_complexShift_decay` for discs inside `Re z < 0`: the coefficient
+majorant is `exp(-t γ) / R^n`, so the factor `exp(t / (‖c‖ - R))` disappears. -/
+theorem phi4_sirk_apriori_leftHalfPlane_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ t)
+    {c : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hRr : r < R) (hRc : R < -c.re)
+    {X : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4)}
+    (hX : NumBallLE X c r)
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] hbosonicFock (L2dSpace 4))
+    (phiA psiX rX : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))
+    (psiB rB : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))
+    (hphi : phiA = psiX) (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVadj : ∀ v, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
+    (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
+    (hdiffX : psiX - rX = analyticFC
+      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (X - c • (1 : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))))
+    (hdiffB : psiB - rB = analyticFC
+      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (compress V X - c • (1 : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))))
+    (v : hbosonicFock (L2dSpace 4)) :
+    ‖phiA v - V (psiB (V.adjoint v))‖ ≤
+      2 * (1 + 2 * r / (R - r)) * Real.exp (-t * γ) * ‖v‖ := by
+  have hR0 : 0 < R := lt_of_le_of_lt hr hRr
+  have hD : 0 ≤ Real.exp (-t * γ) := Real.exp_nonneg _
+  have hB : NumBallLE (compress V X) c r := numBallLE_compress V hViso hVV hX
+  have ha : ∀ n, ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (-t * γ) / R ^ n :=
+    fun n => phi4_flowSymbol_leftHalfPlane_taylor_bound ht hR0 hRc n
+  exact phi4_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
+    hdiffX hdiffB hphi hViso hVadj hrt v
+
 end AprioriSirkDecay
 
 /-! ## V2 vector-specific cutoff rate -/

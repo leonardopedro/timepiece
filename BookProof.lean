@@ -4694,6 +4694,7 @@ import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate
 import BookProof.Phi4.ChapterScalarLiveCert
+import BookProof.Phi4.ChapterScalarLiveMatrix
 import BookProof.Phi4.ChapterScalarFourierIntegral
 import BookProof.Phi4.ChapterScalarMomRankTwo
 import BookProof.Phi4.ChapterScalarMomOrbit
@@ -4714,6 +4715,7 @@ import BookProof.Phi4.ChapterScalarRankTwo
 import BookProof.Phi4.ChapterScalarRankTwoOrbit
 import BookProof.Phi4.ChapterScalarWindows
 import BookProof.Phi4.ChapterScalarSectorOps
+import BookProof.Phi4.ChapterScalarPerturbation
 import BookProof.Ns.ChapterNsReducedCoreEsa
 -- `ChapterSmFullEnclosure` (2026-09-24c): the full Standard-Model one-particle Hamiltonian
 -- `h_full = h_B ⊗ 1 + 1 ⊗ (smDirac + smYukawa)` on `L²(ℝ¹⁶³) ⊗̂ FermiFock n` (fixed Higgs
