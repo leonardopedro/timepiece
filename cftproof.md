@@ -1,5 +1,38 @@
 # Euclidean fields, Mehler coordinates and nested-Fock reconstruction
 
+## 2026-12-19 Framework Reset: Continuous `book.tex` Formalism vs Mainstream Lattice Comparison (READ FIRST)
+
+> **FRAMEWORK RESET (MANDATORY):** Earlier sections of `cftproof.md` drifted into **mainstream coordinate-space lattice discretization** — introducing spatial grids of spacing $a$ and box side $L$, site counts $D_{3\mathrm{D}}(a, L) = c(L/a)^3$ and $D_{4\mathrm{D}} = c T L^3/a^4$, Bałaban lattice blocking $a_q = a_0 2^{-q} \to 0$, spatial-box limits $L \to \infty$, mainstream momentum convolutions $\int \widehat A(q)\widehat A(k-q)\,d^3q$, and treating $N \to \infty$ time-sliced path integrals at "fixed spatial regulators $(a, L, R)$" as a prerequisite for continuous QFT existence.
+> All primary constructive/reconstruction work MUST follow [`book.tex`](book.tex)'s **continuous SIRK / Mehler / nested-Fock formalism** (`CF1`–`CF5` below). The Wilson/Bałaban lattice archives (`../OpenAI-*`, `C0–C10`, and the `M ↔ a` dictionary) are **external mainstream-comparison bridges only** — never a prerequisite inside `book.tex`'s formalism.
+
+Companion plans:
+[PHI4 improvement plan](PHI4_IMPROVEMENT_PLAN.md) ·
+[PLAN_LEAN_SPECIALIST_QYM_FLOW.md](PLAN_LEAN_SPECIALIST_QYM_FLOW.md) ·
+[PLAN_LEAN_SPECIALIST_QED_FLOW.md](PLAN_LEAN_SPECIALIST_QED_FLOW.md) ·
+[softmodes.md](softmodes.md) ·
+[CFT_REVIEW.md](CFT_REVIEW.md)
+
+### Hard Framework Contract (`DO / DO NOT`)
+
+| Topic | **DO (Exact `book.tex` Continuous SIRK / Mehler / Nested-Fock Formalism)** | **DO NOT (Forbidden Mainstream / Lattice Mixing)** |
+|---|---|---|
+| **Direct continuous theory without lattice spacing** | [`book.tex`](book.tex) (lines 3716–3755, 3961–4059, 6486–6530, 7002–7120, 7412–7442) defines continuous QFT directly on decoupled $L^2(\mathbb{R}^3_k \times \mathbb{R}^d_{\mathrm{field}})$ (with spinor/ghost tensor factors where present) and lifts once via Quadratic Ordering $H = d\Gamma(h)$ (`BookProof/ChapterSecondQuantizationFriedrichs.lean`: $\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}$ unconditionally on `hbosonicFock`) — **zero lattice spacing $a$, zero spatial box $L$, zero UV renormalization prerequisite**. | **NEVER** claim continuous $\phi^4$, QED, or QYM existence in `book.tex`'s formalism awaits a lattice $a \to 0$ / $L \to \infty$ limit, and **NEVER** embed $(a, L)$ lattice regulators inside primary `book.tex` definitions. |
+| **Quadratic derivatives → direct Fourier without convolution** | On decoupled $L^2(\mathbb{R}^3_x \times \mathbb{R}^d_{\mathrm{field}})$, $[\partial_{x_j}, \text{field}] = 0$ and $\partial_{x_j}^\dagger = -\partial_{x_j}$. In QYM, $\frac{1}{2}[W_{ia}, U_{ia}] = 0$ kills the cubic derivative cross term in $\frac{1}{2} B_{ia}^\dagger B_{ia}$; in QED, Maxwell $\frac{1}{2}|\nabla_x\times\vec{A}|^2$ is purely quadratic and Dirac $-i\vec{\alpha}\cdot\nabla_x \mapsto \vec{\alpha}\cdot\vec{k}$ is algebraic; in $\phi^4$, $|\nabla_x\phi|^2$ is quadratic. Thus 3D Fourier transform maps $\partial_{x_j} \mapsto i k_j$ directly into continuous $\vec{k}\in\mathbb{R}^3$ **without convolution**: [`ChapterScalarMomentum.lean`](BookProof/Phi4/ChapterScalarMomentum.lean) (`momContModel`), [`ChapterYangMillsMomCont.lean`](BookProof/Qym/ChapterYangMillsMomCont.lean) (`ymMomContModel` `h_0 + g² V_4`), and `qedMomContModel`. | **NEVER** write mainstream momentum-space convolution $\int_{\mathbb{R}^3} \widehat A_i^b(q)\widehat A_j^c(k-q)\,d^3q$ as `book.tex`'s inner Hamiltonian, and **NEVER** replace continuous $\mathbb{R}^3_k$ by discrete momentum modes or spatial lattice sites $D(a,L) = c(L/a)^3$. |
+| **Discrete solver budget vs continuous space/time** | **ONLY the SIRK Krylov rank $m$ and solver-internal Hermite degree cutoff $C \to \infty$ (plus dyadic CRT precision) are discrete.** Reuse proved time-discretization-free Shift-Invert SIRK + Friedrichs/Stone/PVM modules: [`ChapterHashimotoShiftInvert.lean`](BookProof/Sirk/ChapterHashimotoShiftInvert.lean), [`ChapterSirkSingleTimeShift.lean`](BookProof/Sirk/ChapterSirkSingleTimeShift.lean), [`ChapterYangMillsFriedrichsFlow.lean`](BookProof/Qym/ChapterYangMillsFriedrichsFlow.lean), [`ChapterScalarSpectralPvm.lean`](BookProof/Phi4/ChapterScalarSpectralPvm.lean), [`ChapterYangMillsSpectralPvm.lean`](BookProof/Qym/ChapterYangMillsSpectralPvm.lean), [`ChapterYangMillsDynamicOps.lean`](BookProof/Qym/ChapterYangMillsDynamicOps.lean), [`ChapterYangMillsDynamicLiveCert.lean`](BookProof/Qym/ChapterYangMillsDynamicLiveCert.lean). | **NEVER** treat Krylov rank $m$, Hermite cutoff $C$, or $N$-slice Trotter time discretization as physical coordinate/momentum lattice cutoffs (`solver_never_refines_cutoff`). |
+| **External Wilson/Bałaban archives (`../OpenAI-*`) & `H0–H6` scope** | Keep `H0–H3` (Mehler Feynman–Kac representation of the already-defined continuous $e^{-\tau h_F}$ at fixed $T > 0$) and `H5–H6` (global/scalar SSB via Mehler-center shift or `SpatialPrior.cond` respecting Elitzur's theorem) free of spatial lattice cutoffs $(a, L)$, while treating `../OpenAI-*` Wilson-lattice constructions, `C0–C10`, and the `M ↔ a` dictionary strictly as an **optional external mainstream-comparison bridge**. | **NEVER** mix Lean 4.32 archive axioms (`OpenAI-*`) into 4.28 `BookProof`, **NEVER** omit $Z \ge z > 0$ when normalizing Strang path integrals, and **NEVER** claim OS reconstruction / Euclidean equivalence implies a Yang–Mills mass gap (`ChapterEquivalenceNoGap.lean`). |
+
+### Reset Continuous Work Order (`CF1`–`CF5`)
+
+| ID | Target & anchor modules | Continuous deliverable |
+|---|---|---|
+| **`CF1`** | [`ChapterMehlerTrajMeasure.lean`](BookProof/OSReconstruction/ChapterMehlerTrajMeasure.lean), [`ChapterWeightedPathMeasure.lean`](BookProof/OSReconstruction/ChapterWeightedPathMeasure.lean), [`ChapterStrangOperator.lean`](BookProof/OSReconstruction/ChapterStrangOperator.lean) | **Continuous-space `H3` (`P0`–`P3`):** Close the Mehler–OU Feynman–Kac representation directly for the continuous inner operators (`momContModel`, `qedMomContModel`, `ymMomContModel`) at fixed $T > 0$ without invoking spatial lattice parameters $(a, L)$. |
+| **`CF2`** | [`ChapterHashimotoShiftInvert.lean`](BookProof/Sirk/ChapterHashimotoShiftInvert.lean), [`ChapterHeatSemigroupBoundedTransfer.lean`](BookProof/Sirk/ChapterHeatSemigroupBoundedTransfer.lean), [`ChapterYangMillsDynamicOps.lean`](BookProof/Qym/ChapterYangMillsDynamicOps.lean) | **Unbounded Euclidean Trotter–Kato (`H4`):** Transfer strong-resolvent convergence $(K_n + \gamma)^{-1} \to (K + \gamma)^{-1}$ ($K_n \ge 0$) to continuous Euclidean heat semigroups $e^{-\tau K_n} \to e^{-\tau K}$, paired with real-shift $C = 1$ Shift-Invert SIRK contraction and `.T` Duhamel enclosures. |
+| **`CF3`** | [`ChapterOverlapCollapse.lean`](BookProof/OSReconstruction/ChapterOverlapCollapse.lean), [`ChapterDisplacedMehlerMean.lean`](BookProof/OSReconstruction/ChapterDisplacedMehlerMean.lean), [`ChapterGaugeVariantVanishing.lean`](BookProof/ChapterGaugeVariantVanishing.lean) | **Continuous global/scalar SSB (`H5`–`H6`):** Lift overlap collapse and Weyl displacement $D(v)^\dagger h D(v)$ / `SpatialPrior.cond` (`book.tex` L6741–6749) on continuous $\phi^4$ double-well / Higgs sectors while preserving Elitzur gauge non-breaking (`no_spontaneous_gauge_symmetry_breaking`). |
+| **`CF4`** | [`ContinuumManifest.lean`](BookProof/OSReconstruction/ContinuumManifest.lean), [`ChapterBridgeGapInvariance.lean`](BookProof/OSReconstruction/ChapterBridgeGapInvariance.lean) | **Optional external Wilson/Bałaban comparison bridge (`C0–C10`):** Quarantine all $(a, L)$ lattice spacing, `D(a, L)` site counts, Bałaban blocking, and `../OpenAI-*` observable-matching dictionaries strictly as comparative translation theorems, never as `book.tex` existence prerequisites. |
+| **`CF5`** | [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md), [`PLAN_LEAN_SPECIALIST_QYM_FLOW.md`](PLAN_LEAN_SPECIALIST_QYM_FLOW.md), [`PLAN_LEAN_SPECIALIST_QED_FLOW.md`](PLAN_LEAN_SPECIALIST_QED_FLOW.md), [`softmodes.md`](softmodes.md) | **Honest boundary & cross-repo sync:** Keep `scripts/check-links` and `../unfer/scripts/check-non-claims` at `0` errors; separate proved continuous realization (`dΓ(h)`, Stone flows, Borel PVMs, Shift-Invert SIRK) from open Yang–Mills coercivity (`Y2`), 4D OS-bridge equivalence, and the continuum mass gap. |
+
+---
+
 ## Three continuum reference constructions
 
 | Source | Result to reuse | Comparison to perform here |
@@ -171,6 +204,8 @@ Reference links for Stage 0–3:
 [PaFreeHilbert](Book/PaFreeHilbert.lean).
 
 ### 2. Horizon–lattice dictionary: relating $M$ and $a$ quantitatively
+
+> **2026-12-19 Scope Quarantine:** Lattice spacing $a$, spatial box size $L$, and lattice site capacity $D(a, L) = c(L/a)^3$ below belong **strictly to the external Wilson/Bałaban mainstream-comparison side** (`../OpenAI-*`, `CF4`), NOT to [`book.tex`](book.tex)'s continuous nested-Fock formalism (where $\vec{k} \in \mathbb{R}^3$ and field amplitudes are already continuous and only the SIRK Krylov rank $m$, Hermite cutoff $C$, or dyadic $2M$-tent precision horizon are solver-internal parameters).
 
 In `U-SMK_{D,M,ρ,B}`, the infinite-dimensional coordinate tail $(\mathbb{R}^{\mathbb{N}}, \gamma)$ is
 replaced by `MultiTail D M` $= (\{-1,+1\}^M)^D$ with $M = 4^q = 2^{2q}$ ($q \in \mathbb{N}_+$). To
@@ -596,11 +631,7 @@ continuum contracts enforces five structural rules:
 
 #### H3 plan reset · 2026-12-15
 
-**The goal.** Produce one continuum object at each fixed spatial regulator $(a, L, R)$: the
-interacting Mehler–Feynman–Kac measure for a fixed time horizon $T > 0$.  Its finite-time
-cylinder expectations must equal the H2 semigroup matrix elements, its total mass must be
-positive, and its positive-time OS form must be nonnegative with the slab Gram bound.  A pile
-of fixed-$N$ or fixed-path-space lemmas is not H3 completion.
+**The goal (updated 2026-12-19 to strip lattice `(a, L)`):** Produce one continuous-time Feynman–Kac object at fixed horizon $T > 0$ directly for [`book.tex`](book.tex)'s already-defined continuous Mehler inner operators (`momContModel`, `qedMomContModel`, `ymMomContModel` on continuous $L^2(\mathbb{R}^3_k \times \mathbb{R}^d_{\mathrm{field}})$ — with **no spatial lattice $(a, L)$** needed; any $(a, L)$ regulator enters only if later instantiating an external `../OpenAI-*` Wilson comparison under `CF4`): the interacting Mehler–Feynman–Kac measure $\mu_T^V$ for $h_\sigma$. Its finite-time cylinder expectations must equal the H2 semigroup matrix elements, its total mass must be positive, and its positive-time OS form must be nonnegative with the slab Gram bound. A pile of fixed-$N$ or fixed-path-space lemmas is not H3 completion.
 
 **Completion package.** H3 is closed only when one theorem package proves, at fixed $(a, L, R)$
 and $T > 0$, all four statements:
@@ -1632,16 +1663,7 @@ and physical reflection-positivity argument remain open.
 
 ## Balaban Yang–Mills and the continuous-momentum Hamiltonian
 
-**Work order, 2026-11-24.** Reuse the October archive's existence theorem for its
-four-dimensional Wilson family. The new formalization target is a comparison with
-the specified continuous-momentum nested Hamiltonian. Two choices matter from the
-first lemma. Wilson links, plaquettes, mesh and volume belong to the Bałaban-side
-regulator. On the nested side a spatial derivative is multiplication by $2\pi i k_j$
-on continuous spatial momentum, and the nonabelian curvature contains an ordered
-convolution over $q,k-q$. Euclidean time remains available for reflection and the
-forward transfer semigroup. Independent derivative jets and a spatial lattice are
-unnecessary on this side. Residual gauge symmetry, Gauss reduction and positive
-physical states still need their own identification.
+**Work order, 2026-11-24 (corrected 2026-12-19 for direct-Fourier `book.tex` QYM).** Reuse the October archive's existence theorem for its four-dimensional Wilson family strictly as an **external mainstream-comparison target** (`CF4`). The formalization comparison target on the nested side is the direct-Fourier continuous-momentum Hamiltonian `ymMomContModel` ([`ChapterYangMillsMomCont.lean`](BookProof/Qym/ChapterYangMillsMomCont.lean), `Y11` DONE). Two choices matter from the first lemma. Wilson links, plaquettes, mesh and volume belong solely to the Bałaban-side mainstream regulator. On `book.tex`'s decoupled inner space $L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)$, $[\partial_{x_j}, A_{k a}] = 0$ and $\partial_{x_j}^\dagger = -\partial_{x_j}$ make $\frac{1}{2}[W_{ia}, U_{ia}] = 0$ vanish identically, so spatial derivatives enter **strictly in quadratic order** and 3D Fourier transform maps $\partial_{x_j} \mapsto i k_j$ **directly into continuous spatial momentum $\vec{k} \in \mathbb{R}^3$ without any convolution** (`h_QYM^cont = h_0 + g² V_4`; any $\int \widehat A_i^b(q)\widehat A_j^c(k-q)\,d^3q$ convolution occurs only in classical-field / mainstream comparison pullbacks such as `qym_magnetic_packet`). Euclidean time remains available for reflection and the forward transfer semigroup. Independent derivative jets and a spatial lattice are unnecessary on this continuous-momentum side. Residual gauge/color symmetry (`Q_a^color`, `k·π_A`), `Y2`/`Y4` on `ymHamiltonian`, and positive physical states still keep their own explicit hypotheses.
 [Hamiltonian and spectral targets](softmodes.md) · [Public existence theorem](../OpenAI-YM-20261028/Solution.lean)
 
 1. **Retain the actual witness.** In the archive's pinned environment, specialize

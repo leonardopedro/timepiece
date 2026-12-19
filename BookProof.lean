@@ -4693,6 +4693,9 @@ import BookProof.Qym.ChapterYangMillsDysonPerturbation
 -- `ymMomContModel` on `L²(ℝ³_k × ℝ^{3 Nc}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord), with
 -- continuous-momentum ESA, Friedrichs flow, and the continuous Simon-valley dispersion contrast.
 import BookProof.Qym.ChapterYangMillsMomCont
+-- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
+-- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
+import BookProof.Qym.ChapterYangMillsFockOccupation
 import BookProof.Sm.ChapterSmFockEsa
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarSirk

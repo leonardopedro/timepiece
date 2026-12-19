@@ -1,6 +1,42 @@
 # Soft modes in the Mehler / nested-Fock Yang–Mills formalism
 
+## 2026-12-19 Framework Reset: Continuous SIRK / Mehler / Nested-Fock Soft Modes (READ FIRST)
+
+> **FRAMEWORK RESET (MANDATORY):** Earlier drafts of `softmodes.md` drifted into **mainstream coordinate-space field discretization and classical spatial-packet Galerkin truncation** — expanding $A_i^a(x)$ over localized bump/stream profiles $w, u, v$ on coordinate balls $\|x\| < 2, 3, 4$, widening $A_L(x) = L^{-1} A(x/L)$ in coordinate space, computing classical $L^2(\mathbb{R}^3)$ gauge-orbit metrics $h_A(V, V) = \inf_\omega \|V - D_A \omega\|_2^2$, and writing mainstream momentum convolutions $\int \widehat A(q)\widehat A(k-q)\,d^3q$.
+> All active soft-mode analysis MUST stay strictly inside [`book.tex`](book.tex)'s **continuous SIRK / Mehler / nested-Fock formalism** (`SM1`–`SM5` below). The spatial-packet / stream-chart sections archived below remain **comparison controls only** — never the primary continuous QYM formalism.
+
+Companion cross-repo plans:
+[PLAN_LEAN_SPECIALIST_QYM_FLOW.md](PLAN_LEAN_SPECIALIST_QYM_FLOW.md) ·
+[QYM analytic plan](../unfer/docs/QYM_ANALYTIC_PLAN.md) ·
+[QYM numerical plan](../unfer/docs/QYM_NUMERICAL_PLAN.md) ·
+[cftproof.md](cftproof.md) ·
+[CFT_REVIEW.md](CFT_REVIEW.md)
+
+### Hard Framework Contract (`DO / DO NOT`)
+
+| Topic | **DO (Exact `book.tex` Continuous SIRK / Mehler / Nested-Fock Formalism)** | **DO NOT (Forbidden Coordinate-Space / Mainstream Mixing)** |
+|---|---|---|
+| **Continuous arena vs discrete solver** | Work directly on continuous $L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)$ ([`ChapterYangMillsMomCont.lean`](BookProof/Qym/ChapterYangMillsMomCont.lean): `ymMomContModel`, `su2MomContModel` 12 coords, `su3MomContModel` 27 coords) and continuous `L²(ℝ⁹⁹ × ℤ₂³¹)` real-jet [`ymHamiltonian`](BookProof/Qym/ChapterYangMillsHermite.lean). **ONLY the SIRK Krylov rank $m$ and solver-internal Hermite cutoff $C \to \infty$ are discrete — NEVER coordinate space, NEVER momentum space, NEVER a spatial lattice $(a, L)$, and NEVER a finite spatial-packet basis.** | **NEVER** expand continuous QYM over localized spatial bump/stream profiles (`w, u, v` on balls $\|x\| < 2, 3, 4$) as the physical theory, **NEVER** discretize $\vec{k}\in\mathbb{R}^3$ or coordinate space onto a grid/lattice, and **NEVER** widen $A_L(x) = L^{-1}A(x/L)$ in coordinate space as a substitute for continuous-momentum soft modes. |
+| **Quadratic derivatives → direct Fourier without convolution** | On [`book.tex`](book.tex)'s decoupled inner Hilbert space $L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)$, $[\partial_{x_j}, A_{k a}] = 0$ and $\partial_{x_j}^\dagger = -\partial_{x_j}$. Splitting $B_{ia} = U_{ia} + W_{ia}$ into anti-Hermitian $U_{ia} = \varepsilon_{ijk}\partial_{x_j}A_{ka}$ and Hermitian $W_{ia} = -\frac{g}{2}\varepsilon_{ijk}f_{abc}A_{jb}A_{kc}$ kills the cubic cross term $\frac{1}{2}[W_{ia}, U_{ia}] = 0$ in $\frac{1}{2}B_{ia}^\dagger B_{ia}$. Thus spatial derivatives appear **strictly in quadratic order** and $\mathcal{F}_x$ ($\partial_{x_j}\mapsto i k_j$) gives $h_{\mathrm{QYM}}^{\mathrm{cont}} = h_0 + g^2 V_4$ **without convolution** and without 72 static derivative-jet coordinates. | **NEVER** write mainstream momentum-space convolution $\int_{\mathbb{R}^3} \widehat A_i^b(q)\widehat A_j^c(k-q)\,d^3q$ as `book.tex`'s inner Hamiltonian, and **NEVER** claim `ymMomContModel` omits a spatial-derivative cubic convolution. |
+| **True `book.tex` soft modes vs archived packet controls** | Classify soft directions directly on `ymMomContModel` (IR $|\vec{k}| \to 0$ transverse branch `ymMomCont_transverse_potential` and parallel commuting-color valleys `[A_j, A_k] = 0` `ymMomCont_valley_potential_zero` vs nonabelian Simon quartic wall `ymMomCont_su2_wall` in [`ChapterYangMillsMomCont.lean`](BookProof/Qym/ChapterYangMillsMomCont.lean), plus exact color-rotation `[Q_a^color, h_QYM^cont] = 0`) and via `0 < ritzInf` reduced to antisymmetric $f_{abc}$ (`exists_antisymm_ritzInf_eq` in [`ChapterYangMillsFieldStrengthSplit.lean`](BookProof/Qym/ChapterYangMillsFieldStrengthSplit.lean)). | **NEVER** confuse archived classical spatial-packet controls (`ChapterYangMillsPacketBracket`, `GaussDilation`, `WeightedSpectator`, `FourthPacket`, `StreamTrace`, `Aligned*`) or 2-mode `weyl_expression` / lattice `qym_lattice_validation` with continuous `book.tex` soft modes. |
+| **Reuse 2026-12-18/19 continuous theorems** | Reuse proved unconditional outer lift $\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}$ ([`ChapterSecondQuantizationFriedrichs.lean`](BookProof/ChapterSecondQuantizationFriedrichs.lean), [`ChapterYangMillsFriedrichsFlow.lean`](BookProof/Qym/ChapterYangMillsFriedrichsFlow.lean)), Borel PVMs ([`ChapterYangMillsSpectralPvm.lean`](BookProof/Qym/ChapterYangMillsSpectralPvm.lean)), time-discretization-free 4-layer Shift-Invert SIRK + CRT certificates ([`ChapterYangMillsDynamicOps.lean`](BookProof/Qym/ChapterYangMillsDynamicOps.lean), [`ChapterYangMillsDynamicLiveCert.lean`](BookProof/Qym/ChapterYangMillsDynamicLiveCert.lean)), and Fock Lie algebra / Dyson bounds ([`ChapterYangMillsFockAlgebra.lean`](BookProof/Qym/ChapterYangMillsFockAlgebra.lean), [`ChapterYangMillsDysonPerturbation.lean`](BookProof/Qym/ChapterYangMillsDysonPerturbation.lean)). | **NEVER** re-derive coordinate-space Trotter/packet bounds where unconditional `hbosonicFock` Stone flows or Shift-Invert 4-layer Duhamel enclosures already hold, and **NEVER** drop the `18` odd-pair `deg = 4` states from `YangMillsMomCont`'s conserved total-`k`/total-`A` parity sector. |
+| **Honest boundaries** | Keep $d\Gamma(h)\Omega_{\mathrm{out}} = 0$, inner form gap `0 < ritzInf`, artificial `H + μN` shift separation ([`CFT_REVIEW.md`](CFT_REVIEW.md)), and the open physical continuum Yang–Mills mass gap strictly separate. | **NEVER** claim a truncated matrix gap, finite packet floor, or artificial outer number shift proves the continuum Millennium mass gap. |
+
+### Active Continuous Soft-Mode Work Order (`SM1`–`SM5`)
+
+| ID | Target & anchor modules | Continuous deliverable |
+|---|---|---|
+| **`SM1`** | [`ChapterYangMillsMomCont.lean`](BookProof/Qym/ChapterYangMillsMomCont.lean), [`ChapterYangMillsWeightedSpectator.lean`](BookProof/Qym/ChapterYangMillsWeightedSpectator.lean) | **Continuous-momentum Simon-valley & Gauss analysis on `ymMomContModel`:** Apply the proved 2-variable uncertainty slice lemma (`weighted_spectator_floor_cbrt` / Slice B) directly on continuous Mehler field coordinates $A_{j a}$ along flat $[A_j, A_k] = 0$ valleys (not widened spatial bump packets!), while isolating longitudinal Gauss zero-modes $\vec{k}\cdot\vec{\pi}_a$ and commuting with continuous color generators $Q_a^{\mathrm{color}} = -\varepsilon_{abc}\sum_j A_{jb}\pi_{jc}$. |
+| **`SM2`** | [`ChapterYangMillsDynamicOps.lean`](BookProof/Qym/ChapterYangMillsDynamicOps.lean), [`ChapterYangMillsDynamicLiveCert.lean`](BookProof/Qym/ChapterYangMillsDynamicLiveCert.lean) | **4-layer Shift-Invert SIRK budget on continuous `ymMomContModel`:** Transfer the proved degree-`+4` Hermite boundary-band decay $O((C+1)^{-k} t)$, real-shift $C = 1$ Euclidean contraction, signed Duhamel `.T` overlap, and CRT dyadic enclosure directly onto continuous $L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)$ (retaining all `18` odd-pair `deg=4` vacuum-column states; zero spatial lattice, zero convolution). |
+| **`SM3`** | [`ChapterYangMillsFieldStrengthSplit.lean`](BookProof/Qym/ChapterYangMillsFieldStrengthSplit.lean), [`ChapterYangMillsIdxDBound.lean`](BookProof/Qym/ChapterYangMillsIdxDBound.lean) | **`99`-coord real-jet coercivity & Gauss graph-norm density:** Keep `Y2` (`0 < ritzInf` reduced to antisymmetric $f_{abc}$) and `Y4` (`HamControlsChargeOnCore` via full-sum Gauss cancellation, avoiding refuted `not_monomialDomination` and `not_quartic_relativeBound`) cleanly separated from `ymMomContModel` and archived packet controls. |
+| **`SM4`** | [`ChapterYangMillsFriedrichsFlow.lean`](BookProof/Qym/ChapterYangMillsFriedrichsFlow.lean), [`ChapterYangMillsSpectralPvm.lean`](BookProof/Qym/ChapterYangMillsSpectralPvm.lean) | **Outer lift & Borel PVM spectral transfer:** Lift continuous inner bounds via already-proved `ym_outerStoneFlow_eq_gammaBosonic` and conditional `ymInnerPvm` / `ymOuterPvm` theorems without repeating finite-packet lifts or confusing `Ω_out` with a populated ground state. |
+| **`SM5`** | [`PLAN_LEAN_SPECIALIST_QYM_FLOW.md`](PLAN_LEAN_SPECIALIST_QYM_FLOW.md), [`QYM_ANALYTIC_PLAN.md`](../unfer/docs/QYM_ANALYTIC_PLAN.md), [`QYM_NUMERICAL_PLAN.md`](../unfer/docs/QYM_NUMERICAL_PLAN.md) | **Cross-repo verification:** Keep Lean audits (`[propext, Classical.choice, Quot.sound]` only), `YangMillsMomCont` `h_0 + g² V_4` Van Loan Dyson vs Shift-Invert SIRK checks, Cadabra2 `[W_{ia}, U_{ia}] = 0` / `67`-term vacuum checks, and link/non-claim gates green. |
+
+---
+
 ## Which Gauss calculation can enter a gap bound?
+
+> **Scope note (2026-12-19):** The `2026-11-27..12-10` spatial-packet, stream-chart, and `2M`-tent sections below are **archived classical coordinate-space spatial-profile / finite-envelope comparison controls** (`ChapterYangMillsPacketBracket`, `GaussDilation`, `WeightedSpectator`, `FourthPacket`, `StreamTrace`, `Aligned*`). For the primary continuous `book.tex` nested-Fock QYM work order, follow **`SM1`–`SM5`** above rather than extending localized spatial-bump packet reductions.
 
 The finite 99-coordinate Mehler realization now has a closed skew-adjoint generator
 for each of its eight colour charges and a Stone flow for the self-adjoint charge.
@@ -1498,26 +1534,18 @@ sector splitting cannot supply an absolute lower bound for the outer-vacuum gap.
 
 ## Continuous-momentum Hamiltonian and spectral target
 
-1. **Bind U0 to the physical operator.** For the convention
-   $\hat A(k)=\int e^{-2\pi i k\cdot x}A(x)\,d^3x$, the Weyl-gauge curvature has the kernel
+> **2026-12-19 Correction (No Momentum Convolution in `book.tex`):** The convolution integral $\int_{\mathbb{R}^3}\widehat A_i^b(q)\widehat A_j^c(k-q)\,d^3q$ recorded below belongs to **mainstream classical-field QFT**, not [`book.tex`](book.tex)'s decoupled-coordinate formalism. On $L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)$, $[\partial_{x_j}, A_{ka}] = 0$ and $\partial_{x_j}^\dagger = -\partial_{x_j}$ make $\frac{1}{2}[W_{ia}, U_{ia}] = 0$ vanish identically, so spatial derivatives enter **strictly in quadratic order** and 3D Fourier transform maps $\partial_{x_j}\mapsto i k_j$ **directly into momentum without convolution** — yielding `ymMomContModel` (`h_QYM^cont = h_0 + g² V_4`, landed in [`ChapterYangMillsMomCont.lean`](BookProof/Qym/ChapterYangMillsMomCont.lean)). Keep the convolution formula below strictly as a mainstream-QFT contrast only!
 
+1. **Bind U0 to the primary `book.tex` direct-Fourier operator (`ymMomContModel`).** Under $\mathcal{F}_x$ ($\partial_{x_j}\mapsto i k_j$) on decoupled $L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)$, $\frac{1}{2} B_{ia}^\dagger B_{ia} = \frac{1}{2} U_{ia}^\dagger U_{ia} + \frac{1}{2} W_{ia}^2$ has zero cross term (`[W_{ia}, U_{ia}] = 0`), giving the direct-Fourier continuous-momentum Hamiltonian **without convolution** (`ChapterYangMillsMomCont.lean`):
    $$
-   \widehat F^a_{ij}(k)=2\pi i\big(k_i\widehat A_j^a(k)-k_j\widehat A_i^a(k)\big)
-     +g\sum_{bc} f^a{}_{bc}\int_{\mathbb R^3}\widehat A_i^b(q)\widehat A_j^c(k-q)\,d^3q .
+   h_{\mathrm{QYM}}^{\mathrm{cont}}(\vec{k}, A)
+   = \frac{1}{2}\sum_{j,a}\pi_{j a}^2
+   + \frac{1}{2}\sum_a |\vec{k}\times\vec{A}_a|^2
+   + \frac{g^2}{8}\sum_{i,a}\bigl(\varepsilon_{ijk} f_{abc} A_{jb} A_{kc}\bigr)^2
+   = h_0 + g^2 V_4.
    $$
-
-   Here $f$ is signed in the convention $F=dA+g[A,A]$. Record whether the source
-   coefficient already includes $g$. Use $B_i^a=\epsilon_{ijk}F^a_{jk}/2$ and the
-   positive-energy convention $h_g=\tfrac12\int(\pi^\dagger\pi+B^\dagger B)$ with
-   component sums, smearing and domain specified. Keep the quadratic curl, both
-   ordered cross terms, quartic magnetic term, inner pair terms and constants.
-   The differentiated leg already has its Fourier multiplier. There is no independent
-   spatial-jet constraint to solve. Weyl gauge still has residual Gauss symmetry.
-   Identify the physical reducing space, inner product and closed operator there.
-   The final Hamiltonian is $d\Gamma(h_g)$ with creation on the left and annihilation
-   on the right. Fourier transformation of the position slots of the 99-coordinate
-   comparison leaves its 72 jet slots intact. Its ESA and finite-sector certificates
-   apply to the momentum target only through a proved correspondence or fresh estimates.
+   (Contrast only — in mainstream QFT where $A(x)$ is not decoupled from $x$, the curvature kernel reads $\widehat F^a_{ij}(k)=2\pi i(k_i\widehat A_j^a(k)-k_j\widehat A_i^a(k)) + g\sum_{bc} f^a{}_{bc}\int_{\mathbb{R}^3}\widehat A_i^b(q)\widehat A_j^c(k-q)\,d^3q$ with Fourier-convolution $g V_3$; that classical pullback appears in [`qym_magnetic_packet.cdb`](../unfer/docs/qym_magnetic_packet.cdb) strictly as a comparison control.)
+   In both settings, $B_i^a=\epsilon_{ijk}F^a_{jk}/2$ uses the positive-energy convention $h_g=\tfrac12\int(\pi^\dagger\pi+B^\dagger B)$ with all quadratic, ordered cross, and quartic terms assembled inside `h` before a single outer lift `dΓ(h)`. There is no independent spatial-jet constraint to solve in `ymMomContModel`. Weyl gauge still leaves residual Gauss/color symmetry (`Q_a^color` commutes with `h_QYM^cont` for all `g`, and `k·π_A` commutes at `g = 0`). Identify the physical reducing space, inner product and closed operator there (distinct from the `99`-coordinate jet realization `ymHamiltonian`, whose `72` independent derivative slots retain the local polynomial cubic term).
 2. **Prove a rank-independent error in energy units (U1–U4).** Fix the physical
    scale, smearing, coupling and admissible shift schedules. Discretize the Hermite
    window and rational Krylov rank while keeping spatial momentum continuous. For
