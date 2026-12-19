@@ -1,0 +1,28 @@
+import BookProof.Qym.ChapterYangMillsFockOccupationLift
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the `Y3` non-diagonal `dΓ(A)` lift on the completed bosonic
+Fock space (`BookProof.Qym.ChapterYangMillsFockOccupationLift`).  Every
+declaration must rest on `propext`, `Classical.choice`, `Quot.sound` only.
+-/
+
+#audit_axioms BookProof.YangMillsFockOccupation.coreBasis_mem_D99
+#audit_axioms BookProof.YangMillsFockOccupation.occFockBasis_mem_hbosonicFockDom
+#audit_axioms BookProof.YangMillsFockOccupation.A99Ext
+#audit_axioms BookProof.YangMillsFockOccupation.A99Ext_apply_D99
+#audit_axioms BookProof.YangMillsFockOccupation.dGamma_basisVec_apply
+#audit_axioms BookProof.YangMillsFockOccupation.inner_orbitAlg_dGammaSum_orbitAlg
+#audit_axioms BookProof.YangMillsFockOccupation.inner_occAlgVecAt_dGammaSum_eq
+#audit_axioms BookProof.YangMillsFockOccupation.inner_occFockVec_hbosonicFockOp_eq_dGamma_of_deg_eq
+#audit_axioms BookProof.YangMillsFockOccupation.inner_occFockBasis_hbosonicFockOp_eq_dGamma
+#audit_axioms BookProof.YangMillsFockOccupation.fockEquivHbosonicFock_fockConfBasis
+#audit_axioms BookProof.YangMillsFockOccupation.fockEquivHbosonicFock_dGammaOp_basisVec
+#audit_axioms BookProof.YangMillsFockOccupation.D99_eq_span_coreBasis
+#audit_axioms BookProof.YangMillsFockOccupation.redDom_eq_span_occSectorVecAt
+#audit_axioms BookProof.YangMillsFockOccupation.pushDom_lpFiniteModes_eq_span_occFockBasis
+#audit_axioms BookProof.YangMillsFockOccupation.pushDom_lpFiniteModes_eq_hbosonicFockDom
+#audit_axioms BookProof.YangMillsFockOccupation.pushOp_dGammaOp_apply
+#audit_axioms BookProof.YangMillsFockOccupation.essentiallySelfAdjointOn_of_eq_dom
+#audit_axioms BookProof.YangMillsFockOccupation.ymFockCol_esa_hbosonic_bridge
+#audit_axioms BookProof.YangMillsFockOccupation.ymFockCol_esa_of_hbosonic
