@@ -1,0 +1,1199 @@
+import BookProof.Qym.ChapterYangMillsBandBounds
+import BookProof.Qym.ChapterYangMillsCoreComparison
+import BookProof.Qym.ChapterYangMillsQuarticEntry
+import BookProof.Qym.ChapterYangMillsSpectralPvm
+import BookProof.ChapterNonnegSemigroupGenerator
+import BookProof.Phi4.ChapterScalarSirkIntegration
+import BookProof.Phi4.ChapterScalarWindows
+import BookProof.Toolbox.ChapterHermiteLadderOrder
+
+/-!
+# Dynamical error operations for the Yang–Mills Friedrichs flow (`Y8`)
+
+Workstream `Y8` of `PLAN_LEAN_SPECIALIST_QYM_FLOW.md`.  This module transfers the
+PHI4 dynamical error toolkit to the gauge-fixed Yang–Mills Hamiltonian on
+`L²(ℝ⁹⁹)`:
+
+* reality of `ymPoly` gives the inner time reversal
+  `ymInnerStoneFlow fabc (-τ) ψ = conjL2 99 (ymInnerStoneFlow fabc τ ψ)` on
+  real-symmetric seeds;
+* the signed Duhamel `.T` amplitude bound for the Yang–Mills inner flow;
+* the degree-`+4` polynomial-window boundary band for `ymPoly`;
+* the vector-specific Hermite cutoff rate `O((C + 1)⁻ᵏ t)` from a uniform
+  weighted Hermite moment bound;
+* the real-shift `C = 1` Euclidean contraction `e^{-τ H}` built through the
+  inner and outer Borel functional calculi.
+
+No mass gap, continuum limit, or global existence is claimed.
+-/
+
+namespace BookProof.YangMillsDynamicOps
+
+open Complex MvPolynomial
+open scoped InnerProductSpace ENNReal
+open BookProof.YangMillsHermite
+open BookProof.YangMillsAbelianEsa
+open BookProof.YangMillsBandBounds
+open BookProof.YangMillsNonAbelianEsa
+open BookProof.YangMillsFriedrichsFlow
+open BookProof.YangMillsSpectralPvm
+open BookProof.YangMillsCoreComparison
+open BookProof.YangMillsFriedrichs
+open BookProof.YangMillsQuarticEntry
+open BookProof.HermiteProductCore
+open BookProof.FarisLavine
+open BookProof.EsaClosure
+open BookProof.ChapterStoneResolvent
+open BookProof.StoneBridge
+open BookProof.FriedrichsCanonical
+open BookProof.FriedrichsExtension
+open BookProof.ChapterBorelFunctionalCalculus
+open BookProof.ChapterCayleyTransform
+open BookProof.ChapterCayleySpectralModel
+open BookProof.FockStatistics
+open BookProof.SecondQuantizationCore
+open BookProof.NonnegSemigroup
+open BookProof.PositiveSquareRoot
+open BookProof.SecondQuantizationFriedrichs
+open BookProof.Phi4
+open BookProof.BrstUnboundedLeakage
+open BookProof.BrstLeakage
+open BookProof.HermiteLadder
+open BookProof.DegreeEnumeration
+open BookProof.HermiteGalerkin
+open BookProof.HermiteProductBasis
+open BookProof.HashimotoShiftInvert
+open BookProof.SirkSingleTime
+open BookProof.ChapterSirkCrouzeixNumericalRange
+open BookProof.ChapterNumericalRangeCrouzeix
+open BookProof.ChapterSirkEndToEnd
+open BookProof.ChapterSirkTruncation
+open BookProof.ChapterH9
+open BookProof.ChapterH4
+open BookProof.ChapterSirkSpectralGeometry
+
+noncomputable section
+
+/-! ## Reality of the polynomial Yang–Mills operator -/
+
+set_option maxHeartbeats 1000000 in
+-- conjugation on `mulOp` expands two polynomial sums and needs extra elaboration beats
+private theorem starP_mulOp (f p : MvPolynomial (Fin 99) ℂ) :
+    starP (mulOp f p) = mulOp (starP f) (starP p) := by
+  rw [mulOp_apply, mulOp_apply, starP_mul]
+
+set_option maxHeartbeats 4000000 in
+-- the polynomial sum over `magPoly` needs extra elaboration beats
+theorem starP_ymPoly (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (p : MvPolynomial (Fin 99) ℂ) :
+    starP (ymPoly fabc p) = ymPoly fabc (starP p) := by
+  rw [ymPoly_apply, ymPoly_apply, starP_real_smul, starP_add]
+  congr 1
+  rw [starP_sum, starP_sum]
+  congr 1
+  · refine Finset.sum_congr rfl fun m _ => ?_
+    exact BookProof.Phi4.starP_momOp_momOp 99 (BookProof.YangMillsAbelianEsa.ymMomIdx m) p
+  · refine Finset.sum_congr rfl fun m _ => ?_
+    rw [starP_mulOp, starP_mulOp]
+    have hreal := realCoeff_magPoly fabc (decodeSpace m) (decodeColor m)
+    change starP (magPoly fabc (decodeSpace m) (decodeColor m)) =
+      magPoly fabc (decodeSpace m) (decodeColor m) at hreal
+    rw [hreal]
+
+theorem ymHamiltonian_pgLp (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (p : MvPolynomial (Fin 99) ℂ) :
+    ymHamiltonian (coreRepPoly 99) fabc ⟨pgLp p, pgLp_mem_core p⟩ =
+      pgLp (ymPoly fabc p) := by
+  rw [ymHamiltonian_eq_subtype_comp_op (coreRepPoly 99) fabc]
+  change ((coreRepPoly 99).op (ymPoly fabc)
+    ⟨pgLp p, pgLp_mem_core p⟩ : L2d 99) = pgLp (ymPoly fabc p)
+  exact congrArg (fun x : polyGaussCore (d := 99) => (x : L2d 99))
+    (op_pgLp_d (ymPoly fabc) p)
+
+/-! ## Complex conjugation and time reversal of the inner flow -/
+
+theorem conjL2_ymHamiltonian_pgLp (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (p : MvPolynomial (Fin 99) ℂ) :
+    conjL2 99 (ymHamiltonian (coreRepPoly 99) fabc
+        ⟨pgLp p, pgLp_mem_core p⟩) =
+      ymHamiltonian (coreRepPoly 99) fabc
+        ⟨pgLp (starP p), pgLp_mem_core (starP p)⟩ := by
+  rw [ymHamiltonian_pgLp, conjL2_pgLp, ymHamiltonian_pgLp, starP_ymPoly]
+
+theorem conjL2_mem_ymOpGraph (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (v : polyGaussCore (d := 99)) :
+    (conjL2 99 (v : L2d 99),
+        conjL2 99 (ymHamiltonian (coreRepPoly 99) fabc v)) ∈
+      opGraph (ymHamiltonian (coreRepPoly 99) fabc) := by
+  obtain ⟨p, hp⟩ := v.2
+  have hv : v = ⟨pgLp p, pgLp_mem_core p⟩ := Subtype.ext hp.symm
+  subst hv
+  refine ⟨⟨pgLp (starP p), pgLp_mem_core (starP p)⟩, ?_⟩
+  refine Prod.ext (conjL2_pgLp 99 p).symm ?_
+  exact (conjL2_ymHamiltonian_pgLp fabc p).symm
+
+theorem conjL2_mem_ymClGraph (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {p : L2d 99 × L2d 99}
+    (hp : p ∈ clGraph (ymHamiltonian (coreRepPoly 99) fabc)) :
+    (conjL2 99 p.1, conjL2 99 p.2) ∈
+      clGraph (ymHamiltonian (coreRepPoly 99) fabc) := by
+  have hcont : Continuous fun q : L2d 99 × L2d 99 =>
+      (conjL2 99 q.1, conjL2 99 q.2) := by
+    refine Continuous.prodMk ?_ ?_
+    · exact (conjL2CLM 99).continuous.comp continuous_fst
+    · exact (conjL2CLM 99).continuous.comp continuous_snd
+  have hclosed : IsClosed {q : L2d 99 × L2d 99 |
+      (conjL2 99 q.1, conjL2 99 q.2) ∈
+        clGraph (ymHamiltonian (coreRepPoly 99) fabc)} :=
+    (clGraph_isClosed (ymHamiltonian (coreRepPoly 99) fabc)).preimage hcont
+  have hsub : ∀ v : polyGaussCore (d := 99),
+      ((v : L2d 99), ymHamiltonian (coreRepPoly 99) fabc v) ∈
+        {q : L2d 99 × L2d 99 |
+          (conjL2 99 q.1, conjL2 99 q.2) ∈
+            clGraph (ymHamiltonian (coreRepPoly 99) fabc)} := by
+    intro v
+    exact opGraph_le_clGraph (ymHamiltonian (coreRepPoly 99) fabc)
+      (conjL2_mem_ymOpGraph fabc v)
+  exact clGraph_subset_of_isClosed hclosed hsub hp
+
+theorem conjL2_mem_ymClDom (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {x : L2d 99} (hx : x ∈ clDom (ymHamiltonian (coreRepPoly 99) fabc)) :
+    conjL2 99 x ∈ clDom (ymHamiltonian (coreRepPoly 99) fabc) := by
+  rw [mem_clDom_iff] at hx ⊢
+  obtain ⟨y, hy⟩ := hx
+  exact ⟨conjL2 99 y, conjL2_mem_ymClGraph fabc hy⟩
+
+theorem conjL2_ymClExt (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : clDom (ymHamiltonian (coreRepPoly 99) fabc)) :
+    conjL2 99 (clExt (ymHamiltonian (coreRepPoly 99) fabc)
+        (polyGaussCore_dense (d := 99))
+        (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc) x) =
+      clExt (ymHamiltonian (coreRepPoly 99) fabc)
+        (polyGaussCore_dense (d := 99))
+        (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc)
+        ⟨conjL2 99 (x : L2d 99), conjL2_mem_ymClDom fabc x.2⟩ := by
+  rw [clExt_apply, clExt_apply]
+  have hmem : (conjL2 99 (x : L2d 99),
+      conjL2 99 (clFun (ymHamiltonian (coreRepPoly 99) fabc) x)) ∈
+        clGraph (ymHamiltonian (coreRepPoly 99) fabc) :=
+    conjL2_mem_ymClGraph fabc
+      (clFun_spec (ymHamiltonian (coreRepPoly 99) fabc) x)
+  exact (clFun_unique (polyGaussCore_dense (d := 99))
+    (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc) hmem).symm
+
+theorem isSelfAdjointExtension_ymClExt (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    IsSelfAdjointExtension (ymHamiltonian (coreRepPoly 99) fabc)
+      (clExt (ymHamiltonian (coreRepPoly 99) fabc)
+        (polyGaussCore_dense (d := 99))
+        (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc)) :=
+  ⟨fun v => ⟨coe_mem_clDom (ymHamiltonian (coreRepPoly 99) fabc) v,
+      clExt_extends (ymHamiltonian (coreRepPoly 99) fabc) _
+        (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc) v⟩,
+    clExt_symmetricOn (ymHamiltonian (coreRepPoly 99) fabc) _
+      (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc),
+    clExt_selfAdjointCriterion (ymHamiltonian (coreRepPoly 99) fabc) _
+      (ymHamiltonian_symmetricOn (coreRepPoly 99) fabc) (ym_h_esa fabc)⟩
+
+theorem ymInnerStoneFlow_isSelfAdjointExtension
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    IsSelfAdjointExtension (ymHamiltonian (coreRepPoly 99) fabc)
+      (ymInnerFriedrichsUSA fabc).op :=
+  isSelfAdjointExtension_of_positive
+    (friedrichsOp_isPositiveSelfAdjointExtension (ymPosSymOp fabc)
+      (ymPosSymOp_dense fabc))
+
+theorem conjL2_extension_intertwines (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {Dom : Submodule ℂ (L2d 99)}
+    {A : Dom →ₗ[ℂ] L2d 99}
+    (hext : IsSelfAdjointExtension (ymHamiltonian (coreRepPoly 99) fabc) A) :
+    (∀ x : Dom, conjL2 99 (x : L2d 99) ∈ Dom) ∧
+      (∀ (x : Dom) (hx : conjL2 99 (x : L2d 99) ∈ Dom),
+        conjL2 99 (A x) = A ⟨conjL2 99 (x : L2d 99), hx⟩) := by
+  have hdense := polyGaussCore_dense (d := 99)
+  have hsym := ymHamiltonian_symmetricOn (coreRepPoly 99) fabc
+  obtain ⟨hdom, hval⟩ := isSelfAdjointExtension_unique_of_esa (ym_h_esa fabc)
+    hext (isSelfAdjointExtension_ymClExt fabc)
+  constructor
+  · intro x
+    have hxcl : (x : L2d 99) ∈ clDom (ymHamiltonian (coreRepPoly 99) fabc) := by
+      rw [← hdom]
+      exact x.2
+    have hc := conjL2_mem_ymClDom fabc hxcl
+    simpa [hdom] using hc
+  · intro x hx
+    have hxcl : (x : L2d 99) ∈ clDom (ymHamiltonian (coreRepPoly 99) fabc) := by
+      rw [← hdom]
+      exact x.2
+    have hxccl : conjL2 99 (x : L2d 99) ∈
+        clDom (ymHamiltonian (coreRepPoly 99) fabc) := by
+      rw [← hdom]
+      exact hx
+    have hTx := hval (x : L2d 99) x.2 hxcl
+    have hTCx := hval (conjL2 99 (x : L2d 99)) hx hxccl
+    rw [hTx, hTCx]
+    exact conjL2_ymClExt fabc ⟨(x : L2d 99), hxcl⟩
+
+theorem conjL2_ymInner_extension_intertwines
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    (∀ x : (ymInnerFriedrichsUSA fabc).domain,
+        conjL2 99 (x : L2d 99) ∈ (ymInnerFriedrichsUSA fabc).domain) ∧
+      (∀ (x : (ymInnerFriedrichsUSA fabc).domain)
+          (hx : conjL2 99 (x : L2d 99) ∈ (ymInnerFriedrichsUSA fabc).domain),
+        conjL2 99 ((ymInnerFriedrichsUSA fabc).op x) =
+          (ymInnerFriedrichsUSA fabc).op
+            ⟨conjL2 99 (x : L2d 99), hx⟩) :=
+  conjL2_extension_intertwines fabc
+    (ymInnerStoneFlow_isSelfAdjointExtension fabc)
+
+noncomputable def conjTimeFlowCLM (T : UnboundedSelfAdjoint (L2d 99)) (t : ℝ) :
+    L2d 99 →L[ℂ] L2d 99 :=
+  (({ toFun := fun x => conjL2 99 (T.stoneU (-t) (conjL2 99 x))
+      map_add' := fun x y => by
+        rw [conjL2_add, map_add, conjL2_add]
+      map_smul' := fun c x => by
+        rw [conjL2_smul, map_smul, conjL2_smul, Complex.conj_conj]
+        simp } :
+      L2d 99 →ₗ[ℂ] L2d 99)).mkContinuous 1 fun x => by
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, norm_conjL2, T.norm_stoneU_apply, one_mul]
+    exact le_rfl
+
+@[simp] theorem conjTimeFlowCLM_apply (T : UnboundedSelfAdjoint (L2d 99)) (t : ℝ)
+    (x : L2d 99) :
+    conjTimeFlowCLM T t x = conjL2 99 (T.stoneU (-t) (conjL2 99 x)) := rfl
+
+set_option maxHeartbeats 1000000 in
+-- time-reversed flow derivative on the core needs extra elaboration beats
+theorem conjTimeFlow_hasDerivAt_core (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (T : UnboundedSelfAdjoint (L2d 99))
+    (hext : IsSelfAdjointExtension (ymHamiltonian (coreRepPoly 99) fabc) T.op)
+    (x : polyGaussCore (d := 99)) (t : ℝ) :
+    ∃ h : conjTimeFlowCLM T t (x : L2d 99) ∈ T.domain,
+      HasDerivAt (fun s : ℝ => conjTimeFlowCLM T s (x : L2d 99))
+        ((-Complex.I) • T.op ⟨conjTimeFlowCLM T t (x : L2d 99), h⟩) t := by
+  let c : L2d 99 := conjL2 99 (x : L2d 99)
+  have hc_core : c ∈ polyGaussCore (d := 99) := conjL2_mem_core x.2
+  have hcdom : c ∈ T.domain := (hext.1 ⟨c, hc_core⟩).choose
+  let y : T.domain := ⟨c, hcdom⟩
+  have hmemw : T.stoneU (-t) c ∈ T.domain := T.stoneU_mem_domain (-t) y
+  let w : T.domain := ⟨T.stoneU (-t) c, hmemw⟩
+  have hcomm := conjL2_extension_intertwines fabc hext
+  have hU : conjTimeFlowCLM T t (x : L2d 99) ∈ T.domain := by
+    have hwC : conjL2 99 (w : L2d 99) ∈ T.domain := hcomm.1 w
+    simpa [conjTimeFlowCLM_apply, w, c] using hwC
+  have hstone := T.hasDerivAt_stoneU y (-t)
+  have hstone0 : HasDerivAt (fun s : ℝ => T.stoneU s (y : L2d 99))
+      (T.stoneU (-t) ((-Complex.I) • T.op y)) (0 - t) := by
+    simpa using hstone
+  have hf0 := hstone0.comp_const_sub 0 t
+  have hfun : (fun s : ℝ => T.stoneU (0 - s) (y : L2d 99)) =
+      fun s : ℝ => T.stoneU (-s) c := by
+    funext s
+    simp [y]
+  rw [hfun] at hf0
+  have hd0 : -(T.stoneU (-t) ((-Complex.I) • T.op y)) =
+      T.stoneU (-t) (Complex.I • T.op y) := by
+    have harg : -((-Complex.I) • T.op y) = Complex.I • T.op y := by
+      calc -((-Complex.I) • T.op y)
+          = (-(-Complex.I)) • T.op y := (neg_smul (-Complex.I) (T.op y)).symm
+        _ = Complex.I • T.op y := by
+            have hc : -(-Complex.I) = Complex.I := by ring
+            rw [hc]
+    exact (map_neg (T.stoneU (-t)) ((-Complex.I) • T.op y)).symm.trans
+      (congrArg (fun z : L2d 99 => T.stoneU (-t) z) harg)
+  have hf : HasDerivAt (fun s : ℝ => T.stoneU (-s) c)
+      (T.stoneU (-t) (Complex.I • T.op y)) t :=
+    hf0.congr_deriv hd0
+  have hC := (conjL2CLM 99).hasFDerivAt.comp_hasDerivAt t hf
+  have hC' : HasDerivAt (fun s : ℝ => conjTimeFlowCLM T s (x : L2d 99))
+      (conjL2 99 (T.stoneU (-t) (Complex.I • T.op y))) t := by
+    simpa [conjL2CLM_apply, conjTimeFlowCLM_apply, c] using hC
+  have hderiv : conjL2 99 (T.stoneU (-t) (Complex.I • T.op y)) =
+      (-Complex.I) • T.op ⟨conjTimeFlowCLM T t (x : L2d 99), hU⟩ := by
+    have h1 : conjL2 99 (T.stoneU (-t) (Complex.I • T.op y)) =
+        (-Complex.I) • conjL2 99 (T.op w) := by
+      rw [map_smul, conjL2_smul, Complex.conj_I]
+      exact congrArg ((-Complex.I) • ·)
+        (congrArg (conjL2 99) (T.stoneU_op (-t) y).symm)
+    have hw : conjL2 99 (T.op w) =
+        T.op ⟨conjL2 99 (w : L2d 99), hcomm.1 w⟩ := hcomm.2 w (hcomm.1 w)
+    have hw' : (⟨conjL2 99 (w : L2d 99), hcomm.1 w⟩ : T.domain) =
+        ⟨conjTimeFlowCLM T t (x : L2d 99), hU⟩ := by
+      refine Subtype.ext ?_
+      simp [w, c, conjTimeFlowCLM_apply]
+    calc conjL2 99 (T.stoneU (-t) (Complex.I • T.op y))
+        = (-Complex.I) • conjL2 99 (T.op w) := h1
+      _ = (-Complex.I) • T.op ⟨conjL2 99 (w : L2d 99), hcomm.1 w⟩ :=
+          congrArg ((-Complex.I) • ·) hw
+      _ = (-Complex.I) • T.op ⟨conjTimeFlowCLM T t (x : L2d 99), hU⟩ := by
+          rw [hw']
+  exact ⟨hU, hC'.congr_deriv hderiv⟩
+
+theorem ymInner_time_reversal (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (τ : ℝ) :
+    ymInnerStoneFlow fabc τ = conjTimeFlowCLM (ymInnerFriedrichsUSA fabc) τ := by
+  symm
+  refine eq_stoneU_of_dense_core (polyGaussCore_dense (d := 99)) ?_ ?_ τ
+  · ext x
+    simp [conjTimeFlowCLM_apply]
+  · intro x t
+    exact conjTimeFlow_hasDerivAt_core fabc (ymInnerFriedrichsUSA fabc)
+      (ymInnerStoneFlow_isSelfAdjointExtension fabc) x t
+
+theorem ymInner_time_reversal_seed (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {ψ : L2d 99} (hψ : conjL2 99 ψ = ψ) (τ : ℝ) :
+    ymInnerStoneFlow fabc (-τ) ψ =
+      conjL2 99 (ymInnerStoneFlow fabc τ ψ) := by
+  rw [ymInner_time_reversal fabc (-τ)]
+  simp only [conjTimeFlowCLM_apply, neg_neg, ymInnerStoneFlow]
+  rw [hψ]
+
+/-! ## Signed Duhamel `.T` amplitude bound -/
+
+section Duhamel
+
+open intervalIntegral
+
+theorem duhamel_signed_amplitude_bound_ym (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {ψ : L2d 99} (hψ : conjL2 99 ψ = ψ)
+    {t : ℝ} (ht : 0 ≤ t) {w w' r : ℝ → L2d 99}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t,
+      w s ∈ (ymInnerFriedrichsUSA fabc).domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • (ymInnerFriedrichsUSA fabc).op
+        ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t)) :
+    ‖⟪ψ, ymInnerStoneFlow fabc t ψ⟫_ℂ - ⟪ψ, w t⟫_ℂ‖ ≤
+      ‖ψ - w 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t, ⟪conjL2 99 (w (t - s)), r s⟫_ℂ‖ +
+        ∫ s in (0 : ℝ)..t,
+          (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ := by
+  let T := ymInnerFriedrichsUSA fabc
+  change ‖⟪ψ, T.stoneU t ψ⟫_ℂ - ⟪ψ, w t⟫_ℂ‖ ≤
+    ‖ψ - w 0‖ * ‖ψ‖ +
+      ‖∫ s in (0 : ℝ)..t, ⟪conjL2 99 (w (t - s)), r s⟫_ℂ‖ +
+      ∫ s in (0 : ℝ)..t,
+        (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖
+  have hw_cont : ContinuousOn w (Set.uIcc 0 t) := fun s hs =>
+    (hw_deriv s hs).continuousAt.continuousWithinAt
+  have hid := duhamel_inner_eq_all T ht hw_dom hw_deriv hr_eq hr_cont ψ
+  have hsplit_lhs : ⟪ψ, T.stoneU t ψ⟫_ℂ - ⟪ψ, w t⟫_ℂ =
+      ⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ - (⟪ψ, w t - T.stoneU t (w 0)⟫_ℂ) := by
+    rw [map_sub, inner_sub_right, inner_sub_right]
+    ring
+  rw [hsplit_lhs, hid]
+  have hsub_icc : ∀ {s : ℝ}, s ∈ Set.uIcc 0 t →
+      Set.uIcc 0 (t - s) ⊆ Set.uIcc 0 t := by
+    intro s hs u hu
+    rw [Set.uIcc_of_le ht] at hs ⊢
+    rw [Set.uIcc_of_le (by linarith [hs.1, hs.2])] at hu
+    exact ⟨hu.1, by linarith [hu.2, hs.1]⟩
+  let f1 : ℝ → ℂ := fun s => ⟪conjL2 99 (w (t - s)), r s⟫_ℂ
+  let f2 : ℝ → ℂ := fun s =>
+    ⟪conjL2 99 (T.stoneU (t - s) ψ - w (t - s)), r s⟫_ℂ
+  have hmap_ts : Set.MapsTo (fun s : ℝ => t - s)
+      (Set.uIcc 0 t) (Set.uIcc 0 t) := by
+    intro s hs
+    rw [Set.uIcc_of_le ht] at hs ⊢
+    exact ⟨by linarith [hs.2], by linarith [hs.1]⟩
+  have hw_rev_cont : ContinuousOn (fun s => w (t - s)) (Set.uIcc 0 t) :=
+    hw_cont.comp (continuous_const.sub continuous_id).continuousOn hmap_ts
+  have hc1 : ContinuousOn f1 (Set.uIcc 0 t) :=
+    ((conjL2CLM 99).continuous.comp_continuousOn hw_rev_cont).inner hr_cont
+  have hU_rev_cont : ContinuousOn (fun s => T.stoneU (t - s) ψ)
+      (Set.uIcc 0 t) :=
+    (((isStoneFlow_stoneU T).continuous ψ).comp
+      (continuous_const.sub continuous_id)).continuousOn
+  have hc2 : ContinuousOn f2 (Set.uIcc 0 t) :=
+    ((conjL2CLM 99).continuous.comp_continuousOn
+      (hU_rev_cont.sub hw_rev_cont)).inner hr_cont
+  have hfun_eq : (fun s => ⟪T.stoneU (s - t) ψ, r s⟫_ℂ) =
+      fun s => f1 s + f2 s := by
+    funext s
+    change ⟪ymInnerStoneFlow fabc (s - t) ψ, r s⟫_ℂ = f1 s + f2 s
+    have hrev : s - t = -(t - s) := by ring
+    rw [hrev, ymInner_time_reversal_seed fabc hψ (t - s)]
+    have hdecomp : ymInnerStoneFlow fabc (t - s) ψ =
+        w (t - s) + (ymInnerStoneFlow fabc (t - s) ψ - w (t - s)) := by abel
+    conv_lhs => rw [hdecomp, conjL2_add, inner_add_left]
+    rfl
+  have hint_split : (∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) ψ, r s⟫_ℂ) =
+      (∫ s in (0 : ℝ)..t, f1 s) + ∫ s in (0 : ℝ)..t, f2 s := by
+    rw [hfun_eq, intervalIntegral.integral_add
+      hc1.intervalIntegrable hc2.intervalIntegrable]
+  have hf2_le : ‖∫ s in (0 : ℝ)..t, f2 s‖ ≤
+      ∫ s in (0 : ℝ)..t,
+        (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ := by
+    let g : ℝ → ℝ := fun s =>
+      (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖
+    have hI_cont : ContinuousOn
+        (fun x => ∫ u in (0 : ℝ)..x, ‖r u‖) (Set.uIcc 0 t) := by
+      have hcont_r : ContinuousOn (fun u => ‖r u‖) (Set.uIcc 0 t) :=
+        ContinuousOn.norm hr_cont
+      exact intervalIntegral.continuousOn_primitive_interval (a := 0) (b := t)
+        hcont_r.integrableOn_uIcc
+    have hg_cont : ContinuousOn g (Set.uIcc 0 t) := by
+      have hcI : ContinuousOn
+          (fun s => ∫ u in (0 : ℝ)..(t - s), ‖r u‖) (Set.uIcc 0 t) :=
+        hI_cont.comp (continuous_const.sub continuous_id).continuousOn hmap_ts
+      exact (continuousOn_const.add hcI).mul (ContinuousOn.norm hr_cont)
+    refine intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume) ht
+      (Filter.Eventually.of_forall fun s hs => ?_) hg_cont.intervalIntegrable
+    have hts_nonneg : 0 ≤ t - s := by linarith [hs.2]
+    have hs_u : s ∈ Set.uIcc 0 t :=
+      Set.uIcc_of_le ht ▸ Set.Ioc_subset_Icc_self hs
+    have hsub := hsub_icc hs_u
+    have herr := duhamel_state_error_bound T hts_nonneg
+      (fun u hu => hw_dom u (hsub hu)) (fun u hu => hw_deriv u (hsub hu))
+      (fun u hu => hr_eq u (hsub hu)) (hr_cont.mono hsub) ψ
+    calc ‖f2 s‖
+        ≤ ‖conjL2 99 (T.stoneU (t - s) ψ - w (t - s))‖ * ‖r s‖ :=
+          norm_inner_le_norm _ _
+      _ = ‖T.stoneU (t - s) ψ - w (t - s)‖ * ‖r s‖ := by rw [norm_conjL2]
+      _ ≤ (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ :=
+          mul_le_mul_of_nonneg_right herr (norm_nonneg _)
+  have hleak : ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ‖ ≤ ‖ψ - w 0‖ * ‖ψ‖ := by
+    calc ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ‖
+        ≤ ‖ψ‖ * ‖T.stoneU t (ψ - w 0)‖ := norm_inner_le_norm _ _
+      _ = ‖ψ - w 0‖ * ‖ψ‖ := by rw [T.norm_stoneU_apply, mul_comm]
+  calc ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ -
+        ∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) ψ, r s⟫_ℂ‖
+      ≤ ‖⟪ψ, T.stoneU t (ψ - w 0)⟫_ℂ‖ +
+          ‖∫ s in (0 : ℝ)..t, ⟪T.stoneU (s - t) ψ, r s⟫_ℂ‖ :=
+        norm_sub_le _ _
+    _ ≤ ‖ψ - w 0‖ * ‖ψ‖ +
+          (‖∫ s in (0 : ℝ)..t, f1 s‖ + ‖∫ s in (0 : ℝ)..t, f2 s‖) := by
+        rw [hint_split]
+        exact add_le_add hleak (norm_add_le _ _)
+    _ ≤ ‖ψ - w 0‖ * ‖ψ‖ + ‖∫ s in (0 : ℝ)..t, f1 s‖ +
+          ∫ s in (0 : ℝ)..t,
+            (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖ := by
+        linarith [hf2_le]
+
+end Duhamel
+
+/-! ## Real-shift `C = 1` Euclidean contraction -/
+
+/-- A positive self-adjoint extension has a non-negative graph relation. -/
+theorem isNonnegSelfAdjoint_opGraph_of_positive {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] {D Dom : Submodule ℂ F} {H : D →ₗ[ℂ] F}
+    {A : Dom →ₗ[ℂ] F} (hpos : IsPositiveSelfAdjointExtension H A) :
+    IsNonnegSelfAdjoint (opGraph A) := by
+  refine ⟨?_, ?_⟩
+  · apply le_antisymm
+    · intro p hp
+      have hrel : ∀ v : Dom, (inner ℂ (A v) p.1 : ℂ) = inner ℂ (v : F) p.2 := by
+        intro v
+        exact hp ((v : F), A v) (mem_opGraph A v)
+      obtain ⟨hdom, hA⟩ := hpos.2.2.2 p.1 p.2 hrel
+      refine ⟨⟨p.1, hdom⟩, ?_⟩
+      exact Prod.ext rfl (by simpa using hA)
+    · intro p hp q hq
+      rcases hp with ⟨v, rfl⟩
+      rcases hq with ⟨w, rfl⟩
+      exact hpos.2.1 w v
+  · intro p hp
+    rcases hp with ⟨v, rfl⟩
+    simpa [quadForm] using hpos.2.2.1 v
+
+theorem opGraph_zero_snd_eq_zero {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    {w : F} (hw : ((0 : F), w) ∈ opGraph A) : w = 0 := by
+  rcases hw with ⟨x, hx⟩
+  have hx0 : (x : F) = 0 := congrArg Prod.fst hx
+  have hxzero : x = 0 := Subtype.ext hx0
+  subst hxzero
+  have hAx : A 0 = w := congrArg Prod.snd hx
+  simpa using hAx.symm
+
+theorem ymInnerGraph_nonneg (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    IsNonnegSelfAdjoint (opGraph (ymInnerFriedrichsUSA fabc).op) :=
+  isNonnegSelfAdjoint_opGraph_of_positive
+    (friedrichsOp_isPositiveSelfAdjointExtension (ymPosSymOp fabc)
+      (ymPosSymOp_dense fabc))
+
+theorem ymInnerGraph_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ∀ w : L2d 99, ((0 : L2d 99), w) ∈ opGraph (ymInnerFriedrichsUSA fabc).op → w = 0 :=
+  fun _ hw => opGraph_zero_snd_eq_zero hw
+
+theorem ymOuterGraph_nonneg (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    IsNonnegSelfAdjoint (opGraph (ymOuterFriedrichsUSA fabc).op) :=
+  isNonnegSelfAdjoint_opGraph_of_positive
+    (friedrichsOp_isPositiveSelfAdjointExtension
+      (hbosonicDGammaPosSymOp (ymPosSymOp fabc))
+      (dense_hbosonicDGammaDom (ymPosSymOp fabc) (ymPosSymOp_dense fabc)))
+
+theorem ymOuterGraph_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ∀ w : hbosonicFock (L2dSpace 99),
+      ((0 : hbosonicFock (L2dSpace 99)), w) ∈
+        opGraph (ymOuterFriedrichsUSA fabc).op → w = 0 :=
+  fun _ hw => opGraph_zero_snd_eq_zero hw
+
+noncomputable def ymInnerEuclideanFlow (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (τ : ℝ) : L2d 99 →L[ℂ] L2d 99 :=
+  if hτ : 0 ≤ τ then
+    semigroupS (ymInnerGraph_nonneg fabc) (ymInnerGraph_zero fabc) hτ
+  else 0
+
+theorem norm_ymInnerEuclideanFlow_le (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {τ : ℝ} (hτ : 0 ≤ τ) (x : L2d 99) :
+    ‖ymInnerEuclideanFlow fabc τ x‖ ≤ ‖x‖ := by
+  unfold ymInnerEuclideanFlow
+  rw [dif_pos hτ]
+  exact norm_semigroupS_apply_le (ymInnerGraph_nonneg fabc)
+    (ymInnerGraph_zero fabc) hτ x
+
+noncomputable def ymOuterEuclideanFlow (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (τ : ℝ) : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99) :=
+  if hτ : 0 ≤ τ then
+    semigroupS (ymOuterGraph_nonneg fabc) (ymOuterGraph_zero fabc) hτ
+  else 0
+
+theorem norm_ymOuterEuclideanFlow_le (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {τ : ℝ} (hτ : 0 ≤ τ) (x : hbosonicFock (L2dSpace 99)) :
+    ‖ymOuterEuclideanFlow fabc τ x‖ ≤ ‖x‖ := by
+  unfold ymOuterEuclideanFlow
+  rw [dif_pos hτ]
+  exact norm_semigroupS_apply_le (ymOuterGraph_nonneg fabc)
+    (ymOuterGraph_zero fabc) hτ x
+
+
+/-! ## Degree-`+4` polynomial window and cutoff decay -/
+
+lemma totalDegree_mulOp_le (f p : MvPolynomial (Fin 99) ℂ) :
+    (mulOp f p).totalDegree ≤ f.totalDegree + p.totalDegree := by
+  rw [mulOp_apply]
+  exact MvPolynomial.totalDegree_mul f p
+
+set_option maxHeartbeats 2000000 in
+-- the 24-term polynomial Hamiltonian and its total-degree bookkeeping
+theorem totalDegree_ymPoly_exists (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (q : MvPolynomial (Fin 99) ℂ) :
+    ∃ r : MvPolynomial (Fin 99) ℂ,
+      ymPoly fabc q = r ∧ r.totalDegree ≤ q.totalDegree + 4 := by
+  refine ⟨((1 / 2 : ℝ) : ℂ) •
+      ((∑ m : Fin 24, momOp (ymMomIdx m) (momOp (ymMomIdx m) q)) +
+        ∑ m : Fin 24, mulOp (magPoly fabc (decodeSpace m) (decodeColor m))
+          (mulOp (magPoly fabc (decodeSpace m) (decodeColor m)) q)), ?_, ?_⟩
+  · exact ymPoly_apply fabc q
+  · refine (totalDegree_smul_le _ _).trans ?_
+    refine (totalDegree_add _ _).trans (max_le ?_ ?_)
+    · refine (totalDegree_finset_sum _ _).trans ?_
+      refine Finset.sup_le fun m _ => ?_
+      exact (totalDegree_momOp_sq_le (ymMomIdx m) q).trans (by omega)
+    · refine (totalDegree_finset_sum _ _).trans ?_
+      refine Finset.sup_le fun m _ => ?_
+      have hmag : (magPoly fabc (decodeSpace m) (decodeColor m)).totalDegree ≤ 2 :=
+        totalDegree_ymMag_le fabc m
+      calc (mulOp (magPoly fabc (decodeSpace m) (decodeColor m))
+              (mulOp (magPoly fabc (decodeSpace m) (decodeColor m)) q)).totalDegree
+          ≤ (magPoly fabc (decodeSpace m) (decodeColor m)).totalDegree +
+              (mulOp (magPoly fabc (decodeSpace m) (decodeColor m)) q).totalDegree :=
+            totalDegree_mulOp_le _ _
+        _ ≤ (magPoly fabc (decodeSpace m) (decodeColor m)).totalDegree +
+              ((magPoly fabc (decodeSpace m) (decodeColor m)).totalDegree + q.totalDegree) := by
+            exact Nat.add_le_add_left (totalDegree_mulOp_le _ _) _
+        _ ≤ 2 + (2 + q.totalDegree) :=
+            add_le_add hmag (add_le_add hmag le_rfl)
+        _ ≤ q.totalDegree + 4 := by omega
+
+set_option maxHeartbeats 2000000 in
+-- finite 24-term sum of finite ladder-order multipliers
+theorem ymPoly_ladderOrd (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    ∃ n, LadderOrd (ymPoly fabc) n := by
+  let order : Fin 24 → ℕ := fun m =>
+    Classical.choose (exists_ladderOrd_mulL
+      (magPoly fabc (decodeSpace m) (decodeColor m) *
+        magPoly fabc (decodeSpace m) (decodeColor m)))
+  let N : ℕ := Finset.univ.sup order
+  refine ⟨max 2 N, ?_⟩
+  have hsum : ymPoly fabc =
+      ((1 / 2 : ℝ) : ℂ) •
+        ((∑ m : Fin 24, (momOp (ymMomIdx m)).comp (momOp (ymMomIdx m))) +
+          ∑ m : Fin 24, (mulOp (magPoly fabc (decodeSpace m) (decodeColor m))).comp
+            (mulOp (magPoly fabc (decodeSpace m) (decodeColor m)))) := by
+    apply LinearMap.ext
+    intro q
+    exact ymPoly_apply fabc q
+  rw [hsum]
+  refine LadderOrd.smul (LadderOrd.add ?_ ?_) _
+  · refine LadderOrd.sum _ fun m _ => ?_
+    have hmom : (momOp (ymMomIdx m)).comp (momOp (ymMomIdx m)) =
+        -(coreDL (ymMomIdx m) ∘ₗ coreDL (ymMomIdx m)) := by
+      apply LinearMap.ext
+      intro q
+      change momOp (ymMomIdx m) (momOp (ymMomIdx m) q) =
+        -(coreDL (ymMomIdx m) (coreDL (ymMomIdx m) q))
+      rw [momOp_momOp_d]
+      rfl
+    rw [hmom]
+    exact (((ladderOrd_coreDL (ymMomIdx m)).comp (ladderOrd_coreDL (ymMomIdx m))).neg).mono
+      (le_max_left _ _)
+  · refine LadderOrd.sum _ fun m _ => ?_
+    have hmul : (mulOp (magPoly fabc (decodeSpace m) (decodeColor m))).comp
+        (mulOp (magPoly fabc (decodeSpace m) (decodeColor m))) =
+        mulL (magPoly fabc (decodeSpace m) (decodeColor m) *
+          magPoly fabc (decodeSpace m) (decodeColor m)) := by
+      apply LinearMap.ext
+      intro q
+      simp [mul_assoc]
+    rw [hmul]
+    have hleN : order m ≤ N := Finset.le_sup (s := Finset.univ) (f := order)
+      (Finset.mem_univ m)
+    exact ((Classical.choose_spec (exists_ladderOrd_mulL
+      (magPoly fabc (decodeSpace m) (decodeColor m) *
+        magPoly fabc (decodeSpace m) (decodeColor m)))).mono
+      (le_trans hleN (le_max_right _ _)))
+
+noncomputable def ymLadderOrder (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) : ℕ :=
+  Classical.choose (ymPoly_ladderOrd fabc)
+
+lemma ymLadderOrder_spec (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) :
+    LadderOrd (ymPoly fabc) (ymLadderOrder fabc) :=
+  Classical.choose_spec (ymPoly_ladderOrd fabc)
+
+noncomputable def ymLadderConst (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (m : ℕ) : ℝ :=
+  (Classical.choose (ymLadderOrder_spec fabc m)).toReal
+
+lemma ymLadderConst_nonneg (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (m : ℕ) :
+    0 ≤ ymLadderConst fabc m := ENNReal.toReal_nonneg
+
+lemma hn_ymPoly_le (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (m : ℕ)
+    (q : MvPolynomial (Fin 99) ℂ) :
+    hn m (pgLp (ymPoly fabc q)) ≤
+      ENNReal.ofReal (ymLadderConst fabc m) *
+        hn (m + ymLadderOrder fabc) (pgLp q) := by
+  have hspec := Classical.choose_spec (ymLadderOrder_spec fabc m)
+  have hof : ENNReal.ofReal (ymLadderConst fabc m) =
+      Classical.choose (ymLadderOrder_spec fabc m) := by
+    rw [ymLadderConst, ENNReal.ofReal_toReal hspec.1]
+  rw [hof]
+  exact hspec.2 q
+
+theorem ymPoly_agree (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (q : MvPolynomial (Fin 99) ℂ)
+    (hq : pgLp q ∈ (ymInnerFriedrichsUSA fabc).domain) :
+    (ymInnerFriedrichsUSA fabc).op ⟨pgLp q, hq⟩ = pgLp (ymPoly fabc q) := by
+  have hcore : pgLp q ∈ polyGaussCore (d := 99) := pgLp_mem_core q
+  obtain ⟨hdom, hval⟩ :=
+    (ymInnerStoneFlow_isSelfAdjointExtension fabc).1 ⟨pgLp q, hcore⟩
+  have hsub : (⟨pgLp q, hq⟩ : (ymInnerFriedrichsUSA fabc).domain) =
+      ⟨pgLp q, hdom⟩ := Subtype.ext rfl
+  rw [hsub, hval, ymHamiltonian_pgLp]
+
+lemma ym_polyWindow_le_core (C : ℕ) :
+    polyWindow 99 C ≤ polyGaussCore (d := 99) := by
+  rw [polyWindow]
+  refine Submodule.span_le.mpr ?_
+  rintro _ ⟨⟨s, _⟩, rfl⟩
+  exact pgLp_mem_core _
+
+lemma ym_polyWindow_le_domain (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : ℕ) :
+    polyWindow 99 C ≤ (ymInnerFriedrichsUSA fabc).domain := by
+  intro x hx
+  obtain ⟨h, _⟩ := (ymInnerStoneFlow_isSelfAdjointExtension fabc).1
+    ⟨x, ym_polyWindow_le_core C hx⟩
+  exact h
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4000 in
+-- span induction through the polynomial window and the extension identity
+theorem ym_window_boundary_band_bound (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (C : ℕ) (hC : 4 ≤ C) :
+    ∀ x (hx : x ∈ polyWindow 99 (C - 4)),
+      (ymInnerFriedrichsUSA fabc).op
+        ⟨x, ym_polyWindow_le_domain fabc (C - 4) hx⟩ ∈ polyWindow 99 C := by
+  intro x hx
+  let opAt : ∀ (z : L2d 99), z ∈ polyWindow 99 (C - 4) → L2d 99 :=
+    fun z hz => (ymInnerFriedrichsUSA fabc).op
+      ⟨z, ym_polyWindow_le_domain fabc (C - 4) hz⟩
+  have hzero : ∀ Hy : (0 : L2d 99) ∈ polyWindow 99 (C - 4),
+      opAt 0 Hy ∈ polyWindow 99 C := by
+    intro Hy
+    have h0 : opAt 0 Hy = 0 := by
+      simp only [opAt]
+      have hz : (⟨0, ym_polyWindow_le_domain fabc (C - 4) Hy⟩ :
+          (ymInnerFriedrichsUSA fabc).domain) = 0 := Subtype.ext rfl
+      rw [hz]
+      exact (ymInnerFriedrichsUSA fabc).op.map_zero
+    rw [h0]
+    exact (polyWindow 99 C).zero_mem
+  have hspan : ∀ z (hz : z ∈ polyWindow 99 (C - 4)),
+      opAt z hz ∈ polyWindow 99 C := by
+    intro z hz
+    change z ∈ Submodule.span ℂ (Set.range
+      (fun s : {s : Fin 99 →₀ ℕ // totalDeg s ≤ C - 4} =>
+        pgLp (MvPolynomial.monomial s.1 1))) at hz
+    refine Submodule.span_induction
+      (s := Set.range (fun s : {s : Fin 99 →₀ ℕ // totalDeg s ≤ C - 4} =>
+        pgLp (MvPolynomial.monomial s.1 1)))
+      (p := fun y hy => opAt y hy ∈ polyWindow 99 C) ?_ ?_ ?_ ?_ hz
+    · rintro y ⟨⟨s, hs⟩, rfl⟩
+      set q : MvPolynomial (Fin 99) ℂ := MvPolynomial.monomial s 1 with hq
+      have hqdeg : q.totalDegree ≤ C - 4 := by
+        rw [hq, totalDegree_monomial _ one_ne_zero]
+        have hsum_eq : s.sum (fun _ e => e) = ∑ i, s i := by
+          rw [Finsupp.sum_fintype]
+          simp
+        rw [hsum_eq, ← totalDeg_eq_sum]
+        exact hs
+      have hqcore : pgLp q ∈ polyGaussCore (d := 99) := pgLp_mem_core q
+      obtain ⟨r, hr_eq, hr_deg⟩ := totalDegree_ymPoly_exists fabc q
+      have hop : opAt (pgLp q) (Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩) = pgLp r := by
+        simp only [opAt]
+        obtain ⟨h, hval⟩ :=
+          (ymInnerStoneFlow_isSelfAdjointExtension fabc).1 ⟨pgLp q, hqcore⟩
+        have hval' : (ymInnerFriedrichsUSA fabc).op ⟨pgLp q, h⟩ =
+            (ymHamiltonian (coreRepPoly 99) fabc) ⟨pgLp q, hqcore⟩ := hval
+        have hsub : (⟨pgLp q, ym_polyWindow_le_domain fabc (C - 4)
+              (Submodule.subset_span ⟨⟨s, hs⟩, rfl⟩)⟩ :
+            (ymInnerFriedrichsUSA fabc).domain) = ⟨pgLp q, h⟩ := by
+          apply Subtype.ext
+          rfl
+        rw [hsub, hval', ymHamiltonian_pgLp, hr_eq]
+      rw [hop]
+      exact pgLp_mem_polyWindow (hr_deg.trans (by omega))
+    · exact hzero (polyWindow 99 (C - 4)).zero_mem
+    · intro a b ha hb hpa hpb
+      have hsum : opAt (a + b) (Submodule.add_mem _ ha hb) =
+          opAt a ha + opAt b hb := by
+        simp only [opAt]
+        have hsub : (⟨a + b,
+              ym_polyWindow_le_domain fabc (C - 4) (Submodule.add_mem _ ha hb)⟩ :
+            (ymInnerFriedrichsUSA fabc).domain) =
+            (⟨a, ym_polyWindow_le_domain fabc (C - 4) ha⟩ :
+              (ymInnerFriedrichsUSA fabc).domain) +
+            (⟨b, ym_polyWindow_le_domain fabc (C - 4) hb⟩ :
+              (ymInnerFriedrichsUSA fabc).domain) := by
+          apply Subtype.ext
+          rfl
+        rw [hsub]
+        exact (ymInnerFriedrichsUSA fabc).op.map_add _ _
+      rw [hsum]
+      exact Submodule.add_mem _ hpa hpb
+    · intro c a ha hpa
+      have hsmul : opAt (c • a) (Submodule.smul_mem _ c ha) = c • opAt a ha := by
+        simp only [opAt]
+        have hsub : (⟨c • a,
+              ym_polyWindow_le_domain fabc (C - 4) (Submodule.smul_mem _ c ha)⟩ :
+            (ymInnerFriedrichsUSA fabc).domain) =
+            c • (⟨a, ym_polyWindow_le_domain fabc (C - 4) ha⟩ :
+              (ymInnerFriedrichsUSA fabc).domain) := by
+          apply Subtype.ext
+          rfl
+        rw [hsub]
+        exact (ymInnerFriedrichsUSA fabc).op.map_smul _ _
+      rw [hsmul]
+      exact Submodule.smul_mem _ c hpa
+  exact hspan x hx
+
+theorem ym_window_polyWindow_truncDefect_eq_zero
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : ℕ) (hC : 4 ≤ C) :
+    ∀ x, x ∈ polyWindow 99 (C - 4) →
+      truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) x = 0 := by
+  intro x hx
+  set T := ymInnerFriedrichsUSA fabc with hT
+  set V := polyWindow 99 C with hVdef
+  have hV : V ≤ T.domain := ym_polyWindow_le_domain fabc C
+  have hxV : x ∈ V := polyWindow_mono (by omega : C - 4 ≤ C) hx
+  have hlow := ym_window_boundary_band_bound fabc C hC x hx
+  have hop : opProj T V hV x = T.op ⟨x, hV hxV⟩ :=
+    opProj_apply_of_mem T V hV hxV
+  have hsub : (⟨x, hV hxV⟩ : T.domain) =
+      ⟨x, ym_polyWindow_le_domain fabc (C - 4) hx⟩ := Subtype.ext rfl
+  have hmemT : T.op ⟨x, hV hxV⟩ ∈ V := by
+    rw [hsub]
+    exact hlow
+  have hproj : projOp V (T.op ⟨x, hV hxV⟩) = T.op ⟨x, hV hxV⟩ :=
+    projOp_eq_self_of_mem V hmemT
+  change truncDefect T V hV x = 0
+  rw [truncDefect]
+  simp only [ContinuousLinearMap.comp_apply]
+  rw [hop]
+  change T.op ⟨x, hV hxV⟩ - projOp V (T.op ⟨x, hV hxV⟩) = 0
+  rw [hproj, sub_self]
+
+
+set_option maxHeartbeats 2000000 in
+-- the vector-specific truncation tail for the Yang–Mills inner flow
+theorem ym_window_duhamel_vector_tail (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (V : Submodule ℂ (L2d 99)) [FiniteDimensional ℂ V]
+    (hV : V ≤ (ymInnerFriedrichsUSA fabc).domain)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ V) :
+    ‖flow (truncGen (ymInnerFriedrichsUSA fabc) V hV) t x -
+        ymInnerStoneFlow fabc t x‖ ≤
+      ∫ s in (0 : ℝ)..t,
+        ‖(1 - projOp V) ((ymInnerFriedrichsUSA fabc).op
+          ⟨flow (truncGen (ymInnerFriedrichsUSA fabc) V hV) s x,
+            flow_truncGen_mem_domain (ymInnerFriedrichsUSA fabc) V hV s hx⟩)‖ := by
+  set T := ymInnerFriedrichsUSA fabc
+  set B := truncGen T V hV
+  let w : ℝ → L2d 99 := fun s => flow B s x
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain :=
+    fun s _ => flow_truncGen_mem_domain T V hV s hx
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt w ((-Complex.I) • B (w s)) s :=
+    fun s _ => hasDerivAt_flow B x s
+  let r : ℝ → L2d 99 := fun s => Complex.I • truncDefect T V hV (w s)
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = ((-Complex.I) • B (w s)) + Complex.I • T.op ⟨w s, hw_dom s hs⟩ := by
+    intro s hs
+    have hmem : w s ∈ V := flow_truncGen_mem T V hV s hx
+    have hop : T.op ⟨w s, hw_dom s hs⟩ = opProj T V hV (w s) :=
+      (opProj_apply_of_mem T V hV hmem).symm
+    have hdef : T.op ⟨w s, hw_dom s hs⟩ - B (w s) =
+        truncDefect T V hV (w s) := defect_eq_truncDefect T V hV hmem
+    simp only [r]
+    calc Complex.I • truncDefect T V hV (w s)
+        = Complex.I • (T.op ⟨w s, hw_dom s hs⟩ - B (w s)) := by rw [hdef]
+      _ = Complex.I • T.op ⟨w s, hw_dom s hs⟩ + (-Complex.I) • B (w s) := by
+          rw [smul_sub, neg_smul, sub_eq_add_neg]
+      _ = ((-Complex.I) • B (w s)) + Complex.I • T.op ⟨w s, hw_dom s hs⟩ := by
+          rw [add_comm]
+  have hr_cont : ContinuousOn r (Set.uIcc 0 t) := by
+    have hw_cont : Continuous w := continuous_iff_continuousAt.mpr fun s =>
+      (hasDerivAt_flow B x s).continuousAt
+    exact (continuous_const.smul
+      ((truncDefect T V hV).continuous.comp hw_cont)).continuousOn
+  have hduh := duhamel_state_error_bound T ht hw_dom hw_deriv hr_eq hr_cont x
+  have hw0 : w 0 = x := by simp [w, flow]
+  rw [hw0, sub_self, norm_zero, zero_add, norm_sub_rev] at hduh
+  refine hduh.trans_eq ?_
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  have hmem : w s ∈ V := flow_truncGen_mem T V hV s hx
+  have hs' : s ∈ Set.uIcc 0 t := by
+    simpa [Set.uIcc_of_le ht] using hs
+  have hop : T.op ⟨w s, hw_dom s hs'⟩ = opProj T V hV (w s) :=
+    (opProj_apply_of_mem T V hV hmem).symm
+  have hRn : ‖r s‖ = ‖(1 - projOp V) (T.op ⟨w s, hw_dom s hs'⟩)‖ := by
+    simp only [r, norm_smul, Complex.norm_I, one_mul, truncDefect,
+      ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.one_apply, hop]
+  exact hRn
+
+set_option maxHeartbeats 2000000 in
+-- combining the boundary-band cutoff with the Hermite moment tail
+lemma ym_window_residual_le_of_hn_moment (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (C k : ℕ) (hC : 4 ≤ C) {w : L2d 99} (hw : w ∈ polyWindow 99 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hbound : hn (2 * k + ymLadderOrder fabc) w ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖(1 - projOp (polyWindow 99 C)) ((ymInnerFriedrichsUSA fabc).op
+        ⟨w, ym_polyWindow_le_domain fabc C hw⟩)‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k := by
+  set T := ymInnerFriedrichsUSA fabc
+  set V := polyWindow 99 C
+  set W := polyWindow 99 (C - 4)
+  let low : L2d 99 := projOp W w
+  have hlowW : low ∈ W := projOp_apply_mem W w
+  have hlowV : low ∈ V := polyWindow_mono (by omega : C - 4 ≤ C) hlowW
+  let v : L2d 99 := w - low
+  have hvV : v ∈ V := Submodule.sub_mem _ hw hlowV
+  have hw_dom : w ∈ T.domain := ym_polyWindow_le_domain fabc C hw
+  have hlow_dom : low ∈ T.domain := ym_polyWindow_le_domain fabc (C - 4) hlowW
+  have hv_dom : v ∈ T.domain := ym_polyWindow_le_domain fabc C hvV
+  have hlow_bound : T.op ⟨low, hlow_dom⟩ ∈ V :=
+    ym_window_boundary_band_bound fabc C hC low hlowW
+  have hproj_low : projOp V (T.op ⟨low, hlow_dom⟩) = T.op ⟨low, hlow_dom⟩ :=
+    projOp_eq_self_of_mem V hlow_bound
+  have hTw : T.op ⟨w, hw_dom⟩ = T.op ⟨low, hlow_dom⟩ + T.op ⟨v, hv_dom⟩ := by
+    have hw_sub : (⟨w, hw_dom⟩ : T.domain) =
+        (⟨low, hlow_dom⟩ : T.domain) + ⟨v, hv_dom⟩ := by
+      apply Subtype.ext
+      simp [v, low]
+    rw [hw_sub, T.op.map_add]
+  have hres_eq : (1 - projOp V) (T.op ⟨w, hw_dom⟩) =
+      (1 - projOp V) (T.op ⟨v, hv_dom⟩) := by
+    simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply]
+    rw [hTw, map_add, hproj_low]
+    abel
+  have hvcore : v ∈ polyGaussCore (d := 99) := ym_polyWindow_le_core C hvV
+  let q : MvPolynomial (Fin 99) ℂ :=
+    (coreRepPoly (d := 99)).equiv.symm ⟨v, hvcore⟩
+  have hqval : v = pgLp q := (coreRepPoly (d := 99)).coe_symm ⟨v, hvcore⟩
+  have hq_dom : pgLp q ∈ T.domain := by
+    rw [← hqval]
+    exact hv_dom
+  have hTv : T.op ⟨v, hv_dom⟩ = pgLp (ymPoly fabc q) := by
+    have hsubT : (⟨v, hv_dom⟩ : T.domain) = ⟨pgLp q, hq_dom⟩ :=
+      Subtype.ext hqval
+    rw [hsubT]
+    exact ymPoly_agree fabc q hq_dom
+  have hcle' : hn (2 * k) (T.op ⟨v, hv_dom⟩) ≤
+      ENNReal.ofReal (ymLadderConst fabc (2 * k)) *
+        hn (2 * k + ymLadderOrder fabc) v := by
+    rw [hTv]
+    have h := hn_ymPoly_le fabc (2 * k) q
+    rwa [← hqval] at h
+  have htail : hn (2 * k + ymLadderOrder fabc) v ≤
+      hn (2 * k + ymLadderOrder fabc) w := by
+    simpa [v, low, W] using hn_sub_projOp_polyWindow_le (d := 99) (by norm_num)
+      (2 * k + ymLadderOrder fabc) (C - 4) w
+  have hTbound : hn (2 * k) (T.op ⟨v, hv_dom⟩) ≤
+      ENNReal.ofReal (ymLadderConst fabc (2 * k) * M ^ 2) := by
+    calc hn (2 * k) (T.op ⟨v, hv_dom⟩)
+        ≤ ENNReal.ofReal (ymLadderConst fabc (2 * k)) *
+            hn (2 * k + ymLadderOrder fabc) v := hcle'
+      _ ≤ ENNReal.ofReal (ymLadderConst fabc (2 * k)) *
+            hn (2 * k + ymLadderOrder fabc) w := by gcongr
+      _ ≤ ENNReal.ofReal (ymLadderConst fabc (2 * k)) * ENNReal.ofReal (M ^ 2) := by
+          gcongr
+      _ = ENNReal.ofReal (ymLadderConst fabc (2 * k) * M ^ 2) := by
+          rw [ENNReal.ofReal_mul (ymLadderConst_nonneg fabc (2 * k))]
+  have hB : 0 ≤ ymLadderConst fabc (2 * k) * M ^ 2 :=
+    mul_nonneg (ymLadderConst_nonneg fabc (2 * k)) (sq_nonneg M)
+  have hcheb := norm_sq_sub_projOp_polyWindow_le (d := 99) (by norm_num) C (2 * k)
+    hB hTbound
+  set RHS : ℝ := ymLadderConst fabc (2 * k) * M ^ 2 / (C + 1 : ℝ) ^ (2 * k)
+  set D : ℝ := Real.sqrt RHS
+  have hDsq : D ^ 2 = RHS := Real.sq_sqrt (by positivity)
+  have hnormSq : ‖(1 - projOp V) (T.op ⟨w, hw_dom⟩)‖ ^ 2 ≤ D ^ 2 := by
+    rw [hDsq, hres_eq]
+    simpa [V, ContinuousLinearMap.sub_apply] using hcheb
+  have hsq := Real.sqrt_le_sqrt hnormSq
+  rw [Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (Real.sqrt_nonneg RHS)] at hsq
+  have htarget : D = Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k := by
+    have hDnonneg : 0 ≤ D := Real.sqrt_nonneg _
+    have htarget_nonneg : 0 ≤
+        Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k := by positivity
+    have hD2 : D ^ 2 = (Real.sqrt (ymLadderConst fabc (2 * k)) * M /
+        (C + 1 : ℝ) ^ k) ^ 2 := by
+      rw [hDsq]
+      simp only [RHS]
+      have hpow : (C + 1 : ℝ) ^ (2 * k) = ((C + 1 : ℝ) ^ k) ^ 2 := by
+        rw [show 2 * k = k * 2 by omega, pow_mul]
+      rw [hpow, div_pow]
+      congr 1
+      rw [mul_pow, Real.sq_sqrt (ymLadderConst_nonneg fabc (2 * k))]
+    have hroot := congrArg Real.sqrt hD2
+    rwa [Real.sqrt_sq hDnonneg, Real.sqrt_sq htarget_nonneg] at hroot
+  exact hsq.trans_eq htarget
+
+set_option maxHeartbeats 2000000 in
+-- the Duhamel vector tail and a time-dependent moment integrand
+theorem ym_window_cutoff_rate_of_hn_moment_integral
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C)
+    {Mf : ℝ → ℝ} (hMint : IntervalIntegrable Mf MeasureTheory.volume (0 : ℝ) t)
+    (hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ Mf s)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x)
+        ≤ ENNReal.ofReal (Mf s ^ 2)) :
+    ‖flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x - ymInnerStoneFlow fabc t x‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k *
+        ∫ s in (0 : ℝ)..t, Mf s := by
+  set T := ymInnerFriedrichsUSA fabc
+  set V := polyWindow 99 C
+  have hV : V ≤ T.domain := ym_polyWindow_le_domain fabc C
+  have hxV : x ∈ V := by simpa [V] using hx
+  let w : ℝ → L2d 99 := fun s => flow (truncGen T V hV) s x
+  let R : ℝ → ℝ := fun s =>
+    ‖(1 - projOp V) (T.op ⟨w s, flow_truncGen_mem_domain T V hV s hxV⟩)‖
+  have htail := ym_window_duhamel_vector_tail fabc V hV ht hxV
+  refine htail.trans ?_
+  have hw_cont : Continuous w := continuous_iff_continuousAt.mpr fun s =>
+    (hasDerivAt_flow (truncGen T V hV) x s).continuousAt
+  have hR_eq : ∀ s, R s = ‖(1 - projOp V) (opProj T V hV (w s))‖ := by
+    intro s
+    have hmem : w s ∈ V := flow_truncGen_mem T V hV s hxV
+    have hop : T.op ⟨w s, flow_truncGen_mem_domain T V hV s hxV⟩ =
+        opProj T V hV (w s) := (opProj_apply_of_mem T V hV hmem).symm
+    simp only [R, hop]
+  have hR_cont : ContinuousOn R (Set.uIcc (0 : ℝ) t) := by
+    have hc : Continuous (fun s => ‖(1 - projOp V) (opProj T V hV (w s))‖) :=
+      ((1 - projOp V).continuous.comp ((opProj T V hV).continuous.comp hw_cont)).norm
+    exact hc.continuousOn.congr (fun s _ => hR_eq s)
+  have hpt : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      R s ≤ (Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s := by
+    intro s hs
+    have hws : w s ∈ V := flow_truncGen_mem T V hV s hxV
+    have hres := ym_window_residual_le_of_hn_moment fabc C k hC hws
+      (hMnonneg s hs) (hbound s hs)
+    calc R s ≤ Real.sqrt (ymLadderConst fabc (2 * k)) * Mf s / (C + 1 : ℝ) ^ k := by
+          simpa [R, w, T, V] using hres
+      _ = (Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s := by ring
+  have hint : ∫ s in (0 : ℝ)..t, R s ≤
+      ∫ s in (0 : ℝ)..t,
+        (Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s := by
+    refine intervalIntegral.integral_mono_on ht
+      hR_cont.intervalIntegrable (hMint.const_mul _) hpt
+  have hconst : ∫ s in (0 : ℝ)..t,
+      (Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k) * Mf s =
+      (Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k) *
+        ∫ s in (0 : ℝ)..t, Mf s := by
+    rw [intervalIntegral.integral_const_mul]
+  rwa [hconst] at hint
+
+theorem ym_window_cutoff_rate_of_hn_moment_bound
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x) ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x - ymInnerStoneFlow fabc t x‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by
+  have hMint : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume (0 : ℝ) t :=
+    intervalIntegrable_const
+  have hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ (fun _ : ℝ => M) s := fun _ _ => hM
+  have h := ym_window_cutoff_rate_of_hn_moment_integral fabc C k hC ht hx
+    (Mf := fun _ : ℝ => M) hMint hMnonneg hbound
+  have hInt : ∫ s in (0 : ℝ)..t, (fun _ : ℝ => M) s = M * t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [hInt] at h
+  calc ‖flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C)) t x - ymInnerStoneFlow fabc t x‖
+      ≤ Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k * (M * t) := h
+    _ = Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by ring
+
+
+/-! ## A-priori SIRK numerical-ball and decay bounds -/
+
+open BookProof.ChapterSirkCrouzeixNumericalRange BookProof.ChapterNumericalRangeCrouzeix
+
+set_option maxHeartbeats 1000000 in
+-- shift-invert numerical-ball arithmetic needs extra elaboration beats
+/-- The positive-shift numerical ball and real-segment bounds for the Yang–Mills
+inner shift-invert.  Only positivity of the Hamiltonian is used. -/
+theorem ym_shiftInvert_numBall (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {γ : ℝ}
+    (hγ : 0 < γ) {m : ℕ}
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] L2d 99)
+    (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m))) :
+    NumBallLE (-((ymInnerFriedrichsUSA fabc).resCLM γ))
+        (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) (1 / (2 * γ)) ∧
+      NumBallLE (V.adjoint.comp ((-((ymInnerFriedrichsUSA fabc).resCLM γ)).comp V))
+        (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) (1 / (2 * γ)) ∧
+      ∃ R : L2d 99 →L[ℂ] L2d 99,
+        IsShiftInvert (ymInnerFriedrichsUSA fabc).op γ R ∧
+        numRange R ⊆ realSegment 0 (1 / γ) ∧
+        convexHull ℝ (numRange (compress V R)) ⊆ realSegment 0 (1 / γ) := by
+  set T := ymInnerFriedrichsUSA fabc
+  have hposExt : IsPositiveSelfAdjointExtension (ymPosSymOp fabc).op T.op :=
+    friedrichsOp_isPositiveSelfAdjointExtension (ymPosSymOp fabc)
+      (ymPosSymOp_dense fabc)
+  have hX : IsShiftInvertC T.op ((γ : ℂ) * Complex.I) (-(T.resCLM γ)) :=
+    isShiftInvertC_neg_resCLM_shift T hγ.ne'
+  have hball := numBallLE_shiftInvertC hγ (T.symmetric) hX
+  have hballB := numBallLE_compress V hViso hVV hball
+  refine ⟨hball, hballB, ?_⟩
+  have hpos : ∀ x : T.domain, 0 ≤ quadForm T.op x := fun x => hposExt.2.2.1 x
+  have hsa : ∀ w u : L2d 99,
+      (∀ v : T.domain, (inner ℂ (T.op v) w : ℂ) = inner ℂ (v : L2d 99) u) →
+      ∃ h : w ∈ T.domain, T.op ⟨w, h⟩ = u := hposExt.2.2.2
+  obtain ⟨R, hR⟩ := exists_isShiftInvert hpos hγ
+    (shiftMap_surjective T.symmetric hpos hsa hγ)
+  have hseg := numRange_subset_realSegment_shiftInvert_edge hR T.symmetric
+    (fun x => by simpa using hpos x) hγ le_rfl
+  have hseg' : numRange R ⊆ realSegment 0 (1 / γ) := by
+    simpa [one_div, add_zero] using hseg
+  refine ⟨R, hR, hseg', ?_⟩
+  exact crouzeix_domain_transfer V R hViso _ (convex_realSegment 0 (1 / γ)) hseg'
+
+/-- **A-priori real-shift geometric decay for the Yang–Mills inner flow.**  Positivity
+places the shift-invert numerical range on `[0, 1/γ]`. -/
+theorem ym_sirk_apriori_realShift_decay (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    {γ : ℝ} (hγ : 0 < γ) :
+    ∃ (Dom : Submodule ℂ (L2d 99)) (A : Dom →ₗ[ℂ] L2d 99)
+        (R : L2d 99 →L[ℂ] L2d 99),
+      IsPositiveSelfAdjointExtension (ymPosSymOp fabc).op A ∧
+        IsShiftInvert A γ R ∧ IsSelfAdjoint R ∧
+        numRange R ⊆ realSegment 0 (1 / γ) ∧
+        ∀ (q : ℕ) (t : ℝ), 0 ≤ t → t ≤ 1 / γ →
+          |1 / (1 + t) - geomMarker q t| ≤
+            Real.exp (-((-Real.log (1 / γ)) * q)) := by
+  set T := ymInnerFriedrichsUSA fabc
+  have hposExt : IsPositiveSelfAdjointExtension (ymPosSymOp fabc).op T.op :=
+    friedrichsOp_isPositiveSelfAdjointExtension (ymPosSymOp fabc)
+      (ymPosSymOp_dense fabc)
+  have hpos : ∀ x : T.domain, 0 ≤ quadForm T.op x := fun x => hposExt.2.2.1 x
+  have hsym : SymmetricOn T.domain T.op := hposExt.2.1
+  have hsa : ∀ w u : L2d 99,
+      (∀ v : T.domain, (inner ℂ (T.op v) w : ℂ) = inner ℂ (v : L2d 99) u) →
+      ∃ h : w ∈ T.domain, T.op ⟨w, h⟩ = u := hposExt.2.2.2
+  obtain ⟨R, hR⟩ := exists_isShiftInvert hpos hγ
+    (shiftMap_surjective hsym hpos hsa hγ)
+  have hRsa : IsSelfAdjoint R := hR.isSelfAdjoint hsym
+  have hseg := numRange_subset_realSegment_shiftInvert_edge hR hsym
+    (fun x => by simpa using hpos x) hγ le_rfl
+  have hseg' : numRange R ⊆ realSegment 0 (1 / γ) := by
+    simpa [one_div, add_zero] using hseg
+  have hρpos : 0 < 1 / γ := one_div_pos.mpr hγ
+  refine ⟨T.domain, T.op, R, hposExt, hR, hRsa, hseg', ?_⟩
+  intro q t ht htρ
+  have h1 := geomMarker_error_le q t (1 / γ) ht htρ
+  have h2 := geomMarker_rate (1 / γ) hρpos q
+  rw [h2] at h1
+  exact h1
+
+/-- The positive-energy flow symbol `e^{-it (i/z)}` (zero shift `γ = 0`). -/
+noncomputable def ym_flowSymbol (t : ℝ) (z : ℂ) : ℂ := phi4_flowSymbol t 0 z
+
+theorem ym_flowSymbol_taylor_bound {t : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
+    (hR : 0 < R) (hRc : R < ‖c‖) (n : ℕ) :
+    ‖iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t / (‖c‖ - R)) / R ^ n := by
+  have h := phi4_flowSymbol_taylor_bound (γ := 0) ht hR hRc n
+  simpa [ym_flowSymbol] using h
+
+/-- Crouzeix numerical-ball SIRK error bound specialized to the Yang–Mills Fock space. -/
+theorem ym_sirk_numericalBall_error_bound {m : ℕ}
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] hbosonicFock (L2dSpace 99))
+    (phiA psiX rX : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99))
+    (psiB rB : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))
+    {X : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99)}
+    {B : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m)}
+    {c : ℂ} {r D R : ℝ} {a : ℕ → ℂ}
+    (hr : 0 ≤ r) (hD : 0 ≤ D) (hR : r < R)
+    (hX : NumBallLE X c r) (hB : NumBallLE B c r)
+    (ha : ∀ n, ‖a n‖ ≤ D / R ^ n)
+    (hdiffX : psiX - rX = analyticFC a (X - c • 1))
+    (hdiffB : psiB - rB = analyticFC a (B - c • 1))
+    (hphi : phiA = psiX) (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVadj : ∀ v, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
+    (v : hbosonicFock (L2dSpace 99)) :
+    ‖phiA v - V (psiB (V.adjoint v))‖ ≤ 2 * (1 + 2 * r / (R - r)) * D * ‖v‖ :=
+  sirk_error_bound_numericalBall V phiA psiX rX psiB rB hr hD hR hX hB ha hdiffX hdiffB
+    hphi hViso hVadj hrt v
+
+/-- **A-priori complex-shift decay for the Yang–Mills Fock space** using the positive-energy
+flow symbol `ym_flowSymbol`. -/
+theorem ym_sirk_apriori_complexShift_decay {m : ℕ} {t : ℝ} (ht : 0 ≤ t)
+    {c : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hRr : r < R) (hRc : R < ‖c‖)
+    {X : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99)}
+    (hX : NumBallLE X c r)
+    (V : EuclideanSpace ℂ (Fin m) →L[ℂ] hbosonicFock (L2dSpace 99))
+    (phiA psiX rX : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99))
+    (psiB rB : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))
+    (hphi : phiA = psiX) (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVadj : ∀ v, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
+    (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
+    (hdiffX : psiX - rX = analyticFC
+      (fun n => iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ))
+      (X - c • (1 : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99))))
+    (hdiffB : psiB - rB = analyticFC
+      (fun n => iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ))
+      (compress V X - c • (1 : EuclideanSpace ℂ (Fin m) →L[ℂ]
+        EuclideanSpace ℂ (Fin m))))
+    (v : hbosonicFock (L2dSpace 99)) :
+    ‖phiA v - V (psiB (V.adjoint v))‖ ≤
+      2 * (1 + 2 * r / (R - r)) * Real.exp (t / (‖c‖ - R)) * ‖v‖ := by
+  have hR0 : 0 < R := lt_of_le_of_lt hr hRr
+  have hD : 0 ≤ Real.exp (t / (‖c‖ - R)) := Real.exp_nonneg _
+  have hB : NumBallLE (compress V X) c r := numBallLE_compress V hViso hVV hX
+  have ha : ∀ n, ‖iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t / (‖c‖ - R)) / R ^ n :=
+    fun n => ym_flowSymbol_taylor_bound ht hR0 hRc n
+  exact ym_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
+    hdiffX hdiffB hphi hViso hVadj hrt v
+
+end
+
+end BookProof.YangMillsDynamicOps

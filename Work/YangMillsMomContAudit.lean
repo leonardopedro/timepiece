@@ -1,0 +1,52 @@
+import BookProof.Qym.ChapterYangMillsMomCont
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the `Y11` continuous-momentum parity-even Yang–Mills fibre
+(`BookProof.Qym.ChapterYangMillsMomCont`).  Every declaration must rest on
+`propext`, `Classical.choice`, `Quot.sound` only.
+-/
+
+#audit_axioms BookProof.YangMillsMomCont.kCoord
+#audit_axioms BookProof.YangMillsMomCont.aCoord
+#audit_axioms BookProof.YangMillsMomCont.crossForm
+#audit_axioms BookProof.YangMillsMomCont.commForm
+#audit_axioms BookProof.YangMillsMomCont.formOf
+#audit_axioms BookProof.YangMillsMomCont.realCoeff_crossForm
+#audit_axioms BookProof.YangMillsMomCont.realCoeff_commForm
+#audit_axioms BookProof.YangMillsMomCont.realCoeff_formOf
+#audit_axioms BookProof.YangMillsMomCont.momentumMap_injective
+#audit_axioms BookProof.YangMillsMomCont.ymMomContModel
+#audit_axioms BookProof.YangMillsMomCont.su2Fabc
+#audit_axioms BookProof.YangMillsMomCont.su2MomContModel
+#audit_axioms BookProof.YangMillsMomCont.su3MomContModel
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_inner_esa
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_inner_symmetric
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_inner_nonneg
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_positive_extension
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_inner_flow
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_outer_esa
+#audit_axioms BookProof.YangMillsMomCont.su2MomCont_inner_esa
+#audit_axioms BookProof.YangMillsMomCont.su3MomCont_inner_esa
+
+#audit_axioms BookProof.YangMillsMomCont.formSum
+#audit_axioms BookProof.YangMillsMomCont.potentialOf
+#audit_axioms BookProof.YangMillsMomCont.evalR
+#audit_axioms BookProof.YangMillsMomCont.pointOf
+#audit_axioms BookProof.YangMillsMomCont.pointOf_kCoord
+#audit_axioms BookProof.YangMillsMomCont.pointOf_aCoord
+#audit_axioms BookProof.YangMillsMomCont.levi_eq_zero_of_snd_thd_eq
+#audit_axioms BookProof.YangMillsMomCont.evalR_crossForm_point
+#audit_axioms BookProof.YangMillsMomCont.evalR_commForm_point
+#audit_axioms BookProof.YangMillsMomCont.evalR_formSum
+#audit_axioms BookProof.YangMillsMomCont.evalR_potential
+#audit_axioms BookProof.YangMillsMomCont.valleyPoint
+#audit_axioms BookProof.YangMillsMomCont.transversePoint
+#audit_axioms BookProof.YangMillsMomCont.nonAbelianPoint
+#audit_axioms BookProof.YangMillsMomCont.evalR_crossForm_valley
+#audit_axioms BookProof.YangMillsMomCont.evalR_commForm_valley
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_valley_potential_zero
+#audit_axioms BookProof.YangMillsMomCont.evalR_crossForm_transverse
+#audit_axioms BookProof.YangMillsMomCont.evalR_commForm_transverse
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_transverse_potential
+#audit_axioms BookProof.YangMillsMomCont.ymMomCont_su2_wall
