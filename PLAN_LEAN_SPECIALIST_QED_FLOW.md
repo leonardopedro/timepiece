@@ -142,16 +142,23 @@ Companion cross-repo plans: [`QED analytic & Cadabra2 plan`](../unfer/docs/QED_A
 Applying [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md) (`V1`–`V4`/`W1`–`W5`) and
 [`book.tex`](book.tex) decoupling upgrades the abelian/free-field thread from static 3-mode
 checks (`ChapterQedLiveCert.lean` `{1/2, 1, 3/2}`) and discrete forward-SIRK validations to a
-continuous-momentum Maxwell + charged-matter nested-Fock formalization:
+direct-Fourier continuous-momentum Maxwell + charged-matter nested-Fock formalization. Because
+spatial derivatives in QED appear **strictly in quadratic order** in Maxwell
+`½|∇_x × A|²` (and linearly/algebraically as `-i α·∇_x ↦ α·k` in Dirac–Maxwell) on
+decoupled `L²(ℝ³_x × ℝ³_A)`, the 3D Fourier transform maps `∂_{x_j} ↦ i k_j` **directly into
+momentum `k ∈ ℝ³` without any convolution** and without `72` static derivative-jet coordinates
+— making `qedMomContModel` (`D6`) and minimal-coupling Dirac–Maxwell (`D10`) the exact QED
+counterparts of PHI4 `momContModel` (strictly distinct from the `99`/`31` derivative-jet
+realization `ymHamiltonian (coreRepPoly 99) 0`):
 
 | ID | Gap / task | Required deliverable | Done criterion |
 |---|---|---|---|
-| **D6** | Continuous-momentum Maxwell fibre `qedMomContModel` (`L²(ℝ³_k × ℝ³_A)`) | Define the exact `6`-coordinate continuous-momentum Maxwell operator `h_QED^cont(k, A) = ½|π_A|² + ½|k × A|² = ½ Σ π_j² + ½(|k|²|A|² - (k·A)²)` (QED peer of PHI4 `momContModel`, zero static derivative coords and zero discrete momentum lattice!). Prove `qedMomCont_inner_esa`, `qedMomCont_outer_esa`, unconditional `qedMomCont_outerStoneFlow_eq_gammaBosonic` via [`ChapterSecondQuantizationFriedrichs.lean`](BookProof/ChapterSecondQuantizationFriedrichs.lean), continuous Gauss commutation `[k·π_A, h_QED^cont] = 0`, transverse dispersion `ω(k) = |k|`, and continuous IR no-gap theorem (`photon_no_one_particle_gap` analogue). | Targeted Lean build passes; audited; continuous $\mathbb{R}^3_k$ throughout; no photon gap claimed. |
+| **D6** | Direct-Fourier continuous-momentum Maxwell `qedMomContModel` (`L²(ℝ³_k × ℝ³_A)`) | Define the exact `6`-coordinate direct-Fourier Maxwell operator `h_QED^cont(k, A) = ½|π_A|² + ½|k × A|² = ½ Σ π_j² + ½(|k|²|A|² - (k·A)²)` (QED peer of PHI4 `momContModel`: zero convolution, zero static derivative-jet coords, and zero discrete momentum lattice, because spatial derivatives appear strictly in quadratic order!). Prove `qedMomCont_inner_esa`, `qedMomCont_outer_esa`, unconditional `qedMomCont_outerStoneFlow_eq_gammaBosonic` via [`ChapterSecondQuantizationFriedrichs.lean`](BookProof/ChapterSecondQuantizationFriedrichs.lean), continuous Gauss commutation `[k·π_A, h_QED^cont] = 0`, transverse dispersion `ω(k) = |k|`, and continuous IR no-gap theorem (`photon_no_one_particle_gap` analogue). | Targeted Lean build passes; audited; continuous $\mathbb{R}^3_k$ throughout; no photon gap claimed. |
 | **D7** | Pushforward Borel PVMs & continuous IR spectrum | Following [`ChapterScalarSpectralPvm.lean`](BookProof/Phi4/ChapterScalarSpectralPvm.lean), build `qedInnerPvm` / `qedOuterPvm` via `Pvm.map`, prove `qedInnerPvm.p (0, ε) ≠ 0` for all `ε > 0` (continuous spectrum reaching `0`), separate longitudinal Gauss zero-modes from transverse states, and prove parity/charge-conjugation/rotation PVM commutation + `outerConj = Γ(conjL2)`. | Targeted module builds; `sorry`-free; `[propext, Classical.choice, Quot.sound]` only. |
 | **D8** | Dynamical Shift-Invert SIRK telescope & CRT–Taylor live certificate | Transfer [`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean), degree-`+2` boundary-band cutoff decay `O((C+1)^{-k} t)` (`ChapterScalarWindows` pattern — quadratic `h_QED^cont` has half of PHI4's `+4` degree jump), and `phi4_taylor_duhamel_return_bound` + `crtSystem_47` into `ChapterQedDynamicLiveCert.lean`, certifying genuine real-time `e^{-it h_QED^cont}` and displaced static-charge evolution (upgrading [`ChapterQedLiveCert.lean`](BookProof/Qed/ChapterQedLiveCert.lean)). | Targeted Lean build + Rust `qed_live_certificate` exporter pass (`PASS / FAIL 0`). |
 | **D9** | Commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`e` Dyson remainder | Prove `[dΓ(h₀), dΓ(A·J)] = dΓ([h₀, A·J])` and outer $U(1)$ Gauss invariance `[dΓ(h_QED^cont), dΓ(k·π_A)] = 0` on `hbosonicFock` core vectors (contrasting `dΓ(A)dΓ(B) ≠ dΓ(AB)`), plus `O(e^{K+1})` Dyson remainder bounds (`h_0 + e A·J`) cross-checked at weak and physical coupling $e = \sqrt{4\pi\alpha} \approx 0.3028$. | Targeted module builds; audited; matches `../unfer/docs/QED_NUMERICAL_PLAN.md` `DN2`. |
-| **D10** | Explicit minimal-coupling charged-matter inhabitant of `ChargedMatterQedInterface` | Upgrade `D2`'s uninhabited `ChargedMatterQedInterface` by constructing a continuous-momentum Maxwell + static-charge / Dirac-spinor matter inner operator on `L²(ℝ³_k × ℝ³_A) ⊗ ℂ⁴` (or graded `ℤ₂⁴` spinor Fock core) with every minimal-coupling term inside `h`, explicit domain, symmetry, and lower-boundedness before lifting to `dΓ(h)` (keeping $\gamma \leftrightarrow e^+e^-$ positron-first ordering per `AGENTS.md` S32). | Targeted module builds; audited; continuum QED renormalization / Landau pole kept explicitly out of scope. |
-| **D11** | Strict Cadabra2 upgrade & Rust Shift-Invert migration (`DA1`–`DA5` / `DN1`–`DN5`) | Keep `docs/qed_abelian_maxwell.cdb` (`cadabra2-cli 2.5.15 private` strict replay), continuous `QedMomCont` Shift-Invert suites, perturbation-vs-SIRK cross-checks, and doc-count/non-claim gates synchronized across `timepiece` and `unfer`. | `PASS / FAIL 0` strict replay, targeted Cargo tests, and link/non-claim gates exit `0`. |
+| **D10** | Explicit minimal-coupling charged-matter inhabitant of `ChargedMatterQedInterface` | Upgrade `D2`'s uninhabited `ChargedMatterQedInterface` by constructing a direct-Fourier continuous-momentum Maxwell + Majorana/Dirac-spinor matter inner operator on `L²(ℝ³_k × ℝ³_A) ⊗ ℂ⁴` (using [`book.tex`](book.tex) lines 5274–5300 Majorana matrices and `α·(k - e A) + β m` — likewise convolution-free under the 3D Fourier transform — or graded `ℤ₂⁴` spinor Fock core) with every minimal-coupling term inside `h`, explicit domain, symmetry, and lower-boundedness before lifting to `dΓ(h)`. | Targeted module builds; audited; any optional perturbative renormalization bridge kept distinct from `book.tex` existence. |
+| **D11** | Strict Cadabra2 remediation & Rust Shift-Invert sync (`DA6`–`DA10` / `DN1`–`DN5`) | Execute the remediation wave in [`QED analytic & Cadabra2 plan`](../unfer/docs/QED_ANALYTIC_PLAN.md) §4 (`DA6`–`DA10`: fix `qed_a3_coord = b† + b`, replace frozen-`k` / classical Poisson / discrete-mode toys with untruncated continuous `L²(ℝ³_k × ℝ³_A)` Mehler columns, quantum `[k·π_A, h_QED^cont] = 0`, continuous `static_charge`, and `book.tex` Majorana/Dirac–Maxwell checks), bind the regenerated `qed_rank2_amplitude_bound.json` in `qed_abelian_reduction.rs`, and keep doc-count/non-claim gates synchronized across `timepiece` and `unfer`. | `PASS / FAIL 0` strict replay, Rust fixture binding, targeted Cargo tests, and link/non-claim gates exit `0`. |
 
 ## Verification commands and honest boundary
 
@@ -172,11 +179,15 @@ nix-shell -p python3 --run "python3 scripts/check-phi4-doc-counts.py"
 gap, infrared-regulated/Proca comparison gaps, and ghost decoupling on the ghost core are
 the proved QED content, with `D6`–`D11` queued to add the continuous-momentum `L²(ℝ³_k × ℝ³_A)`
 Maxwell fibre, Borel PVMs, dynamical CRT–Taylor certificates, commutator/Dyson cross-checks,
-and an explicit minimal-coupling `ChargedMatterQedInterface` instance.  The 3D (`99`/`31`) $\leftrightarrow$
-4D (`164`/`39`) time-slice/BRST intertwiner, physical `ker Ω / im Ω` cohomology, a physical
-photon mass gap (which is disproved in the IR), and continuum QED renormalization / Landau-pole
-analysis remain out of scope and are never claimed.  This plan applies the PHI4 and Verso-book
-lessons by protecting the exact book formulation with the guardrail table, reusing proved
-second-quantization/Friedrichs/reader theorems, recording the book's no-gap and number-changing
-negative results, separating realization from spectrum, replacing trusted floats/static cells
-by exact live Shift-Invert certificates, and enforcing strict replay and audit gates. 
+an explicit minimal-coupling `ChargedMatterQedInterface` instance, and the `DA6`–`DA10`
+remediation in `qed_abelian_maxwell.cdb`.  In [`book.tex`](book.tex) (lines 4003–4008),
+continuous QED is defined directly on `L²(ℝ³_k × ℝ³_A × ...)` via Quadratic Ordering without
+lattice discretization or UV renormalization as a prerequisite; what remains open in Lean
+is `D6`–`D10`, the 3D (`99`/`31`) $\leftrightarrow$ 4D (`164`/`39`) time-slice/BRST
+intertwiner, physical `ker Ω / im Ω` cohomology, and any optional perturbative bridge to
+mainstream expansions (while a physical photon mass gap is disproved in the IR).  This plan
+applies the PHI4 and Verso-book lessons by protecting the exact book formulation with the
+guardrail table, reusing proved second-quantization/Friedrichs/reader theorems, recording
+the book's no-gap and number-changing negative results, separating realization from
+spectrum, replacing trusted floats/static cells and discrete toys by continuous Mehler
+checks and exact live Shift-Invert certificates, and enforcing strict replay and audit gates. 

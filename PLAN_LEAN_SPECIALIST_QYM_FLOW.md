@@ -155,11 +155,11 @@ refuted routes.
 
 | ID | Status | Evidence and remaining boundary |
 |---|---|---|
-| **Y1** | **DONE** | `fock_sirk/src/qym_certificate.rs` deterministically computes the real non-abelian cell `g = 0.5`, two-mode basis `n₀ + n₁ ≤ 2`, `rows = cols = 6`, `m = 3`, with all four bounds derived from that matrix and rounded outward to a dyadic grid: `mu = 0.90837478637695312500`, `eps = 0.89016628265380859375`, `dmin = 2.02343654632568359375`, `rmax = 0.97227287292480468750`. Test `qym_live_certificate.rs` passes (2 tests) and pins `../unfer/docs/fixtures/qym_live_cert_g05n2.json` (SHA-256 `72966e15460375a8ba68cfa5e5a210b863db6fbf77479a1b13a410a60d0a78f5`). `BookProof/Qym/ChapterYangMillsLiveCert.lean` parses the exact line, proves the dimensions and `0 ≤ eps < mu ≤ dmin − rmax`, and instantiates `ym_fock_gap_of_matrix_certificate` as `live_ym_fock_gap`/`live_ym_fock_mass_gap`; `Work/QymLiveCertAudit.lean` reports only `[propext, Classical.choice, Quot.sound]`. `exampleNdjson` is marked historical/non-live, and the remaining nanoda gap (Mathlib-dependent closure of the instantiated theorem) is recorded in the module header. Analytic enclosures stay named hypotheses. |
+| **Y1** | **DONE** | `fock_sirk/src/qym_certificate.rs` deterministically computes the real non-abelian cell `g = 0.5`, two-mode basis `n₀ + n₁ ≤ 2`, `rows = cols = 6`, `m = 3`, with all four bounds derived from that matrix and rounded outward to a dyadic grid: `mu = 0.90837478637695312500`, `eps = 0.89016628265380859375`, `dmin = 2.02343654632568359375`, `rmax = 0.97227287292480468750`. Test `qym_live_certificate.rs` passes (3 tests) and pins `../unfer/docs/fixtures/qym_live_cert_g05n2.json` (SHA-256 `72966e15460375a8ba68cfa5e5a210b863db6fbf77479a1b13a410a60d0a78f5`). `BookProof/Qym/ChapterYangMillsLiveCert.lean` parses the exact line, proves the dimensions and `0 ≤ eps < mu ≤ dmin − rmax`, and instantiates `ym_fock_gap_of_matrix_certificate` as `live_ym_fock_gap`/`live_ym_fock_mass_gap`; `Work/QymLiveCertAudit.lean` reports only `[propext, Classical.choice, Quot.sound]`. `exampleNdjson` is marked historical/non-live, and the remaining nanoda gap (Mathlib-dependent closure of the instantiated theorem) is recorded in the module header. Analytic enclosures stay named hypotheses. |
 | **Y2** | **OPEN** | No proof of `NarrowingInterface` for `fabc ≠ 0` and no proof of `0 < ritzInf (ymHamiltonian ...) (polyGaussCore (d := 99))` was added. The existing reduction `exists_antisymm_ritzInf_eq`, the conditional `ritzInf_eq_sInf_restForm_of_narrowing`, and the abelian instance `narrowingInterface_abelian` remain the only proved statements. The refuted quartic relative bound and per-monomial comparison were not retried. |
-| **Y3** | **OPEN** | The infinite-dimensional occupation/Fock isometry `ℓ²(Conf) ≃ₗᵢ bosonicFock (L²(ℝ⁹⁹))` and the non-diagonal `dΓ(A)` lift are still missing; `ChapterYangMillsFockSymmetric` continues to record the three missing pieces (tensor-power basis, symmetrization, `lp` reindexing). No duplicate proof was added. |
+| **Y3** | **PARTIAL** | `BookProof/Qym/ChapterYangMillsFockOccupation.lean` now constructs the countable occupation Hilbert basis `occFockBasis e : HilbertBasis Conf ℂ (hbosonicFock Hs99)` and the isometric equivalence `fockEquivHbosonicFock e : Fock ≃ₗᵢ[ℂ] hbosonicFock Hs99` (the honest completed symmetric Fock space; the literal algebraic `bosonicFock` target is incomplete and incompatible with `Fock`). It includes the tensor-power product basis `tensorBasis`, orbit orthonormality/density, and `Work/YangMillsFockOccupationAudit.lean`. The non-diagonal `dΓ(A)` lift (`pushDom`/`pushOp` law from `dGammaOp` to `hbosonicFockOp`) remains OPEN. |
 | **Y4** | **OPEN** | `HamControlsChargeOnCore` is still open; no graph-norm core-density proof or new `99`-bosonic/`31`-fermionic bridge was added beyond the existing finite-precision and ghost/BRST statements. Continuum/OS limits remain out of scope. |
-| **Y5** | **DONE (gates run)** | Strict replay: `PASS 27  FAIL 0  UNAVAILABLE 0  NOTE 4` (engine `2.5.15 private`). Targeted Rust: `sm_defect` lib `2 passed`; `qym_mass_gap` `10 passed`; `qcd_mass_gap_certified` `5 passed`; `qym_live_certificate` `2 passed`. `bash scripts/check-mass-gap-claims` PASS (10 rows ↔ 10 tests); `python3 scripts/check-phi4-doc-counts.py` ok. No new QYM `.cdb` was added; the live fixture SHA and cell are recorded in `../unfer/docs/MASS_GAP_SPEC.md`. Aeneas identity remains the recorded open gap. |
+| **Y5** | **DONE (gates run)** | Strict replay: `PASS 27  FAIL 0  UNAVAILABLE 0  NOTE 4` (engine `2.5.15 private`). Targeted Rust: `sm_defect` lib `2 passed`; `qym_mass_gap` `10 passed`; `qcd_mass_gap_certified` `5 passed`; `qym_live_certificate` `3 passed`. `bash scripts/check-mass-gap-claims` PASS (10 rows ↔ 10 tests); `python3 scripts/check-phi4-doc-counts.py` ok. No new QYM `.cdb` was added; the live fixture SHA and cell are recorded in `../unfer/docs/MASS_GAP_SPEC.md`. Aeneas identity remains the recorded open gap. |
 
 **Verification commands (run from the repository named in each line; never concurrent):**
 
@@ -207,23 +207,34 @@ Companion cross-repo plans: [`QYM analytic & Cadabra2 plan`](../unfer/docs/QYM_A
    ([`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean) +
    `sm_defect::amplitude_interval_terms` + `crtSystem_47`), which do hold on unbounded cores.
 2. **Three strictly separated QYM operators in `book.tex`'s nested-Fock formalism:** Keep distinct:
-   (a) the full 3D `99`-coord jet Hamiltonian `ymHamiltonian` on `L²(ℝ⁹⁹ × ℤ₂³¹)` where
-   `∂_j A_{k,a}` are independent polynomial coordinates so `-g(∇×A)·(A×A)` is cubic polynomial;
-   (b) the **continuous-momentum parity-even QYM fibre** on `L²(ℝ³_k × ℝ^{3 N_c}_A)` (`12`
-   coords for `SU(2)`, `27` for `SU(3)`):
-   `h_QYM^cont(k, A) = ½|π|² + ½|k×A|² + (g²/8) Σ (f_{abc} A_{jb} A_{kc})²` (exact QYM peer
-   of PHI4 `momContModel`, dropping the imaginary cross term in `|i(k×A) − (g/2)(A×A)|²`
-   while retaining continuous dispersion and the nonabelian Simon quartic valley wall); and
-   (c) continuous momentum-packet convolutions ([`qym_magnetic_packet.cdb`](../unfer/docs/qym_magnetic_packet.cdb)),
-   which retain the real spatial cubic cross term.
-3. **Lie-bracket homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` and quadratic-in-`g` Dyson checks:**
+   (a) the **direct-Fourier continuous-momentum QYM Hamiltonian** `ymMomContModel` on
+   `L²(ℝ³_k × ℝ^{3 N_c}_A)` (`12` coords for `SU(2)`, `27` for `SU(3)`): on `book.tex`'s
+   decoupled inner space `L²(ℝ³_x × ℝ^{3 N_c}_A)`, `[∂_{x_j}, A_{k a}] = 0` and
+   `∂_{x_j}† = -∂_{x_j}` make `U_{i a} = ε_{ijk} ∂_{x_j} A_{k a}` anti-Hermitian while
+   `W_{i a} = -(g/2) ε_{ijk} f_{abc} A_{j b} A_{k c}` is Hermitian, so in
+   `½ B_{i a}† B_{i a} = ½(-U_{i a} + W_{i a})(U_{i a} + W_{i a})` the cubic cross term
+   `½[W_{i a}, U_{i a}] = 0` vanishes identically! Because spatial derivatives enter **only in
+   quadratic order**, the 3D Fourier transform maps `∂_{x_j} ↦ i k_j` directly into
+   momentum **without convolution** and without 72 derivative-jet coordinates, giving
+   `h_QYM^cont(k, A) = ½|π|² + ½|k×A|² + (g²/8) Σ (f_{abc} A_{jb} A_{kc})² = h_0 + g² V_4`
+   (the exact QYM counterpart of PHI4 `momContModel`, retaining continuous dispersion and
+   the nonabelian Simon quartic valley wall);
+   (b) the first-order `99`-coord real-jet realization `ymHamiltonian` on `L²(ℝ⁹⁹ × ℤ₂³¹)`
+   where `∂_j A_{k,a}` are promoted to `72` independent real multiplication coordinates
+   (also convolution-free), producing the local cubic polynomial `-g(∇×A)·(A×A)`; and
+   (c) classical spatial-profile momentum-packet convolutions
+   ([`qym_magnetic_packet.cdb`](../unfer/docs/qym_magnetic_packet.cdb)), where classical
+   `A(x)` profiles introduce a Fourier-convolution cubic cross term as a comparison control.
+3. **Lie-bracket homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Van Loan Dyson checks:**
    While products do not factor through `dΓ` (`dΓ(A)dΓ(B) ≠ dΓ(AB)`), commutators lift
    identically on every multi-particle Fock sector — carrying `[G_a, G_b] = i f_{abc} G_c`
-   and `[H, G_a] = 0` directly to all outer states. Splitting `h_QYM(g) = h_0 + g V_3 + g² V_4`
-   (where `h_0` is free QED) enables exact `O(g³)` Dyson perturbation checks against
-   Shift-Invert Hashimoto–SIRK.
+   and `[H, G_a] = 0` directly to all outer states. On direct-Fourier `h_QYM^cont(g) = h_0 + g² V_4`,
+   perturbation is purely quadratic in `g²` with zero convolution; on the `99`-coord jet
+   model `ymPolyG` (`ChapterYangMillsDysonPerturbation.lean`) and the classical-packet /
+   2-mode comparison controls, `h_QYM(g) = h_0 + g V_3 + g² V_4` (where `h_0` is free QED)
+   enables exact `O(g³)` Van Loan Dyson checks against Shift-Invert Hashimoto–SIRK.
 
-**Next atomic work order (`Y6`–`Y11`, alongside still-open `Y2` `NarrowingInterface`, `Y3` `ℓ²(Conf) ≃ₗᵢ bosonicFock`, and `Y4` `HamControlsChargeOnCore`):**
+**Next atomic work order (`Y6`–`Y11`, alongside still-open `Y2` `NarrowingInterface`, `Y3` non-diagonal `dΓ` lift on the completed occupation/Fock isometry, and `Y4` `HamControlsChargeOnCore`):**
 
 | ID | Gap / task | Required deliverable | Done criterion |
 |---|---|---|---|
@@ -232,7 +243,7 @@ Companion cross-repo plans: [`QYM analytic & Cadabra2 plan`](../unfer/docs/QYM_A
 | **Y8** | PHI4 4-layer SIRK telescope & dynamical CRT live certificate (`V1`–`V3`) | Transfer `ChapterScalarAmplitudeDefect` (signed Duhamel `.T` bound), degree-`+4` boundary-band cutoff decay `O((C+1)^{-k} t)` (`ChapterScalarWindows` pattern), real-shift `C = 1` Euclidean contraction `e^{-tH}`, and a live Shift-Invert dyadic certificate `ChapterYangMillsDynamicLiveCert.lean` (`crtSystem_47` + `phi4_taylor_duhamel_return_bound` on `weyl_expression` / `qym_magnetic_packet`), avoiding global `hrow`. | Targeted Lean + `qym_live_certificate` Rust exporter pass (`PASS / FAIL 0`). |
 | **Y9** | Lie-bracket homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` on `hbosonicFock` | Share core theorem `dGamma_comm_eq_comm_dGamma` with PHI4 `W4`; lift inner Gauss-law algebra `[G_a, G_b] = i f_{abc} G_c`, `[H, G_a] = 0`, and interaction-picture conjugation `e^{is dΓ(h₀)} dΓ(V_{3,4}) e^{-is dΓ(h₀)} = dΓ(V_{3,4,I}(s))` to all finite-particle sectors (contrasting `dΓ(A)dΓ(B) ≠ dΓ(AB)`). | Targeted module builds; audited in `Work/`; consistent with Rust `< 1e-12` checks. |
 | **Y10** | Quadratic-in-`g` Dyson perturbation remainder (`h_0 + g V_3 + g² V_4`) | Prove `O(g^{K+1})` Duhamel remainder bounds on finite-moment core states where `h_0` is free QED, plus 2-particle `U₂^(1) = U₁^(0) ∨ U₁^(1) + U₁^(1) ∨ U₁^(0)` factorization, matching `../unfer/docs/QYM_NUMERICAL_PLAN.md` (`YN1`). | Targeted module builds; audited in `Work/`; matches Van Loan `PT2` vs SIRK crossover. |
-| **Y11** | Continuous-momentum parity-even QYM fibre `ymMomContModel` | Formalize `ymMomContModel` on continuous `L²(ℝ³_k × ℝ^{3 N_c}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord) with continuous-momentum ESA, Friedrichs flow, and continuous Simon-valley dispersion contrast — kept strictly separate from the 99-coord cubic model. | Targeted module builds; audited; no discrete momentum space or mixing with 99-coord cubic terms. |
+| **Y11** | Direct-Fourier continuous-momentum QYM `ymMomContModel` | Formalize `ymMomContModel` on continuous `L²(ℝ³_k × ℝ^{3 N_c}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord) obtained by direct 3D Fourier transform without convolution (`[W_{ia}, U_{ia}] = 0` on decoupled `(x, A)`, so spatial derivatives appear only quadratically), proving continuous-momentum ESA, Friedrichs flow, and continuous Simon-valley dispersion contrast — kept strictly separate from the `99`-coord real-jet realization. | Targeted module builds; audited; no discrete momentum space or mixing with `99`-coord jet terms. |
 
 **Status (2026-12-18): Y6 DONE.** `BookProof/Qym/ChapterYangMillsFriedrichsFlow.lean`
 instantiates `BookProof.SecondQuantizationFriedrichs` on
@@ -243,6 +254,108 @@ instantiates `BookProof.SecondQuantizationFriedrichs` on
 `ym_outer_return_prob_error`, and `ym_outer_return_prob_power_error`
 (`|Pₙ - P₁ⁿ| ≤ n ε₁`). `Work/QymFriedrichsFlowAudit.lean` reports only
 `[propext, Classical.choice, Quot.sound]`. No `Y2`/`Y3`/`Y4` input is used.
+
+**Status (2026-12-18): Y7 DONE.** `BookProof/Qym/ChapterYangMillsSpectralPvm.lean`
+imports the scalar spectral-PVM toolkit and constructs the Yang–Mills one-particle and
+bosonic PVMs `ymInnerPvm` / `ymOuterPvm` via `Pvm.map`, proves the Stone-flow and
+resolvent Borel identities (`ymInner_borelCalculus_exp_eq_stoneFlow`,
+`ymOuter_borelCalculus_exp_eq_stoneFlow`, and the four `*_res_*_eq` identities),
+proves the conditional inner gap projection `ymInnerPvm_Ioo_zero_gap_eq_zero` from
+`HasOneParticleFormGapPoly fabc μ`, and the conditional outer gap projection
+`ymOuterPvm_Ioo_zero_gap_eq_zero` from the explicit `HasOuterZeroVacuumFormGap fabc μ`
+(the transfer from the one-particle gap to the outer gap is not proved here).  For
+symmetries it gives the generic Stone-flow PVM criterion
+`ym_pvm_comm_of_comm_stoneFlow`, concrete involutive field-parity
+`ymReflectionU` and color-rotation `ymColourRotationU` (from `gaussFlowOp`), and
+conditional commutation theorems for the inner PVM; unconditional extension-domain
+commutation would need the open `Y4` graph-norm input.  For time reversal it defines
+`ymPurePowBosonicState`, the antilinear lift `ymOuterConj = Γ(conjL2)` with
+`ymOuterConj_apply`, `ymOuterConj_involutive`, `norm_ymOuterConj`,
+`inner_ymOuterConj`, `ymOuterConj_purePowBosonicState`, and the conditional outer
+intertwining `ymOuterConj_outerStoneFlow_of_oneParticle` (explicit one-particle
+`conjL2` time-reversal hypothesis).  `Work/YangMillsSpectralPvmAudit.lean` reports
+only `[propext, Classical.choice, Quot.sound]`; no `μ > 0` is assumed unconditionally.
+
+**Status (2026-12-18): Y8 DONE.** `BookProof/Qym/ChapterYangMillsDynamicOps.lean`
+proves the Yang–Mills transfer: `starP_ymPoly`, `ymHamiltonian_pgLp`, inner time reversal
+`ymInner_time_reversal` / `ymInner_time_reversal_seed`, signed Duhamel bound
+`duhamel_signed_amplitude_bound_ym`, degree-`+4` boundary-band cutoff decay
+(`ym_window_boundary_band_bound` through `ym_window_cutoff_rate_of_hn_moment_bound`),
+real-shift `C = 1` Euclidean contractions `ymInnerEuclideanFlow` / `ymOuterEuclideanFlow`,
+and SIRK numerical-ball bounds `ym_shiftInvert_numBall`,
+`ym_sirk_apriori_realShift_decay`, `ym_sirk_numericalBall_error_bound`, and
+`ym_sirk_apriori_complexShift_decay`.  `BookProof/Qym/ChapterYangMillsDynamicLiveCert.lean`
+proves `ym_taylor_duhamel_return_bound`, transcribes the Rust dynamic exporter
+(`qym_certificate::qym_dynamic_certificate_json`, `g = 0.5, n_max = 2, t = 0.05`,
+Taylor degree `4`) into `qymDynAmpRe`, `qymDynAmpIm`, and `qymDynDuh`, checks the
+kernel arithmetic in `qymDyn_arithmetic` and `qymDyn_crt_range`, and proves
+`qym_live_dynamic_return_certificate` on `crtSystem_47`.  The targeted Rust test
+`qym_live_certificate` passes `3 passed; 0 failed` (`PASS / FAIL 0`), including the
+deterministic dynamic exporter.  `Work/YangMillsDynamicLiveCertAudit.lean` audits the
+declarations.  No mass-gap, continuum, or global `hrow` claim is made.
+
+**Status (2026-12-18): Y10 DONE for the bounded remainder core and Rust `YN1`.**
+`BookProof/Qym/ChapterYangMillsDysonPerturbation.lean` defines the free operator
+`ymFreePoly`, cubic interaction `ymCubicPoly`, quartic interaction `ymQuarticPoly`,
+and the coupling family `ymPolyG g fabc = ymFreePoly + g V₃ + g² V₄`.  It proves
+the exact split `ymPoly_eq_free_add_cubic_add_quartic`, `ymPolyG_one`,
+`ymPolyG_zero`, and the abelian vanishing `ymPolyG_abelian`.  On ordered
+two-particle tensors it defines `twoParticleProductSum A B = A ∨ B + B ∨ A`
+and proves `twoParticle_first_order_factorization`: `id ∨ A + A ∨ id = dΓ(A)`
+on `purePow` states.  The bounded-generator section defines the interaction-picture
+Picard iterates `dysonPhi`/`dysonPsi`, proves the derivative and factorial-convolution
+bounds `dysonPhi_diff_bound` and `norm_flow_sub_of_residual`, and proves
+`dyson_remainder_bound`: after `K + 1` Picard terms the bounded self-adjoint
+generator `H₀ + V` has error at most
+`(‖V‖ t)^(K+1) ‖x‖ / (K+1)!`.  The Rust `YN1` exporter
+`../unfer/fock_sirk/examples/qym_perturbation_sirk.rs` passes with commutator
+errors `≤1.2e-15`, Van Loan scaling `PT0=10×, PT1=100×, PT2=1000×`, and
+`g = 2` SIRK error `1.545e-9` versus `PT2` error `1.775e-4`.  The unbounded
+`h₀ + g V₃ + g² V₄` Duhamel remainder remains an explicit open boundary; no
+global-domain unbounded Dyson statement is claimed.
+`Work/YangMillsDysonPerturbationAudit.lean` audits the module.
+
+**Status (2026-12-18): Y9 DONE (algebraic/bounded core).**
+`BookProof/Qym/ChapterYangMillsFockAlgebra.lean` shares the scalar `W4`
+commutator theorem as `dGamma_comm_eq_comm_dGamma`, proves linearity of
+`hbosonicFockOp`, and lifts the Gauss-constraint algebra to the completed
+bosonic Fock domain: `ymGaussCore_bracket`, `ymFockGauss_bracket`
+(`[dΓ(𝒢_c), dΓ(𝒢_e)] = Σ_h f_{ceh} dΓ(𝒢_h)`), together with
+`ymHamCore_comm_gaussCore` and `ymFockHam_comm_gauss` (`[dΓ(H), dΓ(𝒢_d)] = 0`).
+It also proves the generic interaction-picture conjugation identity
+`gammaPow_dGammaSum_conj` on every finite tensor power for bounded unitary
+one-particle maps `U, Uinv` and bounded `V`: `Γ(U) dΓ(V) Γ(Uinv) =
+dΓ(U V Uinv)`, specialized to every self-adjoint generator's Stone flow as
+`gammaPow_dGammaSum_conj_stoneU`.  The unbounded `V_{3,4}` specialization
+remains an explicit boundary; no global-domain unbounded
+commutator or mass-gap claim is made.  `Work/YangMillsFockAlgebraAudit.lean`
+audits all declarations.
+
+**Status (2026-12-19): Y11 DONE.**
+`BookProof/Qym/ChapterYangMillsMomCont.lean` defines the direct-Fourier continuous-momentum
+Yang–Mills operator `ymMomContModel (Nc : ℕ) (g : ℝ) fabc` on
+`Model (3 + 3 Nc) (3 Nc) (3 Nc + 3 Nc)` over `L²(ℝ³_k × ℝ^{3 Nc}_A)` (with the
+`12`-coordinate `SU(2)` instance `su2MomContModel` and `27`-coordinate `SU(3)` instance
+`su3MomContModel`). On `book.tex`'s decoupled `(x, A)` Hilbert space, spatial derivatives
+enter only quadratically (`[W_{ia}, U_{ia}] = 0`), so the 3D Fourier transform maps
+`∂_{x_j} ↦ i k_j` directly into momentum without convolution:
+`½|π|² + ½|k × A|² + ½ Σ_{i,a} ((g/2) Σ_{j,l} ε_{ijl} f_{abc} A_{j,b} A_{l,c})²`;
+it proves continuous-momentum essential self-adjointness
+(`ymMomCont_inner_esa`, `su2MomCont_inner_esa`, `su3MomCont_inner_esa`), symmetry
+and non-negativity, the Friedrichs positive extension
+(`ymMomCont_positive_extension`), the Stone flow (`ymMomCont_inner_flow`), and the
+second-quantized outer ESA (`ymMomCont_outer_esa`).  The continuous Simon-valley
+dispersion contrast is proved pointwise: `ymMomCont_valley_potential_zero` shows
+the parallel valley configuration `A_{0,a} = c` at momentum `k₀ e₀` has zero
+potential, `ymMomCont_transverse_potential` computes the transverse branch
+`A_{2,a} = c` potential as `½ Nc k₀² c²` (gapless continuous dispersion), and
+`ymMomCont_su2_wall` shows the non-abelian constant `SU(2)` configuration
+`A_{0,0} = A_{1,1} = 1` at `k = 0` costs `½ g²`.  The model is strictly separate
+from the `99`-coordinate cubic-derivative model: it uses no discrete momentum
+lattice and no `99`-coord term.  `Work/YangMillsMomContAudit.lean` reports only
+`[propext, Classical.choice, Quot.sound]`.
+
+**Companion Rust/Cadabra remediation (`2026-12-19`):** On the `unfer` side, [`QYM analytic & Cadabra2 plan`](../unfer/docs/QYM_ANALYTIC_PLAN.md) (`YA1`–`YA5`) pins the exact untruncated `67`-component `h_QYM^cont(g) |0⟩` Mehler column (`49` all-even + `18` odd-pair `deg = 4` states with norm² `9 + 9 g⁴`, mean `81/8 + 9 g²`, variance `3033/32 + 63 g² + 99 g⁴`, and degree-4 tail `27 + 27 g⁴`) alongside continuous quantum `[Q_a^color, h_QYM^cont] = 0` and `[G_a^(0), h_QYM^cont(0)] = 0`. [`QYM numerical plan`](../unfer/docs/QYM_NUMERICAL_PLAN.md) (`YN6`–`YN10`) fixes the overnight `YangMillsMomCont::window_labels` odd-pair omission, replaces the 2-mode Schwinger-boson toy in `qym_perturbation_sirk.rs` with continuous `Q_a^color` / `G_a^(0)`, and adds Shift-Invert dynamical live-certificate verification (`|p_sirk - p_exact| <= duhamel_bound`) on continuous `YangMillsMomCont`.
 
 *(Honest boundary unchanged: self-adjoint realization and conditional/windowed/finite-time certificates are proved only within their stated hypotheses; full-spectrum `ritzInf > 0` (`Y2`), continuum Yang–Mills existence on `L²(ℝ⁹⁹ × ℤ₂³¹)`, Osterwalder–Schrader axioms, and the continuum Millennium mass gap remain OPEN.)*
 

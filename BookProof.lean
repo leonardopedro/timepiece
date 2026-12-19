@@ -4681,6 +4681,21 @@ import BookProof.Qym.ChapterYangMillsNonAbelianEsa
 -- Yang–Mills Hamiltonian: `ym_outerStoneFlow_eq_gammaBosonic`,
 -- `ym_outer_purePow_return_amplitude`, and the return-probability error bounds.
 import BookProof.Qym.ChapterYangMillsFriedrichsFlow
+-- `ChapterYangMillsSpectralPvm` (Y7): inner/outer energy PVMs from the Cayley spectral
+-- theorem, Borel Stone-flow and resolvent identities, conditional `(0, μ)` gap projections,
+-- Stone-flow symmetry commutation, and the antilinear lift `ymOuterConj = Γ(conjL2)`.
+import BookProof.Qym.ChapterYangMillsSpectralPvm
+import BookProof.Qym.ChapterYangMillsDynamicOps
+import BookProof.Qym.ChapterYangMillsDynamicLiveCert
+import BookProof.Qym.ChapterYangMillsFockAlgebra
+import BookProof.Qym.ChapterYangMillsDysonPerturbation
+-- `ChapterYangMillsMomCont` (Y11): the continuous-momentum parity-even Yang–Mills fibre
+-- `ymMomContModel` on `L²(ℝ³_k × ℝ^{3 Nc}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord), with
+-- continuous-momentum ESA, Friedrichs flow, and the continuous Simon-valley dispersion contrast.
+import BookProof.Qym.ChapterYangMillsMomCont
+-- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
+-- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
+import BookProof.Qym.ChapterYangMillsFockOccupation
 import BookProof.Sm.ChapterSmFockEsa
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarSirk

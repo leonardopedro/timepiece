@@ -1,0 +1,41 @@
+import BookProof.Qym.ChapterYangMillsFockOccupation
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the `Y3` countable occupation basis and completed bosonic
+Fock isometry (`BookProof.Qym.ChapterYangMillsFockOccupation`).  Every
+declaration must rest on `propext`, `Classical.choice`, `Quot.sound` only.
+The non-diagonal `dΓ(A)` lift remains the recorded open boundary.
+-/
+
+#audit_axioms BookProof.YangMillsFockOccupation.tensorBasis
+#audit_axioms BookProof.YangMillsFockOccupation.tensorBasis_eq_sectorEmb
+#audit_axioms BookProof.YangMillsFockOccupation.occDegree
+#audit_axioms BookProof.YangMillsFockOccupation.occFamilies
+#audit_axioms BookProof.YangMillsFockOccupation.occFamilies_nonempty
+#audit_axioms BookProof.YangMillsFockOccupation.occConf
+#audit_axioms BookProof.YangMillsFockOccupation.occDegree_occConf
+#audit_axioms BookProof.YangMillsFockOccupation.inner_purePow_coreBasis
+#audit_axioms BookProof.YangMillsFockOccupation.orbitAlg
+#audit_axioms BookProof.YangMillsFockOccupation.orbitAlg_mem_sector
+#audit_axioms BookProof.YangMillsFockOccupation.inner_orbitAlg_self
+#audit_axioms BookProof.YangMillsFockOccupation.eq_of_coe_family_eq
+#audit_axioms BookProof.YangMillsFockOccupation.inner_orbitAlg_ne
+#audit_axioms BookProof.YangMillsFockOccupation.occWeightAt
+#audit_axioms BookProof.YangMillsFockOccupation.occAlgVecAt_inner_eq
+#audit_axioms BookProof.YangMillsFockOccupation.occSectorVecAt
+#audit_axioms BookProof.YangMillsFockOccupation.occFockVecAt
+#audit_axioms BookProof.YangMillsFockOccupation.inner_occFockVecAt
+#audit_axioms BookProof.YangMillsFockOccupation.occIndexEquiv
+#audit_axioms BookProof.YangMillsFockOccupation.occFockFamily
+#audit_axioms BookProof.YangMillsFockOccupation.orthonormal_occFockFamily
+#audit_axioms BookProof.YangMillsFockOccupation.permFamily
+#audit_axioms BookProof.YangMillsFockOccupation.card_filter_permFamily_eq
+#audit_axioms BookProof.YangMillsFockOccupation.sum_perm_purePow_eq
+#audit_axioms BookProof.YangMillsFockOccupation.cbosonicProj_tensorBasis_eq_smul
+#audit_axioms BookProof.YangMillsFockOccupation.dense_span_occSectorVecAt
+#audit_axioms BookProof.YangMillsFockOccupation.eq_sum_single_of_finite
+#audit_axioms BookProof.YangMillsFockOccupation.dense_span_occFockFamily
+#audit_axioms BookProof.YangMillsFockOccupation.occFockBasis
+#audit_axioms BookProof.YangMillsFockOccupation.occFockBasis_apply
+#audit_axioms BookProof.YangMillsFockOccupation.fockEquivHbosonicFock
