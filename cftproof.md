@@ -730,8 +730,7 @@ package is closed on that class.
    law `mehlerHeatKernel_comp` are in place.  For the fixed uniform schedule, the exact law of
    coordinate $k+1$ is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
    the continuum kernel along times $T(k+1)/(k+1+d) \to s$ (`tendsto_uniform_eval_succ_kernel`).
-   Still missing for P0: the measure-level passage from scaled times `c * idx` to fixed
-   continuum times, and construction of the free continuum bridge measure itself.  One-coordinate measure
+   Still missing for P0: construction of the free continuum bridge measure itself.  One-coordinate measure
    convergence (test functions, not only the density) landed in the forty-first slice
    (`tendsto_uniform_eval_succ_integral`).  Two-coordinate joint laws and their
    measure-level limit landed in the forty-second slice (`pathMeasure_uniform_pair`,
@@ -745,7 +744,20 @@ package is closed on that class.
    dropping an arbitrary subset of times: for every strictly monotone embedding
    `f : Fin (m + 1) → Fin (n + 1)`, pushing `contBridgeLaw x t` forward along
    `fun y i => y (f i)` gives `contBridgeLaw x (fun i => t (f i))`
-   (`contBridgeLaw_marginal_embed`).
+   (`contBridgeLaw_marginal_embed`).  The forty-seventh slice proves the exact finite-tuple
+   marginal identity for the uniform schedule (`pathMeasure_uniform_tuple_marginal`), and
+   the forty-eighth slice passes to fixed continuum times: against bounded measurable
+   compactly supported tests, selected uniform-schedule tuples converge to `contBridgeLaw`
+   at the limiting ordered times (`tendsto_uniform_tuple_integral`).  The forty-ninth slice
+   constructs a countable-time free continuum bridge measure `contBridgeSeqMeasure` on
+   `ℕ → ℝ` for any fixed strictly increasing positive time sequence `t`, and identifies
+   every finite prefix marginal with `contBridgeLaw` (`contBridgeSeqMeasure_firstFin`).
+   The fiftieth slice extends this to any strictly increasing tuple of coordinate indices
+   (`contBridgeSeqMeasure_coord`).  The fifty-first slice defines the midpoint conditional
+   bridge density and its normalized measure (`mehlerBridgeMidpointDensity`,
+   `mehlerBridgeMidpointMeasure`), and rewrites a three-time bridge density as the endpoint
+   bridge times the midpoint density (`contBridgeDensity_midpoint_split`).  The full
+   continuum path measure on all positive times remains open.
 2. **P1 — Interacting measure and mass.** Attach the Strang weight to the P0 approximants.
    Use uniform action bounds, domination, and a positive lower bound on $Z_T^V$ to prove
    convergence of total mass and of cylinder integrals.  The sampled-path convergence and
@@ -5836,3 +5848,149 @@ times.
 `lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
 `#print axioms` on the new declarations reports
 `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, forty-eighth slice: fixed-time limits of finite uniform-schedule tuples
+(H3 / CF1 P0).**  This slice passes from the exact finite-tuple marginal identity to the
+measure-level limit at fixed continuum times.
+
+* **Time-continuity inputs (`ChapterPathMeasureTupleLimit`).**
+  `continuousOn_mehlerKernel_joint` proves joint continuity of the Mehler kernel in its
+  parameter and both spatial coordinates on `ρ² < 1`.  `continuous_contBridgeParams` proves
+  continuity of `contBridgeParams`, and `continuousOn_mehlerTupleDensity` proves joint
+  continuity of the tuple Mehler density in its parameter vector and coordinates.
+  `bridgeGap`, `contBridgeParams_eq_exp_neg_gap`, and `bridgeGap_pos` name the positive gap
+  vector whose exponentials are the bridge parameters.
+* **Box bound.**  `mehlerTupleDensity_le_of_bound` gives the product ceiling
+  `∏ i, (√(π(1 − c i²)))⁻¹` for the tuple density when each parameter `a i` satisfies
+  `0 < a i ≤ c i < 1`.
+* **Time limit of bridge integrals.**  `tendsto_contBridgeLaw_integral` takes ordered time
+  vectors `s n` converging coordinatewise to an ordered time vector `t`, and proves that
+  integrals of every bounded measurable test function supported in a box against
+  `contBridgeLaw x (s n)` converge to the integral against `contBridgeLaw x t`.  The proof
+  uses dominated convergence with the box ceiling above.
+* **Fixed-time tuple limit from the uniform schedule.**  `tendsto_uniform_tuple_integral`
+  combines `pathMeasure_uniform_tuple_marginal` with `tendsto_contBridgeLaw_integral`.
+  When `T * idx n i / N n → t i`, the selected tuple of the uniform-schedule path measure
+  converges against every bounded measurable compactly supported test function to
+  `contBridgeLaw x t`.
+* **Boundary.**  Construction of the path-space free bridge measure remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the fixed-time limit theorems
+  with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureTupleLimit` succeeds;
+`lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal Work.EuclideanMomentAudit
+Book.EuclideanMomentHierarchy` pass; `#print axioms` on the new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, forty-ninth slice: countable-time free continuum bridge path measure
+(H3 / CF1 P0).**  This slice constructs an actual path measure for the free continuum bridge
+on a fixed strictly increasing sequence of positive times.
+
+* **Initial law and transitions (`ChapterPathMeasureContinuum`).**
+  `contBridgeStartLaw x t0` is the heat-kernel density from `x` at time `t0`;
+  `contBridgeStartLaw_isProbability` proves it is a probability measure from
+  `contBridgeLaw_one_eq` and `contBridgeLaw_univ`.  `contBridgeRho t n` is
+  `exp (−(t (n + 1) − t n))`, with `contBridgeRho_sq_lt_one` and the Markov kernel
+  `contBridgeStep` built from `mehlerStep`; `contBridgeStep_isMarkov` records its Markov
+  property.
+* **Countable-time bridge measure.**  `contBridgeSeqMeasure x t ht0 ht` applies
+  Mathlib's Ionescu–Tulcea `trajMeasure` to the initial heat-kernel law and the continuum
+  bridge transitions.  `contBridgeSeqMeasure_isProbability` proves it is a probability
+  measure, and `contBridgeSeqMeasure_step` gives its one-step Markov identity.
+* **Finite prefix marginals.**  `contBridgeLaw_split_last` splits the last coordinate of
+  a finite-time continuum bridge law.  `contBridgeSeqMeasure_firstFin` then proves that for
+  every `n`, pushing the countable-time bridge to its first `n + 1` coordinates gives
+  `contBridgeLaw x (fun j : Fin (n + 1) => t j.val)`.
+* **Boundary.**  The full continuum path measure on all positive times (the cycle
+  `(0, T]` or all `ℝ`) remains open.  The interacting measure and mass, transfer identity,
+  and reflection positivity remain open (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the countable-time bridge with
+  `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureContinuum` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+the audit reports `[propext, Classical.choice, Quot.sound]` for the new declarations.  The
+axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fiftieth slice: arbitrary finite-coordinate marginals of the
+countable-time bridge (H3 / CF1 P0).**  This slice removes the prefix restriction on the
+finite marginal identification.
+
+* **Arbitrary coordinate selection (`ChapterPathMeasureContinuum`).**
+  `contBridgeSeqMeasure_coord` takes any strictly increasing `idx : Fin (r + 1) → ℕ` and
+  proves that pushing `contBridgeSeqMeasure` along `fun ω i => ω (idx i)` gives
+  `contBridgeLaw x (fun i => t (idx i))`.  The proof factors through `firstFin N` at
+  `N = idx (Fin.last r)` and applies `contBridgeLaw_marginal_embed` to the induced strict
+  monotone embedding into `Fin (N + 1)`.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the arbitrary-coordinate
+  marginal theorem with a `#check`; `Work/EuclideanMomentAudit.lean` audits it.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureContinuum` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+the audit reports `[propext, Classical.choice, Quot.sound]` for the new declaration.  The
+axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-first slice: midpoint conditional kernels for dyadic bridge
+refinement (H3 / CF1 P0).**  This slice supplies the conditional midpoint law needed to
+insert dyadic time points into a continuum bridge.
+
+* **Midpoint density (`ChapterPathMeasureDyadic`).**  `mehlerBridgeMidpointDensity s t u v z`
+  is `K(s, u, z) * K(t, z, v) / K(s + t, u, v)`.  `mehlerBridgeMidpointDensity_pos` proves
+  positivity, `continuous_mehlerBridgeMidpointDensity` and
+  `measurable_mehlerBridgeMidpointDensity` give continuity and measurability,
+  `integrable_mehlerBridgeMidpointDensity` proves integrability, and
+  `integral_mehlerBridgeMidpointDensity` proves unit integral from
+  `mehlerHeatKernel_comp`.  `mehlerBridgeMidpointMeasure` is the resulting probability
+  measure (`mehlerBridgeMidpointMeasure_isProbability`).
+* **Three-slice split.**  `pairTimes`, `tripleTimes`, `pairValues`, and `tripleValues` name
+  the two- and three-point coordinate vectors.  `contBridgeDensity_midpoint_split` proves
+  that the three-time bridge density equals the two-endpoint bridge density times the
+  midpoint density.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the midpoint density and
+  three-slice split with `#check`s; `Work/EuclideanMomentAudit.lean` audits the new
+  declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+the audit reports `[propext, Classical.choice, Quot.sound]` for the new declarations.  The
+axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-second slice: midpoint refinement identity and conditional kernel
+(H3 / CF1 P0).**  This slice turns the midpoint density into a Markov kernel and proves that
+inserting a midpoint gives the three-time continuum bridge.
+
+* **Conditional midpoint kernel (`ChapterPathMeasureDyadic`).**
+  `continuous_mehlerBridgeMidpointDensity_uncurry` proves joint continuity of the midpoint
+  density in both endpoint values and the middle value.  `mehlerBridgeMidpointKernel s t hs ht`
+  is the kernel on endpoint pairs `(u, v)` with midpoint law density
+  `mehlerBridgeMidpointDensity s t u v z`; `mehlerBridgeMidpointKernel_isMarkov` proves it is
+  a Markov kernel.
+* **Coordinate rearrangement.**  `fin3OptionEquiv`, `triplePairEquiv`,
+  `triplePairEquiv_apply`, and `triplePairEquiv_symm_apply` rearrange a triple into the pair
+  of outer endpoints and the middle value.  `map_triplePairEquiv_pi_volume` proves that this
+  rearrangement maps three independent Lebesgue coordinates to the product of two independent
+  Lebesgue coordinates and one Lebesgue coordinate.
+* **Refinement identities.**  `contBridgeLaw_refine_midpoint` proves that for ordered times
+  `a < b < c`, the rearranged three-time bridge law is the two-time bridge law at `a, c`
+  times the midpoint density.  `contBridgeLaw_refine_midpoint_kernel` rewrites this in kernel
+  form: composing the endpoint bridge law with `mehlerBridgeMidpointKernel` and pushing back to
+  the ordered triple gives `contBridgeLaw` at the three times.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the midpoint kernel and
+  refinement identities with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new
+  declarations.
+
+**Verification.**  `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+the audit reports `[propext, Classical.choice, Quot.sound]` for the new declarations.  The
+axiom ledger was not regenerated.

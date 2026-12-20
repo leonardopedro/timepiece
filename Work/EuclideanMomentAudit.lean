@@ -23,11 +23,17 @@ import BookProof.OSReconstruction.ChapterTrotterStrong
 import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.HalfSpaceInteractingReflectionPositivity
 import BookProof.OSReconstruction.ChapterPathMeasureMarginal
+import BookProof.OSReconstruction.ChapterPathMeasureTupleLimit
+import BookProof.OSReconstruction.ChapterPathMeasureContinuum
+import BookProof.OSReconstruction.ChapterPathMeasureDyadic
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
 open BookProof.TrotterStrong BookProof.StrangWeightedSliceRP
 open BookProof.PathMeasureMarginal
+open BookProof.PathMeasureTupleLimit
+open BookProof.PathMeasureContinuum
+open BookProof.PathMeasureDyadic
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -616,3 +622,70 @@ hide behind the theorems' reports.
 #audit_axioms contBridgeLaw_one_eq
 #audit_axioms exp_neg_pow_eq
 #audit_axioms pathMeasure_uniform_tuple_marginal
+
+/-! ## H3: fixed-time limits of finite bridge laws -/
+
+#audit_axioms continuousOn_mehlerKernel_joint
+#audit_axioms continuous_contBridgeParams
+#audit_axioms continuousOn_mehlerTupleDensity
+#audit_axioms mehlerTupleDensity_le_of_bound
+#audit_axioms bridgeGap
+#audit_axioms contBridgeParams_eq_exp_neg_gap
+#audit_axioms bridgeGap_pos
+#audit_axioms tendsto_contBridgeLaw_integral
+#audit_axioms tendsto_uniform_tuple_integral
+
+/-! ## H3: countable-time free continuum bridge path measure -/
+
+#audit_axioms contBridgeLaw_isProbability
+#audit_axioms contBridgeStartLaw
+#audit_axioms contBridgeStartLaw_isProbability
+#audit_axioms contBridgeRho
+#audit_axioms contBridgeRho_sq_lt_one
+#audit_axioms contBridgeStep
+#audit_axioms contBridgeStep_isMarkov
+#audit_axioms contBridgeSeqMeasure
+#audit_axioms contBridgeSeqMeasure_isProbability
+#audit_axioms contBridgeSeqMeasure_step
+#audit_axioms contBridgeLaw_split_last
+#audit_axioms contBridgeSeqMeasure_firstFin
+#audit_axioms contBridgeSeqMeasure_coord
+
+/-! ## H3: midpoint conditional kernels for dyadic bridge refinement -/
+
+#audit_axioms mehlerBridgeMidpointDensity
+#audit_axioms mehlerBridgeMidpointDensity_pos
+#audit_axioms continuous_mehlerBridgeMidpointDensity
+#audit_axioms measurable_mehlerBridgeMidpointDensity
+#audit_axioms integrable_mehlerBridgeMidpointDensity
+#audit_axioms integral_mehlerBridgeMidpointDensity
+#audit_axioms mehlerBridgeMidpointMeasure
+#audit_axioms mehlerBridgeMidpointMeasure_isProbability
+#audit_axioms pairTimes
+#audit_axioms tripleTimes
+#audit_axioms pairValues
+#audit_axioms tripleValues
+#audit_axioms contBridgeDensity_midpoint_split
+
+/-! ## H3: midpoint refinement identity and conditional kernel -/
+
+#audit_axioms pairValues_zero
+#audit_axioms pairValues_one
+#audit_axioms tripleValues_zero
+#audit_axioms tripleValues_one
+#audit_axioms tripleValues_two
+#audit_axioms pairTimes_zero
+#audit_axioms pairTimes_one
+#audit_axioms tripleTimes_zero
+#audit_axioms tripleTimes_one
+#audit_axioms tripleTimes_two
+#audit_axioms continuous_mehlerBridgeMidpointDensity_uncurry
+#audit_axioms mehlerBridgeMidpointKernel
+#audit_axioms mehlerBridgeMidpointKernel_isMarkov
+#audit_axioms fin3OptionEquiv
+#audit_axioms triplePairEquiv
+#audit_axioms triplePairEquiv_apply
+#audit_axioms triplePairEquiv_symm_apply
+#audit_axioms map_triplePairEquiv_pi_volume
+#audit_axioms contBridgeLaw_refine_midpoint
+#audit_axioms contBridgeLaw_refine_midpoint_kernel
