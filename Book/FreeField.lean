@@ -43,7 +43,7 @@ declaration.
 | Holomorphic fields (Cauchy–Riemann $`\iff` analyticity) | proved on real-differentiable functions (`BookProof.ChapterHolomorphic`); distributional Weyl lemma not formalized |
 | Unbounded Fock perturbation ladder (degrees 1–4) | proved at model level (`BookProof.FockFieldPerturbation`, `BookProof.FockPairPerturbation`, `BookProof.FockCubicUnbounded`, `BookProof.FockCubicQuarticStability`) |
 | QED photon sector | proved: positivity with no gap for massless photons; gaps proved only for IR-regulated and Proca dispersions (`BookProof.QedFockGapChain`) |
-| QED free-field flow and scope | proved: abelian quadratic flow and Hermite action (`BookProof.QedFreeFieldFlow`), live exact energy interval (`BookProof.QedLiveCert`), abelian BRST nilpotency (`BookProof.QedBrstScope`); charged-matter interface named only (`BookProof.QedChargedMatter`) |
+| QED free-field flow and scope | proved: abelian quadratic flow and Hermite action (`BookProof.QedFreeFieldFlow`), live exact energy interval (`BookProof.QedLiveCert`), abelian BRST nilpotency (`BookProof.QedBrstScope`); concrete minimal-coupling spinor inhabitant of `ChargedMatterQedInterface` (`BookProof.QedDiracMatter`, positive squared inner operator; no outer lift) |
 | Jet and ghost degree-of-freedom counts | proved (`BookProof.FockDegreesOfFreedom`) |
 
 :::paragraph
@@ -583,9 +583,12 @@ gives its exact ladder action on product Hermite states.
 Two scope boundaries are recorded, not hidden. The 3D `99`/`31` Lean object and the 4D
 `164`/`39` free-field section are linked only by the proved coordinate counts
 `qed_3d_4d_counts`; no time-slice or BRST intertwiners are constructed. Interacting
-charged matter is named by the missing interface
+charged matter is named by the interface
 `BookProof.QedChargedMatter.ChargedMatterQedInterface`
-(`BookProof/Qed/ChapterQedChargedMatterBoundary.lean`), and no free-photon theorem assumes
+(`BookProof/Qed/ChapterQedChargedMatterBoundary.lean`), with a concrete continuous-momentum
+Dirac–Maxwell spinor inhabitant in `BookProof.QedDiracMatter`
+(`BookProof/Qed/ChapterQedDiracMatter.lean`: positive squared inner operator
+`h = ½|π_A|² + ½|k × A|² + D²`; no outer `dΓ(h)` lift).  No free-photon theorem assumes
 it; quartic number-changing exchange is not lifted outside `h`. The ghost and BRST
 scope is in `BookProof/Qed/ChapterQedBrstScope.lean`: ghost-number conservation and
 ghost-vacuum decoupling on the exact core, and `qed_bookOmega_nilpotent`, the nilpotency
@@ -701,7 +704,8 @@ Each result carries an explicit scope boundary:
 * *Perturbation ladder and QED:* the perturbation theorems control model linear, pair,
   and single-mode cubic–quartic perturbations (giving semiboundedness, not a mass gap,
   at cubic–quartic order), and QED gap claims apply only to infrared-regulated or massive
-  Proca dispersions. Interacting charged-matter QED, the 3D/4D free-field time-slice
+  Proca dispersions. The continuous-momentum minimal-coupling spinor inner operator is
+  constructed in `BookProof.QedDiracMatter`; its outer lift, a 3D/4D free-field time-slice
   bridge, a physical BRST/gauge-invariant quotient, and any physical photon mass gap are
   not constructed.
 * *Jet bookkeeping vs. analytic dynamics:* `FockDegreesOfFreedom` verifies the finite

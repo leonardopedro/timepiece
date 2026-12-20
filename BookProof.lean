@@ -3372,6 +3372,9 @@ import BookProof.Qed.ChapterQedAbelianConsolidation
 import BookProof.Qed.ChapterQedFreeFieldFlow
 import BookProof.Qed.ChapterQedChargedMatterBoundary
 import BookProof.Qed.ChapterQedBrstScope
+-- `ChapterQedBrstQuotient` (D12): the abelian book BRST cohomology quotient
+-- `ker Ω / im Ω` as a linear quotient, plus a nonzero-derivative abelian charge.
+import BookProof.Qed.ChapterQedBrstQuotient
 import BookProof.Qed.ChapterQedLiveCert
 -- `ChapterQedMomCont` (D6): the continuous-momentum Maxwell fibre `qedMomContModel`
 -- on `L²(ℝ³_k × ℝ³_A)`, with continuous-momentum ESA, Friedrichs/Stone flow,
@@ -3382,6 +3385,12 @@ import BookProof.Qed.ChapterQedSpectralPvm
 -- `ChapterQedDynamicLiveCert` (D8): continuous-momentum QED time reversal,
 -- signed Duhamel/Taylor–CRT return bounds, and polynomial-window cutoff rate.
 import BookProof.Qed.ChapterQedDynamicLiveCert
+-- `ChapterQedFockAlgebra` (D9): QED Fock commutator homomorphism, outer U(1) Gauss
+-- invariance, composition contrast, and weak/physical coupling Dyson remainder bounds.
+import BookProof.Qed.ChapterQedFockAlgebra
+-- `ChapterQedDiracMatter` (D10): minimal-coupling Dirac–Maxwell spinor core and
+-- concrete inhabitant of `ChargedMatterQedInterface`.
+import BookProof.Qed.ChapterQedDiracMatter
 
 -- `ChapterFarisLavineOnly` (2026-09-11 wave): essential self-adjointness **only through
 -- Faris–Lavine**.  `CoreData.esa_on_core` brings the Faris–Lavine conclusion back from the

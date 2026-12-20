@@ -28,9 +28,10 @@ acting on each tensor factor, restricted to the intended statistics.
   quadratic flow](Qed/ChapterQedFreeFieldFlow.lean), [live exact
   certificate](Qed/ChapterQedLiveCert.lean), and [photon
   dispersion](Qed/ChapterQedFockGapChain.lean). Boundary: charged-matter interactions are
-  named by the missing interface
-  `QedChargedMatter.ChargedMatterQedInterface`
-  ([boundary](Qed/ChapterQedChargedMatterBoundary.lean)), not constructed; the 3D `99`/`31`
+  named by `QedChargedMatter.ChargedMatterQedInterface`
+  ([boundary](Qed/ChapterQedChargedMatterBoundary.lean)); the concrete continuous-momentum
+  spinor inhabitant `qedDiracChargedMatterInterface` is in
+  [Dirac matter](Qed/ChapterQedDiracMatter.lean), while the 3D `99`/`31`
   object and the 4D `164`/`39` section have no time-slice/BRST bridge; infrared accumulation
   obstructs a strict photon gap. The BRST/ghost scope is recorded in
   [BRST scope](Qed/ChapterQedBrstScope.lean).

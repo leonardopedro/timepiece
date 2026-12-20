@@ -1,4 +1,5 @@
 import BookProof.Qed.ChapterQedAbelianConsolidation
+import BookProof.Toolbox.ChapterTensorGraphCore
 
 /-!
 # The charged-matter QED boundary
@@ -14,8 +15,10 @@ pure gauge is not presented as full interacting QED.
 
 ## What an interacting charged-matter inner operator would require
 
-1. An explicit matter field space and a common core `polyGaussCore (d := 99)`
-   tensored with the matter states (or a named common-core equivalent).
+1. An explicit matter field space and a common core in that space.  The original
+   `D2` target was `polyGaussCore (d := 99)` on `L2d 99`; `D10` supplies the
+   continuous-momentum spinor arena `PiLp 2 (Fin 4 → L2d 6)` with the componentwise
+   Gauss-polynomial core.
 2. Every kinetic, minimal-coupling and ordering term inside one inner linear
    operator `h`, with its domain specified.
 3. A proved symmetry bridge on that common core.
@@ -24,9 +27,10 @@ pure gauge is not presented as full interacting QED.
 5. No number-changing quartic exchange lifted outside `h`:
    `packetExchangeFam_two_unbounded_below` refutes that route.
 
-The structure `ChargedMatterQedInterface` below names exactly these data.  It has
-no inhabitant in this tree.  It is an interface statement, not an assumption used
-by any free-photon theorem.
+The structure `ChargedMatterQedInterface` below names these data in a bundled
+inner-product space.  This module builds no inhabitant; the concrete D10
+inhabitant is in `BookProof.QedDiracMatter` (`ChapterQedDiracMatter.lean`).  The
+interface is not an assumption used by any free-photon theorem.
 -/
 
 namespace BookProof.QedChargedMatter
@@ -46,12 +50,12 @@ every matter and minimal-coupling term, symmetry on that core, and
 nonnegativity of its quadratic form.  Only after these fields are supplied may
 the outer lift `dΓ(h)` be considered. -/
 structure ChargedMatterQedInterface where
-  /-- The common gauge-plus-matter core. -/
-  core : Submodule ℂ (L2d 99)
+  /-- The bundled inner-product space carrying gauge and matter degrees of freedom. -/
+  E : BookProof.TensorCore.IPSpace
+  /-- The common gauge-plus-matter core inside `E`. -/
+  core : Submodule ℂ E.carrier
   /-- The complete inner operator, including every matter and coupling term. -/
-  h : core →ₗ[ℂ] L2d 99
-  /-- The core is the book's 99-coordinate Gauss–polynomial core. -/
-  core_eq : core = polyGaussCore (d := 99)
+  h : core →ₗ[ℂ] E.carrier
   /-- Symmetry on the specified common core. -/
   symmetric : SymmetricOn core h
   /-- Nonnegative quadratic form on the specified common core. -/
