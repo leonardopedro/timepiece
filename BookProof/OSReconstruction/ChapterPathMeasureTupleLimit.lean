@@ -234,10 +234,13 @@ theorem tendsto_contBridgeLaw_integral {r : ℕ} (x : ℝ)
         exact Set.indicator_of_mem hy _
       rw [hboundy, mul_comm C Btot]
       exact mul_le_mul hdens (hFb y) (abs_nonneg _) hBtot0
-    ·       have hsupp : F y = 0 := by
+    · have hsupp : F y = 0 := by
         apply hFsupp
         have hnot : ¬ (∀ i, y i ∈ Set.Icc (-R) R) := by
-          simpa [cube] using hy
+          intro h
+          apply hy
+          simp only [cube, Set.mem_univ_pi]
+          exact h
         push_neg at hnot
         obtain ⟨i, hi⟩ := hnot
         rcases not_and_or.mp hi with hlt | hgt
@@ -355,12 +358,13 @@ theorem tendsto_uniform_tuple_integral {T : ℝ} (hT : 0 < T)
       funext _
       congr 1
       ring
-    rw [hexp, pathMeasure_uniform_tuple_marginal (T / (N n : ℝ)) hc x (N n)
+    rw [hexp, pathMeasure_uniform_tuple_marginal (T / (N n : ℝ)) hc x (N n) r
       (idx n) (hidx0 n) (hmono n) (hle n)]
-    congr 1
-    funext i
-    dsimp [s]
-    ring
+    have htimes : (fun i : Fin (r + 1) => (T / (N n : ℝ)) * (idx n i : ℝ)) = s n := by
+      funext i
+      dsimp [s]
+      rw [div_mul_eq_mul_div]
+    rw [htimes]
   exact (tendsto_contBridgeLaw_integral x s t ht0 ht hs0 hsmono hslim
     F hFmeas hFb hFsupp).congr (fun n => (hrewrite n).symm)
 

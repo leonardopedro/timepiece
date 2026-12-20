@@ -23,11 +23,15 @@ import BookProof.OSReconstruction.ChapterTrotterStrong
 import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.HalfSpaceInteractingReflectionPositivity
 import BookProof.OSReconstruction.ChapterPathMeasureMarginal
+import BookProof.OSReconstruction.ChapterPathMeasureTupleLimit
+import BookProof.OSReconstruction.ChapterPathMeasureContinuum
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
 open BookProof.TrotterStrong BookProof.StrangWeightedSliceRP
 open BookProof.PathMeasureMarginal
+open BookProof.PathMeasureTupleLimit
+open BookProof.PathMeasureContinuum
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -616,3 +620,30 @@ hide behind the theorems' reports.
 #audit_axioms contBridgeLaw_one_eq
 #audit_axioms exp_neg_pow_eq
 #audit_axioms pathMeasure_uniform_tuple_marginal
+
+/-! ## H3: fixed-time limits of finite bridge laws -/
+
+#audit_axioms continuousOn_mehlerKernel_joint
+#audit_axioms continuous_contBridgeParams
+#audit_axioms continuousOn_mehlerTupleDensity
+#audit_axioms mehlerTupleDensity_le_of_bound
+#audit_axioms bridgeGap
+#audit_axioms contBridgeParams_eq_exp_neg_gap
+#audit_axioms bridgeGap_pos
+#audit_axioms tendsto_contBridgeLaw_integral
+#audit_axioms tendsto_uniform_tuple_integral
+
+/-! ## H3: countable-time free continuum bridge path measure -/
+
+#audit_axioms contBridgeLaw_isProbability
+#audit_axioms contBridgeStartLaw
+#audit_axioms contBridgeStartLaw_isProbability
+#audit_axioms contBridgeRho
+#audit_axioms contBridgeRho_sq_lt_one
+#audit_axioms contBridgeStep
+#audit_axioms contBridgeStep_isMarkov
+#audit_axioms contBridgeSeqMeasure
+#audit_axioms contBridgeSeqMeasure_isProbability
+#audit_axioms contBridgeSeqMeasure_step
+#audit_axioms contBridgeLaw_split_last
+#audit_axioms contBridgeSeqMeasure_firstFin
