@@ -559,11 +559,16 @@ lemma joint_tracked_endpoint_step {N : ℕ} (ν : Measure (Fin (N + 1) → ℝ))
   have hLs : Measurable Ls := by
     have hK : Measurable (fun q : (β × ℝ) × ℝ =>
         ENNReal.ofReal (mehlerKernel ρ q.1.2 q.2)) := by
-      have hc : Continuous (fun q : (β × ℝ) × ℝ =>
-          mehlerKernel ρ q.1.2 q.2) := by
-        unfold mehlerKernel
-        fun_prop
-      exact hc.measurable.ennreal_ofReal
+      have hkern : Measurable (fun r : ℝ × ℝ =>
+          ENNReal.ofReal (mehlerKernel ρ r.1 r.2)) := by
+        have hc : Continuous (fun r : ℝ × ℝ => mehlerKernel ρ r.1 r.2) := by
+          unfold mehlerKernel
+          fun_prop
+        exact hc.measurable.ennreal_ofReal
+      let proj : (β × ℝ) × ℝ → ℝ × ℝ := fun q => (q.1.2, q.2)
+      have hproj : Measurable proj :=
+        (measurable_snd.comp measurable_fst).prodMk measurable_snd
+      simpa [proj, Function.comp_def] using hkern.comp hproj
     exact hK.indicator (hLmap hs)
   have hHs : Measurable Hs := hLs.lintegral_prod_right'
   have hpair : Measurable (fun b : Fin (N + 1) → ℝ => (f b, b (Fin.last N))) :=
@@ -617,11 +622,16 @@ lemma joint_tracked_endpoint_step {N : ℕ} (ν : Measure (Fin (N + 1) → ℝ))
     have hK : Measurable K := by
       have hK0 : Measurable (fun q : (β × ℝ) × ℝ =>
           ENNReal.ofReal (mehlerKernel ρ q.1.2 q.2)) := by
-        have hc : Continuous (fun q : (β × ℝ) × ℝ =>
-            mehlerKernel ρ q.1.2 q.2) := by
-          unfold mehlerKernel
-          fun_prop
-        exact hc.measurable.ennreal_ofReal
+        have hkern : Measurable (fun r : ℝ × ℝ =>
+            ENNReal.ofReal (mehlerKernel ρ r.1 r.2)) := by
+          have hc : Continuous (fun r : ℝ × ℝ => mehlerKernel ρ r.1 r.2) := by
+            unfold mehlerKernel
+            fun_prop
+          exact hc.measurable.ennreal_ofReal
+        let proj : (β × ℝ) × ℝ → ℝ × ℝ := fun q => (q.1.2, q.2)
+        have hproj : Measurable proj :=
+          (measurable_snd.comp measurable_fst).prodMk measurable_snd
+        simpa [proj, Function.comp_def] using hkern.comp hproj
       exact hK0.indicator (hLmap hs)
     rw [← lintegral_indicator (hLmap hs)]
     rw [lintegral_prod K hK.aemeasurable]
@@ -3066,5 +3076,940 @@ lemma contBridgeLaw_marginal_embed (x : ℝ) {n : ℕ} :
                 funext i
                 dsimp [t']
                 rw [hf_eq i]
+
+/-! ## Finite tuple laws for the uniform schedule
+
+The pair construction extends to any finite ordered tuple.  First we record the general
+measure identities for pushing a weighted measure along a measurable map, and then define
+the finite tuple Mehler density and its append law. -/
+
+/-- Pushing a measure with density that is pulled back from the target. -/
+lemma map_withDensity_comp {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {f : α → β} (hf : Measurable f) (μ : Measure α) {g : β → ENNReal}
+    (hg : Measurable g) :
+    Measure.map f (μ.withDensity (g ∘ f)) = (Measure.map f μ).withDensity g := by
+  ext s hs
+  rw [Measure.map_apply hf hs, withDensity_apply _ (hf hs), withDensity_apply _ hs]
+  calc
+    (∫⁻ x in f ⁻¹' s, g (f x) ∂μ)
+        = ∫⁻ x, (f ⁻¹' s).indicator (fun x => g (f x)) x ∂μ := by
+            rw [lintegral_indicator (hf hs)]
+    _ = ∫⁻ x, (s.indicator g) (f x) ∂μ := by
+          apply lintegral_congr
+          intro x
+          by_cases hx : x ∈ f ⁻¹' s
+          · have hxs : f x ∈ s := hx
+            rw [Set.indicator_of_mem hx, Set.indicator_of_mem hxs]
+          · have hxs : f x ∉ s := hx
+            rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hxs]
+    _ = ∫⁻ y, (s.indicator g) y ∂(Measure.map f μ) := by
+          rw [lintegral_map (hg.indicator hs) hf]
+    _ = ∫⁻ y in s, g y ∂(Measure.map f μ) := by
+          rw [lintegral_indicator hs]
+
+/-- Pushing a weighted measure along a left inverse recovers the original weighted measure. -/
+lemma map_withDensity_leftInverse {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {F : α → β} {H : β → α} (hF : Measurable F) (hH : Measurable H)
+    (hHF : ∀ x, H (F x) = x) (μ : Measure α)
+    {k : β → ENNReal} (hk : Measurable k)
+    {g : α → ENNReal} (hg : Measurable g) (hkg : ∀ x, k (F x) = g x) :
+    Measure.map H ((Measure.map F μ).withDensity k) = μ.withDensity g := by
+  ext s hs
+  rw [Measure.map_apply hH hs, withDensity_apply _ (hH hs), withDensity_apply _ hs]
+  let kk : β → ENNReal := (H ⁻¹' s).indicator k
+  have hkk : Measurable kk := hk.indicator (hH hs)
+  calc
+    (∫⁻ y in H ⁻¹' s, k y ∂(Measure.map F μ))
+        = ∫⁻ y, kk y ∂(Measure.map F μ) := by
+            rw [lintegral_indicator (hH hs)]
+    _ = ∫⁻ x, kk (F x) ∂μ := MeasureTheory.lintegral_map hkk hF
+    _ = ∫⁻ x, s.indicator g x ∂μ := by
+          apply lintegral_congr
+          intro x
+          by_cases hx : x ∈ s
+          · have hpre : F x ∈ H ⁻¹' s := by
+              change H (F x) ∈ s
+              rw [hHF x]
+              exact hx
+            dsimp [kk]
+            rw [Set.indicator_of_mem hpre, Set.indicator_of_mem hx, hkg x]
+          · have hpre : F x ∉ H ⁻¹' s := by
+              intro hh
+              apply hx
+              rw [← hHF x]
+              exact hh
+            dsimp [kk]
+            rw [Set.indicator_of_notMem hpre, Set.indicator_of_notMem hx]
+    _ = ∫⁻ x in s, g x ∂μ := by
+          rw [lintegral_indicator hs]
+
+/-- Pushing a weighted measure through a measurable equivalence transports the density. -/
+lemma map_withDensity_measurableEquiv {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (e : α ≃ᵐ β) (μ : Measure α) {f : α → ENNReal} (hf : Measurable f) :
+    Measure.map e (μ.withDensity f) =
+      (Measure.map e μ).withDensity (fun y => f (e.symm y)) := by
+  have h := map_withDensity_comp e.measurable μ (g := fun y : β => f (e.symm y))
+    (hf.comp e.symm.measurable)
+  have hcomp : (fun y : β => f (e.symm y)) ∘ e = f := by
+    funext x
+    simp
+  rwa [hcomp] at h
+
+/-- Swapping the factors of a product measure and its density. -/
+lemma map_swap_withDensity_prod {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    (μ : Measure α) (ν : Measure β) [SFinite μ] [SFinite ν]
+    {f : β × α → ENNReal} (hf : Measurable f) :
+    Measure.map Prod.swap ((ν.prod μ).withDensity f) =
+      (μ.prod ν).withDensity (fun p => f p.swap) := by
+  let e : β × α ≃ᵐ α × β := MeasurableEquiv.prodComm
+  have h := map_withDensity_measurableEquiv e (ν.prod μ) hf
+  change Measure.map (⇑e) ((ν.prod μ).withDensity f) =
+    (Measure.map (⇑e) (ν.prod μ)).withDensity (fun y => f (e.symm y)) at h
+  change Measure.map (⇑e) ((ν.prod μ).withDensity f) =
+    (μ.prod ν).withDensity (fun p => f p.swap)
+  rw [h]
+  congr 1
+  exact Measure.prod_swap
+
+/-- The density of a finite tuple of Mehler coordinates with parameters
+    `a 0` (from `x` to the first coordinate) and `a (i+1)` (transition parameters). -/
+def mehlerTupleDensity (x : ℝ) {r : ℕ} (a : Fin (r + 1) → ℝ)
+    (y : Fin (r + 1) → ℝ) : ℝ :=
+  mehlerKernel (a 0) x (y 0) *
+    ∏ i : Fin r, mehlerKernel (a i.succ) (y i.castSucc) (y i.succ)
+
+/-- The finite tuple Mehler law on `r + 1` coordinates. -/
+noncomputable def mehlerTupleLaw (x : ℝ) {r : ℕ} (a : Fin (r + 1) → ℝ) :
+    Measure (Fin (r + 1) → ℝ) :=
+  (Measure.pi (fun _ : Fin (r + 1) => (volume : Measure ℝ))).withDensity
+    (fun y => ENNReal.ofReal (mehlerTupleDensity x a y))
+
+/-- Continuity of a Mehler kernel in both spatial arguments at fixed parameter. -/
+lemma continuous_mehlerKernel_param {ρ : ℝ} (hρ : ρ ^ 2 < 1) :
+    Continuous (fun q : ℝ × ℝ => mehlerKernel ρ q.1 q.2) := by
+  unfold mehlerKernel
+  have hden : 0 < Real.pi * (1 - ρ ^ 2) := mul_pos Real.pi_pos (by linarith)
+  have hsqrt : Real.sqrt (Real.pi * (1 - ρ ^ 2)) ≠ 0 :=
+    ne_of_gt (Real.sqrt_pos.mpr hden)
+  fun_prop (disch := assumption)
+
+/-- Positivity of the tuple density when every parameter has square below one. -/
+lemma mehlerTupleDensity_pos (x : ℝ) {r : ℕ} {a : Fin (r + 1) → ℝ}
+    (ha : ∀ i, (a i) ^ 2 < 1) (y : Fin (r + 1) → ℝ) :
+    0 < mehlerTupleDensity x a y := by
+  unfold mehlerTupleDensity
+  apply mul_pos
+  · exact mehlerKernel_pos (ha 0) x (y 0)
+  · apply Finset.prod_pos
+    intro i _
+    exact mehlerKernel_pos (ha i.succ) (y i.castSucc) (y i.succ)
+
+/-- Nonnegativity of the tuple density. -/
+lemma mehlerTupleDensity_nonneg (x : ℝ) {r : ℕ} {a : Fin (r + 1) → ℝ}
+    (ha : ∀ i, (a i) ^ 2 < 1) (y : Fin (r + 1) → ℝ) :
+    0 ≤ mehlerTupleDensity x a y :=
+  le_of_lt (mehlerTupleDensity_pos x ha y)
+
+/-- Measurability of the tuple Mehler density. -/
+lemma measurable_mehlerTupleDensity (x : ℝ) {r : ℕ} {a : Fin (r + 1) → ℝ}
+    (ha : ∀ i, (a i) ^ 2 < 1) :
+    Measurable (mehlerTupleDensity x a) := by
+  unfold mehlerTupleDensity
+  have h0 : Measurable (fun y : Fin (r + 1) → ℝ => mehlerKernel (a 0) x (y 0)) :=
+    (continuous_mehlerKernel_param (ha 0)).measurable.comp
+      (measurable_const.prodMk (measurable_pi_apply 0))
+  have hprod : Measurable (fun y : Fin (r + 1) → ℝ =>
+      ∏ i : Fin r, mehlerKernel (a i.succ) (y i.castSucc) (y i.succ)) := by
+    apply Finset.measurable_fun_prod
+    intro i _
+    have hpair : Measurable (fun y : Fin (r + 1) → ℝ =>
+        (y i.castSucc, y i.succ)) :=
+      (measurable_pi_apply i.castSucc).prodMk (measurable_pi_apply i.succ)
+    exact (continuous_mehlerKernel_param (ha i.succ)).measurable.comp hpair
+  exact h0.mul hprod
+
+/-- Integral rewrite for the tuple Mehler law. -/
+lemma integral_withDensity_mehlerTuple (x : ℝ) {r : ℕ} {a : Fin (r + 1) → ℝ}
+    (ha : ∀ i, (a i) ^ 2 < 1) (F : (Fin (r + 1) → ℝ) → ℝ) :
+    (∫ y : Fin (r + 1) → ℝ, F y ∂(mehlerTupleLaw x a)) =
+      ∫ y : Fin (r + 1) → ℝ, mehlerTupleDensity x a y * F y
+        ∂(Measure.pi (fun _ : Fin (r + 1) => (volume : Measure ℝ))) := by
+  have hmeas : Measurable (fun y : Fin (r + 1) → ℝ =>
+      ENNReal.ofReal (mehlerTupleDensity x a y)) :=
+    (measurable_mehlerTupleDensity x ha).ennreal_ofReal
+  rw [mehlerTupleLaw, integral_withDensity_eq_integral_toReal_smul hmeas
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  change (ENNReal.ofReal (mehlerTupleDensity x a y)).toReal • F y =
+    mehlerTupleDensity x a y * F y
+  rw [ENNReal.toReal_ofReal (le_of_lt (mehlerTupleDensity_pos x ha y))]
+  simp [smul_eq_mul]
+
+/-- Splitting the tuple density at its last coordinate. -/
+lemma mehlerTupleDensity_last (x : ℝ) {r : ℕ} (a : Fin (r + 2) → ℝ)
+    (y : Fin (r + 2) → ℝ) :
+    mehlerTupleDensity x a y =
+      mehlerTupleDensity x (fun j : Fin (r + 1) => a j.castSucc)
+        (fun j : Fin (r + 1) => y j.castSucc) *
+        mehlerKernel (a (Fin.last (r + 1)))
+          (y ((Fin.last r).castSucc)) (y (Fin.last (r + 1))) := by
+  unfold mehlerTupleDensity
+  rw [Fin.prod_univ_castSucc]
+  simp
+  ring
+
+/-- The tuple density after inverse last-coordinate splitting. -/
+lemma mehlerTupleDensity_piFinSuccAbove_last (x : ℝ) {r : ℕ}
+    (a : Fin (r + 2) → ℝ) (p : ℝ × (Fin (r + 1) → ℝ)) :
+    mehlerTupleDensity x a
+        ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (r + 2) => ℝ)
+          (Fin.last (r + 1))).symm p) =
+      mehlerTupleDensity x (fun j : Fin (r + 1) => a j.castSucc) p.2 *
+        mehlerKernel (a (Fin.last (r + 1))) (p.2 (Fin.last r)) p.1 := by
+  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (r + 2) => ℝ)
+    (Fin.last (r + 1))
+  rw [mehlerTupleDensity_last]
+  have hfun : (fun j : Fin (r + 1) => (e.symm p) j.castSucc) = p.2 := by
+    funext j
+    have h := piFinSuccAbove_symm_apply_succAbove (n := r + 1)
+      (j := Fin.last (r + 1)) p.2 p.1 j
+    simpa [e, Fin.succAbove_last] using h
+  have hlast : (e.symm p) (Fin.last (r + 1)) = p.1 :=
+    piFinSuccAbove_symm_apply_self (n := r + 1) (Fin.last (r + 1)) p.2 p.1
+  have hpred : (e.symm p) ((Fin.last r).castSucc) = p.2 (Fin.last r) := by
+    have := congrFun hfun (Fin.last r)
+    simpa using this
+  rw [hfun, hpred, hlast]
+
+/-- Snoc equivalence from `(Fin r → ℝ) × ℝ` to `Fin (r + 1) → ℝ`. -/
+noncomputable def finSnocEquiv (r : ℕ) :
+    ((Fin r → ℝ) × ℝ) ≃ᵐ (Fin (r + 1) → ℝ) :=
+  (MeasurableEquiv.prodComm).trans
+    (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (r + 1) => ℝ) (Fin.last r)).symm
+
+/-- `finSnocEquiv` appends the last coordinate. -/
+lemma finSnocEquiv_apply {r : ℕ} (p : (Fin r → ℝ) × ℝ) :
+    finSnocEquiv r p = Fin.snoc p.1 p.2 := by
+  funext i
+  refine Fin.lastCases ?_ ?_ i
+  · simp [finSnocEquiv, MeasurableEquiv.piFinSuccAbove, Fin.snoc]
+    rfl
+  · intro j
+    simp [finSnocEquiv, MeasurableEquiv.piFinSuccAbove, Fin.snoc]
+    rfl
+
+/-- The first component of the inverse snoc equivalence is the prefix. -/
+lemma finSnocEquiv_symm_fst {r : ℕ} (q : Fin (r + 1) → ℝ) (i : Fin r) :
+    ((finSnocEquiv r).symm q).1 i = q i.castSucc := by
+  have h : Fin.snoc ((finSnocEquiv r).symm q).1 ((finSnocEquiv r).symm q).2 = q := by
+    rw [← finSnocEquiv_apply ((finSnocEquiv r).symm q)]
+    exact (finSnocEquiv r).apply_symm_apply q
+  have hi := congrFun h i.castSucc
+  simpa using hi
+
+/-- The second component of the inverse snoc equivalence is the last coordinate. -/
+lemma finSnocEquiv_symm_snd {r : ℕ} (q : Fin (r + 1) → ℝ) :
+    ((finSnocEquiv r).symm q).2 = q (Fin.last r) := by
+  have h : Fin.snoc ((finSnocEquiv r).symm q).1 ((finSnocEquiv r).symm q).2 = q := by
+    rw [← finSnocEquiv_apply ((finSnocEquiv r).symm q)]
+    exact (finSnocEquiv r).apply_symm_apply q
+  have hi := congrFun h (Fin.last r)
+  simpa using hi
+
+/-- **Appending one Mehler transition to a finite tuple law.**  Pushing the product of the old
+    tuple law and Lebesgue measure, weighted by the next Mehler kernel from the last old
+    coordinate, gives the tuple law with parameter vector `Fin.snoc a c`. -/
+lemma mehlerTupleLaw_append (x : ℝ) {r : ℕ} (a : Fin (r + 1) → ℝ) (c : ℝ)
+    (ha : ∀ i, (a i) ^ 2 < 1) (hc : c ^ 2 < 1) :
+    Measure.map (finSnocEquiv (r + 1))
+      (((mehlerTupleLaw x a).prod volume).withDensity
+        (fun p : (Fin (r + 1) → ℝ) × ℝ =>
+          ENNReal.ofReal (mehlerKernel c (p.1 (Fin.last r)) p.2))) =
+      mehlerTupleLaw x (Fin.snoc a c) := by
+  classical
+  -- First express the target by the inverse last-coordinate split with orientation
+  -- `(new endpoint, old tuple)`.
+  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (r + 2) => ℝ)
+    (Fin.last (r + 1))
+  let a' : Fin (r + 2) → ℝ := Fin.snoc a c
+  have ha' : ∀ i : Fin (r + 2), (a' i) ^ 2 < 1 := by
+    intro i
+    refine Fin.lastCases (motive := fun i => (a' i) ^ 2 < 1) ?_ ?_ i
+    · simpa [a'] using hc
+    · intro j
+      simpa [a'] using ha j
+  let μbase : Measure (Fin (r + 2) → ℝ) :=
+    Measure.pi (fun _ : Fin (r + 2) => (volume : Measure ℝ))
+  let D : (Fin (r + 2) → ℝ) → ℝ := mehlerTupleDensity x a'
+  let Dold : (Fin (r + 1) → ℝ) → ℝ := mehlerTupleDensity x a
+  let Kswap : ℝ × (Fin (r + 1) → ℝ) → ENNReal := fun p =>
+    ENNReal.ofReal (mehlerKernel c (p.2 (Fin.last r)) p.1)
+  have hD : Measurable (fun z : Fin (r + 2) → ℝ => ENNReal.ofReal (D z)) :=
+    (measurable_mehlerTupleDensity x ha').ennreal_ofReal
+  have hDold : Measurable (fun y : Fin (r + 1) → ℝ => ENNReal.ofReal (Dold y)) :=
+    (measurable_mehlerTupleDensity x ha).ennreal_ofReal
+  have hKswap : Measurable Kswap := by
+    have hc' : Continuous (fun p : ℝ × (Fin (r + 1) → ℝ) =>
+        mehlerKernel c (p.2 (Fin.last r)) p.1) := by
+      unfold mehlerKernel
+      fun_prop
+    exact hc'.measurable.ennreal_ofReal
+  -- Compute the pushforward of the target tuple law under the split equivalence.
+  have hsplit : Measure.map e (mehlerTupleLaw x a') =
+      (volume.prod (mehlerTupleLaw x a)).withDensity Kswap := by
+    calc
+      Measure.map e (mehlerTupleLaw x a')
+          = Measure.map e (μbase.withDensity (fun z => ENNReal.ofReal (D z))) := rfl
+      _ = (Measure.map e μbase).withDensity
+            (fun p : ℝ × (Fin (r + 1) → ℝ) => ENNReal.ofReal (D (e.symm p))) := by
+            exact map_withDensity_measurableEquiv e μbase hD
+      _ = ((volume : Measure ℝ).prod
+            (Measure.pi (fun _ : Fin (r + 1) => (volume : Measure ℝ)))).withDensity
+              (fun p : ℝ × (Fin (r + 1) → ℝ) => ENNReal.ofReal (D (e.symm p))) := by
+            have hmp : Measure.map e μbase =
+                (volume : Measure ℝ).prod
+                  (Measure.pi (fun _ : Fin (r + 1) => (volume : Measure ℝ))) := by
+              dsimp [μbase, e]
+              simpa using (measurePreserving_piFinSuccAbove
+                (fun _ : Fin (r + 2) => (volume : Measure ℝ))
+                (Fin.last (r + 1))).map_eq
+            rw [hmp]
+      _ = ((volume : Measure ℝ).prod
+            (Measure.pi (fun _ : Fin (r + 1) => (volume : Measure ℝ)))).withDensity
+              (fun p : ℝ × (Fin (r + 1) → ℝ) =>
+                ENNReal.ofReal (Dold p.2) * Kswap p) := by
+            congr 1
+            funext p
+            have hdens := mehlerTupleDensity_piFinSuccAbove_last x a' p
+            have hcast : (fun j : Fin (r + 1) => a' j.castSucc) = a := by
+              funext j
+              simp [a']
+            rw [show D (e.symm p) = mehlerTupleDensity x a'
+                ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin (r + 2) => ℝ)
+                  (Fin.last (r + 1))).symm p) from rfl, hdens, hcast]
+            have hlast : a' (Fin.last (r + 1)) = c := by simp [a']
+            rw [hlast]
+            dsimp [Dold, Kswap]
+            exact ENNReal.ofReal_mul (le_of_lt (mehlerTupleDensity_pos x ha p.2))
+      _ = (volume.prod (mehlerTupleLaw x a)).withDensity Kswap := by
+            rw [show mehlerTupleLaw x a =
+                (Measure.pi (fun _ : Fin (r + 1) => (volume : Measure ℝ))).withDensity
+                  (fun y => ENNReal.ofReal (Dold y)) from rfl]
+            rw [prod_withDensity_right hDold]
+            rw [← withDensity_mul _
+              (f := fun p : ℝ × (Fin (r + 1) → ℝ) => ENNReal.ofReal (Dold p.2))
+              (g := Kswap) (hDold.comp measurable_snd) hKswap]
+            congr 1
+  -- The desired map is `e.symm ∘ Prod.swap`; move the swap inside by the product swap law.
+  let Kold : (Fin (r + 1) → ℝ) × ℝ → ENNReal := fun p =>
+    ENNReal.ofReal (mehlerKernel c (p.1 (Fin.last r)) p.2)
+  have hKold : Measurable Kold := by
+    have hc' : Continuous (fun p : (Fin (r + 1) → ℝ) × ℝ =>
+        mehlerKernel c (p.1 (Fin.last r)) p.2) := by
+      unfold mehlerKernel
+      fun_prop
+    exact hc'.measurable.ennreal_ofReal
+  have hswap' : Measure.map Prod.swap
+      (((mehlerTupleLaw x a).prod volume).withDensity Kold) =
+        (volume.prod (mehlerTupleLaw x a)).withDensity Kswap := by
+    haveI : SFinite (mehlerTupleLaw x a) := by
+      rw [mehlerTupleLaw]
+      infer_instance
+    have hsw := map_swap_withDensity_prod (μ := (volume : Measure ℝ))
+      (ν := mehlerTupleLaw x a) (f := Kold) hKold
+    simpa [Kold, Kswap] using hsw
+  have hcomp : (⇑(finSnocEquiv (r + 1))) = e.symm ∘ Prod.swap := by
+    funext p
+    ext i
+    simp [finSnocEquiv_apply, e, MeasurableEquiv.piFinSuccAbove, Fin.snoc]
+  change Measure.map (finSnocEquiv (r + 1))
+      (((mehlerTupleLaw x a).prod volume).withDensity Kold) =
+    mehlerTupleLaw x (Fin.snoc a c)
+  rw [hcomp]
+  rw [← Measure.map_map e.symm.measurable measurable_swap]
+  rw [hswap']
+  rw [← hsplit]
+  rw [Measure.map_map e.symm.measurable e.measurable]
+  have hcomp_id : (⇑e.symm) ∘ e = id := by
+    funext z
+    exact e.symm_apply_apply z
+  rw [hcomp_id, Measure.map_id]
+
+/-- Parameters of the finite-time continuum bridge density. -/
+def contBridgeParams {r : ℕ} (t : Fin (r + 1) → ℝ) : Fin (r + 1) → ℝ :=
+  Fin.cons (Real.exp (-(t 0)))
+    (fun i : Fin r => Real.exp (-(t i.succ - t i.castSucc)))
+
+lemma contBridgeDensity_eq_mehlerTupleDensity (x : ℝ) {r : ℕ}
+    (t : Fin (r + 1) → ℝ) :
+    contBridgeDensity x t = mehlerTupleDensity x (contBridgeParams t) := by
+  unfold contBridgeDensity mehlerTupleDensity mehlerHeatKernel
+  simp [contBridgeParams]
+
+lemma contBridgeLaw_eq_mehlerTupleLaw (x : ℝ) {r : ℕ} (t : Fin (r + 1) → ℝ) :
+    contBridgeLaw x t = mehlerTupleLaw x (contBridgeParams t) := by
+  unfold contBridgeLaw mehlerTupleLaw
+  rw [show (fun y : Fin (r + 1) → ℝ => ENNReal.ofReal (contBridgeDensity x t y)) =
+      (fun y : Fin (r + 1) → ℝ =>
+        ENNReal.ofReal (mehlerTupleDensity x (contBridgeParams t) y)) by
+    funext y
+    rw [contBridgeDensity_eq_mehlerTupleDensity]]
+
+lemma contBridgeParams_sq_lt_one {r : ℕ} {t : Fin (r + 1) → ℝ}
+    (ht0 : 0 < t 0) (ht : StrictMono t) :
+    ∀ i, (contBridgeParams t i) ^ 2 < 1 := by
+  intro i
+  refine Fin.cases ?_ ?_ i
+  · simpa [contBridgeParams] using exp_neg_sq_lt_one ht0
+  · intro j
+    have hdiff : 0 < t j.succ - t j.castSucc :=
+      sub_pos.mpr (ht j.castSucc_lt_succ)
+    simpa [contBridgeParams] using exp_neg_sq_lt_one hdiff
+
+lemma contBridgeParams_snoc {r : ℕ} (t : Fin (r + 1) → ℝ) (s : ℝ) :
+    contBridgeParams (Fin.snoc t s) =
+      Fin.snoc (contBridgeParams t) (Real.exp (-(s - t (Fin.last r)))) := by
+  funext i
+  refine Fin.lastCases ?_ ?_ i
+  · simp [contBridgeParams, Fin.snoc_last]
+  · intro j
+    refine Fin.cases ?_ ?_ j
+    · simp [contBridgeParams, Fin.snoc_castSucc]
+    · intro k
+      simp only [Fin.snoc_castSucc]
+      simp [contBridgeParams]
+      have hik : k.castSucc.succ = k.succ.castSucc := by
+        apply Fin.ext
+        simp
+      rw [hik, Fin.snoc_castSucc]
+
+/-- **Appending one continuum heat kernel to a finite-time bridge law.** -/
+lemma contBridgeLaw_append (x : ℝ) {r : ℕ} (t : Fin (r + 1) → ℝ) (δ : ℝ)
+    (ht0 : 0 < t 0) (ht : StrictMono t) (hδ : 0 < δ) :
+    Measure.map (finSnocEquiv (r + 1))
+      (((contBridgeLaw x t).prod volume).withDensity
+        (fun p : (Fin (r + 1) → ℝ) × ℝ =>
+          ENNReal.ofReal (mehlerHeatKernel δ (p.1 (Fin.last r)) p.2))) =
+      contBridgeLaw x (Fin.snoc t (t (Fin.last r) + δ)) := by
+  classical
+  have ha := contBridgeParams_sq_lt_one ht0 ht
+  have hc : (Real.exp (-δ)) ^ 2 < 1 := exp_neg_sq_lt_one hδ
+  have hK : (fun p : (Fin (r + 1) → ℝ) × ℝ =>
+        ENNReal.ofReal (mehlerHeatKernel δ (p.1 (Fin.last r)) p.2)) =
+      (fun p : (Fin (r + 1) → ℝ) × ℝ =>
+        ENNReal.ofReal (mehlerKernel (Real.exp (-δ)) (p.1 (Fin.last r)) p.2)) := by
+    funext p
+    rfl
+  rw [hK]
+  have hparams : contBridgeParams (Fin.snoc t (t (Fin.last r) + δ)) =
+      Fin.snoc (contBridgeParams t) (Real.exp (-δ)) := by
+    rw [contBridgeParams_snoc]
+    have hsub : t (Fin.last r) + δ - t (Fin.last r) = δ := by ring
+    rw [hsub]
+  rw [contBridgeLaw_eq_mehlerTupleLaw x t,
+    contBridgeLaw_eq_mehlerTupleLaw x (Fin.snoc t (t (Fin.last r) + δ)), hparams]
+  exact mehlerTupleLaw_append x (contBridgeParams t) (Real.exp (-δ)) ha hc
+
+/-- The one-slice bridge law is the constant pushforward of the one-slice Mehler measure. -/
+lemma contBridgeLaw_one_eq (x : ℝ) {s : ℝ} (hs : 0 < s) :
+    contBridgeLaw x (fun _ : Fin 1 => s) =
+      Measure.map (fun y : ℝ => fun _ : Fin 1 => y)
+        (volume.withDensity (fun y : ℝ =>
+          ENNReal.ofReal (mehlerHeatKernel s x y))) := by
+  classical
+  let e := MeasurableEquiv.piUnique (fun _ : Fin 1 => ℝ)
+  have hlaw : contBridgeLaw x (fun _ : Fin 1 => s) =
+      (Measure.pi (fun _ : Fin 1 => (volume : Measure ℝ))).withDensity
+        (fun z : Fin 1 → ℝ =>
+          ENNReal.ofReal (mehlerHeatKernel s x (z 0))) := by
+    unfold contBridgeLaw
+    congr 1
+    funext z
+    unfold contBridgeDensity
+    simp
+  have hmap : Measure.map e.symm (volume : Measure ℝ) =
+      Measure.pi (fun _ : Fin 1 => (volume : Measure ℝ)) := by
+    have hmp := measurePreserving_piUnique (X := fun _ : Fin 1 => ℝ)
+      (μ := fun _ : Fin 1 => (volume : Measure ℝ))
+    simpa [e] using hmp.symm.map_eq
+  have hconst : (fun y : ℝ => fun _ : Fin 1 => y) = e.symm := by
+    funext y i
+    fin_cases i
+    simp [e, MeasurableEquiv.piUnique]
+  have hmeas : Measurable (fun y : ℝ =>
+      ENNReal.ofReal (mehlerHeatKernel s x y)) := by
+    have hc : Continuous (fun y : ℝ => mehlerHeatKernel s x y) :=
+      (continuous_mehlerHeatKernel_pair hs).comp
+        (continuous_const.prodMk continuous_id)
+    exact hc.measurable.ennreal_ofReal
+  rw [hlaw, ← hmap, hconst]
+  have hstep := map_withDensity_measurableEquiv e.symm (volume : Measure ℝ) hmeas
+  rw [hstep]
+  congr 1
+
+lemma exp_neg_pow_eq (c : ℝ) (m : ℕ) :
+    (Real.exp (-c)) ^ m = Real.exp (-(c * (m : ℝ))) := by
+  rw [← Real.exp_nat_mul]
+  congr 1
+  ring
+
+/-- **Finite-tuple law for the uniform schedule.**  For any strictly increasing tuple of
+    positive coordinates in a path of `N` equal Mehler steps, the joint law is the finite-time
+    continuum bridge law at the scaled times `c * idx`. -/
+theorem pathMeasure_uniform_tuple_marginal (c : ℝ) (hc : 0 < c) (x : ℝ) :
+    ∀ (N r : ℕ) (idx : Fin (r + 1) → ℕ) (hidx0 : 0 < idx 0)
+      (hmono : StrictMono idx) (hle : ∀ i, idx i ≤ N),
+      (pathMeasure x (fun _ : Fin N => Real.exp (-c))).map
+        (fun z : Fin (N + 1) → ℝ => fun i : Fin (r + 1) =>
+          z ⟨idx i, Nat.lt_succ_of_le (hle i)⟩) =
+      contBridgeLaw x (fun i => c * (idx i : ℝ)) := by
+  intro N
+  induction N with
+  | zero =>
+      intro r idx hidx0 hmono hle
+      have h0 := hle 0
+      omega
+  | succ N ih =>
+      intro r idx hidx0 hmono hle
+      let ρ : ℝ := Real.exp (-c)
+      have hρ : ρ ^ 2 < 1 := by
+        simpa [ρ] using exp_neg_sq_lt_one hc
+      have hlast_le := hle (Fin.last r)
+      rcases lt_or_eq_of_le hlast_le with hlt | hlast_eq
+      · -- The last tuple index is before the path endpoint.
+        have hleN : ∀ i, idx i ≤ N := by
+          intro i
+          have hi : i ≤ Fin.last r := Fin.le_last i
+          have hmono_le := hmono.monotone hi
+          omega
+        let Tmap : (Fin (N + 2) → ℝ) → (Fin (r + 1) → ℝ) :=
+          fun z i => z ⟨idx i, Nat.lt_succ_of_le (hle i)⟩
+        let OldMap : (Fin (N + 1) → ℝ) → (Fin (r + 1) → ℝ) :=
+          fun w i => w ⟨idx i, Nat.lt_succ_of_le (hleN i)⟩
+        have hfact : Tmap = OldMap ∘ dropLast := by
+          funext z i
+          dsimp [Tmap, OldMap, dropLast]
+        have hOld : Measurable OldMap :=
+          measurable_pi_lambda _ (fun i => measurable_pi_apply _)
+        change Measure.map Tmap (pathMeasure x (fun _ : Fin (N + 1) => Real.exp (-c))) =
+          contBridgeLaw x (fun i => c * (idx i : ℝ))
+        rw [hfact, ← Measure.map_map hOld measurable_dropLast]
+        rw [pathMeasure_marginal (N := N)
+          (ρ := fun _ : Fin (N + 1) => ρ) (fun _ => hρ) x]
+        have hρeq : (fun j : Fin N => (fun _ : Fin (N + 1) => ρ) j.castSucc) =
+            fun _ : Fin N => Real.exp (-c) := by
+          funext j
+          simp [ρ]
+        rw [hρeq]
+        exact ih r idx hidx0 hmono hleN
+      · -- The last tuple index is the path endpoint `N + 1`.
+        have hlast_end : idx (Fin.last r) = N + 1 := hlast_eq
+        cases r with
+        | zero =>
+            let endpoint : (Fin (N + 2) → ℝ) → ℝ := fun z => z (Fin.last (N + 1))
+            let constMap : ℝ → (Fin 1 → ℝ) := fun y _ => y
+            have hT : (fun z : Fin (N + 2) → ℝ =>
+                fun i : Fin (0 + 1) => z ⟨idx i, Nat.lt_succ_of_le (hle i)⟩) =
+                constMap ∘ endpoint := by
+              funext z i
+              fin_cases i
+              dsimp [constMap, endpoint]
+              congr 1
+              apply Fin.ext
+              simpa using hlast_end
+            have hEnd : Measurable endpoint := measurable_pi_apply _
+            have hConst : Measurable constMap :=
+              measurable_pi_lambda _ (fun _ => measurable_id)
+            rw [hT, ← Measure.map_map hConst hEnd]
+            rw [pathMeasure_last_const (N := N) hρ x]
+            have htimes : (fun i : Fin (0 + 1) => c * (idx i : ℝ)) =
+                fun _ : Fin 1 => c * (((N + 1 : ℕ) : ℝ)) := by
+              funext i
+              fin_cases i
+              simpa [Fin.last] using
+                congrArg (fun v : ℕ => c * (v : ℝ)) hlast_end
+            let s : ℝ := c * (((N + 1 : ℕ) : ℝ))
+            have hs : 0 < s := mul_pos hc (by positivity)
+            have hdens : (fun y : ℝ =>
+                ENNReal.ofReal (mehlerKernel (ρ ^ (N + 1)) x y)) =
+                (fun y : ℝ =>
+                  ENNReal.ofReal (mehlerHeatKernel s x y)) := by
+              funext y
+              unfold mehlerHeatKernel
+              have hpow : ρ ^ (N + 1) =
+                  Real.exp (-(c * ((N + 1 : ℕ) : ℝ))) := by
+                simpa [ρ] using exp_neg_pow_eq c (N + 1)
+              rw [hpow]
+            rw [hdens, htimes, ← contBridgeLaw_one_eq x hs]
+        | succ s =>
+            let prefixLe : ∀ i : Fin (s + 1), idx i.castSucc ≤ N := by
+              intro i
+              have hlt_i : i.castSucc < Fin.last (s + 1) :=
+                Fin.castSucc_lt_last i
+              have := hmono hlt_i
+              omega
+            let F : (Fin (N + 1) → ℝ) → (Fin (s + 1) → ℝ) :=
+              fun b i => b ⟨idx i.castSucc, Nat.lt_succ_of_le (prefixLe i)⟩
+            have hF : Measurable F :=
+              measurable_pi_lambda _ (fun i => measurable_pi_apply _)
+            let ν : Measure (Fin (N + 1) → ℝ) :=
+              pathMeasure x (fun _ : Fin N => ρ)
+            let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (N + 2) => ℝ)
+              (Fin.last (N + 1))
+            let g : ℝ × (Fin (N + 1) → ℝ) → (Fin (s + 2) → ℝ) :=
+              fun p => Fin.snoc (F p.2) p.1
+            let pairMap : ℝ × (Fin (N + 1) → ℝ) → (Fin (s + 1) → ℝ) × ℝ :=
+              fun p => (F p.2, p.1)
+            have hpair : Measurable pairMap :=
+              (hF.comp measurable_snd).prodMk measurable_fst
+            have hg : Measurable g := by
+              have hfun : g = finSnocEquiv (s + 1) ∘ pairMap := by
+                funext p
+                exact (finSnocEquiv_apply (F p.2, p.1)).symm
+              rw [hfun]
+              exact (finSnocEquiv (s + 1)).measurable.comp hpair
+            have hT : (fun z : Fin (N + 2) → ℝ =>
+                fun i : Fin (s + 1 + 1) => z ⟨idx i, Nat.lt_succ_of_le (hle i)⟩) =
+                g ∘ e := by
+              funext z i
+              refine Fin.lastCases ?_ ?_ i
+              · dsimp [g, F, e]
+                simp only [Fin.snoc_last, Prod.fst]
+                congr 1
+                apply Fin.ext
+                simpa [Fin.last] using hlast_end
+              · intro j
+                dsimp [g, F, e]
+                simp [Fin.snoc_castSucc, MeasurableEquiv.piFinSuccAbove,
+                  Fin.succAbove_last]
+                congr 1
+            rw [hT, ← Measure.map_map hg e.measurable]
+            rw [pathMeasure_split_last (N := N)
+              (ρ := fun _ : Fin (N + 1) => ρ) (fun _ => hρ) x]
+            haveI : IsProbabilityMeasure ν := by
+              refine ⟨?_⟩
+              dsimp [ν]
+              rw [pathMeasure_univ N (fun _ : Fin N => ρ) (fun _ => hρ) x]
+            have hjoint := joint_tracked_endpoint_step (ν := ν) (ρ := ρ)
+              (f := F) hF
+            have hg_decomp : g = finSnocEquiv (s + 1) ∘ pairMap := by
+              funext p
+              exact (finSnocEquiv_apply (F p.2, p.1)).symm
+            rw [hg_decomp, ← Measure.map_map (finSnocEquiv (s + 1)).measurable hpair]
+            rw [hjoint]
+            let Lmap : ((Fin (s + 1) → ℝ) × ℝ) × ℝ →
+                (Fin (s + 1) → ℝ) × ℝ :=
+              fun q => (q.1.1, q.2)
+            let μ : Measure ((Fin (s + 1) → ℝ) × ℝ) :=
+              ν.map (fun b : Fin (N + 1) → ℝ => (F b, b (Fin.last N)))
+            let Kpair : ((Fin (s + 1) → ℝ) × ℝ) × ℝ → ENNReal :=
+              fun q => ENNReal.ofReal (mehlerKernel ρ q.1.2 q.2)
+            let JointOrig : Measure (((Fin (s + 1) → ℝ) × ℝ) × ℝ) :=
+              ((μ).prod volume).withDensity Kpair
+            change Measure.map (finSnocEquiv (s + 1))
+              (Measure.map Lmap JointOrig) =
+              contBridgeLaw x (fun i : Fin (s + 2) => c * (idx i : ℝ))
+            have hLmap : Measurable Lmap :=
+              (measurable_fst.comp measurable_fst).prodMk measurable_snd
+            rw [Measure.map_map (finSnocEquiv (s + 1)).measurable hLmap]
+            have hpre_le : idx ((Fin.last s).castSucc) ≤ N := prefixLe (Fin.last s)
+            rcases lt_or_eq_of_le hpre_le with hpre_lt | hpre_eq
+            · -- The old endpoint is a new extra index.
+              let idxExt : Fin (s + 2) → ℕ :=
+                Fin.snoc (fun j : Fin (s + 1) => idx j.castSucc) N
+              have hidxExt0 : 0 < idxExt 0 := by
+                dsimp [idxExt]
+                simpa using hidx0
+              have hidxExt_le : ∀ i, idxExt i ≤ N := by
+                intro i
+                refine Fin.lastCases ?_ ?_ i
+                · simp [idxExt]
+                · intro j
+                  have hj_le : idx j.castSucc ≤ idx ((Fin.last s).castSucc) :=
+                    hmono.monotone (Fin.le_last j)
+                  simp [idxExt]
+                  omega
+              have hidxExt_mono : StrictMono idxExt := by
+                intro i j hij
+                cases j using Fin.lastCases with
+                | last =>
+                  cases i using Fin.lastCases with
+                  | last => exact absurd hij (lt_irrefl _)
+                  | cast i' =>
+                    have hi_le : idx i'.castSucc ≤ idx ((Fin.last s).castSucc) :=
+                      hmono.monotone (Fin.le_last i')
+                    simp [idxExt]
+                    omega
+                | cast j' =>
+                  cases i using Fin.lastCases with
+                  | last =>
+                    have hjlt : j'.castSucc < (Fin.last (s + 1) : Fin (s + 2)) :=
+                      Fin.castSucc_lt_last j'
+                    exact absurd hij (not_lt_of_ge (le_of_lt hjlt))
+                  | cast i' =>
+                    have hlt_ij : i' < j' :=
+                      Fin.castSucc_lt_castSucc_iff.mp hij
+                    simpa [idxExt] using
+                      hmono (Fin.castSucc_lt_castSucc_iff.mpr hlt_ij)
+              let timesExt : Fin (s + 2) → ℝ := fun i => c * (idxExt i : ℝ)
+              have ht0Ext : 0 < timesExt 0 :=
+                mul_pos hc (by exact_mod_cast hidxExt0)
+              have htmonoExt : StrictMono timesExt := by
+                intro i j hij
+                dsimp [timesExt]
+                exact mul_lt_mul_of_pos_left (by exact_mod_cast hidxExt_mono hij) hc
+              let timesAppend : Fin (s + 3) → ℝ :=
+                Fin.snoc timesExt (timesExt (Fin.last (s + 1)) + c)
+              have ht0Append : 0 < timesAppend 0 := by
+                dsimp [timesAppend]
+                simpa using ht0Ext
+              have htmonoAppend : StrictMono timesAppend := by
+                intro i j hij
+                cases j using Fin.lastCases with
+                | last =>
+                  cases i using Fin.lastCases with
+                  | last => exact absurd hij (lt_irrefl _)
+                  | cast i' =>
+                    dsimp [timesAppend]
+                    rw [Fin.snoc_castSucc, Fin.snoc_last]
+                    have hi_le : timesExt i' ≤ timesExt (Fin.last (s + 1)) :=
+                      htmonoExt.monotone (Fin.le_last i')
+                    linarith
+                | cast j' =>
+                  cases i using Fin.lastCases with
+                  | last =>
+                    have hjlt : j'.castSucc < (Fin.last (s + 2) : Fin (s + 3)) :=
+                      Fin.castSucc_lt_last j'
+                    exact absurd hij (not_lt_of_ge (le_of_lt hjlt))
+                  | cast i' =>
+                    have hlt_ij : i' < j' :=
+                      Fin.castSucc_lt_castSucc_iff.mp hij
+                    dsimp [timesAppend]
+                    rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
+                    exact htmonoExt hlt_ij
+              have hmap_mu : Measure.map (finSnocEquiv (s + 1)) μ =
+                  contBridgeLaw x timesExt := by
+                have hcomp_fun : (fun b : Fin (N + 1) → ℝ =>
+                    finSnocEquiv (s + 1) (F b, b (Fin.last N))) =
+                    fun b => fun i : Fin (s + 2) =>
+                      b ⟨idxExt i, Nat.lt_succ_of_le (hidxExt_le i)⟩ := by
+                  funext b i
+                  refine Fin.lastCases ?_ ?_ i
+                  · dsimp [idxExt]
+                    simp [finSnocEquiv_apply, Fin.snoc_last]
+                    congr 1
+                  · intro j
+                    dsimp [idxExt, F]
+                    simp [finSnocEquiv_apply, Fin.snoc_castSucc]
+                dsimp [μ]
+                rw [Measure.map_map (finSnocEquiv (s + 1)).measurable
+                  (hF.prodMk (measurable_pi_apply (Fin.last N)))]
+                change Measure.map (fun b : Fin (N + 1) → ℝ =>
+                  finSnocEquiv (s + 1) (F b, b (Fin.last N))) ν =
+                  contBridgeLaw x timesExt
+                rw [hcomp_fun]
+                simpa [timesExt] using
+                  ih (s + 1) idxExt hidxExt0 hidxExt_mono hidxExt_le
+              let eJoint : ((Fin (s + 1) → ℝ) × ℝ) × ℝ ≃ᵐ
+                  (Fin (s + 2) → ℝ) × ℝ :=
+                (finSnocEquiv (s + 1)).prodCongr (MeasurableEquiv.refl ℝ)
+              let jointAppend : Measure ((Fin (s + 2) → ℝ) × ℝ) :=
+                (((contBridgeLaw x timesExt).prod volume).withDensity
+                  (fun p : (Fin (s + 2) → ℝ) × ℝ =>
+                    ENNReal.ofReal (mehlerHeatKernel c (p.1 (Fin.last (s + 1))) p.2)))
+              have hKpair_meas : Measurable Kpair := by
+                have hc' : Continuous (fun q : ((Fin (s + 1) → ℝ) × ℝ) × ℝ =>
+                    mehlerKernel ρ q.1.2 q.2) := by
+                  unfold mehlerKernel
+                  fun_prop
+                exact hc'.measurable.ennreal_ofReal
+              have hmap_eJoint : Measure.map eJoint JointOrig = jointAppend := by
+                have hbase : Measure.map eJoint (μ.prod volume) =
+                    (Measure.map (finSnocEquiv (s + 1)) μ).prod volume := by
+                  have hprod := Measure.map_prod_map μ (volume : Measure ℝ)
+                    (finSnocEquiv (s + 1)).measurable measurable_id
+                  simpa [eJoint, MeasurableEquiv.prodCongr, Measure.map_id]
+                    using hprod.symm
+                calc
+                  Measure.map eJoint JointOrig
+                      = ((Measure.map eJoint (μ.prod volume)).withDensity
+                          (fun q : (Fin (s + 2) → ℝ) × ℝ =>
+                            Kpair (eJoint.symm q))) := by
+                        dsimp [JointOrig]
+                        exact map_withDensity_measurableEquiv eJoint (μ.prod volume) hKpair_meas
+                  _ = (((Measure.map (finSnocEquiv (s + 1)) μ).prod volume).withDensity
+                          (fun q : (Fin (s + 2) → ℝ) × ℝ =>
+                            ENNReal.ofReal (mehlerKernel ρ
+                              (q.1 (Fin.last (s + 1))) q.2))) := by
+                        rw [hbase]
+                        congr 1
+                  _ = jointAppend := by
+                        rw [hmap_mu]
+                        dsimp [jointAppend, ρ]
+                        rfl
+              let Fappend : ((Fin (s + 1) → ℝ) × ℝ) × ℝ →
+                  (Fin (s + 3) → ℝ) :=
+                fun q => finSnocEquiv (s + 2) (eJoint q)
+              have hFappend : Measurable Fappend :=
+                (finSnocEquiv (s + 2)).measurable.comp eJoint.measurable
+              let u : Fin (s + 3) :=
+                (Fin.last s).succ.castSucc
+              have hu_last : u.succAbove (Fin.last (s + 1)) = Fin.last (s + 2) := by
+                apply Fin.ext
+                simp [Fin.succAbove, u]
+              have hu_cast : ∀ j : Fin (s + 1),
+                  u.succAbove j.castSucc = j.castSucc.castSucc := by
+                intro j
+                have hj : j ≤ Fin.last s := Fin.le_last j
+                apply Fin.ext
+                simp [Fin.succAbove, u, hj]
+              have hfactor : (fun q : ((Fin (s + 1) → ℝ) × ℝ) × ℝ =>
+                  finSnocEquiv (s + 1) (Lmap q)) =
+                  dropCoord u ∘ Fappend := by
+                funext q i
+                rcases q with ⟨⟨pre, oldLast⟩, y⟩
+                refine Fin.lastCases ?_ ?_ i
+                · have hsucc := hu_last
+                  dsimp [Lmap, Fappend, eJoint, finSnocEquiv_apply, dropCoord]
+                  rw [hsucc]
+                  simp [finSnocEquiv_apply, Fin.snoc_last,
+                    MeasurableEquiv.prodCongr, MeasurableEquiv.refl]
+                · intro j
+                  have hsucc := hu_cast j
+                  dsimp [Lmap, Fappend, eJoint, finSnocEquiv_apply, dropCoord]
+                  rw [hsucc]
+                  simp [finSnocEquiv_apply, Fin.snoc_castSucc,
+                    MeasurableEquiv.prodCongr, MeasurableEquiv.refl]
+              change Measure.map (fun q => finSnocEquiv (s + 1) (Lmap q)) JointOrig =
+                contBridgeLaw x (fun i : Fin (s + 2) => c * (idx i : ℝ))
+              rw [hfactor, ← Measure.map_map (measurable_dropCoord u) hFappend]
+              change Measure.map (dropCoord u)
+                (Measure.map ((⇑(finSnocEquiv (s + 2))) ∘ eJoint) JointOrig) =
+                contBridgeLaw x (fun i : Fin (s + 2) => c * (idx i : ℝ))
+              rw [← Measure.map_map (finSnocEquiv (s + 2)).measurable eJoint.measurable]
+              rw [hmap_eJoint]
+              rw [contBridgeLaw_append x timesExt c ht0Ext htmonoExt hc]
+              have htime_drop : (fun k : Fin (s + 2) => timesAppend (u.succAbove k)) =
+                  fun k : Fin (s + 2) => c * (idx k : ℝ) := by
+                funext k
+                refine Fin.lastCases ?_ ?_ k
+                · rw [hu_last]
+                  dsimp [timesAppend, timesExt, idxExt]
+                  simp [Fin.snoc_last, hlast_end]
+                  ring
+                · intro j
+                  rw [hu_cast j]
+                  dsimp [timesAppend, timesExt, idxExt]
+                  simp [Fin.snoc_castSucc]
+              rw [contBridgeLaw_marginal_interior x timesAppend ht0Append htmonoAppend
+                (Fin.last s)]
+              rw [show ((Fin.last s).succ.castSucc) = u from rfl]
+              rw [htime_drop]
+            · -- The old endpoint is already the last prefix index.
+              let idxP : Fin (s + 1) → ℕ := fun i => idx i.castSucc
+              have hidxP0 : 0 < idxP 0 := by
+                dsimp [idxP]
+                simpa using hidx0
+              have hmonoP : StrictMono idxP := by
+                intro i j hij
+                exact hmono (by simpa using hij)
+              let timesPrefix : Fin (s + 1) → ℝ := fun i => c * (idxP i : ℝ)
+              have hmapF : Measure.map F ν = contBridgeLaw x timesPrefix := by
+                simpa [F, idxP, ν, ρ, timesPrefix] using
+                  ih s idxP hidxP0 hmonoP prefixLe
+              have hF_last : ∀ b : Fin (N + 1) → ℝ,
+                  F b (Fin.last s) = b (Fin.last N) := by
+                intro b
+                dsimp [F, idxP]
+                congr 1
+                apply Fin.ext
+                simpa using hpre_eq
+              let dup : (Fin (s + 1) → ℝ) → (Fin (s + 1) → ℝ) × ℝ :=
+                fun q => (q, q (Fin.last s))
+              have hdup : Measurable dup :=
+                measurable_id.prodMk (measurable_pi_apply (Fin.last s))
+              have hμ : μ = Measure.map dup (contBridgeLaw x timesPrefix) := by
+                have hfun : (fun b : Fin (N + 1) → ℝ => (F b, b (Fin.last N))) =
+                    dup ∘ F := by
+                  funext b
+                  dsimp [dup]
+                  rw [hF_last b]
+                dsimp [μ]
+                rw [← hmapF]
+                rw [hfun, ← Measure.map_map hdup hF]
+              let Femb : ((Fin (s + 1) → ℝ) × ℝ) →
+                  ((Fin (s + 1) → ℝ) × ℝ) × ℝ :=
+                fun p => (dup p.1, p.2)
+              have hFemb : Measurable Femb :=
+                (hdup.comp measurable_fst).prodMk measurable_snd
+              let gpre : (Fin (s + 1) → ℝ) × ℝ → ENNReal :=
+                fun p => ENNReal.ofReal (mehlerKernel ρ (p.1 (Fin.last s)) p.2)
+              have hgpre : Measurable gpre := by
+                have hc' : Continuous (fun p : (Fin (s + 1) → ℝ) × ℝ =>
+                    mehlerKernel ρ (p.1 (Fin.last s)) p.2) := by
+                  unfold mehlerKernel
+                  fun_prop
+                exact hc'.measurable.ennreal_ofReal
+              have ht0P : 0 < timesPrefix 0 :=
+                mul_pos hc (by exact_mod_cast hidxP0)
+              have htmonoP : StrictMono timesPrefix := by
+                intro i j hij
+                dsimp [timesPrefix]
+                exact mul_lt_mul_of_pos_left (by exact_mod_cast hmonoP hij) hc
+              haveI : IsProbabilityMeasure (contBridgeLaw x timesPrefix) := by
+                refine ⟨?_⟩
+                rw [contBridgeLaw_univ x s timesPrefix ht0P htmonoP]
+              have hprod_embed : μ.prod volume =
+                  Measure.map Femb ((contBridgeLaw x timesPrefix).prod volume) := by
+                have hprod := Measure.map_prod_map (contBridgeLaw x timesPrefix)
+                  (volume : Measure ℝ) hdup measurable_id
+                calc
+                  μ.prod volume = (Measure.map dup (contBridgeLaw x timesPrefix)).prod volume := by
+                    rw [hμ]
+                  _ = Measure.map (Prod.map dup id)
+                      ((contBridgeLaw x timesPrefix).prod volume) := by
+                    rw [← hprod]
+                    simp [Measure.map_id]
+                  _ = Measure.map Femb ((contBridgeLaw x timesPrefix).prod volume) := by
+                    rfl
+              have hKpair_meas : Measurable Kpair := by
+                have hc' : Continuous (fun q : ((Fin (s + 1) → ℝ) × ℝ) × ℝ =>
+                    mehlerKernel ρ q.1.2 q.2) := by
+                  unfold mehlerKernel
+                  fun_prop
+                exact hc'.measurable.ennreal_ofReal
+              have hdropJoint : Measure.map Lmap JointOrig =
+                  ((contBridgeLaw x timesPrefix).prod volume).withDensity gpre := by
+                have hJointEq : JointOrig =
+                    (Measure.map Femb
+                      ((contBridgeLaw x timesPrefix).prod volume)).withDensity Kpair := by
+                  dsimp [JointOrig]
+                  rw [hprod_embed]
+                rw [hJointEq]
+                apply map_withDensity_leftInverse hFemb hLmap
+                  (fun p => rfl) ((contBridgeLaw x timesPrefix).prod volume)
+                  hKpair_meas hgpre
+                intro p
+                rcases p with ⟨q, y⟩
+                dsimp [Femb, dup, Kpair, gpre]
+              rw [← Measure.map_map (finSnocEquiv (s + 1)).measurable hLmap]
+              rw [hdropJoint]
+              have happ := contBridgeLaw_append x timesPrefix c ht0P htmonoP hc
+              have hdens_eq : (fun p : (Fin (s + 1) → ℝ) × ℝ =>
+                  ENNReal.ofReal (mehlerHeatKernel c (p.1 (Fin.last s)) p.2)) = gpre := by
+                funext p
+                rfl
+              rw [← hdens_eq]
+              have htime_eq : Fin.snoc timesPrefix (timesPrefix (Fin.last s) + c) =
+                  fun i : Fin (s + 2) => c * (idx i : ℝ) := by
+                funext i
+                refine Fin.lastCases ?_ ?_ i
+                · simp [timesPrefix, idxP, hpre_eq, hlast_end]
+                  ring
+                · intro j
+                  simp only [Fin.snoc_castSucc]
+                  rfl
+              rw [← htime_eq]
+              exact happ
 
 end BookProof.PathMeasureMarginal
