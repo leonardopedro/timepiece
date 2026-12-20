@@ -133,6 +133,8 @@ refuted routes.
 | **D3** | **DONE for the live exact free-photon energy interval; nanoda Mathlib export gap recorded** | `../unfer/fock_sirk/src/qed_certificate.rs` and `tests/qed_live_certificate.rs` (3 tests): exact dyadic `ω₀=1/2, ω₁=1, ω₂=3/2`, interval `[1/2, 3/2]`, plus abelian `g=0` cell. Fixtures `../unfer/docs/fixtures/qed_photon_energy_v1.json` (SHA-256 `68bede68a4488379b5cdcf565503d090270a72f4fb63d7073a1bd0dfc046873f`) and `qed_live_cert_g0n2.json` (SHA-256 `7209c3c3e72fff77a4970076cba91900f1aaac4b548aa9396aaba8ed901f25cc`). Lean: `BookProof/Qed/ChapterQedLiveCert.lean`, audited by `Work/QedLiveCertAudit.lean`. |
 | **D4** | **DONE for ghost core and abelian book BRST nilpotency; physical quotient open** | `BookProof/Qed/ChapterQedBrstScope.lean`: ghost-number conservation, re-exported ghost scope, `abelianGaugeAlgebra`, `qed_bookOmega_nilpotent` (`Ω² = 0`), `qed_book_gauss_bracket`. No physical `ker Ω / im Ω` quotient or Gribov-free algebra is constructed. |
 | **D5** | **DONE (gates run)** | Strict Cadabra replay `PASS 28 FAIL 0 UNAVAILABLE 0 NOTE 4` with `docs/qed_abelian_maxwell.cdb` added (7 zero checks); targeted Cargo QED suites pass (`qed_extended_validation` 4, `qed_abelian_reduction` 6, `qed_live_certificate` 3); `check-mass-gap-claims` and doc-count gates pass; docs `VERIFY_NESTED_FOCK_ENCLOSURE.md`, `NUMERICAL_VALIDATION_GUIDE.md`, `MASS_GAP_SPEC.md` updated; fixture SHAs locked. Aeneas identity proofs are unchanged and remain open as recorded in `Book/SirkReliability.lean`; no Aeneas regeneration is claimed. |
+| **D6** | **DONE** | `BookProof/Qed/ChapterQedMomCont.lean` defines `qedMomContModel : Model 6 3 3` on `L²(ℝ³_k × ℝ³_A)` with `h_QED^cont = ½ |π_A|² + ½ |k × A|²`. It proves `qedMomCont_inner_esa`, `qedMomCont_inner_symmetric`, `qedMomCont_inner_nonneg`, `qedMomCont_positive_extension`, `qedMomCont_inner_flow`, `qedMomCont_outer_esa`, and unconditional `qedMomCont_outerStoneFlow_eq_gammaBosonic`; the flat valley `qedMomCont_valley_potential_zero`; transverse dispersion `qedMomCont_transverse_potential` / `qedMomCont_transverse_potential_eq_dispersion` (`ω(k) = |k|`); continuous IR obstruction `qedMomCont_ir_no_gap`; and the core Gauss commutation `qedGauss_comm_innerHam` (`[k · π_A, h_QED^cont] = 0`). Audited by `Work/QedMomContAudit.lean` (all closures in `[propext, Classical.choice, Quot.sound]`). No photon gap is claimed. |
+| **D7** | **PARTIAL**: PVM, symmetry criterion, longitudinal zero-mode, antilinear lift, and unconditional parity/charge-conjugation/rotation inner+outer flow and PVM commutation done; nonzero `(0, ε)` projection recorded as open | `BookProof/Qed/ChapterQedSpectralPvm.lean` defines `qedInnerPvm` / `qedOuterPvm` via `Pvm.map`, proves the Borel-calculus Stone-flow and resolvent identities (`qedInner_borelCalculus_exp_eq_stoneFlow`, `qedOuter_borelCalculus_exp_eq_stoneFlow`, the four resolvent identities), the generic Stone-flow PVM commutation criterion, field-space parity `qedParityU` with unconditional inner and outer PVM commutation, the longitudinal zero-mode `qedLongitudinal_zero_mode`, and the antilinear lift `qedOuterConj` with involution/norm/inner-product laws, `qedOuterConj_purePowBosonicState`, and conditional time reversal `qedOuterConj_outerStoneFlow_of_oneParticle`. It also constructs concrete charge conjugation `A ↦ −A` (`qedChargeConjL2`) and spatial rotation `diag(-1,-1,1)` (`qedRotationL2`), builds their outer bosonic lifts (`qedOuterChargeConj`, `qedOuterRotation`), and proves unconditional inner and outer flow and PVM commutation (`qedChargeConjInnerFlow_comm`, `qedChargeConjEquiv_comm_qedInnerPvm`, `qedOuterChargeConjEquiv_comm_qedOuterPvm`, and the rotation analogues). Audited by `Work/QedSpectralPvmAudit.lean` (all closures in `[propext, Classical.choice, Quot.sound]`). The continuous IR support target `QedInnerPvmContinuousIRSupport` (`∀ ε > 0, qedInnerPvm.p (0, ε) ≠ 0`) is named but **not proved**. |
 
 ## Next Wave (`D6`–`D11`, 2026-12-18 — Applying PHI4 `V1`–`V4`/`W1`–`W5` Lessons)
 
@@ -177,15 +179,22 @@ nix-shell -p python3 --run "python3 scripts/check-phi4-doc-counts.py"
 
 **Honest boundary.**  The free abelian realization (`D1`–`D5`), the absence of a photon
 gap, infrared-regulated/Proca comparison gaps, and ghost decoupling on the ghost core are
-the proved QED content, with `D6`–`D11` queued to add the continuous-momentum `L²(ℝ³_k × ℝ³_A)`
-Maxwell fibre, Borel PVMs, dynamical CRT–Taylor certificates, commutator/Dyson cross-checks,
-an explicit minimal-coupling `ChargedMatterQedInterface` instance, and the `DA6`–`DA10`
-remediation in `qed_abelian_maxwell.cdb`.  In [`book.tex`](book.tex) (lines 4003–4008),
-continuous QED is defined directly on `L²(ℝ³_k × ℝ³_A × ...)` via Quadratic Ordering without
-lattice discretization or UV renormalization as a prerequisite; what remains open in Lean
-is `D6`–`D10`, the 3D (`99`/`31`) $\leftrightarrow$ 4D (`164`/`39`) time-slice/BRST
-intertwiner, physical `ker Ω / im Ω` cohomology, and any optional perturbative bridge to
-mainstream expansions (while a physical photon mass gap is disproved in the IR).  This plan
+the proved QED content.  `D6`'s continuous-momentum Maxwell fibre `qedMomContModel` is
+proved in `BookProof/Qed/ChapterQedMomCont.lean`.  `D7` is partial: `qedInnerPvm` /
+`qedOuterPvm`, the Borel-calculus and Stone-flow PVM identities, field parity, the
+longitudinal zero-mode statement, the antilinear lift `qedOuterConj`, and concrete
+field-parity, charge-conjugation, and spatial-rotation maps with unconditional inner and
+outer PVM commutation are proved; `qedInnerPvm.p (0, ε) ≠ 0`
+(`QedInnerPvmContinuousIRSupport`) remains open.  `D8`–`D11` are queued to add
+dynamical CRT–Taylor certificates, commutator/Dyson cross-checks, an explicit minimal-coupling
+`ChargedMatterQedInterface` instance, and the `DA6`–`DA10` remediation in
+`qed_abelian_maxwell.cdb`.  In [`book.tex`](book.tex) (lines
+4003–4008), continuous QED is defined directly on `L²(ℝ³_k × ℝ³_A × ...)` via Quadratic
+Ordering without lattice discretization or UV renormalization as a prerequisite; what remains
+open in Lean is the `D7` support and symmetry targets, `D8`–`D10`, the 3D (`99`/`31`)
+$\leftrightarrow$ 4D (`164`/`39`) time-slice/BRST intertwiner, physical `ker Ω / im Ω` cohomology,
+and any optional perturbative bridge to mainstream expansions (while a physical photon mass
+gap is disproved in the IR).  This plan
 applies the PHI4 and Verso-book lessons by protecting the exact book formulation with the
 guardrail table, reusing proved second-quantization/Friedrichs/reader theorems, recording
 the book's no-gap and number-changing negative results, separating realization from

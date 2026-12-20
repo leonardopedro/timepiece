@@ -3373,6 +3373,12 @@ import BookProof.Qed.ChapterQedFreeFieldFlow
 import BookProof.Qed.ChapterQedChargedMatterBoundary
 import BookProof.Qed.ChapterQedBrstScope
 import BookProof.Qed.ChapterQedLiveCert
+-- `ChapterQedMomCont` (D6): the continuous-momentum Maxwell fibre `qedMomContModel`
+-- on `L²(ℝ³_k × ℝ³_A)`, with continuous-momentum ESA, Friedrichs/Stone flow,
+-- transverse dispersion `ω(k) = |k|`, continuous IR obstruction, and Gauss commutation.
+import BookProof.Qed.ChapterQedMomCont
+-- `ChapterQedSpectralPvm` (D7): Borel PVMs, symmetries, and `Γ(conjL2)` for `qedMomContModel`
+import BookProof.Qed.ChapterQedSpectralPvm
 
 -- `ChapterFarisLavineOnly` (2026-09-11 wave): essential self-adjointness **only through
 -- Faris–Lavine**.  `CoreData.esa_on_core` brings the Faris–Lavine conclusion back from the
