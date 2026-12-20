@@ -402,11 +402,23 @@ record:
    the exact endpoint equalities `hre_eq`/`him_eq` for a matrix-derived `p_d`.
    Since the coarse `η + 25` / `η + 81` bounds exceed the Duhamel budgets, a
    sharp certificate still needs the signed orbit overlap and replacement
-   integral rather than the operator-norm defect bound. The exported
+   integral rather than the operator-norm defect bound.    The exported
    `duhamel_bound` is an amplitude-cancellation bound; a sharper Lean
    certificate must use `duhamel_signed_amplitude_bound` (or
    `duhamel_signed_amplitude_bound_near`) rather than the state-norm flow-error
-   bound.
+   bound. **Additional progress (`2026-12-20`, audited in `Work/Phi4Audit.lean`):**
+   the corrected matrix-Taylor vectors `c2TaylorEndpoint` and `c8TaylorEndpoint`
+   (a rank-one correction along the embedded seed) satisfy
+   `inner_c2TaylorEndpoint` and `inner_c8TaylorEndpoint`, i.e. the endpoint inner
+   products equal the exported dyadic amplitudes exactly.  The seed-norm lower
+   bounds `c2JCLM_seed_norm_sq_ge` / `c8JCLM_seed_norm_sq_ge` (`≥ 1/4` for the
+   square) and `norm_c2TaylorCorrection_smul_le` / `norm_c8TaylorCorrection_smul_le`
+   bound the correction by `2·(3/10^10)` and `2·(3/10^6)`; the near-real
+   certificates `live_c2m2_return_certificate_of_matrixTaylor_exactEndpoint` and
+   `live_c8m4_return_certificate_of_matrixTaylor_exactEndpoint` use these exact
+   endpoints.  The remaining `W3` residual is still the image-mismatch bound
+   between the exact Hermite ladder action and the exported dyadic `HV`, and a
+   sharp (rather than hypothesis-budgeted) signed-charge certificate.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
    **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
    proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts

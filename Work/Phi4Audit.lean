@@ -1218,3 +1218,22 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_matrixTaylor_image
 #audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixCharge_le_image_defect
 #audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_matrixTaylor_image
+-- `W3` corrected matrix-Taylor endpoint equalities.
+#audit_axioms BookProof.Phi4.LiveMatrix.c2c_first_normSq_ge
+#audit_axioms BookProof.Phi4.LiveMatrix.c8c_first_normSq_ge
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_seed_norm_sq_ge
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_seed_norm_sq_ge
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_seed_norm_ge
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_seed_norm_ge
+#audit_axioms BookProof.Phi4.LiveMatrix.c2TaylorCorrection
+#audit_axioms BookProof.Phi4.LiveMatrix.c2TaylorEndpoint
+#audit_axioms BookProof.Phi4.LiveMatrix.c8TaylorCorrection
+#audit_axioms BookProof.Phi4.LiveMatrix.c8TaylorEndpoint
+#audit_axioms BookProof.Phi4.LiveMatrix.c2_seed_inner_self_ne_zero
+#audit_axioms BookProof.Phi4.LiveMatrix.c8_seed_inner_self_ne_zero
+#audit_axioms BookProof.Phi4.LiveMatrix.inner_c2TaylorEndpoint
+#audit_axioms BookProof.Phi4.LiveMatrix.inner_c8TaylorEndpoint
+#audit_axioms BookProof.Phi4.LiveMatrix.norm_c2TaylorCorrection_smul_le
+#audit_axioms BookProof.Phi4.LiveMatrix.norm_c8TaylorCorrection_smul_le
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_matrixTaylor_exactEndpoint
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_matrixTaylor_exactEndpoint

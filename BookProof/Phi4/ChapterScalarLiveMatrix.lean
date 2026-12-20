@@ -5405,6 +5405,491 @@ theorem live_c8m4_return_certificate_of_matrixTaylor_image
     (by norm_num) hε hη himg
   linarith
 
+/-! ## Exact endpoint equalities for a corrected matrix-Taylor vector
+
+The embedded matrix-Taylor vector matches the exported dyadic amplitude only
+within `3 / 10^10` (`C = 2`) or `3 / 10^6` (`C = 8`).  A rank-one correction
+along the seed fixes the endpoint inner product exactly.  The correction norm
+is bounded by twice the existing approximation error because the embedded seed
+has norm at least `1 / 2`. -/
+
+lemma c2c_first_normSq_ge : (1 / 2 : ℚ) ≤ normSqQI (c2c 0) := by
+  decide +kernel
+
+lemma c8c_first_normSq_ge : (1 / 2 : ℚ) ≤ normSqQI (c8c 0) := by
+  decide +kernel
+
+lemma c2JCLM_seed_norm_sq_ge :
+    (1 / 4 : ℝ) ≤ ‖c2JCLM (toCVec c2c)‖ ^ 2 := by
+  let v : Fin 2 → ℂ := toCVec c2c
+  let ψ : L2d 4 := c2JCLM v
+  have hsum : star v ⬝ᵥ v = ((∑ i, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+    rw [dotProduct]
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj']
+  have hw : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖ψ‖ 2).symm
+  have hclose := c2JCLM_inner_close v v
+  have hdiff : |(∑ i, ‖v i‖ ^ 2 : ℝ) - ‖ψ‖ ^ 2| ≤
+      4 * (1 / 10 ^ 15) * ‖v‖ * ‖v‖ := by
+    have heq : ⟪ψ, ψ⟫_ℂ - star v ⬝ᵥ v =
+        (((‖ψ‖ ^ 2 : ℝ) - ∑ i, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+      rw [hsum, hw]
+      push_cast
+      ring
+    have h := hclose
+    rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm] at h
+    simpa using h
+  have hv0 : (1 / 2 : ℝ) ≤ ‖v 0‖ ^ 2 := by
+    have hq := c2c_first_normSq_ge
+    have hq' : ((1 / 2 : ℚ) : ℝ) ≤ (normSqQI (c2c 0) : ℝ) :=
+      by exact_mod_cast hq
+    have hv0eq : ‖v 0‖ ^ 2 = (normSqQI (c2c 0) : ℝ) := by
+      simpa [v, toCVec] using norm_toCMat_entry_sq (c2c 0)
+    nlinarith
+  have hsum_ge : (1 / 2 : ℝ) ≤ ∑ i, ‖v i‖ ^ 2 := by
+    have hnonneg : ∀ i ∈ (Finset.univ : Finset (Fin 2)),
+        0 ≤ ‖v i‖ ^ 2 := fun i _ => sq_nonneg _
+    have hsingle : ‖v 0‖ ^ 2 ≤ ∑ i, ‖v i‖ ^ 2 :=
+      Finset.single_le_sum hnonneg (Finset.mem_univ (0 : Fin 2))
+    linarith
+  have hv_le : ‖v‖ ≤ 2 := by
+    simpa [v] using c2c_norm_le
+  have herr : 4 * (1 / 10 ^ 15) * ‖v‖ * ‖v‖ ≤ 16 * (1 / 10 ^ 15) := by
+    have h0 : 0 ≤ ‖v‖ := norm_nonneg v
+    nlinarith
+  have hle : (∑ i, ‖v i‖ ^ 2) - ‖ψ‖ ^ 2 ≤
+      4 * (1 / 10 ^ 15) * ‖v‖ * ‖v‖ :=
+    (le_abs_self _).trans hdiff
+  change (1 / 4 : ℝ) ≤ ‖c2JCLM v‖ ^ 2
+  linarith
+
+lemma c8JCLM_seed_norm_sq_ge :
+    (1 / 4 : ℝ) ≤ ‖c8JCLM (toCVec c8c)‖ ^ 2 := by
+  let v : Fin 4 → ℂ := toCVec c8c
+  let ψ : L2d 4 := c8JCLM v
+  have hsum : star v ⬝ᵥ v = ((∑ i, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+    rw [dotProduct]
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj']
+  have hw : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖ψ‖ 2).symm
+  have hclose := c8JCLM_inner_close v v
+  have hdiff : |(∑ i, ‖v i‖ ^ 2 : ℝ) - ‖ψ‖ ^ 2| ≤
+      16 * (1 / 10 ^ 14) * ‖v‖ * ‖v‖ := by
+    have heq : ⟪ψ, ψ⟫_ℂ - star v ⬝ᵥ v =
+        (((‖ψ‖ ^ 2 : ℝ) - ∑ i, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+      rw [hsum, hw]
+      push_cast
+      ring
+    have h := hclose
+    rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm] at h
+    simpa using h
+  have hv0 : (1 / 2 : ℝ) ≤ ‖v 0‖ ^ 2 := by
+    have hq := c8c_first_normSq_ge
+    have hq' : ((1 / 2 : ℚ) : ℝ) ≤ (normSqQI (c8c 0) : ℝ) :=
+      by exact_mod_cast hq
+    have hv0eq : ‖v 0‖ ^ 2 = (normSqQI (c8c 0) : ℝ) := by
+      simpa [v, toCVec] using norm_toCMat_entry_sq (c8c 0)
+    nlinarith
+  have hsum_ge : (1 / 2 : ℝ) ≤ ∑ i, ‖v i‖ ^ 2 := by
+    have hnonneg : ∀ i ∈ (Finset.univ : Finset (Fin 4)),
+        0 ≤ ‖v i‖ ^ 2 := fun i _ => sq_nonneg _
+    have hsingle : ‖v 0‖ ^ 2 ≤ ∑ i, ‖v i‖ ^ 2 :=
+      Finset.single_le_sum hnonneg (Finset.mem_univ (0 : Fin 4))
+    linarith
+  have hv_le : ‖v‖ ≤ 3 / 2 := by
+    simpa [v] using c8c_norm_le
+  have herr : 16 * (1 / 10 ^ 14) * ‖v‖ * ‖v‖ ≤ 36 * (1 / 10 ^ 14) := by
+    have h0 : 0 ≤ ‖v‖ := norm_nonneg v
+    nlinarith
+  have hle : (∑ i, ‖v i‖ ^ 2) - ‖ψ‖ ^ 2 ≤
+      16 * (1 / 10 ^ 14) * ‖v‖ * ‖v‖ :=
+    (le_abs_self _).trans hdiff
+  change (1 / 4 : ℝ) ≤ ‖c8JCLM v‖ ^ 2
+  linarith
+
+lemma c2JCLM_seed_norm_ge : (1 / 2 : ℝ) ≤ ‖c2JCLM (toCVec c2c)‖ := by
+  have h := c2JCLM_seed_norm_sq_ge
+  have h0 := norm_nonneg (c2JCLM (toCVec c2c))
+  nlinarith
+
+lemma c8JCLM_seed_norm_ge : (1 / 2 : ℝ) ≤ ‖c8JCLM (toCVec c8c)‖ := by
+  have h := c8JCLM_seed_norm_sq_ge
+  have h0 := norm_nonneg (c8JCLM (toCVec c8c))
+  nlinarith
+
+noncomputable def c2TaylorCorrection : ℂ :=
+  (exportAmpC c2_amp_re c2_amp_im -
+      ⟪c2JCLM (toCVec c2c),
+        c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ) /
+    ⟪c2JCLM (toCVec c2c), c2JCLM (toCVec c2c)⟫_ℂ
+
+noncomputable def c2TaylorEndpoint : L2d 4 :=
+  c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6) +
+    c2TaylorCorrection • c2JCLM (toCVec c2c)
+
+noncomputable def c8TaylorCorrection : ℂ :=
+  (exportAmpC c8_amp_re c8_amp_im -
+      ⟪c8JCLM (toCVec c8c),
+        c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ) /
+    ⟪c8JCLM (toCVec c8c), c8JCLM (toCVec c8c)⟫_ℂ
+
+noncomputable def c8TaylorEndpoint : L2d 4 :=
+  c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8) +
+    c8TaylorCorrection • c8JCLM (toCVec c8c)
+
+lemma c2_seed_inner_self_ne_zero :
+    ⟪c2JCLM (toCVec c2c), c2JCLM (toCVec c2c)⟫_ℂ ≠ 0 := by
+  intro h0
+  have hw : ⟪c2JCLM (toCVec c2c),
+      c2JCLM (toCVec c2c)⟫_ℂ = ((‖c2JCLM (toCVec c2c)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖c2JCLM (toCVec c2c)‖ 2).symm
+  rw [hw, Complex.ofReal_eq_zero] at h0
+  have hge := c2JCLM_seed_norm_sq_ge
+  nlinarith
+
+lemma c8_seed_inner_self_ne_zero :
+    ⟪c8JCLM (toCVec c8c), c8JCLM (toCVec c8c)⟫_ℂ ≠ 0 := by
+  intro h0
+  have hw : ⟪c8JCLM (toCVec c8c),
+      c8JCLM (toCVec c8c)⟫_ℂ = ((‖c8JCLM (toCVec c8c)‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖c8JCLM (toCVec c8c)‖ 2).symm
+  rw [hw, Complex.ofReal_eq_zero] at h0
+  have hge := c8JCLM_seed_norm_sq_ge
+  nlinarith
+
+lemma inner_c2TaylorEndpoint :
+    ⟪c2JCLM (toCVec c2c), c2TaylorEndpoint⟫_ℂ =
+      exportAmpC c2_amp_re c2_amp_im := by
+  have hne := c2_seed_inner_self_ne_zero
+  rw [c2TaylorEndpoint, inner_add_right, inner_smul_right, c2TaylorCorrection,
+    div_mul_cancel₀ _ hne]
+  ring
+
+lemma inner_c8TaylorEndpoint :
+    ⟪c8JCLM (toCVec c8c), c8TaylorEndpoint⟫_ℂ =
+      exportAmpC c8_amp_re c8_amp_im := by
+  have hne := c8_seed_inner_self_ne_zero
+  rw [c8TaylorEndpoint, inner_add_right, inner_smul_right, c8TaylorCorrection,
+    div_mul_cancel₀ _ hne]
+  ring
+
+lemma norm_c2TaylorCorrection_smul_le :
+    ‖c2TaylorCorrection • c2JCLM (toCVec c2c)‖ ≤ 2 * (3 / 10 ^ 10) := by
+  let ψ : L2d 4 := c2JCLM (toCVec c2c)
+  let d : ℂ := exportAmpC c2_amp_re c2_amp_im -
+    ⟪ψ, c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ
+  have hinner_ne : ⟪ψ, ψ⟫_ℂ ≠ 0 := c2_seed_inner_self_ne_zero
+  have hnorm_sq : ‖⟪ψ, ψ⟫_ℂ‖ = ‖ψ‖ ^ 2 := by
+    have hw : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K]
+      exact (Complex.ofReal_pow ‖ψ‖ 2).symm
+    rw [hw, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (sq_nonneg _)]
+  have hd : ‖d‖ ≤ 3 / 10 ^ 10 := by
+    have h := c2JCLM_matrixTaylor_inner_export_bound
+    have hrev : ‖d‖ = ‖⟪c2JCLM (toCVec c2c),
+        c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+        exportAmpC c2_amp_re c2_amp_im‖ := by
+      have hneg : d = -(⟪ψ, c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+          exportAmpC c2_amp_re c2_amp_im) := by
+        simp only [d]
+        abel
+      rw [hneg, norm_neg]
+    rw [hrev]
+    exact h
+  have hψge := c2JCLM_seed_norm_ge
+  have hnorm : ‖c2TaylorCorrection • ψ‖ =
+      ‖d‖ / ‖ψ‖ := by
+    change ‖(d / ⟪ψ, ψ⟫_ℂ) • ψ‖ = ‖d‖ / ‖ψ‖
+    rw [norm_smul, norm_div, hnorm_sq]
+    have hψ0 : ‖ψ‖ ≠ 0 := by linarith [norm_nonneg ψ]
+    field_simp [hψ0]
+  rw [hnorm]
+  have hψpos : 0 < ‖ψ‖ := by linarith [norm_nonneg ψ]
+  rw [div_le_iff₀ hψpos]
+  nlinarith [hd, hψge]
+
+lemma norm_c8TaylorCorrection_smul_le :
+    ‖c8TaylorCorrection • c8JCLM (toCVec c8c)‖ ≤ 2 * (3 / 10 ^ 6) := by
+  let ψ : L2d 4 := c8JCLM (toCVec c8c)
+  let d : ℂ := exportAmpC c8_amp_re c8_amp_im -
+    ⟪ψ, c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ
+  have hnorm_sq : ‖⟪ψ, ψ⟫_ℂ‖ = ‖ψ‖ ^ 2 := by
+    have hw : ⟪ψ, ψ⟫_ℂ = ((‖ψ‖ ^ 2 : ℝ) : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K]
+      exact (Complex.ofReal_pow ‖ψ‖ 2).symm
+    rw [hw, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (sq_nonneg _)]
+  have hd : ‖d‖ ≤ 3 / 10 ^ 6 := by
+    have h := c8JCLM_matrixTaylor_inner_export_bound
+    have hrev : ‖d‖ = ‖⟪c8JCLM (toCVec c8c),
+        c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+        exportAmpC c8_amp_re c8_amp_im‖ := by
+      have hneg : d = -(⟪ψ, c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+          exportAmpC c8_amp_re c8_amp_im) := by
+        simp only [d]
+        abel
+      rw [hneg, norm_neg]
+    rw [hrev]
+    exact h
+  have hψge := c8JCLM_seed_norm_ge
+  have hnorm : ‖c8TaylorCorrection • ψ‖ =
+      ‖d‖ / ‖ψ‖ := by
+    change ‖(d / ⟪ψ, ψ⟫_ℂ) • ψ‖ = ‖d‖ / ‖ψ‖
+    rw [norm_smul, norm_div, hnorm_sq]
+    have hψ0 : ‖ψ‖ ≠ 0 := by linarith [norm_nonneg ψ]
+    field_simp [hψ0]
+  rw [hnorm]
+  have hψpos : 0 < ‖ψ‖ := by linarith [norm_nonneg ψ]
+  rw [div_le_iff₀ hψpos]
+  nlinarith [hd, hψge]
+
+set_option maxHeartbeats 1000000 in
+-- reason: the near-real signed charge has the same expansion as the approximate cell.
+/-- Near-real `C = 2, m = 2` certificate with the corrected matrix-Taylor vector:
+the endpoint inner product equals the exported dyadic amplitude exactly.  The
+correction norm `2 * (3 / 10 ^ 10)` replaces the approximate endpoint error. -/
+theorem live_c2m2_return_certificate_of_matrixTaylor_exactEndpoint
+    {ε : ℝ}
+    (hψ : ‖conjL2 4 (c2JCLM (toCVec c2c)) -
+      c2JCLM (toCVec c2c)‖ ≤ ε)
+    (hnorm : ‖c2JCLM (toCVec c2c)‖ ≤ 1)
+    (hcharge : c2MatrixCharge (1 / 100 : ℝ) ε +
+      2 * (1 / 50000000) + 2 * (3 / 10 ^ 10) ≤ (c2_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c2JCLM (toCVec c2c),
+      innerStoneFlow unitParams (1 / 100) (c2JCLM (toCVec c2c))⟫_ℂ
+    (c2_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c2_prob_hi : ℝ) := by
+  intro a_exact
+  let ψ : L2d 4 := c2JCLM (toCVec c2c)
+  let t : ℝ := 1 / 100
+  let p_d : ℝ → L2d 4 := fun _ => c2TaylorEndpoint
+  let rem : ℝ := 2 * (1 / 50000000) + 2 * (3 / 10 ^ 10)
+  have ht : 0 ≤ t := by norm_num [t]
+  have hψ' : ‖conjL2 4 ψ - ψ‖ ≤ ε := by simpa [ψ] using hψ
+  have hrem : ‖c2MatrixPath t - p_d t‖ ≤ rem := by
+    have hrem0 := c2_matrix_taylor_vec_remainder_bound
+    have hrem0' : ‖matrixExpVec c2G c2c t -
+        matrixTaylorVec c2G c2c t 6‖ ≤ 1 / 50000000 := by
+      simpa [t] using hrem0
+    have hmap : c2MatrixPath t - p_d t =
+        c2JCLM (matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6) -
+          c2TaylorCorrection • c2JCLM (toCVec c2c) := by
+      dsimp only [c2MatrixPath, p_d, c2TaylorEndpoint]
+      rw [map_sub]
+      abel
+    have hJ : ‖c2JCLM (matrixExpVec c2G c2c t -
+        matrixTaylorVec c2G c2c t 6)‖ ≤ 2 * (1 / 50000000) := by
+      have h2 : ‖c2JCLM (matrixExpVec c2G c2c t -
+          matrixTaylorVec c2G c2c t 6)‖ ≤
+          2 * ‖matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6‖ :=
+        c2ApproxEmbedding.norm_le (matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6)
+      exact h2.trans (mul_le_mul_of_nonneg_left hrem0' (by norm_num))
+    rw [hmap]
+    calc ‖c2JCLM (matrixExpVec c2G c2c t -
+            matrixTaylorVec c2G c2c t 6) -
+          c2TaylorCorrection • c2JCLM (toCVec c2c)‖
+        ≤ ‖c2JCLM (matrixExpVec c2G c2c t -
+              matrixTaylorVec c2G c2c t 6)‖ +
+            ‖c2TaylorCorrection • c2JCLM (toCVec c2c)‖ := norm_sub_le _ _
+      _ ≤ 2 * (1 / 50000000) + 2 * (3 / 10 ^ 10) :=
+          add_le_add hJ norm_c2TaylorCorrection_smul_le
+  have hδ : ‖⟪ψ, p_d t⟫_ℂ -
+      exportAmpC c2_amp_re c2_amp_im‖ ≤ 0 := by
+    have heq : ⟪ψ, p_d t⟫_ℂ = exportAmpC c2_amp_re c2_amp_im := by
+      simpa [ψ, p_d, t] using inner_c2TaylorEndpoint
+    rw [heq, sub_self, norm_zero]
+  rcases c2_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  have hq_sq : ‖exportAmpC c2_amp_re c2_amp_im‖ ^ 2 =
+      (c2_amp_re : ℝ) ^ 2 + (c2_amp_im : ℝ) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [exportAmpC]
+    ring
+  have hA_lo_ref : (c2_amp_lo : ℝ) ≤ ‖exportAmpC c2_amp_re c2_amp_im‖ := by
+    have hsq : (c2_amp_lo : ℝ) ^ 2 ≤
+        ‖exportAmpC c2_amp_re c2_amp_im‖ ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    have hnonneg : 0 ≤ (c2_amp_lo : ℝ) := by linarith
+    rwa [abs_of_nonneg hnonneg, abs_of_nonneg (norm_nonneg _)] at habs
+  have hA_hi_ref : ‖exportAmpC c2_amp_re c2_amp_im‖ ≤ (c2_amp_hi : ℝ) := by
+    have hsq : ‖exportAmpC c2_amp_re c2_amp_im‖ ^ 2 ≤
+        (c2_amp_hi : ℝ) ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hhinn] at habs
+  have hA_lo_nn : 0 ≤ (c2_amp_lo : ℝ) - (c2_duh : ℝ) := by linarith
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t,
+      c2MatrixPath s ∈ (innerSelfAdjoint unitParams).domain :=
+    fun s _ => c2JCLM_mem_domain (matrixExpVec c2G c2c s)
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt c2MatrixPath
+        (c2JCLM (toCLin c2G (matrixExpVec c2G c2c s))) s :=
+    fun s _ => c2MatrixPath_hasDerivAt s
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      c2MatrixResidual s =
+        c2JCLM (toCLin c2G (matrixExpVec c2G c2c s)) +
+          Complex.I • (innerSelfAdjoint unitParams).op
+            ⟨c2MatrixPath s,
+              c2JCLM_mem_domain (matrixExpVec c2G c2c s)⟩ := by
+    intro s hs
+    rfl
+  have hr_cont : ContinuousOn c2MatrixResidual (Set.uIcc 0 t) :=
+    c2MatrixResidual_continuous.continuousOn
+  have hcharge' :
+      (‖ψ - c2MatrixPath 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t,
+          ⟪conjL2 4 (c2MatrixPath (t - s)), c2MatrixResidual s⟫_ℂ‖ +
+        (∫ s in (0 : ℝ)..t,
+          (‖ψ - c2MatrixPath 0‖ +
+            (∫ u in (0 : ℝ)..(t - s), ‖c2MatrixResidual u‖)) *
+            ‖c2MatrixResidual s‖) +
+        ε * (∫ s in (0 : ℝ)..t, ‖c2MatrixResidual s‖)) +
+        rem + 0 ≤ (c2_duh : ℝ) := by
+    have hc : c2MatrixCharge t ε =
+        (‖ψ - c2MatrixPath 0‖ * ‖ψ‖ +
+          ‖∫ s in (0 : ℝ)..t,
+            ⟪conjL2 4 (c2MatrixPath (t - s)), c2MatrixResidual s⟫_ℂ‖ +
+          (∫ s in (0 : ℝ)..t,
+            (‖ψ - c2MatrixPath 0‖ +
+              (∫ u in (0 : ℝ)..(t - s), ‖c2MatrixResidual u‖)) *
+              ‖c2MatrixResidual s‖) +
+          ε * (∫ s in (0 : ℝ)..t, ‖c2MatrixResidual s‖)) := by
+      rfl
+    rw [← hc]
+    have := hcharge
+    dsimp only [rem]
+    dsimp only [t] at this ⊢
+    linarith
+  exact live_cell_return_interval_near_approx unitParams ψ hψ' hnorm ht
+    hw_dom hw_deriv hr_eq hr_cont p_d rem (0 : ℝ)
+    hrem (exportAmpC c2_amp_re c2_amp_im) hδ hA_lo_nn hA_lo_ref hA_hi_ref
+    hplo hphi hcharge'
+
+set_option maxHeartbeats 1000000 in
+-- reason: the near-real signed charge has the same expansion as the approximate cell.
+/-- Near-real `C = 8, m = 4` certificate with the corrected matrix-Taylor vector:
+the endpoint inner product equals the exported dyadic amplitude exactly. -/
+theorem live_c8m4_return_certificate_of_matrixTaylor_exactEndpoint
+    {ε : ℝ}
+    (hψ : ‖conjL2 4 (c8JCLM (toCVec c8c)) -
+      c8JCLM (toCVec c8c)‖ ≤ ε)
+    (hnorm : ‖c8JCLM (toCVec c8c)‖ ≤ 1)
+    (hcharge : c8MatrixCharge (1 / 20 : ℝ) ε +
+      3 * (1 / 1000) + 2 * (3 / 10 ^ 6) ≤ (c8_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c8JCLM (toCVec c8c),
+      innerStoneFlow unitParams (1 / 20) (c8JCLM (toCVec c8c))⟫_ℂ
+    (c8_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c8_prob_hi : ℝ) := by
+  intro a_exact
+  let ψ : L2d 4 := c8JCLM (toCVec c8c)
+  let t : ℝ := 1 / 20
+  let p_d : ℝ → L2d 4 := fun _ => c8TaylorEndpoint
+  let rem : ℝ := 3 * (1 / 1000) + 2 * (3 / 10 ^ 6)
+  have ht : 0 ≤ t := by norm_num [t]
+  have hψ' : ‖conjL2 4 ψ - ψ‖ ≤ ε := by simpa [ψ] using hψ
+  have hrem : ‖c8MatrixPath t - p_d t‖ ≤ rem := by
+    have hrem0 := c8_matrix_taylor_vec_remainder_bound
+    have hrem0' : ‖matrixExpVec c8G c8c t -
+        matrixTaylorVec c8G c8c t 8‖ ≤ 1 / 1000 := by
+      simpa [t] using hrem0
+    have hmap : c8MatrixPath t - p_d t =
+        c8JCLM (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8) -
+          c8TaylorCorrection • c8JCLM (toCVec c8c) := by
+      dsimp only [c8MatrixPath, p_d, c8TaylorEndpoint]
+      rw [map_sub]
+      abel
+    have hJ : ‖c8JCLM (matrixExpVec c8G c8c t -
+        matrixTaylorVec c8G c8c t 8)‖ ≤ 3 * (1 / 1000) := by
+      have h3 : ‖c8JCLM (matrixExpVec c8G c8c t -
+          matrixTaylorVec c8G c8c t 8)‖ ≤
+          3 * ‖matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8‖ :=
+        c8ApproxEmbedding.norm_le (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8)
+      exact h3.trans (mul_le_mul_of_nonneg_left hrem0' (by norm_num))
+    rw [hmap]
+    calc ‖c8JCLM (matrixExpVec c8G c8c t -
+            matrixTaylorVec c8G c8c t 8) -
+          c8TaylorCorrection • c8JCLM (toCVec c8c)‖
+        ≤ ‖c8JCLM (matrixExpVec c8G c8c t -
+              matrixTaylorVec c8G c8c t 8)‖ +
+            ‖c8TaylorCorrection • c8JCLM (toCVec c8c)‖ := norm_sub_le _ _
+      _ ≤ 3 * (1 / 1000) + 2 * (3 / 10 ^ 6) :=
+          add_le_add hJ norm_c8TaylorCorrection_smul_le
+  have hδ : ‖⟪ψ, p_d t⟫_ℂ -
+      exportAmpC c8_amp_re c8_amp_im‖ ≤ 0 := by
+    have heq : ⟪ψ, p_d t⟫_ℂ = exportAmpC c8_amp_re c8_amp_im := by
+      simpa [ψ, p_d, t] using inner_c8TaylorEndpoint
+    rw [heq, sub_self, norm_zero]
+  rcases c8_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  have hq_sq : ‖exportAmpC c8_amp_re c8_amp_im‖ ^ 2 =
+      (c8_amp_re : ℝ) ^ 2 + (c8_amp_im : ℝ) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [exportAmpC]
+    ring
+  have hA_lo_ref : (c8_amp_lo : ℝ) ≤ ‖exportAmpC c8_amp_re c8_amp_im‖ := by
+    have hsq : (c8_amp_lo : ℝ) ^ 2 ≤
+        ‖exportAmpC c8_amp_re c8_amp_im‖ ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    have hnonneg : 0 ≤ (c8_amp_lo : ℝ) := by linarith
+    rwa [abs_of_nonneg hnonneg, abs_of_nonneg (norm_nonneg _)] at habs
+  have hA_hi_ref : ‖exportAmpC c8_amp_re c8_amp_im‖ ≤ (c8_amp_hi : ℝ) := by
+    have hsq : ‖exportAmpC c8_amp_re c8_amp_im‖ ^ 2 ≤
+        (c8_amp_hi : ℝ) ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hhinn] at habs
+  have hA_lo_nn : 0 ≤ (c8_amp_lo : ℝ) - (c8_duh : ℝ) := by linarith
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t,
+      c8MatrixPath s ∈ (innerSelfAdjoint unitParams).domain :=
+    fun s _ => c8JCLM_mem_domain (matrixExpVec c8G c8c s)
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt c8MatrixPath
+        (c8JCLM (toCLin c8G (matrixExpVec c8G c8c s))) s :=
+    fun s _ => c8MatrixPath_hasDerivAt s
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      c8MatrixResidual s =
+        c8JCLM (toCLin c8G (matrixExpVec c8G c8c s)) +
+          Complex.I • (innerSelfAdjoint unitParams).op
+            ⟨c8MatrixPath s,
+              c8JCLM_mem_domain (matrixExpVec c8G c8c s)⟩ := by
+    intro s hs
+    rfl
+  have hr_cont : ContinuousOn c8MatrixResidual (Set.uIcc 0 t) :=
+    c8MatrixResidual_continuous.continuousOn
+  have hcharge' :
+      (‖ψ - c8MatrixPath 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t,
+          ⟪conjL2 4 (c8MatrixPath (t - s)), c8MatrixResidual s⟫_ℂ‖ +
+        (∫ s in (0 : ℝ)..t,
+          (‖ψ - c8MatrixPath 0‖ +
+            (∫ u in (0 : ℝ)..(t - s), ‖c8MatrixResidual u‖)) *
+            ‖c8MatrixResidual s‖) +
+        ε * (∫ s in (0 : ℝ)..t, ‖c8MatrixResidual s‖)) +
+        rem + 0 ≤ (c8_duh : ℝ) := by
+    have hc : c8MatrixCharge t ε =
+        (‖ψ - c8MatrixPath 0‖ * ‖ψ‖ +
+          ‖∫ s in (0 : ℝ)..t,
+            ⟪conjL2 4 (c8MatrixPath (t - s)), c8MatrixResidual s⟫_ℂ‖ +
+          (∫ s in (0 : ℝ)..t,
+            (‖ψ - c8MatrixPath 0‖ +
+              (∫ u in (0 : ℝ)..(t - s), ‖c8MatrixResidual u‖)) *
+              ‖c8MatrixResidual s‖) +
+          ε * (∫ s in (0 : ℝ)..t, ‖c8MatrixResidual s‖)) := by
+      rfl
+    rw [← hc]
+    have := hcharge
+    dsimp only [rem]
+    dsimp only [t] at this ⊢
+    linarith
+  exact live_cell_return_interval_near_approx unitParams ψ hψ' hnorm ht
+    hw_dom hw_deriv hr_eq hr_cont p_d rem (0 : ℝ)
+    hrem (exportAmpC c8_amp_re c8_amp_im) hδ hA_lo_nn hA_lo_ref hA_hi_ref
+    hplo hphi hcharge'
 
 end
 end BookProof.Phi4.LiveMatrix

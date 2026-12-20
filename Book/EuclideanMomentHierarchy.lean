@@ -816,8 +816,16 @@ by the heat-kernel semigroup law, while `contBridgeLaw_marginal_zero` deletes th
 slice and merges the starting kernel with the first bridge kernel.  `contBridgeLaw_marginal_embed`
 composes these deletions: for every strictly monotone embedding
 `f : Fin (m + 1) → Fin (n + 1)`, retaining the coordinates indexed by `f` gives the bridge
-law on `fun i => t (f i)`.  The convergence of finite tuple laws from the uniform schedule
-beyond pairs and construction of the path-space bridge measure itself remain open.
+law on `fun i => t (f i)`.  For the uniform schedule, `mehlerTupleDensity` and
+`mehlerTupleLaw` define the finite tuple Mehler law, and `mehlerTupleLaw_append` appends
+one Mehler kernel to it.  `contBridgeLaw_eq_mehlerTupleLaw` rewrites the continuum bridge
+law in this form through `contBridgeParams`, and `contBridgeLaw_append` appends one heat
+kernel at the last time while `contBridgeLaw_one_eq` identifies the one-slice law with the
+constant pushforward of the one-coordinate Mehler law.  `pathMeasure_uniform_tuple_marginal`
+then proves that any finite tuple of coordinates of the uniform-schedule path has exactly
+`contBridgeLaw x (fun i => c * (idx i : ℝ))` as its law.  Construction of the path-space
+bridge measure itself remains open, together with the measure-level passage to fixed
+continuum times.
 
 ```
 #check @BookProof.PathMeasureMarginal.pathMeasure_last_schedule
@@ -847,6 +855,11 @@ beyond pairs and construction of the path-space bridge measure itself remain ope
 #check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_interior
 #check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_zero
 #check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_embed
+#check @BookProof.PathMeasureMarginal.mehlerTupleLaw
+#check @BookProof.PathMeasureMarginal.mehlerTupleLaw_append
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_append
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_one_eq
+#check @BookProof.PathMeasureMarginal.pathMeasure_uniform_tuple_marginal
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:

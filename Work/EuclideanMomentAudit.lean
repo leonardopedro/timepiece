@@ -586,3 +586,33 @@ hide behind the theorems' reports.
 #audit_axioms strictMono_fin_val_ge
 #audit_axioms strictMono_fin_eq_id
 #audit_axioms contBridgeLaw_marginal_embed
+
+/-! ## H3: finite tuple laws for the uniform schedule -/
+
+#audit_axioms map_withDensity_comp
+#audit_axioms map_withDensity_leftInverse
+#audit_axioms map_withDensity_measurableEquiv
+#audit_axioms map_swap_withDensity_prod
+#audit_axioms mehlerTupleDensity
+#audit_axioms mehlerTupleLaw
+#audit_axioms continuous_mehlerKernel_param
+#audit_axioms mehlerTupleDensity_pos
+#audit_axioms mehlerTupleDensity_nonneg
+#audit_axioms measurable_mehlerTupleDensity
+#audit_axioms integral_withDensity_mehlerTuple
+#audit_axioms mehlerTupleDensity_last
+#audit_axioms mehlerTupleDensity_piFinSuccAbove_last
+#audit_axioms finSnocEquiv
+#audit_axioms finSnocEquiv_apply
+#audit_axioms finSnocEquiv_symm_fst
+#audit_axioms finSnocEquiv_symm_snd
+#audit_axioms mehlerTupleLaw_append
+#audit_axioms contBridgeParams
+#audit_axioms contBridgeDensity_eq_mehlerTupleDensity
+#audit_axioms contBridgeLaw_eq_mehlerTupleLaw
+#audit_axioms contBridgeParams_sq_lt_one
+#audit_axioms contBridgeParams_snoc
+#audit_axioms contBridgeLaw_append
+#audit_axioms contBridgeLaw_one_eq
+#audit_axioms exp_neg_pow_eq
+#audit_axioms pathMeasure_uniform_tuple_marginal

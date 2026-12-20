@@ -665,9 +665,8 @@ package is closed on that class.
    law `mehlerHeatKernel_comp` are in place.  For the fixed uniform schedule, the exact law of
    coordinate $k+1$ is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
    the continuum kernel along times $T(k+1)/(k+1+d) \to s$ (`tendsto_uniform_eval_succ_kernel`).
-   Still missing for P0: convergence of finite tuple laws from the uniform schedule beyond
-   pairs, full consistency under arbitrary time subsets, and construction of the free
-   continuum bridge measure itself.  One-coordinate measure
+   Still missing for P0: the measure-level passage from scaled times `c * idx` to fixed
+   continuum times, and construction of the free continuum bridge measure itself.  One-coordinate measure
    convergence (test functions, not only the density) landed in the forty-first slice
    (`tendsto_uniform_eval_succ_integral`).  Two-coordinate joint laws and their
    measure-level limit landed in the forty-second slice (`pathMeasure_uniform_pair`,
@@ -5719,6 +5718,54 @@ bridge law on the retained times.
   measure and mass, transfer identity, and reflection positivity remain open (P1–P3).
 * **Book note.** `Book/EuclideanMomentHierarchy.lean` records arbitrary-subset consistency
   with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the three new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+`#print axioms` on the new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, forty-seventh slice: finite tuple laws for the uniform schedule
+(H3 / CF1 P0).**  This slice extends the two-coordinate uniform-schedule law to every
+finite ordered tuple and identifies it exactly with the continuum bridge law at scaled
+times.
+
+* **Tuple Mehler laws (`ChapterPathMeasureMarginal`).**
+  `mehlerTupleDensity` and `mehlerTupleLaw` define the density and law of `r + 1` Mehler
+  coordinates with parameters `a : Fin (r + 1) → ℝ`.  Its positivity, measurability, and
+  density integral are `mehlerTupleDensity_pos`, `mehlerTupleDensity_nonneg`,
+  `measurable_mehlerTupleDensity`, and `integral_withDensity_mehlerTuple`.
+  `continuous_mehlerKernel_param` gives joint continuity of the Mehler kernel at fixed
+  parameter `ρ` with `ρ² < 1`.
+* **Appending one coordinate.**  `finSnocEquiv` identifies
+  `(Fin r → ℝ) × ℝ` with `Fin (r + 1) → ℝ`; `mehlerTupleDensity_last` and
+  `mehlerTupleDensity_piFinSuccAbove_last` split off the last coordinate;
+  `mehlerTupleLaw_append` appends one Mehler kernel with parameter `c` to a tuple law.
+  The pushforward lemmas `map_withDensity_comp`, `map_withDensity_leftInverse`,
+  `map_withDensity_measurableEquiv`, and `map_swap_withDensity_prod` supply the measure
+  identities for that step.
+* **Bridge law as a tuple law.**  `contBridgeParams t` collects the heat-kernel
+  parameters of `t`; `contBridgeDensity_eq_mehlerTupleDensity` and
+  `contBridgeLaw_eq_mehlerTupleLaw` rewrite the continuum bridge law as
+  `mehlerTupleLaw x (contBridgeParams t)`.  `contBridgeParams_sq_lt_one` and
+  `contBridgeParams_snoc` check the parameter bound and the appended parameter;
+  `contBridgeLaw_append` appends one heat kernel at the last time, and
+  `contBridgeLaw_one_eq` identifies the one-slice law with the constant pushforward of the
+  one-coordinate Mehler law.  `exp_neg_pow_eq` rewrites `(exp(−c))^m` as
+  `exp(−(c m))`.
+* **Uniform-schedule tuple marginal.**  `pathMeasure_uniform_tuple_marginal` proves that
+  for `c > 0`, any `N`, and any strictly increasing `idx : Fin (r + 1) → ℕ` with
+  `0 < idx 0` and `idx i ≤ N`, the pushforward of the uniform-schedule path measure along
+  the coordinate selection is exactly
+  `contBridgeLaw x (fun i => c * (idx i : ℝ))`.  The proof inducts on `N`, uses
+  `pathMeasure_marginal` while the last index is below the endpoint, and uses
+  `pathMeasure_last_const`, `contBridgeLaw_one_eq`, and `contBridgeLaw_append` at the
+  endpoint.
+* **Boundary.**  The measure-level passage as `N → ∞` at fixed continuum times, and
+  construction of the path-space free bridge measure remain open.  The interacting measure
+  and mass, transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the tuple laws and
+  `pathMeasure_uniform_tuple_marginal` with `#check`s added; `Work/EuclideanMomentAudit.lean`
+  audits the new declarations.
 
 **Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
 `lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
