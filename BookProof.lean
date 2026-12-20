@@ -4705,6 +4705,12 @@ import BookProof.Qym.ChapterYangMillsMomCont
 -- `ChapterYangMillsMomContGap`: unconditional bilinear-slice one-particle form gap and
 -- nested-Fock mass gap above `Ω_out` for `ymMomContModel` and `ymHamiltonian` (`Y2`).
 import BookProof.Qym.ChapterYangMillsMomContGap
+-- `ChapterYangMillsSUNSymmetry` & `ChapterYangMillsSUNFlow`: arbitrary `SU(N)` (`N ≥ 2`)
+-- structure constants (`suNGen`, `suNFabc`, Gell-Mann `SU(3)` closure), adjoint `adFlow`,
+-- BRST/Hamiltonian commutation on `ymMomContModel`, unconditional `SU(N)` & `99`-coord `SU(3)`
+-- Stone/PVM commutation, and the local-vs-global boundary on decoupled `(k, A)`.
+import BookProof.Qym.ChapterYangMillsSUNSymmetry
+import BookProof.Qym.ChapterYangMillsSUNFlow
 -- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
 -- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
 import BookProof.Qym.ChapterYangMillsFockOccupation
@@ -4726,6 +4732,7 @@ import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
+import BookProof.Phi4.ChapterScalarMomentumConstraint
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate

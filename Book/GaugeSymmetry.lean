@@ -907,13 +907,30 @@ map is already available.
 #check @BookProof.ChapterGaugeCasimirAverage.physical_invariant_along_gaugeProjection
 ```
 
+# Momentum Constraint and Continuous L² Obstructions
+
+:::paragraph
+In `book.tex`'s center-of-mass referential ($`\vec{P}_{\mathrm{tot}} = \vec{0}`), spatial translations act on the continuous-momentum scalar space $`L^2(\mathbb{R}^4)` ($`\varphi` at coordinate `0`, $`k \in \mathbb{R}^3` at `1, 2, 3`) via `momContTranslationU a` ($`\psi(\varphi, k) \mapsto e^{i a \cdot k}\psi(\varphi, k)`). `BookProof/Phi4/ChapterScalarMomentumConstraint.lean` extends Dirac's obstruction directly from $`\ell^2(\mathbb{Z})` to continuous $`L^2(\mathbb{R}^4)`: no nonzero vector is invariant under all `momContTranslationU a` (`no_translation_invariant_nonzero_vector`), no pure projector $`|\psi\rangle\langle\psi|` commutes with all translations (`pure_projector_not_translation_invariant`), and any nonzero function independent of $`k` (a point-localized plane wave) fails square integrability (`const_k_not_square_integrable`). Yet `momContTranslationU a` and `outerTranslationU a` commute unconditionally with the closed Hamiltonian, inner/outer Stone flows, and Borel PVMs, so finite-weight translation mixtures (`translationMix`, `outerTranslationMix`) reproduce exact expectations on translation-invariant observables and exact return amplitudes (`translationMix_exp_eq_of_comm`, `translationMix_return_amplitude_eq`). Contrastively on the gauge-field side, `BookProof.YangMillsSUNFlow` shows that while global $`SU(N)` colour rotations commute unconditionally with the dynamics, an abelian local Gauss shift commutes at $`g = 0` (`ymMomCont_abelian_local_gauss_comm`) but fails to commute for every $`N \ge 2` at $`g \neq 0` (`suNMomCont_local_shift_not_comm`).
+:::
+
+```
+#check @BookProof.Phi4.no_translation_invariant_nonzero_vector
+#check @BookProof.Phi4.pure_projector_not_translation_invariant
+#check @BookProof.Phi4.const_k_not_square_integrable
+#check @BookProof.Phi4.translationMix_exp_eq_of_comm
+#check @BookProof.Phi4.translationMix_return_amplitude_eq
+#check @BookProof.YangMillsSUNFlow.ymMomCont_abelian_local_gauss_comm
+#check @BookProof.YangMillsSUNFlow.suNMomCont_local_shift_not_comm
+```
+
 # Honest Boundaries and Summary
 
 :::paragraph
 Comprehensive fixing retains every orbit; an incomplete comprehensive fixing
 keeps redundant representatives while identifying physical observables through
 their orbit values. Together with the $`\ell^2(\mathbb{Z})` shift counterexample,
-the $`L^2(\mathbb{R}^2 \times \mathbb{Z}_2)` gauge-mechanics model, the local
+the continuous-$`L^2(\mathbb{R}^4)` momentum-constraint obstructions and translation
+mixtures, the $`L^2(\mathbb{R}^2 \times \mathbb{Z}_2)` gauge-mechanics model, the local
 velocity-constraint null-measure theorem, BRST nilpotency and reduced transfer,
 the homotopy/metric obstructions, dissipative energy decay, and Casimir/Haar
 averaging, this establishes the full algebraic and measure-theoretic vocabulary
@@ -922,9 +939,9 @@ of gauge redundancy in `BookProof`.
 
 :::paragraph
 What remains outside this vocabulary layer is model-specific construction:
-producing an explicit measurable orbit selector or positive physical BRST Krein
-metric for an interacting relativistic gauge theory, verifying compatible
-operator domains and dynamics intertwiners, and certifying finite numerical
-truncations against the physical operator. Those open analytic obligations are
-catalogued in {ref "proof-plans"}[the proof-plans appendix].
+a literal continuous position-diagonal density operator $`\int |x\rangle\langle x| p(x)\,dx`
+is not trace-class on $`L^2(\mathbb{R}^3)`, and in relativistic gauge theories producing
+an explicit measurable orbit selector, positive physical BRST Krein metric, or
+non-abelian graph-norm `HamControlsChargeOnCore` regularity beyond global colour
+rotations remains open and is catalogued in {ref "proof-plans"}[the proof-plans appendix].
 :::

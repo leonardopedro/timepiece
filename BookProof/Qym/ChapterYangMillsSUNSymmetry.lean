@@ -1805,10 +1805,11 @@ theorem ymMomContGaussDer_bracket {Nc : ℕ} (G : GaugeAlgebra Nc) (c e : Fin Nc
                 (X (aCoord Nc j g) : YmMomContPoly Nc) := by
             refine Finset.sum_congr rfl fun g _ => ?_
             rw [← Complex.ofReal_sub, gauss_field_identity G a c e g]
-          have hLsub : (∑ g : Fin Nc, ((∑ b : Fin Nc, G.f a b e * G.f b g c : ℝ) : ℂ) •
-                (X (aCoord Nc j g) : YmMomContPoly Nc) -
-              ((∑ b : Fin Nc, G.f a b c * G.f b g e : ℝ) : ℂ) •
-                (X (aCoord Nc j g) : YmMomContPoly Nc)) =
+          have hLsub : (∑ g : Fin Nc,
+                (((∑ b : Fin Nc, G.f a b e * G.f b g c : ℝ) : ℂ) •
+                  (X (aCoord Nc j g) : YmMomContPoly Nc) -
+                ((∑ b : Fin Nc, G.f a b c * G.f b g e : ℝ) : ℂ) •
+                  (X (aCoord Nc j g) : YmMomContPoly Nc))) =
               ∑ h : Fin Nc, ((G.f c e h : ℝ) : ℂ) • ymMomContGaussDer G h (X (aCoord Nc j a)) := by
             refine (Finset.sum_congr rfl fun g _ => (sub_smul _ _ _).symm).trans ?_
             exact hgoal.trans hR.symm
@@ -2278,7 +2279,8 @@ theorem ymMomContHamPoly_comm_gauss {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (
     rw [hmul, ← Finset.sum_neg_distrib, ← Finset.univ_product_univ, Finset.sum_product,
       Finset.sum_eq_single p.1]
     · refine Finset.sum_congr rfl fun b _ => ?_
-      rw [mcNegRotCoeff, if_pos rfl, neg_smul]
+      rw [mcNegRotCoeff, if_pos rfl]
+      exact (neg_smul _ _).symm
     · intro j _ hj; exact Finset.sum_eq_zero fun b _ => by simp [mcNegRotCoeff, hj]
     · intro hmem; exact absurd (Finset.mem_univ _) hmem
   have hcross : (∑ p : Fin 3 × Fin Nc, mulOp (crossForm Nc p.1 p.2) * mulOp (crossForm Nc p.1 p.2)) *
@@ -2308,7 +2310,8 @@ theorem ymMomContHamPoly_comm_gauss {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (
     rw [hmul, ← Finset.sum_neg_distrib, ← Finset.univ_product_univ, Finset.sum_product,
       Finset.sum_eq_single p.1]
     · refine Finset.sum_congr rfl fun b _ => ?_
-      rw [mcNegRotCoeff, if_pos rfl, neg_smul]
+      rw [mcNegRotCoeff, if_pos rfl]
+      exact (neg_smul _ _).symm
     · intro j _ hj; exact Finset.sum_eq_zero fun b _ => by simp [mcNegRotCoeff, hj]
     · intro hmem; exact absurd (Finset.mem_univ _) hmem
   have hcomm : (∑ p : Fin 3 × Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f p.1 p.2) *
@@ -2668,12 +2671,10 @@ theorem momOp_rotPoly {dim : ℕ} (O : Matrix (Fin dim) (Fin dim) ℝ) (hOO : O 
   have hmom : ∀ (m : Fin dim) (q : MvPolynomial (Fin dim) ℂ),
       momOp m q = (-Complex.I) • (pderiv m q - ((1 / 2 : ℝ) : ℂ) • (X m * q)) :=
     fun _ _ => rfl
-  simp only [hmom, pderiv_rotPoly O k p, rotPoly_mulX_cov O hOO k p, map_smul, map_sub, smul_eq_C_mul]
-  simp only [Finset.mul_sum, Finset.smul_sum]
-  rw [← Finset.sum_sub_distrib]
+  rw [hmom k (rotPoly O p), pderiv_rotPoly O k p, rotPoly_mulX_cov O hOO k p]
+  simp only [hmom _ p, map_smul, map_sub, map_add, map_neg, map_mul, smul_eq_C_mul, rotPoly_C,
+    Finset.smul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_sub, map_mul, mul_sub]
-  simp only [rotPoly_C]
   ring
 
 private theorem rotPoly_ymMomContColor_X_k {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin Nc) (t : ℝ)
@@ -2732,9 +2733,10 @@ private theorem rotPoly_ymMomContColor_crossForm {Nc : ℕ} (G : GaugeAlgebra Nc
   simp only [crossForm, map_sum, map_smul, map_mul, rotPoly_ymMomContColor_X_k,
     rotPoly_ymMomContColor_X_a]
   have h1 : ∀ j l : Fin 3, ((levi i j l : ℝ) : ℂ) •
-      (X (kCoord Nc j) * ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) • X (aCoord Nc l a')) =
+      ((X (kCoord Nc j) : YmMomContPoly Nc) *
+        ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) • X (aCoord Nc l a')) =
       ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
-        (((levi i j l : ℝ) : ℂ) • (X (kCoord Nc j) * X (aCoord Nc l a'))) := by
+        (((levi i j l : ℝ) : ℂ) • ((X (kCoord Nc j) : YmMomContPoly Nc) * X (aCoord Nc l a'))) := by
     intro j l
     rw [Finset.mul_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl fun a' _ => ?_
@@ -2757,21 +2759,19 @@ private theorem rotPoly_ymMomContColor_commForm {Nc : ℕ} (G : GaugeAlgebra Nc)
     rotPoly (ymMomContColorMat G d t) (YangMillsMomCont.commForm Nc g G.f i a) =
       ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
         YangMillsMomCont.commForm Nc g G.f i a' := by
-  let O := ymMomContColorMat G d t
-  let R := adFlow G d t
   have hinner : ∀ j l : Fin 3,
-      rotPoly O (∑ b : Fin Nc, ∑ c : Fin Nc, ((G.f a b c : ℝ) : ℂ) •
-          (X (aCoord Nc j b) * X (aCoord Nc l c))) =
-        ∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) •
+      rotPoly (ymMomContColorMat G d t) (∑ b : Fin Nc, ∑ c : Fin Nc, ((G.f a b c : ℝ) : ℂ) •
+          ((X (aCoord Nc j b) : YmMomContPoly Nc) * X (aCoord Nc l c))) =
+        ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
           (∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
-            (X (aCoord Nc j b') * X (aCoord Nc l c'))) := by
+            ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) := by
     intro j l
     simp only [map_sum, map_smul, map_mul, rotPoly_ymMomContColor_X_a]
     have hprod : ∀ b c : Fin Nc, ((G.f a b c : ℝ) : ℂ) •
-        ((∑ b' : Fin Nc, ((R b' b : ℝ) : ℂ) • X (aCoord Nc j b')) *
-          (∑ c' : Fin Nc, ((R c' c : ℝ) : ℂ) • X (aCoord Nc l c'))) =
-        ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a b c * R b' b * R c' c : ℝ) : ℂ) •
-          (X (aCoord Nc j b') * X (aCoord Nc l c')) := by
+        ((∑ b' : Fin Nc, ((adFlow G d t b' b : ℝ) : ℂ) • (X (aCoord Nc j b') : YmMomContPoly Nc)) *
+          (∑ c' : Fin Nc, ((adFlow G d t c' c : ℝ) : ℂ) • (X (aCoord Nc l c') : YmMomContPoly Nc))) =
+        ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a b c * adFlow G d t b' b * adFlow G d t c' c : ℝ) : ℂ) •
+          ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')) := by
       intro b c
       rw [Finset.sum_mul, Finset.smul_sum]
       refine Finset.sum_congr rfl fun b' _ => ?_
@@ -2782,10 +2782,10 @@ private theorem rotPoly_ymMomContColor_commForm {Nc : ℕ} (G : GaugeAlgebra Nc)
         (by push_cast; ring)
     simp_rw [hprod]
     have hswap1 : ∀ b : Fin Nc, (∑ c : Fin Nc, ∑ b' : Fin Nc, ∑ c' : Fin Nc,
-          ((G.f a b c * R b' b * R c' c : ℝ) : ℂ) •
+          ((G.f a b c * adFlow G d t b' b * adFlow G d t c' c : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
         ∑ b' : Fin Nc, ∑ c' : Fin Nc, ∑ c : Fin Nc,
-          ((G.f a b c * R b' b * R c' c : ℝ) : ℂ) •
+          ((G.f a b c * adFlow G d t b' b * adFlow G d t c' c : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')) := by
       intro b
       rw [Finset.sum_comm]
@@ -2793,33 +2793,33 @@ private theorem rotPoly_ymMomContColor_commForm {Nc : ℕ} (G : GaugeAlgebra Nc)
     simp_rw [hswap1]
     rw [Finset.sum_comm]
     have hL : (∑ b' : Fin Nc, ∑ b : Fin Nc, ∑ c' : Fin Nc, ∑ c : Fin Nc,
-          ((G.f a b c * R b' b * R c' c : ℝ) : ℂ) •
+          ((G.f a b c * adFlow G d t b' b * adFlow G d t c' c : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
         ∑ b' : Fin Nc, ∑ c' : Fin Nc,
-          ((∑ b : Fin Nc, ∑ c : Fin Nc, G.f a b c * R b' b * R c' c : ℝ) : ℂ) •
+          ((∑ b : Fin Nc, ∑ c : Fin Nc, G.f a b c * adFlow G d t b' b * adFlow G d t c' c : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')) := by
       refine Finset.sum_congr rfl fun b' _ => ?_
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun c' _ => ?_
       have hs : (∑ x : Fin Nc, ∑ x_1 : Fin Nc,
-            ((G.f a x x_1 * R b' x * R c' x_1 : ℝ) : ℂ) •
+            ((G.f a x x_1 * adFlow G d t b' x * adFlow G d t c' x_1 : ℝ) : ℂ) •
               ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
-          ((∑ b : Fin Nc, ∑ c : Fin Nc, G.f a b c * R b' b * R c' c : ℝ) : ℂ) •
+          ((∑ b : Fin Nc, ∑ c : Fin Nc, G.f a b c * adFlow G d t b' b * adFlow G d t c' c : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')) := by
         simp_rw [← Finset.sum_smul]
         exact congrArg (fun z : ℂ => z • ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')))
           (by push_cast; rfl)
       exact hs
-    have hR : (∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) •
+    have hR : (∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
           ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
         ∑ b' : Fin Nc, ∑ c' : Fin Nc,
-          ((∑ a' : Fin Nc, R a' a * G.f a' b' c' : ℝ) : ℂ) •
+          ((∑ a' : Fin Nc, adFlow G d t a' a * G.f a' b' c' : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')) := by
-      have hs : ∀ a' : Fin Nc, ((R a' a : ℝ) : ℂ) •
+      have hs : ∀ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
             (∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
               ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
-          ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((R a' a * G.f a' b' c' : ℝ) : ℂ) •
+          ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((adFlow G d t a' a * G.f a' b' c' : ℝ) : ℂ) •
             ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')) := by
         intro a'
         simp_rw [Finset.smul_sum, smul_smul]
@@ -2837,17 +2837,34 @@ private theorem rotPoly_ymMomContColor_commForm {Nc : ℕ} (G : GaugeAlgebra Nc)
     refine Finset.sum_congr rfl fun b' _ => Finset.sum_congr rfl fun c' _ => ?_
     rw [adFlow_comm_f G d t a b' c']
   simp only [YangMillsMomCont.commForm, map_smul, map_sum, hinner]
-  have hswap1 : ∀ j : Fin 3, (∑ l : Fin 3, ∑ a' : Fin Nc, ((levi i j l : ℝ) : ℂ) •
-      (((R a' a : ℝ) : ℂ) • ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
-        (X (aCoord Nc j b') * X (aCoord Nc l c')))) =
-      ∑ a' : Fin Nc, ∑ l : Fin 3, ((R a' a : ℝ) : ℂ) • (((levi i j l : ℝ) : ℂ) •
+  have hswap1 : ∀ j : Fin 3, (∑ l : Fin 3, ((levi i j l : ℝ) : ℂ) •
+      (∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
         ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
-          (X (aCoord Nc j b') * X (aCoord Nc l c'))) := by
+          ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c')))) =
+      ∑ a' : Fin Nc, ∑ l : Fin 3, ((adFlow G d t a' a : ℝ) : ℂ) • (((levi i j l : ℝ) : ℂ) •
+        ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
+          ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) := by
     intro j
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a' _ => Finset.sum_congr rfl fun l _ => smul_comm _ _ _
-  simp_rw [hswap1]
-  rw [Finset.sum_comm, Finset.smul_sum]
+    have hs : ∀ l : Fin 3, ((levi i j l : ℝ) : ℂ) •
+        (∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
+          ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
+            ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
+        ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) • (((levi i j l : ℝ) : ℂ) •
+          ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
+            ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) := by
+      intro l
+      rw [Finset.smul_sum]
+      exact Finset.sum_congr rfl fun a' _ => smul_comm _ _ _
+    rw [Finset.sum_congr rfl fun l _ => hs l, Finset.sum_comm]
+  have hstep1 : (∑ j : Fin 3, ∑ l : Fin 3, ((levi i j l : ℝ) : ℂ) •
+      ∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) •
+        ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
+          ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) =
+      ∑ j : Fin 3, ∑ a' : Fin Nc, ∑ l : Fin 3, ((adFlow G d t a' a : ℝ) : ℂ) •
+        (((levi i j l : ℝ) : ℂ) • ∑ b' : Fin Nc, ∑ c' : Fin Nc, ((G.f a' b' c' : ℝ) : ℂ) •
+          ((X (aCoord Nc j b') : YmMomContPoly Nc) * X (aCoord Nc l c'))) :=
+    Finset.sum_congr rfl fun j _ => hswap1 j
+  rw [hstep1, Finset.sum_comm, Finset.smul_sum]
   refine Finset.sum_congr rfl fun a' _ => ?_
   symm
   rw [smul_comm]
@@ -2866,81 +2883,47 @@ private theorem momOp_rotPoly_ymMomCont {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fi
   have h1 : (∑ i : Fin 3, C ((ymMomContColorMat G d t (aCoord Nc j a) (kCoord Nc i) : ℝ) : ℂ) *
       rotPoly (ymMomContColorMat G d t) (momOp (kCoord Nc i) p)) = 0 :=
     Finset.sum_eq_zero fun i _ => by simp
-  rw [h1, zero_add, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type, Finset.sum_eq_single j]
+  have h1' : (∑ i : Fin 3, C ((ymMomContColorMat G d t (aCoord Nc j a) (finSumFinEquiv (Sum.inl i)) : ℝ) : ℂ) *
+      rotPoly (ymMomContColorMat G d t) (momOp (finSumFinEquiv (Sum.inl i)) p)) = 0 := h1
+  rw [h1', zero_add, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type, Finset.sum_eq_single j]
   · refine Finset.sum_congr rfl fun b _ => ?_
     change C ((ymMomContColorMat G d t (aCoord Nc j a) (aCoord Nc j b) : ℝ) : ℂ) * _ = _
     rw [ymMomContColorMat_aa, if_pos rfl, smul_eq_C_mul]
+    rfl
   · intro l _ hl
     refine Finset.sum_eq_zero fun b _ => ?_
     change C ((ymMomContColorMat G d t (aCoord Nc j a) (aCoord Nc l b) : ℝ) : ℂ) * _ = 0
     rw [ymMomContColorMat_aa, if_neg hl.symm, Complex.ofReal_zero, map_zero, zero_mul]
   · intro hmem; exact absurd (Finset.mem_univ _) hmem
 
-theorem rotPoly_ymMomContHamPoly {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (d : Fin Nc) (t : ℝ)
-    (p : YmMomContPoly Nc) :
-    rotPoly (ymMomContColorMat G d t) (ymMomContHamPoly G g p) =
-      ymMomContHamPoly G g (rotPoly (ymMomContColorMat G d t) p) := by
-  let O := ymMomContColorMat G d t
-  let R := adFlow G d t
-  have hT_orth : ∀ b1 b2 : Fin Nc, (∑ a : Fin Nc, R a b1 * R a b2) = if b1 = b2 then 1 else 0 :=
-    fun b1 b2 => by
-      simpa [R, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using
-        congrFun (congrFun (adFlow_transpose_mul G d t) b1) b2
-  have hM_orth : ∀ a1 a2 : Fin Nc, (∑ a : Fin Nc, R a1 a * R a2 a) = if a1 = a2 then 1 else 0 :=
-    fun a1 a2 => by
-      simpa [R, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using
-        congrFun (congrFun (adFlow_mul_transpose G d t) a1) a2
-  have hmom : (∑ q : Fin 3 × Fin Nc, momOp (aCoord Nc q.1 q.2)
-        (momOp (aCoord Nc q.1 q.2) (rotPoly O p))) =
-      rotPoly O (∑ q : Fin 3 × Fin Nc, momOp (aCoord Nc q.1 q.2) (momOp (aCoord Nc q.1 q.2) p)) := by
-    rw [← Finset.univ_product_univ, Finset.sum_product, map_sum, Finset.sum_product]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_sum]
-    have hstep : ∀ a : Fin Nc, momOp (aCoord Nc j a) (momOp (aCoord Nc j a) (rotPoly O p)) =
-        ∑ b1 : Fin Nc, ∑ b2 : Fin Nc, ((R a b1 * R a b2 : ℝ) : ℂ) •
-          rotPoly O (momOp (aCoord Nc j b1) (momOp (aCoord Nc j b2) p)) := by
-      intro a
-      rw [momOp_rotPoly_ymMomCont G d t j a p, map_sum]
-      refine Finset.sum_congr rfl fun b1 _ => ?_
-      rw [LinearMap.map_smul, momOp_rotPoly_ymMomCont G d t j a, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun b2 _ => ?_
-      rw [smul_smul]; push_cast; rfl
-    rw [Finset.sum_congr rfl fun a _ => hstep a, Finset.sum_comm]
-    refine (Finset.sum_congr rfl fun b1 _ => Finset.sum_comm).trans ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun b1 _ => ?_
-    rw [Finset.sum_eq_single b1]
-    · simp_rw [← Finset.sum_smul]
-      have hc : ((∑ x : Fin Nc, ((R x b1 * R x b1 : ℝ) : ℂ))) = 1 := by
-        rw [← Complex.ofReal_sum, hT_orth b1 b1, if_pos rfl, Complex.ofReal_one]
-      rw [hc, one_smul]
-    · intro b2 _ hb2
-      simp_rw [← Finset.sum_smul]
-      have hc : ((∑ x : Fin Nc, ((R x b1 * R x b2 : ℝ) : ℂ))) = 0 := by
-        rw [← Complex.ofReal_sum, hT_orth b1 b2, if_neg hb2.symm, Complex.ofReal_zero]
-      rw [hc, zero_smul]
-    · intro hmem; exact absurd (Finset.mem_univ _) hmem
-  have hsq_collapse : ∀ (F : Fin Nc → YmMomContPoly Nc),
-      (∑ a : Fin Nc, (∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) • F a') *
-          ((∑ a'' : Fin Nc, ((R a'' a : ℝ) : ℂ) • F a'') * rotPoly O p)) =
-        ∑ a' : Fin Nc, F a' * (F a' * rotPoly O p) := by
-    intro F
-    have h1 : ∀ a : Fin Nc, (∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) • F a') *
-        ((∑ a'' : Fin Nc, ((R a'' a : ℝ) : ℂ) • F a'') * rotPoly O p) =
-        ∑ a' : Fin Nc, ∑ a'' : Fin Nc, ((R a' a * R a'' a : ℝ) : ℂ) •
-          (F a' * (F a'' * rotPoly O p)) := by
-      intro a
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun a' _ => ?_
-      rw [Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun a'' _ => ?_
-      rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul]
-      exact congrArg (fun z : ℂ => z • (F a' * (F a'' * rotPoly O p))) (by push_cast; rfl)
-    rw [Finset.sum_congr rfl fun a _ => h1 a, Finset.sum_comm]
-    refine (Finset.sum_congr rfl fun a' _ => Finset.sum_comm).trans ?_
-    rw [Finset.sum_comm]
+private theorem hsq_collapse_orth {Nc : ℕ} (O : Matrix (Fin (3 + 3 * Nc)) (Fin (3 + 3 * Nc)) ℝ)
+    (R : Matrix (Fin Nc) (Fin Nc) ℝ)
+    (hM_orth : ∀ a1 a2 : Fin Nc, (∑ a : Fin Nc, R a1 a * R a2 a) = if a1 = a2 then 1 else 0)
+    (F : Fin Nc → YmMomContPoly Nc) (p : YmMomContPoly Nc) :
+    (∑ a : Fin Nc, (∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) • F a') *
+        ((∑ a'' : Fin Nc, ((R a'' a : ℝ) : ℂ) • F a'') * rotPoly O p)) =
+      ∑ a' : Fin Nc, F a' * (F a' * rotPoly O p) := by
+  have h1 : ∀ a : Fin Nc, (∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) • F a') *
+      ((∑ a'' : Fin Nc, ((R a'' a : ℝ) : ℂ) • F a'') * rotPoly O p) =
+      ∑ a' : Fin Nc, ∑ a'' : Fin Nc, ((R a' a * R a'' a : ℝ) : ℂ) •
+        (F a' * (F a'' * rotPoly O p)) := by
+    intro a
+    rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun a' _ => ?_
-    rw [Finset.sum_eq_single a']
+    rw [Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a'' _ => ?_
+    rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul]
+    exact congrArg (fun z : ℂ => z • (F a' * (F a'' * rotPoly O p))) (by push_cast; rfl)
+  have hs1 : (∑ a : Fin Nc, (∑ a' : Fin Nc, ((R a' a : ℝ) : ℂ) • F a') *
+        ((∑ a'' : Fin Nc, ((R a'' a : ℝ) : ℂ) • F a'') * rotPoly O p)) =
+      ∑ a' : Fin Nc, ∑ a : Fin Nc, ∑ a'' : Fin Nc, ((R a' a * R a'' a : ℝ) : ℂ) •
+        (F a' * (F a'' * rotPoly O p)) := by
+    rw [Finset.sum_congr rfl fun a _ => h1 a, Finset.sum_comm]
+  have hs2 : ∀ a' : Fin Nc, (∑ a : Fin Nc, ∑ a'' : Fin Nc, ((R a' a * R a'' a : ℝ) : ℂ) •
+        (F a' * (F a'' * rotPoly O p))) =
+      F a' * (F a' * rotPoly O p) := by
+    intro a'
+    rw [Finset.sum_comm, Finset.sum_eq_single a']
     · simp_rw [← Finset.sum_smul]
       have hc : ((∑ x : Fin Nc, ((R a' x * R a' x : ℝ) : ℂ))) = 1 := by
         rw [← Complex.ofReal_sum, hM_orth a' a', if_pos rfl, Complex.ofReal_one]
@@ -2951,23 +2934,149 @@ theorem rotPoly_ymMomContHamPoly {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (d :
         rw [← Complex.ofReal_sum, hM_orth a' a'', if_neg ha''.symm, Complex.ofReal_zero]
       rw [hc, zero_smul]
     · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  rw [hs1, Finset.sum_congr rfl fun a' _ => hs2 a']
+
+private theorem hmom_collapse_orth {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin Nc) (t : ℝ)
+    (hT_orth : ∀ b1 b2 : Fin Nc,
+      (∑ a : Fin Nc, adFlow G d t a b1 * adFlow G d t a b2) = if b1 = b2 then 1 else 0)
+    (j : Fin 3) (p : YmMomContPoly Nc) :
+    (∑ a : Fin Nc, momOp (aCoord Nc j a) (momOp (aCoord Nc j a) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t) (∑ a : Fin Nc, momOp (aCoord Nc j a) (momOp (aCoord Nc j a) p)) := by
+  have hstep : ∀ a : Fin Nc, momOp (aCoord Nc j a) (momOp (aCoord Nc j a) (rotPoly (ymMomContColorMat G d t) p)) =
+      ∑ b1 : Fin Nc, ∑ b2 : Fin Nc, ((adFlow G d t a b1 * adFlow G d t a b2 : ℝ) : ℂ) •
+        rotPoly (ymMomContColorMat G d t) (momOp (aCoord Nc j b1) (momOp (aCoord Nc j b2) p)) := by
+    intro a
+    rw [momOp_rotPoly_ymMomCont G d t j a p, map_sum]
+    have hstep_inner : (∑ b2 : Fin Nc, momOp (aCoord Nc j a)
+          (((adFlow G d t a b2 : ℝ) : ℂ) • rotPoly (ymMomContColorMat G d t) (momOp (aCoord Nc j b2) p))) =
+        ∑ b2 : Fin Nc, ∑ b1 : Fin Nc, ((adFlow G d t a b1 * adFlow G d t a b2 : ℝ) : ℂ) •
+          rotPoly (ymMomContColorMat G d t) (momOp (aCoord Nc j b1) (momOp (aCoord Nc j b2) p)) := by
+      refine Finset.sum_congr rfl fun b2 _ => ?_
+      rw [LinearMap.map_smul, momOp_rotPoly_ymMomCont G d t j a, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun b1 _ => ?_
+      have hscalar : ((adFlow G d t a b2 : ℝ) : ℂ) * ((adFlow G d t a b1 : ℝ) : ℂ) =
+          ((adFlow G d t a b1 * adFlow G d t a b2 : ℝ) : ℂ) := by
+        push_cast; ring
+      rw [smul_smul, hscalar]
+    rw [hstep_inner, Finset.sum_comm]
+  have hs1 : (∑ a : Fin Nc, momOp (aCoord Nc j a) (momOp (aCoord Nc j a) (rotPoly (ymMomContColorMat G d t) p))) =
+      ∑ b1 : Fin Nc, ∑ a : Fin Nc, ∑ b2 : Fin Nc, ((adFlow G d t a b1 * adFlow G d t a b2 : ℝ) : ℂ) •
+        rotPoly (ymMomContColorMat G d t) (momOp (aCoord Nc j b1) (momOp (aCoord Nc j b2) p)) := by
+    rw [Finset.sum_congr rfl fun a _ => hstep a, Finset.sum_comm]
+  have hs2 : ∀ b1 : Fin Nc, (∑ a : Fin Nc, ∑ b2 : Fin Nc,
+        ((adFlow G d t a b1 * adFlow G d t a b2 : ℝ) : ℂ) •
+          rotPoly (ymMomContColorMat G d t) (momOp (aCoord Nc j b1) (momOp (aCoord Nc j b2) p))) =
+      rotPoly (ymMomContColorMat G d t) (momOp (aCoord Nc j b1) (momOp (aCoord Nc j b1) p)) := by
+    intro b1
+    rw [Finset.sum_comm, Finset.sum_eq_single b1]
+    · simp_rw [← Finset.sum_smul]
+      have hc : ((∑ x : Fin Nc, ((adFlow G d t x b1 * adFlow G d t x b1 : ℝ) : ℂ))) = 1 := by
+        rw [← Complex.ofReal_sum, hT_orth b1 b1, if_pos rfl, Complex.ofReal_one]
+      rw [hc, one_smul]
+    · intro b2 _ hb2
+      simp_rw [← Finset.sum_smul]
+      have hc : ((∑ x : Fin Nc, ((adFlow G d t x b1 * adFlow G d t x b2 : ℝ) : ℂ))) = 0 := by
+        rw [← Complex.ofReal_sum, hT_orth b1 b2, if_neg hb2.symm, Complex.ofReal_zero]
+      rw [hc, zero_smul]
+    · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  rw [hs1, Finset.sum_congr rfl fun b1 _ => hs2 b1, ← map_sum]
+
+theorem rotPoly_ymMomContHamPoly {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (d : Fin Nc) (t : ℝ)
+    (p : YmMomContPoly Nc) :
+    rotPoly (ymMomContColorMat G d t) (ymMomContHamPoly G g p) =
+      ymMomContHamPoly G g (rotPoly (ymMomContColorMat G d t) p) := by
+  have hT_orth : ∀ b1 b2 : Fin Nc,
+      (∑ a : Fin Nc, adFlow G d t a b1 * adFlow G d t a b2) = if b1 = b2 then 1 else 0 :=
+    fun b1 b2 => by
+      simpa [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using
+        congrFun (congrFun (adFlow_transpose_mul G d t) b1) b2
+  have hM_orth : ∀ a1 a2 : Fin Nc,
+      (∑ a : Fin Nc, adFlow G d t a1 a * adFlow G d t a2 a) = if a1 = a2 then 1 else 0 :=
+    fun a1 a2 => by
+      simpa [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] using
+        congrFun (congrFun (adFlow_mul_transpose G d t) a1) a2
+  have hmom : (∑ q : Fin 3 × Fin Nc, momOp (aCoord Nc q.1 q.2)
+        (momOp (aCoord Nc q.1 q.2) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t)
+        (∑ q : Fin 3 × Fin Nc, momOp (aCoord Nc q.1 q.2) (momOp (aCoord Nc q.1 q.2) p)) := by
+    rw [Fintype.sum_prod_type]
+    have hsum_j : (∑ x : Fin 3, ∑ y : Fin Nc, momOp (aCoord Nc x y)
+          (momOp (aCoord Nc x y) (rotPoly (ymMomContColorMat G d t) p))) =
+        ∑ x : Fin 3, rotPoly (ymMomContColorMat G d t)
+          (∑ y : Fin Nc, momOp (aCoord Nc x y) (momOp (aCoord Nc x y) p)) :=
+      Finset.sum_congr rfl fun j _ => hmom_collapse_orth G d t hT_orth j p
+    rw [hsum_j, ← map_sum]
+    exact congrArg (rotPoly (ymMomContColorMat G d t))
+      (Fintype.sum_prod_type (fun q : Fin 3 × Fin Nc =>
+        momOp (aCoord Nc q.1 q.2) (momOp (aCoord Nc q.1 q.2) p))).symm
+  have hcross_i : ∀ i : Fin 3,
+      (∑ a : Fin Nc, mulOp (crossForm Nc i a) (mulOp (crossForm Nc i a) (rotPoly (ymMomContColorMat G d t) p))) =
+        rotPoly (ymMomContColorMat G d t) (∑ a : Fin Nc, mulOp (crossForm Nc i a) (mulOp (crossForm Nc i a) p)) := by
+    intro i
+    simp only [mulOp_apply]
+    have hR : rotPoly (ymMomContColorMat G d t) (∑ a : Fin Nc, crossForm Nc i a * (crossForm Nc i a * p)) =
+        ∑ a : Fin Nc,
+          (∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) • crossForm Nc i a') *
+            ((∑ a'' : Fin Nc, ((adFlow G d t a'' a : ℝ) : ℂ) • crossForm Nc i a'') *
+              rotPoly (ymMomContColorMat G d t) p) := by
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [map_mul, map_mul, rotPoly_ymMomContColor_crossForm]
+    exact (hsq_collapse_orth (ymMomContColorMat G d t) (adFlow G d t) hM_orth (crossForm Nc i) p).symm.trans hR.symm
   have hcross : (∑ q : Fin 3 × Fin Nc, mulOp (crossForm Nc q.1 q.2)
-        (mulOp (crossForm Nc q.1 q.2) (rotPoly O p))) =
-      rotPoly O (∑ q : Fin 3 × Fin Nc, mulOp (crossForm Nc q.1 q.2) (mulOp (crossForm Nc q.1 q.2) p)) := by
-    simp only [Module.End.mul_apply, mulOp_apply, map_sum, map_mul, rotPoly_ymMomContColor_crossForm]
-    rw [← Finset.univ_product_univ, Finset.sum_product, Finset.sum_product]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simpa [O] using (hsq_collapse (crossForm Nc i)).symm
+        (mulOp (crossForm Nc q.1 q.2) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t)
+        (∑ q : Fin 3 × Fin Nc, mulOp (crossForm Nc q.1 q.2) (mulOp (crossForm Nc q.1 q.2) p)) := by
+    rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun i _ => hcross_i i, ← map_sum]
+    exact congrArg (rotPoly (ymMomContColorMat G d t))
+      (Fintype.sum_prod_type (fun q : Fin 3 × Fin Nc =>
+        mulOp (crossForm Nc q.1 q.2) (mulOp (crossForm Nc q.1 q.2) p))).symm
+  have hcomm_i : ∀ i : Fin 3,
+      (∑ a : Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f i a)
+          (mulOp (YangMillsMomCont.commForm Nc g G.f i a) (rotPoly (ymMomContColorMat G d t) p))) =
+        rotPoly (ymMomContColorMat G d t)
+          (∑ a : Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f i a)
+            (mulOp (YangMillsMomCont.commForm Nc g G.f i a) p)) := by
+    intro i
+    simp only [mulOp_apply]
+    have hR : rotPoly (ymMomContColorMat G d t)
+          (∑ a : Fin Nc, YangMillsMomCont.commForm Nc g G.f i a *
+            (YangMillsMomCont.commForm Nc g G.f i a * p)) =
+        ∑ a : Fin Nc,
+          (∑ a' : Fin Nc, ((adFlow G d t a' a : ℝ) : ℂ) • YangMillsMomCont.commForm Nc g G.f i a') *
+            ((∑ a'' : Fin Nc, ((adFlow G d t a'' a : ℝ) : ℂ) • YangMillsMomCont.commForm Nc g G.f i a'') *
+              rotPoly (ymMomContColorMat G d t) p) := by
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [map_mul, map_mul, rotPoly_ymMomContColor_commForm]
+    exact (hsq_collapse_orth (ymMomContColorMat G d t) (adFlow G d t) hM_orth
+      (YangMillsMomCont.commForm Nc g G.f i) p).symm.trans hR.symm
   have hcomm : (∑ q : Fin 3 × Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2)
-        (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) (rotPoly O p))) =
-      rotPoly O (∑ q : Fin 3 × Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2)
-        (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) p)) := by
-    simp only [Module.End.mul_apply, mulOp_apply, map_sum, map_mul, rotPoly_ymMomContColor_commForm]
-    rw [← Finset.univ_product_univ, Finset.sum_product, Finset.sum_product]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simpa [O] using (hsq_collapse (YangMillsMomCont.commForm Nc g G.f i)).symm
-  simp only [ymMomContHamPoly, LinearMap.smul_apply, LinearMap.add_apply, map_smul, map_add]
-  rw [← hmom, ← hcross, ← hcomm]
+        (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t)
+        (∑ q : Fin 3 × Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2)
+          (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) p)) := by
+    rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun i _ => hcomm_i i, ← map_sum]
+    exact congrArg (rotPoly (ymMomContColorMat G d t))
+      (Fintype.sum_prod_type (fun q : Fin 3 × Fin Nc =>
+        mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2)
+          (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) p))).symm
+  simp only [ymMomContHamPoly, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sum_apply,
+    Module.End.mul_apply, map_smul, map_add]
+  have hmom' : (∑ q : Fin 3 × Fin Nc, momOp (aCoord Nc q.1 q.2)
+        (momOp (aCoord Nc q.1 q.2) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t)
+        (∑ q : Fin 3 × Fin Nc, momOp (aCoord Nc q.1 q.2) (momOp (aCoord Nc q.1 q.2) p)) := hmom
+  have hcross' : (∑ q : Fin 3 × Fin Nc, mulOp (crossForm Nc q.1 q.2)
+        (mulOp (crossForm Nc q.1 q.2) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t)
+        (∑ q : Fin 3 × Fin Nc, mulOp (crossForm Nc q.1 q.2) (mulOp (crossForm Nc q.1 q.2) p)) := hcross
+  have hcomm' : (∑ q : Fin 3 × Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2)
+        (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) (rotPoly (ymMomContColorMat G d t) p))) =
+      rotPoly (ymMomContColorMat G d t)
+        (∑ q : Fin 3 × Fin Nc, mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2)
+          (mulOp (YangMillsMomCont.commForm Nc g G.f q.1 q.2) p)) := hcomm
+  rw [← hmom', ← hcross', ← hcomm']
 
 /-- Positive symmetric operator of `ymMomContModel Nc g fabc` on `L²(ℝ³_k × ℝ^{3 Nc}_A)`. -/
 def ymMomContPosSymOp (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) :
@@ -2996,17 +3105,28 @@ theorem ymMomContColorFlowOp_mem_core {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin 
     (v : polyGaussCore (d := 3 + 3 * Nc)) :
     ymMomContColorFlowOp G d t (v : L2d (3 + 3 * Nc)) ∈ polyGaussCore (d := 3 + 3 * Nc) := by
   obtain ⟨p, hp⟩ := v.2
-  rw [← hp, ymMomContColorFlowOp_pgLp]
+  have hp' : (v : L2d (3 + 3 * Nc)) = pgLp p := hp.symm
+  rw [hp', ymMomContColorFlowOp_pgLp]
   exact pgLp_mem_core _
 
 theorem ymMomContColorFlowOp_symm_mem_core {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin Nc) (t : ℝ)
     (v : polyGaussCore (d := 3 + 3 * Nc)) :
     (ymMomContColorFlowOp G d t).symm (v : L2d (3 + 3 * Nc)) ∈ polyGaussCore (d := 3 + 3 * Nc) := by
   obtain ⟨p, hp⟩ := v.2
-  rw [← hp]
+  have hp' : (v : L2d (3 + 3 * Nc)) = pgLp p := hp.symm
+  rw [hp']
   change parityL2 (ymMomContColorMat_transpose_mul G d (-t)) (pgLp p) ∈ polyGaussCore (d := 3 + 3 * Nc)
   rw [parityL2_pgLp]
   exact pgLp_mem_core _
+
+private theorem ymMomContColorFlowOp_comm_innerHam_pgLp {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ)
+    (d : Fin Nc) (t : ℝ) (p : YmMomContPoly Nc) :
+    ymMomContColorFlowOp G d t
+        ((ymMomContModel Nc g G.f).innerHam ⟨pgLp p, pgLp_mem_core p⟩) =
+      (ymMomContModel Nc g G.f).innerHam
+        ⟨pgLp (rotPoly (ymMomContColorMat G d t) p), pgLp_mem_core _⟩ := by
+  rw [ymMomContModel_innerHam_pgLp, ymMomContColorFlowOp_pgLp,
+    ymMomContModel_innerHam_pgLp, rotPoly_ymMomContHamPoly]
 
 theorem ymMomContColorFlowOp_comm_innerHam {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (d : Fin Nc)
     (t : ℝ) (v : polyGaussCore (d := 3 + 3 * Nc)) :
@@ -3014,12 +3134,21 @@ theorem ymMomContColorFlowOp_comm_innerHam {Nc : ℕ} (G : GaugeAlgebra Nc) (g :
       (ymMomContModel Nc g G.f).innerHam
         ⟨ymMomContColorFlowOp G d t (v : L2d (3 + 3 * Nc)), ymMomContColorFlowOp_mem_core G d t v⟩ := by
   obtain ⟨p, hp⟩ := v.2
-  have hv : v = ⟨pgLp p, pgLp_mem_core p⟩ := Subtype.ext hp.symm
-  subst hv
-  rw [ymMomContModel_innerHam_pgLp, ymMomContColorFlowOp_pgLp, ymMomContColorFlowOp_pgLp,
-    show (⟨pgLp (rotPoly (ymMomContColorMat G d t) p), _⟩ : polyGaussCore (d := 3 + 3 * Nc)) =
-      ⟨pgLp (rotPoly (ymMomContColorMat G d t) p), pgLp_mem_core _⟩ from rfl,
-    ymMomContModel_innerHam_pgLp, rotPoly_ymMomContHamPoly]
+  have hv1 : (v : L2d (3 + 3 * Nc)) = pgLp p := hp.symm
+  have hv : v = ⟨pgLp p, pgLp_mem_core p⟩ := Subtype.ext hv1
+  have hL : ymMomContColorFlowOp G d t ((ymMomContModel Nc g G.f).innerHam v) =
+      ymMomContColorFlowOp G d t ((ymMomContModel Nc g G.f).innerHam ⟨pgLp p, pgLp_mem_core p⟩) :=
+    congrArg (fun u : polyGaussCore (d := 3 + 3 * Nc) =>
+      ymMomContColorFlowOp G d t ((ymMomContModel Nc g G.f).innerHam u)) hv
+  have hpg : ymMomContColorFlowOp G d t (v : L2d (3 + 3 * Nc)) =
+      pgLp (rotPoly (ymMomContColorMat G d t) p) :=
+    (congrArg (ymMomContColorFlowOp G d t) hv1).trans (ymMomContColorFlowOp_pgLp G d t p)
+  have hR : (ymMomContModel Nc g G.f).innerHam
+        ⟨ymMomContColorFlowOp G d t (v : L2d (3 + 3 * Nc)), ymMomContColorFlowOp_mem_core G d t v⟩ =
+      (ymMomContModel Nc g G.f).innerHam
+        ⟨pgLp (rotPoly (ymMomContColorMat G d t) p), pgLp_mem_core _⟩ :=
+    congrArg (ymMomContModel Nc g G.f).innerHam (Subtype.ext hpg)
+  exact hL.trans ((ymMomContColorFlowOp_comm_innerHam_pgLp G g d t p).trans hR.symm)
 
 /-- **Unconditional `SU(N)` colour-rotation commutation with the inner and outer Friedrichs Stone
 flows of `ymMomContModel`**: for every `N`, every `G : GaugeAlgebra Nc`, `d : Fin Nc`, and `t, s : ℝ`,
@@ -3064,27 +3193,36 @@ theorem ymMomCont_pgLp_one_invariant {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin N
     ymMomContColorFlowOp G d t (pgLp (1 : YmMomContPoly Nc)) = pgLp (1 : YmMomContPoly Nc) := by
   rw [ymMomContColorFlowOp_pgLp, map_one]
 
-/-- Invariance of the empty outer Fock vacuum `vacuum (L2dSpace (3 + 3 * Nc))` under `Γ(U(t))`. -/
+/-- The empty outer Fock vacuum on `hbosonicFock (L2dSpace (3 + 3 * Nc))`. -/
+def ymMomContOuterVacuum (Nc : ℕ) : hbosonicFock (L2dSpace (3 + 3 * Nc)) :=
+  lp.single (E := fun n => ↥(sector (cbosonicProj (L2dSpace (3 + 3 * Nc)) n))) 2 0
+    ⟨sectorEmb (L2dSpace (3 + 3 * Nc)) 0 (1 : ℂ),
+      (mem_cbosonicSector_iff (L2dSpace (3 + 3 * Nc)) 0).mpr fun σ => by
+        rw [Subsingleton.elim σ 1, (cpermRep (L2dSpace (3 + 3 * Nc)) 0).act_one]⟩
+
+/-- Invariance of the empty outer Fock vacuum `ymMomContOuterVacuum Nc` under `Γ(U(t))`. -/
 theorem ymMomCont_outerVac_invariant {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin Nc) (t : ℝ) :
-    ymMomContOuterColorFlowOp G d t (FockStatistics.vacuum (L2dSpace (3 + 3 * Nc))) =
-      FockStatistics.vacuum (L2dSpace (3 + 3 * Nc)) := by
+    ymMomContOuterColorFlowOp G d t (ymMomContOuterVacuum Nc) =
+      ymMomContOuterVacuum Nc := by
   refine lp.ext (funext fun n => Subtype.ext ?_)
   change gammaSectorCLM (L2dSpace (3 + 3 * Nc)) _ _ n
-      ((FockStatistics.vacuum (L2dSpace (3 + 3 * Nc)) n :
+      ((ymMomContOuterVacuum Nc n :
         ↥(sector (cbosonicProj (L2dSpace (3 + 3 * Nc)) n))) :
         fockSector (L2dSpace (3 + 3 * Nc)) n) = _
   by_cases hn : n = 0
   · subst hn
-    have hv : ((FockStatistics.vacuum (L2dSpace (3 + 3 * Nc)) 0 :
+    have hv : ((ymMomContOuterVacuum Nc 0 :
           ↥(sector (cbosonicProj (L2dSpace (3 + 3 * Nc)) 0))) :
           fockSector (L2dSpace (3 + 3 * Nc)) 0) =
-        sectorEmb (L2dSpace (3 + 3 * Nc)) 0 (1 : ℂ) := rfl
+        sectorEmb (L2dSpace (3 + 3 * Nc)) 0 (1 : ℂ) := by
+      simp [ymMomContOuterVacuum]
     rw [hv, gammaSectorCLM_coe]
-    rfl
-  · have hv : ((FockStatistics.vacuum (L2dSpace (3 + 3 * Nc)) n :
+    change sectorEmb (L2dSpace (3 + 3 * Nc)) 0 (LinearIsometry.id (1 : ℂ)) = _
+    exact hv.symm
+  · have hv : ((ymMomContOuterVacuum Nc n :
           ↥(sector (cbosonicProj (L2dSpace (3 + 3 * Nc)) n))) :
           fockSector (L2dSpace (3 + 3 * Nc)) n) = 0 := by
-      simp [FockStatistics.vacuum, hn]
+      simp [ymMomContOuterVacuum, hn]
     rw [hv, map_zero]
 
 /-- **Main arbitrary-`SU(N)` (`N ≥ 2`) continuous-momentum nested-Fock theorem**:
@@ -3097,7 +3235,7 @@ theorem suNMomCont_gauge_invariant_mass_gap (N : ℕ) (hN : 2 ≤ N) {g : ℝ} (
     (∃ a b c : Fin (N ^ 2 - 1),
       0 < ymMomContGap g G.f a b c ∧
       (∀ ψ : polyGaussCore (d := 3 + 3 * (N ^ 2 - 1)),
-        ymMomContGap g G.f a b c * ‖(ψ : L2d (3 + 3 * (N ^ 2 - 1)))‖ ^ 2 ≤
+        ymMomContGap g G.f a b c * ‖ψ.1‖ ^ 2 ≤
           quadForm (ymMomContModel (N ^ 2 - 1) g G.f).innerHam ψ) ∧
       (∀ x : FockStatistics.hbosonicFockDom (L2dSpace (3 + 3 * (N ^ 2 - 1))) polyGaussCore,
         (x : FockStatistics.hbosonicFock (L2dSpace (3 + 3 * (N ^ 2 - 1)))) 0 = 0 →
