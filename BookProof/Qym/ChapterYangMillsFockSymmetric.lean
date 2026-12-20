@@ -5,7 +5,7 @@ import BookProof.Toolbox.ChapterFockStatisticsEsa
 import BookProof.ChapterGraphCoreTransfer
 
 /-!
-# Yang–Mills on the symmetric Fock space, and the one identification still missing
+# Yang–Mills on the symmetric Fock space and the transfer bridge
 
 `BookProof.YangMillsNonAbelianEsa.ym_h_esa` proves the one-particle Yang–Mills Hamiltonian
 `H₁ = ½ Σ π² + ½ Σ B²` essentially self-adjoint on the Gauss-polynomial core, for **arbitrary**
@@ -26,17 +26,16 @@ occupation-number picture used by the gate chapters.
   one on the pushed domain, then the occupation-picture statement
   `EssentiallySelfAdjointOn (lpFiniteModes Conf) (dGammaOp (ymFockCol e fabc))` holds.
 
-## What is **not** proved here
+## Relation to the completed occupation identification
 
-The isometry itself, `ℓ²(Conf) ≃ₗᵢ bosonicFock (L2dSpace 99)`, together with its intertwining
-law.  Two different Hilbert spaces are involved — `dGammaOp` lives on `ℓ²(Conf)` (occupation
-numbers), `bosonicFockOp` on the `ℓ²` direct sum of the *symmetric* tensor sectors — so neither a
-domain inclusion nor a graph-norm comparison can move between them.  Building that isometry needs
-three pieces the corpus does not have: an orthonormal basis of `H^{⊗n}` indexed by
-`Fin n → modes` (`IPSpace.pow` is the *algebraic* tensor power carrying a norm), the symmetrization
-that quotients it to multisets, and the `lp` reindexing `Conf ≃ Σ n, {α // α.degree = n}`.  Until
-those exist the occupation statement has no route from `ym_h_esa`, and the weighted gate that
-would give one is false for asymmetric `fabc` (`not_wCommBound_ymHermCol`).
+The identifying isometry on the completed symmetric Fock space is supplied by
+`BookProof.Qym.ChapterYangMillsFockOccupation` (`occFockBasis`,
+`fockEquivHbosonicFock`) and its non-diagonal `dΓ(A)` lift by
+`BookProof.Qym.ChapterYangMillsFockOccupationLift` (`pushDom_lpFiniteModes_eq_hbosonicFockDom`,
+`pushOp_dGammaOp_apply`, `ymFockCol_esa_of_hbosonic`).  This module keeps the older bridge theorem
+for the algebraic `bosonicFock` notation and is not the route used by the completed lift.  The
+weights used there are the natural occupation weights; the weighted gate that would be needed for
+the refuted route is not used (`not_wCommBound_ymHermCol`).
 
 Everything here is `sorry`-free and `axiom`-free.
 -/

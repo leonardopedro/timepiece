@@ -1,0 +1,73 @@
+import BookProof.Qed.ChapterQedMomCont
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the `D6` continuous-momentum Maxwell fibre
+(`BookProof.Qed.ChapterQedMomCont`).  Every declaration must rest on
+`propext`, `Classical.choice`, `Quot.sound` only.
+-/
+
+#audit_axioms BookProof.QedMomCont.qedKCoord
+#audit_axioms BookProof.QedMomCont.qedACoord
+#audit_axioms BookProof.QedMomCont.qedCrossForm
+#audit_axioms BookProof.QedMomCont.qedRealCoeff_crossForm
+#audit_axioms BookProof.QedMomCont.qedACoord_injective
+#audit_axioms BookProof.QedMomCont.qedKCoord_ne_qedACoord
+#audit_axioms BookProof.QedMomCont.qedMomContModel
+#audit_axioms BookProof.QedMomCont.qedMomCont_inner_esa
+#audit_axioms BookProof.QedMomCont.qedMomCont_inner_symmetric
+#audit_axioms BookProof.QedMomCont.qedMomCont_inner_nonneg
+#audit_axioms BookProof.QedMomCont.qedMomCont_positive_extension
+#audit_axioms BookProof.QedMomCont.qedMomCont_inner_flow
+#audit_axioms BookProof.QedMomCont.qedMomCont_outer_esa
+#audit_axioms BookProof.QedMomCont.qedMomContPosSymOp
+#audit_axioms BookProof.QedMomCont.qedMomContPosSymOp_dense
+#audit_axioms BookProof.QedMomCont.qedMomContInnerFriedrichsUSA
+#audit_axioms BookProof.QedMomCont.qedMomContOuterFriedrichsUSA
+#audit_axioms BookProof.QedMomCont.qedMomContInnerStoneFlow
+#audit_axioms BookProof.QedMomCont.qedMomContOuterStoneFlow
+#audit_axioms BookProof.QedMomCont.qedMomCont_outerStoneFlow_eq_gammaBosonic
+
+#audit_axioms BookProof.QedMomCont.qedFormSum
+#audit_axioms BookProof.QedMomCont.qedPotentialOf
+#audit_axioms BookProof.QedMomCont.qedPhotonDispersion
+#audit_axioms BookProof.QedMomCont.qedEvalR
+#audit_axioms BookProof.QedMomCont.qedPointOf
+#audit_axioms BookProof.QedMomCont.qedLevi_eq_zero_of_snd_thd_eq
+#audit_axioms BookProof.QedMomCont.qedEvalR_crossForm_point
+#audit_axioms BookProof.QedMomCont.qedEvalR_formSum
+#audit_axioms BookProof.QedMomCont.qedEvalR_potential
+#audit_axioms BookProof.QedMomCont.qedValleyPoint
+#audit_axioms BookProof.QedMomCont.qedTransversePoint
+#audit_axioms BookProof.QedMomCont.qedEvalR_crossForm_valley
+#audit_axioms BookProof.QedMomCont.qedMomCont_valley_potential_zero
+#audit_axioms BookProof.QedMomCont.qedEvalR_crossForm_transverse
+#audit_axioms BookProof.QedMomCont.qedMomCont_transverse_potential
+#audit_axioms BookProof.QedMomCont.qedMomCont_transverse_potential_eq_dispersion
+#audit_axioms BookProof.QedMomCont.qedMomCont_ir_no_gap
+
+#audit_axioms BookProof.QedMomCont.qed_pderiv_pderiv_comm
+#audit_axioms BookProof.QedMomCont.qed_derOp_comm
+#audit_axioms BookProof.QedMomCont.qed_momOp_comm
+#audit_axioms BookProof.QedMomCont.qed_ccr_poly
+#audit_axioms BookProof.QedMomCont.qed_coord_mom_comm_distinct
+#audit_axioms BookProof.QedMomCont.qed_momOp_comp_mulOp_sub
+#audit_axioms BookProof.QedMomCont.qed_momOp_mul_left
+#audit_axioms BookProof.QedMomCont.qed_pderiv_crossForm
+#audit_axioms BookProof.QedMomCont.qed_contraction_zero
+#audit_axioms BookProof.QedMomCont.qedGaussPoly
+#audit_axioms BookProof.QedMomCont.qedGaussEndo
+#audit_axioms BookProof.QedMomCont.qedInnerPoly
+#audit_axioms BookProof.QedMomCont.qedInnerEndo
+#audit_axioms BookProof.QedMomCont.qedInnerEndo_coe_eq_innerHam
+#audit_axioms BookProof.QedMomCont.qedCoreRepPoly_op_pgLp
+#audit_axioms BookProof.QedMomCont.qedInnerEndo_pgLp
+#audit_axioms BookProof.QedMomCont.qedGaussEndo_pgLp
+#audit_axioms BookProof.QedMomCont.qedGauss_kinetic_term_comm
+#audit_axioms BookProof.QedMomCont.qedGauss_kinetic_eq
+#audit_axioms BookProof.QedMomCont.qedGauss_mul_term
+#audit_axioms BookProof.QedMomCont.qedGauss_mul_eq_of_contraction_zero
+#audit_axioms BookProof.QedMomCont.qedGauss_mul_eq
+#audit_axioms BookProof.QedMomCont.qedGauss_potential_eq
+#audit_axioms BookProof.QedMomCont.qedGauss_comm_innerPoly
+#audit_axioms BookProof.QedMomCont.qedGauss_comm_innerHam

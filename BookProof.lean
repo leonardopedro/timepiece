@@ -3373,6 +3373,12 @@ import BookProof.Qed.ChapterQedFreeFieldFlow
 import BookProof.Qed.ChapterQedChargedMatterBoundary
 import BookProof.Qed.ChapterQedBrstScope
 import BookProof.Qed.ChapterQedLiveCert
+-- `ChapterQedMomCont` (D6): the continuous-momentum Maxwell fibre `qedMomContModel`
+-- on `L²(ℝ³_k × ℝ³_A)`, with continuous-momentum ESA, Friedrichs/Stone flow,
+-- transverse dispersion `ω(k) = |k|`, continuous IR obstruction, and Gauss commutation.
+import BookProof.Qed.ChapterQedMomCont
+-- `ChapterQedSpectralPvm` (D7): Borel PVMs, symmetries, and `Γ(conjL2)` for `qedMomContModel`
+import BookProof.Qed.ChapterQedSpectralPvm
 
 -- `ChapterFarisLavineOnly` (2026-09-11 wave): essential self-adjointness **only through
 -- Faris–Lavine**.  `CoreData.esa_on_core` brings the Faris–Lavine conclusion back from the
@@ -4696,6 +4702,10 @@ import BookProof.Qym.ChapterYangMillsMomCont
 -- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
 -- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
 import BookProof.Qym.ChapterYangMillsFockOccupation
+-- `ChapterYangMillsFockOccupationLift` (Y3, lift part): identification of the
+-- completed symmetric Fock core with `lpFiniteModes Conf`, the `dΓ`-intertwining law and
+-- essential self-adjointness of `dGammaOp (ymFockCol e fabc)`.
+import BookProof.Qym.ChapterYangMillsFockOccupationLift
 import BookProof.Sm.ChapterSmFockEsa
 import BookProof.Phi4.ChapterScalarJet
 import BookProof.Phi4.ChapterScalarSirk
