@@ -1,0 +1,39 @@
+import BookProof.Qed.ChapterQedDiracMatter
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-! Axiom audit for `D10` (`BookProof.Qed.ChapterQedDiracMatter`). -/
+
+#audit_axioms BookProof.QedDiracMatter.QedSpinSpace
+#audit_axioms BookProof.QedDiracMatter.QedSpinIPSpace
+#audit_axioms BookProof.QedDiracMatter.QedSpinCore
+#audit_axioms BookProof.QedDiracMatter.qedSpinComponent
+#audit_axioms BookProof.QedDiracMatter.qedSpinTensorAmbient
+#audit_axioms BookProof.QedDiracMatter.qedSpinTensor
+#audit_axioms BookProof.QedDiracMatter.qedSpinTensor_symmetric
+#audit_axioms BookProof.QedDiracMatter.qedSpinTensor_one_ofLp
+#audit_axioms BookProof.QedDiracMatter.qedSpinMaxwell_quadForm
+#audit_axioms BookProof.QedDiracMatter.qedInnerEndo_symmetric
+#audit_axioms BookProof.QedDiracMatter.qedInnerEndo_nonneg
+#audit_axioms BookProof.QedDiracMatter.qedDiracAlpha
+#audit_axioms BookProof.QedDiracMatter.qedDiracBeta
+#audit_axioms BookProof.QedDiracMatter.qedDiracAlpha_sq
+#audit_axioms BookProof.QedDiracMatter.qedDiracAlpha_anticomm
+#audit_axioms BookProof.QedDiracMatter.qedDiracAlpha_hermitian
+#audit_axioms BookProof.QedDiracMatter.qedDiracBeta_hermitian
+#audit_axioms BookProof.QedDiracMatter.qedDiracBeta_sq
+#audit_axioms BookProof.QedDiracMatter.qedDiracAlpha_anticomm_beta
+#audit_axioms BookProof.QedDiracMatter.qedDiracMassMatrix
+#audit_axioms BookProof.QedDiracMatter.qedDiracMassMatrix_hermitian
+#audit_axioms BookProof.QedDiracMatter.qedDiracVelocityPoly
+#audit_axioms BookProof.QedDiracMatter.qedDiracVelocityPoly_real
+#audit_axioms BookProof.QedDiracMatter.qedDiracVelocityCore
+#audit_axioms BookProof.QedDiracMatter.qedDiracVelocityCore_symmetric
+#audit_axioms BookProof.QedDiracMatter.qedDiracFirstOrderCore
+#audit_axioms BookProof.QedDiracMatter.qedDiracFirstOrderCore_symmetric
+#audit_axioms BookProof.QedDiracMatter.qedDiracMatterHamiltonian
+#audit_axioms BookProof.QedDiracMatter.qedDiracMatterHamiltonian_symmetric
+#audit_axioms BookProof.QedDiracMatter.qedSpinMaxwell_nonneg
+#audit_axioms BookProof.QedDiracMatter.qedDiracMatterHamiltonian_positive
+#audit_axioms BookProof.QedDiracMatter.qedDiracChargedMatterInterface
+#audit_axioms BookProof.QedDiracMatter.qedDiracChargedMatterInterfaceUnit
+#audit_axioms BookProof.QedDiracMatter.qed_dirac_interface_exists

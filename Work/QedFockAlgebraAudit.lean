@@ -1,0 +1,27 @@
+import BookProof.Qed.ChapterQedFockAlgebra
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-! Axiom audit for `D9` (`BookProof.Qed.ChapterQedFockAlgebra`). -/
+
+#audit_axioms BookProof.QedFockAlgebra.qedFockOp_mem_dom
+#audit_axioms BookProof.QedFockAlgebra.qedFockHam
+#audit_axioms BookProof.QedFockAlgebra.qedFockGauss
+#audit_axioms BookProof.QedFockAlgebra.qedFockHam_mem_dom
+#audit_axioms BookProof.QedFockAlgebra.qedFockGauss_mem_dom
+#audit_axioms BookProof.QedFockAlgebra.qedFockHam_eq_outerHam
+#audit_axioms BookProof.QedFockAlgebra.qedFockHam_zero
+#audit_axioms BookProof.QedFockAlgebra.qedFockOp_comm
+#audit_axioms BookProof.QedFockAlgebra.qedCurrentPoly
+#audit_axioms BookProof.QedFockAlgebra.qedCurrentEndo
+#audit_axioms BookProof.QedFockAlgebra.qedFock_h0_current_comm
+#audit_axioms BookProof.QedFockAlgebra.qedFockHam_comm_gauss
+#audit_axioms BookProof.QedFockAlgebra.qed_dGamma_id_sq_ne_id_comp
+#audit_axioms BookProof.QedFockAlgebra.qed_pgLp_one_ne_zero
+#audit_axioms BookProof.QedFockAlgebra.qedWeakCoupling
+#audit_axioms BookProof.QedFockAlgebra.qedFineStructure
+#audit_axioms BookProof.QedFockAlgebra.qedPhysicalCoupling
+#audit_axioms BookProof.QedFockAlgebra.qedWeakCoupling_pos
+#audit_axioms BookProof.QedFockAlgebra.qedPhysicalCoupling_pos
+#audit_axioms BookProof.QedFockAlgebra.qedPhysicalCoupling_bounds
+#audit_axioms BookProof.QedFockAlgebra.qed_dyson_remainder_weak
+#audit_axioms BookProof.QedFockAlgebra.qed_dyson_remainder_physical
