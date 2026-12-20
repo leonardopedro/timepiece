@@ -274,4 +274,39 @@ theorem contBridgeSeqMeasure_firstFin (x : ℝ) {t : ℕ → ℝ} (ht0 : 0 < t 0
         hinj (contBridgeLaw x (fun j : Fin (N + 2) => t j.val))] at hfinal
       exact hfinal
 
+/-- **Arbitrary finite-coordinate marginals of the countable-time bridge.**  Selecting any
+    strictly increasing tuple of indices gives the continuum bridge law at those times. -/
+theorem contBridgeSeqMeasure_coord (x : ℝ) {t : ℕ → ℝ} (ht0 : 0 < t 0)
+    (ht : StrictMono t) {r : ℕ} (idx : Fin (r + 1) → ℕ)
+    (hmono : StrictMono idx) :
+    (contBridgeSeqMeasure x t ht0 ht).map
+      (fun ω : ℕ → ℝ => fun i : Fin (r + 1) => ω (idx i)) =
+    contBridgeLaw x (fun i : Fin (r + 1) => t (idx i)) := by
+  classical
+  let N : ℕ := idx (Fin.last r)
+  have hle : ∀ i : Fin (r + 1), idx i ≤ N := by
+    intro i
+    exact hmono.monotone (Fin.le_last i)
+  let f : Fin (r + 1) → Fin (N + 1) := fun i =>
+    ⟨idx i, Nat.lt_succ_of_le (hle i)⟩
+  have hf : StrictMono f := by
+    intro i j hij
+    exact hmono hij
+  let s : Fin (N + 1) → ℝ := fun j => t j.val
+  have hs0 : 0 < s 0 := ht0
+  have hsmono : StrictMono s := by
+    intro i j hij
+    exact ht (by simpa [s] using hij)
+  let h : (Fin (N + 1) → ℝ) → (Fin (r + 1) → ℝ) :=
+    fun y i => y (f i)
+  have hh : Measurable h :=
+    measurable_pi_lambda _ (fun i => measurable_pi_apply (f i))
+  have hcomp : (fun ω : ℕ → ℝ => fun i : Fin (r + 1) => ω (idx i)) =
+      h ∘ firstFin N := by
+    funext ω i
+    simp [h, f, firstFin]
+  rw [hcomp, ← Measure.map_map hh (measurable_firstFin N),
+    contBridgeSeqMeasure_firstFin x ht0 ht N]
+  simpa [s, f, h] using contBridgeLaw_marginal_embed x r s hs0 hsmono f hf
+
 end BookProof.PathMeasureContinuum

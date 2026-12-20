@@ -836,8 +836,21 @@ heat-kernel law `contBridgeStartLaw` and transitions `contBridgeStep` at paramet
 `contBridgeRho t n = exp (−(t (n + 1) − t n))`.  The theorem
 `contBridgeSeqMeasure_firstFin` identifies every finite prefix marginal with
 `contBridgeLaw` at the corresponding times, using the last-coordinate split
-`contBridgeLaw_split_last`.  Construction of the full continuum path measure on all
-positive times remains open.
+`contBridgeLaw_split_last`.  `contBridgeSeqMeasure_coord` extends this to any strictly
+increasing tuple of coordinate indices, giving `contBridgeLaw` at those times.
+For dyadic refinement, `ChapterPathMeasureDyadic` defines the midpoint conditional bridge
+density `mehlerBridgeMidpointDensity s t u v z = K(s,u,z) K(t,z,v) / K(s+t,u,v)`, proves its
+positivity, continuity, integrability, unit integral, and probability measure
+(`mehlerBridgeMidpointMeasure_isProbability`), and rewrites a three-time bridge density as
+the endpoint density times the midpoint density (`contBridgeDensity_midpoint_split`).  The
+same module builds the conditional midpoint kernel `mehlerBridgeMidpointKernel`, proves that
+it is a Markov kernel, and proves the refinement identity `contBridgeLaw_refine_midpoint`:
+on three ordered times `a < b < c`, the three-time bridge law, rearranged to endpoints and
+midpoint, is the endpoint bridge law times the midpoint density.  Its kernel form
+`contBridgeLaw_refine_midpoint_kernel` states that composing the endpoint bridge law with
+the midpoint kernel and pushing back to the ordered triple gives `contBridgeLaw` at
+`a < b < c`.  Construction of the full continuum path measure on all positive times remains
+open.
 
 ```
 #check @BookProof.PathMeasureMarginal.pathMeasure_last_schedule
@@ -882,6 +895,16 @@ positive times remains open.
 #check @BookProof.PathMeasureContinuum.contBridgeSeqMeasure
 #check @BookProof.PathMeasureContinuum.contBridgeSeqMeasure_firstFin
 #check @BookProof.PathMeasureContinuum.contBridgeLaw_split_last
+#check @BookProof.PathMeasureContinuum.contBridgeSeqMeasure_coord
+#check @BookProof.PathMeasureDyadic.mehlerBridgeMidpointDensity
+#check @BookProof.PathMeasureDyadic.mehlerBridgeMidpointMeasure
+#check @BookProof.PathMeasureDyadic.mehlerBridgeMidpointMeasure_isProbability
+#check @BookProof.PathMeasureDyadic.contBridgeDensity_midpoint_split
+#check @BookProof.PathMeasureDyadic.mehlerBridgeMidpointKernel
+#check @BookProof.PathMeasureDyadic.mehlerBridgeMidpointKernel_isMarkov
+#check @BookProof.PathMeasureDyadic.triplePairEquiv
+#check @BookProof.PathMeasureDyadic.contBridgeLaw_refine_midpoint
+#check @BookProof.PathMeasureDyadic.contBridgeLaw_refine_midpoint_kernel
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:
