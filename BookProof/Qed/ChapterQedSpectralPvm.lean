@@ -1,4 +1,5 @@
 import BookProof.Qed.ChapterQedMomCont
+import BookProof.ChapterL2TensorPowerUnitary
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
@@ -27,7 +28,7 @@ claimed.  The module is `sorry`-free and introduces no axioms.
 namespace BookProof.QedSpectralPvm
 
 open MeasureTheory Complex
-open scoped InnerProductSpace ENNReal Matrix
+open scoped InnerProductSpace Topology ENNReal Matrix
 
 open MvPolynomial
 open BookProof.QedMomCont
@@ -54,6 +55,11 @@ open BookProof.ReducedEsa
 open BookProof.TensorCore
 open BookProof.TensorPerm
 open BookProof.HermiteProductCore
+open Filter
+open BookProof.DegSchrodinger
+open BookProof.L2TensorPower
+open BookProof.YangMillsFriedrichs
+open BookProof.FarisLavine
 open BookProof.HermiteProductBasis
 open BookProof.EsaClosure
 
@@ -1516,10 +1522,774 @@ theorem qedLongitudinal_zero_mode (k : Fin 3 → ℝ) (t : ℝ) :
     qedEvalR qedPotentialOf (qedLongitudinalPoint k t) = 0 :=
   qedEvalR_potential_eq_zero_of_longitudinal k t
 
-/-- **The continuous infrared support target of `D7`, recorded as open**: every energy
-interval `(0, ε)` should carry a nonzero spectral projection of `qedInnerPvm`. -/
-def QedInnerPvmContinuousIRSupport : Prop :=
-  ∀ ε : ℝ, 0 < ε → qedInnerPvm.p (Set.Ioo 0 ε) ≠ 0
+
+private lemma qed_coord_hyperplane_volume_zero :
+    (volume : Measure (Vd 3)) {k : Vd 3 | k 1 = 0} = 0 := by
+  let f : Vd 3 →ₗ[ℝ] ℝ :=
+    { toFun := fun v => v 1
+      map_add' := by intro x y; simp
+      map_smul' := by intro c x; simp }
+  have hker : LinearMap.ker f = {k : Vd 3 | k 1 = 0} := by
+    ext k; rfl
+  have hne : LinearMap.ker f ≠ ⊤ := by
+    intro hf
+    have h0 : f = 0 := LinearMap.ker_eq_top.mp hf
+    have hv := LinearMap.ext_iff.mp h0 (EuclideanSpace.single 1 (1 : ℝ))
+    simp [f] at hv
+  rw [← hker]
+  exact Measure.addHaar_submodule volume _ hne
+
+private lemma qed_slice_volume_zero {k : Vd 3} (hk1 : k 1 ≠ 0 ∨ k 2 ≠ 0) :
+    (volume : Measure (Vd 3)) {A : Vd 3 | k 1 * A 2 - k 2 * A 1 = 0} = 0 := by
+  let f : Vd 3 →ₗ[ℝ] ℝ :=
+    { toFun := fun A => k 1 * A 2 - k 2 * A 1
+      map_add' := by intro A B; simp; ring
+      map_smul' := by intro c A; simp; ring }
+  have hker : LinearMap.ker f = {A : Vd 3 | k 1 * A 2 - k 2 * A 1 = 0} := by
+    ext A; simp [f]
+  have hne : LinearMap.ker f ≠ ⊤ := by
+    intro hf
+    have h0 : f = 0 := LinearMap.ker_eq_top.mp hf
+    rcases hk1 with hk1 | hk2
+    · have hv := congrArg (fun g : Vd 3 →ₗ[ℝ] ℝ => g (EuclideanSpace.single 2 (1 : ℝ))) h0
+      simp [f] at hv
+      exact hk1 hv
+    · have hv := congrArg (fun g : Vd 3 →ₗ[ℝ] ℝ => g (EuclideanSpace.single 1 (1 : ℝ))) h0
+      simp [f] at hv
+      exact hk2 (by linarith)
+  rw [← hker]
+  exact Measure.addHaar_submodule volume _ hne
+
+private lemma qed_cross_zero_prod_volume_zero :
+    ((volume : Measure (Vd 3)).prod volume)
+      {p : Vd 3 × Vd 3 | p.1 1 * p.2 2 - p.1 2 * p.2 1 = 0} = 0 := by
+  let S : Set (Vd 3 × Vd 3) := {p | p.1 1 * p.2 2 - p.1 2 * p.2 1 = 0}
+  have hS : MeasurableSet S := by
+    have h1 : Continuous fun p : Vd 3 × Vd 3 => p.1 1 := by
+      change Continuous fun p : Vd 3 × Vd 3 => (p.1 : Fin 3 → ℝ) 1; fun_prop
+    have h2 : Continuous fun p : Vd 3 × Vd 3 => p.2 2 := by
+      change Continuous fun p : Vd 3 × Vd 3 => (p.2 : Fin 3 → ℝ) 2; fun_prop
+    have h3 : Continuous fun p : Vd 3 × Vd 3 => p.1 2 := by
+      change Continuous fun p : Vd 3 × Vd 3 => (p.1 : Fin 3 → ℝ) 2; fun_prop
+    have h4 : Continuous fun p : Vd 3 × Vd 3 => p.2 1 := by
+      change Continuous fun p : Vd 3 × Vd 3 => (p.2 : Fin 3 → ℝ) 1; fun_prop
+    exact (isClosed_eq (by fun_prop) continuous_const).measurableSet
+  refine Measure.measure_prod_null_of_ae_null hS ?_
+  have hN : (volume : Measure (Vd 3)) {k : Vd 3 | ¬ (k 1 ≠ 0 ∨ k 2 ≠ 0)} = 0 := by
+    have hsub : {k : Vd 3 | ¬ (k 1 ≠ 0 ∨ k 2 ≠ 0)}
+        ⊆ {k : Vd 3 | k 1 = 0} := by
+      intro k hk; push_neg at hk; exact hk.1
+    exact measure_mono_null hsub qed_coord_hyperplane_volume_zero
+  have hae : ∀ᵐ k ∂(volume : Measure (Vd 3)), k 1 ≠ 0 ∨ k 2 ≠ 0 := by
+    apply ae_iff.mpr
+    simpa using hN
+  filter_upwards [hae] with k hk
+  change (volume : Measure (Vd 3)) {A : Vd 3 | k 1 * A 2 - k 2 * A 1 = 0} = 0
+  exact qed_slice_volume_zero hk
+
+private def qedBlockMap (y : Vd 6) : Vd 3 × Vd 3 :=
+  MeasurableEquiv.finTwoArrow (blockSplit 2 3 y)
+
+private def qedBlockJoin (p : Vd 3 × Vd 3) : Vd 6 :=
+  blockJoin 2 3 (MeasurableEquiv.finTwoArrow.symm p)
+
+private lemma qedBlockJoin_qedBlockMap (y : Vd 6) :
+    qedBlockJoin (qedBlockMap y) = y := by
+  unfold qedBlockMap qedBlockJoin
+  rw [MeasurableEquiv.symm_apply_apply, blockJoin_blockSplit]
+
+private lemma qedBlockMap_measurePreserving :
+    MeasurePreserving qedBlockMap (volume : Measure (Vd 6))
+      ((volume : Measure (Vd 3)).prod (volume : Measure (Vd 3))) := by
+  have h := (measurePreserving_finTwoArrow (volume : Measure (Vd 3))).comp
+    (measurePreserving_blockSplit 2 3)
+  simpa [qedBlockMap] using h
+
+private lemma qed_crossForm_zero_join_formula (p : Vd 3 × Vd 3) :
+    polyW (qedCrossForm 0) (qedBlockJoin p)
+      = p.1 1 * p.2 2 - p.1 2 * p.2 1 := by
+  unfold polyW qedCrossForm qedBlockJoin
+  simp only [map_sum, map_mul, MvPolynomial.eval_C, MvPolynomial.eval_X, smul_eq_C_mul,
+    qedKCoord, qedACoord, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right]
+  simp [Fin.sum_univ_three, levi, blockJoin, finProdFinEquiv, MeasurableEquiv.finTwoArrow,
+    Fin.divNat, Fin.modNat]
+  norm_num
+  ring
+
+private lemma qedCrossForm_zero_volume :
+    (volume : Measure (Vd 6)) {y : Vd 6 | polyW (qedCrossForm 0) y = 0} = 0 := by
+  let S : Set (Vd 3 × Vd 3) := {p | p.1 1 * p.2 2 - p.1 2 * p.2 1 = 0}
+  have hpre : qedBlockMap ⁻¹' S = {y : Vd 6 | polyW (qedCrossForm 0) y = 0} := by
+    ext y
+    constructor
+    · intro hy
+      change (qedBlockMap y) ∈ S at hy
+      change polyW (qedCrossForm 0) y = 0
+      rw [← qedBlockJoin_qedBlockMap y, qed_crossForm_zero_join_formula]
+      exact hy
+    · intro hy
+      change (qedBlockMap y) ∈ S
+      have hf := qed_crossForm_zero_join_formula (qedBlockMap y)
+      rw [qedBlockJoin_qedBlockMap y] at hf
+      change polyW (qedCrossForm 0) y = 0 at hy
+      exact hf.symm.trans hy
+  rw [← hpre]
+  exact qedBlockMap_measurePreserving.preimage_null qed_cross_zero_prod_volume_zero
+
+set_option maxHeartbeats 2000000 in
+-- graph closure sequence extraction needs extra elaboration beats
+private lemma qedB0_norm_sq_tendsto_zero_of_quadForm_tendsto_zero
+    (v : ℕ → polyGaussCore (d := 6))
+    (hq : Tendsto (fun n => quadForm qedMomContModel.innerHam (v n)) atTop (𝓝 0)) :
+    Tendsto (fun n => ‖((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n) : L2d 6)‖ ^ 2)
+      atTop (𝓝 0) := by
+  have hpi_sym : ∀ m : Fin 3,
+      SymmetricOn (polyGaussCore (d := 6))
+        ((polyGaussCore (d := 6)).subtype.comp
+          ((coreRepPoly 6).op (momOp (qedACoord m)))) :=
+    fun m => (coreRepPoly 6).symmetricOn_op (momOp_polySym _)
+  have hB_sym : ∀ i : Fin 3,
+      SymmetricOn (polyGaussCore (d := 6))
+        ((polyGaussCore (d := 6)).subtype.comp
+          ((coreRepPoly 6).op (mulOp (qedCrossForm i)))) :=
+    fun i => (coreRepPoly 6).symmetricOn_op (mulOp_polySym (qedRealCoeff_crossForm i))
+  have hinner : qedMomContModel.innerHam =
+      weylOp (fun m : Fin 3 => (coreRepPoly 6).op (momOp (qedACoord m)))
+        (fun i : Fin 3 => (coreRepPoly 6).op (mulOp (qedCrossForm i))) := rfl
+  have hform_n : ∀ n, quadForm qedMomContModel.innerHam (v n) =
+      (1 / 2) * (∑ m : Fin 3,
+          ‖(((coreRepPoly 6).op (momOp (qedACoord m)) (v n)) : L2d 6)‖ ^ 2)
+        + (1 / 2) * (∑ i : Fin 3,
+          ‖(((coreRepPoly 6).op (mulOp (qedCrossForm i)) (v n)) : L2d 6)‖ ^ 2) := by
+    intro n
+    rw [hinner, weylOpDom_quadForm hpi_sym hB_sym]
+  let B0 : ℕ → L2d 6 := fun n =>
+    ((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n) : L2d 6)
+  have hle : ∀ n, (1 / 2 : ℝ) * ‖B0 n‖ ^ 2 ≤
+      quadForm qedMomContModel.innerHam (v n) := by
+    intro n
+    have hterm : ‖B0 n‖ ^ 2 ≤
+        (∑ i : Fin 3,
+          ‖(((coreRepPoly 6).op (mulOp (qedCrossForm i)) (v n)) : L2d 6)‖ ^ 2) :=
+      Finset.single_le_sum
+        (fun i _ => sq_nonneg ‖(((coreRepPoly 6).op (mulOp (qedCrossForm i)) (v n)) : L2d 6)‖)
+        (Finset.mem_univ (0 : Fin 3))
+    rw [hform_n]
+    have hnonneg : 0 ≤ (1 / 2 : ℝ) * (∑ m : Fin 3,
+        ‖(((coreRepPoly 6).op (momOp (qedACoord m)) (v n)) : L2d 6)‖ ^ 2) := by positivity
+    nlinarith
+  have hhalf : Tendsto (fun n => (1 / 2 : ℝ) * ‖B0 n‖ ^ 2) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hq ?_ ?_
+    · intro n; positivity
+    · intro n; exact hle n
+  have hfull : Tendsto (fun n => (2 : ℝ) * ((1 / 2 : ℝ) * ‖B0 n‖ ^ 2)) atTop (𝓝 ((2 : ℝ) * 0)) :=
+    (tendsto_const_nhds (x := (2 : ℝ))).mul hhalf
+  simpa [B0] using hfull
+
+set_option maxHeartbeats 2000000 in
+-- graph closure and a.e. subsequence extraction need extra elaboration beats
+private theorem qedMomContInner_kernel_trivial
+    (η : qedMomContInnerFriedrichsUSA.domain)
+    (hηT : qedMomContInnerFriedrichsUSA.op η = 0) :
+    ((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) = 0 := by
+  let T := qedMomContInnerFriedrichsUSA
+  have hpos := friedrichsOp_isPositiveSelfAdjointExtension qedMomContPosSymOp
+    qedMomContPosSymOp_dense
+  have hext : IsSelfAdjointExtension qedMomContModel.innerHam T.op := by
+    simpa only [T, qedMomContInnerFriedrichsUSA, friedrichsUSA, friedrichsUSA_op,
+      qedMomContPosSymOp] using isSelfAdjointExtension_of_positive hpos
+  let clSelf : IsSelfAdjointExtension qedMomContModel.innerHam
+      (clExt qedMomContModel.innerHam (polyGaussCore_dense (d := 6))
+        qedMomCont_inner_symmetric) :=
+    ⟨fun v => ⟨coe_mem_clDom _ v, clExt_extends _ _ _ v⟩,
+      clExt_symmetricOn _ _ _,
+      clExt_selfAdjointCriterion _ _ _ qedMomCont_inner_esa⟩
+  obtain ⟨hdom, hval⟩ := isSelfAdjointExtension_unique_of_esa qedMomCont_inner_esa hext clSelf
+  have hηcl : ((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) ∈
+      clDom qedMomContModel.innerHam := hdom ▸ η.2
+  have hηclExt : clExt qedMomContModel.innerHam (polyGaussCore_dense (d := 6))
+      qedMomCont_inner_symmetric
+      ⟨((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), hηcl⟩ = 0 := by
+    have h := hval ((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) η.2 hηcl
+    have hηT' : T.op ⟨((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), η.2⟩ = 0 := hηT
+    rw [hηT'] at h
+    exact h.symm
+  have hmem : (((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), (0 : L2d 6)) ∈
+      clGraph qedMomContModel.innerHam := by
+    have hspec := clFun_spec qedMomContModel.innerHam
+      ⟨((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), hηcl⟩
+    have hfun : clFun qedMomContModel.innerHam
+        ⟨((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), hηcl⟩ = 0 := by
+      simpa [clExt] using hηclExt
+    simpa [hfun] using hspec
+  obtain ⟨z, hz_mem, hz_tend⟩ := mem_closure_iff_seq_limit.1 hmem
+  have hz_op : ∀ n, z n ∈ opGraph qedMomContModel.innerHam := hz_mem
+  choose v hv using fun n => LinearMap.mem_range.mp (hz_op n)
+  have hz_pair : Tendsto (fun n => (((v n : polyGaussCore (d := 6)) : L2d 6),
+      qedMomContModel.innerHam (v n))) atTop
+      (𝓝 (((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), (0 : L2d 6))) := by
+    refine hz_tend.congr' ?_
+    filter_upwards with n
+    exact (hv n).symm
+  have hlim_v : Tendsto (fun n => ((v n : polyGaussCore (d := 6)) : L2d 6)) atTop
+      (𝓝 ((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6)) :=
+    (continuous_fst.tendsto
+      (((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), (0 : L2d 6))).comp hz_pair
+  have hlim_H : Tendsto (fun n => qedMomContModel.innerHam (v n)) atTop (𝓝 (0 : L2d 6)) :=
+    (continuous_snd.tendsto
+      (((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6), (0 : L2d 6))).comp hz_pair
+  have hinner_tend : Tendsto
+      (fun n => inner ℂ (((v n : polyGaussCore (d := 6)) : L2d 6))
+        (qedMomContModel.innerHam (v n))) atTop
+      (𝓝 (inner ℂ (((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6)) (0 : L2d 6))) :=
+    hlim_v.inner hlim_H
+  have hquad_tend : Tendsto (fun n => quadForm qedMomContModel.innerHam (v n))
+      atTop (𝓝 0) := by
+    have hre := (Complex.continuous_re.continuousAt.tendsto.comp hinner_tend)
+    simpa [quadForm] using hre
+  have hBnorm := qedB0_norm_sq_tendsto_zero_of_quadForm_tendsto_zero v hquad_tend
+  have hBnorm_sqrt : Tendsto
+      (fun n => ‖(((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n)) : L2d 6)‖)
+      atTop (𝓝 0) := by
+    have hsqrt : Tendsto
+        (fun n => Real.sqrt (‖(((coreRepPoly 6).op (mulOp (qedCrossForm 0))
+          (v n)) : L2d 6)‖ ^ 2)) atTop (𝓝 0) := by
+      have h := Real.continuous_sqrt.continuousAt.tendsto.comp hBnorm
+      simpa [Function.comp_def, Real.sqrt_zero] using h
+    refine hsqrt.congr' (Eventually.of_forall fun n => ?_)
+    exact Real.sqrt_sq (norm_nonneg _)
+  have hlim_B : Tendsto
+      (fun n => (((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n)) : L2d 6))
+      atTop (𝓝 (0 : L2d 6)) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    exact hBnorm_sqrt
+  have htin_v : TendstoInMeasure (volume : Measure (Vd 6))
+      (fun n => (((v n : polyGaussCore (d := 6)) : L2d 6) : Vd 6 → ℂ)) atTop
+      ((((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) : Vd 6 → ℂ)) :=
+    tendstoInMeasure_of_tendsto_Lp hlim_v
+  have htin_B : TendstoInMeasure (volume : Measure (Vd 6))
+      (fun n => ((((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n)) : L2d 6) :
+        Vd 6 → ℂ)) atTop
+      (((0 : L2d 6) : Vd 6 → ℂ)) :=
+    tendstoInMeasure_of_tendsto_Lp hlim_B
+  obtain ⟨ns_v, hns_v_mono, hns_v_ae⟩ := htin_v.exists_seq_tendsto_ae
+  have htin_B_sub : TendstoInMeasure (volume : Measure (Vd 6))
+      (fun i => ((((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v (ns_v i))) : L2d 6) :
+        Vd 6 → ℂ)) atTop
+      (((0 : L2d 6) : Vd 6 → ℂ)) :=
+    htin_B.comp hns_v_mono.tendsto_atTop
+  obtain ⟨ns_B, hns_B_mono, hns_B_ae⟩ := htin_B_sub.exists_seq_tendsto_ae
+  let ns : ℕ → ℕ := fun i => ns_v (ns_B i)
+  have hns_mono : StrictMono ns := hns_v_mono.comp hns_B_mono
+  have hns_v_ae' : ∀ᵐ x ∂(volume : Measure (Vd 6)),
+      Tendsto (fun i => (((v (ns i) : polyGaussCore (d := 6)) : L2d 6) : Vd 6 → ℂ) x)
+        atTop (𝓝 ((((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) : Vd 6 → ℂ) x)) := by
+    filter_upwards [hns_v_ae] with x hx
+    simpa [ns] using hx.comp hns_B_mono.tendsto_atTop
+  have hB0_zero_ae : ∀ᵐ x ∂(volume : Measure (Vd 6)),
+      Tendsto (fun i => (((((coreRepPoly 6).op (mulOp (qedCrossForm 0))
+        (v (ns i))) : L2d 6) : Vd 6 → ℂ) x)) atTop (𝓝 (0 : ℂ)) := by
+    filter_upwards [hns_B_ae] with x hx
+    simpa [ns] using hx
+  have hrel_all : ∀ᵐ y ∂(volume : Measure (Vd 6)), ∀ n,
+      (((((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n)) : L2d 6) : Vd 6 → ℂ) y)
+        = ((polyW (qedCrossForm 0) y : ℝ) : ℂ) *
+          ((((v n : polyGaussCore (d := 6)) : L2d 6) : Vd 6 → ℂ) y) := by
+    rw [ae_all_iff]
+    intro n
+    let p : MvPolynomial (Fin 6) ℂ := (coreRepPoly 6).equiv.symm (v n)
+    have hvp : (((v n : polyGaussCore (d := 6)) : L2d 6)) = pgLp p :=
+      CoreRep.coe_symm (coreRepPoly 6) (v n)
+    have hBp : (((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n)) : L2d 6)
+        = pgLp (qedCrossForm 0 * p) := by
+      rw [CoreRep.coe_op, mulOp_apply]
+    filter_upwards [pgLp_coeFn (qedCrossForm 0 * p), pgLp_coeFn p] with y hB hV
+    have hB' : ((((coreRepPoly 6).op (mulOp (qedCrossForm 0)) (v n)) : L2d 6) :
+        Vd 6 → ℂ) y = pgFun (qedCrossForm 0 * p) y := by
+      rw [hBp]
+      exact hB
+    have hV' : ((((v n : polyGaussCore (d := 6)) : L2d 6) : Vd 6 → ℂ) y)
+        = pgFun p y := by
+      rw [hvp]
+      exact hV
+    rw [hB', pgFun_mul_polyW (qedRealCoeff_crossForm 0), hV']
+  have hq_nz_ae : ∀ᵐ y ∂(volume : Measure (Vd 6)),
+      polyW (qedCrossForm 0) y ≠ 0 := by
+    rw [MeasureTheory.ae_iff]
+    simpa only [not_not] using qedCrossForm_zero_volume
+  have hη_zero_ae : ((((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) : Vd 6 → ℂ))
+      =ᵐ[volume] (0 : Vd 6 → ℂ) := by
+    filter_upwards [hns_v_ae', hB0_zero_ae, hrel_all, hq_nz_ae] with y hv hB hrel hq
+    have hmul : Tendsto
+        (fun i => ((polyW (qedCrossForm 0) y : ℝ) : ℂ) *
+          ((((v (ns i) : polyGaussCore (d := 6)) : L2d 6) : Vd 6 → ℂ) y))
+        atTop (𝓝 (((polyW (qedCrossForm 0) y : ℝ) : ℂ) *
+          ((((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) : Vd 6 → ℂ) y))) :=
+      (tendsto_const_nhds (x := ((polyW (qedCrossForm 0) y : ℝ) : ℂ))).mul hv
+    have hB' : Tendsto
+        (fun i => ((polyW (qedCrossForm 0) y : ℝ) : ℂ) *
+          ((((v (ns i) : polyGaussCore (d := 6)) : L2d 6) : Vd 6 → ℂ) y))
+        atTop (𝓝 (0 : ℂ)) := by
+      refine hB.congr' ?_
+      filter_upwards with i
+      exact hrel (ns i)
+    have hprod0 : ((polyW (qedCrossForm 0) y : ℝ) : ℂ) *
+        ((((η : qedMomContInnerFriedrichsUSA.domain) : L2d 6) : Vd 6 → ℂ) y) = 0 :=
+      tendsto_nhds_unique hmul hB'
+    rcases mul_eq_zero.mp hprod0 with hc | hηy
+    · have hcq : ((polyW (qedCrossForm 0) y : ℝ) : ℂ) = 0 := hc
+      exact absurd (Complex.ofReal_eq_zero.mp hcq) hq
+    · exact hηy
+  exact Lp.ext (hη_zero_ae.trans (Lp.coeFn_zero ℂ 2 (volume : Measure (Vd 6))).symm)
+
+private lemma qedInnerCayley_add_one_eq_zero {z : L2d 6}
+    (hz : qedInnerCayleyCLM z + z = 0) : z = 0 := by
+  let T := qedMomContInnerFriedrichsUSA
+  have hsym : cfcHom qedInnerCayley_isStarNormal (opSymbol T) z
+      = T.op (T.res (-1) z) := by
+    simpa only [qedInnerCayleyCLM, qedInnerCayley_isStarNormal] using
+      cfcHom_opSymbol T z
+  have hsym2 : cfcHom qedInnerCayley_isStarNormal (opSymbol T) z
+      = (2 : ℂ)⁻¹ • (z + qedInnerCayleyCLM z) := by
+    have h := congrArg (fun L : L2d 6 →L[ℂ] L2d 6 => L z) (cfcHom_opSymbol_eq T)
+    simpa only [qedInnerCayleyCLM, qedInnerCayley_isStarNormal,
+      ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.one_apply] using h
+  have hzero : z + qedInnerCayleyCLM z = 0 := by
+    simpa [add_comm] using hz
+  have hop0 : T.op (T.res (-1) z) = 0 := by
+    have hc : cfcHom qedInnerCayley_isStarNormal (opSymbol T) z = 0 := by
+      rw [hsym2, hzero, smul_zero]
+    rw [hsym] at hc
+    exact hc
+  have hy0 : ((T.res (-1) z : T.domain) : L2d 6) = 0 :=
+    qedMomContInner_kernel_trivial (T.res (-1) z) hop0
+  have hshift : T.shift (-1) (T.res (-1) z) = z :=
+    T.shift_res (by norm_num : (-1 : ℝ) ≠ 0) z
+  have hy0' : T.res (-1) z = 0 := Subtype.ext hy0
+  rw [hy0', map_zero] at hshift
+  exact hshift.symm
+
+private lemma qedInnerCayley_add_one_injective :
+    Function.Injective (fun x : L2d 6 => qedInnerCayleyCLM x + x) := by
+  intro x y hxy
+  have hzero : qedInnerCayleyCLM (x - y) + (x - y) = 0 := by
+    have hsub : (qedInnerCayleyCLM x + x) - (qedInnerCayleyCLM y + y) = 0 :=
+      sub_eq_zero.mpr hxy
+    calc qedInnerCayleyCLM (x - y) + (x - y)
+        = (qedInnerCayleyCLM x + x) - (qedInnerCayleyCLM y + y) := by
+          rw [map_sub]
+          abel
+      _ = 0 := hsub
+  exact sub_eq_zero.mp (qedInnerCayley_add_one_eq_zero hzero)
+
+private theorem qedCayleyInv_eq_of_norm_one {z : ℂ} (hnorm : ‖z‖ = 1) (hz1 : z ≠ 1) :
+    z = (((cayleyInv z).re : ℂ) - Complex.I) / (((cayleyInv z).re : ℂ) + Complex.I) := by
+  have hz_im : (cayleyInv z).im = 0 := cayleyInv_im_eq_zero hnorm hz1
+  have hz_eq : z = (cayleyInv z - Complex.I) / (cayleyInv z + Complex.I) := by
+    have hne : 1 - z ≠ 0 := sub_ne_zero.mpr hz1.symm
+    unfold cayleyInv at hne ⊢
+    field_simp [hne]
+    ring
+  have hc : cayleyInv z = ((cayleyInv z).re : ℂ) := by
+    apply Complex.ext <;> simp [hz_im]
+  calc z = (cayleyInv z - Complex.I) / (cayleyInv z + Complex.I) := hz_eq
+    _ = (((cayleyInv z).re : ℂ) - Complex.I) /
+        (((cayleyInv z).re : ℂ) + Complex.I) := by conv_lhs => rw [hc]
+
+private lemma qedMomContInner_quadForm_nonneg
+    (y : qedMomContInnerFriedrichsUSA.domain) :
+    0 ≤ quadForm qedMomContInnerFriedrichsUSA.op y := by
+  have hpos := friedrichsOp_isPositiveSelfAdjointExtension qedMomContPosSymOp
+    qedMomContPosSymOp_dense
+  simpa only [qedMomContInnerFriedrichsUSA, friedrichsUSA, friedrichsUSA_op,
+    qedMomContPosSymOp] using hpos.2.2.1 y
+
+set_option maxHeartbeats 1000000 in
+-- coercivity estimate unfolds the one-particle quadratic form
+private lemma qedMomContInner_coercive_neg {lam : ℝ} (hlam : lam < 0) :
+    ∀ y : qedMomContInnerFriedrichsUSA.domain,
+      (-lam) * ‖(y : L2d 6)‖ ≤
+        ‖qedMomContInnerFriedrichsUSA.op y - (lam : ℂ) • (y : L2d 6)‖ := by
+  intro y
+  have hfloor := qedMomContInner_quadForm_nonneg y
+  have hquad : quadForm qedMomContInnerFriedrichsUSA.op y =
+      (⟪(y : L2d 6), qedMomContInnerFriedrichsUSA.op y⟫_ℂ).re := rfl
+  rw [hquad] at hfloor
+  have hre_sub : (-lam) * ‖(y : L2d 6)‖ ^ 2 ≤
+      (⟪(y : L2d 6), qedMomContInnerFriedrichsUSA.op y -
+        (lam : ℂ) • (y : L2d 6)⟫_ℂ).re := by
+    rw [inner_sub_right, inner_smul_right, Complex.sub_re, Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+      show (⟪(y : L2d 6), (y : L2d 6)⟫_ℂ).re = ‖(y : L2d 6)‖ ^ 2 from
+        inner_self_eq_norm_sq (𝕜 := ℂ) _]
+    nlinarith
+  have hcs : (⟪(y : L2d 6), qedMomContInnerFriedrichsUSA.op y -
+        (lam : ℂ) • (y : L2d 6)⟫_ℂ).re ≤
+      ‖(y : L2d 6)‖ *
+        ‖qedMomContInnerFriedrichsUSA.op y - (lam : ℂ) • (y : L2d 6)‖ :=
+    (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
+  by_cases hy0 : ‖(y : L2d 6)‖ = 0
+  · simp [hy0]
+  · have hypos : 0 < ‖(y : L2d 6)‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hy0)
+    have hnegpos : 0 < -lam := neg_pos.mpr hlam
+    nlinarith
+
+
+private lemma qedInnerPvm_preimage_measure_zero
+    {E : Set ℝ} (hE : MeasurableSet E)
+    (hP : qedInnerPvm.p E = 0) (ξ : L2d 6) :
+    spectralMeasure qedInnerCayleyCLM qedInnerCayley_isStarNormal ξ
+      (qedInnerEnergy ⁻¹' E) = 0 := by
+  have hm : pvmMeasure qedInnerPvm ξ E = 0 := by
+    rw [pvmMeasure_eq_zero_iff qedInnerPvm ξ hE]
+    exact congrArg (fun L : L2d 6 →L[ℂ] L2d 6 => L ξ) hP
+  rw [pvmMeasure_qedInnerPvm,
+    Measure.map_apply measurable_qedInnerEnergy hE] at hm
+  exact hm
+
+set_option maxHeartbeats 1000000 in
+-- the Cayley spectral measure singleton estimate unfolds coercivity and functions
+private theorem qedInnerPvm_Iio_zero_eq_zero :
+    qedInnerPvm.p (Set.Iio 0) = 0 := by
+  refine ContinuousLinearMap.ext fun ξ => ?_
+  change (qedInnerPvm.p (Set.Iio 0)) ξ = 0
+  rw [← pvmMeasure_eq_zero_iff qedInnerPvm ξ measurableSet_Iio,
+    pvmMeasure_qedInnerPvm, Measure.map_apply measurable_qedInnerEnergy measurableSet_Iio]
+  have hsub : qedInnerEnergy ⁻¹' Set.Iio 0 ⊆
+      {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = 1} := by
+    intro z hz
+    by_contra hz1
+    have hz1' : (z : ℂ) ≠ 1 := by simpa using hz1
+    have hnorm : ‖(z : ℂ)‖ = 1 := by
+      simpa only [qedInnerCayleyCLM] using
+        cayley_spectrum_norm qedMomContInnerFriedrichsUSA z
+    have hlam0 : qedInnerEnergy z < 0 := hz
+    have hcoer := qedMomContInner_coercive_neg (lam := qedInnerEnergy z) hlam0
+    have hc : 0 < -qedInnerEnergy z := neg_pos.mpr hlam0
+    have hnot := not_mem_spectrum_cayley_of_coercive qedMomContInnerFriedrichsUSA
+      (qedInnerEnergy z) (-qedInnerEnergy z) hc (fun x => by
+        simpa using hcoer x)
+    have hz_eq := qedCayleyInv_eq_of_norm_one hnorm (by simpa using hz1')
+    have hz_eq' : (z : ℂ) = (((qedInnerEnergy z : ℂ) - Complex.I) /
+        ((qedInnerEnergy z : ℂ) + Complex.I)) := by
+      simpa only [qedInnerEnergy] using hz_eq
+    exact hnot (by simpa only [qedInnerCayleyCLM] using hz_eq' ▸ z.2)
+  refine measure_mono_null hsub ?_
+  simpa only [qedInnerCayleyCLM, qedInnerCayley_isStarNormal] using
+    cayley_spectralMeasure_singleton_one_eq_zero qedMomContInnerFriedrichsUSA ξ
+
+set_option maxHeartbeats 1000000 in
+-- the Cayley spectral measure singleton estimate unfolds inner products and union nullity
+private theorem qedInnerPvm_singleton_zero_eq_zero :
+    qedInnerPvm.p ({0} : Set ℝ) = 0 := by
+  refine ContinuousLinearMap.ext fun ξ => ?_
+  change (qedInnerPvm.p ({0} : Set ℝ)) ξ = 0
+  rw [← pvmMeasure_eq_zero_iff qedInnerPvm ξ (measurableSet_singleton (0 : ℝ)),
+    pvmMeasure_qedInnerPvm,
+    Measure.map_apply measurable_qedInnerEnergy (measurableSet_singleton (0 : ℝ))]
+  have hsub : qedInnerEnergy ⁻¹' ({0} : Set ℝ) ⊆
+      {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = 1} ∪
+        {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = -1} := by
+    intro z hz
+    by_cases hz1 : (z : ℂ) = 1
+    · exact Or.inl (by simpa using hz1)
+    · refine Or.inr ?_
+      have hnorm : ‖(z : ℂ)‖ = 1 := by
+        simpa only [qedInnerCayleyCLM] using
+          cayley_spectrum_norm qedMomContInnerFriedrichsUSA z
+      have hz_eq := qedCayleyInv_eq_of_norm_one hnorm hz1
+      have hE : qedInnerEnergy z = 0 := by simpa using hz
+      have hE' : (cayleyInv (z : ℂ)).re = 0 := by
+        simpa only [qedInnerEnergy] using hE
+      have hz_eq' : (z : ℂ) = ((0 : ℂ) - Complex.I) / ((0 : ℂ) + Complex.I) := by
+        rw [hE'] at hz_eq
+        simpa using hz_eq
+      have hval : ((0 : ℂ) - Complex.I) / ((0 : ℂ) + Complex.I) = -1 := by
+        have hI : Complex.I ≠ 0 := Complex.I_ne_zero
+        field_simp [hI]
+        ring
+      change (z : ℂ) = -1
+      rw [hz_eq', hval]
+  refine measure_mono_null hsub ?_
+  have hnull1 : spectralMeasure qedInnerCayleyCLM qedInnerCayley_isStarNormal ξ
+      {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = 1} = 0 := by
+    simpa only [qedInnerCayleyCLM, qedInnerCayley_isStarNormal] using
+      cayley_spectralMeasure_singleton_one_eq_zero qedMomContInnerFriedrichsUSA ξ
+  have hnullm : spectralMeasure qedInnerCayleyCLM qedInnerCayley_isStarNormal ξ
+      {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = -1} = 0 := by
+    by_cases hminus : (-1 : ℂ) ∈ spectrum ℂ qedInnerCayleyCLM
+    · have hInj : Function.Injective fun x : L2d 6 =>
+          qedInnerCayleyCLM x - (-1 : ℂ) • x := by
+        have hfun : (fun x : L2d 6 => qedInnerCayleyCLM x - (-1 : ℂ) • x)
+            = fun x : L2d 6 => qedInnerCayleyCLM x + x := by
+          funext x
+          rw [neg_one_smul, sub_neg_eq_add]
+        rw [hfun]
+        exact qedInnerCayley_add_one_injective
+      exact spectralMeasure_singleton_eq_zero_of_injective
+        qedInnerCayleyCLM qedInnerCayley_isStarNormal ξ hminus hInj
+    · have hEq : {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = -1} = ∅ := by
+        ext z
+        simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+        intro hz
+        apply hminus
+        rw [← hz]
+        exact z.2
+      rw [hEq, measure_empty]
+  exact measure_union_null hnull1 hnullm
+
+set_option maxHeartbeats 1000000 in
+-- continuous symbols on the Cayley spectrum need extra elaboration beats
+private lemma qedSymbol_real_nonneg {T : UnboundedSelfAdjoint (L2d 6)}
+    {z : spectrum ℂ (cayleyCLM T)} (hz1 : (z : ℂ) ≠ 1) {ε : ℝ}
+    (hlam : ε ≤ energyOfCayley T z) :
+    0 ≤ ((star (resSymbol T) * opSymbol T
+      - (ε : ℂ) • (star (resSymbol T) * resSymbol T)) z).re := by
+  let lam : ℝ := energyOfCayley T z
+  let gz : ℂ := resSymbol T z
+  have hop_z : opSymbol T z = (lam : ℂ) * gz := by
+    dsimp only [lam, gz]
+    rw [opSymbol_apply, resSymbol_apply, energyOfCayley_coe T hz1]
+    have h1z : (1 : ℂ) - (z : ℂ) ≠ 0 := sub_ne_zero.mpr (Ne.symm hz1)
+    have h2I : (2 * Complex.I : ℂ) ≠ 0 := by simp [Complex.I_ne_zero]
+    unfold cayleyInv
+    field_simp [h1z, h2I]
+  have hg_norm : ((starRingEnd ℂ) gz) * gz = ((‖gz‖ ^ 2 : ℝ) : ℂ) := by
+    simpa using Complex.conj_mul' gz
+  have hval : ((star (resSymbol T) * opSymbol T
+      - (ε : ℂ) • (star (resSymbol T) * resSymbol T)) z)
+      = (((lam - ε : ℝ) * ‖gz‖ ^ 2 : ℝ) : ℂ) := by
+    change (starRingEnd ℂ) gz * opSymbol T z -
+      (ε : ℂ) * ((starRingEnd ℂ) gz * gz) = (((lam - ε : ℝ) * ‖gz‖ ^ 2 : ℝ) : ℂ)
+    rw [hop_z]
+    have hmul : (starRingEnd ℂ) gz * ((lam : ℂ) * gz)
+        = (lam : ℂ) * ((starRingEnd ℂ) gz * gz) := by ring
+    rw [hmul, hg_norm]
+    push_cast
+    ring
+  rw [hval, Complex.ofReal_re]
+  exact mul_nonneg (sub_nonneg.mpr (by simpa [lam] using hlam)) (sq_nonneg _)
+
+set_option maxHeartbeats 2000000 in
+private theorem qedInner_cfc_quad_identities
+    (x : polyGaussCore (d := 6))
+    (xT : qedMomContInnerFriedrichsUSA.domain)
+    (hxT_coe : (xT : L2d 6) = (x : L2d 6))
+    (y : L2d 6)
+    (hres_y : qedMomContInnerFriedrichsUSA.res (-1) y = xT) :
+    (inner ℂ (x : L2d 6) (qedMomContInnerFriedrichsUSA.op xT)
+      = inner ℂ y (cfcHom qedInnerCayley_isStarNormal
+          (star (resSymbol qedMomContInnerFriedrichsUSA) *
+            opSymbol qedMomContInnerFriedrichsUSA) y)) ∧
+    (inner ℂ (x : L2d 6) (x : L2d 6)
+      = inner ℂ y (cfcHom qedInnerCayley_isStarNormal
+          (star (resSymbol qedMomContInnerFriedrichsUSA) *
+            resSymbol qedMomContInnerFriedrichsUSA) y)) := by
+  let T := qedMomContInnerFriedrichsUSA
+  let g : C(spectrum ℂ qedInnerCayleyCLM, ℂ) := resSymbol T
+  let h : C(spectrum ℂ qedInnerCayleyCLM, ℂ) := opSymbol T
+  change (inner ℂ (x : L2d 6) (T.op xT)
+      = inner ℂ y (cfcHom qedInnerCayley_isStarNormal (star g * h) y)) ∧
+    (inner ℂ (x : L2d 6) (x : L2d 6)
+      = inner ℂ y (cfcHom qedInnerCayley_isStarNormal (star g * g) y))
+  have hg_y : cfcHom qedInnerCayley_isStarNormal g y = (x : L2d 6) := by
+    have hres := cfcHom_resSymbol T y
+    have hres' : ((T.res (-1) y : T.domain) : L2d 6) = (x : L2d 6) := by
+      rw [hres_y]
+      exact hxT_coe
+    calc cfcHom qedInnerCayley_isStarNormal g y
+        = ((T.res (-1) y : T.domain) : L2d 6) := by
+          simpa only [g, qedInnerCayleyCLM, qedInnerCayley_isStarNormal] using hres
+      _ = (x : L2d 6) := hres'
+  have hh_y : cfcHom qedInnerCayley_isStarNormal h y = T.op xT := by
+    have hop := cfcHom_opSymbol T y
+    calc cfcHom qedInnerCayley_isStarNormal h y
+        = T.op (T.res (-1) y) := by
+          simpa only [h, qedInnerCayleyCLM, qedInnerCayley_isStarNormal] using hop
+      _ = T.op xT := by rw [hres_y]
+  have hstar_adj : ∀ (f : C(spectrum ℂ qedInnerCayleyCLM, ℂ)) (u v : L2d 6),
+      inner ℂ (cfcHom qedInnerCayley_isStarNormal f u) v
+        = inner ℂ u (cfcHom qedInnerCayley_isStarNormal (star f) v) := by
+    intro f u v
+    have hstar : star (cfcHom qedInnerCayley_isStarNormal f)
+        = cfcHom qedInnerCayley_isStarNormal (star f) :=
+      (map_star (cfcHom qedInnerCayley_isStarNormal) f).symm
+    have hh := ContinuousLinearMap.adjoint_inner_right
+      (cfcHom qedInnerCayley_isStarNormal f) u v
+    rw [← ContinuousLinearMap.star_eq_adjoint, hstar] at hh
+    exact hh.symm
+  constructor
+  · have hquad_eq : inner ℂ (x : L2d 6) (T.op xT)
+        = inner ℂ y (cfcHom qedInnerCayley_isStarNormal (star g * h) y) := by
+      rw [← hh_y, ← hg_y]
+      rw [hstar_adj g y (cfcHom qedInnerCayley_isStarNormal h y)]
+      congr 1
+      have hmul := congrArg (fun L : L2d 6 →L[ℂ] L2d 6 => L y)
+        (map_mul (cfcHom qedInnerCayley_isStarNormal) (star g) h)
+      simpa only [ContinuousLinearMap.mul_apply] using hmul.symm
+    exact hquad_eq
+  · have hnorm_eq : inner ℂ (x : L2d 6) (x : L2d 6)
+        = inner ℂ y (cfcHom qedInnerCayley_isStarNormal (star g * g) y) := by
+      have hxx : inner ℂ (x : L2d 6) (x : L2d 6)
+          = inner ℂ (cfcHom qedInnerCayley_isStarNormal g y)
+              (cfcHom qedInnerCayley_isStarNormal g y) :=
+        congrArg (fun z : L2d 6 => inner ℂ z z) hg_y.symm
+      calc inner ℂ (x : L2d 6) (x : L2d 6)
+          = inner ℂ (cfcHom qedInnerCayley_isStarNormal g y)
+              (cfcHom qedInnerCayley_isStarNormal g y) := hxx
+        _ = inner ℂ y (cfcHom qedInnerCayley_isStarNormal (star g)
+              (cfcHom qedInnerCayley_isStarNormal g y)) :=
+            hstar_adj g y (cfcHom qedInnerCayley_isStarNormal g y)
+        _ = inner ℂ y (cfcHom qedInnerCayley_isStarNormal (star g * g) y) := by
+            congr 1
+            have hmul := congrArg (fun L : L2d 6 →L[ℂ] L2d 6 => L y)
+              (map_mul (cfcHom qedInnerCayley_isStarNormal) (star g) g)
+            simpa only [ContinuousLinearMap.mul_apply] using hmul.symm
+    exact hnorm_eq
+
+set_option maxHeartbeats 2000000 in
+-- the spectral integral contradiction combines continuous functional calculus,
+-- subsequence-free measure absolute continuity, and the core no-gap state
+private theorem qedInnerPvm_Ioo_ne_zero {ε : ℝ} (hε : 0 < ε) :
+    qedInnerPvm.p (Set.Ioo 0 ε) ≠ 0 := by
+  intro hP
+  obtain ⟨x, hxne, hxlt⟩ := qedMomCont_inner_no_form_gap hε
+  let T := qedMomContInnerFriedrichsUSA
+  have hpos := friedrichsOp_isPositiveSelfAdjointExtension qedMomContPosSymOp
+    qedMomContPosSymOp_dense
+  have hext : IsSelfAdjointExtension qedMomContModel.innerHam T.op := by
+    simpa only [T, qedMomContInnerFriedrichsUSA, friedrichsUSA, friedrichsUSA_op,
+      qedMomContPosSymOp] using isSelfAdjointExtension_of_positive hpos
+  have hx_ext := hext.1 x
+  let xT : T.domain := ⟨(x : L2d 6), hx_ext.choose⟩
+  have hxTop : T.op xT = qedMomContModel.innerHam x := hx_ext.choose_spec
+  let y : L2d 6 := T.shift (-1) xT
+  have hres_y : T.res (-1) y = xT := T.res_shift (by norm_num : (-1 : ℝ) ≠ 0) xT
+  let g : C(spectrum ℂ qedInnerCayleyCLM, ℂ) := resSymbol T
+  let h : C(spectrum ℂ qedInnerCayleyCLM, ℂ) := opSymbol T
+  let w : C(spectrum ℂ qedInnerCayleyCLM, ℂ) :=
+    star g * h - (ε : ℂ) • (star g * g)
+  obtain ⟨hquad_eq, hnorm_eq⟩ :=
+    qedInner_cfc_quad_identities x xT (by rfl) y hres_y
+  let μ : Measure (spectrum ℂ qedInnerCayleyCLM) :=
+    spectralMeasure qedInnerCayleyCLM qedInnerCayley_isStarNormal y
+  have h_quad_int0 : inner ℂ (x : L2d 6) (T.op xT)
+      = ∫ z, (star g * h) z ∂μ :=
+    hquad_eq.trans (integral_spectralMeasure (T := qedInnerCayleyCLM)
+      (hT := qedInnerCayley_isStarNormal) (xi := y) (star g * h))
+  have h_norm_int0 : inner ℂ (x : L2d 6) (x : L2d 6)
+      = ∫ z, (star g * g) z ∂μ :=
+    hnorm_eq.trans (integral_spectralMeasure (T := qedInnerCayleyCLM)
+      (hT := qedInnerCayley_isStarNormal) (xi := y) (star g * g))
+  have hpoint : ∀ z : spectrum ℂ qedInnerCayleyCLM,
+      w z = (star g * h) z - (ε : ℂ) * (star g * g) z := by
+    intro z
+    change ((star g) * h) z - (ε : ℂ) • ((star g) * g) z
+      = ((star g) * h) z - (ε : ℂ) * ((star g) * g) z
+    exact congrArg (fun c : ℂ => ((star g) * h) z - c)
+      (smul_eq_mul (ε : ℂ) (((star g) * g) z))
+  have hIntA : Integrable (fun z : spectrum ℂ qedInnerCayleyCLM =>
+      (star g * h) z) μ := by
+    refine Integrable.of_bound (star g * h).continuous.aestronglyMeasurable
+      ‖star g * h‖ ?_
+    filter_upwards with z
+    exact (star g * h).norm_coe_le_norm z
+  have hIntB : Integrable (fun z : spectrum ℂ qedInnerCayleyCLM =>
+      (star g * g) z) μ := by
+    refine Integrable.of_bound (star g * g).continuous.aestronglyMeasurable
+      ‖star g * g‖ ?_
+    filter_upwards with z
+    exact (star g * g).norm_coe_le_norm z
+  have hlin : (∫ z, w z ∂μ)
+      = (∫ z, (star g * h) z ∂μ)
+        - (ε : ℂ) * (∫ z, (star g * g) z ∂μ) := by
+    calc ∫ z, w z ∂μ
+        = ∫ z, ((star g * h) z - (ε : ℂ) * (star g * g) z) ∂μ := by
+            refine integral_congr_ae ?_
+            filter_upwards with z
+            exact hpoint z
+      _ = (∫ z, (star g * h) z ∂μ)
+            - ∫ z, (ε : ℂ) * (star g * g) z ∂μ :=
+            integral_sub hIntA (hIntB.const_mul (ε : ℂ))
+      _ = (∫ z, (star g * h) z ∂μ)
+            - (ε : ℂ) * (∫ z, (star g * g) z ∂μ) :=
+            congrArg (fun c : ℂ => (∫ z, (star g * h) z ∂μ) - c)
+              (integral_const_mul (ε : ℂ) (fun z => (star g * g) z))
+  have hcomplex_int : inner ℂ (x : L2d 6) (T.op xT)
+        - (ε : ℂ) * inner ℂ (x : L2d 6) (x : L2d 6)
+      = ∫ z, w z ∂μ := by
+    calc inner ℂ (x : L2d 6) (T.op xT)
+          - (ε : ℂ) * inner ℂ (x : L2d 6) (x : L2d 6)
+        = (∫ z, (star g * h) z ∂μ)
+          - (ε : ℂ) * (∫ z, (star g * g) z ∂μ) :=
+            congrArg₂ (fun a b : ℂ => a - (ε : ℂ) * b) h_quad_int0 h_norm_int0
+      _ = ∫ z, w z ∂μ := hlin.symm
+  have hdiff_int := hcomplex_int
+  have hw_cont : Continuous (fun z : spectrum ℂ qedInnerCayleyCLM => w z) :=
+    (w : C(spectrum ℂ qedInnerCayleyCLM, ℂ)).continuous
+  have hw_int : Integrable w μ := by
+    refine Integrable.of_bound hw_cont.aestronglyMeasurable ‖w‖ ?_
+    filter_upwards with z
+    exact w.norm_coe_le_norm z
+  have hquad_int : quadForm T.op xT - ε * ‖(x : L2d 6)‖ ^ 2
+      = ∫ z, (w z).re ∂μ := by
+    have hnorm : (inner ℂ (x : L2d 6) (x : L2d 6)).re = ‖(x : L2d 6)‖ ^ 2 :=
+      inner_self_eq_norm_sq (𝕜 := ℂ) _
+    have hre : (inner ℂ (x : L2d 6) (T.op xT)).re - ε * ‖(x : L2d 6)‖ ^ 2
+        = (∫ z, w z ∂μ).re := by
+      have hre0 := congrArg Complex.re hdiff_int
+      simpa only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+        zero_mul, sub_zero, hnorm] using hre0
+    calc quadForm T.op xT - ε * ‖(x : L2d 6)‖ ^ 2
+        = (inner ℂ (x : L2d 6) (T.op xT)).re - ε * ‖(x : L2d 6)‖ ^ 2 := rfl
+      _ = (∫ z, w z ∂μ).re := hre
+      _ = ∫ z, (w z).re ∂μ := (integral_re hw_int).symm
+  have hnullIio : μ (qedInnerEnergy ⁻¹' Set.Iio 0) = 0 :=
+    qedInnerPvm_preimage_measure_zero measurableSet_Iio qedInnerPvm_Iio_zero_eq_zero y
+  have hnull0 : μ (qedInnerEnergy ⁻¹' ({0} : Set ℝ)) = 0 :=
+    qedInnerPvm_preimage_measure_zero (measurableSet_singleton (0 : ℝ))
+      qedInnerPvm_singleton_zero_eq_zero y
+  have hnullIoo : μ (qedInnerEnergy ⁻¹' Set.Ioo 0 ε) = 0 :=
+    qedInnerPvm_preimage_measure_zero measurableSet_Ioo hP y
+  have hnull1 : μ {z : spectrum ℂ qedInnerCayleyCLM | (z : ℂ) = 1} = 0 := by
+    have hh := cayley_spectralMeasure_singleton_one_eq_zero T y
+    exact hh
+  have hnonneg_ae : ∀ᵐ z ∂μ, 0 ≤ (w z).re := by
+    have hgood : ∀ᵐ z ∂μ, ε ≤ qedInnerEnergy z ∧ (z : ℂ) ≠ 1 := by
+      filter_upwards [compl_mem_ae_iff.mpr hnullIio,
+        compl_mem_ae_iff.mpr hnull0,
+        compl_mem_ae_iff.mpr hnullIoo,
+        compl_mem_ae_iff.mpr hnull1] with z h1 h0 h2 h3
+      have hz1 : (z : ℂ) ≠ 1 := by simpa using h3
+      have hnonneg : 0 ≤ qedInnerEnergy z := le_of_not_gt (by simpa using h1)
+      have hne0 : qedInnerEnergy z ≠ 0 := by simpa using h0
+      have hpos : 0 < qedInnerEnergy z := lt_of_le_of_ne hnonneg (Ne.symm hne0)
+      have hge : ε ≤ qedInnerEnergy z := by
+        refine le_of_not_gt fun hlt => ?_
+        apply h2
+        simpa [Set.mem_Ioo] using And.intro hpos hlt
+      exact ⟨hge, hz1⟩
+    filter_upwards [hgood] with z hz
+    exact qedSymbol_real_nonneg (T := T) (z := z) hz.2 (by
+      simpa only [qedInnerEnergy, energyOfCayley] using hz.1)
+  have hint_nonneg : 0 ≤ ∫ z, (w z).re ∂μ := integral_nonneg_of_ae hnonneg_ae
+  have hquadT : quadForm T.op xT = quadForm qedMomContModel.innerHam x := by
+    change (inner ℂ ((xT : T.domain) : L2d 6) (T.op xT)).re
+      = (inner ℂ (x : L2d 6) (qedMomContModel.innerHam x)).re
+    exact congrArg Complex.re (congrArg (fun v : L2d 6 =>
+      inner ℂ (x : L2d 6) v) hxTop)
+  have hlt_T : quadForm T.op xT < ε * ‖(x : L2d 6)‖ ^ 2 := by
+    calc quadForm T.op xT = quadForm qedMomContModel.innerHam x := hquadT
+      _ < ε * ‖(x : L2d 6)‖ ^ 2 := hxlt
+  linarith
+
+/-- **The continuous infrared support target of `D7`**: every energy
+interval `(0, ε)` carries a nonzero spectral projection of `qedInnerPvm`. -/
+theorem QedInnerPvmContinuousIRSupport :
+    ∀ ε : ℝ, 0 < ε → qedInnerPvm.p (Set.Ioo 0 ε) ≠ 0 := by
+  intro ε hε
+  exact qedInnerPvm_Ioo_ne_zero hε
 
 
 private theorem qedMem_cbosonic_purePow (n : ℕ) (ψ : L2d 6) :
