@@ -1,0 +1,44 @@
+import BookProof.Phi4.ChapterScalarMomentumConstraint
+
+open BookProof.Phi4
+
+#check @translationPhase
+#check @momContTranslationU
+#check @momContTranslationU_zero
+#check @momContTranslationU_add
+#check @momContTranslationU_mem_clDom
+#check @momContTranslationU_clExt
+#check @momContTranslationU_comm_innerStoneFlow
+#check @momContTranslationU_comm_innerPvm
+#check @outerTranslationU
+#check @outerTranslationU_comm_outerStoneFlow
+#check @outerTranslationU_comm_outerPvm
+#check @no_translation_invariant_nonzero_vector
+#check @pure_projector_not_translation_invariant
+#check @const_k_not_square_integrable
+#check @translationMix
+#check @outerTranslationMix
+#check @translationMix_exp_eq_of_comm
+#check @outerTranslationMix_exp_eq_of_comm
+#check @heisenberg_preserves_translation_invariant
+#check @outer_heisenberg_preserves_translation_invariant
+#check @translationMix_return_amplitude_eq
+#check @outerTranslationMix_return_amplitude_eq
+
+#print axioms momContTranslationU
+#print axioms momContTranslationU_mem_clDom
+#print axioms momContTranslationU_clExt
+#print axioms momContTranslationU_comm_innerStoneFlow
+#print axioms momContTranslationU_comm_innerPvm
+#print axioms outerTranslationU
+#print axioms outerTranslationU_comm_outerStoneFlow
+#print axioms outerTranslationU_comm_outerPvm
+#print axioms no_translation_invariant_nonzero_vector
+#print axioms pure_projector_not_translation_invariant
+#print axioms const_k_not_square_integrable
+#print axioms translationMix_exp_eq_of_comm
+#print axioms outerTranslationMix_exp_eq_of_comm
+#print axioms heisenberg_preserves_translation_invariant
+#print axioms outer_heisenberg_preserves_translation_invariant
+#print axioms translationMix_return_amplitude_eq
+#print axioms outerTranslationMix_return_amplitude_eq
