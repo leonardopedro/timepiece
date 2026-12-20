@@ -204,6 +204,89 @@ theorem live_cell_return_interval (p : Parameters) {k K : ℕ} (sys : CrtSystem 
     pow_le_pow_left₀ (norm_nonneg _) hA_hi 2
   exact ⟨le_trans hprob_lo hsq_lower, le_trans hsq_upper hprob_hi⟩
 
+set_option maxHeartbeats 1000000 in
+-- reason: the near-real signed Duhamel charge carries an extra mismatch integral term.
+/-- **Near-real signed-charge live-cell enclosure with approximate endpoint.**
+Accepts a seed with `‖conjL2 4 ψ - ψ‖ ≤ ε` and an arbitrary reference amplitude `a_ref`
+in place of an exact dyadic CRT equality.  The budget is the signed Duhamel charge
+(with the mismatch term `ε ∫₀ᵗ ‖r s‖ ds`), the endpoint remainder `rem`, and the
+amplitude approximation `δ`. -/
+theorem live_cell_return_interval_near_approx (p : Parameters)
+    (ψ : L2d 4) {ε : ℝ} (hψ : ‖conjL2 4 ψ - ψ‖ ≤ ε) (hnorm : ‖ψ‖ ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) {w w' r : ℝ → L2d 4}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ (innerSelfAdjoint p).domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • (innerSelfAdjoint p).op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (p_d : ℝ → L2d 4) (rem δ : ℝ)
+    (hrem : ‖w t - p_d t‖ ≤ rem)
+    (a_ref : ℂ) {B amp_lo amp_hi prob_lo prob_hi : ℚ}
+    (hδ : ‖⟪ψ, p_d t⟫_ℂ - a_ref‖ ≤ δ)
+    (hA_lo_nn : 0 ≤ (amp_lo : ℝ) - (B : ℝ))
+    (hA_lo_ref : (amp_lo : ℝ) ≤ ‖a_ref‖) (hA_hi_ref : ‖a_ref‖ ≤ (amp_hi : ℝ))
+    (hprob_lo : (prob_lo : ℝ) ≤ ((amp_lo : ℝ) - (B : ℝ)) ^ 2)
+    (hprob_hi : ((amp_hi : ℝ) + (B : ℝ)) ^ 2 ≤ (prob_hi : ℝ))
+    (hcharge :
+      (‖ψ - w 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t, ⟪conjL2 4 (w (t - s)), r s⟫_ℂ‖ +
+        (∫ s in (0 : ℝ)..t,
+          (‖ψ - w 0‖ + (∫ u in (0 : ℝ)..(t - s), ‖r u‖)) * ‖r s‖) +
+        ε * (∫ s in (0 : ℝ)..t, ‖r s‖)) + rem + δ ≤ (B : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, innerStoneFlow p t ψ⟫_ℂ
+    (prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (prob_hi : ℝ) := by
+  intro a_exact
+  let η_duh : ℝ :=
+    ‖ψ - w 0‖ * ‖ψ‖ +
+      ‖∫ s in (0 : ℝ)..t, ⟪conjL2 4 (w (t - s)), r s⟫_ℂ‖ +
+      (∫ s in (0 : ℝ)..t,
+        (‖ψ - w 0‖ + (∫ u in (0 : ℝ)..(t - s), ‖r u‖)) * ‖r s‖) +
+      ε * (∫ s in (0 : ℝ)..t, ‖r s‖)
+  have hduh := duhamel_signed_amplitude_bound_near p hψ ht
+    hw_dom hw_deriv hr_eq hr_cont
+  have heqflow : innerStoneFlow p t = (innerSelfAdjoint p).stoneU t :=
+    innerStoneFlow_eq_stoneU_local p t
+  have hduh' : ‖a_exact - ⟪ψ, w t⟫_ℂ‖ ≤ η_duh := by
+    simpa only [a_exact, η_duh, heqflow] using hduh
+  have hrem_inner : ‖⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ‖ ≤ rem := by
+    rw [← inner_sub_right]
+    calc ‖⟪ψ, w t - p_d t⟫_ℂ‖
+        ≤ ‖ψ‖ * ‖w t - p_d t‖ := norm_inner_le_norm _ _
+      _ ≤ 1 * rem := mul_le_mul hnorm hrem (norm_nonneg _) zero_le_one
+      _ = rem := one_mul _
+  have hsplit1 : a_exact - ⟪ψ, p_d t⟫_ℂ =
+      (a_exact - ⟪ψ, w t⟫_ℂ) + (⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ) := by ring
+  have hend : ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ ≤ η_duh + rem := by
+    rw [hsplit1]
+    exact (norm_add_le _ _).trans (add_le_add hduh' hrem_inner)
+  have hcharge' : (η_duh + rem) + δ ≤ (B : ℝ) := by
+    simpa only [η_duh, add_assoc] using hcharge
+  have hq_bound : ‖a_exact - a_ref‖ ≤ (B : ℝ) := by
+    have hsplit2 : a_exact - a_ref =
+        (a_exact - ⟪ψ, p_d t⟫_ℂ) + (⟪ψ, p_d t⟫_ℂ - a_ref) := by ring
+    rw [hsplit2]
+    calc ‖(a_exact - ⟪ψ, p_d t⟫_ℂ) + (⟪ψ, p_d t⟫_ℂ - a_ref)‖
+        ≤ ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ + ‖⟪ψ, p_d t⟫_ℂ - a_ref‖ :=
+          norm_add_le _ _
+      _ ≤ (η_duh + rem) + δ := add_le_add hend hδ
+      _ ≤ (B : ℝ) := hcharge'
+  have hA_lo : (amp_lo : ℝ) - (B : ℝ) ≤ ‖a_exact‖ := by
+    have htri : ‖a_ref‖ - ‖a_exact‖ ≤ ‖a_ref - a_exact‖ :=
+      norm_sub_norm_le a_ref a_exact
+    have hrev : ‖a_ref - a_exact‖ = ‖a_exact - a_ref‖ := norm_sub_rev _ _
+    linarith
+  have hA_hi : ‖a_exact‖ ≤ (amp_hi : ℝ) + (B : ℝ) := by
+    have hsplit : a_exact = a_ref + (a_exact - a_ref) := by ring
+    rw [hsplit]
+    calc ‖a_ref + (a_exact - a_ref)‖
+        ≤ ‖a_ref‖ + ‖a_exact - a_ref‖ := norm_add_le _ _
+      _ ≤ (amp_hi : ℝ) + (B : ℝ) := add_le_add hA_hi_ref hq_bound
+  have hsq_lower : ((amp_lo : ℝ) - (B : ℝ)) ^ 2 ≤ ‖a_exact‖ ^ 2 :=
+    pow_le_pow_left₀ hA_lo_nn hA_lo 2
+  have hsq_upper : ‖a_exact‖ ^ 2 ≤ ((amp_hi : ℝ) + (B : ℝ)) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) hA_hi 2
+  exact ⟨le_trans hprob_lo hsq_lower, le_trans hsq_upper hprob_hi⟩
+
 /-- **Exact-Stone-flow live-cell enclosure.**  Taking `w` to be the exact
 inner flow and `r = 0` discharges the arbitrary Duhamel-charge hypothesis:
 the charge terms vanish, so the only remaining data are the endpoint

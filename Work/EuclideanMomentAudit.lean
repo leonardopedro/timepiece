@@ -22,10 +22,12 @@ import BookProof.OSReconstruction.ChapterTrotterProduct
 import BookProof.OSReconstruction.ChapterTrotterStrong
 import BookProof.OSReconstruction.ChapterStrangWeightedSliceRP
 import BookProof.OSReconstruction.HalfSpaceInteractingReflectionPositivity
+import BookProof.OSReconstruction.ChapterPathMeasureMarginal
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
 open BookProof.TrotterStrong BookProof.StrangWeightedSliceRP
+open BookProof.PathMeasureMarginal
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -528,3 +530,59 @@ hide behind the theorems' reports.
 #audit_axioms strangWeight_reverse
 #audit_axioms strangWeight_even_split
 #audit_axioms strangWeight_reflection_factor
+
+/-! ## H3: measure-level continuum limit of a uniform-schedule coordinate -/
+
+#audit_axioms measurable_mehlerKernel_y
+#audit_axioms integral_withDensity_mehlerKernel
+#audit_axioms mehlerKernel_le_of_exp_bound
+#audit_axioms tendsto_uniform_eval_succ_integral
+
+/-! ## H3: joint law and measure-level limit of two uniform-schedule coordinates -/
+
+#audit_axioms joint_endpoint_step
+#audit_axioms joint_tracked_endpoint_step
+#audit_axioms pathMeasure_last_two_schedule
+#audit_axioms pair_density_step
+#audit_axioms exp_neg_div_pow
+#audit_axioms sq_pow_lt_one
+#audit_axioms pathMeasure_pair_const
+#audit_axioms pathMeasure_uniform_pair
+#audit_axioms integral_withDensity_mehlerKernel_pair
+#audit_axioms tendsto_uniform_pair_integral
+
+/-! ## H3: finite-time continuum bridge laws and last-coordinate consistency -/
+
+#audit_axioms contBridgeDensity
+#audit_axioms contBridgeLaw
+#audit_axioms continuous_mehlerHeatKernel_pair
+#audit_axioms contBridgeDensity_nonneg
+#audit_axioms measurable_contBridgeDensity
+#audit_axioms contBridgeDensity_split_last
+#audit_axioms piFinSuccAbove_symm_last_eq_snoc
+#audit_axioms contBridgeLaw_marginal
+
+/-! ## H3: normalization and iterated last-coordinate consistency for the bridge laws -/
+
+#audit_axioms contBridgeLaw_univ
+#audit_axioms contBridgeLaw_marginal_iter
+
+/-! ## H3: interior- and first-coordinate consistency for the bridge laws -/
+
+#audit_axioms dropCoord
+#audit_axioms measurable_dropCoord
+#audit_axioms dropCoord_eq_snd
+#audit_axioms piFinSuccAbove_symm_apply_succAbove
+#audit_axioms piFinSuccAbove_symm_apply_self
+#audit_axioms strictMono_succAbove
+#audit_axioms lintegral_mehlerHeatKernel_mul
+#audit_axioms contBridgeDensity_piFinSuccAbove_interior
+#audit_axioms contBridgeLaw_marginal_interior
+#audit_axioms contBridgeDensity_piFinSuccAbove_zero
+#audit_axioms contBridgeLaw_marginal_zero
+
+/-! ## H3: arbitrary-subset consistency for the bridge laws -/
+
+#audit_axioms strictMono_fin_val_ge
+#audit_axioms strictMono_fin_eq_id
+#audit_axioms contBridgeLaw_marginal_embed

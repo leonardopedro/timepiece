@@ -793,8 +793,31 @@ For positive times it is positive, integrates to one, satisfies the semigroup la
 (`continuousAt_mehlerKernel`).  For the uniform schedule `ρ = exp(−T/N)`, the law of
 coordinate `k+1` is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
 the continuum kernel at time `s` when `T(k+1)/(k+1+d) → s`
-(`tendsto_uniform_eval_succ_kernel`).  These are the first P0 inputs; the continuum bridge
-measure and finite-dimensional marginal convergence remain open.
+(`tendsto_uniform_eval_succ_kernel`).  The measure-level consequence
+`tendsto_uniform_eval_succ_integral` integrates every bounded measurable compactly supported
+test function against the coordinate law and passes to the continuum Mehler law at time `s`;
+the uniform kernel ceiling `mehlerKernel_le_of_exp_bound` and the density rewrite
+`integral_withDensity_mehlerKernel` supply its dominated-convergence step.  These are P0
+inputs.  For two coordinates, `pathMeasure_pair_const` and `pathMeasure_uniform_pair`
+give the exact joint law of coordinates `k+1` and `k+1+(d+1)` on the uniform schedule:
+the two-slice Mehler density with prefix parameter `ρ^(k+1)` and suffix parameter
+`ρ^(d+1)`.  The density rewrite `integral_withDensity_mehlerKernel_pair` and the
+dominated-convergence theorem `tendsto_uniform_pair_integral` then pass every bounded
+measurable compactly supported test function to the two-point continuum bridge kernel at
+times `s₁ < s₂`.  For any finite number of ordered times, `contBridgeDensity` and
+`contBridgeLaw` define the continuum bridge law as a product density of the first heat
+kernel and the consecutive bridge kernels.  The split lemma
+`contBridgeDensity_split_last` and the marginal theorem `contBridgeLaw_marginal` prove
+that dropping the last time slice gives the law on the earlier slices.  The normalization
+theorem `contBridgeLaw_univ` proves this bridge law has total mass one, and
+`contBridgeLaw_marginal_iter` drops any number of final time slices.  The marginal theorem
+`contBridgeLaw_marginal_interior` deletes an interior slice and merges the adjacent kernels
+by the heat-kernel semigroup law, while `contBridgeLaw_marginal_zero` deletes the first
+slice and merges the starting kernel with the first bridge kernel.  `contBridgeLaw_marginal_embed`
+composes these deletions: for every strictly monotone embedding
+`f : Fin (m + 1) → Fin (n + 1)`, retaining the coordinates indexed by `f` gives the bridge
+law on `fun i => t (f i)`.  The convergence of finite tuple laws from the uniform schedule
+beyond pairs and construction of the path-space bridge measure itself remain open.
 
 ```
 #check @BookProof.PathMeasureMarginal.pathMeasure_last_schedule
@@ -807,6 +830,23 @@ measure and finite-dimensional marginal convergence remain open.
 #check @BookProof.PathMeasureMarginal.pathMeasure_eval_succ_coord
 #check @BookProof.PathMeasureMarginal.pathMeasure_uniform_eval_succ
 #check @BookProof.PathMeasureMarginal.tendsto_uniform_eval_succ_kernel
+#check @BookProof.PathMeasureMarginal.measurable_mehlerKernel_y
+#check @BookProof.PathMeasureMarginal.integral_withDensity_mehlerKernel
+#check @BookProof.PathMeasureMarginal.mehlerKernel_le_of_exp_bound
+#check @BookProof.PathMeasureMarginal.tendsto_uniform_eval_succ_integral
+#check @BookProof.PathMeasureMarginal.pathMeasure_pair_const
+#check @BookProof.PathMeasureMarginal.pathMeasure_uniform_pair
+#check @BookProof.PathMeasureMarginal.integral_withDensity_mehlerKernel_pair
+#check @BookProof.PathMeasureMarginal.tendsto_uniform_pair_integral
+#check @BookProof.PathMeasureMarginal.contBridgeDensity
+#check @BookProof.PathMeasureMarginal.contBridgeLaw
+#check @BookProof.PathMeasureMarginal.contBridgeDensity_split_last
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_univ
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_iter
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_interior
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_zero
+#check @BookProof.PathMeasureMarginal.contBridgeLaw_marginal_embed
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:

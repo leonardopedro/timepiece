@@ -660,6 +660,7 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.duhamel_inner_eq_all
 #audit_axioms BookProof.Phi4.duhamel_state_error_bound
 #audit_axioms BookProof.Phi4.duhamel_signed_amplitude_bound
+#audit_axioms BookProof.Phi4.duhamel_signed_amplitude_bound_near
 #audit_axioms BookProof.Phi4.return_prob_error_of_amplitude_error
 #audit_axioms BookProof.Phi4.norm_sq_sub_of_orthogonality_defect
 #audit_axioms BookProof.Phi4.restarted_duhamel_state_error_bound
@@ -816,6 +817,7 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_window_duhamel_vector_tail
 #audit_axioms BookProof.Phi4.norm_apply_exp_sub_taylor_le
 #audit_axioms BookProof.Phi4.phi4_taylor_duhamel_return_bound
+#audit_axioms BookProof.Phi4.phi4_taylor_duhamel_return_bound_near
 
 -- `V2` (`ChapterScalarWindows`, `ChapterScalarSirkIntegration`): polynomial-degree window,
 -- boundary-band degree shift, and vector-specific cutoff rate.
@@ -933,6 +935,7 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.c2_crt_range
 #audit_axioms BookProof.Phi4.c8_crt_range
 #audit_axioms BookProof.Phi4.live_cell_return_interval
+#audit_axioms BookProof.Phi4.live_cell_return_interval_near_approx
 #audit_axioms BookProof.Phi4.live_cell_return_interval_of_innerStoneFlow
 #audit_axioms BookProof.Phi4.live_c2m2_return_certificate
 #audit_axioms BookProof.Phi4.live_c8m4_return_certificate
@@ -1049,3 +1052,169 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.LiveMatrix.approxFiniteSubspaceEmbedding_flow_error_le
 #audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_approxEmbedding
 #audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_approxEmbedding
+
+-- `W3` concrete approximate embedding from the exact `MomRankTwo` rank-two orbit.
+#audit_axioms BookProof.Phi4.LiveMatrix.unitParams
+#audit_axioms BookProof.Phi4.LiveMatrix.momContModel_unitParams
+#audit_axioms BookProof.Phi4.LiveMatrix.normSqC_le_of_entry_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.defectGram_entry_le
+#audit_axioms BookProof.Phi4.LiveMatrix.gram_entry_le
+#audit_axioms BookProof.Phi4.LiveMatrix.defectGram_normSq_le
+#audit_axioms BookProof.Phi4.LiveMatrix.gram_normSq_le
+#audit_axioms BookProof.Phi4.LiveMatrix.sqrt_two_pi_four_le
+#audit_axioms BookProof.Phi4.LiveMatrix.norm_synthesize_VmatC_sq_le
+#audit_axioms BookProof.Phi4.LiveMatrix.norm_synthesize_defectC_sq_le
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoLin
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoCLM_apply
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoCLM_mem_core
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoCLM_mem_domain
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoCLM_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoCLM_op_eq
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwo_defect_eq
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwo_intertwines_le
+#audit_axioms BookProof.Phi4.LiveMatrix.momRankTwoEmbedding
+
+-- `W3` concrete embeddings for the exported `c2G` / `c8G` label supports.
+#audit_axioms BookProof.Phi4.LiveMatrix.occ4
+#audit_axioms BookProof.Phi4.LiveMatrix.c2SupportRow
+#audit_axioms BookProof.Phi4.LiveMatrix.c2SupportOcc
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SupportRow
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SupportOcc
+#audit_axioms BookProof.Phi4.LiveMatrix.c2V_entry_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c8V_entry_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Jlin
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Jlin
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Jlin_apply
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Jlin_apply
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Jlin_mem_core
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Jlin_mem_core
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_mem_domain
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_mem_domain
+#audit_axioms BookProof.Phi4.LiveMatrix.row_mulVec_le_two
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Jlin_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Jlin_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JdomLin
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JdomLin
+#audit_axioms BookProof.Phi4.LiveMatrix.c2HopLin
+#audit_axioms BookProof.Phi4.LiveMatrix.c8HopLin
+#audit_axioms BookProof.Phi4.LiveMatrix.c2HopCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.c8HopCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Defect
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Defect
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_intertwines_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_intertwines_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2ApproxEmbedding
+#audit_axioms BookProof.Phi4.LiveMatrix.c8ApproxEmbedding
+
+-- `W3` c2 support Gram defect and approximate inner-product certificate bridge.
+#audit_axioms BookProof.Phi4.LiveMatrix.c2GramEntry
+#audit_axioms BookProof.Phi4.LiveMatrix.c2GramEntry_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2SupportOcc_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.inner_hermite_sum
+#audit_axioms BookProof.Phi4.LiveMatrix.c2SuppGram
+#audit_axioms BookProof.Phi4.LiveMatrix.c2SuppGram_sub_one_apply
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Vmat
+#audit_axioms BookProof.Phi4.LiveMatrix.c2SuppGram_eq_mul
+#audit_axioms BookProof.Phi4.LiveMatrix.inner_c2Jlin
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_inner_close
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_norm_le_two
+#audit_axioms BookProof.Phi4.LiveMatrix.c2_matrixTaylorVec_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_matrixTaylor_inner_export_bound
+#audit_axioms BookProof.Phi4.LiveMatrix.live_cell_return_interval_of_innerStoneFlow_approx
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_matrixTaylor
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixPath
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixResidual
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixPath_zero
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixPath_hasDerivAt
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixResidual_continuous
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixCharge
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_matrixTaylor_near
+
+-- `W3` c8 support Gram defect, tight norm, and approximate inner-product bridge.
+#audit_axioms BookProof.Phi4.LiveMatrix.c8GramEntry
+#audit_axioms BookProof.Phi4.LiveMatrix.c8GramEntry_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.occ4Key
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SupportKey
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SupportKey_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SupportOcc_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SuppGram
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SuppGram_sub_one_apply
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Vmat
+#audit_axioms BookProof.Phi4.LiveMatrix.c8SuppGram_eq_mul
+#audit_axioms BookProof.Phi4.LiveMatrix.inner_c8Jlin
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_inner_close
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_norm_le_three
+#audit_axioms BookProof.Phi4.LiveMatrix.c8_matrixTaylorVec_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_matrixTaylor_inner_export_bound
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_matrixTaylor
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixPath
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixResidual
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixPath_zero
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixPath_hasDerivAt
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixResidual_continuous
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixCharge
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_matrixTaylor_near
+
+-- `W3` generic approximate-orbit charge bound and explicit defect budgets.
+#audit_axioms BookProof.Phi4.LiveMatrix.matrixExpVec_norm_le_of_mem_Icc
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitPath
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitResidual
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitPath_zero
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitPath_continuous
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitResidual_continuous
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitResidual_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitResidual_bound_on_Icc
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitCharge
+#audit_axioms BookProof.Phi4.LiveMatrix.approxOrbitCharge_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2OrbitNormBound
+#audit_axioms BookProof.Phi4.LiveMatrix.c2OrbitNormBound_nonneg
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixCharge_eq_approxOrbitCharge
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixCharge_le_explicit
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixCharge_le_defect
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_matrixTaylor_defect
+#audit_axioms BookProof.Phi4.LiveMatrix.c8OrbitNormBound
+#audit_axioms BookProof.Phi4.LiveMatrix.c8OrbitNormBound_nonneg
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixCharge_eq_approxOrbitCharge
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixCharge_le_explicit
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixCharge_le_defect
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_matrixTaylor_defect
+
+-- `W3` full-image Hermite embeddings and exported-defect reduction.
+#audit_axioms BookProof.Phi4.LiveMatrix.occ4Key16
+#audit_axioms BookProof.Phi4.LiveMatrix.c2FullOcc
+#audit_axioms BookProof.Phi4.LiveMatrix.c8FullOcc
+#audit_axioms BookProof.Phi4.LiveMatrix.c2FullKey
+#audit_axioms BookProof.Phi4.LiveMatrix.c8FullKey
+#audit_axioms BookProof.Phi4.LiveMatrix.c2FullKey_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.c8FullKey_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.c2FullOcc_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.c8FullOcc_injective
+#audit_axioms BookProof.Phi4.LiveMatrix.hermiteSpanCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.hermiteSpanCLM_apply
+#audit_axioms BookProof.Phi4.LiveMatrix.hermiteSpanCLM_norm_sq
+#audit_axioms BookProof.Phi4.LiveMatrix.hermiteSpanCLM_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.hermiteSpanCLM_mulVec_norm_le
+#audit_axioms BookProof.Phi4.LiveMatrix.c2FullCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.c8FullCLM
+#audit_axioms BookProof.Phi4.LiveMatrix.toComplex_eq_zero_of_normSqQI_eq_zero
+#audit_axioms BookProof.Phi4.LiveMatrix.c2V_normSq_zero_of_not_support
+#audit_axioms BookProof.Phi4.LiveMatrix.c8V_normSq_zero_of_not_support
+#audit_axioms BookProof.Phi4.LiveMatrix.c2V_row_zero_of_not_support
+#audit_axioms BookProof.Phi4.LiveMatrix.c8V_row_zero_of_not_support
+#audit_axioms BookProof.Phi4.LiveMatrix.hermiteSpanCLM_eq_of_support
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Support_eq_full
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Support_eq_full
+#audit_axioms BookProof.Phi4.LiveMatrix.c2JCLM_eq_full
+#audit_axioms BookProof.Phi4.LiveMatrix.c8JCLM_eq_full
+#audit_axioms BookProof.Phi4.LiveMatrix.c2IntertwineDefect_toCMat
+#audit_axioms BookProof.Phi4.LiveMatrix.c8IntertwineDefect_toCMat
+#audit_axioms BookProof.Phi4.LiveMatrix.c2Defect_le_of_image
+#audit_axioms BookProof.Phi4.LiveMatrix.c8Defect_le_of_image
+-- `W3` image-mismatch defect-budget corollaries.
+#audit_axioms BookProof.Phi4.LiveMatrix.c2MatrixCharge_le_image_defect
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c2m2_return_certificate_of_matrixTaylor_image
+#audit_axioms BookProof.Phi4.LiveMatrix.c8MatrixCharge_le_image_defect
+#audit_axioms BookProof.Phi4.LiveMatrix.live_c8m4_return_certificate_of_matrixTaylor_image

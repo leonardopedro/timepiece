@@ -190,7 +190,7 @@ cubic neighbors).
 - **Time reversal & complete general finite-rank Duhamel bounds (`S1` DONE):** [`ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean)
   is registered in `BookProof.lean` and audited in `Work/Phi4Audit.lean`: `conjL2`, `innerHam_time_reversal`,
   `innerHam_time_reversal_seed`, plus `duhamel_inner_eq`, `duhamel_inner_eq_all`, `duhamel_state_error_bound`,
-  `duhamel_signed_amplitude_bound`, `return_prob_error_of_amplitude_error`, `norm_sq_sub_of_orthogonality_defect`,
+  `duhamel_signed_amplitude_bound`, `duhamel_signed_amplitude_bound_near`, `return_prob_error_of_amplitude_error`, `norm_sq_sub_of_orthogonality_defect`,
   and `restarted_duhamel_state_error_bound`.
 - **SIRK wiring (`S3` core DONE) & CRT certificate (`S7` Lean half DONE):** [`ChapterScalarSirkIntegration.lean`](BookProof/Phi4/ChapterScalarSirkIntegration.lean)
   proves `window_flow_tendsto` / `window_flow_tendsto_of_strongResAt`, `phi4_sirk_crouzeix_domain` (`_complex`),
@@ -206,7 +206,8 @@ cubic neighbors).
   `dyadic_crt_matrix_exact_recovery`), and CRT–Duhamel return bounds (`phi4_crt_duhamel_return_bound`,
   `phi4_dyadic_crt_duhamel_return_bound`, `dyadic_den_dvd_pow_two`, `crtSystem_3_5_7_11`,
   `phi4_ieee_dyadic_crt_duhamel_return_bound`, `phi4_rank2_dyadic_crt_return_certificate`,
-  `phi4_horner_certInterval_duhamel_return_bound`).
+  `phi4_horner_certInterval_duhamel_return_bound`, `phi4_taylor_duhamel_return_bound_near`, and
+  the near-real abstract enclosure `live_cell_return_interval_near_approx`).
 - **Closed `U1`–`U4b` Extensions (`2026-12-17` DONE, audited in [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean)):**
   - `U1` (`ChapterScalarSpectralPvm`): `borelCalculus_exp_eq_stoneU`, `innerBorelCalculus_exp_eq_innerStoneFlow`, `outerBorelCalculus_exp_eq_outerStoneFlow`, `innerBorelCalculus_res_neg_one_eq`, `outerBorelCalculus_res_neg_one_eq`, `unboundedBorelDom`, `unboundedBorelApply`, `unboundedBorelApply_id`, `innerUnboundedBorel`, `outerUnboundedBorel`, `pvm_comm_of_comm_unitary`.
   - `U2a`–`U2c` (`ChapterScalarOddGap`, `ChapterScalarMomentumGap`, `ChapterScalarFourierIntegral`, `ChapterScalarSirkIntegration`): `harmonic_lower_bound_odd`, `contGapOdd`, `contGapOdd_pos`, `momCont_inner_gap_odd`, `momCont_closure_floor_odd`; `momCont_closure_dispersion_wall_floor`, `momCont_closure_dispersion_wall_single_well`, `coreGrad_inner_eq_sum_momContGrad_norm_sq`, `dispersion_wall_floor_of_ball_mass`, `dispersion_wall_single_well_of_ball_mass`; `unitary_comm_cayley_of_comm_stoneU`, `fieldParityL2_comm_innerPvm`, `spatialParityL2_comm_innerPvm`, `outerFieldParity_comm_outerPvm`, `outerSpatialParity_comm_outerPvm`, `outerConj`, `outerConj_involutive`, `norm_outerConj`, `inner_outerConj`, `outerConj_outerStoneFlow`.
@@ -339,10 +340,73 @@ record:
    corollaries `live_c2m2_return_certificate_of_approxEmbedding` and
    `live_c8m4_return_certificate_of_approxEmbedding` feed that bound into the Duhamel
    budget while keeping `hre_eq`/`him_eq` as explicit hypotheses.
-   The remaining `W3` residual is to construct `FiniteSubspaceEmbedding p c2G` and
-   `FiniteSubspaceEmbedding p c8G` (or approximate embeddings with the defect bounds) from
-   the exported `(V, HV)` label data and to discharge the endpoint inner-product equalities
-   `hre_eq`/`him_eq` for the matrix-derived `p_d`.
+   A concrete approximate embedding is now proved for the exact rank-two orbit:
+   `unitParams`, `momContModel_unitParams`, and
+   `momRankTwoEmbedding : ApproxFiniteSubspaceEmbedding unitParams generator` with
+   `normFactor = 24` and orbit defect bounded by `40 * ‖v‖`
+   (`norm_synthesize_VmatC_sq_le`, `norm_synthesize_defectC_sq_le`,
+   `momRankTwoCLM_norm_le`, `momRankTwo_intertwines_le`). This uses the exact
+   `MomRankTwo` matrices, not the exported `c2G`/`c8G`.
+   Concrete approximate embeddings for the exported supports are now also constructed:
+   `c2SupportRow`/`c2SupportOcc` (5 rows) and `c8SupportRow`/`c8SupportOcc` (70 rows)
+   reconstruct the nonzero `V` supports in the Rust `BTreeSet` order, and
+   `c2Jlin`/`c8Jlin` map them into `L²(ℝ⁴)` through normalized product Hermite functions
+   `hermiteMvLp`. This yields `c2ApproxEmbedding : ApproxFiniteSubspaceEmbedding unitParams c2G`
+   and `c8ApproxEmbedding : ApproxFiniteSubspaceEmbedding unitParams c8G` with
+   `normFactor = 2` and `3` and finite-dimensional operator-norm defects `c2Defect`
+   and `c8Defect`. For the `C = 2` cell, `c2GramEntry_norm_le` kernel-checks the support
+   Gram defect `≤ 1/10^15`; `inner_c2Jlin` and `c2JCLM_inner_close` turn it into
+   `‖⟪c2JCLM x, c2JCLM y⟫ - star x ⬝ y‖ ≤ 4·10^-15 ‖x‖ ‖y‖`, and
+   `c2JCLM_matrixTaylor_inner_export_bound` bounds the matrix-derived Taylor inner
+   product against the exported dyadic amplitude by `3/10^10`. The new
+   `live_cell_return_interval_of_innerStoneFlow_approx` and
+   `live_c2m2_return_certificate_of_matrixTaylor` state the approximate inner-product
+   probability enclosure without claiming the exact CRT equality; the near-real
+   matrix-path variants `c2MatrixPath`, `c2MatrixResidual`, `c2MatrixCharge`, and
+   `live_c2m2_return_certificate_of_matrixTaylor_near` instead leave the explicit
+   signed Duhamel charge as the only residual hypothesis and allow a near-real seed
+   `‖conjL2 4 ψ - ψ‖ ≤ ε`. For the `C = 8` cell,
+   `c8GramEntry_norm_le` kernel-checks the support Gram defect `≤ 1/10^14` (via
+   `c8SupportKey_injective` proving `c8SupportOcc_injective`), `inner_c8Jlin` and
+   `c8JCLM_inner_close` give `‖⟪c8JCLM x, c8JCLM y⟫ - star x ⬝ y‖ ≤ 16·10^-14 ‖x‖ ‖y‖`,
+   `c2JCLM_norm_le_two` and `c8JCLM_norm_le_three` tighten the embedding norm
+   factors from `10`/`280` to `2`/`3`, and the approximate embeddings use
+   those tight factors.
+   With `c8_matrixTaylorVec_norm_le` (`≤ 13`),
+   `c8JCLM_matrixTaylor_inner_export_bound` bounds the matrix-Taylor inner product
+   against the exported dyadic amplitude by `3/10^6`, and
+   `live_c8m4_return_certificate_of_matrixTaylor` states the concrete approximate
+   probability enclosure with embedded remainder `3/1000`, and the near-real
+   matrix-path variant `live_c8m4_return_certificate_of_matrixTaylor_near` carries the
+   corresponding `c8MatrixPath`/`c8MatrixResidual`/`c8MatrixCharge` data.
+   The generic embedded-orbit charge `approxOrbitCharge` is bounded by
+   `M R t + R² t² + ε R t` (`approxOrbitCharge_le`), and
+   `c2MatrixCharge_le_defect` / `c8MatrixCharge_le_defect` instantiate it with the
+   explicit orbit bounds `c2OrbitNormBound` / `c8OrbitNormBound` and the embedding
+   defects; the corollaries `live_c2m2_return_certificate_of_matrixTaylor_defect` and
+   `live_c8m4_return_certificate_of_matrixTaylor_defect` replace the raw signed-charge
+   hypothesis by those explicit scalar budgets. The full `HV` row spaces are now
+   reconstructed as `c2FullOcc` (25 rows) and `c8FullOcc` (182 rows), with the
+   orthogonal Hermite embeddings `c2FullCLM`/`c8FullCLM`, the restriction
+   identities `c2JCLM_eq_full`/`c8JCLM_eq_full`, and the defect reductions
+   `c2Defect_le_of_image`/`c8Defect_le_of_image`: an image mismatch
+   `‖(-i) H J v - Full((-i) HV v)‖ ≤ η ‖v‖` gives `c2Defect ≤ η + 25` and
+   `c8Defect ≤ η + 81`. The signed-charge corollaries
+   `c2MatrixCharge_le_image_defect`/`c8MatrixCharge_le_image_defect` and the
+   certificate corollaries
+   `live_c2m2_return_certificate_of_matrixTaylor_image`/`live_c8m4_return_certificate_of_matrixTaylor_image`
+   thread this bound into the near-real probability enclosures. The remaining `W3`
+   residual is proving that image
+   mismatch bound for the exact Hermite ladder action and the exported dyadic
+   `HV` (the f64/dyadic rounding and exact action identity remain open), plus
+   the exact endpoint equalities `hre_eq`/`him_eq` for a matrix-derived `p_d`.
+   Since the coarse `η + 25` / `η + 81` bounds exceed the Duhamel budgets, a
+   sharp certificate still needs the signed orbit overlap and replacement
+   integral rather than the operator-norm defect bound. The exported
+   `duhamel_bound` is an amplitude-cancellation bound; a sharper Lean
+   certificate must use `duhamel_signed_amplitude_bound` (or
+   `duhamel_signed_amplitude_bound_near`) rather than the state-norm flow-error
+   bound.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
    **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
    proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts
@@ -406,9 +470,12 @@ record:
      (     `live_c2m2_return_certificate`, `live_c8m4_return_certificate`), taking matrix evaluation
      hypotheses `hre_eq`/`him_eq`/`hrem`/`hcharge` for `C = 8, m = 4`; `W3` now also
      kernel-checks the exact `ℚ[i]` matrix Taylor amplitudes from exported `(G, c)`, bounds the
-     `(V, HV)` data and matrix operator norms, and proves exponential-to-Taylor amplitude
-     remainder bounds in `ChapterScalarLiveMatrix.lean`, leaving the Duhamel charge and the
-     infinite-dimensional `innerStoneFlow` bridge open.
+     `(V, HV)` data and matrix operator norms, proves exponential-to-Taylor amplitude
+     remainder bounds, constructs `momRankTwoEmbedding` for the exact rank-two orbit
+     with `normFactor = 24` and defect `≤ 40`, and constructs `c2ApproxEmbedding` /
+     `c8ApproxEmbedding` from the exported `c2V`/`c8V` support labels with abstract
+     operator-norm defects `c2Defect`/`c8Defect`, leaving the quantitative defect
+     comparison, endpoint inner-product equalities, and Duhamel charge open.
      (4) Formalizing
      `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Dyson perturbation bounds (`W4`) connects low-`λ` perturbation
      theory directly to outer Fock-space SIRK. `V4` strict replay passed with `PASS 27  FAIL 0` via

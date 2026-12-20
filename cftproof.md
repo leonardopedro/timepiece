@@ -665,9 +665,23 @@ package is closed on that class.
    law `mehlerHeatKernel_comp` are in place.  For the fixed uniform schedule, the exact law of
    coordinate $k+1$ is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
    the continuum kernel along times $T(k+1)/(k+1+d) \to s$ (`tendsto_uniform_eval_succ_kernel`).
-   Still missing for P0: one coordinate measure convergence (not only density convergence),
-   every finite time tuple, consistency of these cylinder laws, and construction of the free
-   continuum bridge measure itself.
+   Still missing for P0: convergence of finite tuple laws from the uniform schedule beyond
+   pairs, full consistency under arbitrary time subsets, and construction of the free
+   continuum bridge measure itself.  One-coordinate measure
+   convergence (test functions, not only the density) landed in the forty-first slice
+   (`tendsto_uniform_eval_succ_integral`).  Two-coordinate joint laws and their
+   measure-level limit landed in the forty-second slice (`pathMeasure_uniform_pair`,
+   `tendsto_uniform_pair_integral`).     The forty-third slice defines the finite-time continuum
+   bridge law for arbitrary ordered times (`contBridgeLaw`) and proves last-coordinate
+   consistency (`contBridgeLaw_marginal`).  The forty-fourth slice proves total mass one
+   (`contBridgeLaw_univ`) and iterated last-coordinate consistency
+   (`contBridgeLaw_marginal_iter`).  The forty-fifth slice proves interior-coordinate
+   consistency (`contBridgeLaw_marginal_interior`) and first-coordinate consistency
+   (`contBridgeLaw_marginal_zero`).  The forty-sixth slice proves consistency under
+   dropping an arbitrary subset of times: for every strictly monotone embedding
+   `f : Fin (m + 1) → Fin (n + 1)`, pushing `contBridgeLaw x t` forward along
+   `fun y i => y (f i)` gives `contBridgeLaw x (fun i => t (f i))`
+   (`contBridgeLaw_marginal_embed`).
 2. **P1 — Interacting measure and mass.** Attach the Strang weight to the P0 approximants.
    Use uniform action bounds, domination, and a positive lower bound on $Z_T^V$ to prove
    convergence of total mass and of cylinder integrals.  The sampled-path convergence and
@@ -5521,4 +5535,192 @@ over `[propext, Classical.choice, Quot.sound]` only.
 **Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPathMeasure` succeeds
 with the pre-existing unscoped-option warning only; `lake build Book.EuclideanMomentHierarchy`
 succeeds.  `#print axioms` on `tendsto_integral_sampledStrangWeight_of_tendsto` reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-19, forty-first slice: measure-level continuum limit of a single
+uniform-schedule coordinate (H3 / CF1 P0).**  The fortieth slice left P0's one-coordinate
+convergence at the density level only.  This slice passes the density limit through bounded
+compactly supported test functions and gives convergence of the coordinate measure itself.
+All new declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Density rewrite (`ChapterPathMeasureMarginal`).** `measurable_mehlerKernel_y` proves
+  measurability of the kernel in its spatial argument, and
+  `integral_withDensity_mehlerKernel` rewrites `∫ F d(volume.withDensity (ofReal K_ρ))` as
+  `∫ K_ρ(y) F(y) dy`.
+* **Uniform kernel ceiling.** `mehlerKernel_le_of_exp_bound` proves that if `0 < ρ ≤ c < 1`,
+  then the Gaussian exponent is at most `0` and `mehlerKernel ρ x y ≤
+  (√(π(1 − c²)))⁻¹`, uniformly in `x, y`.
+* **Coordinate measure convergence.** `tendsto_uniform_eval_succ_integral` takes
+  `T(k+1)/(k+1+d) → s > 0` and any bounded measurable `F` supported in `[−R, R]`, and proves
+  `∫ F d(law_N) → ∫ F d(volume.withDensity (ofReal (mehlerHeatKernel s x)))` where `law_N` is
+  the uniform-schedule coordinate-`k+1` law of `pathMeasure_uniform_eval_succ`.  Eventual
+  `ρ_N = exp(−T(k+1)/(k+1+d)) ≤ exp(−s/2) < 1` gives the uniform ceiling; dominated
+  convergence on the compact support of `F` then applies `tendsto_uniform_eval_succ_kernel`.
+* **Boundary.**  This is still one coordinate at a time and free (no Strang weight): every
+  finite time tuple, consistency of the cylinder laws, construction of the free continuum
+  bridge measure, the interacting measure and positivity, and the `Fields.Slabs` Gram bounds
+  remain open.
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the density rewrite, uniform
+  ceiling and measure-level convergence with `#check`s added; `Work/EuclideanMomentAudit.lean`
+  audits the four new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds
+with pre-existing warnings only; `#print axioms` on the four new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-19, forty-second slice: joint law and measure-level limit of two
+uniform-schedule coordinates (H3 / CF1 P0).**  The forty-first slice gave one coordinate.
+This slice computes the joint law of two moving coordinates and passes the pair density
+limit to bounded compactly supported test functions.  All new declarations close over
+`[propext, Classical.choice, Quot.sound]` only.
+
+* **Joint-last-slice step (`ChapterPathMeasureMarginal`).** `joint_endpoint_step` gives
+  the joint law of the old endpoint and the new endpoint when one transition is appended
+  to a finite endpoint law.  `joint_tracked_endpoint_step` generalizes this to any
+  measurable tracked coordinate of the old path.
+* **Two-slice path laws.** `pathMeasure_last_two_schedule` identifies the last two
+  coordinates of `pathMeasure x ρ` as the two-slice Mehler density.  The convolution lemma
+  `pair_density_step` appends one more Mehler kernel to a joint pair density by the
+  semigroup law `lintegral_mehlerKernel_mul`.  Induction on the number of steps gives
+  `pathMeasure_pair_const`, and dropping a trailing suffix gives
+  `pathMeasure_uniform_pair`: on `k + 1 + (d + 1) + e` uniform steps, coordinates `k+1`
+  and `k+1+(d+1)` have density `K_{ρ^(k+1)}` times `K_{ρ^(d+1)}` with
+  `ρ = exp(−T/N)`.
+* **Two-coordinate measure convergence.** `integral_withDensity_mehlerKernel_pair`
+  rewrites a two-dimensional pair integral as a Lebesgue integral against the product
+  density.  `tendsto_uniform_pair_integral` takes times
+  `T(k+1)/N → s₁` and `T(k+1+(d+1))/N → s₂` with `0 < s₁ < s₂`, any bounded measurable
+  `F` supported in `[−R, R] × [−R, R]`, and proves convergence of the pair test integral
+  to the two-point continuum bridge law with density
+  `K_{s₁}(x, y₁) K_{s₂−s₁}(y₁, y₂)`.  The proof uses the two kernel ceilings from
+  `mehlerKernel_le_of_exp_bound`, dominated convergence on the compact box, and the
+  pointwise parameter limit from `continuousAt_mehlerKernel`.
+* **Boundary.** This covers two coordinates at a time and remains free (no Strang weight).
+  Tuples of three or more times, consistency of the cylinder laws, construction of the free
+  continuum bridge measure, the interacting measure and positivity, and the `Fields.Slabs`
+  Gram bounds remain open.
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records the two-coordinate path law,
+  density rewrite, and pair convergence with `#check`s added;
+  `Work/EuclideanMomentAudit.lean` audits the ten new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy`
+succeed; `#print axioms` on the ten new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-19, forty-third slice: finite-time continuum bridge laws and
+last-coordinate consistency (H3 / CF1 P0).**  The forty-second slice handled two continuum
+coordinates.  This slice defines the continuum bridge law for any finite number of ordered
+times and proves that marginalizing the last time slice gives the law on the earlier slices.
+All new declarations close over `[propext, Classical.choice, Quot.sound]` only.
+
+* **Finite-time bridge law (`ChapterPathMeasureMarginal`).** `contBridgeDensity x t` is the
+  product of the first Mehler heat kernel `mehlerHeatKernel (t 0) x (y 0)` and the consecutive
+  bridge kernels `mehlerHeatKernel (t (i+1) − t i) (y i) (y (i+1))`. `contBridgeLaw x t`
+  integrates this density against the product Lebesgue measure on `Fin (r+1) → ℝ`.  The
+  auxiliary lemmas `continuous_mehlerHeatKernel_pair`, `contBridgeDensity_nonneg` and
+  `measurable_contBridgeDensity` supply continuity, nonnegativity and measurability on
+  strictly increasing positive times.
+* **Last-coordinate splitting.** `contBridgeDensity_split_last` separates the final bridge
+  kernel from the prefix density, and `piFinSuccAbove_symm_last_eq_snoc` identifies the
+  inverse last-coordinate splitting with `Fin.snoc`.
+* **Cylinder consistency.** `contBridgeLaw_marginal` proves that the pushforward of
+  `contBridgeLaw x t` under `dropLast` equals the bridge law on the earlier slices.  The proof
+  splits the base product measure at the last coordinate, integrates the final kernel to one
+  by `mehlerKernel_lintegral`, and rewrites the remaining density with
+  `contBridgeDensity_split_last`.
+* **Boundary.** This gives finite-time continuum laws and consistency when dropping the last
+  time slice.  Convergence of arbitrary finite tuple laws from the uniform schedule beyond
+  pairs, consistency under dropping an interior or arbitrary subset of times, probability
+  normalization of `contBridgeLaw`, and construction of the path-space free bridge measure
+  remain open.
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records the finite-time bridge law,
+  split lemma and consistency theorem with `#check`s added; `Work/EuclideanMomentAudit.lean`
+  audits the eight new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy`
+succeed; `#print axioms` on the eight new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, forty-fourth slice: bridge-law normalization and iterated
+last-coordinate consistency (H3 / CF1 P0).**  This slice proves that the finite-time
+continuum bridge law has total mass one and that dropping any number of final slices gives
+the bridge law on the earlier slices.
+
+* **Normalization (`ChapterPathMeasureMarginal`).** `contBridgeLaw_univ` proves
+  `contBridgeLaw x t Set.univ = 1` for positive strictly increasing times.  The base case
+  integrates the one-slice Mehler heat kernel to one with `mehlerKernel_lintegral`;
+  the inductive step transfers total mass through `contBridgeLaw_marginal`.
+* **Iterated consistency.** `contBridgeLaw_marginal_iter` composes last-coordinate
+  consistency `d` times, so marginalizing away any number of final time slices leaves
+  `contBridgeLaw` on the retained prefix.
+* **Boundary.** Convergence of arbitrary finite tuple laws beyond pairs, consistency under
+  dropping an interior or arbitrary subset of times, and construction of the path-space
+  free bridge measure remain open.
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records the normalization and iterated
+  consistency results with `#check`s added; `Work/EuclideanMomentAudit.lean` audits both new
+  declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy`
+succeed; `#print axioms` on the two new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+
+**Landed 2026-12-20, forty-fifth slice: interior- and first-coordinate consistency for the
+continuum bridge laws (H3 / CF1 P0).**  This slice removes the remaining single-coordinate
+consistency gaps: deleting an interior time slice merges the two adjacent Mehler heat kernels,
+and deleting the first time slice merges the starting kernel with the first bridge kernel.
+
+* **Interior consistency (`ChapterPathMeasureMarginal`).** `contBridgeLaw_marginal_interior`
+  proves that marginalizing away coordinate `j` of `contBridgeLaw x t` gives `contBridgeLaw`
+  on the retained times.  The density split lemma
+  `contBridgeDensity_piFinSuccAbove_interior` isolates the two adjacent kernels; the
+  one-dimensional integral `lintegral_mehlerHeatKernel_mul` merges them by the heat-kernel
+  semigroup law.  The split uses `Fin.prod_univ_succAbove` twice and checks the tail edge match
+  through `Fin.succAbove`.
+* **First-coordinate consistency.** `contBridgeLaw_marginal_zero` gives the analogous statement
+  at coordinate `0`.  `contBridgeDensity_piFinSuccAbove_zero` isolates the starting kernel and
+  the first bridge kernel; the same heat-kernel semigroup integral merges them into the kernel
+  at the next time.
+* **Boundary.** Convergence of arbitrary finite tuple laws beyond pairs, consistency under
+  dropping an arbitrary subset of times (obtained by composing the last-, interior- and
+  first-coordinate deletions), and construction of the path-space free bridge measure remain
+  open.
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records the interior and first-coordinate
+  consistency theorems with `#check`s added; `Work/EuclideanMomentAudit.lean` audits all new
+  declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+`#print axioms` on the new declarations reports
+`[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, forty-sixth slice: arbitrary-subset consistency for the continuum
+bridge laws (H3 / CF1 P0).**  This slice removes the remaining single-subset gap in
+consistency.  For every strictly monotone embedding `f : Fin (m + 1) → Fin (n + 1)`,
+retaining the coordinates indexed by `f` and marginalizing away the others gives the
+bridge law on the retained times.
+
+* **Arbitrary-subset consistency (`ChapterPathMeasureMarginal`).**
+  `contBridgeLaw_marginal_embed` proves
+  `(contBridgeLaw x t).map (fun y i => y (f i)) = contBridgeLaw x (fun i => t (f i))`
+  for `t : Fin (n + 1) → ℝ` with `0 < t 0` and `StrictMono t`.  The proof inducts on `n`.
+  When `m < n`, it chooses one missing index `j`, applies the existing first, interior, or
+  last single-coordinate marginal theorem at `j`, reindexes the remaining embedding through
+  the order isomorphism `finSuccAboveOrderIso j`, and recurses.  When `m = n`, the embedding
+  is the identity by `strictMono_fin_eq_id`.
+* **Auxiliary order facts.** `strictMono_fin_val_ge` and `strictMono_fin_eq_id` show that a
+  strictly monotone self-map of `Fin n` is the identity, using the reverse order symmetry
+  `Fin.rev`.
+* **Boundary.** Convergence of arbitrary finite tuple laws from the uniform schedule beyond
+  pairs and construction of the path-space free bridge measure remain open.  The interacting
+  measure and mass, transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records arbitrary-subset consistency
+  with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the three new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureMarginal` succeeds;
+`lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
+`#print axioms` on the new declarations reports
 `[propext, Classical.choice, Quot.sound]` only.  The axiom ledger was not regenerated.

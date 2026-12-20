@@ -2499,7 +2499,9 @@ structure FiniteSubspaceEmbedding (p : Parameters) {m : ℕ} (G : Mat m m) where
 The defect measures the failure of `-i H` to preserve the finite span. -/
 structure ApproxFiniteSubspaceEmbedding (p : Parameters) {m : ℕ} (G : Mat m m) where
   toCLM : (Fin m → ℂ) →L[ℂ] L2d 4
-  isometry : ∀ v, ‖toCLM v‖ = ‖v‖
+  normFactor : ℝ
+  normFactor_nonneg : 0 ≤ normFactor
+  norm_le : ∀ v, ‖toCLM v‖ ≤ normFactor * ‖v‖
   maps_domain : ∀ v, toCLM v ∈ (innerSelfAdjoint p).domain
   defect : ℝ
   defect_nonneg : 0 ≤ defect
@@ -2511,7 +2513,11 @@ structure ApproxFiniteSubspaceEmbedding (p : Parameters) {m : ℕ} (G : Mat m m)
 def FiniteSubspaceEmbedding.toApprox (p : Parameters) {m : ℕ} {G : Mat m m}
     (J : FiniteSubspaceEmbedding p G) : ApproxFiniteSubspaceEmbedding p G where
   toCLM := J.toCLM
-  isometry := J.isometry
+  normFactor := 1
+  normFactor_nonneg := zero_le_one
+  norm_le v := by
+    rw [J.isometry v]
+    exact le_of_eq (one_mul ‖v‖).symm
   maps_domain := J.maps_domain
   defect := 0
   defect_nonneg := le_rfl
@@ -2672,7 +2678,7 @@ lemma innerStoneFlow_eq_innerSelfAdjoint_stoneU (p : Parameters) (t : ℝ) :
 lemma approxEmbedding_op_norm_le (p : Parameters) {m : ℕ} {G : Mat m m}
     (J : ApproxFiniteSubspaceEmbedding p G) (v : Fin m → ℂ) :
     ‖(innerSelfAdjoint p).op ⟨J.toCLM v, J.maps_domain v⟩‖ ≤
-      (‖toCLin G‖ + J.defect) * ‖v‖ := by
+      (‖toCLin G‖ * J.normFactor + J.defect) * ‖v‖ := by
   let T := innerSelfAdjoint p
   let y : L2d 4 := (-Complex.I) • T.op ⟨J.toCLM v, J.maps_domain v⟩
   have hy : ‖y‖ = ‖T.op ⟨J.toCLM v, J.maps_domain v⟩‖ := by
@@ -2684,21 +2690,29 @@ lemma approxEmbedding_op_norm_le (p : Parameters) {m : ℕ} {G : Mat m m}
       ‖J.toCLM (toCMat G *ᵥ v)‖ := by
     have h := norm_add_le (y - J.toCLM (toCMat G *ᵥ v)) (J.toCLM (toCMat G *ᵥ v))
     simpa using h
-  have hG : ‖J.toCLM (toCMat G *ᵥ v)‖ ≤ ‖toCLin G‖ * ‖v‖ := by
-    rw [J.isometry, ← toCLin_apply G v]
-    exact ContinuousLinearMap.le_opNorm (toCLin G) v
+  have hG : ‖J.toCLM (toCMat G *ᵥ v)‖ ≤ J.normFactor * ‖toCLin G‖ * ‖v‖ := by
+    have h1 := J.norm_le (toCMat G *ᵥ v)
+    have h2 : ‖toCMat G *ᵥ v‖ ≤ ‖toCLin G‖ * ‖v‖ := by
+      rw [← toCLin_apply G v]
+      exact ContinuousLinearMap.le_opNorm (toCLin G) v
+    calc ‖J.toCLM (toCMat G *ᵥ v)‖
+        ≤ J.normFactor * ‖toCMat G *ᵥ v‖ := h1
+      _ ≤ J.normFactor * (‖toCLin G‖ * ‖v‖) := by
+          exact mul_le_mul_of_nonneg_left h2 J.normFactor_nonneg
+      _ = J.normFactor * ‖toCLin G‖ * ‖v‖ := by ring
   calc ‖T.op ⟨J.toCLM v, J.maps_domain v⟩‖
       = ‖y‖ := hy.symm
     _ ≤ ‖y - J.toCLM (toCMat G *ᵥ v)‖ +
           ‖J.toCLM (toCMat G *ᵥ v)‖ := htri
-    _ ≤ J.defect * ‖v‖ + ‖toCLin G‖ * ‖v‖ := add_le_add hdef hG
-    _ = (‖toCLin G‖ + J.defect) * ‖v‖ := by ring
+    _ ≤ J.defect * ‖v‖ + J.normFactor * ‖toCLin G‖ * ‖v‖ :=
+        add_le_add hdef hG
+    _ = (‖toCLin G‖ * J.normFactor + J.defect) * ‖v‖ := by ring
 
 lemma approxEmbedding_op_sub_le (p : Parameters) {m : ℕ} {G : Mat m m}
     (J : ApproxFiniteSubspaceEmbedding p G) (v w : Fin m → ℂ) :
     ‖(innerSelfAdjoint p).op ⟨J.toCLM v, J.maps_domain v⟩ -
         (innerSelfAdjoint p).op ⟨J.toCLM w, J.maps_domain w⟩‖ ≤
-      (‖toCLin G‖ + J.defect) * ‖v - w‖ := by
+      (‖toCLin G‖ * J.normFactor + J.defect) * ‖v - w‖ := by
   let T := innerSelfAdjoint p
   have hsub : (⟨J.toCLM v, J.maps_domain v⟩ : T.domain) -
       ⟨J.toCLM w, J.maps_domain w⟩ =
@@ -2718,9 +2732,10 @@ lemma approxEmbedding_op_continuous (p : Parameters) {m : ℕ} {G : Mat m m}
     (J : ApproxFiniteSubspaceEmbedding p G) :
     Continuous (fun v : Fin m → ℂ =>
       (innerSelfAdjoint p).op ⟨J.toCLM v, J.maps_domain v⟩) := by
-  have hK : 0 ≤ ‖toCLin G‖ + J.defect :=
-    add_nonneg (norm_nonneg _) J.defect_nonneg
-  refine (LipschitzWith.of_dist_le_mul (K := ⟨‖toCLin G‖ + J.defect, hK⟩) ?_).continuous
+  have hK : 0 ≤ ‖toCLin G‖ * J.normFactor + J.defect :=
+    add_nonneg (mul_nonneg (norm_nonneg _) J.normFactor_nonneg) J.defect_nonneg
+  refine (LipschitzWith.of_dist_le_mul
+    (K := ⟨‖toCLin G‖ * J.normFactor + J.defect, hK⟩) ?_).continuous
   intro v w
   rw [dist_eq_norm, dist_eq_norm]
   exact approxEmbedding_op_sub_le p J v w
@@ -2916,6 +2931,2480 @@ theorem live_c8m4_return_certificate_of_approxEmbedding (p : Parameters)
       _ = rem + E := by ring
   exact live_c8m4_return_certificate_of_innerStoneFlow p (J.toCLM (toCVec c8c))
     hconj hnorm ht (J.maps_domain _) p_d (rem + E) hrem' hre_eq him_eq hbudget
+
+/-! ## Concrete approximate embedding from the exact rank-two orbit
+
+The exact `MomRankTwo` rank-two orbit supplies an explicit finite-dimensional
+subspace of `polyGaussCore` and exact action table.  Its image is not isometric in
+the Euclidean norm, so the generalized `ApproxFiniteSubspaceEmbedding` carries a
+norm factor.  The exact defect matrix gives a concrete defect bound.
+-/
+
+open BookProof.Phi4.MomRankTwo
+
+/-- Unit scalar parameters matching `unitMomCont`. -/
+def unitParams : Parameters :=
+  ⟨1, by norm_num, 1, by norm_num⟩
+
+lemma momContModel_unitParams : momContModel unitParams = unitMomCont := by
+  rfl
+
+lemma normSqC_le_of_entry_norm_le {n : ℕ}
+    (W : Matrix (Fin n) (Fin n) ℂ) (v : Fin n → ℂ) {R : ℝ}
+    (hR0 : 0 ≤ R) (hR : ∀ i j, ‖W i j‖ ≤ R) :
+    normSqC W v ≤ ((n : ℝ) ^ 2 * R) * ‖v‖ ^ 2 := by
+  unfold normSqC
+  let d : ℂ := dot v (W *ᵥ v)
+  have hrow : ∀ i : Fin n, ‖(W *ᵥ v) i‖ ≤ (n : ℝ) * R * ‖v‖ := by
+    intro i
+    have hsum : ‖(W *ᵥ v) i‖ ≤ ∑ j, ‖W i j * v j‖ := by
+      have h := norm_sum_le (Finset.univ : Finset (Fin n))
+        (fun j : Fin n => W i j * v j)
+      simpa [Matrix.mulVec, dotProduct] using h
+    calc ‖(W *ᵥ v) i‖
+        ≤ ∑ j, ‖W i j * v j‖ := hsum
+      _ ≤ ∑ j, R * ‖v‖ := by
+          refine Finset.sum_le_sum fun j _ => ?_
+          rw [norm_mul]
+          exact mul_le_mul (hR i j) (norm_le_pi_norm v j) (norm_nonneg _) hR0
+      _ = (n : ℝ) * R * ‖v‖ := by
+          simp [nsmul_eq_mul, mul_assoc]
+  have hdot : |d.re| ≤ ((n : ℝ) ^ 2 * R) * ‖v‖ ^ 2 := by
+    have h1 : |d.re| ≤ ‖d‖ := Complex.abs_re_le_norm d
+    have h2 : ‖d‖ ≤ ∑ i, ‖v i‖ * ‖(W *ᵥ v) i‖ := by
+      have h := norm_sum_le (Finset.univ : Finset (Fin n))
+        (fun i : Fin n => star (v i) * (W *ᵥ v) i)
+      simpa [d, dot, dotProduct, norm_mul] using h
+    have h3 : (∑ i : Fin n, ‖v i‖ * ‖(W *ᵥ v) i‖) ≤
+        ∑ i : Fin n, ‖v‖ * ((n : ℝ) * R * ‖v‖) := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      exact mul_le_mul (norm_le_pi_norm v i) (hrow i) (norm_nonneg _) (norm_nonneg _)
+    have h4 : (∑ i : Fin n, ‖v‖ * ((n : ℝ) * R * ‖v‖)) =
+        ((n : ℝ) ^ 2 * R) * ‖v‖ ^ 2 := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+      ring
+    calc |d.re| ≤ ‖d‖ := h1
+      _ ≤ ∑ i, ‖v i‖ * ‖(W *ᵥ v) i‖ := h2
+      _ ≤ ∑ i, ‖v‖ * ((n : ℝ) * R * ‖v‖) := h3
+      _ = ((n : ℝ) ^ 2 * R) * ‖v‖ ^ 2 := h4
+  exact (le_abs_self d.re).trans hdot
+
+lemma defectGram_entry_le (i j : Fin 2) :
+    ‖toCMat defectGram i j‖ ≤ 6 := by
+  have hq : normSqQI (defectGram i j) ≤ 36 := by
+    revert i j
+    decide +kernel
+  have hq' : (normSqQI (defectGram i j) : ℝ) ≤ 36 := by exact_mod_cast hq
+  have hsq : ‖toComplex (defectGram i j)‖ ^ 2 ≤ 36 := by
+    rw [norm_toCMat_entry_sq]
+    exact hq'
+  have h := (Real.le_sqrt (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 36)).mpr hsq
+  have hsqrt : Real.sqrt (36 : ℝ) = 6 := by norm_num
+  rw [hsqrt] at h
+  change ‖toComplex (defectGram i j)‖ ≤ 6
+  exact h
+
+lemma gram_entry_le (i j : Fin 2) :
+    ‖toCMat gram i j‖ ≤ 2 := by
+  have hq : normSqQI (gram i j) ≤ 4 := by
+    revert i j
+    decide +kernel
+  have hq' : (normSqQI (gram i j) : ℝ) ≤ 4 := by exact_mod_cast hq
+  have hsq : ‖toComplex (gram i j)‖ ^ 2 ≤ 4 := by
+    rw [norm_toCMat_entry_sq]
+    exact hq'
+  have h := (Real.le_sqrt (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 4)).mpr hsq
+  have hsqrt : Real.sqrt (4 : ℝ) = 2 := by norm_num
+  rw [hsqrt] at h
+  change ‖toComplex (gram i j)‖ ≤ 2
+  exact h
+
+lemma defectGram_normSq_le (v : Fin 2 → ℂ) :
+    normSqC (toCMat defectGram) v ≤ 24 * ‖v‖ ^ 2 := by
+  have h := normSqC_le_of_entry_norm_le (toCMat defectGram) v
+    (by norm_num : (0 : ℝ) ≤ 6) defectGram_entry_le
+  have hc : ((2 : ℕ) : ℝ) ^ 2 * 6 = 24 := by norm_num
+  rwa [hc] at h
+
+lemma gram_normSq_le (v : Fin 2 → ℂ) :
+    normSqC W2C v ≤ 8 * ‖v‖ ^ 2 := by
+  have h := normSqC_le_of_entry_norm_le W2C v
+    (by norm_num : (0 : ℝ) ≤ 2) gram_entry_le
+  have hc : ((2 : ℕ) : ℝ) ^ 2 * 2 = 8 := by norm_num
+  rwa [hc] at h
+
+lemma sqrt_two_pi_four_le : (Real.sqrt (2 * Real.pi)) ^ 4 ≤ 64 := by
+  have hsq : (Real.sqrt (2 * Real.pi)) ^ 2 = 2 * Real.pi := by
+    rw [Real.sq_sqrt]
+    positivity
+  have hpi : Real.pi < 4 := Real.pi_lt_four
+  have hpi0 : 0 ≤ Real.pi := Real.pi_pos.le
+  calc (Real.sqrt (2 * Real.pi)) ^ 4
+      = ((Real.sqrt (2 * Real.pi)) ^ 2) ^ 2 := by ring
+    _ = (2 * Real.pi) ^ 2 := by rw [hsq]
+    _ ≤ 64 := by nlinarith
+
+lemma norm_synthesize_VmatC_sq_le (v : Fin 2 → ℂ) :
+    ‖synthesize (VmatC *ᵥ v)‖ ^ 2 ≤ 576 * ‖v‖ ^ 2 := by
+  rw [norm_synthesize_sq, normSqC_Vmat v]
+  have hC := sqrt_two_pi_four_le
+  have hG := gram_normSq_le v
+  have hC0 : 0 ≤ (Real.sqrt (2 * Real.pi)) ^ 4 := by positivity
+  have h1 : (Real.sqrt (2 * Real.pi)) ^ 4 * normSqC W2C v ≤
+      (Real.sqrt (2 * Real.pi)) ^ 4 * (8 * ‖v‖ ^ 2) :=
+    mul_le_mul_of_nonneg_left hG hC0
+  have h2 : (Real.sqrt (2 * Real.pi)) ^ 4 * (8 * ‖v‖ ^ 2) ≤
+      64 * (8 * ‖v‖ ^ 2) :=
+    mul_le_mul_of_nonneg_right hC (by positivity)
+  calc (Real.sqrt (2 * Real.pi)) ^ 4 * normSqC W2C v
+      ≤ 64 * (8 * ‖v‖ ^ 2) := h1.trans h2
+    _ ≤ 576 * ‖v‖ ^ 2 := by nlinarith [sq_nonneg ‖v‖]
+
+lemma norm_synthesize_defectC_sq_le (v : Fin 2 → ℂ) :
+    ‖synthesize (defectC *ᵥ v)‖ ^ 2 ≤ 1536 * ‖v‖ ^ 2 := by
+  rw [norm_synthesize_sq, ← normSqC_defectC v]
+  have hC := sqrt_two_pi_four_le
+  have hG := defectGram_normSq_le v
+  have hC0 : 0 ≤ (Real.sqrt (2 * Real.pi)) ^ 4 := by positivity
+  have h1 : (Real.sqrt (2 * Real.pi)) ^ 4 * normSqC (toCMat defectGram) v ≤
+      (Real.sqrt (2 * Real.pi)) ^ 4 * (24 * ‖v‖ ^ 2) :=
+    mul_le_mul_of_nonneg_left hG hC0
+  have h2 : (Real.sqrt (2 * Real.pi)) ^ 4 * (24 * ‖v‖ ^ 2) ≤
+      64 * (24 * ‖v‖ ^ 2) :=
+    mul_le_mul_of_nonneg_right hC (by positivity)
+  calc (Real.sqrt (2 * Real.pi)) ^ 4 *
+        normSqC (toCMat defectGram) v
+      ≤ 64 * (24 * ‖v‖ ^ 2) := h1.trans h2
+    _ ≤ 1536 * ‖v‖ ^ 2 := by ring_nf; exact le_rfl
+
+noncomputable def momRankTwoLin : (Fin 2 → ℂ) →ₗ[ℂ] L2d 4 where
+  toFun v := synthesize (VmatC *ᵥ v)
+  map_add' v w := by
+    rw [Matrix.mulVec_add, synthesize_add]
+  map_smul' c v := by
+    rw [Matrix.mulVec_smul, synthesize_smul]
+    simp
+
+noncomputable def momRankTwoCLM : (Fin 2 → ℂ) →L[ℂ] L2d 4 :=
+  LinearMap.toContinuousLinearMap momRankTwoLin
+
+lemma momRankTwoCLM_apply (v : Fin 2 → ℂ) :
+    momRankTwoCLM v = synthesize (VmatC *ᵥ v) := rfl
+
+lemma momRankTwoCLM_mem_core (v : Fin 2 → ℂ) :
+    momRankTwoCLM v ∈ polyGaussCore (d := 4) := by
+  rw [momRankTwoCLM_apply]
+  exact synthesize_mem (VmatC *ᵥ v)
+
+lemma momRankTwoCLM_mem_domain (v : Fin 2 → ℂ) :
+    momRankTwoCLM v ∈ (innerSelfAdjoint unitParams).domain := by
+  have hext := innerStoneFlow_isSelfAdjointExtension unitParams
+  exact (hext.1 ⟨momRankTwoCLM v, momRankTwoCLM_mem_core v⟩).choose
+
+lemma momRankTwoCLM_norm_le (v : Fin 2 → ℂ) :
+    ‖momRankTwoCLM v‖ ≤ 24 * ‖v‖ := by
+  have hsq := norm_synthesize_VmatC_sq_le v
+  have hR0 : 0 ≤ 24 * ‖v‖ := by positivity
+  have hsq' : ‖momRankTwoCLM v‖ ^ 2 ≤ (24 * ‖v‖) ^ 2 := by
+    rw [momRankTwoCLM_apply]
+    calc ‖synthesize (VmatC *ᵥ v)‖ ^ 2 ≤ 576 * ‖v‖ ^ 2 := hsq
+      _ = (24 * ‖v‖) ^ 2 := by ring
+  exact (sq_le_sq₀ (norm_nonneg _) hR0).mp hsq'
+
+lemma momRankTwoCLM_op_eq (v : Fin 2 → ℂ) :
+    (innerSelfAdjoint unitParams).op ⟨momRankTwoCLM v, momRankTwoCLM_mem_domain v⟩ =
+      synthesize (fullColumnsC *ᵥ (basisC *ᵥ v)) := by
+  have hext := innerStoneFlow_isSelfAdjointExtension unitParams
+  have hcore := momRankTwoCLM_mem_core v
+  have hsub : (⟨momRankTwoCLM v, momRankTwoCLM_mem_domain v⟩ :
+      (innerSelfAdjoint unitParams).domain) =
+      ⟨momRankTwoCLM v, (hext.1 ⟨momRankTwoCLM v, hcore⟩).choose⟩ := by
+    apply Subtype.ext
+    rfl
+  rw [hsub, (hext.1 ⟨momRankTwoCLM v, hcore⟩).choose_spec]
+  simp only [momContModel_unitParams]
+  have hsub2 : (⟨momRankTwoCLM v, hcore⟩ : polyGaussCore (d := 4)) =
+      synthesizeC (VmatC *ᵥ v) := by
+    apply Subtype.ext
+    rfl
+  rw [hsub2]
+  exact innerHam_synthesizeC v
+
+lemma momRankTwo_defect_eq (v : Fin 2 → ℂ) :
+    (-Complex.I) • (innerSelfAdjoint unitParams).op
+        ⟨momRankTwoCLM v, momRankTwoCLM_mem_domain v⟩ -
+      momRankTwoCLM (toCMat generator *ᵥ v) =
+    Complex.I • synthesize (defectC *ᵥ v) := by
+  rw [momRankTwoCLM_op_eq v]
+  have hJ : momRankTwoCLM (toCMat generator *ᵥ v) =
+      synthesize (VmatC *ᵥ (GC *ᵥ v)) := by
+    rw [momRankTwoCLM_apply]
+    rfl
+  rw [hJ, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+  rw [defectC_split, Matrix.sub_mulVec, Matrix.smul_mulVec,
+    synthesize_sub, synthesize_smul]
+  simp only [smul_sub, smul_smul, Complex.I_mul_I, neg_smul, one_smul]
+  abel
+
+lemma momRankTwo_intertwines_le (v : Fin 2 → ℂ) :
+    ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+        ⟨momRankTwoCLM v, momRankTwoCLM_mem_domain v⟩ -
+      momRankTwoCLM (toCMat generator *ᵥ v)‖ ≤ 40 * ‖v‖ := by
+  rw [momRankTwo_defect_eq v]
+  have hI : ‖Complex.I • synthesize (defectC *ᵥ v)‖ =
+      ‖synthesize (defectC *ᵥ v)‖ := by
+    rw [norm_smul]
+    simp
+  rw [hI]
+  have hsq := norm_synthesize_defectC_sq_le v
+  have hR0 : 0 ≤ 40 * ‖v‖ := by positivity
+  have hsq' : ‖synthesize (defectC *ᵥ v)‖ ^ 2 ≤ (40 * ‖v‖) ^ 2 := by
+    calc ‖synthesize (defectC *ᵥ v)‖ ^ 2 ≤ 1536 * ‖v‖ ^ 2 := hsq
+      _ ≤ (40 * ‖v‖) ^ 2 := by
+          rw [show (40 * ‖v‖) ^ 2 = 1600 * ‖v‖ ^ 2 by ring]
+          nlinarith [sq_nonneg ‖v‖]
+  exact (sq_le_sq₀ (norm_nonneg _) hR0).mp hsq'
+
+/-- Concrete approximate finite-subspace embedding from the exact rank-two orbit. -/
+noncomputable def momRankTwoEmbedding :
+    ApproxFiniteSubspaceEmbedding unitParams generator where
+  toCLM := momRankTwoCLM
+  normFactor := 24
+  normFactor_nonneg := by norm_num
+  norm_le := momRankTwoCLM_norm_le
+  maps_domain := momRankTwoCLM_mem_domain
+  defect := 40
+  defect_nonneg := by norm_num
+  intertwines_le := momRankTwo_intertwines_le
+
+/-! ## Concrete embeddings for the exported `c2G` / `c8G` label supports
+
+The exported `V` matrices are supported on the even-occupation Hermite window
+`window_labels(cutoff)`.  We reconstruct the row labels in the Rust `BTreeSet`
+order and embed the coefficient vectors into `L²(ℝ⁴)` through normalized product
+Hermite functions `hermiteMvLp`.
+-/
+
+open BookProof.HermiteProductCore BookProof.HermiteProductBasis
+
+/-- The multi-index with occupations `(a, b, c, d)` in the four modes. -/
+def occ4 (a b c d : ℕ) : Fin 4 →₀ ℕ :=
+  Finsupp.equivFunOnFinite.symm ![a, b, c, d]
+
+/-- Nonzero rows of the exported `c2V` supports, in increasing row order. -/
+def c2SupportRow : Fin 5 → Fin 25 :=
+  ![ (0 : Fin 25), (1 : Fin 25), (16 : Fin 25), (20 : Fin 25), (23 : Fin 25)]
+
+/-- Hermite occupations matching `c2SupportRow` in the Rust `BTreeSet` order. -/
+def c2SupportOcc : Fin 5 → (Fin 4 →₀ ℕ) :=
+  ![occ4 0 0 0 0, occ4 2 0 0 0, occ4 0 2 0 0, occ4 0 0 2 0,
+    occ4 0 0 0 2]
+
+/-- Nonzero rows of the exported `c8V` supports, in increasing row order. -/
+def c8SupportRow : Fin 70 → Fin 182 :=
+  ![(0 : Fin 182), (1 : Fin 182), (2 : Fin 182), (3 : Fin 182), (4 : Fin 182),
+    (7 : Fin 182), (13 : Fin 182), (14 : Fin 182), (17 : Fin 182), (18 : Fin 182),
+    (24 : Fin 182), (27 : Fin 182), (37 : Fin 182), (38 : Fin 182), (39 : Fin 182),
+    (42 : Fin 182), (43 : Fin 182), (46 : Fin 182), (52 : Fin 182), (53 : Fin 182),
+    (54 : Fin 182), (57 : Fin 182), (58 : Fin 182), (59 : Fin 182), (65 : Fin 182),
+    (68 : Fin 182), (78 : Fin 182), (79 : Fin 182), (82 : Fin 182), (88 : Fin 182),
+    (89 : Fin 182), (92 : Fin 182), (93 : Fin 182), (103 : Fin 182), (109 : Fin 182),
+    (112 : Fin 182), (127 : Fin 182), (128 : Fin 182), (129 : Fin 182), (130 : Fin 182),
+    (132 : Fin 182), (133 : Fin 182), (135 : Fin 182), (138 : Fin 182), (139 : Fin 182),
+    (140 : Fin 182), (142 : Fin 182), (143 : Fin 182), (144 : Fin 182), (146 : Fin 182),
+    (149 : Fin 182), (150 : Fin 182), (152 : Fin 182), (153 : Fin 182), (156 : Fin 182),
+    (158 : Fin 182), (162 : Fin 182), (163 : Fin 182), (164 : Fin 182), (165 : Fin 182),
+    (167 : Fin 182), (168 : Fin 182), (169 : Fin 182), (171 : Fin 182), (172 : Fin 182),
+    (174 : Fin 182), (177 : Fin 182), (178 : Fin 182), (179 : Fin 182), (180 : Fin 182)]
+
+/-- Hermite occupations matching `c8SupportRow` in the Rust `BTreeSet` order. -/
+def c8SupportOcc : Fin 70 → (Fin 4 →₀ ℕ) :=
+  ![occ4 0 0 0 0, occ4 2 0 0 0, occ4 2 2 0 0, occ4 2 2 2 0,
+    occ4 2 2 2 2, occ4 2 2 4 0, occ4 2 2 0 2, occ4 2 2 0 4,
+    occ4 2 4 0 0, occ4 2 4 2 0, occ4 2 4 0 2, occ4 2 6 0 0,
+    occ4 2 0 2 0, occ4 2 0 2 2, occ4 2 0 2 4, occ4 2 0 4 0,
+    occ4 2 0 4 2, occ4 2 0 6 0, occ4 2 0 0 2, occ4 2 0 0 4,
+    occ4 2 0 0 6, occ4 4 0 0 0, occ4 4 2 0 0, occ4 4 2 2 0,
+    occ4 4 2 0 2, occ4 4 4 0 0, occ4 4 0 2 0, occ4 4 0 2 2,
+    occ4 4 0 4 0, occ4 4 0 0 2, occ4 4 0 0 4, occ4 6 0 0 0,
+    occ4 6 2 0 0, occ4 6 0 2 0, occ4 6 0 0 2, occ4 8 0 0 0,
+    occ4 0 2 0 0, occ4 0 2 2 0, occ4 0 2 2 2, occ4 0 2 2 4,
+    occ4 0 2 4 0, occ4 0 2 4 2, occ4 0 2 6 0, occ4 0 2 0 2,
+    occ4 0 2 0 4, occ4 0 2 0 6, occ4 0 4 0 0, occ4 0 4 2 0,
+    occ4 0 4 2 2, occ4 0 4 4 0, occ4 0 4 0 2, occ4 0 4 0 4,
+    occ4 0 6 0 0, occ4 0 6 2 0, occ4 0 6 0 2, occ4 0 8 0 0,
+    occ4 0 0 2 0, occ4 0 0 2 2, occ4 0 0 2 4, occ4 0 0 2 6,
+    occ4 0 0 4 0, occ4 0 0 4 2, occ4 0 0 4 4, occ4 0 0 6 0,
+    occ4 0 0 6 2, occ4 0 0 8 0, occ4 0 0 0 2, occ4 0 0 0 4,
+    occ4 0 0 0 6, occ4 0 0 0 8]
+
+lemma c2V_entry_norm_le (i : Fin 25) (j : Fin 2) :
+    ‖toCMat c2V i j‖ ≤ 1 := by
+  have hq : normSqQI (c2V i j) ≤ 1 := by
+    revert i j
+    decide +kernel
+  have hq' : (normSqQI (c2V i j) : ℝ) ≤ 1 := by exact_mod_cast hq
+  have hsq : ‖toCMat c2V i j‖ ^ 2 ≤ (1 : ℝ) ^ 2 := by
+    change ‖BookProof.Phi4.MomRankTwo.toComplex (c2V i j)‖ ^ 2 ≤ (1 : ℝ) ^ 2
+    rw [norm_toCMat_entry_sq]
+    simpa using hq'
+  exact (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp hsq
+
+lemma c8V_entry_norm_le (i : Fin 182) (j : Fin 4) :
+    ‖toCMat c8V i j‖ ≤ 1 := by
+  have hq : normSqQI (c8V i j) ≤ 1 := by
+    revert i j
+    decide +kernel
+  have hq' : (normSqQI (c8V i j) : ℝ) ≤ 1 := by exact_mod_cast hq
+  have hsq : ‖toCMat c8V i j‖ ^ 2 ≤ (1 : ℝ) ^ 2 := by
+    change ‖BookProof.Phi4.MomRankTwo.toComplex (c8V i j)‖ ^ 2 ≤ (1 : ℝ) ^ 2
+    rw [norm_toCMat_entry_sq]
+    simpa using hq'
+  exact (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp hsq
+
+/-- Linear embedding of `Fin 2 → ℂ` through the `c2V` support. -/
+noncomputable def c2Jlin : (Fin 2 → ℂ) →ₗ[ℂ] L2d 4 where
+  toFun v := ∑ i : Fin 5,
+    ((toCMat c2V *ᵥ v) (c2SupportRow i)) • hermiteMvLp (c2SupportOcc i)
+  map_add' v w := by
+    simp only [Matrix.mulVec_add, Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  map_smul' a v := by
+    rw [Matrix.mulVec_smul, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Pi.smul_apply, smul_eq_mul, smul_smul]
+    simp
+
+/-- Linear embedding of `Fin 4 → ℂ` through the `c8V` support. -/
+noncomputable def c8Jlin : (Fin 4 → ℂ) →ₗ[ℂ] L2d 4 where
+  toFun v := ∑ i : Fin 70,
+    ((toCMat c8V *ᵥ v) (c8SupportRow i)) • hermiteMvLp (c8SupportOcc i)
+  map_add' v w := by
+    simp only [Matrix.mulVec_add, Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  map_smul' a v := by
+    rw [Matrix.mulVec_smul, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Pi.smul_apply, smul_eq_mul, smul_smul]
+    simp
+
+noncomputable def c2JCLM : (Fin 2 → ℂ) →L[ℂ] L2d 4 :=
+  LinearMap.toContinuousLinearMap c2Jlin
+
+noncomputable def c8JCLM : (Fin 4 → ℂ) →L[ℂ] L2d 4 :=
+  LinearMap.toContinuousLinearMap c8Jlin
+
+lemma c2Jlin_apply (v : Fin 2 → ℂ) :
+    c2Jlin v = ∑ i : Fin 5,
+      ((toCMat c2V *ᵥ v) (c2SupportRow i)) • hermiteMvLp (c2SupportOcc i) := rfl
+
+set_option maxRecDepth 10000 in
+-- reason: the concrete support arrays have 70 entries; definitional reduction
+-- needs a larger recursion depth than the default.
+lemma c8Jlin_apply (v : Fin 4 → ℂ) :
+    c8Jlin v = ∑ i : Fin 70,
+      ((toCMat c8V *ᵥ v) (c8SupportRow i)) • hermiteMvLp (c8SupportOcc i) := rfl
+
+lemma c2Jlin_mem_core (v : Fin 2 → ℂ) : c2Jlin v ∈ polyGaussCore (d := 4) := by
+  rw [c2Jlin_apply]
+  apply Submodule.sum_mem
+  intro i _
+  exact Submodule.smul_mem _ _ (hermiteMvLp_mem_core _)
+
+lemma c8Jlin_mem_core (v : Fin 4 → ℂ) : c8Jlin v ∈ polyGaussCore (d := 4) := by
+  rw [c8Jlin_apply]
+  apply Submodule.sum_mem
+  intro i _
+  exact Submodule.smul_mem _ _ (hermiteMvLp_mem_core _)
+
+lemma c2JCLM_mem_domain (v : Fin 2 → ℂ) :
+    c2JCLM v ∈ (innerSelfAdjoint unitParams).domain := by
+  have hext := innerStoneFlow_isSelfAdjointExtension unitParams
+  exact (hext.1 ⟨c2JCLM v, c2Jlin_mem_core v⟩).choose
+
+lemma c8JCLM_mem_domain (v : Fin 4 → ℂ) :
+    c8JCLM v ∈ (innerSelfAdjoint unitParams).domain := by
+  have hext := innerStoneFlow_isSelfAdjointExtension unitParams
+  exact (hext.1 ⟨c8JCLM v, c8Jlin_mem_core v⟩).choose
+
+lemma row_mulVec_le_two {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℂ)
+    (hA : ∀ i j, ‖A i j‖ ≤ 1) (v : Fin n → ℂ) (i : Fin m) :
+    ‖(A *ᵥ v) i‖ ≤ (n : ℝ) * ‖v‖ := by
+  calc ‖(A *ᵥ v) i‖
+      ≤ ∑ j, ‖A i j * v j‖ :=
+        by simpa [Matrix.mulVec, dotProduct] using
+          norm_sum_le (Finset.univ : Finset (Fin n)) (fun j => A i j * v j)
+    _ ≤ ∑ j : Fin n, 1 * ‖v‖ := by
+        refine Finset.sum_le_sum fun j _ => ?_
+        rw [norm_mul]
+        exact mul_le_mul (hA i j) (norm_le_pi_norm v j) (norm_nonneg _) zero_le_one
+    _ = (n : ℝ) * ‖v‖ := by
+        simp [Finset.sum_const, nsmul_eq_mul]
+
+lemma c2Jlin_norm_le (v : Fin 2 → ℂ) : ‖c2Jlin v‖ ≤ 10 * ‖v‖ := by
+  unfold c2Jlin
+  have h1 : ‖∑ i : Fin 5, ((toCMat c2V *ᵥ v) (c2SupportRow i)) •
+      hermiteMvLp (c2SupportOcc i)‖ ≤
+      ∑ i : Fin 5,
+        ‖((toCMat c2V *ᵥ v) (c2SupportRow i)) • hermiteMvLp (c2SupportOcc i)‖ :=
+    norm_sum_le _ _
+  have h2 : ∑ i : Fin 5,
+        ‖((toCMat c2V *ᵥ v) (c2SupportRow i)) • hermiteMvLp (c2SupportOcc i)‖ ≤
+      ∑ _i : Fin 5, (2 * ‖v‖) := by
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [norm_smul, orthonormal_hermiteMvLp.norm_eq_one, mul_one]
+    have hrow := row_mulVec_le_two (toCMat c2V) c2V_entry_norm_le v (c2SupportRow i)
+    simpa using hrow
+  have h3 : ∑ _i : Fin 5, (2 * ‖v‖ : ℝ) = 10 * ‖v‖ := by
+    simp [Finset.sum_const, nsmul_eq_mul]
+    ring
+  exact h1.trans (h2.trans (by rw [h3]))
+
+lemma c8Jlin_norm_le (v : Fin 4 → ℂ) : ‖c8Jlin v‖ ≤ 280 * ‖v‖ := by
+  unfold c8Jlin
+  have h1 : ‖∑ i : Fin 70, ((toCMat c8V *ᵥ v) (c8SupportRow i)) •
+      hermiteMvLp (c8SupportOcc i)‖ ≤
+      ∑ i : Fin 70,
+        ‖((toCMat c8V *ᵥ v) (c8SupportRow i)) • hermiteMvLp (c8SupportOcc i)‖ :=
+    norm_sum_le _ _
+  have h2 : ∑ i : Fin 70,
+        ‖((toCMat c8V *ᵥ v) (c8SupportRow i)) • hermiteMvLp (c8SupportOcc i)‖ ≤
+      ∑ _i : Fin 70, (4 * ‖v‖) := by
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [norm_smul, orthonormal_hermiteMvLp.norm_eq_one, mul_one]
+    have hrow := row_mulVec_le_two (toCMat c8V) c8V_entry_norm_le v (c8SupportRow i)
+    simpa using hrow
+  have h3 : ∑ _i : Fin 70, (4 * ‖v‖ : ℝ) = 280 * ‖v‖ := by
+    simp [Finset.sum_const, nsmul_eq_mul]
+    ring
+  exact h1.trans (h2.trans (by rw [h3]))
+
+/-- `c2Jlin` into the domain of `innerSelfAdjoint unitParams`. -/
+noncomputable def c2JdomLin :
+    (Fin 2 → ℂ) →ₗ[ℂ] (innerSelfAdjoint unitParams).domain where
+  toFun v := ⟨c2Jlin v, c2JCLM_mem_domain v⟩
+  map_add' v w := by
+    apply Subtype.ext
+    change c2Jlin (v + w) = c2Jlin v + c2Jlin w
+    exact c2Jlin.map_add v w
+  map_smul' a v := by
+    apply Subtype.ext
+    change c2Jlin (a • v) = a • c2Jlin v
+    exact c2Jlin.map_smul a v
+
+/-- `c8Jlin` into the domain of `innerSelfAdjoint unitParams`. -/
+noncomputable def c8JdomLin :
+    (Fin 4 → ℂ) →ₗ[ℂ] (innerSelfAdjoint unitParams).domain where
+  toFun v := ⟨c8Jlin v, c8JCLM_mem_domain v⟩
+  map_add' v w := by
+    apply Subtype.ext
+    change c8Jlin (v + w) = c8Jlin v + c8Jlin w
+    exact c8Jlin.map_add v w
+  map_smul' a v := by
+    apply Subtype.ext
+    change c8Jlin (a • v) = a • c8Jlin v
+    exact c8Jlin.map_smul a v
+
+/-- The Hamiltonian action on `c2Jlin`, as a linear map on the finite coefficient space. -/
+noncomputable def c2HopLin : (Fin 2 → ℂ) →ₗ[ℂ] L2d 4 :=
+  (-Complex.I) • ((innerSelfAdjoint unitParams).op.comp c2JdomLin)
+
+/-- The Hamiltonian action on `c8Jlin`, as a linear map on the finite coefficient space. -/
+noncomputable def c8HopLin : (Fin 4 → ℂ) →ₗ[ℂ] L2d 4 :=
+  (-Complex.I) • ((innerSelfAdjoint unitParams).op.comp c8JdomLin)
+
+noncomputable def c2HopCLM : (Fin 2 → ℂ) →L[ℂ] L2d 4 :=
+  LinearMap.toContinuousLinearMap c2HopLin
+
+noncomputable def c8HopCLM : (Fin 4 → ℂ) →L[ℂ] L2d 4 :=
+  LinearMap.toContinuousLinearMap c8HopLin
+
+noncomputable def c2Defect : ℝ :=
+  ‖c2HopCLM - c2JCLM.comp (toCLin c2G)‖
+
+noncomputable def c8Defect : ℝ :=
+  ‖c8HopCLM - c8JCLM.comp (toCLin c8G)‖
+
+lemma c2JCLM_intertwines_le (v : Fin 2 → ℂ) :
+    ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+        ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+      c2JCLM (toCMat c2G *ᵥ v)‖ ≤ c2Defect * ‖v‖ := by
+  have h := ContinuousLinearMap.le_opNorm
+    (c2HopCLM - c2JCLM.comp (toCLin c2G)) v
+  have hleft : (c2HopCLM - c2JCLM.comp (toCLin c2G)) v =
+      (-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2JCLM (toCMat c2G *ᵥ v) := rfl
+  rwa [hleft] at h
+
+lemma c8JCLM_intertwines_le (v : Fin 4 → ℂ) :
+    ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+        ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+      c8JCLM (toCMat c8G *ᵥ v)‖ ≤ c8Defect * ‖v‖ := by
+  have h := ContinuousLinearMap.le_opNorm
+    (c8HopCLM - c8JCLM.comp (toCLin c8G)) v
+  have hleft : (c8HopCLM - c8JCLM.comp (toCLin c8G)) v =
+      (-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8JCLM (toCMat c8G *ᵥ v) := rfl
+  rwa [hleft] at h
+
+/-- Gram entry of the `c2V` support columns in `ℚ[i]`. -/
+def c2GramEntry (i j : Fin 2) : QI :=
+  (∑ r : Fin 5, star (c2V (c2SupportRow r) i) * c2V (c2SupportRow r) j) -
+    (if i = j then q 1 else 0)
+
+lemma c2GramEntry_norm_le (i j : Fin 2) :
+    ‖BookProof.Phi4.MomRankTwo.toComplex (c2GramEntry i j)‖ ≤ 1 / 10 ^ 15 := by
+  have hsq : normSqQI (c2GramEntry i j) ≤ 1 / 10 ^ 30 := by
+    revert i j
+    decide +kernel
+  have hsq' : (normSqQI (c2GramEntry i j) : ℝ) ≤ ((1 / 10 ^ 30 : ℚ) : ℝ) := by
+    exact_mod_cast hsq
+  have h2 : ‖BookProof.Phi4.MomRankTwo.toComplex (c2GramEntry i j)‖ ^ 2 ≤
+      (1 / 10 ^ 15 : ℝ) ^ 2 := by
+    rw [norm_toCMat_entry_sq]
+    calc (normSqQI (c2GramEntry i j) : ℝ) ≤ ((1 / 10 ^ 30 : ℚ) : ℝ) := hsq'
+      _ = (1 / 10 ^ 15 : ℝ) ^ 2 := by norm_num
+  exact (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp h2
+
+lemma c2SupportOcc_injective : Function.Injective c2SupportOcc := by
+  intro i j h
+  fin_cases i <;> fin_cases j <;> simp_all [c2SupportOcc, occ4]
+
+lemma inner_hermite_sum {n : ℕ} (occ : Fin n → (Fin 4 →₀ ℕ))
+    (hocc : Function.Injective occ) (a b : Fin n → ℂ) :
+    ⟪∑ i : Fin n, a i • hermiteMvLp (occ i),
+      ∑ j : Fin n, b j • hermiteMvLp (occ j)⟫_ℂ =
+      ∑ i : Fin n, star (a i) * b i := by
+  rw [sum_inner]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [inner_sum]
+  rw [Finset.sum_eq_single i]
+  · rw [inner_smul_left, inner_smul_right,
+      orthonormal_iff_ite.mp (orthonormal_hermiteMvLp (d := 4)) (occ i) (occ i)]
+    simp
+  · intro j _ hji
+    have hne : occ i ≠ occ j := fun h => hji (hocc h).symm
+    rw [inner_smul_left, inner_smul_right,
+      orthonormal_iff_ite.mp (orthonormal_hermiteMvLp (d := 4)) (occ i) (occ j)]
+    simp [hne]
+  · intro h
+    exact absurd (Finset.mem_univ i) h
+
+noncomputable def c2SuppGram : Matrix (Fin 2) (Fin 2) ℂ :=
+  fun i j => ∑ r : Fin 5,
+    star (toCMat c2V (c2SupportRow r) i) * toCMat c2V (c2SupportRow r) j
+
+lemma c2SuppGram_sub_one_apply (i j : Fin 2) :
+    c2SuppGram i j - (if i = j then 1 else 0) =
+      BookProof.Phi4.MomRankTwo.toComplex (c2GramEntry i j) := by
+  simp only [c2SuppGram, c2GramEntry, toCMat,
+    BookProof.Phi4.MomRankTwo.toCMat, Matrix.map_apply, map_sub, map_sum]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro r _
+    rw [map_mul, BookProof.Phi4.MomRankTwo.toComplex_star]
+  · by_cases h : i = j <;> simp [h, q, BookProof.Phi4.MomRankTwo.toComplex]
+
+noncomputable def c2Vmat : Matrix (Fin 5) (Fin 2) ℂ :=
+  fun r j => toCMat c2V (c2SupportRow r) j
+
+lemma c2SuppGram_eq_mul :
+    c2SuppGram = c2Vmat.conjTranspose * c2Vmat := by
+  ext i j
+  simp [c2SuppGram, c2Vmat, Matrix.mul_apply, Matrix.conjTranspose_apply]
+
+lemma inner_c2Jlin (x y : Fin 2 → ℂ) :
+    ⟪c2Jlin x, c2Jlin y⟫_ℂ = star x ⬝ᵥ (c2SuppGram *ᵥ y) := by
+  rw [c2Jlin_apply, c2Jlin_apply]
+  rw [inner_hermite_sum c2SupportOcc c2SupportOcc_injective]
+  change BookProof.Phi4.MomRankTwo.dot (c2Vmat *ᵥ x) (c2Vmat *ᵥ y) =
+    star x ⬝ᵥ (c2SuppGram *ᵥ y)
+  rw [c2SuppGram_eq_mul, ← Matrix.mulVec_mulVec]
+  change BookProof.Phi4.MomRankTwo.dot (c2Vmat *ᵥ x) (c2Vmat *ᵥ y) =
+    BookProof.Phi4.MomRankTwo.dot x (c2Vmat.conjTranspose *ᵥ (c2Vmat *ᵥ y))
+  rw [BookProof.Phi4.MomRankTwo.dot_mulVec_conjTranspose]
+
+lemma c2JCLM_inner_close (x y : Fin 2 → ℂ) :
+    ‖⟪c2JCLM x, c2JCLM y⟫_ℂ - star x ⬝ᵥ y‖ ≤
+      4 * (1 / 10 ^ 15) * ‖x‖ * ‖y‖ := by
+  change ‖⟪c2Jlin x, c2Jlin y⟫_ℂ - star x ⬝ᵥ y‖ ≤ _
+  rw [inner_c2Jlin]
+  let D : Matrix (Fin 2) (Fin 2) ℂ :=
+    fun i j => c2SuppGram i j - (if i = j then 1 else 0)
+  have hG : c2SuppGram = 1 + D := by
+    ext i j
+    simp only [D, Matrix.add_apply, Matrix.one_apply]
+    by_cases h : i = j <;> simp [h]
+  have hsplit : star x ⬝ᵥ (c2SuppGram *ᵥ y) - star x ⬝ᵥ y =
+      star x ⬝ᵥ (D *ᵥ y) := by
+    rw [hG, Matrix.add_mulVec, Matrix.one_mulVec,
+      ← dotProduct_sub_right x (y + D *ᵥ y) y]
+    congr 1
+    abel
+  rw [hsplit]
+  have hD : ∀ i j, ‖D i j‖ ≤ 1 / 10 ^ 15 :=
+    fun i j => by
+      rw [show D i j = BookProof.Phi4.MomRankTwo.toComplex (c2GramEntry i j) from
+        c2SuppGram_sub_one_apply i j]
+      exact c2GramEntry_norm_le i j
+  have hDy : ∀ i : Fin 2, ‖(D *ᵥ y) i‖ ≤ 2 * (1 / 10 ^ 15) * ‖y‖ := by
+    intro i
+    calc ‖(D *ᵥ y) i‖
+        ≤ ∑ j, ‖D i j * y j‖ := by
+          simpa [Matrix.mulVec, dotProduct] using
+            norm_sum_le (Finset.univ : Finset (Fin 2)) (fun j => D i j * y j)
+      _ ≤ ∑ j : Fin 2, (1 / 10 ^ 15) * ‖y‖ := by
+          refine Finset.sum_le_sum fun j _ => ?_
+          rw [norm_mul]
+          exact mul_le_mul (hD i j) (norm_le_pi_norm y j) (norm_nonneg _) (by norm_num)
+      _ = 2 * (1 / 10 ^ 15) * ‖y‖ := by
+          simp [Finset.sum_const, nsmul_eq_mul]
+          ring
+  have hdot : ‖star x ⬝ᵥ (D *ᵥ y)‖ ≤ 4 * (1 / 10 ^ 15) * ‖x‖ * ‖y‖ := by
+    have h1 : ‖star x ⬝ᵥ (D *ᵥ y)‖ ≤
+        ∑ i : Fin 2, ‖star (x i) * (D *ᵥ y) i‖ := by
+      simpa [dotProduct] using
+        norm_sum_le (Finset.univ : Finset (Fin 2))
+          (fun i => star (x i) * (D *ᵥ y) i)
+    have h2 : ∑ i : Fin 2, ‖star (x i) * (D *ᵥ y) i‖ ≤
+        ∑ _i : Fin 2, ‖x‖ * (2 * (1 / 10 ^ 15) * ‖y‖) := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      rw [norm_mul, norm_star]
+      exact mul_le_mul (norm_le_pi_norm x i) (hDy i) (norm_nonneg _) (norm_nonneg _)
+    have h3 : ∑ _i : Fin 2, ‖x‖ * (2 * (1 / 10 ^ 15) * ‖y‖) =
+        4 * (1 / 10 ^ 15) * ‖x‖ * ‖y‖ := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+      ring
+    exact h1.trans (h2.trans (by rw [h3]))
+  exact hdot
+
+lemma c2JCLM_norm_le_two (v : Fin 2 → ℂ) : ‖c2JCLM v‖ ≤ 2 * ‖v‖ := by
+  have h := c2JCLM_inner_close v v
+  have hb : star v ⬝ᵥ v = ((∑ i : Fin 2, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+    rw [dotProduct]
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj']
+  have hw : ⟪c2JCLM v, c2JCLM v⟫_ℂ = ((‖c2JCLM v‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖c2JCLM v‖ 2).symm
+  have hnormw : ‖⟪c2JCLM v, c2JCLM v⟫_ℂ‖ = ‖c2JCLM v‖ ^ 2 := by
+    rw [hw, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+  have hsum : ∑ i : Fin 2, ‖v i‖ ^ 2 ≤ 2 * ‖v‖ ^ 2 := by
+    have hterm : ∀ i : Fin 2, ‖v i‖ ^ 2 ≤ ‖v‖ ^ 2 := by
+      intro i
+      have h1 : ‖v i‖ ≤ ‖v‖ := norm_le_pi_norm v i
+      exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+    calc ∑ i : Fin 2, ‖v i‖ ^ 2 ≤ ∑ _i : Fin 2, ‖v‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ => hterm i
+      _ = 2 * ‖v‖ ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
+  have hb_norm : ‖star v ⬝ᵥ v‖ = ∑ i : Fin 2, ‖v i‖ ^ 2 := by
+    rw [hb, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+  have hw_le : ‖c2JCLM v‖ ^ 2 ≤
+      2 * ‖v‖ ^ 2 + 4 * (1 / 10 ^ 15) * ‖v‖ * ‖v‖ := by
+    have htri : ‖⟪c2JCLM v, c2JCLM v⟫_ℂ‖ ≤ ‖star v ⬝ᵥ v‖ +
+        ‖⟪c2JCLM v, c2JCLM v⟫_ℂ - star v ⬝ᵥ v‖ := by
+      calc ‖⟪c2JCLM v, c2JCLM v⟫_ℂ‖ =
+            ‖star v ⬝ᵥ v + (⟪c2JCLM v, c2JCLM v⟫_ℂ - star v ⬝ᵥ v)‖ := by
+              ring_nf
+        _ ≤ _ := norm_add_le _ _
+    rw [hnormw, hb_norm] at htri
+    nlinarith [htri, hsum]
+  have hsq : ‖c2JCLM v‖ ^ 2 ≤ (2 * ‖v‖) ^ 2 := by
+    nlinarith [hw_le, sq_nonneg ‖v‖]
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+
+/-- Approximate finite-subspace embedding for the exported `c2G` support. -/
+noncomputable def c2ApproxEmbedding : ApproxFiniteSubspaceEmbedding unitParams c2G where
+  toCLM := c2JCLM
+  normFactor := 2
+  normFactor_nonneg := by norm_num
+  norm_le := c2JCLM_norm_le_two
+  maps_domain := c2JCLM_mem_domain
+  defect := c2Defect
+  defect_nonneg := norm_nonneg _
+  intertwines_le := c2JCLM_intertwines_le
+
+lemma c2_matrixTaylorVec_norm_le :
+    ‖matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6‖ ≤ 4 := by
+  have hrem := c2_matrix_taylor_vec_remainder_bound
+  have hexp := matrixExpVec_norm_le c2G c2c (1 / 100 : ℝ)
+  have hnormG : ‖toCLin c2G‖ ≤ 20 := by
+    rw [toCLin_norm_eq]
+    exact c2G_linfty_le
+  have hR : ‖toCLin c2G‖ * |(1 / 100 : ℝ)| ≤ 1 / 5 := by
+    have h1 : |(1 / 100 : ℝ)| = 1 / 100 := by norm_num
+    rw [h1]
+    calc ‖toCLin c2G‖ * (1 / 100) ≤ 20 * (1 / 100) := by gcongr
+      _ = 1 / 5 := by norm_num
+  have hexpbound : Real.exp (‖toCLin c2G‖ * |(1 / 100 : ℝ)|) ≤ 3 :=
+    (Real.exp_le_exp.mpr hR).trans exp_one_fifth_le_three
+  have hfac : (1 + ‖toCLin c2G‖ * |(1 / 100 : ℝ)| *
+      Real.exp (‖toCLin c2G‖ * |(1 / 100 : ℝ)|)) * ‖toCVec c2c‖ ≤ 16 / 5 := by
+    have h1 : ‖toCLin c2G‖ * |(1 / 100 : ℝ)| *
+        Real.exp (‖toCLin c2G‖ * |(1 / 100 : ℝ)|) ≤ (1 / 5) * 3 := by
+      exact mul_le_mul hR hexpbound (Real.exp_nonneg _) (by norm_num)
+    have h2 : 1 + ‖toCLin c2G‖ * |(1 / 100 : ℝ)| *
+        Real.exp (‖toCLin c2G‖ * |(1 / 100 : ℝ)|) ≤ 8 / 5 := by linarith
+    calc (1 + ‖toCLin c2G‖ * |(1 / 100 : ℝ)| *
+          Real.exp (‖toCLin c2G‖ * |(1 / 100 : ℝ)|)) * ‖toCVec c2c‖
+        ≤ (8 / 5) * 2 := by
+          exact mul_le_mul h2 c2c_norm_le (norm_nonneg _) (by norm_num)
+      _ = 16 / 5 := by norm_num
+  have hsplit : matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6 =
+      (matrixExpVec c2G c2c (1 / 100 : ℝ) -
+        (matrixExpVec c2G c2c (1 / 100 : ℝ) -
+          matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)) := by abel
+  rw [hsplit]
+  calc ‖matrixExpVec c2G c2c (1 / 100 : ℝ) -
+        (matrixExpVec c2G c2c (1 / 100 : ℝ) -
+          matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)‖
+      ≤ ‖matrixExpVec c2G c2c (1 / 100 : ℝ)‖ +
+        ‖matrixExpVec c2G c2c (1 / 100 : ℝ) -
+          matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6‖ := norm_sub_le _ _
+    _ ≤ 16 / 5 + 1 / 50000000 := add_le_add (hexp.trans hfac) hrem
+    _ ≤ 4 := by norm_num
+
+lemma c2JCLM_matrixTaylor_inner_export_bound :
+    ‖⟪c2JCLM (toCVec c2c),
+        c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+      exportAmpC c2_amp_re c2_amp_im‖ ≤ 3 / 10 ^ 10 := by
+  have hgram := c2JCLM_inner_close (toCVec c2c)
+    (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)
+  have hma : star (toCVec c2c) ⬝ᵥ matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6 =
+      BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6) := by
+    have ht : (((1 / 100 : ℝ) : ℂ)) = (((1 / 100 : ℚ) : ℂ)) := by norm_num
+    unfold matrixTaylorVec
+    rw [ht]
+    exact taylorAmpC_eq c2G c2c (1 / 100 : ℚ) 6
+  have hgram' : ‖⟪c2JCLM (toCVec c2c),
+        c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+      BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6)‖ ≤
+      4 * (1 / 10 ^ 15) * 2 * 4 := by
+    rw [← hma]
+    calc _ ≤ 4 * (1 / 10 ^ 15) * ‖toCVec c2c‖ *
+          ‖matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6‖ := hgram
+      _ ≤ 4 * (1 / 10 ^ 15) * 2 * 4 := by
+        gcongr <;> [exact c2c_norm_le; exact c2_matrixTaylorVec_norm_le]
+  have hexp := c2_taylor_amp_export_bound
+  have hexp' : ‖BookProof.Phi4.MomRankTwo.toComplex
+        (taylorAmp c2G c2c (1 / 100 : ℚ) 6) -
+      exportAmpC c2_amp_re c2_amp_im‖ ≤ 2 * ((1 / 10 ^ 10 : ℚ) : ℝ) :=
+    norm_toComplex_sub_exportAmpC_le _ hexp.1 hexp.2
+  have hsplit : ⟪c2JCLM (toCVec c2c),
+        c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+      exportAmpC c2_amp_re c2_amp_im =
+      (⟪c2JCLM (toCVec c2c),
+        c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+        BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6)) +
+      (BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6) -
+        exportAmpC c2_amp_re c2_amp_im) := by ring
+  rw [hsplit]
+  calc ‖(⟪c2JCLM (toCVec c2c),
+          c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+          BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6)) +
+        (BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6) -
+          exportAmpC c2_amp_re c2_amp_im)‖
+      ≤ ‖⟪c2JCLM (toCVec c2c),
+          c2JCLM (matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6)⟫_ℂ -
+          BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6)‖ +
+        ‖BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c2G c2c (1 / 100 : ℚ) 6) -
+          exportAmpC c2_amp_re c2_amp_im‖ := norm_add_le _ _
+    _ ≤ 4 * (1 / 10 ^ 15) * 2 * 4 + 2 * ((1 / 10 ^ 10 : ℚ) : ℝ) :=
+        add_le_add hgram' hexp'
+    _ ≤ 3 / 10 ^ 10 := by norm_num
+
+/-- Probability enclosure of the `C = 2, m = 2, t = 0.01` live cell using only
+an approximate inner-product match to the exported dyadic amplitude.  The
+matrix-derived Taylor vector gives explicit error bounds; the exact CRT
+equality is not claimed. -/
+theorem live_cell_return_interval_of_innerStoneFlow_approx (p : Parameters)
+    (ψ : L2d 4) (hnorm : ‖ψ‖ ≤ 1) (t : ℝ)
+    (p_d : ℝ → L2d 4) (rem δ : ℝ)
+    (hrem : ‖innerStoneFlow p t ψ - p_d t‖ ≤ rem)
+    (q_re q_im : ℚ) {B amp_lo amp_hi prob_lo prob_hi : ℚ}
+    (hB : 0 ≤ (B : ℝ))
+    (hδ : ‖⟪ψ, p_d t⟫_ℂ - exportAmpC q_re q_im‖ ≤ δ)
+    (hB_le_lo : (B : ℝ) ≤ (amp_lo : ℝ)) (hhi_nn : 0 ≤ (amp_hi : ℝ))
+    (hsq_lo : (amp_lo : ℝ) ^ 2 ≤ (q_re : ℝ) ^ 2 + (q_im : ℝ) ^ 2)
+    (hsq_hi : (q_re : ℝ) ^ 2 + (q_im : ℝ) ^ 2 ≤ (amp_hi : ℝ) ^ 2)
+    (hprob_lo : (prob_lo : ℝ) ≤ ((amp_lo : ℝ) - (B : ℝ)) ^ 2)
+    (hprob_hi : ((amp_hi : ℝ) + (B : ℝ)) ^ 2 ≤ (prob_hi : ℝ))
+    (hrem_le : rem + δ ≤ (B : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, innerStoneFlow p t ψ⟫_ℂ
+    (prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (prob_hi : ℝ) := by
+  intro a_exact
+  let qz : ℂ := exportAmpC q_re q_im
+  have hflow := innerStoneFlow_isStoneFlow p
+  have hinner_rem : ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ ≤ rem := by
+    have hsub : a_exact - ⟪ψ, p_d t⟫_ℂ =
+        ⟪ψ, innerStoneFlow p t ψ - p_d t⟫_ℂ := by
+      rw [inner_sub_right]
+    rw [hsub]
+    calc ‖⟪ψ, innerStoneFlow p t ψ - p_d t⟫_ℂ‖
+        ≤ ‖ψ‖ * ‖innerStoneFlow p t ψ - p_d t‖ := norm_inner_le_norm _ _
+      _ ≤ 1 * rem := mul_le_mul hnorm hrem (norm_nonneg _) zero_le_one
+      _ = rem := one_mul _
+  have hq_bound : ‖a_exact - qz‖ ≤ (B : ℝ) := by
+    have hsplit : a_exact - qz =
+        (a_exact - ⟪ψ, p_d t⟫_ℂ) +
+          (⟪ψ, p_d t⟫_ℂ - qz) := by ring
+    rw [hsplit]
+    calc ‖(a_exact - ⟪ψ, p_d t⟫_ℂ) + (⟪ψ, p_d t⟫_ℂ - qz)‖
+        ≤ ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ + ‖⟪ψ, p_d t⟫_ℂ - qz‖ :=
+          norm_add_le _ _
+      _ ≤ rem + δ := add_le_add hinner_rem hδ
+      _ ≤ (B : ℝ) := hrem_le
+  have hq_sq : ‖qz‖ ^ 2 = (q_re : ℝ) ^ 2 + (q_im : ℝ) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [qz, exportAmpC]
+    ring
+  have hlo_nn : 0 ≤ (amp_lo : ℝ) := by linarith [hB, hB_le_lo]
+  have hq_lo : (amp_lo : ℝ) ≤ ‖qz‖ := by
+    have hsq : (amp_lo : ℝ) ^ 2 ≤ ‖qz‖ ^ 2 := by rwa [hq_sq]
+    have habs : |(amp_lo : ℝ)| ≤ |‖qz‖| := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg hlo_nn, abs_of_nonneg (norm_nonneg qz)] at habs
+  have hq_hi : ‖qz‖ ≤ (amp_hi : ℝ) := by
+    have hsq : ‖qz‖ ^ 2 ≤ (amp_hi : ℝ) ^ 2 := by rwa [hq_sq]
+    have habs : |‖qz‖| ≤ |(amp_hi : ℝ)| := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg (norm_nonneg qz), abs_of_nonneg hhi_nn] at habs
+  have hA_lo : (amp_lo : ℝ) - (B : ℝ) ≤ ‖a_exact‖ := by
+    have htri : ‖qz‖ - ‖a_exact‖ ≤ ‖qz - a_exact‖ := norm_sub_norm_le qz a_exact
+    have hrev : ‖qz - a_exact‖ = ‖a_exact - qz‖ := norm_sub_rev _ _
+    linarith
+  have hA_hi : ‖a_exact‖ ≤ (amp_hi : ℝ) + (B : ℝ) := by
+    have hsplit : a_exact = qz + (a_exact - qz) := by ring
+    rw [hsplit]
+    calc ‖qz + (a_exact - qz)‖
+        ≤ ‖qz‖ + ‖a_exact - qz‖ := norm_add_le _ _
+      _ ≤ (amp_hi : ℝ) + (B : ℝ) := add_le_add hq_hi hq_bound
+  have hA_lo_nn : 0 ≤ (amp_lo : ℝ) - (B : ℝ) := by linarith
+  have hsq_lower : ((amp_lo : ℝ) - (B : ℝ)) ^ 2 ≤ ‖a_exact‖ ^ 2 :=
+    pow_le_pow_left₀ hA_lo_nn hA_lo 2
+  have hsq_upper : ‖a_exact‖ ^ 2 ≤ ((amp_hi : ℝ) + (B : ℝ)) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) hA_hi 2
+  exact ⟨le_trans hprob_lo hsq_lower, le_trans hsq_upper hprob_hi⟩
+
+/-- Concrete `C = 2, m = 2` probability enclosure from the matrix-derived Taylor
+vector `c2JCLM (matrixTaylorVec c2G c2c (1/100) 6)`.  The endpoint inner products
+match the exported dyadic amplitude within `3 / 10^10`; the budget absorbs that
+bound together with the embedded Taylor remainder and the approximate-embedding
+flow error.  The exact CRT equality is not claimed. -/
+theorem live_c2m2_return_certificate_of_matrixTaylor
+    (hnorm : ‖c2JCLM (toCVec c2c)‖ ≤ 1)
+    (hbudget :
+      c2Defect * (1 / 100) * ((1 + ‖toCLin c2G‖ * (1 / 100) *
+        Real.exp (‖toCLin c2G‖ * (1 / 100))) * ‖toCVec c2c‖) +
+        2 * (1 / 50000000) + 3 / 10 ^ 10 ≤ (c2_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c2JCLM (toCVec c2c),
+      innerStoneFlow unitParams (1 / 100) (c2JCLM (toCVec c2c))⟫_ℂ
+    (c2_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c2_prob_hi : ℝ) := by
+  intro a_exact
+  let ψ : L2d 4 := c2JCLM (toCVec c2c)
+  let t : ℝ := 1 / 100
+  let y : Fin 2 → ℂ := matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6
+  let p_d : ℝ → L2d 4 := fun _ => c2JCLM y
+  have ht : 0 ≤ t := by norm_num [t]
+  have hE := approxFiniteSubspaceEmbedding_flow_error_le unitParams c2ApproxEmbedding
+    c2c ht
+  have hE' : ‖innerStoneFlow unitParams t ψ - c2JCLM (matrixExpVec c2G c2c t)‖ ≤
+      c2Defect * t * ((1 + ‖toCLin c2G‖ * |t| *
+        Real.exp (‖toCLin c2G‖ * |t|)) * ‖toCVec c2c‖) := by
+    simpa [ψ, t, c2ApproxEmbedding] using hE
+  have hJrem : ‖c2JCLM (matrixExpVec c2G c2c t) - p_d t‖ ≤
+      2 * (1 / 50000000) := by
+    have hnorm := c2ApproxEmbedding.norm_le
+      (matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6)
+    have hrem := c2_matrix_taylor_vec_remainder_bound
+    have hmap : c2JCLM (matrixExpVec c2G c2c t) - p_d t =
+        c2JCLM (matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6) := by
+      simp [p_d, y, t, map_sub]
+    rw [hmap]
+    calc ‖c2JCLM (matrixExpVec c2G c2c t -
+          matrixTaylorVec c2G c2c t 6)‖
+        ≤ 2 * ‖matrixExpVec c2G c2c t -
+            matrixTaylorVec c2G c2c t 6‖ := by
+          simpa [c2ApproxEmbedding] using hnorm
+      _ ≤ 2 * (1 / 50000000) := by
+        exact mul_le_mul_of_nonneg_left (by simpa [t] using hrem) (by norm_num)
+  have hrem : ‖innerStoneFlow unitParams t ψ - p_d t‖ ≤
+      c2Defect * t * ((1 + ‖toCLin c2G‖ * |t| *
+        Real.exp (‖toCLin c2G‖ * |t|)) * ‖toCVec c2c‖) +
+        2 * (1 / 50000000) := by
+    have hsplit : innerStoneFlow unitParams t ψ - p_d t =
+        (innerStoneFlow unitParams t ψ - c2JCLM (matrixExpVec c2G c2c t)) +
+        (c2JCLM (matrixExpVec c2G c2c t) - p_d t) := by abel
+    rw [hsplit]
+    exact (norm_add_le _ _).trans (add_le_add hE' hJrem)
+  have hδ : ‖⟪ψ, p_d t⟫_ℂ - exportAmpC c2_amp_re c2_amp_im‖ ≤
+      3 / 10 ^ 10 := by
+    simpa [ψ, p_d, y, t] using c2JCLM_matrixTaylor_inner_export_bound
+  rcases c2_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  have hrem_le :
+      (c2Defect * t * ((1 + ‖toCLin c2G‖ * |t| *
+        Real.exp (‖toCLin c2G‖ * |t|)) * ‖toCVec c2c‖) +
+        2 * (1 / 50000000)) + 3 / 10 ^ 10 ≤ (c2_duh : ℝ) := by
+    simpa [t, abs_of_nonneg ht] using hbudget
+  exact live_cell_return_interval_of_innerStoneFlow_approx unitParams ψ hnorm t p_d
+    (c2Defect * t * ((1 + ‖toCLin c2G‖ * |t| *
+      Real.exp (‖toCLin c2G‖ * |t|)) * ‖toCVec c2c‖) +
+      2 * (1 / 50000000)) (3 / 10 ^ 10) hrem c2_amp_re c2_amp_im
+    hduh0 hδ hduhlo hhinn hsqlo hsqhi hplo hphi hrem_le
+
+/-- Uniform exponential-orbit norm bound on `[0, t]` for `t ≥ 0`. -/
+lemma matrixExpVec_norm_le_of_mem_Icc {m : ℕ} {G : Mat m m} {c : Fin m → QI}
+    {t s : ℝ} (ht : 0 ≤ t) (hs : s ∈ Set.Icc 0 t) :
+    ‖matrixExpVec G c s‖ ≤
+      (1 + ‖toCLin G‖ * t * Real.exp (‖toCLin G‖ * t)) * ‖toCVec c‖ := by
+  have hnorm := matrixExpVec_norm_le G c s
+  have hs0 : 0 ≤ s := hs.1
+  have hst : s ≤ t := hs.2
+  have hsabs : |s| = s := abs_of_nonneg hs0
+  have htabs : |t| = t := abs_of_nonneg ht
+  have hG : 0 ≤ ‖toCLin G‖ := norm_nonneg _
+  have h1 : ‖toCLin G‖ * s ≤ ‖toCLin G‖ * t :=
+    mul_le_mul_of_nonneg_left hst hG
+  have h2 : Real.exp (‖toCLin G‖ * s) ≤ Real.exp (‖toCLin G‖ * t) :=
+    Real.exp_le_exp.mpr h1
+  have h3 : ‖toCLin G‖ * s * Real.exp (‖toCLin G‖ * s) ≤
+      ‖toCLin G‖ * t * Real.exp (‖toCLin G‖ * t) :=
+    mul_le_mul h1 h2 (Real.exp_nonneg _) (by positivity)
+  have hsum : 1 + ‖toCLin G‖ * s * Real.exp (‖toCLin G‖ * s) ≤
+      1 + ‖toCLin G‖ * t * Real.exp (‖toCLin G‖ * t) := by linarith
+  calc ‖matrixExpVec G c s‖
+      ≤ (1 + ‖toCLin G‖ * |s| * Real.exp (‖toCLin G‖ * |s|)) * ‖toCVec c‖ :=
+        hnorm
+    _ ≤ (1 + ‖toCLin G‖ * t * Real.exp (‖toCLin G‖ * t)) * ‖toCVec c‖ := by
+        simp only [hsabs, htabs]
+        exact mul_le_mul_of_nonneg_right hsum (norm_nonneg _)
+
+/-- Embedded matrix-exponential orbit through an approximate finite-subspace
+embedding. -/
+noncomputable def approxOrbitPath (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) (s : ℝ) : L2d 4 :=
+  J.toCLM (matrixExpVec G c s)
+
+/-- Duhamel residual of the embedded matrix orbit against the inner Hamiltonian. -/
+noncomputable def approxOrbitResidual (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) (s : ℝ) : L2d 4 :=
+  J.toCLM (toCLin G (matrixExpVec G c s)) +
+    Complex.I • (innerSelfAdjoint p).op
+      ⟨approxOrbitPath p J c s, J.maps_domain (matrixExpVec G c s)⟩
+
+lemma approxOrbitPath_zero (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) :
+    approxOrbitPath p J c 0 = J.toCLM (toCVec c) := by
+  simp [approxOrbitPath, matrixExpVec]
+
+lemma approxOrbitPath_continuous (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) :
+    Continuous (approxOrbitPath p J c) := by
+  have hu : Continuous (fun s : ℝ => matrixExpVec G c s) :=
+    continuous_iff_continuousAt.mpr fun s =>
+      (matrixExpVec_hasDerivAt G c s).continuousAt
+  exact J.toCLM.continuous.comp hu
+
+lemma approxOrbitResidual_continuous (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) :
+    Continuous (approxOrbitResidual p J c) := by
+  have hu_cont : Continuous (fun s : ℝ => matrixExpVec G c s) :=
+    continuous_iff_continuousAt.mpr fun s =>
+      (matrixExpVec_hasDerivAt G c s).continuousAt
+  have hQcont : Continuous (fun v : Fin m → ℂ =>
+      (innerSelfAdjoint p).op ⟨J.toCLM v, J.maps_domain v⟩) :=
+    approxEmbedding_op_continuous p J
+  have h1 : Continuous (fun s : ℝ =>
+      J.toCLM (toCLin G (matrixExpVec G c s))) :=
+    (J.toCLM.comp (toCLin G)).continuous.comp hu_cont
+  have h2 : Continuous (fun s : ℝ =>
+      Complex.I • (innerSelfAdjoint p).op
+        ⟨approxOrbitPath p J c s, J.maps_domain (matrixExpVec G c s)⟩) :=
+    continuous_const.smul (hQcont.comp hu_cont)
+  exact h1.add h2
+
+lemma approxOrbitResidual_norm_le (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) (s : ℝ) :
+    ‖approxOrbitResidual p J c s‖ ≤
+      J.defect * ((1 + ‖toCLin G‖ * |s| *
+        Real.exp (‖toCLin G‖ * |s|)) * ‖toCVec c‖) := by
+  have hdef := J.intertwines_le (matrixExpVec G c s)
+  have hnorm := matrixExpVec_norm_le G c s
+  have heq : approxOrbitResidual p J c s =
+      -((-Complex.I) • (innerSelfAdjoint p).op
+          ⟨J.toCLM (matrixExpVec G c s),
+            J.maps_domain (matrixExpVec G c s)⟩ -
+        J.toCLM (toCLin G (matrixExpVec G c s))) := by
+    simp only [approxOrbitResidual, approxOrbitPath, neg_sub, neg_smul, smul_neg,
+      neg_neg]
+    abel
+  rw [heq, norm_neg]
+  have hdef' : ‖(-Complex.I) • (innerSelfAdjoint p).op
+        ⟨J.toCLM (matrixExpVec G c s),
+          J.maps_domain (matrixExpVec G c s)⟩ -
+      J.toCLM (toCLin G (matrixExpVec G c s))‖ ≤ J.defect * ‖matrixExpVec G c s‖ := by
+    simpa [toCLin_apply] using hdef
+  exact hdef'.trans (mul_le_mul_of_nonneg_left hnorm J.defect_nonneg)
+
+lemma approxOrbitResidual_bound_on_Icc (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) {t s : ℝ}
+    (ht : 0 ≤ t) (hs : s ∈ Set.Icc 0 t) :
+    ‖approxOrbitResidual p J c s‖ ≤
+      J.defect * ((1 + ‖toCLin G‖ * t *
+        Real.exp (‖toCLin G‖ * t)) * ‖toCVec c‖) := by
+  refine (approxOrbitResidual_norm_le p J c s).trans ?_
+  apply mul_le_mul_of_nonneg_left _ J.defect_nonneg
+  have hs0 : 0 ≤ s := hs.1
+  have hsabs : |s| = s := abs_of_nonneg hs0
+  have htabs : |t| = t := abs_of_nonneg ht
+  have hG : 0 ≤ ‖toCLin G‖ := norm_nonneg _
+  have h1 : ‖toCLin G‖ * s ≤ ‖toCLin G‖ * t :=
+    mul_le_mul_of_nonneg_left hs.2 hG
+  have h2 : Real.exp (‖toCLin G‖ * s) ≤ Real.exp (‖toCLin G‖ * t) :=
+    Real.exp_le_exp.mpr h1
+  have h3 : ‖toCLin G‖ * s * Real.exp (‖toCLin G‖ * s) ≤
+      ‖toCLin G‖ * t * Real.exp (‖toCLin G‖ * t) :=
+    mul_le_mul h1 h2 (Real.exp_nonneg _) (by positivity)
+  have hsum : 1 + ‖toCLin G‖ * s * Real.exp (‖toCLin G‖ * s) ≤
+      1 + ‖toCLin G‖ * t * Real.exp (‖toCLin G‖ * t) := by linarith
+  simp only [hsabs, htabs]
+  exact mul_le_mul_of_nonneg_right hsum (norm_nonneg _)
+
+/-- Signed Duhamel charge for an embedded matrix-orbit path. -/
+noncomputable def approxOrbitCharge (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) (t ε : ℝ) : ℝ :=
+  ‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ * ‖J.toCLM (toCVec c)‖ +
+    ‖∫ s in (0 : ℝ)..t,
+      ⟪conjL2 4 (approxOrbitPath p J c (t - s)),
+        approxOrbitResidual p J c s⟫_ℂ‖ +
+    (∫ s in (0 : ℝ)..t,
+      (‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ +
+        (∫ u in (0 : ℝ)..(t - s), ‖approxOrbitResidual p J c u‖)) *
+        ‖approxOrbitResidual p J c s‖) +
+    ε * (∫ s in (0 : ℝ)..t, ‖approxOrbitResidual p J c s‖)
+
+/-- The signed matrix-orbit charge is bounded by the elementary triangle and
+Cauchy-Schwarz estimate `M R t + R² t² + ε R t`, where `M` bounds the orbit
+norm and `R` bounds the residual norm on `[0, t]`. -/
+theorem approxOrbitCharge_le (p : Parameters) {m : ℕ} {G : Mat m m}
+    (J : ApproxFiniteSubspaceEmbedding p G) (c : Fin m → QI) {t ε R M : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) (hR : 0 ≤ R) (hM : 0 ≤ M)
+    (hpath : ∀ s ∈ Set.Icc 0 t, ‖approxOrbitPath p J c s‖ ≤ M)
+    (hres : ∀ s ∈ Set.Icc 0 t, ‖approxOrbitResidual p J c s‖ ≤ R) :
+    approxOrbitCharge p J c t ε ≤ M * R * t + R ^ 2 * t ^ 2 + ε * R * t := by
+  let res : ℝ → L2d 4 := approxOrbitResidual p J c
+  have hres_cont : Continuous res := approxOrbitResidual_continuous p J c
+  have hres_norm_cont : Continuous (fun s : ℝ => ‖res s‖) := hres_cont.norm
+  have hres_int : ∀ a b : ℝ, IntervalIntegrable (fun u : ℝ => ‖res u‖)
+      MeasureTheory.volume a b := fun a b => hres_norm_cont.intervalIntegrable a b
+  have hA : ‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ = 0 := by
+    rw [approxOrbitPath_zero p J c, sub_self, norm_zero]
+  have hT2 : ‖∫ s in (0 : ℝ)..t,
+      ⟪conjL2 4 (approxOrbitPath p J c (t - s)), res s⟫_ℂ‖ ≤ M * R * t := by
+    have hpoint : ∀ s ∈ Set.uIoc (0 : ℝ) t,
+        ‖⟪conjL2 4 (approxOrbitPath p J c (t - s)), res s⟫_ℂ‖ ≤ M * R := by
+      intro s hs
+      have hs' : s ∈ Set.Ioc (0 : ℝ) t := by
+        rw [Set.uIoc] at hs
+        simpa [min_eq_left ht, max_eq_right ht] using hs
+      have hIcc : s ∈ Set.Icc 0 t := ⟨le_of_lt hs'.1, hs'.2⟩
+      have hts : t - s ∈ Set.Icc 0 t := ⟨by linarith [hIcc.2], by linarith [hIcc.1]⟩
+      calc ‖⟪conjL2 4 (approxOrbitPath p J c (t - s)), res s⟫_ℂ‖
+          ≤ ‖conjL2 4 (approxOrbitPath p J c (t - s))‖ * ‖res s‖ :=
+            norm_inner_le_norm _ _
+        _ = ‖approxOrbitPath p J c (t - s)‖ * ‖res s‖ := by rw [norm_conjL2]
+        _ ≤ M * R := mul_le_mul (hpath _ hts) (hres s hIcc)
+            (norm_nonneg _) hM
+    have hbound := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := (0 : ℝ)) (b := t) (C := M * R)
+      (f := fun s => ⟪conjL2 4 (approxOrbitPath p J c (t - s)), res s⟫_ℂ)
+      (fun s hs => hpoint s hs)
+    have hconst : M * R * |t - 0| = M * R * t := by
+      rw [sub_zero, abs_of_nonneg ht]
+    rwa [hconst] at hbound
+  have hInner : ∀ s ∈ Set.Icc 0 t,
+      ∫ u in (0 : ℝ)..(t - s), ‖res u‖ ≤ R * t := by
+    intro s hs
+    have hsub : 0 ≤ t - s := by linarith [hs.2]
+    have hmono := intervalIntegral.integral_mono_on hsub (hres_int 0 (t - s))
+      (intervalIntegrable_const (c := R))
+      (fun u hu => hres u ⟨hu.1, le_trans hu.2 (by linarith [hs.1])⟩)
+    calc ∫ u in (0 : ℝ)..(t - s), ‖res u‖
+        ≤ ∫ _ in (0 : ℝ)..(t - s), R := hmono
+      _ = (t - s) * R := by
+          rw [intervalIntegral.integral_const]
+          simp [smul_eq_mul]
+      _ ≤ R * t := by
+          calc (t - s) * R ≤ t * R :=
+                mul_le_mul_of_nonneg_right (by linarith [hs.1]) hR
+            _ = R * t := by ring
+  have hprim_cont : Continuous (fun s : ℝ =>
+      ∫ u in (0 : ℝ)..(t - s), ‖res u‖) := by
+    have hbase : Continuous (fun x : ℝ => ∫ u in (0 : ℝ)..x, ‖res u‖) :=
+      intervalIntegral.continuous_primitive hres_int 0
+    exact hbase.comp (continuous_const.sub continuous_id)
+  have hT3 : (∫ s in (0 : ℝ)..t,
+      (‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ +
+        (∫ u in (0 : ℝ)..(t - s), ‖res u‖)) * ‖res s‖) ≤
+      R ^ 2 * t ^ 2 := by
+    have hint_cont : Continuous (fun s : ℝ =>
+        (‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ +
+          (∫ u in (0 : ℝ)..(t - s), ‖res u‖)) * ‖res s‖) :=
+      (continuous_const.add hprim_cont).mul hres_norm_cont
+    have hint_L : IntervalIntegrable (fun s : ℝ =>
+        (‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ +
+          (∫ u in (0 : ℝ)..(t - s), ‖res u‖)) * ‖res s‖) MeasureTheory.volume 0 t :=
+      hint_cont.intervalIntegrable 0 t
+    have hmono := intervalIntegral.integral_mono_on ht hint_L
+      (intervalIntegrable_const (c := R ^ 2 * t))
+      (fun s hs => by
+        rw [hA, zero_add]
+        have h1 := hInner s hs
+        have hmul : (∫ u in (0 : ℝ)..(t - s), ‖res u‖) * ‖res s‖ ≤ R * t * R :=
+          mul_le_mul h1 (hres s hs) (norm_nonneg _) (mul_nonneg hR ht)
+        have hmul2 : R * t * R = R ^ 2 * t := by ring
+        exact hmul.trans (le_of_eq hmul2))
+    calc (∫ s in (0 : ℝ)..t,
+          (‖J.toCLM (toCVec c) - approxOrbitPath p J c 0‖ +
+            (∫ u in (0 : ℝ)..(t - s), ‖res u‖)) * ‖res s‖)
+        ≤ ∫ _ in (0 : ℝ)..t, R ^ 2 * t := hmono
+      _ = R ^ 2 * t ^ 2 := by
+          rw [intervalIntegral.integral_const]
+          simp [smul_eq_mul]
+          ring
+  have hT4 : ∫ s in (0 : ℝ)..t, ‖res s‖ ≤ R * t := by
+    have hmono := intervalIntegral.integral_mono_on ht (hres_int 0 t)
+      (intervalIntegrable_const (c := R)) hres
+    calc ∫ s in (0 : ℝ)..t, ‖res s‖
+        ≤ ∫ _ in (0 : ℝ)..t, R := hmono
+      _ = R * t := by
+          rw [intervalIntegral.integral_const]
+          simp [smul_eq_mul, mul_comm]
+  have hεT4 : ε * (∫ s in (0 : ℝ)..t, ‖res s‖) ≤ ε * (R * t) :=
+    mul_le_mul_of_nonneg_left hT4 hε
+  unfold approxOrbitCharge
+  rw [hA, zero_mul, zero_add]
+  have hT3'' : (∫ s in (0 : ℝ)..t,
+      (0 + (∫ u in (0 : ℝ)..(t - s), ‖res u‖)) * ‖res s‖) ≤ R ^ 2 * t ^ 2 := by
+    simpa [hA, zero_add] using hT3
+  have hsum : ‖∫ s in (0 : ℝ)..t,
+        ⟪conjL2 4 (approxOrbitPath p J c (t - s)), res s⟫_ℂ‖ +
+      (∫ s in (0 : ℝ)..t,
+        (0 + (∫ u in (0 : ℝ)..(t - s), ‖res u‖)) * ‖res s‖) +
+      ε * (∫ s in (0 : ℝ)..t, ‖res s‖) ≤
+      M * R * t + R ^ 2 * t ^ 2 + ε * (R * t) := by
+    exact add_le_add (add_le_add hT2 hT3'') hεT4
+  calc _ ≤ M * R * t + R ^ 2 * t ^ 2 + ε * (R * t) := hsum
+    _ = M * R * t + R ^ 2 * t ^ 2 + ε * R * t := by ring
+
+/-- The matrix exponential path embedded in the inner Hilbert space. -/
+noncomputable def c2MatrixPath (s : ℝ) : L2d 4 :=
+  c2JCLM (matrixExpVec c2G c2c s)
+
+/-- Duhamel residual of the `c2` matrix path against the inner Hamiltonian. -/
+noncomputable def c2MatrixResidual (s : ℝ) : L2d 4 :=
+  c2JCLM (toCLin c2G (matrixExpVec c2G c2c s)) +
+    Complex.I • (innerSelfAdjoint unitParams).op
+      ⟨c2MatrixPath s, c2JCLM_mem_domain (matrixExpVec c2G c2c s)⟩
+
+lemma c2MatrixPath_zero : c2MatrixPath 0 = c2JCLM (toCVec c2c) := by
+  simp [c2MatrixPath, matrixExpVec]
+
+lemma c2MatrixPath_hasDerivAt (s : ℝ) :
+    HasDerivAt c2MatrixPath
+      (c2JCLM (toCLin c2G (matrixExpVec c2G c2c s))) s := by
+  have h := (c2JCLM.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s
+    (matrixExpVec_hasDerivAt c2G c2c s)
+  simpa [c2MatrixPath] using h
+
+lemma c2MatrixResidual_continuous : Continuous c2MatrixResidual := by
+  have hu_cont : Continuous (fun s : ℝ => matrixExpVec c2G c2c s) :=
+    continuous_iff_continuousAt.mpr fun s =>
+      (matrixExpVec_hasDerivAt c2G c2c s).continuousAt
+  have hQcont : Continuous (fun v : Fin 2 → ℂ =>
+      (innerSelfAdjoint unitParams).op ⟨c2JCLM v, c2JCLM_mem_domain v⟩) :=
+    approxEmbedding_op_continuous unitParams c2ApproxEmbedding
+  have h1 : Continuous (fun s : ℝ =>
+      c2JCLM (toCLin c2G (matrixExpVec c2G c2c s))) :=
+    (c2JCLM.comp (toCLin c2G)).continuous.comp hu_cont
+  have h2 : Continuous (fun s : ℝ =>
+      Complex.I • (innerSelfAdjoint unitParams).op
+        ⟨c2MatrixPath s, c2JCLM_mem_domain (matrixExpVec c2G c2c s)⟩) :=
+    continuous_const.smul (hQcont.comp hu_cont)
+  exact h1.add h2
+
+/-- Signed Duhamel charge for the embedded `c2` matrix path. -/
+noncomputable def c2MatrixCharge (t ε : ℝ) : ℝ :=
+  ‖c2JCLM (toCVec c2c) - c2MatrixPath 0‖ * ‖c2JCLM (toCVec c2c)‖ +
+    ‖∫ s in (0 : ℝ)..t,
+      ⟪conjL2 4 (c2MatrixPath (t - s)), c2MatrixResidual s⟫_ℂ‖ +
+    (∫ s in (0 : ℝ)..t,
+      (‖c2JCLM (toCVec c2c) - c2MatrixPath 0‖ +
+        (∫ u in (0 : ℝ)..(t - s), ‖c2MatrixResidual u‖)) *
+        ‖c2MatrixResidual s‖) +
+    ε * (∫ s in (0 : ℝ)..t, ‖c2MatrixResidual s‖)
+
+noncomputable def c2OrbitNormBound (t : ℝ) : ℝ :=
+  (1 + ‖toCLin c2G‖ * t * Real.exp (‖toCLin c2G‖ * t)) * ‖toCVec c2c‖
+
+lemma c2OrbitNormBound_nonneg (t : ℝ) (ht : 0 ≤ t) : 0 ≤ c2OrbitNormBound t := by
+  unfold c2OrbitNormBound
+  have h1 : 0 ≤ ‖toCLin c2G‖ * t * Real.exp (‖toCLin c2G‖ * t) :=
+    mul_nonneg (mul_nonneg (norm_nonneg _) ht) (Real.exp_nonneg _)
+  exact mul_nonneg (by linarith) (norm_nonneg _)
+
+lemma c2MatrixCharge_eq_approxOrbitCharge (t ε : ℝ) :
+    c2MatrixCharge t ε =
+      approxOrbitCharge unitParams c2ApproxEmbedding c2c t ε := by
+  simp [c2MatrixCharge, approxOrbitCharge, approxOrbitPath, approxOrbitResidual,
+    c2MatrixPath, c2MatrixResidual, c2ApproxEmbedding]
+
+lemma c2MatrixCharge_le_explicit {t ε R M : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) (hR : 0 ≤ R) (hM : 0 ≤ M)
+    (hpath : ∀ s ∈ Set.Icc 0 t,
+      ‖approxOrbitPath unitParams c2ApproxEmbedding c2c s‖ ≤ M)
+    (hres : ∀ s ∈ Set.Icc 0 t,
+      ‖approxOrbitResidual unitParams c2ApproxEmbedding c2c s‖ ≤ R) :
+    c2MatrixCharge t ε ≤ M * R * t + R ^ 2 * t ^ 2 + ε * R * t := by
+  rw [c2MatrixCharge_eq_approxOrbitCharge]
+  exact approxOrbitCharge_le unitParams c2ApproxEmbedding c2c ht hε hR hM hpath hres
+
+lemma c2MatrixCharge_le_defect {t ε : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) :
+    c2MatrixCharge t ε ≤
+      (2 * c2OrbitNormBound t) * (c2Defect * c2OrbitNormBound t) * t +
+        (c2Defect * c2OrbitNormBound t) ^ 2 * t ^ 2 +
+        ε * (c2Defect * c2OrbitNormBound t) * t := by
+  have hN0 := c2OrbitNormBound_nonneg t ht
+  have hM0 : 0 ≤ 2 * c2OrbitNormBound t := by linarith
+  have hR0 : 0 ≤ c2Defect * c2OrbitNormBound t :=
+    mul_nonneg (norm_nonneg _) hN0
+  refine c2MatrixCharge_le_explicit ht hε hR0 hM0 ?_ ?_
+  · intro s hs
+    have h1 := c2ApproxEmbedding.norm_le (matrixExpVec c2G c2c s)
+    have h2 := matrixExpVec_norm_le_of_mem_Icc (G := c2G) (c := c2c) ht hs
+    calc ‖approxOrbitPath unitParams c2ApproxEmbedding c2c s‖
+        = ‖c2JCLM (matrixExpVec c2G c2c s)‖ := rfl
+      _ ≤ 2 * ‖matrixExpVec c2G c2c s‖ := by
+          simpa [c2ApproxEmbedding] using h1
+      _ ≤ 2 * c2OrbitNormBound t := by
+          exact mul_le_mul_of_nonneg_left h2 (by norm_num)
+  · intro s hs
+    have h1 := approxOrbitResidual_bound_on_Icc unitParams c2ApproxEmbedding c2c ht hs
+    simpa [c2ApproxEmbedding, c2OrbitNormBound] using h1
+
+/-- Near-real `C = 2, m = 2` live certificate driven by the matrix path.  The
+endpoint error `3 / 10^10` is discharged by the matrix-Taylor inner-product
+bound; only the signed Duhamel charge stays as a hypothesis. -/
+theorem live_c2m2_return_certificate_of_matrixTaylor_near
+    {ε : ℝ}
+    (hψ : ‖conjL2 4 (c2JCLM (toCVec c2c)) -
+      c2JCLM (toCVec c2c)‖ ≤ ε)
+    (hnorm : ‖c2JCLM (toCVec c2c)‖ ≤ 1)
+    (hcharge : c2MatrixCharge (1 / 100 : ℝ) ε +
+      2 * (1 / 50000000) + 3 / 10 ^ 10 ≤ (c2_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c2JCLM (toCVec c2c),
+      innerStoneFlow unitParams (1 / 100) (c2JCLM (toCVec c2c))⟫_ℂ
+    (c2_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c2_prob_hi : ℝ) := by
+  intro a_exact
+  let ψ : L2d 4 := c2JCLM (toCVec c2c)
+  let t : ℝ := 1 / 100
+  let y : Fin 2 → ℂ := matrixTaylorVec c2G c2c (1 / 100 : ℝ) 6
+  let p_d : ℝ → L2d 4 := fun _ => c2JCLM y
+  have ht : 0 ≤ t := by norm_num [t]
+  have hψ' : ‖conjL2 4 ψ - ψ‖ ≤ ε := by simpa [ψ] using hψ
+  have hrem : ‖c2MatrixPath t - p_d t‖ ≤ 2 * (1 / 50000000) := by
+    have hnorm := c2ApproxEmbedding.norm_le
+      (matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6)
+    have hrem0 := c2_matrix_taylor_vec_remainder_bound
+    have hmap : c2MatrixPath t - p_d t =
+        c2JCLM (matrixExpVec c2G c2c t - matrixTaylorVec c2G c2c t 6) := by
+      simp [c2MatrixPath, p_d, y, t, map_sub]
+    rw [hmap]
+    calc ‖c2JCLM (matrixExpVec c2G c2c t -
+          matrixTaylorVec c2G c2c t 6)‖
+        ≤ 2 * ‖matrixExpVec c2G c2c t -
+            matrixTaylorVec c2G c2c t 6‖ := by
+          simpa [c2ApproxEmbedding] using hnorm
+      _ ≤ 2 * (1 / 50000000) := by
+        exact mul_le_mul_of_nonneg_left (by simpa [t] using hrem0) (by norm_num)
+  have hδ : ‖⟪ψ, p_d t⟫_ℂ - exportAmpC c2_amp_re c2_amp_im‖ ≤
+      3 / 10 ^ 10 := by
+    simpa [ψ, p_d, y, t] using c2JCLM_matrixTaylor_inner_export_bound
+  rcases c2_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  have hq_sq : ‖exportAmpC c2_amp_re c2_amp_im‖ ^ 2 =
+      (c2_amp_re : ℝ) ^ 2 + (c2_amp_im : ℝ) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [exportAmpC]
+    ring
+  have hA_lo_ref : (c2_amp_lo : ℝ) ≤ ‖exportAmpC c2_amp_re c2_amp_im‖ := by
+    have hsq : (c2_amp_lo : ℝ) ^ 2 ≤
+        ‖exportAmpC c2_amp_re c2_amp_im‖ ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    have hnonneg : 0 ≤ (c2_amp_lo : ℝ) := by linarith
+    rwa [abs_of_nonneg hnonneg, abs_of_nonneg (norm_nonneg _)] at habs
+  have hA_hi_ref : ‖exportAmpC c2_amp_re c2_amp_im‖ ≤ (c2_amp_hi : ℝ) := by
+    have hsq : ‖exportAmpC c2_amp_re c2_amp_im‖ ^ 2 ≤
+        (c2_amp_hi : ℝ) ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hhinn] at habs
+  have hA_lo_nn : 0 ≤ (c2_amp_lo : ℝ) - (c2_duh : ℝ) := by linarith
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t,
+      c2MatrixPath s ∈ (innerSelfAdjoint unitParams).domain :=
+    fun s _ => c2JCLM_mem_domain (matrixExpVec c2G c2c s)
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt c2MatrixPath
+        (c2JCLM (toCLin c2G (matrixExpVec c2G c2c s))) s :=
+    fun s _ => c2MatrixPath_hasDerivAt s
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      c2MatrixResidual s =
+        c2JCLM (toCLin c2G (matrixExpVec c2G c2c s)) +
+          Complex.I • (innerSelfAdjoint unitParams).op
+            ⟨c2MatrixPath s,
+              c2JCLM_mem_domain (matrixExpVec c2G c2c s)⟩ := by
+    intro s hs
+    rfl
+  have hr_cont : ContinuousOn c2MatrixResidual (Set.uIcc 0 t) :=
+    c2MatrixResidual_continuous.continuousOn
+  have hcharge' :
+      (‖ψ - c2MatrixPath 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t,
+          ⟪conjL2 4 (c2MatrixPath (t - s)), c2MatrixResidual s⟫_ℂ‖ +
+        (∫ s in (0 : ℝ)..t,
+          (‖ψ - c2MatrixPath 0‖ +
+            (∫ u in (0 : ℝ)..(t - s), ‖c2MatrixResidual u‖)) *
+            ‖c2MatrixResidual s‖) +
+        ε * (∫ s in (0 : ℝ)..t, ‖c2MatrixResidual s‖)) +
+        2 * (1 / 50000000) + 3 / 10 ^ 10 ≤ (c2_duh : ℝ) := by
+    simpa [c2MatrixCharge, ψ, t] using hcharge
+  exact live_cell_return_interval_near_approx unitParams ψ hψ' hnorm ht
+    hw_dom hw_deriv hr_eq hr_cont p_d (2 * (1 / 50000000)) (3 / 10 ^ 10)
+    hrem (exportAmpC c2_amp_re c2_amp_im) hδ hA_lo_nn hA_lo_ref hA_hi_ref
+    hplo hphi hcharge'
+
+/-- Defect-budget form of the near-real `C = 2, m = 2` certificate.  The raw
+signed charge hypothesis is replaced by the explicit scalar bound
+`c2MatrixCharge ≤ 2 N (c2Defect N) t + (c2Defect N)² t² + ε c2Defect N t`. -/
+theorem live_c2m2_return_certificate_of_matrixTaylor_defect
+    {ε : ℝ}
+    (hψ : ‖conjL2 4 (c2JCLM (toCVec c2c)) -
+      c2JCLM (toCVec c2c)‖ ≤ ε)
+    (hnorm : ‖c2JCLM (toCVec c2c)‖ ≤ 1)
+    (hε : 0 ≤ ε)
+    (hbudget :
+      (2 * c2OrbitNormBound (1 / 100)) *
+          (c2Defect * c2OrbitNormBound (1 / 100)) * (1 / 100) +
+        (c2Defect * c2OrbitNormBound (1 / 100)) ^ 2 * (1 / 100) ^ 2 +
+        ε * (c2Defect * c2OrbitNormBound (1 / 100)) * (1 / 100) +
+        2 * (1 / 50000000) + 3 / 10 ^ 10 ≤ (c2_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c2JCLM (toCVec c2c),
+      innerStoneFlow unitParams (1 / 100) (c2JCLM (toCVec c2c))⟫_ℂ
+    (c2_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c2_prob_hi : ℝ) := by
+  refine live_c2m2_return_certificate_of_matrixTaylor_near hψ hnorm ?_
+  have hcharge := c2MatrixCharge_le_defect (t := (1 / 100 : ℝ)) (ε := ε)
+    (by norm_num) hε
+  linarith
+
+/-- Gram entry of the `c8V` support columns in `ℚ[i]`. -/
+def c8GramEntry (i j : Fin 4) : QI :=
+  (∑ r : Fin 70, star (c8V (c8SupportRow r) i) * c8V (c8SupportRow r) j) -
+    (if i = j then q 1 else 0)
+
+lemma c8GramEntry_norm_le (i j : Fin 4) :
+    ‖BookProof.Phi4.MomRankTwo.toComplex (c8GramEntry i j)‖ ≤ 1 / 10 ^ 14 := by
+  have hsq : normSqQI (c8GramEntry i j) ≤ 1 / 10 ^ 29 := by
+    revert i j
+    decide +kernel
+  have hsq' : (normSqQI (c8GramEntry i j) : ℝ) ≤ ((1 / 10 ^ 29 : ℚ) : ℝ) := by
+    exact_mod_cast hsq
+  have h2 : ‖BookProof.Phi4.MomRankTwo.toComplex (c8GramEntry i j)‖ ^ 2 ≤
+      (1 / 10 ^ 14 : ℝ) ^ 2 := by
+    rw [norm_toCMat_entry_sq]
+    calc (normSqQI (c8GramEntry i j) : ℝ) ≤ ((1 / 10 ^ 29 : ℚ) : ℝ) := hsq'
+      _ ≤ (1 / 10 ^ 14 : ℝ) ^ 2 := by norm_num
+  exact (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp h2
+
+/-- Occupations are distinct for distinct `c8SupportOcc` indices. -/
+noncomputable def occ4Key (f : Fin 4 →₀ ℕ) : ℕ :=
+  f 0 + 10 * f 1 + 100 * f 2 + 1000 * f 3
+
+noncomputable def c8SupportKey : Fin 70 → ℕ := fun i => occ4Key (c8SupportOcc i)
+
+lemma c8SupportKey_injective : Function.Injective c8SupportKey := by
+  decide +kernel
+
+lemma c8SupportOcc_injective : Function.Injective c8SupportOcc := by
+  intro i j h
+  apply c8SupportKey_injective
+  simp [c8SupportKey, h]
+
+noncomputable def c8SuppGram : Matrix (Fin 4) (Fin 4) ℂ :=
+  fun i j => ∑ r : Fin 70,
+    star (toCMat c8V (c8SupportRow r) i) * toCMat c8V (c8SupportRow r) j
+
+lemma c8SuppGram_sub_one_apply (i j : Fin 4) :
+    c8SuppGram i j - (if i = j then 1 else 0) =
+      BookProof.Phi4.MomRankTwo.toComplex (c8GramEntry i j) := by
+  simp only [c8SuppGram, c8GramEntry, toCMat,
+    BookProof.Phi4.MomRankTwo.toCMat, Matrix.map_apply, map_sub, map_sum]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro r _
+    rw [map_mul, BookProof.Phi4.MomRankTwo.toComplex_star]
+  · by_cases h : i = j <;> simp [h, q, BookProof.Phi4.MomRankTwo.toComplex]
+
+noncomputable def c8Vmat : Matrix (Fin 70) (Fin 4) ℂ :=
+  fun r j => toCMat c8V (c8SupportRow r) j
+
+lemma c8SuppGram_eq_mul :
+    c8SuppGram = c8Vmat.conjTranspose * c8Vmat := by
+  ext i j
+  simp [c8SuppGram, c8Vmat, Matrix.mul_apply, Matrix.conjTranspose_apply]
+
+lemma inner_c8Jlin (x y : Fin 4 → ℂ) :
+    ⟪c8Jlin x, c8Jlin y⟫_ℂ = star x ⬝ᵥ (c8SuppGram *ᵥ y) := by
+  rw [c8Jlin_apply, c8Jlin_apply]
+  rw [inner_hermite_sum c8SupportOcc c8SupportOcc_injective]
+  change BookProof.Phi4.MomRankTwo.dot (c8Vmat *ᵥ x) (c8Vmat *ᵥ y) =
+    star x ⬝ᵥ (c8SuppGram *ᵥ y)
+  rw [c8SuppGram_eq_mul, ← Matrix.mulVec_mulVec]
+  change BookProof.Phi4.MomRankTwo.dot (c8Vmat *ᵥ x) (c8Vmat *ᵥ y) =
+    BookProof.Phi4.MomRankTwo.dot x (c8Vmat.conjTranspose *ᵥ (c8Vmat *ᵥ y))
+  rw [BookProof.Phi4.MomRankTwo.dot_mulVec_conjTranspose]
+
+lemma c8JCLM_inner_close (x y : Fin 4 → ℂ) :
+    ‖⟪c8JCLM x, c8JCLM y⟫_ℂ - star x ⬝ᵥ y‖ ≤
+      16 * (1 / 10 ^ 14) * ‖x‖ * ‖y‖ := by
+  change ‖⟪c8Jlin x, c8Jlin y⟫_ℂ - star x ⬝ᵥ y‖ ≤ _
+  rw [inner_c8Jlin]
+  let D : Matrix (Fin 4) (Fin 4) ℂ :=
+    fun i j => c8SuppGram i j - (if i = j then 1 else 0)
+  have hG : c8SuppGram = 1 + D := by
+    ext i j
+    simp only [D, Matrix.add_apply, Matrix.one_apply]
+    by_cases h : i = j <;> simp [h]
+  have hsplit : star x ⬝ᵥ (c8SuppGram *ᵥ y) - star x ⬝ᵥ y =
+      star x ⬝ᵥ (D *ᵥ y) := by
+    rw [hG, Matrix.add_mulVec, Matrix.one_mulVec,
+      ← dotProduct_sub_right x (y + D *ᵥ y) y]
+    congr 1
+    abel
+  rw [hsplit]
+  have hD : ∀ i j, ‖D i j‖ ≤ 1 / 10 ^ 14 :=
+    fun i j => by
+      rw [show D i j = BookProof.Phi4.MomRankTwo.toComplex (c8GramEntry i j) from
+        c8SuppGram_sub_one_apply i j]
+      exact c8GramEntry_norm_le i j
+  have hDy : ∀ i : Fin 4, ‖(D *ᵥ y) i‖ ≤ 4 * (1 / 10 ^ 14) * ‖y‖ := by
+    intro i
+    calc ‖(D *ᵥ y) i‖
+        ≤ ∑ j, ‖D i j * y j‖ := by
+          simpa [Matrix.mulVec, dotProduct] using
+            norm_sum_le (Finset.univ : Finset (Fin 4)) (fun j => D i j * y j)
+      _ ≤ ∑ j : Fin 4, (1 / 10 ^ 14) * ‖y‖ := by
+          refine Finset.sum_le_sum fun j _ => ?_
+          rw [norm_mul]
+          exact mul_le_mul (hD i j) (norm_le_pi_norm y j) (norm_nonneg _) (by norm_num)
+      _ = 4 * (1 / 10 ^ 14) * ‖y‖ := by
+          simp [Finset.sum_const, nsmul_eq_mul]
+          ring
+  have hdot : ‖star x ⬝ᵥ (D *ᵥ y)‖ ≤ 16 * (1 / 10 ^ 14) * ‖x‖ * ‖y‖ := by
+    have h1 : ‖star x ⬝ᵥ (D *ᵥ y)‖ ≤
+        ∑ i : Fin 4, ‖star (x i) * (D *ᵥ y) i‖ := by
+      simpa [dotProduct] using
+        norm_sum_le (Finset.univ : Finset (Fin 4))
+          (fun i => star (x i) * (D *ᵥ y) i)
+    have h2 : ∑ i : Fin 4, ‖star (x i) * (D *ᵥ y) i‖ ≤
+        ∑ _i : Fin 4, ‖x‖ * (4 * (1 / 10 ^ 14) * ‖y‖) := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      rw [norm_mul, norm_star]
+      exact mul_le_mul (norm_le_pi_norm x i) (hDy i) (norm_nonneg _) (norm_nonneg _)
+    have h3 : ∑ _i : Fin 4, ‖x‖ * (4 * (1 / 10 ^ 14) * ‖y‖) =
+        16 * (1 / 10 ^ 14) * ‖x‖ * ‖y‖ := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+      ring
+    exact h1.trans (h2.trans (by rw [h3]))
+  exact hdot
+
+lemma c8JCLM_norm_le_three (v : Fin 4 → ℂ) : ‖c8JCLM v‖ ≤ 3 * ‖v‖ := by
+  have h := c8JCLM_inner_close v v
+  have hb : star v ⬝ᵥ v = ((∑ i : Fin 4, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+    rw [dotProduct]
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj']
+  have hw : ⟪c8JCLM v, c8JCLM v⟫_ℂ = ((‖c8JCLM v‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖c8JCLM v‖ 2).symm
+  have hnormw : ‖⟪c8JCLM v, c8JCLM v⟫_ℂ‖ = ‖c8JCLM v‖ ^ 2 := by
+    rw [hw, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+  have hsum : ∑ i : Fin 4, ‖v i‖ ^ 2 ≤ 4 * ‖v‖ ^ 2 := by
+    have hterm : ∀ i : Fin 4, ‖v i‖ ^ 2 ≤ ‖v‖ ^ 2 := by
+      intro i
+      have h1 : ‖v i‖ ≤ ‖v‖ := norm_le_pi_norm v i
+      exact pow_le_pow_left₀ (norm_nonneg _) h1 2
+    calc ∑ i : Fin 4, ‖v i‖ ^ 2 ≤ ∑ _i : Fin 4, ‖v‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ => hterm i
+      _ = 4 * ‖v‖ ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
+  have hb_norm : ‖star v ⬝ᵥ v‖ = ∑ i : Fin 4, ‖v i‖ ^ 2 := by
+    rw [hb, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_nonneg (Finset.sum_nonneg fun i _ => sq_nonneg _)]
+  have hw_le : ‖c8JCLM v‖ ^ 2 ≤
+      4 * ‖v‖ ^ 2 + 16 * (1 / 10 ^ 14) * ‖v‖ * ‖v‖ := by
+    have htri : ‖⟪c8JCLM v, c8JCLM v⟫_ℂ‖ ≤ ‖star v ⬝ᵥ v‖ +
+        ‖⟪c8JCLM v, c8JCLM v⟫_ℂ - star v ⬝ᵥ v‖ := by
+      calc ‖⟪c8JCLM v, c8JCLM v⟫_ℂ‖ =
+            ‖star v ⬝ᵥ v + (⟪c8JCLM v, c8JCLM v⟫_ℂ - star v ⬝ᵥ v)‖ := by
+              ring_nf
+        _ ≤ _ := norm_add_le _ _
+    rw [hnormw, hb_norm] at htri
+    nlinarith [htri, hsum]
+  have hsq : ‖c8JCLM v‖ ^ 2 ≤ (3 * ‖v‖) ^ 2 := by
+    nlinarith [hw_le, sq_nonneg ‖v‖]
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+
+/-- Approximate finite-subspace embedding for the exported `c8G` support. -/
+noncomputable def c8ApproxEmbedding : ApproxFiniteSubspaceEmbedding unitParams c8G where
+  toCLM := c8JCLM
+  normFactor := 3
+  normFactor_nonneg := by norm_num
+  norm_le := c8JCLM_norm_le_three
+  maps_domain := c8JCLM_mem_domain
+  defect := c8Defect
+  defect_nonneg := norm_nonneg _
+  intertwines_le := c8JCLM_intertwines_le
+
+lemma c8_matrixTaylorVec_norm_le :
+    ‖matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8‖ ≤ 13 := by
+  have hrem := c8_matrix_taylor_vec_remainder_bound
+  have hexp := matrixExpVec_norm_le c8G c8c (1 / 20 : ℝ)
+  have hnormG : ‖toCLin c8G‖ ≤ 30 := by
+    rw [toCLin_norm_eq]
+    exact c8G_linfty_le
+  have hR : ‖toCLin c8G‖ * |(1 / 20 : ℝ)| ≤ 3 / 2 := by
+    have h1 : |(1 / 20 : ℝ)| = 1 / 20 := by norm_num
+    rw [h1]
+    calc ‖toCLin c8G‖ * (1 / 20) ≤ 30 * (1 / 20) := by gcongr
+      _ = 3 / 2 := by norm_num
+  have hexpbound : Real.exp (‖toCLin c8G‖ * |(1 / 20 : ℝ)|) ≤ 5 :=
+    (Real.exp_le_exp.mpr hR).trans exp_three_halves_le_five
+  have hfac : (1 + ‖toCLin c8G‖ * |(1 / 20 : ℝ)| *
+      Real.exp (‖toCLin c8G‖ * |(1 / 20 : ℝ)|)) * ‖toCVec c8c‖ ≤ 51 / 4 := by
+    have h1 : ‖toCLin c8G‖ * |(1 / 20 : ℝ)| *
+        Real.exp (‖toCLin c8G‖ * |(1 / 20 : ℝ)|) ≤ (3 / 2) * 5 := by
+      exact mul_le_mul hR hexpbound (Real.exp_nonneg _) (by norm_num)
+    have h2 : 1 + ‖toCLin c8G‖ * |(1 / 20 : ℝ)| *
+        Real.exp (‖toCLin c8G‖ * |(1 / 20 : ℝ)|) ≤ 17 / 2 := by linarith
+    calc (1 + ‖toCLin c8G‖ * |(1 / 20 : ℝ)| *
+          Real.exp (‖toCLin c8G‖ * |(1 / 20 : ℝ)|)) * ‖toCVec c8c‖
+        ≤ (17 / 2) * (3 / 2) := by
+          exact mul_le_mul h2 c8c_norm_le (norm_nonneg _) (by norm_num)
+      _ = 51 / 4 := by norm_num
+  have hsplit : matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8 =
+      (matrixExpVec c8G c8c (1 / 20 : ℝ) -
+        (matrixExpVec c8G c8c (1 / 20 : ℝ) -
+          matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)) := by abel
+  rw [hsplit]
+  calc ‖matrixExpVec c8G c8c (1 / 20 : ℝ) -
+        (matrixExpVec c8G c8c (1 / 20 : ℝ) -
+          matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)‖
+      ≤ ‖matrixExpVec c8G c8c (1 / 20 : ℝ)‖ +
+        ‖matrixExpVec c8G c8c (1 / 20 : ℝ) -
+          matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8‖ := norm_sub_le _ _
+    _ ≤ 51 / 4 + 1 / 1000 := add_le_add (hexp.trans hfac) hrem
+    _ ≤ 13 := by norm_num
+
+lemma c8JCLM_matrixTaylor_inner_export_bound :
+    ‖⟪c8JCLM (toCVec c8c),
+        c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+      exportAmpC c8_amp_re c8_amp_im‖ ≤ 3 / 10 ^ 6 := by
+  have hgram := c8JCLM_inner_close (toCVec c8c)
+    (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)
+  have hma : star (toCVec c8c) ⬝ᵥ matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8 =
+      BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8) := by
+    have ht : (((1 / 20 : ℝ) : ℂ)) = (((1 / 20 : ℚ) : ℂ)) := by norm_num
+    unfold matrixTaylorVec
+    rw [ht]
+    exact taylorAmpC_eq c8G c8c (1 / 20 : ℚ) 8
+  have hgram' : ‖⟪c8JCLM (toCVec c8c),
+        c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+      BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8)‖ ≤
+      16 * (1 / 10 ^ 14) * (3 / 2) * 13 := by
+    rw [← hma]
+    calc _ ≤ 16 * (1 / 10 ^ 14) * ‖toCVec c8c‖ *
+          ‖matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8‖ := hgram
+      _ ≤ 16 * (1 / 10 ^ 14) * (3 / 2) * 13 := by
+        gcongr <;> [exact c8c_norm_le; exact c8_matrixTaylorVec_norm_le]
+  have hexp := c8_taylor_amp_export_bound
+  have hexp' : ‖BookProof.Phi4.MomRankTwo.toComplex
+        (taylorAmp c8G c8c (1 / 20 : ℚ) 8) -
+      exportAmpC c8_amp_re c8_amp_im‖ ≤ 2 * ((1 / 10 ^ 6 : ℚ) : ℝ) :=
+    norm_toComplex_sub_exportAmpC_le _ hexp.1 hexp.2
+  have hsplit : ⟪c8JCLM (toCVec c8c),
+        c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+      exportAmpC c8_amp_re c8_amp_im =
+      (⟪c8JCLM (toCVec c8c),
+        c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+        BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8)) +
+      (BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8) -
+        exportAmpC c8_amp_re c8_amp_im) := by ring
+  rw [hsplit]
+  calc ‖(⟪c8JCLM (toCVec c8c),
+          c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+          BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8)) +
+        (BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8) -
+          exportAmpC c8_amp_re c8_amp_im)‖
+      ≤ ‖⟪c8JCLM (toCVec c8c),
+          c8JCLM (matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8)⟫_ℂ -
+          BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8)‖ +
+        ‖BookProof.Phi4.MomRankTwo.toComplex (taylorAmp c8G c8c (1 / 20 : ℚ) 8) -
+          exportAmpC c8_amp_re c8_amp_im‖ := norm_add_le _ _
+    _ ≤ 16 * (1 / 10 ^ 14) * (3 / 2) * 13 +
+        2 * ((1 / 10 ^ 6 : ℚ) : ℝ) := add_le_add hgram' hexp'
+    _ ≤ 3 / 10 ^ 6 := by norm_num
+
+/-- Concrete `C = 8, m = 4` probability enclosure from the matrix-derived Taylor
+vector `c8JCLM (matrixTaylorVec c8G c8c (1/20) 8)`.  The tight support norm bound
+`c8JCLM_norm_le_three` keeps the embedded Taylor remainder at `3 / 1000`; the
+endpoint inner products match the exported dyadic amplitude within `3 / 10^6`.
+The exact CRT equality is not claimed. -/
+theorem live_c8m4_return_certificate_of_matrixTaylor
+    (hnorm : ‖c8JCLM (toCVec c8c)‖ ≤ 1)
+    (hbudget :
+      c8Defect * (1 / 20) * ((1 + ‖toCLin c8G‖ * (1 / 20) *
+        Real.exp (‖toCLin c8G‖ * (1 / 20))) * ‖toCVec c8c‖) +
+        3 * (1 / 1000) + 3 / 10 ^ 6 ≤ (c8_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c8JCLM (toCVec c8c),
+      innerStoneFlow unitParams (1 / 20) (c8JCLM (toCVec c8c))⟫_ℂ
+    (c8_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c8_prob_hi : ℝ) := by
+  intro a_exact
+  let ψ : L2d 4 := c8JCLM (toCVec c8c)
+  let t : ℝ := 1 / 20
+  let y : Fin 4 → ℂ := matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8
+  let p_d : ℝ → L2d 4 := fun _ => c8JCLM y
+  have ht : 0 ≤ t := by norm_num [t]
+  have hE := approxFiniteSubspaceEmbedding_flow_error_le unitParams c8ApproxEmbedding
+    c8c ht
+  have hE' : ‖innerStoneFlow unitParams t ψ - c8JCLM (matrixExpVec c8G c8c t)‖ ≤
+      c8Defect * t * ((1 + ‖toCLin c8G‖ * |t| *
+        Real.exp (‖toCLin c8G‖ * |t|)) * ‖toCVec c8c‖) := by
+    simpa [ψ, t, c8ApproxEmbedding] using hE
+  have hJrem : ‖c8JCLM (matrixExpVec c8G c8c t) - p_d t‖ ≤
+      3 * (1 / 1000) := by
+    have hnorm3 := c8JCLM_norm_le_three
+      (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8)
+    have hrem := c8_matrix_taylor_vec_remainder_bound
+    have hmap : c8JCLM (matrixExpVec c8G c8c t) - p_d t =
+        c8JCLM (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8) := by
+      simp [p_d, y, t, map_sub]
+    rw [hmap]
+    calc ‖c8JCLM (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8)‖
+        ≤ 3 * ‖matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8‖ := hnorm3
+      _ ≤ 3 * (1 / 1000) := by
+        exact mul_le_mul_of_nonneg_left (by simpa [t] using hrem) (by norm_num)
+  have hrem : ‖innerStoneFlow unitParams t ψ - p_d t‖ ≤
+      c8Defect * t * ((1 + ‖toCLin c8G‖ * |t| *
+        Real.exp (‖toCLin c8G‖ * |t|)) * ‖toCVec c8c‖) +
+        3 * (1 / 1000) := by
+    have hsplit : innerStoneFlow unitParams t ψ - p_d t =
+        (innerStoneFlow unitParams t ψ - c8JCLM (matrixExpVec c8G c8c t)) +
+        (c8JCLM (matrixExpVec c8G c8c t) - p_d t) := by abel
+    rw [hsplit]
+    exact (norm_add_le _ _).trans (add_le_add hE' hJrem)
+  have hδ : ‖⟪ψ, p_d t⟫_ℂ - exportAmpC c8_amp_re c8_amp_im‖ ≤
+      3 / 10 ^ 6 := by
+    simpa [ψ, p_d, y, t] using c8JCLM_matrixTaylor_inner_export_bound
+  rcases c8_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  have hrem_le :
+      (c8Defect * t * ((1 + ‖toCLin c8G‖ * |t| *
+        Real.exp (‖toCLin c8G‖ * |t|)) * ‖toCVec c8c‖) +
+        3 * (1 / 1000)) + 3 / 10 ^ 6 ≤ (c8_duh : ℝ) := by
+    simpa [t, abs_of_nonneg ht] using hbudget
+  exact live_cell_return_interval_of_innerStoneFlow_approx unitParams ψ hnorm t p_d
+    (c8Defect * t * ((1 + ‖toCLin c8G‖ * |t| *
+      Real.exp (‖toCLin c8G‖ * |t|)) * ‖toCVec c8c‖) +
+      3 * (1 / 1000)) (3 / 10 ^ 6) hrem c8_amp_re c8_amp_im
+    hduh0 hδ hduhlo hhinn hsqlo hsqhi hplo hphi hrem_le
+
+/-- The `c8` matrix exponential path in the inner Hilbert space. -/
+noncomputable def c8MatrixPath (s : ℝ) : L2d 4 :=
+  c8JCLM (matrixExpVec c8G c8c s)
+
+/-- Duhamel residual of the `c8` matrix path against the inner Hamiltonian. -/
+noncomputable def c8MatrixResidual (s : ℝ) : L2d 4 :=
+  c8JCLM (toCLin c8G (matrixExpVec c8G c8c s)) +
+    Complex.I • (innerSelfAdjoint unitParams).op
+      ⟨c8MatrixPath s, c8JCLM_mem_domain (matrixExpVec c8G c8c s)⟩
+
+lemma c8MatrixPath_zero : c8MatrixPath 0 = c8JCLM (toCVec c8c) := by
+  simp [c8MatrixPath, matrixExpVec]
+
+lemma c8MatrixPath_hasDerivAt (s : ℝ) :
+    HasDerivAt c8MatrixPath
+      (c8JCLM (toCLin c8G (matrixExpVec c8G c8c s))) s := by
+  have h := (c8JCLM.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s
+    (matrixExpVec_hasDerivAt c8G c8c s)
+  simpa [c8MatrixPath] using h
+
+set_option maxRecDepth 10000 in
+-- reason: unfolding the 70-row `c8` support during continuity elaboration is deep.
+lemma c8MatrixResidual_continuous : Continuous c8MatrixResidual := by
+  have hu_cont : Continuous (fun s : ℝ => matrixExpVec c8G c8c s) :=
+    continuous_iff_continuousAt.mpr fun s =>
+      (matrixExpVec_hasDerivAt c8G c8c s).continuousAt
+  have hQcont : Continuous (fun v : Fin 4 → ℂ =>
+      (innerSelfAdjoint unitParams).op ⟨c8JCLM v, c8JCLM_mem_domain v⟩) :=
+    approxEmbedding_op_continuous unitParams c8ApproxEmbedding
+  have h1 : Continuous (fun s : ℝ =>
+      c8JCLM (toCLin c8G (matrixExpVec c8G c8c s))) :=
+    (c8JCLM.comp (toCLin c8G)).continuous.comp hu_cont
+  have h2 : Continuous (fun s : ℝ =>
+      Complex.I • (innerSelfAdjoint unitParams).op
+        ⟨c8MatrixPath s, c8JCLM_mem_domain (matrixExpVec c8G c8c s)⟩) :=
+    continuous_const.smul (hQcont.comp hu_cont)
+  exact h1.add h2
+
+/-- Signed Duhamel charge for the embedded `c8` matrix path. -/
+noncomputable def c8MatrixCharge (t ε : ℝ) : ℝ :=
+  ‖c8JCLM (toCVec c8c) - c8MatrixPath 0‖ * ‖c8JCLM (toCVec c8c)‖ +
+    ‖∫ s in (0 : ℝ)..t,
+      ⟪conjL2 4 (c8MatrixPath (t - s)), c8MatrixResidual s⟫_ℂ‖ +
+    (∫ s in (0 : ℝ)..t,
+      (‖c8JCLM (toCVec c8c) - c8MatrixPath 0‖ +
+        (∫ u in (0 : ℝ)..(t - s), ‖c8MatrixResidual u‖)) *
+        ‖c8MatrixResidual s‖) +
+    ε * (∫ s in (0 : ℝ)..t, ‖c8MatrixResidual s‖)
+
+noncomputable def c8OrbitNormBound (t : ℝ) : ℝ :=
+  (1 + ‖toCLin c8G‖ * t * Real.exp (‖toCLin c8G‖ * t)) * ‖toCVec c8c‖
+
+lemma c8OrbitNormBound_nonneg (t : ℝ) (ht : 0 ≤ t) : 0 ≤ c8OrbitNormBound t := by
+  unfold c8OrbitNormBound
+  have h1 : 0 ≤ ‖toCLin c8G‖ * t * Real.exp (‖toCLin c8G‖ * t) :=
+    mul_nonneg (mul_nonneg (norm_nonneg _) ht) (Real.exp_nonneg _)
+  exact mul_nonneg (by linarith) (norm_nonneg _)
+
+lemma c8MatrixCharge_eq_approxOrbitCharge (t ε : ℝ) :
+    c8MatrixCharge t ε =
+      approxOrbitCharge unitParams c8ApproxEmbedding c8c t ε := by
+  simp [c8MatrixCharge, approxOrbitCharge, approxOrbitPath, approxOrbitResidual,
+    c8MatrixPath, c8MatrixResidual, c8ApproxEmbedding]
+
+lemma c8MatrixCharge_le_explicit {t ε R M : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) (hR : 0 ≤ R) (hM : 0 ≤ M)
+    (hpath : ∀ s ∈ Set.Icc 0 t,
+      ‖approxOrbitPath unitParams c8ApproxEmbedding c8c s‖ ≤ M)
+    (hres : ∀ s ∈ Set.Icc 0 t,
+      ‖approxOrbitResidual unitParams c8ApproxEmbedding c8c s‖ ≤ R) :
+    c8MatrixCharge t ε ≤ M * R * t + R ^ 2 * t ^ 2 + ε * R * t := by
+  rw [c8MatrixCharge_eq_approxOrbitCharge]
+  exact approxOrbitCharge_le unitParams c8ApproxEmbedding c8c ht hε hR hM hpath hres
+
+lemma c8MatrixCharge_le_defect {t ε : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) :
+    c8MatrixCharge t ε ≤
+      (3 * c8OrbitNormBound t) * (c8Defect * c8OrbitNormBound t) * t +
+        (c8Defect * c8OrbitNormBound t) ^ 2 * t ^ 2 +
+        ε * (c8Defect * c8OrbitNormBound t) * t := by
+  have hN0 := c8OrbitNormBound_nonneg t ht
+  have hM0 : 0 ≤ 3 * c8OrbitNormBound t := by linarith
+  have hR0 : 0 ≤ c8Defect * c8OrbitNormBound t :=
+    mul_nonneg (norm_nonneg _) hN0
+  refine c8MatrixCharge_le_explicit ht hε hR0 hM0 ?_ ?_
+  · intro s hs
+    have h1 := c8ApproxEmbedding.norm_le (matrixExpVec c8G c8c s)
+    have h2 := matrixExpVec_norm_le_of_mem_Icc (G := c8G) (c := c8c) ht hs
+    calc ‖approxOrbitPath unitParams c8ApproxEmbedding c8c s‖
+        = ‖c8JCLM (matrixExpVec c8G c8c s)‖ := rfl
+      _ ≤ 3 * ‖matrixExpVec c8G c8c s‖ := by
+          simpa [c8ApproxEmbedding] using h1
+      _ ≤ 3 * c8OrbitNormBound t := by
+          exact mul_le_mul_of_nonneg_left h2 (by norm_num)
+  · intro s hs
+    have h1 := approxOrbitResidual_bound_on_Icc unitParams c8ApproxEmbedding c8c ht hs
+    simpa [c8ApproxEmbedding, c8OrbitNormBound] using h1
+
+/-- Near-real `C = 8, m = 4` live certificate driven by the matrix path. -/
+theorem live_c8m4_return_certificate_of_matrixTaylor_near
+    {ε : ℝ}
+    (hψ : ‖conjL2 4 (c8JCLM (toCVec c8c)) -
+      c8JCLM (toCVec c8c)‖ ≤ ε)
+    (hnorm : ‖c8JCLM (toCVec c8c)‖ ≤ 1)
+    (hcharge : c8MatrixCharge (1 / 20 : ℝ) ε +
+      3 * (1 / 1000) + 3 / 10 ^ 6 ≤ (c8_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c8JCLM (toCVec c8c),
+      innerStoneFlow unitParams (1 / 20) (c8JCLM (toCVec c8c))⟫_ℂ
+    (c8_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c8_prob_hi : ℝ) := by
+  intro a_exact
+  let ψ : L2d 4 := c8JCLM (toCVec c8c)
+  let t : ℝ := 1 / 20
+  let y : Fin 4 → ℂ := matrixTaylorVec c8G c8c (1 / 20 : ℝ) 8
+  let p_d : ℝ → L2d 4 := fun _ => c8JCLM y
+  have ht : 0 ≤ t := by norm_num [t]
+  have hψ' : ‖conjL2 4 ψ - ψ‖ ≤ ε := by simpa [ψ] using hψ
+  have hrem : ‖c8MatrixPath t - p_d t‖ ≤ 3 * (1 / 1000) := by
+    have hnorm3 := c8JCLM_norm_le_three
+      (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8)
+    have hrem0 := c8_matrix_taylor_vec_remainder_bound
+    have hmap : c8MatrixPath t - p_d t =
+        c8JCLM (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8) := by
+      simp [c8MatrixPath, p_d, y, t, map_sub]
+    rw [hmap]
+    calc ‖c8JCLM (matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8)‖
+        ≤ 3 * ‖matrixExpVec c8G c8c t - matrixTaylorVec c8G c8c t 8‖ := hnorm3
+      _ ≤ 3 * (1 / 1000) := by
+        exact mul_le_mul_of_nonneg_left (by simpa [t] using hrem0) (by norm_num)
+  have hδ : ‖⟪ψ, p_d t⟫_ℂ - exportAmpC c8_amp_re c8_amp_im‖ ≤
+      3 / 10 ^ 6 := by
+    simpa [ψ, p_d, y, t] using c8JCLM_matrixTaylor_inner_export_bound
+  rcases c8_arithmetic with ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  have hq_sq : ‖exportAmpC c8_amp_re c8_amp_im‖ ^ 2 =
+      (c8_amp_re : ℝ) ^ 2 + (c8_amp_im : ℝ) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [exportAmpC]
+    ring
+  have hA_lo_ref : (c8_amp_lo : ℝ) ≤ ‖exportAmpC c8_amp_re c8_amp_im‖ := by
+    have hsq : (c8_amp_lo : ℝ) ^ 2 ≤
+        ‖exportAmpC c8_amp_re c8_amp_im‖ ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    have hnonneg : 0 ≤ (c8_amp_lo : ℝ) := by linarith
+    rwa [abs_of_nonneg hnonneg, abs_of_nonneg (norm_nonneg _)] at habs
+  have hA_hi_ref : ‖exportAmpC c8_amp_re c8_amp_im‖ ≤ (c8_amp_hi : ℝ) := by
+    have hsq : ‖exportAmpC c8_amp_re c8_amp_im‖ ^ 2 ≤
+        (c8_amp_hi : ℝ) ^ 2 := by rwa [hq_sq]
+    have habs := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hhinn] at habs
+  have hA_lo_nn : 0 ≤ (c8_amp_lo : ℝ) - (c8_duh : ℝ) := by linarith
+  have hw_dom : ∀ s ∈ Set.uIcc 0 t,
+      c8MatrixPath s ∈ (innerSelfAdjoint unitParams).domain :=
+    fun s _ => c8JCLM_mem_domain (matrixExpVec c8G c8c s)
+  have hw_deriv : ∀ s ∈ Set.uIcc 0 t,
+      HasDerivAt c8MatrixPath
+        (c8JCLM (toCLin c8G (matrixExpVec c8G c8c s))) s :=
+    fun s _ => c8MatrixPath_hasDerivAt s
+  have hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      c8MatrixResidual s =
+        c8JCLM (toCLin c8G (matrixExpVec c8G c8c s)) +
+          Complex.I • (innerSelfAdjoint unitParams).op
+            ⟨c8MatrixPath s,
+              c8JCLM_mem_domain (matrixExpVec c8G c8c s)⟩ := by
+    intro s hs
+    rfl
+  have hr_cont : ContinuousOn c8MatrixResidual (Set.uIcc 0 t) :=
+    c8MatrixResidual_continuous.continuousOn
+  have hcharge' :
+      (‖ψ - c8MatrixPath 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t,
+          ⟪conjL2 4 (c8MatrixPath (t - s)), c8MatrixResidual s⟫_ℂ‖ +
+        (∫ s in (0 : ℝ)..t,
+          (‖ψ - c8MatrixPath 0‖ +
+            (∫ u in (0 : ℝ)..(t - s), ‖c8MatrixResidual u‖)) *
+            ‖c8MatrixResidual s‖) +
+        ε * (∫ s in (0 : ℝ)..t, ‖c8MatrixResidual s‖)) +
+        3 * (1 / 1000) + 3 / 10 ^ 6 ≤ (c8_duh : ℝ) := by
+    simpa [c8MatrixCharge, ψ, t] using hcharge
+  exact live_cell_return_interval_near_approx unitParams ψ hψ' hnorm ht
+    hw_dom hw_deriv hr_eq hr_cont p_d (3 * (1 / 1000)) (3 / 10 ^ 6)
+    hrem (exportAmpC c8_amp_re c8_amp_im) hδ hA_lo_nn hA_lo_ref hA_hi_ref
+    hplo hphi hcharge'
+
+/-- Defect-budget form of the near-real `C = 8, m = 4` certificate. -/
+theorem live_c8m4_return_certificate_of_matrixTaylor_defect
+    {ε : ℝ}
+    (hψ : ‖conjL2 4 (c8JCLM (toCVec c8c)) -
+      c8JCLM (toCVec c8c)‖ ≤ ε)
+    (hnorm : ‖c8JCLM (toCVec c8c)‖ ≤ 1)
+    (hε : 0 ≤ ε)
+    (hbudget :
+      (3 * c8OrbitNormBound (1 / 20)) *
+          (c8Defect * c8OrbitNormBound (1 / 20)) * (1 / 20) +
+        (c8Defect * c8OrbitNormBound (1 / 20)) ^ 2 * (1 / 20) ^ 2 +
+        ε * (c8Defect * c8OrbitNormBound (1 / 20)) * (1 / 20) +
+        3 * (1 / 1000) + 3 / 10 ^ 6 ≤ (c8_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c8JCLM (toCVec c8c),
+      innerStoneFlow unitParams (1 / 20) (c8JCLM (toCVec c8c))⟫_ℂ
+    (c8_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c8_prob_hi : ℝ) := by
+  refine live_c8m4_return_certificate_of_matrixTaylor_near hψ hnorm ?_
+  have hcharge := c8MatrixCharge_le_defect (t := (1 / 20 : ℝ)) (ε := ε)
+    (by norm_num) hε
+  linarith
+
+/-! ## Full-image Hermite embeddings for the exported supports
+
+The exported `HV` matrices live on the union of the `V` support and its
+Hamiltonian image.  The row counts `25` and `182` are reconstructed by closing
+the cutoff-`2` and cutoff-8 windows under the degree-`+4` Hamiltonian shifts. -/
+
+noncomputable def occ4Key16 (f : Fin 4 →₀ ℕ) : ℕ :=
+  f 0 + 16 * f 1 + 256 * f 2 + 4096 * f 3
+
+/-- Sorted `C = 2` full-image occupations in the Rust `BTreeSet` order. -/
+noncomputable def c2FullOcc : Fin 25 → (Fin 4 →₀ ℕ) :=
+  ![    occ4 0 0 0 0, occ4 2 0 0 0, occ4 2 2 0 0, occ4 2 2 2 0,
+    occ4 2 2 0 2, occ4 2 4 0 0, occ4 2 0 2 0, occ4 2 0 2 2,
+    occ4 2 0 4 0, occ4 2 0 0 2, occ4 2 0 0 4, occ4 4 0 0 0,
+    occ4 4 2 0 0, occ4 4 0 2 0, occ4 4 0 0 2, occ4 6 0 0 0,
+    occ4 0 2 0 0, occ4 0 2 2 0, occ4 0 2 0 2, occ4 0 4 0 0,
+    occ4 0 0 2 0, occ4 0 0 2 2, occ4 0 0 4 0, occ4 0 0 0 2,
+    occ4 0 0 0 4]
+
+set_option maxRecDepth 100000 in
+-- reason: the dense 182-entry `c8` label literal is deep to elaborate.
+/-- Sorted `C = 8` full-image occupations in the Rust `BTreeSet` order. -/
+noncomputable def c8FullOcc : Fin 182 → (Fin 4 →₀ ℕ) :=
+  ![    occ4 0 0 0 0, occ4 2 0 0 0, occ4 2 2 0 0, occ4 2 2 2 0,
+    occ4 2 2 2 2, occ4 2 2 2 4, occ4 2 2 2 6, occ4 2 2 4 0,
+    occ4 2 2 4 2, occ4 2 2 4 4, occ4 2 2 6 0, occ4 2 2 6 2,
+    occ4 2 2 8 0, occ4 2 2 0 2, occ4 2 2 0 4, occ4 2 2 0 6,
+    occ4 2 2 0 8, occ4 2 4 0 0, occ4 2 4 2 0, occ4 2 4 2 2,
+    occ4 2 4 2 4, occ4 2 4 4 0, occ4 2 4 4 2, occ4 2 4 6 0,
+    occ4 2 4 0 2, occ4 2 4 0 4, occ4 2 4 0 6, occ4 2 6 0 0,
+    occ4 2 6 2 0, occ4 2 6 2 2, occ4 2 6 4 0, occ4 2 6 0 2,
+    occ4 2 6 0 4, occ4 2 8 0 0, occ4 2 8 2 0, occ4 2 8 0 2,
+    occ4 2 10 0 0, occ4 2 0 2 0, occ4 2 0 2 2, occ4 2 0 2 4,
+    occ4 2 0 2 6, occ4 2 0 2 8, occ4 2 0 4 0, occ4 2 0 4 2,
+    occ4 2 0 4 4, occ4 2 0 4 6, occ4 2 0 6 0, occ4 2 0 6 2,
+    occ4 2 0 6 4, occ4 2 0 8 0, occ4 2 0 8 2, occ4 2 0 10 0,
+    occ4 2 0 0 2, occ4 2 0 0 4, occ4 2 0 0 6, occ4 2 0 0 8,
+    occ4 2 0 0 10, occ4 4 0 0 0, occ4 4 2 0 0, occ4 4 2 2 0,
+    occ4 4 2 2 2, occ4 4 2 2 4, occ4 4 2 4 0, occ4 4 2 4 2,
+    occ4 4 2 6 0, occ4 4 2 0 2, occ4 4 2 0 4, occ4 4 2 0 6,
+    occ4 4 4 0 0, occ4 4 4 2 0, occ4 4 4 2 2, occ4 4 4 4 0,
+    occ4 4 4 0 2, occ4 4 4 0 4, occ4 4 6 0 0, occ4 4 6 2 0,
+    occ4 4 6 0 2, occ4 4 8 0 0, occ4 4 0 2 0, occ4 4 0 2 2,
+    occ4 4 0 2 4, occ4 4 0 2 6, occ4 4 0 4 0, occ4 4 0 4 2,
+    occ4 4 0 4 4, occ4 4 0 6 0, occ4 4 0 6 2, occ4 4 0 8 0,
+    occ4 4 0 0 2, occ4 4 0 0 4, occ4 4 0 0 6, occ4 4 0 0 8,
+    occ4 6 0 0 0, occ4 6 2 0 0, occ4 6 2 2 0, occ4 6 2 2 2,
+    occ4 6 2 4 0, occ4 6 2 0 2, occ4 6 2 0 4, occ4 6 4 0 0,
+    occ4 6 4 2 0, occ4 6 4 0 2, occ4 6 6 0 0, occ4 6 0 2 0,
+    occ4 6 0 2 2, occ4 6 0 2 4, occ4 6 0 4 0, occ4 6 0 4 2,
+    occ4 6 0 6 0, occ4 6 0 0 2, occ4 6 0 0 4, occ4 6 0 0 6,
+    occ4 8 0 0 0, occ4 8 2 0 0, occ4 8 2 2 0, occ4 8 2 0 2,
+    occ4 8 4 0 0, occ4 8 0 2 0, occ4 8 0 2 2, occ4 8 0 4 0,
+    occ4 8 0 0 2, occ4 8 0 0 4, occ4 10 0 0 0, occ4 10 2 0 0,
+    occ4 10 0 2 0, occ4 10 0 0 2, occ4 12 0 0 0, occ4 0 2 0 0,
+    occ4 0 2 2 0, occ4 0 2 2 2, occ4 0 2 2 4, occ4 0 2 2 6,
+    occ4 0 2 4 0, occ4 0 2 4 2, occ4 0 2 4 4, occ4 0 2 6 0,
+    occ4 0 2 6 2, occ4 0 2 8 0, occ4 0 2 0 2, occ4 0 2 0 4,
+    occ4 0 2 0 6, occ4 0 2 0 8, occ4 0 4 0 0, occ4 0 4 2 0,
+    occ4 0 4 2 2, occ4 0 4 2 4, occ4 0 4 4 0, occ4 0 4 4 2,
+    occ4 0 4 6 0, occ4 0 4 0 2, occ4 0 4 0 4, occ4 0 4 0 6,
+    occ4 0 6 0 0, occ4 0 6 2 0, occ4 0 6 2 2, occ4 0 6 4 0,
+    occ4 0 6 0 2, occ4 0 6 0 4, occ4 0 8 0 0, occ4 0 8 2 0,
+    occ4 0 8 0 2, occ4 0 10 0 0, occ4 0 0 2 0, occ4 0 0 2 2,
+    occ4 0 0 2 4, occ4 0 0 2 6, occ4 0 0 2 8, occ4 0 0 4 0,
+    occ4 0 0 4 2, occ4 0 0 4 4, occ4 0 0 4 6, occ4 0 0 6 0,
+    occ4 0 0 6 2, occ4 0 0 6 4, occ4 0 0 8 0, occ4 0 0 8 2,
+    occ4 0 0 10 0, occ4 0 0 0 2, occ4 0 0 0 4, occ4 0 0 0 6,
+    occ4 0 0 0 8, occ4 0 0 0 10]
+
+noncomputable def c2FullKey : Fin 25 → ℕ := fun i => occ4Key16 (c2FullOcc i)
+noncomputable def c8FullKey : Fin 182 → ℕ := fun i => occ4Key16 (c8FullOcc i)
+
+lemma c2FullKey_injective : Function.Injective c2FullKey := by
+  decide +kernel
+
+lemma c8FullKey_injective : Function.Injective c8FullKey := by
+  decide +kernel
+
+lemma c2FullOcc_injective : Function.Injective c2FullOcc := by
+  intro i j h
+  apply c2FullKey_injective
+  simp [c2FullKey, h]
+
+lemma c8FullOcc_injective : Function.Injective c8FullOcc := by
+  intro i j h
+  apply c8FullKey_injective
+  simp [c8FullKey, h]
+
+/-- Orthonormal embedding of an `n`-row Hermite label list into `L²(ℝ⁴)`. -/
+noncomputable def hermiteSpanCLM {n : ℕ} (occ : Fin n → (Fin 4 →₀ ℕ)) :
+    (Fin n → ℂ) →L[ℂ] L2d 4 :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun v => ∑ i : Fin n, v i • hermiteMvLp (occ i)
+      map_add' := by
+        intro v w
+        simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+      map_smul' := by
+        intro a v
+        rw [Finset.smul_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        simp [Pi.smul_apply, smul_smul] }
+
+lemma hermiteSpanCLM_apply {n : ℕ} (occ : Fin n → (Fin 4 →₀ ℕ))
+    (v : Fin n → ℂ) :
+    hermiteSpanCLM occ v = ∑ i : Fin n, v i • hermiteMvLp (occ i) := rfl
+
+lemma hermiteSpanCLM_norm_sq {n : ℕ} {occ : Fin n → (Fin 4 →₀ ℕ)}
+    (hocc : Function.Injective occ) (v : Fin n → ℂ) :
+    ‖hermiteSpanCLM occ v‖ ^ 2 = ∑ i, ‖v i‖ ^ 2 := by
+  have hinner : ⟪hermiteSpanCLM occ v, hermiteSpanCLM occ v⟫_ℂ =
+      ((∑ i, ‖v i‖ ^ 2 : ℝ) : ℂ) := by
+    rw [hermiteSpanCLM_apply, inner_hermite_sum occ hocc]
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Complex.star_def, mul_comm, Complex.mul_conj']
+  have hw : ⟪hermiteSpanCLM occ v, hermiteSpanCLM occ v⟫_ℂ =
+      ((‖hermiteSpanCLM occ v‖ ^ 2 : ℝ) : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K]
+    exact (Complex.ofReal_pow ‖hermiteSpanCLM occ v‖ 2).symm
+  exact (Complex.ofReal_injective (hinner.symm.trans hw)).symm
+
+lemma hermiteSpanCLM_norm_le {n : ℕ} {occ : Fin n → (Fin 4 →₀ ℕ)}
+    (hocc : Function.Injective occ) (v : Fin n → ℂ) :
+    ‖hermiteSpanCLM occ v‖ ≤ Real.sqrt (n : ℝ) * ‖v‖ := by
+  have hsq := hermiteSpanCLM_norm_sq hocc v
+  have hsum : ∑ i : Fin n, ‖v i‖ ^ 2 ≤ (n : ℝ) * ‖v‖ ^ 2 := by
+    have hterm : ∀ i : Fin n, ‖v i‖ ^ 2 ≤ ‖v‖ ^ 2 := fun i =>
+      pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm v i) 2
+    calc ∑ i : Fin n, ‖v i‖ ^ 2 ≤ ∑ _i : Fin n, ‖v‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ => hterm i
+      _ = (n : ℝ) * ‖v‖ ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
+  have hsq_le : ‖hermiteSpanCLM occ v‖ ^ 2 ≤
+      (Real.sqrt (n : ℝ) * ‖v‖) ^ 2 := by
+    rw [hsq, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
+    exact hsum
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq_le
+
+lemma hermiteSpanCLM_mulVec_norm_le {n m : ℕ} (occ : Fin n → (Fin 4 →₀ ℕ))
+    (hocc : Function.Injective occ) (D : Mat n m) (v : Fin m → ℂ) :
+    ‖hermiteSpanCLM occ (toCMat D *ᵥ v)‖ ≤
+      Real.sqrt ((m : ℝ) * (frobSq D : ℝ)) * ‖v‖ := by
+  have hsq := hermiteSpanCLM_norm_sq hocc (toCMat D *ᵥ v)
+  have hrow : ∀ i : Fin n,
+      ‖(toCMat D *ᵥ v) i‖ ≤ (∑ j, ‖toCMat D i j‖) * ‖v‖ := by
+    intro i
+    have h1 : ‖(toCMat D *ᵥ v) i‖ ≤ ∑ j, ‖toCMat D i j‖ * ‖v j‖ := by
+      simpa [Matrix.mulVec, dotProduct, norm_mul] using
+        norm_sum_le (Finset.univ : Finset (Fin m))
+          (fun j => toCMat D i j * v j)
+    have h2 : ∑ j, ‖toCMat D i j‖ * ‖v j‖ ≤
+        ∑ j, ‖toCMat D i j‖ * ‖v‖ := by
+      exact Finset.sum_le_sum fun j _ =>
+        mul_le_mul_of_nonneg_left (norm_le_pi_norm v j) (norm_nonneg _)
+    calc ‖(toCMat D *ᵥ v) i‖
+        ≤ ∑ j, ‖toCMat D i j‖ * ‖v j‖ := h1
+      _ ≤ ∑ j, ‖toCMat D i j‖ * ‖v‖ := h2
+      _ = (∑ j, ‖toCMat D i j‖) * ‖v‖ := by rw [Finset.sum_mul]
+  have hrowsq : ∑ i : Fin n, ‖(toCMat D *ᵥ v) i‖ ^ 2 ≤
+      ∑ i : Fin n, ((∑ j, ‖toCMat D i j‖) * ‖v‖) ^ 2 :=
+    Finset.sum_le_sum fun i _ => pow_le_pow_left₀ (norm_nonneg _) (hrow i) 2
+  have hcauchy : ∀ i : Fin n,
+      (∑ j, ‖toCMat D i j‖) ^ 2 ≤ (m : ℝ) * ∑ j, ‖toCMat D i j‖ ^ 2 := by
+    intro i
+    simpa [Finset.card_univ, Fintype.card_fin] using
+      (sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin m)))
+        (f := fun j => ‖toCMat D i j‖))
+  have hsum_rows : ∑ i : Fin n, (∑ j, ‖toCMat D i j‖) ^ 2 ≤
+      (m : ℝ) * ∑ i : Fin n, ∑ j : Fin m, ‖toCMat D i j‖ ^ 2 := by
+    calc ∑ i : Fin n, (∑ j, ‖toCMat D i j‖) ^ 2
+        ≤ ∑ i : Fin n, (m : ℝ) * ∑ j, ‖toCMat D i j‖ ^ 2 :=
+          Finset.sum_le_sum fun i _ => hcauchy i
+      _ = (m : ℝ) * ∑ i : Fin n, ∑ j, ‖toCMat D i j‖ ^ 2 := by
+          rw [Finset.mul_sum]
+  have hfrob : ∑ i : Fin n, ∑ j : Fin m, ‖toCMat D i j‖ ^ 2 =
+      (frobSq D : ℝ) := by
+    unfold frobSq
+    push_cast
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    exact norm_toCMat_entry_sq (D i j)
+  have hsum_le : ∑ i : Fin n, ‖(toCMat D *ᵥ v) i‖ ^ 2 ≤
+      ((m : ℝ) * (frobSq D : ℝ)) * ‖v‖ ^ 2 := by
+    calc ∑ i : Fin n, ‖(toCMat D *ᵥ v) i‖ ^ 2
+        ≤ ∑ i : Fin n, ((∑ j, ‖toCMat D i j‖) * ‖v‖) ^ 2 := hrowsq
+      _ = (∑ i : Fin n, (∑ j, ‖toCMat D i j‖) ^ 2) * ‖v‖ ^ 2 := by
+          rw [Finset.sum_mul]
+          apply Finset.sum_congr rfl
+          intro i _
+          ring
+      _ ≤ ((m : ℝ) * ∑ i : Fin n, ∑ j, ‖toCMat D i j‖ ^ 2) * ‖v‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right hsum_rows (sq_nonneg _)
+      _ = ((m : ℝ) * (frobSq D : ℝ)) * ‖v‖ ^ 2 := by rw [hfrob]
+  have hsq_le : ‖hermiteSpanCLM occ (toCMat D *ᵥ v)‖ ^ 2 ≤
+      (Real.sqrt ((m : ℝ) * (frobSq D : ℝ)) * ‖v‖) ^ 2 := by
+    rw [hsq, mul_pow, Real.sq_sqrt]
+    · exact hsum_le
+    · unfold frobSq normSqQI
+      positivity
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq_le
+
+/-- Full-image Hermite embedding for the `c2` exported rows. -/
+noncomputable def c2FullCLM : (Fin 25 → ℂ) →L[ℂ] L2d 4 :=
+  hermiteSpanCLM c2FullOcc
+
+/-- Full-image Hermite embedding for the `c8` exported rows. -/
+noncomputable def c8FullCLM : (Fin 182 → ℂ) →L[ℂ] L2d 4 :=
+  hermiteSpanCLM c8FullOcc
+
+lemma toComplex_eq_zero_of_normSqQI_eq_zero {z : QI} (h : normSqQI z = 0) :
+    BookProof.Phi4.MomRankTwo.toComplex z = 0 := by
+  have hsq := norm_toCMat_entry_sq z
+  have h0 : ‖BookProof.Phi4.MomRankTwo.toComplex z‖ ^ 2 = 0 := by
+    rw [hsq]
+    norm_num [h]
+  have hn : ‖BookProof.Phi4.MomRankTwo.toComplex z‖ = 0 := by
+    nlinarith [norm_nonneg (BookProof.Phi4.MomRankTwo.toComplex z)]
+  exact norm_eq_zero.mp hn
+
+lemma c2V_normSq_zero_of_not_support (i : Fin 25) (j : Fin 2)
+    (h : ∀ r : Fin 5, i ≠ c2SupportRow r) : normSqQI (c2V i j) = 0 := by
+  revert i j
+  decide +kernel
+
+lemma c8V_normSq_zero_of_not_support (i : Fin 182) (j : Fin 4)
+    (h : ∀ r : Fin 70, i ≠ c8SupportRow r) : normSqQI (c8V i j) = 0 := by
+  revert i j
+  decide +kernel
+
+lemma c2V_row_zero_of_not_support (i : Fin 25) (j : Fin 2)
+    (h : ∀ r : Fin 5, i ≠ c2SupportRow r) : toCMat c2V i j = 0 :=
+  toComplex_eq_zero_of_normSqQI_eq_zero (c2V_normSq_zero_of_not_support i j h)
+
+lemma c8V_row_zero_of_not_support (i : Fin 182) (j : Fin 4)
+    (h : ∀ r : Fin 70, i ≠ c8SupportRow r) : toCMat c8V i j = 0 :=
+  toComplex_eq_zero_of_normSqQI_eq_zero (c8V_normSq_zero_of_not_support i j h)
+
+lemma hermiteSpanCLM_eq_of_support {N M : ℕ}
+    (occN : Fin N → (Fin 4 →₀ ℕ)) (occM : Fin M → (Fin 4 →₀ ℕ))
+    (row : Fin M → Fin N) (hrow : Function.Injective row)
+    (hocc : ∀ r, occN (row r) = occM r) (coeff : Fin N → ℂ)
+    (hzero : ∀ i, (∀ r, i ≠ row r) → coeff i = 0) :
+    (∑ i : Fin N, coeff i • hermiteMvLp (occN i)) =
+      ∑ r : Fin M, coeff (row r) • hermiteMvLp (occM r) := by
+  let f : Fin N → L2d 4 := fun i => coeff i • hermiteMvLp (occN i)
+  have hzero' : ∀ i ∈ (Finset.univ : Finset (Fin N)),
+      i ∉ (Finset.univ : Finset (Fin M)).image row → f i = 0 := by
+    intro i _ hi
+    have hni : ∀ r, i ≠ row r := by
+      intro r hr
+      exact hi (Finset.mem_image.mpr ⟨r, Finset.mem_univ r, hr.symm⟩)
+    simp [f, hzero i hni]
+  have hsum_image : (∑ i ∈ (Finset.univ : Finset (Fin M)).image row, f i) =
+      ∑ i : Fin N, f i :=
+    Finset.sum_subset (Finset.subset_univ _) hzero'
+  have hsum_rows : (∑ i ∈ (Finset.univ : Finset (Fin M)).image row, f i) =
+      ∑ r : Fin M, f (row r) := by
+    rw [Finset.sum_image]
+    intro x _ y _ h
+    exact hrow h
+  calc ∑ i : Fin N, coeff i • hermiteMvLp (occN i)
+      = ∑ i : Fin N, f i := rfl
+    _ = ∑ i ∈ (Finset.univ : Finset (Fin M)).image row, f i := hsum_image.symm
+    _ = ∑ r : Fin M, f (row r) := hsum_rows
+    _ = ∑ r : Fin M, coeff (row r) • hermiteMvLp (occM r) := by
+        apply Finset.sum_congr rfl
+        intro r _
+        simp [f, hocc r]
+
+lemma c2Support_eq_full (r : Fin 5) :
+    c2FullOcc (c2SupportRow r) = c2SupportOcc r := by
+  apply Finsupp.ext
+  intro i
+  fin_cases i <;> (revert r; decide +kernel)
+
+lemma c8Support_eq_full (r : Fin 70) :
+    c8FullOcc (c8SupportRow r) = c8SupportOcc r := by
+  apply Finsupp.ext
+  intro i
+  fin_cases i <;> (revert r; decide +kernel)
+
+lemma c2JCLM_eq_full (v : Fin 2 → ℂ) :
+    c2JCLM v = c2FullCLM (toCMat c2V *ᵥ v) := by
+  change c2Jlin v = c2FullCLM (toCMat c2V *ᵥ v)
+  rw [c2Jlin_apply]
+  change (∑ i : Fin 5,
+      (toCMat c2V *ᵥ v) (c2SupportRow i) • hermiteMvLp (c2SupportOcc i)) =
+    hermiteSpanCLM c2FullOcc (toCMat c2V *ᵥ v)
+  rw [hermiteSpanCLM_apply]
+  symm
+  refine hermiteSpanCLM_eq_of_support c2FullOcc c2SupportOcc c2SupportRow
+    (by decide +kernel) c2Support_eq_full (toCMat c2V *ᵥ v) ?_
+  intro i hi
+  simp only [Matrix.mulVec, dotProduct]
+  apply Finset.sum_eq_zero
+  intro j _
+  rw [c2V_row_zero_of_not_support i j hi, zero_mul]
+
+lemma c8JCLM_eq_full (v : Fin 4 → ℂ) :
+    c8JCLM v = c8FullCLM (toCMat c8V *ᵥ v) := by
+  change c8Jlin v = c8FullCLM (toCMat c8V *ᵥ v)
+  rw [c8Jlin_apply]
+  change (∑ i : Fin 70,
+      (toCMat c8V *ᵥ v) (c8SupportRow i) • hermiteMvLp (c8SupportOcc i)) =
+    hermiteSpanCLM c8FullOcc (toCMat c8V *ᵥ v)
+  rw [hermiteSpanCLM_apply]
+  symm
+  refine hermiteSpanCLM_eq_of_support c8FullOcc c8SupportOcc c8SupportRow
+    (by decide +kernel) c8Support_eq_full (toCMat c8V *ᵥ v) ?_
+  intro i hi
+  simp only [Matrix.mulVec, dotProduct]
+  apply Finset.sum_eq_zero
+  intro j _
+  rw [c8V_row_zero_of_not_support i j hi, zero_mul]
+
+lemma c2IntertwineDefect_toCMat :
+    toCMat c2IntertwineDefect =
+      (-Complex.I) • toCMat c2HV -
+        toCMat c2V * toCMat c2G := by
+  have hneg : BookProof.Phi4.MomRankTwo.toComplex (qi 0 (-1)) = -Complex.I := by
+    simp [qi, BookProof.Phi4.MomRankTwo.toComplex]
+  unfold c2IntertwineDefect toCMat
+  rw [sub_eq_add_neg, BookProof.Phi4.MomRankTwo.toCMat_add,
+    BookProof.Phi4.MomRankTwo.toCMat_neg,
+    BookProof.Phi4.MomRankTwo.toCMat_smul,
+    BookProof.Phi4.MomRankTwo.toCMat_mul, hneg]
+  abel
+
+lemma c8IntertwineDefect_toCMat :
+    toCMat c8IntertwineDefect =
+      (-Complex.I) • toCMat c8HV -
+        toCMat c8V * toCMat c8G := by
+  have hneg : BookProof.Phi4.MomRankTwo.toComplex (qi 0 (-1)) = -Complex.I := by
+    simp [qi, BookProof.Phi4.MomRankTwo.toComplex]
+  unfold c8IntertwineDefect toCMat
+  rw [sub_eq_add_neg, BookProof.Phi4.MomRankTwo.toCMat_add,
+    BookProof.Phi4.MomRankTwo.toCMat_neg,
+    BookProof.Phi4.MomRankTwo.toCMat_smul,
+    BookProof.Phi4.MomRankTwo.toCMat_mul, hneg]
+  abel
+
+set_option maxHeartbeats 1000000 in
+-- reason: the proof manipulates the concrete 25-row full-image embedding.
+lemma c2Defect_le_of_image {η : ℝ} (hη : 0 ≤ η) :
+    (∀ v : Fin 2 → ℂ,
+      ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2FullCLM ((-Complex.I) • (toCMat c2HV *ᵥ v))‖ ≤ η * ‖v‖) →
+    c2Defect ≤ η + 25 := by
+  intro himg
+  have hsqrt : Real.sqrt ((2 : ℝ) * (frobSq c2IntertwineDefect : ℝ)) ≤ 25 := by
+    have hfrob : (frobSq c2IntertwineDefect : ℝ) ≤ 311 := by
+      exact_mod_cast c2IntertwineDefect_frob_bound
+    apply (Real.sqrt_le_iff).mpr
+    exact ⟨by norm_num, by nlinarith⟩
+  rw [c2Defect]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by linarith) fun v => ?_
+  have hdef : (c2HopCLM - c2JCLM.comp (toCLin c2G)) v =
+      ((-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2FullCLM ((-Complex.I) • (toCMat c2HV *ᵥ v))) +
+        c2FullCLM (toCMat c2IntertwineDefect *ᵥ v) := by
+    have hD : toCMat c2IntertwineDefect *ᵥ v =
+        (-Complex.I) • (toCMat c2HV *ᵥ v) -
+          toCMat c2V *ᵥ (toCMat c2G *ᵥ v) := by
+      rw [c2IntertwineDefect_toCMat, Matrix.sub_mulVec, Matrix.smul_mulVec,
+        Matrix.mulVec_mulVec]
+    have hJ : c2JCLM (toCLin c2G v) =
+        c2FullCLM (toCMat c2V *ᵥ (toCMat c2G *ᵥ v)) := by
+      rw [toCLin_apply]
+      exact c2JCLM_eq_full _
+    change (-Complex.I) • (innerSelfAdjoint unitParams).op
+        ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2JCLM (toCLin c2G v) = _
+    rw [hJ, hD, map_sub]
+    abel
+  rw [hdef]
+  calc ‖((-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2FullCLM ((-Complex.I) • (toCMat c2HV *ᵥ v))) +
+        c2FullCLM (toCMat c2IntertwineDefect *ᵥ v)‖
+      ≤ ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2FullCLM ((-Complex.I) • (toCMat c2HV *ᵥ v))‖ +
+        ‖c2FullCLM (toCMat c2IntertwineDefect *ᵥ v)‖ := norm_add_le _ _
+    _ ≤ η * ‖v‖ +
+        Real.sqrt ((2 : ℝ) * (frobSq c2IntertwineDefect : ℝ)) * ‖v‖ :=
+        add_le_add (himg v)
+          (hermiteSpanCLM_mulVec_norm_le c2FullOcc c2FullOcc_injective
+            c2IntertwineDefect v)
+    _ ≤ (η + 25) * ‖v‖ := by
+        have h25 : 0 ≤ ‖v‖ := norm_nonneg v
+        nlinarith
+    _ = (η + 25) * ‖v‖ := rfl
+
+set_option maxHeartbeats 1000000 in
+-- reason: the proof manipulates the concrete 182-row full-image embedding.
+lemma c8Defect_le_of_image {η : ℝ} (hη : 0 ≤ η) :
+    (∀ v : Fin 4 → ℂ,
+      ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8FullCLM ((-Complex.I) • (toCMat c8HV *ᵥ v))‖ ≤ η * ‖v‖) →
+    c8Defect ≤ η + 81 := by
+  intro himg
+  have hsqrt : Real.sqrt ((4 : ℝ) * (frobSq c8IntertwineDefect : ℝ)) ≤ 81 := by
+    have hfrob : (frobSq c8IntertwineDefect : ℝ) ≤ 1623 := by
+      exact_mod_cast c8IntertwineDefect_frob_bound
+    apply (Real.sqrt_le_iff).mpr
+    exact ⟨by norm_num, by nlinarith⟩
+  rw [c8Defect]
+  refine ContinuousLinearMap.opNorm_le_bound _ (by linarith) fun v => ?_
+  have hdef : (c8HopCLM - c8JCLM.comp (toCLin c8G)) v =
+      ((-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8FullCLM ((-Complex.I) • (toCMat c8HV *ᵥ v))) +
+        c8FullCLM (toCMat c8IntertwineDefect *ᵥ v) := by
+    have hD : toCMat c8IntertwineDefect *ᵥ v =
+        (-Complex.I) • (toCMat c8HV *ᵥ v) -
+          toCMat c8V *ᵥ (toCMat c8G *ᵥ v) := by
+      rw [c8IntertwineDefect_toCMat, Matrix.sub_mulVec, Matrix.smul_mulVec,
+        Matrix.mulVec_mulVec]
+    have hJ : c8JCLM (toCLin c8G v) =
+        c8FullCLM (toCMat c8V *ᵥ (toCMat c8G *ᵥ v)) := by
+      rw [toCLin_apply]
+      exact c8JCLM_eq_full _
+    change (-Complex.I) • (innerSelfAdjoint unitParams).op
+        ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8JCLM (toCLin c8G v) = _
+    rw [hJ, hD, map_sub]
+    abel
+  rw [hdef]
+  calc ‖((-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8FullCLM ((-Complex.I) • (toCMat c8HV *ᵥ v))) +
+        c8FullCLM (toCMat c8IntertwineDefect *ᵥ v)‖
+      ≤ ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8FullCLM ((-Complex.I) • (toCMat c8HV *ᵥ v))‖ +
+        ‖c8FullCLM (toCMat c8IntertwineDefect *ᵥ v)‖ := norm_add_le _ _
+    _ ≤ η * ‖v‖ +
+        Real.sqrt ((4 : ℝ) * (frobSq c8IntertwineDefect : ℝ)) * ‖v‖ :=
+        add_le_add (himg v)
+          (hermiteSpanCLM_mulVec_norm_le c8FullOcc c8FullOcc_injective
+            c8IntertwineDefect v)
+    _ ≤ (η + 81) * ‖v‖ := by
+        have h81 : 0 ≤ ‖v‖ := norm_nonneg v
+        nlinarith
+    _ = (η + 81) * ‖v‖ := rfl
+
+/-- Signed-charge bound for `c2` from the full-image defect reduction. -/
+lemma c2MatrixCharge_le_image_defect {t ε η : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (himg : ∀ v : Fin 2 → ℂ,
+      ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2FullCLM ((-Complex.I) • (toCMat c2HV *ᵥ v))‖ ≤ η * ‖v‖) :
+    c2MatrixCharge t ε ≤
+      (2 * c2OrbitNormBound t) * ((η + 25) * c2OrbitNormBound t) * t +
+        ((η + 25) * c2OrbitNormBound t) ^ 2 * t ^ 2 +
+        ε * ((η + 25) * c2OrbitNormBound t) * t := by
+  have hdef := c2Defect_le_of_image hη himg
+  have hN0 := c2OrbitNormBound_nonneg t ht
+  have hM0 : 0 ≤ 2 * c2OrbitNormBound t := by linarith
+  have hR0 : 0 ≤ (η + 25) * c2OrbitNormBound t :=
+    mul_nonneg (by linarith) hN0
+  refine c2MatrixCharge_le_explicit ht hε hR0 hM0 ?_ ?_
+  · intro s hs
+    have h1 := c2ApproxEmbedding.norm_le (matrixExpVec c2G c2c s)
+    have h2 := matrixExpVec_norm_le_of_mem_Icc (G := c2G) (c := c2c) ht hs
+    calc ‖approxOrbitPath unitParams c2ApproxEmbedding c2c s‖
+        = ‖c2JCLM (matrixExpVec c2G c2c s)‖ := rfl
+      _ ≤ 2 * ‖matrixExpVec c2G c2c s‖ := by
+          simpa [c2ApproxEmbedding] using h1
+      _ ≤ 2 * c2OrbitNormBound t :=
+          mul_le_mul_of_nonneg_left h2 (by norm_num)
+  · intro s hs
+    have h1 := approxOrbitResidual_bound_on_Icc unitParams c2ApproxEmbedding c2c ht hs
+    have h2 : c2ApproxEmbedding.defect ≤ η + 25 := by
+      simpa [c2ApproxEmbedding] using hdef
+    calc ‖approxOrbitResidual unitParams c2ApproxEmbedding c2c s‖
+        ≤ c2ApproxEmbedding.defect * c2OrbitNormBound t := by
+          simpa [c2ApproxEmbedding, c2OrbitNormBound] using h1
+      _ ≤ (η + 25) * c2OrbitNormBound t :=
+          mul_le_mul_of_nonneg_right h2 hN0
+
+/-- Image-mismatch form of the near-real `C = 2, m = 2` certificate. -/
+theorem live_c2m2_return_certificate_of_matrixTaylor_image
+    {ε η : ℝ}
+    (hψ : ‖conjL2 4 (c2JCLM (toCVec c2c)) -
+      c2JCLM (toCVec c2c)‖ ≤ ε)
+    (hnorm : ‖c2JCLM (toCVec c2c)‖ ≤ 1)
+    (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (himg : ∀ v : Fin 2 → ℂ,
+      ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c2JCLM v, c2JCLM_mem_domain v⟩ -
+        c2FullCLM ((-Complex.I) • (toCMat c2HV *ᵥ v))‖ ≤ η * ‖v‖)
+    (hbudget :
+      (2 * c2OrbitNormBound (1 / 100)) *
+          ((η + 25) * c2OrbitNormBound (1 / 100)) * (1 / 100) +
+        ((η + 25) * c2OrbitNormBound (1 / 100)) ^ 2 * (1 / 100) ^ 2 +
+        ε * ((η + 25) * c2OrbitNormBound (1 / 100)) * (1 / 100) +
+        2 * (1 / 50000000) + 3 / 10 ^ 10 ≤ (c2_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c2JCLM (toCVec c2c),
+      innerStoneFlow unitParams (1 / 100) (c2JCLM (toCVec c2c))⟫_ℂ
+    (c2_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c2_prob_hi : ℝ) := by
+  refine live_c2m2_return_certificate_of_matrixTaylor_near hψ hnorm ?_
+  have hcharge := c2MatrixCharge_le_image_defect (t := (1 / 100 : ℝ)) (ε := ε)
+    (by norm_num) hε hη himg
+  linarith
+
+/-- Signed-charge bound for `c8` from the full-image defect reduction. -/
+lemma c8MatrixCharge_le_image_defect {t ε η : ℝ}
+    (ht : 0 ≤ t) (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (himg : ∀ v : Fin 4 → ℂ,
+      ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8FullCLM ((-Complex.I) • (toCMat c8HV *ᵥ v))‖ ≤ η * ‖v‖) :
+    c8MatrixCharge t ε ≤
+      (3 * c8OrbitNormBound t) * ((η + 81) * c8OrbitNormBound t) * t +
+        ((η + 81) * c8OrbitNormBound t) ^ 2 * t ^ 2 +
+        ε * ((η + 81) * c8OrbitNormBound t) * t := by
+  have hdef := c8Defect_le_of_image hη himg
+  have hN0 := c8OrbitNormBound_nonneg t ht
+  have hM0 : 0 ≤ 3 * c8OrbitNormBound t := by linarith
+  have hR0 : 0 ≤ (η + 81) * c8OrbitNormBound t :=
+    mul_nonneg (by linarith) hN0
+  refine c8MatrixCharge_le_explicit ht hε hR0 hM0 ?_ ?_
+  · intro s hs
+    have h1 := c8ApproxEmbedding.norm_le (matrixExpVec c8G c8c s)
+    have h2 := matrixExpVec_norm_le_of_mem_Icc (G := c8G) (c := c8c) ht hs
+    calc ‖approxOrbitPath unitParams c8ApproxEmbedding c8c s‖
+        = ‖c8JCLM (matrixExpVec c8G c8c s)‖ := rfl
+      _ ≤ 3 * ‖matrixExpVec c8G c8c s‖ := by
+          simpa [c8ApproxEmbedding] using h1
+      _ ≤ 3 * c8OrbitNormBound t :=
+          mul_le_mul_of_nonneg_left h2 (by norm_num)
+  · intro s hs
+    have h1 := approxOrbitResidual_bound_on_Icc unitParams c8ApproxEmbedding c8c ht hs
+    have h2 : c8ApproxEmbedding.defect ≤ η + 81 := by
+      simpa [c8ApproxEmbedding] using hdef
+    calc ‖approxOrbitResidual unitParams c8ApproxEmbedding c8c s‖
+        ≤ c8ApproxEmbedding.defect * c8OrbitNormBound t := by
+          simpa [c8ApproxEmbedding, c8OrbitNormBound] using h1
+      _ ≤ (η + 81) * c8OrbitNormBound t :=
+          mul_le_mul_of_nonneg_right h2 hN0
+
+/-- Image-mismatch form of the near-real `C = 8, m = 4` certificate. -/
+theorem live_c8m4_return_certificate_of_matrixTaylor_image
+    {ε η : ℝ}
+    (hψ : ‖conjL2 4 (c8JCLM (toCVec c8c)) -
+      c8JCLM (toCVec c8c)‖ ≤ ε)
+    (hnorm : ‖c8JCLM (toCVec c8c)‖ ≤ 1)
+    (hε : 0 ≤ ε) (hη : 0 ≤ η)
+    (himg : ∀ v : Fin 4 → ℂ,
+      ‖(-Complex.I) • (innerSelfAdjoint unitParams).op
+          ⟨c8JCLM v, c8JCLM_mem_domain v⟩ -
+        c8FullCLM ((-Complex.I) • (toCMat c8HV *ᵥ v))‖ ≤ η * ‖v‖)
+    (hbudget :
+      (3 * c8OrbitNormBound (1 / 20)) *
+          ((η + 81) * c8OrbitNormBound (1 / 20)) * (1 / 20) +
+        ((η + 81) * c8OrbitNormBound (1 / 20)) ^ 2 * (1 / 20) ^ 2 +
+        ε * ((η + 81) * c8OrbitNormBound (1 / 20)) * (1 / 20) +
+        3 * (1 / 1000) + 3 / 10 ^ 6 ≤ (c8_duh : ℝ)) :
+    let a_exact : ℂ := ⟪c8JCLM (toCVec c8c),
+      innerStoneFlow unitParams (1 / 20) (c8JCLM (toCVec c8c))⟫_ℂ
+    (c8_prob_lo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧ ‖a_exact‖ ^ 2 ≤ (c8_prob_hi : ℝ) := by
+  refine live_c8m4_return_certificate_of_matrixTaylor_near hψ hnorm ?_
+  have hcharge := c8MatrixCharge_le_image_defect (t := (1 / 20 : ℝ)) (ε := ε)
+    (by norm_num) hε hη himg
+  linarith
+
 
 end
 end BookProof.Phi4.LiveMatrix
