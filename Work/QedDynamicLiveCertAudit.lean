@@ -1,0 +1,41 @@
+import BookProof.Qed.ChapterQedDynamicLiveCert
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the `D8` dynamical QED live-certificate module
+(`BookProof.Qed.ChapterQedDynamicLiveCert`).  Every declaration must rest on
+`propext`, `Classical.choice`, `Quot.sound` only.
+-/
+
+#audit_axioms BookProof.QedDynamicLiveCert.qedMomCont_selfAdjointExtension
+#audit_axioms BookProof.QedDynamicLiveCert.qedInner_time_reversal
+#audit_axioms BookProof.QedDynamicLiveCert.qedInner_time_reversal_seed
+#audit_axioms BookProof.QedDynamicLiveCert.qed_duhamel_signed_amplitude_bound
+#audit_axioms BookProof.QedDynamicLiveCert.qed_taylor_duhamel_return_bound
+
+#audit_axioms BookProof.QedDynamicLiveCert.totalDegree_qedCrossForm_le_two
+#audit_axioms BookProof.QedDynamicLiveCert.totalDegree_qedInnerPoly_le
+#audit_axioms BookProof.QedDynamicLiveCert.qedInnerPoly_agree
+#audit_axioms BookProof.QedDynamicLiveCert.qed_polyWindow_le_core
+#audit_axioms BookProof.QedDynamicLiveCert.qed_polyWindow_le_domain
+#audit_axioms BookProof.QedDynamicLiveCert.qed_window_boundary_band_bound
+#audit_axioms BookProof.QedDynamicLiveCert.qedPolyHam_apply
+#audit_axioms BookProof.QedDynamicLiveCert.qedPolyHam_ladderOrd
+#audit_axioms BookProof.QedDynamicLiveCert.qedLadderConst_nonneg
+#audit_axioms BookProof.QedDynamicLiveCert.hn_qedInnerPoly_le
+#audit_axioms BookProof.QedDynamicLiveCert.qedPoly_agree_domain
+#audit_axioms BookProof.QedDynamicLiveCert.qed_window_polyWindow_truncDefect_eq_zero
+#audit_axioms BookProof.QedDynamicLiveCert.qed_window_duhamel_vector_tail
+#audit_axioms BookProof.QedDynamicLiveCert.qed_window_residual_le_of_hn_moment
+#audit_axioms BookProof.QedDynamicLiveCert.qed_window_cutoff_rate_of_hn_moment_integral
+#audit_axioms BookProof.QedDynamicLiveCert.qed_window_cutoff_rate_of_hn_moment_bound
+
+#audit_axioms BookProof.QedDynamicLiveCert.qedFib_arithmetic
+#audit_axioms BookProof.QedDynamicLiveCert.qedCharge_arithmetic
+#audit_axioms BookProof.QedDynamicLiveCert.qedFib_crt_range
+#audit_axioms BookProof.QedDynamicLiveCert.qedCharge_crt_range
+#audit_axioms BookProof.QedDynamicLiveCert.qedFib_margin_pos
+#audit_axioms BookProof.QedDynamicLiveCert.qedCharge_margin_pos
+#audit_axioms BookProof.QedDynamicLiveCert.qed_live_dynamic_return_certificate
+#audit_axioms BookProof.QedDynamicLiveCert.qed_live_dynamic_fibre_certificate
+#audit_axioms BookProof.QedDynamicLiveCert.qed_live_dynamic_static_charge_certificate

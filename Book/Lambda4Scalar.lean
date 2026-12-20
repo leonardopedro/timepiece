@@ -592,6 +592,36 @@ IEEE-754 dyadic and Horner-interval CRT–Duhamel return-probability bounds
 #check @BookProof.Phi4.LiveCert.c2_live_return_enclosure
 ```
 
+# Momentum Constraint as a Center-of-Mass Gauge Symmetry
+
+:::paragraph
+Because `momContModel` has coordinates $`(\varphi, k_1, k_2, k_3)` with zero momentum derivative in $`k`, spatial translations in the center-of-mass referential ($`\vec{P}_{\mathrm{tot}} = \vec{0}`) act on $`L^2(\mathbb{R}^4)` through the unitary phase multiplier `momContTranslationU a` ($`\psi(\varphi, k) \mapsto e^{i a \cdot k}\psi(\varphi, k)`). Truncated Taylor expansions in $`k` preserve the core domain and converge in $`L^2` by Gaussian-absorbed dominated convergence, so `momContTranslationU a` preserves `clDom`, commutes with `clExt`, commutes unconditionally with `innerStoneFlow` and `innerPvm`, and lifts to `outerTranslationU a := Γ(momContTranslationU a)` commuting with `outerStoneFlow` and `outerPvm`.
+:::
+
+:::paragraph
+Extending Dirac's obstruction to continuous $`L^2(\mathbb{R}^4)`, no nonzero vector is invariant under all `momContTranslationU a` (`no_translation_invariant_nonzero_vector`), no rank-one pure projector $`|\psi\rangle\langle\psi|` commutes with all translations (`pure_projector_not_translation_invariant`), and any nonzero wave function independent of $`k` (localized at a sharp center-of-mass position $`x`) fails square integrability (`const_k_not_square_integrable`). On the physical side, averaging translated copies into a finite-weight center-of-mass mixture (`translationMix`, `outerTranslationMix`) leaves expectations of every translation-invariant observable and return amplitudes invariant (`translationMix_exp_eq_of_comm`, `outerTranslationMix_exp_eq_of_comm`, `translationMix_return_amplitude_eq`, `outerTranslationMix_return_amplitude_eq`), while Heisenberg evolution preserves translation invariance (`heisenberg_preserves_translation_invariant`, `outer_heisenberg_preserves_translation_invariant`).
+:::
+
+```
+#check @BookProof.Phi4.momContTranslationU
+#check @BookProof.Phi4.momContTranslationU_mem_clDom
+#check @BookProof.Phi4.momContTranslationU_clExt
+#check @BookProof.Phi4.momContTranslationU_comm_innerStoneFlow
+#check @BookProof.Phi4.momContTranslationU_comm_innerPvm
+#check @BookProof.Phi4.outerTranslationU
+#check @BookProof.Phi4.outerTranslationU_comm_outerStoneFlow
+#check @BookProof.Phi4.outerTranslationU_comm_outerPvm
+#check @BookProof.Phi4.no_translation_invariant_nonzero_vector
+#check @BookProof.Phi4.pure_projector_not_translation_invariant
+#check @BookProof.Phi4.const_k_not_square_integrable
+#check @BookProof.Phi4.translationMix_exp_eq_of_comm
+#check @BookProof.Phi4.outerTranslationMix_exp_eq_of_comm
+#check @BookProof.Phi4.heisenberg_preserves_translation_invariant
+#check @BookProof.Phi4.outer_heisenberg_preserves_translation_invariant
+#check @BookProof.Phi4.translationMix_return_amplitude_eq
+#check @BookProof.Phi4.outerTranslationMix_return_amplitude_eq
+```
+
 # What This Chapter Does Not Claim
 
 :::paragraph
@@ -634,7 +664,8 @@ and `phi4_taylor_duhamel_return_bound` link exact matrix exponentials to finite
 Taylor polynomials with explicit remainder, and `ChapterScalarLiveCert` ingests
 the live Rust-exported `C = 2, m = 2` and `C = 8, m = 4` dyadic certificates as
 exact `ℚ` constants with kernel-checked margin, CRT-range, and return-interval
-enclosures. The Lean content is exactly the declarations cited above.
+enclosures. Fourth, a literal continuous position-diagonal density operator
+$`\int |x\rangle\langle x| p(x)\,dx` is not trace-class on $`L^2(\mathbb{R}^3)`; `const_k_not_square_integrable` isolates that obstruction on $`L^2(\mathbb{R}^4)`, while `DensityMix` (`translationMix`, `outerTranslationMix`) gives the exact normalized finite-weight translation-mixture ensemble proxy. The Lean content is exactly the declarations cited above.
 :::
 
 :::paragraph

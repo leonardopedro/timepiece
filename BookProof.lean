@@ -3379,6 +3379,9 @@ import BookProof.Qed.ChapterQedLiveCert
 import BookProof.Qed.ChapterQedMomCont
 -- `ChapterQedSpectralPvm` (D7): Borel PVMs, symmetries, and `Γ(conjL2)` for `qedMomContModel`
 import BookProof.Qed.ChapterQedSpectralPvm
+-- `ChapterQedDynamicLiveCert` (D8): continuous-momentum QED time reversal,
+-- signed Duhamel/Taylor–CRT return bounds, and polynomial-window cutoff rate.
+import BookProof.Qed.ChapterQedDynamicLiveCert
 
 -- `ChapterFarisLavineOnly` (2026-09-11 wave): essential self-adjointness **only through
 -- Faris–Lavine**.  `CoreData.esa_on_core` brings the Faris–Lavine conclusion back from the
@@ -4699,6 +4702,15 @@ import BookProof.Qym.ChapterYangMillsDysonPerturbation
 -- `ymMomContModel` on `L²(ℝ³_k × ℝ^{3 Nc}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord), with
 -- continuous-momentum ESA, Friedrichs flow, and the continuous Simon-valley dispersion contrast.
 import BookProof.Qym.ChapterYangMillsMomCont
+-- `ChapterYangMillsMomContGap`: unconditional bilinear-slice one-particle form gap and
+-- nested-Fock mass gap above `Ω_out` for `ymMomContModel` and `ymHamiltonian` (`Y2`).
+import BookProof.Qym.ChapterYangMillsMomContGap
+-- `ChapterYangMillsSUNSymmetry` & `ChapterYangMillsSUNFlow`: arbitrary `SU(N)` (`N ≥ 2`)
+-- structure constants (`suNGen`, `suNFabc`, Gell-Mann `SU(3)` closure), adjoint `adFlow`,
+-- BRST/Hamiltonian commutation on `ymMomContModel`, unconditional `SU(N)` & `99`-coord `SU(3)`
+-- Stone/PVM commutation, and the local-vs-global boundary on decoupled `(k, A)`.
+import BookProof.Qym.ChapterYangMillsSUNSymmetry
+import BookProof.Qym.ChapterYangMillsSUNFlow
 -- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
 -- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
 import BookProof.Qym.ChapterYangMillsFockOccupation
@@ -4720,6 +4732,7 @@ import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
+import BookProof.Phi4.ChapterScalarMomentumConstraint
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate
