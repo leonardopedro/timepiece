@@ -993,7 +993,7 @@ lemma c8Terms_mem_key_all :
     (List.finRange 70).all (fun r =>
       (hamTerms (c8SupportFun r)).all
         (fun x => decide (occKey x.1 ∈ c8FullKeys))) = true := by
-  sorry
+  decide +kernel
 
 lemma c8Terms_mem_key (r : Fin 70) :
     (hamTerms (c8SupportFun r)).all
@@ -2356,9 +2356,8 @@ lemma c8KeyList_eq_sparse (r : Fin 70) :
     aggregateSparse (c8KeyListIdx r) = c8SparseKeys r :=
   of_decide_eq_true ((List.all_eq_true.mp c8KeyList_eq_all) r (List.mem_finRange r))
 
-set_option maxHeartbeats 1000000 in
-def c8BmidRowsList : List (List (Fin 70 × ℚ)) :=
-  [
+def c8BmidRows : Fin 182 → List (Fin 70 × ℚ) :=
+  ![
     [(0, ((17 : ℚ) / 8)), (1, ((115406018981 : ℚ) / 34359738368)), (2, (1 : ℚ)), (12, (1 : ℚ)),
       (18, (1 : ℚ)), (21, ((5260239171 : ℚ) / 4294967296)),
       (36, ((6074000999 : ℚ) / 8589934592)), (56, ((6074000999 : ℚ) / 8589934592)),
@@ -2904,12 +2903,12 @@ def c8BmidRowsList : List (List (Fin 70 × ℚ)) :=
   ]
 
 def c8BmidRowsNat (n : ℕ) : List (Fin 70 × ℚ) :=
-  match c8BmidRowsList[n]? with
-  | some l => l
-  | none => []
+  if h : n < 182 then c8BmidRows ⟨n, h⟩ else []
 
-def c8BmidRows (i : Fin 182) : List (Fin 70 × ℚ) :=
-  c8BmidRowsNat i.1
+lemma c8BmidRows_eq_nat (i : Fin 182) :
+    c8BmidRows i = c8BmidRowsNat i.1 := by
+  unfold c8BmidRowsNat
+  rw [dif_pos i.2]
 
 def c8BmidQ (i : Fin 182) (r : Fin 70) : ℚ :=
   rowSumList (c8BmidRows i) r
@@ -4735,13 +4734,13 @@ lemma c8BmidQ_sparse (i : Fin 182) (r : Fin 70) :
     rcases hcolok with hz | hrow
     · exact hval hz
     · have hrow' : rowSumList (c8BmidRows i) r = item.2 := by
-        change rowSumList (c8BmidRowsNat i.1) r = item.2
-        rw [← hkey]
+        rw [c8BmidRows_eq_nat, ← hkey]
         exact hrow
       rw [hzero] at hrow'
       exact hval hrow'.symm
   · rw [hsum]
     have hrowok := c8RowEntryOK_of_mem i p hp
+    simp only [c8RowEntryOK] at hrowok
     rw [hp1] at hrowok
     exact hrowok.2
 
@@ -4783,15 +4782,11 @@ lemma qi_foldr_rowSum (l : List (Fin 70 × ℚ)) (r : Fin 70) :
   induction l with
   | nil => rfl
   | cons y ys ih =>
-      rw [List.map_cons, List.foldr_cons]
+      rw [List.map_cons, List.foldr_cons, rowSumList_cons, ih]
       by_cases h : y.1 = r
-      · rw [if_pos h]
-        rw [ih]
-        rw [rowSumList, List.foldr_cons, if_pos h]
+      · rw [if_pos h, if_pos h]
         simpa using (qi_add y.2 0 (rowSumList ys r) 0).symm
-      · rw [if_neg h]
-        rw [ih]
-        rw [rowSumList, List.foldr_cons, if_neg h]
+      · rw [if_neg h, if_neg h]
 
 def c8Mmid : Mat 182 4 := fun i j =>
   ((c8BmidRows i).map (fun p => (p.1, qi p.2 0))).foldr
@@ -4853,22 +4848,19 @@ lemma sumByKey_map_occ_eq_idx (terms : List (Occ × ℚ)) (f : Occ → ℚ) (i :
       have hxs : ∀ y ∈ xs, occKey y.1 ∈ c8FullKeys :=
         fun y hy => hterms y (by simp [hy])
       have hok := c8KeyIndex_ok (occKey x.1) hkeymem
-      have hcond :
-          (if occKey x.1 = occKey (c8FullFun i) then x.2 * f x.1 else 0) =
-            (if (c8KeyIndex (occKey x.1)).1 = i.1 then x.2 * f x.1 else 0) := by
-        by_cases h : occKey x.1 = occKey (c8FullFun i)
-        · have hidx : c8KeyIndex (occKey x.1) = i := by
+      have hiff : occKey x.1 = occKey (c8FullFun i) ↔
+          (c8KeyIndex (occKey x.1)).1 = i.1 := by
+        constructor
+        · intro h
+          have hidx : c8KeyIndex (occKey x.1) = i := by
             apply c8FullFun_injective
             apply occKey_inj
             rw [hok, h]
-          simp [h, hidx]
-        · have hidxne : (c8KeyIndex (occKey x.1)).1 ≠ i.1 := by
-            intro he
-            have hfin : c8KeyIndex (occKey x.1) = i := Fin.ext he
-            apply h
-            rw [← hok, hfin]
-          simp [h, hidxne]
-      rw [List.map_cons, List.map_cons, sumByKey_cons, sumByKey_cons, hcond, ih hxs]
+          exact congrArg Fin.val hidx
+        · intro he
+          have hfin : c8KeyIndex (occKey x.1) = i := Fin.ext he
+          rw [← hok, hfin]
+      simp only [List.map_cons, sumByKey_cons, Prod.fst, Prod.snd, hiff, ih hxs]
 
 lemma c8ApproxVec_eq (r : Fin 70) (i : Fin 182) :
     approxVec (c8SupportFun r) (hamTerms (c8SupportFun r)) c8FullFun i =
@@ -4886,9 +4878,10 @@ lemma c8ApproxVec_eq (r : Fin 70) (i : Fin 182) :
       exact ⟨j, List.mem_finRange j, rfl⟩)
   change sumByKey (c8KeyList r) (occKey (c8FullFun i)) =
     sumByKey (c8KeyListIdx r) i.1 at hbridge
-  rw [hbridge, ← sumByKey_eq_filter (c8KeyListIdx r) i.1]
-  rw [← sumByKey_aggregateSparse (c8KeyListIdx r) i.1,
-    c8KeyList_eq_sparse r, c8BmidQ_sparse i r]
+  have hq : sumByKey (c8KeyListIdx r) i.1 = c8BmidQ i r := by
+    rw [c8BmidQ_sparse i r, ← c8KeyList_eq_sparse r,
+      ← sumByKey_aggregateSparse (c8KeyListIdx r) i.1]
+  rw [hbridge, hq]
 
 lemma c8Bmid_eq_toCMat (r : Fin 70) (i : Fin 182) :
     ((c8BmidQ i r : ℚ) : ℂ) = toCMat c8BmidQI i r := by
@@ -4914,14 +4907,14 @@ def c8TermErrQ (r : Fin 70) : ℚ :=
 
 lemma c8_hamTermLookupOK_all :
     (List.finRange 70).all (fun r => hamTermLookupOK (c8SupportFun r)) = true := by
-  sorry
+  decide +kernel
 
 lemma c8_hamTermLookupOK (r : Fin 70) : hamTermLookupOK (c8SupportFun r) = true :=
   (List.all_eq_true.mp c8_hamTermLookupOK_all) r (List.mem_finRange r)
 
 lemma c8TermErrQ_all :
     (List.finRange 70).all (fun r => decide (c8TermErrQ r ≤ 1 / 1000000)) = true := by
-  sorry
+  decide +kernel
 
 lemma c8TermErrQ_le (r : Fin 70) : c8TermErrQ r ≤ 1 / 1000000 :=
   of_decide_eq_true ((List.all_eq_true.mp c8TermErrQ_all) r (List.mem_finRange r))
