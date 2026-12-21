@@ -43,8 +43,10 @@ implemented on both nested-Fock Yang–Mills models (`ymMomContModel` on `L²(�
    whereas `ymMomCont_local_shift_not_comm_of_nonabelian` proves `[G_b^{(0)}, h_QYM^cont(g)] ≠ 0`
    on `polyGaussCore` whenever `g ≠ 0` and `fabc a b c ≠ fabc a c b`.
 
-No claim is made about `HamControlsChargeOnCore` (`dom H̄ ⊆ dom Ā`) or the physical Clay
-Millennium / Osterwalder–Schrader 4D continuum Yang–Mills mass gap.
+`HamControlsChargeOnCore` (`dom H̄ ⊆ dom Ā`) is refuted on the `99`-coordinate jet core
+by `not_hamControlsChargeOnCore` (`ChapterYangMillsGaussDominationBoundary`); no claim is
+made about the physical Clay Millennium / Osterwalder–Schrader 4D continuum Yang–Mills
+mass gap.
 -/
 
 namespace BookProof.YangMillsSUNSymmetry

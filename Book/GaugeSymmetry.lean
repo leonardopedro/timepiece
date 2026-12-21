@@ -943,5 +943,7 @@ a literal continuous position-diagonal density operator $`\int |x\rangle\langle 
 is not trace-class on $`L^2(\mathbb{R}^3)`, and in relativistic gauge theories producing
 an explicit measurable orbit selector, positive physical BRST Krein metric, or
 non-abelian graph-norm `HamControlsChargeOnCore` regularity beyond global colour
-rotations remains open and is catalogued in {ref "proof-plans"}[the proof-plans appendix].
+rotations remains open (and `HamControlsChargeOnCore` is itself refuted on the
+`99`-coordinate jet core by `not_hamControlsChargeOnCore`); the boundary is
+catalogued in {ref "proof-plans"}[the proof-plans appendix].
 :::
