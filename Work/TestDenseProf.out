@@ -1,0 +1,164 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+import took 41s
+parsing took 217ms
+parsing took 230ms
+interpretation of Mathlib.Tactic._aux_Mathlib_Tactic_NormNum_Core___elabRules_Mathlib_Tactic_normNum_1._boxed took 323ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.68s
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 2.1s
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.05s
+tactic execution of Lean.Parser.Tactic.obtain took 168ms
+typeclass inference of AddCommMonoid took 131ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 855ms
+tactic execution of Lean.Parser.Tactic.obtain took 749ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 817ms
+elaboration took 131ms
+elaboration took 100ms
+type checking took 266ms
+type checking took 115ms
+type checking took 136ms
+type checking took 174ms
+type checking took 196ms
+type checking took 222ms
+elaboration took 135ms
+type checking took 178ms
+type checking took 2.44s
+interpretation of Mathlib.Tactic._aux_Mathlib_Tactic_Linarith_Frontend___elabRules_Mathlib_Tactic_linarith_1._boxed took 158ms
+interpretation of Mathlib.Tactic._aux_Mathlib_Tactic_Linarith_Frontend___elabRules_Mathlib_Tactic_linarith_1._boxed took 134ms
+typeclass inference of AddCommMonoid took 133ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 771ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 348ms
+typeclass inference of AddCommMonoid took 139ms
+typeclass inference of SMul took 101ms
+typeclass inference of SeminormedAddCommGroup took 112ms
+typeclass inference of MulRightMono took 147ms
+interpretation of Lean.Elab.Tactic._aux_Mathlib_Tactic_Widget_Calc___elabRules_Lean_calcTactic_1._boxed took 150ms
+tactic execution of Lean.Parser.Tactic.cases took 327ms
+type checking took 177ms
+typeclass inference of SeminormedAddGroup took 128ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 294ms
+typeclass inference of AddCommMonoid took 105ms
+typeclass inference of AddCommMonoid took 130ms
+typeclass inference of SeminormedAddGroup took 164ms
+typeclass inference of SeminormedAddGroup took 190ms
+typeclass inference of AddCommMonoid took 108ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 2.24s
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.13s
+typeclass inference of AddCommMonoid took 130ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 123ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 497ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 260ms
+type checking took 101ms
+type checking took 16.1s
+instantiate metavars took 262ms
+type checking took 288ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 157ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 5.81s
+tactic execution of Lean.Parser.Tactic.congr took 624ms
+type checking took 571ms
+type checking took 581ms
+type checking took 526ms
+type checking took 527ms
+type checking took 507ms
+type checking took 655ms
+type checking took 688ms
+type checking took 686ms
+type checking took 676ms
+type checking took 696ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.04s
+typeclass inference of AddMonoidHomClass took 119ms
+typeclass inference of HSMul took 131ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 917ms
+typeclass inference of AddCommMonoid took 125ms
+tactic execution of Lean.Parser.Tactic.congr took 312ms
+typeclass inference of AddCommMonoid took 108ms
+typeclass inference of AddMonoidHomClass took 139ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 3.88s
+typeclass inference of SMul took 101ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.06s
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.23s
+typeclass inference of AddCommMonoid took 146ms
+typeclass inference of SeminormedAddCommGroup took 120ms
+typeclass inference of AddMonoidHomClass took 264ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.1s
+typeclass inference of AddCommMonoid took 145ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 420ms
+typeclass inference of AddCommMonoid took 106ms
+typeclass inference of AddCommMonoid took 182ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 2.45s
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 356ms
+typeclass inference of AddCommMonoid took 100ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 1.76s
+simp took 1.19s
+simp took 1.95s
+typeclass inference of SeminormedAddGroup took 122ms
+typeclass inference of SeminormedAddGroup took 110ms
+typeclass inference of AddCommMonoid took 128ms
+typeclass inference of AddCommMonoid took 107ms
+typeclass inference of AddCommMonoid took 105ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 402ms
+typeclass inference of AddCommMonoid took 111ms
+typeclass inference of AddMonoidHomClass took 262ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 316ms
+typeclass inference of HSMul took 114ms
+typeclass inference of HSMul took 102ms
+typeclass inference of SeminormedAddGroup took 221ms
+typeclass inference of SeminormedAddGroup took 221ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 667ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 485ms
+tactic execution of Lean.Parser.Tactic.rewriteSeq took 400ms
+simp took 1.23s
+simp took 2.01s
+interpretation of Lean.Elab.Tactic._aux_Mathlib_Tactic_Widget_Calc___elabRules_Lean_calcTactic_1._boxed took 107ms
+type checking took 100ms
+type checking took 11.3s
+interpretation of Lean.Elab.Tactic._aux_Mathlib_Tactic_FinCases___elabRules_Lean_Elab_Tactic_finCases_1._boxed took 336ms
+instantiate metavars took 1.9s
+type checking took 3.63s
+interpretation of Lean.Elab.Tactic._aux_Mathlib_Tactic_FinCases___elabRules_Lean_Elab_Tactic_finCases_1._boxed took 925ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 110ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 126ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 143ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 141ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 153ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 164ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 182ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 197ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 193ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 159ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 110ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 102ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 119ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 132ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 136ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 111ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 124ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 124ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 105ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 104ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 110ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 141ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 174ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 170ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 169ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 177ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 170ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 129ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 132ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 116ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 112ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 122ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 116ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 121ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 139ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 191ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 192ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 191ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 185ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 183ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 185ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 194ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 201ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 135ms
+tactic execution of Lean.Parser.Tactic.eqRefl took 142ms
+tactic execution of Lean.Parser.Tactic.eqRefl

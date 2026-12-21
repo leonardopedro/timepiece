@@ -1,0 +1,1306 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestFastOpt3.lean:386:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:390:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:447:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:498:0: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:708:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:778:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:781:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:970:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:992:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:1663:53: warning: This simp argument is unused:
+  add_left_comm
+
+Hint: Omit it from the simp argument list.
+  simp_all [add_assoc, add_comm,̵ ̵a̵d̵d̵_̵l̵e̵f̵t̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOpt3.lean:1668:32: warning: This simp argument is unused:
+  add_assoc
+
+Hint: Omit it from the simp argument list.
+  simp_all [̵a̵d̵d̵_̵a̵s̵s̵o̵c̵,̵ ̵a̵d̵d̵_̵c̵o̵m̵m̵,̵[̲a̲d̲d̲_̲c̲o̲m̲m̲,̲ add_left_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOpt3.lean:2351:6: warning: declaration uses `sorry`
+Work/TestFastOpt3.lean:2747:7: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Work/TestFastOpt3.lean:2908:2: error(lean.unknownIdentifier): Unknown identifier `c8BmidRowsList.getD`
+Work/TestFastOpt3.lean:2929:2: error: Tactic `decide` failed for proposition
+  ((List.finRange 182).all fun i => decide (List.map Prod.fst (c8BmidRows i)).Nodup) = true
+because its `Decidable` instance
+  instDecidableEqBool ((List.finRange 182).all fun i => decide (List.map Prod.fst (c8BmidRows i)).Nodup) true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (List.finRange 182).all fun i => decide (List.map Prod.fst (c8BmidRows i)).Nodup, true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2941:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 0).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 0)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 0).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 0))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 0).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 0), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2947:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 1).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 1)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 1).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 1))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 1).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 1), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2953:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 2).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 2)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 2).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 2))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 2).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 2), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2959:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 3).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 3)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 3).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 3))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 3).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 3), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2965:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 4).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 4)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 4).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 4))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 4).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 4), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2971:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 5).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 5)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 5).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 5))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 5).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 5), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2977:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 6).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 6)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 6).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 6))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 6).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 6), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2983:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 7).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 7)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 7).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 7))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 7).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 7), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2989:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 8).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 8)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 8).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 8))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 8).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 8), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:2995:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 9).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 9)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 9).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 9))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 9).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 9), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3001:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 10).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 10)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 10).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 10))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 10).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 10), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3007:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 11).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 11)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 11).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 11))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 11).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 11), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3013:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 12).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 12)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 12).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 12))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 12).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 12), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3019:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 13).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 13)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 13).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 13))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 13).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 13), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3025:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 14).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 14)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 14).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 14))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 14).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 14), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3031:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 15).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 15)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 15).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 15))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 15).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 15), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3037:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 16).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 16)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 16).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 16))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 16).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 16), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3043:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 17).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 17)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 17).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 17))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 17).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 17), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3049:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 18).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 18)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 18).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 18))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 18).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 18), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3055:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 19).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 19)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 19).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 19))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 19).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 19), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3061:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 20).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 20)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 20).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 20))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 20).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 20), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3067:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 21).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 21)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 21).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 21))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 21).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 21), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3073:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 22).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 22)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 22).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 22))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 22).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 22), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3079:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 23).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 23)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 23).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 23))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 23).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 23), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3085:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 24).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 24)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 24).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 24))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 24).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 24), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3091:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 25).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 25)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 25).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 25))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 25).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 25), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3097:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 26).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 26)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 26).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 26))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 26).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 26), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3103:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 27).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 27)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 27).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 27))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 27).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 27), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3109:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 28).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 28)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 28).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 28))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 28).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 28), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3115:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 29).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 29)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 29).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 29))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 29).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 29), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3121:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 30).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 30)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 30).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 30))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 30).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 30), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3127:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 31).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 31)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 31).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 31))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 31).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 31), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3133:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 32).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 32)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 32).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 32))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 32).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 32), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3139:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 33).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 33)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 33).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 33))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 33).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 33), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3145:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 34).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 34)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 34).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 34))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 34).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 34), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3151:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 35).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 35)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 35).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 35))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 35).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 35), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3157:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 36).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 36)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 36).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 36))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 36).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 36), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3163:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 37).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 37)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 37).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 37))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 37).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 37), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3169:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 38).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 38)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 38).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 38))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 38).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 38), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3175:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 39).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 39)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 39).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 39))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 39).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 39), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3181:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 40).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 40)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 40).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 40))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 40).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 40), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3187:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 41).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 41)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 41).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 41))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 41).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 41), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3193:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 42).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 42)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 42).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 42))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 42).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 42), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3199:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 43).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 43)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 43).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 43))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 43).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 43), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3205:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 44).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 44)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 44).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 44))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 44).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 44), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3211:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 45).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 45)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 45).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 45))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 45).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 45), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3217:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 46).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 46)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 46).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 46))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 46).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 46), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3223:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 47).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 47)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 47).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 47))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 47).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 47), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3229:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 48).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 48)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 48).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 48))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 48).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 48), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3235:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 49).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 49)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 49).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 49))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 49).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 49), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3241:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 50).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 50)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 50).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 50))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 50).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 50), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3247:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 51).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 51)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 51).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 51))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 51).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 51), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3253:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 52).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 52)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 52).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 52))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 52).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 52), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3259:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 53).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 53)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 53).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 53))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 53).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 53), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3265:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 54).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 54)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 54).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 54))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 54).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 54), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3271:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 55).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 55)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 55).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 55))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 55).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 55), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3277:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 56).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 56)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 56).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 56))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 56).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 56), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3283:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 57).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 57)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 57).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 57))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 57).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 57), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3289:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 58).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 58)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 58).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 58))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 58).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 58), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3295:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 59).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 59)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 59).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 59))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 59).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 59), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3301:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 60).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 60)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 60).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 60))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 60).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 60), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3307:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 61).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 61)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 61).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 61))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 61).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 61), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3313:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 62).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 62)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 62).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 62))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 62).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 62), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3319:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 63).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 63)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 63).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 63))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 63).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 63), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3325:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 64).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 64)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 64).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 64))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 64).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 64), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3331:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 65).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 65)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 65).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 65))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 65).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 65), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3337:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 66).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 66)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 66).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 66))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 66).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 66), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3343:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 67).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 67)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 67).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 67))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 67).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 67), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3349:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 68).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 68)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 68).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 68))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 68).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 68), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3355:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 69).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 69)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 69).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 69))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 69).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 69), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3361:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 70).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 70)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 70).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 70))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 70).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 70), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3367:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 71).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 71)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 71).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 71))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 71).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 71), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3373:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 72).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 72)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 72).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 72))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 72).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 72), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3379:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 73).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 73)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 73).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 73))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 73).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 73), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3385:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 74).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 74)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 74).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 74))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 74).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 74), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3391:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 75).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 75)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 75).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 75))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 75).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 75), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3397:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 76).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 76)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 76).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 76))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 76).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 76), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3403:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 77).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 77)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 77).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 77))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 77).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 77), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3409:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 78).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 78)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 78).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 78))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 78).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 78), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3415:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 79).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 79)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 79).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 79))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 79).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 79), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3421:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 80).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 80)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 80).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 80))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 80).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 80), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3427:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 81).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 81)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 81).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 81))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 81).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 81), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3433:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 82).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 82)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 82).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 82))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 82).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 82), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3439:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 83).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 83)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 83).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 83))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 83).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 83), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3445:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 84).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 84)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 84).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 84))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 84).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 84), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3451:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 85).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 85)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 85).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 85))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 85).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 85), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3457:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 86).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 86)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 86).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 86))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 86).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 86), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3463:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 87).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 87)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 87).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 87))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 87).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 87), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3469:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 88).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 88)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 88).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 88))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 88).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 88), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3475:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 89).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 89)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 89).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 89))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 89).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 89), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3481:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 90).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 90)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 90).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 90))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 90).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 90), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3487:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 91).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 91)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 91).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 91))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 91).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 91), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3493:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 92).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 92)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 92).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 92))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 92).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 92), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3499:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 93).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 93)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 93).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 93))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 93).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 93), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3505:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 94).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 94)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 94).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 94))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 94).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 94), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3511:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 95).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 95)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 95).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 95))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 95).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 95), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3517:2: error: Tactic `decide` failed for proposition
+  ((c8BmidRows 96).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 96)) = true
+because its `Decidable` instance
+  instDecidableEqBool ((c8BmidRows 96).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 96))
+    true
+did not reduce to `isTrue` or `isFalse`.
+
+Reduction got stuck at the `Decidable` instance
+  match (c8BmidRows 96).all fun p => decide (p.2 ≠ 0) && decide (p.2 = sumByKey (c8SparseKeys p.1) 96), true with
+  | false, false => isTrue ⋯
+  | false, true => isFalse ⋯
+  | true, false => isFalse ⋯
+  | true, true => isTrue ⋯
+Work/TestFastOpt3.lean:3523:2: error: maximum number of errors (100; from option `maxErrors`) reached, exiting

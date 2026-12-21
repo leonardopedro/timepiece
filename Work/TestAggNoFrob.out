@@ -1,0 +1,71 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestAggNoFrob.lean:992:6: warning: declaration uses `sorry`
+Work/TestAggNoFrob.lean:1597:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  sumByKey ys k
+in the target expression
+  y.2 + List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 ys =
+    y.2 + (List.map (fun y => y.2) (List.filter (fun y => decide (y.1 = k)) ys)).sum
+
+case pos
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey ys k = (List.map (fun y => y.2) (List.filter (fun y => decide (y.1 = k)) ys)).sum
+h : y.1 = k
+hd : decide (y.1 = k) = true
+⊢ y.2 + List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 ys =
+    y.2 + (List.map (fun y => y.2) (List.filter (fun y => decide (y.1 = k)) ys)).sum
+Work/TestAggNoFrob.lean:1600:40: warning: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [sumByKey, List.foldr_cons, if_neg h, List.filter_cons, hd, Bool.false_eq_true,
+  ̲  ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲ ̲i̵f̵_̵f̵a̵l̵s̵e̵,̵ ̵L̵i̵s̵t̵.̵m̵a̵p̵_̵c̵o̵n̵s̵]̵i̲f̲_̲f̲a̲l̲s̲e̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestAggNoFrob.lean:1616:60: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  y.1
+in the target expression
+  z.1 = k
+
+y : ℕ × ℚ
+k : ℕ
+z : ℕ × ℚ
+zs : List (ℕ × ℚ)
+ih : sumByKey (addToSparse zs y) k = sumByKey zs k + if y.1 = k then y.2 else 0
+h : z.1 = y.1
+hz : ¬z.1 = k
+hyk : y.1 = k
+⊢ z.1 = k
+Work/TestAggNoFrob.lean:1620:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  sumByKey (addToSparse zs y) k
+in the target expression
+  (if z.1 = k then z.2 + List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse zs y)
+    else List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse zs y)) =
+    (if z.1 = k then z.2 + List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 zs
+      else List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 zs) +
+      if y.1 = k then y.2 else 0
+
+case neg
+y : ℕ × ℚ
+k : ℕ
+z : ℕ × ℚ
+zs : List (ℕ × ℚ)
+ih : sumByKey (addToSparse zs y) k = sumByKey zs k + if y.1 = k then y.2 else 0
+h : ¬z.1 = y.1
+⊢ (if z.1 = k then z.2 + List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse zs y)
+    else List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse zs y)) =
+    (if z.1 = k then z.2 + List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 zs
+      else List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 zs) +
+      if y.1 = k then y.2 else 0
+Work/TestAggNoFrob.lean:1615:73: warning: This simp argument is unused:
+  add_left_comm
+
+Hint: Omit it from the simp argument list.
+  simp [sumByKey, List.foldr_cons, hz, hyk, add_assoc, add_comm,̵ ̵a̵d̵d̵_̵l̵e̵f̵t̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestAggNoFrob.lean:1725:6: warning: declaration uses `sorry`
+Work/TestAggNoFrob.lean:1732:6: warning: declaration uses `sorry`
+Work/TestAggNoFrob.lean:1739:6: warning: declaration uses `sorry`

@@ -1,0 +1,769 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestFastOpt4.lean:23:52: error: Function expected at
+  occ4
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  a
+
+Hint: The identifier `occ4` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:219:6: error(lean.unknownIdentifier): Unknown identifier `momContModel_unitParams`
+Work/TestFastOpt4.lean:217:74: error: unsolved goals
+unitParams : Parameters
+a : Occ
+⊢ ↑(1 / 2) •
+      (∑ i,
+          (momOp ((momContModel unitParams).momentum i))
+            ((momOp ((momContModel unitParams).momentum i)) (hermiteMv (toF a))) +
+        ∑ j, (momContModel unitParams).form j * ((momContModel unitParams).form j * hermiteMv (toF a))) =
+    sumTerms (hamTerms a)
+Work/TestFastOpt4.lean:388:6: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:392:6: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:449:6: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:500:0: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:681:6: error: Function expected at
+  hermiteSpanCLM
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (fun i => toF (occ i))
+
+Hint: The identifier `hermiteSpanCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:685:6: error(lean.unknownIdentifier): Unknown identifier `hermiteSpanCLM_apply`
+Work/TestFastOpt4.lean:681:71: error: unsolved goals
+x✝ : Sort u_1
+hermiteSpanCLM : x✝
+N : ℕ
+occ : Fin N → Occ
+hocc : Function.Injective occ
+a : Occ
+terms : List (Occ × ℚ)
+hterm : ∀ x ∈ terms, ∃ i, x.1 = occ i
+⊢ ∑ i,
+      (List.map (fun x => approxCoeff a x.1 x.2 • hermiteMvLp (toF x.1))
+          (List.filter (fun x => decide (x.1 = occ i)) terms)).sum =
+    sorry
+Work/TestFastOpt4.lean:700:15: error: Function expected at
+  Mat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  25
+
+Hint: The identifier `Mat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:700:38: error(lean.unknownIdentifier): Unknown identifier `qi`
+Work/TestFastOpt4.lean:702:11: error: Function expected at
+  Mat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  5
+
+Hint: The identifier `Mat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:702:33: error(lean.unknownIdentifier): Unknown identifier `c2V`
+Work/TestFastOpt4.lean:704:13: error: Function expected at
+  Mat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  25
+
+Hint: The identifier `Mat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:706:19: error(lean.unknownIdentifier): Unknown identifier `qi`
+Work/TestFastOpt4.lean:708:14: error: Function expected at
+  Mat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  25
+
+Hint: The identifier `Mat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:708:57: error(lean.unknownIdentifier): Unknown identifier `c2HV`
+Work/TestFastOpt4.lean:710:24: error: Function expected at
+  frobSq
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  c2Ddiff
+
+Hint: The identifier `frobSq` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:715:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2SupportFun ((fun i => i) ⟨0, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2SupportOcc ((fun i => i) ⟨0, ⋯⟩)
+
+case h.«0»
+c2SupportOcc : Fin 5 → Fin 4 →₀ ℕ
+⊢ toF (c2SupportFun ((fun i => i) ⟨0, ⋯⟩)) = c2SupportOcc ((fun i => i) ⟨0, ⋯⟩)
+Work/TestFastOpt4.lean:715:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2SupportFun ((fun i => i) ⟨1, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2SupportOcc ((fun i => i) ⟨1, ⋯⟩)
+
+case h.«1»
+c2SupportOcc : Fin 5 → Fin 4 →₀ ℕ
+⊢ toF (c2SupportFun ((fun i => i) ⟨1, ⋯⟩)) = c2SupportOcc ((fun i => i) ⟨1, ⋯⟩)
+Work/TestFastOpt4.lean:715:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2SupportFun ((fun i => i) ⟨2, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2SupportOcc ((fun i => i) ⟨2, ⋯⟩)
+
+case h.«2»
+c2SupportOcc : Fin 5 → Fin 4 →₀ ℕ
+⊢ toF (c2SupportFun ((fun i => i) ⟨2, ⋯⟩)) = c2SupportOcc ((fun i => i) ⟨2, ⋯⟩)
+Work/TestFastOpt4.lean:715:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2SupportFun ((fun i => i) ⟨3, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2SupportOcc ((fun i => i) ⟨3, ⋯⟩)
+
+case h.«3»
+c2SupportOcc : Fin 5 → Fin 4 →₀ ℕ
+⊢ toF (c2SupportFun ((fun i => i) ⟨3, ⋯⟩)) = c2SupportOcc ((fun i => i) ⟨3, ⋯⟩)
+Work/TestFastOpt4.lean:715:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2SupportFun ((fun i => i) ⟨4, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2SupportOcc ((fun i => i) ⟨4, ⋯⟩)
+
+case h.«4»
+c2SupportOcc : Fin 5 → Fin 4 →₀ ℕ
+⊢ toF (c2SupportFun ((fun i => i) ⟨4, ⋯⟩)) = c2SupportOcc ((fun i => i) ⟨4, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨0, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨0, ⋯⟩)
+
+case h.«0»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨0, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨0, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨1, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨1, ⋯⟩)
+
+case h.«1»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨1, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨1, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨2, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨2, ⋯⟩)
+
+case h.«2»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨2, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨2, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨3, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨3, ⋯⟩)
+
+case h.«3»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨3, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨3, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨4, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨4, ⋯⟩)
+
+case h.«4»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨4, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨4, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨5, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨5, ⋯⟩)
+
+case h.«5»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨5, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨5, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨6, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨6, ⋯⟩)
+
+case h.«6»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨6, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨6, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨7, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨7, ⋯⟩)
+
+case h.«7»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨7, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨7, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨8, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨8, ⋯⟩)
+
+case h.«8»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨8, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨8, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨9, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨9, ⋯⟩)
+
+case h.«9»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨9, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨9, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨10, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨10, ⋯⟩)
+
+case h.«10»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨10, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨10, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨11, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨11, ⋯⟩)
+
+case h.«11»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨11, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨11, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨12, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨12, ⋯⟩)
+
+case h.«12»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨12, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨12, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨13, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨13, ⋯⟩)
+
+case h.«13»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨13, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨13, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨14, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨14, ⋯⟩)
+
+case h.«14»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨14, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨14, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨15, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨15, ⋯⟩)
+
+case h.«15»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨15, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨15, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨16, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨16, ⋯⟩)
+
+case h.«16»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨16, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨16, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨17, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨17, ⋯⟩)
+
+case h.«17»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨17, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨17, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨18, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨18, ⋯⟩)
+
+case h.«18»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨18, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨18, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨19, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨19, ⋯⟩)
+
+case h.«19»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨19, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨19, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨20, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨20, ⋯⟩)
+
+case h.«20»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨20, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨20, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨21, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨21, ⋯⟩)
+
+case h.«21»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨21, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨21, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨22, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨22, ⋯⟩)
+
+case h.«22»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨22, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨22, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨23, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨23, ⋯⟩)
+
+case h.«23»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨23, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨23, ⋯⟩)
+Work/TestFastOpt4.lean:719:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c2FullFun ((fun i => i) ⟨24, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c2FullOcc ((fun i => i) ⟨24, ⋯⟩)
+
+case h.«24»
+c2FullOcc : Fin 25 → Fin 4 →₀ ℕ
+⊢ toF (c2FullFun ((fun i => i) ⟨24, ⋯⟩)) = c2FullOcc ((fun i => i) ⟨24, ⋯⟩)
+Work/TestFastOpt4.lean:723:8: error(lean.unknownIdentifier): Unknown identifier `c2FullOcc_injective`
+Work/TestFastOpt4.lean:724:2: error: No goals to be solved
+Work/TestFastOpt4.lean:747:30: error: Function expected at
+  toCMat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  c2BmidQI
+
+Hint: The identifier `toCMat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:754:6: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (fun i => toCMat c2BmidQI i r)
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:757:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  fun i => toF (c2FullFun i)
+in the target expression
+  Sort ?u.155622
+
+x✝ : Sort u_1
+c2FullCLM : x✝
+r : Fin 5
+⊢ Sort ?u.155622
+Work/TestFastOpt4.lean:780:6: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:783:6: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:815:6: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.2
+
+Note: Expected a function because this term is being applied to the argument
+  (fun i => toCMat c2BmidQI i r)
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:815:71: error: unsolved goals
+unitParams : Parameters
+x✝ : Sort u_1
+c2FullCLM : x✝
+r : Fin 5
+⊢ Sort ?u.160258
+
+unitParams : Parameters
+x✝ : Sort u_1
+c2FullCLM : x✝
+r : Fin 5
+⊢ ?m.33
+Work/TestFastOpt4.lean:820:4: error: Function expected at
+  toCMat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  c2Ddiff
+
+Hint: The identifier `toCMat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:820:37: error: Function expected at
+  toCMat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  c2Mmid
+
+Hint: The identifier `toCMat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:820:53: error: Function expected at
+  toCMat
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  c2HV
+
+Hint: The identifier `toCMat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:821:2: error: No applicable extensionality theorem found for type
+  ?m.22
+
+Note: Extensionality theorems can be registered by marking them with the `[ext]` attribute
+Work/TestFastOpt4.lean:833:38: error: Function expected at
+  c2JCLM
+but this term has type
+  ?m.2
+
+Note: Expected a function because this term is being applied to the argument
+  v
+
+Hint: The identifier `c2JCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:833:48: error: Function expected at
+  c2JCLM_mem_domain
+but this term has type
+  ?m.3
+
+Note: Expected a function because this term is being applied to the argument
+  v
+
+Hint: The identifier `c2JCLM_mem_domain` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:834:21: error: Function expected at
+  toCMat
+but this term has type
+  ?m.4
+
+Note: Expected a function because this term is being applied to the argument
+  c2V
+
+Hint: The identifier `toCMat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:834:39: error: Function expected at
+  c2SupportRow
+but this term has type
+  ?m.5
+
+Note: Expected a function because this term is being applied to the argument
+  r
+
+Hint: The identifier `c2SupportRow` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:841:14: error: Function expected at
+  c2JCLM
+but this term has type
+  x✝³
+
+Note: Expected a function because this term is being applied to the argument
+  v
+Work/TestFastOpt4.lean:841:24: error: Function expected at
+  c2JCLM_mem_domain
+but this term has type
+  x✝²
+
+Note: Expected a function because this term is being applied to the argument
+  v
+Work/TestFastOpt4.lean:842:21: error: Function expected at
+  toCMat
+but this term has type
+  x✝¹
+
+Note: Expected a function because this term is being applied to the argument
+  c2V
+Work/TestFastOpt4.lean:842:39: error: Function expected at
+  c2SupportRow
+but this term has type
+  x✝
+
+Note: Expected a function because this term is being applied to the argument
+  r
+Work/TestFastOpt4.lean:837:56: error: unsolved goals
+unitParams : Parameters
+x✝³ : Sort u_1
+c2JCLM : x✝³
+x✝² : Sort u_2
+c2JCLM_mem_domain : x✝²
+x✝¹ : Sort u_3
+toCMat : x✝¹
+x✝ : Sort u_4
+c2SupportRow : x✝
+v : Fin 2 → ℂ
+D : Submodule ℂ ↥(L2d 4) := (innerSelfAdjoint unitParams).domain
+e : Fin 5 → ↥D := fun r => ⟨hermiteMvLp (toF (c2SupportFun r)), ⋯⟩
+⊢ (innerSelfAdjoint unitParams).op ⟨sorry, ⋯⟩ =
+    ∑ r, (?m.29 *ᵥ v) ?m.30 • (innerSelfAdjoint unitParams).op ⟨hermiteMvLp (toF (c2SupportFun r)), ⋯⟩
+Work/TestFastOpt4.lean:858:4: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (toCMat c2Mmid *ᵥ v)
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:859:21: error: Function expected at
+  toCMat
+but this term has type
+  ?m.2
+
+Note: Expected a function because this term is being applied to the argument
+  c2V
+
+Hint: The identifier `toCMat` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:859:39: error: Function expected at
+  c2SupportRow
+but this term has type
+  ?m.3
+
+Note: Expected a function because this term is being applied to the argument
+  r
+
+Hint: The identifier `c2SupportRow` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:860:8: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (fun i => toCMat c2BmidQI i r)
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:861:14: error: Function expected at
+  toCMat
+but this term has type
+  x✝¹
+
+Note: Expected a function because this term is being applied to the argument
+  c2Mmid
+Work/TestFastOpt4.lean:861:30: error: Function expected at
+  toCMat
+but this term has type
+  x✝¹
+
+Note: Expected a function because this term is being applied to the argument
+  c2BmidQI
+Work/TestFastOpt4.lean:861:48: error: Function expected at
+  toCMat
+but this term has type
+  x✝¹
+
+Note: Expected a function because this term is being applied to the argument
+  c2Vs
+Work/TestFastOpt4.lean:860:52: error: unsolved goals
+x✝² : Sort u_1
+c2FullCLM : x✝²
+x✝¹ : Sort u_2
+toCMat : x✝¹
+x✝ : Sort u_3
+c2SupportRow : x✝
+v : Fin 2 → ℂ
+⊢ sorry = ∑ r, (?m.21 *ᵥ v) ?m.22 • ?m.24
+Work/TestFastOpt4.lean:881:39: error: Function expected at
+  c2JCLM
+but this term has type
+  ?m.2
+
+Note: Expected a function because this term is being applied to the argument
+  v
+
+Hint: The identifier `c2JCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:881:49: error: Function expected at
+  c2JCLM_mem_domain
+but this term has type
+  ?m.3
+
+Note: Expected a function because this term is being applied to the argument
+  v
+
+Hint: The identifier `c2JCLM_mem_domain` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:882:6: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.4
+
+Note: Expected a function because this term is being applied to the argument
+  (toCMat c2Mmid *ᵥ v)
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:886:36: error: Function expected at
+  c2FullCLM
+but this term has type
+  x✝
+
+Note: Expected a function because this term is being applied to the argument
+  (fun i => toCMat c2BmidQI i r)
+Work/TestFastOpt4.lean:887:33: error(lean.unknownIdentifier): Unknown identifier `toCMat`
+Work/TestFastOpt4.lean:887:51: error(lean.unknownIdentifier): Unknown identifier `c2SupportRow`
+Work/TestFastOpt4.lean:882:66: error: unsolved goals
+unitParams : Parameters
+x✝² : Sort u_1
+c2JCLM : x✝²
+x✝¹ : Sort u_2
+c2JCLM_mem_domain : x✝¹
+x✝ : Sort u_3
+c2FullCLM : x✝
+v : Fin 2 → ℂ
+A : Fin 5 → ↥(L2d 4) := fun r => (innerSelfAdjoint unitParams).op ⟨hermiteMvLp (toF (c2SupportFun r)), ⋯⟩
+B : Fin 5 → ↥(L2d 4) := fun r => sorry
+⊢ ‖(innerSelfAdjoint unitParams).op ⟨sorry, ⋯⟩ - sorry‖ ≤ 1 / 100000 * ‖v‖
+Work/TestFastOpt4.lean:916:5: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.1
+
+Note: Expected a function because this term is being applied to the argument
+  (toCMat c2Ddiff *ᵥ v)
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:917:12: error(lean.unknownIdentifier): Unknown identifier `hermiteSpanCLM_mulVec_norm_le`
+Work/TestFastOpt4.lean:916:66: error: unsolved goals
+x✝ : Sort u_1
+c2FullCLM : x✝
+v : Fin 2 → ℂ
+⊢ ‖sorry‖ ≤ 1 / 500000 * ‖v‖
+Work/TestFastOpt4.lean:938:9: error: Function expected at
+  c2JCLM
+but this term has type
+  ?m.2
+
+Note: Expected a function because this term is being applied to the argument
+  v
+
+Hint: The identifier `c2JCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:938:19: error: Function expected at
+  c2JCLM_mem_domain
+but this term has type
+  ?m.3
+
+Note: Expected a function because this term is being applied to the argument
+  v
+
+Hint: The identifier `c2JCLM_mem_domain` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:939:6: error: Function expected at
+  c2FullCLM
+but this term has type
+  ?m.4
+
+Note: Expected a function because this term is being applied to the argument
+  ((-Complex.I) • (toCMat c2HV *ᵥ v))
+
+Hint: The identifier `c2FullCLM` is unknown, and Lean's `autoImplicit` option causes an unknown identifier to be treated as an implicitly bound variable with an unknown type. However, the unknown type cannot be a function, and a function is what Lean expects here. This is often the result of a typo or a missing `import` or `open` statement.
+Work/TestFastOpt4.lean:941:45: error: Function expected at
+  c2JCLM
+but this term has type
+  x✝²
+
+Note: Expected a function because this term is being applied to the argument
+  v
+Work/TestFastOpt4.lean:941:55: error: Function expected at
+  c2JCLM_mem_domain
+but this term has type
+  x✝¹
+
+Note: Expected a function because this term is being applied to the argument
+  v
+Work/TestFastOpt4.lean:942:13: error: Function expected at
+  c2FullCLM
+but this term has type
+  x✝
+
+Note: Expected a function because this term is being applied to the argument
+  (toCMat c2Mmid *ᵥ v)
+Work/TestFastOpt4.lean:940:32: error: unsolved goals
+unitParams : Parameters
+x✝² : Sort u_1
+c2JCLM : x✝²
+x✝¹ : Sort u_2
+c2JCLM_mem_domain : x✝¹
+x✝ : Sort u_3
+c2FullCLM : x✝
+v : Fin 2 → ℂ
+A : ↥(L2d 4) := (innerSelfAdjoint unitParams).op ⟨sorry, ⋯⟩
+⊢ ‖-Complex.I • (innerSelfAdjoint unitParams).op ⟨sorry, ⋯⟩ - sorry‖ ≤ 3 / 250000 * ‖v‖
+Work/TestFastOpt4.lean:972:6: warning: declaration uses `sorry`
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨0, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨0, ⋯⟩)
+
+case h.«0»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨0, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨0, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨1, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨1, ⋯⟩)
+
+case h.«1»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨1, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨1, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨2, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨2, ⋯⟩)
+
+case h.«2»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨2, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨2, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨3, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨3, ⋯⟩)
+
+case h.«3»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨3, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨3, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨4, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨4, ⋯⟩)
+
+case h.«4»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨4, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨4, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨5, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨5, ⋯⟩)
+
+case h.«5»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨5, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨5, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨6, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨6, ⋯⟩)
+
+case h.«6»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨6, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨6, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨7, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨7, ⋯⟩)
+
+case h.«7»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨7, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨7, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨8, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨8, ⋯⟩)
+
+case h.«8»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨8, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨8, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: Tactic `rfl` failed: The left-hand side
+  toF (c8SupportFun ((fun i => i) ⟨9, ⋯⟩))
+is not definitionally equal to the right-hand side
+  c8SupportOcc ((fun i => i) ⟨9, ⋯⟩)
+
+case h.«9»
+c8SupportOcc : Fin 70 → Fin 4 →₀ ℕ
+⊢ toF (c8SupportFun ((fun i => i) ⟨9, ⋯⟩)) = c8SupportOcc ((fun i => i) ⟨9, ⋯⟩)
+Work/TestFastOpt4.lean:979:18: error: maximum number of errors (100; from option `maxErrors`) reached, exiting

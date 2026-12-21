@@ -1,0 +1,9 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestRest2.lean:992:6: warning: declaration uses `sorry`
+Work/TestRest2.lean:1060:6: warning: declaration uses `sorry`
+Work/TestRest2.lean:1067:6: warning: declaration uses `sorry`
+Work/TestRest2.lean:1074:6: warning: declaration uses `sorry`
+Work/TestRest2.lean:1246:4: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information

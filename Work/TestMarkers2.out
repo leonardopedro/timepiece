@@ -1,0 +1,140 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestMarkers2.lean:992:6: warning: declaration uses `sorry`
+Work/TestMarkers2.lean:1615:6: error: unsolved goals
+case pos
+y : ℕ × ℚ
+k : ℕ
+z : ℕ × ℚ
+zs : List (ℕ × ℚ)
+ih : sumByKey (addToSparse zs y) k = y.2 + sumByKey zs k
+h✝¹ : z.1 = k
+h✝ : y.1 = k
+⊢ y.2 + z.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 zs =
+    y.2 + (z.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 zs)
+Work/TestMarkers2.lean:1617:42: warning: This simp argument is unused:
+  add_left_comm
+
+Hint: Omit it from the simp argument list.
+  simp_all [add_comm,̵ ̵a̵d̵d̵_̵l̵e̵f̵t̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestMarkers2.lean:1632:6: error: unsolved goals
+case pos
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey (aggregateSparse ys) k = sumByKey ys k
+h : y.1 = k
+⊢ List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 (addToSparse (aggregateSparse ys) y) =
+    y.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 ys
+Work/TestMarkers2.lean:1633:6: error: unsolved goals
+case neg
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey (aggregateSparse ys) k = sumByKey ys k
+h : ¬y.1 = k
+⊢ List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse (aggregateSparse ys) y) =
+    List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 ys
+Work/TestMarkers2.lean:1629:34: warning: This simp argument is unused:
+  sumByKey_addToSparse
+
+Hint: Omit it from the simp argument list.
+  simp only [aggregateSparse, s̵u̵m̵B̵y̵K̵e̵y̵_̵a̵d̵d̵T̵o̵S̵p̵a̵r̵s̵e̵,̵ ̵ih, sumByKey]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestMarkers2.lean:1629:56: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  simp only [aggregateSparse, sumByKey_addToSparse, i̵h̵,̵ ̵sumByKey]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestMarkers2.lean:1637:6: warning: declaration uses `sorry`
+Work/TestMarkers2.lean:2256:8: error: unsolved goals
+case pos
+ι : Type u_1
+inst✝ : DecidableEq ι
+g : ι → ℚ
+r a : ι
+as : List ι
+ih : as.Nodup → r ∈ as → rowSumList (colsForKey as g) r = g r
+hnd : (a :: as).Nodup
+hr : r ∈ a :: as
+hnd' : a ∉ as ∧ as.Nodup
+hmem : r ∈ as
+ha : a ≠ r
+ih' : rowSumList (colsForKey as g) r = g r
+hg : g a = 0
+⊢ rowSumList (List.filterMap (fun s => if g s = 0 then none else some (s, g s)) as) r = g r
+Work/TestMarkers2.lean:2257:8: error: unsolved goals
+case neg
+ι : Type u_1
+inst✝ : DecidableEq ι
+g : ι → ℚ
+r a : ι
+as : List ι
+ih : as.Nodup → r ∈ as → rowSumList (colsForKey as g) r = g r
+hnd : (a :: as).Nodup
+hr : r ∈ a :: as
+hnd' : a ∉ as ∧ as.Nodup
+hmem : r ∈ as
+ha : a ≠ r
+ih' : rowSumList (colsForKey as g) r = g r
+hg : ¬g a = 0
+⊢ rowSumList ((a, g a) :: List.filterMap (fun s => if g s = 0 then none else some (s, g s)) as) r = g r
+Work/TestMarkers2.lean:2256:20: warning: This simp argument is unused:
+  ih'
+
+Hint: Omit it from the simp argument list.
+  simp [hg,̵ ̵i̵h̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestMarkers2.lean:2257:20: warning: This simp argument is unused:
+  ha
+
+Hint: Omit it from the simp argument list.
+  simp [hg, h̵a̵,̵ ̵ih']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestMarkers2.lean:2257:24: warning: This simp argument is unused:
+  ih'
+
+Hint: Omit it from the simp argument list.
+  simp [hg, ha,̵ ̵i̵h̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestMarkers2.lean:5054:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  List.foldr ?m.113 ?m.114 (?m.111 :: ?m.112)
+in the target expression
+  (y.1, qi y.2 0).2 + qi (List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 ys) 0 =
+    qi (rowSumList (y :: ys) r) 0
+
+case pos
+r : Fin 70
+y : Fin 70 × ℚ
+ys : List (Fin 70 × ℚ)
+ih :
+  List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 (List.map (fun p => (p.1, qi p.2 0)) ys) =
+    qi (rowSumList ys r) 0
+h : y.1 = r
+⊢ (y.1, qi y.2 0).2 + qi (List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 ys) 0 =
+    qi (rowSumList (y :: ys) r) 0
+Work/TestMarkers2.lean:5058:24: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  List.foldr ?m.131 ?m.132 (?m.129 :: ?m.130)
+in the target expression
+  qi (List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 ys) 0 = qi (rowSumList (y :: ys) r) 0
+
+case neg
+r : Fin 70
+y : Fin 70 × ℚ
+ys : List (Fin 70 × ℚ)
+ih :
+  List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 (List.map (fun p => (p.1, qi p.2 0)) ys) =
+    qi (rowSumList ys r) 0
+h : ¬y.1 = r
+⊢ qi (List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 ys) 0 = qi (rowSumList (y :: ys) r) 0
+Work/TestMarkers2.lean:5140:6: warning: declaration uses `sorry`
+Work/TestMarkers2.lean:5147:6: warning: declaration uses `sorry`
+Work/TestMarkers2.lean:5155:6: warning: declaration uses `sorry`

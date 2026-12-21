@@ -1,0 +1,302 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestRowBase.lean:992:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:1615:6: error: unsolved goals
+case pos
+y : ℕ × ℚ
+k : ℕ
+z : ℕ × ℚ
+zs : List (ℕ × ℚ)
+ih : sumByKey (addToSparse zs y) k = y.2 + sumByKey zs k
+h✝¹ : z.1 = k
+h✝ : y.1 = k
+⊢ y.2 + z.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 zs =
+    y.2 + (z.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 zs)
+Work/TestRowBase.lean:1617:42: warning: This simp argument is unused:
+  add_left_comm
+
+Hint: Omit it from the simp argument list.
+  simp_all [add_comm,̵ ̵a̵d̵d̵_̵l̵e̵f̵t̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestRowBase.lean:1632:6: error: unsolved goals
+case pos
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey (aggregateSparse ys) k = sumByKey ys k
+h : y.1 = k
+⊢ List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 (addToSparse (aggregateSparse ys) y) =
+    y.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 ys
+Work/TestRowBase.lean:1633:6: error: unsolved goals
+case neg
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey (aggregateSparse ys) k = sumByKey ys k
+h : ¬y.1 = k
+⊢ List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse (aggregateSparse ys) y) =
+    List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 ys
+Work/TestRowBase.lean:1629:34: warning: This simp argument is unused:
+  sumByKey_addToSparse
+
+Hint: Omit it from the simp argument list.
+  simp only [aggregateSparse, s̵u̵m̵B̵y̵K̵e̵y̵_̵a̵d̵d̵T̵o̵S̵p̵a̵r̵s̵e̵,̵ ̵ih, sumByKey]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestRowBase.lean:1629:56: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  simp only [aggregateSparse, sumByKey_addToSparse, i̵h̵,̵ ̵sumByKey]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestRowBase.lean:1636:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2255:8: error: unsolved goals
+case pos
+ι : Type u_1
+inst✝ : DecidableEq ι
+g : ι → ℚ
+r a : ι
+as : List ι
+ih : as.Nodup → r ∈ as → rowSumList (colsForKey as g) r = g r
+hnd : (a :: as).Nodup
+hr : r ∈ a :: as
+hnd' : a ∉ as ∧ as.Nodup
+hmem : r ∈ as
+ha : a ≠ r
+ih' : rowSumList (colsForKey as g) r = g r
+hg : g a = 0
+⊢ rowSumList (List.filterMap (fun s => if g s = 0 then none else some (s, g s)) as) r = g r
+Work/TestRowBase.lean:2256:8: error: unsolved goals
+case neg
+ι : Type u_1
+inst✝ : DecidableEq ι
+g : ι → ℚ
+r a : ι
+as : List ι
+ih : as.Nodup → r ∈ as → rowSumList (colsForKey as g) r = g r
+hnd : (a :: as).Nodup
+hr : r ∈ a :: as
+hnd' : a ∉ as ∧ as.Nodup
+hmem : r ∈ as
+ha : a ≠ r
+ih' : rowSumList (colsForKey as g) r = g r
+hg : ¬g a = 0
+⊢ rowSumList ((a, g a) :: List.filterMap (fun s => if g s = 0 then none else some (s, g s)) as) r = g r
+Work/TestRowBase.lean:2255:20: warning: This simp argument is unused:
+  ih'
+
+Hint: Omit it from the simp argument list.
+  simp [hg,̵ ̵i̵h̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestRowBase.lean:2256:20: warning: This simp argument is unused:
+  ha
+
+Hint: Omit it from the simp argument list.
+  simp [hg, h̵a̵,̵ ̵ih']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestRowBase.lean:2256:24: warning: This simp argument is unused:
+  ih'
+
+Hint: Omit it from the simp argument list.
+  simp [hg, ha,̵ ̵i̵h̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestRowBase.lean:2267:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2281:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2295:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2309:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2323:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2337:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2351:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2365:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2379:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2393:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2407:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2421:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2435:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2449:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2463:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2477:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2491:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2505:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2519:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2533:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2547:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2561:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2575:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2589:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2603:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2617:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2631:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2645:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2659:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2673:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2687:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2701:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2715:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2729:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2743:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2757:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2771:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2785:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2799:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2813:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2827:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2841:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2855:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2869:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2883:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2897:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2911:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2925:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2939:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2953:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2967:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2981:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:2995:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3009:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3023:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3037:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3051:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3065:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3079:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3093:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3107:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3121:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3135:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3149:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3163:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3177:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3191:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3205:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3219:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3233:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3247:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3261:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3275:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3289:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3303:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3317:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3331:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3345:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3359:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3373:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3387:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3401:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3415:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3429:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3443:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3457:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3471:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3485:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3499:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3513:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3527:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3541:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3555:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3569:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3583:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3597:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3611:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3625:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3639:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3653:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3667:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3681:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3695:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3709:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3723:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3737:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3751:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3765:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3779:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3793:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3807:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3821:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3835:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3849:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3863:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3877:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3891:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3905:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3919:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3933:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3947:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3961:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3975:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:3989:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4003:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4017:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4031:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4045:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4059:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4073:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4087:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4101:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4115:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4129:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4143:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4157:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4171:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4185:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4199:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4213:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4227:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4241:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4255:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4269:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4283:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4297:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4311:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4325:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4339:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4353:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4367:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4381:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4395:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4409:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4423:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4437:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4451:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4465:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4479:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4493:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4507:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4521:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4535:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4549:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4563:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4577:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4591:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4605:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4619:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4633:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4647:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4661:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4675:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4689:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4703:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4717:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4731:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4745:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4759:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4773:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4787:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:4801:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:5043:6: error: unsolved goals
+case neg
+r : Fin 70
+y : Fin 70 × ℚ
+ys : List (Fin 70 × ℚ)
+ih :
+  List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 (List.map (fun p => (p.1, qi p.2 0)) ys) =
+    qi (rowSumList ys r) 0
+h : ¬y.1 = r
+⊢ qi (rowSumList ys r) 0 = qi (List.foldr (fun p acc => if p.1 = r then p.2 + acc else acc) 0 ys) 0
+Work/TestRowBase.lean:5124:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:5131:6: warning: declaration uses `sorry`
+Work/TestRowBase.lean:5138:6: warning: declaration uses `sorry`
