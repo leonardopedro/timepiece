@@ -775,6 +775,136 @@ private lemma slice_osc_lower_bound {n : ℕ} (j l : Fin (n + 1)) (hjl : j ≠ l
   rw [integral_add h1_y h2_y] at hM
   exact hM
 
+/-- **General linear-slice oscillator bound along coordinate `l`**:
+for `B = L * X l + R` with `L, R` real-coefficient and independent of `X l`,
+`(1 / 2) * ∫ |(evalR L x).re| * ‖pgFun p x‖² ≤ ½ ‖pgLp (momOp l p)‖² + ½ ‖pgLp (mulOp B p)‖²`. -/
+theorem linear_slice_osc_bound {n : ℕ} (l : Fin (n + 1))
+    {L R B : MvPolynomial (Fin (n + 1)) ℂ}
+    (hdecomp : B = L * X l + R)
+    (hL_real : RealCoeff L) (hR_real : RealCoeff R)
+    (hL_l : pderiv l L = 0) (hR_l : pderiv l R = 0)
+    (p : MvPolynomial (Fin (n + 1)) ℂ) :
+    (1 / 2 : ℝ) * ∫ x : Vd (n + 1), |(evalR L x).re| * ‖pgFun p x‖ ^ 2 ≤
+      (1 / 2 : ℝ) * ‖pgLp (momOp l p)‖ ^ 2 + (1 / 2 : ℝ) * ‖pgLp (mulOp B p)‖ ^ 2 := by
+  have hLHS_int : Integrable fun x : Vd (n + 1) => |(evalR L x).re| * ‖pgFun p x‖ ^ 2 := by
+    have h1 := integrable_pgFun_sq p
+    have h2 := integrable_pgFun_sq (L * p)
+    have hcont : Continuous fun x : Vd (n + 1) => |(evalR L x).re| * ‖pgFun p x‖ ^ 2 :=
+      (continuous_abs.comp (Complex.continuous_re.comp (continuous_polyEval L))).mul
+        ((continuous_pgFun p).norm.pow 2)
+    refine (h1.add h2).mono' hcont.aestronglyMeasurable ?_
+    filter_upwards with x
+    have hLev : ‖pgFun (L * p) x‖ ^ 2 = (evalR L x).re ^ 2 * ‖pgFun p x‖ ^ 2 := by
+      have hpt : pgFun (L * p) x = ((evalR L x).re : ℂ) * pgFun p x := by
+        simp only [pgFun, map_mul]
+        rw [show MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) L = evalR L x from rfl,
+          realCoeff_evalR_eq_re hL_real x, Complex.ofReal_re]
+        ring
+      rw [hpt, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    have hnn : 0 ≤ ‖pgFun p x‖ ^ 2 := sq_nonneg _
+    dsimp only [Pi.add_apply]
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) hnn), hLev]
+    have hab : |(evalR L x).re| ≤ 1 + (evalR L x).re ^ 2 := by
+      have : |(evalR L x).re| ^ 2 = (evalR L x).re ^ 2 := sq_abs _
+      nlinarith [sq_nonneg (|(evalR L x).re| - 1), abs_nonneg (evalR L x).re]
+    nlinarith
+  have hL_y := slice_integrable_y l (hLHS_int.const_mul (1 / 2))
+  have h1_y := slice_integrable_y l ((integrable_pgFun_sq (momOp l p)).const_mul (1 / 2))
+  have h2_y := slice_integrable_y l ((integrable_pgFun_sq (mulOp B p)).const_mul (1 / 2))
+  rw [norm_pgLp_sq, norm_pgLp_sq,
+    ← integral_const_mul (1 / 2 : ℝ),
+    ← integral_const_mul (1 / 2 : ℝ),
+    ← integral_const_mul (1 / 2 : ℝ),
+    integral_vd_slice l (hLHS_int.const_mul (1 / 2)),
+    integral_vd_slice l ((integrable_pgFun_sq (momOp l p)).const_mul (1 / 2)),
+    integral_vd_slice l ((integrable_pgFun_sq (mulOp B p)).const_mul (1 / 2))]
+  have hmono : ∀ y : Fin n → ℝ,
+      (∫ t : ℝ, (1 / 2 : ℝ) * (|(evalR L (insertV l t y)).re| * ‖pgFun p (insertV l t y)‖ ^ 2)) ≤
+      (∫ t : ℝ, (1 / 2 : ℝ) * ‖pgFun (momOp l p) (insertV l t y)‖ ^ 2) +
+        (∫ t : ℝ, (1 / 2 : ℝ) * ‖pgFun (mulOp B p) (insertV l t y)‖ ^ 2) := by
+    intro y
+    let x₀ := insertR l 0 y
+    have hLc : ∀ t : ℝ, evalR L (insertR l t y) = evalR L x₀ :=
+      fun t => eval_insertNth_eq_of_pderiv_eq_zero hL_l y t
+    have hRc : ∀ t : ℝ, evalR R (insertR l t y) = evalR R x₀ :=
+      fun t => eval_insertNth_eq_of_pderiv_eq_zero hR_l y t
+    let sval : ℝ := (evalR L x₀).re
+    let E0 : ℝ := (evalR R x₀).re
+    have hBpt : ∀ t : ℝ, ‖pgFun (mulOp B p) (insertV l t y)‖ ^ 2 =
+        (sval * t + E0) ^ 2 * ‖pgFun p (insertV l t y)‖ ^ 2 := by
+      intro t
+      have hBr : MvPolynomial.eval (fun i => ((insertR l t y i : ℝ) : ℂ)) B =
+          ((sval * t + E0 : ℝ) : ℂ) := by
+        rw [hdecomp]
+        simp only [map_add, map_mul, MvPolynomial.eval_X, insertR_self]
+        change evalR L (insertR l t y) * ((t : ℝ) : ℂ) + evalR R (insertR l t y) = _
+        rw [hLc t, hRc t, realCoeff_evalR_eq_re hL_real x₀, realCoeff_evalR_eq_re hR_real x₀]
+        dsimp only [sval, E0]
+        push_cast; ring
+      have hpg : pgFun (mulOp B p) (insertV l t y) =
+          ((sval * t + E0 : ℝ) : ℂ) * pgFun p (insertV l t y) := by
+        simp only [pgFun, mulOp_apply, map_mul, insertV, WithLp.ofLp_toLp]
+        rw [hBr]; ring
+      rw [hpg, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+    have hL_eq :
+        (fun t : ℝ => (1 / 2 : ℝ) * (|(evalR L (insertV l t y)).re| *
+          ‖pgFun p (insertV l t y)‖ ^ 2)) =
+        fun t : ℝ => ((1 / 2 : ℝ) * |sval|) * ‖pgFun p (insertV l t y)‖ ^ 2 := by
+      funext t
+      have h1 : (evalR L (insertV l t y)).re = sval := by
+        change (evalR L (insertR l t y)).re = (evalR L x₀).re
+        rw [hLc t]
+      rw [h1]; ring
+    rw [hL_eq, integral_const_mul]
+    simp_rw [norm_pgFun_momOp_insertNth, hBpt]
+    rw [integral_const_mul, integral_const_mul]
+    by_cases hs0 : sval = 0
+    · simp only [hs0, abs_zero, mul_zero, zero_mul]
+      exact add_nonneg
+        (mul_nonneg (by positivity)
+          (integral_nonneg fun _ => by dsimp only [Pi.zero_apply]; positivity))
+        (mul_nonneg (by positivity)
+          (integral_nonneg fun _ => by dsimp only [Pi.zero_apply]; positivity))
+    · let d₀ : ℝ := -E0 / sval
+      have hfac : ∀ t : ℝ, (sval * t + E0) ^ 2 * ‖pgFun p (insertV l t y)‖ ^ 2 =
+          sval ^ 2 * ((t - d₀) * ‖pgFun p (insertV l t y)‖) ^ 2 := fun t => by
+        have : sval * t + E0 = sval * (t - d₀) := by
+          dsimp [d₀]; field_simp [hs0]; ring
+        rw [this]; ring
+      simp_rw [hfac]
+      have hYint : Integrable fun t : ℝ => ((t - d₀) * ‖pgFun p (insertV l t y)‖) ^ 2 := by
+        have hcomp := slice_integrable_pgFun_sq l y ((X l - C (d₀ : ℂ)) * p)
+        refine hcomp.congr (Filter.Eventually.of_forall fun t => ?_)
+        have hpg : pgFun ((X l - C (d₀ : ℂ)) * p) (insertV l t y) =
+            ((t - d₀ : ℝ) : ℂ) * pgFun p (insertV l t y) := by
+          simp only [pgFun, map_mul, map_sub, MvPolynomial.eval_X, MvPolynomial.eval_C,
+            insertV, WithLp.ofLp_toLp, insertR_self]
+          push_cast; ring
+        dsimp only
+        rw [hpg, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+        ring
+      have hosc := oneD_shifted_osc_complex (fun t => pgFun p (insertV l t y))
+        (slice_contDiff l y p) d₀ (1 / Real.sqrt 2) (|sval| / Real.sqrt 2)
+        (slice_integrable_pgFun_sq l y p)
+        (by
+          have hcomp := slice_integrable_pgFun_sq l y (momOp l p)
+          refine hcomp.congr (Filter.Eventually.of_forall fun t =>
+            norm_pgFun_momOp_insertNth l y p t))
+        hYint (slice_integrable_abs_mul_pgFun_sq l y p d₀)
+      have ha2 : (1 / Real.sqrt 2) ^ 2 = (1 / 2 : ℝ) := by
+        rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
+      have hb2 : (|sval| / Real.sqrt 2) ^ 2 = (1 / 2 : ℝ) * sval ^ 2 := by
+        rw [div_pow, sq_abs, Real.sq_sqrt (by norm_num)]; ring
+      have hab : (1 / Real.sqrt 2) * (|sval| / Real.sqrt 2) = (1 / 2 : ℝ) * |sval| := by
+        rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by norm_num)]; ring
+      rw [ha2, hb2, hab] at hosc
+      rw [integral_const_mul]
+      linarith
+  have hM := integral_mono hL_y (h1_y.add h2_y) hmono
+  dsimp only [Pi.add_apply] at hM
+  rw [integral_add h1_y h2_y] at hM
+  exact hM
+
 /-- **Linear-well slice bound along coordinate `j`**:
 `(α² / 32)^{1/3} ‖pgLp p‖² ≤ ½ ‖pgLp (momOp j p)‖² + (|α| / 2) ∫ |x_j + (evalR γ x).re / α| ‖pgFun p x‖²`. -/
 private lemma slice_linear_lower_bound {n : ℕ} (j : Fin (n + 1))

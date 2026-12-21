@@ -592,8 +592,10 @@ Dirac–Maxwell spinor inhabitant in `BookProof.QedDiracMatter`
 it; quartic number-changing exchange is not lifted outside `h`. The ghost and BRST
 scope is in `BookProof/Qed/ChapterQedBrstScope.lean`: ghost-number conservation and
 ghost-vacuum decoupling on the exact core, and `qed_bookOmega_nilpotent`, the nilpotency
-`Ω²=0` of the book's concrete abelian BRST charge. The physical BRST cohomology
-`ker Ω / im Ω`, a Gribov-free quotient, and charged-matter extensions remain open.
+`Ω²=0` of the book's concrete abelian BRST charge. `BookProof/Qed/ChapterQedBrstQuotient.lean`
+constructs the linear cohomology quotient `ker Ω / im Ω` and a nonzero-derivative abelian
+charge; a positivity/Kugo–Ojima inner product, a Gribov-free quotient, and charged-matter
+extensions remain open.
 :::
 
 :::paragraph
@@ -706,8 +708,8 @@ Each result carries an explicit scope boundary:
   at cubic–quartic order), and QED gap claims apply only to infrared-regulated or massive
   Proca dispersions. The continuous-momentum minimal-coupling spinor inner operator is
   constructed in `BookProof.QedDiracMatter`; its outer lift, a 3D/4D free-field time-slice
-  bridge, a physical BRST/gauge-invariant quotient, and any physical photon mass gap are
-  not constructed.
+  bridge, a positivity/Kugo–Ojima inner product on the linear BRST quotient, a Gribov-free
+  gauge-invariant algebra, and any physical photon mass gap are not constructed.
 * *Jet bookkeeping vs. analytic dynamics:* `FockDegreesOfFreedom` verifies the finite
   variable counts of the manuscript's jet spaces; the construction of dynamical
   Hamiltonians, Stone flows, and sector gaps belongs to

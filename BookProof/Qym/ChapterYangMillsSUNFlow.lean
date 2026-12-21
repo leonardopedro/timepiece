@@ -17,7 +17,8 @@ Companion to `BookProof/Qym/ChapterYangMillsSUNSymmetry.lean`:
   proves covariance of `ymPoly G.f` (`rotPoly_ymPoly`), and deduces unconditional commutation of
   `ymColourRotationU`, the Gauss Stone group `(gaussChargeSelfAdjoint G d).stoneU t`, and
   `ymOuterColourRotationU` with both the inner and outer Friedrichs Stone flows and energy PVMs
-  `ymInnerPvm G.f`, `ymOuterPvm G.f` (`HamControlsChargeOnCore` (`dom H̄ ⊆ dom Ā`) stays open).
+  `ymInnerPvm G.f`, `ymOuterPvm G.f` (`HamControlsChargeOnCore` is refuted on this core by
+  `not_hamControlsChargeOnCore`).
 * **Section 5 (local-vs-global boundary on decoupled `(k, A)`)**: proves that on `YmMomContPoly Nc`
   the `k`-dependent abelian local Gauss shift `ymMomContAbelianGaussPoly Nc a` commutes with
   `ymMomContHamPoly G 0` at `g = 0`, whereas for `g ≠ 0` and any non-abelian gauge algebra (`N ≥ 2`
@@ -986,8 +987,8 @@ theorem ymColourRotationU_symm_mem_core (G : GaugeAlgebra 8) (d : Fin 8) (t : �
 
 /-- **Unconditional `SU(3)` colour-rotation Stone commutation for `ymHamiltonian`**:
 both `ymColourRotationU` on `L²(ℝ⁹⁹)` and `ymOuterColourRotationU = Γ(ymColourRotationU)` on
-`hbosonicFock (L²(ℝ⁹⁹))` commute unconditionally with the Friedrichs Stone flows (`HamControlsChargeOnCore`
-for `dom H̄ ⊆ dom Ā` remains open). -/
+`hbosonicFock (L²(ℝ⁹⁹))` commute unconditionally with the Friedrichs Stone flows
+(`HamControlsChargeOnCore` is refuted on the jet core by `not_hamControlsChargeOnCore`). -/
 theorem ymColourRotationU_comm_stoneFlows (G : GaugeAlgebra 8) (d : Fin 8) (t : ℝ) :
     (∀ s : ℝ,
       (ymColourRotationU G d t).toLinearIsometry.toContinuousLinearMap.comp

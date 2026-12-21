@@ -338,13 +338,15 @@ like `N`, so no constant `C` bounds `‖H x‖` by `‖x‖ + ‖𝒢_d x‖`; t
 high-degree core vectors.  This is the operator-order form of the fact, recorded in
 §2026-11-27c, that the literal inclusion `dom Ā ⊆ dom H̄` is false.
 
-What elliptic regularity does supply is the *reverse* domination: the first-order charge is
-controlled by the second-order Hamiltonian, `‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`.  That named lower
-bound is `HamControlsChargeOnCore` below, and it yields the reverse inclusion
-`dom H̄ ⊆ dom Ā` — the direction that is true.  Neither inequality gives `dom Ā ⊆ dom H̄`; the
-Stone-flow route therefore has to run through the invariance of the core under both
-endomorphisms (they are `Module.End ℂ PolyCore`, so invariance is by construction), not
-through a domain inclusion. -/
+What elliptic regularity was expected to supply is the *reverse* domination: the first-order
+charge controlled by the second-order Hamiltonian, `‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`.  That named
+lower bound is `HamControlsChargeOnCore` below, and it would yield the reverse inclusion
+`dom H̄ ⊆ dom Ā`.  **It is in fact false on this `99`-coordinate jet core:**
+`not_hamControlsChargeOnCore` in `ChapterYangMillsGaussDominationBoundary` refutes it with
+the `idxD 0 0 1` power family for non-abelian `f 0 1 2 = 1` (the same family as
+`not_monomialDomination`).  The Stone-flow route therefore has to run through the
+invariance of the core under both endomorphisms (they are `Module.End ℂ PolyCore`, so
+invariance is by construction), not through a domain inclusion. -/
 
 /-- **The elliptic domination of the charge by the Hamiltonian, on the core**:
 `‖𝒢_d x‖ ≤ C (‖H x‖ + ‖x‖)`.  First order against second order, which is the direction the

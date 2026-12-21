@@ -104,7 +104,7 @@ def qedBookOmega : BookState 1 →ₗ[ℂ] BookState 1 :=
 
 /-- **The abelian book BRST charge is nilpotent.** -/
 theorem qedBookOmega_isBrst : IsQedBrst qedBookOmega := by
-  show qedBookOmega ∘ₗ qedBookOmega = 0
+  change qedBookOmega ∘ₗ qedBookOmega = 0
   have h : qedBookOmega * qedBookOmega = 0 := qed_bookOmega_nilpotent
   simpa [Module.End.mul_eq_comp] using h
 
@@ -116,7 +116,6 @@ abbrev qedPhysicalCohomology : Type _ :=
 theorem qedBookOmega_eq_zero : qedBookOmega = 0 := by
   simp [qedBookOmega, BookBrstYangMills.bookOmega, BookBrstYangMills.dChi,
     abelianGaugeAlgebra]
-  abel
 
 /-! ## 3. A nonzero-derivative abelian charge -/
 
@@ -137,7 +136,7 @@ def qedBookOmegaDeriv : BookState 1 →ₗ[ℂ] BookState 1 :=
 
 /-- **The nonzero-derivative abelian book charge is nilpotent.** -/
 theorem qedBookOmegaDeriv_isBrst : IsQedBrst qedBookOmegaDeriv := by
-  show qedBookOmegaDeriv ∘ₗ qedBookOmegaDeriv = 0
+  change qedBookOmegaDeriv ∘ₗ qedBookOmegaDeriv = 0
   have h : qedBookOmegaDeriv * qedBookOmegaDeriv = 0 :=
     bookOmega_nilpotent abelianGaugeAlgebraDeriv
   simpa [Module.End.mul_eq_comp] using h
@@ -154,8 +153,7 @@ theorem ghostCreN_one_ne_zero :
   simp only [Module.End.mul_eq_comp, LinearMap.add_apply, LinearMap.comp_apply,
     h, map_zero, hβ] at hev
   rw [if_pos trivial] at hev
-  have h01 : (0 : GhostSpace 1) = 1 := by simpa using hev
-  exact one_ne_zero h01.symm
+  simp at hev
 
 /-- **The nonzero-derivative abelian book charge is not zero**: it maps
 `X_(0,0) ⊗ 1` to `-i · 1 ⊗ ε`. -/

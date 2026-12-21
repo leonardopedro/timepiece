@@ -1319,6 +1319,9 @@ import BookProof.Qym.ChapterYangMillsGaussHamiltonianDomain
 -- exponent `0` at `i`, the Fubini factorization `gaussInt (Xᵢᵏ · s) · gaussInt 1 =
 -- gaussInt (Xᵢᵏ) · gaussInt s` with its `L²` form, and `N / √(2N − 1) → ∞`.
 import BookProof.Qym.ChapterYangMillsIdxDBound
+-- `ChapterYangMillsGaussDominationBoundary`: refutes `HamControlsChargeOnCore` on the
+-- `99`-coordinate jet core with the `idxD 0 0 1` power family, closing `Y4` negatively.
+import BookProof.Qym.ChapterYangMillsGaussDominationBoundary
 import BookProof.Qym.ChapterYangMillsHermite
 import BookProof.Qym.ChapterYangMillsCoordinateReduction
 import BookProof.Qym.ChapterYangMillsPacketCharge
@@ -4711,6 +4714,12 @@ import BookProof.Qym.ChapterYangMillsDysonPerturbation
 -- `ymMomContModel` on `L²(ℝ³_k × ℝ^{3 Nc}_A)` (`SU(2)` 12-coord / `SU(3)` 27-coord), with
 -- continuous-momentum ESA, Friedrichs flow, and the continuous Simon-valley dispersion contrast.
 import BookProof.Qym.ChapterYangMillsMomCont
+-- `ChapterYangMillsLuscherScaling`: exact `g^{2/3}` dilation law of the `k = 0`
+-- coupled-oscillator potential (`YA7(a)`) for arbitrary real structure constants.
+import BookProof.Qym.ChapterYangMillsLuscherScaling
+-- `ChapterYangMillsGlueballSeeds`: `YA7(b)` colour-singlet quadratic glueball seeds with
+-- global colour invariance, parity, and linear independence.
+import BookProof.Qym.ChapterYangMillsGlueballSeeds
 -- `ChapterYangMillsMomContGap`: unconditional bilinear-slice one-particle form gap and
 -- nested-Fock mass gap above `Ω_out` for `ymMomContModel` and `ymHamiltonian` (`Y2`).
 import BookProof.Qym.ChapterYangMillsMomContGap
@@ -4720,6 +4729,9 @@ import BookProof.Qym.ChapterYangMillsMomContGap
 -- Stone/PVM commutation, and the local-vs-global boundary on decoupled `(k, A)`.
 import BookProof.Qym.ChapterYangMillsSUNSymmetry
 import BookProof.Qym.ChapterYangMillsSUNFlow
+import BookProof.Qym.ChapterYangMillsK0ExcitationGap
+-- `ChapterYangMillsExcitationGapCert`: `YN13` exact dyadic stopping-rule witness arithmetic.
+import BookProof.Qym.ChapterYangMillsExcitationGapCert
 -- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation
 -- Hilbert basis and the completed bosonic Fock isometry `Fock ≃ₗᵢ hbosonicFock Hs99`.
 import BookProof.Qym.ChapterYangMillsFockOccupation
