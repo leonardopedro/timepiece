@@ -756,8 +756,25 @@ package is closed on that class.
    (`contBridgeSeqMeasure_coord`).  The fifty-first slice defines the midpoint conditional
    bridge density and its normalized measure (`mehlerBridgeMidpointDensity`,
    `mehlerBridgeMidpointMeasure`), and rewrites a three-time bridge density as the endpoint
-   bridge times the midpoint density (`contBridgeDensity_midpoint_split`).  The full
-   continuum path measure on all positive times remains open.
+   bridge times the midpoint density (`contBridgeDensity_midpoint_split`).  The fifty-second
+   slice builds the conditional midpoint kernel (`mehlerBridgeMidpointKernel`) and the
+   midpoint refinement identities (`contBridgeLaw_refine_midpoint`,
+   `contBridgeLaw_refine_midpoint_kernel`).  The fifty-third slice defines the finite-level
+   dyadic grid bridge laws (`dyadicTimes`, `dyadicBridgeMeasure`) and proves single-step
+   refinement (`dyadicBridgeMeasure_refine`).  The fifty-fourth slice proves level-shift and
+   subinterval consistency (`dyadicBridgeMeasure_refine_le`,
+   `dyadicBridgeMeasure_subinterval`).  The fifty-fifth slice defines the bridge law on
+   finite ordered dyadic tuples (`dyadicCylinderLaw`), proves that it is independent of the
+   chosen grid level (`dyadicCylinderLaw_eq`), and proves that the dyadic time set is
+   countable (`dyadicTimeSet_countable`).  The fifty-sixth slice defines the bridge law on a
+   sorted finite set of dyadic times (`dyadicFinsetLaw`), proves it is a probability measure
+   (`dyadicFinsetLaw_isProbability`), and identifies it with the tuple law
+   (`dyadicFinsetLaw_eq_dyadicCylinderLaw`).  The fifty-seventh slice proves finite-set
+   marginal consistency (`dyadicFinsetLaw_marginal`) using the sorted subset embedding
+   `dyadicSubsetEmbedding`.  The fifty-eighth slice defines `dyadicProjMeasure` on every
+   finite subset of the dyadic time set and proves that it is a probability measure
+   (`dyadicProjMeasure_isProbability`).  The full continuum path measure on all positive
+   times remains open.
 2. **P1 — Interacting measure and mass.** Attach the Strang weight to the P0 approximants.
    Use uniform action bounds, domination, and a positive lower bound on $Z_T^V$ to prove
    convergence of total mass and of cylinder integrals.  The sampled-path convergence and
@@ -5994,3 +6011,157 @@ inserting a midpoint gives the three-time continuum bridge.
 `lake build Work.EuclideanMomentAudit` and `lake build Book.EuclideanMomentHierarchy` pass;
 the audit reports `[propext, Classical.choice, Quot.sound]` for the new declarations.  The
 axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-third slice: finite-level dyadic grid bridge measures and
+refinement consistency (H3 / CF1 P0).**  This slice defines the dyadic time grid between
+two ordered positive times and constructs its finite bridge laws.
+
+* **Dyadic times (`ChapterPathMeasureDyadic`).**  `dyadicTimes a c N` is
+  `a + (c - a) * k / 2 ^ N` on `Fin (2 ^ N + 1)`.  `dyadicTimes_zero` and
+  `dyadicTimes_last` identify the endpoints, and `dyadicTimes_strictMono` proves the grid
+  increases strictly when `a < c`.
+* **Even embedding and midpoints.**  `dyadicEvenEmbedding N` keeps the even vertices of the
+  level-`N + 1` grid, with `dyadicEvenEmbedding_strictMono` and `dyadicTimes_even` proving
+  that it preserves order and gives the level-`N` times.  `dyadicMidIndex` names each odd
+  level-`N + 1` vertex, and `dyadicTimes_midpoint` proves it is the midpoint of its two
+  neighbouring level-`N` vertices.
+* **Dyadic bridge laws and consistency.**  `dyadicBridgeMeasure x a c N` is `contBridgeLaw`
+  on the level-`N` dyadic grid, and `dyadicBridgeMeasure_isProbability` proves it is a
+  probability measure.  `dyadicBridgeMeasure_refine` proves that restricting the
+  level-`N + 1` law to the even vertices recovers the level-`N` law.  The full continuum
+  path measure on all positive times remains open; the interacting measure and mass,
+  transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the dyadic grid measures with
+  `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.**  `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger was
+not regenerated.
+
+**Landed 2026-12-20, fifty-fourth slice: dyadic level-shift and subinterval consistency
+(H3 / CF1 P0).**  This slice proves that the dyadic grid bridge laws are consistent under
+coarser-refinement restriction and under restriction to dyadic subintervals.
+
+* **Level-shift embedding (`ChapterPathMeasureDyadic`).**  `dyadicGridEmbedding N d` embeds
+  the level-`N` index set into the level-`N + d` index set as `2 ^ d * k`.  It is strictly
+  monotone (`dyadicGridEmbedding_strictMono`), and `dyadicTimes_shift` proves that the
+  embedded vertices have the level-`N` times.
+* **Level refinement consistency.**  `dyadicBridgeMeasure_refine_le` states that pushing
+  the level-`N + d` bridge law forward along the level-shift embedding recovers
+  `dyadicBridgeMeasure x a c N`.  This generalizes the single-step
+  `dyadicBridgeMeasure_refine` to any refinement depth `d`.
+* **Subinterval embedding and consistency.**  For level-`N` vertices `i < j`,
+  `dyadicSubEmbedding N d i j` places the level-`d` grid of `[t_i, t_j]` inside the
+  level-`N + d` grid between `a` and `c`.  It is strictly monotone, and `dyadicTimes_sub`
+  identifies the embedded times with the subinterval dyadic times.  The theorem
+  `dyadicBridgeMeasure_subinterval` proves that restricting the level-`N + d` law on
+  `[a, c]` to this subinterval grid recovers the dyadic bridge law on that subinterval.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.** `Book/EuclideanMomentHierarchy.lean` records the level-shift and
+  subinterval consistency theorems with `#check`s added; `Work/EuclideanMomentAudit.lean`
+  audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-fifth slice: level-independent dyadic cylinder laws
+(H3 / CF1 P0).**  This slice defines the bridge law on finite ordered tuples of dyadic
+vertices and proves that it is independent of the grid level.
+
+* **Common-level embedding (`ChapterPathMeasureDyadic`).**  `dyadicGridEmbeddingLe d M hd`
+  embeds the level-`d` grid into the level-`M` grid when `d ≤ M`; it is strictly monotone
+  (`dyadicGridEmbeddingLe_strictMono`), and `dyadicTimes_shift_le` preserves the time values.
+  `dyadicTimes_injective` and `dyadicIndex_eq_at_commonLevel` show that equal dyadic times
+  have equal indices at a common upper level.
+* **Dyadic cylinder laws.**  `dyadicCylinderLaw x a c d m f` is `contBridgeLaw` on a finite
+  ordered tuple of level-`d` dyadic vertices.  `dyadicCylinderLaw_eq_of_embed` proves that
+  refining every vertex to a higher common level leaves the law unchanged, and
+  `dyadicCylinderLaw_eq` proves that two representations of the same dyadic times at
+  different levels have the same law.
+* **Dyadic time set.**  `dyadicTimeSet a c` is the set of all dyadic grid times between `a`
+  and `c`; `dyadicTimeSet_mem` records grid membership and `dyadicTimeSet_countable` proves
+  countability.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the dyadic cylinder laws and
+  countability with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new
+  declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-sixth slice: bridge laws on finite sets of dyadic times
+(H3 / CF1 P0).**  This slice defines the bridge law on sorted finite dyadic subsets.
+
+* **Dyadic times lie in the interval (`ChapterPathMeasureDyadic`).**  `dyadicTimes_mem_Icc`
+  proves that every dyadic grid time lies in `[a, c]` when `a < c`, and
+  `dyadicTimeSet_subset_Icc` records the set-level inclusion.
+* **Finite-set bridge laws.**  `dyadicFinsetLaw x a c S m hcard` is `contBridgeLaw` on the
+  sorted times of a finite set `S` with `S.card = m + 1`.  `dyadicFinsetLaw_isProbability`
+  proves it is a probability measure when `S` consists of dyadic times.  The theorem
+  `dyadicFinsetLaw_eq_dyadicCylinderLaw` proves that a strictly increasing dyadic tuple with
+  range `S` gives the same law.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the finite-set bridge laws
+  with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-seventh slice: finite-set marginal consistency
+(H3 / CF1 P0).**  This slice proves that the finite-set dyadic bridge laws are consistent
+under inclusion of finite sets.
+
+* **Sorted subset embedding (`ChapterPathMeasureDyadic`).**  For finite sets `S ⊆ T` with
+  fixed cardinalities, `dyadicSubsetEmbedding` is the order-preserving embedding of the
+  sorted `S`-indices into the sorted `T`-indices.  `dyadicSubsetEmbedding_strictMono`
+  proves it is strictly monotone, and `orderEmbOfFin_dyadicSubsetEmbedding` proves that it
+  sends each sorted `S`-time to its position in the sorted `T`-times.
+* **Marginal consistency.**  `dyadicFinsetLaw_marginal` proves that restricting the bridge
+  law on `T` to the `S`-coordinates along `dyadicSubsetEmbedding` gives the bridge law on
+  `S`, provided `T` consists of dyadic times.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records finite-set marginal
+  consistency with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new
+  declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-eighth slice: measures on finite subsets of dyadic times
+(H3 / CF1 P0).**  This slice packages the sorted finite-set bridge laws as measures indexed
+by finite subsets of the dyadic time set.
+
+* **Dyadic index type and finite-subset measure (`ChapterPathMeasureDyadic`).**
+  `DyadicTimeIndex a c` is the subtype of dyadic times in `[a, c]`.  `dyadicProjMeasure x a c
+  J` is a measure on the product `J → ℝ` over a finite subset `J`: for nonempty `J` it is
+  `contBridgeLaw` on the sorted times, reindexed to `J` by `orderIsoOfFin`; for empty `J` it
+  is the Dirac measure at the unique empty-product point.
+* **Probability property.**  `dyadicProjMeasure_isProbability` proves that every
+  finite-subset measure is a probability measure when `a` is positive and `a < c`.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the finite-subset measures
+  with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.

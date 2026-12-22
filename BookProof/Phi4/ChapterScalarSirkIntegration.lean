@@ -297,7 +297,7 @@ def purePowBosonicState (n : ℕ) (ψ : L2d 4) : hbosonicFock (L2dSpace 4) :=
     ⟨sectorEmb (L2dSpace 4) n (purePow (L2dSpace 4) n (fun _ => ψ)),
       mem_cbosonic_purePow n ψ⟩
 
-private theorem gammaSectorCLM_sectorEmb_purePow (U : L2d 4 →L[ℂ] L2d 4)
+theorem gammaSectorCLM_sectorEmb_purePow (U : L2d 4 →L[ℂ] L2d 4)
     (hU : ∀ x, ‖U x‖ = ‖x‖) (n : ℕ) (ψ : L2d 4) :
     gammaSectorCLM (L2dSpace 4) U hU n
         (sectorEmb (L2dSpace 4) n (purePow (L2dSpace 4) n (fun _ => ψ))) =
@@ -310,7 +310,7 @@ private theorem gammaSectorCLM_sectorEmb_purePow (U : L2d 4 →L[ℂ] L2d 4)
       rw [purePow_succ, purePow_succ, gammaPowIsometry_tmul]
       exact congrArg (U ψ ⊗ₜ[ℂ] ·) ih
 
-private theorem gammaBosonicCompleteCLM_purePowBosonicState (U : L2d 4 →L[ℂ] L2d 4)
+theorem gammaBosonicCompleteCLM_purePowBosonicState (U : L2d 4 →L[ℂ] L2d 4)
     (hU : ∀ x, ‖U x‖ = ‖x‖) (n : ℕ) (ψ : L2d 4) :
     gammaBosonicCompleteCLM (L2dSpace 4) U hU (purePowBosonicState n ψ) =
       purePowBosonicState n (U ψ) := by

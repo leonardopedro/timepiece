@@ -689,3 +689,65 @@ hide behind the theorems' reports.
 #audit_axioms map_triplePairEquiv_pi_volume
 #audit_axioms contBridgeLaw_refine_midpoint
 #audit_axioms contBridgeLaw_refine_midpoint_kernel
+
+/-! ## H3: dyadic grid measures and refinement consistency -/
+
+#audit_axioms dyadicTimes
+#audit_axioms dyadicTimes_zero
+#audit_axioms dyadicTimes_last
+#audit_axioms dyadicTimes_strictMono
+#audit_axioms dyadicEvenEmbedding
+#audit_axioms dyadicEvenEmbedding_strictMono
+#audit_axioms dyadicTimes_even
+#audit_axioms dyadicMidIndex
+#audit_axioms dyadicTimes_midpoint
+#audit_axioms dyadicBridgeMeasure
+#audit_axioms dyadicBridgeMeasure_isProbability
+#audit_axioms dyadicBridgeMeasure_refine
+
+/-! ## H3: dyadic subinterval and level-shift consistency -/
+
+#audit_axioms dyadicGridEmbedding
+#audit_axioms dyadicGridEmbedding_strictMono
+#audit_axioms dyadicTimes_shift
+#audit_axioms dyadicBridgeMeasure_refine_le
+#audit_axioms dyadicSubEmbedding
+#audit_axioms dyadicSubEmbedding_strictMono
+#audit_axioms dyadicTimes_sub
+#audit_axioms dyadicBridgeMeasure_subinterval
+
+/-! ## H3: level-independent dyadic cylinder laws -/
+
+#audit_axioms dyadicGridEmbeddingLe
+#audit_axioms dyadicGridEmbeddingLe_strictMono
+#audit_axioms dyadicTimes_shift_le
+#audit_axioms dyadicTimeSet
+#audit_axioms dyadicTimeSet_mem
+#audit_axioms dyadicTimeSet_countable
+#audit_axioms dyadicTimes_injective
+#audit_axioms dyadicIndex_eq_of_times_eq
+#audit_axioms dyadicIndex_eq_at_commonLevel
+#audit_axioms dyadicCylinderLaw
+#audit_axioms dyadicCylinderLaw_eq_of_embed
+#audit_axioms dyadicCylinderLaw_eq
+
+/-! ## H3: bridge laws on finite sets of dyadic times -/
+
+#audit_axioms dyadicTimes_mem_Icc
+#audit_axioms dyadicTimeSet_subset_Icc
+#audit_axioms dyadicFinsetLaw
+#audit_axioms dyadicFinsetLaw_isProbability
+#audit_axioms dyadicFinsetLaw_eq_dyadicCylinderLaw
+
+/-! ## H3: finite-set marginal consistency -/
+
+#audit_axioms dyadicSubsetEmbedding
+#audit_axioms dyadicSubsetEmbedding_strictMono
+#audit_axioms orderEmbOfFin_dyadicSubsetEmbedding
+#audit_axioms dyadicFinsetLaw_marginal
+
+/-! ## H3: measures on finite subsets of dyadic times -/
+
+#audit_axioms DyadicTimeIndex
+#audit_axioms dyadicProjMeasure
+#audit_axioms dyadicProjMeasure_isProbability

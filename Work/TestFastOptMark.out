@@ -1,0 +1,109 @@
+warning: verso: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/verso' has local changes
+warning: proofwidgets: repository '/media/leo/e7ed9d6f-5f0a-4e19-a74e-83424bc154ba/timepiece/.lake/packages/proofwidgets' has local changes
+Work/TestFastOptMark.lean:386:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:390:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:447:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:498:0: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:708:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:778:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:781:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:970:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:992:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:1616:6: error: unsolved goals
+case pos
+y : ℕ × ℚ
+k : ℕ
+z : ℕ × ℚ
+zs : List (ℕ × ℚ)
+ih : sumByKey (addToSparse zs y) k = y.2 + sumByKey zs k
+h✝¹ : z.1 = k
+h✝ : y.1 = k
+⊢ y.2 + z.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 zs =
+    y.2 + (z.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 zs)
+Work/TestFastOptMark.lean:1618:42: warning: This simp argument is unused:
+  add_left_comm
+
+Hint: Omit it from the simp argument list.
+  simp_all [add_comm,̵ ̵a̵d̵d̵_̵l̵e̵f̵t̵_̵c̵o̵m̵m̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOptMark.lean:1633:6: error: unsolved goals
+case pos
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey (aggregateSparse ys) k = sumByKey ys k
+h : y.1 = k
+⊢ List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 (addToSparse (aggregateSparse ys) y) =
+    y.2 + List.foldr (fun y acc => if y.1 = k then acc + y.2 else acc) 0 ys
+Work/TestFastOptMark.lean:1634:6: error: unsolved goals
+case neg
+k : ℕ
+y : ℕ × ℚ
+ys : List (ℕ × ℚ)
+ih : sumByKey (aggregateSparse ys) k = sumByKey ys k
+h : ¬y.1 = k
+⊢ List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 (addToSparse (aggregateSparse ys) y) =
+    List.foldr (fun y acc => if y.1 = k then y.2 + acc else acc) 0 ys
+Work/TestFastOptMark.lean:1630:34: warning: This simp argument is unused:
+  sumByKey_addToSparse
+
+Hint: Omit it from the simp argument list.
+  simp only [aggregateSparse, s̵u̵m̵B̵y̵K̵e̵y̵_̵a̵d̵d̵T̵o̵S̵p̵a̵r̵s̵e̵,̵ ̵ih, sumByKey]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOptMark.lean:1630:56: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  simp only [aggregateSparse, sumByKey_addToSparse, i̵h̵,̵ ̵sumByKey]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOptMark.lean:1638:6: warning: declaration uses `sorry`
+Work/TestFastOptMark.lean:2264:8: error: unsolved goals
+case pos
+ι : Type u_1
+inst✝ : DecidableEq ι
+g : ι → ℚ
+r a : ι
+as : List ι
+ih : as.Nodup → r ∈ as → rowSumList (colsForKey as g) r = g r
+hnd : (a :: as).Nodup
+hr : r ∈ a :: as
+hnd' : a ∉ as ∧ as.Nodup
+hmem : r ∈ as
+ha : a ≠ r
+ih' : rowSumList (colsForKey as g) r = g r
+hg : g a = 0
+⊢ rowSumList (List.filterMap (fun s => if g s = 0 then none else some (s, g s)) as) r = g r
+Work/TestFastOptMark.lean:2265:8: error: unsolved goals
+case neg
+ι : Type u_1
+inst✝ : DecidableEq ι
+g : ι → ℚ
+r a : ι
+as : List ι
+ih : as.Nodup → r ∈ as → rowSumList (colsForKey as g) r = g r
+hnd : (a :: as).Nodup
+hr : r ∈ a :: as
+hnd' : a ∉ as ∧ as.Nodup
+hmem : r ∈ as
+ha : a ≠ r
+ih' : rowSumList (colsForKey as g) r = g r
+hg : ¬g a = 0
+⊢ rowSumList (List.filterMap (fun s => if g s = 0 then none else some (s, g s)) as) r = g r
+Work/TestFastOptMark.lean:2264:20: warning: This simp argument is unused:
+  ih'
+
+Hint: Omit it from the simp argument list.
+  simp [hg,̵ ̵i̵h̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOptMark.lean:2265:24: warning: This simp argument is unused:
+  ih'
+
+Hint: Omit it from the simp argument list.
+  simp [hg, ha,̵ ̵i̵h̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Work/TestFastOptMark.lean:5238:31: error: Applicatio

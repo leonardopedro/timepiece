@@ -395,11 +395,19 @@ record:
    `c2MatrixCharge_le_image_defect`/`c8MatrixCharge_le_image_defect` and the
    certificate corollaries
    `live_c2m2_return_certificate_of_matrixTaylor_image`/`live_c8m4_return_certificate_of_matrixTaylor_image`
-   thread this bound into the near-real probability enclosures. The remaining `W3`
-   residual is proving that image
-   mismatch bound for the exact Hermite ladder action and the exported dyadic
-   `HV` (the f64/dyadic rounding and exact action identity remain open), plus
-   the exact endpoint equalities `hre_eq`/`him_eq` for a matrix-derived `p_d`.
+   thread this bound into the near-real probability enclosures. **Image-mismatch
+   bound DONE (`2026-12-21`, audited in `Work/Phi4Audit.lean`):**
+   `c2_image_mismatch_le` proves
+   `‖(-i) H J v - Full((-i) HV v)‖ ≤ (3/250000) ‖v‖`, and
+   `c8_image_mismatch_le` proves the same bound with constant `281/1000000`.
+   Both use kernel-checked exact rational certificates: the `c2` cell uses
+   direct `decide +kernel` checks, while the `c8` cell uses a sparse
+   row/column certificate (`c8SparseKeys`, `c8BmidRows`,
+   `c8RowEntryOK`/`c8ColEntryOK`, `c8BmidQ_sparse`) plus kernel-checked
+   lookup, term-error, Gram and Frobenius checks. The remaining `W3`
+   residuals are the exact endpoint equalities `hre_eq`/`him_eq` for a
+   matrix-derived `p_d` and a sharp signed-charge certificate (the coarse
+   `η + 25`/`η + 81` defect bounds remain above the Duhamel budgets).
    Since the coarse `η + 25` / `η + 81` bounds exceed the Duhamel budgets, a
    sharp certificate still needs the signed orbit overlap and replacement
    integral rather than the operator-norm defect bound.    The exported
@@ -416,9 +424,11 @@ record:
    bound the correction by `2·(3/10^10)` and `2·(3/10^6)`; the near-real
    certificates `live_c2m2_return_certificate_of_matrixTaylor_exactEndpoint` and
    `live_c8m4_return_certificate_of_matrixTaylor_exactEndpoint` use these exact
-   endpoints.  The remaining `W3` residual is still the image-mismatch bound
-   between the exact Hermite ladder action and the exported dyadic `HV`, and a
-   sharp (rather than hypothesis-budgeted) signed-charge certificate.
+   endpoints.  The image-mismatch bound between the exact Hermite ladder
+   action and the exported dyadic `HV` is now proved for both cells
+   (`c2_image_mismatch_le`, `c8_image_mismatch_le`); the remaining `W3`
+   residual is a sharp (rather than hypothesis-budgeted) signed-charge
+   certificate.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
    **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
    proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts

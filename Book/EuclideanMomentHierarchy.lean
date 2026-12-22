@@ -849,8 +849,35 @@ on three ordered times `a < b < c`, the three-time bridge law, rearranged to end
 midpoint, is the endpoint bridge law times the midpoint density.  Its kernel form
 `contBridgeLaw_refine_midpoint_kernel` states that composing the endpoint bridge law with
 the midpoint kernel and pushing back to the ordered triple gives `contBridgeLaw` at
-`a < b < c`.  Construction of the full continuum path measure on all positive times remains
-open.
+`a < b < c`.
+For finite-level dyadic grid work, `dyadicTimes a c N` is the `N`-level grid
+`a + (c - a) k / 2 ^ N` on `Fin (2 ^ N + 1)`.  `dyadicTimes_strictMono` proves the grid
+times increase strictly when `a < c`, and `dyadicTimes_midpoint` shows that each odd
+level-`N + 1` vertex is the midpoint of its two neighbouring level-`N` vertices.
+`dyadicBridgeMeasure` is the finite-time bridge law on that grid, and
+`dyadicBridgeMeasure_isProbability` proves it is a probability measure.
+`dyadicBridgeMeasure_refine` proves dyadic consistency: keeping the even-indexed vertices of
+the level-`N + 1` grid law recovers the level-`N` grid law.  The level-shift form
+`dyadicBridgeMeasure_refine_le` keeps the indices `2 ^ d * k` of the level-`N + d` law and
+recovers the level-`N` law.  The subinterval form `dyadicBridgeMeasure_subinterval`
+restricts the level-`N + d` law on `[a, c]` to the level-`d` grid of a dyadic subinterval
+between level-`N` vertices `i < j`, and recovers the dyadic bridge law on that subinterval.
+For finite ordered tuples of dyadic vertices, `dyadicCylinderLaw` is the bridge law at the
+selected grid times.  `dyadicCylinderLaw_eq_of_embed` proves that refining every vertex to a
+higher common level leaves this law unchanged, and `dyadicCylinderLaw_eq` proves that two
+representations of the same dyadic times at different levels have the same law.  The set of
+dyadic times `dyadicTimeSet` is countable (`dyadicTimeSet_countable`).  For a finite set of
+dyadic times, `dyadicFinsetLaw` is the bridge law on the sorted times.  It is a probability
+measure (`dyadicFinsetLaw_isProbability`), and it agrees with the tuple law whenever a
+strictly increasing dyadic tuple has that range (`dyadicFinsetLaw_eq_dyadicCylinderLaw`).
+Marginal consistency holds: when `S ⊆ T`, the order-preserving embedding
+`dyadicSubsetEmbedding` identifies the bridge law on `S` with the marginal of the bridge law
+on `T` (`dyadicFinsetLaw_marginal`).  The module also indexes finite subsets of dyadic times
+by `DyadicTimeIndex a c` and defines `dyadicProjMeasure x a c J` on the product over a
+finite subset `J`.  For a nonempty set this is the sorted bridge law reindexed to `J`; for
+the empty set it is the unique probability measure on the empty product.  Every such
+measure is a probability measure (`dyadicProjMeasure_isProbability`).  Construction of the
+full continuum path measure on all positive times remains open.
 
 ```
 #check @BookProof.PathMeasureMarginal.pathMeasure_last_schedule
@@ -905,6 +932,26 @@ open.
 #check @BookProof.PathMeasureDyadic.triplePairEquiv
 #check @BookProof.PathMeasureDyadic.contBridgeLaw_refine_midpoint
 #check @BookProof.PathMeasureDyadic.contBridgeLaw_refine_midpoint_kernel
+#check @BookProof.PathMeasureDyadic.dyadicTimes
+#check @BookProof.PathMeasureDyadic.dyadicTimes_strictMono
+#check @BookProof.PathMeasureDyadic.dyadicTimes_midpoint
+#check @BookProof.PathMeasureDyadic.dyadicBridgeMeasure
+#check @BookProof.PathMeasureDyadic.dyadicBridgeMeasure_isProbability
+#check @BookProof.PathMeasureDyadic.dyadicBridgeMeasure_refine
+#check @BookProof.PathMeasureDyadic.dyadicBridgeMeasure_refine_le
+#check @BookProof.PathMeasureDyadic.dyadicBridgeMeasure_subinterval
+#check @BookProof.PathMeasureDyadic.dyadicTimeSet
+#check @BookProof.PathMeasureDyadic.dyadicTimeSet_countable
+#check @BookProof.PathMeasureDyadic.dyadicCylinderLaw
+#check @BookProof.PathMeasureDyadic.dyadicCylinderLaw_eq_of_embed
+#check @BookProof.PathMeasureDyadic.dyadicCylinderLaw_eq
+#check @BookProof.PathMeasureDyadic.dyadicFinsetLaw
+#check @BookProof.PathMeasureDyadic.dyadicFinsetLaw_isProbability
+#check @BookProof.PathMeasureDyadic.dyadicFinsetLaw_eq_dyadicCylinderLaw
+#check @BookProof.PathMeasureDyadic.dyadicSubsetEmbedding
+#check @BookProof.PathMeasureDyadic.dyadicFinsetLaw_marginal
+#check @BookProof.PathMeasureDyadic.dyadicProjMeasure
+#check @BookProof.PathMeasureDyadic.dyadicProjMeasure_isProbability
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:

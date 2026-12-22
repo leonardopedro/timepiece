@@ -4756,6 +4756,10 @@ import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarMomentumConstraint
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
+import BookProof.Phi4.ChapterScalarInInFrg
+import BookProof.Phi4.ChapterScalarInInFrgReg
+import BookProof.Phi4.ChapterScalarInInFrgObservables
+import BookProof.Phi4.ChapterScalarInInFrgLiveCert
 import BookProof.Phi4.ChapterScalarCrtCertificate
 import BookProof.Phi4.ChapterScalarLiveCert
 import BookProof.Phi4.ChapterScalarLiveMatrix
