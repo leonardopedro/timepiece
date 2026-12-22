@@ -33,7 +33,133 @@ Companion cross-repo plans:
 | **`SM5`** | [`PLAN_LEAN_SPECIALIST_QYM_FLOW.md`](PLAN_LEAN_SPECIALIST_QYM_FLOW.md), [`QYM_ANALYTIC_PLAN.md`](../unfer/docs/QYM_ANALYTIC_PLAN.md), [`QYM_NUMERICAL_PLAN.md`](../unfer/docs/QYM_NUMERICAL_PLAN.md) | **Cross-repo verification:** Keep Lean audits (`[propext, Classical.choice, Quot.sound]` only), `YangMillsMomCont` `h_0 + g² V_4` Van Loan Dyson vs Shift-Invert SIRK checks, Cadabra2 `[W_{ia}, U_{ia}] = 0` / `67`-term vacuum checks, and link/non-claim gates green. |
 | **`SM6`** | [`PHI4_ININ_FRG_PLAN.md`](PHI4_ININ_FRG_PLAN.md), [`ChapterScalarMomentumConstraint.lean`](BookProof/Phi4/ChapterScalarMomentumConstraint.lean), [`QYM_ANALYTIC_PLAN.md`](../unfer/docs/QYM_ANALYTIC_PLAN.md) (`YA6`), [`QYM_NUMERICAL_PLAN.md`](../unfer/docs/QYM_NUMERICAL_PLAN.md) (`YN11`) | **Hybrid Center-of-Mass In-In FRG Effective-Theory Track:** Complementary to `SM1`/`SM3` (the unshifted `U4` ground-energy floor) and `SM7` (the physical 1-Universe excitation gap; never a substitute for `Y2`, `SM7`, or a workaround for `Y4`'s refutation `not_hamControlsChargeOnCore`, and making no Clay/OS continuum mass-gap claim), build the center-of-mass Schwinger–Keldysh Wetterich flow with Mehler Gaussian regulator on `L²(ℝ³_k × ℝ^{3 N_c}_A)` using center-of-mass $\vec{P}_{\mathrm{tot}} = \vec{0}$ `DensityMix` translation-averaged ensembles (`no_translation_invariant_nonzero_vector`, `pure_projector_not_translation_invariant`, avoiding the non-trace-class continuous-$L^2$ literal $\int \lvert x\rangle\langle x\rvert p(x)\,dx$) and respecting `suNMomCont_local_shift_not_comm` vs global `ymGaussStone_comm_ymInnerStone`, to derive 1-loop asymptotic freedom $\beta(g) = -\frac{11 N_c}{48\pi^2}g^3$, monitor modified Slavnov–Taylor identities (mSTIs), and compare composite glueball correlators against Shift-Invert SIRK. |
 | **`SM7`** | [`ChapterSirkCertifiedGap.lean`](BookProof/Sirk/ChapterSirkCertifiedGap.lean), [`ChapterTempleContinuumGap.lean`](BookProof/Sirk/ChapterTempleContinuumGap.lean), [`ChapterMassErrorArithmetic.lean`](BookProof/Sirk/ChapterMassErrorArithmetic.lean), [`ChapterYangMillsLuscherScaling.lean`](BookProof/Qym/ChapterYangMillsLuscherScaling.lean), [`ChapterYangMillsGlueballSeeds.lean`](BookProof/Qym/ChapterYangMillsGlueballSeeds.lean), [`ChapterYangMillsDynamicOps.lean`](BookProof/Qym/ChapterYangMillsDynamicOps.lean) | **OPEN — Physical 1-Universe Excitation Mass Gap $M_{\mathrm{phys}}(g) = \lambda_1(h_g) - \lambda_0(h_g) > 0$ via Certified SIRK Maximal Error (Upgrading `U0`–`U6`):** Because $\Omega_{\mathrm{out}}$ (`n = 0`) holds no physical Universe, the physical Universe ground state sits at `n = 1` with energy $\lambda_0(h_g) = \inf\sigma(h_g)$; shifting $h_{\mathrm{phys}} := h_g - \lambda_0(h_g) I \ge 0$ sets it to $0$, leaving the actual mass gap $M_{\mathrm{phys}}(g) := \inf\sigma(h_g\vert_{P_0^\perp}) - \lambda_0(h_g) > 0$. Substeps: **`SM7a`** prove compact resolvent $(h(\vec{k}) + \kappa I)^{-1}$ on the $\vec{k} = 0$ Lüscher core (`k0_core_hamiltonian` on $L^2(\mathbb{R}^{3 N_c}_A)$) and each fixed-$\vec{k}$ fibre of `ymMomContModel` so $\lambda_0(\vec{k}) < \lambda_1(\vec{k}) \le \dots$ are discrete (explicitly separating continuous-$\vec{k}$ fibrewise subtraction $h(\vec{k}) - \lambda_0(\vec{k})I$ from a single constant $\lambda_0(\vec{0})$ which leaves a continuous $\vec{k}$-band starting at $0$; on $\vec{k} = 0$, `ChapterYangMillsLuscherScaling.lean` lifts a witness at $g_\star = 1$ to all $g \ne 0$ as $g^{2/3} M_{\mathrm{phys}}(1)$); **`SM7b`** bound whole-space SIRK maximal resolvent error $e_R = \|R_g - \widehat{R}_{g,C,m}\|$ (`U1`+`U2`) via `uSirk_fullSpace_block_bound` ($\|V^* R_g V - \widehat{B}\| + 2\|Q R_g P\| + \|Q R_g Q\|$) using Hermite tail coercivity on $Q = I - P_C$, degree-$+4$ boundary-band leakage $\|Q R_g P\|$, Schur solve correction (`ChapterShiftInvertBookkeeping.compression_ne_resolvent`), and dyadic CRT scheduling (`ChapterSirkCrtPrecision.lean`, `ChapterUltrafinitistSirk.lean`) non-growing in $m$; **`SM7c`** apply min–max / Weyl (`U3` stopping rule $\widehat{\mu}_0 - \widehat{\mu}_1 > 2 e_R$, or orthogonal colour-singlet $J^{PC}$ sectors via `certified_parity_gap` / `gap_survives_strongResolvent`) and `mass_pos_of_uniform` / `positive_margin` to prove $M_{\mathrm{phys}}(g) \ge s(g)[(\widehat{\mu}_1 + e_R)^{-1} - (\widehat{\mu}_0 - e_R)^{-1}] > 0$; **`SM7d`** export an outward-rounded dyadic Shift-Invert SIRK witness at $g_\star$ (`U5`) from Rust (`fock_sirk`, extending `qym_glueball_ratios.rs`) with $\widehat{M}(g_\star, C, m) - E_{\mathrm{gap}}(g_\star, C, m) \ge \eta > 0$ into planned `Work/QymExcitationGapAudit.lean`; **`SM7e`** keep coupled multi-mode dimensional transmutation ($\Lambda_{\mathrm{YM}}$), `WR5` ($O(4)$ covariance), and the Clay/OS 4D continuum Yang–Mills mass gap strictly separate and OPEN. |
-| **`SM8`** | [`ChapterYangMillsK0ExcitationGap.lean`](BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean), [`Work/YangMillsK0ExcitationGapAudit.lean`](Work/YangMillsK0ExcitationGapAudit.lean) | **PARTIAL DONE (`Y13`) — `book.tex` 1-Universe ($\vec{P}_1 = \vec{k} = \vec{0}$) Gauge-Constraint Concentration & Arbitrary-$SU(N)$ Confining Bound:** **PROVED** (`[propext, Classical.choice, Quot.sound]` only, zero `sorry`): (Step 1) `ymK0Model` on $L^2(\mathbb{R}^{3 N_c}_A)$ (`ymK0_inner_esa`, `ymK0_outer_esa`); (Step 2, form level) `ymMomCont_k0_concentration` — for every gauge-field polynomial $P_A$ and $\varepsilon > 0$, a core state $\Psi$ on $L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)$ normalized to $\|\Psi\| = \|P_A\|$ satisfies $Q_{k=0}(P_A) \le Q_{\mathrm{cont}}(\Psi) \le Q_{k=0}(P_A) + \varepsilon$; (Step 3a) arbitrary-$SU(N)$ ($N \ge 2$) trivial center and compact-sphere $\ell^1$ adjoint coercivity (`suNFabc_ad_injective`, `suNFabc_ad_l1_lower_bound`), giving Simon's confining $\|A\|_2$ operator lower bound `suN_ymK0_confining_bound`: $c_1 \sum_m \|\pi_m p\|^2 + c_2 \int \|A\| |p|^2 \le Q_{k=0}(p)$ for all $N \ge 2$, $g \ne 0$; (Step 3a+) unconditional positive $k = 0$ inner form gap `ymK0_inner_gap` / `suN_ymK0_inner_gap`, closed-domain floor `ymK0_closure_floor` / `suN_ymK0_closure_floor`, and outer Fock gap `ymK0_outer_gap` / `ymK0_outer_gap_sub` / `suN_ymK0_outer_gap` (transferred from `ymMomContModel` via `ymMomCont_k0_concentration`, all `[propext, Classical.choice, Quot.sound]` only); (Step 3d) QED ($g = 0$) negative control `ymK0_abelian_no_gap` (form infimum $0$). **OPEN** (remaining steps to the physical 1-Universe excitation mass gap $\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0$): Step 2b (strong-resolvent continuity of $h(\vec{k})$ as $\vec{k} \to \vec{0}$ under the `book.tex` momentum-constraint measure / observable limit), Step 3b (Rellich compact resolvent of $h_F(\vec{0})$ from `suN_ymK0_confining_bound` + $L^2$-Sobolev compactness), Step 3c (Perron–Frobenius / positivity-improving semigroup simplicity of $\lambda_0(h(\vec{0}))$, yielding qualitative $\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0$), `SM7` quantitative SIRK lower bounds, $n \ge 2$ relative momenta, and the Clay/OS 4D continuum Yang–Mills mass gap. |
+| **`SM8`** | [`ChapterYangMillsK0ExcitationGap.lean`](BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean), [`Work/YangMillsK0ExcitationGapAudit.lean`](Work/YangMillsK0ExcitationGapAudit.lean) | **PARTIAL DONE (`Y13`) — `book.tex` 1-Universe ($\vec{P}_1 = \vec{k} = \vec{0}$) Gauge-Constraint Concentration & Arbitrary-$SU(N)$ Confining Bound:** **PROVED** (`[propext, Classical.choice, Quot.sound]` only, zero `sorry`): (Step 1) `ymK0Model` on $L^2(\mathbb{R}^{3 N_c}_A)$ (`ymK0_inner_esa`, `ymK0_outer_esa`); (Step 2, form level) `ymMomCont_k0_concentration` — for every gauge-field polynomial $P_A$ and $\varepsilon > 0$, a core state $\Psi$ on $L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)$ normalized to $\|\Psi\| = \|P_A\|$ satisfies $Q_{k=0}(P_A) \le Q_{\mathrm{cont}}(\Psi) \le Q_{k=0}(P_A) + \varepsilon$; (Step 3a) arbitrary-$SU(N)$ ($N \ge 2$) trivial center and compact-sphere $\ell^1$ adjoint coercivity (`suNFabc_ad_injective`, `suNFabc_ad_l1_lower_bound`), giving Simon's confining $\|A\|_2$ operator lower bound `suN_ymK0_confining_bound`: $c_1 \sum_m \|\pi_m p\|^2 + c_2 \int \|A\| |p|^2 \le Q_{k=0}(p)$ for all $N \ge 2$, $g \ne 0$; (Step 3a+) unconditional positive $k = 0$ inner form gap `ymK0_inner_gap` / `suN_ymK0_inner_gap`, closed-domain floor `ymK0_closure_floor` / `suN_ymK0_closure_floor`, and outer Fock gap `ymK0_outer_gap` / `ymK0_outer_gap_sub` / `suN_ymK0_outer_gap` (transferred from `ymMomContModel` via `ymMomCont_k0_concentration`, all `[propext, Classical.choice, Quot.sound]` only); (Step 3a++) closed-operator spectral consequences `ymK0_closure_norm_gap`, `ymK0_clExt_eq_zero_iff`, `ymK0_no_low_eigenvalues`, `suN_ymK0_closure_norm_gap`, `suN_ymK0_no_low_eigenvalues`, and the bundled Friedrichs self-adjoint realization `ymK0PosSymOp` / `ymK0PosSymOp_dense` / `ymK0InnerFriedrichsUSA` inheriting the gap and coercivity (`ymK0_formSpace_norm_bound`, `ymK0_friedrichs_form_gap`, `ymK0_friedrichs_coercive`, `suN_ymK0_friedrichs_form_gap`, `suN_ymK0_friedrichs_coercive`); (Step 3b compact-resolvent interface) `formRieszCLM`, `friedrichsResolvent_eq_formExt_comp_formRiesz`, `isCompactOperator_friedrichsResolvent_of_formExt`, `galerkinFormExt`, `galerkinFormExt_range_le`, `isCompactOperator_galerkinFormExt`, `isCompactOperator_formExt_of_tail_tendsto`, and the named Step 3b compactness input `ymK0CompactFormEmbedding` with `ymK0_compactFormEmbedding_of_tail_tendsto`, `ymK0_compact_resolvent_of_compact_formExt`, `ymK0_compact_resolvent_of_tail_tendsto` (the Galerkin-tail condition is isolated, not yet discharged); (Step 3e) the `k = 0` inner spectral PVM `ymK0InnerCayleyCLM`, `ymK0InnerEnergy`, `ymK0InnerPvm`, `pvmMeasure_ymK0InnerPvm`, `HasK0InnerFriedrichsFormGap`, `ymK0Inner_coercive_of_formGap`, conditional gap projection `ymK0InnerPvm_Ioo_zero_gap_eq_zero`, and unconditional projections `ymK0InnerPvm_Ioo_zero_gap_eq_zero_of_gap` / `suN_ymK0InnerPvm_Ioo_zero_gap_eq_zero` (empty inner spectral mass on `(0, μ)`), positivity and no-zero-mass results `ymK0InnerPvm_Iio_zero_eq_zero`, `ymK0InnerPvm_singleton_zero_eq_zero`, and the strengthened projection `ymK0InnerPvm_Iio_gap_eq_zero` / `ymK0InnerPvm_Iio_zero_gap_eq_zero_of_gap` / `suN_ymK0InnerPvm_Iio_gap_eq_zero` (empty inner spectral mass on `(-∞, μ)`); (Step 3c ingredients) the variational minimizer-to-eigenvector theorem `ground_state_eigenvector_of_formGap` and its `k = 0` specialization `ymK0Inner_ground_state_of_minimizer`, plus the bottom-energy spectral projection results `ymK0InnerPvm_singleton_ground_eq_self` / `ymK0InnerPvm_ground_minimizer_eq_self` / `ymK0InnerPvm_ground_minimizer_ne_zero` (the PVM projection at `{μ}` fixes every `μ`-eigenvector and is nonzero at a unit minimizer), the characterization `ymK0InnerPvm_singleton_eq_self_iff_eigen` (`p {μ} ψ = ψ` for a domain vector iff it is a `μ`-eigenvector), `ymK0InnerPvm_singleton_range_eigen` (every fixed vector of `p {μ}` is a domain `μ`-eigenvector), the conditional simplicity results `HasK0InnerSimpleGroundState` / `ymK0InnerPvm_eq_inner_smul_of_simple_ground` / `ymK0InnerPvm_rank_one_of_simple` (a simple unit ground state makes `p {μ}` the rank-one projection `φ ↦ ⟪ψ, φ⟫ ψ`), and the simple-ground-state geometry results `ymK0InnerPvm_simple_ground_range_eq_span` / `ymK0InnerPvm_simple_ground_apply_eq_zero_iff` / `ymK0InnerPvm_simple_ground_excited_support` (the ground projection has range `ℂ • ψ` and kernel `ψ⊥`, and vectors orthogonal to `ψ` are fixed by the spectral projection onto `(μ, ∞)`) and the strict-gap / uniqueness / converse results `ymK0Inner_simple_ground_strict_gap_off_ground` / `ymK0Inner_minimizer_unique_up_to_phase` / `ymK0Inner_simple_ground_of_rank_one` (under a form gap and simple ground state at `μ`, nonzero vectors orthogonal to `ψ` have quadratic form strictly above `μ ‖φ‖²`, unit minimizers are unique up to phase, and the rank-one projection condition conversely gives a simple ground state), plus `ymK0InnerPvm_simple_ground_excited_projection_eq_sub` / `ymK0Inner_quadForm_inf_eq` (the projection onto `(μ, ∞)` is `φ ↦ φ - ⟪ψ, φ⟫ ψ`, and `μ` is the infimum of the quadratic form over unit Friedrichs-domain vectors); the resolvent bridge `friedrichsResolvent_numericalRange_bound` / `friedrichsOp_eigen_to_resolvent_eigen` / `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving` (the Friedrichs resolvent inherits the top-of-numerical-range bound `1 / (μ + 1)` from the form gap, `μ`-eigenvectors of the Friedrichs operator are `1 / (μ + 1)`-eigenvectors of the resolvent, and a form gap `μ > 0` plus positivity improving and conjugation invariance of the resolvent and a nonnegative unit `μ`-eigenvector imply `HasK0InnerSimpleGroundState`), (Step 3d) QED ($g = 0$) negative control `ymK0_abelian_no_gap` (form infimum $0$). **OPEN** (remaining steps to the physical 1-Universe excitation mass gap $\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0$): Step 2b (strong-resolvent continuity of $h(\vec{k})$ as $\vec{k} \to \vec{0}$ under the `book.tex` momentum-constraint measure / observable limit), Step 3b (Rellich compact resolvent of $h_F(\vec{0})$ from `suN_ymK0_confining_bound` + $L^2$-Sobolev compactness), Step 3c (Perron–Frobenius / positivity-improving semigroup simplicity of $\lambda_0(h(\vec{0}))$, yielding qualitative $\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0$), `SM7` quantitative SIRK lower bounds, $n \ge 2$ relative momenta, and the Clay/OS 4D continuum Yang–Mills mass gap. |
+
+---
+
+### Adapted two-step SU(2) mass-gap template (2026-12-22)
+
+This adapts the standard scalar-Schrödinger proof of $E_1 - E_0 > 0$ for
+$\hat H = -\Delta + V$ on $L^2(\mathbb R^3)$ (slicing confining bound → compact resolvent →
+isolated bottom eigenvalue; then positivity improving semigroup → nodeless ground state →
+non-degenerate ground state) to the **`SU(2)` `k = 0` core** of `SM8`/`Y13`,
+`ymK0Model 3 g su2Fabc` on $L^2(\mathbb R^{9}_A)$ (`N_c = 3`), with inner form
+$h(0, A) = \tfrac12 |\pi_A|^2 + (g^2/8)\sum_{i,a}(\varepsilon_{ijk} f_{abc} A_{j,b} A_{k,c})^2$
+from [`ChapterYangMillsK0ExcitationGap.lean`](BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean).
+The adapted route separates exactly the two steps below; **neither Step 1's compactness nor
+Step 2's positivity improvement is proved yet**, so it isolates the remaining Lean targets.
+
+**Step 1 (compact resolvent and isolated bottom eigenvalue).** For the scalar model on
+$\mathbb R^3$ with Hamiltonian $p_x^2 + p_y^2 + p_z^2 + x^2y^2 + x^2z^2 + y^2z^2$,
+fixing one coordinate and using the 2D slice operator
+$-\partial_x^2 - \partial_y^2 + (y^2 + z^2)x^2 \ge c\,(y^2 + z^2)^{1/3}$ gives a slicing
+lower bound. Cyclic averaging over $(x, y, z)$ gives
+$\hat H \ge C\bigl((x^2+y^2)^{1/3} + (y^2+z^2)^{1/3} + (z^2+x^2)^{1/3}\bigr) \ge C'|r|^{2/3}$,
+and Rellich's criterion then gives compact resolvent and purely discrete spectrum.
+For `SU(2)`, replace the three scalar coordinates $x, y, z$ by the gauge-field components
+with spatial index $i = 1, 2, 3$: $x \leftrightarrow A_{1,a}$, $y \leftrightarrow A_{2,a}$,
+$z \leftrightarrow A_{3,a}$, with colour index $a = 1, 2, 3$ (`N_c = 3`, nine real coordinates
+`ymK0Coord 3 i a`). The quartic terms become the magnetic commutator terms
+$\sum_{i,a}(\varepsilon_{ijk} f_{abc} A_{j,b} A_{k,c})^2$, so a slice fixes one
+spatial-colour component `ymK0Coord 3 i a` and pairs the other spatial index with it.
+The analogue of the slice bound is already formalized for all $SU(N)$, $N \ge 2$:
+the trivial-center / adjoint-injectivity step `suNFabc_ad_injective`, the compact-sphere
+$\ell^1$ bound `suNFabc_ad_l1_lower_bound`, and Simon's confining bound
+`suN_ymK0_confining_bound`
+($c_1 \sum_m \|\pi_m p\|^2 + c_2 \int \|A\| |p|^2 \le Q_{k=0}(p)$ for $g \ne 0$).
+The `SU(2)` specializations are now also stated directly in
+[`ChapterYangMillsK0ExcitationGap.lean`](BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean):
+`su2_ymK0_confining_bound`, `su2_ymK0_inner_gap`, `su2_ymK0_outer_gap`,
+`su2_ymK0_closure_floor`, `su2_ymK0_friedrichs_form_gap`, and
+`su2_ymK0_friedrichs_coercive` (all `[propext, Classical.choice, Quot.sound]` only).
+The `SU(2)` Step 3b interfaces are also stated directly: `su2_ymK0CompactFormEmbedding`,
+`su2_ymK0_compactFormEmbedding_of_tail_tendsto`,
+`su2_ymK0_compact_resolvent_of_compact_formExt`, and
+`su2_ymK0_compact_resolvent_of_tail_tendsto`; they specialize the compact-embedding /
+Galerkin-tail criterion to `SU(2)`, while the Galerkin-tail hypothesis itself stays open.
+Two differences from the pasted proof matter. First, $V(A)$ vanishes on a higher-dimensional commuting-valley set
+(`ymMomCont_valley_potential_zero`), not only on coordinate axes; the confining bound therefore
+uses the centre/adjoint argument, not single-coordinate scaling. Second, the passage from the
+confining lower bound to **compact resolvent / discrete spectrum** is the open `SM8` Step 3b
+item: it is isolated by `ymK0CompactFormEmbedding`,
+`ymK0_compactFormEmbedding_of_tail_tendsto`, `ymK0_compact_resolvent_of_compact_formExt`, and
+`ymK0_compact_resolvent_of_tail_tendsto`. Until that Galerkin-tail input is discharged, the
+module has a positive inner form gap and PVM results but not an isolated bottom eigenvalue.
+
+**Step 2 (non-degeneracy of the ground state via positivity improving).** For the scalar
+model, $V \ge 0$ scalar and the strictly positive free heat kernel give, by Trotter's
+product formula, that $e^{-t\hat H}$ is positivity improving. A real ground state then has
+nodeless absolute value; two orthogonal ground states cannot both be strictly one-signed,
+so the bottom eigenspace is one-dimensional and $E_1 - E_0 > 0$. On the `SU(2)` `k = 0` core
+the same mechanism is the natural candidate: `ymK0Model` is a finite-dimensional
+$L^2(\mathbb R^9)$ Schrödinger form with a scalar non-negative magnetic potential and
+Laplacian kinetic part, so Trotter positivity improving can be stated directly for the
+`k = 0` inner Friedrichs realization. The Lean ingredients already present are the spectral
+PVM `ymK0InnerPvm`, the variational minimizer-to-eigenvector theorem
+`ground_state_eigenvector_of_formGap` / `ymK0Inner_ground_state_of_minimizer`, and the
+simplicity interface `HasK0InnerSimpleGroundState`,
+`ymK0InnerPvm_eq_inner_smul_of_simple_ground`, `ymK0InnerPvm_rank_one_of_simple`,
+`ymK0InnerPvm_simple_ground_range_eq_span`, `ymK0InnerPvm_simple_ground_apply_eq_zero_iff`,
+and `ymK0InnerPvm_simple_ground_excited_support`. The elementary `L²` cone ingredient is now
+proved: `L2Nonnegative`, `L2StrictlyPositive`, `ne_zero_of_l2StrictlyPositive`,
+`inner_re_pos_of_strict_positive_nonnegative`, `l2Nonnegative_of_l2StrictlyPositive`,
+`inner_re_pos_of_l2StrictlyPositive`, and `inner_ne_zero_of_l2StrictlyPositive` (two strictly
+positive states have positive real inner product and are not orthogonal). The semigroup
+interface `K0SemigroupPositivityImproving` is now defined, with scale preservation
+`l2Nonnegative_smul_of_pos` / `l2StrictlyPositive_smul_of_pos` and the conditional
+consequences `l2StrictlyPositive_of_positivityImproving_scale`,
+`l2StrictlyPositive_of_positivityImproving_ground_eigenvector`,
+`inner_re_pos_of_positivityImproving_ground_eigenvectors`, and
+`inner_ne_zero_of_positivityImproving_ground_eigenvectors`: a positivity-improving semigroup
+makes a nonnegative nonzero ground eigenvector strictly positive and makes two such
+eigenvector candidates non-orthogonal. The real-eigenvector decomposition `L2Real` /
+`l2Real_eq_posReal_sub_negReal` (with disjoint positive and negative parts) and the
+Perron–Frobenius uniqueness theorem `l2_eigenvector_proportional_of_positivityImproving`
+(a positivity-improving operator at the top of its numerical range has at most one
+real-valued eigenvector there), with semigroup specialization
+`l2_eigenvector_proportional_of_positivityImproving_semigroup` and
+`l2_eigenvector_proportional_of_positivityImproving_nonnegative`, add the cone-level
+uniqueness step. The real/imaginary decomposition `l2RealPart` / `l2ImagPart`
+(`eq_l2RealPart_add_smul_l2ImagPart`) and
+`l2_eigenvector_proportional_of_positivityImproving_conjInvariant` extend that
+uniqueness from real-valued eigenvectors to every complex eigenvector of a
+conjugation-invariant operator. The resolvent bridge is now proved:
+`friedrichsResolvent_numericalRange_bound` gives the top-of-numerical-range bound for
+`(P + 1)⁻¹` from a core form gap, `friedrichsOp_eigen_to_resolvent_eigen` transfers
+`μ`-eigenvectors of the Friedrichs operator to `1 / (μ + 1)`-eigenvectors of
+`(P + 1)⁻¹`, and `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving`
+concludes `HasK0InnerSimpleGroundState` from a form gap `μ > 0`, positivity improving and
+conjugation invariance of the Friedrichs resolvent, and the existence of a nonnegative unit
+`μ`-eigenvector. Still open: prove positivity improving (or an equivalent Perron–Frobenius
+theorem on the `k = 0` inner semigroup) and the existence of the nonnegative unit ground
+state for the concrete model, hence rank-one ground projection and a qualitative positive
+excitation gap. Two honest caveats remain. (i) The physical 1-Universe `SU(2)` gap is not
+the `k = 0` core gap alone: Step 2b (`k → 0` strong-resolvent continuity under the
+`book.tex` concentration/observable limit) and the `P_tot = 0` gauge-reduced sector still
+have to be carried. (ii) If the physical sector is realized by projecting onto
+gauge-invariant / global-colour-singlet vectors, positivity improving on full
+$L^2(\mathbb R^9)$ does **not** automatically descend to the projected sector, so that
+restriction must be checked separately rather than assumed.
+
+**Lean targets in order.** (1) **DONE:** the `SU(2)` specialization of
+`suN_ymK0_confining_bound` and its gap consequences are the six `su2_ymK0_*` theorems above.
+(2) **PARTIAL:** the `SU(2)` compact-embedding and Galerkin-tail interfaces
+`su2_ymK0CompactFormEmbedding`, `su2_ymK0_compactFormEmbedding_of_tail_tendsto`,
+`su2_ymK0_compact_resolvent_of_compact_formExt`, and
+`su2_ymK0_compact_resolvent_of_tail_tendsto` are added; discharge the remaining Galerkin-tail
+input so the confining bound yields compact resolvent and an isolated bottom eigenvalue on the
+`k = 0` core. (3) **PARTIAL:** the `L²` cone ingredient is proved (`L2Nonnegative`, `L2StrictlyPositive`,
+`inner_re_pos_of_strict_positive_nonnegative`, `inner_ne_zero_of_l2StrictlyPositive`), and
+the semigroup predicate `K0SemigroupPositivityImproving` together with its conditional
+strict-positivity and non-orthogonality consequences
+(`l2StrictlyPositive_of_positivityImproving_ground_eigenvector`,
+`inner_re_pos_of_positivityImproving_ground_eigenvectors`) is formalized, together with the
+real-eigenvector positive/negative decomposition, the conjugation lemmas `coeFn_star_l2`,
+`star_add_l2`, `star_sub_l2`, `star_smul_l2`, `star_star_l2`, and the positivity-improving
+eigenvector uniqueness theorems `l2_eigenvector_proportional_of_positivityImproving` /
+`l2_eigenvector_proportional_of_positivityImproving_conjInvariant`; the resolvent bridge `friedrichsResolvent_numericalRange_bound` / `friedrichsOp_eigen_to_resolvent_eigen` / `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving` connects the top-of-numerical-range bound and the Perron–Frobenius uniqueness theorem to `HasK0InnerSimpleGroundState`; still open: prove positivity improving and conjugation invariance of the concrete `k = 0` inner Friedrichs resolvent and the existence of a nonnegative unit ground eigenvector. (4) Only then address `SM8` Step 2b to transfer the
+qualitative `k = 0` excitation gap to `ymMomContModel`. This route is independent of the
+quantitative SIRK error bound in `SM7`, and it makes no Clay/OS 4D continuum mass-gap claim.
 
 ---
 

@@ -694,6 +694,54 @@ lemma ym_polyWindow_le_domain (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : �
     ⟨x, ym_polyWindow_le_core C hx⟩
   exact h
 
+/-- The isometric embedding of the degree-`C` polynomial window into `L²(ℝ⁹⁹)`. -/
+noncomputable def ymWindowV (C : ℕ) :
+    polyWindow 99 C →L[ℂ] L2d 99 :=
+  (polyWindow 99 C).subtypeL
+
+@[simp] theorem ymWindowV_apply (C : ℕ) (x : polyWindow 99 C) :
+    ymWindowV C x = (x : L2d 99) := rfl
+
+theorem ymWindowV_norm (C : ℕ) (x : polyWindow 99 C) :
+    ‖ymWindowV C x‖ = ‖x‖ := rfl
+
+set_option maxHeartbeats 1000000 in
+-- unfolding the L² subtype embedding and its adjoint needs extra elaboration beats
+theorem ymWindowV_adjoint_comp_self (C : ℕ) :
+    (ymWindowV C).adjoint.comp (ymWindowV C) =
+      ContinuousLinearMap.id ℂ (polyWindow 99 C) := by
+  apply ContinuousLinearMap.ext
+  intro x
+  change ((ymWindowV C).adjoint.comp (ymWindowV C)) x =
+    (ContinuousLinearMap.id ℂ (polyWindow 99 C)) x
+  change (ymWindowV C).adjoint (ymWindowV C x) = x
+  change ((polyWindow 99 C).subtypeL.adjoint) ((polyWindow 99 C).subtypeL x) = x
+  rw [Submodule.adjoint_subtypeL]
+  exact Submodule.orthogonalProjection_mem_subspace_eq_self x
+
+/-- The SIRK reconstruction `V V*` of the concrete window embedding is the window
+projection `projOp` used by the dynamical bounds. -/
+theorem ymWindowV_sirkReconstruction (C : ℕ) :
+    sirkReconstruction (ymWindowV C) = projOp (polyWindow 99 C) := by
+  ext x
+  simp [sirkReconstruction, projOp, ymWindowV, Submodule.adjoint_subtypeL]
+
+/-- The SIRK complement `1 - V V*` of the concrete window embedding is `1 - projOp`. -/
+theorem ymWindowV_sirkComplement (C : ℕ) :
+    sirkComplement (ymWindowV C) = 1 - projOp (polyWindow 99 C) := by
+  simp [sirkComplement, ymWindowV_sirkReconstruction]
+
+/-- The Yang–Mills discarded boundary block is the SIRK off-block form
+`(1 - V V*) (T P)` for the concrete window embedding. -/
+theorem ym_window_truncDefect_eq_sirk_block
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : ℕ) :
+    truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) =
+      (sirkComplement (ymWindowV C)).comp
+        (opProj (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) := by
+  rw [truncDefect, ymWindowV_sirkComplement]
+
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 4000 in
 -- span induction through the polynomial window and the extension identity
@@ -812,6 +860,68 @@ theorem ym_window_polyWindow_truncDefect_eq_zero
   rw [hop]
   change T.op ⟨x, hV hxV⟩ - projOp V (T.op ⟨x, hV hxV⟩) = 0
   rw [hproj, sub_self]
+
+/-- On the lower window `polyWindow 99 (C - 4)` the discarded block vanishes, so the
+compressed generator agrees with the exact Hamiltonian there. -/
+theorem ym_window_truncGen_apply_of_low
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : ℕ) (hC : 4 ≤ C)
+    {x : L2d 99} (hx : x ∈ polyWindow 99 (C - 4)) :
+    truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) x =
+      (ymInnerFriedrichsUSA fabc).op
+        ⟨x, ym_polyWindow_le_domain fabc C
+          (polyWindow_mono (by omega : C - 4 ≤ C) hx)⟩ := by
+  set T := ymInnerFriedrichsUSA fabc with hT
+  set V := polyWindow 99 C with hVdef
+  have hV : V ≤ T.domain := ym_polyWindow_le_domain fabc C
+  have hxV : x ∈ V := polyWindow_mono (by omega : C - 4 ≤ C) hx
+  have hdef := ym_window_polyWindow_truncDefect_eq_zero fabc C hC x hx
+  have hproj : projOp V (opProj T V hV x) = opProj T V hV x := by
+    have hzero : (1 - projOp V) (opProj T V hV x) = 0 := hdef
+    rw [ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply] at hzero
+    exact (sub_eq_zero.mp hzero).symm
+  calc truncGen T V hV x = projOp V (opProj T V hV x) := rfl
+    _ = opProj T V hV x := hproj
+    _ = T.op ⟨x, hV hxV⟩ := opProj_apply_of_mem T V hV hxV
+
+/-- On the lower window `polyWindow 99 (C - 4)` the concrete SIRK off-block also
+vanishes. -/
+theorem ym_window_sirk_coupling_apply_eq_zero
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : ℕ) (hC : 4 ≤ C)
+    {x : L2d 99} (hx : x ∈ polyWindow 99 (C - 4)) :
+    (sirkComplement (ymWindowV C))
+      (opProj (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) x) = 0 := by
+  have h : (sirkComplement (ymWindowV C))
+      (opProj (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) x) =
+      truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) x := by
+    change ((sirkComplement (ymWindowV C)).comp
+      (opProj (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C))) x =
+      truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) x
+    rw [ym_window_truncDefect_eq_sirk_block]
+  exact h.trans (ym_window_polyWindow_truncDefect_eq_zero fabc C hC x hx)
+
+/-- Operator decomposition of the projected Hamiltonian into the compressed generator
+and the discarded boundary block. -/
+theorem ym_window_opProj_eq_truncGen_add_defect
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C : ℕ) :
+    opProj (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C) =
+      truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C) +
+        truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C) := by
+  apply ContinuousLinearMap.ext
+  intro x
+  simp only [BookProof.BrstUnboundedLeakage.truncGen,
+    BookProof.BrstUnboundedLeakage.truncDefect, ContinuousLinearMap.add_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.sub_apply,
+    ContinuousLinearMap.one_apply]
+  abel
 
 
 set_option maxHeartbeats 2000000 in
@@ -968,6 +1078,174 @@ lemma ym_window_residual_le_of_hn_moment (fabc : Fin 8 → Fin 8 → Fin 8 → �
     rwa [Real.sqrt_sq hDnonneg, Real.sqrt_sq htarget_nonneg] at hroot
   exact hsq.trans_eq htarget
 
+set_option maxHeartbeats 1000000 in
+-- rewriting the uniform polyWindow Hermite moment bound through `ofReal`
+/-- Uniform degree-`C` window residual bound with an explicit `C`-dependent constant.
+Unlike `ym_window_residual_le_of_hn_moment`, the weighted Hermite moment is supplied
+unconditionally by `hn_polyWindow_le`; the bound therefore does not decay as `C` grows
+uniformly over the whole window.  It gives a finite boundary-band constant for every
+polynomial window, with the decaying vector-specific rate left to the open `YA8(b)`
+analytic estimate. -/
+theorem ym_window_residual_uniform_bound (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (C k : ℕ) (hC : 4 ≤ C) {w : L2d 99} (hw : w ∈ polyWindow 99 C) :
+    ‖(1 - projOp (polyWindow 99 C)) ((ymInnerFriedrichsUSA fabc).op
+        ⟨w, ym_polyWindow_le_domain fabc C hw⟩)‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k * ‖w‖ := by
+  set m : ℕ := 2 * k + ymLadderOrder fabc with hmdef
+  set M : ℝ := Real.sqrt ((C + 1 : ℝ) ^ m) * ‖w‖ with hMdef
+  have hM : 0 ≤ M := mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)
+  have hbound : hn m w ≤ ENNReal.ofReal (M ^ 2) := by
+    have hbase := hn_polyWindow_le (d := 99) (by norm_num) m C hw
+    rw [hn_zero_eq] at hbase
+    have h1 : ((C + 1 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((C + 1 : ℕ) : ℝ) := by
+      rw [ENNReal.ofReal_natCast]
+    have hcast : (((C + 1 : ℕ) : ℝ≥0∞) ^ m) =
+        ENNReal.ofReal ((C + 1 : ℝ) ^ m) := by
+      rw [h1, ← ENNReal.ofReal_pow (by positivity)]
+      norm_num
+    rw [hcast, ← ENNReal.ofReal_mul (by positivity)] at hbase
+    have hsq : M ^ 2 = (C + 1 : ℝ) ^ m * ‖w‖ ^ 2 := by
+      rw [hMdef, mul_pow, Real.sq_sqrt (by positivity)]
+    rwa [← hsq] at hbase
+  have hres := ym_window_residual_le_of_hn_moment fabc C k hC hw hM hbound
+  have hrewrite : Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k =
+      Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^ m) /
+        (C + 1 : ℝ) ^ k * ‖w‖ := by
+    rw [hMdef]
+    calc
+      Real.sqrt (ymLadderConst fabc (2 * k)) *
+          (Real.sqrt ((C + 1 : ℝ) ^ m) * ‖w‖) / (C + 1 : ℝ) ^ k
+          = (Real.sqrt (ymLadderConst fabc (2 * k)) *
+              Real.sqrt ((C + 1 : ℝ) ^ m)) * ‖w‖ / (C + 1 : ℝ) ^ k := by ring
+      _ = Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^ m) *
+              ‖w‖ / (C + 1 : ℝ) ^ k := by
+          rw [Real.sqrt_mul (ymLadderConst_nonneg fabc (2 * k))]
+      _ = Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^ m) /
+              (C + 1 : ℝ) ^ k * ‖w‖ := by ring
+  rw [hrewrite] at hres
+  simpa [hmdef] using hres
+
+set_option maxHeartbeats 1000000 in
+-- unfolding the truncated boundary block and the window projection needs extra beats
+/-- Operator-norm form of the uniform window residual bound: the discarded
+boundary block `(1 - P) T P` of the inner Yang–Mills Hamiltonian on the degree-`C`
+polynomial window has norm at most the explicit `C`-dependent constant.  This is a
+finite-window bound, not a decaying `YA8(b)` leakage estimate. -/
+theorem ym_window_truncDefect_norm_le (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (C k : ℕ) (hC : 4 ≤ C) :
+    ‖truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+        (ym_polyWindow_le_domain fabc C)‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k := by
+  set T := ymInnerFriedrichsUSA fabc
+  set V := polyWindow 99 C
+  set hV := ym_polyWindow_le_domain fabc C
+  set K : ℝ := Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+      (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k with hK
+  have hKnonneg : 0 ≤ K := by positivity
+  apply ContinuousLinearMap.opNorm_le_bound _ hKnonneg
+  intro x
+  have hprojmem : projOp V x ∈ V := projOp_apply_mem V x
+  have hres : ‖(1 - projOp V) (T.op ⟨projOp V x, hV hprojmem⟩)‖ ≤
+      K * ‖projOp V x‖ := by
+    have h := ym_window_residual_uniform_bound fabc C k hC hprojmem
+    simpa [hK, T, V, hV] using h
+  have hdef : truncDefect T V hV x =
+      (1 - projOp V) (T.op ⟨projOp V x, hV hprojmem⟩) := by
+    rw [truncDefect, ContinuousLinearMap.comp_apply, opProj_apply]
+  calc ‖truncDefect T V hV x‖
+      = ‖(1 - projOp V) (T.op ⟨projOp V x, hV hprojmem⟩)‖ := by rw [hdef]
+    _ ≤ K * ‖projOp V x‖ := hres
+    _ ≤ K * ‖x‖ := by
+        gcongr
+        exact V.norm_starProjection_apply_le x
+
+set_option maxHeartbeats 1000000 in
+-- rewriting the L² window embedding block through the SIRK form needs extra beats
+theorem ym_window_sirk_coupling_norm_le
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C) :
+    ‖(sirkComplement (ymWindowV C)).comp
+        (opProj (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C))‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k := by
+  rw [← ym_window_truncDefect_eq_sirk_block]
+  exact ym_window_truncDefect_norm_le fabc C k hC
+
+/-- Unconditional finite-window flow error: the compressed flow on `polyWindow 99 C`
+tracks the exact Yang–Mills inner Stone flow with the explicit non-decaying boundary
+constant.  The decaying `YA8(b)` estimate stays open. -/
+theorem ym_window_flow_error_uniform_bound
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C) :
+    ‖flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x - ymInnerStoneFlow fabc t x‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k * ‖x‖ * t := by
+  set K : ℝ := Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+      (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k with hK
+  have h := norm_flow_truncGen_sub_stoneU_le (ymInnerFriedrichsUSA fabc)
+    (polyWindow 99 C) (ym_polyWindow_le_domain fabc C) t ht hx
+  rw [show (ymInnerFriedrichsUSA fabc).stoneU t = ymInnerStoneFlow fabc t from rfl] at h
+  have hD := ym_window_truncDefect_norm_le fabc C k hC
+  calc ‖flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x - ymInnerStoneFlow fabc t x‖
+      ≤ ‖truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)‖ * ‖x‖ * t := h
+    _ ≤ K * ‖x‖ * t := by
+        gcongr
+
+/-- Return-probability error for the compressed Yang–Mills window flow.  It converts
+`ym_window_flow_error_uniform_bound` into the physical observable error between the
+finite-window propagator on `polyWindow 99 C` and the exact inner Stone flow.  The
+constant is the same non-decaying finite-window boundary-band constant. -/
+theorem ym_window_return_prob_error_uniform_bound
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C) :
+    |‖⟪x, flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x⟫_ℂ‖ ^ 2 -
+        ‖⟪x, ymInnerStoneFlow fabc t x⟫_ℂ‖ ^ 2| ≤
+      2 * (Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k) * ‖x‖ ^ 4 * t := by
+  set T := ymInnerFriedrichsUSA fabc
+  set V := polyWindow 99 C
+  set hV := ym_polyWindow_le_domain fabc C
+  set K : ℝ := Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+      (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k with hK
+  let w : L2d 99 := flow (truncGen T V hV) t x
+  let u : L2d 99 := ymInnerStoneFlow fabc t x
+  have hflow : ‖w - u‖ ≤ K * ‖x‖ * t :=
+    ym_window_flow_error_uniform_bound fabc C k hC ht hx
+  have hw_norm : ‖w‖ = ‖x‖ :=
+    norm_flow_apply (truncGen_isSelfAdjoint T V hV) t x
+  have hu_norm : ‖u‖ = ‖x‖ := by
+    rw [show u = T.stoneU t x from rfl]
+    exact T.norm_stoneU_apply t x
+  have hdiff : |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖| ≤ K * ‖x‖ ^ 2 * t := by
+    calc |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖|
+        ≤ ‖⟪x, w⟫_ℂ - ⟪x, u⟫_ℂ‖ := abs_norm_sub_norm_le _ _
+      _ = ‖⟪x, w - u⟫_ℂ‖ := by rw [← inner_sub_right]
+      _ ≤ ‖x‖ * ‖w - u‖ := norm_inner_le_norm x (w - u)
+      _ ≤ ‖x‖ * (K * ‖x‖ * t) :=
+          mul_le_mul_of_nonneg_left hflow (norm_nonneg x)
+      _ = K * ‖x‖ ^ 2 * t := by ring
+  have hsum : |‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖| ≤ 2 * ‖x‖ ^ 2 := by
+    rw [abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+    have ha : ‖⟪x, w⟫_ℂ‖ ≤ ‖x‖ ^ 2 := by
+      calc ‖⟪x, w⟫_ℂ‖ ≤ ‖x‖ * ‖w‖ := norm_inner_le_norm x w
+        _ = ‖x‖ ^ 2 := by rw [hw_norm, sq]
+    have hb : ‖⟪x, u⟫_ℂ‖ ≤ ‖x‖ ^ 2 := by
+      calc ‖⟪x, u⟫_ℂ‖ ≤ ‖x‖ * ‖u‖ := norm_inner_le_norm x u
+        _ = ‖x‖ ^ 2 := by rw [hu_norm, sq]
+    linarith
+  calc |‖⟪x, w⟫_ℂ‖ ^ 2 - ‖⟪x, u⟫_ℂ‖ ^ 2|
+      = |(‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖) * (‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖)| := by ring_nf
+    _ = |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖| * |‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖| := abs_mul _ _
+    _ ≤ (K * ‖x‖ ^ 2 * t) * (2 * ‖x‖ ^ 2) :=
+        mul_le_mul hdiff hsum (abs_nonneg _) (by positivity)
+    _ = 2 * K * ‖x‖ ^ 4 * t := by ring
+
 set_option maxHeartbeats 2000000 in
 -- the Duhamel vector tail and a time-dependent moment integrand
 theorem ym_window_cutoff_rate_of_hn_moment_integral
@@ -1051,6 +1329,155 @@ theorem ym_window_cutoff_rate_of_hn_moment_bound
       ≤ Real.sqrt (ymLadderConst fabc (2 * k)) / (C + 1 : ℝ) ^ k * (M * t) := h
     _ = Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by ring
 
+set_option maxHeartbeats 1000000 in
+-- combining the polynomial-window Hermite bound with flow norm conservation
+theorem ym_window_hn_moment_bound
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} {x : L2d 99} (hx : x ∈ polyWindow 99 C) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x) ≤
+      ENNReal.ofReal (((C + 1 : ℝ) ^ (2 * k + ymLadderOrder fabc)) * ‖x‖ ^ 2) := by
+  intro s hs
+  set T := ymInnerFriedrichsUSA fabc
+  set V := polyWindow 99 C
+  have hV : V ≤ T.domain := ym_polyWindow_le_domain fabc C
+  have hws : flow (truncGen T V hV) s x ∈ V :=
+    flow_truncGen_mem T V hV s hx
+  have hb := hn_polyWindow_le (d := 99) (by norm_num)
+    (2 * k + ymLadderOrder fabc) C hws
+  have hnorm : ‖flow (truncGen T V hV) s x‖ = ‖x‖ :=
+    norm_flow_apply (truncGen_isSelfAdjoint T V hV) s x
+  have h0 : hn 0 (flow (truncGen T V hV) s x) =
+      ENNReal.ofReal (‖x‖ ^ 2) := by rw [hn_zero_eq, hnorm]
+  refine hb.trans ?_
+  rw [h0]
+  have hcast : (((C + 1 : ℕ) : ℝ≥0∞) ^ (2 * k + ymLadderOrder fabc)) =
+      ENNReal.ofReal ((C + 1 : ℝ) ^ (2 * k + ymLadderOrder fabc)) := by
+    have hbase : ((C + 1 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((C + 1 : ℕ) : ℝ) :=
+      (ENNReal.ofReal_natCast (C + 1)).symm
+    rw [hbase, ← ENNReal.ofReal_pow (Nat.cast_nonneg (C + 1))]
+    congr 1
+    push_cast
+    rfl
+  rw [hcast, ← ENNReal.ofReal_mul (by positivity)]
+
+set_option maxHeartbeats 1000000 in
+-- instantiating the time-dependent moment cutoff bound and the observable estimate
+theorem ym_window_return_prob_error_of_hn_moment_integral
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C)
+    {Mf : ℝ → ℝ} (hMint : IntervalIntegrable Mf MeasureTheory.volume (0 : ℝ) t)
+    (hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ Mf s)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x)
+        ≤ ENNReal.ofReal (Mf s ^ 2)) :
+    |‖⟪x, flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x⟫_ℂ‖ ^ 2 -
+        ‖⟪x, ymInnerStoneFlow fabc t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (ymLadderConst fabc (2 * k)) /
+        (C + 1 : ℝ) ^ k * ∫ s in (0 : ℝ)..t, Mf s) := by
+  set T := ymInnerFriedrichsUSA fabc
+  set V := polyWindow 99 C
+  have hV : V ≤ T.domain := ym_polyWindow_le_domain fabc C
+  let w := flow (truncGen T V hV) t x
+  let u := ymInnerStoneFlow fabc t x
+  let E : ℝ := Real.sqrt (ymLadderConst fabc (2 * k)) /
+    (C + 1 : ℝ) ^ k * ∫ s in (0 : ℝ)..t, Mf s
+  have hflow : ‖w - u‖ ≤ E :=
+    ym_window_cutoff_rate_of_hn_moment_integral fabc C k hC ht hx hMint hMnonneg hbound
+  have hE : 0 ≤ E := (norm_nonneg (w - u)).trans hflow
+  have hw_norm : ‖w‖ = ‖x‖ :=
+    norm_flow_apply (truncGen_isSelfAdjoint T V hV) t x
+  have hu_norm : ‖u‖ = ‖x‖ := by
+    rw [show u = T.stoneU t x from rfl]
+    exact T.norm_stoneU_apply t x
+  have hdiff : |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖| ≤ ‖x‖ * E := by
+    calc |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖|
+        ≤ ‖⟪x, w⟫_ℂ - ⟪x, u⟫_ℂ‖ := abs_norm_sub_norm_le _ _
+      _ = ‖⟪x, w - u⟫_ℂ‖ := by rw [← inner_sub_right]
+      _ ≤ ‖x‖ * ‖w - u‖ := norm_inner_le_norm x (w - u)
+      _ ≤ ‖x‖ * E := mul_le_mul_of_nonneg_left hflow (norm_nonneg x)
+  have hsum : ‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖ ≤ 2 * ‖x‖ ^ 2 := by
+    have ha : ‖⟪x, w⟫_ℂ‖ ≤ ‖x‖ ^ 2 := by
+      calc ‖⟪x, w⟫_ℂ‖ ≤ ‖x‖ * ‖w‖ := norm_inner_le_norm x w
+        _ = ‖x‖ ^ 2 := by rw [hw_norm, sq]
+    have hb : ‖⟪x, u⟫_ℂ‖ ≤ ‖x‖ ^ 2 := by
+      calc ‖⟪x, u⟫_ℂ‖ ≤ ‖x‖ * ‖u‖ := norm_inner_le_norm x u
+        _ = ‖x‖ ^ 2 := by rw [hu_norm, sq]
+    linarith
+  have hfactor : ‖⟪x, w⟫_ℂ‖ ^ 2 - ‖⟪x, u⟫_ℂ‖ ^ 2 =
+      (‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖) * (‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖) := by ring
+  rw [hfactor, abs_mul, abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+  calc |‖⟪x, w⟫_ℂ‖ - ‖⟪x, u⟫_ℂ‖| *
+        (‖⟪x, w⟫_ℂ‖ + ‖⟪x, u⟫_ℂ‖)
+      ≤ (‖x‖ * E) * (2 * ‖x‖ ^ 2) :=
+        mul_le_mul hdiff hsum (add_nonneg (norm_nonneg _) (norm_nonneg _))
+          (mul_nonneg (norm_nonneg x) hE)
+    _ = 2 * ‖x‖ ^ 3 * E := by ring
+
+set_option maxHeartbeats 1000000 in
+-- instantiating the Duhamel vector tail and the Hermite moment integrand
+theorem ym_window_return_prob_error_of_hn_moment_bound
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x)
+        ≤ ENNReal.ofReal (M ^ 2)) :
+    |‖⟪x, flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x⟫_ℂ‖ ^ 2 -
+        ‖⟪x, ymInnerStoneFlow fabc t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (ymLadderConst fabc (2 * k)) * M /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hMint : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume (0 : ℝ) t :=
+    intervalIntegrable_const
+  have hMnonneg : ∀ s ∈ Set.Icc (0 : ℝ) t, 0 ≤ (fun _ : ℝ => M) s :=
+    fun _ _ => hM
+  have h := ym_window_return_prob_error_of_hn_moment_integral fabc C k hC ht hx
+    (Mf := fun _ : ℝ => M) hMint hMnonneg hbound
+  have hInt : ∫ s in (0 : ℝ)..t, (fun _ : ℝ => M) s = M * t := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [hInt] at h
+  have hgoal : 2 * ‖x‖ ^ 3 * (Real.sqrt (ymLadderConst fabc (2 * k)) /
+        (C + 1 : ℝ) ^ k * (M * t)) =
+      2 * ‖x‖ ^ 3 * (Real.sqrt (ymLadderConst fabc (2 * k)) * M /
+        (C + 1 : ℝ) ^ k * t) := by ring
+  rwa [hgoal] at h
+
+/-- Leakage of a bounded observable through the compressed Yang–Mills window flow.
+If `Om` commutes with the inner Stone flow, then along the compressed flow on
+`polyWindow 99 C` it stays bounded by `‖Om x‖` plus the explicit non-decaying
+boundary-band constant times `‖Om‖ * ‖x‖ * t`. -/
+theorem ym_window_truncation_leakage_le
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) {x : L2d 99} (hx : x ∈ polyWindow 99 C)
+    {Om : L2d 99 →L[ℂ] L2d 99}
+    (hcomm : ∀ (s : ℝ) (y : L2d 99),
+      Om ((ymInnerFriedrichsUSA fabc).stoneU s y) =
+        (ymInnerFriedrichsUSA fabc).stoneU s (Om y)) :
+    ‖Om (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x)‖ ≤
+      ‖Om x‖ + ‖Om‖ * (Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k * ‖x‖ * t) := by
+  set K : ℝ := Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+      (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k with hK
+  have hbase := truncation_leakage_le (T := ymInnerFriedrichsUSA fabc)
+    (V := polyWindow 99 C) (hV := ym_polyWindow_le_domain fabc C) hcomm t ht hx
+  have hD := ym_window_truncDefect_norm_le fabc C k hC
+  calc ‖Om (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t x)‖
+      ≤ ‖Om x‖ + ‖Om‖ * (‖truncDefect (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)‖ * ‖x‖ * t) := hbase
+    _ ≤ ‖Om x‖ + ‖Om‖ * (K * ‖x‖ * t) := by
+        gcongr
+
 
 /-! ## A-priori SIRK numerical-ball and decay bounds -/
 
@@ -1130,6 +1557,91 @@ theorem ym_sirk_apriori_realShift_decay (fabc : Fin 8 → Fin 8 → Fin 8 → �
   have h2 := geomMarker_rate (1 / γ) hρpos q
   rw [h2] at h1
   exact h1
+
+/-- **Accumulated restart SIRK error for `ymInnerStoneFlow fabc t`.**  Across `n` restart
+cycles of duration `t`, contractions `S` satisfying the single-step `sirkBound` accumulate
+error at most `n * sirkBound C Dmin h 1 m * ‖v‖`. -/
+theorem ym_sirk_restart_accumulation (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (t : ℝ)
+    (S : L2d 99 →L[ℂ] L2d 99) (C Dmin h : ℝ) (m : ℕ)
+    (hS : ∀ w : L2d 99, ‖S w‖ ≤ ‖w‖)
+    (hstep : ∀ w : L2d 99,
+      ‖ymInnerStoneFlow fabc t w - S w‖ ≤
+        BookProof.ChapterH6.sirkBound C Dmin h 1 m * ‖w‖)
+    (n : ℕ) (v : L2d 99) :
+    ‖((ymInnerStoneFlow fabc t) ^ n) v - (S ^ n) v‖ ≤
+      n * BookProof.ChapterH6.sirkBound C Dmin h 1 m * ‖v‖ :=
+  BookProof.ChapterSirkRestart.restart_error_accumulation_sirk
+    (ymInnerStoneFlow fabc t) S C Dmin h m
+    (fun w => ((ymInnerFriedrichsUSA fabc).norm_stoneU_apply t w).le) hS hstep n v
+
+-- the induction over restart cycles needs more heartbeat budget
+set_option maxHeartbeats 2000000 in
+/-- **Restart accumulation on the retained window.**  Starting in
+`polyWindow 99 C`, the restarted truncated window flow stays in the window, so the
+single-step bound of `ym_window_flow_error_uniform_bound` accumulates over `n`
+cycles.  The constant still grows with `C`; the decaying `YA8(b)` estimate is open. -/
+theorem ym_window_restart_accumulation
+    (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (C k : ℕ) (hC : 4 ≤ C)
+    {t : ℝ} (ht : 0 ≤ t) (n : ℕ) {v : L2d 99} (hv : v ∈ polyWindow 99 C) :
+    ‖((ymInnerStoneFlow fabc t) ^ n) v -
+        ((flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+          (ym_polyWindow_le_domain fabc C)) t) ^ n) v‖ ≤
+      n * (Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+          (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k * t) * ‖v‖ := by
+  set T := ymInnerFriedrichsUSA fabc with hT
+  set V := polyWindow 99 C with hVdef
+  have hV : V ≤ T.domain := ym_polyWindow_le_domain fabc C
+  set U := ymInnerStoneFlow fabc t with hUdef
+  set S := flow (truncGen T V hV) t with hSdef
+  set K : ℝ := Real.sqrt (ymLadderConst fabc (2 * k) * (C + 1 : ℝ) ^
+      (2 * k + ymLadderOrder fabc)) / (C + 1 : ℝ) ^ k with hK
+  set eps : ℝ := K * t with hepsdef
+  have hKnonneg : 0 ≤ K := div_nonneg (Real.sqrt_nonneg _) (by positivity)
+  have heps : 0 ≤ eps := by rw [hepsdef]; exact mul_nonneg hKnonneg ht
+  have hU : ∀ w : L2d 99, ‖U w‖ ≤ ‖w‖ := by
+    intro w
+    rw [show U w = T.stoneU t w from rfl]
+    exact (T.norm_stoneU_apply t w).le
+  have hSle : ∀ w : L2d 99, ‖S w‖ ≤ ‖w‖ := by
+    intro w
+    exact (norm_flow_apply (truncGen_isSelfAdjoint T V hV) t w).le
+  have hstep : ∀ w ∈ V, ‖U w - S w‖ ≤ eps * ‖w‖ := by
+    intro w hw
+    have h := ym_window_flow_error_uniform_bound fabc C k hC ht hw
+    rw [norm_sub_rev]
+    calc ‖S w - U w‖ ≤ K * ‖w‖ * t := h
+      _ = eps * ‖w‖ := by rw [hepsdef]; ring
+  have hSV : ∀ w ∈ V, S w ∈ V := fun w hw => flow_truncGen_mem T V hV t hw
+  have hpowV : ∀ m : ℕ, (S ^ m) v ∈ V := by
+    intro m
+    induction m with
+    | zero => simpa using hv
+    | succ m ih =>
+        rw [show (S ^ (m + 1)) v = S ((S ^ m) v) by rw [pow_succ']; rfl]
+        exact hSV _ ih
+  have hmain : ∀ m : ℕ, ‖(U ^ m) v - (S ^ m) v‖ ≤ m * eps * ‖v‖ := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+        have hUstep : (U ^ (m + 1)) v = U ((U ^ m) v) := by rw [pow_succ']; rfl
+        have hSstep : (S ^ (m + 1)) v = S ((S ^ m) v) := by rw [pow_succ']; rfl
+        have hsplit : U ((U ^ m) v) - S ((S ^ m) v) =
+            U ((U ^ m) v - (S ^ m) v) + (U ((S ^ m) v) - S ((S ^ m) v)) := by
+          rw [map_sub]
+          abel
+        have h1 : ‖U ((U ^ m) v - (S ^ m) v)‖ ≤ m * eps * ‖v‖ :=
+          le_trans (hU _) ih
+        have h2 : ‖U ((S ^ m) v) - S ((S ^ m) v)‖ ≤ eps * ‖v‖ := by
+          refine le_trans (hstep ((S ^ m) v) (hpowV m)) ?_
+          exact mul_le_mul_of_nonneg_left
+            (BookProof.ChapterSirkRestart.norm_pow_apply_le_of_contraction S hSle m v) heps
+        rw [hUstep, hSstep, hsplit]
+        refine le_trans (norm_add_le _ _) ?_
+        have hsum : ((m : ℝ) + 1) * eps * ‖v‖ = m * eps * ‖v‖ + eps * ‖v‖ := by ring
+        push_cast
+        linarith
+  simpa [U, S, K, eps, hUdef, hSdef, hK, hepsdef] using hmain n
 
 /-- The positive-energy flow symbol `e^{-it (i/z)}` (zero shift `γ = 0`). -/
 noncomputable def ym_flowSymbol (t : ℝ) (z : ℂ) : ℂ := phi4_flowSymbol t 0 z
