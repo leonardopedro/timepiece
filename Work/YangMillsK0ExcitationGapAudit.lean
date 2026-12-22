@@ -217,3 +217,12 @@ open BookProof.YangMillsK0ExcitationGap
 #print axioms friedrichsOp_eigen_to_resolvent_eigen
 #print axioms hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving
 end
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @friedrichsResolvent_friedrichsOp_add
+#check @conjL2_friedrichsResolvent_ymK0PosSymOp
+#check @hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete
+#print axioms friedrichsResolvent_friedrichsOp_add
+#print axioms conjL2_friedrichsResolvent_ymK0PosSymOp
+#print axioms hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete
+end

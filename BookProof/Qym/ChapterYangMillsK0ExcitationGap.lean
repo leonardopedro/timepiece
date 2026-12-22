@@ -94,6 +94,17 @@ translation-invariant observables.  This module formalizes:
     `l2_eigenvector_proportional_of_positivityImproving_conjInvariant` extend the
     uniqueness from real-valued to every complex eigenvector of a conjugation-invariant
     operator.
+14. **Resolvent bridge and concrete conjugation invariance** —
+    `friedrichsResolvent_numericalRange_bound`, `friedrichsOp_eigen_to_resolvent_eigen`
+    and `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving` connect
+    the top-of-numerical-range bound and the Perron–Frobenius uniqueness theorem to
+    `HasK0InnerSimpleGroundState`. The concrete `k = 0` inner conjugation law
+    `conjL2_friedrichsResolvent_ymK0PosSymOp` shows that pointwise complex conjugation
+    commutes with `friedrichsResolvent (ymK0PosSymOp ...)`; hence the conjugation-invariance
+    hypothesis is discharged in
+    `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete`.
+    Positivity improving of the concrete resolvent and existence of a nonnegative unit
+    ground eigenvector remain open.
 
 ## Honest boundary
 
@@ -4295,6 +4306,93 @@ theorem hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving
     heigR φ hφeig
   exact l2_eigenvector_proportional_of_positivityImproving_conjInvariant
     hRpos hconj hψpos hψeigR hφeigR hmax
+
+/-! ## 10. Concrete conjugation invariance of the `k = 0` inner Friedrichs resolvent
+
+The Gauss-polynomial core of `ymK0Model` has real coefficients
+(`realCoeff_ymK0CommForm`), so pointwise complex conjugation `conjL2` commutes
+with its inner Hamiltonian on the core
+(`BookProof.Phi4.conjL2_extension_intertwines`) and therefore with every
+self-adjoint extension, in particular the Friedrichs extension. The shifted
+resolvent `(H + 1)^{-1}` inherits this conjugation law. -/
+
+/-- For a vector `y` in the Friedrichs domain, the shifted resolvent inverts
+`1 + H` on `y`. -/
+theorem friedrichsResolvent_friedrichsOp_add {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] [CompleteSpace F] (P : PosSymOp F)
+    (hdense : Dense (P.dom : Set F)) (y : friedrichsDomain P) :
+    friedrichsResolvent P ((y : F) + friedrichsOp P hdense y) = (y : F) := by
+  obtain ⟨u, hu⟩ := y.2
+  have hcongr : (⟨friedrichsResolvent P u, resolvent_mem_friedrichsDomain P u⟩ :
+      friedrichsDomain P) = y := Subtype.ext hu
+  have hfop : friedrichsOp P hdense y = u - (y : F) := by
+    rw [← hcongr]
+    exact friedrichsOp_resolvent P hdense u
+  have hsum : (y : F) + friedrichsOp P hdense y = u := by
+    rw [hfop, ← hu]
+    abel
+  rw [hsum]
+  exact hu
+
+/-- **Concrete conjugation invariance of the `k = 0` inner Friedrichs resolvent.**
+Pointwise complex conjugation `conjL2` commutes with
+`friedrichsResolvent (ymK0PosSymOp Nc g fabc)` for every `Nc`, `g` and structure
+constants `fabc`. -/
+theorem conjL2_friedrichsResolvent_ymK0PosSymOp (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (u : L2d (3 * Nc)) :
+    conjL2 (3 * Nc) (friedrichsResolvent (ymK0PosSymOp Nc g fabc) u) =
+      friedrichsResolvent (ymK0PosSymOp Nc g fabc) (conjL2 (3 * Nc) u) := by
+  let P := ymK0PosSymOp Nc g fabc
+  let T := ymK0InnerFriedrichsUSA Nc g fabc
+  have hdense : Dense (P.dom : Set (L2d (3 * Nc))) := ymK0PosSymOp_dense Nc g fabc
+  have hT : IsSelfAdjointExtension (ymK0Model Nc g fabc).innerHam T.op := by
+    have hext : IsSelfAdjointExtension P.op (friedrichsOp P hdense) :=
+      isSelfAdjointExtension_of_positive
+        (friedrichsOp_isPositiveSelfAdjointExtension P hdense)
+    simpa only [T, P, ymK0InnerFriedrichsUSA, friedrichsUSA_op, ymK0PosSymOp] using hext
+  obtain ⟨hdomC, hopC⟩ :=
+    BookProof.Phi4.conjL2_extension_intertwines (ymK0Model Nc g fabc) hT
+  have hvdom : friedrichsResolvent P u ∈ T.domain :=
+    resolvent_mem_friedrichsDomain P u
+  let yT : T.domain := ⟨friedrichsResolvent P u, hvdom⟩
+  have hyop : T.op yT = u - friedrichsResolvent P u :=
+    friedrichsOp_resolvent P hdense u
+  have hCvdom : conjL2 (3 * Nc) (friedrichsResolvent P u) ∈ T.domain :=
+    hdomC yT
+  have hwop : T.op ⟨conjL2 (3 * Nc) (friedrichsResolvent P u), hCvdom⟩ =
+      conjL2 (3 * Nc) u - conjL2 (3 * Nc) (friedrichsResolvent P u) := by
+    rw [(hopC yT hCvdom).symm, hyop]
+    exact conjL2_sub (3 * Nc) u (friedrichsResolvent P u)
+  have hCvD : conjL2 (3 * Nc) (friedrichsResolvent P u) ∈ friedrichsDomain P :=
+    hCvdom
+  let wD : friedrichsDomain P :=
+    ⟨conjL2 (3 * Nc) (friedrichsResolvent P u), hCvD⟩
+  have hsum : (wD : L2d (3 * Nc)) + friedrichsOp P hdense wD = conjL2 (3 * Nc) u := by
+    have hwopD : friedrichsOp P hdense wD =
+        conjL2 (3 * Nc) u - conjL2 (3 * Nc) (friedrichsResolvent P u) := hwop
+    rw [hwopD]
+    abel
+  have hres := friedrichsResolvent_friedrichsOp_add P hdense wD
+  rw [hsum] at hres
+  exact hres.symm
+
+/-- The Step 3c bridge with the conjugation-invariance hypothesis discharged by the
+concrete resolvent law `conjL2_friedrichsResolvent_ymK0PosSymOp`. -/
+theorem hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap Nc g fabc mu)
+    (hRpos : ∀ f : L2d (3 * Nc), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp Nc g fabc)) f))
+    (hex : ∃ ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain,
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        (mu : ℂ) • (ψ : L2d (3 * Nc)) ∧
+      L2Nonnegative (ψ : L2d (3 * Nc))) :
+    HasK0InnerSimpleGroundState Nc g fabc mu :=
+  hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving Nc g fabc hmu hgap
+    hRpos (fun f => by
+      have h := conjL2_friedrichsResolvent_ymK0PosSymOp Nc g fabc f
+      simpa only [conjL2_def] using h.symm) hex
 
 end
 end BookProof.YangMillsK0ExcitationGap
