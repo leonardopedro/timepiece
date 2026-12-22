@@ -157,6 +157,91 @@ theorem momContRegCS_onePoint_shift_sirk_error_le (p : Parameters) (t : ℝ)
     _ ≤ 2 * ‖A‖ * r * ε1 + 2 * ‖A‖ * r * ε0 := add_le_add hE1' hE0'
     _ = 2 * ‖A‖ * r * (ε1 + ε0) := by ring
 
+/-! ## Unbounded-observable (form-domain field) shift transfer -/
+
+/-- **Field-insertion shift error on the Friedrichs form domain.**  For two
+positive CS regulators `κ₁, κ₂ ≠ 0`, the field-insertion expectation difference
+is continuous in the ambient `L²` error and the form-norm errors.  This is the
+unbounded-observable analogue of `momContRegCS_onePoint_shift_sirk_error_le`.
+The bound uses the form-domain estimate
+`momContRegCS_field_expectation_error_le_formDomain`; it applies only at
+positive regulators because its coefficient contains `√2 / |κ|`. -/
+theorem momContRegCS_field_shift_formDomain_error_le
+    (p : Parameters) (κ₁ κ₂ : ℝ) (hκ₁ : κ₁ ≠ 0) (hκ₂ : κ₂ ≠ 0)
+    (x₁ y₁ : formDomain (momContRegCSPosSymOp p κ₁))
+    (x₂ y₂ : formDomain (momContRegCSPosSymOp p κ₂))
+    {ε₁ δ₁ R₁ ε₂ δ₂ R₂ : ℝ}
+    (hε₁ : ‖x₁.1 - y₁.1‖ ≤ ε₁) (hε₁0 : 0 ≤ ε₁)
+    (hδ₁ : ‖(csFormExtEquiv p κ₁).symm x₁ -
+      (csFormExtEquiv p κ₁).symm y₁‖ ≤ δ₁)
+    (hR₁ : ‖(csFormExtEquiv p κ₁).symm x₁‖ ≤ R₁)
+    (hε₂ : ‖x₂.1 - y₂.1‖ ≤ ε₂) (hε₂0 : 0 ≤ ε₂)
+    (hδ₂ : ‖(csFormExtEquiv p κ₂).symm x₂ -
+      (csFormExtEquiv p κ₂).symm y₂‖ ≤ δ₂)
+    (hR₂ : ‖(csFormExtEquiv p κ₂).symm x₂‖ ≤ R₂) :
+    ‖((inner ℂ x₁.1 (csFieldFormDomain p κ₁ hκ₁ x₁) : ℂ) -
+        (inner ℂ x₂.1 (csFieldFormDomain p κ₂ hκ₂ x₂) : ℂ)) -
+      ((inner ℂ y₁.1 (csFieldFormDomain p κ₁ hκ₁ y₁) : ℂ) -
+        (inner ℂ y₂.1 (csFieldFormDomain p κ₂ hκ₂ y₂) : ℂ))‖ ≤
+      (Real.sqrt 2 / |κ₁|) * (ε₁ * R₁ + ‖y₁.1‖ * δ₁) +
+        (Real.sqrt 2 / |κ₂|) * (ε₂ * R₂ + ‖y₂.1‖ * δ₂) := by
+  have h1 := momContRegCS_field_expectation_error_le_formDomain
+    p κ₁ hκ₁ x₁ y₁ hε₁ hε₁0 hδ₁ hR₁
+  have h2 := momContRegCS_field_expectation_error_le_formDomain
+    p κ₂ hκ₂ x₂ y₂ hε₂ hε₂0 hδ₂ hR₂
+  have hsplit :
+      ((inner ℂ x₁.1 (csFieldFormDomain p κ₁ hκ₁ x₁) : ℂ) -
+          (inner ℂ x₂.1 (csFieldFormDomain p κ₂ hκ₂ x₂) : ℂ)) -
+        ((inner ℂ y₁.1 (csFieldFormDomain p κ₁ hκ₁ y₁) : ℂ) -
+          (inner ℂ y₂.1 (csFieldFormDomain p κ₂ hκ₂ y₂) : ℂ)) =
+      ((inner ℂ x₁.1 (csFieldFormDomain p κ₁ hκ₁ x₁) : ℂ) -
+          (inner ℂ y₁.1 (csFieldFormDomain p κ₁ hκ₁ y₁) : ℂ)) -
+        ((inner ℂ x₂.1 (csFieldFormDomain p κ₂ hκ₂ x₂) : ℂ) -
+          (inner ℂ y₂.1 (csFieldFormDomain p κ₂ hκ₂ y₂) : ℂ)) := by ring
+  rw [hsplit]
+  exact (norm_sub_le _ _).trans (add_le_add h1 h2)
+
+/-- **Field-insertion shift error with a `κ = 0` side.**  Compares a positive
+CS regulator `κ₁ ≠ 0` with the unregulated `κ = 0` model.  The `κ₁` term uses
+the CS coefficient `√2 / |κ₁|`; the `κ = 0` term uses the finite quartic field
+form coefficient `momContFieldCoeff p` from
+`momContRegCS_zero_field_expectation_error_le_formDomain`.  This closes the
+unbounded-observable link at `κ = 0` on the Friedrichs form domain. -/
+theorem momContRegCS_field_shift_formDomain_zero_error_le
+    (p : Parameters) (κ₁ : ℝ) (hκ₁ : κ₁ ≠ 0)
+    (x₁ y₁ : formDomain (momContRegCSPosSymOp p κ₁))
+    (x₀ y₀ : formDomain (momContRegCSPosSymOp p 0))
+    {ε₁ δ₁ R₁ ε₀ δ₀ R₀ : ℝ}
+    (hε₁ : ‖x₁.1 - y₁.1‖ ≤ ε₁) (hε₁0 : 0 ≤ ε₁)
+    (hδ₁ : ‖(csFormExtEquiv p κ₁).symm x₁ -
+      (csFormExtEquiv p κ₁).symm y₁‖ ≤ δ₁)
+    (hR₁ : ‖(csFormExtEquiv p κ₁).symm x₁‖ ≤ R₁)
+    (hε₀ : ‖x₀.1 - y₀.1‖ ≤ ε₀) (hε₀0 : 0 ≤ ε₀)
+    (hδ₀ : ‖(csFormExtEquiv p 0).symm x₀ -
+      (csFormExtEquiv p 0).symm y₀‖ ≤ δ₀)
+    (hR₀ : ‖(csFormExtEquiv p 0).symm x₀‖ ≤ R₀) :
+    ‖((inner ℂ x₁.1 (csFieldFormDomain p κ₁ hκ₁ x₁) : ℂ) -
+        (inner ℂ x₀.1 (zeroFieldFormDomain p x₀) : ℂ)) -
+      ((inner ℂ y₁.1 (csFieldFormDomain p κ₁ hκ₁ y₁) : ℂ) -
+        (inner ℂ y₀.1 (zeroFieldFormDomain p y₀) : ℂ))‖ ≤
+      (Real.sqrt 2 / |κ₁|) * (ε₁ * R₁ + ‖y₁.1‖ * δ₁) +
+        momContFieldCoeff p * (ε₀ * R₀ + ‖y₀.1‖ * δ₀) := by
+  have h1 := momContRegCS_field_expectation_error_le_formDomain
+    p κ₁ hκ₁ x₁ y₁ hε₁ hε₁0 hδ₁ hR₁
+  have h0 := momContRegCS_zero_field_expectation_error_le_formDomain
+    p x₀ y₀ hε₀ hε₀0 hδ₀ hR₀
+  have hsplit :
+      ((inner ℂ x₁.1 (csFieldFormDomain p κ₁ hκ₁ x₁) : ℂ) -
+          (inner ℂ x₀.1 (zeroFieldFormDomain p x₀) : ℂ)) -
+        ((inner ℂ y₁.1 (csFieldFormDomain p κ₁ hκ₁ y₁) : ℂ) -
+          (inner ℂ y₀.1 (zeroFieldFormDomain p y₀) : ℂ)) =
+      ((inner ℂ x₁.1 (csFieldFormDomain p κ₁ hκ₁ x₁) : ℂ) -
+          (inner ℂ y₁.1 (csFieldFormDomain p κ₁ hκ₁ y₁) : ℂ)) -
+        ((inner ℂ x₀.1 (zeroFieldFormDomain p x₀) : ℂ) -
+          (inner ℂ y₀.1 (zeroFieldFormDomain p y₀) : ℂ)) := by ring
+  rw [hsplit]
+  exact (norm_sub_le _ _).trans (add_le_add h1 h0)
+
 end
 
 end BookProof.Phi4

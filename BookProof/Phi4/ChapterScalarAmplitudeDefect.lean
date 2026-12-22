@@ -566,6 +566,194 @@ theorem duhamel_state_error_bound {H : Type*} [NormedAddCommGroup H] [InnerProdu
     _ = ‖ψ - w 0‖ + ‖z‖ := by rw [T.norm_stoneU_apply]
     _ ≤ ‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖ := add_le_add le_rfl hz_le
 
+/-! ## Duhamel operator-graph defect bound (`IF4`) -/
+
+/-- Adjointness of the Stone flow: `⟪e^{-itT} x, y⟫ = ⟪x, e^{itT} y⟫`. -/
+theorem stoneU_neg_inner_adjoint {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (T : UnboundedSelfAdjoint H) (t : ℝ) (x y : H) :
+    ⟪T.stoneU (-t) x, y⟫_ℂ = ⟪x, T.stoneU t y⟫_ℂ := by
+  have h1 : T.stoneU t (T.stoneU (-t) x) = x := by
+    rw [T.stoneU_apply_stoneU, add_neg_cancel, T.stoneU_zero]
+    rfl
+  calc ⟪T.stoneU (-t) x, y⟫_ℂ
+      = ⟪T.stoneU t (T.stoneU (-t) x), T.stoneU t y⟫_ℂ :=
+        (BookProof.ChapterStoneMeasurable.WeakMeasurableUnitaryGroup.inner_stoneU_map_map
+          T t (T.stoneU (-t) x) y).symm
+    _ = ⟪x, T.stoneU t y⟫_ℂ := by rw [h1]
+
+/-- **Operator norm from the symmetric pairing.**  For a self-adjoint `T` and
+`z ∈ D(T)`, a bound `‖⟪T y, z⟫‖ ≤ B ‖y‖` for all `y ∈ D(T)` bounds `‖T z‖ ≤ B`
+by density of the domain. -/
+theorem norm_op_le_of_inner_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (T : UnboundedSelfAdjoint H) {z : H} (hz : z ∈ T.domain) {B : ℝ}
+    (hB0 : 0 ≤ B)
+    (hB : ∀ y : T.domain, ‖⟪T.op y, z⟫_ℂ‖ ≤ B * ‖(y : H)‖) :
+    ‖T.op ⟨z, hz⟩‖ ≤ B := by
+  set φ : H := T.op ⟨z, hz⟩ with hφ
+  have hclosed : ∀ y : T.domain, ‖⟪T.op y, z⟫_ℂ‖ ≤ B * ‖(y : H)‖ := hB
+  by_contra hle
+  rw [not_le] at hle
+  have hgap : 0 < ‖φ‖ - B := by linarith
+  obtain ⟨y, hy_mem, hdist⟩ := Metric.mem_closure_iff.mp
+    (by rw [T.denseDomain.closure_eq]; exact Set.mem_univ φ)
+    ((‖φ‖ - B) / 2) (by positivity)
+  let y' : T.domain := ⟨y, hy_mem⟩
+  have hynorm : ‖(y' : H)‖ ≤ ‖φ‖ + (‖φ‖ - B) / 2 := by
+    have hd : ‖(y' : H) - φ‖ < (‖φ‖ - B) / 2 := by
+      have hd' : ‖φ - (y' : H)‖ < (‖φ‖ - B) / 2 := by
+        simpa [dist_eq_norm, y'] using hdist
+      rwa [norm_sub_rev] at hd'
+    have hle1 : ‖(y' : H)‖ ≤ ‖φ‖ + ‖(y' : H) - φ‖ :=
+      calc ‖(y' : H)‖ = ‖φ + ((y' : H) - φ)‖ := by abel_nf
+        _ ≤ ‖φ‖ + ‖(y' : H) - φ‖ := norm_add_le _ _
+    linarith
+  have hpair : ‖⟪(y' : H), φ⟫_ℂ‖ ≤ B * (‖φ‖ + (‖φ‖ - B) / 2) := by
+    have hsym : ⟪(y' : H), φ⟫_ℂ = ⟪T.op y', z⟫_ℂ := (T.symmetric y' ⟨z, hz⟩).symm
+    rw [hsym]
+    exact (hclosed y').trans (mul_le_mul_of_nonneg_left hynorm hB0)
+  have hφpos : 0 < ‖φ‖ := by linarith
+  have hdiff : ‖⟪φ, φ⟫_ℂ - ⟪(y' : H), φ⟫_ℂ‖ <
+      ((‖φ‖ - B) / 2) * ‖φ‖ := by
+    have heq : ⟪φ, φ⟫_ℂ - ⟪(y' : H), φ⟫_ℂ = ⟪φ - (y' : H), φ⟫_ℂ :=
+      (inner_sub_left φ (y' : H) φ).symm
+    rw [heq]
+    have hd : ‖φ - (y' : H)‖ < (‖φ‖ - B) / 2 := by
+      have hd' : ‖φ - (y' : H)‖ < (‖φ‖ - B) / 2 := by
+        simpa [dist_eq_norm, y'] using hdist
+      exact hd'
+    exact (norm_inner_le_norm _ _).trans_lt
+      (mul_lt_mul_of_pos_right hd hφpos)
+  have hsq : ‖φ‖ ^ 2 = ‖⟪φ, φ⟫_ℂ‖ := by simp [inner_self_eq_norm_sq_to_K]
+  have htri : ‖⟪φ, φ⟫_ℂ‖ ≤ ‖⟪(y' : H), φ⟫_ℂ‖ +
+      ‖⟪φ, φ⟫_ℂ - ⟪(y' : H), φ⟫_ℂ‖ :=
+    calc ‖⟪φ, φ⟫_ℂ‖ = ‖⟪(y' : H), φ⟫_ℂ +
+          (⟪φ, φ⟫_ℂ - ⟪(y' : H), φ⟫_ℂ)‖ := by abel_nf
+      _ ≤ ‖⟪(y' : H), φ⟫_ℂ‖ + ‖⟪φ, φ⟫_ℂ - ⟪(y' : H), φ⟫_ℂ‖ := norm_add_le _ _
+  have hBle : ‖φ‖ ^ 2 ≤ B * ‖φ‖ + (‖φ‖ ^ 2 - B ^ 2) / 2 := by
+    have h1 := htri.trans (add_le_add hpair (le_of_lt hdiff))
+    have h2 : B * (‖φ‖ + (‖φ‖ - B) / 2) + ((‖φ‖ - B) / 2) * ‖φ‖ =
+        B * ‖φ‖ + (‖φ‖ ^ 2 - B ^ 2) / 2 := by ring
+    calc ‖φ‖ ^ 2 = ‖⟪φ, φ⟫_ℂ‖ := hsq
+      _ ≤ B * (‖φ‖ + (‖φ‖ - B) / 2) + ((‖φ‖ - B) / 2) * ‖φ‖ := h1
+      _ = B * ‖φ‖ + (‖φ‖ ^ 2 - B ^ 2) / 2 := h2
+  have hneg : (‖φ‖ - B) ^ 2 ≤ 0 := by nlinarith
+  nlinarith [sq_pos_of_pos hgap]
+
+/-- **Duhamel residual-to-graph bound.**  If a residual path `w` stays in the
+domain, its residual `r` lies in the domain with `T r` controlled, and the
+initial state `w 0` differs from `ψ` in the graph norm, then the operator-graph
+defect `‖T(w(t)) - T(e^{-itT} ψ)‖` is bounded by the initial graph defect plus
+the integrated graph norm of the residual. -/
+theorem duhamel_graph_error_bound {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (T : UnboundedSelfAdjoint H)
+    {t : ℝ} (ht : 0 ≤ t) {w w' r : ℝ → H}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • T.op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (hr_dom : ∀ s, r s ∈ T.domain)
+    (hTr_cont : ContinuousOn (fun s => T.op ⟨r s, hr_dom s⟩) (Set.uIcc 0 t))
+    (ψ : H) (hψ : ψ ∈ T.domain) :
+    ‖T.op ⟨w t, hw_dom t Set.right_mem_uIcc⟩ -
+      T.op ⟨T.stoneU t ψ, T.stoneU_mem_domain t ⟨ψ, hψ⟩⟩‖ ≤
+      ‖T.op ⟨w 0 - ψ, T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ +
+        ∫ s in (0 : ℝ)..t, ‖T.op ⟨r s, hr_dom s⟩‖ := by
+  let z : H := w t - T.stoneU t ψ
+  have hzmem : z ∈ T.domain :=
+    T.domain.sub_mem (hw_dom t Set.right_mem_uIcc) (T.stoneU_mem_domain t ⟨ψ, hψ⟩)
+  let B : ℝ := ‖T.op ⟨w 0 - ψ,
+      T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ +
+    ∫ s in (0 : ℝ)..t, ‖T.op ⟨r s, hr_dom s⟩‖
+  have hB0 : 0 ≤ B :=
+    add_nonneg (norm_nonneg _)
+      (intervalIntegral.integral_nonneg ht (fun _ _ => norm_nonneg _))
+  have hmain : ∀ y : T.domain, ‖⟪T.op y, z⟫_ℂ‖ ≤ B * ‖(y : H)‖ := by
+    intro y
+    have hterm1 : ‖⟪T.op y, w t - T.stoneU t (w 0)⟫_ℂ‖ ≤
+        ‖(y : H)‖ * ∫ s in (0 : ℝ)..t, ‖T.op ⟨r s, hr_dom s⟩‖ := by
+      rw [duhamel_inner_eq_all T ht hw_dom hw_deriv hr_eq hr_cont (T.op y)]
+      have hterm_s' : ∀ s : ℝ,
+          ‖⟪T.stoneU (s - t) (T.op y), r s⟫_ℂ‖ ≤
+            ‖(y : H)‖ * ‖T.op ⟨r s, hr_dom s⟩‖ := by
+        intro s
+        have hUop : T.stoneU (s - t) (T.op y) =
+            T.op ⟨T.stoneU (s - t) y, T.stoneU_mem_domain (s - t) y⟩ :=
+          (T.stoneU_op (s - t) y).symm
+        have hsym : ⟪T.op ⟨T.stoneU (s - t) y,
+              T.stoneU_mem_domain (s - t) y⟩, r s⟫_ℂ =
+            ⟪T.stoneU (s - t) y, T.op ⟨r s, hr_dom s⟩⟫_ℂ :=
+          T.symmetric ⟨T.stoneU (s - t) y, T.stoneU_mem_domain (s - t) y⟩
+            ⟨r s, hr_dom s⟩
+        calc ‖⟪T.stoneU (s - t) (T.op y), r s⟫_ℂ‖
+            = ‖⟪T.stoneU (s - t) y, T.op ⟨r s, hr_dom s⟩⟫_ℂ‖ := by
+              rw [hUop, hsym]
+          _ ≤ ‖T.stoneU (s - t) y‖ * ‖T.op ⟨r s, hr_dom s⟩‖ :=
+              norm_inner_le_norm _ _
+          _ = ‖(y : H)‖ * ‖T.op ⟨r s, hr_dom s⟩‖ := by
+              rw [T.norm_stoneU_apply]
+      have hbound := intervalIntegral.norm_integral_le_of_norm_le
+        (μ := MeasureTheory.volume) (a := 0) (b := t) ht
+        (f := fun s => ⟪T.stoneU (s - t) (T.op y), r s⟫_ℂ)
+        (g := fun s => ‖(y : H)‖ * ‖T.op ⟨r s, hr_dom s⟩‖)
+        (Filter.Eventually.of_forall fun s _ => hterm_s' s)
+        (ContinuousOn.mul continuousOn_const
+          (ContinuousOn.norm hTr_cont)).intervalIntegrable
+      rwa [intervalIntegral.integral_const_mul] at hbound
+    have hterm2 : ‖⟪T.op y, T.stoneU t (w 0 - ψ)⟫_ℂ‖ ≤
+        ‖T.op ⟨w 0 - ψ,
+            T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ * ‖(y : H)‖ := by
+      rw [← stoneU_neg_inner_adjoint T t (T.op y) (w 0 - ψ)]
+      have hUop : T.stoneU (-t) (T.op y) =
+          T.op ⟨T.stoneU (-t) y, T.stoneU_mem_domain (-t) y⟩ :=
+        (T.stoneU_op (-t) y).symm
+      have hsym : ⟪T.op ⟨T.stoneU (-t) y,
+            T.stoneU_mem_domain (-t) y⟩, w 0 - ψ⟫_ℂ =
+          ⟪T.stoneU (-t) y,
+            T.op ⟨w 0 - ψ,
+              T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩⟫_ℂ :=
+        T.symmetric ⟨T.stoneU (-t) y, T.stoneU_mem_domain (-t) y⟩
+          ⟨w 0 - ψ, T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩
+      calc ‖⟪T.stoneU (-t) (T.op y), w 0 - ψ⟫_ℂ‖
+          = ‖⟪T.stoneU (-t) y,
+              T.op ⟨w 0 - ψ,
+                T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩⟫_ℂ‖ := by
+            rw [hUop, hsym]
+        _ ≤ ‖T.stoneU (-t) y‖ *
+              ‖T.op ⟨w 0 - ψ,
+                T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ :=
+            norm_inner_le_norm _ _
+        _ = ‖(y : H)‖ *
+              ‖T.op ⟨w 0 - ψ,
+                T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ := by
+            rw [T.norm_stoneU_apply]
+        _ = ‖T.op ⟨w 0 - ψ,
+                T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ * ‖(y : H)‖ := by
+            ring
+    have hdecomp : z = (w t - T.stoneU t (w 0)) + T.stoneU t (w 0 - ψ) := by
+      simp only [z, map_sub]
+      abel
+    rw [hdecomp, inner_add_right]
+    calc ‖⟪T.op y, w t - T.stoneU t (w 0)⟫_ℂ +
+          ⟪T.op y, T.stoneU t (w 0 - ψ)⟫_ℂ‖
+        ≤ ‖⟪T.op y, w t - T.stoneU t (w 0)⟫_ℂ‖ +
+          ‖⟪T.op y, T.stoneU t (w 0 - ψ)⟫_ℂ‖ := norm_add_le _ _
+      _ ≤ ‖(y : H)‖ * (∫ s in (0 : ℝ)..t, ‖T.op ⟨r s, hr_dom s⟩‖) +
+          ‖T.op ⟨w 0 - ψ,
+              T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ * ‖(y : H)‖ :=
+          add_le_add hterm1 hterm2
+      _ = B * ‖(y : H)‖ := by simp only [B]; ring
+  have hfinal := norm_op_le_of_inner_le T hzmem hB0 hmain
+  have hzeq : T.op ⟨z, hzmem⟩ =
+      T.op ⟨w t, hw_dom t Set.right_mem_uIcc⟩ -
+        T.op ⟨T.stoneU t ψ, T.stoneU_mem_domain t ⟨ψ, hψ⟩⟩ := by
+    have hsub : (⟨z, hzmem⟩ : T.domain) =
+        ⟨w t, hw_dom t Set.right_mem_uIcc⟩ -
+          ⟨T.stoneU t ψ, T.stoneU_mem_domain t ⟨ψ, hψ⟩⟩ := Subtype.ext rfl
+    rw [hsub, map_sub]
+  rw [hzeq] at hfinal
+  exact hfinal
+
 /-- **Signed return-amplitude Duhamel bound for real-symmetric `(h_cont, ψ)`** (`S1`, matching
 `sm_defect.rs` `R7` and `innerHam_time_reversal_seed`): splits the exact Duhamel overlap
 using `e^{+i(t-s)H} ψ = conjL2 4 (e^{-i(t-s)H} ψ)` into initial leakage, the coherent signed
