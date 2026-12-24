@@ -3,6 +3,9 @@ import BookProof.Qym.ChapterYangMillsMomContGap
 import BookProof.Qym.ChapterYangMillsSUNSymmetry
 import BookProof.Qym.ChapterYangMillsAbelianNoGap
 import BookProof.Toolbox.ChapterHermiteGalerkinFriedrichs
+import BookProof.Toolbox.ChapterHermiteGraphApprox
+import BookProof.ChapterLinftyMultiplication
+import BookProof.OSReconstruction.RelativeBoundFormDomain
 
 /-!
 # The `k = 0` Lüscher core, `book.tex` 1-Universe constraint reduction, and `SU(N)` coercivity
@@ -103,14 +106,136 @@ translation-invariant observables.  This module formalizes:
     commutes with `friedrichsResolvent (ymK0PosSymOp ...)`; hence the conjugation-invariance
     hypothesis is discharged in
     `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete`.
-    Positivity improving of the concrete resolvent and existence of a nonnegative unit
-    ground eigenvector remain open.
+    `exists_l2Nonnegative_eigenvector_of_positivityImproving_realEigenvector` turns a
+    real top eigenvector of a positivity-improving operator into a nonnegative unit
+    eigenvector, and
+    `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_realEigenvector`
+    weakens the concrete bridge existence hypothesis from a nonnegative to a real unit
+    `μ`-eigenvector. The conjugation-invariance lemma
+    `exists_l2Real_eigenvector_of_conjInvariant` turns any nonzero `μ`-eigenvector of a
+    conjugation-invariant operator into a real unit `μ`-eigenvector, so
+    `hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_eigenvector`
+    weakens the bridge existence hypothesis to any unit `μ`-eigenvector. Conversely,
+    `friedrichsResolvent_eigen_to_friedrichsOp_eigen`,
+    `friedrichsResolvent_real_eigen_to_friedrichsOp_eigen`, and
+    `ymK0Inner_resolvent_eigen_to_friedrichsOp_eigen` turn a nonzero (or unit) resolvent
+    eigenvector at a real eigenvalue `lam ≠ 0` into an inner unit eigenvector at the real
+    energy `lam⁻¹ - 1`. Positivity improving of the concrete resolvent remains open.
+    The generic compactness theorem `exists_unit_eigenvector_of_isCompactOperator_pos`
+    gives a unit eigenvector at `‖T‖` for any compact positive self-adjoint operator;
+    `friedrichsResolvent_exists_unit_eigenvector_of_compact`,
+    `ymK0Inner_exists_unit_eigenvector_of_compact_resolvent`, and
+    `ymK0Inner_exists_unit_eigenvector_of_compactFormEmbedding` turn compactness of the
+    `k = 0` inner resolvent (or of its form embedding) into existence of a unit inner
+    eigenvector at a real energy, so the remaining existence input is the Step 3b
+    compactness itself. Their `SU(2)` specializations are
+    `su2_ymK0Inner_exists_unit_eigenvector_of_compact_resolvent` and
+    `su2_ymK0Inner_exists_unit_eigenvector_of_compactFormEmbedding`. With a compact
+    resolvent and a simple ground state, `friedrichsOp_form_gap_of_compact_resolvent_simple`
+    and its concrete forms `ymK0Inner_exists_quadForm_gap_of_compact_resolvent_simple` /
+    `ymK0Inner_exists_quadForm_gap_of_compactFormEmbedding_simple` produce a uniform
+    quadratic-form gap on the ground-state orthogonal complement; the `SU(2)`
+    specializations are recorded in section 13, including the concrete
+    conjugation-free bridge
+    `su2_hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete`
+    the eigen-to-resolvent bridge `su2_ymK0Inner_eigen_to_resolvent_eigen`, the
+    numerical-range bound `su2_ymK0_friedrichsResolvent_numericalRange_bound`, and the
+    compactness-plus-positivity-improving nonnegative top eigenvector
+    `su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector`, together with the
+    positive-norm lemma `su2_ymK0_friedrichsResolvent_norm_ne_zero` and its nonnegative
+    unit inner eigenvector consequence
+    `su2_ymK0Inner_exists_nonnegative_unit_eigenvector_of_resolvent_compact_positivityImproving`.
+    Unconditional Step 3b compactness then discharges the compactness hypothesis, yielding
+    `su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector_of_positivityImproving`
+    and the positive-energy nonnegative unit inner eigenvector
+    `su2_ymK0Inner_exists_nonnegative_unit_eigenvector_pos_of_positivityImproving`
+    (both for `g ≠ 0`, with positivity improving as the only remaining Step 3c input),
+    and their strict-positivity upgrades
+    `su2_ymK0_friedrichsResolvent_top_eigenvector_strictlyPositive_of_positivityImproving`
+    and
+    `su2_ymK0Inner_exists_strictlyPositive_unit_eigenvector_pos_of_positivityImproving`;
+    Perron–Frobenius uniqueness then makes the top resolvent eigenvector simple
+    (`su2_ymK0_friedrichsResolvent_top_eigenvector_unique_of_positivityImproving`), and
+    the explicit top-energy Step 3c specialization
+    `su2_hasK0InnerSimpleGroundState_top_of_positivityImproving` gives
+    `HasK0InnerSimpleGroundState` at `‖(P + 1)⁻¹‖⁻¹ - 1` with positivity improving as the
+    only remaining input.
+15. **Step 3b Galerkin-tail equivalence and compactness discharge** — the toolbox theorem
+    `isCompactOperator_tendsto_norm_sub_starProjection_comp` gives a vanishing Galerkin
+    tail for every compact operator, and `ymK0_compactFormEmbedding_iff_tail_tendsto`
+    shows that, for every Hilbert basis `b`, the `k = 0` Galerkin-tail condition is
+    equivalent to compactness of the form embedding. The Rellich compactness input is
+    then discharged by cutoff approximation and Hermite truncation: the Hermite-tail
+    estimate `htrunc_tail_bound_of_ann` and the finite-dimensional truncation `htruncCLM`
+    combine with the cutoff `cutCLFun`, annihilation estimate `annCutLp_norm_sq_le`, and
+    the approximating form embeddings `approxFormExt`, `norm_formExt_sub_approxFormExt_le`,
+    `approxFormExt_seq_bound`, and `isCompactOperator_formExt_of_confining` to prove
+    `ymK0_compactFormEmbedding_of_confining`, `suN_ymK0_compactFormEmbedding` (all
+    `N ≥ 2`, `g ≠ 0`), and `su2_ymK0_compactFormEmbedding` (`g ≠ 0`). No Rellich input
+    remains. Composing this compactness with the compact-resolvent transfer gives
+    `su2_ymK0_friedrichsResolvent_isCompactOperator` (`g ≠ 0`), and composing with the
+    compact-form-embedding eigenvector theorem gives the unconditional `SU(2)` unit inner
+    eigenvector `su2_ymK0Inner_exists_unit_eigenvector` (`g ≠ 0`). The inner form gap
+    then gives a positive-energy unit inner eigenvector
+    `su2_ymK0Inner_exists_unit_eigenvector_pos` (`g ≠ 0`) and a unit concrete resolvent
+    eigenvector `su2_ymK0Inner_exists_resolvent_unit_eigenvector` at an eigenvalue in
+    `(0, 1)`.
+16. **Step 2b strong-resolvent continuity `k → 0` under the momentum cross potential** —
+    the abstract positive form perturbation `posSquarePerturb` adds `t² W` on the same
+    form domain; `posSquarePerturb_quadForm`, `norm_friedrichsResolvent_le_one`,
+    `form_expr_le_resolvent_inner`, `re_inner_posSquarePerturb_le`,
+    `friedrichsResolvent_posSquarePerturb_isSelfAdjoint`,
+    `friedrichsResolvent_posSquarePerturb_shift`,
+    `tendsto_posSquarePerturb_on_shift_range`, `tendsto_inner_posSquarePerturb`, and
+    `tendsto_friedrichsResolvent_posSquarePerturb` prove strong resolvent continuity
+    `(P + t² W + 1)⁻¹ → (P + 1)⁻¹` from density of the core shift range.
+    `ymK0_shiftRange_dense` supplies that density from `ymK0_inner_esa`. On the concrete
+    `k = 0` core, `kFiberCrossForm` is the fibre cross form `(q × A)_{i,a}`,
+    `kFiberCrossOp` is the positive Weyl operator `½ Σ_{i,a} (q × A)_{i,a}²`,
+    `kFiberCrossOp_sym` / `kFiberCrossOp_nonneg` give its symmetry and non-negativity, and
+    `ymK0_fiber_strong_resolvent_continuity` proves the concrete `k → 0` strong
+    resolvent continuity for every fixed momentum direction `q`, with `SU(2)`
+    specialization `su2_ymK0_fiber_strong_resolvent_continuity`. The fixed-momentum fibre
+    model `ymK0FiberModel` has forms `(q × A)_{i,a}` and the commutator forms;
+    `kFiberCrossOp_quadForm` computes the cross potential's quadratic form,
+    `ymK0FiberModel_quadForm_eq` and `ymK0FiberModel_quadForm_eq_posSquarePerturb`
+    identify the fibre form with the `k = 0` form plus `kFiberCrossOp`, the scaled form
+    identity is `ymK0FiberModel_quadForm_eq_fiberPosSymOp` (using
+    `kFiberCrossForm_smul`), and `ymK0FiberPosSymOp` / `ymK0_fiberModel_strong_resolvent_continuity`
+    package the fibre operator and its strong resolvent continuity as `t → 0`, with
+    `SU(2)` specialization `su2_ymK0_fiberModel_strong_resolvent_continuity`. The fibre
+    model's own positive symmetric operator `ymK0FiberModelPosSymOp` is identified with
+    `ymK0FiberPosSymOp` by polarization (`ymK0FiberPosSymOp_op_eq`,
+    `ymK0FiberPosSymOp_eq_fiberModelPosSymOp`), giving the model's own strong-resolvent
+    continuity `ymK0_fiberModel_op_strong_resolvent_continuity` and its `SU(2)`
+    specialization `su2_ymK0_fiberModel_op_strong_resolvent_continuity`.  Each fixed-momentum
+    fibre already carries the positive `k = 0` form gap (`ymK0FiberModel_inner_gap`,
+    `ymK0FiberModelPosSymOp_inner_gap`, `ymK0FiberPosSymOp_inner_gap`) and its bundled
+    Friedrichs realization inherits it (`ymK0FiberModelPosSymOp_dense`,
+    `ymK0FiberModelFriedrichsUSA`, `ymK0FiberModel_friedrichs_form_gap`,
+    `ymK0FiberModel_friedrichs_coercive`); the fibre form-completion norm bound and
+    resolvent numerical-range bound are `ymK0FiberModel_formSpace_norm_bound` and
+    `ymK0FiberModel_friedrichsResolvent_numericalRange_bound`, with `SU(2)`
+    specializations `su2_ymK0FiberModel_friedrichs_form_gap`,
+    `su2_ymK0FiberModel_friedrichs_coercive`, and
+    `su2_ymK0FiberModel_friedrichsResolvent_numericalRange_bound`; the fibre closure
+    inherits the floor in norm form (`ymK0FiberModel_closure_floor`,
+    `ymK0FiberModel_closure_norm_gap`, `ymK0FiberModel_clExt_eq_zero_iff`,
+    `ymK0FiberModel_no_low_eigenvalues`), with `SU(2)` specializations
+    `su2_ymK0FiberModel_closure_norm_gap` and
+    `su2_ymK0FiberModel_no_low_eigenvalues`.
 
 ## Honest boundary
 
-Steps 2b (strong-resolvent continuity `k → 0`), 3b (Rellich compact resolvent on `L²(ℝ^{3 Nc})`),
-and 3c (Perron–Frobenius ground-state simplicity yielding `λ₁(h(0)) - λ₀(h(0)) > 0`) are **not**
-proved here and remain open.  No Clay/OS 4D continuum Yang–Mills mass gap is claimed.
+Step 2b strong-resolvent continuity `k → 0` is proved in item 16 at the form/resolvent
+level for the positive cross-potential perturbation `P + t² W_q`, with the fixed-momentum
+fibre model `ymK0FiberModel` identified on the core by
+`ymK0FiberModel_quadForm_eq_fiberPosSymOp` and at operator level by
+`ymK0FiberPosSymOp_eq_fiberModelPosSymOp`, with strong-resolvent continuity
+`ymK0_fiberModel_op_strong_resolvent_continuity`. Step 3c
+(Perron–Frobenius ground-state simplicity yielding `λ₁(h(0)) - λ₀(h(0)) > 0`) is **not**
+proved here and remains open. Step 3b compactness of the `k = 0` form embedding is proved
+in item 15. No Clay/OS 4D continuum Yang–Mills mass gap is claimed.
 -/
 
 namespace BookProof.YangMillsK0ExcitationGap
@@ -146,6 +271,7 @@ open BookProof.ChapterBorelFunctionalCalculus
 open BookProof.ChapterCayleyTransform
 open BookProof.ChapterCayleySpectralModel
 open BookProof.StoneBridge
+open BookProof.OSReconstruction
 
 noncomputable section
 
@@ -1838,6 +1964,286 @@ theorem ymK0_compact_resolvent_of_tail_tendsto (Nc : ℕ) (g : ℝ)
   ymK0_compact_resolvent_of_compact_formExt Nc g fabc
     (ymK0_compactFormEmbedding_of_tail_tendsto Nc g fabc b htail)
 
+/-- **The Step 3b Galerkin-tail criterion is equivalent to compactness of the form
+embedding.** For every Hilbert basis `b`, the tail
+`formExt - galerkinFormExt b m` vanishes in operator norm if and only if the
+`k = 0` form embedding is compact. -/
+theorem ymK0_compactFormEmbedding_iff_tail_tendsto (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (b : HilbertBasis ℕ ℂ (L2d (3 * Nc))) :
+    ymK0CompactFormEmbedding Nc g fabc ↔
+      Tendsto (fun m : ℕ => formExt (ymK0PosSymOp Nc g fabc) -
+        galerkinFormExt (ymK0PosSymOp Nc g fabc) b m) atTop (nhds 0) := by
+  constructor
+  · intro hcompact
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have h := isCompactOperator_tendsto_norm_sub_starProjection_comp
+      b (formExt (ymK0PosSymOp Nc g fabc)) hcompact
+    simpa only [galerkinFormExt] using h
+  · exact ymK0_compactFormEmbedding_of_tail_tendsto Nc g fabc b
+
+set_option maxHeartbeats 1000000 in
+-- the CFC square-root estimate and the compactness subsequence need extra elaboration budget
+/-- **A compact positive self-adjoint operator attains its norm at an eigenvector.**
+If `T` is bounded, self-adjoint, positive, and compact on a nontrivial complex Hilbert
+space, then there is a unit vector `u` with `T u = ‖T‖ • u`. -/
+theorem exists_unit_eigenvector_of_isCompactOperator_pos {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F] [Nontrivial F]
+    (T : F →L[ℂ] F) (hT : IsSelfAdjoint T)
+    (hpos : ∀ x : F, 0 ≤ (inner ℂ x (T x)).re)
+    (hcompact : IsCompactOperator T) :
+    ∃ u : F, ‖u‖ = 1 ∧ T u = ((‖T‖ : ℝ) : ℂ) • u := by
+  have hTpos : T.IsPositive := by
+    rw [ContinuousLinearMap.isPositive_def']
+    refine ⟨hT, fun x => ?_⟩
+    rw [ContinuousLinearMap.reApplyInnerSelf_apply]
+    have hxy : (inner ℂ (T x) x) = inner ℂ x (T x) := by
+      simpa using (hT.isSymmetric : (T : F →ₗ[ℂ] F).IsSymmetric).apply_clm x x
+    rw [hxy]
+    exact hpos x
+  have hTnn : (0 : F →L[ℂ] F) ≤ T :=
+    (ContinuousLinearMap.nonneg_iff_isPositive T).2 hTpos
+  set S : F →L[ℂ] F := CFC.sqrt T with hSdef
+  have hSsa : IsSelfAdjoint S :=
+    (ContinuousLinearMap.nonneg_iff_isPositive S).1 (CFC.sqrt_nonneg T) |>.isSelfAdjoint
+  have hSsq : S * S = T := CFC.sqrt_mul_sqrt_self T hTnn
+  have hSnorm_sq : ‖S‖ ^ 2 = ‖T‖ := by
+    have h := CStarRing.norm_star_mul_self (x := S)
+    rw [hSsa.star_eq, hSsq] at h
+    rw [h, sq]
+  let Q : F → ℝ := fun x => (inner ℂ x (T x)).re
+  have hQ_innerS : ∀ x : F, Q x = ‖S x‖ ^ 2 := by
+    intro x
+    have h1 : ‖S x‖ ^ 2 = (inner ℂ (S x) (S x)).re := by
+      simpa using (inner_self_eq_norm_sq (𝕜 := ℂ) (S x)).symm
+    have h2 : (inner ℂ (S x) (S x) : ℂ) = inner ℂ x (T x) := by
+      calc inner ℂ (S x) (S x) = inner ℂ x (S.adjoint (S x)) := by
+            rw [ContinuousLinearMap.adjoint_inner_right]
+        _ = inner ℂ x (S (S x)) := by rw [hSsa.adjoint_eq]
+        _ = inner ℂ x (T x) := by
+            have := congrArg (fun A : F →L[ℂ] F => A x) hSsq
+            simpa only [ContinuousLinearMap.mul_apply] using congrArg (inner ℂ x) this
+    change (inner ℂ x (T x)).re = ‖S x‖ ^ 2
+    rw [← h2, h1]
+  have hineq : ∀ x : F, ‖T x‖ ^ 2 ≤ ‖T‖ * Q x := by
+    intro x
+    have hTx : T x = S (S x) := by
+      have := congrArg (fun A : F →L[ℂ] F => A x) hSsq
+      simpa only [ContinuousLinearMap.mul_apply] using this.symm
+    have hle : ‖S (S x)‖ ≤ ‖S‖ * ‖S x‖ := S.le_opNorm (S x)
+    have hsq : ‖S (S x)‖ ^ 2 ≤ ‖S‖ ^ 2 * ‖S x‖ ^ 2 := by
+      nlinarith [norm_nonneg (S (S x)), norm_nonneg (S x), norm_nonneg S]
+    calc ‖T x‖ ^ 2 = ‖S (S x)‖ ^ 2 := by rw [hTx]
+      _ ≤ ‖S‖ ^ 2 * ‖S x‖ ^ 2 := hsq
+      _ = ‖T‖ * Q x := by rw [hSnorm_sq, hQ_innerS]
+  have hQ_le : ∀ x : F, Q x ≤ ‖T‖ * ‖x‖ ^ 2 := by
+    intro x
+    rw [hQ_innerS]
+    have hle : ‖S x‖ ≤ ‖S‖ * ‖x‖ := S.le_opNorm x
+    calc ‖S x‖ ^ 2 ≤ (‖S‖ * ‖x‖) ^ 2 := by
+          nlinarith [norm_nonneg (S x), mul_nonneg (norm_nonneg S) (norm_nonneg x), hle]
+      _ = ‖S‖ ^ 2 * ‖x‖ ^ 2 := by ring
+      _ = ‖T‖ * ‖x‖ ^ 2 := by rw [hSnorm_sq]
+  have hnorm_nonneg : 0 ≤ ‖T‖ := norm_nonneg T
+  by_cases hM0 : ‖T‖ = 0
+  · obtain ⟨w, hw⟩ := exists_ne (0 : F)
+    have hwpos : 0 < ‖w‖ := norm_pos_iff.mpr hw
+    let u : F := ((‖w‖⁻¹ : ℝ) : ℂ) • w
+    have hu : ‖u‖ = 1 := by
+      show ‖((‖w‖⁻¹ : ℝ) : ℂ) • w‖ = 1
+      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos (inv_pos.mpr hwpos), inv_mul_cancel₀ (ne_of_gt hwpos)]
+    have hTzero : T = 0 := by
+      ext x
+      have hx := hineq x
+      rw [hM0, zero_mul] at hx
+      have hnorm : ‖T x‖ = 0 := by nlinarith [norm_nonneg (T x)]
+      exact norm_eq_zero.mp hnorm
+    refine ⟨u, hu, ?_⟩
+    simp [hTzero]
+  · have hMpos : 0 < ‖T‖ := lt_of_le_of_ne hnorm_nonneg (Ne.symm hM0)
+    have hSpos : 0 < ‖S‖ := by
+      have hsqpos : 0 < ‖S‖ ^ 2 := by rw [hSnorm_sq]; exact hMpos
+      nlinarith [norm_nonneg S]
+    have hSnorm_eq : ‖S‖ = Real.sqrt ‖T‖ := by
+      rw [← hSnorm_sq, Real.sqrt_sq (norm_nonneg S)]
+    let r : ℕ → ℝ := fun n => ‖S‖ * (((n : ℝ) + 1) / ((n : ℝ) + 2))
+    have hr_nonneg : ∀ n, 0 ≤ r n := fun n => by positivity
+    have hratio_lt : ∀ n : ℕ, ((n : ℝ) + 1) / ((n : ℝ) + 2) < 1 := by
+      intro n
+      rw [div_lt_one (by positivity)]
+      linarith
+    have hr_lt : ∀ n : ℕ, r n < ‖S‖ := by
+      intro n
+      have h := mul_lt_mul_of_pos_left (hratio_lt n) hSpos
+      simpa [r, mul_one] using h
+    have hchoice : ∀ n : ℕ, ∃ y : F, ‖y‖ = 1 ∧ (r n) ^ 2 < Q y ∧ Q y ≤ ‖T‖ := by
+      intro n
+      obtain ⟨x, hxnorm_lt, hSx_gt⟩ := S.exists_lt_apply_of_lt_opNorm (hr_lt n)
+      have hxne : x ≠ 0 := by
+        intro hx0
+        rw [hx0, map_zero, norm_zero] at hSx_gt
+        linarith [hr_nonneg n]
+      have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hxne
+      have hinv_gt : 1 < ‖x‖⁻¹ := by
+        have hmul : ‖x‖ * ‖x‖⁻¹ = 1 := mul_inv_cancel₀ (ne_of_gt hxpos)
+        have := hxnorm_lt
+        nlinarith [hxpos, this, hmul]
+      let y : F := ((‖x‖⁻¹ : ℝ) : ℂ) • x
+      have hy : ‖y‖ = 1 := by
+        show ‖((‖x‖⁻¹ : ℝ) : ℂ) • x‖ = 1
+        rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (inv_pos.mpr hxpos), inv_mul_cancel₀ (ne_of_gt hxpos)]
+      have hSy : ‖S y‖ = ‖x‖⁻¹ * ‖S x‖ := by
+        show ‖S (((‖x‖⁻¹ : ℝ) : ℂ) • x)‖ = ‖x‖⁻¹ * ‖S x‖
+        rw [map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (inv_pos.mpr hxpos)]
+      refine ⟨y, hy, ?_, ?_⟩
+      · rw [hQ_innerS, hSy]
+        have hSx_pos : 0 < ‖S x‖ := by
+          have : 0 < r n := by
+            have : 0 < ((n : ℝ) + 1) / ((n : ℝ) + 2) := by positivity
+            exact mul_pos hSpos this
+          linarith
+        have hlow : r n < ‖x‖⁻¹ * ‖S x‖ := by nlinarith
+        have hsq : (r n) ^ 2 < (‖x‖⁻¹ * ‖S x‖) ^ 2 := by
+          nlinarith [hr_nonneg n, norm_nonneg (S x), hxpos, hinv_gt, hlow]
+        simpa using hsq
+      · rw [hQ_innerS]
+        have hle : ‖S y‖ ≤ ‖S‖ * ‖y‖ := S.le_opNorm y
+        have hle' : ‖S y‖ ≤ ‖S‖ := by simpa [hy] using hle
+        have hsq : ‖S y‖ ^ 2 ≤ ‖S‖ ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg (S y)) hle' 2
+        rw [hSnorm_sq] at hsq
+        exact hsq
+    choose y hy_norm hy_low hy_high using hchoice
+    have h_inv : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 2)) atTop (nhds 0) := by
+      have h := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+      have h2 := (tendsto_add_atTop_iff_nat 1).2 h
+      refine h2.congr' (Eventually.of_forall fun n => ?_)
+      push_cast
+      ring
+    have h_ratio : Tendsto (fun n : ℕ => ((n : ℝ) + 1) / ((n : ℝ) + 2))
+        atTop (nhds 1) := by
+      have h2 : Tendsto (fun n : ℕ => 1 - 1 / ((n : ℝ) + 2)) atTop (nhds (1 - 0)) :=
+        tendsto_const_nhds.sub h_inv
+      rw [sub_zero] at h2
+      refine h2.congr' (Eventually.of_forall fun n => ?_)
+      field_simp
+      ring
+    have h_r_sq_lim : Tendsto (fun n : ℕ => (r n) ^ 2) atTop (nhds ‖T‖) := by
+      have hconst : Tendsto (fun n : ℕ => ‖S‖ * (((n : ℝ) + 1) / ((n : ℝ) + 2)))
+          atTop (nhds (‖S‖ * 1)) := tendsto_const_nhds.mul h_ratio
+      have hsq : Tendsto (fun n : ℕ => (‖S‖ * (((n : ℝ) + 1) / ((n : ℝ) + 2))) ^ 2)
+          atTop (nhds ((‖S‖ * 1) ^ 2)) := hconst.pow 2
+      have hlim : (‖S‖ * 1) ^ 2 = ‖T‖ := by rw [mul_one, hSnorm_sq]
+      rw [hlim] at hsq
+      simpa [r] using hsq
+    have hQ_lim : Tendsto (fun n : ℕ => Q (y n)) atTop (nhds ‖T‖) :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le h_r_sq_lim tendsto_const_nhds
+        (fun n => (hy_low n).le) (fun n => hy_high n)
+    have hTyn_le : ∀ n : ℕ, ‖T (y n)‖ ≤ ‖T‖ := by
+      intro n
+      have hsq : ‖T (y n)‖ ^ 2 ≤ ‖T‖ * Q (y n) := hineq (y n)
+      have hMQle : ‖T‖ * Q (y n) ≤ ‖T‖ * ‖T‖ :=
+        mul_le_mul_of_nonneg_left (hy_high n) hnorm_nonneg
+      have hsquares : ‖T (y n)‖ ^ 2 ≤ ‖T‖ ^ 2 :=
+        calc ‖T (y n)‖ ^ 2 ≤ ‖T‖ * Q (y n) := hsq
+          _ ≤ ‖T‖ * ‖T‖ := hMQle
+          _ = ‖T‖ ^ 2 := by ring
+      exact le_of_sq_le_sq hsquares hnorm_nonneg
+    have hTyn_lim : Tendsto (fun n : ℕ => ‖T (y n)‖) atTop (nhds ‖T‖) := by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le hQ_lim tendsto_const_nhds
+        (fun n => ?_) hTyn_le
+      have h1 : Q (y n) ≤ ‖inner ℂ (y n) (T (y n))‖ := by
+        change (inner ℂ (y n) (T (y n))).re ≤ ‖inner ℂ (y n) (T (y n))‖
+        exact Complex.re_le_norm _
+      have h2 : ‖inner ℂ (y n) (T (y n))‖ ≤ ‖y n‖ * ‖T (y n)‖ :=
+        norm_inner_le_norm _ _
+      rw [hy_norm n, one_mul] at h2
+      exact h1.trans h2
+    let w : ℕ → F := fun n => T (y n) - ((‖T‖ : ℝ) : ℂ) • y n
+    have hw_sq : Tendsto (fun n : ℕ => ‖w n‖ ^ 2) atTop (nhds 0) := by
+      have hlim : Tendsto (fun n : ℕ =>
+          ‖T (y n)‖ ^ 2 - 2 * ‖T‖ * Q (y n) + ‖T‖ ^ 2) atTop
+          (nhds (‖T‖ ^ 2 - 2 * ‖T‖ * ‖T‖ + ‖T‖ ^ 2)) := by
+        have h1 : Tendsto (fun n : ℕ => ‖T (y n)‖ ^ 2 - 2 * ‖T‖ * Q (y n))
+            atTop (nhds (‖T‖ ^ 2 - 2 * ‖T‖ * ‖T‖)) :=
+          (hTyn_lim.pow 2).sub (hQ_lim.const_mul (2 * ‖T‖))
+        exact h1.add tendsto_const_nhds
+      have hzero : ‖T‖ ^ 2 - 2 * ‖T‖ * ‖T‖ + ‖T‖ ^ 2 = 0 := by ring
+      rw [hzero] at hlim
+      refine hlim.congr' (Eventually.of_forall fun n => ?_)
+      change ‖T (y n)‖ ^ 2 - 2 * ‖T‖ * Q (y n) + ‖T‖ ^ 2 =
+        ‖T (y n) - ((‖T‖ : ℝ) : ℂ) • y n‖ ^ 2
+      rw [norm_sub_sq (𝕜 := ℂ)]
+      simp only [RCLike.re_to_complex]
+      have hcross : (inner ℂ (T (y n)) (((‖T‖ : ℝ) : ℂ) • y n)).re =
+          ‖T‖ * Q (y n) := by
+        rw [inner_smul_right]
+        rw [Complex.re_ofReal_mul]
+        congr 1
+        have hsymm : (inner ℂ (T (y n)) (y n)).re = (inner ℂ (y n) (T (y n))).re := by
+          have h := congrArg Complex.re
+            (inner_conj_symm (𝕜 := ℂ) (y n) (T (y n)))
+          simp only [Complex.conj_re] at h
+          exact h
+        exact hsymm
+      rw [hcross]
+      have hb : ‖((‖T‖ : ℝ) : ℂ) • y n‖ = ‖T‖ := by
+        rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_nonneg hnorm_nonneg, hy_norm n, mul_one]
+      rw [hb]
+      ring
+    have hw_norm : Tendsto (fun n : ℕ => ‖w n‖) atTop (nhds 0) := by
+      have hsqrt : Tendsto (fun n : ℕ => Real.sqrt (‖w n‖ ^ 2)) atTop (nhds (Real.sqrt 0)) :=
+        (Real.continuous_sqrt.tendsto 0).comp hw_sq
+      rw [Real.sqrt_zero] at hsqrt
+      refine hsqrt.congr' (Eventually.of_forall fun n => ?_)
+      exact Real.sqrt_sq (norm_nonneg (w n))
+    have hw_vec : Tendsto (fun n : ℕ => w n) atTop (nhds 0) :=
+      tendsto_zero_iff_norm_tendsto_zero.mpr hw_norm
+    obtain ⟨K, hKcompact, hKT⟩ := hcompact.image_closedBall_subset_compact (1 : ℝ)
+    have hy_mem : ∀ n : ℕ, T (y n) ∈ K := by
+      intro n
+      apply hKT
+      refine ⟨y n, ?_, rfl⟩
+      rw [Metric.mem_closedBall, dist_zero_right, hy_norm n]
+    obtain ⟨v, -, φ, hφmono, hTsub⟩ :=
+      hKcompact.tendsto_subseq (fun n : ℕ => hy_mem n)
+    have hφ_atTop : Tendsto φ atTop atTop := hφmono.tendsto_atTop
+    have hw_sub : Tendsto (fun n : ℕ => w (φ n)) atTop (nhds 0) :=
+      hw_vec.comp hφ_atTop
+    have hMs : Tendsto (fun n : ℕ => ((‖T‖ : ℝ) : ℂ) • y (φ n)) atTop (nhds v) := by
+      have hsub : Tendsto (fun n : ℕ => T (y (φ n)) - w (φ n)) atTop (nhds (v - 0)) :=
+        hTsub.sub hw_sub
+      rw [sub_zero] at hsub
+      refine hsub.congr' (Eventually.of_forall fun n => ?_)
+      simp only [w, sub_sub_cancel]
+    let u : F := (((‖T‖⁻¹ : ℝ)) : ℂ) • v
+    have hy_sub_u : Tendsto (fun n : ℕ => y (φ n)) atTop (nhds u) := by
+      have hinv := hMs.const_smul (((‖T‖⁻¹ : ℝ)) : ℂ)
+      refine hinv.congr' (Eventually.of_forall fun n => ?_)
+      rw [smul_smul]
+      have hmul : (((‖T‖⁻¹ : ℝ)) : ℂ) * ((‖T‖ : ℝ) : ℂ) = 1 := by
+        rw [← Complex.ofReal_mul, inv_mul_cancel₀ (ne_of_gt hMpos), Complex.ofReal_one]
+      rw [hmul, one_smul]
+    have hu_norm : ‖u‖ = 1 := by
+      have hnorm := hy_sub_u.norm
+      have hlimnorm : Tendsto (fun n : ℕ => ‖y (φ n)‖) atTop (nhds 1) := by
+        refine tendsto_const_nhds.congr' (Eventually.of_forall fun n => ?_)
+        exact (hy_norm (φ n)).symm
+      exact tendsto_nhds_unique hnorm hlimnorm
+    have hTu : T u = v := by
+      have hTcont := (T.continuous.tendsto u).comp hy_sub_u
+      exact tendsto_nhds_unique hTcont hTsub
+    refine ⟨u, hu_norm, ?_⟩
+    rw [hTu]
+    simp only [u]
+    rw [smul_smul]
+    have hmul : ((‖T‖ : ℝ) : ℂ) * (((‖T‖⁻¹ : ℝ)) : ℂ) = 1 := by
+      rw [← Complex.ofReal_mul, mul_inv_cancel₀ (ne_of_gt hMpos), Complex.ofReal_one]
+    rw [hmul, one_smul]
+
 /-! ## 5e. Inner spectral PVM and conditional gap projection for `k = 0` -/
 
 /-- The Cayley transform of the `k = 0` inner Friedrichs extension. -/
@@ -3487,6 +3893,20 @@ theorem su2_ymK0_compactFormEmbedding_of_tail_tendsto {g : ℝ}
 
 set_option maxHeartbeats 800000 in
 -- Instantiating `ymK0PosSymOp` at the `SU(2)` structure constants uses extra heartbeats.
+/-- **`SU(2)` Step 3b Galerkin-tail equivalence.**  For every Hilbert basis `b`, the
+`SU(2)` Galerkin tail vanishes in operator norm if and only if the `SU(2)` form
+embedding is compact. -/
+theorem su2_ymK0_compactFormEmbedding_iff_tail_tendsto {g : ℝ}
+    (b : HilbertBasis ℕ ℂ (L2d (3 * 3))) :
+    su2_ymK0CompactFormEmbedding g ↔
+      Tendsto (fun m : ℕ =>
+        formExt (ymK0PosSymOp 3 g su2K0Fabc) -
+          galerkinFormExt (ymK0PosSymOp 3 g su2K0Fabc) b m)
+        atTop (nhds 0) :=
+  ymK0_compactFormEmbedding_iff_tail_tendsto 3 g su2K0Fabc b
+
+set_option maxHeartbeats 800000 in
+-- Instantiating `ymK0PosSymOp` at the `SU(2)` structure constants uses extra heartbeats.
 /-- **`SU(2)` Step 3b compact-resolvent transfer** from a compact form embedding. -/
 theorem su2_ymK0_compact_resolvent_of_compact_formExt {g : ℝ}
     (hcompact : su2_ymK0CompactFormEmbedding g) :
@@ -4227,6 +4647,648 @@ theorem friedrichsOp_eigen_to_resolvent_eigen {F : Type*} [NormedAddCommGroup F]
   rw [hcoef]
   exact hscale
 
+/-- **A nonzero resolvent eigenvector gives an operator eigenvector.**  If the shifted
+Friedrichs resolvent `(P + 1)⁻¹` has an eigenvector `u` at `lam ≠ 0`, then `u` lies in
+the Friedrichs domain and is an eigenvector of the Friedrichs operator at
+`lam⁻¹ - 1`. -/
+theorem friedrichsResolvent_eigen_to_friedrichsOp_eigen {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    {u : F} {lam : ℂ} (hlam : lam ≠ 0)
+    (heig : friedrichsResolvent P u = lam • u) :
+    ∃ y : friedrichsDomain P,
+      (y : F) = u ∧
+      friedrichsOp P hdense y = (lam⁻¹ - 1) • u := by
+  have hy : u ∈ LinearMap.range (friedrichsResolvent P : F →ₗ[ℂ] F) := by
+    refine ⟨lam⁻¹ • u, ?_⟩
+    calc (friedrichsResolvent P) (lam⁻¹ • u)
+        = lam⁻¹ • (friedrichsResolvent P) u := map_smul _ _ _
+      _ = lam⁻¹ • (lam • u) := by rw [heig]
+      _ = (lam⁻¹ * lam) • u := smul_smul _ _ _
+      _ = (1 : ℂ) • u := by rw [inv_mul_cancel₀ hlam]
+      _ = u := one_smul _ _
+  let y : friedrichsDomain P := ⟨u, hy⟩
+  have hv : (friedrichsResolvent P) (lam⁻¹ • u) = u := by
+    calc (friedrichsResolvent P) (lam⁻¹ • u)
+        = lam⁻¹ • (friedrichsResolvent P) u := map_smul _ _ _
+      _ = lam⁻¹ • (lam • u) := by rw [heig]
+      _ = (lam⁻¹ * lam) • u := smul_smul _ _ _
+      _ = (1 : ℂ) • u := by rw [inv_mul_cancel₀ hlam]
+      _ = u := one_smul _ _
+  have hcongr : (⟨friedrichsResolvent P (lam⁻¹ • u),
+      resolvent_mem_friedrichsDomain P (lam⁻¹ • u)⟩ : friedrichsDomain P) = y :=
+    Subtype.ext hv
+  have hfop : friedrichsOp P hdense y =
+      (lam⁻¹ • u) - friedrichsResolvent P (lam⁻¹ • u) := by
+    rw [← hcongr]
+    exact friedrichsOp_resolvent P hdense (lam⁻¹ • u)
+  refine ⟨y, rfl, ?_⟩
+  rw [hfop, hv, sub_smul, one_smul]
+
+/-- **A unit real resolvent eigenvector gives a unit operator eigenvector.**  For a nonzero
+real eigenvalue `lam` of the shifted Friedrichs resolvent, a unit eigenvector `u` is a
+unit eigenvector of the Friedrichs operator at the real energy `lam⁻¹ - 1`. -/
+theorem friedrichsResolvent_real_eigen_to_friedrichsOp_eigen {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    {u : F} {lam : ℝ} (hlam : lam ≠ 0) (hune : ‖u‖ = 1)
+    (heig : friedrichsResolvent P u = ((lam : ℝ) : ℂ) • u) :
+    ∃ y : friedrichsDomain P,
+      ‖(y : F)‖ = 1 ∧
+      friedrichsOp P hdense y = (((lam⁻¹ - 1 : ℝ) : ℂ)) • (y : F) := by
+  obtain ⟨y, hycoe, hyop⟩ :=
+    friedrichsResolvent_eigen_to_friedrichsOp_eigen P hdense
+      (Complex.ofReal_ne_zero.mpr hlam) heig
+  refine ⟨y, ?_, ?_⟩
+  · rw [hycoe]
+    exact hune
+  · rw [hyop, hycoe]
+    congr 1
+    push_cast
+    ring
+
+/-- **Concrete `k = 0` resolvent eigenvector to inner eigenvector.**  A unit eigenvector of
+`friedrichsResolvent (ymK0PosSymOp Nc g fabc)` at a nonzero real eigenvalue `lam` is a
+unit eigenvector of `ymK0InnerFriedrichsUSA Nc g fabc` at energy `lam⁻¹ - 1`. -/
+theorem ymK0Inner_resolvent_eigen_to_friedrichsOp_eigen (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {u : L2d (3 * Nc)} {lam : ℝ}
+    (hlam : lam ≠ 0) (hune : ‖u‖ = 1)
+    (heig : friedrichsResolvent (ymK0PosSymOp Nc g fabc) u =
+      ((lam : ℝ) : ℂ) • u) :
+    ∃ ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain,
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        (((lam⁻¹ - 1 : ℝ) : ℂ)) • (ψ : L2d (3 * Nc)) := by
+  let P := ymK0PosSymOp Nc g fabc
+  let A := ymK0InnerFriedrichsUSA Nc g fabc
+  have hdense : Dense (P.dom : Set (L2d (3 * Nc))) := ymK0PosSymOp_dense Nc g fabc
+  obtain ⟨y, hynorm, hyeig⟩ :=
+    friedrichsResolvent_real_eigen_to_friedrichsOp_eigen P hdense hlam hune heig
+  let ψA : A.domain :=
+    ⟨(y : L2d (3 * Nc)),
+      by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain] using y.2⟩
+  refine ⟨ψA, ?_, ?_⟩
+  · simpa only [ψA] using hynorm
+  · exact (show A.op ψA = friedrichsOp P hdense y from rfl).trans hyeig
+
+/-- **Compact Friedrichs resolvent gives a unit Friedrichs eigenvector.**  If the
+shifted resolvent `(P + 1)⁻¹` is compact on a nontrivial complex Hilbert space, then
+the Friedrichs operator has a unit eigenvector at a real energy. -/
+theorem friedrichsResolvent_exists_unit_eigenvector_of_compact {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F] [Nontrivial F]
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    (hcompact : IsCompactOperator (friedrichsResolvent P)) :
+    ∃ (E : ℝ) (y : friedrichsDomain P),
+      ‖(y : F)‖ = 1 ∧
+      friedrichsOp P hdense y = ((E : ℝ) : ℂ) • (y : F) := by
+  let R := friedrichsResolvent P
+  have hRsa : IsSelfAdjoint R := friedrichsResolvent_isSelfAdjoint P
+  have hRpos : ∀ x : F, 0 ≤ (inner ℂ x (R x)).re := by
+    intro x
+    have hre : (inner ℂ x (R x)).re = ‖formRiesz P x‖ ^ 2 := by
+      rw [inner_friedrichsResolvent]
+      exact inner_self_eq_norm_sq (𝕜 := ℂ) (formRiesz P x)
+    rw [hre]
+    exact sq_nonneg _
+  obtain ⟨u, hunorm, hueig⟩ :=
+    exists_unit_eigenvector_of_isCompactOperator_pos R hRsa hRpos hcompact
+  have hRne : R ≠ 0 := by
+    intro hR0
+    have hinj := friedrichsResolvent_injective P hdense
+    have hu0 : u = 0 := hinj (by
+      change R u = R 0
+      rw [hR0]
+      simp)
+    rw [hu0, norm_zero] at hunorm
+    norm_num at hunorm
+  have hlam : (‖R‖ : ℝ) ≠ 0 := fun h0 => hRne (norm_eq_zero.mp h0)
+  have hueig' : friedrichsResolvent P u = ((‖R‖ : ℝ) : ℂ) • u := by
+    simpa only [R] using hueig
+  obtain ⟨y, hynorm, hyeig⟩ :=
+    friedrichsResolvent_real_eigen_to_friedrichsOp_eigen P hdense hlam hunorm hueig'
+  exact ⟨‖R‖⁻¹ - 1, y, hynorm, hyeig⟩
+
+/-- **Compact `k = 0` inner resolvent gives a unit inner eigenvector.**  If the
+concrete `k = 0` inner Friedrichs resolvent is compact, then
+`ymK0InnerFriedrichsUSA` has a unit eigenvector at a real energy. -/
+theorem ymK0Inner_exists_unit_eigenvector_of_compact_resolvent
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (hcompact : IsCompactOperator
+      (friedrichsResolvent (ymK0PosSymOp Nc g fabc))) :
+    ∃ (E : ℝ) (ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain),
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        ((E : ℝ) : ℂ) • (ψ : L2d (3 * Nc)) := by
+  haveI : Nontrivial (L2d (3 * Nc)) := by
+    refine ⟨⟨pgLp (1 : MvPolynomial (Fin (3 * Nc)) ℂ), 0, ?_⟩⟩
+    intro h
+    have hmap : pgMap (d := 3 * Nc) (1 : MvPolynomial (Fin (3 * Nc)) ℂ) = 0 := by
+      simpa [pgMap_apply] using h
+    have h0 : (1 : MvPolynomial (Fin (3 * Nc)) ℂ) = 0 :=
+      pgMap_injective (hmap.trans (map_zero pgMap).symm)
+    exact one_ne_zero h0
+  let P := ymK0PosSymOp Nc g fabc
+  let A := ymK0InnerFriedrichsUSA Nc g fabc
+  obtain ⟨E, y, hynorm, hyeig⟩ :=
+    friedrichsResolvent_exists_unit_eigenvector_of_compact P (ymK0PosSymOp_dense Nc g fabc)
+      hcompact
+  let ψA : A.domain :=
+    ⟨(y : L2d (3 * Nc)),
+      by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain] using y.2⟩
+  refine ⟨E, ψA, ?_, ?_⟩
+  · simpa only [ψA] using hynorm
+  · exact (show A.op ψA = friedrichsOp P (ymK0PosSymOp_dense Nc g fabc) y from rfl).trans hyeig
+
+/-- **Step 3b compact embedding gives a unit inner eigenvector.**  The compact
+`k = 0` form embedding `ymK0CompactFormEmbedding` yields a unit eigenvector of the
+concrete inner Friedrichs realization. -/
+theorem ymK0Inner_exists_unit_eigenvector_of_compactFormEmbedding
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (hcompact : ymK0CompactFormEmbedding Nc g fabc) :
+    ∃ (E : ℝ) (ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain),
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        ((E : ℝ) : ℂ) • (ψ : L2d (3 * Nc)) :=
+  ymK0Inner_exists_unit_eigenvector_of_compact_resolvent Nc g fabc
+    (ymK0_compact_resolvent_of_compact_formExt Nc g fabc hcompact)
+
+set_option maxHeartbeats 1000000 in
+-- the spectral-gap proof uses a CFC square root and an orthogonal projection
+/-- A compact positive self-adjoint operator with a simple top eigenvector has a
+uniform spectral gap on the orthogonal complement. -/
+theorem compact_pos_selfAdjoint_gap_of_simple {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (T : F →L[ℂ] F) (hTsa : IsSelfAdjoint T)
+    (hpos : ∀ x : F, 0 ≤ (inner ℂ x (T x)).re)
+    (hcompact : IsCompactOperator T)
+    (hMpos : 0 < ‖T‖)
+    (u : F) (hunorm : ‖u‖ = 1) (hueig : T u = ((‖T‖ : ℝ) : ℂ) • u)
+    (hsimple : ∀ v : F, T v = ((‖T‖ : ℝ) : ℂ) • v → ∃ c : ℂ, v = c • u) :
+    ∃ δ > 0, δ ≤ ‖T‖ ∧ ∀ x : F, inner ℂ u x = 0 →
+      ‖T x‖ ≤ (‖T‖ - δ) * ‖x‖ := by
+  let K : Submodule ℂ F := (ℂ ∙ u)ᗮ
+  let Q : F →L[ℂ] F := K.starProjection
+  have hQmem : ∀ x : F, Q x ∈ K := fun x => K.starProjection_apply_mem x
+  have hQfix : ∀ x : F, x ∈ K → Q x = x :=
+    fun x hx => K.starProjection_eq_self_iff.mpr hx
+  have hTmem : ∀ x : F, x ∈ K → T x ∈ K := by
+    intro x hx
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hx ⊢
+    calc inner ℂ u (T x) = inner ℂ (T u) x := (hTsa.isSymmetric u x).symm
+      _ = inner ℂ (((‖T‖ : ℝ) : ℂ) • u) x := by rw [hueig]
+      _ = 0 := by rw [inner_smul_left, hx, mul_zero]
+  let S : F →L[ℂ] F := Q ∘L T ∘L Q
+  have hSsa : IsSelfAdjoint S := hTsa.conj_starProjection K
+  have hSpos : ∀ x : F, 0 ≤ (inner ℂ x (S x)).re := by
+    intro x
+    have hinner : inner ℂ x (S x) = inner ℂ (Q x) (T (Q x)) := by
+      change inner ℂ x (Q (T (Q x))) = inner ℂ (Q x) (T (Q x))
+      exact ((isSelfAdjoint_starProjection K).isSymmetric x (T (Q x))).symm
+    rw [hinner]
+    exact hpos (Q x)
+  have hScompact : IsCompactOperator S := by
+    have h1 : IsCompactOperator (Q ∘L T) := hcompact.clm_comp Q
+    have h2 : IsCompactOperator ((Q ∘L T) ∘L Q) := h1.comp_clm Q
+    simpa only [S, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc] using h2
+  have hSleT : ‖S‖ ≤ ‖T‖ := by
+    refine ContinuousLinearMap.opNorm_le_bound S (norm_nonneg T) fun x => ?_
+    calc ‖S x‖ = ‖Q (T (Q x))‖ := rfl
+      _ ≤ ‖T (Q x)‖ := K.norm_starProjection_apply_le (T (Q x))
+      _ ≤ ‖T‖ * ‖Q x‖ := T.le_opNorm (Q x)
+      _ ≤ ‖T‖ * ‖x‖ := by
+          exact mul_le_mul_of_nonneg_left (K.norm_starProjection_apply_le x) (norm_nonneg T)
+  have hSltT : ‖S‖ < ‖T‖ := by
+    rcases lt_or_eq_of_le hSleT with hlt | heq
+    · exact hlt
+    · exfalso
+      haveI : Nontrivial F := by
+        obtain ⟨x, hx⟩ : ∃ x : F, x ≠ 0 := by
+          by_contra h
+          push_neg at h
+          have hT0 : T = 0 := by
+            ext y
+            rw [h y]
+            simp
+          exact hMpos.ne' (by rw [hT0]; simp)
+        exact ⟨x, 0, hx⟩
+      obtain ⟨v, hvnorm, hveig⟩ :=
+        exists_unit_eigenvector_of_isCompactOperator_pos S hSsa hSpos hScompact
+      rw [heq] at hveig
+      have hvK : v ∈ K := by
+        have hv_eq : v = (((‖T‖ : ℝ) : ℂ)⁻¹) • S v := by
+          rw [hveig, smul_smul]
+          have hne : ((‖T‖ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hMpos.ne'
+          rw [inv_mul_cancel₀ hne, one_smul]
+        rw [hv_eq]
+        exact K.smul_mem _ (hQmem (T (Q v)))
+      have hQv : Q v = v := hQfix v hvK
+      have hTvK : T v ∈ K := hTmem v hvK
+      have hS_eq_T : S v = T v := by
+        change Q (T (Q v)) = T v
+        rw [hQv]
+        exact hQfix (T v) hTvK
+      have hTeig : T v = ((‖T‖ : ℝ) : ℂ) • v := by
+        rw [← hS_eq_T]
+        exact hveig
+      obtain ⟨c, hc⟩ := hsimple v hTeig
+      have hinner0 : inner ℂ u v = 0 :=
+        (Submodule.mem_orthogonal_singleton_iff_inner_right).1 hvK
+      have hc0 : c = 0 := by
+        have huu : inner ℂ u u = 1 := by
+          have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) u
+          rw [hunorm] at h
+          simpa using h
+        rw [hc, inner_smul_right, huu, mul_one] at hinner0
+        exact hinner0
+      rw [hc, hc0, zero_smul] at hvnorm
+      simp at hvnorm
+  refine ⟨‖T‖ - ‖S‖, sub_pos.mpr hSltT, by linarith [norm_nonneg S], fun x hx => ?_⟩
+  have hxK : x ∈ K := (Submodule.mem_orthogonal_singleton_iff_inner_right).2 hx
+  have hSx_eq_Tx : S x = T x := by
+    change Q (T (Q x)) = T x
+    rw [hQfix x hxK]
+    exact hQfix (T x) (hTmem x hxK)
+  calc ‖T x‖ = ‖S x‖ := by rw [hSx_eq_Tx]
+    _ ≤ ‖S‖ * ‖x‖ := S.le_opNorm x
+    _ = (‖T‖ - (‖T‖ - ‖S‖)) * ‖x‖ := by ring
+
+set_option maxHeartbeats 1000000 in
+-- the CFC square-root estimate needs extra elaboration budget
+/-- For a positive self-adjoint bounded operator `T`, the norm of `T x` is controlled
+by `‖T‖` times the quadratic form `Re⟪x,T x⟫`. -/
+theorem norm_sq_le_opNorm_mul_re_inner_of_pos {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (T : F →L[ℂ] F) (hTsa : IsSelfAdjoint T)
+    (hpos : ∀ x : F, 0 ≤ (inner ℂ x (T x)).re) :
+    ∀ x : F, ‖T x‖ ^ 2 ≤ ‖T‖ * (inner ℂ x (T x)).re := by
+  have hTpos : T.IsPositive := by
+    rw [ContinuousLinearMap.isPositive_def']
+    refine ⟨hTsa, fun x => ?_⟩
+    rw [ContinuousLinearMap.reApplyInnerSelf_apply]
+    have hxy : (inner ℂ (T x) x) = inner ℂ x (T x) := by
+      simpa using (hTsa.isSymmetric x x)
+    rw [hxy]
+    exact hpos x
+  have hTnn : (0 : F →L[ℂ] F) ≤ T :=
+    (ContinuousLinearMap.nonneg_iff_isPositive T).2 hTpos
+  set S : F →L[ℂ] F := CFC.sqrt T with hSdef
+  have hSsa : IsSelfAdjoint S :=
+    (ContinuousLinearMap.nonneg_iff_isPositive S).1 (CFC.sqrt_nonneg T) |>.isSelfAdjoint
+  have hSsq : S * S = T := CFC.sqrt_mul_sqrt_self T hTnn
+  have hSnorm_sq : ‖S‖ ^ 2 = ‖T‖ := by
+    have h := CStarRing.norm_star_mul_self (x := S)
+    rw [hSsa.star_eq, hSsq] at h
+    rw [h, sq]
+  intro x
+  have hTx : T x = S (S x) := by
+    have := congrArg (fun A : F →L[ℂ] F => A x) hSsq
+    simpa only [ContinuousLinearMap.mul_apply] using this.symm
+  have hQ : (inner ℂ x (T x)).re = ‖S x‖ ^ 2 := by
+    have h1 : ‖S x‖ ^ 2 = (inner ℂ (S x) (S x)).re := by
+      simpa using (inner_self_eq_norm_sq (𝕜 := ℂ) (S x)).symm
+    have h2 : (inner ℂ (S x) (S x) : ℂ) = inner ℂ x (T x) := by
+      calc inner ℂ (S x) (S x) = inner ℂ x (S.adjoint (S x)) := by
+            rw [ContinuousLinearMap.adjoint_inner_right]
+        _ = inner ℂ x (S (S x)) := by rw [hSsa.adjoint_eq]
+        _ = inner ℂ x (T x) := by
+            have := congrArg (fun A : F →L[ℂ] F => A x) hSsq
+            simpa only [ContinuousLinearMap.mul_apply] using congrArg (inner ℂ x) this
+    change (inner ℂ x (T x)).re = ‖S x‖ ^ 2
+    rw [← h2, h1]
+  have hle : ‖S (S x)‖ ≤ ‖S‖ * ‖S x‖ := S.le_opNorm (S x)
+  have hsq : ‖S (S x)‖ ^ 2 ≤ ‖S‖ ^ 2 * ‖S x‖ ^ 2 := by
+    nlinarith [norm_nonneg (S (S x)), norm_nonneg (S x), norm_nonneg S]
+  calc ‖T x‖ ^ 2 = ‖S (S x)‖ ^ 2 := by rw [hTx]
+    _ ≤ ‖S‖ ^ 2 * ‖S x‖ ^ 2 := hsq
+    _ = ‖T‖ * (inner ℂ x (T x)).re := by rw [hSnorm_sq, hQ]
+
+set_option maxHeartbeats 1000000 in
+-- the resolvent norm bound and CFC square-root estimate need extra elaboration budget
+/-- **A compact Friedrichs resolvent plus a simple ground state gives a uniform
+orthogonal-complement form gap.**  If the shifted Friedrichs resolvent `(P+1)⁻¹` is
+compact, the core form has gap `mu > 0`, and the Friedrichs operator has a simple
+unit eigenvector `ψ` at energy `mu`, then there is `δ > 0` such that
+`(mu + δ)‖y‖² ≤ quadForm (friedrichsOp P) y` for every domain vector `y`
+orthogonal to `ψ`. -/
+theorem friedrichsOp_form_gap_of_compact_resolvent_simple {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    (hcompact : IsCompactOperator (friedrichsResolvent P))
+    {mu : ℝ} (hmu : 0 < mu)
+    (hcore : ∀ x : P.dom, mu * ‖(x : F)‖ ^ 2 ≤ quadForm P.op x)
+    (ψ0 : friedrichsDomain P) (hψnorm : ‖(ψ0 : F)‖ = 1)
+    (hψeig : friedrichsOp P hdense ψ0 = (mu : ℂ) • (ψ0 : F))
+    (hsimple : ∀ φ : friedrichsDomain P,
+      friedrichsOp P hdense φ = (mu : ℂ) • (φ : F) →
+      ∃ c : ℂ, (φ : F) = c • (ψ0 : F)) :
+    ∃ δ > 0, ∀ y : friedrichsDomain P,
+      inner ℂ (ψ0 : F) (y : F) = 0 →
+      (mu + δ) * ‖(y : F)‖ ^ 2 ≤ quadForm (friedrichsOp P hdense) y := by
+  let R := friedrichsResolvent P
+  have hRsa : IsSelfAdjoint R := friedrichsResolvent_isSelfAdjoint P
+  have hRpos : ∀ x : F, 0 ≤ (inner ℂ x (R x)).re := by
+    intro x
+    have hre : (inner ℂ x (R x)).re = ‖formRiesz P x‖ ^ 2 := by
+      rw [inner_friedrichsResolvent]
+      exact BookProof.FriedrichsExtension.re_inner_self
+        (F := FormSpace P) (formRiesz P x)
+    rw [hre]
+    exact sq_nonneg _
+  let lam : ℝ := 1 / (mu + 1)
+  have hmu1 : mu + 1 ≠ 0 := by linarith
+  have hlampos : 0 < lam := by dsimp [lam]; positivity
+  have hRψ : R (ψ0 : F) = (lam : ℂ) • (ψ0 : F) := by
+    simpa only [R, lam] using friedrichsOp_eigen_to_resolvent_eigen P hdense hmu1 hψeig
+  have hnum := friedrichsResolvent_numericalRange_bound P (le_of_lt hmu) hcore
+  have hRnorm_le : ‖R‖ ≤ lam := by
+    refine ContinuousLinearMap.opNorm_le_bound R (le_of_lt hlampos) fun u => ?_
+    have hq : (inner ℂ u (R u)).re = ‖formRiesz P u‖ ^ 2 := by
+      rw [inner_friedrichsResolvent]
+      exact BookProof.FriedrichsExtension.re_inner_self
+        (F := FormSpace P) (formRiesz P u)
+    have hspec := formSpace_norm_bound P hcore (formRiesz P u)
+    rw [← friedrichsResolvent_apply P u] at hspec
+    have hlower : (mu + 1) * ‖R u‖ ^ 2 ≤ (inner ℂ u (R u)).re := by
+      rw [hq]
+      have hrew : (mu + 1) * ‖R u‖ ^ 2 = (1 + mu) * ‖R u‖ ^ 2 := by ring
+      rw [hrew]
+      exact hspec
+    have hupper : (inner ℂ u (R u)).re ≤ ‖u‖ * ‖R u‖ := by
+      calc (inner ℂ u (R u)).re ≤ ‖inner ℂ u (R u)‖ := Complex.re_le_norm _
+        _ ≤ ‖u‖ * ‖R u‖ := norm_inner_le_norm _ _
+    have h1mu : 0 < mu + 1 := by linarith
+    have hnormR : ‖R u‖ ≤ ‖u‖ / (mu + 1) := by
+      by_cases ht : ‖R u‖ = 0
+      · rw [ht]
+        positivity
+      · have htpos : 0 < ‖R u‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm ht)
+        have hle : (mu + 1) * ‖R u‖ ≤ ‖u‖ := by
+          have hmul : ((mu + 1) * ‖R u‖ - ‖u‖) * ‖R u‖ ≤ 0 := by
+            nlinarith [hlower.trans hupper, norm_nonneg (R u), norm_nonneg u]
+          have hnonpos : (mu + 1) * ‖R u‖ - ‖u‖ ≤ 0 := by
+            by_contra hpos
+            push_neg at hpos
+            have := mul_pos hpos htpos
+            linarith
+          linarith
+        rw [le_div_iff₀ h1mu]
+        linarith
+    calc ‖R u‖ ≤ ‖u‖ / (mu + 1) := hnormR
+      _ = lam * ‖u‖ := by dsimp [lam]; field_simp
+  have hRnorm_ge : lam ≤ ‖R‖ := by
+    have hRψnorm : ‖R (ψ0 : F)‖ = lam := by
+      rw [hRψ, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_pos hlampos, hψnorm, mul_one]
+    have h := R.le_opNorm (ψ0 : F)
+    rw [hRψnorm, hψnorm, mul_one] at h
+    exact h
+  have hReq : ‖R‖ = lam := le_antisymm hRnorm_le hRnorm_ge
+  have hMpos : 0 < ‖R‖ := by rw [hReq]; exact hlampos
+  have hRψnorm_eig : R (ψ0 : F) = ((‖R‖ : ℝ) : ℂ) • (ψ0 : F) := by
+    rw [hReq]
+    exact hRψ
+  have hlamne : lam ≠ 0 := ne_of_gt hlampos
+  have hsimpleR : ∀ v : F, R v = ((‖R‖ : ℝ) : ℂ) • v →
+      ∃ c : ℂ, v = c • (ψ0 : F) := by
+    intro v hv
+    have hv' : R v = (lam : ℂ) • v := by simpa only [hReq] using hv
+    obtain ⟨y, hycoe, hyop⟩ :=
+      friedrichsResolvent_eigen_to_friedrichsOp_eigen P hdense
+        (Complex.ofReal_ne_zero.mpr hlamne) hv'
+    have hE : (lam : ℂ)⁻¹ - 1 = (mu : ℂ) := by
+      have hlamc : (lam : ℂ) = (((mu + 1 : ℝ) : ℂ))⁻¹ := by
+        simp [lam, one_div]
+      rw [hlamc, inv_inv]
+      push_cast
+      ring
+    have hyop_mu : friedrichsOp P hdense y = (mu : ℂ) • v := by
+      rw [hyop, hE]
+    have hyop_mu' : friedrichsOp P hdense y = (mu : ℂ) • (y : F) := by
+      simpa only [hycoe] using hyop_mu
+    obtain ⟨c, hc⟩ := hsimple y hyop_mu'
+    refine ⟨c, ?_⟩
+    rw [← hycoe, hc]
+  obtain ⟨δ0, hδ0pos, hδ0le, hboundR⟩ :=
+    compact_pos_selfAdjoint_gap_of_simple R hRsa hRpos hcompact hMpos
+      (ψ0 : F) hψnorm hRψnorm_eig hsimpleR
+  have hδ0le' : δ0 ≤ lam := by simpa only [hReq] using hδ0le
+  let ρ : ℝ := lam - δ0 / 2
+  have hρpos : 0 < ρ := by dsimp [ρ]; linarith
+  have hρlt : ρ < lam := by dsimp [ρ]; linarith
+  let K : Submodule ℂ F := (ℂ ∙ (ψ0 : F))ᗮ
+  let Q : F →L[ℂ] F := K.starProjection
+  have hQmem : ∀ x : F, Q x ∈ K := fun x => K.starProjection_apply_mem x
+  have hQfix : ∀ x : F, x ∈ K → Q x = x :=
+    fun x hx => K.starProjection_eq_self_iff.mpr hx
+  have hRmem : ∀ x : F, x ∈ K → R x ∈ K := by
+    intro x hx
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hx ⊢
+    calc inner ℂ (ψ0 : F) (R x) = inner ℂ (R (ψ0 : F)) x :=
+          (hRsa.isSymmetric (ψ0 : F) x).symm
+      _ = inner ℂ ((lam : ℂ) • (ψ0 : F)) x := by rw [hRψ]
+      _ = 0 := by rw [inner_smul_left, hx, mul_zero]
+  have hboundK : ∀ x : F, inner ℂ (ψ0 : F) x = 0 →
+      ‖R x‖ ≤ ρ * ‖x‖ := by
+    intro x hx
+    have hxK : x ∈ K := (Submodule.mem_orthogonal_singleton_iff_inner_right).2 hx
+    have h1 := hboundR x hx
+    rw [hReq] at h1
+    have h2 : lam - δ0 ≤ ρ := by dsimp [ρ]; linarith
+    calc ‖R x‖ ≤ (lam - δ0) * ‖x‖ := h1
+      _ ≤ ρ * ‖x‖ := mul_le_mul_of_nonneg_right h2 (norm_nonneg x)
+  let S : F →L[ℂ] F := Q ∘L R ∘L Q
+  have hSsa : IsSelfAdjoint S := hRsa.conj_starProjection K
+  have hSpos : ∀ x : F, 0 ≤ (inner ℂ x (S x)).re := by
+    intro x
+    have hinner : inner ℂ x (S x) = inner ℂ (Q x) (R (Q x)) := by
+      change inner ℂ x (Q (R (Q x))) = inner ℂ (Q x) (R (Q x))
+      exact ((isSelfAdjoint_starProjection K).isSymmetric x (R (Q x))).symm
+    rw [hinner]
+    exact hRpos (Q x)
+  have hSleρ : ‖S‖ ≤ ρ := by
+    refine ContinuousLinearMap.opNorm_le_bound S (le_of_lt hρpos) fun x => ?_
+    calc ‖S x‖ = ‖Q (R (Q x))‖ := rfl
+      _ ≤ ‖R (Q x)‖ := K.norm_starProjection_apply_le (R (Q x))
+      _ ≤ ρ * ‖Q x‖ := hboundK (Q x)
+          (Submodule.inner_right_of_mem_orthogonal (Submodule.subset_span
+            (Set.mem_singleton (ψ0 : F))) (hQmem x))
+      _ ≤ ρ * ‖x‖ :=
+          mul_le_mul_of_nonneg_left (K.norm_starProjection_apply_le x) (le_of_lt hρpos)
+  have hSineq := norm_sq_le_opNorm_mul_re_inner_of_pos S hSsa hSpos
+  have hρ1 : ρ < 1 := by
+    have hlam1 : lam < 1 := by
+      dsimp [lam]
+      rw [div_lt_one (by linarith)]
+      linarith
+    linarith
+  refine ⟨(1 - ρ) / ρ - mu, ?_, fun y hψorth => ?_⟩
+  · have hρinv : mu + 1 < 1 / ρ := by
+      rw [lt_div_iff₀ hρpos]
+      have hmul : ρ * (mu + 1) < 1 := by
+        calc ρ * (mu + 1) < lam * (mu + 1) := by
+              exact mul_lt_mul_of_pos_right hρlt (by linarith)
+          _ = 1 := by
+              dsimp [lam]
+              field_simp
+      linarith [mul_comm ρ (mu + 1)]
+    have hfrac : (1 - ρ) / ρ = 1 / ρ - 1 := by
+      field_simp [ne_of_gt hρpos]
+    linarith [hρinv, hfrac]
+  · let z : F := friedrichsOp P hdense y + (y : F)
+    have hSymm := friedrichsOp_symmetricOn P hdense
+    have hoporth : inner ℂ (ψ0 : F) (friedrichsOp P hdense y) = 0 := by
+      rw [← hSymm ψ0 y, hψeig, inner_smul_left, hψorth]
+      simp
+    have hzK : z ∈ K := by
+      rw [Submodule.mem_orthogonal_singleton_iff_inner_right]
+      dsimp only [z]
+      rw [inner_add_right, hoporth, hψorth, add_zero]
+    have hRz : R z = (y : F) := by
+      have hpre : z = preim (friedrichsResolvent P) y := by
+        dsimp only [z]
+        rw [friedrichsOp_apply]
+        simp
+      change friedrichsResolvent P z = (y : F)
+      rw [hpre]
+      exact preim_spec (friedrichsResolvent P) y
+    have hz_inner : (inner ℂ z (y : F)).re =
+        quadForm (friedrichsOp P hdense) y + ‖(y : F)‖ ^ 2 := by
+      have hadd : inner ℂ z (y : F) =
+          inner ℂ (friedrichsOp P hdense y) (y : F) + inner ℂ (y : F) (y : F) := by
+        dsimp only [z]
+        rw [inner_add_left]
+      rw [hadd, Complex.add_re]
+      congr 1
+      · have hs := hSymm y y
+        change (inner ℂ (friedrichsOp P hdense y) (y : F)).re =
+          (inner ℂ (y : F) (friedrichsOp P hdense y)).re
+        rw [hs]
+      · exact BookProof.FriedrichsExtension.re_inner_self (y : F)
+    have hSz : S z = R z := by
+      change Q (R (Q z)) = R z
+      rw [hQfix z hzK]
+      exact hQfix (R z) (hRmem z hzK)
+    have hbound_z : ‖R z‖ ^ 2 ≤ ρ * (inner ℂ z (R z)).re := by
+      have h := hSineq z
+      rw [hSz] at h
+      have h2 : ‖S‖ * (inner ℂ z (R z)).re ≤ ρ * (inner ℂ z (R z)).re :=
+        mul_le_mul_of_nonneg_right hSleρ (hRpos z)
+      exact h.trans h2
+    have hmain : ‖(y : F)‖ ^ 2 ≤ ρ * (quadForm (friedrichsOp P hdense) y +
+        ‖(y : F)‖ ^ 2) := by
+      calc ‖(y : F)‖ ^ 2 = ‖R z‖ ^ 2 := by rw [hRz]
+        _ ≤ ρ * (inner ℂ z (R z)).re := hbound_z
+        _ = ρ * (quadForm (friedrichsOp P hdense) y + ‖(y : F)‖ ^ 2) := by
+            rw [hRz, hz_inner]
+    have hrearr : (1 - ρ) * ‖(y : F)‖ ^ 2 ≤
+        ρ * quadForm (friedrichsOp P hdense) y := by
+      nlinarith [hmain]
+    have hq_lower : ((1 - ρ) / ρ) * ‖(y : F)‖ ^ 2 ≤
+        quadForm (friedrichsOp P hdense) y := by
+      calc ((1 - ρ) / ρ) * ‖(y : F)‖ ^ 2
+          = (1 - ρ) * ‖(y : F)‖ ^ 2 / ρ := by ring
+        _ ≤ quadForm (friedrichsOp P hdense) y := by
+            rw [div_le_iff₀ hρpos]
+            nlinarith [hrearr]
+    have hsum : mu + ((1 - ρ) / ρ - mu) = (1 - ρ) / ρ := by ring
+    rw [hsum]
+    exact hq_lower
+
+set_option maxHeartbeats 1000000 in
+-- converting to the concrete Friedrichs domain needs extra elaboration budget
+/-- **Concrete `k = 0` compact-resolvent plus simple ground state gives a uniform
+orthogonal-complement form gap.**  If the `k = 0` inner Friedrichs resolvent is compact,
+the inner form has gap `μ > 0`, and the inner realization has a simple unit ground state
+at `μ`, then there is `δ > 0` such that
+`(μ + δ)‖y‖² ≤ quadForm (ymK0InnerFriedrichsUSA ...).op y` for every domain vector `y`
+orthogonal to the ground vector. -/
+theorem ymK0Inner_exists_quadForm_gap_of_compact_resolvent_simple
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (hcompact : IsCompactOperator
+      (friedrichsResolvent (ymK0PosSymOp Nc g fabc)))
+    {μ : ℝ} (hμ : 0 < μ)
+    (hgap : HasK0InnerFriedrichsFormGap Nc g fabc μ)
+    (hsimple : HasK0InnerSimpleGroundState Nc g fabc μ) :
+    ∃ ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        (μ : ℂ) • (ψ : L2d (3 * Nc)) ∧
+      ∀ y : (ymK0InnerFriedrichsUSA Nc g fabc).domain,
+        inner ℂ (ψ : L2d (3 * Nc)) (y : L2d (3 * Nc)) = 0 →
+          (μ + δ) * ‖(y : L2d (3 * Nc))‖ ^ 2 ≤
+            quadForm (ymK0InnerFriedrichsUSA Nc g fabc).op y := by
+  let P := ymK0PosSymOp Nc g fabc
+  let A := ymK0InnerFriedrichsUSA Nc g fabc
+  have hdense : Dense (P.dom : Set (L2d (3 * Nc))) := ymK0PosSymOp_dense Nc g fabc
+  obtain ⟨ψ0, hψnorm, hψeig, hψuniq⟩ := hsimple
+  have hcore : ∀ x : P.dom, μ * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤ quadForm P.op x := by
+    intro x
+    obtain ⟨hx, hAx⟩ :=
+      (friedrichsOp_isPositiveSelfAdjointExtension P hdense).1 x
+    let xA : A.domain :=
+      ⟨(x : L2d (3 * Nc)),
+        by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain, P] using hx⟩
+    have h := hgap xA
+    have hAop : (ymK0InnerFriedrichsUSA Nc g fabc).op xA = P.op x := by
+      simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_op, P] using hAx
+    have hq : quadForm (ymK0InnerFriedrichsUSA Nc g fabc).op xA = quadForm P.op x := by
+      change (inner ℂ (xA : L2d (3 * Nc))
+          ((ymK0InnerFriedrichsUSA Nc g fabc).op xA)).re =
+        (inner ℂ (x : L2d (3 * Nc)) (P.op x)).re
+      have hxval : (xA : L2d (3 * Nc)) = (x : L2d (3 * Nc)) := rfl
+      rw [hxval, hAop]
+    rw [← hq]
+    exact h
+  let ψP : friedrichsDomain P :=
+    ⟨(ψ0 : L2d (3 * Nc)),
+      by simpa only [P, A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain] using ψ0.2⟩
+  have hψnormP : ‖(ψP : L2d (3 * Nc))‖ = 1 := by simpa only [ψP] using hψnorm
+  have hψeigP : friedrichsOp P hdense ψP = (μ : ℂ) • (ψP : L2d (3 * Nc)) := by
+    have hval : (ψP : L2d (3 * Nc)) = (ψ0 : L2d (3 * Nc)) := rfl
+    rw [hval]
+    simpa only [P, A, ymK0InnerFriedrichsUSA, friedrichsUSA_op, ymK0PosSymOp] using hψeig
+  have hψuniqP : ∀ φ : friedrichsDomain P,
+      friedrichsOp P hdense φ = (μ : ℂ) • (φ : L2d (3 * Nc)) →
+      ∃ c : ℂ, (φ : L2d (3 * Nc)) = c • (ψP : L2d (3 * Nc)) := by
+    intro φ hφeig
+    let φA : A.domain :=
+      ⟨(φ : L2d (3 * Nc)),
+        by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain, P] using φ.2⟩
+    have hφAeig : A.op φA = (μ : ℂ) • (φA : L2d (3 * Nc)) := by
+      simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_op] using hφeig
+    obtain ⟨c, hc⟩ := hψuniq φA hφAeig
+    exact ⟨c, by simpa only [φA, ψP] using hc⟩
+  obtain ⟨δ, hδpos, hbound⟩ :=
+    friedrichsOp_form_gap_of_compact_resolvent_simple P hdense hcompact hμ hcore
+      ψP hψnormP hψeigP hψuniqP
+  refine ⟨ψ0, δ, hδpos, hψnorm, hψeig, fun y hψorth => ?_⟩
+  let yP : friedrichsDomain P :=
+    ⟨(y : L2d (3 * Nc)),
+      by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain, P] using y.2⟩
+  have horthP : inner ℂ (ψP : L2d (3 * Nc)) (yP : L2d (3 * Nc)) = 0 := by
+    simpa only [ψP, yP] using hψorth
+  have h := hbound yP horthP
+  simpa only [yP, P, A, ymK0InnerFriedrichsUSA, friedrichsUSA_op] using h
+
+/-- **Concrete `k = 0` compact form embedding plus simple ground state gives the
+uniform orthogonal-complement form gap.** -/
+theorem ymK0Inner_exists_quadForm_gap_of_compactFormEmbedding_simple
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (hcompact : ymK0CompactFormEmbedding Nc g fabc)
+    {μ : ℝ} (hμ : 0 < μ)
+    (hgap : HasK0InnerFriedrichsFormGap Nc g fabc μ)
+    (hsimple : HasK0InnerSimpleGroundState Nc g fabc μ) :
+    ∃ ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        (μ : ℂ) • (ψ : L2d (3 * Nc)) ∧
+      ∀ y : (ymK0InnerFriedrichsUSA Nc g fabc).domain,
+        inner ℂ (ψ : L2d (3 * Nc)) (y : L2d (3 * Nc)) = 0 →
+          (μ + δ) * ‖(y : L2d (3 * Nc))‖ ^ 2 ≤
+            quadForm (ymK0InnerFriedrichsUSA Nc g fabc).op y :=
+  ymK0Inner_exists_quadForm_gap_of_compact_resolvent_simple Nc g fabc
+    (ymK0_compact_resolvent_of_compact_formExt Nc g fabc hcompact) hμ hgap hsimple
+
 set_option maxHeartbeats 2000000 in
 -- the resolvent bridge unfolds the concrete Friedrichs domain and resolvent in several places
 /-- **Conditional ground-state simplicity from positivity improving of the Friedrichs
@@ -4390,9 +5452,3059 @@ theorem hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_c
       L2Nonnegative (ψ : L2d (3 * Nc))) :
     HasK0InnerSimpleGroundState Nc g fabc mu :=
   hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving Nc g fabc hmu hgap
-    hRpos (fun f => by
+    hRpos     (fun f => by
       have h := conjL2_friedrichsResolvent_ymK0PosSymOp Nc g fabc f
       simpa only [conjL2_def] using h.symm) hex
 
+/-! ## 11. Real eigenvector to nonnegative eigenvector for positivity-improving operators
+
+A positivity-improving operator that attains its top-of-numerical-range bound at a real
+eigenvector has a nonnegative eigenvector at the same value: the positive and negative
+parts of a real eigenvector cannot both be nonzero. This removes the nonnegativity
+assumption from the existence hypothesis of the Step 3c bridge. -/
+
+/-- **A real top eigenvector of a positivity-improving operator has a nonnegative
+unit eigenvector.** -/
+theorem exists_l2Nonnegative_eigenvector_of_positivityImproving_realEigenvector
+    {d : ℕ} {R : L2d d →L[ℂ] L2d d} {lam : ℝ}
+    (hRpos : ∀ g : L2d d, L2Nonnegative g → g ≠ 0 → L2StrictlyPositive (R g))
+    {ψ : L2d d} (hψreal : L2Real ψ) (hψne : ψ ≠ 0)
+    (hψeig : R ψ = (lam : ℂ) • ψ)
+    (hmax : ∀ x : L2d d, (inner ℂ x (R x)).re ≤ lam * ‖x‖ ^ 2) :
+    ∃ φ : L2d d, ‖φ‖ = 1 ∧ L2Nonnegative φ ∧ R φ = (lam : ℂ) • φ := by
+  have hnormψ : 0 < ‖ψ‖ := norm_pos_iff.mpr hψne
+  let η : L2d d := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
+  have hηreal : L2Real η := l2Real_smul_of_im_eq_zero (by simp) hψreal
+  have hηnorm : ‖η‖ = 1 := by
+    show ‖((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ‖ = 1
+    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (inv_pos.mpr hnormψ)]
+    exact inv_mul_cancel₀ (ne_of_gt hnormψ)
+  have hηeig : R η = (lam : ℂ) • η := by
+    show R (((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ) = (lam : ℂ) • (((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ)
+    rw [map_smul, hψeig, smul_smul, smul_smul]
+    rw [mul_comm ((‖ψ‖⁻¹ : ℝ) : ℂ) (lam : ℂ)]
+  let p : L2d d := l2PosReal η
+  let n : L2d d := l2NegReal η
+  have hηdecomp : η = p - n := l2Real_eq_posReal_sub_negReal hηreal
+  have hp_nonneg : L2Nonnegative p := l2PosReal_nonnegative η
+  have hn_nonneg : L2Nonnegative n := l2NegReal_nonnegative η
+  by_cases hp0 : p = 0
+  · have hn_eq : n = -η := by
+      have h : η = -n := by rw [hηdecomp, hp0]; simp
+      have h' : -η = n := by rw [h]; simp
+      exact h'.symm
+    refine ⟨n, ?_, hn_nonneg, ?_⟩
+    · rw [hn_eq, norm_neg, hηnorm]
+    · rw [hn_eq, map_neg, hηeig, smul_neg]
+  · by_cases hn0 : n = 0
+    · refine ⟨η, hηnorm, ?_, hηeig⟩
+      have hηp : η = p := by rw [hηdecomp, hn0, sub_zero]
+      rw [hηp]
+      exact hp_nonneg
+    · exfalso
+      have horth : inner ℂ p n = 0 := inner_l2PosReal_l2NegReal_eq_zero η
+      have horth_re : (inner ℂ p n).re = 0 := by rw [horth]; simp
+      let v : L2d d := p + n
+      have hnorm_eq : ‖v‖ ^ 2 = ‖η‖ ^ 2 := by
+        rw [show η = p - n from hηdecomp]
+        rw [show v = p + n from rfl, norm_add_sq (𝕜 := ℂ) p n,
+          norm_sub_sq (𝕜 := ℂ) p n]
+        rw [show RCLike.re (K := ℂ) (inner ℂ p n) = 0 from by simpa using horth_re]
+        ring
+      have hpRpos : L2StrictlyPositive (R p) := hRpos p hp_nonneg hp0
+      have hnRpos : L2StrictlyPositive (R n) := hRpos n hn_nonneg hn0
+      have hcross1 : 0 < (inner ℂ (R p) n).re :=
+        inner_re_pos_of_strict_positive_nonnegative hpRpos hn_nonneg hn0
+      have hcross2 : 0 < (inner ℂ (R n) p).re :=
+        inner_re_pos_of_strict_positive_nonnegative hnRpos hp_nonneg hp0
+      have hB : 0 < (inner ℂ p (R n)).re := by
+        have hre : (inner ℂ p (R n)).re = (inner ℂ (R n) p).re := by
+          have h := congrArg Complex.re (inner_conj_symm p (R n))
+          simp only [Complex.conj_re] at h
+          exact h.symm
+        rw [hre]
+        exact hcross2
+      have hC : 0 < (inner ℂ n (R p)).re := by
+        have hre : (inner ℂ n (R p)).re = (inner ℂ (R p) n).re := by
+          have h := congrArg Complex.re (inner_conj_symm n (R p))
+          simp only [Complex.conj_re] at h
+          exact h.symm
+        rw [hre]
+        exact hcross1
+      have hdiff : (inner ℂ v (R v)).re - (inner ℂ η (R η)).re
+          = 2 * ((inner ℂ p (R n)).re + (inner ℂ n (R p)).re) := by
+        have hRv : R v = R p + R n := map_add R p n
+        have hRη : R η = R p - R n := by
+          rw [hηdecomp]
+          exact map_sub R p n
+        rw [hRv, hRη, hηdecomp]
+        dsimp only [v]
+        simp only [inner_sub_left, inner_sub_right, inner_add_left, inner_add_right,
+          Complex.sub_re, Complex.add_re]
+        ring
+      have hdiff_pos : 0 < (inner ℂ v (R v)).re - (inner ℂ η (R η)).re := by
+        rw [hdiff]
+        have hsum : 0 < (inner ℂ p (R n)).re + (inner ℂ n (R p)).re :=
+          add_pos hB hC
+        linarith
+      have hself : (inner ℂ η η).re = ‖η‖ ^ 2 :=
+        BookProof.FriedrichsExtension.re_inner_self η
+      have hinner_η : (inner ℂ η (R η)).re = lam * ‖η‖ ^ 2 := by
+        rw [hηeig, inner_smul_right, Complex.re_ofReal_mul, hself]
+      have hle := hmax v
+      rw [hnorm_eq, ← hinner_η] at hle
+      linarith
+
+set_option maxHeartbeats 2000000 in
+-- the concrete bridge unfolds the Friedrichs domain, resolvent, and operator
+/-- **Step 3c bridge with a real unit eigenvector.**  Under a form gap `mu > 0`,
+positivity improving of the concrete `k = 0` inner Friedrichs resolvent, and the
+existence of a real-valued unit `mu`-eigenvector, the ground eigenspace at `mu`
+is one-dimensional.  Nonnegativity of the eigenvector is not assumed. -/
+theorem hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_realEigenvector
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap Nc g fabc mu)
+    (hRpos : ∀ f : L2d (3 * Nc), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp Nc g fabc)) f))
+    (hex : ∃ ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain,
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        (mu : ℂ) • (ψ : L2d (3 * Nc)) ∧
+      L2Real (ψ : L2d (3 * Nc))) :
+    HasK0InnerSimpleGroundState Nc g fabc mu := by
+  let P := ymK0PosSymOp Nc g fabc
+  let R := friedrichsResolvent P
+  let A := ymK0InnerFriedrichsUSA Nc g fabc
+  have hdense : Dense (P.dom : Set (L2d (3 * Nc))) := ymK0PosSymOp_dense Nc g fabc
+  have hcore : ∀ x : P.dom, mu * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤ quadForm P.op x := by
+    intro x
+    obtain ⟨hdom, hop⟩ :=
+      (friedrichsOp_isPositiveSelfAdjointExtension P hdense).1 x
+    have hx : (x : L2d (3 * Nc)) ∈ A.domain := by
+      simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain] using hdom
+    have hb := hgap ⟨(x : L2d (3 * Nc)), hx⟩
+    have hquad : quadForm A.op ⟨(x : L2d (3 * Nc)), hx⟩ = quadForm P.op x := by
+      simp only [quadForm]
+      have hop' : A.op ⟨(x : L2d (3 * Nc)), hx⟩ = P.op x := by
+        simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_op] using hop
+      rw [hop']
+    rwa [hquad] at hb
+  have hmax : ∀ u : L2d (3 * Nc),
+      (inner ℂ u (R u)).re ≤ (1 / (mu + 1)) * ‖u‖ ^ 2 :=
+    friedrichsResolvent_numericalRange_bound P hmu.le hcore
+  obtain ⟨ψ, hψnorm, hψeig, hψreal⟩ := hex
+  have hψne : (ψ : L2d (3 * Nc)) ≠ 0 := by
+    intro hzero
+    rw [hzero] at hψnorm
+    simp at hψnorm
+  have hψeigR : R (ψ : L2d (3 * Nc)) =
+      ((1 / (mu + 1) : ℝ) : ℂ) • (ψ : L2d (3 * Nc)) := by
+    have hyeig : friedrichsOp P hdense ψ = (mu : ℂ) • (ψ : L2d (3 * Nc)) := by
+      simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_op] using hψeig
+    have h := friedrichsOp_eigen_to_resolvent_eigen P hdense
+      (by linarith : mu + 1 ≠ 0) hyeig
+    simpa only [R] using h
+  obtain ⟨φ, hφnorm, hφnonneg, hφeigR⟩ :=
+    exists_l2Nonnegative_eigenvector_of_positivityImproving_realEigenvector hRpos
+      hψreal hψne hψeigR hmax
+  let u : L2d (3 * Nc) := ((mu + 1 : ℝ) : ℂ) • φ
+  have hRu : R u = φ := by
+    show R (((mu + 1 : ℝ) : ℂ) • φ) = φ
+    rw [map_smul, hφeigR, smul_smul]
+    have hc : ((mu + 1 : ℝ) : ℂ) * ((1 / (mu + 1) : ℝ) : ℂ) = 1 := by
+      rw [← Complex.ofReal_mul]
+      have hreal : (mu + 1 : ℝ) * (1 / (mu + 1)) = 1 := by
+        field_simp
+      rw [hreal, Complex.ofReal_one]
+    rw [hc, one_smul]
+  let y : friedrichsDomain P :=
+    ⟨R u, resolvent_mem_friedrichsDomain P u⟩
+  have hycoe : (y : L2d (3 * Nc)) = φ := hRu
+  have hyop : friedrichsOp P hdense y = (mu : ℂ) • (y : L2d (3 * Nc)) := by
+    have hyeq : (⟨friedrichsResolvent P u,
+        resolvent_mem_friedrichsDomain P u⟩ : friedrichsDomain P) = y := rfl
+    have h := friedrichsOp_resolvent P hdense u
+    rw [hyeq] at h
+    rw [h, hycoe]
+    show ((mu + 1 : ℝ) : ℂ) • φ - R u = (mu : ℂ) • φ
+    rw [hRu]
+    rw [show ((mu + 1 : ℝ) : ℂ) = (mu : ℂ) + 1 by push_cast; ring]
+    rw [add_smul, one_smul, add_sub_cancel_right]
+  have hφmem : φ ∈ friedrichsDomain P := by
+    rw [← hycoe]
+    exact y.2
+  let yφ : friedrichsDomain P := ⟨φ, hφmem⟩
+  have hyφ_eq : yφ = y := Subtype.ext hycoe.symm
+  have hyφop : friedrichsOp P hdense yφ = (mu : ℂ) • φ := by
+    rw [hyφ_eq]
+    rw [hyop, hycoe]
+  let ψA : A.domain :=
+    ⟨φ, by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain] using hφmem⟩
+  have hψAeig : A.op ψA = (mu : ℂ) • (ψA : L2d (3 * Nc)) := by
+    have h : A.op ψA = friedrichsOp P hdense yφ := rfl
+    rw [h, hyφop]
+  exact hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete
+    Nc g fabc hmu hgap hRpos ⟨ψA, hφnorm, hψAeig, hφnonneg⟩
+
+/-! ## 12. Any eigenvector to a real unit eigenvector
+
+Complex conjugation gives the real and imaginary parts of any eigenvector of a
+conjugation-invariant symmetric operator.  At a real eigenvalue, one of those parts is a
+nonzero real eigenvector, so no realness or nonnegativity assumption is needed in the
+existence hypothesis of the Step 3c bridge. -/
+
+set_option maxHeartbeats 1000000 in
+-- the proof expands the L² real/imaginary-part decomposition on a general submodule
+/-- A conjugation-invariant symmetric operator with a nonzero eigenvector at a real
+eigenvalue also has a real unit eigenvector at that eigenvalue. -/
+theorem exists_l2Real_eigenvector_of_conjInvariant
+    {d : ℕ} (D : Submodule ℂ (L2d d)) (T : D →ₗ[ℂ] L2d d)
+    (hstar_mem : ∀ x : D, star (x : L2d d) ∈ D)
+    (hstar_comm : ∀ (x : D) (hx : star (x : L2d d) ∈ D),
+      star (T x) = T ⟨star (x : L2d d), hx⟩)
+    {μ : ℝ} {ψ : D}
+    (heig : T ψ = (μ : ℂ) • (ψ : L2d d)) (hψne : (ψ : L2d d) ≠ 0) :
+    ∃ φ : D, ‖(φ : L2d d)‖ = 1 ∧ L2Real (φ : L2d d) ∧
+      T φ = (μ : ℂ) • (φ : L2d d) := by
+  have hmem : star (ψ : L2d d) ∈ D := hstar_mem ψ
+  let ψc : D := ⟨star (ψ : L2d d), hmem⟩
+  have hstar_eig : T ψc = (μ : ℂ) • (ψc : L2d d) := by
+    rw [show T ψc = star (T ψ) from (hstar_comm ψ hmem).symm, heig, star_smul_l2]
+    have hμ : star (μ : ℂ) = (μ : ℂ) := by simp
+    rw [hμ]
+  let rD : D := ((1 / 2 : ℂ)) • (ψ + ψc)
+  let iD : D := ((1 / (2 * Complex.I) : ℂ)) • (ψ - ψc)
+  have hr_coe : (rD : L2d d) = l2RealPart (ψ : L2d d) := rfl
+  have hi_coe : (iD : L2d d) = l2ImagPart (ψ : L2d d) := rfl
+  have hr_eig : T rD = (μ : ℂ) • (rD : L2d d) := by
+    change T (((1 / 2 : ℂ)) • (ψ + ψc)) = _
+    rw [map_smul, map_add, heig, hstar_eig]
+    change ((1 / 2 : ℂ)) • ((μ : ℂ) • (ψ : L2d d) + (μ : ℂ) • (ψc : L2d d)) =
+      (μ : ℂ) • (((1 / 2 : ℂ)) • ((ψ : L2d d) + (ψc : L2d d)))
+    module
+  have hi_eig : T iD = (μ : ℂ) • (iD : L2d d) := by
+    change T (((1 / (2 * Complex.I) : ℂ)) • (ψ - ψc)) = _
+    rw [map_smul, map_sub, heig, hstar_eig]
+    change ((1 / (2 * Complex.I) : ℂ)) • ((μ : ℂ) • (ψ : L2d d) - (μ : ℂ) • (ψc : L2d d)) =
+      (μ : ℂ) • (((1 / (2 * Complex.I) : ℂ)) • ((ψ : L2d d) - (ψc : L2d d)))
+    module
+  have hdecomp : (ψ : L2d d) = (rD : L2d d) + Complex.I • (iD : L2d d) := by
+    have h := eq_l2RealPart_add_smul_l2ImagPart (ψ : L2d d)
+    rw [← hr_coe, ← hi_coe] at h
+    exact h
+  have finish : ∀ vD : D, vD ≠ 0 → L2Real (vD : L2d d) →
+      T vD = (μ : ℂ) • (vD : L2d d) →
+      ∃ φ : D, ‖(φ : L2d d)‖ = 1 ∧ L2Real (φ : L2d d) ∧
+        T φ = (μ : ℂ) • (φ : L2d d) := by
+    intro vD hvne hvreal hveig
+    have hnormpos : 0 < ‖(vD : L2d d)‖ :=
+      norm_pos_iff.mpr (fun h => hvne (Subtype.ext h))
+    let c : ℂ := ((‖(vD : L2d d)‖⁻¹ : ℝ) : ℂ)
+    refine ⟨c • vD, ?_, ?_, ?_⟩
+    · change ‖c • (vD : L2d d)‖ = 1
+      rw [norm_smul]
+      have hnormc : ‖c‖ = ‖(vD : L2d d)‖⁻¹ := by
+        change ‖((‖(vD : L2d d)‖⁻¹ : ℝ) : ℂ)‖ = ‖(vD : L2d d)‖⁻¹
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hnormpos)]
+      rw [hnormc]
+      exact inv_mul_cancel₀ (ne_of_gt hnormpos)
+    · exact l2Real_smul_of_im_eq_zero
+        (by change (((‖(vD : L2d d)‖⁻¹ : ℝ) : ℂ)).im = 0; exact Complex.ofReal_im _)
+        hvreal
+    · have hcoe : ((c • vD : D) : L2d d) = c • (vD : L2d d) := rfl
+      have h1 : T (c • vD) = c • T vD := map_smul T c vD
+      rw [hcoe, h1, hveig]
+      module
+  by_cases hr0 : rD = 0
+  · apply finish iD
+    · intro hi0
+      apply hψne
+      rw [hdecomp, hr0, hi0]
+      simp
+    · rw [hi_coe]
+      exact l2ImagPart_real (ψ : L2d d)
+    · exact hi_eig
+  · apply finish rD hr0
+    · rw [hr_coe]
+      exact l2RealPart_real (ψ : L2d d)
+    · exact hr_eig
+
+set_option maxHeartbeats 2000000 in
+-- the bridge unfolds the Friedrichs domain and the extension intertwining
+/-- **Step 3c bridge with any eigenvector.**  Under a form gap `mu > 0`, positivity
+improving of the concrete `k = 0` inner Friedrichs resolvent, and the existence of any
+unit `mu`-eigenvector, the ground eigenspace at `mu` is one-dimensional.  Realness and
+nonnegativity are derived, not assumed. -/
+theorem hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_eigenvector
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap Nc g fabc mu)
+    (hRpos : ∀ f : L2d (3 * Nc), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp Nc g fabc)) f))
+    (hex : ∃ ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain,
+      ‖(ψ : L2d (3 * Nc))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA Nc g fabc).op ψ =
+        (mu : ℂ) • (ψ : L2d (3 * Nc))) :
+    HasK0InnerSimpleGroundState Nc g fabc mu := by
+  let P := ymK0PosSymOp Nc g fabc
+  let T := ymK0InnerFriedrichsUSA Nc g fabc
+  have hdense : Dense (P.dom : Set (L2d (3 * Nc))) := ymK0PosSymOp_dense Nc g fabc
+  have hT : IsSelfAdjointExtension (ymK0Model Nc g fabc).innerHam T.op := by
+    have hext : IsSelfAdjointExtension P.op (friedrichsOp P hdense) :=
+      isSelfAdjointExtension_of_positive
+        (friedrichsOp_isPositiveSelfAdjointExtension P hdense)
+    simpa only [T, P, ymK0InnerFriedrichsUSA, friedrichsUSA_op, ymK0PosSymOp] using hext
+  obtain ⟨hdomC, hopC⟩ :=
+    BookProof.Phi4.conjL2_extension_intertwines (ymK0Model Nc g fabc) hT
+  have hstar_mem : ∀ x : T.domain, star (x : L2d (3 * Nc)) ∈ T.domain := by
+    intro x
+    simpa only [conjL2_def] using hdomC x
+  have hstar_comm : ∀ (x : T.domain) (hx : star (x : L2d (3 * Nc)) ∈ T.domain),
+      star (T.op x) = T.op ⟨star (x : L2d (3 * Nc)), hx⟩ := by
+    intro x hx
+    simpa only [conjL2_def] using hopC x (by simpa only [conjL2_def] using hx)
+  obtain ⟨ψ, hψnorm, hψeig⟩ := hex
+  have hψne : (ψ : L2d (3 * Nc)) ≠ 0 := by
+    intro hzero
+    rw [hzero] at hψnorm
+    simp at hψnorm
+  obtain ⟨φ, hφnorm, hφreal, hφeig⟩ :=
+    exists_l2Real_eigenvector_of_conjInvariant T.domain T.op hstar_mem hstar_comm
+      hψeig hψne
+  exact hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_realEigenvector
+    Nc g fabc hmu hgap hRpos ⟨φ, hφnorm, hφeig, hφreal⟩
+
+/-- **Step 3c bridge from a unit minimizer.**  A unit vector attaining the `k = 0` inner
+form gap `mu > 0` is a `mu`-eigenvector (`ymK0Inner_ground_state_of_minimizer`), so
+positivity improving of the concrete `k = 0` inner Friedrichs resolvent gives
+one-dimensionality of the ground eigenspace (`HasK0InnerSimpleGroundState`). -/
+theorem hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_minimizer
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap Nc g fabc mu)
+    (hRpos : ∀ f : L2d (3 * Nc), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp Nc g fabc)) f))
+    (ψ : (ymK0InnerFriedrichsUSA Nc g fabc).domain)
+    (hψnorm : ‖(ψ : L2d (3 * Nc))‖ = 1)
+    (hψgap : quadForm (ymK0InnerFriedrichsUSA Nc g fabc).op ψ = mu) :
+    HasK0InnerSimpleGroundState Nc g fabc mu := by
+  have heig := ymK0Inner_ground_state_of_minimizer Nc g fabc hgap ψ hψnorm hψgap
+  exact hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_eigenvector
+    Nc g fabc hmu hgap hRpos ⟨ψ, hψnorm, heig⟩
+
+/-! ## 13. `SU(2)` Step 3c specializations
+
+The adapted two-step template works on the `SU(2)` `k = 0` core on `L²(ℝ⁹)`
+(`N_c = 3`, structure constants `su2K0Fabc`).  These wrappers state the
+eigenvector and minimizer simplicity bridges directly for that core. -/
+
+/-- **`SU(2)` inner minimizer eigenvector** on `L²(ℝ⁹)`: a unit vector attaining the
+`k = 0` inner form gap `mu` is a `mu`-eigenvector. -/
+theorem su2_ymK0Inner_ground_state_of_minimizer {g : ℝ} {mu : ℝ}
+    (hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc mu)
+    (ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain)
+    (hψnorm : ‖(ψ : L2d (3 * 3))‖ = 1)
+    (hψgap : quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ = mu) :
+    (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+      (mu : ℂ) • (ψ : L2d (3 * 3)) :=
+  ymK0Inner_ground_state_of_minimizer 3 g su2K0Fabc hgap ψ hψnorm hψgap
+
+/-- **`SU(2)` Step 3c bridge from a unit eigenvector** on `L²(ℝ⁹)`. -/
+theorem su2_hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_eigenvector
+    {g : ℝ} {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc mu)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f))
+    (hex : ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        (mu : ℂ) • (ψ : L2d (3 * 3))) :
+    HasK0InnerSimpleGroundState 3 g su2K0Fabc mu :=
+  hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_eigenvector
+    3 g su2K0Fabc hmu hgap hRpos hex
+
+/-- **`SU(2)` Step 3c bridge from a unit minimizer** on `L²(ℝ⁹)`. -/
+theorem su2_hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_minimizer
+    {g : ℝ} {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc mu)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f))
+    (ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain)
+    (hψnorm : ‖(ψ : L2d (3 * 3))‖ = 1)
+    (hψgap : quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ = mu) :
+    HasK0InnerSimpleGroundState 3 g su2K0Fabc mu :=
+  hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_minimizer
+    3 g su2K0Fabc hmu hgap hRpos ψ hψnorm hψgap
+
+/-- **`SU(2)` compact-resolvent existence of a unit inner eigenvector** on `L²(ℝ⁹)`. -/
+theorem su2_ymK0Inner_exists_unit_eigenvector_of_compact_resolvent {g : ℝ}
+    (hcompact : IsCompactOperator
+      (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc))) :
+    ∃ (E : ℝ) (ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain),
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        ((E : ℝ) : ℂ) • (ψ : L2d (3 * 3)) :=
+  ymK0Inner_exists_unit_eigenvector_of_compact_resolvent 3 g su2K0Fabc hcompact
+
+/-- **`SU(2)` compact-embedding existence of a unit inner eigenvector** on `L²(ℝ⁹)`. -/
+theorem su2_ymK0Inner_exists_unit_eigenvector_of_compactFormEmbedding {g : ℝ}
+    (hcompact : su2_ymK0CompactFormEmbedding g) :
+    ∃ (E : ℝ) (ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain),
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        ((E : ℝ) : ℂ) • (ψ : L2d (3 * 3)) :=
+  ymK0Inner_exists_unit_eigenvector_of_compactFormEmbedding 3 g su2K0Fabc hcompact
+
+/-- **`SU(2)` uniform quadratic-form gap from a compact resolvent and simple ground
+state** on `L²(ℝ⁹)`. -/
+theorem su2_ymK0Inner_exists_quadForm_gap_of_compact_resolvent_simple {g : ℝ}
+    (hcompact : IsCompactOperator
+      (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)))
+    {μ : ℝ} (hμ : 0 < μ)
+    (hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc μ)
+    (hsimple : HasK0InnerSimpleGroundState 3 g su2K0Fabc μ) :
+    ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        (μ : ℂ) • (ψ : L2d (3 * 3)) ∧
+      ∀ y : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+        inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 →
+          (μ + δ) * ‖(y : L2d (3 * 3))‖ ^ 2 ≤
+            quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op y :=
+  ymK0Inner_exists_quadForm_gap_of_compact_resolvent_simple 3 g su2K0Fabc
+    hcompact hμ hgap hsimple
+
+/-- **`SU(2)` uniform quadratic-form gap from a compact form embedding and simple ground
+state** on `L²(ℝ⁹)`. -/
+theorem su2_ymK0Inner_exists_quadForm_gap_of_compactFormEmbedding_simple {g : ℝ}
+    (hcompact : su2_ymK0CompactFormEmbedding g)
+    {μ : ℝ} (hμ : 0 < μ)
+    (hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc μ)
+    (hsimple : HasK0InnerSimpleGroundState 3 g su2K0Fabc μ) :
+    ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        (μ : ℂ) • (ψ : L2d (3 * 3)) ∧
+      ∀ y : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+        inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 →
+          (μ + δ) * ‖(y : L2d (3 * 3))‖ ^ 2 ≤
+            quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op y :=
+  ymK0Inner_exists_quadForm_gap_of_compactFormEmbedding_simple 3 g su2K0Fabc
+    hcompact hμ hgap hsimple
+
+/-- **`SU(2)` concrete Step 3c bridge** on `L²(ℝ⁹)`: the conjugation-invariance
+hypothesis is discharged by `conjL2_friedrichsResolvent_ymK0PosSymOp`. -/
+theorem su2_hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete
+    {g : ℝ} {mu : ℝ} (hmu : 0 < mu)
+    (hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc mu)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f))
+    (hex : ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        (mu : ℂ) • (ψ : L2d (3 * 3)) ∧
+      L2Nonnegative (ψ : L2d (3 * 3))) :
+    HasK0InnerSimpleGroundState 3 g su2K0Fabc mu :=
+  hasK0InnerSimpleGroundState_of_friedrichsResolvent_positivityImproving_concrete
+    3 g su2K0Fabc hmu hgap hRpos hex
+
+/-- **`SU(2)` resolvent eigenvector to inner eigenvector** on `L²(ℝ⁹)`: a unit
+eigenvector of the concrete resolvent at a nonzero real eigenvalue `lam` gives a unit
+inner eigenvector at energy `lam⁻¹ - 1`. -/
+theorem su2_ymK0Inner_resolvent_eigen_to_friedrichsOp_eigen {g : ℝ}
+    {u : L2d (3 * 3)} {lam : ℝ}
+    (hlam : lam ≠ 0) (hune : ‖u‖ = 1)
+    (heig : friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u =
+      ((lam : ℝ) : ℂ) • u) :
+    ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        (((lam⁻¹ - 1 : ℝ) : ℂ)) • (ψ : L2d (3 * 3)) :=
+  ymK0Inner_resolvent_eigen_to_friedrichsOp_eigen 3 g su2K0Fabc hlam hune heig
+
+/-- **`SU(2)` inner eigenvector to concrete resolvent eigenvector** on `L²(ℝ⁹)`:
+a unit inner eigenvector at energy `mu` gives a resolvent eigenvector at `1 / (mu + 1)`. -/
+theorem su2_ymK0Inner_eigen_to_resolvent_eigen {g : ℝ} {mu : ℝ}
+    (hmu1 : mu + 1 ≠ 0)
+    (y : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain)
+    (heig : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op y =
+      (mu : ℂ) • (y : L2d (3 * 3))) :
+    friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) (y : L2d (3 * 3)) =
+      ((1 / (mu + 1) : ℝ) : ℂ) • (y : L2d (3 * 3)) := by
+  have heig' : friedrichsOp (ymK0PosSymOp 3 g su2K0Fabc)
+      (ymK0PosSymOp_dense 3 g su2K0Fabc) y =
+      (mu : ℂ) • (y : L2d (3 * 3)) := heig
+  exact friedrichsOp_eigen_to_resolvent_eigen (ymK0PosSymOp 3 g su2K0Fabc)
+    (ymK0PosSymOp_dense 3 g su2K0Fabc) hmu1 heig'
+
+/-- **`SU(2)` numerical-range bound for the concrete resolvent** on `L²(ℝ⁹)`:
+the core form gap gives
+`Re⟪u, (P + 1)^{-1}u⟫ ≤ (1 + mu)^{-1}‖u‖²`. -/
+theorem su2_ymK0_friedrichsResolvent_numericalRange_bound {g : ℝ} (hg : g ≠ 0) :
+    let G := suNGaugeAlgebra 2 (by norm_num)
+    ∃ a b c : Fin (2 ^ 2 - 1),
+      0 < ymMomContGap g G.f a b c ∧
+      ∀ u : L2d (3 * 3),
+        (inner ℂ u (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u)).re ≤
+          (1 / (ymMomContGap g G.f a b c + 1)) * ‖u‖ ^ 2 := by
+  dsimp only
+  let G := suNGaugeAlgebra 2 (by norm_num)
+  obtain ⟨a, b, c, hne⟩ := suNFabc_nonabelian 2 (by norm_num)
+  have hne' : G.f a b c ≠ G.f a c b := hne
+  have hpos : 0 < ymMomContGap g G.f a b c := ymMomContGap_pos hg hne'
+  refine ⟨a, b, c, hpos, ?_⟩
+  have hcore : ∀ x : (ymK0PosSymOp 3 g su2K0Fabc).dom,
+      ymMomContGap g G.f a b c * ‖(x : L2d (3 * 3))‖ ^ 2 ≤
+        quadForm (ymK0PosSymOp 3 g su2K0Fabc).op x := by
+    intro x
+    have h := ymK0_inner_gap 3 hg su2K0Fabc hne' x
+    simpa [ymK0PosSymOp] using h
+  exact friedrichsResolvent_numericalRange_bound (ymK0PosSymOp 3 g su2K0Fabc)
+    (le_of_lt hpos) hcore
+
+set_option maxHeartbeats 2000000 in
+/-- **`SU(2)` top eigenvector of the concrete resolvent** on `L²(ℝ⁹)`: compactness of
+the concrete resolvent and positivity improving give a nonnegative unit eigenvector at
+the resolvent norm. -/
+theorem su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector {g : ℝ}
+    (hcompact : IsCompactOperator
+      (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)))
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ φ : L2d (3 * 3), ‖φ‖ = 1 ∧ L2Nonnegative φ ∧
+      friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) φ =
+        ((‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖ : ℝ) : ℂ) • φ := by
+  haveI : Nontrivial (L2d (3 * 3)) := by
+    refine ⟨⟨pgLp (1 : MvPolynomial (Fin (3 * 3)) ℂ), 0, ?_⟩⟩
+    intro h
+    have hmap : pgMap (d := 3 * 3) (1 : MvPolynomial (Fin (3 * 3)) ℂ) = 0 := by
+      simpa [pgMap_apply] using h
+    have h0 : (1 : MvPolynomial (Fin (3 * 3)) ℂ) = 0 :=
+      pgMap_injective (hmap.trans (map_zero pgMap).symm)
+    exact one_ne_zero h0
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let R := friedrichsResolvent P
+  have hRsa : IsSelfAdjoint R := friedrichsResolvent_isSelfAdjoint P
+  have hRnum : ∀ x : L2d (3 * 3), 0 ≤ (inner ℂ x (R x)).re := by
+    intro x
+    have hre : (inner ℂ x (R x)).re = ‖formRiesz P x‖ ^ 2 := by
+      rw [inner_friedrichsResolvent]
+      exact BookProof.FriedrichsExtension.re_inner_self
+        (F := FormSpace P) (formRiesz P x)
+    rw [hre]
+    exact sq_nonneg _
+  obtain ⟨u, hu1, hueig⟩ :=
+    exists_unit_eigenvector_of_isCompactOperator_pos R hRsa hRnum hcompact
+  have hune : u ≠ 0 := by
+    intro h
+    rw [h] at hu1
+    simp at hu1
+  have hconj : ∀ f : L2d (3 * 3), R (star f) = star (R f) := by
+    intro f
+    have h := conjL2_friedrichsResolvent_ymK0PosSymOp 3 g su2K0Fabc f
+    simpa only [conjL2_def, P, R] using h.symm
+  let D : Submodule ℂ (L2d (3 * 3)) := ⊤
+  let T : D →ₗ[ℂ] L2d (3 * 3) := R.toLinearMap.comp D.subtype
+  have hstar_mem : ∀ x : D, star (x : L2d (3 * 3)) ∈ D := fun _ => trivial
+  have hstar_comm : ∀ (x : D) (hx : star (x : L2d (3 * 3)) ∈ D),
+      star (T x) = T ⟨star (x : L2d (3 * 3)), hx⟩ := by
+    intro x hx
+    exact (hconj (x : L2d (3 * 3))).symm
+  have hueigT : T ⟨u, (trivial : u ∈ D)⟩ =
+      ((‖R‖ : ℝ) : ℂ) • (⟨u, (trivial : u ∈ D)⟩ : D) := by
+    change R u = ((‖R‖ : ℝ) : ℂ) • u
+    exact hueig
+  obtain ⟨ψ, hψnorm, hψreal, hψeig⟩ :=
+    exists_l2Real_eigenvector_of_conjInvariant D T
+      hstar_mem hstar_comm hueigT hune
+  let w : L2d (3 * 3) := (ψ : L2d (3 * 3))
+  have hwne : w ≠ 0 := by
+    intro hw
+    have : ‖w‖ = 0 := norm_eq_zero.mpr hw
+    rw [show ‖w‖ = 1 from hψnorm] at this
+    norm_num at this
+  have hweig : R w = ((‖R‖ : ℝ) : ℂ) • w := by
+    simpa only [w, R, T] using hψeig
+  have hmax : ∀ x : L2d (3 * 3), (inner ℂ x (R x)).re ≤ ‖R‖ * ‖x‖ ^ 2 := by
+    intro x
+    calc (inner ℂ x (R x)).re ≤ ‖inner ℂ x (R x)‖ := Complex.re_le_norm _
+      _ ≤ ‖x‖ * ‖R x‖ := norm_inner_le_norm _ _
+      _ ≤ ‖x‖ * (‖R‖ * ‖x‖) := by
+          gcongr
+          exact R.le_opNorm x
+      _ = ‖R‖ * ‖x‖ ^ 2 := by ring
+  obtain ⟨φ, hφnorm, hφnonneg, hφeig⟩ :=
+    exists_l2Nonnegative_eigenvector_of_positivityImproving_realEigenvector
+      (R := R) hRpos hψreal hwne hweig hmax
+  exact ⟨φ, hφnorm, hφnonneg, by simpa only [P, R] using hφeig⟩
+
+/-- **`SU(2)` concrete resolvent has positive norm** on `L²(ℝ⁹)`: the shifted
+resolvent is injective and the ambient space is nontrivial. -/
+theorem su2_ymK0_friedrichsResolvent_norm_ne_zero {g : ℝ} :
+    ‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖ ≠ 0 := by
+  intro h0
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let R := friedrichsResolvent P
+  have hR0 : R = 0 := norm_eq_zero.mp h0
+  haveI : Nontrivial (L2d (3 * 3)) := by
+    refine ⟨⟨pgLp (1 : MvPolynomial (Fin (3 * 3)) ℂ), 0, ?_⟩⟩
+    intro h
+    have hmap : pgMap (d := 3 * 3) (1 : MvPolynomial (Fin (3 * 3)) ℂ) = 0 := by
+      simpa [pgMap_apply] using h
+    have h10 : (1 : MvPolynomial (Fin (3 * 3)) ℂ) = 0 :=
+      pgMap_injective (hmap.trans (map_zero pgMap).symm)
+    exact one_ne_zero h10
+  obtain ⟨x, hx⟩ := exists_ne (0 : L2d (3 * 3))
+  have hRx : R x = R 0 := by
+    rw [hR0, ContinuousLinearMap.zero_apply, map_zero]
+  exact hx (friedrichsResolvent_injective P (ymK0PosSymOp_dense 3 g su2K0Fabc) hRx)
+
+set_option maxHeartbeats 1000000 in
+-- The concrete `L²(ℝ⁹)` coercions and the resolvent norm unfold slowly here.
+/-- **`SU(2)` nonnegative unit inner eigenvector from the compact resolvent** on
+`L²(ℝ⁹)`: compactness of the concrete resolvent and positivity improving give a
+nonnegative unit inner eigenvector at the positive resolvent energy
+`‖(P + 1)⁻¹‖⁻¹ - 1`. -/
+theorem su2_ymK0Inner_exists_nonnegative_unit_eigenvector_of_resolvent_compact_positivityImproving
+    {g : ℝ}
+    (hcompact : IsCompactOperator
+      (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)))
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ E : ℝ, -1 < E ∧
+      ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+        ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+        L2Nonnegative (ψ : L2d (3 * 3)) ∧
+        (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+          (E : ℂ) • (ψ : L2d (3 * 3)) := by
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let A := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  let R := friedrichsResolvent P
+  obtain ⟨φ, hφ1, hφnonneg, hφeig⟩ :=
+    su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector hcompact hRpos
+  have hlam : ‖R‖ ≠ 0 := su2_ymK0_friedrichsResolvent_norm_ne_zero
+  obtain ⟨y, hycoe, hyop⟩ :=
+    friedrichsResolvent_eigen_to_friedrichsOp_eigen P (ymK0PosSymOp_dense 3 g su2K0Fabc)
+      (Complex.ofReal_ne_zero.mpr hlam) hφeig
+  let ψ : A.domain :=
+    ⟨(y : L2d (3 * 3)),
+      by simpa only [A, ymK0InnerFriedrichsUSA, friedrichsUSA_domain] using y.2⟩
+  have hψcoe : (ψ : L2d (3 * 3)) = (y : L2d (3 * 3)) := rfl
+  have hcast : ((((‖R‖ : ℝ) : ℂ))⁻¹ - 1) = ((‖R‖⁻¹ - 1 : ℝ) : ℂ) := by
+    rw [← Complex.ofReal_inv]
+    push_cast
+    ring
+  refine ⟨‖R‖⁻¹ - 1, ?_, ψ, ?_, ?_, ?_⟩
+  · have hpos : 0 < ‖R‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hlam)
+    have hinv : 0 < ‖R‖⁻¹ := inv_pos.mpr hpos
+    linarith
+  · rw [hψcoe, hycoe, hφ1]
+  · rw [hψcoe, hycoe]
+    exact hφnonneg
+  · have hop : A.op ψ = friedrichsOp P (ymK0PosSymOp_dense 3 g su2K0Fabc) y := rfl
+    rw [hop, hyop, hcast, ← hycoe]
+
 end
+
+section CompactFormEmbedding
+
+open scoped ENNReal
+open BookProof.HermiteGraphApprox BookProof.HermiteProductBasis BookProof.HermiteLadder
+open BookProof.QgOneParticleCc BookProof.QgHermiteFriedrichs
+open BookProof.ChapterLinftyMultiplication
+
+private theorem norm_sq_L2_eq_integral {d : ℕ} (u : L2d d) :
+    ‖u‖ ^ 2 = ∫ x : Vd d, ‖(u : Vd d → ℂ) x‖ ^ 2 :=
+  BookProof.ChapterPvmCyclicUnitary.lp2_norm_sq_eq_integral (volume : Measure (Vd d)) u
+
+private theorem integrable_sq_norm_L2 {d : ℕ} (u : L2d d) :
+    Integrable (fun x : Vd d => ‖(u : Vd d → ℂ) x‖ ^ 2) :=
+  (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable u)).mp (Lp.memLp u)
+
+private theorem integrable_norm_mul_pgFun_sq {d : ℕ} (p : MvPolynomial (Fin d) ℂ) :
+    Integrable (fun x : Vd d => ‖x‖ * ‖pgFun p x‖ ^ 2) := by
+  have hcont : Continuous (fun x : Vd d => ‖x‖ * ‖pgFun p x‖ ^ 2) :=
+    continuous_norm.mul ((continuous_pgFun p).norm.pow 2)
+  refine ((integrable_pgFun_sq' p).add
+    (integrable_finset_sum (Finset.univ : Finset (Fin d))
+      fun m _ => integrable_pgFun_sq' (X m * p))).mono'
+    hcont.aestronglyMeasurable ?_
+  filter_upwards with x
+  dsimp only [Pi.add_apply]
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (norm_nonneg x) (sq_nonneg _))]
+  have hsum_x : ∑ m : Fin d, ‖pgFun (X m * p) x‖ ^ 2 = ‖x‖ ^ 2 * ‖pgFun p x‖ ^ 2 := by
+    have hm : ∀ m : Fin d, ‖pgFun (X m * p) x‖ ^ 2 = x m ^ 2 * ‖pgFun p x‖ ^ 2 := by
+      intro m
+      simp only [pgFun, map_mul, MvPolynomial.eval_X, norm_mul, mul_pow, Complex.norm_real,
+        Real.norm_eq_abs, sq_abs]
+      ring
+    simp_rw [hm, ← Finset.sum_mul]
+    congr 1
+    rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+    exact Finset.sum_congr rfl fun m _ => by simp [sq_abs]
+  change ‖x‖ * ‖pgFun p x‖ ^ 2 ≤ ‖pgFun p x‖ ^ 2 + ∑ m : Fin d, ‖pgFun (X m * p) x‖ ^ 2
+  rw [hsum_x]
+  nlinarith [sq_nonneg (‖x‖ - 1), norm_nonneg x, sq_nonneg ‖pgFun p x‖]
+
+private noncomputable def hermiteTruncSpan (d : ℕ) (F : Finset (Fin d →₀ ℕ)) :
+    Submodule ℂ (L2d d) :=
+  Submodule.span ℂ (hermiteMvLp '' (F : Set (Fin d →₀ ℕ)))
+
+private instance hermiteTruncSpan_finiteDimensional (d : ℕ) (F : Finset (Fin d →₀ ℕ)) :
+    FiniteDimensional ℂ (hermiteTruncSpan d F) :=
+  FiniteDimensional.span_of_finite ℂ (F.finite_toSet.image _)
+
+private noncomputable def htruncCLM (d : ℕ) (F : Finset (Fin d →₀ ℕ)) :
+    L2d d →L[ℂ] L2d d :=
+  letI : CompleteSpace (hermiteTruncSpan d F) := FiniteDimensional.complete ℂ _
+  letI : (hermiteTruncSpan d F).HasOrthogonalProjection :=
+    Submodule.HasOrthogonalProjection.ofCompleteSpace _
+  ((hermiteTruncSpan d F).starProjection : L2d d →L[ℂ] L2d d)
+
+private theorem htruncCLM_apply (d : ℕ) (F : Finset (Fin d →₀ ℕ)) (v : L2d d) :
+    htruncCLM d F v = htrunc v F := by
+  classical
+  set K := hermiteTruncSpan d F
+  haveI : CompleteSpace K := FiniteDimensional.complete ℂ K
+  haveI : K.HasOrthogonalProjection := Submodule.HasOrthogonalProjection.ofCompleteSpace K
+  have hmem : htrunc v F ∈ K := by
+    unfold htrunc
+    exact Submodule.sum_mem _ fun a ha =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, ha, rfl⟩)
+  have hortho : v - htrunc v F ∈ Kᗮ := by
+    rw [Submodule.mem_orthogonal]
+    intro y hy
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy
+    · intro b hb
+      rcases hb with ⟨a, ha, rfl⟩
+      rw [inner_sub_right]
+      have h1 : inner ℂ (hermiteMvLp a) v = coef a v := rfl
+      have h2 : inner ℂ (hermiteMvLp a) (htrunc v F) = coef a v := by
+        rw [htrunc, inner_sum]
+        simp only [inner_smul_right, inner_hermiteMvLp]
+        rw [Finset.sum_eq_single a]
+        · simp
+        · intro b _ hba
+          have hab : a ≠ b := fun h => hba h.symm
+          simp [hab]
+        · intro ha'; exact absurd ha ha'
+      rw [h1, h2, sub_self]
+    · simp
+    · intro z w hz hw ihz ihw
+      rw [inner_add_left, ihz, ihw, add_zero]
+    · intro c z hz ihz
+      rw [inner_smul_left, ihz, mul_zero]
+  change K.starProjection v = htrunc v F
+  exact Submodule.eq_starProjection_of_mem_orthogonal hmem hortho
+
+private theorem isCompactOperator_htruncCLM (d : ℕ) (F : Finset (Fin d →₀ ℕ)) :
+    IsCompactOperator (htruncCLM d F) := by
+  refine isCompactOperator_of_finiteDimensional_range' (htruncCLM d F) ?_
+  have hrange : LinearMap.range (htruncCLM d F).toLinearMap ≤ hermiteTruncSpan d F := by
+    rintro _ ⟨v, rfl⟩
+    change htruncCLM d F v ∈ hermiteTruncSpan d F
+    rw [htruncCLM_apply]
+    unfold htrunc
+    exact Submodule.sum_mem _ fun a ha =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, ha, rfl⟩)
+  exact Submodule.finiteDimensional_of_le hrange
+
+private noncomputable def cutCLFun (d : ℕ) (R : ℝ) (x : Vd d) : ℂ :=
+  ((cut d R x : ℝ) : ℂ)
+
+private theorem memLp_cutCLFun {d : ℕ} (R : ℝ) :
+    MemLp (cutCLFun d R) ⊤ (volume : Measure (Vd d)) := by
+  refine memLp_top_of_bound
+    (Complex.continuous_ofReal.comp (contDiff_cut (d := d) R).continuous).aestronglyMeasurable
+    1 ?_
+  filter_upwards with x
+  rw [cutCLFun, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (cut_mem_Icc x).1]
+  exact (cut_mem_Icc x).2
+
+private theorem norm_cutCLFun_le_one {d : ℕ} (R : ℝ) (x : Vd d) :
+    ‖cutCLFun d R x‖ ≤ 1 := by
+  rw [cutCLFun, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (cut_mem_Icc x).1]
+  exact (cut_mem_Icc x).2
+
+private theorem cut_eq_zero_of_two_mul_le {d : ℕ} {R : ℝ} (hR : 0 < R) {x : Vd d}
+    (hx : 2 * R ≤ ‖x‖) : cut d R x = 0 := by
+  unfold cut
+  refine (bump_spec d).2.2.2.2.1 _ ?_
+  rw [norm_smul]
+  have hnorm : ‖(R⁻¹ : ℝ)‖ = R⁻¹ := by
+    rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hR)]
+  rw [hnorm]
+  have h2 : (1 : ℝ) + 1 ≤ R⁻¹ * ‖x‖ := by
+    have hmul := mul_le_mul_of_nonneg_left hx (inv_pos.mpr hR).le
+    have heq : R⁻¹ * (2 * R) = 2 := by
+      field_simp [ne_of_gt hR]
+    rw [heq] at hmul
+    linarith
+  simpa using h2
+
+private theorem norm_weight_cut_le {d : ℕ} {R : ℝ} (hR : 0 < R) (i : Fin d) (x : Vd d) :
+    ‖(((x i : ℝ) : ℂ) / 2 * cutCLFun d R x)‖ ≤ R := by
+  by_cases hχ : cut d R x = 0
+  · simp [cutCLFun, hχ]
+    positivity
+  · have hx : ‖x‖ < 2 * R := by
+      by_contra h
+      push_neg at h
+      exact hχ (cut_eq_zero_of_two_mul_le hR h)
+    have hxi : |x i| ≤ ‖x‖ := coord_abs_le_norm x i
+    have hhalf : |x i| / 2 ≤ R := by nlinarith
+    calc ‖(((x i : ℝ) : ℂ) / 2 * cutCLFun d R x)‖
+        = (|x i| / 2) * |cut d R x| := by
+          rw [norm_mul]
+          have h1 : ‖(((x i : ℝ) : ℂ) / 2)‖ = |x i| / 2 := by
+            rw [show (((x i : ℝ) : ℂ) / 2) = ((x i / 2 : ℝ) : ℂ) by push_cast; ring]
+            rw [Complex.norm_real, Real.norm_eq_abs, abs_div,
+              abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+          have h2 : ‖cutCLFun d R x‖ = |cut d R x| := by
+            rw [cutCLFun, Complex.norm_real, Real.norm_eq_abs]
+          rw [h1, h2]
+      _ ≤ (|x i| / 2) * 1 := by
+          exact mul_le_mul_of_nonneg_left (by
+            rw [abs_of_nonneg (cut_mem_Icc x).1]; exact (cut_mem_Icc x).2) (by positivity)
+      _ ≤ R := by linarith
+
+private theorem norm_pgLp_sub_cut_le {d : ℕ} {R : ℝ} (hR : 0 < R)
+    (p : MvPolynomial (Fin d) ℂ) :
+    ‖pgLp p - multOp (cutCLFun d R) (memLp_cutCLFun R) (pgLp p)‖ ^ 2
+      ≤ (1 / R) * ∫ x : Vd d, ‖x‖ * ‖pgFun p x‖ ^ 2 := by
+  set u := pgLp p
+  set v := multOp (cutCLFun d R) (memLp_cutCLFun R) u
+  rw [norm_sq_L2_eq_integral (u - v)]
+  have hdiff : (((u - v : L2d d) : Vd d → ℂ)) =ᵐ[volume]
+      fun x : Vd d => (1 - cutCLFun d R x) * pgFun p x := by
+    filter_upwards [Lp.coeFn_sub u v, pgLp_coeFn p,
+      multOp_coeFn (cutCLFun d R) (memLp_cutCLFun R) u] with x hsub hu hv
+    have hu' : (u : Vd d → ℂ) x = pgFun p x := hu
+    rw [hsub, Pi.sub_apply, hv, hu', cutCLFun]
+    ring
+  have hpt : ∀ᵐ x ∂(volume : Measure (Vd d)),
+      ‖((u - v : L2d d) : Vd d → ℂ) x‖ ^ 2
+        ≤ (1 / R) * (‖x‖ * ‖pgFun p x‖ ^ 2) := by
+    filter_upwards [hdiff] with x hx
+    rw [hx, norm_mul, mul_pow]
+    have hchi : ‖1 - cutCLFun d R x‖ ^ 2 ≤ ‖x‖ / R := by
+      by_cases hxR : ‖x‖ ≤ R
+      · have h1 : cutCLFun d R x = 1 := by
+          rw [cutCLFun, cut_eq_one hR hxR]
+          norm_num
+        simp [h1]
+        positivity
+      · have hgt : R < ‖x‖ := lt_of_not_ge hxR
+        have hχ0 : 0 ≤ cut d R x := (cut_mem_Icc x).1
+        have hχ1 : cut d R x ≤ 1 := (cut_mem_Icc x).2
+        have hnorm : ‖1 - cutCLFun d R x‖ ≤ 1 := by
+          rw [show 1 - cutCLFun d R x = ((1 - cut d R x : ℝ) : ℂ) by
+            unfold cutCLFun; push_cast; ring]
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith)]
+          linarith
+        have hsq : ‖1 - cutCLFun d R x‖ ^ 2 ≤ 1 := by
+          nlinarith [norm_nonneg (1 - cutCLFun d R x)]
+        have hdiv : (1 : ℝ) ≤ ‖x‖ / R := by
+          rw [one_le_div hR]; exact le_of_lt hgt
+        linarith
+    have hpow : ‖1 - cutCLFun d R x‖ ^ 2 * ‖pgFun p x‖ ^ 2
+        ≤ (‖x‖ / R) * ‖pgFun p x‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right hchi (sq_nonneg _)
+    have hrewrite : (1 / R) * (‖x‖ * ‖pgFun p x‖ ^ 2)
+        = (‖x‖ / R) * ‖pgFun p x‖ ^ 2 := by ring
+    rw [hrewrite]
+    exact hpow
+  calc ∫ x : Vd d, ‖((u - v : L2d d) : Vd d → ℂ) x‖ ^ 2
+      ≤ ∫ x : Vd d, (1 / R) * (‖x‖ * ‖pgFun p x‖ ^ 2) :=
+        integral_mono_ae (integrable_sq_norm_L2 (u - v))
+          ((integrable_norm_mul_pgFun_sq p).const_mul (1 / R)) hpt
+    _ = (1 / R) * ∫ x : Vd d, ‖x‖ * ‖pgFun p x‖ ^ 2 := by rw [integral_const_mul]
+
+private theorem norm_cut_mulLp_sq_le {d : ℕ} (R : ℝ) (p : MvPolynomial (Fin d) ℂ) :
+    ‖multOp (cutCLFun d R) (memLp_cutCLFun R) (pgLp p)‖ ^ 2
+      ≤ ‖pgLp p‖ ^ 2 := by
+  set u := pgLp p
+  set v := multOp (cutCLFun d R) (memLp_cutCLFun R) u
+  rw [norm_sq_L2_eq_integral v, norm_sq_L2_eq_integral u]
+  have hpt : ∀ᵐ x ∂(volume : Measure (Vd d)),
+      ‖(v : Vd d → ℂ) x‖ ^ 2 ≤ ‖(u : Vd d → ℂ) x‖ ^ 2 := by
+    filter_upwards [multOp_coeFn (cutCLFun d R) (memLp_cutCLFun R) u] with x hx
+    rw [hx, norm_mul, mul_pow]
+    have hχ := norm_cutCLFun_le_one R x
+    have hsq : ‖cutCLFun d R x‖ ^ 2 ≤ 1 := by
+      nlinarith [norm_nonneg (cutCLFun d R x)]
+    calc ‖cutCLFun d R x‖ ^ 2 * ‖(u : Vd d → ℂ) x‖ ^ 2
+        ≤ 1 * ‖(u : Vd d → ℂ) x‖ ^ 2 :=
+          mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
+      _ = ‖(u : Vd d → ℂ) x‖ ^ 2 := one_mul _
+  exact integral_mono_ae (integrable_sq_norm_L2 v) (integrable_sq_norm_L2 u) hpt
+
+private noncomputable def annCutLp {d : ℕ} {R : ℝ} (hR : 0 < R)
+    (p : MvPolynomial (Fin d) ℂ) (i : Fin d) : L2d d :=
+  MemLp.toLp (annFun i (cutFun R p))
+    ((contDiff_annFun (contDiff_cutFun R p) i).continuous.memLp_of_hasCompactSupport
+      (hasCompactSupport_annFun (hasCompactSupport_cutFun hR p) i))
+
+private theorem annCutLp_coeFn {d : ℕ} {R : ℝ} (hR : 0 < R)
+    (p : MvPolynomial (Fin d) ℂ) (i : Fin d) :
+    ((annCutLp hR p i : L2d d) : Vd d → ℂ) =ᵐ[volume] annFun i (cutFun R p) :=
+  MemLp.coeFn_toLp _
+
+private theorem norm_annFun_cutFun_le {d : ℕ} {R C : ℝ} (hR : 0 < R)
+    (hder : ∀ x : Vd d, ∀ j : Fin d, ‖dcoord j (cutCLFun d R) x‖ ≤ C / R)
+    (p : MvPolynomial (Fin d) ℂ) (i : Fin d) (x : Vd d) :
+    ‖annFun i (cutFun R p) x‖
+      ≤ (C / R + R) * ‖pgFun p x‖ + ‖dcoord i (pgFun p) x‖ := by
+  have hχfun : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (cutCLFun d R) :=
+    Complex.ofRealCLM.contDiff.comp (contDiff_cut R)
+  have hf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (pgFun p) := contDiff_pgFun p
+  have hderiv : dcoord i (cutFun R p) x =
+      cutCLFun d R x * dcoord i (pgFun p) x +
+        pgFun p x * dcoord i (cutCLFun d R) x := by
+    have h := congrFun (dcoord_mul hχfun hf i) x
+    simpa [cutFun, cutCLFun] using h
+  have hterm : annFun i (cutFun R p) x =
+      cutCLFun d R x * dcoord i (pgFun p) x +
+        pgFun p x * (dcoord i (cutCLFun d R) x + (((x i : ℝ) : ℂ) / 2) * cutCLFun d R x) := by
+    simp only [annFun]
+    rw [hderiv]
+    unfold cutFun cutCLFun
+    ring
+  rw [hterm]
+  calc ‖cutCLFun d R x * dcoord i (pgFun p) x +
+        pgFun p x * (dcoord i (cutCLFun d R) x + (((x i : ℝ) : ℂ) / 2) * cutCLFun d R x)‖
+      ≤ ‖cutCLFun d R x * dcoord i (pgFun p) x‖ +
+          ‖pgFun p x * (dcoord i (cutCLFun d R) x +
+            (((x i : ℝ) : ℂ) / 2) * cutCLFun d R x)‖ := norm_add_le _ _
+    _ = ‖cutCLFun d R x‖ * ‖dcoord i (pgFun p) x‖ +
+          ‖pgFun p x‖ * ‖dcoord i (cutCLFun d R) x +
+            (((x i : ℝ) : ℂ) / 2) * cutCLFun d R x‖ := by rw [norm_mul, norm_mul]
+    _ ≤ 1 * ‖dcoord i (pgFun p) x‖ +
+          ‖pgFun p x‖ * (‖dcoord i (cutCLFun d R) x‖ +
+            ‖(((x i : ℝ) : ℂ) / 2) * cutCLFun d R x‖) := by
+          gcongr
+          · exact norm_cutCLFun_le_one R x
+          · exact norm_add_le _ _
+    _ ≤ 1 * ‖dcoord i (pgFun p) x‖ +
+          ‖pgFun p x‖ * (C / R + R) := by
+          gcongr
+          · exact hder x i
+          · exact norm_weight_cut_le hR i x
+    _ = (C / R + R) * ‖pgFun p x‖ + ‖dcoord i (pgFun p) x‖ := by ring
+
+private theorem annCutLp_norm_sq_le {d : ℕ} {R C : ℝ} (hR0 : 0 < R) (hC : 0 ≤ C)
+    (hder : ∀ x : Vd d, ∀ j : Fin d, ‖dcoord j (cutCLFun d R) x‖ ≤ C / R)
+    (p : MvPolynomial (Fin d) ℂ) (i : Fin d) :
+    ‖annCutLp hR0 p i‖ ^ 2 ≤
+      2 * (C / R + R) ^ 2 * ‖pgLp p‖ ^ 2 + 2 * ‖pgLp (momOp i p)‖ ^ 2 := by
+  rw [norm_sq_L2_eq_integral (annCutLp hR0 p i)]
+  have heq : (fun x : Vd d => ‖((annCutLp hR0 p i : L2d d) : Vd d → ℂ) x‖ ^ 2)
+      =ᵐ[volume] fun x : Vd d => ‖annFun i (cutFun R p) x‖ ^ 2 := by
+    filter_upwards [annCutLp_coeFn hR0 p i] with x hx
+    rw [hx]
+  rw [integral_congr_ae heq]
+  have hpt : ∀ᵐ x ∂(volume : Measure (Vd d)),
+      ‖annFun i (cutFun R p) x‖ ^ 2 ≤
+        2 * (C / R + R) ^ 2 * ‖pgFun p x‖ ^ 2 +
+          2 * ‖dcoord i (pgFun p) x‖ ^ 2 := by
+    filter_upwards with x
+    have h := norm_annFun_cutFun_le hR0 hder p i x
+    have hnn1 : 0 ≤ ‖annFun i (cutFun R p) x‖ := norm_nonneg _
+    have hnn2 : 0 ≤ (C / R + R) * ‖pgFun p x‖ + ‖dcoord i (pgFun p) x‖ := by
+      have hcR : 0 ≤ C / R + R := add_nonneg (div_nonneg hC hR0.le) hR0.le
+      positivity
+    nlinarith [sq_nonneg (‖annFun i (cutFun R p) x‖),
+      sq_nonneg ((C / R + R) * ‖pgFun p x‖ + ‖dcoord i (pgFun p) x‖),
+      sq_nonneg ((C / R + R) * ‖pgFun p x‖ - ‖dcoord i (pgFun p) x‖)]
+  have hAnn_int : Integrable (fun x : Vd d => ‖annFun i (cutFun R p) x‖ ^ 2) := by
+    have hcont : Continuous (fun x : Vd d => annFun i (cutFun R p) x) :=
+      (contDiff_annFun (contDiff_cutFun R p) i).continuous
+    exact (memLp_two_iff_integrable_sq_norm hcont.aestronglyMeasurable).mp
+      (hcont.memLp_of_hasCompactSupport
+        (hasCompactSupport_annFun (hasCompactSupport_cutFun hR0 p) i))
+  have hder_int : Integrable (fun x : Vd d => ‖dcoord i (pgFun p) x‖ ^ 2) := by
+    simpa [dcoord_pgFun p i] using integrable_pgFun_sq' (coreD i p)
+  have hrhs_int : Integrable (fun x : Vd d =>
+      2 * (C / R + R) ^ 2 * ‖pgFun p x‖ ^ 2 + 2 * ‖dcoord i (pgFun p) x‖ ^ 2) :=
+    ((integrable_pgFun_sq' p).const_mul _).add (hder_int.const_mul 2)
+  have hcalc : ∀ C0 : ℝ, ∫ x : Vd d, C0 * ‖pgFun p x‖ ^ 2
+      = C0 * ‖pgLp p‖ ^ 2 := fun C0 => by
+    rw [integral_const_mul, ← norm_pgLp_sq_eq_int p]
+  have hcalcD : ∫ x : Vd d, ‖dcoord i (pgFun p) x‖ ^ 2
+      = ‖pgLp (coreD i p)‖ ^ 2 := by
+    rw [show (fun x : Vd d => ‖dcoord i (pgFun p) x‖ ^ 2)
+        = fun x => ‖pgFun (coreD i p) x‖ ^ 2 by
+          funext x; rw [dcoord_pgFun p i]]
+    rw [← norm_pgLp_sq_eq_int (coreD i p)]
+  have hmom : momOp i p = (-Complex.I) • coreD i p := by
+    rw [momOp_apply, coreD]
+    congr 1
+    congr 1
+    rw [MvPolynomial.smul_eq_C_mul]
+    norm_num
+  have hnorm_mom : ‖pgLp (coreD i p)‖ = ‖pgLp (momOp i p)‖ := by
+    have hpg : pgLp (momOp i p) = (-Complex.I) • pgLp (coreD i p) := by
+      rw [hmom, pgLp_smul']
+    rw [hpg, norm_smul, norm_neg, Complex.norm_I, one_mul]
+  have hcalcD2 : ∫ x : Vd d, 2 * ‖dcoord i (pgFun p) x‖ ^ 2
+      = 2 * ‖pgLp (coreD i p)‖ ^ 2 := by
+    rw [integral_const_mul, hcalcD]
+  calc ∫ x : Vd d, ‖annFun i (cutFun R p) x‖ ^ 2
+      ≤ ∫ x : Vd d, (2 * (C / R + R) ^ 2 * ‖pgFun p x‖ ^ 2 +
+          2 * ‖dcoord i (pgFun p) x‖ ^ 2) :=
+        integral_mono_ae hAnn_int hrhs_int hpt
+    _ = 2 * (C / R + R) ^ 2 * ‖pgLp p‖ ^ 2 +
+          2 * ‖pgLp (coreD i p)‖ ^ 2 := by
+        rw [integral_add ((integrable_pgFun_sq' p).const_mul _) (hder_int.const_mul 2),
+          hcalc, hcalcD2]
+    _ = 2 * (C / R + R) ^ 2 * ‖pgLp p‖ ^ 2 +
+          2 * ‖pgLp (momOp i p)‖ ^ 2 := by rw [hnorm_mom]
+
+
+private theorem htrunc_tail_bound_cutFun' {d : ℕ} {R C : ℝ} (hR0 : 0 < R) (hC : 0 ≤ C)
+    (hder : ∀ x : Vd d, ∀ j : Fin d, ‖dcoord j (cutCLFun d R) x‖ ≤ C / R)
+    (p : MvPolynomial (Fin d) ℂ) (N : ℕ) :
+    let v := multOp (cutCLFun d R) (memLp_cutCLFun R) (pgLp p)
+    ((N + 1 : ℕ) : ℝ) * ‖v - htrunc v (degreeLE d N)‖ ^ 2
+      ≤ (1 + 2 * (d : ℝ) * (C / R + R) ^ 2) * ‖pgLp p‖ ^ 2 +
+          2 * ∑ i : Fin d, ‖pgLp (momOp i p)‖ ^ 2 := by
+  intro v
+  have hv : (v : Vd d → ℂ) =ᵐ[volume] cutFun R p := by
+    filter_upwards [multOp_coeFn (cutCLFun d R) (memLp_cutCLFun R) (pgLp p),
+      pgLp_coeFn p] with x hx hu
+    rw [hx, hu, cutFun]
+    rfl
+  have htail := htrunc_tail_bound_of_ann (contDiff_cutFun R p)
+    (hasCompactSupport_cutFun hR0 p) hv (fun i => annCutLp hR0 p i)
+    (fun i => annCutLp_coeFn hR0 p i) N
+  have hcut := norm_cut_mulLp_sq_le R p
+  have hsum : ∑ i : Fin d, ‖annCutLp hR0 p i‖ ^ 2
+      ≤ ∑ i : Fin d, (2 * (C / R + R) ^ 2 * ‖pgLp p‖ ^ 2 +
+          2 * ‖pgLp (momOp i p)‖ ^ 2) :=
+    Finset.sum_le_sum fun i _ => annCutLp_norm_sq_le hR0 hC hder p i
+  calc ((N + 1 : ℕ) : ℝ) * ‖v - htrunc v (degreeLE d N)‖ ^ 2
+      ≤ ‖v‖ ^ 2 + ∑ i : Fin d, ‖annCutLp hR0 p i‖ ^ 2 := htail
+    _ ≤ ‖pgLp p‖ ^ 2 + ∑ i : Fin d,
+          (2 * (C / R + R) ^ 2 * ‖pgLp p‖ ^ 2 + 2 * ‖pgLp (momOp i p)‖ ^ 2) :=
+        add_le_add hcut hsum
+    _ = (1 + 2 * (d : ℝ) * (C / R + R) ^ 2) * ‖pgLp p‖ ^ 2 +
+          2 * ∑ i : Fin d, ‖pgLp (momOp i p)‖ ^ 2 := by
+        simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
+        rw [← Finset.mul_sum]
+        ring
+
+private noncomputable def approxFormExt (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (R : ℝ) (N : ℕ) :
+    FormSpace (ymK0PosSymOp Nc g fabc) →L[ℂ] L2d (3 * Nc) :=
+  (htruncCLM (3 * Nc) (degreeLE (3 * Nc) N)).comp
+    ((multOp (cutCLFun (3 * Nc) R) (memLp_cutCLFun R)).comp
+      (formExt (ymK0PosSymOp Nc g fabc)))
+
+private theorem isCompactOperator_approxFormExt (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (R : ℝ) (N : ℕ) :
+    IsCompactOperator (approxFormExt Nc g fabc R N) := by
+  refine isCompactOperator_of_finiteDimensional_range' _ ?_
+  have hrange : LinearMap.range (approxFormExt Nc g fabc R N).toLinearMap ≤
+      hermiteTruncSpan (3 * Nc) (degreeLE (3 * Nc) N) := by
+    rintro _ ⟨x, rfl⟩
+    change htruncCLM (3 * Nc) (degreeLE (3 * Nc) N)
+      (multOp (cutCLFun (3 * Nc) R) (memLp_cutCLFun R)
+        (formExt (ymK0PosSymOp Nc g fabc) x)) ∈ _ 
+    rw [htruncCLM_apply]
+    unfold htrunc
+    exact Submodule.sum_mem _ fun a ha =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, ha, rfl⟩)
+  exact Submodule.finiteDimensional_of_le hrange
+
+set_option maxHeartbeats 3000000 in
+-- The cutoff and Hermite-tail estimates need a larger heartbeat budget.
+private theorem norm_formExt_sub_approxFormExt_dom_le (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (hconf : ∀ p : MvPolynomial (Fin (3 * Nc)) ℂ,
+      c₁ * (∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2) +
+        c₂ * ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2 ≤
+          quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩)
+    (C : ℝ) (hC : 0 ≤ C)
+    (hderAll : ∀ (R' : ℝ), 1 ≤ R' → ∀ (x : Vd (3 * Nc)) (j : Fin (3 * Nc)),
+      ‖dcoord j (cutCLFun (3 * Nc) R') x‖ ≤ C / R')
+    {R : ℝ} (hR : 1 ≤ R) (N : ℕ)
+    (x : FormDom (ymK0PosSymOp Nc g fabc)) :
+    ‖formExt (ymK0PosSymOp Nc g fabc) (x : FormSpace (ymK0PosSymOp Nc g fabc)) -
+        approxFormExt Nc g fabc R N (x : FormSpace (ymK0PosSymOp Nc g fabc))‖
+      ≤ (Real.sqrt (1 / (c₂ * R)) +
+          Real.sqrt (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) (2 / c₁)
+            / ((N : ℝ) + 1))) * ‖(x : FormSpace (ymK0PosSymOp Nc g fabc))‖ := by
+  let P := ymK0PosSymOp Nc g fabc
+  obtain ⟨p, hp⟩ := x.toDom.2
+  have hu_eq : ((x.toDom : P.dom) : L2d (3 * Nc)) = pgLp p := by
+    simpa [P, BookProof.HermiteProductCore.pgMap_apply] using hp.symm
+  have hu : x.toAmbient = pgLp p := by
+    change ((x.toDom : P.dom) : L2d (3 * Nc)) = pgLp p
+    exact hu_eq
+  have hxdom : x.toDom = (⟨pgLp p, pgLp_mem_core p⟩ : P.dom) := by
+    apply Subtype.ext
+    exact hu_eq
+  have hx_eq : x = (⟨pgLp p, pgLp_mem_core p⟩ : P.dom) := Subtype.ext hu_eq
+  have hQ : quadForm P.op x =
+      quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩ := by
+    rw [hx_eq]
+    rfl
+  have hnorm_x : ‖x‖ ^ 2 = ‖pgLp p‖ ^ 2 + quadForm P.op x := by
+    rw [FormDom.norm_sq_eq (P := P) x, hu]
+    unfold quadForm
+    rw [← hu]
+    rfl
+  let u := pgLp p
+  let v := multOp (cutCLFun (3 * Nc) R) (memLp_cutCLFun R) u
+  have hform : formExt P (x : FormSpace P) = u := by
+    rw [formExt_coe]
+    exact hu
+  have happrox : approxFormExt Nc g fabc R N (x : FormSpace P) =
+      htrunc v (degreeLE (3 * Nc) N) := by
+    simp only [approxFormExt, P, ContinuousLinearMap.comp_apply]
+    rw [formExt_coe, hu]
+    rw [htruncCLM_apply]
+  have hR0 : (0 : ℝ) < R := lt_of_lt_of_le zero_lt_one hR
+  have htri : ‖u - htrunc v (degreeLE (3 * Nc) N)‖
+      ≤ ‖u - v‖ + ‖v - htrunc v (degreeLE (3 * Nc) N)‖ := by
+    have hsplit : u - htrunc v (degreeLE (3 * Nc) N) =
+        (u - v) + (v - htrunc v (degreeLE (3 * Nc) N)) := by abel
+    rw [hsplit]
+    exact norm_add_le _ _
+  have hQeq : quadForm P.op x =
+      quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩ := hQ
+  set W := ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2
+  set S := ∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2
+  have hconf_p := hconf p
+  have hW_nonneg : 0 ≤ W := integral_nonneg fun x => by positivity
+  have hS_nonneg : 0 ≤ S := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hQ_nonneg : 0 ≤ quadForm P.op x := P.pos x
+  have hconf_p' : c₁ * S + c₂ * W ≤ quadForm P.op x := by
+    rw [hQeq]
+    exact hconf_p
+  have hc₂W_le : c₂ * W ≤ quadForm P.op x :=
+    (le_add_of_nonneg_left (mul_nonneg hc₁.le hS_nonneg)).trans hconf_p'
+  have hcut_sq0 := norm_pgLp_sub_cut_le hR0 p
+  -- hcut_sq0 is for u - v with u = pgLp p and v.
+  have hcut_sq : ‖u - v‖ ^ 2 ≤ (1 / (c₂ * R)) * ‖x‖ ^ 2 := by
+    have h1 : ‖u - v‖ ^ 2 ≤ (1 / R) * W := hcut_sq0
+    have h2 : (1 / R) * W ≤ (1 / (c₂ * R)) * quadForm P.op x := by
+      have hcR : 0 < c₂ * R := mul_pos hc₂ hR0
+      have : (1 / R) * W = (1 / (c₂ * R)) * (c₂ * W) := by
+        field_simp [ne_of_gt hR0, ne_of_gt hcR]
+      rw [this]
+      exact mul_le_mul_of_nonneg_left hc₂W_le (by positivity)
+    have hQ_le : quadForm P.op x ≤ ‖x‖ ^ 2 := by
+      rw [hnorm_x]; linarith [sq_nonneg ‖pgLp p‖]
+    have h3 : (1 / (c₂ * R)) * quadForm P.op x ≤ (1 / (c₂ * R)) * ‖x‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left hQ_le (by positivity)
+    exact h1.trans (h2.trans h3)
+  have hcut_le : ‖u - v‖
+      ≤ Real.sqrt (1 / (c₂ * R)) * ‖(x : FormSpace P)‖ := by
+    have hxnorm : ‖(x : FormSpace P)‖ = ‖x‖ := UniformSpace.Completion.norm_coe x
+    rw [hxnorm]
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    exact hcut_sq
+  have htail_bound := htrunc_tail_bound_cutFun' hR0 hC (hderAll R hR) p N
+  -- htail_bound for v exactly
+  set K_R := max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) (2 / c₁)
+  have hKN1 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+  have htail_sq : ‖v - htrunc v (degreeLE (3 * Nc) N)‖ ^ 2
+      ≤ (K_R / ((N : ℝ) + 1)) * ‖x‖ ^ 2 := by
+    have hS_le : c₁ * S ≤ quadForm P.op x :=
+      (le_add_of_nonneg_right (mul_nonneg hc₂.le hW_nonneg)).trans hconf_p'
+    have hS_bound : 2 * S ≤ (2 / c₁) * quadForm P.op x := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hc₁]
+      linarith
+    have hcoef1 : 0 ≤ 1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2 := by positivity
+    have hcoef2 : 0 ≤ 2 / c₁ := by positivity
+    have hu_sq_nonneg : 0 ≤ ‖u‖ ^ 2 := sq_nonneg _
+    have h1 : (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2
+        ≤ K_R * ‖u‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) hu_sq_nonneg
+    have h2 : (2 / c₁) * quadForm P.op x ≤ K_R * quadForm P.op x :=
+      mul_le_mul_of_nonneg_right (le_max_right _ _) hQ_nonneg
+    have hcomb : (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2 +
+          2 * S ≤ K_R * ‖x‖ ^ 2 := by
+      have hx2 : ‖x‖ ^ 2 = ‖u‖ ^ 2 + quadForm P.op x := by
+        rw [hnorm_x]
+      have hC1 : (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2 +
+          2 * S ≤ (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2 +
+            (2 / c₁) * quadForm P.op x := add_le_add le_rfl hS_bound
+      have hC2 : (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2 +
+          (2 / c₁) * quadForm P.op x ≤ K_R * ‖u‖ ^ 2 + K_R * quadForm P.op x :=
+        add_le_add h1 h2
+      calc (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2 + 2 * S
+          ≤ (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) * ‖u‖ ^ 2 +
+              (2 / c₁) * quadForm P.op x := hC1
+        _ ≤ K_R * ‖u‖ ^ 2 + K_R * quadForm P.op x := hC2
+        _ = K_R * (‖u‖ ^ 2 + quadForm P.op x) := by ring
+        _ = K_R * ‖x‖ ^ 2 := by rw [← hx2]
+    have htail1 : ((N + 1 : ℕ) : ℝ) *
+        ‖v - htrunc v (degreeLE (3 * Nc) N)‖ ^ 2 ≤ K_R * ‖x‖ ^ 2 :=
+      htail_bound.trans hcomb
+    have htail1' : ((N : ℝ) + 1) *
+        ‖v - htrunc v (degreeLE (3 * Nc) N)‖ ^ 2 ≤ K_R * ‖x‖ ^ 2 := by
+      simpa [Nat.cast_add, Nat.cast_one] using htail1
+    rw [div_mul_eq_mul_div, le_div_iff₀ hKN1]
+    linarith
+  have htail_le : ‖v - htrunc v (degreeLE (3 * Nc) N)‖
+      ≤ Real.sqrt (K_R / ((N : ℝ) + 1)) * ‖(x : FormSpace P)‖ := by
+    have hxnorm : ‖(x : FormSpace P)‖ = ‖x‖ := UniformSpace.Completion.norm_coe x
+    rw [hxnorm]
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [mul_pow, Real.sq_sqrt (by positivity)]
+    exact htail_sq
+  have hbound : ‖formExt P (x : FormSpace P) -
+      approxFormExt Nc g fabc R N (x : FormSpace P)‖
+      ≤ (Real.sqrt (1 / (c₂ * R)) + Real.sqrt (K_R / ((N : ℝ) + 1))) *
+          ‖(x : FormSpace P)‖ := by
+    rw [hform, happrox]
+    calc ‖u - htrunc v (degreeLE (3 * Nc) N)‖
+        ≤ ‖u - v‖ + ‖v - htrunc v (degreeLE (3 * Nc) N)‖ := htri
+      _ ≤ Real.sqrt (1 / (c₂ * R)) * ‖(x : FormSpace P)‖ +
+            Real.sqrt (K_R / ((N : ℝ) + 1)) * ‖(x : FormSpace P)‖ :=
+          add_le_add hcut_le htail_le
+      _ = (Real.sqrt (1 / (c₂ * R)) + Real.sqrt (K_R / ((N : ℝ) + 1))) *
+            ‖(x : FormSpace P)‖ := by ring
+  simpa [K_R] using hbound
+
+
+set_option maxHeartbeats 800000 in
+-- The operator-norm estimate combines the cutoff and Hermite-tail bounds.
+private theorem norm_formExt_sub_approxFormExt_le (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (hconf : ∀ p : MvPolynomial (Fin (3 * Nc)) ℂ,
+      c₁ * (∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2) +
+        c₂ * ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2 ≤
+          quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩)
+    (C : ℝ) (hC : 0 ≤ C)
+    (hderAll : ∀ (R' : ℝ), 1 ≤ R' → ∀ (x : Vd (3 * Nc)) (j : Fin (3 * Nc)),
+      ‖dcoord j (cutCLFun (3 * Nc) R') x‖ ≤ C / R')
+    {R : ℝ} (hR : 1 ≤ R) (N : ℕ) :
+    ‖formExt (ymK0PosSymOp Nc g fabc) - approxFormExt Nc g fabc R N‖
+      ≤ Real.sqrt (1 / (c₂ * R)) +
+          Real.sqrt (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) (2 / c₁)
+            / ((N : ℝ) + 1)) := by
+  let P := ymK0PosSymOp Nc g fabc
+  let B := Real.sqrt (1 / (c₂ * R)) +
+    Real.sqrt (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / R + R) ^ 2) (2 / c₁)
+      / ((N : ℝ) + 1))
+  have hB0 : 0 ≤ B := add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  refine ContinuousLinearMap.opNorm_le_bound _ hB0 fun k => ?_
+  let T : FormSpace P →L[ℂ] L2d (3 * Nc) :=
+    formExt P - approxFormExt Nc g fabc R N
+  have hclosed : IsClosed {k : FormSpace P | ‖T k‖ ≤ B * ‖k‖} :=
+    isClosed_le T.continuous.norm (continuous_const.mul continuous_norm)
+  have hdom : ∀ x : FormDom P, ‖T ((UniformSpace.Completion.toComplL
+      (𝕜 := ℂ) (E := FormDom P)) x)‖
+        ≤ B * ‖(UniformSpace.Completion.toComplL (𝕜 := ℂ) (E := FormDom P)) x‖ := by
+    intro x
+    have hx := norm_formExt_sub_approxFormExt_dom_le Nc g fabc hc₁ hc₂ hconf C hC
+      hderAll hR N x
+    simpa [T, B, ContinuousLinearMap.sub_apply] using hx
+  have hprop := isClosed_property (FormDom.denseRange_toComplL P) hclosed hdom k
+  have hdiff : T k = formExt P k - approxFormExt Nc g fabc R N k := rfl
+  rw [hdiff]
+  simpa [B] using hprop
+
+
+set_option maxHeartbeats 1500000 in
+-- The explicit dying sequence bound needs a larger heartbeat budget.
+private theorem approxFormExt_seq_bound (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (hconf : ∀ p : MvPolynomial (Fin (3 * Nc)) ℂ,
+      c₁ * (∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2) +
+        c₂ * ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2 ≤
+          quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩)
+    (C : ℝ) (hC : 0 ≤ C)
+    (hderAll : ∀ (R' : ℝ), 1 ≤ R' → ∀ (x : Vd (3 * Nc)) (j : Fin (3 * Nc)),
+      ‖dcoord j (cutCLFun (3 * Nc) R') x‖ ≤ C / R')
+    (n : ℕ) :
+    ‖formExt (ymK0PosSymOp Nc g fabc) -
+        approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3)‖
+      ≤ 2 * Real.sqrt
+          (max (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C + 1) ^ 2) (2 / c₁)) (1 / c₂)
+            / ((n : ℝ) + 1)) := by
+  let P := ymK0PosSymOp Nc g fabc
+  set r : ℝ := (n : ℝ) + 1
+  set M : ℕ := (n + 1) ^ 3
+  have hr_ge : 1 ≤ r := by
+    dsimp [r]
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    linarith
+  have hrpos : 0 < r := lt_of_lt_of_le zero_lt_one hr_ge
+  let Kc := max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C + 1) ^ 2) (2 / c₁)
+  let Kall := max Kc (1 / c₂)
+  have hKc_nonneg : 0 ≤ Kc := by
+    have h1 : 0 ≤ 1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C + 1) ^ 2 := by positivity
+    exact le_trans h1 (le_max_left _ _)
+  have hKall_nonneg : 0 ≤ Kall := le_trans hKc_nonneg (le_max_left _ _)
+  have hmain := norm_formExt_sub_approxFormExt_le Nc g fabc hc₁ hc₂ hconf C hC
+    hderAll hr_ge M
+  have hC_le_Cr : C ≤ C * r := by
+    calc C = C * 1 := by ring
+      _ ≤ C * r := mul_le_mul_of_nonneg_left hr_ge hC
+  have hCR_le : C / r ≤ C := by
+    rw [div_le_iff₀ hrpos]
+    exact hC_le_Cr
+  have hcR_le : C / r + r ≤ (C + 1) * r := by
+    have hcr : C + r ≤ C * r + r := by linarith
+    have hc1 : C * r + r = (C + 1) * r := by ring
+    linarith
+  have hcR_nonneg : 0 ≤ C / r + r := add_nonneg (div_nonneg hC hrpos.le) hrpos.le
+  have hbase_nonneg : 0 ≤ (C + 1) * r := by positivity
+  have hsq_le : (C / r + r) ^ 2 ≤ (C + 1) ^ 2 * r ^ 2 := by
+    have h := pow_le_pow_left₀ hcR_nonneg hcR_le 2
+    simpa [mul_pow] using h
+  have hr2_ge : 1 ≤ r ^ 2 := by
+    simpa using one_le_pow₀ hr_ge (n := 2)
+  have hcoef_le : 1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2 ≤ Kc * r ^ 2 := by
+    let D : ℝ := 2 * ((3 * Nc : ℕ) : ℝ) * (C + 1) ^ 2
+    have hD_nonneg : 0 ≤ D := by dsimp [D]; positivity
+    have hstep1 : 1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2 ≤
+        1 + D * r ^ 2 := by
+      have h := mul_le_mul_of_nonneg_left hsq_le
+        (by positivity : (0 : ℝ) ≤ 2 * ((3 * Nc : ℕ) : ℝ))
+      calc 1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2
+          = 1 + (2 * ((3 * Nc : ℕ) : ℝ)) * (C / r + r) ^ 2 := by ring
+        _ ≤ 1 + (2 * ((3 * Nc : ℕ) : ℝ)) * ((C + 1) ^ 2 * r ^ 2) := by
+            linarith [h]
+        _ = 1 + D * r ^ 2 := by dsimp [D]; ring
+    have hstep2 : 1 + D * r ^ 2 ≤ (1 + D) * r ^ 2 := by
+      rw [show (1 + D) * r ^ 2 = r ^ 2 + D * r ^ 2 by ring]
+      linarith [hr2_ge]
+    have hstep3 : 1 + D ≤ Kc := by
+      dsimp [Kc, D]
+      exact le_max_left _ _
+    have hstep4 : (1 + D) * r ^ 2 ≤ Kc * r ^ 2 :=
+      mul_le_mul_of_nonneg_right hstep3 (sq_nonneg r)
+    exact hstep1.trans (hstep2.trans hstep4)
+  have hcoef2_le : 2 / c₁ ≤ Kc * r ^ 2 := by
+    have hle : 2 / c₁ ≤ Kc := le_max_right _ _
+    have hKc_le : Kc ≤ Kc * r ^ 2 := by
+      calc Kc = Kc * 1 := by ring
+        _ ≤ Kc * r ^ 2 := mul_le_mul_of_nonneg_left hr2_ge hKc_nonneg
+    exact hle.trans hKc_le
+  have hKR_le_Kcr2 :
+      max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁) ≤ Kc * r ^ 2 :=
+    max_le hcoef_le hcoef2_le
+  have hKR_le_Kallr2 :
+      max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁) ≤ Kall * r ^ 2 := by
+    have h := mul_le_mul_of_nonneg_right (le_max_left Kc (1 / c₂)) (sq_nonneg r)
+    exact hKR_le_Kcr2.trans h
+  have hMcast : ((M : ℕ) : ℝ) = r ^ 3 := by
+    dsimp [M, r]
+    push_cast
+    ring
+  have hMpos : (0 : ℝ) < (M : ℝ) + 1 := by positivity
+  have hden_ge : r ^ 3 ≤ (M : ℝ) + 1 := by
+    rw [hMcast]
+    linarith
+  have hKR_div :
+      max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁) / ((M : ℝ) + 1)
+        ≤ Kall / r := by
+    rw [div_le_iff₀ hMpos]
+    calc max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁)
+        ≤ Kall * r ^ 2 := hKR_le_Kallr2
+      _ = (Kall / r) * r ^ 3 := by field_simp [ne_of_gt hrpos]
+      _ ≤ (Kall / r) * ((M : ℝ) + 1) :=
+          mul_le_mul_of_nonneg_left hden_ge (div_nonneg hKall_nonneg hrpos.le)
+  have harg1 : (1 : ℝ) / (c₂ * r) ≤ Kall / r := by
+    have hle : 1 / c₂ ≤ Kall := le_max_right Kc (1 / c₂)
+    rw [div_le_iff₀ (mul_pos hc₂ hrpos)]
+    calc (1 : ℝ) = (1 / c₂) * c₂ := by field_simp [ne_of_gt hc₂]
+      _ ≤ Kall * c₂ := mul_le_mul_of_nonneg_right hle hc₂.le
+      _ = (Kall / r) * (c₂ * r) := by field_simp [ne_of_gt hrpos]
+  have hsqrt1 : Real.sqrt (1 / (c₂ * r)) ≤ Real.sqrt (Kall / r) :=
+    Real.sqrt_le_sqrt harg1
+  have hsqrt2 : Real.sqrt
+        (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁) / ((M : ℝ) + 1))
+      ≤ Real.sqrt (Kall / r) := Real.sqrt_le_sqrt hKR_div
+  have hsum := hmain.trans (add_le_add hsqrt1 hsqrt2)
+  have hfinal : Real.sqrt (1 / (c₂ * r)) + Real.sqrt
+      (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁) / ((M : ℝ) + 1))
+      ≤ 2 * Real.sqrt (Kall / r) := by
+    have h := add_le_add hsqrt1 hsqrt2
+    calc Real.sqrt (1 / (c₂ * r)) + Real.sqrt
+          (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁) / ((M : ℝ) + 1))
+        ≤ Real.sqrt (Kall / r) + Real.sqrt (Kall / r) := h
+      _ = 2 * Real.sqrt (Kall / r) := by ring
+  calc ‖formExt P - approxFormExt Nc g fabc r M‖
+      ≤ Real.sqrt (1 / (c₂ * r)) + Real.sqrt
+          (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C / r + r) ^ 2) (2 / c₁)
+            / ((M : ℝ) + 1)) := hmain
+    _ ≤ 2 * Real.sqrt (Kall / r) := hfinal
+    _ = 2 * Real.sqrt
+          (max (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C + 1) ^ 2) (2 / c₁)) (1 / c₂)
+            / ((n : ℝ) + 1)) := by
+        dsimp [Kall, Kc, r, M]
+
+set_option maxHeartbeats 800000 in
+-- The dying sequence estimate is combined with the sqrt limit.
+private theorem tendsto_formExt_sub_approxFormExt_seq (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (hconf : ∀ p : MvPolynomial (Fin (3 * Nc)) ℂ,
+      c₁ * (∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2) +
+        c₂ * ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2 ≤
+          quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩) :
+    Tendsto (fun n : ℕ => formExt (ymK0PosSymOp Nc g fabc) -
+        approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3)) atTop (nhds 0) := by
+  obtain ⟨C, hC, hCbound⟩ := exists_cut_derivative_bounds (3 * Nc)
+  have hCbound' : ∀ (R' : ℝ), 1 ≤ R' → ∀ (x : Vd (3 * Nc)) (j : Fin (3 * Nc)),
+      ‖dcoord j (cutCLFun (3 * Nc) R') x‖ ≤ C / R' := by
+    intro R' hR' x j
+    simpa [cutCLFun] using (hCbound R' hR' x).1 j
+  let Kall := max (max (1 + 2 * ((3 * Nc : ℕ) : ℝ) * (C + 1) ^ 2) (2 / c₁)) (1 / c₂)
+  have hbound : ∀ n : ℕ,
+      ‖formExt (ymK0PosSymOp Nc g fabc) -
+        approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3)‖
+        ≤ 2 * Real.sqrt (Kall / ((n : ℝ) + 1)) := by
+    intro n
+    exact approxFormExt_seq_bound Nc g fabc hc₁ hc₂ hconf C hC hCbound' n
+  refine (tendsto_zero_iff_norm_tendsto_zero (f := fun n : ℕ =>
+    formExt (ymK0PosSymOp Nc g fabc) -
+      approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3))).mpr ?_
+  refine squeeze_zero (fun n => norm_nonneg _) (fun n => hbound n) ?_
+  have hR : Tendsto (fun n : ℕ => ((n : ℝ) + 1)) atTop atTop :=
+    tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
+  have hK : Tendsto (fun n : ℕ => Kall / ((n : ℝ) + 1)) atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop hR
+  have hsqrt : Tendsto (fun n : ℕ => Real.sqrt (Kall / ((n : ℝ) + 1))) atTop (nhds 0) := by
+    have hcomp := (Real.continuous_sqrt.tendsto 0).comp hK
+    simpa using hcomp
+  simpa using hsqrt.const_mul 2
+
+set_option maxHeartbeats 800000 in
+-- The compactness conclusion assembles the cutoff and Hermite-tail maps.
+private theorem isCompactOperator_formExt_of_confining (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (hconf : ∀ p : MvPolynomial (Fin (3 * Nc)) ℂ,
+      c₁ * (∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2) +
+        c₂ * ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2 ≤
+          quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩) :
+    ymK0CompactFormEmbedding Nc g fabc := by
+  let P := ymK0PosSymOp Nc g fabc
+  have htail := tendsto_formExt_sub_approxFormExt_seq Nc g fabc hc₁ hc₂ hconf
+  have hlim : Tendsto (fun n : ℕ => approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3))
+      atTop (nhds (formExt P)) := by
+    have h1 := (tendsto_const_nhds (x := formExt P)).sub htail
+    have hfun : (fun n : ℕ => formExt P - (formExt P -
+        approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3)))
+        = fun n : ℕ => approxFormExt Nc g fabc ((n : ℝ) + 1) ((n + 1) ^ 3) := by
+      funext n
+      abel
+    rw [hfun] at h1
+    rwa [sub_zero] at h1
+  exact isCompactOperator_of_tendsto hlim
+    (Filter.Eventually.of_forall fun n => isCompactOperator_approxFormExt Nc g fabc
+      ((n : ℝ) + 1) ((n + 1) ^ 3))
+
+theorem ymK0_compactFormEmbedding_of_confining (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    (hconf : ∀ p : MvPolynomial (Fin (3 * Nc)) ℂ,
+      c₁ * (∑ m : Fin (3 * Nc), ‖pgLp (momOp m p)‖ ^ 2) +
+        c₂ * ∫ x : Vd (3 * Nc), ‖x‖ * ‖pgFun p x‖ ^ 2 ≤
+          quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩) :
+    ymK0CompactFormEmbedding Nc g fabc :=
+  isCompactOperator_formExt_of_confining Nc g fabc hc₁ hc₂ hconf
+
+theorem suN_ymK0_compactFormEmbedding (N : ℕ) (hN : 2 ≤ N) {g : ℝ} (hg : g ≠ 0) :
+    ymK0CompactFormEmbedding (N ^ 2 - 1) g (suNFabc N hN) := by
+  obtain ⟨c₁, c₂, hc₁, hc₂, hconf⟩ := suN_ymK0_confining_bound N hN hg
+  exact ymK0_compactFormEmbedding_of_confining (N ^ 2 - 1) g (suNFabc N hN)
+    hc₁ hc₂ hconf
+
+theorem su2_ymK0_compactFormEmbedding {g : ℝ} (hg : g ≠ 0) :
+    su2_ymK0CompactFormEmbedding g := by
+  have h := suN_ymK0_compactFormEmbedding 2 (by norm_num) (g := g) hg
+  simpa [su2_ymK0CompactFormEmbedding, su2K0Fabc] using h
+
+set_option maxHeartbeats 800000 in
+-- Composing the `SU(2)` compact form embedding with the compact-resolvent transfer needs
+-- extra heartbeats.
+/-- **`SU(2)` concrete resolvent is compact for every `g ≠ 0`** on `L²(ℝ⁹)`.  Composes the
+unconditional `SU(2)` Step 3b form-embedding compactness with the compact-resolvent
+transfer. -/
+theorem su2_ymK0_friedrichsResolvent_isCompactOperator {g : ℝ} (hg : g ≠ 0) :
+    IsCompactOperator (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) :=
+  su2_ymK0_compact_resolvent_of_compact_formExt (su2_ymK0_compactFormEmbedding hg)
+
+set_option maxHeartbeats 800000 in
+-- Composing the `SU(2)` compact form embedding with the unit-eigenvector theorem needs
+-- extra heartbeats.
+/-- **`SU(2)` concrete inner realization has a unit eigenvector for every `g ≠ 0`** on
+`L²(ℝ⁹)`.  This is the unconditional `k = 0` `SU(2)` point-spectrum nonemptiness obtained
+from the compact form embedding; it makes no claim about the ground energy or a gap. -/
+theorem su2_ymK0Inner_exists_unit_eigenvector {g : ℝ} (hg : g ≠ 0) :
+    ∃ (E : ℝ) (ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain),
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        ((E : ℝ) : ℂ) • (ψ : L2d (3 * 3)) :=
+  su2_ymK0Inner_exists_unit_eigenvector_of_compactFormEmbedding
+    (su2_ymK0_compactFormEmbedding hg)
+
+set_option maxHeartbeats 800000 in
+-- Composing the `SU(2)` unit eigenvector with the unconditional inner form gap needs
+-- extra heartbeats.
+/-- **`SU(2)` unit inner eigenvector at positive energy** on `L²(ℝ⁹)` for every `g ≠ 0`.
+The unconditional inner form gap bounds every unit `k = 0` inner eigenvector below, so the
+compactness unit eigenvector has strictly positive energy.  This makes no gap claim. -/
+theorem su2_ymK0Inner_exists_unit_eigenvector_pos {g : ℝ} (hg : g ≠ 0) :
+    ∃ (E : ℝ) (ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain),
+      0 < E ∧ ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+        ((E : ℝ) : ℂ) • (ψ : L2d (3 * 3)) := by
+  obtain ⟨E, ψ, hnorm, heig⟩ := su2_ymK0Inner_exists_unit_eigenvector hg
+  obtain ⟨a, b, c, hpos, hgap⟩ := suN_ymK0_friedrichs_form_gap 2 (by norm_num) hg
+  have hgapψ : ymMomContGap g (suNGaugeAlgebra 2 (by norm_num)).f a b c *
+        ‖(ψ : L2d (3 * 3))‖ ^ 2 ≤
+      quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ := by
+    have h := hgap ψ
+    simpa [su2K0Fabc] using h
+  have hquad : quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ = E := by
+    have hinner : inner ℂ (ψ : L2d (3 * 3)) (ψ : L2d (3 * 3)) = (1 : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K, hnorm]
+      norm_num
+    rw [quadForm, heig, inner_smul_right, hinner]
+    simp
+  rw [hquad, hnorm] at hgapψ
+  refine ⟨E, ψ, ?_, hnorm, heig⟩
+  linarith
+
+/-- **`SU(2)` unit resolvent eigenvector at a positive eigenvalue** on `L²(ℝ⁹)` for every
+`g ≠ 0`.  A positive-energy unit inner eigenvector gives a unit eigenvector of the concrete
+Friedrichs resolvent at `1 / (E + 1) ∈ (0, 1)`. -/
+theorem su2_ymK0Inner_exists_resolvent_unit_eigenvector {g : ℝ} (hg : g ≠ 0) :
+    ∃ (lam : ℝ) (φ : L2d (3 * 3)),
+      0 < lam ∧ lam < 1 ∧ ‖φ‖ = 1 ∧
+      friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) φ =
+        ((lam : ℝ) : ℂ) • φ := by
+  obtain ⟨E, ψ, hEpos, hnorm, heig⟩ := su2_ymK0Inner_exists_unit_eigenvector_pos hg
+  have hmu1 : E + 1 ≠ 0 := by linarith
+  refine ⟨1 / (E + 1), (ψ : L2d (3 * 3)), one_div_pos.mpr (by linarith),
+    (div_lt_one (by linarith)).2 (by linarith), hnorm, ?_⟩
+  exact su2_ymK0Inner_eigen_to_resolvent_eigen hmu1 ψ heig
+
+/-- **`SU(2)` top eigenvector of the concrete resolvent under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`.  Unconditional Step 3b compactness discharges the
+compactness hypothesis; positivity improving is the only remaining Step 3c input. -/
+theorem su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ φ : L2d (3 * 3), ‖φ‖ = 1 ∧ L2Nonnegative φ ∧
+      friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) φ =
+        ((‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖ : ℝ) : ℂ) • φ :=
+  su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector
+    (su2_ymK0_friedrichsResolvent_isCompactOperator hg) hRpos
+
+set_option maxHeartbeats 1000000 in
+-- The concrete `SU(2)` form gap and resolvent eigenvector coercions unfold slowly here.
+/-- **`SU(2)` positive-energy nonnegative unit inner eigenvector under positivity
+improving** on `L²(ℝ⁹)` for every `g ≠ 0`.  Unconditional resolvent compactness plus
+positivity improving give a nonnegative unit inner eigenvector, and the proved inner
+form gap forces its energy to be strictly positive.  Positivity improving itself remains
+open (Step 3c). -/
+theorem su2_ymK0Inner_exists_nonnegative_unit_eigenvector_pos_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ E : ℝ, 0 < E ∧
+      ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+        ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+        L2Nonnegative (ψ : L2d (3 * 3)) ∧
+        (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+          (E : ℂ) • (ψ : L2d (3 * 3)) := by
+  obtain ⟨E, _hEm1, ψ, hnorm, hnonneg, heig⟩ :=
+    su2_ymK0Inner_exists_nonnegative_unit_eigenvector_of_resolvent_compact_positivityImproving
+      (su2_ymK0_friedrichsResolvent_isCompactOperator hg) hRpos
+  refine ⟨E, ?_, ψ, hnorm, hnonneg, heig⟩
+  obtain ⟨a, b, c, _hpos, hgap⟩ := suN_ymK0_friedrichs_form_gap 2 (by norm_num) hg
+  have hgapψ : ymMomContGap g (suNGaugeAlgebra 2 (by norm_num)).f a b c *
+        ‖(ψ : L2d (3 * 3))‖ ^ 2 ≤
+      quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ := by
+    have h := hgap ψ
+    simpa [su2K0Fabc] using h
+  have hquad : quadForm (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ = E := by
+    have hinner : inner ℂ (ψ : L2d (3 * 3)) (ψ : L2d (3 * 3)) = (1 : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K, hnorm]
+      norm_num
+    rw [quadForm, heig, inner_smul_right, hinner]
+    simp
+  rw [hquad, hnorm] at hgapψ
+  linarith
+
+/-- **`SU(2)` strictly positive top resolvent eigenvector under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`.  Positivity improving upgrades the nonnegative top
+eigenvector to a strictly positive one; the positivity improving input itself stays
+open (Step 3c). -/
+theorem su2_ymK0_friedrichsResolvent_top_eigenvector_strictlyPositive_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ φ : L2d (3 * 3), ‖φ‖ = 1 ∧ L2StrictlyPositive φ ∧
+      friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) φ =
+        ((‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖ : ℝ) : ℂ) • φ := by
+  let R := friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)
+  obtain ⟨φ, hnorm, hnonneg, heig⟩ :=
+    su2_ymK0_friedrichsResolvent_exists_nonnegative_top_eigenvector_of_positivityImproving
+      hg hRpos
+  have hne : φ ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at hnorm
+    exact zero_ne_one hnorm
+  have hpos : L2StrictlyPositive (R φ) := hRpos φ hnonneg hne
+  have hRne : R φ ≠ 0 := ne_zero_of_l2StrictlyPositive hpos
+  have hlam_ne : ‖R‖ ≠ 0 := by
+    intro h
+    apply hRne
+    rw [heig]
+    change ((‖R‖ : ℝ) : ℂ) • φ = 0
+    rw [Complex.ofReal_eq_zero.mpr h, zero_smul]
+  have hlam_pos : 0 < ‖R‖ := lt_of_le_of_ne (norm_nonneg R) (Ne.symm hlam_ne)
+  have hscaled : L2StrictlyPositive (((‖R‖⁻¹ : ℝ) : ℂ) • R φ) :=
+    l2StrictlyPositive_smul_of_pos (inv_pos.mpr hlam_pos) (f := R φ) hpos
+  have hEq : (((‖R‖⁻¹ : ℝ) : ℂ) • R φ) = φ := by
+    rw [heig, smul_smul]
+    have hmul : ((‖R‖⁻¹ : ℝ) : ℂ) * ((‖R‖ : ℝ) : ℂ) = 1 := by
+      rw [← Complex.ofReal_mul, inv_mul_cancel₀ (ne_of_gt hlam_pos), Complex.ofReal_one]
+    rw [hmul, one_smul]
+  rw [hEq] at hscaled
+  exact ⟨φ, hnorm, hscaled, heig⟩
+
+set_option maxHeartbeats 1000000 in
+-- The concrete `SU(2)` inner eigenvector and resolvent coercions unfold slowly here.
+set_option maxHeartbeats 800000 in
+-- Unfolding the bundled Friedrichs resolvent inside the scalar scaling step is heavy.
+/-- **`SU(2)` strictly positive positive-energy unit inner eigenvector under positivity
+improving** on `L²(ℝ⁹)` for every `g ≠ 0`.  Positivity improving upgrades the
+nonnegative inner eigenvector to a strictly positive one; the positivity improving input
+itself stays open (Step 3c). -/
+theorem su2_ymK0Inner_exists_strictlyPositive_unit_eigenvector_pos_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ E : ℝ, 0 < E ∧
+      ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+        ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+        L2StrictlyPositive (ψ : L2d (3 * 3)) ∧
+        (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ =
+          (E : ℂ) • (ψ : L2d (3 * 3)) := by
+  obtain ⟨E, hEpos, ψ, hnorm, hnonneg, heig⟩ :=
+    su2_ymK0Inner_exists_nonnegative_unit_eigenvector_pos_of_positivityImproving hg hRpos
+  have hne : (ψ : L2d (3 * 3)) ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at hnorm
+    exact zero_ne_one hnorm
+  have hmu1 : E + 1 ≠ 0 := by linarith
+  have hres : friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) (ψ : L2d (3 * 3)) =
+      ((1 / (E + 1) : ℝ) : ℂ) • (ψ : L2d (3 * 3)) :=
+    su2_ymK0Inner_eigen_to_resolvent_eigen hmu1 ψ heig
+  have hpos : L2StrictlyPositive
+      (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) (ψ : L2d (3 * 3))) :=
+    hRpos (ψ : L2d (3 * 3)) hnonneg hne
+  rw [hres] at hpos
+  have hscaled : L2StrictlyPositive
+      (((E + 1 : ℝ) : ℂ) • (((1 / (E + 1) : ℝ) : ℂ) • (ψ : L2d (3 * 3)))) :=
+    l2StrictlyPositive_smul_of_pos (by linarith : 0 < E + 1) hpos
+  have hmul : ((E + 1 : ℝ) * (1 / (E + 1))) = 1 := by
+    field_simp
+  have hEq : (((E + 1 : ℝ) : ℂ) • (((1 / (E + 1) : ℝ) : ℂ) • (ψ : L2d (3 * 3)))) =
+      (ψ : L2d (3 * 3)) := by
+    rw [smul_smul, ← Complex.ofReal_mul, hmul, Complex.ofReal_one, one_smul]
+  rw [hEq] at hscaled
+  exact ⟨E, hEpos, ψ, hnorm, hscaled, heig⟩
+
+set_option maxHeartbeats 1000000 in
+-- The concrete conjugation law and resolvent norm coercions unfold slowly here.
+/-- **`SU(2)` top resolvent eigenvector is simple under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`.  Any eigenvector of the concrete resolvent at its norm
+`‖(P + 1)⁻¹‖` is a complex scalar multiple of the strictly positive top eigenvector.
+The positivity improving input itself stays open (Step 3c). -/
+theorem su2_ymK0_friedrichsResolvent_top_eigenvector_unique_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    ∃ φ : L2d (3 * 3),
+      ‖φ‖ = 1 ∧ L2StrictlyPositive φ ∧
+      friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) φ =
+        ((‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖ : ℝ) : ℂ) • φ ∧
+      ∀ ψ : L2d (3 * 3),
+        friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) ψ =
+          ((‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖ : ℝ) : ℂ) • ψ →
+        ∃ c : ℂ, ψ = c • φ := by
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let R := friedrichsResolvent P
+  obtain ⟨φ, hnorm, hpos, heig⟩ :=
+    su2_ymK0_friedrichsResolvent_top_eigenvector_strictlyPositive_of_positivityImproving
+      hg hRpos
+  refine ⟨φ, hnorm, hpos, heig, ?_⟩
+  intro ψ hψeig
+  have hconj : ∀ f : L2d (3 * 3), R (star f) = star (R f) := by
+    intro f
+    have h := conjL2_friedrichsResolvent_ymK0PosSymOp 3 g su2K0Fabc f
+    simpa only [conjL2_def, P, R] using h.symm
+  have hmax : ∀ x : L2d (3 * 3), (inner ℂ x (R x)).re ≤ ‖R‖ * ‖x‖ ^ 2 := by
+    intro x
+    calc (inner ℂ x (R x)).re ≤ ‖inner ℂ x (R x)‖ := Complex.re_le_norm _
+      _ ≤ ‖x‖ * ‖R x‖ := norm_inner_le_norm _ _
+      _ ≤ ‖x‖ * (‖R‖ * ‖x‖) := by
+          gcongr
+          exact R.le_opNorm x
+      _ = ‖R‖ * ‖x‖ ^ 2 := by ring
+  exact l2_eigenvector_proportional_of_positivityImproving_conjInvariant hRpos hconj hpos
+    (by simpa only [P, R] using heig) (by simpa only [P, R] using hψeig) hmax
+
+set_option maxHeartbeats 1000000 in
+-- Unfolding the bundled Friedrichs resolvent and inner domain coercions is slow here.
+/-- **`SU(2)` top energy inner ground-state simplicity under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`.  This discharges the existence and form-gap inputs of the
+Step 3c bridge at the concrete top energy `‖(P + 1)⁻¹‖⁻¹ - 1`: positivity improving is the
+only remaining input. -/
+theorem su2_hasK0InnerSimpleGroundState_top_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    HasK0InnerSimpleGroundState 3 g su2K0Fabc
+      (‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖⁻¹ - 1) := by
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let R := friedrichsResolvent P
+  have hlam : ‖R‖ ≠ 0 := by
+    simpa only [P, R] using su2_ymK0_friedrichsResolvent_norm_ne_zero (g := g)
+  obtain ⟨φ, hφ1, _hφpos, hφeig, huniq⟩ :=
+    su2_ymK0_friedrichsResolvent_top_eigenvector_unique_of_positivityImproving hg hRpos
+  obtain ⟨ψ, hψ1, hψeig⟩ :=
+    su2_ymK0Inner_resolvent_eigen_to_friedrichsOp_eigen (g := g) hlam hφ1 hφeig
+  refine ⟨ψ, hψ1, ?_, ?_⟩
+  · simpa only [P, R] using hψeig
+  · intro φ' hφ'eig
+    let mu : ℝ := ‖R‖⁻¹ - 1
+    have hmu_eq : mu + 1 = ‖R‖⁻¹ := by
+      dsimp only [mu]
+      ring
+    have hmu1 : mu + 1 ≠ 0 := by
+      rw [hmu_eq]
+      exact inv_ne_zero hlam
+    have hcoef : (1 / (mu + 1) : ℝ) = ‖R‖ := by
+      rw [hmu_eq, one_div, inv_inv]
+    have hres : R (φ' : L2d (3 * 3)) =
+        ((‖R‖ : ℝ) : ℂ) • (φ' : L2d (3 * 3)) := by
+      have h := su2_ymK0Inner_eigen_to_resolvent_eigen (g := g) hmu1 φ'
+        (by simpa only [mu] using hφ'eig)
+      rwa [hcoef] at h
+    obtain ⟨c1, hc1⟩ := huniq (φ' : L2d (3 * 3)) hres
+    have hψres : R (ψ : L2d (3 * 3)) =
+        ((‖R‖ : ℝ) : ℂ) • (ψ : L2d (3 * 3)) := by
+      have h := su2_ymK0Inner_eigen_to_resolvent_eigen (g := g) hmu1 ψ
+        (by simpa only [mu] using hψeig)
+      rwa [hcoef] at h
+    obtain ⟨c2, hc2⟩ := huniq (ψ : L2d (3 * 3)) hψres
+    have hc2ne : c2 ≠ 0 := by
+      intro h0
+      have hzero : (ψ : L2d (3 * 3)) = 0 := by
+        rw [hc2, h0, zero_smul]
+      rw [hzero, norm_zero] at hψ1
+      exact zero_ne_one hψ1
+    refine ⟨c1 / c2, ?_⟩
+    rw [hc1, hc2, smul_smul, div_mul_cancel₀ c1 hc2ne]
+
+end CompactFormEmbedding
+
+/-! ## Step 2b: strong-resolvent continuity `k → 0` under a positive form perturbation -/
+
+section StrongResolventContinuity
+
+noncomputable section
+
+section Abstract
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+
+/-- A positive symmetric operator with the positive form perturbation `t² W`
+added on the same domain. -/
+noncomputable def posSquarePerturb (P : PosSymOp F) (W : P.dom →ₗ[ℂ] F)
+    (hWsym : SymmetricOn P.dom W)
+    (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x) (t : ℝ) : PosSymOp F where
+  dom := P.dom
+  op := P.op + (((t ^ 2 : ℝ) : ℂ)) • W
+  sym := by
+    intro x y
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, inner_add_left, inner_add_right,
+      inner_smul_left, inner_smul_right, Complex.conj_ofReal]
+    rw [P.sym x y, hWsym x y]
+  pos := by
+    intro x
+    have hq : quadForm (P.op + (((t ^ 2 : ℝ) : ℂ)) • W) x
+        = quadForm P.op x + t ^ 2 * quadForm W x := by
+      simp only [quadForm, LinearMap.add_apply, LinearMap.smul_apply, inner_add_right,
+        inner_smul_right, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+        Complex.ofReal_im, zero_mul, sub_zero]
+    rw [hq]
+    have ht : (0 : ℝ) ≤ t ^ 2 := sq_nonneg t
+    have h1 := P.pos x
+    have h2 := hWpos x
+    nlinarith [mul_nonneg ht h2]
+
+omit [CompleteSpace F] in
+theorem posSquarePerturb_quadForm (P : PosSymOp F) (W : P.dom →ₗ[ℂ] F)
+    (hWsym : SymmetricOn P.dom W) (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x)
+    (t : ℝ) (x : P.dom) :
+    quadForm (posSquarePerturb P W hWsym hWpos t).op x
+      = quadForm P.op x + t ^ 2 * quadForm W x := by
+  simp only [posSquarePerturb, quadForm, LinearMap.add_apply, LinearMap.smul_apply,
+    inner_add_right, inner_smul_right, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, sub_zero]
+
+/-- The Friedrichs resolvent is a contraction. -/
+theorem norm_friedrichsResolvent_le_one (P : PosSymOp F) :
+    ‖friedrichsResolvent P‖ ≤ 1 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u => ?_
+  calc ‖friedrichsResolvent P u‖
+      = ‖formExt P (formRiesz P u)‖ := rfl
+    _ ≤ ‖formRiesz P u‖ := norm_formExt_apply_le P _
+    _ ≤ ‖u‖ := norm_formRiesz_le P u
+    _ = 1 * ‖u‖ := by ring
+
+theorem norm_friedrichsResolvent_apply_le (P : PosSymOp F) (u : F) :
+    ‖friedrichsResolvent P u‖ ≤ ‖u‖ := by
+  calc ‖friedrichsResolvent P u‖ ≤ ‖friedrichsResolvent P‖ * ‖u‖ :=
+        (friedrichsResolvent P).le_opNorm u
+    _ ≤ 1 * ‖u‖ := mul_le_mul_of_nonneg_right (norm_friedrichsResolvent_le_one P)
+        (norm_nonneg u)
+    _ = ‖u‖ := one_mul _
+
+omit [CompleteSpace F] in
+private lemma norm_sub_sq_eq_complex (a b : F) :
+    ‖a - b‖ ^ 2 = ‖a‖ ^ 2 - 2 * (inner ℂ a b).re + ‖b‖ ^ 2 := by
+  have h : ‖a - b‖ ^ 2 = ((inner ℂ (a - b) (a - b) : ℂ)).re := by
+    simpa using (re_inner_self (F := F) (a - b)).symm
+  rw [h, inner_sub_left, inner_sub_right, inner_sub_right]
+  simp only [Complex.sub_re]
+  have hba : (inner ℂ b a : ℂ).re = (inner ℂ a b : ℂ).re := by
+    have h := congrArg Complex.re (inner_conj_symm (𝕜 := ℂ) a b)
+    simpa only [Complex.conj_re] using h
+  have h1 : (inner ℂ a a : ℂ).re = ‖a‖ ^ 2 := re_inner_self a
+  have h2 : (inner ℂ b b : ℂ).re = ‖b‖ ^ 2 := re_inner_self b
+  rw [h1, h2, hba]
+  ring
+
+/-- Pointwise Cauchy-Schwarz bound for the Riesz vector: for any core vector `x`,
+the `P`-form expression `2 Re⟪u,x⟫ − ‖x‖² − q(x)` is bounded by `Re⟪u,(P+1)⁻¹u⟫`. -/
+theorem form_expr_le_resolvent_inner (P : PosSymOp F) (u : F) (x : P.dom) :
+    2 * (inner ℂ u (x : F)).re - ‖(x : F)‖ ^ 2 - quadForm P.op x ≤
+      (inner ℂ u (friedrichsResolvent P u)).re := by
+  let xP : FormDom P := x
+  have hxP_amb : toAmbient xP = (x : F) := by
+    dsimp only [xP, FormDom.toAmbient, FormDom.toDom]
+  have hxP_dom : toDom xP = x := by
+    dsimp only [xP, FormDom.toDom]
+  let y : FormSpace P := formRiesz P u
+  let k : FormSpace P := (xP : FormSpace P)
+  have hk_ext : formExt P k = (x : F) := by
+    simp only [k, formExt_coe]
+    exact hxP_amb
+  have hk_inner : inner ℂ y k = inner ℂ u (x : F) := by
+    rw [formRiesz_spec, hk_ext]
+  have hk_norm : ‖k‖ ^ 2 = ‖(x : F)‖ ^ 2 + quadForm P.op x := by
+    have h := FormDom.norm_sq_eq (P := P) xP
+    have hnorm : ‖k‖ = ‖xP‖ := by
+      simp [k]
+    rw [hnorm, h, hxP_amb, hxP_dom]
+    rfl
+  have hy_norm : ‖y‖ ^ 2 = (inner ℂ u (friedrichsResolvent P u)).re := by
+    have h := inner_friedrichsResolvent P u u
+    have hre := congrArg Complex.re h
+    dsimp only [y]
+    rw [hre]
+    exact (re_inner_self (formRiesz P u)).symm
+  have hcs : (inner ℂ y k).re ≤ ‖y‖ * ‖k‖ :=
+    le_trans (Complex.re_le_norm _) (norm_inner_le_norm y k)
+  have hcs2 : 2 * (inner ℂ y k).re ≤ ‖y‖ ^ 2 + ‖k‖ ^ 2 := by
+    have hsq : 2 * ‖y‖ * ‖k‖ ≤ ‖y‖ ^ 2 + ‖k‖ ^ 2 := by
+      have : 0 ≤ (‖y‖ - ‖k‖) ^ 2 := sq_nonneg _
+      nlinarith [norm_nonneg y, norm_nonneg k]
+    nlinarith [hcs, hsq]
+  rw [hk_inner] at hcs2
+  rw [hy_norm, hk_norm] at hcs2
+  linarith
+
+private lemma le_of_forall_pos_le_add' {a b : ℝ} (h : ∀ ε > 0, a ≤ b + ε) : a ≤ b := by
+  by_contra hlt
+  push_neg at hlt
+  have hpos : 0 < a - b := sub_pos.mpr hlt
+  have := h ((a - b) / 2) (by positivity)
+  linarith
+
+/-- **Form monotonicity of the Friedrichs resolvent under the positive form perturbation**
+`P ↦ P + t² W`: `Re⟪u, (P_t + 1)⁻¹ u⟫ ≤ Re⟪u, (P + 1)⁻¹ u⟫`. -/
+theorem re_inner_posSquarePerturb_le (P : PosSymOp F) (W : P.dom →ₗ[ℂ] F)
+    (hWsym : SymmetricOn P.dom W) (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x)
+    (t : ℝ) (u : F) :
+    (inner ℂ u (friedrichsResolvent (posSquarePerturb P W hWsym hWpos t) u)).re ≤
+      (inner ℂ u (friedrichsResolvent P u)).re := by
+  let Q := posSquarePerturb P W hWsym hWpos t
+  have hQt : ∀ x : P.dom,
+      quadForm Q.op x = quadForm P.op x + t ^ 2 * quadForm W x :=
+    fun x => posSquarePerturb_quadForm P W hWsym hWpos t x
+  -- every core expression for `Q` is bounded by `Re⟪u, (P+1)⁻¹ u⟫`
+  have hcore : ∀ x : P.dom,
+      2 * (inner ℂ u (x : F)).re - ‖(x : F)‖ ^ 2 - quadForm Q.op x ≤
+        (inner ℂ u (friedrichsResolvent P u)).re := by
+    intro x
+    have hPQ : quadForm P.op x ≤ quadForm Q.op x := by
+      rw [hQt x]
+      have hnn : 0 ≤ t ^ 2 * quadForm W x := mul_nonneg (sq_nonneg t) (hWpos x)
+      linarith
+    have hP := form_expr_le_resolvent_inner P u x
+    linarith
+  -- the value `Re⟪u, (Q+1)⁻¹ u⟫` is approached by the `Q`-core expressions
+  let y : FormSpace Q := formRiesz Q u
+  have hy_norm : ‖y‖ ^ 2 = (inner ℂ u (friedrichsResolvent Q u)).re := by
+    have h := inner_friedrichsResolvent Q u u
+    have hre := congrArg Complex.re h
+    dsimp only [y]
+    rw [hre]
+    exact (re_inner_self (formRiesz Q u)).symm
+  have hbound : (inner ℂ u (friedrichsResolvent Q u)).re ≤
+      (inner ℂ u (friedrichsResolvent P u)).re := by
+    refine le_of_forall_pos_le_add' fun eps heps => ?_
+    have hdense : DenseRange
+        (UniformSpace.Completion.toComplL (𝕜 := ℂ) (E := FormDom Q)) :=
+      FormDom.denseRange_toComplL Q
+    have hmem : (y : FormSpace Q) ∈ closure (Set.range
+        (UniformSpace.Completion.toComplL (𝕜 := ℂ) (E := FormDom Q))) :=
+      hdense y
+    obtain ⟨z, ⟨xQ, rfl⟩, hdist⟩ :=
+      Metric.mem_closure_iff.mp hmem (Real.sqrt eps) (Real.sqrt_pos.mpr heps)
+    let x : P.dom := xQ
+    let xF : FormSpace Q := (xQ : FormSpace Q)
+    have hx_amb : (x : F) = toAmbient xQ := rfl
+    have hdist' : ‖y - xF‖ < Real.sqrt eps := by
+      simpa [dist_eq_norm] using hdist
+    have hsq_lt : ‖y - xF‖ ^ 2 < eps := by
+      have h1 : ‖y - xF‖ ^ 2 < (Real.sqrt eps) ^ 2 := by
+        exact sq_lt_sq.mpr (by
+          rw [abs_of_nonneg (norm_nonneg _), abs_of_nonneg (Real.sqrt_nonneg _)]
+          exact hdist')
+      rwa [Real.sq_sqrt (le_of_lt heps)] at h1
+    have hx_norm : ‖xF‖ ^ 2 = ‖(x : F)‖ ^ 2 + quadForm Q.op x := by
+      have h := FormDom.norm_sq_eq (P := Q) xQ
+      have hnorm : ‖xF‖ = ‖xQ‖ := by simp [xF]
+      have hamb : toAmbient xQ = (x : F) := hx_amb.symm
+      rw [hnorm, h, hamb]
+      rfl
+    have hx_inner : inner ℂ y xF = inner ℂ u (x : F) := by
+      have h := formRiesz_spec Q u xF
+      have hx_ext : formExt Q xF = (x : F) := by
+        simpa only [xF, formExt_coe] using hx_amb.symm
+      rw [hx_ext] at h
+      exact h
+    have hexpr : 2 * (inner ℂ u (x : F)).re - ‖(x : F)‖ ^ 2 - quadForm Q.op x
+        = ‖y‖ ^ 2 - ‖y - xF‖ ^ 2 := by
+      have hsub := norm_sub_sq_eq_complex y xF
+      have hre_inner : (inner ℂ y xF).re = (inner ℂ u (x : F)).re := by
+        rw [hx_inner]
+      rw [hsub, hx_norm, ← hre_inner]
+      ring
+    have hx_le := hcore x
+    have hy_ge : ‖y‖ ^ 2 - ‖y - xF‖ ^ 2 ≤
+        (inner ℂ u (friedrichsResolvent P u)).re := by
+      rw [← hexpr]
+      exact hx_le
+    have hlt : ‖y‖ ^ 2 < (inner ℂ u (friedrichsResolvent P u)).re + eps := by
+      linarith
+    rw [← hy_norm]
+    exact le_of_lt hlt
+  exact hbound
+
+/-- The perturbation family is symmetric/self-adjoint at every `t`. -/
+theorem friedrichsResolvent_posSquarePerturb_isSelfAdjoint (P : PosSymOp F)
+    (W : P.dom →ₗ[ℂ] F) (hWsym : SymmetricOn P.dom W)
+    (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x) (t : ℝ) :
+    IsSelfAdjoint (friedrichsResolvent (posSquarePerturb P W hWsym hWpos t)) :=
+  friedrichsResolvent_isSelfAdjoint _
+
+/-- The shift identity for the perturbation family:
+`(P_t + 1)⁻¹ ((x + P x)) = x − t² (P_t + 1)⁻¹ (W x)`. -/
+theorem friedrichsResolvent_posSquarePerturb_shift (P : PosSymOp F)
+    (W : P.dom →ₗ[ℂ] F) (hWsym : SymmetricOn P.dom W)
+    (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x) (t : ℝ) (x : P.dom) :
+    friedrichsResolvent (posSquarePerturb P W hWsym hWpos t)
+        ((x : F) + P.op x)
+      = (x : F) - ((t ^ 2 : ℝ) : ℂ) •
+          friedrichsResolvent (posSquarePerturb P W hWsym hWpos t) (W x) := by
+  let Q := posSquarePerturb P W hWsym hWpos t
+  have hsplit : (x : F) + P.op x
+      = ((x : F) + Q.op x) - (((t ^ 2 : ℝ) : ℂ)) • W x := by
+    dsimp only [Q, posSquarePerturb]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply]
+    module
+  rw [hsplit, map_sub, map_smul]
+  have hshift : friedrichsResolvent Q ((x : F) + Q.op x) = (x : F) :=
+    friedrichsResolvent_shift Q x
+  simp only [Q] at hshift
+  rw [hshift]
+
+/-- Shift-range convergence of the perturbation family: on the core shift range
+`(1 + P) x`, the resolvents converge strongly to `x`. -/
+theorem tendsto_posSquarePerturb_on_shift_range (P : PosSymOp F)
+    (W : P.dom →ₗ[ℂ] F) (hWsym : SymmetricOn P.dom W)
+    (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x) (x : P.dom) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (posSquarePerturb P W hWsym hWpos t) ((x : F) + P.op x))
+      (𝓝 0) (𝓝 (x : F)) := by
+  have hnorm : ∀ t : ℝ,
+      ‖friedrichsResolvent (posSquarePerturb P W hWsym hWpos t) ((x : F) + P.op x)
+          - (x : F)‖ ≤ t ^ 2 * ‖W x‖ := by
+    intro t
+    have hsh := friedrichsResolvent_posSquarePerturb_shift P W hWsym hWpos t x
+    have hdiff : friedrichsResolvent (posSquarePerturb P W hWsym hWpos t)
+          ((x : F) + P.op x) - (x : F)
+        = - (((t ^ 2 : ℝ) : ℂ)) • friedrichsResolvent
+            (posSquarePerturb P W hWsym hWpos t) (W x) := by
+      rw [hsh]
+      module
+    rw [hdiff]
+    have hnorm_scalar : ‖(-(((t ^ 2 : ℝ) : ℂ)))‖ = t ^ 2 := by
+      rw [norm_neg, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg (sq_nonneg t)]
+    rw [norm_smul, hnorm_scalar]
+    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg t)
+    exact norm_friedrichsResolvent_apply_le _ _
+  have hbound0 : Tendsto (fun t : ℝ => t ^ 2 * ‖W x‖) (𝓝 0) (𝓝 0) := by
+    have hsq : Tendsto (fun t : ℝ => t ^ 2) (𝓝 0) (𝓝 0) := by
+      simpa using ((continuous_id (X := ℝ)).pow 2).tendsto (0 : ℝ)
+    simpa using hsq.mul_const ‖W x‖
+  have hzero : Tendsto (fun t : ℝ => ‖friedrichsResolvent
+      (posSquarePerturb P W hWsym hWpos t) ((x : F) + P.op x) - (x : F)‖)
+      (𝓝 0) (𝓝 0) :=
+    squeeze_zero (fun t => norm_nonneg _) (fun t => hnorm t) hbound0
+  rwa [tendsto_iff_norm_sub_tendsto_zero]
+
+/-- Weak convergence of the perturbation resolvents on arbitrary vectors, from
+density of the core shift range `range (x ↦ x + P.op x)`. -/
+theorem tendsto_inner_posSquarePerturb (P : PosSymOp F)
+    (W : P.dom →ₗ[ℂ] F) (hWsym : SymmetricOn P.dom W)
+    (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x)
+    (hdense : Dense (Set.range fun x : P.dom => (x : F) + P.op x))
+    (u w : F) :
+    Tendsto (fun t : ℝ => inner ℂ (friedrichsResolvent
+        (posSquarePerturb P W hWsym hWpos t) u) w)
+      (𝓝 0) (𝓝 (inner ℂ (friedrichsResolvent P u) w)) := by
+  let S : ℝ → F →L[ℂ] F := fun t =>
+    friedrichsResolvent (posSquarePerturb P W hWsym hWpos t)
+  let R : F →L[ℂ] F := friedrichsResolvent P
+  -- strong convergence on the shift range, pulled through the inner product
+  have hconv_range : ∀ x : P.dom,
+      Tendsto (fun t : ℝ => inner ℂ (S t u) ((x : F) + P.op x))
+        (𝓝 0) (𝓝 (inner ℂ (R u) ((x : F) + P.op x))) := by
+    intro x
+    have hself : ∀ t : ℝ, inner ℂ (S t u) ((x : F) + P.op x)
+        = inner ℂ u (S t ((x : F) + P.op x)) :=
+      fun t =>
+        (friedrichsResolvent_posSquarePerturb_isSelfAdjoint P W hWsym hWpos t).isSymmetric u _
+    have hshift_t := tendsto_posSquarePerturb_on_shift_range P W hWsym hWpos x
+    have hlim : Tendsto (fun t : ℝ => inner ℂ u (S t ((x : F) + P.op x)))
+        (𝓝 0) (𝓝 (inner ℂ u (x : F))) :=
+      ((innerSL ℂ u).continuous.tendsto (x : F)).comp hshift_t
+    have htarget : inner ℂ (R u) ((x : F) + P.op x) = inner ℂ u (x : F) := by
+      dsimp only [R]
+      calc inner ℂ (friedrichsResolvent P u) ((x : F) + P.op x)
+          = inner ℂ u (friedrichsResolvent P ((x : F) + P.op x)) :=
+            (friedrichsResolvent_isSelfAdjoint P).isSymmetric u ((x : F) + P.op x)
+        _ = inner ℂ u (x : F) := by rw [friedrichsResolvent_shift P x]
+    rw [htarget]
+    have heq : (fun t : ℝ => inner ℂ (S t u) ((x : F) + P.op x))
+        = fun t : ℝ => inner ℂ u (S t ((x : F) + P.op x)) :=
+      funext hself
+    rw [heq]
+    exact hlim
+  -- density upgrade to all `w`
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hpos : 0 < ε / (8 * (‖u‖ + 1)) := by positivity
+  obtain ⟨w', hw'mem, hw'close⟩ :=
+    Metric.mem_closure_iff.mp (hdense w) (ε / (8 * (‖u‖ + 1))) hpos
+  obtain ⟨x, rfl⟩ := hw'mem
+  have hcentral := hconv_range x
+  have hcentral_norm : Tendsto (fun t : ℝ =>
+      ‖inner ℂ (S t u) ((x : F) + P.op x) -
+        inner ℂ (R u) ((x : F) + P.op x)‖) (𝓝 0) (𝓝 0) := by
+    have h0 : Tendsto (fun t : ℝ => inner ℂ (S t u) ((x : F) + P.op x) -
+        inner ℂ (R u) ((x : F) + P.op x)) (𝓝 0) (𝓝 0) := by
+      simpa using hcentral.sub_const (inner ℂ (R u) ((x : F) + P.op x))
+    simpa using h0.norm
+  have hbound_all : ∀ t : ℝ,
+      ‖inner ℂ (S t u) w - inner ℂ (R u) w‖
+        ≤ 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖ +
+          ‖inner ℂ (S t u) ((x : F) + P.op x) -
+            inner ℂ (R u) ((x : F) + P.op x)‖ := by
+    intro t
+    have hsplit : inner ℂ (S t u) w - inner ℂ (R u) w
+        = inner ℂ (S t u) (w - ((x : F) + P.op x))
+          - inner ℂ (R u) (w - ((x : F) + P.op x))
+          + (inner ℂ (S t u) ((x : F) + P.op x)
+            - inner ℂ (R u) ((x : F) + P.op x)) := by
+      simp only [inner_sub_right]
+      abel
+    rw [hsplit]
+    have h1 : ‖inner ℂ (S t u) (w - ((x : F) + P.op x))‖ ≤ ‖u‖ * ‖w - ((x : F) + P.op x)‖ := by
+      calc ‖inner ℂ (S t u) (w - ((x : F) + P.op x))‖
+          ≤ ‖S t u‖ * ‖w - ((x : F) + P.op x)‖ := norm_inner_le_norm _ _
+        _ ≤ ‖u‖ * ‖w - ((x : F) + P.op x)‖ :=
+            mul_le_mul_of_nonneg_right (norm_friedrichsResolvent_apply_le _ u) (norm_nonneg _)
+    have h2 : ‖inner ℂ (R u) (w - ((x : F) + P.op x))‖ ≤ ‖u‖ * ‖w - ((x : F) + P.op x)‖ := by
+      calc ‖inner ℂ (R u) (w - ((x : F) + P.op x))‖
+          ≤ ‖R u‖ * ‖w - ((x : F) + P.op x)‖ := norm_inner_le_norm _ _
+        _ ≤ ‖u‖ * ‖w - ((x : F) + P.op x)‖ :=
+            mul_le_mul_of_nonneg_right (norm_friedrichsResolvent_apply_le _ u) (norm_nonneg _)
+    have htri := norm_add_le
+      (inner ℂ (S t u) (w - ((x : F) + P.op x)) -
+        inner ℂ (R u) (w - ((x : F) + P.op x)))
+      (inner ℂ (S t u) ((x : F) + P.op x) -
+        inner ℂ (R u) ((x : F) + P.op x))
+    have hsub_le : ‖inner ℂ (S t u) (w - ((x : F) + P.op x)) -
+        inner ℂ (R u) (w - ((x : F) + P.op x))‖
+        ≤ ‖inner ℂ (S t u) (w - ((x : F) + P.op x))‖ +
+          ‖inner ℂ (R u) (w - ((x : F) + P.op x))‖ := norm_sub_le _ _
+    nlinarith
+  have hw'bound : 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖ < ε / 2 := by
+    have hdist : ‖w - ((x : F) + P.op x)‖ < ε / (8 * (‖u‖ + 1)) := by
+      simpa [dist_eq_norm] using hw'close
+    have h1 : 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖
+        ≤ 2 * ‖u‖ * (ε / (8 * (‖u‖ + 1))) :=
+      mul_le_mul_of_nonneg_left hdist.le (by positivity)
+    have h2 : 2 * ‖u‖ * (ε / (8 * (‖u‖ + 1))) ≤ ε / 4 := by
+      have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
+      have hu1 : 0 < ‖u‖ + 1 := by linarith
+      have hfrac : ‖u‖ / (‖u‖ + 1) ≤ 1 := by
+        rw [div_le_one hu1]
+        linarith
+      calc 2 * ‖u‖ * (ε / (8 * (‖u‖ + 1)))
+          = (‖u‖ / (‖u‖ + 1)) * (ε / 4) := by
+            field_simp [ne_of_gt hu1]
+            ring
+        _ ≤ 1 * (ε / 4) := mul_le_mul_of_nonneg_right hfrac (by positivity)
+        _ = ε / 4 := one_mul _
+    have hlt : ε / 4 < ε / 2 := by linarith
+    linarith
+  filter_upwards [hcentral_norm.eventually (gt_mem_nhds (show (0:ℝ) < ε / 2 by positivity))]
+    with t ht
+  calc dist (inner ℂ (S t u) w) (inner ℂ (R u) w)
+      = ‖inner ℂ (S t u) w - inner ℂ (R u) w‖ := by rw [dist_eq_norm]
+    _ ≤ 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖ +
+          ‖inner ℂ (S t u) ((x : F) + P.op x) -
+            inner ℂ (R u) ((x : F) + P.op x)‖ := hbound_all t
+    _ < ε := by linarith
+
+set_option maxHeartbeats 1000000 in
+-- unfolding the resolvent difference is heartbeat-intensive
+/-- **Strong resolvent continuity under the positive form perturbation** `P + t² W`:
+if the core shift range `range (x ↦ x + P.op x)` is dense, then
+`(P + t² W + 1)⁻¹ → (P + 1)⁻¹` strongly as `t → 0`. -/
+theorem tendsto_friedrichsResolvent_posSquarePerturb (P : PosSymOp F)
+    (W : P.dom →ₗ[ℂ] F) (hWsym : SymmetricOn P.dom W)
+    (hWpos : ∀ x : P.dom, 0 ≤ quadForm W x)
+    (hdense : Dense (Set.range fun x : P.dom => (x : F) + P.op x))
+    (u : F) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (posSquarePerturb P W hWsym hWpos t) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent P u)) := by
+  let S : ℝ → F →L[ℂ] F := fun t =>
+    friedrichsResolvent (posSquarePerturb P W hWsym hWpos t)
+  let R : F →L[ℂ] F := friedrichsResolvent P
+  have hweak := tendsto_inner_posSquarePerturb P W hWsym hWpos hdense u u
+  have hf : Tendsto (fun t : ℝ => (inner ℂ u (S t u)).re) (𝓝 0)
+      (𝓝 (inner ℂ u (R u)).re) := by
+    have hre : Tendsto (fun t : ℝ => (inner ℂ (S t u) u).re) (𝓝 0)
+        (𝓝 (inner ℂ (R u) u).re) :=
+      (Complex.continuous_re.tendsto _).comp hweak
+    have hcongr : (fun t : ℝ => (inner ℂ u (S t u)).re)
+        = fun t : ℝ => (inner ℂ (S t u) u).re := by
+      funext t
+      have hsa : IsSelfAdjoint (S t) :=
+        friedrichsResolvent_posSquarePerturb_isSelfAdjoint P W hWsym hWpos t
+      have hsym : inner ℂ u (S t u) = inner ℂ (S t u) u := by
+        simpa using (hsa.isSymmetric u u).symm
+      rw [hsym]
+    have hcongr2 : (inner ℂ u (R u)).re = (inner ℂ (R u) u).re := by
+      have hsa : IsSelfAdjoint R := friedrichsResolvent_isSelfAdjoint P
+      have hsym : inner ℂ u (R u) = inner ℂ (R u) u := by
+        simpa using (hsa.isSymmetric u u).symm
+      rw [hsym]
+    rw [hcongr, hcongr2]
+    exact hre
+  have hbound : ∀ t : ℝ, ‖S t u - R u‖ ^ 2 ≤
+      2 * ((inner ℂ u (R u)).re - (inner ℂ u (S t u)).re) := by
+    intro t
+    let A : F →L[ℂ] F := R - S t
+    have hAsa : IsSelfAdjoint A := by
+      rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+      intro x y
+      simp only [A, ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_coe, inner_sub_left,
+        inner_sub_right]
+      have h1 : inner ℂ (R x) y = inner ℂ x (R y) := by
+        simpa using (friedrichsResolvent_isSelfAdjoint P).isSymmetric x y
+      have h2 : inner ℂ (S t x) y = inner ℂ x (S t y) := by
+        simpa using
+          (friedrichsResolvent_posSquarePerturb_isSelfAdjoint P W hWsym hWpos t).isSymmetric x y
+      rw [h1, h2]
+    have hApos : ∀ x : F, 0 ≤ (inner ℂ x (A x)).re := by
+      intro x
+      have hcmp := re_inner_posSquarePerturb_le P W hWsym hWpos t x
+      have hinner : inner ℂ x (A x)
+          = inner ℂ x (R x) - inner ℂ x (S t x) := by
+        simp only [A, ContinuousLinearMap.sub_apply, inner_sub_right]
+      rw [hinner, Complex.sub_re]
+      linarith
+    have hnormA : ‖A‖ ≤ 2 := by
+      calc ‖A‖ = ‖R - S t‖ := rfl
+        _ ≤ ‖R‖ + ‖S t‖ := norm_sub_le _ _
+        _ ≤ 1 + 1 := add_le_add (norm_friedrichsResolvent_le_one P)
+            (norm_friedrichsResolvent_le_one _)
+        _ = 2 := by norm_num
+    have hnorm_sq := norm_sq_le_opNorm_mul_re_inner_of_pos A hAsa hApos u
+    have hnorm_sq' := mul_le_mul_of_nonneg_right hnormA
+      (show 0 ≤ (inner ℂ u (A u)).re from hApos u)
+    have hAval : ‖A u‖ = ‖S t u - R u‖ := by
+      simp only [A, ContinuousLinearMap.sub_apply]
+      rw [norm_sub_rev]
+    have hAinner : (inner ℂ u (A u)).re =
+        (inner ℂ u (R u)).re - (inner ℂ u (S t u)).re := by
+      simp only [A, ContinuousLinearMap.sub_apply, inner_sub_right, Complex.sub_re]
+    calc ‖S t u - R u‖ ^ 2 = ‖A u‖ ^ 2 := by rw [hAval]
+      _ ≤ ‖A‖ * (inner ℂ u (A u)).re := hnorm_sq
+      _ ≤ 2 * (inner ℂ u (A u)).re := hnorm_sq'
+      _ = 2 * ((inner ℂ u (R u)).re - (inner ℂ u (S t u)).re) := by rw [hAinner]
+  have hsq_tend : Tendsto (fun t : ℝ => ‖S t u - R u‖ ^ 2) (𝓝 0) (𝓝 0) := by
+    have hrhs : Tendsto (fun t : ℝ =>
+        2 * ((inner ℂ u (R u)).re - (inner ℂ u (S t u)).re)) (𝓝 0) (𝓝 0) := by
+      have hsub : Tendsto
+          (fun t : ℝ => (inner ℂ u (R u)).re - (inner ℂ u (S t u)).re)
+          (𝓝 0) (𝓝 ((inner ℂ u (R u)).re - (inner ℂ u (R u)).re)) :=
+        tendsto_const_nhds.sub hf
+      have := hsub.const_mul 2
+      simpa using this
+    exact squeeze_zero (fun t => sq_nonneg _) (fun t => hbound t) hrhs
+  have hnorm_tend : Tendsto (fun t : ℝ => ‖S t u - R u‖) (𝓝 0) (𝓝 0) := by
+    have hcomp := (Real.continuous_sqrt.tendsto 0).comp hsq_tend
+    have hsqrt : (fun t : ℝ => Real.sqrt (‖S t u - R u‖ ^ 2))
+        = fun t : ℝ => ‖S t u - R u‖ := by
+      funext t
+      exact Real.sqrt_sq (norm_nonneg _)
+    simpa [Function.comp_def, hsqrt] using hcomp
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  exact hnorm_tend
+
+end Abstract
+
+/-! ## Concrete momentum-fibre perturbation on the `k = 0` core -/
+
+section ConcreteFiber
+
+open BookProof.YangMillsHermite
+open BookProof.YangMillsMomCont
+open BookProof.YangMillsMomContGap
+
+variable {Nc : ℕ} {g : ℝ} {fabc : Fin Nc → Fin Nc → Fin Nc → ℝ}
+
+/-- The fibre cross form `(q × A)_{i,a}` at a fixed momentum vector `q : Fin 3 → ℝ`. -/
+def kFiberCrossForm (Nc : ℕ) (q : Fin 3 → ℝ) (i : Fin 3) (a : Fin Nc) :
+    MvPolynomial (Fin (3 * Nc)) ℂ :=
+  ∑ j : Fin 3, ∑ l : Fin 3,
+    (((levi i j l * q j : ℝ)) : ℂ) • X (ymK0Coord Nc l a)
+
+theorem realCoeff_kFiberCrossForm (Nc : ℕ) (q : Fin 3 → ℝ) (i : Fin 3) (a : Fin Nc) :
+    RealCoeff (kFiberCrossForm Nc q i a) := by
+  unfold kFiberCrossForm
+  refine RealCoeff.sum (s := Finset.univ) fun j _ =>
+    RealCoeff.sum (s := Finset.univ) fun l _ => ?_
+  exact RealCoeff.smul (realCoeff_X _)
+
+/-- The positive form perturbation `½ Σ_{i,a} (q × A)_{i,a}²` on the `k = 0` core,
+built as a Weyl operator with no momenta and the cross forms as fields. -/
+noncomputable def kFiberCrossOp (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) :
+    (ymK0PosSymOp Nc g fabc).dom →ₗ[ℂ] L2d (3 * Nc) :=
+  weylOp (fun i : Fin 0 => i.elim0)
+    (fun r : Fin (3 * Nc) =>
+      (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+        (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2)))
+
+theorem kFiberCrossOp_sym (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) :
+    SymmetricOn (ymK0PosSymOp Nc g fabc).dom (kFiberCrossOp Nc g fabc q) := by
+  refine weylOpDom_symmetricOn (D := polyGaussCore (d := 3 * Nc))
+    (pi := fun i : Fin 0 => i.elim0)
+    (Bf := fun r : Fin (3 * Nc) =>
+      (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+        (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2))) ?_ ?_
+  · intro i
+    exact i.elim0
+  · intro r
+    exact (coreRepPoly (3 * Nc)).symmetricOn_op
+      (mulOp_polySym (realCoeff_kFiberCrossForm Nc q _ _))
+
+theorem kFiberCrossOp_nonneg (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) :
+    ∀ x : (ymK0PosSymOp Nc g fabc).dom, 0 ≤ quadForm (kFiberCrossOp Nc g fabc q) x := by
+  intro x
+  refine weylOpDom_quadForm_nonneg (D := polyGaussCore (d := 3 * Nc))
+    (pi := fun i : Fin 0 => i.elim0)
+    (Bf := fun r : Fin (3 * Nc) =>
+      (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+        (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2))) ?_ ?_ x
+  · intro i
+    exact i.elim0
+  · intro r
+    exact (coreRepPoly (3 * Nc)).symmetricOn_op
+      (mulOp_polySym (realCoeff_kFiberCrossForm Nc q _ _))
+
+/-- Density of the `k = 0` core shift range, from essential self-adjointness. -/
+theorem ymK0_shiftRange_dense (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) :
+    Dense (Set.range fun x : (ymK0PosSymOp Nc g fabc).dom =>
+      (x : L2d (3 * Nc)) + (ymK0PosSymOp Nc g fabc).op x) := by
+  have hesa' : EssentiallySelfAdjointOn (ymK0PosSymOp Nc g fabc).dom
+      (ymK0PosSymOp Nc g fabc).op := by
+    simpa [ymK0PosSymOp] using ymK0_inner_esa Nc g fabc
+  exact dense_range_add_one_of_positive_esa (ymK0PosSymOp Nc g fabc).sym
+    (ymK0PosSymOp Nc g fabc).pos hesa'
+
+/-- **Concrete `k → 0` strong-resolvent continuity on the `k = 0` core.**  For every
+fixed momentum direction `q`, the Friedrichs resolvent of the core form perturbed by
+the momentum cross potential `t² · ½ Σ (q × A)²` converges strongly to the `k = 0`
+Friedrichs resolvent as `t → 0`. -/
+theorem ymK0_fiber_strong_resolvent_continuity (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (u : L2d (3 * Nc)) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (posSquarePerturb (ymK0PosSymOp Nc g fabc) (kFiberCrossOp Nc g fabc q)
+          (kFiberCrossOp_sym Nc g fabc q) (kFiberCrossOp_nonneg Nc g fabc q) t) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp Nc g fabc) u)) :=
+  tendsto_friedrichsResolvent_posSquarePerturb _ _ _ _
+    (ymK0_shiftRange_dense Nc g fabc) u
+
+/-- **`SU(2)` concrete `k → 0` strong-resolvent continuity** on `L²(ℝ⁹)`: the `SU(2)`
+specialization of the fixed-direction momentum cross-potential continuity. -/
+theorem su2_ymK0_fiber_strong_resolvent_continuity {g : ℝ}
+    (q : Fin 3 → ℝ) (u : L2d (3 * 3)) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (posSquarePerturb (ymK0PosSymOp 3 g su2K0Fabc)
+          (kFiberCrossOp 3 g su2K0Fabc q)
+          (kFiberCrossOp_sym 3 g su2K0Fabc q)
+          (kFiberCrossOp_nonneg 3 g su2K0Fabc q) t) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u)) :=
+  ymK0_fiber_strong_resolvent_continuity 3 g su2K0Fabc q u
+
+/-- The fixed-momentum fibre forms: first the `3 Nc` cross forms `(q × A)_{i,a}`, then
+the `3 Nc` commutator forms. -/
+def ymK0FiberForm (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (q : Fin 3 → ℝ) (r : Fin (3 * Nc + 3 * Nc)) : MvPolynomial (Fin (3 * Nc)) ℂ :=
+  match finSumFinEquiv.symm r with
+  | Sum.inl s =>
+      kFiberCrossForm Nc q (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm s).2
+  | Sum.inr s =>
+      ymK0CommForm Nc g fabc (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm s).2
+
+theorem realCoeff_ymK0FiberForm (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ)
+    (r : Fin (3 * Nc + 3 * Nc)) : RealCoeff (ymK0FiberForm Nc g fabc q r) := by
+  unfold ymK0FiberForm
+  split
+  · exact realCoeff_kFiberCrossForm Nc q _ _
+  · exact realCoeff_ymK0CommForm Nc g fabc _ _
+
+/-- The fixed-momentum fibre Hamiltonian `h(q, A)` on `L²(ℝ^{3 Nc}_A)`. -/
+def ymK0FiberModel (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (q : Fin 3 → ℝ) : Model (3 * Nc) (3 * Nc) (3 * Nc + 3 * Nc) where
+  momentum := id
+  distinct := Function.injective_id
+  form := ymK0FiberForm Nc g fabc q
+  real_form := realCoeff_ymK0FiberForm Nc g fabc q
+
+set_option maxHeartbeats 800000 in
+-- unfolding the Weyl operator and matching the local `pi0`/`Bf0` is heartbeat-intensive
+theorem kFiberCrossOp_quadForm (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ)
+    (p : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    quadForm (kFiberCrossOp Nc g fabc q) ⟨pgLp p, pgLp_mem_core p⟩ =
+      (1 / 2 : ℝ) * ∑ i : Fin 3, ∑ a : Fin Nc,
+        ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2 := by
+  let pi0 : Fin 0 → polyGaussCore (d := 3 * Nc) →ₗ[ℂ] polyGaussCore (d := 3 * Nc) :=
+    fun i => i.elim0
+  let Bf0 : Fin (3 * Nc) → polyGaussCore (d := 3 * Nc) →ₗ[ℂ] polyGaussCore (d := 3 * Nc) :=
+    fun r => (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+      (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2))
+  have hpi : ∀ i : Fin 0,
+      SymmetricOn (polyGaussCore (d := 3 * Nc))
+        (polyGaussCore.subtype.comp (pi0 i)) := by
+    intro i
+    exact i.elim0
+  have hB : ∀ r : Fin (3 * Nc),
+      SymmetricOn (polyGaussCore (d := 3 * Nc))
+        (polyGaussCore.subtype.comp (Bf0 r)) := by
+    intro r
+    exact (coreRepPoly (3 * Nc)).symmetricOn_op
+      (mulOp_polySym (realCoeff_kFiberCrossForm Nc q _ _))
+  change quadForm (weylOp pi0 Bf0) ⟨pgLp p, pgLp_mem_core p⟩ = _
+  rw [weylOpDom_quadForm (pi := pi0) (Bf := Bf0) hpi hB]
+  have hpi_sum : (∑ i : Fin 0,
+      ‖((pi0 i ⟨pgLp p, pgLp_mem_core p⟩ : polyGaussCore (d := 3 * Nc)) :
+        L2d (3 * Nc))‖ ^ 2) = 0 := by simp
+  rw [hpi_sum]
+  rw [show (1 / 2 : ℝ) * 0 + 1 / 2 * (∑ r : Fin (3 * Nc),
+      ‖((Bf0 r ⟨pgLp p, pgLp_mem_core p⟩ : polyGaussCore (d := 3 * Nc)) :
+        L2d (3 * Nc))‖ ^ 2)
+      = (1 / 2 : ℝ) * ∑ r : Fin (3 * Nc),
+      ‖((Bf0 r ⟨pgLp p, pgLp_mem_core p⟩ : polyGaussCore (d := 3 * Nc)) :
+        L2d (3 * Nc))‖ ^ 2 by ring]
+  refine congrArg ((1 / 2 : ℝ) * ·) ?_
+  rw [← Fintype.sum_prod_type'
+    (fun i a => ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2)]
+  refine Fintype.sum_equiv finProdFinEquiv.symm _ _ fun r => ?_
+  change ‖((Bf0 r ⟨pgLp p, pgLp_mem_core p⟩ : polyGaussCore (d := 3 * Nc)) :
+      L2d (3 * Nc))‖ ^ 2
+    = ‖pgLp (mulOp (kFiberCrossForm Nc q
+      (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2) p)‖ ^ 2
+  rw [coreRepPoly_coe_op_pgLp]
+
+set_option maxHeartbeats 2000000 in
+-- splitting the sum over the cross and commutator form blocks is heartbeat-intensive
+/-- **Quadratic form of the fixed-momentum fibre model.**  It equals the `k = 0`
+quadratic form plus the squared momentum cross potential `½ Σ_{i,a} (q × A)_{i,a}²`. -/
+theorem ymK0FiberModel_quadForm_eq (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ)
+    (p : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    quadForm (ymK0FiberModel Nc g fabc q).innerHam ⟨pgLp p, pgLp_mem_core p⟩ =
+      quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp p, pgLp_mem_core p⟩ +
+        (1 / 2 : ℝ) * ∑ i : Fin 3, ∑ a : Fin Nc,
+          ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2 := by
+  rw [model_quadForm_eq (ymK0FiberModel Nc g fabc q) ⟨pgLp p, pgLp_mem_core p⟩]
+  rw [model_quadForm_eq (ymK0Model Nc g fabc) ⟨pgLp p, pgLp_mem_core p⟩]
+  have hmom : (∑ m : Fin (3 * Nc),
+      ‖((coreRepPoly (3 * Nc)).op (momOp ((ymK0FiberModel Nc g fabc q).momentum m))
+        ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2)
+      = ∑ m : Fin (3 * Nc),
+      ‖((coreRepPoly (3 * Nc)).op (momOp ((ymK0Model Nc g fabc).momentum m))
+        ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2 := rfl
+  have hform : (∑ r : Fin (3 * Nc + 3 * Nc),
+      ‖((coreRepPoly (3 * Nc)).op (mulOp ((ymK0FiberModel Nc g fabc q).form r))
+        ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2)
+      = (∑ s : Fin (3 * Nc),
+          ‖((coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+            (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm s).2))
+            ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2) +
+        (∑ s : Fin (3 * Nc),
+          ‖((coreRepPoly (3 * Nc)).op (mulOp ((ymK0Model Nc g fabc).form s))
+            ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2) := by
+    let F : Fin (3 * Nc + 3 * Nc) → ℝ := fun r =>
+      ‖((coreRepPoly (3 * Nc)).op (mulOp ((ymK0FiberModel Nc g fabc q).form r))
+        ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2
+    rw [show (∑ r : Fin (3 * Nc + 3 * Nc), F r)
+        = ∑ x : Fin (3 * Nc) ⊕ Fin (3 * Nc), F (finSumFinEquiv x) from
+      (Fintype.sum_equiv finSumFinEquiv
+        (fun x => F (finSumFinEquiv x)) F (fun x => rfl)).symm]
+    rw [Fintype.sum_sum_type]
+    congr 1
+    · refine Finset.sum_congr rfl fun s _ => ?_
+      dsimp only [F, ymK0FiberModel, ymK0FiberForm]
+      simp only [Equiv.symm_apply_apply]
+    · refine Finset.sum_congr rfl fun s _ => ?_
+      dsimp only [F, ymK0FiberModel, ymK0FiberForm, ymK0Model]
+      simp only [Equiv.symm_apply_apply]
+  have hcross : (∑ s : Fin (3 * Nc),
+      ‖((coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+        (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm s).2))
+        ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2)
+      = ∑ i : Fin 3, ∑ a : Fin Nc,
+          ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2 := by
+    let g : Fin 3 → Fin Nc → ℝ :=
+      fun i a => ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2
+    have hpair : (∑ i : Fin 3, ∑ a : Fin Nc, g i a)
+        = ∑ s : Fin (3 * Nc), g (finProdFinEquiv.symm s).1
+            (finProdFinEquiv.symm s).2 := by
+      rw [← Fintype.sum_prod_type' g]
+      exact (Fintype.sum_equiv finProdFinEquiv.symm
+        (fun s => g (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm s).2)
+        (fun z : Fin 3 × Fin Nc => g z.1 z.2) (fun s => rfl)).symm
+    calc (∑ s : Fin (3 * Nc),
+        ‖((coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q
+          (finProdFinEquiv.symm s).1 (finProdFinEquiv.symm s).2))
+          ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2)
+        = ∑ s : Fin (3 * Nc), g (finProdFinEquiv.symm s).1
+            (finProdFinEquiv.symm s).2 := by
+          refine Finset.sum_congr rfl fun s _ => ?_
+          dsimp only [g]
+          rw [coreRepPoly_coe_op_pgLp]
+      _ = ∑ i : Fin 3, ∑ a : Fin Nc, g i a := hpair.symm
+  -- Replace the cross sum in `hform` and rearrange.
+  have hcomm : (∑ s : Fin (3 * Nc),
+      ‖((coreRepPoly (3 * Nc)).op (mulOp ((ymK0Model Nc g fabc).form s))
+        ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2)
+      = ∑ j : Fin (3 * Nc),
+          ‖((coreRepPoly (3 * Nc)).op (mulOp ((ymK0Model Nc g fabc).form j))
+            ⟨pgLp p, pgLp_mem_core p⟩ : L2d (3 * Nc))‖ ^ 2 := rfl
+  rw [hform, hcross]
+  rw [hmom]
+  ring
+
+/-- **The fixed-momentum fibre model is the `k = 0` core plus the positive cross-potential
+perturbation `kFiberCrossOp` at `t = 1`.** -/
+theorem ymK0FiberModel_quadForm_eq_posSquarePerturb (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ)
+    (p : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    quadForm (ymK0FiberModel Nc g fabc q).innerHam ⟨pgLp p, pgLp_mem_core p⟩ =
+      quadForm (posSquarePerturb (ymK0PosSymOp Nc g fabc) (kFiberCrossOp Nc g fabc q)
+        (kFiberCrossOp_sym Nc g fabc q) (kFiberCrossOp_nonneg Nc g fabc q) 1).op
+        ⟨pgLp p, pgLp_mem_core p⟩ := by
+  rw [posSquarePerturb_quadForm, ymK0FiberModel_quadForm_eq, kFiberCrossOp_quadForm]
+  norm_num
+  rfl
+
+/-- The fixed-momentum fibre operator `h(t q, A)` on the common `k = 0` core. -/
+noncomputable def ymK0FiberPosSymOp (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (t : ℝ) :
+    PosSymOp (L2d (3 * Nc)) :=
+  posSquarePerturb (ymK0PosSymOp Nc g fabc) (kFiberCrossOp Nc g fabc q)
+    (kFiberCrossOp_sym Nc g fabc q) (kFiberCrossOp_nonneg Nc g fabc q) t
+
+/-- **Concrete `k → 0` strong-resolvent continuity for the fibre operator `h(t q, A)`.** -/
+theorem ymK0_fiberModel_strong_resolvent_continuity (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (u : L2d (3 * Nc)) :
+    Tendsto (fun t : ℝ => friedrichsResolvent (ymK0FiberPosSymOp Nc g fabc q t) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp Nc g fabc) u)) :=
+  ymK0_fiber_strong_resolvent_continuity Nc g fabc q u
+
+theorem kFiberCrossForm_smul (Nc : ℕ) (q : Fin 3 → ℝ) (t : ℝ)
+    (i : Fin 3) (a : Fin Nc) :
+    kFiberCrossForm Nc (fun j => t * q j) i a =
+      (t : ℂ) • kFiberCrossForm Nc q i a := by
+  unfold kFiberCrossForm
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  simp only [smul_smul]
+  congr 1
+  push_cast
+  ring
+
+private lemma mulOp_smul_real {d : ℕ} (t : ℝ) (f : MvPolynomial (Fin d) ℂ)
+    (p : MvPolynomial (Fin d) ℂ) :
+    mulOp ((t : ℂ) • f) p = (t : ℂ) • mulOp f p := by
+  rw [mulOp_apply, mulOp_apply, Algebra.smul_mul_assoc]
+
+private lemma norm_pgLp_smul_real {d : ℕ} (t : ℝ) (p : MvPolynomial (Fin d) ℂ) :
+    ‖pgLp ((t : ℂ) • p)‖ = |t| * ‖pgLp p‖ := by
+  have hsm : pgLp ((t : ℂ) • p) = (t : ℂ) • pgLp p := by
+    simpa only [pgMap_apply] using (pgMap (d := d)).map_smul (t : ℂ) p
+  rw [hsm, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+
+set_option maxHeartbeats 800000 in
+-- scaling the double sum of cross-form squares needs extra heartbeats
+/-- **Quadratic form of the fixed-momentum fibre model `h(t q, A)`.**  It is the
+quadratic form of the fibre operator `ymK0FiberPosSymOp ... q t` on the common core. -/
+theorem ymK0FiberModel_quadForm_eq_fiberPosSymOp (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (t : ℝ)
+    (p : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    quadForm (ymK0FiberModel Nc g fabc (fun j => t * q j)).innerHam
+        ⟨pgLp p, pgLp_mem_core p⟩ =
+      quadForm (ymK0FiberPosSymOp Nc g fabc q t).op ⟨pgLp p, pgLp_mem_core p⟩ := by
+  unfold ymK0FiberPosSymOp ymK0PosSymOp
+  rw [ymK0FiberModel_quadForm_eq, posSquarePerturb_quadForm, kFiberCrossOp_quadForm]
+  have hterm : ∀ (i : Fin 3) (a : Fin Nc),
+      ‖pgLp (mulOp (kFiberCrossForm Nc (fun j => t * q j) i a) p)‖ ^ 2
+        = t ^ 2 * ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2 := by
+    intro i a
+    rw [kFiberCrossForm_smul, mulOp_smul_real]
+    have hsm : pgLp ((t : ℂ) • mulOp (kFiberCrossForm Nc q i a) p)
+        = (t : ℂ) • pgLp (mulOp (kFiberCrossForm Nc q i a) p) := by
+      simpa only [pgMap_apply] using (pgMap (d := 3 * Nc)).map_smul (t : ℂ)
+        (mulOp (kFiberCrossForm Nc q i a) p)
+    rw [hsm, norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+  have hsum : (∑ i : Fin 3, ∑ a : Fin Nc,
+      ‖pgLp (mulOp (kFiberCrossForm Nc (fun j => t * q j) i a) p)‖ ^ 2)
+      = t ^ 2 * ∑ i : Fin 3, ∑ a : Fin Nc,
+          ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2 := by
+    simp_rw [hterm]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+  rw [hsum]
+  ring
+
+/-- **`SU(2)` concrete `k → 0` strong-resolvent continuity for the fibre operator**
+on `L²(ℝ⁹)`: the `SU(2)` specialization of `ymK0_fiberModel_strong_resolvent_continuity`. -/
+theorem su2_ymK0_fiberModel_strong_resolvent_continuity {g : ℝ}
+    (q : Fin 3 → ℝ) (u : L2d (3 * 3)) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (ymK0FiberPosSymOp 3 g su2K0Fabc q t) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u)) :=
+  ymK0_fiberModel_strong_resolvent_continuity 3 g su2K0Fabc q u
+
+private lemma quadForm_polarization_re {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {D : Submodule ℂ F} {N : D →ₗ[ℂ] F}
+    (hNsym : SymmetricOn D N) (x y : D) :
+    (inner ℂ (x : F) (N y)).re =
+      (quadForm N (x + y) - quadForm N (x - y)) / 4 := by
+  have hswap : (inner ℂ (y : F) (N x)).re = (inner ℂ (x : F) (N y)).re := by
+    have hconj := congrArg Complex.re (inner_conj_symm (𝕜 := ℂ) (y : F) (N x))
+    rw [Complex.conj_re] at hconj
+    exact hconj.symm.trans (congrArg Complex.re (hNsym x y))
+  unfold quadForm
+  change (inner ℂ (x : F) (N y)).re =
+    ((inner ℂ ((x + y : D) : F) (N (x + y))).re -
+      (inner ℂ ((x - y : D) : F) (N (x - y))).re) / 4
+  rw [Submodule.coe_add, map_add, inner_add_left, inner_add_right, inner_add_right]
+  rw [Submodule.coe_sub, map_sub, inner_sub_left, inner_sub_right, inner_sub_right]
+  simp only [Complex.add_re, Complex.sub_re]
+  rw [hswap]
+  ring
+
+private lemma quadForm_polarization_im {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {D : Submodule ℂ F} {N : D →ₗ[ℂ] F}
+    (hNsym : SymmetricOn D N) (x y : D) :
+    (inner ℂ (x : F) (N y)).im =
+      -((quadForm N (x + Complex.I • y) - quadForm N (x - Complex.I • y)) / 4) := by
+  let z : D := Complex.I • y
+  have hz : (z : F) = Complex.I • (y : F) := rfl
+  have hNz : N z = Complex.I • N y := by simp [z]
+  calc (inner ℂ (x : F) (N y)).im = -(inner ℂ (x : F) (N z)).re := by
+        rw [hNz, inner_smul_right, Complex.I_mul_re]
+        ring
+    _ = -((quadForm N (x + z) - quadForm N (x - z)) / 4) := by
+        rw [quadForm_polarization_re hNsym x z]
+
+private lemma inner_eq_of_quadForm_eq_of_symmetric {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {D : Submodule ℂ F} {A B : D →ₗ[ℂ] F}
+    (hAsym : SymmetricOn D A) (hBsym : SymmetricOn D B)
+    (hq : ∀ x : D, quadForm A x = quadForm B x) (x y : D) :
+    inner ℂ (x : F) (A y) = inner ℂ (x : F) (B y) := by
+  apply Complex.ext
+  · rw [quadForm_polarization_re hAsym x y, quadForm_polarization_re hBsym x y,
+      hq (x + y), hq (x - y)]
+  · rw [quadForm_polarization_im hAsym x y, quadForm_polarization_im hBsym x y,
+      hq (x + Complex.I • y), hq (x - Complex.I • y)]
+
+private theorem linearMap_eq_of_quadForm_eq_of_symmetric {F : Type*}
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    {D : Submodule ℂ F} {A B : D →ₗ[ℂ] F}
+    (hAsym : SymmetricOn D A) (hBsym : SymmetricOn D B)
+    (hdense : Dense (D : Set F))
+    (hq : ∀ x : D, quadForm A x = quadForm B x) : A = B := by
+  ext y
+  have horth : ∀ x : D, inner ℂ (x : F) (A y - B y) = 0 := by
+    intro x
+    rw [inner_sub_right, inner_eq_of_quadForm_eq_of_symmetric hAsym hBsym hq x y,
+      sub_self]
+  have hzero : ∀ v : F, inner ℂ (A y - B y) v = 0 := by
+    intro v
+    have hconj : ∀ x : D, inner ℂ (A y - B y) (x : F) = 0 := by
+      intro x
+      have hst := congrArg star (horth x)
+      simpa [inner_conj_symm] using hst
+    have hEq : Set.EqOn (fun w : F => inner ℂ (A y - B y) w) (fun _ => 0)
+        (D : Set F) := fun x hx => hconj ⟨x, hx⟩
+    exact congrFun (Continuous.ext_on hdense (innerSL ℂ (A y - B y)).continuous
+      continuous_const hEq) v
+  have hself : inner ℂ (A y - B y) (A y - B y) = 0 := hzero _
+  have : A y - B y = 0 := inner_self_eq_zero.mp hself
+  exact sub_eq_zero.mp this
+
+private theorem posSymOp_eq_of_heq_op {F : Type*} [NormedAddCommGroup F]
+    [InnerProductSpace ℂ F] {P Q : PosSymOp F}
+    (hdom : P.dom = Q.dom) (hop : HEq P.op Q.op) : P = Q := by
+  cases P with
+  | mk dom op sym pos =>
+    cases Q with
+    | mk dom' op' sym' pos' =>
+      dsimp only at hdom hop
+      subst hdom
+      have hopEq : op = op' := eq_of_heq hop
+      subst hopEq
+      simp
+
+/-- The fixed-momentum fibre model as a bundled positive symmetric operator on the
+common Gauss-polynomial core. -/
+noncomputable def ymK0FiberModelPosSymOp (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) :
+    PosSymOp (L2d (3 * Nc)) where
+  dom := polyGaussCore (d := 3 * Nc)
+  op := (ymK0FiberModel Nc g fabc q).innerHam
+  sym := (ymK0FiberModel Nc g fabc q).symmetric
+  pos := (ymK0FiberModel Nc g fabc q).nonneg
+
+/-- The quadratic forms of the fibre model and of the cross-potential perturbation agree
+on the common core, hence the operators agree by polarization. -/
+theorem ymK0FiberPosSymOp_op_eq (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (t : ℝ) :
+    (ymK0FiberPosSymOp Nc g fabc q t).op =
+      (ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)).op := by
+  refine linearMap_eq_of_quadForm_eq_of_symmetric
+    (D := polyGaussCore (d := 3 * Nc))
+    (A := (ymK0FiberPosSymOp Nc g fabc q t).op)
+    (B := (ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)).op)
+    (ymK0FiberPosSymOp Nc g fabc q t).sym
+    (ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)).sym
+    (polyGaussCore_dense (d := 3 * Nc)) ?_
+  intro x
+  obtain ⟨p, hp⟩ := x.property
+  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ :=
+    Subtype.ext (by simpa [pgMap_apply] using hp.symm)
+  rw [hx]
+  exact (ymK0FiberModel_quadForm_eq_fiberPosSymOp Nc g fabc q t p).symm
+
+/-- The fibre model and the cross-potential perturbation are the same positive symmetric
+operator on the common core. -/
+theorem ymK0FiberPosSymOp_eq_fiberModelPosSymOp (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (t : ℝ) :
+    ymK0FiberPosSymOp Nc g fabc q t =
+      ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j) := by
+  have hop := ymK0FiberPosSymOp_op_eq Nc g fabc q t
+  let P := ymK0FiberPosSymOp Nc g fabc q t
+  let Q := ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)
+  change P = Q
+  have hdom : P.dom = Q.dom := rfl
+  have hopEq : P.op = Q.op := hop
+  have hop' : HEq P.op Q.op := heq_of_eq hopEq
+  exact posSymOp_eq_of_heq_op hdom hop'
+
+/-- **The fixed-momentum fibre model's own Friedrichs resolvent converges strongly to
+the `k = 0` resolvent** along every fixed momentum direction. -/
+theorem ymK0_fiberModel_op_strong_resolvent_continuity (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) (u : L2d (3 * Nc)) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp Nc g fabc) u)) := by
+  have hfun : (fun t : ℝ => friedrichsResolvent
+        (ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)) u) =
+      (fun t : ℝ => friedrichsResolvent (ymK0FiberPosSymOp Nc g fabc q t) u) := by
+    funext t
+    rw [ymK0FiberPosSymOp_eq_fiberModelPosSymOp]
+  rw [hfun]
+  exact ymK0_fiberModel_strong_resolvent_continuity Nc g fabc q u
+
+/-- **`SU(2)` version of the fibre model's own strong-resolvent continuity** on
+`L²(ℝ⁹)`. -/
+theorem su2_ymK0_fiberModel_op_strong_resolvent_continuity {g : ℝ}
+    (q : Fin 3 → ℝ) (u : L2d (3 * 3)) :
+    Tendsto (fun t : ℝ => friedrichsResolvent
+        (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun j => t * q j)) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u)) :=
+  ymK0_fiberModel_op_strong_resolvent_continuity 3 g su2K0Fabc q u
+
+/-- **Each fixed-momentum fibre model inherits the positive inner form gap.**  The
+fibre energy is the `k = 0` energy plus the nonnegative cross potential, so the `k = 0`
+floor `ymMomContGap` applies to every fixed momentum vector `q`. -/
+theorem ymK0FiberModel_inner_gap (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (x : polyGaussCore (d := 3 * Nc)) :
+    ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤
+      quadForm (ymK0FiberModel Nc g fabc q).innerHam x := by
+  let p := (coreRepPoly (3 * Nc)).equiv.symm x
+  have hp : (x : L2d (3 * Nc)) = pgLp p := by
+    simpa [p] using (coreRepPoly (3 * Nc)).coe_symm x
+  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ := Subtype.ext hp
+  rw [hx, ymK0FiberModel_quadForm_eq]
+  have hgap := ymK0_inner_gap Nc hg fabc hfabc ⟨pgLp p, pgLp_mem_core p⟩
+  have hcross : 0 ≤ (1 / 2 : ℝ) * ∑ i : Fin 3, ∑ a : Fin Nc,
+      ‖pgLp (mulOp (kFiberCrossForm Nc q i a) p)‖ ^ 2 := by positivity
+  linarith
+
+/-- The fibre model's bundled positive symmetric operator inherits the inner gap. -/
+theorem ymK0FiberModelPosSymOp_inner_gap (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (x : (ymK0FiberModelPosSymOp Nc g fabc q).dom) :
+    ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤
+      quadForm (ymK0FiberModelPosSymOp Nc g fabc q).op x := by
+  simpa [ymK0FiberModelPosSymOp] using
+    ymK0FiberModel_inner_gap Nc hg fabc hfabc q x
+
+/-- The cross-potential fibre operator `ymK0FiberPosSymOp` inherits the inner gap at
+every scale `t`. -/
+theorem ymK0FiberPosSymOp_inner_gap (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ) (t : ℝ)
+    (x : (ymK0FiberPosSymOp Nc g fabc q t).dom) :
+    ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤
+      quadForm (ymK0FiberPosSymOp Nc g fabc q t).op x := by
+  have hop : (ymK0FiberPosSymOp Nc g fabc q t).op =
+      (ymK0FiberModelPosSymOp Nc g fabc (fun j => t * q j)).op :=
+    ymK0FiberPosSymOp_op_eq Nc g fabc q t
+  rw [hop]
+  exact ymK0FiberModelPosSymOp_inner_gap Nc hg fabc hfabc (fun j => t * q j) x
+
+/-- The Gauss–polynomial core is dense for the fibre model operator. -/
+theorem ymK0FiberModelPosSymOp_dense (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) :
+    Dense ((ymK0FiberModelPosSymOp Nc g fabc q).dom : Set (L2d (3 * Nc))) := by
+  simpa [ymK0FiberModelPosSymOp] using polyGaussCore_dense (d := 3 * Nc)
+
+/-- The bundled Friedrichs self-adjoint realization of the fixed-momentum fibre model. -/
+noncomputable def ymK0FiberModelFriedrichsUSA (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ) :
+    UnboundedSelfAdjoint (L2d (3 * Nc)) :=
+  friedrichsUSA (Hs := L2dSpace (3 * Nc)) (ymK0FiberModelPosSymOp Nc g fabc q)
+    (ymK0FiberModelPosSymOp_dense Nc g fabc q)
+
+set_option maxHeartbeats 800000 in
+-- Unfolding the bundled Friedrichs extension inside `form_gap` uses extra heartbeats.
+/-- **The Friedrichs realization of each fixed-momentum fibre inherits the inner gap.** -/
+theorem ymK0FiberModel_friedrichs_form_gap (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ) :
+    ∀ y : (ymK0FiberModelFriedrichsUSA Nc g fabc q).domain,
+      ymMomContGap g fabc a b c * ‖(y : L2d (3 * Nc))‖ ^ 2 ≤
+        quadForm (ymK0FiberModelFriedrichsUSA Nc g fabc q).op y := by
+  intro y
+  have hgap' : ∀ x : (ymK0FiberModelPosSymOp Nc g fabc q).dom,
+      ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤
+        quadForm (ymK0FiberModelPosSymOp Nc g fabc q).op x :=
+    ymK0FiberModelPosSymOp_inner_gap Nc hg fabc hfabc q
+  have hinj : Function.Injective
+      (friedrichsResolvent (ymK0FiberModelPosSymOp Nc g fabc q) :
+        (L2d (3 * Nc)) →ₗ[ℂ] (L2d (3 * Nc))) :=
+    friedrichsResolvent_injective (ymK0FiberModelPosSymOp Nc g fabc q)
+      (ymK0FiberModelPosSymOp_dense Nc g fabc q)
+  have hy : (y : L2d (3 * Nc)) ∈ LinearMap.range
+      (friedrichsResolvent (ymK0FiberModelPosSymOp Nc g fabc q) :
+        (L2d (3 * Nc)) →ₗ[ℂ] (L2d (3 * Nc))) := by
+    simpa only [ymK0FiberModelFriedrichsUSA, friedrichsUSA_domain,
+      friedrichsDomain] using y.2
+  have hbound := friedrichs_quadForm_lower_bound (ymK0FiberModelPosSymOp Nc g fabc q) hinj hgap'
+    ⟨(y : L2d (3 * Nc)), hy⟩
+  simpa only [ymK0FiberModelFriedrichsUSA, friedrichsUSA_op, friedrichsUSA_domain,
+    friedrichsOp, ymK0FiberModelPosSymOp] using hbound
+
+set_option maxHeartbeats 800000 in
+-- Unfolding the bundled Friedrichs extension inside `coercive` uses extra heartbeats.
+/-- **Coercivity of each fixed-momentum fibre Friedrichs realization** below the gap. -/
+theorem ymK0FiberModel_friedrichs_coercive (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ) {lam : ℝ}
+    (hlam : lam < ymMomContGap g fabc a b c) :
+    ∀ y : (ymK0FiberModelFriedrichsUSA Nc g fabc q).domain,
+      (ymMomContGap g fabc a b c - lam) * ‖(y : L2d (3 * Nc))‖ ≤
+        ‖(ymK0FiberModelFriedrichsUSA Nc g fabc q).op y -
+          (lam : ℂ) • (y : L2d (3 * Nc))‖ :=
+  coercive_of_form_gap (ymK0FiberModelFriedrichsUSA Nc g fabc q).op
+    (ymK0FiberModel_friedrichs_form_gap Nc hg fabc hfabc q) hlam
+
+/-- **Each fixed-momentum fibre satisfies the form-completion norm bound** from its
+inner gap. -/
+theorem ymK0FiberModel_formSpace_norm_bound (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (k : FormSpace (ymK0FiberModelPosSymOp Nc g fabc q)) :
+    (1 + ymMomContGap g fabc a b c) *
+        ‖formExt (ymK0FiberModelPosSymOp Nc g fabc q) k‖ ^ 2 ≤ ‖k‖ ^ 2 :=
+  formSpace_norm_bound (ymK0FiberModelPosSymOp Nc g fabc q)
+    (ymK0FiberModelPosSymOp_inner_gap Nc hg fabc hfabc q) k
+
+/-- **Numerical-range bound for each fixed-momentum fibre Friedrichs resolvent.**  The
+inner gap of the fibre gives `Re⟪u, (P + 1)⁻¹u⟫ ≤ (1 + μ)⁻¹‖u‖²` for all `u`. -/
+theorem ymK0FiberModel_friedrichsResolvent_numericalRange_bound (Nc : ℕ) {g : ℝ}
+    (hg : g ≠ 0) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ) (u : L2d (3 * Nc)) :
+    (inner ℂ u (friedrichsResolvent (ymK0FiberModelPosSymOp Nc g fabc q) u)).re ≤
+      (1 / (ymMomContGap g fabc a b c + 1)) * ‖u‖ ^ 2 :=
+  friedrichsResolvent_numericalRange_bound (ymK0FiberModelPosSymOp Nc g fabc q)
+    (le_of_lt (ymMomContGap_pos hg hfabc))
+    (ymK0FiberModelPosSymOp_inner_gap Nc hg fabc hfabc q) u
+
+/-- **`SU(2)` fixed-momentum fibre Friedrichs gap** on `L²(ℝ⁹)`. -/
+theorem su2_ymK0FiberModel_friedrichs_form_gap {g : ℝ} (hg : g ≠ 0)
+    (q : Fin 3 → ℝ) :
+    let G := suNGaugeAlgebra 2 (by norm_num)
+    ∃ a b c : Fin (2 ^ 2 - 1),
+      0 < ymMomContGap g G.f a b c ∧
+      ∀ y : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc q).domain,
+        ymMomContGap g G.f a b c * ‖(y : L2d (3 * 3))‖ ^ 2 ≤
+          quadForm (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc q).op y := by
+  dsimp only
+  let G := suNGaugeAlgebra 2 (by norm_num)
+  obtain ⟨a, b, c, hne⟩ := suNFabc_nonabelian 2 (by norm_num)
+  have hne' : G.f a b c ≠ G.f a c b := hne
+  exact ⟨a, b, c, ymMomContGap_pos hg hne',
+    fun y => ymK0FiberModel_friedrichs_form_gap 3 hg su2K0Fabc hne' q y⟩
+
+/-- **`SU(2)` fixed-momentum fibre Friedrichs coercivity** below the fibre floor. -/
+theorem su2_ymK0FiberModel_friedrichs_coercive {g : ℝ} (hg : g ≠ 0)
+    (q : Fin 3 → ℝ) :
+    let G := suNGaugeAlgebra 2 (by norm_num)
+    ∃ a b c : Fin (2 ^ 2 - 1),
+      0 < ymMomContGap g G.f a b c ∧
+      ∀ lam : ℝ, lam < ymMomContGap g G.f a b c →
+        ∀ y : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc q).domain,
+          (ymMomContGap g G.f a b c - lam) * ‖(y : L2d (3 * 3))‖ ≤
+            ‖(ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc q).op y -
+              (lam : ℂ) • (y : L2d (3 * 3))‖ := by
+  dsimp only
+  let G := suNGaugeAlgebra 2 (by norm_num)
+  obtain ⟨a, b, c, hne⟩ := suNFabc_nonabelian 2 (by norm_num)
+  have hne' : G.f a b c ≠ G.f a c b := hne
+  exact ⟨a, b, c, ymMomContGap_pos hg hne',
+    fun lam hlam y => ymK0FiberModel_friedrichs_coercive 3 hg su2K0Fabc hne' q hlam y⟩
+
+/-- **`SU(2)` fixed-momentum fibre resolvent numerical-range bound** on `L²(ℝ⁹)`. -/
+theorem su2_ymK0FiberModel_friedrichsResolvent_numericalRange_bound {g : ℝ} (hg : g ≠ 0)
+    (q : Fin 3 → ℝ) :
+    let G := suNGaugeAlgebra 2 (by norm_num)
+    ∃ a b c : Fin (2 ^ 2 - 1),
+      0 < ymMomContGap g G.f a b c ∧
+      ∀ u : L2d (3 * 3),
+        (inner ℂ u (friedrichsResolvent (ymK0FiberModelPosSymOp 3 g su2K0Fabc q) u)).re ≤
+          (1 / (ymMomContGap g G.f a b c + 1)) * ‖u‖ ^ 2 := by
+  dsimp only
+  let G := suNGaugeAlgebra 2 (by norm_num)
+  obtain ⟨a, b, c, hne⟩ := suNFabc_nonabelian 2 (by norm_num)
+  have hne' : G.f a b c ≠ G.f a c b := hne
+  exact ⟨a, b, c, ymMomContGap_pos hg hne',
+    fun u => ymK0FiberModel_friedrichsResolvent_numericalRange_bound 3 hg su2K0Fabc
+      hne' q u⟩
+
+/-- **The fixed-momentum fibre form gap passes to the closed operator domain.** -/
+theorem ymK0FiberModel_closure_floor (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (x : clDom (ymK0FiberModel Nc g fabc q).innerHam) :
+    ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤
+      quadForm (clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+        (ymK0FiberModel Nc g fabc q).symmetric) x :=
+  ymK0_floor_on_closure (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+    (ymK0FiberModel Nc g fabc q).symmetric (ymMomContGap g fabc a b c)
+    (fun ψ => by simpa [quadForm] using ymK0FiberModel_inner_gap Nc hg fabc hfabc q ψ) x
+
+set_option maxHeartbeats 800000 in
+-- Unfolding the fibre model inside the closed-domain norm estimate uses extra heartbeats.
+/-- **The fixed-momentum fibre closure floor in norm form**: `μ ‖x‖ ≤ ‖A x‖` on its whole
+domain. -/
+theorem ymK0FiberModel_closure_norm_gap (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (x : clDom (ymK0FiberModel Nc g fabc q).innerHam) :
+    ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ≤
+      ‖clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+        (ymK0FiberModel Nc g fabc q).symmetric x‖ := by
+  have hbound : ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 ≤
+      ‖(x : L2d (3 * Nc))‖ * ‖clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+        (ymK0FiberModel Nc g fabc q).symmetric x‖ := by
+    refine le_trans (ymK0FiberModel_closure_floor Nc hg fabc hfabc q x) ?_
+    calc quadForm (clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+          (ymK0FiberModel Nc g fabc q).symmetric) x
+        = ((inner ℂ (x : L2d (3 * Nc))
+            (clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+              (ymK0FiberModel Nc g fabc q).symmetric x)).re : ℝ) := rfl
+      _ ≤ ‖inner ℂ (x : L2d (3 * Nc))
+            (clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+              (ymK0FiberModel Nc g fabc q).symmetric x)‖ := Complex.re_le_norm _
+      _ ≤ ‖(x : L2d (3 * Nc))‖ * ‖clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+            (ymK0FiberModel Nc g fabc q).symmetric x‖ := norm_inner_le_norm _ _
+  rcases eq_or_lt_of_le (norm_nonneg (x : L2d (3 * Nc))) with hzero | hpos
+  · rw [← hzero]
+    simp
+  · have h2 : ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ^ 2 =
+        ‖(x : L2d (3 * Nc))‖ * (ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖) := by
+      ring
+    rw [h2] at hbound
+    exact le_of_mul_le_mul_left hbound hpos
+
+/-- **The closed fixed-momentum fibre model has no zero-energy state.** -/
+theorem ymK0FiberModel_clExt_eq_zero_iff (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (x : clDom (ymK0FiberModel Nc g fabc q).innerHam) :
+    clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+        (ymK0FiberModel Nc g fabc q).symmetric x = 0 ↔ x = 0 := by
+  constructor
+  · intro hx
+    have hgap := ymK0FiberModel_closure_norm_gap Nc hg fabc hfabc q x
+    rw [hx, norm_zero] at hgap
+    have hnorm : ‖(x : L2d (3 * Nc))‖ = 0 := by
+      by_contra hne
+      have hpos : 0 < ‖(x : L2d (3 * Nc))‖ :=
+        lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
+      have : 0 < ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ :=
+        mul_pos (ymMomContGap_pos hg hfabc) hpos
+      linarith
+    exact Subtype.ext (norm_eq_zero.mp hnorm)
+  · intro hx
+    rw [hx, map_zero]
+
+/-- **No fixed-momentum fibre eigenvalues of the closure below the gap.** -/
+theorem ymK0FiberModel_no_low_eigenvalues (Nc : ℕ) {g : ℝ} (hg : g ≠ 0)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) {a b c : Fin Nc}
+    (hfabc : fabc a b c ≠ fabc a c b) (q : Fin 3 → ℝ)
+    (x : clDom (ymK0FiberModel Nc g fabc q).innerHam) (z : ℂ)
+    (hz : ‖z‖ < ymMomContGap g fabc a b c)
+    (hx : clExt (ymK0FiberModel Nc g fabc q).innerHam polyGaussCore_dense
+        (ymK0FiberModel Nc g fabc q).symmetric x = z • (x : L2d (3 * Nc))) :
+    x = 0 := by
+  have hgap := ymK0FiberModel_closure_norm_gap Nc hg fabc hfabc q x
+  rw [hx, norm_smul] at hgap
+  by_contra hne
+  have hpos : 0 < ‖(x : L2d (3 * Nc))‖ :=
+    lt_of_le_of_ne (norm_nonneg _) (Ne.symm fun hzero =>
+      hne (Subtype.ext (norm_eq_zero.mp hzero)))
+  have hle : ymMomContGap g fabc a b c * ‖(x : L2d (3 * Nc))‖ ≤
+      ‖z‖ * ‖(x : L2d (3 * Nc))‖ := hgap
+  have : ymMomContGap g fabc a b c ≤ ‖z‖ := le_of_mul_le_mul_right hle hpos
+  linarith
+
+/-- **`SU(2)` fixed-momentum fibre closed-domain gap.** -/
+theorem su2_ymK0FiberModel_closure_norm_gap {g : ℝ} (hg : g ≠ 0)
+    (q : Fin 3 → ℝ) :
+    let G := suNGaugeAlgebra 2 (by norm_num)
+    ∃ a b c : Fin (2 ^ 2 - 1),
+      0 < ymMomContGap g G.f a b c ∧
+      ∀ x : clDom (ymK0FiberModel 3 g su2K0Fabc q).innerHam,
+        ymMomContGap g G.f a b c * ‖(x : L2d (3 * 3))‖ ≤
+          ‖clExt (ymK0FiberModel 3 g su2K0Fabc q).innerHam polyGaussCore_dense
+            (ymK0FiberModel 3 g su2K0Fabc q).symmetric x‖ := by
+  dsimp only
+  let G := suNGaugeAlgebra 2 (by norm_num)
+  obtain ⟨a, b, c, hne⟩ := suNFabc_nonabelian 2 (by norm_num)
+  have hne' : G.f a b c ≠ G.f a c b := hne
+  exact ⟨a, b, c, ymMomContGap_pos hg hne',
+    fun x => ymK0FiberModel_closure_norm_gap 3 hg su2K0Fabc hne' q x⟩
+
+set_option maxHeartbeats 800000 in
+-- Instantiating `suNGaugeAlgebra` inside the low-eigenvalue statement uses extra heartbeats.
+/-- **`SU(2)` fixed-momentum fibre exclusion of low closure eigenvalues.** -/
+theorem su2_ymK0FiberModel_no_low_eigenvalues {g : ℝ} (hg : g ≠ 0)
+    (q : Fin 3 → ℝ) :
+    let G := suNGaugeAlgebra 2 (by norm_num)
+    ∃ a b c : Fin (2 ^ 2 - 1),
+      0 < ymMomContGap g G.f a b c ∧
+      ∀ (x : clDom (ymK0FiberModel 3 g su2K0Fabc q).innerHam) (z : ℂ),
+        ‖z‖ < ymMomContGap g G.f a b c →
+        clExt (ymK0FiberModel 3 g su2K0Fabc q).innerHam polyGaussCore_dense
+            (ymK0FiberModel 3 g su2K0Fabc q).symmetric x = z • (x : L2d (3 * 3)) →
+          x = 0 := by
+  dsimp only
+  let G := suNGaugeAlgebra 2 (by norm_num)
+  obtain ⟨a, b, c, hne⟩ := suNFabc_nonabelian 2 (by norm_num)
+  have hne' : G.f a b c ≠ G.f a c b := hne
+  exact ⟨a, b, c, ymMomContGap_pos hg hne',
+    fun x z hz hx => ymK0FiberModel_no_low_eigenvalues 3 hg su2K0Fabc hne' q x z hz hx⟩
+
+end ConcreteFiber
+
+end
+
+end StrongResolventContinuity
+
 end BookProof.YangMillsK0ExcitationGap
