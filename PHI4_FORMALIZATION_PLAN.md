@@ -279,7 +279,53 @@ record:
    `phi4_sirk_apriori_leftHalfPlane_decay` remove the `exp(t/(‖c‖-R))` blow-up on discs inside
    `Re z < 0`, giving majorant `exp(-tγ)/R^n`.  The unbounded tail approaching `z = 0` remains
    outside a single disc because `phi4_flowSymbol` has an essential singularity at `z = 0`;
-   it is not covered uniformly by a finite-shift polynomial envelope.
+   it is not covered uniformly by a finite-shift polynomial envelope.     **Negative boundary
+   DONE (`2026-12-23`, audited):** `phi4_flowSymbol_eq_exp`,
+   `phi4_flowSymbol_unbounded_near_zero`, and `phi4_flowSymbol_no_holomorphic_extension`
+   prove that the symbol is unbounded near `0` and has no holomorphic extension through `0`.
+   **Positive spectral-tail boundary DONE (`2026-12-23`, audited):** `phi4_spectralPoint`,
+   `phi4_flowSymbol_spectralPoint`, `phi4_flowSymbol_spectral_tail_norm`,
+   `phi4_flowSymbol_spectral_tail_le`, and `phi4_flowSymbol_spectral_tail_small` give norm
+   `exp(-t (E + γ))` on the spectral arc `z(E) = (i γ - E)⁻¹`, uniform tail bound
+   `exp(-t γ)`, and vanishing as `E → ∞`.
+   **Vector-dependent spectral-tail integral DONE (`2026-12-23`, audited):**
+   `phi4_spectral_tail_integral_le` bounds the inner-PVM spectrum tail integral of the squared
+   arc symbol by `η² ‖x‖²` above the tail cutoff.
+   **Compact-window left-half-plane disc DONE (`2026-12-23`, audited):**
+   `phi4_spectralPoint_window_disc` puts every spectral-arc point over a compact energy window
+   `[μ, M]` (`0 < μ ≤ M`) in one disc `ball (-A) R` with `0 < R < A` inside `Re z < 0`
+   (`A = (M² + γ² + 1)/μ³`, `R = A - 1/(2Aμ²)`), and
+   `phi4_spectralPoint_window_taylor_bound` supplies the left-half-plane coefficient bound
+   `exp(-tγ)/R^n` at its center; `phi4_spectralPoint_re`, `phi4_spectralPoint_norm_sq`, and
+   `phi4_spectralPoint_re_neg` record the arc point formulas.  **Compact-window Taylor
+   remainder DONE (`2026-12-23`, audited):** `analytic_taylor_remainder_le` gives the general
+   remainder bound `M (r/R)^N/(1-r/R)` from a coefficient majorant on `ball c R`;
+   `phi4_spectralPoint_window_inner_radius` gives the uniform inner radius
+   `R0 = A - 1/(2Aμ²) - 1/(16A³μ⁴) < R` covering `[μ, M]`; and
+   `phi4_spectralPoint_window_taylor_remainder` bounds the `N`-term Taylor remainder of
+   `phi4_flowSymbol` on the window by `exp(-tγ)(R0/R)^N/(1-R0/R)`.
+   **Operator-level spectral flow-error split DONE (`2026-12-23`, audited):**
+   `phi4_spectral_flow_error_split` combines the compact-window remainder with
+   `phi4_spectral_tail_integral_le` on the full inner spectral measure `Set.Ici (contGap p)`,
+   bounding the integrated squared error between `phi4_flowSymbol` at the spectral point and
+   its `N`-term Taylor polynomial by `(δ² + 2η² + 2P²) ‖x‖²`, with explicit window remainder
+   `δ` and tail polynomial bound `P = exp(-tγ) ∑_{n<N} ((A + 1/M)/R)^n`.
+   **Tail-truncated spectral approximation DONE (`2026-12-23`, audited):**
+   `phi4_spectral_flow_error_truncated` sets the approximating polynomial to zero on the
+   tail, removing the growing `P` term and bounding the integrated squared error by
+   `(δ² + η²) ‖x‖²` with `δ = exp(-tγ)(R0/R)^N/(1-R0/R)`; `phi4_spectral_flow_error_rate`
+   then shows that for every `ε > 0` some `M > contGap p` and `N` give error at most
+   `ε ‖x‖`.
+   **Operator-level spectral rate DONE (`2026-12-24`, audited):** `phi4_innerEnergyCLM`
+   defines the bounded Borel calculus on energy symbols and `phi4_norm_sq_innerEnergyCLM`
+   proves its spectral multiplier norm identity; `phi4_targetSymbol` and `phi4_taylorSymbol`
+   with their measurability and bound lemmas feed into `phi4_spectral_operator_rate`, which
+   gives a vector bound `‖F_t x - P_{M,N} x‖ ≤ ε ‖x‖` for suitable `M > contGap p` and `N`.
+   **Hashimoto shift-invert identification DONE (`2026-12-24`, audited):**
+   `phi4_resolventSymbol_innerEnergyCLM` identifies the energy symbol `E ↦ (E - iγ)⁻¹`
+   with `resCLM γ`, and `phi4_spectralPoint_innerEnergyCLM` identifies `E ↦ (iγ - E)⁻¹`
+   with `-resCLM γ`; the truncated Taylor polynomial is therefore a polynomial in the
+   Hashimoto shift-invert.
 2. **`W2` — A-priori uniform Hermite moment bound on `w_C` (`ChapterScalarWindows.lean` + `ChapterScalarSirkIntegration.lean`, DONE `2026-12-18`):**
    `hn_polyWindow_le` proves `hn m v ≤ (C+1)^m ‖v‖²` for `v ∈ polyWindow d C`; combined with
    `flow_truncGen_mem` and `norm_flow_apply`, `phi4_window_hn_moment_bound` gives the uniform
@@ -404,10 +450,10 @@ record:
    direct `decide +kernel` checks, while the `c8` cell uses a sparse
    row/column certificate (`c8SparseKeys`, `c8BmidRows`,
    `c8RowEntryOK`/`c8ColEntryOK`, `c8BmidQ_sparse`) plus kernel-checked
-   lookup, term-error, Gram and Frobenius checks. The remaining `W3`
-   residuals are the exact endpoint equalities `hre_eq`/`him_eq` for a
-   matrix-derived `p_d` and a sharp signed-charge certificate (the coarse
-   `η + 25`/`η + 81` defect bounds remain above the Duhamel budgets).
+   lookup, term-error, Gram and Frobenius checks. The earlier `W3` residuals
+   (exact endpoint equalities for a matrix-derived `p_d` and a sharp
+   signed-charge certificate) are now closed by the concrete seed certificates
+   recorded in the `W3` closure paragraph below.
    Since the coarse `η + 25` / `η + 81` bounds exceed the Duhamel budgets, a
    sharp certificate still needs the signed orbit overlap and replacement
    integral rather than the operator-norm defect bound.    The exported
@@ -426,9 +472,14 @@ record:
    `live_c8m4_return_certificate_of_matrixTaylor_exactEndpoint` use these exact
    endpoints.  The image-mismatch bound between the exact Hermite ladder
    action and the exported dyadic `HV` is now proved for both cells
-   (`c2_image_mismatch_le`, `c8_image_mismatch_le`); the remaining `W3`
-   residual is a sharp (rather than hypothesis-budgeted) signed-charge
-   certificate.
+   (`c2_image_mismatch_le`, `c8_image_mismatch_le`). **W3 closure
+   (`2026-12-23`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarLiveCharge.lean`
+   proves the sharp signed-charge bounds `c2MatrixCharge_le_sharp` and
+   `c8MatrixCharge_le_sharp` (for `ε ≤ 1/100` and `ε ≤ 1/250` respectively), the
+   seed near-real bounds `c2_seed_near_real`/`c8_seed_near_real`, and the seed norm
+   bounds `c2JCLM_seed_norm_le_two` (`≤ 2`) and `c8JCLM_seed_norm_le` (`≤ 1`); hence
+   `live_c2m2_return_certificate_seed` and `live_c8m4_return_certificate_seed` state
+   the concrete probability enclosures with no remaining hypotheses.
 4. **`W4` — Lie commutator homomorphism `[dΓ(A), dΓ(B)] = dΓ([A, B])` & low-`λ` Dyson remainder (`ChapterScalarSectorOps.lean` + `ChapterScalarPerturbation.lean`):**
    **Part 1 DONE (`2026-12-18`, audited in `Work/Phi4Audit.lean`):** `ChapterScalarSectorOps.lean`
    proves the tensor-level `coreDer_comm` (`[dΓ(A), dΓ(B)] = dΓ([A, B])`), the sector-domain lifts
@@ -478,13 +529,31 @@ record:
      `phi4_window_return_prob_error_bound`), `n`-particle propagation, and exact `ℚ` U-SIRK (`MomRankTwo.phi4_rank2_uSirk_error_bound`);
      `ChapterScalarCrtCertificate` proves Neumann inverse stability + exact dyadic CRT recovery + IEEE-754 dyadic
      CRT/Horner–Duhamel return-probability bounds matching `sm_defect::{DyadicRat, f64_to_dyadic, phi4_dyadic_certificate_json}`.
-   - **Honest scope note (three residual hypotheses `W1`–`W3` + perturbation extension `W4`):**
+   - **Honest scope note (residual hypothesis `W1`; `W2`/`W3` closed + perturbation extension `W4`):**
      (1) `V1` proves `phi4_sirk_apriori_realShift_decay` and `phi4_sirk_apriori_complexShift_decay`
      with explicit constants from the shifts and `contGap p`.  `W1` adds the left-half-plane
      majorant `phi4_flowSymbol_leftHalfPlane_taylor_bound` and
-     `phi4_sirk_apriori_leftHalfPlane_decay` on discs inside `Re z < 0` (no `‖c‖` blow-up);
-     the unbounded tail approaching the essential singularity `z = 0` still needs separate
-     treatment. (2) `V2` proves `phi4_window_cutoff_rate_of_hn_moment_integral` /
+     `phi4_sirk_apriori_leftHalfPlane_decay` on discs inside `Re z < 0` (no `‖c‖` blow-up),
+     and proves the negative boundary `phi4_flowSymbol_unbounded_near_zero` /
+     `phi4_flowSymbol_no_holomorphic_extension` at `z = 0`, together with the positive
+     spectral-tail boundary `phi4_flowSymbol_spectralPoint` /
+     `phi4_flowSymbol_spectral_tail_small` (norm `exp(-t (E + γ))` along `z(E) = (i γ - E)⁻¹`),
+     lifted to the vector measure by `phi4_spectral_tail_integral_le` (`≤ η² ‖x‖²` on the inner
+     spectral tail); the compact-window left-half-plane disc, coefficient majorant, and
+     explicit Taylor remainder are also proved (`phi4_spectralPoint_window_disc`,
+     `phi4_spectralPoint_window_taylor_bound`,
+     `phi4_spectralPoint_window_inner_radius`,
+     `phi4_spectralPoint_window_taylor_remainder`, via `analytic_taylor_remainder_le`),
+     and the spectral split assembly (`phi4_spectral_flow_error_split`) with the improved
+     tail-truncated version (`phi4_spectral_flow_error_truncated`,
+     `phi4_spectral_flow_error_rate`) now gives error `≤ ε ‖x‖` for suitable `M` and `N`;
+     `phi4_innerEnergyCLM` / `phi4_norm_sq_innerEnergyCLM` give the bounded Borel spectral
+     calculus and norm identity, `phi4_spectral_operator_rate` gives the vector/operator
+     error rate `≤ ε ‖x‖`, and `phi4_resolventSymbol_innerEnergyCLM` /
+     `phi4_spectralPoint_innerEnergyCLM` identify the shift-invert symbols with
+     `resCLM γ` and `-resCLM γ`; the remaining step is the explicit finite rational-family
+     assembly and `q`-dependent rate for the Hashimoto complex-shift SIRK scheme. (2) `V2` proves
+     `phi4_window_cutoff_rate_of_hn_moment_integral` /
      `_bound` (`O((C+1)^{-k} t)`) via `norm_sq_sub_projOp_polyWindow_le` and `hn_phi4PolyHam_le`,
      leaving the uniform Hermite moment bound `hn (2k + phi4LadderOrder p) w_C(s) ≤ M^2` as an
      explicit hypothesis (`W2`). (3) `V3` proves `phi4_taylor_duhamel_return_bound` and checks the
@@ -496,8 +565,11 @@ record:
      remainder bounds, constructs `momRankTwoEmbedding` for the exact rank-two orbit
      with `normFactor = 24` and defect `≤ 40`, and constructs `c2ApproxEmbedding` /
      `c8ApproxEmbedding` from the exported `c2V`/`c8V` support labels with abstract
-     operator-norm defects `c2Defect`/`c8Defect`, leaving the quantitative defect
-     comparison, endpoint inner-product equalities, and Duhamel charge open.
+     operator-norm defects `c2Defect`/`c8Defect`; the quantitative endpoint bounds,
+     sharp Duhamel charge, near-real seed mismatch, and seed norm bounds are now
+     proved in `ChapterScalarLiveCharge.lean`, so the concrete exported-seed
+     certificates `live_c2m2_return_certificate_seed` and
+     `live_c8m4_return_certificate_seed` have no remaining hypotheses.
      (4) Formalizing
      `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Dyson perturbation bounds (`W4`) connects low-`λ` perturbation
      theory directly to outer Fock-space SIRK. `V4` strict replay passed with `PASS 27  FAIL 0` via
