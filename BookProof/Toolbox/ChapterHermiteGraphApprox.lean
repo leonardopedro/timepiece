@@ -509,6 +509,334 @@ theorem hamCoreS_esa (q : MvPolynomial (Fin d) ℂ) (hq : RealCoeff q)
     (fun ψ _ hε => exists_core_graph_approx q hq S ψ hε)
     (ccHamS_esa (polyW q) (contDiff_polyW q) hq1 S)
 
+/-- The annihilation operator `∂ᵢ + xᵢ/2` acting on a smooth function. -/
+def annFun (i : Fin d) (g : Vd d → ℂ) : Vd d → ℂ :=
+  fun x => dcoord i g x + ((((x i : ℝ) : ℂ) / 2) * g x)
+
+theorem contDiff_annFun {g : Vd d → ℂ}
+    (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g) (i : Fin d) :
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (annFun i g) := by
+  unfold annFun
+  have hx : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun x : Vd d => (((x i : ℝ) : ℂ) / 2)) :=
+    (Complex.ofRealCLM.contDiff.comp (contDiff_coord d i)).div_const 2
+  exact (contDiff_dcoord hg i).add (hx.mul hg)
+
+theorem hasCompactSupport_annFun {g : Vd d → ℂ} (hgc : HasCompactSupport g) (i : Fin d) :
+    HasCompactSupport (annFun i g) := by
+  unfold annFun
+  have hx : Continuous (fun x : Vd d => (((x i : ℝ) : ℂ) / 2)) :=
+    (Complex.ofRealCLM.continuous.comp
+      ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous)).div_const 2
+  exact (hasCompactSupport_dcoord hgc i).add (hgc.mul_left)
+
+/-- Pointwise form of `crePoly`: `pgFun (crePoly i p) = xᵢ/2·pgFun p − ∂ᵢ pgFun p`. -/
+theorem pgFun_crePoly_eq (i : Fin d) (p : MvPolynomial (Fin d) ℂ) (x : Vd d) :
+    pgFun (crePoly i p) x =
+      ((((x i : ℝ) : ℂ) / 2) * pgFun p x) - dcoord i (pgFun p) x := by
+  have hpoly : crePoly i p = C (1 / 2 : ℂ) * (X i * p) - coreD i p := by
+    rw [crePoly_apply, coreD]
+    linear_combination (-(X i * p)) * (C_half_add_C_half (d := d))
+  rw [hpoly, dcoord_pgFun p i]
+  simp only [pgFun, map_sub, map_mul, MvPolynomial.eval_C, MvPolynomial.eval_X]
+  ring
+
+theorem integrable_mul_of_cc {u v : Vd d → ℂ} (hu : Continuous u) (hv : Continuous v)
+    (hvc : HasCompactSupport v) :
+    Integrable (fun x => u x * v x) (volume : Measure (Vd d)) :=
+  (hu.mul hv).integrable_of_hasCompactSupport hvc.mul_left
+
+/-- Integration by parts for the creation operator against a compactly supported smooth
+function. -/
+theorem integral_conj_creFun (i : Fin d) (p : MvPolynomial (Fin d) ℂ)
+    {g : Vd d → ℂ} (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g)
+    (hgc : HasCompactSupport g) :
+    ∫ x : Vd d, (starRingEnd ℂ) (pgFun (crePoly i p) x) * g x
+      = ∫ x : Vd d, (starRingEnd ℂ) (pgFun p x) * annFun i g x := by
+  let f : Vd d → ℂ := pgFun p
+  have hf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f := contDiff_pgFun p
+  have hcf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun x : Vd d => (starRingEnd ℂ) (f x)) :=
+    Complex.conjLIE.toLinearIsometry.toContinuousLinearMap.contDiff.comp hf
+  have hdf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (dcoord i f) := contDiff_dcoord hf i
+  have hcdf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun x : Vd d => (starRingEnd ℂ) (dcoord i f x)) :=
+    Complex.conjLIE.toLinearIsometry.toContinuousLinearMap.contDiff.comp hdf
+  have hxcont : Continuous (fun x : Vd d => (((x i : ℝ) : ℂ) / 2)) :=
+    (Complex.ofRealCLM.continuous.comp
+      ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous)).div_const 2
+  have hxconj : ∀ x : Vd d,
+      (starRingEnd ℂ) ((((x i : ℝ) : ℂ) / 2)) = (((x i : ℝ) : ℂ) / 2) := by
+    intro x
+    have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := by
+      rw [show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, Complex.conj_ofReal]
+    rw [map_div₀, h2, Complex.conj_ofReal]
+  have hpt1 : ∀ x : Vd d,
+      (starRingEnd ℂ) (pgFun (crePoly i p) x) * g x
+        = ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x
+          - (starRingEnd ℂ) (dcoord i f x) * g x := by
+    intro x
+    rw [pgFun_crePoly_eq i p x]
+    rw [map_sub, map_mul, hxconj x]
+    ring
+  have hpt2 : ∀ x : Vd d,
+      (starRingEnd ℂ) (f x) * annFun i g x
+        = ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x
+          + (starRingEnd ℂ) (f x) * dcoord i g x := by
+    intro x
+    simp only [annFun]
+    ring
+  rw [integral_congr_ae (Filter.Eventually.of_forall hpt1),
+    integral_congr_ae (Filter.Eventually.of_forall hpt2)]
+  have hI1 : Integrable (fun x : Vd d =>
+      ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x) :=
+    integrable_mul_of_cc (hxcont.mul hcf.continuous) hg.continuous hgc
+  have hI2 : Integrable (fun x : Vd d => (starRingEnd ℂ) (dcoord i f x) * g x) :=
+    integrable_mul_of_cc hcdf.continuous hg.continuous hgc
+  have hI3 : Integrable (fun x : Vd d => (starRingEnd ℂ) (f x) * dcoord i g x) :=
+    (hcf.continuous.mul (contDiff_dcoord hg i).continuous).integrable_of_hasCompactSupport
+      (hasCompactSupport_dcoord hgc i).mul_left
+  have hsub : (∫ x : Vd d,
+      ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x
+        - (starRingEnd ℂ) (dcoord i f x) * g x)
+      = (∫ x : Vd d, ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x)
+        - (∫ x : Vd d, (starRingEnd ℂ) (dcoord i f x) * g x) := by
+    exact integral_sub hI1 hI2
+  have hadd : (∫ x : Vd d,
+      ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x
+        + (starRingEnd ℂ) (f x) * dcoord i g x)
+      = (∫ x : Vd d, ((((x i : ℝ) : ℂ) / 2) * (starRingEnd ℂ) (f x)) * g x)
+        + (∫ x : Vd d, (starRingEnd ℂ) (f x) * dcoord i g x) := by
+    exact integral_add hI1 hI3
+  have hibp : ∫ x : Vd d, (starRingEnd ℂ) (dcoord i f x) * g x
+      = -∫ x : Vd d, (starRingEnd ℂ) (f x) * dcoord i g x := by
+    have hrewrite : (fun x : Vd d => (starRingEnd ℂ) (dcoord i f x) * g x)
+        = fun x : Vd d => g x * dcoord i (fun y => (starRingEnd ℂ) (f y)) x := by
+      funext x
+      rw [dcoord_conj hf i x, mul_comm]
+    rw [hrewrite, integral_dcoord_mul hg hgc hcf i]
+    simp only [neg_inj]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+    ring
+  rw [hsub, hadd, hibp]
+  ring
+
+/-- Hermite coefficients of the annihilation operator applied to a compactly supported
+smooth function. -/
+theorem coef_annFun (i : Fin d) (a : Fin d →₀ ℕ) {g : Vd d → ℂ}
+    (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g) (hgc : HasCompactSupport g)
+    {v w : L2d d} (hv : (v : Vd d → ℂ) =ᵐ[volume] g)
+    (hw : (w : Vd d → ℂ) =ᵐ[volume] annFun i g) :
+    coef a w
+      = ((Real.sqrt ((a i : ℝ) + 1) : ℝ) : ℂ) *
+          coef (a + Finsupp.single i 1) v := by
+  have hinner : inner ℂ (pgLp (hermiteMv a)) w
+      = inner ℂ (pgLp (crePoly i (hermiteMv a))) v := by
+    calc
+      inner ℂ (pgLp (hermiteMv a)) w
+          = ∫ x : Vd d,
+              (starRingEnd ℂ) (pgFun (hermiteMv a) x) * (w : Vd d → ℂ) x := by
+            simpa using inner_pgLp (hermiteMv a) w
+      _ = ∫ x : Vd d,
+              (starRingEnd ℂ) (pgFun (hermiteMv a) x) * annFun i g x := by
+            refine integral_congr_ae ?_
+            filter_upwards [hw] with x hx
+            rw [hx]
+      _ = ∫ x : Vd d,
+              (starRingEnd ℂ) (pgFun (crePoly i (hermiteMv a)) x) * g x :=
+            (integral_conj_creFun i (hermiteMv a) hg hgc).symm
+      _ = ∫ x : Vd d,
+              (starRingEnd ℂ) (pgFun (crePoly i (hermiteMv a)) x) *
+                (v : Vd d → ℂ) x := by
+            refine integral_congr_ae ?_
+            filter_upwards [hv] with x hx
+            rw [hx]
+      _ = inner ℂ (pgLp (crePoly i (hermiteMv a))) v := by
+            simpa using (inner_pgLp (crePoly i (hermiteMv a)) v).symm
+  have hnorm_ne : ((hermiteMvNorm a : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast ne_of_gt (hermiteMvNorm_pos a)
+  have hstar_norm : (starRingEnd ℂ) ((hermiteMvNorm a : ℝ) : ℂ)
+      = ((hermiteMvNorm a : ℝ) : ℂ) := by
+    rw [Complex.conj_ofReal]
+  have hstar_sqrt :
+      (starRingEnd ℂ) ((Real.sqrt ((a i : ℝ) + 1) : ℝ) : ℂ)
+        = ((Real.sqrt ((a i : ℝ) + 1) : ℝ) : ℂ) := by
+    rw [Complex.conj_ofReal]
+  have hp_eq : pgLp (crePoly i (hermiteMv a))
+      = ((hermiteMvNorm a : ℝ) : ℂ) •
+          (((Real.sqrt ((a i : ℝ) + 1) : ℝ) : ℂ) •
+            hermiteMvLp (a + Finsupp.single i 1)) := by
+    have h := congrArg (fun z : L2d d => ((hermiteMvNorm a : ℝ) : ℂ) • z)
+      (crePoly_hermiteMvLp i a)
+    simpa [smul_smul, hnorm_ne] using h
+  rw [coef_eq_inner_pgLp, hinner]
+  rw [show inner ℂ (pgLp (crePoly i (hermiteMv a))) v
+      = inner ℂ (((hermiteMvNorm a : ℝ) : ℂ) •
+          (((Real.sqrt ((a i : ℝ) + 1) : ℝ) : ℂ) •
+            hermiteMvLp (a + Finsupp.single i 1))) v from by rw [hp_eq]]
+  rw [inner_smul_left, inner_smul_left]
+  simp only [hstar_norm, hstar_sqrt]
+  unfold coef
+  field_simp [hnorm_ne]
+
+/-- **The first Hermite–Sobolev norm is the `L²` norm plus the squared norms of the coordinate
+annihilation operators.** -/
+theorem hn_one_le {g : Vd d → ℂ} (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g)
+    (hgc : HasCompactSupport g) {v : L2d d} (hv : (v : Vd d → ℂ) =ᵐ[volume] g)
+    (w : Fin d → L2d d) (hw : ∀ i, (w i : Vd d → ℂ) =ᵐ[volume] annFun i g) :
+    hn 1 v ≤ hn 0 v + ∑ i : Fin d, hn 0 (w i) := by
+  have hle_i : ∀ i : Fin d,
+      ∑' a : Fin d →₀ ℕ, ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2 ≤ hn 0 (w i) := by
+    intro i
+    let e : Fin d →₀ ℕ := Finsupp.single i 1
+    let F : (Fin d →₀ ℕ) → ℝ≥0∞ := fun a =>
+      ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2
+    have heq : hn 0 (w i) = ∑' b : Fin d →₀ ℕ, F (b + e) := by
+      unfold hn
+      simp only [wt_zero, one_mul]
+      refine tsum_congr fun b => ?_
+      change ‖coef b (w i)‖ₑ ^ 2 = F (b + e)
+      calc
+        ‖coef b (w i)‖ₑ ^ 2
+            = ‖((Real.sqrt ((b i : ℝ) + 1) : ℝ) : ℂ) *
+                coef (b + e) v‖ₑ ^ 2 := by
+              rw [coef_annFun i b hg hgc hv (hw i)]
+        _ = ENNReal.ofReal ((b i : ℝ) + 1) * ‖coef (b + e) v‖ₑ ^ 2 :=
+              enorm_sqrt_mul_sq (by positivity) _
+        _ = ((b i + 1 : ℕ) : ℝ≥0∞) * ‖coef (b + e) v‖ₑ ^ 2 := by
+              congr 1
+              rw [show ((b i : ℝ) + 1) = ((b i + 1 : ℕ) : ℝ) by push_cast; ring,
+                ENNReal.ofReal_natCast]
+        _ = F (b + e) := by
+              simp [F, e]
+    have hsurj : Function.Surjective
+        (fun b : Fin d →₀ ℕ =>
+          (⟨b + e, by simp [e]⟩ : {a : Fin d →₀ ℕ // 1 ≤ a i})) := by
+      rintro ⟨a, ha⟩
+      refine ⟨a - e, ?_⟩
+      apply Subtype.ext
+      ext j
+      by_cases hj : j = i
+      · subst j
+        have hsubi : (a - e) i = a i - 1 := by simp [e]
+        have hei : e i = 1 := by simp [e]
+        rw [Finsupp.add_apply, hsubi, hei]
+        exact Nat.sub_add_cancel ha
+      · simp [e, hj]
+    have hsupport : Function.support F ⊆ {a : Fin d →₀ ℕ | 1 ≤ a i} := by
+      intro a ha
+      by_contra h
+      have hai : a i = 0 := Nat.eq_zero_of_not_pos fun hpos => h (Nat.succ_le_of_lt hpos)
+      exact ha (by simp [F, hai])
+    have hsub_eq : (∑' a : {a : Fin d →₀ ℕ // 1 ≤ a i}, F a.val)
+        = ∑' a : Fin d →₀ ℕ, F a := tsum_subtype_eq_of_support_subset hsupport
+    have hsurj_le : (∑' a : {a : Fin d →₀ ℕ // 1 ≤ a i}, F a.val)
+        ≤ ∑' b : Fin d →₀ ℕ,
+            F ((⟨b + e, by simp [e]⟩ : {a : Fin d →₀ ℕ // 1 ≤ a i}).val) :=
+      ENNReal.tsum_le_tsum_comp_of_surjective hsurj _
+    have hcomp : (∑' b : Fin d →₀ ℕ,
+        F ((⟨b + e, by simp [e]⟩ : {a : Fin d →₀ ℕ // 1 ≤ a i}).val))
+        = ∑' b : Fin d →₀ ℕ, F (b + e) := tsum_congr fun _ => rfl
+    rw [← hsub_eq]
+    exact hsurj_le.trans (le_of_eq hcomp) |>.trans (le_of_eq heq.symm)
+  have hterm : ∀ a : Fin d →₀ ℕ,
+      wt 1 a * ‖coef a v‖ₑ ^ 2
+        = ‖coef a v‖ₑ ^ 2 + ∑ i : Fin d,
+            ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2 := by
+    intro a
+    rw [wt]
+    simp only [pow_one]
+    have hcast : ((a.degree + 1 : ℕ) : ℝ≥0∞)
+        = (1 : ℝ≥0∞) + ∑ i : Fin d, ((a i : ℕ) : ℝ≥0∞) := by
+      rw [Finsupp.degree_eq_sum]
+      push_cast
+      ring
+    rw [hcast, add_mul, one_mul, Finset.sum_mul]
+  calc
+    hn 1 v = ∑' a : Fin d →₀ ℕ,
+        (‖coef a v‖ₑ ^ 2 + ∑ i : Fin d,
+          ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2) := by
+      unfold hn
+      exact tsum_congr hterm
+    _ = (∑' a : Fin d →₀ ℕ, ‖coef a v‖ₑ ^ 2) +
+        ∑' a : Fin d →₀ ℕ, ∑ i : Fin d,
+          ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2 := ENNReal.tsum_add
+    _ = hn 0 v + ∑ i : Fin d, ∑' a : Fin d →₀ ℕ,
+        ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2 := by
+      congr 1
+      · unfold hn
+        simp [wt_zero]
+      · have hinner : (∑' a : Fin d →₀ ℕ, ∑ i : Fin d,
+            ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2)
+          = ∑' a : Fin d →₀ ℕ, ∑' i : Fin d,
+              ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2 := by
+          refine tsum_congr fun a => ?_
+          exact (tsum_fintype (L := SummationFilter.unconditional (Fin d))
+            (f := fun i : Fin d => ((a i : ℕ) : ℝ≥0∞) * ‖coef a v‖ₑ ^ 2)).symm
+        rw [hinner, ENNReal.tsum_comm, tsum_fintype]
+    _ ≤ hn 0 v + ∑ i : Fin d, hn 0 (w i) :=
+      add_le_add le_rfl (Finset.sum_le_sum fun i _ => hle_i i)
+
+/-- The finite set of multi-indices whose Hermite degree is at most `N`. -/
+def degreeLE (d N : ℕ) : Finset (Fin d →₀ ℕ) :=
+  Finset.univ.image (fun f : Fin d → Fin (N + 1) =>
+    Finsupp.equivFunOnFinite.symm (fun i => (f i : ℕ)))
+
+theorem mem_degreeLE_of_degree_le {N : ℕ} {a : Fin d →₀ ℕ} (h : a.degree ≤ N) :
+    a ∈ degreeLE d N := by
+  unfold degreeLE
+  refine Finset.mem_image.mpr ?_
+  refine ⟨fun i => ⟨a i, Nat.lt_succ_of_le (le_trans (Finsupp.le_degree i a) h)⟩,
+    Finset.mem_univ _, ?_⟩
+  apply Finsupp.ext
+  intro i
+  simp [Finsupp.equivFunOnFinite]
+
+/-- **Tail estimate for the Hermite truncation** of a compactly supported smooth vector. -/
+theorem htrunc_tail_bound_of_ann {g : Vd d → ℂ}
+    (hg : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) g) (hgc : HasCompactSupport g)
+    {v : L2d d} (hv : (v : Vd d → ℂ) =ᵐ[volume] g)
+    (w : Fin d → L2d d) (hw : ∀ i, (w i : Vd d → ℂ) =ᵐ[volume] annFun i g) (N : ℕ) :
+    ((N + 1 : ℕ) : ℝ) * ‖v - htrunc v (degreeLE d N)‖ ^ 2
+      ≤ ‖v‖ ^ 2 + ∑ i : Fin d, ‖w i‖ ^ 2 := by
+  set F := degreeLE d N
+  have htail : ((N + 1 : ℕ) : ℝ≥0∞) * hn 0 (v - htrunc v F) ≤ hn 1 v := by
+    unfold hn
+    rw [← ENNReal.tsum_mul_left]
+    refine ENNReal.tsum_le_tsum fun a => ?_
+    simp only [wt_zero, one_mul]
+    rw [coef_sub, coef_htrunc]
+    by_cases ha : a ∈ F
+    · simp [ha]
+    · rw [if_neg ha, sub_zero]
+      have hnotdeg : N < a.degree :=
+        Nat.lt_of_not_le fun hdeg => ha (mem_degreeLE_of_degree_le hdeg)
+      have hle : ((N + 1 : ℕ) : ℝ≥0∞) ≤ wt 1 a := by
+        rw [wt]
+        simp only [pow_one]
+        exact_mod_cast (show N + 1 ≤ a.degree + 1 by omega)
+      exact mul_le_mul_of_nonneg_right hle (zero_le _)
+  have h1 := htail.trans (hn_one_le hg hgc hv w hw)
+  have hlhs : ((N + 1 : ℕ) : ℝ≥0∞) * hn 0 (v - htrunc v F)
+      = ENNReal.ofReal (((N + 1 : ℕ) : ℝ) * ‖v - htrunc v F‖ ^ 2) := by
+    rw [hn_zero_eq]
+    have hcast : ((N + 1 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((N + 1 : ℕ) : ℝ) :=
+      (ENNReal.ofReal_natCast _).symm
+    rw [hcast, ← ENNReal.ofReal_mul (by positivity)]
+  have hrhs : hn 0 v + ∑ i : Fin d, hn 0 (w i)
+      = ENNReal.ofReal (‖v‖ ^ 2 + ∑ i : Fin d, ‖w i‖ ^ 2) := by
+    rw [hn_zero_eq]
+    simp_rw [hn_zero_eq]
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => sq_nonneg ‖w i‖)]
+    rw [← ENNReal.ofReal_add (sq_nonneg ‖v‖)
+      (Finset.sum_nonneg fun i _ => sq_nonneg ‖w i‖)]
+  have hreal : ENNReal.ofReal (((N + 1 : ℕ) : ℝ) * ‖v - htrunc v F‖ ^ 2)
+      ≤ ENNReal.ofReal (‖v‖ ^ 2 + ∑ i : Fin d, ‖w i‖ ^ 2) := by
+    rw [← hlhs, ← hrhs]
+    exact h1
+  exact (ENNReal.ofReal_le_ofReal_iff
+    (by positivity)).mp hreal
+
 end
 
 end BookProof.HermiteGraphApprox

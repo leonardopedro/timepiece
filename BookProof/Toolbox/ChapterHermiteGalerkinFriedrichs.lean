@@ -222,6 +222,112 @@ theorem galerkinCompression_tendsto (A : F →L[ℂ] F) (b : HilbertBasis ℕ �
 
 end Galerkin
 
+/-! ## Compact operators have a vanishing Galerkin tail
+
+The Galerkin-tail condition in the Step 3b compact-resolvent route is not an extra
+assumption: for a compact operator the orthogonal projections onto the Galerkin
+spans converge to the identity on its image in operator norm. -/
+
+section CompactTail
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+omit [CompleteSpace F] in
+/-- **A compact operator has a vanishing Galerkin tail in any basis**: the
+projections onto the finite Galerkin spans converge to the identity on the image
+in operator norm. -/
+theorem isCompactOperator_tendsto_norm_sub_starProjection_comp
+    (b : HilbertBasis ℕ ℂ F) (T : E →L[ℂ] F) (hT : IsCompactOperator T) :
+    Tendsto (fun m : ℕ => ‖T - (galerkinSpan b m).starProjection ∘L T‖) atTop (nhds 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hε4 : 0 < ε / 4 := by positivity
+  obtain ⟨K, hK, hKT⟩ :=
+    (isCompactOperator_iff_image_closedBall_subset_compact (T : E →ₗ[ℂ] F)
+      (r := 1) zero_lt_one).mp hT
+  obtain ⟨t, htf, htK⟩ := (Metric.totallyBounded_iff.mp hK.totallyBounded) (ε / 4) hε4
+  have hunif : ∀ᶠ m : ℕ in atTop, ∀ y ∈ t,
+      ‖y - (galerkinSpan b m).starProjection y‖ < ε / 4 := by
+    refine htf.eventually_all.mpr ?_
+    intro y _
+    obtain ⟨N, hN⟩ :=
+      (Metric.tendsto_atTop.mp (galerkinProj_tendsto b y)) (ε / 4) hε4
+    refine Filter.eventually_atTop.mpr ⟨N, fun m hm => ?_⟩
+    simpa [dist_eq_norm, norm_sub_rev] using hN m hm
+  obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp hunif
+  refine ⟨M, fun m hm => ?_⟩
+  have hbound : ∀ x : E,
+      ‖(T - (galerkinSpan b m).starProjection ∘L T) x‖ ≤ (3 * ε / 4) * ‖x‖ := by
+    intro x
+    by_cases hx : x = 0
+    · rw [hx]
+      simp
+    · have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
+      let w : E := ((‖x‖⁻¹ : ℝ) : ℂ) • x
+      have hwnorm : ‖w‖ = 1 := by
+        change ‖((‖x‖⁻¹ : ℝ) : ℂ) • x‖ = 1
+        rw [norm_smul]
+        have h1 : ‖((‖x‖⁻¹ : ℝ) : ℂ)‖ = ‖x‖⁻¹ := by
+          rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hxpos)]
+        rw [h1]
+        exact inv_mul_cancel₀ (ne_of_gt hxpos)
+      have hwball : w ∈ Metric.closedBall (0 : E) 1 := by
+        rw [Metric.mem_closedBall, dist_zero_right, hwnorm]
+      have hTwK : T w ∈ K := hKT ⟨w, hwball, rfl⟩
+      obtain ⟨y, hyt, hyw⟩ := Set.mem_iUnion₂.mp (htK hTwK)
+      have hdist : ‖T w - y‖ < ε / 4 := by
+        simpa [Metric.mem_ball, dist_eq_norm] using hyw
+      have hπy : ‖y - (galerkinSpan b m).starProjection y‖ < ε / 4 := hM m hm y hyt
+      have hsplit : (T - (galerkinSpan b m).starProjection ∘L T) w
+          = (T w - y) - (galerkinSpan b m).starProjection (T w - y)
+            + (y - (galerkinSpan b m).starProjection y) := by
+        simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.comp_apply]
+        rw [map_sub]
+        abel
+      have hprojle : ∀ z : F,
+          ‖z - (galerkinSpan b m).starProjection z‖ ≤ 2 * ‖z‖ := by
+        intro z
+        calc ‖z - (galerkinSpan b m).starProjection z‖
+            ≤ ‖z‖ + ‖(galerkinSpan b m).starProjection z‖ := norm_sub_le _ _
+          _ ≤ ‖z‖ + ‖z‖ :=
+              add_le_add le_rfl ((galerkinSpan b m).norm_starProjection_apply_le z)
+          _ = 2 * ‖z‖ := by ring
+      have hwbound : ‖(T - (galerkinSpan b m).starProjection ∘L T) w‖ ≤ 3 * ε / 4 := by
+        rw [hsplit]
+        calc ‖(T w - y) - (galerkinSpan b m).starProjection (T w - y)
+              + (y - (galerkinSpan b m).starProjection y)‖
+            ≤ ‖(T w - y) - (galerkinSpan b m).starProjection (T w - y)‖
+              + ‖y - (galerkinSpan b m).starProjection y‖ := norm_add_le _ _
+          _ ≤ 2 * ‖T w - y‖ + ε / 4 :=
+              add_le_add (hprojle (T w - y)) (le_of_lt hπy)
+          _ ≤ 2 * (ε / 4) + ε / 4 :=
+              add_le_add (mul_le_mul_of_nonneg_left (le_of_lt hdist) (by norm_num))
+                le_rfl
+          _ = 3 * ε / 4 := by ring
+      have hxw : x = ((‖x‖ : ℝ) : ℂ) • w := by
+        change x = ((‖x‖ : ℝ) : ℂ) • (((‖x‖⁻¹ : ℝ) : ℂ) • x)
+        rw [smul_smul, ← Complex.ofReal_mul]
+        have hmul : ‖x‖ * ‖x‖⁻¹ = 1 := mul_inv_cancel₀ (ne_of_gt hxpos)
+        rw [hmul, Complex.ofReal_one, one_smul]
+      have hlin : (T - (galerkinSpan b m).starProjection ∘L T) x =
+          ((‖x‖ : ℝ) : ℂ) • (T - (galerkinSpan b m).starProjection ∘L T) w := by
+        conv_lhs => rw [hxw]
+        rw [map_smul]
+      rw [hlin, norm_smul]
+      have hc : ‖((‖x‖ : ℝ) : ℂ)‖ = ‖x‖ := by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hxpos]
+      rw [hc]
+      calc ‖x‖ * ‖(T - (galerkinSpan b m).starProjection ∘L T) w‖
+          ≤ ‖x‖ * (3 * ε / 4) := mul_le_mul_of_nonneg_left hwbound (norm_nonneg x)
+        _ = (3 * ε / 4) * ‖x‖ := by ring
+  have hop : ‖T - (galerkinSpan b m).starProjection ∘L T‖ ≤ 3 * ε / 4 :=
+    ContinuousLinearMap.opNorm_le_bound _ (by positivity) hbound
+  have hlt : ‖T - (galerkinSpan b m).starProjection ∘L T‖ < ε := by linarith
+  simpa [Real.dist_eq, abs_of_nonneg (norm_nonneg _)] using hlt
+
+end CompactTail
+
 /-! ## Step 1 — the Rayleigh–Ritz connection: the compression carries the energy
 form -/
 
