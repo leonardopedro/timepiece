@@ -541,4 +541,16 @@ theorem polymerFriedrichsResolvent_tendsto (P : PosSymOp F) (D : PolymerForm F)
   filter_upwards [hsmall] with N hN
   rw [polymerNeumann_eq_friedrichsResolvent_of_esa P D N hN hesa]
 
+/-- **Norm-resolvent convergence for a free operator given as a positive self-adjoint
+realization.**  If the free `PosSymOp` is the Friedrichs realization of a symmetric core, then
+`EssentiallySelfAdjointOn P.dom P.op` is a theorem (`essentiallySelfAdjointOn_friedrichsPosSymOp`),
+so the polymer Friedrichs resolvents converge to the free one with no further hypothesis. -/
+theorem polymerFriedrichsResolvent_tendsto_of_selfAdjoint
+    (Q : PosSymOp F) (hdense : Dense (Q.dom : Set F)) (D : PolymerForm F) :
+    Tendsto (fun N : ℕ =>
+      ‖friedrichsResolvent (polymerCore (friedrichsPosSymOp Q hdense) D N)
+        - friedrichsResolvent (friedrichsPosSymOp Q hdense)‖) atTop (𝓝 0) :=
+  polymerFriedrichsResolvent_tendsto (friedrichsPosSymOp Q hdense) D
+    (essentiallySelfAdjointOn_friedrichsPosSymOp Q hdense)
+
 end

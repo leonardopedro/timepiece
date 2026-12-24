@@ -244,6 +244,23 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
+> **Prev state entry (2026-12-07h):** "2026-12-07h — a free operator given on its self-adjoint
+> domain needs no closedness hypothesis" (end of file).  Discharges 07g's remaining `C7` input when
+> the free `PosSymOp` is a Friedrichs realization: `friedrichsPosSymOp`,
+> `essentiallySelfAdjointOn_friedrichsPosSymOp` (from
+> `BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_dom_of_isSelfAdjointExtension`), and
+> `polymerFriedrichsResolvent_tendsto_of_selfAdjoint`.  ESA on a proper core stays a separate input.
+>
+> **Prev state entry (2026-12-07g):** "2026-12-07g — the KLMN closedness input is derived, and the
+> form-relative core has a self-adjoint realization" (end of file).  `exists_weak_graph_limit'`
+> returns the graph-limit sequence; positivity gives `deficiencyTrivialAt_neg_one_of_positive_esa`
+> and `dense_range_add_one_of_positive_esa`; Kato–Rellich gives
+> `polymerCore_shiftRange_dense_of_esa`, `polymerNeumann_eq_friedrichsResolvent_of_esa` and
+> `polymerFriedrichsResolvent_tendsto` from `EssentiallySelfAdjointOn P.dom P.op` alone; the KLMN
+> self-adjoint half for `a < 1` is `relOp` (`relOp_isPositiveSelfAdjointExtension`,
+> `friedrichsDomain_relOp_le_formDomain`, `relOp_friedrichs_unique`).  Density is not derivable
+> from `Dense P.dom` alone, and ESA of the perturbed core is not claimed.
+>
 > **Prev state entry (2026-12-07f):** "2026-12-07f — the Neumann resolvent is the polymer
 > Friedrichs resolvent on the common core, and form-domain stability reaches KLMN's relative bound"
 > (end of file).  Three follow-ups on the `C6`/`C7` boundary: `polymerNeumann_eq_friedrichsResolvent_core`
@@ -40606,3 +40623,32 @@ present), and `./patches/check-katex.sh` re-rendered `7856` snippets with 0 fail
 
 Commit: `4e1b252e` (the tool lemma, the NS obstruction chapter, the QYM coordinate reduction,
 both book chapters, the ledger); this entry and the routing rows follow.
+
+## 2026-12-07h — a free operator given on its self-adjoint domain needs no closedness hypothesis
+
+Follow-up to 07g's boundary.  The remaining `EssentiallySelfAdjointOn P.dom P.op` input of the `C7`
+polymer resolvent identification is discharged for a free operator that is given as a positive
+self-adjoint realization.  `BookProof.OSReconstruction.friedrichsPosSymOp` packages the Friedrichs
+extension of a `PosSymOp Q` as a `PosSymOp` on its own domain `friedrichsDomain Q` (symmetry and
+positivity are the corresponding fields of `friedrichsOp_isPositiveSelfAdjointExtension`),
+`friedrichsOp_isSelfAdjointExtension` strips the positivity-free `IsSelfAdjointExtension` form, and
+`essentiallySelfAdjointOn_friedrichsPosSymOp` invokes
+`BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_dom_of_isSelfAdjointExtension`: a positive
+self-adjoint extension is essentially self-adjoint on its own domain.  The polymer corollary
+`polymerFriedrichsResolvent_tendsto_of_selfAdjoint` then gives norm-resolvent convergence with no
+ESA hypothesis when the free operator is this realization.  Boundary: the free operator must be
+supplied on the domain of its self-adjoint realization; essential self-adjointness of a symmetric
+operator on a *proper* core (`P.dom`) remains a separate input (it is what the graph-core transfer of
+`ChapterSelfAdjointCoreEsa` would reduce to a graph-norm density statement).  All new declarations
+use only the three allowed axioms; Lean modules compile, line limit and trailing whitespace clean.
+Gate on this tree: `scripts/axiom-audit --write` — `[pass] 39420 declarations, all closures inside
+the allowed three axioms; cone covers 1205/1269 expected gated-namespace modules (95.0%)` with
+`BookProof/Qym 89/107`; the 18 unmeasured Qym modules and the coverage gap are concurrent QYM work
+on this tree, not touched here.  The four new ledger rows (`friedrichsPosSymOp._proof_1`,
+`friedrichsOp_isSelfAdjointExtension`, `essentiallySelfAdjointOn_friedrichsPosSymOp`,
+`polymerFriedrichsResolvent_tendsto_of_selfAdjoint`) list `Classical.choice,Quot.sound,propext`.
+`./patches/build-book.sh` OK (410 jobs, no `<base>`), `./patches/check-katex.sh` 8,137 snippets 0
+failures, `doc_index.py`, `import_components.py BookProof --check` and `check-links` OK (92
+documents, 744 links).  The rendered page was not viewed.
+
+Commit: the 2026-12-07h commit.

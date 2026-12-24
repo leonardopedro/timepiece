@@ -1,6 +1,7 @@
 import Mathlib
 import BookProof.Toolbox.ChapterFriedrichsCanonical
 import BookProof.Toolbox.ChapterFarisLavineCore
+import BookProof.ChapterSelfAdjointCoreEsa
 
 /-!
 # Kato–Rellich form-domain stability for form-relative perturbations
@@ -50,9 +51,10 @@ controlled by the form norm `(‖x‖² + ⟪P x, x⟫)^{1/2}` (spectral mass ca
 small average energy), so the form-domain comparison cannot be derived from it by these means.
 
 What is *not* claimed is essential self-adjointness of the perturbed core on `P.dom`.  That is
-strictly stronger than the KLMN conclusion and is false in general: with `B = 0` (so `a = b = 0`) and
-`P` the minimal `−d²` on an interval, `P.dom` carries a two-dimensional deficiency space even though
-`P` has a positive self-adjoint (Friedrichs) realization.  KLMN supplies the form sum, not a core.
+strictly stronger than the KLMN conclusion and is false in general: with `B = 0` (so `a = b = 0`)
+and `P` the minimal `−d²` on an interval, `P.dom` carries a two-dimensional deficiency space even
+though `P` has a positive self-adjoint (Friedrichs) realization.  KLMN supplies the form sum, not a
+core.
 -/
 
 namespace BookProof.OSReconstruction
@@ -388,6 +390,46 @@ theorem relOp_friedrichs_unique (P : PosSymOp F) (hdense : Dense (P.dom : Set F)
     (by rw [relFormDomain_eq P K c hc]; exact hform)
 
 end FormNorm
+
+/-! ## A self-adjoint realization as a positive symmetric core
+
+The free operator of the polymer chain is a `PosSymOp` on a chosen domain.  When that domain is
+the domain of a positive self-adjoint realization — for instance the Friedrichs extension of a
+symmetric core — the realization is essentially self-adjoint on its own domain
+(`BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_dom_of_isSelfAdjointExtension`), which
+discharges the closedness input of the polymer resolvent identification. -/
+
+section SelfAdjointCore
+
+variable [CompleteSpace F]
+
+/-- The Friedrichs realization of a positive symmetric operator, as a `PosSymOp` on its
+own domain. -/
+def friedrichsPosSymOp (Q : PosSymOp F) (hdense : Dense (Q.dom : Set F)) : PosSymOp F where
+  dom := friedrichsDomain Q
+  op := friedrichsOp Q hdense
+  sym := friedrichsOp_symmetricOn Q hdense
+  pos := fun y => (friedrichsOp_isPositiveSelfAdjointExtension Q hdense).2.2.1 y
+
+/-- A positive self-adjoint extension is a self-adjoint extension in the positivity-free
+sense. -/
+theorem friedrichsOp_isSelfAdjointExtension (Q : PosSymOp F)
+    (hdense : Dense (Q.dom : Set F)) :
+    BookProof.EsaClosure.IsSelfAdjointExtension Q.op (friedrichsOp Q hdense) := by
+  obtain ⟨hext, hsym, -, hcrit⟩ := friedrichsOp_isPositiveSelfAdjointExtension Q hdense
+  exact ⟨hext, hsym, hcrit⟩
+
+/-- **A Friedrichs realization is essentially self-adjoint on its own domain.**  This is the
+closedness input `EssentiallySelfAdjointOn P.dom P.op` discharged for a free operator given on its
+own self-adjoint domain. -/
+theorem essentiallySelfAdjointOn_friedrichsPosSymOp (Q : PosSymOp F)
+    (hdense : Dense (Q.dom : Set F)) :
+    EssentiallySelfAdjointOn (friedrichsPosSymOp Q hdense).dom (friedrichsPosSymOp Q hdense).op :=
+  BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_dom_of_isSelfAdjointExtension
+    (D := Q.dom) (H := Q.op) (A := friedrichsOp Q hdense)
+    (friedrichsOp_isSelfAdjointExtension Q hdense)
+
+end SelfAdjointCore
 
 end
 

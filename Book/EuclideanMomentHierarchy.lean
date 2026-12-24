@@ -1512,6 +1512,11 @@ self-adjointness to `Q_N`, giving `range (1 + Q_N)` dense
 resolvents then converge to the free one at the polymer rate
 (`polymerFriedrichsResolvent_tendsto`), with `EssentiallySelfAdjointOn P.dom P.op`
 as the only hypothesis — the KLMN closedness input, derived rather than assumed.
+That last hypothesis is discharged when the free operator is given on its own
+self-adjoint domain: a positive self-adjoint extension is essentially
+self-adjoint on its domain (`essentiallySelfAdjointOn_friedrichsPosSymOp`), so
+the convergence holds with no hypothesis at all for the Friedrichs realization
+`friedrichsPosSymOp` (`polymerFriedrichsResolvent_tendsto_of_selfAdjoint`).
 
 ```
 #check @BookProof.OSReconstruction.polymerCore
@@ -1520,6 +1525,9 @@ as the only hypothesis — the KLMN closedness input, derived rather than assume
 #check @BookProof.OSReconstruction.dense_range_add_one_of_positive_esa
 #check @BookProof.OSReconstruction.polymerCore_shiftRange_dense_of_esa
 #check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent_of_esa
+#check @BookProof.OSReconstruction.friedrichsPosSymOp
+#check @BookProof.OSReconstruction.essentiallySelfAdjointOn_friedrichsPosSymOp
+#check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_selfAdjoint
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto
 ```
 
