@@ -1517,6 +1517,11 @@ self-adjoint domain: a positive self-adjoint extension is essentially
 self-adjoint on its domain (`essentiallySelfAdjointOn_friedrichsPosSymOp`), so
 the convergence holds with no hypothesis at all for the Friedrichs realization
 `friedrichsPosSymOp` (`polymerFriedrichsResolvent_tendsto_of_selfAdjoint`).
+For a free operator given on a proper core, the closedness input follows from the
+core transfer principle: a symmetric operator that is a graph core of a self-adjoint
+realization is essentially self-adjoint on that core
+(`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`), giving
+`polymerFriedrichsResolvent_tendsto_of_graphCore`.
 
 ```
 #check @BookProof.OSReconstruction.polymerCore
@@ -1527,7 +1532,9 @@ the convergence holds with no hypothesis at all for the Friedrichs realization
 #check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent_of_esa
 #check @BookProof.OSReconstruction.friedrichsPosSymOp
 #check @BookProof.OSReconstruction.essentiallySelfAdjointOn_friedrichsPosSymOp
+#check @BookProof.OSReconstruction.essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_selfAdjoint
+#check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_graphCore
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto
 ```
 

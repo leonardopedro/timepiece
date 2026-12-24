@@ -244,6 +244,13 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
+> **Prev state entry (2026-12-07i):** "2026-12-07i — the proper-core closedness input is a
+> graph-core density statement" (end of file).  A symmetric `PosSymOp P` that is a graph core of a
+> self-adjoint extension `A` is essentially self-adjoint on `P.dom`
+> (`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`), and the polymer convergence
+> follows with no ESA hypothesis (`polymerFriedrichsResolvent_tendsto_of_graphCore`).
+> `IsGraphCore P.dom A` stays an input.
+>
 > **Prev state entry (2026-12-07h):** "2026-12-07h — a free operator given on its self-adjoint
 > domain needs no closedness hypothesis" (end of file).  Discharges 07g's remaining `C7` input when
 > the free `PosSymOp` is a Friedrichs realization: `friedrichsPosSymOp`,
@@ -40652,3 +40659,18 @@ failures, `doc_index.py`, `import_components.py BookProof --check` and `check-li
 documents, 744 links).  The rendered page was not viewed.
 
 Commit: the 2026-12-07h commit.
+
+## 2026-12-07i — the proper-core closedness input is a graph-core density statement
+
+Follow-up to 07h's boundary.  A symmetric `PosSymOp P` given on a core that is dense in the graph
+norm of a self-adjoint extension `A` of it (`IsGraphCore P.dom A`) is essentially self-adjoint on
+`P.dom`: `essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore` combines
+`BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_of_graphCore_selfAdjoint` with the
+agreement `restrictOp A = P.op` on `P.dom`, which is the extension field of
+`IsSelfAdjointExtension`.  The polymer corollary `polymerFriedrichsResolvent_tendsto_of_graphCore`
+then gives norm-resolvent convergence with no ESA hypothesis for any free operator presented as a
+graph core of a self-adjoint realization.  Boundary: the graph-core density `IsGraphCore P.dom A`
+is an input; it is not proved for a specific OS core here.  All new declarations use only the
+three allowed axioms.  Book section updated with `#check`s; gates rerun as recorded in the commit.
+
+Commit: the 2026-12-07i commit.

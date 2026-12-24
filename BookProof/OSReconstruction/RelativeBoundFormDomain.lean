@@ -429,6 +429,28 @@ theorem essentiallySelfAdjointOn_friedrichsPosSymOp (Q : PosSymOp F)
     (D := Q.dom) (H := Q.op) (A := friedrichsOp Q hdense)
     (friedrichsOp_isSelfAdjointExtension Q hdense)
 
+omit [CompleteSpace F] in
+/-- **A core that is a graph core for a self-adjoint extension is essentially self-adjoint.**
+This is the proper-core closedness input left open at 07h: if `A` extends the symmetric
+operator `P` to a self-adjoint realization and `P.dom` is dense in the graph norm of `A`
+(`IsGraphCore`), then `P` is essentially self-adjoint on `P.dom`. -/
+theorem essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore {Dom : Submodule ℂ F}
+    {P : PosSymOp F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension P.op A)
+    (hcore : BookProof.GraphCore.IsGraphCore P.dom A) :
+    EssentiallySelfAdjointOn P.dom P.op := by
+  have hext : ∀ x : P.dom, ∃ h : (x : F) ∈ Dom, A ⟨(x : F), h⟩ = P.op x := hA.1
+  have hle : P.dom ≤ Dom := fun x hx => (hext ⟨x, hx⟩).choose
+  have hrestrict : BookProof.GraphCore.restrictOp A hle = P.op := by
+    apply LinearMap.ext
+    intro x
+    rw [BookProof.GraphCore.restrictOp_apply]
+    exact (hext x).choose_spec
+  have h := BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_of_graphCore_selfAdjoint
+    (H := P.op) (A := A) hA hle hcore
+  rw [hrestrict] at h
+  exact h
+
 end SelfAdjointCore
 
 end

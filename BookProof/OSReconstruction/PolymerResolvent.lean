@@ -553,4 +553,18 @@ theorem polymerFriedrichsResolvent_tendsto_of_selfAdjoint
   polymerFriedrichsResolvent_tendsto (friedrichsPosSymOp Q hdense) D
     (essentiallySelfAdjointOn_friedrichsPosSymOp Q hdense)
 
+/-- **Norm-resolvent convergence for a free operator on a graph core of a self-adjoint
+extension.**  When the free `PosSymOp` is given on a core that is dense in the graph norm of a
+self-adjoint realization `A` (`IsGraphCore P.dom A`), essential self-adjointness follows from the
+core transfer principle (`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`), so the
+polymer Friedrichs resolvents converge with no separate closedness hypothesis. -/
+theorem polymerFriedrichsResolvent_tendsto_of_graphCore
+    (P : PosSymOp F) {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension P.op A)
+    (hcore : BookProof.GraphCore.IsGraphCore P.dom A) (D : PolymerForm F) :
+    Tendsto (fun N : ℕ =>
+      ‖friedrichsResolvent (polymerCore P D N) - friedrichsResolvent P‖) atTop (𝓝 0) :=
+  polymerFriedrichsResolvent_tendsto P D
+    (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore)
+
 end

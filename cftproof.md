@@ -1062,6 +1062,17 @@ for the continuum limit.
 
 ### Landed status log (2026-11-25 to 2026-12-06)
 
+**Status (2026-12-07i): the proper-core closedness input is a graph-core density statement.**
+The 07h boundary — a symmetric operator on a proper core (`P.dom`) needs its own closedness
+input — is now reduced to graph-norm density. If `A` extends the symmetric `PosSymOp P` to a
+self-adjoint realization and `P.dom` is dense in the graph norm of `A` (`IsGraphCore P.dom A`),
+then `P` is essentially self-adjoint on `P.dom`
+(`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`, from
+`BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_of_graphCore_selfAdjoint` plus agreement of
+`restrictOp A` with `P.op`). The polymer corollary
+`polymerFriedrichsResolvent_tendsto_of_graphCore` gives norm-resolvent convergence with no ESA
+hypothesis. Boundary: `IsGraphCore P.dom A` is an input; it is not proved for a specific OS core.
+
 **Status (2026-12-07h): a free operator given on its self-adjoint domain needs no closedness
 hypothesis.**
 The 07g input `EssentiallySelfAdjointOn P.dom P.op` is now discharged when the free `PosSymOp` is

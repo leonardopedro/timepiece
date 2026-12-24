@@ -2432,6 +2432,7 @@ BookProof.ChapterPinOmega.qjC_sq	Classical.choice,Quot.sound,propext
 BookProof.SmMatter.SmWeylField.uR.inj	
 BookProof.ChapterWignerSymmetry.imgBasis_apply	Classical.choice,Quot.sound,propext
 BookProof.ChapterA3.hasLambda_unique	Classical.choice,Quot.sound,propext
+BookProof.OSReconstruction.essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore	Classical.choice,Quot.sound,propext
 BookProof.DuhamelEstimate.expNegR_add	Classical.choice,Quot.sound,propext
 BookProof.Qym.IdxDBound.ham_pow	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.kerHamiltonianMulModel._proof_2	Classical.choice,Quot.sound,propext
@@ -8264,6 +8265,7 @@ BookProof.ChapterA3.hasLambda_one	Classical.choice,Quot.sound,propext
 BookProof.OSReconstruction.weight_conv_nat._proof_1_7	Quot.sound,propext
 BookProof.ResolventLadder.posForm_cauchy_schwarz	Classical.choice,Quot.sound,propext
 BookProof.YangMillsFriedrichsLimit.sirk_limit_eq_positive_selfadjoint_extension	Classical.choice,Quot.sound,propext
+BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_graphCore	Classical.choice,Quot.sound,propext
 BookProof.ThreeSlicePathMeasure.threeSliceDensity.eq_1	Classical.choice,Quot.sound,propext
 PhysFunctionalAnalysis.exists_atomless_sphere_measure	Classical.choice,Quot.sound,propext
 BookProof.Phi4.packetQuantumOpOfPackets_isPositiveSelfAdjointExtension	Classical.choice,Quot.sound,propext
