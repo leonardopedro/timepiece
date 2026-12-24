@@ -528,3 +528,57 @@ open BookProof.YangMillsK0ExcitationGap
 #print axioms su2_ymK0FiberModel_closure_norm_gap
 #print axioms su2_ymK0FiberModel_no_low_eigenvalues
 end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @tendsto_posPerturb_on_shift_range
+#check @tendsto_inner_posPerturb
+#check @tendsto_friedrichsResolvent_posPerturb
+#print axioms tendsto_posPerturb_on_shift_range
+#print axioms tendsto_inner_posPerturb
+#print axioms tendsto_friedrichsResolvent_posPerturb
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @ymK0_fiberModel_strong_resolvent_continuity_all_directions
+#check @ymK0_fiberModel_op_strong_resolvent_continuity_all_directions
+#check @su2_ymK0_fiberModel_strong_resolvent_continuity_all_directions
+#print axioms ymK0_fiberModel_strong_resolvent_continuity_all_directions
+#print axioms ymK0_fiberModel_op_strong_resolvent_continuity_all_directions
+#print axioms su2_ymK0_fiberModel_strong_resolvent_continuity_all_directions
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_observable_expectation
+#check @ymMomCont_k0_concentration_seq
+#print axioms ymMomCont_k0_observable_expectation
+#print axioms ymMomCont_k0_concentration_seq
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_fiber_quadForm_eq
+#check @ymMomCont_k0_energy_error_bound
+#check @ymMomCont_k0_constrained_sequence
+#print axioms ymMomCont_k0_fiber_quadForm_eq
+#print axioms ymMomCont_k0_energy_error_bound
+#print axioms ymMomCont_k0_constrained_sequence
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_affine_observable_expectation
+#check @ymMomCont_k0_affine_observable_limit
+#print axioms ymMomCont_k0_affine_observable_expectation
+#print axioms ymMomCont_k0_affine_observable_limit
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_quadratic_observable_expectation
+#check @ymMomCont_k0_quadratic_observable_limit
+#print axioms ymMomCont_k0_quadratic_observable_expectation
+#print axioms ymMomCont_k0_quadratic_observable_limit
+end

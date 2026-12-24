@@ -24,6 +24,24 @@ translation-invariant observables.  This module formalizes:
    `ε > 0`, there is a normalized-in-`k` core state `Ψ ∈ polyGaussCore (d := 3 + 3 Nc)` with
    `‖Ψ‖ = ‖pgLp P_A‖` and
    `0 ≤ quadForm (ymMomContModel Nc g fabc).innerHam Ψ - quadForm (ymK0Model ...).innerHam φ ≤ ε`.
+   `ymMomCont_k0_concentration_seq` upgrades this to a sequence whose energies converge to the
+   `k = 0` core energy. The inner-product factorization `inner_pgLp_liftK_mul_liftA` gives the
+   exact gauge-field polynomial observable limit `ymMomCont_k0_observable_expectation`:
+   every normalized constrained state `liftK K * liftA P` has the same field-polynomial
+   expectations as the `k = 0` core state `P`. The exact fibre-form identity
+   `ymMomCont_k0_fiber_quadForm_eq` decomposes the constrained energy as the `k = 0` energy
+   plus the cross potential, `ymMomCont_k0_energy_error_bound` controls it by
+   `∑_j ‖X_j K‖²`,
+   and `ymMomCont_k0_constrained_sequence` packages a sequence of normalized constrained
+   states with converging energy, exact field-polynomial expectations, and vanishing momentum
+   first-moment sum. `ymMomCont_k0_affine_observable_expectation` gives the exact expectation
+   of an affine-in-momentum observable `O₀(A) + Σ_j k_j O_j(A)`, and
+   `ymMomCont_k0_affine_observable_limit` shows its expectations converge to the `k = 0`
+   core expectation of `O₀` along a constrained sequence.
+   `ymMomCont_k0_quadratic_observable_expectation` gives the exact expectation of a
+   quadratic-in-momentum observable `O₀(A) + Σ_j k_j O₁_j(A) + Σ_{j,l} k_j k_l O₂_{jl}(A)`,
+   and `ymMomCont_k0_quadratic_observable_limit` shows its expectations converge to the
+   `k = 0` core expectation of `O₀` along a constrained sequence.
 3. **Semisimplicity of `suNGaugeAlgebra N hN` (`N ≥ 2`)** — `suNFabc_ad_injective` and the
    compact-sphere `ℓ¹` lower bound `suNFabc_ad_l1_lower_bound`.
 4. **Simon's confining `‖A‖₂` operator lower bound (`suN_ymK0_confining_bound`)** — for every
@@ -188,7 +206,10 @@ translation-invariant observables.  This module formalizes:
     `friedrichsResolvent_posSquarePerturb_shift`,
     `tendsto_posSquarePerturb_on_shift_range`, `tendsto_inner_posSquarePerturb`, and
     `tendsto_friedrichsResolvent_posSquarePerturb` prove strong resolvent continuity
-    `(P + t² W + 1)⁻¹ → (P + 1)⁻¹` from density of the core shift range.
+    `(P + t² W + 1)⁻¹ → (P + 1)⁻¹` from density of the core shift range. For an arbitrary
+    family `W a → 0` pointwise on the core, `tendsto_posPerturb_on_shift_range`,
+    `tendsto_inner_posPerturb`, and `tendsto_friedrichsResolvent_posPerturb` give the
+    family strong-resolvent continuity with `t = 1`.
     `ymK0_shiftRange_dense` supplies that density from `ymK0_inner_esa`. On the concrete
     `k = 0` core, `kFiberCrossForm` is the fibre cross form `(q × A)_{i,a}`,
     `kFiberCrossOp` is the positive Weyl operator `½ Σ_{i,a} (q × A)_{i,a}²`,
@@ -208,7 +229,12 @@ translation-invariant observables.  This module formalizes:
     `ymK0FiberPosSymOp` by polarization (`ymK0FiberPosSymOp_op_eq`,
     `ymK0FiberPosSymOp_eq_fiberModelPosSymOp`), giving the model's own strong-resolvent
     continuity `ymK0_fiberModel_op_strong_resolvent_continuity` and its `SU(2)`
-    specialization `su2_ymK0_fiberModel_op_strong_resolvent_continuity`.  Each fixed-momentum
+    specialization `su2_ymK0_fiberModel_op_strong_resolvent_continuity`. The same continuity
+    holds for every momentum vector `q → 0` in `ℝ³`: `continuous_kFiberCrossOp_apply` and
+    `kFiberCrossOp_zero_apply` give `W_q → 0` pointwise, yielding
+    `ymK0_fiberModel_strong_resolvent_continuity_all_directions`,
+    `ymK0_fiberModel_op_strong_resolvent_continuity_all_directions`, and
+    `su2_ymK0_fiberModel_strong_resolvent_continuity_all_directions`.  Each fixed-momentum
     fibre already carries the positive `k = 0` form gap (`ymK0FiberModel_inner_gap`,
     `ymK0FiberModelPosSymOp_inner_gap`, `ymK0FiberPosSymOp_inner_gap`) and its bundled
     Friedrichs realization inherits it (`ymK0FiberModelPosSymOp_dense`,
@@ -231,8 +257,14 @@ Step 2b strong-resolvent continuity `k → 0` is proved in item 16 at the form/r
 level for the positive cross-potential perturbation `P + t² W_q`, with the fixed-momentum
 fibre model `ymK0FiberModel` identified on the core by
 `ymK0FiberModel_quadForm_eq_fiberPosSymOp` and at operator level by
-`ymK0FiberPosSymOp_eq_fiberModelPosSymOp`, with strong-resolvent continuity
-`ymK0_fiberModel_op_strong_resolvent_continuity`. Step 3c
+`ymK0FiberPosSymOp_eq_fiberModelPosSymOp`, with fixed-direction continuity
+`ymK0_fiberModel_op_strong_resolvent_continuity` and all-direction `q → 0` continuity
+`ymK0_fiberModel_op_strong_resolvent_continuity_all_directions`. The full `book.tex`
+momentum-constraint measure identification and degree-`≥ 3` momentum or general bounded
+observable limit remain open; the form-level constrained-state sequence, exact gauge-field
+polynomial expectation factorization, and affine- and quadratic-in-momentum observable
+limits are proved.
+Step 3c
 (Perron–Frobenius ground-state simplicity yielding `λ₁(h(0)) - λ₀(h(0)) > 0`) is **not**
 proved here and remains open. Step 3b compactness of the `k = 0` form embedding is proved
 in item 15. No Clay/OS 4D continuum Yang–Mills mass gap is claimed.
@@ -826,6 +858,680 @@ theorem ymMomCont_k0_concentration (Nc : ℕ) (g : ℝ)
             (div_le_one_of_le₀ (by linarith) (le_of_lt hpos)) (le_of_lt hε)
         _ = ε := mul_one ε
     linarith
+
+/-! ## 2b. Observable expectations and a convergent concentration sequence -/
+
+private lemma starP_liftK (Nc : ℕ) (K : MvPolynomial (Fin 3) ℂ) :
+    starP (liftK Nc K) = liftK Nc (starP K) := by
+  unfold starP
+  rw [liftK, MvPolynomial.map_rename]
+
+private lemma starP_liftA (Nc : ℕ) (P : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    starP (liftA Nc P) = liftA Nc (starP P) := by
+  unfold starP
+  rw [liftA, MvPolynomial.map_rename]
+
+private lemma gaussWD_splitKA (Nc : ℕ) (k : Fin 3 → ℝ) (a : Fin (3 * Nc) → ℝ) :
+    gaussWD (WithLp.toLp 2 ((splitKAEquiv Nc).symm (k, a))) =
+      gaussWD (WithLp.toLp 2 k) * gaussWD (WithLp.toLp 2 a) := by
+  rw [gaussWD_eq_sq, gaussWD_eq_sq, gaussWD_eq_sq, gaussD_splitKA]
+  ring
+
+private lemma eval_liftK_mul_liftA_split (Nc : ℕ)
+    (a : MvPolynomial (Fin 3) ℂ) (b : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (k : Fin 3 → ℝ) (q : Fin (3 * Nc) → ℝ) :
+    MvPolynomial.eval
+        (fun r => (((splitKAEquiv Nc).symm (k, q) r : ℝ) : ℂ))
+        (liftK Nc a * liftA Nc b) =
+      MvPolynomial.eval (fun i => ((k i : ℝ) : ℂ)) a *
+        MvPolynomial.eval (fun p => ((q p : ℝ) : ℂ)) b := by
+  have hK : MvPolynomial.eval
+      (fun r => (((splitKAEquiv Nc).symm (k, q) r : ℝ) : ℂ)) (liftK Nc a) =
+      MvPolynomial.eval (fun i => ((k i : ℝ) : ℂ)) a := by
+    simp only [liftK, MvPolynomial.eval_rename]
+    have hfun : (fun r => (((splitKAEquiv Nc).symm (k, q) r : ℝ) : ℂ)) ∘ kCoord Nc =
+        fun i => ((k i : ℝ) : ℂ) := by
+      funext i
+      exact congrArg (fun r : ℝ => (r : ℂ)) (splitKAEquiv_symm_kCoord Nc k q i)
+    rw [hfun]
+  have hA : MvPolynomial.eval
+      (fun r => (((splitKAEquiv Nc).symm (k, q) r : ℝ) : ℂ)) (liftA Nc b) =
+      MvPolynomial.eval (fun p => ((q p : ℝ) : ℂ)) b := by
+    simp only [liftA, MvPolynomial.eval_rename]
+    have hfun : (fun r => (((splitKAEquiv Nc).symm (k, q) r : ℝ) : ℂ)) ∘
+        (fun p => finSumFinEquiv (Sum.inr p)) = fun p => ((q p : ℝ) : ℂ) := by
+      funext p
+      exact congrArg (fun r : ℝ => (r : ℂ)) (splitKAEquiv_symm_inr Nc k q p)
+    rw [hfun]
+  rw [map_mul, hK, hA]
+
+set_option maxHeartbeats 400000 in
+-- The Gaussian integral over `ℝ³ × ℝ^{3Nc}` is factored through `integral_prod_mul`.
+private lemma gaussInt_liftK_mul_liftA (Nc : ℕ)
+    (a : MvPolynomial (Fin 3) ℂ) (b : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    gaussInt (liftK Nc a * liftA Nc b) = gaussInt a * gaussInt b := by
+  unfold gaussInt
+  have htoLp := ((PiLp.volume_preserving_toLp (Fin (3 + 3 * Nc))).integral_comp
+    (MeasurableEquiv.toLp 2 (Fin (3 + 3 * Nc) → ℝ)).measurableEmbedding
+    (fun x : Vd (3 + 3 * Nc) =>
+      MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) (liftK Nc a * liftA Nc b) *
+        (gaussWD x : ℂ))).symm
+  have haToLp := ((PiLp.volume_preserving_toLp (Fin 3)).integral_comp
+    (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).measurableEmbedding
+    (fun x : Vd 3 =>
+      MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) a * (gaussWD x : ℂ))).symm
+  have hbToLp := ((PiLp.volume_preserving_toLp (Fin (3 * Nc))).integral_comp
+    (MeasurableEquiv.toLp 2 (Fin (3 * Nc) → ℝ)).measurableEmbedding
+    (fun x : Vd (3 * Nc) =>
+      MvPolynomial.eval (fun i => ((x i : ℝ) : ℂ)) b * (gaussWD x : ℂ))).symm
+  rw [htoLp, haToLp, hbToLp]
+  have hsplit :=
+    (((volume_preserving_splitKA Nc).symm (splitKAEquiv Nc)).integral_comp
+      (splitKAEquiv Nc).symm.measurableEmbedding
+      (fun x : Fin (3 + 3 * Nc) → ℝ =>
+        MvPolynomial.eval (fun i => ((WithLp.toLp 2 x i : ℝ) : ℂ))
+            (liftK Nc a * liftA Nc b) *
+          (gaussWD (WithLp.toLp 2 x) : ℂ))).symm
+  rw [hsplit]
+  have hpt : (fun q : (Fin 3 → ℝ) × (Fin (3 * Nc) → ℝ) =>
+      MvPolynomial.eval
+          (fun i => (((WithLp.toLp 2 ((splitKAEquiv Nc).symm q) i : ℝ) : ℂ)))
+          (liftK Nc a * liftA Nc b) *
+        (gaussWD (WithLp.toLp 2 ((splitKAEquiv Nc).symm q)) : ℂ)) =
+      fun q : (Fin 3 → ℝ) × (Fin (3 * Nc) → ℝ) =>
+        (MvPolynomial.eval (fun i => ((q.1 i : ℝ) : ℂ)) a *
+          (gaussWD (WithLp.toLp 2 q.1) : ℂ)) *
+        (MvPolynomial.eval (fun p => ((q.2 p : ℝ) : ℂ)) b *
+          (gaussWD (WithLp.toLp 2 q.2) : ℂ)) := by
+    funext ⟨k, q⟩
+    rw [eval_liftK_mul_liftA_split, gaussWD_splitKA]
+    push_cast
+    ring
+  rw [hpt]
+  exact integral_prod_mul (μ := (volume : Measure (Fin 3 → ℝ)))
+    (ν := (volume : Measure (Fin (3 * Nc) → ℝ)))
+    (fun k => MvPolynomial.eval (fun i => ((k i : ℝ) : ℂ)) a *
+      (gaussWD (WithLp.toLp 2 k) : ℂ))
+    (fun q => MvPolynomial.eval (fun p => ((q p : ℝ) : ℂ)) b *
+      (gaussWD (WithLp.toLp 2 q) : ℂ))
+
+private lemma inner_pgLp_liftK_mul_liftA (Nc : ℕ)
+    (K L : MvPolynomial (Fin 3) ℂ)
+    (F P : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    inner ℂ (pgLp (liftK Nc K * liftA Nc F)) (pgLp (liftK Nc L * liftA Nc P)) =
+      inner ℂ (pgLp K) (pgLp L) * inner ℂ (pgLp F) (pgLp P) := by
+  rw [inner_pgLp_pgLp, inner_pgLp_pgLp, inner_pgLp_pgLp]
+  have hstar : starP (liftK Nc K * liftA Nc F) =
+      liftK Nc (starP K) * liftA Nc (starP F) := by
+    rw [starP_mul, starP_liftK, starP_liftA]
+  have hprod : liftK Nc (starP K) * liftA Nc (starP F) *
+      (liftK Nc L * liftA Nc P) =
+      liftK Nc (starP K * L) * liftA Nc (starP F * P) := by
+    rw [map_mul, map_mul]
+    ring
+  rw [hstar, hprod]
+  exact gaussInt_liftK_mul_liftA Nc (starP K * L) (starP F * P)
+
+private lemma inner_pgLp_mulOp_liftK_liftA (Nc : ℕ)
+    (K Q : MvPolynomial (Fin 3) ℂ)
+    (P O : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    inner ℂ (pgLp (liftK Nc K * liftA Nc P))
+      (pgLp (mulOp (liftK Nc Q * liftA Nc O) (liftK Nc K * liftA Nc P))) =
+      inner ℂ (pgLp K) (pgLp (Q * K)) * inner ℂ (pgLp P) (pgLp (O * P)) := by
+  have h : mulOp (liftK Nc Q * liftA Nc O) (liftK Nc K * liftA Nc P) =
+      liftK Nc (Q * K) * liftA Nc (O * P) := by
+    rw [mulOp_apply, map_mul, map_mul]
+    ring
+  rw [h]
+  exact inner_pgLp_liftK_mul_liftA Nc K (Q * K) P (O * P)
+
+/-- **Gauge-field polynomial observable limit in constrained momentum states**: for a
+normalized momentum profile `K` (`‖pgLp K‖ = 1`), every gauge-field polynomial `O` has the
+same expectation in the constrained core state `liftK K * liftA P` as in the `k = 0` core
+state `P`. -/
+theorem ymMomCont_k0_observable_expectation (Nc : ℕ)
+    (K : MvPolynomial (Fin 3) ℂ) (hK : ‖pgLp K‖ = 1)
+    (P O : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    inner ℂ (pgLp (liftK Nc K * liftA Nc P))
+      (pgLp (mulOp (liftA Nc O) (liftK Nc K * liftA Nc P))) =
+    inner ℂ (pgLp P) (pgLp (mulOp O P)) := by
+  have hlift : mulOp (liftA Nc O) (liftK Nc K * liftA Nc P) =
+      liftK Nc K * liftA Nc (mulOp O P) := by
+    rw [mulOp_apply, mulOp_apply, map_mul]
+    ring
+  rw [hlift, inner_pgLp_liftK_mul_liftA]
+  have hKK : inner ℂ (pgLp K) (pgLp K) = (1 : ℂ) := by
+    rw [inner_self_eq_norm_sq_to_K, hK]
+    norm_num
+  rw [hKK, one_mul]
+
+/-- **Affine-in-momentum observable expectation**: for a normalized momentum profile `K`,
+the expectation of an observable `O₀(A) + Σ_j k_j O_j(A)` in `liftK K * liftA P` equals the
+`k = 0` expectation of `O₀` plus the momentum cross terms
+`⟪K, X_j K⟫ · ⟪P, O_j P⟫`. -/
+theorem ymMomCont_k0_affine_observable_expectation (Nc : ℕ)
+    (K : MvPolynomial (Fin 3) ℂ) (hK : ‖pgLp K‖ = 1)
+    (P O0 : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (O1 : Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ) :
+    inner ℂ (pgLp (liftK Nc K * liftA Nc P))
+      (pgLp (mulOp (liftA Nc O0 + ∑ j : Fin 3,
+        liftK Nc (X j) * liftA Nc (O1 j))
+        (liftK Nc K * liftA Nc P))) =
+      inner ℂ (pgLp P) (pgLp (mulOp O0 P)) +
+        ∑ j : Fin 3, inner ℂ (pgLp K) (pgLp (X j * K)) *
+          inner ℂ (pgLp P) (pgLp (mulOp (O1 j) P)) := by
+  let Ψ : MvPolynomial (Fin (3 + 3 * Nc)) ℂ := liftK Nc K * liftA Nc P
+  have hsum : mulOp (liftA Nc O0 + ∑ j : Fin 3,
+      liftK Nc (X j) * liftA Nc (O1 j)) Ψ =
+      mulOp (liftA Nc O0) Ψ + ∑ j : Fin 3,
+        mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ := by
+    simp only [mulOp_apply, add_mul, Finset.sum_mul]
+  have hsum_pg : pgLp (mulOp (liftA Nc O0 + ∑ j : Fin 3,
+      liftK Nc (X j) * liftA Nc (O1 j)) Ψ) =
+      pgLp (mulOp (liftA Nc O0) Ψ) +
+        ∑ j : Fin 3, pgLp (mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ) := by
+    rw [hsum]
+    change pgMap (mulOp (liftA Nc O0) Ψ +
+      ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ) = _
+    rw [map_add, map_sum]
+    rfl
+  rw [hsum_pg, inner_add_right, inner_sum]
+  congr 1
+  · simpa [Ψ] using ymMomCont_k0_observable_expectation Nc K hK P O0
+  · refine Finset.sum_congr rfl fun j _ => ?_
+    dsimp only [Ψ]
+    rw [inner_pgLp_mulOp_liftK_liftA, mulOp_apply]
+
+private lemma inner_pgLp_mul_X_left (K : MvPolynomial (Fin 3) ℂ) (j l : Fin 3) :
+    inner ℂ (pgLp K) (pgLp (X j * (X l * K))) =
+      inner ℂ (pgLp (X j * K)) (pgLp (X l * K)) := by
+  rw [inner_pgLp_pgLp, inner_pgLp_pgLp]
+  congr 1
+  simp only [starP_mul, starP_X]
+  ring
+
+/-- **Quadratic-in-momentum observable expectation**: for a normalized momentum profile `K`,
+the expectation of an observable `O₀(A) + Σ_j k_j O₁_j(A) + Σ_{j,l} k_j k_l O₂_{jl}(A)` in
+`liftK K * liftA P` equals the `k = 0` expectation of `O₀` plus the linear and quadratic
+momentum cross terms. -/
+theorem ymMomCont_k0_quadratic_observable_expectation (Nc : ℕ)
+    (K : MvPolynomial (Fin 3) ℂ) (hK : ‖pgLp K‖ = 1)
+    (P O0 : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (O1 : Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ)
+    (O2 : Fin 3 → Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ) :
+    inner ℂ (pgLp (liftK Nc K * liftA Nc P))
+      (pgLp (mulOp (liftA Nc O0 +
+        ∑ j : Fin 3, liftK Nc (X j) * liftA Nc (O1 j) +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          liftK Nc (X j * X l) * liftA Nc (O2 j l))
+        (liftK Nc K * liftA Nc P))) =
+      inner ℂ (pgLp P) (pgLp (mulOp O0 P)) +
+        ∑ j : Fin 3, inner ℂ (pgLp K) (pgLp (X j * K)) *
+          inner ℂ (pgLp P) (pgLp (mulOp (O1 j) P)) +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          inner ℂ (pgLp K) (pgLp (X j * (X l * K))) *
+            inner ℂ (pgLp P) (pgLp (mulOp (O2 j l) P)) := by
+  let Ψ : MvPolynomial (Fin (3 + 3 * Nc)) ℂ := liftK Nc K * liftA Nc P
+  have hsum : mulOp (liftA Nc O0 +
+      ∑ j : Fin 3, liftK Nc (X j) * liftA Nc (O1 j) +
+      ∑ j : Fin 3, ∑ l : Fin 3,
+        liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ =
+      mulOp (liftA Nc O0) Ψ +
+        ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ := by
+    simp only [mulOp_apply, add_mul, Finset.sum_mul]
+  have hsum_pg : pgLp (mulOp (liftA Nc O0 +
+      ∑ j : Fin 3, liftK Nc (X j) * liftA Nc (O1 j) +
+      ∑ j : Fin 3, ∑ l : Fin 3,
+        liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) =
+      pgLp (mulOp (liftA Nc O0) Ψ) +
+        ∑ j : Fin 3, pgLp (mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ) +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          pgLp (mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) := by
+    rw [hsum]
+    change pgMap (mulOp (liftA Nc O0) Ψ +
+        ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) = _
+    rw [map_add, map_add, map_sum, map_sum]
+    rfl
+  rw [hsum_pg, inner_add_right, inner_add_right]
+  simp only [inner_sum]
+  congr 1
+  · congr 1
+    · simpa [Ψ] using ymMomCont_k0_observable_expectation Nc K hK P O0
+    · refine Finset.sum_congr rfl fun j _ => ?_
+      dsimp only [Ψ]
+      rw [inner_pgLp_mulOp_liftK_liftA, mulOp_apply]
+  · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
+    dsimp only [Ψ]
+    rw [inner_pgLp_mulOp_liftK_liftA, mulOp_apply, mul_assoc]
+
+/-- **Convergent `book.tex` 1-Universe `P₁ = k = 0` concentration sequence**: for every
+gauge-field polynomial `P` there is a normalized-in-`k` core sequence whose
+`ymMomContModel` energies converge to the `k = 0` Lüscher core energy. -/
+theorem ymMomCont_k0_concentration_seq (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (P : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    ∃ Ψ : ℕ → polyGaussCore (d := 3 + 3 * Nc),
+      (∀ n, ‖(Ψ n : L2d (3 + 3 * Nc))‖ = ‖pgLp P‖) ∧
+      Tendsto (fun n => quadForm (ymMomContModel Nc g fabc).innerHam (Ψ n))
+        atTop (𝓝 (quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp P, pgLp_mem_core P⟩)) := by
+  let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
+  have hε : ∀ n, 0 < ε n := by intro n; positivity
+  choose Ψ hΨ using fun n => ymMomCont_k0_concentration Nc g fabc P (hε n)
+  refine ⟨Ψ, fun n => (hΨ n).1, ?_⟩
+  let q0 : ℝ := quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp P, pgLp_mem_core P⟩
+  have hsub : Tendsto
+      (fun n => quadForm (ymMomContModel Nc g fabc).innerHam (Ψ n) - q0)
+      atTop (𝓝 0) := by
+    have hupper : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+      simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+    refine squeeze_zero (fun n => ?_) (fun n => ?_) hupper
+    · exact sub_nonneg.mpr (hΨ n).2.1
+    · have hhi := (hΨ n).2.2
+      dsimp only [q0, ε] at hhi ⊢
+      linarith
+  have h := hsub.add_const q0
+  simpa [q0, sub_add_cancel] using h
+
+private lemma exists_momentum_profile_small {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : MvPolynomial (Fin 3) ℂ,
+      ‖pgLp K‖ = 1 ∧ ∑ j : Fin 3, ‖pgLp (X j * K)‖ ^ 2 ≤ ε := by
+  let δ : ℝ := ε / 3
+  have hδ : 0 < δ := by positivity
+  obtain ⟨v, M, -, hvM⟩ := exists_position_small (ε := δ) hδ
+  let K : MvPolynomial (Fin 3) ℂ := bigP (fun _ : Fin 3 => v) (fun _ : Fin 3 => M)
+  have hKpos : 0 < ‖pgLp K‖ ^ 2 := norm_bigP_pos (fun _ => v) (fun _ => M)
+  have hKnpos : 0 < ‖pgLp K‖ :=
+    lt_of_le_of_ne (norm_nonneg _) fun h => by
+      rw [← h, zero_pow two_ne_zero] at hKpos
+      exact lt_irrefl _ hKpos
+  let Kn : MvPolynomial (Fin 3) ℂ := ((‖pgLp K‖⁻¹ : ℝ) : ℂ) • K
+  have hKn_norm : ‖pgLp Kn‖ ^ 2 = 1 := by
+    have hsm : pgLp Kn = ((‖pgLp K‖⁻¹ : ℝ) : ℂ) • pgLp K := by
+      simp only [Kn, ← pgMap_apply, map_smul]
+    rw [hsm, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (inv_pos.mpr hKnpos), mul_pow, inv_pow,
+      inv_mul_cancel₀ (ne_of_gt hKpos)]
+  have hKn_X : ∀ j : Fin 3, ‖pgLp (X j * Kn)‖ ^ 2 ≤ δ := by
+    intro j
+    have hbound : ‖pgLp ((((1 : ℝ)) : ℂ) • (X j * K) +
+        (((0 : ℝ)) : ℂ) • pderiv j K)‖ ^ 2 ≤ δ * ‖pgLp K‖ ^ 2 := by
+      refine norm_op_bigP_le (d := 3) (fun _ => v) (fun _ => M) j 1 0 δ ?_
+      rw [facS]
+      exact hvM
+    have hsimp : (((1 : ℝ)) : ℂ) • (X j * K) +
+        (((0 : ℝ)) : ℂ) • pderiv j K = X j * K := by
+      push_cast; module
+    rw [hsimp] at hbound
+    have hsm : pgLp (X j * Kn) = ((‖pgLp K‖⁻¹ : ℝ) : ℂ) • pgLp (X j * K) := by
+      simp only [Kn, mul_smul_comm, ← pgMap_apply, map_smul]
+    rw [hsm, norm_smul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (inv_pos.mpr hKnpos), mul_pow, inv_pow]
+    have hmul := mul_le_mul_of_nonneg_left hbound (inv_nonneg.mpr (le_of_lt hKpos))
+    simpa [mul_left_comm, ne_of_gt hKpos] using hmul
+  refine ⟨Kn, ?_, ?_⟩
+  · have hsq : ‖pgLp Kn‖ ^ 2 = (1 : ℝ) ^ 2 := by simpa using hKn_norm
+    exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp hsq
+  · calc ∑ j : Fin 3, ‖pgLp (X j * Kn)‖ ^ 2 ≤ ∑ _j : Fin 3, δ :=
+        Finset.sum_le_sum fun j _ => hKn_X j
+      _ = 3 * δ := by simp
+      _ = ε := by dsimp only [δ]; field_simp
+
+set_option maxHeartbeats 800000 in
+-- Folding the `coreRepPoly` momentum and form sums into the fibre form identity.
+theorem ymMomCont_k0_fiber_quadForm_eq (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (P : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (K : MvPolynomial (Fin 3) ℂ) (hK : ‖pgLp K‖ = 1) :
+    quadForm (ymMomContModel Nc g fabc).innerHam
+        ⟨pgLp (liftK Nc K * liftA Nc P),
+          pgLp_mem_core (liftK Nc K * liftA Nc P)⟩ =
+      quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp P, pgLp_mem_core P⟩ +
+        (1 / 2 : ℝ) * ∑ i : Fin 3, ∑ a : Fin Nc,
+          ‖pgLp (mulOp (crossForm Nc i a) (liftK Nc K * liftA Nc P))‖ ^ 2 := by
+  let Ψp : MvPolynomial (Fin (3 + 3 * Nc)) ℂ := liftK Nc K * liftA Nc P
+  have hkin : (∑ m : Fin (3 * Nc),
+      ‖((coreRepPoly (3 + 3 * Nc)).op (momOp ((ymMomContModel Nc g fabc).momentum m))
+        ⟨pgLp Ψp, pgLp_mem_core Ψp⟩ : L2d (3 + 3 * Nc))‖ ^ 2) =
+      ∑ m : Fin (3 * Nc), ‖pgLp (momOp m P)‖ ^ 2 := by
+    refine Finset.sum_congr rfl fun m _ => ?_
+    have hm : (ymMomContModel Nc g fabc).momentum m = finSumFinEquiv (Sum.inr m) := by
+      change aCoord Nc (finProdFinEquiv.symm m).1 (finProdFinEquiv.symm m).2 = _
+      unfold aCoord
+      rw [Equiv.apply_symm_apply]
+    rw [hm, coreRepPoly_coe_op_pgLp]
+    dsimp only [Ψp]
+    rw [momOp_aCoord_lift, norm_pgLp_liftK_mul_liftA_sq, hK]
+    norm_num
+  have hforms : (∑ r : Fin (3 * Nc + 3 * Nc),
+        ‖((coreRepPoly (3 + 3 * Nc)).op (mulOp ((ymMomContModel Nc g fabc).form r))
+          ⟨pgLp Ψp, pgLp_mem_core Ψp⟩ : L2d (3 + 3 * Nc))‖ ^ 2) =
+      (∑ i : Fin 3, ∑ a : Fin Nc, ‖pgLp (mulOp (crossForm Nc i a) Ψp)‖ ^ 2) +
+        ∑ i : Fin 3, ∑ a : Fin Nc, ‖pgLp (mulOp (ymK0CommForm Nc g fabc i a) P)‖ ^ 2 := by
+    rw [← Fintype.sum_equiv (finSumFinEquiv (m := 3 * Nc) (n := 3 * Nc))
+      (fun s => ‖pgLp (mulOp (formOf Nc g fabc (finSumFinEquiv s)) Ψp)‖ ^ 2)
+      (fun r => ‖((coreRepPoly (3 + 3 * Nc)).op (mulOp ((ymMomContModel Nc g fabc).form r))
+        ⟨pgLp Ψp, pgLp_mem_core Ψp⟩ : L2d (3 + 3 * Nc))‖ ^ 2)
+      (fun s => by dsimp only [ymMomContModel]; rw [coreRepPoly_coe_op_pgLp])]
+    rw [Fintype.sum_sum_type]
+    congr 1
+    · rw [← Fintype.sum_prod_type' (fun i a => ‖pgLp (mulOp (crossForm Nc i a) Ψp)‖ ^ 2)]
+      refine Fintype.sum_equiv finProdFinEquiv.symm _ _ fun q => ?_
+      change ‖pgLp (mulOp (formOf Nc g fabc (finSumFinEquiv (Sum.inl q))) Ψp)‖ ^ 2 = _
+      unfold formOf
+      rw [Equiv.symm_apply_apply]
+    · rw [← Fintype.sum_prod_type' (fun i a =>
+        ‖pgLp (mulOp (ymK0CommForm Nc g fabc i a) P)‖ ^ 2)]
+      refine Fintype.sum_equiv finProdFinEquiv.symm _ _ fun q => ?_
+      change ‖pgLp (mulOp (formOf Nc g fabc (finSumFinEquiv (Sum.inr q))) Ψp)‖ ^ 2 = _
+      unfold formOf
+      rw [Equiv.symm_apply_apply, mulOp_apply]
+      dsimp only
+      rw [commForm_eq_liftA]
+      have he : liftA Nc (ymK0CommForm Nc g fabc
+            (finProdFinEquiv.symm q).1 (finProdFinEquiv.symm q).2) * Ψp =
+          liftK Nc K * liftA Nc (ymK0CommForm Nc g fabc
+            (finProdFinEquiv.symm q).1 (finProdFinEquiv.symm q).2 * P) := by
+        simp only [Ψp, map_mul]; ring
+      rw [he, norm_pgLp_liftK_mul_liftA_sq, hK, ← mulOp_apply]
+      norm_num
+  have hL := model_quadForm_eq (ymMomContModel Nc g fabc) ⟨pgLp Ψp, pgLp_mem_core Ψp⟩
+  have hK0 := ymK0_quadForm_eq Nc g fabc P
+  linarith only [hL, hK0, hkin, hforms]
+
+set_option maxHeartbeats 400000 in
+-- Summing the per-`(i, a)` cross-form estimates over the finite colour-spatial indices.
+theorem ymMomCont_k0_energy_error_bound (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (P : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (K : MvPolynomial (Fin 3) ℂ) (hK : ‖pgLp K‖ = 1) :
+    quadForm (ymMomContModel Nc g fabc).innerHam
+        ⟨pgLp (liftK Nc K * liftA Nc P),
+          pgLp_mem_core (liftK Nc K * liftA Nc P)⟩ ≤
+      quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp P, pgLp_mem_core P⟩ +
+        18 * (∑ j : Fin 3, ‖pgLp (X j * K)‖ ^ 2) *
+          (∑ _i : Fin 3, ∑ a : Fin Nc, ∑ l : Fin 3,
+            ‖pgLp (X (ymK0Coord Nc l a) * P)‖ ^ 2) := by
+  let A : ℝ := ∑ j : Fin 3, ‖pgLp (X j * K)‖ ^ 2
+  let S : ℝ := ∑ _i : Fin 3, ∑ a : Fin Nc, ∑ l : Fin 3,
+    ‖pgLp (X (ymK0Coord Nc l a) * P)‖ ^ 2
+  change quadForm (ymMomContModel Nc g fabc).innerHam
+      ⟨pgLp (liftK Nc K * liftA Nc P),
+        pgLp_mem_core (liftK Nc K * liftA Nc P)⟩ ≤
+    quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp P, pgLp_mem_core P⟩ + 18 * A * S
+  rw [ymMomCont_k0_fiber_quadForm_eq Nc g fabc P K hK]
+  have hbd : (∑ i : Fin 3, ∑ a : Fin Nc,
+      ‖pgLp (mulOp (crossForm Nc i a) (liftK Nc K * liftA Nc P))‖ ^ 2) ≤
+      36 * A * S := by
+    have hterm : (∑ i : Fin 3, ∑ a : Fin Nc,
+        ‖pgLp (mulOp (crossForm Nc i a) (liftK Nc K * liftA Nc P))‖ ^ 2) ≤
+        ∑ i : Fin 3, ∑ a : Fin Nc,
+          36 * A * (∑ l : Fin 3,
+            ‖pgLp (X (ymK0Coord Nc l a) * P)‖ ^ 2) := by
+      refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun a _ => ?_
+      exact crossForm_norm_sq_le Nc i a K P
+    refine le_trans hterm ?_
+    dsimp only [S]
+    simp only [Finset.mul_sum]
+    exact le_rfl
+  have hle : (1 / 2 : ℝ) * (∑ i : Fin 3, ∑ a : Fin Nc,
+      ‖pgLp (mulOp (crossForm Nc i a) (liftK Nc K * liftA Nc P))‖ ^ 2) ≤
+      18 * A * S := by
+    have := mul_le_mul_of_nonneg_left hbd (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    have hring : (1 / 2 : ℝ) * (36 * A * S) = 18 * A * S := by ring
+    linarith
+  linarith
+
+/-- **Combined explicit constrained-state sequence**: there is a sequence of normalized
+momentum profiles `K n` whose `liftK (K n) * liftA P` states have `ymMomContModel` energies
+converging to the `k = 0` core energy, whose gauge-field polynomial expectations equal the
+`k = 0` core expectations at every `n`, and whose momentum first-moment sum
+`Σ_j ‖X_j K n‖²` vanishes. -/
+theorem ymMomCont_k0_constrained_sequence (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (P : MvPolynomial (Fin (3 * Nc)) ℂ) :
+    ∃ K : ℕ → MvPolynomial (Fin 3) ℂ,
+      (∀ n, ‖pgLp (K n)‖ = 1) ∧
+      Tendsto (fun n => quadForm (ymMomContModel Nc g fabc).innerHam
+        ⟨pgLp (liftK Nc (K n) * liftA Nc P),
+          pgLp_mem_core (liftK Nc (K n) * liftA Nc P)⟩)
+        atTop (𝓝 (quadForm (ymK0Model Nc g fabc).innerHam
+          ⟨pgLp P, pgLp_mem_core P⟩)) ∧
+      (∀ n O, inner ℂ (pgLp (liftK Nc (K n) * liftA Nc P))
+        (pgLp (mulOp (liftA Nc O) (liftK Nc (K n) * liftA Nc P))) =
+        inner ℂ (pgLp P) (pgLp (mulOp O P))) ∧
+      Tendsto (fun n => ∑ j : Fin 3, ‖pgLp (X j * K n)‖ ^ 2) atTop (𝓝 0) := by
+  let S : ℝ := ∑ i : Fin 3, ∑ a : Fin Nc, ∑ l : Fin 3,
+    ‖pgLp (X (ymK0Coord Nc l a) * P)‖ ^ 2
+  have hS0 : 0 ≤ S :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+      Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hEx : ∀ n : ℕ, ∃ K : MvPolynomial (Fin 3) ℂ,
+      ‖pgLp K‖ = 1 ∧
+      ∑ j : Fin 3, ‖pgLp (X j * K)‖ ^ 2 ≤
+        1 / (18 * (S + 1) * ((n : ℝ) + 1)) := by
+    intro n
+    have hε : 0 < 1 / (18 * (S + 1) * ((n : ℝ) + 1)) := by positivity
+    exact exists_momentum_profile_small hε
+  choose K hKprops using hEx
+  have hK : ∀ n, ‖pgLp (K n)‖ = 1 := fun n => (hKprops n).1
+  have hA : ∀ n, ∑ j : Fin 3, ‖pgLp (X j * K n)‖ ^ 2 ≤
+      1 / (18 * (S + 1) * ((n : ℝ) + 1)) := fun n => (hKprops n).2
+  refine ⟨K, hK, ?_, ?_, ?_⟩
+  · let q0 : ℝ := quadForm (ymK0Model Nc g fabc).innerHam ⟨pgLp P, pgLp_mem_core P⟩
+    have hsub : Tendsto (fun n => quadForm (ymMomContModel Nc g fabc).innerHam
+        ⟨pgLp (liftK Nc (K n) * liftA Nc P),
+          pgLp_mem_core (liftK Nc (K n) * liftA Nc P)⟩ - q0)
+        atTop (𝓝 0) := by
+      have hupper : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+        simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+      refine squeeze_zero (fun n => ?_) (fun n => ?_) hupper
+      · have heq := ymMomCont_k0_fiber_quadForm_eq Nc g fabc P (K n) (hK n)
+        have hnonneg : (0 : ℝ) ≤ (1 / 2 : ℝ) * ∑ i : Fin 3, ∑ a : Fin Nc,
+            ‖pgLp (mulOp (crossForm Nc i a)
+              (liftK Nc (K n) * liftA Nc P))‖ ^ 2 :=
+          mul_nonneg (by norm_num)
+            (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _)
+        dsimp only [q0]
+        rw [heq]
+        linarith
+      · have hbound := ymMomCont_k0_energy_error_bound Nc g fabc P (K n) (hK n)
+        have hstep : 18 * (∑ j : Fin 3, ‖pgLp (X j * K n)‖ ^ 2) * S ≤
+            18 * (1 / (18 * (S + 1) * ((n : ℝ) + 1))) * S := by
+          have h18 := mul_le_mul_of_nonneg_left (hA n) (by norm_num : (0 : ℝ) ≤ 18)
+          exact mul_le_mul_of_nonneg_right h18 hS0
+        have hS1 : 0 < S + 1 := by linarith
+        have ht : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        have hcalc : 18 * (1 / (18 * (S + 1) * ((n : ℝ) + 1))) * S =
+            (S / (S + 1)) * (1 / ((n : ℝ) + 1)) := by
+          field_simp [ne_of_gt hS1, ne_of_gt ht]
+        have hfrac : S / (S + 1) ≤ 1 := by
+          rw [div_le_one hS1]
+          linarith
+        have hle : (S / (S + 1)) * (1 / ((n : ℝ) + 1)) ≤ 1 / ((n : ℝ) + 1) := by
+          calc (S / (S + 1)) * (1 / ((n : ℝ) + 1))
+              ≤ 1 * (1 / ((n : ℝ) + 1)) :=
+                mul_le_mul_of_nonneg_right hfrac (by positivity)
+            _ = 1 / ((n : ℝ) + 1) := one_mul _
+        dsimp only [q0]
+        linarith
+    have h := hsub.add_const q0
+    simpa [q0, sub_add_cancel] using h
+  · intro n O
+    exact ymMomCont_k0_observable_expectation Nc (K n) (hK n) P O
+  · have hupper : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
+      simpa using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+    refine squeeze_zero (fun n => ?_) (fun n => ?_) hupper
+    · exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+    · have hbound := hA n
+      have hS1 : 0 < S + 1 := by linarith
+      have ht : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+      have h18 : (1 : ℝ) ≤ 18 * (S + 1) := by nlinarith
+      have hmul : (n : ℝ) + 1 ≤ 18 * (S + 1) * ((n : ℝ) + 1) := by
+        calc (n : ℝ) + 1 = 1 * ((n : ℝ) + 1) := by ring
+          _ ≤ 18 * (S + 1) * ((n : ℝ) + 1) :=
+            mul_le_mul_of_nonneg_right h18 (le_of_lt ht)
+      exact le_trans hbound (one_div_le_one_div_of_le ht hmul)
+
+/-- **Affine-in-momentum observable limit**: for every gauge-field polynomial `P` and every
+affine-in-momentum observable `O₀(A) + Σ_j k_j O_j(A)`, there is a sequence of normalized
+constrained states whose energies converge to the `k = 0` core energy, whose gauge-field
+expectations equal the `k = 0` core expectations, and whose affine observable expectations
+converge to the `k = 0` core expectation of `O₀`. -/
+theorem ymMomCont_k0_affine_observable_limit (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (P O0 : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (O1 : Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ) :
+    ∃ K : ℕ → MvPolynomial (Fin 3) ℂ,
+      (∀ n, ‖pgLp (K n)‖ = 1) ∧
+      Tendsto (fun n => ∑ j : Fin 3, ‖pgLp (X j * K n)‖ ^ 2) atTop (𝓝 0) ∧
+      Tendsto (fun n => inner ℂ (pgLp (liftK Nc (K n) * liftA Nc P))
+        (pgLp (mulOp (liftA Nc O0 + ∑ j : Fin 3,
+          liftK Nc (X j) * liftA Nc (O1 j))
+          (liftK Nc (K n) * liftA Nc P))))
+        atTop (𝓝 (inner ℂ (pgLp P) (pgLp (mulOp O0 P)))) := by
+  obtain ⟨K, hK, -, -, hS⟩ := ymMomCont_k0_constrained_sequence Nc g fabc P
+  refine ⟨K, hK, hS, ?_⟩
+  let q : ℂ := inner ℂ (pgLp P) (pgLp (mulOp O0 P))
+  let C : Fin 3 → ℂ := fun j => inner ℂ (pgLp P) (pgLp (mulOp (O1 j) P))
+  have hterm : Tendsto (fun n : ℕ =>
+      ∑ j : Fin 3, inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C j)
+      atTop (𝓝 0) := by
+    have hsingle : ∀ j : Fin 3, Tendsto (fun n : ℕ =>
+        inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C j) atTop (𝓝 0) := by
+      intro j
+      have hcomp : Tendsto (fun n : ℕ => ‖pgLp (X j * K n)‖) atTop (𝓝 0) := by
+        have hsq : Tendsto (fun n : ℕ => ‖pgLp (X j * K n)‖ ^ 2) atTop (𝓝 0) := by
+          refine squeeze_zero (fun n => sq_nonneg _) (fun n => ?_) hS
+          exact Finset.single_le_sum (f := fun l : Fin 3 => ‖pgLp (X l * K n)‖ ^ 2)
+            (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+        simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
+          (Real.continuous_sqrt.tendsto (0 : ℝ)).comp hsq
+      have hbd : Tendsto (fun n : ℕ => ‖pgLp (X j * K n)‖ * ‖C j‖)
+          atTop (𝓝 0) := by
+        simpa using hcomp.mul_const ‖C j‖
+      refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
+      refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hbd
+      rw [Complex.norm_mul]
+      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+      calc ‖inner ℂ (pgLp (K n)) (pgLp (X j * K n))‖
+          ≤ ‖pgLp (K n)‖ * ‖pgLp (X j * K n)‖ :=
+            norm_inner_le_norm _ _
+        _ = ‖pgLp (X j * K n)‖ := by rw [hK n, one_mul]
+    simpa using tendsto_finset_sum (Finset.univ : Finset (Fin 3))
+      (fun j _ => hsingle j)
+  have hlim := hterm.add_const q
+  have hfun : (fun n : ℕ => inner ℂ (pgLp (liftK Nc (K n) * liftA Nc P))
+      (pgLp (mulOp (liftA Nc O0 + ∑ j : Fin 3,
+        liftK Nc (X j) * liftA Nc (O1 j))
+        (liftK Nc (K n) * liftA Nc P)))) =
+      fun n : ℕ => q + ∑ j : Fin 3,
+        inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C j := by
+    funext n
+    rw [ymMomCont_k0_affine_observable_expectation Nc (K n) (hK n) P O0 O1]
+  rw [hfun]
+  simpa [q, add_comm] using hlim
+
+/-- **Quadratic-in-momentum observable limit**: for every gauge-field polynomial `P` and every
+quadratic-in-momentum observable
+`O₀(A) + Σ_j k_j O₁_j(A) + Σ_{j,l} k_j k_l O₂_{jl}(A)`, there
+is a sequence of normalized constrained states whose energies converge to the `k = 0` core
+energy, whose gauge-field expectations equal the `k = 0` core expectations, and whose quadratic
+observable expectations converge to the `k = 0` core expectation of `O₀`. -/
+theorem ymMomCont_k0_quadratic_observable_limit (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (P O0 : MvPolynomial (Fin (3 * Nc)) ℂ)
+    (O1 : Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ)
+    (O2 : Fin 3 → Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ) :
+    ∃ K : ℕ → MvPolynomial (Fin 3) ℂ,
+      (∀ n, ‖pgLp (K n)‖ = 1) ∧
+      Tendsto (fun n => ∑ j : Fin 3, ‖pgLp (X j * K n)‖ ^ 2) atTop (𝓝 0) ∧
+      Tendsto (fun n => inner ℂ (pgLp (liftK Nc (K n) * liftA Nc P))
+        (pgLp (mulOp (liftA Nc O0 +
+          ∑ j : Fin 3, liftK Nc (X j) * liftA Nc (O1 j) +
+          ∑ j : Fin 3, ∑ l : Fin 3,
+            liftK Nc (X j * X l) * liftA Nc (O2 j l))
+          (liftK Nc (K n) * liftA Nc P))))
+        atTop (𝓝 (inner ℂ (pgLp P) (pgLp (mulOp O0 P)))) := by
+  obtain ⟨K, hK, -, -, hS⟩ := ymMomCont_k0_constrained_sequence Nc g fabc P
+  refine ⟨K, hK, hS, ?_⟩
+  let q : ℂ := inner ℂ (pgLp P) (pgLp (mulOp O0 P))
+  let C1 : Fin 3 → ℂ := fun j => inner ℂ (pgLp P) (pgLp (mulOp (O1 j) P))
+  let C2 : Fin 3 → Fin 3 → ℂ := fun j l =>
+    inner ℂ (pgLp P) (pgLp (mulOp (O2 j l) P))
+  have hX : ∀ j : Fin 3, Tendsto (fun n : ℕ => ‖pgLp (X j * K n)‖) atTop (𝓝 0) := by
+    intro j
+    have hsq : Tendsto (fun n : ℕ => ‖pgLp (X j * K n)‖ ^ 2) atTop (𝓝 0) := by
+      refine squeeze_zero (fun n => sq_nonneg _) (fun n => ?_) hS
+      exact Finset.single_le_sum (f := fun l : Fin 3 => ‖pgLp (X l * K n)‖ ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ j)
+    simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using
+      (Real.continuous_sqrt.tendsto (0 : ℝ)).comp hsq
+  have hA : Tendsto (fun n : ℕ => ∑ j : Fin 3,
+      inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C1 j) atTop (𝓝 0) := by
+    have hsingle : ∀ j : Fin 3, Tendsto (fun n : ℕ =>
+        inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C1 j) atTop (𝓝 0) := by
+      intro j
+      refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
+      have hbd : Tendsto (fun n : ℕ => ‖pgLp (X j * K n)‖ * ‖C1 j‖)
+          atTop (𝓝 0) := by
+        simpa using (hX j).mul_const ‖C1 j‖
+      refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hbd
+      rw [Complex.norm_mul]
+      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+      calc ‖inner ℂ (pgLp (K n)) (pgLp (X j * K n))‖
+          ≤ ‖pgLp (K n)‖ * ‖pgLp (X j * K n)‖ := norm_inner_le_norm _ _
+        _ = ‖pgLp (X j * K n)‖ := by rw [hK n, one_mul]
+    simpa using tendsto_finset_sum (Finset.univ : Finset (Fin 3))
+      (fun j _ => hsingle j)
+  have hB : Tendsto (fun n : ℕ => ∑ j : Fin 3, ∑ l : Fin 3,
+      inner ℂ (pgLp (K n)) (pgLp (X j * (X l * K n))) * C2 j l) atTop (𝓝 0) := by
+    have hpair : ∀ j l : Fin 3, Tendsto (fun n : ℕ =>
+        inner ℂ (pgLp (K n)) (pgLp (X j * (X l * K n))) * C2 j l)
+        atTop (𝓝 0) := by
+      intro j l
+      refine tendsto_zero_iff_norm_tendsto_zero.mpr ?_
+      have hbd : Tendsto (fun n : ℕ =>
+          ‖pgLp (X j * K n)‖ * ‖pgLp (X l * K n)‖ * ‖C2 j l‖)
+          atTop (𝓝 0) := by
+        simpa using ((hX j).mul (hX l)).mul_const ‖C2 j l‖
+      refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hbd
+      rw [Complex.norm_mul]
+      refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+      rw [inner_pgLp_mul_X_left]
+      exact norm_inner_le_norm _ _
+    have hrow : ∀ j : Fin 3, Tendsto (fun n : ℕ => ∑ l : Fin 3,
+        inner ℂ (pgLp (K n)) (pgLp (X j * (X l * K n))) * C2 j l)
+        atTop (𝓝 0) := by
+      intro j
+      simpa using tendsto_finset_sum (Finset.univ : Finset (Fin 3))
+        (fun l _ => hpair j l)
+    simpa using tendsto_finset_sum (Finset.univ : Finset (Fin 3))
+      (fun j _ => hrow j)
+  have hfun : (fun n : ℕ => inner ℂ (pgLp (liftK Nc (K n) * liftA Nc P))
+      (pgLp (mulOp (liftA Nc O0 +
+        ∑ j : Fin 3, liftK Nc (X j) * liftA Nc (O1 j) +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          liftK Nc (X j * X l) * liftA Nc (O2 j l))
+        (liftK Nc (K n) * liftA Nc P)))) =
+      fun n : ℕ => q + (∑ j : Fin 3,
+        inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C1 j) +
+        ∑ j : Fin 3, ∑ l : Fin 3,
+          inner ℂ (pgLp (K n)) (pgLp (X j * (X l * K n))) * C2 j l := by
+    funext n
+    simpa only [q, C1, C2] using
+      ymMomCont_k0_quadratic_observable_expectation Nc (K n) (hK n) P O0 O1 O2
+  have hsum : Tendsto (fun n : ℕ =>
+      (∑ j : Fin 3, inner ℂ (pgLp (K n)) (pgLp (X j * K n)) * C1 j) +
+      ∑ j : Fin 3, ∑ l : Fin 3,
+        inner ℂ (pgLp (K n)) (pgLp (X j * (X l * K n))) * C2 j l)
+      atTop (𝓝 0) := by simpa using hA.add hB
+  have hlim := hsum.add_const q
+  rw [hfun]
+  simpa [q, add_comm, add_left_comm, add_assoc] using hlim
 
 /-! ## 3. Semisimplicity of `suNGaugeAlgebra N hN` (`N ≥ 2`) -/
 
@@ -7704,6 +8410,265 @@ theorem tendsto_friedrichsResolvent_posSquarePerturb (P : PosSymOp F)
   rw [tendsto_iff_norm_sub_tendsto_zero]
   exact hnorm_tend
 
+set_option maxHeartbeats 1000000 in
+/-- Strong convergence on the core shift range for a family of positive form
+perturbations `W a` that tends to zero pointwise on the core. -/
+theorem tendsto_posPerturb_on_shift_range {α : Type*} {l : Filter α}
+    (P : PosSymOp F) (W : α → P.dom →ₗ[ℂ] F)
+    (hWsym : ∀ a, SymmetricOn P.dom (W a))
+    (hWpos : ∀ a, ∀ x : P.dom, 0 ≤ quadForm (W a) x)
+    (hWzero : ∀ x : P.dom, Tendsto (fun a => W a x) l (𝓝 0))
+    (x : P.dom) :
+    Tendsto (fun a => friedrichsResolvent
+        (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+        ((x : F) + P.op x)) l (𝓝 (x : F)) := by
+  have hnorm : ∀ a,
+      ‖friedrichsResolvent (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+          ((x : F) + P.op x) - (x : F)‖ ≤ ‖W a x‖ := by
+    intro a
+    have hsh := friedrichsResolvent_posSquarePerturb_shift P (W a) (hWsym a)
+      (hWpos a) 1 x
+    have hdiff : friedrichsResolvent (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+          ((x : F) + P.op x) - (x : F)
+        = - friedrichsResolvent (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+            (W a x) := by
+      rw [hsh]
+      norm_num
+    rw [hdiff, norm_neg]
+    exact norm_friedrichsResolvent_apply_le _ _
+  have hzero : Tendsto (fun a => ‖W a x‖) l (𝓝 0) := by
+    simpa using (hWzero x).norm
+  have hlim : Tendsto (fun a => friedrichsResolvent
+      (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+      ((x : F) + P.op x) - (x : F)) l (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    exact squeeze_zero (fun a => norm_nonneg _) (fun a => hnorm a) hzero
+  have hconst : Tendsto (fun _ : α => (x : F)) l (𝓝 (x : F)) := tendsto_const_nhds
+  simpa using hlim.add hconst
+
+set_option maxHeartbeats 1000000 in
+/-- Weak convergence of the perturbation resolvents on arbitrary vectors for a
+family of positive form perturbations tending pointwise to zero on the core. -/
+theorem tendsto_inner_posPerturb {α : Type*} {l : Filter α}
+    (P : PosSymOp F) (W : α → P.dom →ₗ[ℂ] F)
+    (hWsym : ∀ a, SymmetricOn P.dom (W a))
+    (hWpos : ∀ a, ∀ x : P.dom, 0 ≤ quadForm (W a) x)
+    (hWzero : ∀ x : P.dom, Tendsto (fun a => W a x) l (𝓝 0))
+    (hdense : Dense (Set.range fun x : P.dom => (x : F) + P.op x))
+    (u w : F) :
+    Tendsto (fun a => inner ℂ (friedrichsResolvent
+        (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1) u) w)
+      l (𝓝 (inner ℂ (friedrichsResolvent P u) w)) := by
+  let S : α → F →L[ℂ] F := fun a =>
+    friedrichsResolvent (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+  let R : F →L[ℂ] F := friedrichsResolvent P
+  have hconv_range : ∀ x : P.dom,
+      Tendsto (fun a => inner ℂ (S a u) ((x : F) + P.op x))
+        l (𝓝 (inner ℂ (R u) ((x : F) + P.op x))) := by
+    intro x
+    have hself : ∀ a, inner ℂ (S a u) ((x : F) + P.op x)
+        = inner ℂ u (S a ((x : F) + P.op x)) :=
+      fun a =>
+        (friedrichsResolvent_posSquarePerturb_isSelfAdjoint P (W a) (hWsym a)
+          (hWpos a) 1).isSymmetric u _
+    have hshift_t := tendsto_posPerturb_on_shift_range P W hWsym hWpos hWzero x
+    have hlim : Tendsto (fun a => inner ℂ u (S a ((x : F) + P.op x)))
+        l (𝓝 (inner ℂ u (x : F))) :=
+      ((innerSL ℂ u).continuous.tendsto (x : F)).comp hshift_t
+    have htarget : inner ℂ (R u) ((x : F) + P.op x) = inner ℂ u (x : F) := by
+      dsimp only [R]
+      calc inner ℂ (friedrichsResolvent P u) ((x : F) + P.op x)
+          = inner ℂ u (friedrichsResolvent P ((x : F) + P.op x)) :=
+            (friedrichsResolvent_isSelfAdjoint P).isSymmetric u ((x : F) + P.op x)
+        _ = inner ℂ u (x : F) := by rw [friedrichsResolvent_shift P x]
+    rw [htarget]
+    have heq : (fun a => inner ℂ (S a u) ((x : F) + P.op x))
+        = fun a => inner ℂ u (S a ((x : F) + P.op x)) :=
+      funext hself
+    rw [heq]
+    exact hlim
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  have hpos : 0 < ε / (8 * (‖u‖ + 1)) := by positivity
+  obtain ⟨w', hw'mem, hw'close⟩ :=
+    Metric.mem_closure_iff.mp (hdense w) (ε / (8 * (‖u‖ + 1))) hpos
+  obtain ⟨x, rfl⟩ := hw'mem
+  have hcentral := hconv_range x
+  have hcentral_norm : Tendsto (fun a =>
+      ‖inner ℂ (S a u) ((x : F) + P.op x) -
+        inner ℂ (R u) ((x : F) + P.op x)‖) l (𝓝 0) := by
+    have h0 : Tendsto (fun a => inner ℂ (S a u) ((x : F) + P.op x) -
+        inner ℂ (R u) ((x : F) + P.op x)) l (𝓝 0) := by
+      simpa using hcentral.sub_const (inner ℂ (R u) ((x : F) + P.op x))
+    simpa using h0.norm
+  have hbound_all : ∀ a,
+      ‖inner ℂ (S a u) w - inner ℂ (R u) w‖
+        ≤ 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖ +
+          ‖inner ℂ (S a u) ((x : F) + P.op x) -
+            inner ℂ (R u) ((x : F) + P.op x)‖ := by
+    intro a
+    have hsplit : inner ℂ (S a u) w - inner ℂ (R u) w
+        = inner ℂ (S a u) (w - ((x : F) + P.op x))
+          - inner ℂ (R u) (w - ((x : F) + P.op x))
+          + (inner ℂ (S a u) ((x : F) + P.op x)
+            - inner ℂ (R u) ((x : F) + P.op x)) := by
+      simp only [inner_sub_right]
+      abel
+    rw [hsplit]
+    have h1 : ‖inner ℂ (S a u) (w - ((x : F) + P.op x))‖ ≤
+        ‖u‖ * ‖w - ((x : F) + P.op x)‖ := by
+      calc ‖inner ℂ (S a u) (w - ((x : F) + P.op x))‖
+          ≤ ‖S a u‖ * ‖w - ((x : F) + P.op x)‖ := norm_inner_le_norm _ _
+        _ ≤ ‖u‖ * ‖w - ((x : F) + P.op x)‖ :=
+            mul_le_mul_of_nonneg_right (norm_friedrichsResolvent_apply_le _ u)
+              (norm_nonneg _)
+    have h2 : ‖inner ℂ (R u) (w - ((x : F) + P.op x))‖ ≤
+        ‖u‖ * ‖w - ((x : F) + P.op x)‖ := by
+      calc ‖inner ℂ (R u) (w - ((x : F) + P.op x))‖
+          ≤ ‖R u‖ * ‖w - ((x : F) + P.op x)‖ := norm_inner_le_norm _ _
+        _ ≤ ‖u‖ * ‖w - ((x : F) + P.op x)‖ :=
+            mul_le_mul_of_nonneg_right (norm_friedrichsResolvent_apply_le _ u)
+              (norm_nonneg _)
+    have htri := norm_add_le
+      (inner ℂ (S a u) (w - ((x : F) + P.op x)) -
+        inner ℂ (R u) (w - ((x : F) + P.op x)))
+      (inner ℂ (S a u) ((x : F) + P.op x) -
+        inner ℂ (R u) ((x : F) + P.op x))
+    have hsub_le : ‖inner ℂ (S a u) (w - ((x : F) + P.op x)) -
+        inner ℂ (R u) (w - ((x : F) + P.op x))‖
+        ≤ ‖inner ℂ (S a u) (w - ((x : F) + P.op x))‖ +
+          ‖inner ℂ (R u) (w - ((x : F) + P.op x))‖ := norm_sub_le _ _
+    nlinarith
+  have hw'bound : 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖ < ε / 2 := by
+    have hdist : ‖w - ((x : F) + P.op x)‖ < ε / (8 * (‖u‖ + 1)) := by
+      simpa [dist_eq_norm] using hw'close
+    have h1 : 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖
+        ≤ 2 * ‖u‖ * (ε / (8 * (‖u‖ + 1))) :=
+      mul_le_mul_of_nonneg_left hdist.le (by positivity)
+    have h2 : 2 * ‖u‖ * (ε / (8 * (‖u‖ + 1))) ≤ ε / 4 := by
+      have hu0 : 0 ≤ ‖u‖ := norm_nonneg u
+      have hu1 : 0 < ‖u‖ + 1 := by linarith
+      have hfrac : ‖u‖ / (‖u‖ + 1) ≤ 1 := by
+        rw [div_le_one hu1]
+        linarith
+      calc 2 * ‖u‖ * (ε / (8 * (‖u‖ + 1)))
+          = (‖u‖ / (‖u‖ + 1)) * (ε / 4) := by
+            field_simp [ne_of_gt hu1]
+            ring
+        _ ≤ 1 * (ε / 4) := mul_le_mul_of_nonneg_right hfrac (by positivity)
+        _ = ε / 4 := one_mul _
+    have hlt : ε / 4 < ε / 2 := by linarith
+    linarith
+  filter_upwards [hcentral_norm.eventually
+      (gt_mem_nhds (show (0 : ℝ) < ε / 2 by positivity))] with a ha
+  calc dist (inner ℂ (S a u) w) (inner ℂ (R u) w)
+      = ‖inner ℂ (S a u) w - inner ℂ (R u) w‖ := by rw [dist_eq_norm]
+    _ ≤ 2 * ‖u‖ * ‖w - ((x : F) + P.op x)‖ +
+          ‖inner ℂ (S a u) ((x : F) + P.op x) -
+            inner ℂ (R u) ((x : F) + P.op x)‖ := hbound_all a
+    _ < ε := by linarith
+
+set_option maxHeartbeats 1000000 in
+/-- **Strong resolvent continuity for a family of positive form perturbations**
+`W a` tending pointwise to zero on the core. -/
+theorem tendsto_friedrichsResolvent_posPerturb {α : Type*} {l : Filter α}
+    (P : PosSymOp F) (W : α → P.dom →ₗ[ℂ] F)
+    (hWsym : ∀ a, SymmetricOn P.dom (W a))
+    (hWpos : ∀ a, ∀ x : P.dom, 0 ≤ quadForm (W a) x)
+    (hWzero : ∀ x : P.dom, Tendsto (fun a => W a x) l (𝓝 0))
+    (hdense : Dense (Set.range fun x : P.dom => (x : F) + P.op x))
+    (u : F) :
+    Tendsto (fun a => friedrichsResolvent
+        (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1) u)
+      l (𝓝 (friedrichsResolvent P u)) := by
+  let S : α → F →L[ℂ] F := fun a =>
+    friedrichsResolvent (posSquarePerturb P (W a) (hWsym a) (hWpos a) 1)
+  let R : F →L[ℂ] F := friedrichsResolvent P
+  have hweak := tendsto_inner_posPerturb P W hWsym hWpos hWzero hdense u u
+  have hf : Tendsto (fun a => (inner ℂ u (S a u)).re) l
+      (𝓝 (inner ℂ u (R u)).re) := by
+    have hre : Tendsto (fun a => (inner ℂ (S a u) u).re) l
+        (𝓝 (inner ℂ (R u) u).re) :=
+      (Complex.continuous_re.tendsto _).comp hweak
+    have hcongr : (fun a => (inner ℂ u (S a u)).re)
+        = fun a => (inner ℂ (S a u) u).re := by
+      funext a
+      have hsa : IsSelfAdjoint (S a) :=
+        friedrichsResolvent_posSquarePerturb_isSelfAdjoint P (W a) (hWsym a)
+          (hWpos a) 1
+      have hsym : inner ℂ u (S a u) = inner ℂ (S a u) u := by
+        simpa using (hsa.isSymmetric u u).symm
+      rw [hsym]
+    have hcongr2 : (inner ℂ u (R u)).re = (inner ℂ (R u) u).re := by
+      have hsa : IsSelfAdjoint R := friedrichsResolvent_isSelfAdjoint P
+      have hsym : inner ℂ u (R u) = inner ℂ (R u) u := by
+        simpa using (hsa.isSymmetric u u).symm
+      rw [hsym]
+    rw [hcongr, hcongr2]
+    exact hre
+  have hbound : ∀ a, ‖S a u - R u‖ ^ 2 ≤
+      2 * ((inner ℂ u (R u)).re - (inner ℂ u (S a u)).re) := by
+    intro a
+    let A : F →L[ℂ] F := R - S a
+    have hAsa : IsSelfAdjoint A := by
+      rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
+      intro x y
+      simp only [A, ContinuousLinearMap.sub_apply, ContinuousLinearMap.coe_coe,
+        inner_sub_left, inner_sub_right]
+      have h1 : inner ℂ (R x) y = inner ℂ x (R y) := by
+        simpa using (friedrichsResolvent_isSelfAdjoint P).isSymmetric x y
+      have h2 : inner ℂ (S a x) y = inner ℂ x (S a y) := by
+        simpa using
+          (friedrichsResolvent_posSquarePerturb_isSelfAdjoint P (W a) (hWsym a)
+            (hWpos a) 1).isSymmetric x y
+      rw [h1, h2]
+    have hApos : ∀ x : F, 0 ≤ (inner ℂ x (A x)).re := by
+      intro x
+      have hcmp := re_inner_posSquarePerturb_le P (W a) (hWsym a) (hWpos a) 1 x
+      have hinner : inner ℂ x (A x)
+          = inner ℂ x (R x) - inner ℂ x (S a x) := by
+        simp only [A, ContinuousLinearMap.sub_apply, inner_sub_right]
+      rw [hinner, Complex.sub_re]
+      linarith
+    have hnormA : ‖A‖ ≤ 2 := by
+      calc ‖A‖ = ‖R - S a‖ := rfl
+        _ ≤ ‖R‖ + ‖S a‖ := norm_sub_le _ _
+        _ ≤ 1 + 1 := add_le_add (norm_friedrichsResolvent_le_one P)
+            (norm_friedrichsResolvent_le_one _)
+        _ = 2 := by norm_num
+    have hnorm_sq := norm_sq_le_opNorm_mul_re_inner_of_pos A hAsa hApos u
+    have hnorm_sq' := mul_le_mul_of_nonneg_right hnormA
+      (show 0 ≤ (inner ℂ u (A u)).re from hApos u)
+    have hAval : ‖A u‖ = ‖S a u - R u‖ := by
+      simp only [A, ContinuousLinearMap.sub_apply]
+      rw [norm_sub_rev]
+    have hAinner : (inner ℂ u (A u)).re =
+        (inner ℂ u (R u)).re - (inner ℂ u (S a u)).re := by
+      simp only [A, ContinuousLinearMap.sub_apply, inner_sub_right, Complex.sub_re]
+    calc ‖S a u - R u‖ ^ 2 = ‖A u‖ ^ 2 := by rw [hAval]
+      _ ≤ ‖A‖ * (inner ℂ u (A u)).re := hnorm_sq
+      _ ≤ 2 * (inner ℂ u (A u)).re := hnorm_sq'
+      _ = 2 * ((inner ℂ u (R u)).re - (inner ℂ u (S a u)).re) := by rw [hAinner]
+  have hsq_tend : Tendsto (fun a => ‖S a u - R u‖ ^ 2) l (𝓝 0) := by
+    have hrhs : Tendsto (fun a =>
+        2 * ((inner ℂ u (R u)).re - (inner ℂ u (S a u)).re)) l (𝓝 0) := by
+      have hsub : Tendsto
+          (fun a => (inner ℂ u (R u)).re - (inner ℂ u (S a u)).re) l
+          (𝓝 ((inner ℂ u (R u)).re - (inner ℂ u (R u)).re)) :=
+        tendsto_const_nhds.sub hf
+      have := hsub.const_mul 2
+      simpa using this
+    exact squeeze_zero (fun a => sq_nonneg _) (fun a => hbound a) hrhs
+  have hnorm_tend : Tendsto (fun a => ‖S a u - R u‖) l (𝓝 0) := by
+    have hcomp := (Real.continuous_sqrt.tendsto 0).comp hsq_tend
+    have hsqrt : (fun a => Real.sqrt (‖S a u - R u‖ ^ 2))
+        = fun a => ‖S a u - R u‖ := by
+      funext a
+      exact Real.sqrt_sq (norm_nonneg _)
+    simpa [Function.comp_def, hsqrt] using hcomp
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  exact hnorm_tend
+
 end Abstract
 
 /-! ## Concrete momentum-fibre perturbation on the `k = 0` core -/
@@ -8203,6 +9168,191 @@ theorem su2_ymK0_fiberModel_op_strong_resolvent_continuity {g : ℝ}
         (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun j => t * q j)) u)
       (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u)) :=
   ymK0_fiberModel_op_strong_resolvent_continuity 3 g su2K0Fabc q u
+
+private lemma kFiberCrossForm_eq_sum_basis (Nc : ℕ) (q : Fin 3 → ℝ)
+    (i : Fin 3) (a : Fin Nc) :
+    kFiberCrossForm Nc q i a =
+      ∑ j : Fin 3, (q j : ℂ) •
+        (∑ l : Fin 3, ((levi i j l : ℝ) : ℂ) • X (ymK0Coord Nc l a)) := by
+  unfold kFiberCrossForm
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [smul_smul]
+  congr 1
+  push_cast
+  ring
+
+set_option maxHeartbeats 4000000 in
+private noncomputable def kFiberCrossBasisOp (Nc : ℕ) (i : Fin 3) (a : Fin Nc)
+    (j : Fin 3) : polyGaussCore (d := 3 * Nc) →ₗ[ℂ] polyGaussCore (d := 3 * Nc) :=
+  (coreRepPoly (3 * Nc)).op
+    (mulOp (∑ l : Fin 3, ((levi i j l : ℝ) : ℂ) • X (ymK0Coord Nc l a)))
+
+set_option maxHeartbeats 4000000 in
+private lemma kFiberCrossMul_basis_expansion (Nc : ℕ) (q : Fin 3 → ℝ)
+    (i : Fin 3) (a : Fin Nc) (y : polyGaussCore (d := 3 * Nc)) :
+    (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q i a)) y =
+      ∑ j : Fin 3, (q j : ℂ) • kFiberCrossBasisOp Nc i a j y := by
+  let Φ := coreRepPoly (3 * Nc)
+  let p : MvPolynomial (Fin (3 * Nc)) ℂ := Φ.equiv.symm y
+  let F : Fin 3 → MvPolynomial (Fin (3 * Nc)) ℂ := fun j =>
+    ∑ l : Fin 3, ((levi i j l : ℝ) : ℂ) • X (ymK0Coord Nc l a)
+  have hform : kFiberCrossForm Nc q i a = ∑ j : Fin 3, (q j : ℂ) • F j :=
+    kFiberCrossForm_eq_sum_basis Nc q i a
+  change Φ.equiv (mulOp (kFiberCrossForm Nc q i a) p) =
+    ∑ j : Fin 3, (q j : ℂ) • Φ.equiv (mulOp (F j) p)
+  rw [hform]
+  have hmul : ∀ r : MvPolynomial (Fin (3 * Nc)) ℂ,
+      mulOp (∑ j : Fin 3, (q j : ℂ) • F j) r =
+        ∑ j : Fin 3, (q j : ℂ) • mulOp (F j) r := by
+    intro r
+    simp only [mulOp_apply, Finset.sum_mul, Algebra.smul_mul_assoc]
+  rw [hmul, map_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [map_smul]
+
+private lemma continuous_kFiberCrossMul_apply (Nc : ℕ) (i : Fin 3) (a : Fin Nc)
+    (y : polyGaussCore (d := 3 * Nc)) :
+    Continuous (fun q : Fin 3 → ℝ =>
+      (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q i a)) y) := by
+  have hrep : (fun q : Fin 3 → ℝ =>
+      (coreRepPoly (3 * Nc)).op (mulOp (kFiberCrossForm Nc q i a)) y) =
+      fun q : Fin 3 → ℝ => ∑ j : Fin 3, (q j : ℂ) • kFiberCrossBasisOp Nc i a j y := by
+    funext q
+    exact kFiberCrossMul_basis_expansion Nc q i a y
+  rw [hrep]
+  refine continuous_finset_sum _ fun j _ => ?_
+  have hq : Continuous (fun q : Fin 3 → ℝ => (q j : ℂ)) :=
+    Complex.continuous_ofReal.comp (continuous_apply j)
+  exact hq.smul continuous_const
+
+set_option maxHeartbeats 4000000 in
+private lemma continuous_kFiberCrossOp_apply (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (x : (ymK0PosSymOp Nc g fabc).dom) :
+    Continuous (fun q : Fin 3 → ℝ => kFiberCrossOp Nc g fabc q x) := by
+  let Φ := coreRepPoly (3 * Nc)
+  let B : (Fin 3 → ℝ) → Fin (3 * Nc) → polyGaussCore (d := 3 * Nc) →ₗ[ℂ]
+      polyGaussCore (d := 3 * Nc) := fun q r =>
+    Φ.op (mulOp (kFiberCrossForm Nc q
+      (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2))
+  let B0 : Fin (3 * Nc) → Fin 3 → polyGaussCore (d := 3 * Nc) →ₗ[ℂ]
+      polyGaussCore (d := 3 * Nc) := fun r j =>
+    kFiberCrossBasisOp Nc (finProdFinEquiv.symm r).1
+      (finProdFinEquiv.symm r).2 j
+  have hrep : (fun q : Fin 3 → ℝ => kFiberCrossOp Nc g fabc q x) =
+      fun q : Fin 3 → ℝ => ((1 / 2 : ℝ) : ℂ) •
+        ∑ r : Fin (3 * Nc),
+          ((B q r (B q r x) : polyGaussCore (d := 3 * Nc)) : L2d (3 * Nc)) := by
+    funext q
+    unfold kFiberCrossOp
+    rw [weylOp_apply]
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, zero_add]
+    rfl
+  rw [hrep]
+  have hsum : Continuous (fun q : Fin 3 → ℝ =>
+      ∑ r : Fin (3 * Nc),
+        ((B q r (B q r x) : polyGaussCore (d := 3 * Nc)) : L2d (3 * Nc))) := by
+    refine continuous_finset_sum _ fun r _ => ?_
+    have hterm : (fun q : Fin 3 → ℝ => B q r (B q r x)) =
+        fun q : Fin 3 → ℝ => ∑ j : Fin 3, ∑ k : Fin 3,
+          ((q j : ℂ) * (q k : ℂ)) • B0 r j (B0 r k x) := by
+      funext q
+      have h1 := kFiberCrossMul_basis_expansion Nc q
+        (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2 (B q r x)
+      have h2 := kFiberCrossMul_basis_expansion Nc q
+        (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2 x
+      change B q r (B q r x) = _
+      rw [h1]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      change (q j : ℂ) • B0 r j (B q r x) = _
+      rw [h2]
+      have hlin : B0 r j (∑ k : Fin 3, (q k : ℂ) • B0 r k x) =
+          ∑ k : Fin 3, (q k : ℂ) • B0 r j (B0 r k x) := by
+        simp
+      rw [hlin, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [smul_smul]
+    have hcont : Continuous (fun q : Fin 3 → ℝ => B q r (B q r x)) := by
+      rw [hterm]
+      refine continuous_finset_sum _ fun j _ => continuous_finset_sum _ fun k _ => ?_
+      have hj : Continuous (fun q : Fin 3 → ℝ => (q j : ℂ)) :=
+        Complex.continuous_ofReal.comp (continuous_apply j)
+      have hk : Continuous (fun q : Fin 3 → ℝ => (q k : ℂ)) :=
+        Complex.continuous_ofReal.comp (continuous_apply k)
+      exact (hj.mul hk).smul continuous_const
+    exact continuous_subtype_val.comp hcont
+  exact continuous_const.smul hsum
+
+set_option maxHeartbeats 4000000 in
+private lemma kFiberCrossOp_zero_apply (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (x : polyGaussCore (d := 3 * Nc)) :
+    kFiberCrossOp Nc g fabc (0 : Fin 3 → ℝ) x = 0 := by
+  have hform : ∀ (i : Fin 3) (a : Fin Nc),
+      kFiberCrossForm Nc (0 : Fin 3 → ℝ) i a = 0 := by
+    intro i a
+    unfold kFiberCrossForm
+    simp
+  unfold kFiberCrossOp
+  rw [weylOp_apply]
+  simp [hform]
+  change (3 * Nc) •
+    ((coreRepPoly (3 * Nc)).equiv
+      ((mulOp (0 : MvPolynomial (Fin (3 * Nc)) ℂ))
+        ((coreRepPoly (3 * Nc)).equiv.symm
+          ((coreRepPoly (3 * Nc)).equiv
+            ((mulOp (0 : MvPolynomial (Fin (3 * Nc)) ℂ))
+              ((coreRepPoly (3 * Nc)).equiv.symm x))))) : L2d (3 * Nc)) = 0
+  simp [mulOp_apply]
+
+set_option maxHeartbeats 1000000 in
+/-- **Strong resolvent continuity in every momentum direction.**  For all momenta `q → 0`
+in `ℝ³` (not only along one scaled direction), the fixed-momentum fibre operator `h(q, A)`
+has strongly convergent Friedrichs resolvent to the `k = 0` core resolvent. -/
+theorem ymK0_fiberModel_strong_resolvent_continuity_all_directions
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (u : L2d (3 * Nc)) :
+    Tendsto (fun q : Fin 3 → ℝ => friedrichsResolvent
+        (ymK0FiberPosSymOp Nc g fabc q 1) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp Nc g fabc) u)) := by
+  refine tendsto_friedrichsResolvent_posPerturb
+    (P := ymK0PosSymOp Nc g fabc)
+    (W := fun q : Fin 3 → ℝ => kFiberCrossOp Nc g fabc q)
+    (fun q => kFiberCrossOp_sym Nc g fabc q)
+    (fun q => kFiberCrossOp_nonneg Nc g fabc q) ?_ (ymK0_shiftRange_dense Nc g fabc) u
+  intro x
+  have hcont := (continuous_kFiberCrossOp_apply Nc g fabc x).tendsto (0 : Fin 3 → ℝ)
+  have h0 := kFiberCrossOp_zero_apply Nc g fabc x
+  simpa [h0] using hcont
+
+set_option maxHeartbeats 1000000 in
+/-- The fixed-momentum fibre model's own Friedrichs resolvent converges strongly to the
+`k = 0` resolvent as the full momentum vector `q → 0`. -/
+theorem ymK0_fiberModel_op_strong_resolvent_continuity_all_directions
+    (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (u : L2d (3 * Nc)) :
+    Tendsto (fun q : Fin 3 → ℝ => friedrichsResolvent
+        (ymK0FiberModelPosSymOp Nc g fabc q) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp Nc g fabc) u)) := by
+  have hfun : (fun q : Fin 3 → ℝ => friedrichsResolvent
+      (ymK0FiberModelPosSymOp Nc g fabc q) u) =
+      fun q : Fin 3 → ℝ => friedrichsResolvent
+        (ymK0FiberPosSymOp Nc g fabc q 1) u := by
+    funext q
+    have h := ymK0FiberPosSymOp_eq_fiberModelPosSymOp Nc g fabc q 1
+    have hq : (fun j : Fin 3 => (1 : ℝ) * q j) = q := by funext j; ring
+    rw [h, hq]
+  rw [hfun]
+  exact ymK0_fiberModel_strong_resolvent_continuity_all_directions Nc g fabc u
+
+/-- `SU(2)` specialization of all-direction momentum strong-resolvent continuity. -/
+theorem su2_ymK0_fiberModel_strong_resolvent_continuity_all_directions
+    {g : ℝ} (u : L2d (3 * 3)) :
+    Tendsto (fun q : Fin 3 → ℝ => friedrichsResolvent
+        (ymK0FiberPosSymOp 3 g su2K0Fabc q 1) u)
+      (𝓝 0) (𝓝 (friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc) u)) :=
+  ymK0_fiberModel_strong_resolvent_continuity_all_directions 3 g su2K0Fabc u
+
 
 /-- **Each fixed-momentum fibre model inherits the positive inner form gap.**  The
 fibre energy is the `k = 0` energy plus the nonnegative cross potential, so the `k = 0`
