@@ -1062,6 +1062,15 @@ for the continuum limit.
 
 ### Landed status log (2026-11-25 to 2026-12-06)
 
+**Status (2026-12-07j): the graph-core condition is equivalent to essential self-adjointness.**
+For a fixed self-adjoint extension `A` of a symmetric operator `T` on `D`,
+`EssentiallySelfAdjointOn D T ↔ IsGraphCore D A` (`essentiallySelfAdjointOn_iff_isGraphCore`).
+The forward direction `isGraphCore_of_essentiallySelfAdjointOn` uses uniqueness of the
+self-adjoint extension: `A` is the closure, and the closure domain is a graph core for the
+closure (`isGraphCore_clExt`, from the sequential description of the closed graph). Boundary
+unchanged: existence of the self-adjoint extension, or graph-core density for a particular
+core, stays an input.
+
 **Status (2026-12-07i): the proper-core closedness input is a graph-core density statement.**
 The 07h boundary — a symmetric operator on a proper core (`P.dom`) needs its own closedness
 input — is now reduced to graph-norm density. If `A` extends the symmetric `PosSymOp P` to a

@@ -244,6 +244,12 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
+> **Prev state entry (2026-12-07j):** "2026-12-07j — the graph-core condition is equivalent to
+> essential self-adjointness" (end of file).  For a fixed self-adjoint extension `A`,
+> `EssentiallySelfAdjointOn D T ↔ IsGraphCore D A` (`essentiallySelfAdjointOn_iff_isGraphCore`);
+> the forward direction uses extension uniqueness and `isGraphCore_clExt`
+> (`isGraphCore_of_essentiallySelfAdjointOn`).
+>
 > **Prev state entry (2026-12-07i):** "2026-12-07i — the proper-core closedness input is a
 > graph-core density statement" (end of file).  A symmetric `PosSymOp P` that is a graph core of a
 > self-adjoint extension `A` is essentially self-adjoint on `P.dom`
@@ -40674,3 +40680,19 @@ is an input; it is not proved for a specific OS core here.  All new declarations
 three allowed axioms.  Book section updated with `#check`s; gates rerun as recorded in the commit.
 
 Commit: the 2026-12-07i commit.
+
+## 2026-12-07j — the graph-core condition is equivalent to essential self-adjointness
+
+Follow-up to 07i: for a fixed self-adjoint extension `A` of a symmetric operator `T` on `D`,
+`EssentiallySelfAdjointOn D T` is equivalent to `IsGraphCore D A`
+(`essentiallySelfAdjointOn_iff_isGraphCore`).  The forward direction
+(`isGraphCore_of_essentiallySelfAdjointOn`) uses uniqueness of the self-adjoint extension:
+`A` is the closure, and the closure domain is a graph core for the closure
+(`isGraphCore_clExt`, from the sequential description of the closed graph).  Together with
+07i, this shows the graph-core input is not a separate analytic assumption when a
+self-adjoint extension is fixed.  Boundary unchanged: existence of that extension, or
+graph-core density for a particular core, stays an input.  All new declarations use only
+the three allowed axioms; book section updated with `#check`s; gates rerun as recorded in
+the commit.
+
+Commit: the 2026-12-07j commit.

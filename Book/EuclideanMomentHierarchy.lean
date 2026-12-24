@@ -1521,7 +1521,12 @@ For a free operator given on a proper core, the closedness input follows from th
 core transfer principle: a symmetric operator that is a graph core of a self-adjoint
 realization is essentially self-adjoint on that core
 (`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`), giving
-`polymerFriedrichsResolvent_tendsto_of_graphCore`.
+`polymerFriedrichsResolvent_tendsto_of_graphCore`.  The condition is not extra:
+for a fixed self-adjoint extension `A`, `EssentiallySelfAdjointOn D T` holds
+exactly when `D` is a graph core for `A` (`essentiallySelfAdjointOn_iff_isGraphCore`).
+The converse direction uses uniqueness of the self-adjoint extension — `A` is the
+closure — and its domain is a graph core for it (`isGraphCore_of_essentiallySelfAdjointOn`,
+`isGraphCore_clExt`).
 
 ```
 #check @BookProof.OSReconstruction.polymerCore
@@ -1533,6 +1538,9 @@ realization is essentially self-adjoint on that core
 #check @BookProof.OSReconstruction.friedrichsPosSymOp
 #check @BookProof.OSReconstruction.essentiallySelfAdjointOn_friedrichsPosSymOp
 #check @BookProof.OSReconstruction.essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore
+#check @BookProof.OSReconstruction.isGraphCore_clExt
+#check @BookProof.OSReconstruction.isGraphCore_of_essentiallySelfAdjointOn
+#check @BookProof.OSReconstruction.essentiallySelfAdjointOn_iff_isGraphCore
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_selfAdjoint
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_graphCore
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto

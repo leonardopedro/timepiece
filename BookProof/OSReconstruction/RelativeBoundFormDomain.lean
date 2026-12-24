@@ -451,6 +451,96 @@ theorem essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore {Dom : Subm
   rw [hrestrict] at h
   exact h
 
+omit [CompleteSpace F] in
+/-- The domain of the closure is a graph core for the closure: graph points in the closed
+
+graph are limits of graph points from the domain. -/
+theorem isGraphCore_clExt {D : Submodule ℂ F} (T : D →ₗ[ℂ] F) (hdense : Dense (D : Set F))
+    (hsym : SymmetricOn D T) :
+    BookProof.GraphCore.IsGraphCore D (BookProof.EsaClosure.clExt T hdense hsym) := by
+  intro x ε hε
+  have hmem : ((x : F), BookProof.EsaClosure.clExt T hdense hsym x) ∈
+      closure ((BookProof.EsaClosure.opGraph T : Submodule ℂ (F × F)) : Set (F × F)) := by
+    have h := BookProof.EsaClosure.clFun_spec T x
+    simpa [BookProof.EsaClosure.clGraph, Submodule.topologicalClosure_coe] using h
+  obtain ⟨p, hp, hlim⟩ := mem_closure_iff_seq_limit.1 hmem
+  choose v hv using fun n => by
+    have hpn := hp n
+    rw [BookProof.EsaClosure.opGraph_eq_range] at hpn
+    exact hpn
+  have hlim' : Filter.Tendsto (fun n => ((v n : F), T (v n))) Filter.atTop
+      (nhds ((x : F), BookProof.EsaClosure.clExt T hdense hsym x)) := by
+    have hfun : (fun n => ((v n : F), T (v n))) = p := funext hv
+    rwa [hfun]
+  have h1 : Filter.Tendsto (fun n => (v n : F)) Filter.atTop (nhds (x : F)) :=
+    (continuous_fst.tendsto ((x : F), BookProof.EsaClosure.clExt T hdense hsym x)).comp hlim'
+      |> fun h => by simpa using h
+  have h2 : Filter.Tendsto (fun n => T (v n)) Filter.atTop
+      (nhds (BookProof.EsaClosure.clExt T hdense hsym x)) :=
+    (continuous_snd.tendsto ((x : F), BookProof.EsaClosure.clExt T hdense hsym x)).comp hlim'
+      |> fun h => by simpa using h
+  have hev1 : ∀ᶠ n : ℕ in Filter.atTop, ‖(v n : F) - (x : F)‖ < ε :=
+    (tendsto_iff_norm_sub_tendsto_zero.1 h1).eventually (Iio_mem_nhds hε)
+  have hev2 : ∀ᶠ n : ℕ in Filter.atTop,
+      ‖T (v n) - BookProof.EsaClosure.clExt T hdense hsym x‖ < ε :=
+    (tendsto_iff_norm_sub_tendsto_zero.1 h2).eventually (Iio_mem_nhds hε)
+  obtain ⟨n, hn1, hn2⟩ := (hev1.and hev2).exists
+  refine ⟨⟨(v n : F), BookProof.EsaClosure.coe_mem_clDom T (v n)⟩, (v n).2, ?_, ?_⟩
+  · rw [norm_sub_rev]
+    exact hn1
+  · have hext := BookProof.EsaClosure.clExt_extends T hdense hsym (v n)
+    rw [norm_sub_rev]
+    simpa [hext] using hn2
+
+/-- **For a self-adjoint extension, the graph-core condition is equivalent to essential
+self-adjointness.**  If `A` extends the symmetric `T` to a self-adjoint realization, then
+`T` is essentially self-adjoint on `D` if and only if `D` is dense in the graph norm of `A`.
+The forward direction uses uniqueness of the self-adjoint extension: `A` is the closure, whose
+domain is a graph core by `isGraphCore_clExt`. -/
+theorem isGraphCore_of_essentiallySelfAdjointOn {D : Submodule ℂ F} (T : D →ₗ[ℂ] F)
+    (hdense : Dense (D : Set F)) (hsym : SymmetricOn D T)
+    (hesa : EssentiallySelfAdjointOn D T) {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension T A) :
+    BookProof.GraphCore.IsGraphCore D A := by
+  have hcl : BookProof.EsaClosure.IsSelfAdjointExtension T
+      (BookProof.EsaClosure.clExt T hdense hsym) :=
+    ⟨fun v => ⟨BookProof.EsaClosure.coe_mem_clDom T v,
+        BookProof.EsaClosure.clExt_extends T hdense hsym v⟩,
+      BookProof.EsaClosure.clExt_symmetricOn T hdense hsym,
+      BookProof.EsaClosure.clExt_selfAdjointCriterion T hdense hsym hesa⟩
+  obtain ⟨hdom, hval⟩ := BookProof.EsaClosure.isSelfAdjointExtension_unique_of_esa hesa hcl hA
+  intro x ε hε
+  have hxcl : (x : F) ∈ BookProof.EsaClosure.clDom T := hdom.symm ▸ x.2
+  obtain ⟨y, hyD, hy1, hy2⟩ :=
+    isGraphCore_clExt T hdense hsym ⟨(x : F), hxcl⟩ ε hε
+  refine ⟨⟨(y : F), hdom ▸ y.2⟩, hyD, hy1, ?_⟩
+  have hxval : A x = BookProof.EsaClosure.clExt T hdense hsym ⟨(x : F), hxcl⟩ :=
+    (hval (x : F) hxcl x.2).symm
+  have hyval : A ⟨(y : F), hdom ▸ y.2⟩ =
+      BookProof.EsaClosure.clExt T hdense hsym ⟨(y : F), y.2⟩ :=
+    (hval (y : F) y.2 (hdom ▸ y.2)).symm
+  rw [hxval, hyval]
+  exact hy2
+
+/-- **Graph-core criterion for essential self-adjointness.**  For a self-adjoint extension `A`
+of `T`, `EssentiallySelfAdjointOn D T ↔ IsGraphCore D A`. -/
+theorem essentiallySelfAdjointOn_iff_isGraphCore {D : Submodule ℂ F} (T : D →ₗ[ℂ] F)
+    (hdense : Dense (D : Set F)) (hsym : SymmetricOn D T) {Dom : Submodule ℂ F}
+    {A : Dom →ₗ[ℂ] F} (hA : BookProof.EsaClosure.IsSelfAdjointExtension T A) :
+    EssentiallySelfAdjointOn D T ↔ BookProof.GraphCore.IsGraphCore D A :=
+  ⟨fun hesa => isGraphCore_of_essentiallySelfAdjointOn T hdense hsym hesa hA,
+    fun hcore => by
+      have hext : ∀ x : D, ∃ h : (x : F) ∈ Dom, A ⟨(x : F), h⟩ = T x := hA.1
+      have hle : D ≤ Dom := fun x hx => (hext ⟨x, hx⟩).choose
+      have hrestrict : BookProof.GraphCore.restrictOp A hle = T := by
+        apply LinearMap.ext
+        intro x
+        rw [BookProof.GraphCore.restrictOp_apply]
+        exact (hext x).choose_spec
+      have h := BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_of_graphCore_selfAdjoint
+        (H := T) (A := A) hA hle hcore
+      rwa [hrestrict] at h⟩
+
 end SelfAdjointCore
 
 end
