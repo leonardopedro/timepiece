@@ -1557,7 +1557,7 @@ same transfer (`relFormDomain_le`, `relFormDomain_ge`, `relFormDomain_eq`). A
 `‖Px‖‖x‖` is not controlled by the form norm, so the operator form of the
 hypothesis is not claimed to give this conclusion.
 
-The **self-adjoint half of KLMN** is then Friedrichs applied to the perturbed
+The *self-adjoint half of KLMN* is then Friedrichs applied to the perturbed
 core, and the form-domain equality is what makes it the form sum: the perturbed
 core is a `PosSymOp` (`relOp`), so its Friedrichs extension is a positive
 self-adjoint realization (`relOp_isPositiveSelfAdjointExtension`), its domain
