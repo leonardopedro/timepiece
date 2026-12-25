@@ -1972,26 +1972,26 @@ theorem cauchy_coeff_bound {f : ℂ → ℂ} {c : ℂ} {R M : ℝ} (hR : 0 < R)
   rwa [hval] at hint
 
 /-- The unitary evolution symbol as a function of the complex shift-invert `z`. -/
-def phi4_flowSymbol (t γ : ℝ) (z : ℂ) : ℂ :=
+def phi4_euclideanFlowSymbol (t γ : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-Complex.I * (t : ℂ) * (Complex.I / z - Complex.I * (γ : ℂ)))
 
-/-- **Simplified exponential form of `phi4_flowSymbol`.** -/
-theorem phi4_flowSymbol_eq_exp (t γ : ℝ) (z : ℂ) :
-    phi4_flowSymbol t γ z =
+/-- **Simplified exponential form of `phi4_euclideanFlowSymbol`.** -/
+theorem phi4_euclideanFlowSymbol_eq_exp (t γ : ℝ) (z : ℂ) :
+    phi4_euclideanFlowSymbol t γ z =
       Complex.exp ((t : ℂ) / z - (t : ℂ) * (γ : ℂ)) := by
-  unfold phi4_flowSymbol
+  unfold phi4_euclideanFlowSymbol
   congr 1
   rw [div_eq_mul_inv, div_eq_mul_inv]
   ring_nf
   simp [Complex.I_sq, sub_eq_add_neg]
 
-/-- **Unboundedness of `phi4_flowSymbol` near `z = 0`.**  For every positive time
+/-- **Unboundedness of `phi4_euclideanFlowSymbol` near `z = 0`.**  For every positive time
 and every threshold `B`, the symbol exceeds `B` in norm at a positive real point
 arbitrarily close to `0`.  This formalizes the essential-singularity obstruction
 that the remaining `W1` tail cannot be covered by a single Taylor disc. -/
-theorem phi4_flowSymbol_unbounded_near_zero
+theorem phi4_euclideanFlowSymbol_unbounded_near_zero
     {t γ : ℝ} (ht : 0 < t) {ε : ℝ} (hε : 0 < ε) :
-    ∀ B : ℝ, ∃ x : ℝ, 0 < x ∧ x < ε ∧ B < ‖phi4_flowSymbol t γ (x : ℂ)‖ := by
+    ∀ B : ℝ, ∃ x : ℝ, 0 < x ∧ x < ε ∧ B < ‖phi4_euclideanFlowSymbol t γ (x : ℂ)‖ := by
   intro B
   let L : ℝ := Real.log (max B 1)
   let D : ℝ := max 0 (L + t * γ) + max 1 (t / ε + 1) + 1
@@ -2018,7 +2018,7 @@ theorem phi4_flowSymbol_unbounded_near_zero
       ((t / x - t * γ : ℝ) : ℂ) := by
     push_cast
     ring
-  rw [phi4_flowSymbol_eq_exp, hre, Complex.norm_exp, Complex.ofReal_re]
+  rw [phi4_euclideanFlowSymbol_eq_exp, hre, Complex.norm_exp, Complex.ofReal_re]
   have hxval : t / x = D := by
     dsimp [x]
     field_simp [ht.ne', hDpos.ne']
@@ -2046,16 +2046,16 @@ theorem phi4_flowSymbol_unbounded_near_zero
       exact Real.exp_lt_exp.mpr hlog
   simpa [hxval] using hExp
 
-/-- **No holomorphic extension of `phi4_flowSymbol` through `z = 0`.**  There is
+/-- **No holomorphic extension of `phi4_euclideanFlowSymbol` through `z = 0`.**  There is
 no function differentiable on a ball around `0` that agrees with the symbol on
-the punctured ball.  Together with `phi4_flowSymbol_unbounded_near_zero`, this
+the punctured ball.  Together with `phi4_euclideanFlowSymbol_unbounded_near_zero`, this
 shows why a single Taylor disc about a nonzero center cannot cover the tail at
 `z = 0`. -/
-theorem phi4_flowSymbol_no_holomorphic_extension
+theorem phi4_euclideanFlowSymbol_no_holomorphic_extension
     {t γ ε : ℝ} (ht : 0 < t) (hε : 0 < ε) :
     ¬ ∃ g : ℂ → ℂ, DifferentiableOn ℂ g (Metric.ball (0 : ℂ) ε) ∧
       ∀ z ∈ Metric.ball (0 : ℂ) ε, z ≠ 0 →
-        g z = phi4_flowSymbol t γ z := by
+        g z = phi4_euclideanFlowSymbol t γ z := by
   rintro ⟨g, hg, hagree⟩
   let r : ℝ := ε / 2
   have hr : 0 < r := by positivity
@@ -2069,14 +2069,14 @@ theorem phi4_flowSymbol_no_holomorphic_extension
     hg.continuousOn.mono hclosed_subset
   obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : ℂ) r).exists_bound_of_continuousOn hcont
   obtain ⟨x, hxpos, hxlt, hbig⟩ :=
-    phi4_flowSymbol_unbounded_near_zero ht hr (max M 0)
+    phi4_euclideanFlowSymbol_unbounded_near_zero ht hr (max M 0)
   have hxclosed : (x : ℂ) ∈ Metric.closedBall (0 : ℂ) r := by
     simp only [Metric.mem_closedBall, dist_zero_right, Complex.norm_real,
       Real.norm_eq_abs, abs_of_pos hxpos]
     linarith
   have hxball : (x : ℂ) ∈ Metric.ball (0 : ℂ) ε := hclosed_subset hxclosed
   have hxne : (x : ℂ) ≠ 0 := by exact_mod_cast hxpos.ne'
-  have heq : g (x : ℂ) = phi4_flowSymbol t γ (x : ℂ) := hagree _ hxball hxne
+  have heq : g (x : ℂ) = phi4_euclideanFlowSymbol t γ (x : ℂ) := hagree _ hxball hxne
   have hgx : ‖g (x : ℂ)‖ ≤ M := hM _ hxclosed
   have hMle : M ≤ max M 0 := le_max_left _ _
   have : max M 0 < ‖g (x : ℂ)‖ := by
@@ -2109,37 +2109,37 @@ theorem phi4_spectralPoint_inv (γ E : ℝ) :
 `z(E) = (i γ - E)⁻¹`, the flow symbol is exactly `exp(-t E - t γ + i t γ)`; its norm
 is `exp(-t (E + γ))`.  Hence on the high-energy tail `E ≥ M` the symbol is uniformly
 small, even though it is unbounded in other directions near `z = 0`. -/
-theorem phi4_flowSymbol_spectralPoint {t γ E : ℝ} :
-    phi4_flowSymbol t γ (phi4_spectralPoint γ E) =
+theorem phi4_euclideanFlowSymbol_spectralPoint {t γ E : ℝ} :
+    phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) =
       Complex.exp (((-(t * (E + γ)) : ℝ) : ℂ) + Complex.I * ((t * γ : ℝ) : ℂ)) := by
-  rw [phi4_flowSymbol_eq_exp]
+  rw [phi4_euclideanFlowSymbol_eq_exp]
   congr 1
   rw [div_eq_mul_one_div, phi4_spectralPoint_inv]
   push_cast
   ring
 
 /-- **Norm of the symbol on the shift-invert spectral arc.** -/
-theorem phi4_flowSymbol_spectral_tail_norm {t γ E : ℝ} :
-    ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ =
+theorem phi4_euclideanFlowSymbol_spectral_tail_norm {t γ E : ℝ} :
+    ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ =
       Real.exp (-(t * (E + γ))) := by
-  rw [phi4_flowSymbol_spectralPoint, Complex.norm_exp]
+  rw [phi4_euclideanFlowSymbol_spectralPoint, Complex.norm_exp]
   simp [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
 
 /-- **Uniform smallness on the nonnegative spectral tail.**  For `0 ≤ t` and `0 ≤ E`,
 the symbol at the spectral point is bounded by `exp(-t γ)`. -/
-theorem phi4_flowSymbol_spectral_tail_le {t γ E : ℝ} (ht : 0 ≤ t) (hE : 0 ≤ E) :
-    ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ ≤ Real.exp (-(t * γ)) := by
-  rw [phi4_flowSymbol_spectral_tail_norm]
+theorem phi4_euclideanFlowSymbol_spectral_tail_le {t γ E : ℝ} (ht : 0 ≤ t) (hE : 0 ≤ E) :
+    ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ ≤ Real.exp (-(t * γ)) := by
+  rw [phi4_euclideanFlowSymbol_spectral_tail_norm]
   apply Real.exp_le_exp.mpr
   nlinarith [mul_nonneg ht hE]
 
 /-- **Tail vanishing along the spectral arc.**  For positive time, the symbol norm at the
 spectral point tends to `0` as `E → ∞`; the unbounded near-zero behavior does not occur
 on the physical spectral arc. -/
-theorem phi4_flowSymbol_spectral_tail_small {t γ : ℝ} (ht : 0 < t)
+theorem phi4_euclideanFlowSymbol_spectral_tail_small {t γ : ℝ} (ht : 0 < t)
     {η : ℝ} (hη : 0 < η) :
     ∃ M : ℝ, ∀ E : ℝ, M ≤ E →
-      ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ < η := by
+      ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ < η := by
   let M : ℝ := max 0 (Real.log (1 / η) / t - γ + 1)
   refine ⟨M, fun E hE => ?_⟩
   have hMle : Real.log (1 / η) / t - γ + 1 ≤ E := by
@@ -2156,7 +2156,7 @@ theorem phi4_flowSymbol_spectral_tail_small {t γ : ℝ} (ht : 0 < t)
   have hmult : 1 < η * Real.exp (t * (E + γ)) := by
     have := (div_lt_iff₀ hη).mp hlt
     linarith
-  rw [phi4_flowSymbol_spectral_tail_norm, Real.exp_neg]
+  rw [phi4_euclideanFlowSymbol_spectral_tail_norm, Real.exp_neg]
   simpa [one_div] using (div_lt_iff₀ (Real.exp_pos _)).mpr hmult
 
 /-- **Vector-dependent spectral-tail integral estimate.**  For positive time and a
@@ -2168,18 +2168,18 @@ theorem phi4_spectral_tail_integral_le (p : Parameters) (x : L2d 4)
     {t γ : ℝ} (ht : 0 < t) (hγ : 0 ≤ γ) {η : ℝ} (hη : 0 < η) :
     ∃ M : ℝ, ∀ M' : ℝ, M ≤ M' →
       ∫ E in Set.Ici M',
-        ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ ^ 2
+        ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ ^ 2
           ∂(pvmMeasure (innerPvm p) x) ≤ η ^ 2 * ‖x‖ ^ 2 := by
-  obtain ⟨M, hM⟩ := phi4_flowSymbol_spectral_tail_small (t := t) (γ := γ) ht hη
+  obtain ⟨M, hM⟩ := phi4_euclideanFlowSymbol_spectral_tail_small (t := t) (γ := γ) ht hη
   refine ⟨max M 0, fun M' hM' => ?_⟩
   let μ := pvmMeasure (innerPvm p) x
   let g : ℝ → ℝ := fun E =>
-    ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ ^ 2
+    ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ ^ 2
   have hg_meas : Measurable g := by
     have hg_eq : g = fun E => Real.exp (-(2 * (t * (E + γ)))) := by
       funext E
       dsimp [g]
-      rw [phi4_flowSymbol_spectral_tail_norm, pow_two, ← Real.exp_add]
+      rw [phi4_euclideanFlowSymbol_spectral_tail_norm, pow_two, ← Real.exp_add]
       congr 1
       ring
     rw [hg_eq]
@@ -2189,7 +2189,7 @@ theorem phi4_spectral_tail_integral_le (p : Parameters) (x : L2d 4)
     intro E
     by_cases hE : E ∈ Set.Ici M'
     · rw [Set.indicator_of_mem hE, Real.norm_of_nonneg (sq_nonneg _)]
-      rw [phi4_flowSymbol_spectral_tail_norm]
+      rw [phi4_euclideanFlowSymbol_spectral_tail_norm]
       have hE0 : 0 ≤ E := le_trans hM'0 hE
       have hprod : 0 ≤ t * (E + γ) := mul_nonneg ht.le (by linarith)
       have hexp : Real.exp (-(t * (E + γ))) ≤ 1 := by
@@ -2208,8 +2208,8 @@ theorem phi4_spectral_tail_integral_le (p : Parameters) (x : L2d 4)
   have hpoint : ∀ E ∈ Set.Ici M', g E ≤ η ^ 2 := by
     intro E hE
     have hEge : M ≤ E := le_trans (le_trans (le_max_left M 0) hM') hE
-    have hlt : ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ < η := hM E hEge
-    change ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ ^ 2 ≤ η ^ 2
+    have hlt : ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ < η := hM E hEge
+    change ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)‖ ^ 2 ≤ η ^ 2
     exact pow_le_pow_left₀ (norm_nonneg _) hlt.le 2
   have hint_le : ∫ E in Set.Ici M', g E ∂μ ≤
       ∫ E in Set.Ici M', (η ^ 2 : ℝ) ∂μ :=
@@ -2249,10 +2249,10 @@ theorem phi4_spectralPoint_re_neg {γ E : ℝ} (hE : 0 < E) :
   have hden : 0 < E ^ 2 + γ ^ 2 := by nlinarith [sq_nonneg γ, sq_pos_of_pos hE]
   exact div_neg_of_neg_of_pos (by linarith) hden
 
-/-- **Explicit Taylor majorant for `phi4_flowSymbol`** on any closed disc in `ℂ \\ {0}`. -/
-theorem phi4_flowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
+/-- **Explicit Taylor majorant for `phi4_euclideanFlowSymbol`** on any closed disc in `ℂ \\ {0}`. -/
+theorem phi4_euclideanFlowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
     (hR : 0 < R) (hRc : R < ‖c‖) (n : ℕ) :
-    ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+    ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
       Real.exp (t / (‖c‖ - R) - t * γ) / R ^ n := by
   have hdist : 0 < ‖c‖ - R := by linarith
   have hne : ∀ z ∈ Metric.closedBall c R, z ≠ 0 := by
@@ -2262,16 +2262,16 @@ theorem phi4_flowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : 
     rw [h0] at hz'
     have hc : ‖c‖ ≤ R := by simpa using hz'
     linarith
-  have hdiff : DifferentiableOn ℂ (phi4_flowSymbol t γ) (Metric.closedBall c R) := by
+  have hdiff : DifferentiableOn ℂ (phi4_euclideanFlowSymbol t γ) (Metric.closedBall c R) := by
     intro z hz
     have hz0 : z ≠ 0 := hne z hz
-    unfold phi4_flowSymbol
+    unfold phi4_euclideanFlowSymbol
     have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w - Complex.I * (γ : ℂ)) z := by
       have hdiv : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w) z :=
         (differentiableAt_const _).div differentiableAt_id hz0
       exact hdiv.sub (differentiableAt_const _)
     exact (h1.const_mul (-Complex.I * (t : ℂ))).cexp.differentiableWithinAt
-  have hbound : ∀ z ∈ Metric.closedBall c R, ‖phi4_flowSymbol t γ z‖ ≤
+  have hbound : ∀ z ∈ Metric.closedBall c R, ‖phi4_euclideanFlowSymbol t γ z‖ ≤
       Real.exp (t / (‖c‖ - R) - t * γ) := by
     intro z hz
     have hz0 : z ≠ 0 := hne z hz
@@ -2294,7 +2294,7 @@ theorem phi4_flowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : 
         ring
       rw [hcomplex]
       simp [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im]
-    rw [phi4_flowSymbol, Complex.norm_exp, hre]
+    rw [phi4_euclideanFlowSymbol, Complex.norm_exp, hre]
     have hre_le : (1 / z).re ≤ 1 / ‖z‖ := by
       have h1 : (1 / z).re ≤ |(1 / z).re| := le_abs_self _
       have h2 : |(1 / z).re| ≤ ‖1 / z‖ := Complex.abs_re_le_norm _
@@ -2314,7 +2314,7 @@ theorem phi4_flowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : 
   exact cauchy_coeff_bound hR hdiff hbound n
 
 /-- **V1: a-priori complex-shift decay** feeding the explicit Taylor majorant of
-`phi4_flowSymbol` into the numerical-ball SIRK error bound.  The disc `closedBall c R`
+`phi4_euclideanFlowSymbol` into the numerical-ball SIRK error bound.  The disc `closedBall c R`
 must stay inside `ℂ \ {0}` (`R < ‖c‖`), so the Möbius pole at `z = 0` is outside. -/
 theorem phi4_sirk_apriori_complexShift_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ t)
     {c : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hRr : r < R) (hRc : R < ‖c‖)
@@ -2328,10 +2328,10 @@ theorem phi4_sirk_apriori_complexShift_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ 
     (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
     (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
     (hdiffX : psiX - rX = analyticFC
-      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (fun n => iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ))
       (X - c • (1 : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))))
     (hdiffB : psiB - rB = analyticFC
-      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (fun n => iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ))
       (compress V X - c • (1 : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))))
     (v : hbosonicFock (L2dSpace 4)) :
     ‖phiA v - V (psiB (V.adjoint v))‖ ≤
@@ -2339,20 +2339,20 @@ theorem phi4_sirk_apriori_complexShift_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ 
   have hR0 : 0 < R := lt_of_le_of_lt hr hRr
   have hD : 0 ≤ Real.exp (t / (‖c‖ - R) - t * γ) := Real.exp_nonneg _
   have hB : NumBallLE (compress V X) c r := numBallLE_compress V hViso hVV hX
-  have ha : ∀ n, ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+  have ha : ∀ n, ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
       Real.exp (t / (‖c‖ - R) - t * γ) / R ^ n :=
-    fun n => phi4_flowSymbol_taylor_bound ht hR0 hRc n
+    fun n => phi4_euclideanFlowSymbol_taylor_bound ht hR0 hRc n
   exact phi4_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
     hdiffX hdiffB hphi hViso hVadj hrt v
 
-/-- **Left-half-plane Taylor majorant for `phi4_flowSymbol`.**  If the closed disc
+/-- **Left-half-plane Taylor majorant for `phi4_euclideanFlowSymbol`.**  If the closed disc
 `closedBall c R` stays inside the open left half-plane `Re z < 0` (`R < -Re c`), then on
 that disc `Re(1/z) ≤ 0`, so the flow symbol is bounded by `exp(-t γ)` and its Taylor
 coefficients at `c` satisfy `‖aₙ‖ ≤ exp(-t γ) / R^n`.  This removes the
-`t / (‖c‖ - R)` blow-up of `phi4_flowSymbol_taylor_bound` on left-half-plane discs. -/
-theorem phi4_flowSymbol_leftHalfPlane_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ}
+`t / (‖c‖ - R)` blow-up of `phi4_euclideanFlowSymbol_taylor_bound` on left-half-plane discs. -/
+theorem phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ}
     {R : ℝ} (hR : 0 < R) (hRc : R < -c.re) (n : ℕ) :
-    ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+    ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
       Real.exp (-t * γ) / R ^ n := by
   have hleft : ∀ z ∈ Metric.closedBall c R, z.re < 0 := by
     intro z hz
@@ -2369,16 +2369,16 @@ theorem phi4_flowSymbol_leftHalfPlane_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {
     have hre := hleft z hz
     rw [h0] at hre
     simp at hre
-  have hdiff : DifferentiableOn ℂ (phi4_flowSymbol t γ) (Metric.closedBall c R) := by
+  have hdiff : DifferentiableOn ℂ (phi4_euclideanFlowSymbol t γ) (Metric.closedBall c R) := by
     intro z hz
     have hz0 : z ≠ 0 := hne z hz
-    unfold phi4_flowSymbol
+    unfold phi4_euclideanFlowSymbol
     have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w - Complex.I * (γ : ℂ)) z := by
       have hdiv : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w) z :=
         (differentiableAt_const _).div differentiableAt_id hz0
       exact hdiv.sub (differentiableAt_const _)
     exact (h1.const_mul (-Complex.I * (t : ℂ))).cexp.differentiableWithinAt
-  have hbound : ∀ z ∈ Metric.closedBall c R, ‖phi4_flowSymbol t γ z‖ ≤
+  have hbound : ∀ z ∈ Metric.closedBall c R, ‖phi4_euclideanFlowSymbol t γ z‖ ≤
       Real.exp (-t * γ) := by
     intro z hz
     have hzre : z.re < 0 := hleft z hz
@@ -2397,7 +2397,7 @@ theorem phi4_flowSymbol_leftHalfPlane_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {
         t * (1 / z).re - t * γ := by
       rw [hcomplex]
       simp [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im]
-    rw [phi4_flowSymbol, Complex.norm_exp, hre]
+    rw [phi4_euclideanFlowSymbol, Complex.norm_exp, hre]
     have h1 : t * (1 / z).re ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos ht hinv_re
     exact Real.exp_le_exp.mpr (by linarith)
@@ -2418,10 +2418,10 @@ theorem phi4_sirk_apriori_leftHalfPlane_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤
     (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
     (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
     (hdiffX : psiX - rX = analyticFC
-      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (fun n => iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ))
       (X - c • (1 : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))))
     (hdiffB : psiB - rB = analyticFC
-      (fun n => iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ))
+      (fun n => iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ))
       (compress V X - c • (1 : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))))
     (v : hbosonicFock (L2dSpace 4)) :
     ‖phiA v - V (psiB (V.adjoint v))‖ ≤
@@ -2429,9 +2429,9 @@ theorem phi4_sirk_apriori_leftHalfPlane_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤
   have hR0 : 0 < R := lt_of_le_of_lt hr hRr
   have hD : 0 ≤ Real.exp (-t * γ) := Real.exp_nonneg _
   have hB : NumBallLE (compress V X) c r := numBallLE_compress V hViso hVV hX
-  have ha : ∀ n, ‖iteratedDeriv n (phi4_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+  have ha : ∀ n, ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
       Real.exp (-t * γ) / R ^ n :=
-    fun n => phi4_flowSymbol_leftHalfPlane_taylor_bound ht hR0 hRc n
+    fun n => phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound ht hR0 hRc n
   exact phi4_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
     hdiffX hdiffB hphi hViso hVadj hrt v
 
@@ -2547,7 +2547,7 @@ theorem phi4_spectralPoint_window_taylor_bound (γ : ℝ) {t μ M : ℝ} (ht : 0
     0 < R ∧ R < A ∧
       (∀ E : ℝ, μ ≤ E → E ≤ M →
         phi4_spectralPoint γ E ∈ Metric.ball (-(A : ℂ)) R) ∧
-      (∀ n : ℕ, ‖iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖
+      (∀ n : ℕ, ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖
         ≤ Real.exp (-t * γ) / R ^ n) := by
   intro A R
   obtain ⟨hR, hRA, hcover⟩ := phi4_spectralPoint_window_disc γ hμ hμM
@@ -2556,7 +2556,7 @@ theorem phi4_spectralPoint_window_taylor_bound (γ : ℝ) {t μ M : ℝ} (ht : 0
     have hAeq : -(-(A : ℂ)).re = A := by simp
     rw [hAeq]
     exact hRA
-  exact phi4_flowSymbol_leftHalfPlane_taylor_bound ht hR hRc n
+  exact phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound ht hR hRc n
 
 /-- **General Taylor remainder bound on a disc.**  If `f` is holomorphic on `ball c R`
 and its Taylor coefficients at `c` obey `‖aₙ‖ ≤ M / Rⁿ`, then on the smaller closed
@@ -2625,9 +2625,9 @@ theorem analytic_taylor_remainder_le {f : ℂ → ℂ} {c : ℂ} {R r M : ℝ}
       rw [div_eq_mul_inv]
       ring
 
-private theorem phi4_flowSymbol_diff_ball {t γ : ℝ} {c : ℂ} {R : ℝ}
+private theorem phi4_euclideanFlowSymbol_diff_ball {t γ : ℝ} {c : ℂ} {R : ℝ}
     (hRc : R < -c.re) :
-    DifferentiableOn ℂ (phi4_flowSymbol t γ) (Metric.ball c R) := by
+    DifferentiableOn ℂ (phi4_euclideanFlowSymbol t γ) (Metric.ball c R) := by
   intro z hz
   have hzre : z.re < 0 := by
     have hz' : ‖z - c‖ < R := by
@@ -2642,7 +2642,7 @@ private theorem phi4_flowSymbol_diff_ball {t γ : ℝ} {c : ℂ} {R : ℝ}
     intro h0
     rw [h0] at hzre
     simp at hzre
-  unfold phi4_flowSymbol
+  unfold phi4_euclideanFlowSymbol
   have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w - Complex.I * (γ : ℂ)) z := by
     have hdiv : DifferentiableAt ℂ (fun w : ℂ => Complex.I / w) z :=
       (differentiableAt_const _).div differentiableAt_id hz0
@@ -2773,8 +2773,8 @@ theorem phi4_spectralPoint_window_inner_radius (γ : ℝ) {μ M : ℝ}
   exact (sq_le_sq₀ (norm_nonneg _) hR0pos.le).mp hnorm_sq_le
 
 set_option maxHeartbeats 800000 in
-/-- **Compact-window Taylor remainder bound for `phi4_flowSymbol`.**  On the energy
-window `[μ, M]` (`0 < μ ≤ M`), the Taylor polynomial of `phi4_flowSymbol` at `-A`
+/-- **Compact-window Taylor remainder bound for `phi4_euclideanFlowSymbol`.**  On the energy
+window `[μ, M]` (`0 < μ ≤ M`), the Taylor polynomial of `phi4_euclideanFlowSymbol` at `-A`
 approximates the symbol at the spectral point with uniform error at most
 `exp(-t γ) (R0/R)^N / (1 - R0/R)`, where `R0 < R` is the uniform inner radius. -/
 theorem phi4_spectralPoint_window_taylor_remainder (γ : ℝ) {t μ M : ℝ} (ht : 0 ≤ t)
@@ -2783,9 +2783,9 @@ theorem phi4_spectralPoint_window_taylor_remainder (γ : ℝ) {t μ M : ℝ} (ht
     let R : ℝ := A - 1 / (2 * A * μ ^ 2)
     let R0 : ℝ := A - 1 / (2 * A * μ ^ 2) - 1 / (16 * A ^ 3 * μ ^ 4)
     ∀ E : ℝ, μ ≤ E → E ≤ M → ∀ N : ℕ,
-      ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E) -
+      ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) -
         ∑ n ∈ Finset.range N,
-          (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+          (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
             (phi4_spectralPoint γ E + (A : ℂ)) ^ n‖
         ≤ Real.exp (-t * γ) * (R0 / R) ^ N / (1 - R0 / R) := by
   intro A R R0 E hEμ hEM N
@@ -2804,12 +2804,12 @@ theorem phi4_spectralPoint_window_taylor_remainder (γ : ℝ) {t μ M : ℝ} (ht
     have hAeq : -(-(A : ℂ)).re = A := by simp
     rw [hAeq]
     exact hRA
-  have hdiff : DifferentiableOn ℂ (phi4_flowSymbol t γ) (Metric.ball (-(A : ℂ)) R) :=
-    phi4_flowSymbol_diff_ball hRc
+  have hdiff : DifferentiableOn ℂ (phi4_euclideanFlowSymbol t γ) (Metric.ball (-(A : ℂ)) R) :=
+    phi4_euclideanFlowSymbol_diff_ball hRc
   have ha : ∀ n : ℕ,
-      ‖iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖ ≤
+      ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖ ≤
         Real.exp (-t * γ) / R ^ n :=
-    fun n => phi4_flowSymbol_leftHalfPlane_taylor_bound ht hRpos hRc n
+    fun n => phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound ht hRpos hRc n
   have hz : ‖phi4_spectralPoint γ E - (-(A : ℂ))‖ ≤ R0 := by
     have h := hcover E hEμ hEM
     simpa [A, R0] using h
@@ -2821,7 +2821,7 @@ set_option maxHeartbeats 800000 in
 /-- **Operator-level spectral flow-error split.**  For positive time, nonnegative shift,
 and any error level `η > 0`, there is a threshold `M > contGap p` such that for every
 Taylor order `N` the full inner spectral measure integral of the squared error between
-`phi4_flowSymbol` at the spectral point and its `N`-term Taylor polynomial at `-A` is
+`phi4_euclideanFlowSymbol` at the spectral point and its `N`-term Taylor polynomial at `-A` is
 bounded by the compact-window remainder plus the tail measure estimate, with the
 polynomial on the tail controlled by `exp(-tγ) ∑_{n<N} ((A + 1/M)/R)^n`. -/
 theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
@@ -2833,9 +2833,9 @@ theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
         let R0 : ℝ := A - 1 / (2 * A * (contGap p) ^ 2) -
           1 / (16 * A ^ 3 * (contGap p) ^ 4)
         (∫ E in Set.Ici (contGap p),
-          ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E) -
+          ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) -
             ∑ n ∈ Finset.range N,
-              (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) /
+              (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) /
                 (n.factorial : ℂ)) *
                 (phi4_spectralPoint γ E + (A : ℂ)) ^ n‖ ^ 2
           ∂(pvmMeasure (innerPvm p) x))
@@ -2888,10 +2888,10 @@ theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
     exact pow_nonneg hbase n
   let μ := pvmMeasure (innerPvm p) x
   let z : ℝ → ℂ := fun E => phi4_spectralPoint γ E
-  let f : ℝ → ℂ := fun E => phi4_flowSymbol t γ (z E)
+  let f : ℝ → ℂ := fun E => phi4_euclideanFlowSymbol t γ (z E)
   let poly : ℝ → ℂ := fun E =>
     ∑ n ∈ Finset.range N,
-      (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+      (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
         (z E + (A : ℂ)) ^ n
   let g : ℝ → ℝ := fun E => ‖f E - poly E‖ ^ 2
   -- window remainder bound
@@ -2916,7 +2916,7 @@ theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
     have h4 : Measurable (fun E : ℝ => Complex.exp
         ((-Complex.I * (t : ℂ)) * (Complex.I / z E - Complex.I * (γ : ℂ)))) :=
       Complex.continuous_exp.measurable.comp h3
-    simpa [f, phi4_flowSymbol] using h4
+    simpa [f, phi4_euclideanFlowSymbol] using h4
   have hpoly_meas : Measurable poly := by
     unfold poly
     apply Finset.measurable_sum
@@ -2948,20 +2948,20 @@ theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
         _ ≤ 1 / M + A := by linarith
         _ = A + 1 / M := by ring
     have hcoeff : ∀ n : ℕ,
-        ‖iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖ ≤
+        ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖ ≤
           Real.exp (-t * γ) / R ^ n := by
       intro n
       have hRc : R < -(-(A : ℂ)).re := by
         have hAeq : -(-(A : ℂ)).re = A := by simp
         rw [hAeq]
         exact hRA
-      exact phi4_flowSymbol_leftHalfPlane_taylor_bound ht.le hRpos hRc n
+      exact phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound ht.le hRpos hRc n
     calc ‖poly E‖
         = ‖∑ n ∈ Finset.range N,
-            (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+            (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
               (z E + (A : ℂ)) ^ n‖ := rfl
       _ ≤ ∑ n ∈ Finset.range N,
-            ‖(iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+            ‖(iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
               (z E + (A : ℂ)) ^ n‖ := norm_sum_le _ _
       _ ≤ ∑ n ∈ Finset.range N,
             (Real.exp (-t * γ) / R ^ n) * (A + 1 / M) ^ n := by
@@ -3023,7 +3023,7 @@ theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
     · rw [ae_restrict_iff' measurableSet_Ici]
       exact Filter.Eventually.of_forall fun E hE => by
         have hE0 : 0 ≤ E := le_trans hMpos.le hE
-        have hle := phi4_flowSymbol_spectral_tail_le (t := t) (γ := γ) (E := E) ht.le hE0
+        have hle := phi4_euclideanFlowSymbol_spectral_tail_le (t := t) (γ := γ) (E := E) ht.le hE0
         change ‖‖f E‖ ^ 2‖ ≤ Real.exp (-(t * γ)) ^ 2
         rw [Real.norm_of_nonneg (sq_nonneg _)]
         exact pow_le_pow_left₀ (norm_nonneg _) hle 2
@@ -3043,7 +3043,7 @@ theorem phi4_spectral_flow_error_split (p : Parameters) (x : L2d 4)
     · rw [ae_restrict_iff' measurableSet_Ici]
       exact Filter.Eventually.of_forall fun E hE => by
         have hE0 : 0 ≤ E := le_trans hMpos.le hE
-        have hfE := phi4_flowSymbol_spectral_tail_le (t := t) (γ := γ) (E := E) ht.le hE0
+        have hfE := phi4_euclideanFlowSymbol_spectral_tail_le (t := t) (γ := γ) (E := E) ht.le hE0
         have hpE := hpoly_tail E hE
         have hsub : ‖f E - poly E‖ ≤ Real.exp (-(t * γ)) + P := by
           calc ‖f E - poly E‖ ≤ ‖f E‖ + ‖poly E‖ := norm_sub_le _ _
@@ -3155,10 +3155,10 @@ theorem phi4_spectral_flow_error_truncated (p : Parameters) (x : L2d 4)
           1 / (16 * A ^ 3 * (contGap p) ^ 4)
         let δ : ℝ := Real.exp (-t * γ) * (R0 / R) ^ N / (1 - R0 / R)
         (∫ E in Set.Ici (contGap p),
-          ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E) -
+          ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) -
             (Set.Ico (contGap p) M).indicator
               (fun E => ∑ n ∈ Finset.range N,
-                (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) /
+                (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) /
                   (n.factorial : ℂ)) * (phi4_spectralPoint γ E + (A : ℂ)) ^ n) E‖ ^ 2
           ∂(pvmMeasure (innerPvm p) x))
           ≤ (δ ^ 2 + η ^ 2) * ‖x‖ ^ 2 := by
@@ -3194,10 +3194,10 @@ theorem phi4_spectral_flow_error_truncated (p : Parameters) (x : L2d 4)
     · exact hden_pos.le
   let μ := pvmMeasure (innerPvm p) x
   let z : ℝ → ℂ := fun E => phi4_spectralPoint γ E
-  let f : ℝ → ℂ := fun E => phi4_flowSymbol t γ (z E)
+  let f : ℝ → ℂ := fun E => phi4_euclideanFlowSymbol t γ (z E)
   let poly : ℝ → ℂ := fun E =>
     ∑ n ∈ Finset.range N,
-      (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+      (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
         (z E + (A : ℂ)) ^ n
   let ind : ℝ → ℂ := (Set.Ico (contGap p) M).indicator poly
   let g : ℝ → ℝ := fun E => ‖f E - ind E‖ ^ 2
@@ -3223,7 +3223,7 @@ theorem phi4_spectral_flow_error_truncated (p : Parameters) (x : L2d 4)
     have h4 : Measurable (fun E : ℝ => Complex.exp
         ((-Complex.I * (t : ℂ)) * (Complex.I / z E - Complex.I * (γ : ℂ)))) :=
       Complex.continuous_exp.measurable.comp h3
-    simpa [f, phi4_flowSymbol] using h4
+    simpa [f, phi4_euclideanFlowSymbol] using h4
   have hpoly_meas : Measurable poly := by
     unfold poly
     apply Finset.measurable_sum
@@ -3288,7 +3288,7 @@ theorem phi4_spectral_flow_error_truncated (p : Parameters) (x : L2d 4)
         have hnotIco : E ∉ Set.Ico (contGap p) M := fun h =>
           (not_le_of_gt h.2) hE
         have hind : ind E = 0 := Set.indicator_of_notMem hnotIco poly
-        have hfE := phi4_flowSymbol_spectral_tail_le (t := t) (γ := γ) (E := E) ht.le hE0
+        have hfE := phi4_euclideanFlowSymbol_spectral_tail_le (t := t) (γ := γ) (E := E) ht.le hE0
         have hsub : ‖f E - ind E‖ ≤ Real.exp (-(t * γ)) := by
           rw [hind, sub_zero]
           exact hfE
@@ -3334,7 +3334,7 @@ theorem phi4_spectral_flow_error_truncated (p : Parameters) (x : L2d 4)
 
 /-- **Tail-truncated spectral approximation rate.**  For every target error level
 `ε > 0` there is a truncation threshold `M > contGap p` and a Taylor order `N` such
-that the tail-truncated Taylor polynomial approximates `phi4_flowSymbol` on the inner
+that the tail-truncated Taylor polynomial approximates `phi4_euclideanFlowSymbol` on the inner
 spectral measure in `L²` to error `ε ‖x‖`.  The polynomial grows with `N` only inside
 the compact window; on the tail it is set to zero. -/
 theorem phi4_spectral_flow_error_rate (p : Parameters) (x : L2d 4)
@@ -3342,10 +3342,10 @@ theorem phi4_spectral_flow_error_rate (p : Parameters) (x : L2d 4)
     ∃ M : ℝ, 0 < M ∧ contGap p < M ∧ ∃ N : ℕ,
       let A : ℝ := (M ^ 2 + γ ^ 2 + 1) / (contGap p) ^ 3
       (∫ E in Set.Ici (contGap p),
-        ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E) -
+        ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) -
           (Set.Ico (contGap p) M).indicator
             (fun E => ∑ n ∈ Finset.range N,
-              (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) /
+              (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) /
                 (n.factorial : ℂ)) * (phi4_spectralPoint γ E + (A : ℂ)) ^ n) E‖ ^ 2
         ∂(pvmMeasure (innerPvm p) x))
         ≤ ε ^ 2 * ‖x‖ ^ 2 := by
@@ -3388,10 +3388,10 @@ theorem phi4_spectral_flow_error_rate (p : Parameters) (x : L2d 4)
     nlinarith [sq_nonneg ε]
   have hmul := mul_le_mul_of_nonneg_right hsum (sq_nonneg ‖x‖)
   calc ∫ E in Set.Ici (contGap p),
-        ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E) -
+        ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) -
           (Set.Ico (contGap p) M).indicator
             (fun E => ∑ n ∈ Finset.range N0,
-              (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) /
+              (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) /
                 (n.factorial : ℂ)) * (phi4_spectralPoint γ E + (A : ℂ)) ^ n) E‖ ^ 2
         ∂(pvmMeasure (innerPvm p) x)
       ≤ ((Real.exp (-t * γ) * (R0 / R) ^ N0 / (1 - R0 / R)) ^ 2 +
@@ -3429,9 +3429,9 @@ theorem phi4_spectralPoint_measurable (γ : ℝ) :
     measurable_inv.comp h1
   simpa [phi4_spectralPoint, one_div] using h2
 
-/-- Measurability of `E ↦ phi4_flowSymbol t γ (phi4_spectralPoint γ E)`. -/
+/-- Measurability of `E ↦ phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)`. -/
 theorem phi4_spectralSymbol_measurable (t γ : ℝ) :
-    Measurable fun E : ℝ => phi4_flowSymbol t γ (phi4_spectralPoint γ E) := by
+    Measurable fun E : ℝ => phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) := by
   have hz : Measurable fun E : ℝ => phi4_spectralPoint γ E :=
     phi4_spectralPoint_measurable γ
   have h1 : Measurable fun E : ℝ => Complex.I / phi4_spectralPoint γ E := by
@@ -3446,13 +3446,13 @@ theorem phi4_spectralSymbol_measurable (t γ : ℝ) :
       ((-Complex.I * (t : ℂ)) *
         (Complex.I / phi4_spectralPoint γ E - Complex.I * (γ : ℂ))) :=
     Complex.continuous_exp.measurable.comp h3
-  simpa [phi4_flowSymbol] using h4
+  simpa [phi4_euclideanFlowSymbol] using h4
 
 /-- The target spectral symbol: the flow symbol on the physical energy halfline
 `E ≥ contGap p`, and zero below the gap. -/
 noncomputable def phi4_targetSymbol (p : Parameters) (t γ : ℝ) : ℝ → ℂ :=
   (Set.Ici (contGap p)).indicator
-    fun E => phi4_flowSymbol t γ (phi4_spectralPoint γ E)
+    fun E => phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E)
 
 /-- Measurability of the target spectral symbol. -/
 theorem phi4_targetSymbol_measurable (p : Parameters) (t γ : ℝ) :
@@ -3467,7 +3467,7 @@ theorem phi4_targetSymbol_bound (p : Parameters) {t γ : ℝ} (ht : 0 < t) (hγ 
   by_cases hE : E ∈ Set.Ici (contGap p)
   · rw [phi4_targetSymbol, Set.indicator_of_mem hE]
     have hE0 : 0 < E := lt_of_lt_of_le (contGap_pos p) hE
-    rw [phi4_flowSymbol_spectral_tail_norm]
+    rw [phi4_euclideanFlowSymbol_spectral_tail_norm]
     have hprod : 0 ≤ t * (E + γ) := mul_nonneg ht.le (by linarith)
     rw [← Real.exp_zero]
     exact Real.exp_le_exp.mpr (by linarith)
@@ -3480,7 +3480,7 @@ noncomputable def phi4_taylorSymbol (p : Parameters) (t γ M : ℝ) (N : ℕ) : 
   let A : ℝ := (M ^ 2 + γ ^ 2 + 1) / (contGap p) ^ 3
   (Set.Ico (contGap p) M).indicator fun E =>
     ∑ n ∈ Finset.range N,
-      (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+      (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
         (phi4_spectralPoint γ E + (A : ℂ)) ^ n
 
 /-- Measurability of the truncated Taylor spectral symbol. -/
@@ -3524,20 +3524,20 @@ theorem phi4_taylorSymbol_bound (p : Parameters) {t γ M : ℝ} (ht : 0 ≤ t)
   · have hEpos : 0 < E := lt_of_lt_of_le hcgpos hE.1
     have hpoly : phi4_taylorSymbol p t γ M N E =
         ∑ n ∈ Finset.range N,
-          (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+          (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
             (phi4_spectralPoint γ E + (A : ℂ)) ^ n := by
       dsimp only [phi4_taylorSymbol]
       exact Set.indicator_of_mem hE _
     rw [hpoly]
     have hcoeff : ∀ n : ℕ,
-        ‖iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖ ≤
+        ‖iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)‖ ≤
           Real.exp (-t * γ) / R ^ n := by
       intro n
       have hRc : R < -(-(A : ℂ)).re := by
         have hAeq : -(-(A : ℂ)).re = A := by simp
         rw [hAeq]
         exact hRA
-      exact phi4_flowSymbol_leftHalfPlane_taylor_bound ht hRpos hRc n
+      exact phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound ht hRpos hRc n
     have hz_bound : ‖phi4_spectralPoint γ E‖ ≤ 1 / contGap p := by
       have hsq : ‖phi4_spectralPoint γ E‖ ^ 2 ≤ (1 / contGap p) ^ 2 := by
         rw [phi4_spectralPoint_norm_sq]
@@ -3556,10 +3556,10 @@ theorem phi4_taylorSymbol_bound (p : Parameters) {t γ M : ℝ} (ht : 0 ≤ t)
         _ ≤ 1 / contGap p + A := by linarith
         _ = A + 1 / contGap p := by ring
     calc ‖∑ n ∈ Finset.range N,
-            (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+            (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
               (phi4_spectralPoint γ E + (A : ℂ)) ^ n‖
         ≤ ∑ n ∈ Finset.range N,
-            ‖(iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+            ‖(iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
               (phi4_spectralPoint γ E + (A : ℂ)) ^ n‖ := norm_sum_le _ _
       _ ≤ ∑ n ∈ Finset.range N,
             (Real.exp (-t * γ) / R ^ n) * (A + 1 / contGap p) ^ n := by
@@ -3634,21 +3634,21 @@ theorem phi4_spectral_operator_rate (p : Parameters) (x : L2d 4)
     rw [h3, norm_zero, zero_pow (by norm_num : (2 : ℕ) ≠ 0)]
   have hIci : ∫ E in Set.Ici (contGap p), ‖err E‖ ^ 2 ∂ μ =
       ∫ E in Set.Ici (contGap p),
-        ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E) -
+        ‖phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) -
           (Set.Ico (contGap p) M).indicator
             (fun E => ∑ n ∈ Finset.range N,
-              (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) /
+              (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) /
                 (n.factorial : ℂ)) * (phi4_spectralPoint γ E + (A : ℂ)) ^ n) E‖ ^ 2
           ∂ μ := by
     apply setIntegral_congr_fun measurableSet_Ici
     intro E hE
     have htarget : phi4_targetSymbol p t γ E =
-        phi4_flowSymbol t γ (phi4_spectralPoint γ E) :=
+        phi4_euclideanFlowSymbol t γ (phi4_spectralPoint γ E) :=
       Set.indicator_of_mem hE _
     have htaylor : phi4_taylorSymbol p t γ M N E =
         (Set.Ico (contGap p) M).indicator
           (fun E => ∑ n ∈ Finset.range N,
-            (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) /
+            (iteratedDeriv n (phi4_euclideanFlowSymbol t γ) (-(A : ℂ)) /
               (n.factorial : ℂ)) * (phi4_spectralPoint γ E + (A : ℂ)) ^ n) E := by
       dsimp only [phi4_taylorSymbol]
     dsimp only [err]
@@ -3995,6 +3995,407 @@ theorem phi4_spectralPoint_innerEnergyCLM (p : Parameters) {γ : ℝ} (hγ : 0 <
   simp
 
 end AprioriSirkDecay
+
+/-! ## X1 unitary flow symbol and true spectral tail -/
+
+section UnitaryFlowSymbol
+
+open BookProof.ChapterBorelFunctionalCalculus
+open BookProof.ChapterNumericalRangeCrouzeix
+open BookProof.ChapterSirkCrouzeixNumericalRange
+open BookProof.ChapterH4
+open scoped BookProof.ChapterSpectralMultiplication
+
+/-- The unitary evolution symbol as a function of the complex shift-invert `z`. -/
+noncomputable def phi4_flowSymbol (t γ : ℝ) (z : ℂ) : ℂ :=
+  Complex.exp ((t * γ : ℂ) + Complex.I * (t : ℂ) / z)
+
+/-- On the shift-invert spectral arc `z(E) = (i γ - E)⁻¹`, the unitary flow
+symbol is exactly `exp(-i t E)`. -/
+theorem phi4_flowSymbol_spectralPoint (t γ E : ℝ) :
+    phi4_flowSymbol t γ (phi4_spectralPoint γ E) =
+      Complex.exp (-Complex.I * (t : ℂ) * (E : ℂ)) := by
+  unfold phi4_flowSymbol
+  have hdiv : Complex.I * (t : ℂ) / phi4_spectralPoint γ E =
+      Complex.I * (t : ℂ) * (1 / phi4_spectralPoint γ E) := by
+    rw [div_eq_mul_one_div]
+  rw [hdiv, phi4_spectralPoint_inv]
+  congr 1
+  rw [mul_sub]
+  have h1 : Complex.I * (t : ℂ) * (Complex.I * (γ : ℂ)) = -((t : ℂ) * (γ : ℂ)) := by
+    rw [show Complex.I * (t : ℂ) * (Complex.I * (γ : ℂ)) =
+      (Complex.I * Complex.I) * ((t : ℂ) * (γ : ℂ)) by ring, Complex.I_mul_I]
+    ring
+  rw [h1]
+  ring
+
+/-- The unitary flow symbol has unit norm on the shift-invert spectral arc. -/
+theorem phi4_flowSymbol_spectralPoint_norm (t γ E : ℝ) :
+    ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ = 1 := by
+  rw [phi4_flowSymbol_spectralPoint]
+  have heq : -Complex.I * (t : ℂ) * (E : ℂ) =
+      ((-(t * E) : ℝ) : ℂ) * Complex.I := by push_cast; ring
+  rw [heq, Complex.norm_exp_ofReal_mul_I]
+
+/-- Lower-half-plane bound: for `Im z < 0` and `0 ≤ t`, the unitary flow symbol
+is bounded by `exp(t γ)`. -/
+theorem phi4_flowSymbol_lowerHalfPlane_bound {t γ : ℝ} (ht : 0 ≤ t) {z : ℂ}
+    (hz : z.im < 0) :
+    ‖phi4_flowSymbol t γ z‖ ≤ Real.exp (t * γ) := by
+  unfold phi4_flowSymbol
+  rw [Complex.norm_exp]
+  apply Real.exp_le_exp.mpr
+  have hz0 : z ≠ 0 := by
+    intro h0; rw [h0] at hz; simp at hz
+  have hre : ((t * γ : ℂ) + Complex.I * (t : ℂ) / z).re =
+      t * γ + t * z.im / Complex.normSq z := by
+    have hsplit : (t * γ : ℂ) + Complex.I * (t : ℂ) / z =
+        (t * γ : ℂ) + Complex.I * ((t : ℂ) * z⁻¹) := by
+      rw [div_eq_mul_inv]; ring
+    rw [hsplit, Complex.add_re]
+    have hcast : (t * γ : ℂ).re = t * γ := by simp
+    have hstep1 : (Complex.I * ((t : ℂ) * z⁻¹)).re = -((t : ℂ) * z⁻¹).im := by
+      rw [Complex.mul_re]; simp
+    have hstep2 : ((t : ℂ) * z⁻¹).im = t * (-z.im / Complex.normSq z) := by
+      rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.inv_im]
+      ring
+    rw [hcast, hstep1, hstep2]
+    ring
+  rw [hre]
+  have hns : 0 < Complex.normSq z := Complex.normSq_pos.mpr hz0
+  have h1 : t * z.im / Complex.normSq z ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos ht hz.le) hns.le
+  linarith
+
+/-- Imaginary part of the shift-invert spectral point. -/
+theorem phi4_spectralPoint_im (γ E : ℝ) :
+    (phi4_spectralPoint γ E).im = -γ / (E ^ 2 + γ ^ 2) := by
+  unfold phi4_spectralPoint
+  rw [one_div, Complex.inv_im, Complex.normSq_apply]
+  have hre : (Complex.I * (γ : ℂ) - (E : ℂ)).re = -E := by
+    simp [Complex.sub_re, Complex.mul_re]
+  have him : (Complex.I * (γ : ℂ) - (E : ℂ)).im = γ := by
+    simp [Complex.sub_im, Complex.mul_im]
+  rw [hre, him]
+  ring
+
+/-- The shift-invert spectral point lies in the lower half-plane for `γ > 0`. -/
+theorem phi4_spectralPoint_im_neg {γ : ℝ} (hγ : 0 < γ) (E : ℝ) :
+    (phi4_spectralPoint γ E).im < 0 := by
+  rw [phi4_spectralPoint_im]
+  have hden : 0 < E ^ 2 + γ ^ 2 := by nlinarith [sq_nonneg E, sq_pos_of_pos hγ]
+  exact div_neg_of_neg_of_pos (by linarith) hden
+
+/-- On the physical spectral arc, the lower-half-plane bound gives
+`‖exp(-i t E)‖ ≤ exp(t γ)` for `0 ≤ t`, `0 ≤ γ`. -/
+theorem phi4_flowSymbol_spectralPoint_le_exp {t γ : ℝ} (ht : 0 ≤ t) (hγ : 0 ≤ γ) (E : ℝ) :
+    ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ ≤ Real.exp (t * γ) := by
+  rw [phi4_flowSymbol_spectralPoint_norm]
+  rw [← Real.exp_zero]
+  exact Real.exp_le_exp.mpr (mul_nonneg ht hγ)
+
+/-- Measurability of `E ↦ phi4_flowSymbol t γ (phi4_spectralPoint γ E)`. -/
+theorem phi4_flowSymbol_spectralPoint_measurable (t γ : ℝ) :
+    Measurable fun E : ℝ => phi4_flowSymbol t γ (phi4_spectralPoint γ E) := by
+  have heq : (fun E : ℝ => phi4_flowSymbol t γ (phi4_spectralPoint γ E)) =
+      fun E : ℝ => Complex.exp (-Complex.I * (t : ℂ) * (E : ℂ)) := by
+    funext E; exact phi4_flowSymbol_spectralPoint t γ E
+  rw [heq]
+  fun_prop
+
+/-- Uniform bound by `1` of the arc-restricted unitary flow symbol. -/
+theorem phi4_flowSymbol_spectralPoint_bound (t γ : ℝ) :
+    ∀ E : ℝ, ‖phi4_flowSymbol t γ (phi4_spectralPoint γ E)‖ ≤ 1 := by
+  intro E; rw [phi4_flowSymbol_spectralPoint_norm]
+
+set_option maxHeartbeats 800000 in
+-- reason: the Borel functional calculus comparison needs extra elaboration beats.
+/-- The bounded Borel functional calculus of the arc-restricted unitary flow
+symbol is exactly the inner Stone flow `innerStoneFlow p t`. -/
+theorem phi4_flowSymbol_innerEnergyCLM (p : Parameters) (t γ : ℝ) :
+    phi4_innerEnergyCLM p (phi4_flowSymbol_spectralPoint_measurable t γ) 1 zero_le_one
+        (phi4_flowSymbol_spectralPoint_bound t γ) =
+      innerStoneFlow p t := by
+  unfold phi4_innerEnergyCLM
+  let f : ↑(spectrum ℂ (innerCayleyCLM p)) → ℂ :=
+    fun z => phi4_flowSymbol t γ (phi4_spectralPoint γ (innerEnergy p z))
+  let g : ↑(spectrum ℂ (innerCayleyCLM p)) → ℂ :=
+    fun z => Complex.exp (-Complex.I * (t : ℂ) * (energyOfCayley (innerSelfAdjoint p) z : ℂ))
+  have hf_meas : Measurable f :=
+    (phi4_flowSymbol_spectralPoint_measurable t γ).comp (measurable_innerEnergy p)
+  have hf_bd : ∀ z, ‖f z‖ ≤ 1 := fun z =>
+    phi4_flowSymbol_spectralPoint_bound t γ (innerEnergy p z)
+  have hg_meas : Measurable g := by
+    have h1 : Measurable fun z : ↑(spectrum ℂ (innerCayleyCLM p)) =>
+        (energyOfCayley (innerSelfAdjoint p) z : ℂ) :=
+      Complex.continuous_ofReal.measurable.comp (measurable_energyOfCayley _)
+    exact Complex.continuous_exp.measurable.comp (measurable_const.mul h1)
+  have hg_bd : ∀ z, ‖g z‖ ≤ 1 := by
+    intro z
+    dsimp only [g]
+    have h : -Complex.I * (t : ℂ) * (energyOfCayley (innerSelfAdjoint p) z : ℂ) =
+        ((-(t * energyOfCayley (innerSelfAdjoint p) z) : ℝ) : ℂ) * Complex.I := by
+      push_cast; ring
+    rw [h, Complex.norm_exp_ofReal_mul_I]
+  have hfun : f = g := by
+    funext z
+    exact phi4_flowSymbol_spectralPoint t γ (innerEnergy p z)
+  change borelCalculus (innerCayleyCLM p) (innerCayley_isStarNormal p)
+    hf_meas 1 zero_le_one hf_bd = innerStoneFlow p t
+  have heq := (borelCalculus_eq_iff_independent (T := innerCayleyCLM p)
+    (hT := innerCayley_isStarNormal p) hf_meas 1 zero_le_one hf_bd hg_meas 1 zero_le_one
+    hg_bd).mpr (fun _ => Filter.Eventually.of_forall fun z => congrFun hfun z)
+  rw [heq]
+  exact innerBorelCalculus_exp_eq_innerStoneFlow p t
+
+/-- **True vector spectral-measure tail.**  For any inner vector `x`, the inner
+spectral measure of the energy tail `[M, ∞)` tends to `0` as `M → ∞`.  This
+replaces the spurious `exp(-t E)` damping tail of the Euclidean symbol. -/
+theorem phi4_innerPvm_tail_tendsto_zero (p : Parameters) (x : L2d 4) :
+    Tendsto (fun M : ℝ => (pvmMeasure (innerPvm p) x).real (Set.Ici M)) atTop (𝓝 0) := by
+  let μ := pvmMeasure (innerPvm p) x
+  haveI : IsFiniteMeasure μ := by infer_instance
+  have hs : ∀ M : ℝ, NullMeasurableSet (Set.Ici M) μ :=
+    fun M => measurableSet_Ici.nullMeasurableSet
+  have hm : Antitone (fun M : ℝ => Set.Ici M) :=
+    fun a b hab => Set.Ici_subset_Ici.mpr hab
+  have hf : ∃ M : ℝ, μ (Set.Ici M) ≠ ⊤ := ⟨0, measure_ne_top μ _⟩
+  have hlim := tendsto_measure_iInter_atTop (μ := μ) hs hm hf
+  have hinter : (⋂ M : ℝ, Set.Ici M) = ∅ := by
+    ext E
+    simp only [Set.mem_iInter, Set.mem_Ici, Set.mem_empty_iff_false, iff_false, not_forall]
+    exact ⟨E + 1, by linarith⟩
+  rw [hinter, measure_empty] at hlim
+  have hreal : Tendsto (fun M : ℝ => ENNReal.toReal (μ (Set.Ici M))) atTop (nhds 0) := by
+    simpa using (ENNReal.tendsto_toReal (by simp : (0 : ENNReal) ≠ ⊤)).comp hlim
+  change Tendsto (fun M : ℝ => μ.real (Set.Ici M)) atTop (𝓝 0)
+  simpa only [Measure.real_def] using hreal
+
+/-- The energy coordinate `innerEnergy p` agrees with `energyOfCayley`. -/
+theorem innerEnergy_eq_energyOfCayley (p : Parameters)
+    (z : spectrum ℂ (innerCayleyCLM p)) :
+    innerEnergy p z = energyOfCayley (innerSelfAdjoint p) z := rfl
+
+/-- **The power domain `D(H^k)` of the inner Hamiltonian**: the maximal domain of
+the unbounded Borel symbol `E ↦ E^k`. -/
+noncomputable def innerPowDomain (p : Parameters) (k : ℕ) : Submodule ℂ (L2d 4) :=
+  unboundedBorelDom (innerSelfAdjoint p) (fun r : ℝ => (r : ℂ) ^ k)
+
+/-- Measurability of the power symbol `r ↦ (r : ℂ)^k`. -/
+theorem measurable_innerPowSymbol (k : ℕ) :
+    Measurable fun r : ℝ => (r : ℂ) ^ k := by
+  fun_prop
+
+/-- The unbounded Borel calculus of the power symbol, i.e. `H^k x` on `D(H^k)`. -/
+noncomputable def innerPowApply (p : Parameters) (k : ℕ) (x : innerPowDomain p k) :
+    L2d 4 :=
+  unboundedBorelApply (innerSelfAdjoint p) (measurable_innerPowSymbol k) x
+
+/-- **Spectral multiplier norm identity for the inner power domain.**  On `D(H^k)`,
+`‖H^k x‖² = ∫ E^{2k} dμ_x(E)`. -/
+theorem phi4_innerPowApply_norm_sq (p : Parameters) (k : ℕ)
+    (x : innerPowDomain p k) :
+    ‖innerPowApply p k x‖ ^ 2 =
+      ∫ E : ℝ, ‖((E : ℝ) : ℂ) ^ k‖ ^ 2 ∂(pvmMeasure (innerPvm p) (x : L2d 4)) := by
+  let T := innerSelfAdjoint p
+  let μspec := spectralMeasure (innerCayleyCLM p) (innerCayley_isStarNormal p) (x : L2d 4)
+  have hnorm : ‖innerPowApply p k x‖ ^ 2 =
+      ∫ z : spectrum ℂ (innerCayleyCLM p),
+        ‖((energyOfCayley T z : ℝ) : ℂ) ^ k‖ ^ 2 ∂μspec := by
+    dsimp only [innerPowApply, μspec]
+    exact norm_sq_unboundedBorelApply T (measurable_innerPowSymbol k) x
+  have hmeas : Measurable fun E : ℝ => ‖((E : ℝ) : ℂ) ^ k‖ ^ 2 := by
+    fun_prop
+  calc ‖innerPowApply p k x‖ ^ 2
+      = ∫ z : spectrum ℂ (innerCayleyCLM p),
+          ‖((energyOfCayley T z : ℝ) : ℂ) ^ k‖ ^ 2 ∂μspec := hnorm
+    _ = ∫ z : spectrum ℂ (innerCayleyCLM p),
+          ‖((innerEnergy p z : ℝ) : ℂ) ^ k‖ ^ 2 ∂μspec := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun z => ?_)
+        change ‖((energyOfCayley T z : ℝ) : ℂ) ^ k‖ ^ 2 =
+          ‖((innerEnergy p z : ℝ) : ℂ) ^ k‖ ^ 2
+        rfl
+    _ = ∫ E : ℝ, ‖((E : ℝ) : ℂ) ^ k‖ ^ 2 ∂(pvmMeasure (innerPvm p) (x : L2d 4)) := by
+        rw [pvmMeasure_innerPvm p (x : L2d 4)]
+        exact (integral_map (measurable_innerEnergy p).aemeasurable
+          hmeas.aestronglyMeasurable).symm
+
+/-- **Chebyshev spectral tail bound on `D(H^k)`**: for the inner spectral PVM and
+`M > 0`, `μ_x([M, ∞)) ≤ ‖H^k x‖² / M^{2k}`. -/
+theorem phi4_innerPvm_chebyshev_tail (p : Parameters) (k : ℕ) {x : L2d 4}
+    (hx : x ∈ innerPowDomain p k) {M : ℝ} (hM : 0 < M) :
+    (pvmMeasure (innerPvm p) x).real (Set.Ici M) ≤
+      ‖innerPowApply p k ⟨x, hx⟩‖ ^ 2 / M ^ (2 * k) := by
+  let μ := pvmMeasure (innerPvm p) x
+  let g : ℝ → ℝ := fun E => ‖((E : ℝ) : ℂ) ^ k‖ ^ 2
+  have hg_meas : Measurable g := by
+    dsimp only [g]
+    fun_prop
+  have hx_int : Integrable (fun z : spectrum ℂ (innerCayleyCLM p) =>
+      ‖((energyOfCayley (innerSelfAdjoint p) z : ℝ) : ℂ) ^ k‖ ^ 2)
+      (spectralMeasure (innerCayleyCLM p) (innerCayley_isStarNormal p) x) := by
+    change x ∈ unboundedBorelDom (innerSelfAdjoint p) (fun r : ℝ => (r : ℂ) ^ k) at hx
+    exact hx
+  have hint : Integrable g μ := by
+    dsimp only [μ, g]
+    rw [pvmMeasure_innerPvm p x]
+    refine (integrable_map_measure hg_meas.aestronglyMeasurable
+      (measurable_innerEnergy p).aemeasurable).2 ?_
+    refine hx_int.congr (Filter.Eventually.of_forall fun z => ?_)
+    change ‖((energyOfCayley (innerSelfAdjoint p) z : ℝ) : ℂ) ^ k‖ ^ 2 =
+      ‖((innerEnergy p z : ℝ) : ℂ) ^ k‖ ^ 2
+    simp only [innerEnergy_eq_energyOfCayley]
+  have hnorm := phi4_innerPowApply_norm_sq p k ⟨x, hx⟩
+  have hmono : ∫ E in Set.Ici M, (M ^ (2 * k) : ℝ) ∂μ ≤
+      ∫ E in Set.Ici M, g E ∂μ := by
+    refine setIntegral_mono_on (integrable_const _) (hint.restrict) measurableSet_Ici ?_
+    intro E hEM
+    have hEpos : 0 < E := lt_of_lt_of_le hM hEM
+    have hgval : g E = E ^ (2 * k) := by
+      dsimp only [g]
+      rw [norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hEpos]
+      have h2 : 2 * k = k + k := by omega
+      rw [h2, pow_add, sq]
+    rw [hgval]
+    exact pow_le_pow_left₀ hM.le hEM (2 * k)
+  have hle_total : ∫ E in Set.Ici M, g E ∂μ ≤ ∫ E, g E ∂μ :=
+    setIntegral_le_integral hint
+      (Filter.Eventually.of_forall fun E => by dsimp only [g]; positivity)
+  have hkey : M ^ (2 * k) * μ.real (Set.Ici M) ≤
+      ‖innerPowApply p k ⟨x, hx⟩‖ ^ 2 := by
+    calc M ^ (2 * k) * μ.real (Set.Ici M)
+        = ∫ E in Set.Ici M, (M ^ (2 * k) : ℝ) ∂μ := by
+          rw [setIntegral_const, smul_eq_mul]
+          ring
+      _ ≤ ∫ E in Set.Ici M, g E ∂μ := hmono
+      _ ≤ ∫ E, g E ∂μ := hle_total
+      _ = ‖innerPowApply p k ⟨x, hx⟩‖ ^ 2 := hnorm.symm
+  rw [le_div_iff₀ (pow_pos hM (2 * k))]
+  simpa [mul_comm] using hkey
+
+/-! ### X1 multi-shift Hashimoto–SIRK rational family and Crouzeix compression -/
+
+/-- The φ⁴ Hashimoto resolvent at shift `γ`: `X_γ = (i γ - H)⁻¹ = -(H - i γ)⁻¹`. -/
+noncomputable def phi4_hashimotoResolvent (p : Parameters) (γ : ℝ) :
+    L2d 4 →L[ℂ] L2d 4 :=
+  -((innerSelfAdjoint p).resCLM γ)
+
+/-- Each Hashimoto resolvent is the complex shift-invert at `i γ`. -/
+theorem phi4_hashimotoResolvent_isShiftInvertC (p : Parameters) {γ : ℝ} (hγ : γ ≠ 0) :
+    IsShiftInvertC (innerSelfAdjoint p).op (((γ : ℝ) : ℂ) * Complex.I)
+      (phi4_hashimotoResolvent p γ) :=
+  isShiftInvertC_neg_resCLM_shift (innerSelfAdjoint p) hγ
+
+/-- The sharp Crouzeix disc of the Hashimoto resolvent at a positive shift. -/
+theorem phi4_hashimotoResolvent_numBallLE (p : Parameters) {γ : ℝ} (hγ : 0 < γ) :
+    NumBallLE (phi4_hashimotoResolvent p γ)
+      (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) (1 / (2 * γ)) :=
+  numBallLE_shiftInvertC hγ (innerSelfAdjoint p).symmetric
+    (phi4_hashimotoResolvent_isShiftInvertC p hγ.ne')
+
+/-- The Borel calculus of the shift-invert spectral point equals the Hashimoto
+resolvent `X_γ`. -/
+theorem phi4_hashimotoResolvent_eq_spectralPointCLM (p : Parameters) {γ : ℝ}
+    (hγ : 0 < γ) :
+    phi4_innerEnergyCLM p (phi4_spectralPoint_measurable γ) (1 / γ)
+        (one_div_nonneg.mpr hγ.le) (phi4_spectralPoint_bound hγ) =
+      phi4_hashimotoResolvent p γ :=
+  phi4_spectralPoint_innerEnergyCLM p hγ
+
+/-- Multi-shift Hashimoto–SIRK resolvent family `X_j = (i γ_j - H)⁻¹`. -/
+noncomputable def phi4_multiShiftResolvent (p : Parameters) (γ : ℕ → ℝ) (j : ℕ) :
+    L2d 4 →L[ℂ] L2d 4 :=
+  phi4_hashimotoResolvent p (γ j)
+
+/-- First resolvent identity for two shifts of the φ⁴ Hashimoto family. -/
+theorem phi4_multiShift_resolvent_identity (p : Parameters) (γ : ℕ → ℝ)
+    (hγ : ∀ j, γ j ≠ 0) (j k : ℕ) (u : L2d 4) :
+    phi4_multiShiftResolvent p γ j u - phi4_multiShiftResolvent p γ k u =
+      (((γ k : ℝ) : ℂ) * Complex.I - ((γ j : ℝ) : ℂ) * Complex.I) •
+        phi4_multiShiftResolvent p γ j (phi4_multiShiftResolvent p γ k u) :=
+  shiftInvertC_resolvent_identity
+    (phi4_hashimotoResolvent_isShiftInvertC p (hγ j))
+    (phi4_hashimotoResolvent_isShiftInvertC p (hγ k)) u
+
+/-- Resolvents at different shifts commute. -/
+theorem phi4_multiShift_commute (p : Parameters) (γ : ℕ → ℝ)
+    (hγ : ∀ j, γ j ≠ 0) (j k : ℕ) :
+    phi4_multiShiftResolvent p γ j ∘L phi4_multiShiftResolvent p γ k =
+      phi4_multiShiftResolvent p γ k ∘L phi4_multiShiftResolvent p γ j :=
+  shiftInvertC_commute
+    (phi4_hashimotoResolvent_isShiftInvertC p (hγ j))
+    (phi4_hashimotoResolvent_isShiftInvertC p (hγ k))
+
+/-- **Multi-shift rational Krylov denominator identity** for the φ⁴ Hashimoto
+resolvents: the rational Krylov subspace built from many shifts is a space of
+rational functions of the last resolvent. -/
+theorem phi4_multiShift_sirkDen_rkVec (p : Parameters) {γ : ℕ → ℝ}
+    (hγ : ∀ j, γ j ≠ 0) (v : L2d 4) (m k : ℕ) :
+    sirkDen (phi4_multiShiftResolvent p γ m)
+      (fun i => ((γ m : ℝ) : ℂ) * Complex.I - ((γ i : ℝ) : ℂ) * Complex.I) k
+      (rkVec (phi4_multiShiftResolvent p γ) v k) =
+    ((phi4_multiShiftResolvent p γ m) ^ k) v := by
+  have h := sirkDen_rkVec m (fun j =>
+    phi4_hashimotoResolvent_isShiftInvertC p (hγ j)) v k
+  simpa [phi4_multiShiftResolvent] using h
+
+/-- The multi-shift rational Krylov projection onto `rkSpan`. -/
+noncomputable def phi4_multiShiftProjection (p : Parameters) (γ : ℕ → ℝ)
+    (v : L2d 4) (m : ℕ) : L2d 4 →L[ℂ] L2d 4 :=
+  (rkSpan (phi4_multiShiftResolvent p γ) v m).starProjection
+
+/-- The multi-shift rational Krylov compression of the `j`-th resolvent. -/
+noncomputable def phi4_multiShiftCompression (p : Parameters) (γ : ℕ → ℝ)
+    (v : L2d 4) (m j : ℕ) : L2d 4 →L[ℂ] L2d 4 :=
+  rkCompression (phi4_multiShiftResolvent p γ j) (phi4_multiShiftResolvent p γ) v m
+
+/-- **Crouzeix compressed SIRK error bound for the φ⁴ Hashimoto resolvent.**
+The compressed operator inherits the sharp numerical-range disc automatically from
+`numBallLE_compress`, so the bound has no remaining Crouzeix hypothesis. -/
+theorem phi4_multiShift_crouzeix_compressed_bound (p : Parameters) {γ : ℝ} (hγ : 0 < γ)
+    {m : ℕ} (V : EuclideanSpace ℂ (Fin m) →L[ℂ] L2d 4)
+    (hViso : ∀ x, ‖V x‖ = ‖x‖)
+    (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
+    (phiA psiX rX : L2d 4 →L[ℂ] L2d 4)
+    (psiB rB : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))
+    {R D : ℝ} {a : ℕ → ℂ} (hD : 0 ≤ D) (hRr : 1 / (2 * γ) < R)
+    (ha : ∀ n, ‖a n‖ ≤ D / R ^ n)
+    (hdiffX : psiX - rX = analyticFC a
+      (phi4_hashimotoResolvent p γ -
+        (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) • (1 : L2d 4 →L[ℂ] L2d 4)))
+    (hdiffB : psiB - rB = analyticFC a
+      (compress V (phi4_hashimotoResolvent p γ) -
+        (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) •
+          (1 : EuclideanSpace ℂ (Fin m) →L[ℂ] EuclideanSpace ℂ (Fin m))))
+    (hphi : phiA = psiX)
+    (hVadj : ∀ v : L2d 4, ‖V.adjoint v‖ ≤ ‖v‖)
+    (hrt : ∀ v : L2d 4, rX v = V (rB (V.adjoint v)))
+    (v : L2d 4) :
+    ‖phiA v - V (psiB (V.adjoint v))‖ ≤
+      2 * (1 + 2 * (1 / (2 * γ)) / (R - 1 / (2 * γ))) * D * ‖v‖ := by
+  have hX : NumBallLE (phi4_hashimotoResolvent p γ)
+      (-(Complex.I) * ((1 / (2 * γ) : ℝ) : ℂ)) (1 / (2 * γ)) :=
+    phi4_hashimotoResolvent_numBallLE p hγ
+  have hB := numBallLE_compress V hViso hVV hX
+  exact sirk_error_bound_numericalBall V phiA psiX rX psiB rB
+    (by positivity) hD hRr hX hB ha hdiffX hdiffB hphi hViso hVadj hrt v
+
+/-- The degree-`< N` Taylor polynomial of the unitary φ⁴ flow symbol at `-A`,
+evaluated at the shift-invert spectral point `z(E) = (iγ - E)⁻¹`. -/
+noncomputable def phi4_unitaryTaylorSymbol (t γ A : ℝ) (N : ℕ) (E : ℝ) : ℂ :=
+  ∑ n ∈ Finset.range N,
+    (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) *
+      (phi4_spectralPoint γ E + (A : ℂ)) ^ n
+
+/-- The truncated Taylor polynomial assembled as an explicit polynomial in the
+Hashimoto shift-invert resolvent `X_γ = (iγ - H)⁻¹`. -/
+noncomputable def phi4_hashimotoTaylorOperator (p : Parameters) (t γ A : ℝ) (N : ℕ) :
+    L2d 4 →L[ℂ] L2d 4 :=
+  ∑ n ∈ Finset.range N,
+    (iteratedDeriv n (phi4_flowSymbol t γ) (-(A : ℂ)) / (n.factorial : ℂ)) •
+      (((A : ℂ) • (1 : L2d 4 →L[ℂ] L2d 4) + phi4_hashimotoResolvent p γ) ^ n)
+
+end UnitaryFlowSymbol
 
 /-! ## V2 vector-specific cutoff rate -/
 
@@ -4482,6 +4883,64 @@ theorem phi4_window_return_prob_error_unconditional
     rw [hMsq]
     exact hbound s hs
   exact phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound'
+
+/-! ## X2 `C`-uniform windowed trajectory and decaying cutoff rate -/
+
+/-- The windowed Hermite trajectory `w_C(s) = exp(-i s P_C H P_C) x` in `polyWindow 4 C`. -/
+noncomputable def phi4WindowTrajectory (p : Parameters) (x : L2d 4) (C : ℕ) (s : ℝ) :
+    L2d 4 :=
+  BookProof.BrstLeakage.flow
+    (truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)) s x
+
+/-- The windowed trajectory stays in its finite polynomial window. -/
+theorem phi4WindowTrajectory_mem (p : Parameters) (x : L2d 4) (C : ℕ) (s : ℝ)
+    (hx : x ∈ polyWindow 4 C) :
+    phi4WindowTrajectory p x C s ∈ polyWindow 4 C :=
+  flow_truncGen_mem (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C) s hx
+
+/-- The **`C`-uniform weighted Hermite moment condition** on the windowed trajectory
+family `s ↦ phi4WindowTrajectory p x C s`: the constant `M` does not depend on `C`. -/
+def IsUniformWindowMomentBound (p : Parameters) (x : L2d 4) (k : ℕ) (t M : ℝ) : Prop :=
+  ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+    hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+      ENNReal.ofReal (M ^ 2)
+
+/-- **X2 `C`-uniform decaying cutoff rate.**  If the windowed trajectories obey a
+`C`-independent weighted Hermite moment bound `M`, then the cutoff flow error decays
+as `O((C + 1)^{-k} t)` with no hidden `C`-dependence in `M`. -/
+theorem phi4_window_cutoff_rate_uniform (p : Parameters) (x : L2d 4) {k : ℕ} {t M : ℝ}
+    (hM : 0 ≤ M) (ht : 0 ≤ t)
+    (huniform : IsUniformWindowMomentBound p x k t M)
+    {C : ℕ} (hC : 4 ≤ C) (hx : x ∈ polyWindow 4 C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x) ≤ ENNReal.ofReal (M ^ 2) :=
+    fun s hs => huniform C hC s hs
+  have h := phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
+  simpa [phi4WindowTrajectory] using h
+
+/-- **X2 `C`-uniform return-probability error.**  The observable error inherits the
+decaying rate `O((C + 1)^{-k} t)` from `phi4_window_cutoff_rate_uniform`. -/
+theorem phi4_window_return_prob_error_uniform (p : Parameters) (x : L2d 4) {k : ℕ}
+    {t M : ℝ} (hM : 0 ≤ M) (ht : 0 ≤ t)
+    (huniform : IsUniformWindowMomentBound p x k t M)
+    {C : ℕ} (hC : 4 ≤ C) (hx : x ∈ polyWindow 4 C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) * M /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x) ≤ ENNReal.ofReal (M ^ 2) :=
+    fun s hs => huniform C hC s hs
+  have h := phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
+  simpa [phi4WindowTrajectory] using h
 
 end NumberMomentCutoffRate
 

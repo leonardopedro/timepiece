@@ -807,17 +807,17 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_shiftInvert_numBall
 #audit_axioms BookProof.Phi4.phi4_sirk_apriori_realShift_decay
 #audit_axioms BookProof.Phi4.cauchy_coeff_bound
-#audit_axioms BookProof.Phi4.phi4_flowSymbol
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_eq_exp
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_unbounded_near_zero
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_no_holomorphic_extension
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_eq_exp
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_unbounded_near_zero
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_no_holomorphic_extension
 #audit_axioms BookProof.Phi4.phi4_spectralPoint
 #audit_axioms BookProof.Phi4.phi4_spectralPoint_ne_zero
 #audit_axioms BookProof.Phi4.phi4_spectralPoint_inv
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectralPoint
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectral_tail_norm
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectral_tail_le
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectral_tail_small
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_spectralPoint
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_spectral_tail_norm
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_spectral_tail_le
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_spectral_tail_small
 #audit_axioms BookProof.Phi4.phi4_spectral_tail_integral_le
 #audit_axioms BookProof.Phi4.phi4_spectralPoint_re
 #audit_axioms BookProof.Phi4.phi4_spectralPoint_norm_sq
@@ -848,10 +848,43 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_resolventSymbol_innerEnergyCLM
 #audit_axioms BookProof.Phi4.phi4_spectralPoint_bound
 #audit_axioms BookProof.Phi4.phi4_spectralPoint_innerEnergyCLM
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_taylor_bound
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_taylor_bound
 #audit_axioms BookProof.Phi4.phi4_sirk_apriori_complexShift_decay
-#audit_axioms BookProof.Phi4.phi4_flowSymbol_leftHalfPlane_taylor_bound
+#audit_axioms BookProof.Phi4.phi4_euclideanFlowSymbol_leftHalfPlane_taylor_bound
 #audit_axioms BookProof.Phi4.phi4_sirk_apriori_leftHalfPlane_decay
+
+-- `X1` (`ChapterScalarSirkIntegration`): true unitary flow symbol, lower-half-plane bound,
+-- Stone-flow identification, and true vector spectral-measure tail.
+#audit_axioms BookProof.Phi4.phi4_flowSymbol
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectralPoint
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectralPoint_norm
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_lowerHalfPlane_bound
+#audit_axioms BookProof.Phi4.phi4_spectralPoint_im
+#audit_axioms BookProof.Phi4.phi4_spectralPoint_im_neg
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectralPoint_le_exp
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectralPoint_measurable
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_spectralPoint_bound
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_innerEnergyCLM
+#audit_axioms BookProof.Phi4.phi4_innerPvm_tail_tendsto_zero
+#audit_axioms BookProof.Phi4.innerEnergy_eq_energyOfCayley
+#audit_axioms BookProof.Phi4.innerPowDomain
+#audit_axioms BookProof.Phi4.measurable_innerPowSymbol
+#audit_axioms BookProof.Phi4.innerPowApply
+#audit_axioms BookProof.Phi4.phi4_innerPowApply_norm_sq
+#audit_axioms BookProof.Phi4.phi4_innerPvm_chebyshev_tail
+#audit_axioms BookProof.Phi4.phi4_hashimotoResolvent
+#audit_axioms BookProof.Phi4.phi4_hashimotoResolvent_isShiftInvertC
+#audit_axioms BookProof.Phi4.phi4_hashimotoResolvent_numBallLE
+#audit_axioms BookProof.Phi4.phi4_hashimotoResolvent_eq_spectralPointCLM
+#audit_axioms BookProof.Phi4.phi4_multiShiftResolvent
+#audit_axioms BookProof.Phi4.phi4_multiShift_resolvent_identity
+#audit_axioms BookProof.Phi4.phi4_multiShift_commute
+#audit_axioms BookProof.Phi4.phi4_multiShift_sirkDen_rkVec
+#audit_axioms BookProof.Phi4.phi4_multiShiftProjection
+#audit_axioms BookProof.Phi4.phi4_multiShiftCompression
+#audit_axioms BookProof.Phi4.phi4_multiShift_crouzeix_compressed_bound
+#audit_axioms BookProof.Phi4.phi4_unitaryTaylorSymbol
+#audit_axioms BookProof.Phi4.phi4_hashimotoTaylorOperator
 
 -- `V2`/`V3a` (`ChapterScalarSirkIntegration`, `ChapterScalarCrtCertificate`): vector tail and
 -- operator-exponential Taylor remainder.
@@ -907,6 +940,11 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.hn_polyWindow_le
 #audit_axioms BookProof.Phi4.phi4_window_hn_moment_bound
 #audit_axioms BookProof.Phi4.phi4_window_return_prob_error_unconditional
+#audit_axioms BookProof.Phi4.phi4WindowTrajectory
+#audit_axioms BookProof.Phi4.phi4WindowTrajectory_mem
+#audit_axioms BookProof.Phi4.IsUniformWindowMomentBound
+#audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_uniform
+#audit_axioms BookProof.Phi4.phi4_window_return_prob_error_uniform
 
 -- `V3b` (`ChapterScalarLiveCert`): live Rust-exported dyadic CRT certificate constants and
 -- return-probability enclosures for the `C = 2, m = 2` and `C = 8, m = 4` cells.

@@ -4730,6 +4730,20 @@ import BookProof.Qym.ChapterYangMillsMomContGap
 import BookProof.Qym.ChapterYangMillsSUNSymmetry
 import BookProof.Qym.ChapterYangMillsSUNFlow
 import BookProof.Qym.ChapterYangMillsK0ExcitationGap
+-- `ChapterYangMillsExistenceUniqueness`: existence and uniqueness of continuous-momentum
+-- Yang–Mills (`ymMomContModel`) including spatial translations, Dirac momentum-constraint
+-- obstructions, bounded continuous-in-`k` observable limits (`Y15a`), Stone uniqueness,
+-- multi-Universe factorization, closed colour-singlet subspaces, and BRST cohomology descent.
+import BookProof.Qym.ChapterYangMillsExistenceUniqueness
+-- `ChapterYangMillsK0FreeResolvent` & `ChapterYangMillsK0MassGap`: unconditional `Y14`
+-- positivity improving of `friedrichsResolvent (ymK0PosSymOp Nc g fabc)` (Gaussian heat
+-- kernel, truncated-potential Neumann series, support commutation, 1D `H¹`-slice
+-- connectedness) and unconditional physical 1-Universe rest-frame (`k = 0`) excitation mass
+-- gap `M_phys(g) = λ₁(h(0)) - λ₀(h(0)) > 0` for all `SU(N)` (`N ≥ 2`, `g ≠ 0`), including
+-- explicit `SU(2)`/`SU(3)` specializations, global-`SU(N)` colour-singlet inheritance, and
+-- PVM spectral gap.
+import BookProof.Qym.ChapterYangMillsK0FreeResolvent
+import BookProof.Qym.ChapterYangMillsK0MassGap
 -- `ChapterYangMillsExcitationGapCert`: `YN13` exact dyadic stopping-rule witness arithmetic.
 import BookProof.Qym.ChapterYangMillsExcitationGapCert
 -- `ChapterYangMillsFockOccupation` (Y3, isometry part): the countable occupation

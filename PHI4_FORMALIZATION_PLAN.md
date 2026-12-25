@@ -503,7 +503,7 @@ record:
    prove the `K`-th order expansion of `e^{-it(A+λB)}` for bounded self-adjoint `A, B`
    with remainder `‖flow(A+λB)t - ∑_{k≤K} G_k(t)‖ ≤ (|λ|‖B‖t)^{K+1}/(K+1)!`.
 
-## Explicit Boundaries — Existence/Uniqueness & Bounded-Error Status (`2026-12-18`)
+## Explicit Boundaries — Existence/Uniqueness & Bounded-Error Status (`2026-12-25`)
 
 1. **Existence & uniqueness of $\lambda\varphi^4$ in `book.tex`'s formalism — PROVED (`E1`–`E3` DONE):**
    In `book.tex`'s formalism, position/momentum $k \in \mathbb{R}^3$ and field $\varphi \in \mathbb{R}$
@@ -516,63 +516,38 @@ record:
    `ChapterSecondQuantizationFriedrichs.lean`), general-$(\lambda, v)$ even & odd mass gaps
    (`contGap p`, `contGapOdd p`, unit odd `39/64`), unique outer vacuum ground state, orthogonal split,
    non-cyclic `outerPvm`/`innerPvm`, Stone-flow/resolvent Borel identifications, unbounded Borel
-   calculus, outer `Γ(conjL2)` time reversal, and PVM parity commutation are all proved and audited.
+   calculus, outer `Γ(conjL2)` time reversal, PVM parity commutation, the center-of-mass momentum
+   constraint (`ChapterScalarMomentumConstraint.lean`), and the CS/Gaussian regulated in-in models
+   (`ChapterScalarInInFrg*.lean`, `IF1`–`IF5`) are all proved and audited.
    (Classical deterministic-field convolution and multi-packet exchange modules are contrast benchmarks only.)
-2. **Bounded error of numerical predictions through SIRK (4-layer numerical telescope — `N1`–`N5` CLOSED with explicit hypothesis boundaries):**
+2. **Bounded error of numerical predictions through SIRK (4-layer numerical telescope — `N1`–`N5` & `W3` exported seeds CLOSED; next wave `X1`–`X5` in [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md) §6):**
    - Total numerical error decomposes across four approximation layers:
      $\varepsilon_{\mathrm{total}} \le \varepsilon_{\mathrm{win}}(C) + \varepsilon_{\mathrm{Krylov}}(m) + \varepsilon_{\mathrm{solve}}(\mathrm{tol}) + \varepsilon_{\mathrm{prec}}(f64/\mathrm{CRT})$.
-   - **Proved in Lean & wired to Rust/Cadabra2 (`S1`, `S3`, `S5.1`, `S7`, `U3`–`U6`):** `ChapterScalarAmplitudeDefect` proves
+   - **Proved in Lean & wired to Rust/Cadabra2 (`S1`, `S3`, `S5.1`, `S7`, `U3`–`U6`, `V1`–`V4`, `W3` seeds, `W4` core, `W5`):** `ChapterScalarAmplitudeDefect` proves
      general finite-rank Duhamel state, second-order signed return-amplitude, orthogonality-defect, and
      multi-step restart bounds; `ChapterScalarSirkIntegration` & `ChapterScalarMomRankTwo` prove unconditional `C = 1`
      self-adjoint, complex-shift Crouzeix (`phi4_sirk_numericalBall_error_bound`, `phi4_sirk_numericalRange_decay_bound`),
      budget non-growth, restart accumulation, finite-window defect (`phi4_window_flow_error_bound`,
      `phi4_window_return_prob_error_bound`), `n`-particle propagation, and exact `ℚ` U-SIRK (`MomRankTwo.phi4_rank2_uSirk_error_bound`);
-     `ChapterScalarCrtCertificate` proves Neumann inverse stability + exact dyadic CRT recovery + IEEE-754 dyadic
-     CRT/Horner–Duhamel return-probability bounds matching `sm_defect::{DyadicRat, f64_to_dyadic, phi4_dyadic_certificate_json}`.
-   - **Honest scope note (residual hypothesis `W1`; `W2`/`W3` closed + perturbation extension `W4`):**
-     (1) `V1` proves `phi4_sirk_apriori_realShift_decay` and `phi4_sirk_apriori_complexShift_decay`
-     with explicit constants from the shifts and `contGap p`.  `W1` adds the left-half-plane
-     majorant `phi4_flowSymbol_leftHalfPlane_taylor_bound` and
-     `phi4_sirk_apriori_leftHalfPlane_decay` on discs inside `Re z < 0` (no `‖c‖` blow-up),
-     and proves the negative boundary `phi4_flowSymbol_unbounded_near_zero` /
-     `phi4_flowSymbol_no_holomorphic_extension` at `z = 0`, together with the positive
-     spectral-tail boundary `phi4_flowSymbol_spectralPoint` /
-     `phi4_flowSymbol_spectral_tail_small` (norm `exp(-t (E + γ))` along `z(E) = (i γ - E)⁻¹`),
-     lifted to the vector measure by `phi4_spectral_tail_integral_le` (`≤ η² ‖x‖²` on the inner
-     spectral tail); the compact-window left-half-plane disc, coefficient majorant, and
-     explicit Taylor remainder are also proved (`phi4_spectralPoint_window_disc`,
-     `phi4_spectralPoint_window_taylor_bound`,
-     `phi4_spectralPoint_window_inner_radius`,
-     `phi4_spectralPoint_window_taylor_remainder`, via `analytic_taylor_remainder_le`),
-     and the spectral split assembly (`phi4_spectral_flow_error_split`) with the improved
-     tail-truncated version (`phi4_spectral_flow_error_truncated`,
-     `phi4_spectral_flow_error_rate`) now gives error `≤ ε ‖x‖` for suitable `M` and `N`;
-     `phi4_innerEnergyCLM` / `phi4_norm_sq_innerEnergyCLM` give the bounded Borel spectral
-     calculus and norm identity, `phi4_spectral_operator_rate` gives the vector/operator
-     error rate `≤ ε ‖x‖`, and `phi4_resolventSymbol_innerEnergyCLM` /
-     `phi4_spectralPoint_innerEnergyCLM` identify the shift-invert symbols with
-     `resCLM γ` and `-resCLM γ`; the remaining step is the explicit finite rational-family
-     assembly and `q`-dependent rate for the Hashimoto complex-shift SIRK scheme. (2) `V2` proves
-     `phi4_window_cutoff_rate_of_hn_moment_integral` /
-     `_bound` (`O((C+1)^{-k} t)`) via `norm_sq_sub_projOp_polyWindow_le` and `hn_phi4PolyHam_le`,
-     leaving the uniform Hermite moment bound `hn (2k + phi4LadderOrder p) w_C(s) ≤ M^2` as an
-     explicit hypothesis (`W2`). (3) `V3` proves `phi4_taylor_duhamel_return_bound` and checks the
-     exported scalars/CRT intervals in [`ChapterScalarLiveCert.lean`](BookProof/Phi4/ChapterScalarLiveCert.lean)
-     (     `live_c2m2_return_certificate`, `live_c8m4_return_certificate`), taking matrix evaluation
-     hypotheses `hre_eq`/`him_eq`/`hrem`/`hcharge` for `C = 8, m = 4`; `W3` now also
-     kernel-checks the exact `ℚ[i]` matrix Taylor amplitudes from exported `(G, c)`, bounds the
-     `(V, HV)` data and matrix operator norms, proves exponential-to-Taylor amplitude
-     remainder bounds, constructs `momRankTwoEmbedding` for the exact rank-two orbit
-     with `normFactor = 24` and defect `≤ 40`, and constructs `c2ApproxEmbedding` /
-     `c8ApproxEmbedding` from the exported `c2V`/`c8V` support labels with abstract
-     operator-norm defects `c2Defect`/`c8Defect`; the quantitative endpoint bounds,
-     sharp Duhamel charge, near-real seed mismatch, and seed norm bounds are now
-     proved in `ChapterScalarLiveCharge.lean`, so the concrete exported-seed
-     certificates `live_c2m2_return_certificate_seed` and
-     `live_c8m4_return_certificate_seed` have no remaining hypotheses.
-     (4) Formalizing
-     `[dΓ(A), dΓ(B)] = dΓ([A, B])` and Dyson perturbation bounds (`W4`) connects low-`λ` perturbation
-     theory directly to outer Fock-space SIRK. `V4` strict replay passed with `PASS 27  FAIL 0` via
-     `.#symbolic` (`cadabra2-cli 2.5.15 private`, `77` checks), and Rust
-     `empirical_window_cutoff_tail_decay_matches_sweep_fixture` verifies the measured `1.79 → 0.0208`
-     `C = 4..44` decay.
+     `ChapterScalarCrtCertificate`, `ChapterScalarLiveCert`, `ChapterScalarLiveMatrix`, and `ChapterScalarLiveCharge`
+     close both exported return-channel seeds **with zero remaining hypotheses** (`live_c2m2_return_certificate_seed`,
+     `live_c8m4_return_certificate_seed`); `V4` strict replay reports `PASS 40  FAIL 0` across all `.cdb` modules
+     (re-run `2026-12-25`), and Rust `empirical_window_cutoff_tail_decay_matches_sweep_fixture` verifies the measured
+     `1.79 → 0.0208` `C = 4..44` decay.
+   - **2026-12-25 audit findings & remaining wave (`X1`–`X5`, [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md) §6):**
+     (1) **`X1` (`W1` audit catch):** `phi4_flowSymbol t γ z = exp(t/z - tγ)` evaluated at `z(E) = (iγ - E)⁻¹` equals
+     `exp(-t(E+γ) + itγ)` — the **damped Euclidean semigroup times phase, not unitary `exp(-itE)`**. Closing true
+     unitary complex-shift SIRK requires `phi4_unitaryFlowSymbol t γ z := exp(tγ + it/z)` (bounded by `exp(tγ)` on
+     `Im z < 0`), true vector spectral-measure tail `μ_x([M, ∞)) → 0` (Chebyshev `‖H^k x‖² / M^{2k}`), and multi-shift
+     rational Krylov assembly.
+     (2) **`X2` (`W2` audit catch):** `phi4_window_return_prob_error_unconditional` eliminates the moment hypothesis via
+     the worst-case bound `hn m v ≤ (C+1)^m ‖v‖²`, so its RHS scales as `(C+1)^(phi4LadderOrder p / 2)` (**growing
+     with `C`**); a true unconditional `C → ∞` *decaying* `O((C+1)^{-k} t)` rate still needs a `C`-uniform moment bound on `w_C(s)`.
+     (3) **`X3`:** generalize zero-hypothesis `W3` certification to off-diagonal two-seed transitions (`0->4`, `1->5`,
+     `|0,0⟩->|4,4⟩`), discharge the live-matrix layer of `ChapterScalarInInFrgLiveCert.lean` (`IF5`), and export/check
+     `C = 12, m = 6` paired-response cells.
+     (4) **`X4`:** lift `flow_perturbation_dyson_remainder` and `twoParticle_first_order_tensor_identity` from bounded
+     `A, B` to unbounded `h_0 + λ V` on `polyGaussCore` (matching `W4`'s unbounded core commutator lift `[dΓ(A), dΓ(B)] = dΓ([A, B])`).
+     (5) **`X5`:** replace `IN3`'s near-singular staggered local-source basis (`#[ignore]` `in3_staggered_fixed_field_eom_vertex_trace`)
+     and execute [`cftproof.md`](cftproof.md) `WR1`–`WR2`/`WR7` rest-frame `OS2` Reflection Positivity and $\phi^4$ complex-$\vec{k}$
+     Kato–Rellich exponential spatial clustering.

@@ -1644,13 +1644,13 @@ theorem ym_window_restart_accumulation
   simpa [U, S, K, eps, hUdef, hSdef, hK, hepsdef] using hmain n
 
 /-- The positive-energy flow symbol `e^{-it (i/z)}` (zero shift `γ = 0`). -/
-noncomputable def ym_flowSymbol (t : ℝ) (z : ℂ) : ℂ := phi4_flowSymbol t 0 z
+noncomputable def ym_flowSymbol (t : ℝ) (z : ℂ) : ℂ := phi4_euclideanFlowSymbol t 0 z
 
 theorem ym_flowSymbol_taylor_bound {t : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
     (hR : 0 < R) (hRc : R < ‖c‖) (n : ℕ) :
     ‖iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ)‖ ≤
       Real.exp (t / (‖c‖ - R)) / R ^ n := by
-  have h := phi4_flowSymbol_taylor_bound (γ := 0) ht hR hRc n
+  have h := phi4_euclideanFlowSymbol_taylor_bound (γ := 0) ht hR hRc n
   simpa [ym_flowSymbol] using h
 
 /-- Crouzeix numerical-ball SIRK error bound specialized to the Yang–Mills Fock space. -/
