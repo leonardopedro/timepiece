@@ -10589,8 +10589,16 @@ theorem su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
             (1 / ((‖friedrichsResolvent
               (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1) + δ + 1)) *
                 ‖u‖ ^ 2 := by
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let I := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  let PF := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let PI := ymK0PosSymOp 3 g su2K0Fabc
+  have hF : F = I := su2_ymK0FiberModel_zero_friedrichsUSA_eq
+  have hPF : PF = PI := su2_ymK0FiberModelPosSymOp_zero_eq
+  have hres : friedrichsResolvent PF = friedrichsResolvent PI :=
+    congrArg friedrichsResolvent hPF
   have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
-      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f) := by
+      L2StrictlyPositive ((friedrichsResolvent PI) f) := by
     intro f hf hne
     rw [← su2_ymK0FiberModel_zero_friedrichsResolvent_eq]
     exact hRpos f hf hne
@@ -10886,6 +10894,7 @@ theorem su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving
       rw [hyop]
     rw [hnormR, hnorm_eq]
     exact hb
+
 
 set_option maxHeartbeats 800000 in
 -- Unfolding the bundled Friedrichs extension inside `form_gap` uses extra heartbeats.
