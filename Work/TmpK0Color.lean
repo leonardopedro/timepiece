@@ -14,6 +14,7 @@ open BookProof.HermiteProductCore
 open BookProof.Phi4
 open BookProof.YangMillsNonAbelianEsa
 open BookProof.YangMillsSpectralPvm
+open BookProof.SecondQuantizationFriedrichs
 open BookProof.YangMillsSUNSymmetry
 
 /-- The `3 Nc × 3 Nc` orthogonal colour-rotation matrix on `ℝ^{3 Nc}_A`:
@@ -672,7 +673,8 @@ theorem ymK0ColorFlowOp_comm_stoneFlows {Nc : ℕ} (G : GaugeAlgebra Nc) (g : �
         ((hbosonicFriedrichsUSA (ymK0PosSymOp Nc g G.f)
             (ymK0PosSymOp_dense Nc g G.f)).stoneU s).comp
           (gammaBosonicEquiv (L2dSpace (3 * Nc)) (ymK0ColorFlowOp G d t)).toLinearIsometry.toContinuousLinearMap) :=
-  unitary_comm_friedrichsStoneFlow_of_core (ymK0PosSymOp Nc g G.f) (ymK0PosSymOp_dense Nc g G.f)
+  unitary_comm_friedrichsStoneFlow_of_core (Hs := L2dSpace (3 * Nc))
+    (ymK0PosSymOp Nc g G.f) (ymK0PosSymOp_dense Nc g G.f)
     (ymK0_inner_esa Nc g G.f) (ymK0ColorFlowOp G d t)
     (ymK0ColorFlowOp_mem_core G d t) (ymK0ColorFlowOp_symm_mem_core G d t)
     (ymK0ColorFlowOp_comm_innerHam G g d t)
