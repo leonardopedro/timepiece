@@ -10465,9 +10465,10 @@ theorem su2_ymK0FiberModel_zero_friedrichsUSA_eq {g : ℝ} :
     ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0) =
       ymK0InnerFriedrichsUSA 3 g su2K0Fabc := by
   unfold ymK0FiberModelFriedrichsUSA ymK0InnerFriedrichsUSA
-  rw [su2_ymK0FiberModelPosSymOp_zero_eq]
+  simp only [su2_ymK0FiberModelPosSymOp_zero_eq]
 
 set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 4000 in
 -- Unfolding the bundled fibre resolvent inside the transport statement is slow.
 /-- **`SU(2)` zero-momentum fibre excited resolvent bound under positivity improving**
 on `L²(ℝ⁹)` for every `g ≠ 0`.  At `q = 0` the fibre model is the `k = 0` inner
