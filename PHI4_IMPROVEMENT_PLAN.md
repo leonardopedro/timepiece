@@ -360,3 +360,16 @@ bound `M` is assumed.  The remaining open step is an unconditional proof of
 `IsUniformWindowMomentBound` for the windowed trajectory from a fixed core seed
 (the earlier worst-case `(C+1)^m` bound cannot supply it); `X2`–`X5` are otherwise
 not complete.
+
+### `X3a` Lean Two-Seed Transition Theorem (`2026-12-25`, LEAN PART DONE)
+
+Added `duhamel_transition_amplitude_bound` and its near-real version
+`duhamel_transition_amplitude_bound_near` in
+`BookProof/Phi4/ChapterScalarAmplitudeDefect.lean`.  They bound the exact
+transition amplitude `‖⟪ψf, e^{-itH} ψi⟫ - ⟪ψf, wi t⟫‖` using two independent
+approximate paths `wi` (initial seed) and `wf` (final seed), with the coherent
+term `∫ ⟪conjL2 4 (wf (t - s)), ri s⟫`, the final-path Duhamel residual error,
+and the near-real seed mismatch term `ε ∫ ‖ri s‖`.  Both declarations are
+audited in `Work/Phi4Audit.lean`.  The Rust `sm_defect::transition_amplitude_interval_terms`
+implementation and the off-diagonal `phi4_*_sirk.rs` channel certificates are not
+done.

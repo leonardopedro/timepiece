@@ -661,7 +661,9 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.duhamel_inner_eq_all
 #audit_axioms BookProof.Phi4.duhamel_state_error_bound
 #audit_axioms BookProof.Phi4.duhamel_signed_amplitude_bound
+#audit_axioms BookProof.Phi4.duhamel_transition_amplitude_bound
 #audit_axioms BookProof.Phi4.duhamel_signed_amplitude_bound_near
+#audit_axioms BookProof.Phi4.duhamel_transition_amplitude_bound_near
 #audit_axioms BookProof.Phi4.return_prob_error_of_amplitude_error
 #audit_axioms BookProof.Phi4.norm_sq_sub_of_orthogonality_defect
 #audit_axioms BookProof.Phi4.restarted_duhamel_state_error_bound
