@@ -1539,6 +1539,12 @@ the polymer Stone flows to the free flow (`polymerFriedrichs_flow_tendsto`).
 The realization and graph-core corollaries are
 `polymerFriedrichs_flow_tendsto_of_selfAdjoint` and
 `polymerFriedrichs_flow_tendsto_of_graphCore`.
+The strong resolvent convergence is factored out as
+`polymerResolvent_strongConvergence`. Trotter–Kato's locally uniform half then
+gives uniform convergence on each bounded time interval `[-T₀, T₀]`
+(`polymerFriedrichs_flow_tendstoUniformlyOn`), with the realization and
+graph-core corollaries `polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint`
+and `polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore`.
 
 ```
 #check @BookProof.OSReconstruction.polymerCore
@@ -1561,9 +1567,13 @@ The realization and graph-core corollaries are
 #check @BookProof.OSReconstruction.norm_sq_le_two_mul_norm_sq_complexShift
 #check @BookProof.OSReconstruction.resCLM_one_eq_friedrichsResolvent_comp
 #check @BookProof.OSReconstruction.polymerResolvent_one_tendsto
+#check @BookProof.OSReconstruction.polymerResolvent_strongConvergence
 #check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendsto
+#check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendstoUniformlyOn
 #check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendsto_of_selfAdjoint
 #check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendsto_of_graphCore
+#check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint
+#check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore
 ```
 
 ## The Form Domain Does Not Move

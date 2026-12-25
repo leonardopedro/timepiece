@@ -244,6 +244,8 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
+> **Prev state entry (2026-12-07l):** "2026-12-07l — the polymer Stone flows converge locally uniformly in time" (end of file).  The strong resolvent convergence at `i` is factored out as `polymerResolvent_strongConvergence`; Trotter–Kato's uniform half (`trotterKato_tendstoUniformlyOn`) gives uniform convergence on each bounded time interval `[-T₀, T₀]` of the polymer Stone flows to the free flow (`polymerFriedrichs_flow_tendstoUniformlyOn`), with realization and graph-core corollaries.  Boundary: uniform on each bounded interval only; no specific OS core density.
+>
 > **Prev state entry (2026-12-07k):** "2026-12-07k — the polymer Stone flows converge to the
 > free flow by Trotter–Kato" (end of file).  Norm-resolvent convergence at `−1` transfers to the
 > Trotter–Kato resolvent point `i` through the bounded inverse of `1 - (1 + i)S`
@@ -40738,3 +40740,23 @@ inside the allowed three axioms; cone covers 1205/1269 expected gated-namespace 
 unmeasured Qym modules are concurrent work on this tree, not touched here.
 
 Commit: the 2026-12-07k commit.
+
+## 2026-12-07l — the polymer Stone flows converge locally uniformly in time
+
+Follow-up to 07k's boundary: the strong resolvent convergence at the Trotter–Kato point `i` is
+factored out as `polymerResolvent_strongConvergence`, so the fixed-time and the locally uniform
+flow statements share one hypothesis.  The locally uniform half of Trotter–Kato
+(`trotterKato_tendstoUniformlyOn`) then gives, for every vector `v` and every `T₀ ≥ 0`, uniform
+convergence on `[-T₀, T₀]` of the polymer Stone flows to the free flow
+(`polymerFriedrichs_flow_tendstoUniformlyOn`).  The realization and graph-core corollaries are
+`polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint` and
+`polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore`.  Boundary: convergence is uniform on
+each bounded time interval only; no graph-core density for a specific OS core is proved.  All new
+declarations use only the three allowed axioms.  Book section updated with `#check`s.
+
+Checks: `lake build BookProof.OSReconstruction.PolymerResolvent` exit 0 (pre-existing
+`unclosed sections or namespaces` warning only); `#print axioms` on the new declarations gives
+`[propext, Classical.choice, Quot.sound]`; book build, KaTeX, doc index, link and component
+gates rerun as recorded in the commit.
+
+Commit: the 2026-12-07l commit.

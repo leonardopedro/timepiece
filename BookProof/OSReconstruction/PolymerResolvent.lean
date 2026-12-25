@@ -896,34 +896,54 @@ theorem polymerResolvent_one_tendsto (P : PosSymOp F) (D : PolymerForm F)
       _ = (4 + Real.sqrt 2) * ‖SN - S0‖ := by ring
   exact hsum2
 
+/-- **Strong resolvent convergence of the polymer family at the Trotter–Kato point `i`.**
+There is one strong-convergence hypothesis, used by both the fixed-time and the locally uniform
+Stone-flow statements. -/
+theorem polymerResolvent_strongConvergence (P : PosSymOp F) (D : PolymerForm F)
+    (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op) :
+    StrongResolventConvergence (polymerFriedrichsUSA P hdense)
+      (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense) := by
+  intro y
+  have hnorm := polymerResolvent_one_tendsto P D hdense hesa
+  have hb : Tendsto (fun N : ℕ =>
+      ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1‖ * ‖y‖) atTop (𝓝 0) := by
+    have := hnorm.mul_const ‖y‖
+    simpa using this
+  have hzero : Tendsto (fun N : ℕ =>
+      ‖((polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1) y‖) atTop (𝓝 0) :=
+    squeeze_zero (g := fun N : ℕ =>
+      ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1‖ * ‖y‖)
+      (fun N => norm_nonneg _) (fun N => ContinuousLinearMap.le_opNorm _ y) hb
+  have hsub : Tendsto (fun N : ℕ =>
+      (polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1 y
+        - (polymerFriedrichsUSA P hdense).resCLM 1 y) atTop (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr hzero
+  simpa using hsub.add_const ((polymerFriedrichsUSA P hdense).resCLM 1 y)
+
 theorem polymerFriedrichs_flow_tendsto (P : PosSymOp F) (D : PolymerForm F)
     (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op)
     (v : F) (t : ℝ) :
     Tendsto (fun N : ℕ => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
-      atTop (𝓝 ((polymerFriedrichsUSA P hdense).stoneU t v)) := by
-  have hnorm := polymerResolvent_one_tendsto P D hdense hesa
-  have hres : StrongResolventConvergence (polymerFriedrichsUSA P hdense)
-      (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense) := by
-    intro y
-    have hb : Tendsto (fun N : ℕ =>
-        ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
-          - (polymerFriedrichsUSA P hdense).resCLM 1‖ * ‖y‖) atTop (𝓝 0) := by
-      have := hnorm.mul_const ‖y‖
-      simpa using this
-    have hzero : Tendsto (fun N : ℕ =>
-        ‖((polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
-          - (polymerFriedrichsUSA P hdense).resCLM 1) y‖) atTop (𝓝 0) :=
-      squeeze_zero (g := fun N : ℕ =>
-        ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
-          - (polymerFriedrichsUSA P hdense).resCLM 1‖ * ‖y‖)
-        (fun N => norm_nonneg _) (fun N => ContinuousLinearMap.le_opNorm _ y) hb
-    have hsub : Tendsto (fun N : ℕ =>
-        (polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1 y
-          - (polymerFriedrichsUSA P hdense).resCLM 1 y) atTop (𝓝 0) :=
-      tendsto_zero_iff_norm_tendsto_zero.mpr hzero
-    simpa using hsub.add_const ((polymerFriedrichsUSA P hdense).resCLM 1 y)
-  exact trotterKato_tendsto (polymerFriedrichsUSA P hdense)
-    (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense) hres v t
+      atTop (𝓝 ((polymerFriedrichsUSA P hdense).stoneU t v)) :=
+  trotterKato_tendsto (polymerFriedrichsUSA P hdense)
+    (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense)
+    (polymerResolvent_strongConvergence P D hdense hesa) v t
+
+/-- **The polymer Stone flows converge locally uniformly in time.**  Strong resolvent
+convergence at `i` (`polymerResolvent_strongConvergence`) upgrades by Trotter–Kato to uniform
+convergence on every bounded time interval `[-T₀, T₀]`. -/
+theorem polymerFriedrichs_flow_tendstoUniformlyOn (P : PosSymOp F) (D : PolymerForm F)
+    (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op)
+    (v : F) {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    TendstoUniformlyOn
+      (fun N t => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
+      (fun t => (polymerFriedrichsUSA P hdense).stoneU t v) atTop (Set.Icc (-T₀) T₀) :=
+  trotterKato_tendstoUniformlyOn (polymerFriedrichsUSA P hdense)
+    (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense)
+    (polymerResolvent_strongConvergence P D hdense hesa) v hT₀
 
 theorem dense_friedrichsDomain (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
     Dense (friedrichsDomain P : Set F) :=
@@ -958,6 +978,31 @@ theorem polymerFriedrichs_flow_tendsto_of_graphCore
       atTop (𝓝 ((polymerFriedrichsUSA P hdense).stoneU t v)) :=
   polymerFriedrichs_flow_tendsto P D hdense
     (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore) v t
+
+/-- **Locally uniform flow convergence for a free positive self-adjoint realization.** -/
+theorem polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint (Q : PosSymOp F)
+    (hdense : Dense (Q.dom : Set F)) (D : PolymerForm F) (v : F) {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    TendstoUniformlyOn
+      (fun N t => (polymerFriedrichsUSA (polymerCore (friedrichsPosSymOp Q hdense) D N)
+        (dense_friedrichsDomain Q hdense)).stoneU t v)
+      (fun t => (polymerFriedrichsUSA (friedrichsPosSymOp Q hdense)
+        (dense_friedrichsDomain Q hdense)).stoneU t v) atTop (Set.Icc (-T₀) T₀) :=
+  polymerFriedrichs_flow_tendstoUniformlyOn (friedrichsPosSymOp Q hdense) D
+    (dense_friedrichsDomain Q hdense)
+    (essentiallySelfAdjointOn_friedrichsPosSymOp Q hdense) v hT₀
+
+/-- **Locally uniform flow convergence from a graph-core input.** -/
+theorem polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension P.op A)
+    (hcore : BookProof.GraphCore.IsGraphCore P.dom A) (D : PolymerForm F)
+    (v : F) {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    TendstoUniformlyOn
+      (fun N t => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
+      (fun t => (polymerFriedrichsUSA P hdense).stoneU t v) atTop (Set.Icc (-T₀) T₀) :=
+  polymerFriedrichs_flow_tendstoUniformlyOn P D hdense
+    (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore) v hT₀
 
 
 end

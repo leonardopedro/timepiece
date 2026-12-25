@@ -190,7 +190,16 @@ translation-invariant observables.  This module formalizes:
     `su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving` off the top
     ground vector.  At `q = 0` the fibre model has the `k = 0` inner domain and
     resolvent, transferring this bound to
-    `su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving`.
+    `su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving`; the
+    explicit operator comparison `su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe`
+    transfers the fibre excited-state form gap, no-eigenvalue exclusion, and
+    coercivity as `su2_ymK0FiberModel_zero_exists_excited_form_gap_of_positivityImproving`,
+    `su2_ymK0FiberModel_zero_no_excited_eigenvalue_below_gap_of_positivityImproving`,
+    and `su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving`.  At the top
+    energy `μ = ‖(P + 1)⁻¹‖⁻¹ - 1`, the `SU(2)` inner PVM package
+    `su2_ymK0InnerPvm_top_ground_projection_of_positivityImproving` records the empty
+    projections on `(-∞, μ)` and `(0, μ)`, the rank-one projection at `{μ}`, and the
+    complementary `(μ, ∞)` projection.
 15. **Step 3b Galerkin-tail equivalence and compactness discharge** — the toolbox theorem
     `isCompactOperator_tendsto_norm_sub_starProjection_comp` gives a vanishing Galerkin
     tail for every compact operator, and `ymK0_compactFormEmbedding_iff_tail_tendsto`
@@ -1132,8 +1141,7 @@ theorem ymMomCont_k0_quadratic_observable_expectation (Nc : ℕ)
         ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ +
         ∑ j : Fin 3, ∑ l : Fin 3,
           mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) = _
-    rw [map_add, map_add, map_sum, map_sum, map_sum]
-    rfl
+    simp only [map_add, map_sum, pgMap_apply]
   rw [hsum_pg, inner_add_right, inner_add_right]
   simp only [inner_sum]
   congr 1
@@ -1473,7 +1481,8 @@ theorem ymMomCont_k0_affine_observable_limit (Nc : ℕ) (g : ℝ)
   rw [hfun]
   simpa [q, add_comm] using hlim
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4000 in
 -- The quadratic observable limit expands the momentum sums.
 /-- **Quadratic-in-momentum observable limit**: for every gauge-field polynomial `P` and every
 quadratic-in-momentum observable
