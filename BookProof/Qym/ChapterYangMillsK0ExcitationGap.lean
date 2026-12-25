@@ -1132,7 +1132,7 @@ theorem ymMomCont_k0_quadratic_observable_expectation (Nc : ℕ)
         ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ +
         ∑ j : Fin 3, ∑ l : Fin 3,
           mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) = _
-    rw [map_add, map_add, map_sum, map_sum]
+    simp only [map_add, map_sum]
     rfl
   rw [hsum_pg, inner_add_right, inner_add_right]
   simp only [inner_sum]
@@ -1473,6 +1473,8 @@ theorem ymMomCont_k0_affine_observable_limit (Nc : ℕ) (g : ℝ)
   rw [hfun]
   simpa [q, add_comm] using hlim
 
+set_option maxHeartbeats 2000000 in
+-- Expanding the nested momentum sums and resolvent terms is expensive here.
 /-- **Quadratic-in-momentum observable limit**: for every gauge-field polynomial `P` and every
 quadratic-in-momentum observable
 `O₀(A) + Σ_j k_j O₁_j(A) + Σ_{j,l} k_j k_l O₂_{jl}(A)`, there
@@ -9683,7 +9685,6 @@ theorem kFiberCrossOp_quadForm (Nc : ℕ) (g : ℝ)
     = ‖pgLp (mulOp (kFiberCrossForm Nc q
       (finProdFinEquiv.symm r).1 (finProdFinEquiv.symm r).2) p)‖ ^ 2
   rw [coreRepPoly_coe_op_pgLp]
-  simp only [mulOp_apply]
 
 theorem kFiberCrossOp_quadForm_le_coord (Nc : ℕ) (g : ℝ)
     (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) (q : Fin 3 → ℝ)
@@ -10498,14 +10499,34 @@ theorem su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
             (1 / ((‖friedrichsResolvent
               (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1) + δ + 1)) *
                 ‖u‖ ^ 2 := by
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let I := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  let PF := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let PI := ymK0PosSymOp 3 g su2K0Fabc
+  have hF : F = I := su2_ymK0FiberModel_zero_friedrichsUSA_eq
+  have hPF : PF = PI := su2_ymK0FiberModelPosSymOp_zero_eq
+  have hres : friedrichsResolvent PF = friedrichsResolvent PI :=
+    congrArg friedrichsResolvent hPF
   have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
-      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f) := by
+      L2StrictlyPositive ((friedrichsResolvent PI) f) := by
     intro f hf hne
-    rw [← su2_ymK0FiberModel_zero_friedrichsResolvent_eq]
-    exact hRpos f hf hne
-  simpa only [su2_ymK0FiberModel_zero_friedrichsUSA_eq,
-    su2_ymK0FiberModel_zero_friedrichsResolvent_eq] using
+    exact (congrArg (fun R => L2StrictlyPositive (R f)) hres).mp (hRpos f hf hne)
+  let P : UnboundedSelfAdjoint (L2d (3 * 3)) → PosSymOp (L2d (3 * 3)) → Prop :=
+    fun F PF =>
+      ∃ ψ : F.domain, ∃ δ > 0,
+        ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+        F.op ψ =
+          (((‖friedrichsResolvent PF‖⁻¹ - 1 : ℝ) : ℂ)) • (ψ : L2d (3 * 3)) ∧
+        ∀ u : L2d (3 * 3), inner ℂ (ψ : L2d (3 * 3)) u = 0 →
+          ‖friedrichsResolvent PF u‖ ≤
+            (1 / ((‖friedrichsResolvent PF‖⁻¹ - 1) + δ + 1)) * ‖u‖ ∧
+          (inner ℂ u (friedrichsResolvent PF u)).re ≤
+            (1 / ((‖friedrichsResolvent PF‖⁻¹ - 1) + δ + 1)) * ‖u‖ ^ 2
+  have hP : P I PI :=
     su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving (g := g) hg hRpos'
+  have h1 : P F PI := (congrArg (fun f => P f PI) hF.symm).mp hP
+  have h2 : P F PF := (congrArg (fun p => P F p) hPF.symm).mp h1
+  exact h2
 set_option maxHeartbeats 800000 in
 -- Unfolding the bundled Friedrichs extension inside `form_gap` uses extra heartbeats.
 /-- **The Friedrichs realization of each fixed-momentum fibre inherits the inner gap.** -/
