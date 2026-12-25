@@ -681,3 +681,53 @@ open BookProof.YangMillsK0ExcitationGap
 #print axioms su2_ymK0FiberModel_zero_no_excited_eigenvalue_below_gap_of_positivityImproving
 #print axioms su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving
 end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @su2_ymK0Inner_excited_resolvent_iterate_bound_of_positivityImproving
+#check @su2_ymK0FiberModel_zero_excited_resolvent_iterate_bound_of_positivityImproving
+#print axioms su2_ymK0Inner_excited_resolvent_iterate_bound_of_positivityImproving
+#print axioms su2_ymK0FiberModel_zero_excited_resolvent_iterate_bound_of_positivityImproving
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @ymK0ColorMat
+#check @ymK0ColorMat_coord
+#check @ymK0ColorMat_zero
+#check @ymK0ColorMat_add
+#check @ymK0ColorMat_transpose
+#check @ymK0ColorMat_transpose_mul
+#check @ymK0ColorMat_mul_transpose
+#check @rotPoly_ymK0Color_X
+#check @ymK0HamPoly
+#check @ymK0Model_innerHam_pgLp
+#check @ymK0ColorFlowOp
+#check @ymK0ColorFlowOp_pgLp
+#check @ymK0ColorFlowOp_mem_core
+#check @ymK0ColorFlowOp_symm_mem_core
+#check @ymK0ColorFlowOp_comm_innerHam
+#check @ymK0ColorFlowOp_comm_stoneFlows
+#check @ymK0ColorFlowOp_comm_innerStoneFlow
+#check @ymK0ColorFlowOp_comm_ymK0InnerPvm
+#check @ymK0ColorFlowOp_l2Real
+#check @ymK0ColorFlowOp_comp
+#check @ymK0_simpleGround_real_colorInvariant
+#print axioms ymK0ColorMat
+#print axioms ymK0ColorMat_add
+#print axioms ymK0ColorMat_transpose_mul
+#print axioms rotPoly_ymK0Color_X
+#print axioms ymK0HamPoly
+#print axioms ymK0Model_innerHam_pgLp
+#print axioms ymK0ColorFlowOp
+#print axioms ymK0ColorFlowOp_pgLp
+#print axioms ymK0ColorFlowOp_mem_core
+#print axioms ymK0ColorFlowOp_symm_mem_core
+#print axioms ymK0ColorFlowOp_comm_innerHam
+#print axioms ymK0ColorFlowOp_comm_stoneFlows
+#print axioms ymK0ColorFlowOp_comm_innerStoneFlow
+#print axioms ymK0ColorFlowOp_comm_ymK0InnerPvm
+#print axioms ymK0ColorFlowOp_l2Real
+#print axioms ymK0ColorFlowOp_comp
+#print axioms ymK0_simpleGround_real_colorInvariant
+end
