@@ -630,8 +630,6 @@ end
 
 section
 open BookProof.YangMillsK0ExcitationGap
-#check @su2_ymK0FiberModel_zero_friedrichsUSA_eq
 #check @su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
-#print axioms su2_ymK0FiberModel_zero_friedrichsUSA_eq
 #print axioms su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
 end
