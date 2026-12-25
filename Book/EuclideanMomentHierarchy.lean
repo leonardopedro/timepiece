@@ -1512,6 +1512,21 @@ self-adjointness to `Q_N`, giving `range (1 + Q_N)` dense
 resolvents then converge to the free one at the polymer rate
 (`polymerFriedrichsResolvent_tendsto`), with `EssentiallySelfAdjointOn P.dom P.op`
 as the only hypothesis — the KLMN closedness input, derived rather than assumed.
+That last hypothesis is discharged when the free operator is given on its own
+self-adjoint domain: a positive self-adjoint extension is essentially
+self-adjoint on its domain (`essentiallySelfAdjointOn_friedrichsPosSymOp`), so
+the convergence holds with no hypothesis at all for the Friedrichs realization
+`friedrichsPosSymOp` (`polymerFriedrichsResolvent_tendsto_of_selfAdjoint`).
+For a free operator given on a proper core, the closedness input follows from the
+core transfer principle: a symmetric operator that is a graph core of a self-adjoint
+realization is essentially self-adjoint on that core
+(`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`), giving
+`polymerFriedrichsResolvent_tendsto_of_graphCore`.  The condition is not extra:
+for a fixed self-adjoint extension `A`, `EssentiallySelfAdjointOn D T` holds
+exactly when `D` is a graph core for `A` (`essentiallySelfAdjointOn_iff_isGraphCore`).
+The converse direction uses uniqueness of the self-adjoint extension — `A` is the
+closure — and its domain is a graph core for it (`isGraphCore_of_essentiallySelfAdjointOn`,
+`isGraphCore_clExt`).
 
 ```
 #check @BookProof.OSReconstruction.polymerCore
@@ -1520,6 +1535,14 @@ as the only hypothesis — the KLMN closedness input, derived rather than assume
 #check @BookProof.OSReconstruction.dense_range_add_one_of_positive_esa
 #check @BookProof.OSReconstruction.polymerCore_shiftRange_dense_of_esa
 #check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent_of_esa
+#check @BookProof.OSReconstruction.friedrichsPosSymOp
+#check @BookProof.OSReconstruction.essentiallySelfAdjointOn_friedrichsPosSymOp
+#check @BookProof.OSReconstruction.essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore
+#check @BookProof.OSReconstruction.isGraphCore_clExt
+#check @BookProof.OSReconstruction.isGraphCore_of_essentiallySelfAdjointOn
+#check @BookProof.OSReconstruction.essentiallySelfAdjointOn_iff_isGraphCore
+#check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_selfAdjoint
+#check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_graphCore
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto
 ```
 

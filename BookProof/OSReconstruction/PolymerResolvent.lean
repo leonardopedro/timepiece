@@ -541,4 +541,30 @@ theorem polymerFriedrichsResolvent_tendsto (P : PosSymOp F) (D : PolymerForm F)
   filter_upwards [hsmall] with N hN
   rw [polymerNeumann_eq_friedrichsResolvent_of_esa P D N hN hesa]
 
+/-- **Norm-resolvent convergence for a free operator given as a positive self-adjoint
+realization.**  If the free `PosSymOp` is the Friedrichs realization of a symmetric core, then
+`EssentiallySelfAdjointOn P.dom P.op` is a theorem (`essentiallySelfAdjointOn_friedrichsPosSymOp`),
+so the polymer Friedrichs resolvents converge to the free one with no further hypothesis. -/
+theorem polymerFriedrichsResolvent_tendsto_of_selfAdjoint
+    (Q : PosSymOp F) (hdense : Dense (Q.dom : Set F)) (D : PolymerForm F) :
+    Tendsto (fun N : ℕ =>
+      ‖friedrichsResolvent (polymerCore (friedrichsPosSymOp Q hdense) D N)
+        - friedrichsResolvent (friedrichsPosSymOp Q hdense)‖) atTop (𝓝 0) :=
+  polymerFriedrichsResolvent_tendsto (friedrichsPosSymOp Q hdense) D
+    (essentiallySelfAdjointOn_friedrichsPosSymOp Q hdense)
+
+/-- **Norm-resolvent convergence for a free operator on a graph core of a self-adjoint
+extension.**  When the free `PosSymOp` is given on a core that is dense in the graph norm of a
+self-adjoint realization `A` (`IsGraphCore P.dom A`), essential self-adjointness follows from the
+core transfer principle (`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`), so the
+polymer Friedrichs resolvents converge with no separate closedness hypothesis. -/
+theorem polymerFriedrichsResolvent_tendsto_of_graphCore
+    (P : PosSymOp F) {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension P.op A)
+    (hcore : BookProof.GraphCore.IsGraphCore P.dom A) (D : PolymerForm F) :
+    Tendsto (fun N : ℕ =>
+      ‖friedrichsResolvent (polymerCore P D N) - friedrichsResolvent P‖) atTop (𝓝 0) :=
+  polymerFriedrichsResolvent_tendsto P D
+    (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore)
+
 end

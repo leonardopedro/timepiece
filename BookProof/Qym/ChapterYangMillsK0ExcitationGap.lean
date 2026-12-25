@@ -188,8 +188,8 @@ translation-invariant observables.  This module formalizes:
     `su2_ymK0Inner_excited_coercive_of_positivityImproving`, which yields the explicit
     excited resolvent contraction bound
     `su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving` off the top
-    ground vector.  At `q = 0` the fibre model is identified as the `k = 0` operator
-    (`su2_ymK0FiberModel_zero_friedrichsUSA_eq`), transferring this bound to
+    ground vector.  At `q = 0` the fibre model has the `k = 0` inner domain and
+    resolvent, transferring this bound to
     `su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving`.
 15. **Step 3b Galerkin-tail equivalence and compactness discharge** — the toolbox theorem
     `isCompactOperator_tendsto_norm_sub_starProjection_comp` gives a vanishing Galerkin
@@ -1132,7 +1132,11 @@ theorem ymMomCont_k0_quadratic_observable_expectation (Nc : ℕ)
         ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ +
         ∑ j : Fin 3, ∑ l : Fin 3,
           mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) = _
+<<<<<<< HEAD
     simp only [map_add, map_sum]
+=======
+    rw [map_add, map_add, map_sum, map_sum, map_sum]
+>>>>>>> 52e042ab0d77bbc10282d3d94dad627f7a2a06fe
     rfl
   rw [hsum_pg, inner_add_right, inner_add_right]
   simp only [inner_sum]
@@ -1473,8 +1477,13 @@ theorem ymMomCont_k0_affine_observable_limit (Nc : ℕ) (g : ℝ)
   rw [hfun]
   simpa [q, add_comm] using hlim
 
+<<<<<<< HEAD
 set_option maxHeartbeats 2000000 in
 -- Expanding the nested momentum sums and resolvent terms is expensive here.
+=======
+set_option maxHeartbeats 800000 in
+-- The quadratic observable limit expands the momentum sums.
+>>>>>>> 52e042ab0d77bbc10282d3d94dad627f7a2a06fe
 /-- **Quadratic-in-momentum observable limit**: for every gauge-field polynomial `P` and every
 quadratic-in-momentum observable
 `O₀(A) + Σ_j k_j O₁_j(A) + Σ_{j,l} k_j k_l O₂_{jl}(A)`, there
@@ -8335,6 +8344,86 @@ theorem su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving
         mul_le_mul_of_nonneg_left hnorm_le (norm_nonneg u)
     _ = (1 / M) * ‖u‖ ^ 2 := by ring
 
+set_option maxHeartbeats 1000000 in
+-- Unfolding the bundled Friedrichs resolvent and inner domain coercions is slow here.
+/-- **`SU(2)` top-energy ground spectral projection under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`.  At `μ = ‖(P + 1)⁻¹‖⁻¹ - 1`, the inner PVM has no mass
+below `μ` or on `(0, μ)`, and the projection at `{μ}` is the rank-one ground projection
+`φ ↦ ⟪ψ, φ⟫ ψ` whose complement on `(μ, ∞)` is `φ ↦ φ - ⟪ψ, φ⟫ ψ`.  Positivity improving
+remains the only open Step 3c input. -/
+theorem su2_ymK0InnerPvm_top_ground_projection_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f)) :
+    let μ : ℝ := ‖friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)‖⁻¹ - 1
+    ∃ ψ : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op ψ = (μ : ℂ) • (ψ : L2d (3 * 3)) ∧
+      (ymK0InnerPvm 3 g su2K0Fabc).p (Set.Iio μ) = 0 ∧
+      (ymK0InnerPvm 3 g su2K0Fabc).p (Set.Ioo 0 μ) = 0 ∧
+      (∀ φ : L2d (3 * 3),
+        (ymK0InnerPvm 3 g su2K0Fabc).p ({μ} : Set ℝ) φ =
+          (inner ℂ (ψ : L2d (3 * 3)) φ : ℂ) • (ψ : L2d (3 * 3))) ∧
+      (∀ φ : L2d (3 * 3),
+        (ymK0InnerPvm 3 g su2K0Fabc).p (Set.Ioi μ) φ =
+          φ - (inner ℂ (ψ : L2d (3 * 3)) φ : ℂ) • (ψ : L2d (3 * 3))) := by
+  dsimp only
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let R := friedrichsResolvent P
+  let μ : ℝ := ‖R‖⁻¹ - 1
+  have hμ : 0 < μ := by
+    simpa only [P, R, μ] using su2_ymK0_friedrichs_form_gap_top_pos (g := g) hg
+  have hgap : HasK0InnerFriedrichsFormGap 3 g su2K0Fabc μ := by
+    simpa only [P, R, μ] using su2_ymK0_friedrichs_form_gap_top (g := g)
+  have hsimple : HasK0InnerSimpleGroundState 3 g su2K0Fabc μ := by
+    simpa only [P, R, μ] using
+      su2_hasK0InnerSimpleGroundState_top_of_positivityImproving (g := g) hg hRpos
+  obtain ⟨ψ, hψnorm, hψeig, huniq⟩ := hsimple
+  have hsing : ∀ φ : L2d (3 * 3),
+      (ymK0InnerPvm 3 g su2K0Fabc).p ({μ} : Set ℝ) φ =
+        (inner ℂ (ψ : L2d (3 * 3)) φ : ℂ) • (ψ : L2d (3 * 3)) := fun φ =>
+    ymK0InnerPvm_eq_inner_smul_of_simple_ground 3 g su2K0Fabc ψ hψnorm hψeig huniq φ
+  refine ⟨ψ, hψnorm, hψeig, ?_, ?_, hsing, ?_⟩
+  · exact ymK0InnerPvm_Iio_gap_eq_zero 3 g su2K0Fabc hμ hgap
+  · exact ymK0InnerPvm_Ioo_zero_gap_eq_zero 3 g su2K0Fabc hμ hgap
+  · intro φ
+    let Q := ymK0InnerPvm 3 g su2K0Fabc
+    have hIio : Q.p (Set.Iio μ) φ = 0 := by
+      have h := ymK0InnerPvm_Iio_gap_eq_zero 3 g su2K0Fabc hμ hgap
+      exact congrArg (fun L : L2d (3 * 3) →L[ℂ] L2d (3 * 3) => L φ) h
+    have hunion1 : Set.Iic μ = Set.Iio μ ∪ ({μ} : Set ℝ) := by
+      ext x
+      simp only [Set.mem_Iic, Set.mem_union, Set.mem_Iio, Set.mem_singleton_iff]
+      constructor
+      · intro hx
+        rcases lt_or_eq_of_le hx with hlt | heq
+        · exact Or.inl hlt
+        · exact Or.inr heq
+      · rintro (hlt | heq)
+        · exact le_of_lt hlt
+        · rw [heq]
+    have hdisj1 : Disjoint (Set.Iio μ) ({μ} : Set ℝ) := by
+      rw [Set.disjoint_iff_inter_eq_empty]
+      ext x
+      simp
+    have hIic : Q.p (Set.Iic μ) φ =
+        (inner ℂ (ψ : L2d (3 * 3)) φ : ℂ) • (ψ : L2d (3 * 3)) := by
+      have hadd := Q.add_of_disjoint measurableSet_Iio (measurableSet_singleton μ) hdisj1 φ
+      rw [← hunion1, hIio, hsing φ, zero_add] at hadd
+      exact hadd
+    have hunion2 : Set.Iic μ ∪ Set.Ioi μ = (Set.univ : Set ℝ) := by
+      ext x
+      simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ioi, Set.mem_univ, iff_true]
+      exact le_or_gt x μ
+    have hdisj2 : Disjoint (Set.Iic μ) (Set.Ioi μ) := by
+      rw [Set.disjoint_iff_inter_eq_empty]
+      ext x
+      simp
+    have hadd := Q.add_of_disjoint measurableSet_Iic measurableSet_Ioi hdisj2 φ
+    rw [hunion2, Q.univ, hIic] at hadd
+    rw [eq_sub_iff_add_eq, add_comm]
+    exact hadd.symm
+
 end CompactFormEmbedding
 
 /-! ## Step 2b: strong-resolvent continuity `k → 0` under a positive form perturbation -/
@@ -10472,10 +10561,11 @@ set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4000 in
 -- Unfolding the bundled fibre resolvent inside the transport statement is slow.
 /-- **`SU(2)` zero-momentum fibre excited resolvent bound under positivity improving**
-on `L²(ℝ⁹)` for every `g ≠ 0`.  At `q = 0` the fibre model is the `k = 0` inner
-model, so positivity improving of the fibre resolvent yields a unit top ground vector
-`ψ` and `δ > 0` such that the fibre resolvent is a contraction with explicit constant
-`1 / (μ + δ + 1)` on `ψ⊥`, in operator-norm and numerical-range form. -/
+on `L²(ℝ⁹)` for every `g ≠ 0`.  At `q = 0` the fibre model has the `k = 0` inner
+domain and resolvent, so positivity improving of the fibre resolvent yields a unit top
+ground vector `ψ` and `δ > 0` such that the fibre resolvent is a contraction with
+explicit constant `1 / (μ + δ + 1)` on `ψ⊥`, in operator-norm and numerical-range
+form. -/
 theorem su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
     {g : ℝ} (hg : g ≠ 0)
     (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
@@ -10510,6 +10600,7 @@ theorem su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
   have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
       L2StrictlyPositive ((friedrichsResolvent PI) f) := by
     intro f hf hne
+<<<<<<< HEAD
     exact (congrArg (fun R => L2StrictlyPositive (R f)) hres).mp (hRpos f hf hne)
   let P : UnboundedSelfAdjoint (L2d (3 * 3)) → PosSymOp (L2d (3 * 3)) → Prop :=
     fun F PF =>
@@ -10527,6 +10618,303 @@ theorem su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
   have h1 : P F PI := (congrArg (fun f => P f PI) hF.symm).mp hP
   have h2 : P F PF := (congrArg (fun p => P F p) hPF.symm).mp h1
   exact h2
+=======
+    rw [← su2_ymK0FiberModel_zero_friedrichsResolvent_eq]
+    exact hRpos f hf hne
+  obtain ⟨ψ, δ, hδ, hψnorm, hψeig, hbound⟩ :=
+    su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving (g := g) hg hRpos'
+  let P := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let Q := ymK0PosSymOp 3 g su2K0Fabc
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let A := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  have hR : friedrichsResolvent P = friedrichsResolvent Q :=
+    su2_ymK0FiberModel_zero_friedrichsResolvent_eq (g := g)
+  have hψmem : (ψ : L2d (3 * 3)) ∈ F.domain := by
+    have hdom : F.domain = A.domain :=
+      su2_ymK0FiberModel_zero_friedrichs_domain_eq (g := g)
+    rw [hdom]
+    exact ψ.2
+  let ψF : F.domain := ⟨(ψ : L2d (3 * 3)), hψmem⟩
+  have hpre_eq : preim (friedrichsResolvent P) ψF =
+      preim (friedrichsResolvent Q) ψ := by
+    apply friedrichsResolvent_injective Q (ymK0PosSymOp_dense 3 g su2K0Fabc)
+    calc friedrichsResolvent Q (preim (friedrichsResolvent P) ψF)
+        = friedrichsResolvent P (preim (friedrichsResolvent P) ψF) :=
+          congrArg (fun T : L2d (3 * 3) →L[ℂ] L2d (3 * 3) =>
+            T (preim (friedrichsResolvent P) ψF)) hR.symm
+      _ = (ψF : L2d (3 * 3)) := preim_spec (friedrichsResolvent P) ψF
+      _ = (ψ : L2d (3 * 3)) := rfl
+      _ = friedrichsResolvent Q (preim (friedrichsResolvent Q) ψ) :=
+          (preim_spec (friedrichsResolvent Q) ψ).symm
+  have hop : F.op ψF = A.op ψ := by
+    have hFop : F.op ψF =
+        preim (friedrichsResolvent P) ψF - (1 : ℂ) • (ψF : L2d (3 * 3)) := by
+      change friedrichsOp P (ymK0FiberModelPosSymOp_dense 3 g su2K0Fabc
+        (fun _ => 0)) ψF = _
+      rw [friedrichsOp_apply]
+      norm_num
+    have hAop : A.op ψ =
+        preim (friedrichsResolvent Q) ψ - (1 : ℂ) • (ψ : L2d (3 * 3)) := by
+      change friedrichsOp Q (ymK0PosSymOp_dense 3 g su2K0Fabc) ψ = _
+      rw [friedrichsOp_apply]
+      norm_num
+    calc F.op ψF
+        = preim (friedrichsResolvent P) ψF - (1 : ℂ) • (ψF : L2d (3 * 3)) := hFop
+      _ = preim (friedrichsResolvent Q) ψ - (1 : ℂ) • (ψ : L2d (3 * 3)) := by
+          rw [hpre_eq]
+      _ = A.op ψ := hAop.symm
+  refine ⟨ψF, δ, hδ, ?_, ?_, ?_⟩
+  · change ‖(ψ : L2d (3 * 3))‖ = 1
+    exact hψnorm
+  · rw [hR]
+    calc F.op ψF = A.op ψ := hop
+      _ = (((‖friedrichsResolvent Q‖⁻¹ - 1 : ℝ) : ℂ)) • (ψ : L2d (3 * 3)) := hψeig
+  · intro u horth
+    have horth' : inner ℂ (ψ : L2d (3 * 3)) u = 0 := horth
+    have hb := hbound u horth'
+    rw [hR]
+    exact hb
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 4000 in
+-- Unfolding the bundled fibre resolvent inside the transport lemma is slow.
+/-- **Explicit operator comparison for the zero-momentum fibre Friedrichs operator.**
+The zero-momentum fibre operator `F = ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc 0` and
+the `k = 0` inner operator agree on domain vectors with the same ambient image. -/
+theorem su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe {g : ℝ}
+    (yF : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain)
+    (y : (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).domain)
+    (hy : (yF : L2d (3 * 3)) = (y : L2d (3 * 3))) :
+    (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op yF =
+      (ymK0InnerFriedrichsUSA 3 g su2K0Fabc).op y := by
+  let P := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let Q := ymK0PosSymOp 3 g su2K0Fabc
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let A := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  have hR : friedrichsResolvent P = friedrichsResolvent Q :=
+    su2_ymK0FiberModel_zero_friedrichsResolvent_eq (g := g)
+  have hpre_eq : preim (friedrichsResolvent P) yF =
+      preim (friedrichsResolvent Q) y := by
+    apply friedrichsResolvent_injective Q (ymK0PosSymOp_dense 3 g su2K0Fabc)
+    calc friedrichsResolvent Q (preim (friedrichsResolvent P) yF)
+        = friedrichsResolvent P (preim (friedrichsResolvent P) yF) :=
+          congrArg (fun T : L2d (3 * 3) →L[ℂ] L2d (3 * 3) =>
+            T (preim (friedrichsResolvent P) yF)) hR.symm
+      _ = (yF : L2d (3 * 3)) := preim_spec (friedrichsResolvent P) yF
+      _ = (y : L2d (3 * 3)) := hy
+      _ = friedrichsResolvent Q (preim (friedrichsResolvent Q) y) :=
+          (preim_spec (friedrichsResolvent Q) y).symm
+  have hFop : F.op yF =
+      preim (friedrichsResolvent P) yF - (1 : ℂ) • (yF : L2d (3 * 3)) := by
+    change friedrichsOp P (ymK0FiberModelPosSymOp_dense 3 g su2K0Fabc
+      (fun _ => 0)) yF = _
+    rw [friedrichsOp_apply]
+    norm_num
+  have hAop : A.op y =
+      preim (friedrichsResolvent Q) y - (1 : ℂ) • (y : L2d (3 * 3)) := by
+    change friedrichsOp Q (ymK0PosSymOp_dense 3 g su2K0Fabc) y = _
+    rw [friedrichsOp_apply]
+    norm_num
+  rw [hFop, hAop, hpre_eq, hy]
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 4000 in
+-- Unfolding the bundled fibre operator inside the transport is slow.
+/-- **`SU(2)` zero-momentum fibre excited form gap under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`.  At `q = 0` the fibre model has the `k = 0` inner
+Friedrichs operator, so positivity improving yields a unit top ground vector `ψ` and
+`δ > 0` such that every fibre-domain vector orthogonal to `ψ` satisfies
+`(μ + δ)‖y‖² ≤ quadForm(F.op y)` at `μ = ‖(P + 1)⁻¹‖⁻¹ - 1`. -/
+theorem su2_ymK0FiberModel_zero_exists_excited_form_gap_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent
+        (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))) f)) :
+    ∃ ψ : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op ψ =
+        (((‖friedrichsResolvent
+          (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1 : ℝ) : ℂ)) •
+          (ψ : L2d (3 * 3)) ∧
+      ∀ y : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain,
+        inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 →
+          ((‖friedrichsResolvent
+            (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1) + δ) *
+              ‖(y : L2d (3 * 3))‖ ^ 2 ≤
+            quadForm (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op y := by
+  let PF := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let A := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  have hR : friedrichsResolvent PF = friedrichsResolvent P :=
+    su2_ymK0FiberModel_zero_friedrichsResolvent_eq (g := g)
+  have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f) := by
+    intro f hf hne
+    rw [← hR]
+    exact hRpos f hf hne
+  have hdom : F.domain = A.domain :=
+    su2_ymK0FiberModel_zero_friedrichs_domain_eq (g := g)
+  obtain ⟨ψ, δ, hδ, hψnorm, hψeig, hbound⟩ :=
+    su2_ymK0Inner_exists_excited_form_gap_of_positivityImproving (g := g) hg hRpos'
+  have hψmem : (ψ : L2d (3 * 3)) ∈ F.domain := by
+    rw [hdom]
+    exact ψ.2
+  let ψF : F.domain := ⟨(ψ : L2d (3 * 3)), hψmem⟩
+  have hFop : F.op ψF = A.op ψ :=
+    su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe ψF ψ rfl
+  have hnormR : ‖friedrichsResolvent PF‖ = ‖friedrichsResolvent P‖ := by rw [hR]
+  refine ⟨ψF, δ, hδ, ?_, ?_, ?_⟩
+  · change ‖(ψ : L2d (3 * 3))‖ = 1
+    exact hψnorm
+  · rw [hnormR, hFop]
+    exact hψeig
+  · intro yF hyorth
+    let y : A.domain := ⟨(yF : L2d (3 * 3)), by rw [← hdom]; exact yF.2⟩
+    have horth : inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 := hyorth
+    have hb := hbound y horth
+    have hyop : F.op yF = A.op y :=
+      su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe yF y rfl
+    have hq : quadForm F.op yF = quadForm A.op y := by
+      unfold quadForm
+      rw [hyop]
+    rw [hnormR, hq]
+    exact hb
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 4000 in
+-- Unfolding the bundled fibre operator inside the transport is slow.
+/-- **`SU(2)` zero-momentum fibre no excited eigenvalue below the gap under positivity
+improving** on `L²(ℝ⁹)` for every `g ≠ 0`. -/
+theorem su2_ymK0FiberModel_zero_no_excited_eigenvalue_below_gap_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent
+        (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))) f)) :
+    ∃ ψ : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op ψ =
+        (((‖friedrichsResolvent
+          (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1 : ℝ) : ℂ)) •
+          (ψ : L2d (3 * 3)) ∧
+      ∀ (lam : ℝ),
+        lam < (‖friedrichsResolvent
+          (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1) + δ →
+        ∀ y : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain,
+          inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 →
+          (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op y =
+            (lam : ℂ) • (y : L2d (3 * 3)) →
+          (y : L2d (3 * 3)) = 0 := by
+  let PF := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let A := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  have hR : friedrichsResolvent PF = friedrichsResolvent P :=
+    su2_ymK0FiberModel_zero_friedrichsResolvent_eq (g := g)
+  have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f) := by
+    intro f hf hne
+    rw [← hR]
+    exact hRpos f hf hne
+  have hdom : F.domain = A.domain :=
+    su2_ymK0FiberModel_zero_friedrichs_domain_eq (g := g)
+  obtain ⟨ψ, δ, hδ, hψnorm, hψeig, hbound⟩ :=
+    su2_ymK0Inner_no_excited_eigenvalue_below_gap_of_positivityImproving
+      (g := g) hg hRpos'
+  have hψmem : (ψ : L2d (3 * 3)) ∈ F.domain := by
+    rw [hdom]
+    exact ψ.2
+  let ψF : F.domain := ⟨(ψ : L2d (3 * 3)), hψmem⟩
+  have hFop : F.op ψF = A.op ψ :=
+    su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe ψF ψ rfl
+  have hnormR : ‖friedrichsResolvent PF‖ = ‖friedrichsResolvent P‖ := by rw [hR]
+  refine ⟨ψF, δ, hδ, ?_, ?_, ?_⟩
+  · change ‖(ψ : L2d (3 * 3))‖ = 1
+    exact hψnorm
+  · rw [hnormR, hFop]
+    exact hψeig
+  · intro lam hlam yF hyorth hyeig
+    have hlam' : lam < (‖friedrichsResolvent P‖⁻¹ - 1) + δ := by
+      rwa [hnormR] at hlam
+    let y : A.domain := ⟨(yF : L2d (3 * 3)), by rw [← hdom]; exact yF.2⟩
+    have horth : inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 := hyorth
+    have hyop : F.op yF = A.op y :=
+      su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe yF y rfl
+    have hyeig' : A.op y = (lam : ℂ) • (y : L2d (3 * 3)) := by
+      calc A.op y = F.op yF := hyop.symm
+        _ = (lam : ℂ) • (yF : L2d (3 * 3)) := hyeig
+        _ = (lam : ℂ) • (y : L2d (3 * 3)) := rfl
+    have hyzero : (y : L2d (3 * 3)) = 0 := hbound lam hlam' y horth hyeig'
+    exact hyzero
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 4000 in
+-- Unfolding the bundled fibre operator inside the transport is slow.
+/-- **`SU(2)` zero-momentum fibre excited coercivity under positivity improving** on
+`L²(ℝ⁹)` for every `g ≠ 0`. -/
+theorem su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving
+    {g : ℝ} (hg : g ≠ 0)
+    (hRpos : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent
+        (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))) f)) :
+    ∃ ψ : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain, ∃ δ > 0,
+      ‖(ψ : L2d (3 * 3))‖ = 1 ∧
+      (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op ψ =
+        (((‖friedrichsResolvent
+          (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1 : ℝ) : ℂ)) •
+          (ψ : L2d (3 * 3)) ∧
+      ∀ (lam : ℝ),
+        lam < (‖friedrichsResolvent
+          (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1) + δ →
+        ∀ y : (ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).domain,
+          inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 →
+          (((‖friedrichsResolvent
+            (ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0))‖⁻¹ - 1) + δ) - lam) *
+              ‖(y : L2d (3 * 3))‖ ≤
+            ‖(ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)).op y -
+              (lam : ℂ) • (y : L2d (3 * 3))‖ := by
+  let PF := ymK0FiberModelPosSymOp 3 g su2K0Fabc (fun _ => 0)
+  let P := ymK0PosSymOp 3 g su2K0Fabc
+  let F := ymK0FiberModelFriedrichsUSA 3 g su2K0Fabc (fun _ => 0)
+  let A := ymK0InnerFriedrichsUSA 3 g su2K0Fabc
+  have hR : friedrichsResolvent PF = friedrichsResolvent P :=
+    su2_ymK0FiberModel_zero_friedrichsResolvent_eq (g := g)
+  have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
+      L2StrictlyPositive ((friedrichsResolvent (ymK0PosSymOp 3 g su2K0Fabc)) f) := by
+    intro f hf hne
+    rw [← hR]
+    exact hRpos f hf hne
+  have hdom : F.domain = A.domain :=
+    su2_ymK0FiberModel_zero_friedrichs_domain_eq (g := g)
+  obtain ⟨ψ, δ, hδ, hψnorm, hψeig, hbound⟩ :=
+    su2_ymK0Inner_excited_coercive_of_positivityImproving (g := g) hg hRpos'
+  have hψmem : (ψ : L2d (3 * 3)) ∈ F.domain := by
+    rw [hdom]
+    exact ψ.2
+  let ψF : F.domain := ⟨(ψ : L2d (3 * 3)), hψmem⟩
+  have hFop : F.op ψF = A.op ψ :=
+    su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe ψF ψ rfl
+  have hnormR : ‖friedrichsResolvent PF‖ = ‖friedrichsResolvent P‖ := by rw [hR]
+  refine ⟨ψF, δ, hδ, ?_, ?_, ?_⟩
+  · change ‖(ψ : L2d (3 * 3))‖ = 1
+    exact hψnorm
+  · rw [hnormR, hFop]
+    exact hψeig
+  · intro lam hlam yF hyorth
+    have hlam' : lam < (‖friedrichsResolvent P‖⁻¹ - 1) + δ := by
+      rwa [hnormR] at hlam
+    let y : A.domain := ⟨(yF : L2d (3 * 3)), by rw [← hdom]; exact yF.2⟩
+    have horth : inner ℂ (ψ : L2d (3 * 3)) (y : L2d (3 * 3)) = 0 := hyorth
+    have hb := hbound lam hlam' y horth
+    have hyop : F.op yF = A.op y :=
+      su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe yF y rfl
+    have hnorm_eq : ‖F.op yF - (lam : ℂ) • (yF : L2d (3 * 3))‖ =
+        ‖A.op y - (lam : ℂ) • (y : L2d (3 * 3))‖ := by
+      rw [hyop]
+    rw [hnormR, hnorm_eq]
+    exact hb
+
+>>>>>>> 52e042ab0d77bbc10282d3d94dad627f7a2a06fe
 set_option maxHeartbeats 800000 in
 -- Unfolding the bundled Friedrichs extension inside `form_gap` uses extra heartbeats.
 /-- **The Friedrichs realization of each fixed-momentum fibre inherits the inner gap.** -/

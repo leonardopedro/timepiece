@@ -1062,6 +1062,40 @@ for the continuum limit.
 
 ### Landed status log (2026-11-25 to 2026-12-06)
 
+**Status (2026-12-07j): the graph-core condition is equivalent to essential self-adjointness.**
+For a fixed self-adjoint extension `A` of a symmetric operator `T` on `D`,
+`EssentiallySelfAdjointOn D T ↔ IsGraphCore D A` (`essentiallySelfAdjointOn_iff_isGraphCore`).
+The forward direction `isGraphCore_of_essentiallySelfAdjointOn` uses uniqueness of the
+self-adjoint extension: `A` is the closure, and the closure domain is a graph core for the
+closure (`isGraphCore_clExt`, from the sequential description of the closed graph). Boundary
+unchanged: existence of the self-adjoint extension, or graph-core density for a particular
+core, stays an input.
+
+**Status (2026-12-07i): the proper-core closedness input is a graph-core density statement.**
+The 07h boundary — a symmetric operator on a proper core (`P.dom`) needs its own closedness
+input — is now reduced to graph-norm density. If `A` extends the symmetric `PosSymOp P` to a
+self-adjoint realization and `P.dom` is dense in the graph norm of `A` (`IsGraphCore P.dom A`),
+then `P` is essentially self-adjoint on `P.dom`
+(`essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore`, from
+`BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_of_graphCore_selfAdjoint` plus agreement of
+`restrictOp A` with `P.op`). The polymer corollary
+`polymerFriedrichsResolvent_tendsto_of_graphCore` gives norm-resolvent convergence with no ESA
+hypothesis. Boundary: `IsGraphCore P.dom A` is an input; it is not proved for a specific OS core.
+
+**Status (2026-12-07h): a free operator given on its self-adjoint domain needs no closedness
+hypothesis.**
+The 07g input `EssentiallySelfAdjointOn P.dom P.op` is now discharged when the free `PosSymOp` is
+given as a positive self-adjoint realization. `friedrichsPosSymOp` packages the Friedrichs extension
+of a `PosSymOp Q` as a `PosSymOp` on its own domain `friedrichsDomain Q`,
+`friedrichsOp_isSelfAdjointExtension` gives the positivity-free extension form, and
+`essentiallySelfAdjointOn_friedrichsPosSymOp` invokes
+`BookProof.SelfAdjointCoreEsa.essentiallySelfAdjointOn_dom_of_isSelfAdjointExtension` (a positive
+self-adjoint extension is essentially self-adjoint on its own domain). The polymer corollary
+`polymerFriedrichsResolvent_tendsto_of_selfAdjoint` then gives norm-resolvent convergence with no
+ESA hypothesis for the Friedrichs realization. Boundary: a symmetric operator on a proper core
+(`P.dom`) still needs its own closedness input; the graph-core transfer in
+`ChapterSelfAdjointCoreEsa` reduces that to a graph-norm density statement.
+
 **Status (2026-12-07g): the KLMN closedness input is derived, and the form-relative core has a
 self-adjoint realization.**
 The 07f boundary — density of `range (1 + Q_N)` carried as a hypothesis — is now a theorem downstream
