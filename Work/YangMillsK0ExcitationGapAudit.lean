@@ -541,6 +541,12 @@ end
 
 section
 open BookProof.YangMillsK0ExcitationGap
+#check @tendsto_posPerturb_on_shift_range
+#check @tendsto_inner_posPerturb
+#check @tendsto_friedrichsResolvent_posPerturb
+#print axioms tendsto_posPerturb_on_shift_range
+#print axioms tendsto_inner_posPerturb
+#print axioms tendsto_friedrichsResolvent_posPerturb
 #check @su2_ymK0FiberModel_closure_floor
 #check @ymK0FiberModel_friedrichs_op_eq_zero_iff
 #check @ymK0FiberModel_friedrichs_no_low_eigenvalues
@@ -555,6 +561,12 @@ end
 
 section
 open BookProof.YangMillsK0ExcitationGap
+#check @ymK0_fiberModel_strong_resolvent_continuity_all_directions
+#check @ymK0_fiberModel_op_strong_resolvent_continuity_all_directions
+#check @su2_ymK0_fiberModel_strong_resolvent_continuity_all_directions
+#print axioms ymK0_fiberModel_strong_resolvent_continuity_all_directions
+#print axioms ymK0_fiberModel_op_strong_resolvent_continuity_all_directions
+#print axioms su2_ymK0_fiberModel_strong_resolvent_continuity_all_directions
 #check @ymK0FiberPosSymOp_zero
 #check @ymK0FiberModelPosSymOp_zero_eq
 #check @ymK0FiberModel_zero_innerHam_eq
@@ -571,6 +583,10 @@ end
 
 section
 open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_observable_expectation
+#check @ymMomCont_k0_concentration_seq
+#print axioms ymMomCont_k0_observable_expectation
+#print axioms ymMomCont_k0_concentration_seq
 #check @ymK0FiberModel_zero_inner_esa
 #check @ymK0FiberModel_zero_outerHam_eq
 #check @ymK0FiberModel_zero_outer_esa
@@ -591,6 +607,12 @@ end
 
 section
 open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_fiber_quadForm_eq
+#check @ymMomCont_k0_energy_error_bound
+#check @ymMomCont_k0_constrained_sequence
+#print axioms ymMomCont_k0_fiber_quadForm_eq
+#print axioms ymMomCont_k0_energy_error_bound
+#print axioms ymMomCont_k0_constrained_sequence
 #check @su2_ymK0Inner_no_excited_eigenvalue_below_gap_of_positivityImproving
 #check @su2_ymK0Inner_excited_coercive_of_positivityImproving
 #print axioms su2_ymK0Inner_no_excited_eigenvalue_below_gap_of_positivityImproving
@@ -599,12 +621,20 @@ end
 
 section
 open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_affine_observable_expectation
+#check @ymMomCont_k0_affine_observable_limit
+#print axioms ymMomCont_k0_affine_observable_expectation
+#print axioms ymMomCont_k0_affine_observable_limit
 #check @su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving
 #print axioms su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving
 end
 
 section
 open BookProof.YangMillsK0ExcitationGap
+#check @ymMomCont_k0_quadratic_observable_expectation
+#check @ymMomCont_k0_quadratic_observable_limit
+#print axioms ymMomCont_k0_quadratic_observable_expectation
+#print axioms ymMomCont_k0_quadratic_observable_limit
 #check @re_inner_posSquarePerturb_mono
 #check @norm_sub_posSquarePerturb_sq_le
 #check @tendsto_friedrichsResolvent_of_dominated_posSquarePerturb
@@ -632,4 +662,22 @@ section
 open BookProof.YangMillsK0ExcitationGap
 #check @su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
 #print axioms su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @su2_ymK0InnerPvm_top_ground_projection_of_positivityImproving
+#print axioms su2_ymK0InnerPvm_top_ground_projection_of_positivityImproving
+end
+
+section
+open BookProof.YangMillsK0ExcitationGap
+#check @su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe
+#check @su2_ymK0FiberModel_zero_exists_excited_form_gap_of_positivityImproving
+#check @su2_ymK0FiberModel_zero_no_excited_eigenvalue_below_gap_of_positivityImproving
+#check @su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving
+#print axioms su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe
+#print axioms su2_ymK0FiberModel_zero_exists_excited_form_gap_of_positivityImproving
+#print axioms su2_ymK0FiberModel_zero_no_excited_eigenvalue_below_gap_of_positivityImproving
+#print axioms su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving
 end
