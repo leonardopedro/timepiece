@@ -70,8 +70,14 @@ derives finite Temple bands; `ChapterBandEnclosure.lean` and
 `ChapterSpectralGapStability.lean` describe enclosure and limit stability;
 `ChapterFockOneParticleGap.lean` identifies the one-particle edge; and
 `ChapterFockNumberPreservingGap.lean` lifts it through the outer
-number-preserving `dGamma` Hamiltonian. The concrete QYM instantiation and its
-analytic convergence hypotheses remain open. The same distinction applies to
+number-preserving `dGamma` Hamiltonian. For QYM, both the *Tier-2 unshifted ground-energy
+floor* (`ChapterYangMillsMomContGap.lean`) and the *Tier-3 qualitative physical 1-Universe
+rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap* for all $`SU(N)` ($`N \ge 2`,
+$`g \neq 0`; `ChapterYangMillsK0MassGap.lean`) are now proved unconditionally, alongside the
+Schur-complement resolvent budget (`ChapterYangMillsResolventBudget.lean`) and finite-core
+dyadic witnesses (`ChapterYangMillsExcitationGapCert.lean`); what remains open on the
+numerical-certificate side is the *quantitative* infinite-space SIRK tail/leakage lower bound
+(`SM7`/`Y15b`/`YA8(a)-(b)`). The same nested-Fock distinction applies to
 QED, QG, and NS: the final full-theory operator is always the outer
 creation-left/annihilation-right enclosure of the sector's inner one-particle
 Hamiltonian.
@@ -129,9 +135,15 @@ $`\|a_k u\|^2 \le \|u\|\,\|a_k^\dagger a_k u\|` forcing a large mode occupation 
 carry a large quartic form. Finally, `ChapterYangMillsFockGapChain.lean`
 instantiates the whole chain for the concrete gauge-fixed QYM one-particle
 operator: $`d\Gamma(H_1)\Omega = 0` is proved unconditionally, and a
-one-particle *form* gap lifts to the nested-Fock mass gap — everything
-conditional on that form gap, which is the single analytic input the certificate
-is designed to supply. For sectors whose one-particle energy is a positive
+one-particle *form* gap lifts to the nested-Fock floor above empty
+$`\Omega_{\mathrm{out}}` — now discharged unconditionally as the Tier-2
+unshifted ground-energy floor in `ChapterYangMillsMomContGap.lean`
+(`ym_ritzInf_pos_iff_not_symm`, `ym_fock_mass_gap_unconditional`). Separately,
+the qualitative Tier-3 physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`)
+excitation mass gap $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`
+is proved unconditionally for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`) in
+`ChapterYangMillsK0MassGap.lean`, leaving *quantitative* infinite-space SIRK
+lower bounds (`SM7`/`Y15b`/`YA8(a)-(b)`) as the open certification target. For sectors whose one-particle energy is a positive
 constant or a diagonal dispersion the condition disappears:
 `ChapterScalaronFockGapChain.lean` (the $`R^2` scalaron at mass
 $`1/\sqrt{12\alpha}`) and `ChapterFockDiagonalGapChain.lean` (free dispersion
@@ -222,9 +234,11 @@ a checked certificate example, not a convergence experiment for QYM.
 The unified table distinguishes a solve row in energy-difference units from
 a reflected band row with scale $`\gamma^2`. A two-sided physical difference
 also needs the energy upper bounds in `gap_interval_of_reflected_bands`.
-Even a certified $`E_1 - E_0 > 0` concerns inner excitations; the outer-vacuum gap
-of $`d\Gamma(h)` requires the absolute bound $`h \ge mI` on the whole inner
-space. No new outer interaction is introduced to perform that lift.
+A certified $`E_1 - E_0 > 0` measures the *physical 1-Universe excitation mass gap*
+inside the $`n = 1` sector (Tier 3, shift-invariant under $`h \mapsto h + cI`),
+whereas the unshifted zero-Universe ($`\Omega_{\mathrm{out}}`) $`\to` one-Universe
+floor of $`d\Gamma(h)` (Tier 2) requires the absolute bound $`h \ge mI` on the
+whole inner space. No new outer interaction is introduced to perform that lift.
 :::
 
 ## The Error-Budget Formula and Why Interval Bands Never Lie
@@ -1292,11 +1306,21 @@ error budgets, Euclidean semigroup limits, and concrete finite-model data:
 
 :::paragraph
 Everything certified above is about the truncated operator. For QYM, the
-Friedrichs/Hashimoto results already identify the selected operator with the real
-one-particle Hamiltonian. The remaining step is the one-particle positive spectral-edge
-convergence and its lift through the outer number-preserving `dGamma` construction.
-The strict shift $`h_+ \ge \mu I` contributes $`\mu N`, leaves the vacuum unchanged,
-and makes all non-vacuum finite-particle energies positive.
+Friedrichs/Hashimoto results identify the selected operator with the real
+one-particle Hamiltonian; `ChapterYangMillsMomContGap.lean` proves the Tier-2
+unshifted ground-energy floor $`\lambda_0(h) \ge \mu > 0` above empty
+$`\Omega_{\mathrm{out}}`; and `ChapterYangMillsK0MassGap.lean` proves the
+qualitative Tier-3 physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`)
+excitation mass gap $`\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`
+unconditionally for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`). On the quantitative
+certificate side, `ChapterYangMillsResolventBudget.lean` proves the exact
+Schur-complement resolvent correction (`compressed_resolvent_schur_correction`,
+`full_resolvent_error_le_schur_tail`, `full_resolvent_error_le_schur_coupling`,
+`excitationGap_physFibreShift`) and `ChapterYangMillsExcitationGapCert.lean`
+verifies finite-core dyadic stopping-rule witnesses (`su2_certified_positive_margin`,
+`su3_certified_positive_margin`). The remaining SIRK certification target is
+the *quantitative* infinite-space Hermite-tail and boundary-leakage lower bound
+(`SM7`/`Y15b`/`YA8(a)-(b)`), distinct from the open Clay/OS 4D continuum wording.
 :::
 
 :::paragraph
@@ -1397,12 +1421,18 @@ computed gap is not by itself a gap of the exact operator.
 ## What Is Certified, and What Remains Open
 
 :::paragraph
-For QYM, the selected Hashimoto operator is already identified in the formal
-development with the real Friedrichs Hamiltonian. The remaining mass-gap target
-is narrower: certify and prove convergence of the nested bands to a strictly
-positive one-particle floor, then lift that floor to the outer Hamiltonian via
-`dGamma`. Finite-truncation certificates, finite-model witnesses, and generic
-SIRK error bands must not be described as a completed continuum mass-gap proof.
+For QYM, the selected Hashimoto operator is identified in the formal
+development with the real Friedrichs Hamiltonian, the Tier-2 unshifted ground-energy
+floor is proved in `ChapterYangMillsMomContGap.lean`, and the Tier-3 qualitative
+physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap is proved
+unconditionally for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`) in
+`ChapterYangMillsK0MassGap.lean`. The remaining numerical-certificate target is
+narrower: discharge the infinite-space Hermite-tail coercivity and boundary-leakage
+bounds (`SM7`/`Y15b`/`YA8(a)-(b)`) to upgrade the finite-core dyadic witnesses
+(`ChapterYangMillsExcitationGapCert.lean`) into a quantitative lower bound on
+$`M_{\mathrm{phys}}(g)`. Finite-truncation certificates, finite-model witnesses,
+and generic SIRK error bands must not be described as a completed quantitative
+infinite-space bound or as the formally distinct Clay/OS 4D continuum mass-gap statement.
 :::
 
 :::paragraph

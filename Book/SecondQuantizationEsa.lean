@@ -141,8 +141,12 @@ common misreadings:
   that state drives the energy to $`-\infty` as $`n \to \infty`; if $`h` has zero modes,
   their outer occupations produce additional zero-energy ground states; only when
   $`h \ge m I` with $`m > 0` on the entire inner space does the $`n`-particle sector have
-  floor at least $`nm`, giving a mass gap above the unique outer vacuum. An inner
-  excitation difference $`E_1 - E_0` does not supply this absolute bound.
+  unshifted floor at least $`nm`, giving a *Tier-2* zero-Universe ($`\Omega_{\mathrm{out}}`)
+  $`\to` one-Universe floor above the unique outer vacuum. An inner excitation difference
+  $`E_1 - E_0 > 0` does not supply this unshifted floor — instead, because $`\Omega_{\mathrm{out}}`
+  holds zero physical Universes, shifting $`h_{\mathrm{phys}} = h - \lambda_0(h) I` sets the
+  physical 1-Universe ground state to energy $`0`, making $`M_{\mathrm{phys}} = \lambda_1(h) - \lambda_0(h) > 0`
+  the shift-invariant *Tier-3* physical 1-Universe excitation mass gap.
 * *The shift law.* For any scalar $`c`,
   $`d\Gamma(h + cI) = d\Gamma(h) + c\,\mathcal{N}_{\mathrm{out}}`, where
   $`\mathcal{N}_{\mathrm{out}} = \sum_i C^\dagger(e_i) A(e_i)` is the outer number
@@ -182,7 +186,7 @@ programme's six physical sectors, the same outer enclosure $`d\Gamma(h)` holds:
 
 | Sector | Operator inside the enclosure |
 | :--- | :--- |
-| QYM | Weyl-gauge kinetic and full magnetic square: cubic cross and quartic commutator terms on $`L^2(\mathbb{R}^{99})` |
+| QYM | *Direct-Fourier:* $`h_0 + g^2 V_4` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)` (`ymMomContModel`, zero convolution since $`[W_{ia}, U_{ia}] = 0`). *Jet:* Weyl-gauge kinetic and full magnetic square on $`L^2(\mathbb{R}^{99})` (`ymHamiltonian`). |
 | QED | Specified abelian operator with its interactions; photon results keep their infrared scope |
 | QG | $`R^2` vielbein/TEGR, exact exponential wall $`V(\phi)=A(1-e^{-b\phi})^2`, and scalaron–vielbein interactions |
 | NS | Positive $`H_{\rm sp}=H_{\rm visc}+H_{\rm advect}` on the Fourier-eliminated parcel |
@@ -196,9 +200,11 @@ For quantum gravity, the scalaron wall keeps its exact exponential form
 $`V(\phi) = A(1 - e^{-b\phi})^2` with positive constants; a quadratic Taylor model or an
 isolated scalaron fiber can serve as a comparison, but its gap is not automatically a gap
 of the full coupled vielbein operator. Products of fields and their spatial derivatives
-become momentum convolutions inside $`h` (or diagonal $`|k|^2` multipliers in continuous-momentum
-$`\lambda\phi^4`), superseding coordinate-space spatial-derivative constraints across the
-field-theory tracks.
+become momentum convolutions inside $`h` for Navier–Stokes and quantum gravity, whereas in
+continuous-momentum $`\lambda\phi^4` and direct-Fourier QYM (`ymMomContModel`, where
+$`[W_{ia}, U_{ia}] = 0` on decoupled $`(x, A)` kills the cubic cross term) spatial derivatives
+enter strictly quadratically and Fourier-transform directly to momentum multipliers *without
+convolution*.
 :::
 
 :::paragraph

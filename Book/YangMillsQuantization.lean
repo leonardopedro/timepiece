@@ -14,18 +14,23 @@ tag := "quantization-time-evolution"
 This chapter develops the Yang–Mills quantization programme in the Standard-Model thread of Part V. It sits after {ref "real-representations"}[real representations] and {ref "physical-parity"}[physical parity], draws on {ref "gauge-symmetry"}[the gauge-symmetry chapter], {ref "free-field"}[the free-field chapter], and {ref "second-quantization-esa"}[the second-quantization transfer chapter], and leads directly into {ref "gribov-ambiguity"}[Timepiece and the Gribov ambiguity].
 :::
 
-The chapter follows a clean, forward progression from motivation to full operator-theoretic and geometric results:
+The chapter follows a clean, forward progression from motivation and framework clarity to full operator-theoretic and spectral results:
 
 1. *The Problem* — why naive infinite-dimensional Lebesgue path integrals fail, why a gauge-variant Gaussian measure with gauge-invariant observables forces the *in-in* scattering picture and rules out spontaneous gauge-symmetry breaking (Elitzur's theorem), and how the canonical Weyl relations emerge from unitary time-evolution via the Trotter product formula.
-2. *SU(3) Structure Constants, Field Strength, Weyl Relations, and BRST* — the algebraic core: Gell-Mann generators, the non-abelian commutator field strength and Bianchi identity, the Heisenberg/Weyl CCR, the nilpotent BRST charge on graded ghost factors, and positivity of the Weyl-gauge Hamiltonian.
-3. *Field-Space Realization, Mehler Bridge, and Non-Abelian ESA* — concrete realization on the product Hermite core of $`L^2(\mathbb{R}^{99})`, the unitary Mehler bridge to Lebesgue space, the unconditional Friedrichs extension and Hashimoto/SIRK selection, and unconditional essential self-adjointness (`ym_h_esa`, `ym_dGamma_esa`) for arbitrary real structure constants.
-4. *Tensor and Symmetric Fock Second Quantization and the Occupation Basis* — bosonic, fermionic, and graded Fock spaces, the product-flow bridge $`\Gamma(e^{-itA}) \leftrightarrow d\Gamma(-iA)` on both the full tensor Fock space and the symmetric sector, the multinomial occupation-basis isometry `sectorIsometryGen` alongside the basis-free finite-support sector, and the countable occupation/Fock isometry `fockEquivHbosonicFock : ℓ²(Conf) ≃ₗᵢ hbosonicFock (L²(ℝ⁹⁹))` (`ChapterYangMillsFockOccupation.lean`; the completed symmetric Fock space is used because the algebraic `bosonicFock` is incomplete). The non-diagonal `dΓ(A)` lift is proved in `ChapterYangMillsFockOccupationLift.lean`: `fockEquivHbosonicFock e` identifies `lpFiniteModes Conf` with the completed symmetric-Fock domain, intertwines `dGammaOp (ymFockCol e fabc)` with `hbosonicFockOp Hs99 D99 (A99 fabc)`, and yields essential self-adjointness on `lpFiniteModes Conf` (`ymFockCol_esa_of_hbosonic`).
-5. *The Weighted-Commutator Gate Dichotomy* — the degree-compatible Gram–Schmidt/Hermite bridge (`coreBasis_eq_hermBasisN`) and the exact split of the $`(\deg + 1)^2` weighted commutator gate: *proved* for symmetric structure constants (which reduce identically to the abelian pure-curl operator) and *refuted* on a quartic row for asymmetric non-abelian constants.
-6. *Gauss Flow, the `idxD` Counterexample, and Magnetic Packet Floors* — the residual colour-rotation flow identified with Stone's unitary group (`gaussFlowOp_eq_stoneU`), the `idxD` refutation of per-monomial domination for non-abelian $`f_{012} \neq 0`, and explicit three-profile magnetic packet lower bounds, widening $`1/L` scaling, and two-profile Gauss-charge diagnostics.
-7. *Summary and Honest Boundaries* — what is machine-checked without `sorry` and what analytic problems remain open.
+2. *Mainstream Yang–Mills vs. the Nested-Fock Formalism of `book.tex`* — why `book.tex`'s decoupled inner space $`L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)` kills the cubic cross term $`[W_{ia}, U_{ia}] = 0` so a direct 3D Fourier transform gives $`h_{\mathrm{QYM}}^{\mathrm{cont}}(\vec{k}, A) = h_0 + g^2 V_4` (`ymMomContModel`) *with no convolution and no 72 static derivative-jet coordinates*, how the three QYM arenas stay strictly separated, and the *four-tier mass-gap hierarchy*.
+3. *SU(3) Structure Constants, Field Strength, Weyl Relations, and BRST* — the algebraic core: Gell-Mann generators, the non-abelian commutator field strength and Bianchi identity, the Heisenberg/Weyl CCR, the nilpotent BRST charge on graded ghost factors, and positivity of the Weyl-gauge Hamiltonian.
+4. *Field-Space Realization, Mehler Bridge, and Non-Abelian ESA* — concrete realization on the product Hermite core of $`L^2(\mathbb{R}^{99})`, the unitary Mehler bridge to Lebesgue space, the unconditional Friedrichs extension and Hashimoto/SIRK selection, and unconditional essential self-adjointness (`ym_h_esa`, `ym_dGamma_esa`) for arbitrary real structure constants.
+5. *Tensor and Symmetric Fock Second Quantization and the Occupation Basis* — bosonic, fermionic, and graded Fock spaces, the product-flow bridge $`\Gamma(e^{-itA}) \leftrightarrow d\Gamma(-iA)` on both the full tensor Fock space and the symmetric sector, the multinomial occupation-basis isometry `sectorIsometryGen` alongside the basis-free finite-support sector, and the countable occupation/Fock isometry `fockEquivHbosonicFock : ℓ²(Conf) ≃ₗᵢ hbosonicFock (L²(ℝ⁹⁹))` (`ChapterYangMillsFockOccupation.lean`; the completed symmetric Fock space is used because the algebraic `bosonicFock` is incomplete). The non-diagonal `dΓ(A)` lift is proved in `ChapterYangMillsFockOccupationLift.lean`: `fockEquivHbosonicFock e` identifies `lpFiniteModes Conf` with the completed symmetric-Fock domain, intertwines `dGammaOp (ymFockCol e fabc)` with `hbosonicFockOp Hs99 D99 (A99 fabc)`, and yields essential self-adjointness on `lpFiniteModes Conf` (`ymFockCol_esa_of_hbosonic`).
+6. *The Weighted-Commutator Gate Dichotomy* — the degree-compatible Gram–Schmidt/Hermite bridge (`coreBasis_eq_hermBasisN`) and the exact split of the $`(\deg + 1)^2` weighted commutator gate: *proved* for symmetric structure constants (which reduce identically to the abelian pure-curl operator) and *refuted* on a quartic row for asymmetric non-abelian constants.
+7. *Gauss Flow, the `idxD` and `HamControlsChargeOnCore` Refutations, and Classical Packet Comparison Controls* — the residual colour-rotation flow identified with Stone's unitary group (`gaussFlowOp_eq_stoneU`), the refutations of per-monomial domination (`not_monomialDomination`) and `HamControlsChargeOnCore` (`not_hamControlsChargeOnCore`) on the `99`-coordinate jet core, and classical three-profile magnetic packet comparison controls.
+8. *Arbitrary SU(N) Symmetry, Colour Flows, and the Local-vs-Global Boundary* — generalized Gell-Mann generators for all $`N \ge 2`, unconditional global colour-rotation Stone/PVM commutation, and the sharp abelian-vs-nonabelian local-shift boundary on decoupled `(k, A)`.
+9. *Unconditional Unshifted Ground-Energy Floor (Tier 2: Bilinear Slicing)* — `bilinear_slice_lower_bound` giving $`\lambda_0(h) \ge \mu > 0` above empty $`\Omega_{\mathrm{out}}` for both `ymMomContModel` (`su2MomCont_outer_gap` with $`\mu = (g^2/32)^{1/3}`) and `99`-coord `ymHamiltonian` (`ym_ritzInf_pos_iff_not_symm`, `ym_fock_mass_gap_unconditional`).
+10. *Existence, Uniqueness, Momentum Constraint, and BRST Descent* — `suN`/`su2`/`su3_ymMomCont_existence_and_uniqueness`, unconditional $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` with $`n`-Universe return factorization, spatial translations and Dirac's $`L^2` obstructions, finite-weight `DensityMix` invariance, the general bounded continuous-in-$`\vec{k}` observable limit (`ymMomCont_k0_bounded_continuous_observable_limit`), closed global-$`SU(N)` singlet subspaces, and unique BRST cohomology Hamiltonian descent.
+11. *Unconditional Rest-Frame Excitation Mass Gap for All SU(N) (Tier 3)* — rest-frame $`\vec{k} = \vec{0}` concentration and full-vector $`\vec{q} \to \vec{0}` strong-resolvent continuity, Simon's confining bound and Rellich compact resolvent, elementary positivity improving of $`(H + 1)^{-1}` (no Brownian motion, Feynman–Kac, or Trotter formula), simple real colour-invariant ground state, unconditional $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0` with global-$`SU(N)` singlet inheritance and PVM spectral gap for all $`N \ge 2`, $`g \neq 0` (including explicit `SU(2)` and `SU(3)` specializations), Lüscher $`g^{2/3}` scaling and glueball seeds, and finite-core dyadic SIRK witnesses.
+12. *Summary and Honest Boundaries* — the four-tier status separating what is machine-checked without `sorry` from quantitative infinite-space SIRK bounds (`SM7`/`Y15b`/`YA8(a)-(b)`) and the formally distinct Clay/OS 4D continuum Yang–Mills Millennium statement.
 
 :::paragraph
-The proofs live in `BookProof/ChapterQuantizationWeyl.lean`, `BookProof/ChapterGaugeVariantVanishing.lean`, `BookProof/ChapterGellMann.lean`, `BookProof/ChapterYangMillsBianchi.lean`, `BookProof/FieldStrength/ChapterYangMillsFieldStrength.lean`, `BookProof/ChapterBRSTNilpotent.lean`, `BookProof/ChapterGhostField.lean`, `BookProof/ChapterSuperBracket.lean`, `BookProof/ChapterGradedFock.lean`, `BookProof/ChapterGradedFriedrichs.lean`, `BookProof/ChapterGradedHashimoto.lean`, `BookProof/Toolbox/` (`ChapterWeylHamiltonian`, `ChapterFriedrichsExtension`, `ChapterFriedrichsFormGap`, `ChapterHermiteFunctions`, `ChapterHermiteProductCore`, `ChapterFockSecondQuantization`, `ChapterFermionFock`, `ChapterStoneBridge`, `ChapterStoneFlows`, `ChapterDegreeEnumeration`, `ChapterHermiteBridgePhases`, `ChapterHermiteGalerkinFriedrichs`), `BookProof/Sirk/` (`ChapterRitzCertificate`, `ChapterTempleSeparationNecessary`), and the `BookProof/Qym/` modules (`ChapterYangMillsSU3`, `ChapterYangMillsHermite`, `ChapterYangMillsMehlerBridge`, `ChapterYangMillsMehlerLp`, `ChapterYangMillsMehlerProduct`, `ChapterYangMillsFriedrichs`, `ChapterYangMillsFriedrichsLimit`, `ChapterYangMillsNonAbelianEsa`, `ChapterYangMillsAbelianNoGap`, `ChapterYangMillsFockGapChain`, `ChapterYangMillsFockSymmetric`, `ChapterYangMillsSecondQuantizationFock`, `ChapterYangMillsSecondQuantizationSymmetricFock`, `ChapterYangMillsSecondQuantization99`, `ChapterYangMillsOccupationBasis`, `ChapterYangMillsOccupationBasisFree`, `ChapterYangMillsCoreBasisGates`, `ChapterYangMillsCoreComparison`, `ChapterYangMillsSingleSlotRow`, `ChapterYangMillsAbelianGate`, `ChapterYangMillsQuarticGateRefutation`, `ChapterYangMillsGaussRotationFlow`, `ChapterYangMillsGaussGenerator`, `ChapterYangMillsIdxDBound`, `ChapterYangMillsPacketFloor`, `ChapterYangMillsPacketCharge`).
+The proofs live in `BookProof/ChapterQuantizationWeyl.lean`, `BookProof/ChapterGaugeVariantVanishing.lean`, `BookProof/ChapterGellMann.lean`, `BookProof/ChapterYangMillsBianchi.lean`, `BookProof/FieldStrength/ChapterYangMillsFieldStrength.lean`, `BookProof/ChapterBRSTNilpotent.lean`, `BookProof/ChapterGhostField.lean`, `BookProof/ChapterSuperBracket.lean`, `BookProof/ChapterGradedFock.lean`, `BookProof/ChapterGradedFriedrichs.lean`, `BookProof/ChapterGradedHashimoto.lean`, `BookProof/Toolbox/` (`ChapterWeylHamiltonian`, `ChapterFriedrichsExtension`, `ChapterFriedrichsFormGap`, `ChapterHermiteFunctions`, `ChapterHermiteProductCore`, `ChapterFockSecondQuantization`, `ChapterFermionFock`, `ChapterStoneBridge`, `ChapterStoneFlows`, `ChapterDegreeEnumeration`, `ChapterHermiteBridgePhases`, `ChapterHermiteGalerkinFriedrichs`), `BookProof/Sirk/` (`ChapterRitzCertificate`, `ChapterTempleSeparationNecessary`), and the `BookProof/Qym/` modules (`ChapterYangMillsSU3`, `ChapterYangMillsHermite`, `ChapterYangMillsMehlerBridge`, `ChapterYangMillsMehlerLp`, `ChapterYangMillsMehlerProduct`, `ChapterYangMillsFriedrichs`, `ChapterYangMillsFriedrichsLimit`, `ChapterYangMillsNonAbelianEsa`, `ChapterYangMillsAbelianNoGap`, `ChapterYangMillsFockGapChain`, `ChapterYangMillsFockSymmetric`, `ChapterYangMillsSecondQuantizationFock`, `ChapterYangMillsSecondQuantizationSymmetricFock`, `ChapterYangMillsSecondQuantization99`, `ChapterYangMillsOccupationBasis`, `ChapterYangMillsOccupationBasisFree`, `ChapterYangMillsCoreBasisGates`, `ChapterYangMillsCoreComparison`, `ChapterYangMillsSingleSlotRow`, `ChapterYangMillsAbelianGate`, `ChapterYangMillsQuarticGateRefutation`, `ChapterYangMillsGaussRotationFlow`, `ChapterYangMillsGaussGenerator`, `ChapterYangMillsIdxDBound`, `ChapterYangMillsGaussDominationBoundary`, `ChapterYangMillsPacketFloor`, `ChapterYangMillsPacketCharge`, `ChapterYangMillsMomCont`, `ChapterYangMillsMomContGap`, `ChapterYangMillsSUNSymmetry`, `ChapterYangMillsSUNFlow`, `ChapterYangMillsExistenceUniqueness`, `ChapterYangMillsK0ExcitationGap`, `ChapterYangMillsK0FreeResolvent`, `ChapterYangMillsK0MassGap`, `ChapterYangMillsLuscherScaling`, `ChapterYangMillsGlueballSeeds`, `ChapterYangMillsResolventBudget`, `ChapterYangMillsExcitationGapCert`).
 :::
 
 # The Problem
@@ -89,6 +94,49 @@ $$`\lim_{\epsilon \to 0} \lim_{n \to \infty} \Bigl(F^{\frac{1}{n\epsilon}}(0)\,\
 :::paragraph
 Because $`V(x)` commutes with $`e^{ix}`, only the kinetic generator $`p^2` fails to commute with $`x` inside the inner product: conjugating $`e^{i\epsilon p^2}` by $`e^{\pm i x/(n\epsilon)}` extracts the commutator $`[x, p^2]` to order $`1/n` (producing $`e^{i p}` under the manuscript's $`\frac{1}{2}`-absorbed kinetic normalization, or $`e^{2ip}` if $`H = p^2 + V(x)` with $`[x,p] = i`). Raising that step to the $`n`-th power and taking $`n \to \infty`, $`\epsilon \to 0` recovers the bounded Weyl operator $`e^{ip}` directly from time-evolution, and $`e^{ia x}`, $`e^{ib p}` automatically satisfy the Weyl relations. The same mechanism extends directly to fermionic, ghost, and gauge degrees of freedom.
 :::
+
+# Mainstream Yang–Mills vs. the Nested-Fock Formalism of `book.tex`
+
+:::paragraph
+Much confusion about Yang–Mills existence, renormalization, and the mass gap stems from conflating *mainstream* quantum Yang–Mills with the *nested-Fock / Mehler* formulation in `book.tex`. In mainstream QFT, the gauge potential $`A_i^a(x)` is treated as an operator-valued distribution at every spacetime point, so products of fields and spatial derivatives require lattice or UV regularization, momentum-space convolutions, and renormalization of vacuum divergences. In `book.tex`, probability distributions over field configurations are parametrized by a wave-function in a *nested Fock space* $`\Gamma^s(H_{\mathrm{inner}})` (or the graded product $`\Gamma^s \otimes \Gamma^a` with ghosts), where the inner Hilbert space $`H_{\mathrm{inner}}` carries continuous coordinates $`(x, A)` (or $`(\vec{k}, A)` after Fourier transform), and the outer Hamiltonian is a *single quadratic lift* $`H = d\Gamma(h) = \sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` with creation on the left and annihilation on the right (`book.tex`'s Quadratic Ordering).
+:::
+
+## Why Spatial Derivatives Need No Convolution (`[W, U] = 0`)
+
+:::paragraph
+On `book.tex`'s decoupled inner Hilbert space $`L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)`, spatial coordinates $`x_j` and field amplitudes $`A_{k a}` are independent variables: $`[\partial_{x_j}, A_{k a}] = 0` and $`\partial_{x_j}^\dagger = -\partial_{x_j}`. Splitting the Weyl-gauge magnetic field $`B_{i a} = U_{i a} + W_{i a}` into the anti-Hermitian linear curl $`U_{i a} = \varepsilon_{ijk}\partial_{x_j} A_{k a}` ($`U_{i a}^\dagger = -U_{i a}`) and the Hermitian quadratic commutator $`W_{i a} = -\tfrac{g}{2}\varepsilon_{ijk} f_{abc} A_{j b} A_{k c}` ($`W_{i a}^\dagger = +W_{i a}`) eliminates the cubic cross term identically:
+:::
+
+$$`\frac{1}{2} B_{i a}^\dagger B_{i a} = \frac{1}{2}(-U_{i a} + W_{i a})(U_{i a} + W_{i a}) = \frac{1}{2} U_{i a}^\dagger U_{i a} + \frac{1}{2} W_{i a}^2 + \underbrace{\frac{1}{2}[W_{i a}, U_{i a}]}_{=\,0}.`
+
+:::paragraph
+Spatial derivatives therefore enter *strictly quadratically*. Applying the direct 3D unitary Fourier transform $`\mathcal{F}_x` ($`\partial_{x_j} \mapsto i k_j`) produces the continuous-momentum operator `ymMomContModel` directly — *without any momentum-space convolution and without 72 static derivative-jet coordinates*:
+:::
+
+$$`h_{\mathrm{QYM}}^{\mathrm{cont}}(\vec{k}, A) = \frac{1}{2}\sum_{j,a}\pi_{j a}^2 + \frac{1}{2}\sum_a |\vec{k} \times \vec{A}_a|^2 + \frac{g^2}{8}\sum_{i,a}\bigl(\varepsilon_{ijk} f_{abc} A_{j b} A_{k c}\bigr)^2 = h_0 + g^2 V_4.`
+
+## Three Separated QYM Arenas
+
+:::paragraph
+Throughout the rest of this chapter and the companion chapters, three distinct QYM operators are kept strictly separated so that a theorem or negative control about one is never misread as a statement about another:
+:::
+
+| Arena | Hilbert space | Exact role in the programme |
+| :--- | :--- | :--- |
+| *Direct-Fourier `ymMomContModel`* (primary continuum-momentum operator) | $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)` (`12` coords for $`SU(2)`, `27` for $`SU(3)`) | Exact direct 3D Fourier transform of decoupled $`(x, A)` Weyl-gauge QYM: zero convolution, zero derivative-jet coordinates; primary arena for existence, uniqueness, momentum-constraint limit, and rest-frame ($`\vec{k} = \vec{0}`) excitation gap. |
+| *First-order jet `ymHamiltonian`* | $`L^2(\mathbb{R}^{99} \times \mathbb{Z}_2^{31})` (`3` space + `24` fields + `72` derivative coords + ghosts) | Algebraic jet-space realization matching `book.tex`'s explicit $`\mathbb{R}^{99}` presentation; proves `ym_h_esa`, `ym_bosonicFock_esa`, and `ymHamiltonian_inner_gap`, while refuting `not_monomialDomination` and `not_hamControlsChargeOnCore`. |
+| *Classical spatial-profile comparison controls* | Finite packet profiles (`ChapterYangMillsPacketFloor`, {ref "yang-mills-spectators"}[Two spectator modes]) | Diagnostic coordinate-space / transverse-chart controls testing widening $`1/L` scaling, gauge-orbit projections, and two-mode magnetic floors — *not* the primary nested-Fock QYM operator of `book.tex`. |
+
+## The Four-Tier Mass-Gap Hierarchy
+
+:::paragraph
+Because an outer vacuum $`\Omega_{\mathrm{out}}` represents *zero* physical Universes rather than the ground state of a single Universe, four logically distinct statements must never be conflated:
+:::
+
+1. *Tier 1 — Empty outer vacuum $`\Omega_{\mathrm{out}}` ($`n = 0`, zero physical Universes):* $`d\Gamma(h)\Omega_{\mathrm{out}} = 0` holds identically for every $`h` because every term ends in an outer annihilator.
+2. *Tier 2 — Unshifted 1-Universe ground-energy floor $`\lambda_0(h) \ge \mu > 0` (`Y2`/`U4`):* *PROVED unconditionally* in `ChapterYangMillsMomContGap.lean` for both `ymMomContModel` (`su2MomCont_outer_gap` with $`\mu = (g^2/32)^{1/3}`, `su3MomCont_outer_gap`) and `99`-coord `ymHamiltonian` (`ym_ritzInf_pos_iff_not_symm`, `ym_fock_mass_gap_unconditional`). Separating empty $`\Omega_{\mathrm{out}}` from $`n = 1`, this floor cancels if one shifts $`h_{\mathrm{phys}} = h - \lambda_0(h) I` to set the 1-Universe ground energy to $`0`.
+3. *Tier 3 — Physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`:* Strictly invariant under constant shifts $`h \mapsto h + c I`! Its *qualitative positivity is PROVED unconditionally (2026-12-25) for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`)* — including explicit $`SU(2)` and $`SU(3)` specializations, global-$`SU(N)` colour-singlet inheritance, and PVM spectral gap — in `ChapterYangMillsK0ExcitationGap.lean`, `ChapterYangMillsK0FreeResolvent.lean`, and `ChapterYangMillsK0MassGap.lean` (audited in `Work/YangMillsK0MassGapAudit.lean`, no Brownian motion, Feynman–Kac, or Trotter formula). *Quantitative infinite-space SIRK lower bounds* (`SM7`/`Y15b`/`YA8(a)-(b)`) beyond finite-core dyadic witnesses (`ChapterYangMillsExcitationGapCert.lean`) remain separate and *open*.
+4. *Tier 4 — Formally distinct Clay/OS 4D continuum Yang–Mills Millennium statement:* Requires local 4D $`O(4)` Euclidean covariance and microcausality across all frames. By contrast, `book.tex`'s rest-frame ($`\vec{P}_{\mathrm{tot}} = \vec{0}`) formalism uses the exact stabilizer $`O(3) \times \mathbb{Z}_2^\Theta` together with Euclidean time translations $`\mathbb{R}_\tau` and global total-momentum relativistic QM boosts — covering every experimental system that admits a center-of-mass frame (excluding only a strictly isolated lightlike particle such as a single photon, which needs no interacting field theory). Mathematically, Tier 4 remains strictly separate and *open*.
 
 # SU(3) Structure Constants, Field Strength, Weyl Relations, and BRST
 
@@ -251,11 +299,14 @@ Crucially, this unitary Gaussian conjugation leaves multiplication operators unc
 The signature carries no structure beyond one number. `hasOneParticleFormGap_iff_le_ritzInf`
 identifies it with a lower bound on the Rayleigh–Ritz bottom
 $`\operatorname{ritzInf}` of the concrete gauge-fixed operator on the Gauss–polynomial core,
-and `exists_pos_hasOneParticleFormGap_iff_ritzInf_pos` reads the open analytic input as the
-single strict inequality $`0 < \operatorname{ritzInf}`$ — the number every certified-band run
-approximates from above. The abelian instance lands exactly at the threshold:
-`ym_abelian_ritzInf_eq_zero` gives $`\operatorname{ritzInf} = 0`$ when $`f_{abc} = 0`$, so no
-positive constant can survive there.
+and `exists_pos_hasOneParticleFormGap_iff_ritzInf_pos` reads the Tier-2 unshifted ground-energy
+floor input as the single strict inequality $`0 < \operatorname{ritzInf}` — the number every
+certified-band run approximates from above. The abelian instance lands exactly at the threshold:
+`ym_abelian_ritzInf_eq_zero` gives $`\operatorname{ritzInf} = 0` when $`f_{abc} = 0`, so no
+positive constant can survive there. (*Update:* the strict inequality $`0 < \operatorname{ritzInf}`
+for every non-abelian $`f_{abc}` is now *proved unconditionally* by bilinear-slice coercivity
+in `ChapterYangMillsMomContGap.lean`, via `ym_ritzInf_pos_iff_not_symm` below; the structural
+reductions in this subsection show why antisymmetry is the exact boundary.)
 :::
 
 :::paragraph
@@ -264,34 +315,35 @@ a core vector is a function of the underlying $`L^2` element, and two presentati
 are literally the same representation (`CoreRep.instSubsingleton`, exported as
 `coreRepBasis_heq_coreRepPoly`). Hence `hasOneParticleFormGap_iff_poly` and
 `ritzInf_coreRepBasis_eq_poly` identify every enumerated core with the canonical
-`coreRepPoly 99`, and the open input has the basis-free form
-$`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})`$
+`coreRepPoly 99`, and the Tier-2 input takes the basis-free form
+$`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})`
 (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`) — no enumeration appears in it.
 :::
 
 :::paragraph
 The quartic part of the magnetic weight is not relatively bounded by the derivative weight on this
-core: `not_quartic_relativeBound` exhibits, for every $`\kappa`$ and $`b`$, a single mode of large
-occupation $`N`$ with $`(dN)^2 > \kappa\,(dN) + b`$, so no inequality
-$`\sum\lVert C\rVert^2 \le \kappa\sum\lVert D\rVert^2 + b\lVert x\rVert^2`$ can hold. What survives
+core: `not_quartic_relativeBound` exhibits, for every $`\kappa` and $`b`, a single mode of large
+occupation $`N` with $`(dN)^2 > \kappa\,(dN) + b`, so no inequality
+$`\sum\lVert C\rVert^2 \le \kappa\sum\lVert D\rVert^2 + b\lVert x\rVert^2` can hold. What survives
 unconditionally is the additive comparison
 `ymHamiltonian_quadForm_ge_comm`,
 $`\frac{1-\varepsilon}{2}\sum\lVert C\rVert^2 - \frac{\varepsilon^{-1}-1}{2}\sum\lVert D\rVert^2
-\le \langle x, H_1 x\rangle`$ for every $`\varepsilon > 0`$. At a vector attaining the Ritz bottom
+\le \langle x, H_1 x\rangle` for every $`\varepsilon > 0`. At a vector attaining the Ritz bottom
 it yields `quarticWeight_le_ritzInf_of_minimiser`: the quartic weight is bounded by the Ritz bottom
-plus the derivative weight, the only direction available without proving the gap itself.
+plus the derivative weight.
 :::
 
 :::paragraph
-Only the antisymmetric part of $`f_{abc}`$ reaches the open inequality. `magEnergy_antisymmStruct`
-and `ritzInf_antisymmStruct` show that replacing $`f_{abc}`$ by its antisymmetrisation
-$`f_{abc} - f_{acb}`$ leaves the magnetic energy — and therefore the Ritz bottom — unchanged;
+Only the antisymmetric part of $`f_{abc}` reaches the Ritz bottom. `magEnergy_antisymmStruct`
+and `ritzInf_antisymmStruct` show that replacing $`f_{abc}` by its antisymmetrisation
+$`f_{abc} - f_{acb}` leaves the magnetic energy — and therefore the Ritz bottom — unchanged;
 `antisymmStruct_antisymm` and `antisymmStruct_idem` show that the replacement lands on a tensor
 antisymmetric in the two colour slots and is fixed by repeating it. `exists_antisymm_ritzInf_eq`
 packages this as a WLOG, and `ritzInf_eq_zero_of_symm` settles the complementary case: a
-symmetric $`f_{abc}`$ sits exactly at the abelian threshold $`0`$. The pair is a reduction of
-the input, not evidence for it — it discards a component that contributes nothing and exhibits
-no non-abelian $`f_{abc}`$ with positive bottom.
+symmetric $`f_{abc}` sits exactly at the abelian threshold $`0`. Together with the bilinear-slice
+theorem `ym_ritzInf_pos_iff_not_symm` proved below, this gives an exact *if-and-only-if*
+characterization: $`0 < \operatorname{ritzInf}` holds if and only if $`f_{abc}` is not symmetric
+in its last two colour slots.
 :::
 
 :::paragraph
@@ -567,7 +619,7 @@ Beyond Friedrichs selection, `BookProof/Qym/ChapterYangMillsNonAbelianEsa.lean` 
 :::
 
 :::paragraph
-As explained in {ref "second-quantization-esa"}[the second-quantization ESA chapter], every final Hamiltonian of record in this programme uses the nested-Fock enclosure $`d\Gamma(h) = \sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` with all physical interactions retained inside $`h`. (Unlike Navier–Stokes and quantum gravity—which rewrite spatial derivatives of field products as momentum-space convolutions—Yang–Mills needs no convolution trick, because $`A_{j,a}`, $`\pi`, and the polynomial $`B_{ia}` are already independent coordinates on $`L^2(\mathbb{R}^{99})`.) The gap boundary stays at the one-particle operator $`h`: `ym_abelian_no_one_particle_form_gap` (`BookProof.YangMillsAbelianNoGap`) proves by squeezed Gaussian states that the abelian operator ($`f_{abc} = 0`) has zero infimum, `BookProof.YangMillsFockGapChain` proves the conditional lift from a strict one-particle form gap $`h \ge \mu I` to an outer mass gap above the annihilated vacuum, and `BookProof.YangMillsFormDomination` / `BookProof.YangMillsFormClosureND` establish finite-matrix comparison bounds and KLMN form stability for diagonal symbol models without claiming a uniform non-abelian lower bound.
+As explained in {ref "second-quantization-esa"}[the second-quantization ESA chapter], every final Hamiltonian of record in this programme uses the nested-Fock enclosure $`d\Gamma(h) = \sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` with all physical interactions retained inside $`h`. Neither of the two Yang–Mills realizations requires a momentum-space convolution: in direct-Fourier `ymMomContModel`, the identity $`[W_{ia}, U_{ia}] = 0` on decoupled $`L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)` keeps spatial derivatives strictly quadratic so $`\partial_{x_j} \mapsto i k_j` directly; in the `99`-coordinate jet realization `ymHamiltonian`, $`A_{j,a}`, $`\pi`, and the first-derivative coordinates inside $`B_{ia}` are independent variables on $`L^2(\mathbb{R}^{99})`. (By contrast, Navier–Stokes and quantum gravity rewrite spatial derivatives of field products as momentum convolutions inside $`h`.) The abelian case ($`f_{abc} = 0`) has zero infimum by squeezed Gaussian states (`ym_abelian_no_one_particle_form_gap` in `BookProof.YangMillsAbelianNoGap`); `BookProof.YangMillsFockGapChain` proves the conditional lift from a strict one-particle form gap $`h \ge \mu I` to an outer floor above empty $`\Omega_{\mathrm{out}}` (discharged unconditionally for non-abelian constants below in `ChapterYangMillsMomContGap.lean`); and `BookProof.YangMillsFormDomination` / `BookProof.YangMillsFormClosureND` establish finite-matrix comparison bounds and KLMN form stability for diagonal symbol models.
 :::
 
 ```
@@ -764,7 +816,7 @@ Because temporal gauge $`A_0 = 0` leaves the spatial Gauss constraint as a resid
 :::
 
 :::paragraph
-`BookProof/Qym/ChapterYangMillsGaussGenerator.lean` discharges the analytic generator identity: combining the chain rule for `MvPolynomial.eval` along $`E(t)`, polynomial growth estimates, and dominated convergence proves `hasDerivAt_gaussFlowOp` in $`L^2(\mathbb{R}^{99})`. As a result, the closure of `gaussPMap` is skew-adjoint (`gaussPMap_closure_skewAdjoint`), `gaussChargeSelfAdjoint` makes $`i\mathcal{G}_d` self-adjoint, and `gaussFlowOp_eq_stoneU` identifies the concrete rotation flow with Stone's unitary group of the Gauss charge. What remains open on this track is the Hamiltonian–Gauss domain-inclusion question (`ChapterYangMillsGaussHamiltonianDomain.lean`): showing that `polyGaussCore` is dense in the domain of the closed Gauss charge with respect to the graph norm of the closed Hamiltonian $`\bar{H}`.
+`BookProof/Qym/ChapterYangMillsGaussGenerator.lean` discharges the analytic generator identity: combining the chain rule for `MvPolynomial.eval` along $`E(t)`, polynomial growth estimates, and dominated convergence proves `hasDerivAt_gaussFlowOp` in $`L^2(\mathbb{R}^{99})`. As a result, the closure of `gaussPMap` is skew-adjoint (`gaussPMap_closure_skewAdjoint`), `gaussChargeSelfAdjoint` makes $`i\mathcal{G}_d` self-adjoint, and `gaussFlowOp_eq_stoneU` identifies the concrete rotation flow with Stone's unitary group of the Gauss charge. Meanwhile, the proposed graph-norm core-density condition `HamControlsChargeOnCore` is *refuted* on the `99`-coordinate jet core by `BookProof/Qym/ChapterYangMillsGaussDominationBoundary.lean` (`not_hamControlsChargeOnCore`): on $`x_N = X_{\mathrm{idxD}\,0\,0\,1}^N`, the Gauss charge equals one monomial block growing as $`N\sqrt{2N - 1}` while `ymHamiltonian` remains bounded by $`\mathrm{hamConst}(G)\,\|x_N\|`. Any graph-norm regularity statement for the closed non-abelian Gauss charge therefore requires a different formulation or arena.
 :::
 
 ```
@@ -774,6 +826,8 @@ Because temporal gauge $`A_0 = 0` leaves the spatial Gauss constraint as a resid
 #check @BookProof.Qym.GaussGenerator.gaussPMap_closure_skewAdjoint
 #check @BookProof.Qym.GaussGenerator.gaussChargeSelfAdjoint
 #check @BookProof.Qym.GaussGenerator.gaussFlowOp_eq_stoneU
+#check @BookProof.Qym.GaussDominationBoundary.gaussEndo_X_pow_eq_monomial
+#check @BookProof.Qym.GaussDominationBoundary.not_hamControlsChargeOnCore
 ```
 
 ## The `idxD` Counterexample: No Per-Monomial Domination
@@ -792,10 +846,10 @@ The counterexample chooses the jet coordinate $`i = \mathrm{idxD}\ 0\ 0\ 1`, col
 #check @BookProof.Qym.IdxDBound.not_monomialDomination
 ```
 
-## Magnetic Packet Floors, Widening Scaling, and Projected Gauss Charges
+## Classical Spatial-Profile Comparison Controls (Packet Floors and Widening Scaling)
 
 :::paragraph
-To test how non-abelian interactions affect lower spectral bounds in reduced spatial slices, `BookProof/Qym/ChapterYangMillsPacketFloor.lean` and `ChapterYangMillsPacketCharge.lean` analyze finite sets of smooth spatial profiles whose amplitudes serve as inner Mehler coordinates:
+As *comparison controls* — distinct from `book.tex`'s primary direct-Fourier nested-Fock operator `ymMomContModel` — `BookProof/Qym/ChapterYangMillsPacketFloor.lean` and `ChapterYangMillsPacketCharge.lean` analyze finite sets of localized spatial profiles whose amplitudes serve as inner Mehler coordinates (see also {ref "yang-mills-spectators"}[Two spectator modes]):
 :::
 
 * *Three-profile floor ($`18.5`) and seeded Ritz bound.* Completing the square pairs the cubic interaction with one quartic wall ($`X^2 Y^2`), leaving three harmonic oscillators whose stiffnesses exceed frequencies $`6, 12, 19` (`packet_form_floor`). Hence at every Hermite degree and every coupling $`g`, the three-profile packet energy is bounded below by $`(6 + 12 + 19)/2 = 37/2 = 18.5` (`fixture_form_floor`). At $`g = 2`, an explicit Gaussian seed has energy below $`32`, bounding the lowest Ritz error by less than $`13.5` (`seeded_ritz_error`).
@@ -839,33 +893,122 @@ Moving beyond $`SU(3)` alone, `BookProof/Qym/ChapterYangMillsSUNSymmetry.lean` (
 #check @BookProof.YangMillsSUNFlow.suNMomCont_local_shift_not_comm
 ```
 
+# Unconditional Unshifted Ground-Energy Floor (Tier 2: Bilinear Slicing)
+
+:::paragraph
+`BookProof/Qym/ChapterYangMillsMomContGap.lean` (`BookProof.YangMillsMomContGap`) proves the unconditional *Tier-2* unshifted ground-state energy floor $`\lambda_0(h) \ge \mu > 0` separating the empty zero-Universe outer vacuum $`\Omega_{\mathrm{out}}` from the one-Universe sector — for *both* direct-Fourier `ymMomContModel` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)` and the `99`-coordinate jet Hamiltonian `ymHamiltonian` on $`L^2(\mathbb{R}^{99})`.
+:::
+
+:::paragraph
+The analytic mechanism is elementary two-coordinate bilinear uncertainty slicing (`bilinear_slice_lower_bound`): whenever a positive symmetric operator controls two conjugate momenta $`p_1, p_2` plus a bilinear magnetic commutator term $`\alpha^2 (q_1 - s_0)^2 (q_2 - t_0)^2`, integrating the 1D shifted harmonic oscillator bound against the resulting linear well gives the exact cube-root floor $`(\alpha^2 / 32)^{1/3}`. Slicing two distinct gauge-field coordinates $`(A_{0,b}, A_{1,c})` in $`B_{2,a}` yields `su2MomCont_outer_gap` with $`\mu = (g^2 / 32)^{1/3} > 0` for $`g \neq 0`, `su3MomCont_outer_gap`, and the exact jet-space dichotomy `ym_ritzInf_pos_iff_not_symm`: $`0 < \operatorname{ritzInf}(H_1, \mathrm{polyGaussCore})` holds *if and only if* $`f_{abc}` is not symmetric in its last two colour slots. Crucially, this Tier-2 floor concerns the *unshifted* Hamiltonian above empty $`\Omega_{\mathrm{out}}`: subtracting $`\lambda_0(h) I` to set the 1-Universe ground state to energy $`0` cancels it out, so the physical 1-Universe excitation mass gap requires the separate Tier-3 spectral proof below.
+:::
+
+```
+#check @BookProof.YangMillsMomContGap.bilinear_slice_lower_bound
+#check @BookProof.YangMillsMomContGap.commForm_bilinear_decomp
+#check @BookProof.YangMillsMomContGap.ymMomCont_inner_gap
+#check @BookProof.YangMillsMomContGap.ymMomCont_closure_floor
+#check @BookProof.YangMillsMomContGap.ymMomCont_outer_gap
+#check @BookProof.YangMillsMomContGap.su2MomCont_outer_gap
+#check @BookProof.YangMillsMomContGap.su3MomCont_outer_gap
+#check @BookProof.YangMillsMomContGap.magPoly_bilinear_decomp
+#check @BookProof.YangMillsMomContGap.ymHamiltonian_inner_gap
+#check @BookProof.YangMillsMomContGap.ym_ritzInf_pos_iff_not_symm
+#check @BookProof.YangMillsMomContGap.ym_fock_mass_gap_unconditional
+```
+
+# Existence, Uniqueness, Momentum Constraint, and BRST Descent
+
+:::paragraph
+In `book.tex`'s continuous-momentum nested-Fock formalism, `BookProof/Qym/ChapterYangMillsExistenceUniqueness.lean` (`BookProof.YangMillsExistenceUniqueness`) closes full existence and uniqueness for arbitrary $`SU(N)` ($`N \ge 2`, including explicit `SU(2)` and `SU(3)` bundles `suN`/`su2`/`su3_ymMomCont_existence_and_uniqueness`):
+:::
+
+* *Unique self-adjoint extensions and Stone flows:* Essential self-adjointness yields unique inner and outer self-adjoint extensions and unique Stone unitary flows (`ymMomCont_inner_unique_selfAdjointExtension`, `ymMomCont_outer_unique_selfAdjointExtension`, `ymMomCont_innerStoneFlow_unique`, `ymMomCont_outerStoneFlow_unique`), linked unconditionally by $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` (`ymMomCont_outerStoneFlow_eq_gammaBosonic`) and $`n`-Universe pure-power return-amplitude factorization (`ymMomCont_outer_purePow_return_amplitude`).
+* *Spatial translations, Dirac obstructions, and the `book.tex` $`\vec{k} = \vec{0}` observable limit:* Spatial translations `ymMomContTranslationU a` and `ymMomContOuterTranslationU a` commute unconditionally with the inner/outer Stone flows and global $`SU(N)` colour rotations. Extending Dirac's obstruction to continuous $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)`, no nonzero vector is translation-invariant, no pure projector commutes with all translations, and constant-in-$`\vec{k}` plane waves fail square integrability (`ymMomCont_no_translation_invariant_nonzero_vector`, `ymMomCont_pure_projector_not_translation_invariant`, `ymMomCont_const_k_not_square_integrable`). Instead, finite-weight `DensityMix` ensembles preserve exact return amplitudes (`ymTranslationMix_return_amplitude_eq`), and `ymMomCont_k0_bounded_continuous_observable_limit` proves `book.tex`'s momentum-constraint concentration theorem: for every bounded strongly measurable observable continuous at $`\vec{k} = \vec{0}`, the expectation in normalized momentum-constrained states converges to its direct $`\vec{k} = \vec{0}` value.
+* *Closed colour-singlet subspaces and algebraic BRST descent:* Global $`SU(N)` colour-singlet subspaces are closed and invariant under both Stone evolution and spatial translations (`ymMomContInnerSinglet_isClosed`, `ymMomContOuterSinglet_isClosed`), and the Hamiltonian descends uniquely to algebraic BRST cohomology $`\ker \Omega / \operatorname{im} \Omega` (`ymMomContBrstHam_mkQ`, `ymMomContBrstHam_unique`), with ghost-vacuum equivalence `ymMomCont_brst_ghostVac_iff_gauss_zero`.
+
+```
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_inner_unique_selfAdjointExtension
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_outer_unique_selfAdjointExtension
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_outer_purePow_return_amplitude
+#check @BookProof.YangMillsExistenceUniqueness.ymMomContTranslationU_comm_innerStoneFlow
+#check @BookProof.YangMillsExistenceUniqueness.ymMomContOuterTranslationU_comm_outerStoneFlow
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_no_translation_invariant_nonzero_vector
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_pure_projector_not_translation_invariant
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_const_k_not_square_integrable
+#check @BookProof.YangMillsExistenceUniqueness.ymTranslationMix_return_amplitude_eq
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_k0_bounded_continuous_observable_limit
+#check @BookProof.YangMillsExistenceUniqueness.ymMomContInnerSinglet_isClosed
+#check @BookProof.YangMillsExistenceUniqueness.ymMomContOuterSinglet_isClosed
+#check @BookProof.YangMillsExistenceUniqueness.ymMomContBrstHam_mkQ
+#check @BookProof.YangMillsExistenceUniqueness.ymMomContBrstHam_unique
+#check @BookProof.YangMillsExistenceUniqueness.ymMomCont_brst_ghostVac_iff_gauss_zero
+#check @BookProof.YangMillsExistenceUniqueness.suN_ymMomCont_existence_and_uniqueness
+#check @BookProof.YangMillsExistenceUniqueness.su2_ymMomCont_existence_and_uniqueness
+#check @BookProof.YangMillsExistenceUniqueness.su3_ymMomCont_existence_and_uniqueness
+```
+
+# Unconditional Rest-Frame Excitation Mass Gap for All SU(N) (Tier 3)
+
+:::paragraph
+Combining `BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean`, `ChapterYangMillsK0FreeResolvent.lean`, and `ChapterYangMillsK0MassGap.lean` proves the *unconditional qualitative physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap* $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0` for *every* $`SU(N)` ($`N \ge 2`, $`g \neq 0`) — including explicit `SU(2)` and `SU(3)` specializations, global-$`SU(N)` colour-singlet sector inheritance, and a vanishing Borel PVM spectral projection on $`(\mu, \mu + \delta)`. The proof proceeds in four transparent steps and uses *no* Brownian motion, Feynman–Kac formula, or Trotter product formula:
+:::
+
+1. *Rest-frame $`\vec{k} = \vec{0}` concentration, full-vector $`\vec{q} \to \vec{0}` continuity, and Lüscher scaling.* `ymMomCont_k0_concentration` concentrates `ymMomContModel` onto the rest-frame core `ymK0Model` on $`L^2(\mathbb{R}^{3 N_c}_A)` (`ymK0_inner_esa`, `ymK0_outer_esa`), and `ymK0_fiberModel_strong_resolvent_continuity_momentum` proves strong-resolvent continuity as the full momentum vector $`\vec{q} \to \vec{0}`. The abelian $`g = 0` control has no gap (`ymK0_abelian_no_gap`). Under unitary dilation $`A_{ia} \mapsto g^{-1/3} A_{ia}`, `evalR_commPotential_dilation` (`ChapterYangMillsLuscherScaling.lean`) establishes exact $`g^{2/3}` homogeneity of the $`\vec{k} = \vec{0}` potential, and `ChapterYangMillsGlueballSeeds.lean` constructs colour-singlet $`0^{++}`, $`2^{++}`, and $`0^{-+}` polynomial seeds (`colorDer_seed0pp`, `colorDer_seed2ppTraceless`, `colorDer_seed0mp`).
+2. *Simon confining bound and Rellich compact resolvent for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`).* Trivial center and compact-sphere $`\ell^1` adjoint coercivity (`suNFabc_ad_injective`, `suNFabc_ad_l1_lower_bound`) establish Simon's confining lower bound `suN_ymK0_confining_bound`: $`c_1 \sum_m \|\pi_m p\|^2 + c_2 \int \|A\|\,|p|^2 \le Q_{k=0}(p)`. Cutoff approximation and Hermite truncation discharge Rellich compactness of the form embedding unconditionally (`suN_ymK0_compactFormEmbedding`), yielding compact Friedrichs resolvent and a discrete bottom spectrum.
+3. *Elementary positivity improving of $`(H + 1)^{-1}`.* `ChapterYangMillsK0FreeResolvent.lean` builds the Gaussian heat kernel, free heat semigroup, and free resolvent $`R_0(\lambda) = (-\tfrac12\Delta + \lambda)^{-1}` on $`L^2(\mathbb{R}^{3 N_c}_A)`. `ChapterYangMillsK0MassGap.lean` then proves positivity preservation of $`R = (H + 1)^{-1}` and $`R_2 = (H + 2)^{-1}` by a strongly convergent truncated-potential Neumann series, derives $`L^2`-nonnegativity of $`R f - R_2 (R f) = R_2 f`, shows that the positivity support $`S = \{x \mid 0 < (R f)(x)\}` commutes with $`R_2`, and concludes by 1D $`H^1`-slice FTC/Cauchy–Schwarz and connectedness of $`\mathbb{R}` that $`\mathrm{vol}(S) = 0` or $`\mathrm{vol}(S^c) = 0`. Injectivity of $`R` rules out $`\mathrm{vol}(S) = 0`, establishing `ymK0_friedrichsResolvent_positivityImproving` unconditionally.
+4. *Simple real colour-invariant ground state, strict excitation gap, colour-singlet inheritance, and PVM spectral gap.* Perron–Frobenius uniqueness combines with compact resolvent and global colour covariance (`ymK0_simpleGround_real_colorInvariant`) to produce a unique real unit ground state $`\psi` at energy $`\mu = \|R\|^{-1} - 1 > 0` that is automatically invariant under every global $`SU(N)` colour rotation, plus a strict gap $`\delta > 0` on $`\psi^\perp` (`suN_ymK0Inner_exists_excited_form_gap`, `suN_ymK0Inner_singlet_excited_mass_gap`, `suN_ymK0InnerPvm_excited_spectral_gap`), along with explicit `SU(2)` and `SU(3)` specializations. On the numerical side, `ChapterYangMillsExcitationGapCert.lean` verifies finite-core dyadic stopping-rule witnesses (`su2_certified_positive_margin`, `su3_certified_positive_margin`) while the infinite-space quantitative SIRK tail/leakage bound remains open.
+
+```
+#check @BookProof.YangMillsK0ExcitationGap.ymK0_inner_esa
+#check @BookProof.YangMillsK0ExcitationGap.ymK0_outer_esa
+#check @BookProof.YangMillsK0ExcitationGap.ymMomCont_k0_concentration
+#check @BookProof.YangMillsK0ExcitationGap.ymK0_fiberModel_strong_resolvent_continuity_momentum
+#check @BookProof.YangMillsK0ExcitationGap.suNFabc_ad_injective
+#check @BookProof.YangMillsK0ExcitationGap.suNFabc_ad_l1_lower_bound
+#check @BookProof.YangMillsK0ExcitationGap.suN_ymK0_confining_bound
+#check @BookProof.YangMillsK0ExcitationGap.suN_ymK0_compactFormEmbedding
+#check @BookProof.YangMillsK0ExcitationGap.ymK0_simpleGround_real_colorInvariant
+#check @BookProof.YangMillsK0ExcitationGap.ymK0_abelian_no_gap
+#check @BookProof.YangMillsK0MassGap.ymK0_friedrichsResolvent_positivityImproving
+#check @BookProof.YangMillsK0MassGap.suN_ymK0_friedrichsResolvent_positivityImproving
+#check @BookProof.YangMillsK0MassGap.suN_ymK0Inner_exists_excited_form_gap
+#check @BookProof.YangMillsK0MassGap.suN_ymK0Inner_singlet_excited_mass_gap
+#check @BookProof.YangMillsK0MassGap.suN_ymK0InnerPvm_excited_spectral_gap
+#check @BookProof.YangMillsK0MassGap.su2_ymK0_friedrichsResolvent_positivityImproving
+#check @BookProof.YangMillsK0MassGap.su2_ymK0Inner_exists_excited_form_gap
+#check @BookProof.YangMillsK0MassGap.su2_ymK0InnerPvm_top_ground_projection
+#check @BookProof.YangMillsK0MassGap.su2_ymK0FiberModel_zero_exists_excited_form_gap
+#check @BookProof.YangMillsK0MassGap.su2_ymK0Inner_singlet_excited_mass_gap
+#check @BookProof.YangMillsK0MassGap.su3_ymK0_friedrichsResolvent_positivityImproving
+#check @BookProof.YangMillsK0MassGap.su3_ymK0Inner_exists_excited_form_gap
+#check @BookProof.YangMillsK0MassGap.su3_ymK0Inner_singlet_excited_mass_gap
+#check @BookProof.YangMillsK0MassGap.su3_ymK0InnerPvm_excited_spectral_gap
+#check @BookProof.Qym.LuscherScaling.evalR_commPotential_dilation
+#check @BookProof.Qym.GlueballSeeds.colorDer_seed0pp
+#check @BookProof.Qym.GlueballSeeds.colorDer_seed2ppTraceless
+#check @BookProof.Qym.GlueballSeeds.colorDer_seed0mp
+#check @BookProof.YangMillsExcitationGapCert.su2_certified_positive_margin
+#check @BookProof.YangMillsExcitationGapCert.su3_certified_positive_margin
+```
+
 # Summary and Honest Boundaries
 
 The formal core of the Timepiece Yang–Mills quantization programme establishes:
 
-* the gauge-variant vanishing theorem (Elitzur-type no-SSB for gauge symmetry) and well-definedness of gauge-invariant observables on orbits;
-* the algebraic core of $`SU(3)` (totally antisymmetric structure constants, Jacobi identity, Gell-Mann generators) and arbitrary $`SU(N)` ($`N \ge 2`) (`suNGen_closes`, `su3gen_closes`, `suNGaugeAlgebra`), the non-abelian commutator field strength and Bianchi identity, the Heisenberg/Weyl relations, and the nilpotent BRST charge (`ymMomContOmega_nilpotent`, `ymMomContOmega_comm_H`);
-* the concrete realization of $`H_1 = \tfrac12\sum \pi^2 + \tfrac12\sum B^2` on the dense product Hermite core of $`L^2(\mathbb{R}^{99})`, the unitary Mehler bridge, the general unbounded Friedrichs extension theorem and Hashimoto/Galerkin selection, and *unconditional essential self-adjointness* (`ym_h_esa`, `ym_dGamma_esa`) for arbitrary real structure constants;
-* the full fermionic (CAR) and graded Fock spaces $`\Gamma^s \otimes \Gamma^a`, symmetric Fock ESA (`ym_bosonicFock_esa`), the Stone-flow product-to-sum bridge $`\Gamma(e^{-itA}) \leftrightarrow d\Gamma(-iA)` on both tensor and symmetric Fock spaces, and the general finite-label occupation-basis isometry `sectorIsometryGen` alongside the basis-free finite-support sector;
-* the complete resolution of the $`(\deg + 1)^2` weighted-commutator gate (`wCommBound_symm_iff_abelian`): proved with explicit bounds for symmetric $`f_{abc}` and refuted on a quartic row for asymmetric $`f_{abc}`;
-* enumeration-independence of the one-particle Ritz input (`hasOneParticleFormGap_iff_poly`, `ritzInf_coreRepBasis_eq_poly`), whose canonical, enumeration-free form is $`0 < \operatorname{ritzInf}(H_1, \text{polyGaussCore})` (`exists_pos_hasOneParticleFormGapPoly_iff_ritzInf_pos`), together with the additive quartic comparison `ymHamiltonian_quadForm_ge_comm`, the Ritz-bottom bound `quarticWeight_le_ritzInf_of_minimiser`, and the refutation `not_quartic_relativeBound` of any relative bound of the quartic weight by the derivative weight, together with the reduction of that input to the antisymmetric part $`f_{abc} - f_{acb}` of the structure constants (`magPoly_antisymmStruct`, `magEnergy_antisymmStruct`, `ritzInf_antisymmStruct`, `exists_antisymm_ritzInf_eq`), which places every symmetric $`f_{abc}` at the abelian threshold $`0` (`ritzInf_eq_zero_of_symm`);
-* skew-adjointness of the residual Gauss charge closure, its Stone unitary group identification `gaussFlowOp_eq_stoneU` and block-adjoint flow `gaussFlow_eq_blockAdFlow`, unconditional global colour-rotation Stone/PVM commutation on both $`L^2(\mathbb{R}^{99})` (`ymColourRotationU_comm_ymInnerPvm`, `ymOuterColourRotationU_comm_ymOuterPvm`, `ymGaussStone_comm_ymInnerStone`) and $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)` (`suNMomCont_gauge_invariant_mass_gap`), the sharp abelian-vs-nonabelian local-shift boundary (`ymMomCont_abelian_local_gauss_comm` vs. `suNMomCont_local_shift_not_comm`), the `idxD` refutation of per-monomial domination, and the three-profile $`18.5` packet floor, $`1/L` widening scaling, and two-profile Gauss-charge diagnostics.
+* the gauge-variant vanishing theorem (Elitzur-type no-SSB for gauge symmetry), well-definedness of gauge-invariant observables on orbits, and the clear separation between mainstream operator-valued-distribution QYM and `book.tex`'s nested-Fock/Mehler formalism (where $`[W_{ia}, U_{ia}] = 0` yields direct-Fourier `ymMomContModel` with zero convolution);
+* the algebraic core of $`SU(3)` (Gell-Mann generators, Jacobi identity) and arbitrary $`SU(N)` ($`N \ge 2`), the non-abelian field strength and Bianchi identity, the Heisenberg/Weyl relations, and the nilpotent BRST charge (`ymMomContOmega_nilpotent`, `ymMomContOmega_comm_H`);
+* concrete realization on $`L^2(\mathbb{R}^{99})` (`ym_h_esa`, `ym_dGamma_esa`, `ym_bosonicFock_esa`), the unitary Mehler bridge, Friedrichs extension and Hashimoto/Galerkin selection, full fermionic/graded Fock spaces $`\Gamma^s \otimes \Gamma^a`, the product-to-sum Stone bridge, the countable occupation/Fock isometry and non-diagonal `dΓ(A)` lift on `hbosonicFock (L²(ℝ⁹⁹))`, and the weighted-commutator gate dichotomy (`wCommBound_symm_iff_abelian`);
+* *full existence and uniqueness in `book.tex`'s nested-Fock formalism* (`ChapterYangMillsExistenceUniqueness.lean`): unique self-adjoint extensions and Stone flows, $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` with $`n`-Universe factorization, spatial translations and Dirac's $`L^2` obstructions, `DensityMix` invariance, the bounded continuous-in-$`\vec{k}` observable limit (`ymMomCont_k0_bounded_continuous_observable_limit`), closed global-$`SU(N)` singlet subspaces, and unique BRST cohomology Hamiltonian descent;
+* *Tier-2 unconditional unshifted ground-energy floor* (`ChapterYangMillsMomContGap.lean`): $`\lambda_0(h) \ge \mu > 0` above empty $`\Omega_{\mathrm{out}}` for both `ymMomContModel` (`su2MomCont_outer_gap` with $`\mu = (g^2/32)^{1/3}`, `su3MomCont_outer_gap`) and `99`-coord `ymHamiltonian` (`ym_ritzInf_pos_iff_not_symm`, `ym_fock_mass_gap_unconditional`);
+* *Tier-3 unconditional qualitative physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`)* (`ChapterYangMillsK0ExcitationGap.lean`, `ChapterYangMillsK0FreeResolvent.lean`, `ChapterYangMillsK0MassGap.lean`): Simon confining bound, Rellich compact resolvent, full-vector $`\vec{q} \to \vec{0}` strong-resolvent continuity, elementary positivity improving of $`(H + 1)^{-1}` (no Brownian motion, Feynman–Kac, or Trotter formula), simple real colour-invariant ground state, strict excitation gap $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`, global-$`SU(N)` singlet inheritance, and PVM spectral gap (with explicit `SU(2)` and `SU(3)` specializations);
+* skew-adjointness of the residual Gauss charge closure and global colour-rotation Stone/PVM commutation, the sharp abelian-vs-nonabelian local-shift boundary (`ymMomCont_abelian_local_gauss_comm` vs. `suNMomCont_local_shift_not_comm`), the `idxD` and `HamControlsChargeOnCore` refutations (`not_monomialDomination`, `not_hamControlsChargeOnCore`), Lüscher $`g^{2/3}` scaling and glueball seeds, and finite-core dyadic SIRK witnesses (`ChapterYangMillsExcitationGapCert.lean`).
 
 :::paragraph
-*Honest boundaries.* No continuum Yang–Mills existence or physical mass-gap theorem is claimed here. Specifically, four analytic boundaries remain open or refuted outside the verified layer: (1) `ChapterYangMillsMomContGap` (`ymHamiltonian_inner_gap`) and `ChapterYangMillsSUNSymmetry` (`su3_ym_fock_mass_gap_unconditional`, `suNMomCont_gauge_invariant_mass_gap`) prove only a positive *unshifted inner ground-state energy floor* $`\lambda_0(h) \ge \mu > 0` (the zero-Universe $`\Omega_{\mathrm{out}}` to one-Universe floor, `U4`), *not* the physical 1-Universe excitation mass gap; once the ground-state energy is subtracted inside $`h` ($`h_{\mathrm{phys}} = h - \lambda_0(h)I`), that floor cancels out, and proving $`\lambda_1(h) - \lambda_0(h) > 0` (targeted via SIRK maximal resolvent error `U1`–`U3`/`U5` and `SM7` in `softmodes.md`) remains *open*; (2) `HamControlsChargeOnCore` is refuted on the `99`-coordinate jet core by `not_hamControlsChargeOnCore` (`ChapterYangMillsGaussDominationBoundary`), so graph-norm core density for the closed non-abelian Gauss charge needs a different regularity statement or arena, alongside the non-covariant local-vs-global obstruction (`suNMomCont_local_shift_not_comm`); (3) uniform-in-derivative-parameter continuations beyond `0 < ritzInf` on the `99`-mode core remain separated; and (4) taking the continuum limit and verifying Osterwalder–Schrader axioms. The countable occupation/Fock isometry and non-diagonal `dΓ(A)` lift are proved on `hbosonicFock (L²(ℝ⁹⁹))`; carrying the tensor-Fock product-flow `CLM` bound to `hbosonicFock` is a separate remaining Fock boundary. For the free-field Gaussian measure and QED jet-space construction, see {ref "free-field"}[the free-field chapter]; for the corresponding Navier–Stokes operator, Faris–Lavine comparison, and Hashimoto selection theorems, see {ref "ns-one-particle-hamiltonian"}[the Navier–Stokes operator chapters].
+*Honest boundaries.* Keep the four tiers strictly separated: (1) empty outer vacuum $`\Omega_{\mathrm{out}}` ($`n = 0`); (2) proved Tier-2 unshifted ground-energy floor $`\lambda_0(h) \ge \mu > 0` (`Y2`/`U4`); (3) Tier-3 physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0` — *qualitative positivity is proved unconditionally for all $`SU(N)` ($`N \ge 2`, $`g \neq 0`)*, while *quantitative infinite-space SIRK lower bounds (`SM7`/`Y15b`/`YA8(a)-(b)`)* beyond finite-core dyadic witnesses remain *open*; and (4) Tier-4, the formally distinct Clay/OS 4D continuum Yang–Mills Millennium statement (full local 4D $`O(4)` Euclidean covariance and microcausality across all frames, whereas `book.tex`'s rest-frame $`\vec{P}_{\mathrm{tot}} = \vec{0}` theory uses $`O(3) \times \mathbb{Z}_2^\Theta \times \mathbb{R}_\tau` plus global total-momentum relativistic QM boosts), which remains strictly separate and *open*. On the `99`-coordinate jet core, `HamControlsChargeOnCore` is refuted (`not_hamControlsChargeOnCore`), and carrying the tensor-Fock product-flow `CLM` bound to `hbosonicFock` plus $`n \ge 2` relative-momentum scattering remain separate open items. For the free-field Gaussian measure and QED jet-space construction, see {ref "free-field"}[the free-field chapter]; for Navier–Stokes operator theory, see {ref "ns-one-particle-hamiltonian"}[the Navier–Stokes operator chapters].
 :::
 
 :::paragraph
-*The aligned-chart certificate layer.* Five `sorry`-free chapters now sit inside the axiom
-gate: `ChapterYangMillsAlignedBound`, `AlignedDensity`, `AlignedHorizontal`,
-`AlignedVolume`, and `ChapterYangMillsFourthPacket`. Together they supply the part of a
-positivity certificate that can be checked without knowing the gap: the aligned profile's
-lower bound on the horizontal quotient; the two-sided conditional-density comparison at
-every frozen amplitude; the exact Gauss Gram $`\operatorname{diag}(S,M,M,M)`$ of the
-aligned four-coordinate chart and its normalisation $`\pi^2/\sqrt{\det}`$; the sharp
-criterion that an aligned velocity is horizontal exactly on the connection line; and the
-independence conditions under which an extra colour packet leaves the original Gauss
-pairings intact. Their declarations are measured with clean closures. Their role is to
-bound and normalise the ambient chart, not to compute the off-line horizontal form, so they
-do not discharge boundary (1).
+*Archived classical spatial-profile comparison layer (aligned charts).* Five `sorry`-free chapters also sit inside the axiom gate: `ChapterYangMillsAlignedBound`, `AlignedDensity`, `AlignedHorizontal`, `AlignedVolume`, and `ChapterYangMillsFourthPacket`. They supply conditional positivity bounds and exact Gauss Gram normalisations $`\operatorname{diag}(S,M,M,M)` and $`\pi^2/\sqrt{\det}` for classical spatial-profile comparison charts (see {ref "yang-mills-spectators"}[Two spectator modes]). They belong to the classical comparison layer rather than `book.tex`'s primary direct-Fourier nested-Fock proof of the rest-frame excitation mass gap above.
 :::

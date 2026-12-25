@@ -649,9 +649,13 @@ In every case the raw ghost count is $`k + 1` rather than $`k`: `ghostSplit` and
 isolating the extra $`\mathbb{Z}_2` factor introduced by tensoring the bosonic and
 fermionic Fock spaces. Note also an important architectural boundary: these finite-type
 counts certify the manuscript's coordinate-and-jet bookkeeping, whereas in the analytic
-field-theory chapters spatial-derivative products are eliminated by Fourier momentum
-convolution inside the one-particle operator rather than by coordinate-space derivative
-constraints (see {ref "fourier-elimination"}[Fourier elimination] and
+field-theory chapters spatial derivatives are handled directly inside the inner one-particle
+operator: in continuous-momentum $`\lambda\phi^4` and direct-Fourier QYM (`ymMomContModel`,
+where $`[W_{ia}, U_{ia}] = 0` eliminates the cubic cross term on decoupled $`(x, A)`), they
+enter strictly quadratically and map to momentum multipliers *without convolution*, while
+Navier–Stokes and quantum gravity use momentum-space convolution inside $`h` (see
+{ref "quantization-time-evolution"}[Yang–Mills quantization],
+{ref "fourier-elimination"}[Fourier elimination], and
 {ref "second-quantization-esa"}[second quantization]).
 :::
 

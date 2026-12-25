@@ -373,8 +373,12 @@ Kopperman-bridged companions of the rational `2M` `±1`-commutator formalism in
 {ref "ultrafinitist-smk"}[Foundations]). We establish real representations of the Lorentz and Poincaré groups, Wigner's little-group and
 Mackey's imprimitivity theorems, Majorana spinors, the CPT theorem, and the
 spin-$`\tfrac12` localization theorem; physical parity and antiparticles; the
-quantization of Yang–Mills theory from time-evolution, its symmetric-Fock product
-flow, occupation basis, and weighted-commutator gate dichotomy; the Gribov
+quantization of Yang–Mills theory in `book.tex`'s nested-Fock/Mehler formalism
+(direct-Fourier `ymMomContModel` with zero convolution, full existence and
+uniqueness, BRST descent, the Tier-2 unshifted ground-energy floor, and the
+unconditional Tier-3 qualitative rest-frame excitation mass gap for all $`SU(N)`
+with $`N \ge 2`, $`g \neq 0`, plus the classical spatial-profile comparison
+controls in {ref "yang-mills-spectators"}[Two spectator modes]); the Gribov
 ambiguity and statistical source timepieces; the unconditional one-particle gap
 and spectral measure of continuous-momentum $`\lambda\phi^4`; and the 163-coordinate
 Standard Model matter Hamiltonian with its proved potential self-bound and BRST
@@ -383,8 +387,10 @@ cohomology.
 *How to read this part.* {ref "real-representations"}[Real representations] and
 {ref "physical-parity"}[Physical parity] establish the relativistic spinor and CP
 structure. {ref "quantization-time-evolution"}[Yang–Mills quantization] and
-{ref "gribov-ambiguity"}[the Gribov ambiguity] treat non-abelian gauge fields,
-while {ref "lambda4-sector"}[the scalar $`\lambda\phi^4` chapter] gives the
+{ref "gribov-ambiguity"}[the Gribov ambiguity] treat non-abelian gauge fields in
+`book.tex`'s nested-Fock formalism (read {ref "yang-mills-spectators"}[Two spectator
+modes] only as a classical spatial-profile comparison control), while
+{ref "lambda4-sector"}[the scalar $`\lambda\phi^4` chapter] gives the
 cleanest fully continuous interacting model and {ref "standard-model"}[the Standard
 Model] assembles the complete matter, Higgs, and gauge sector.
 

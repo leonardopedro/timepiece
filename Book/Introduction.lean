@@ -460,9 +460,11 @@ in reading order.
 : Relativistic Symmetries, Gauge Theory, and the Standard Model
 
   Real representations of Lorentz and Poincaré, Mackey imprimitivity, CPT, and
-  the spin-$`\tfrac12` localization theorem; physical parity; Yang–Mills
-  quantization, symmetric-Fock flows, occupation bases, and the commutator gate
-  dichotomy; the Gribov ambiguity; continuous-momentum $`\lambda\phi^4`; and
+  the spin-$`\tfrac12` localization theorem; physical parity; direct-Fourier
+  nested-Fock Yang–Mills existence, uniqueness, Tier-2 unshifted floor, and
+  unconditional Tier-3 qualitative rest-frame ($`\vec{k} = \vec{0}`) excitation
+  mass gap for all $`SU(N)` (with classical spatial-profile comparison controls
+  and the Gribov ambiguity); continuous-momentum $`\lambda\phi^4`; and
   the 163-coordinate Standard Model with its potential self-bound and BRST
   cohomology.
 

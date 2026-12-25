@@ -11,12 +11,30 @@ tag := "yang-mills-spectators"
 # Orientation and Status
 
 :::paragraph
-This chapter isolates the smallest object on which the Yang–Mills programme's magnetic mass
-can be measured: two spatial modes that commute with themselves, averaged over a
-one-parameter family of spectator amplitudes. It sits between
-{ref "quantization-time-evolution"}[Yang–Mills quantization] and the mass-gap order that
-consumes it. The two chapters it presents are
-`BookProof/Qym/ChapterYangMillsGaussianSpectator.lean` and
+*Scope note (classical comparison controls vs. `book.tex` nested-Fock QYM).* This chapter
+studies *classical coordinate-space spatial-profile and transverse-chart comparison
+controls* — $`L^2(\mathbb{R}^3)` gauge-orbit metrics $`h_A(V)` on localized commuting
+spatial modes — *not* the primary nested-Fock / Mehler Yang–Mills operator of
+`book.tex`. On `book.tex`'s decoupled inner space
+$`L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)`, the cubic cross term vanishes
+identically ($`[W_{ia}, U_{ia}] = 0`), so spatial derivatives are purely quadratic and a
+direct 3D Fourier transform yields `ymMomContModel` on
+$`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)` *with no convolution and no spatial-packet
+chart*. See {ref "quantization-time-evolution"}[Yang–Mills quantization] for both
+`book.tex`'s existence-and-uniqueness theorem (`ChapterYangMillsExistenceUniqueness.lean`)
+and the unconditional proofs of the Tier-2 unshifted ground-energy floor
+(`ChapterYangMillsMomContGap.lean`) and the Tier-3 qualitative physical 1-Universe
+rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap for all $`SU(N)` ($`N \ge 2`,
+$`g \neq 0`; `ChapterYangMillsK0ExcitationGap.lean`, `ChapterYangMillsK0FreeResolvent.lean`,
+`ChapterYangMillsK0MassGap.lean`).
+:::
+
+:::paragraph
+Within that comparison-control track, this chapter isolates the smallest object on which
+a classical spatial-profile magnetic mass can be measured: two spatial modes that commute
+with themselves, averaged over a one-parameter family of spectator amplitudes. It sits
+after {ref "quantization-time-evolution"}[Yang–Mills quantization]. The two chapters it
+presents are `BookProof/Qym/ChapterYangMillsGaussianSpectator.lean` and
 `BookProof/Qym/ChapterYangMillsWeightedSpectator.lean`, both in the namespace
 `BookProof.YangMillsGaussDilation`; the transverse-chart work order they lead to is
 `BookProof/Qym/ChapterYangMillsTransverseChart.lean`.
@@ -830,8 +848,13 @@ Three statements are deliberately *not* made here. The cyclic wave-function's br
 gauge invariance is not used; it belongs to
 {ref "quantization-time-evolution"}[the Yang–Mills quantization chapter]. No countable
 additivity for an arbitrary bounded symbol is claimed: the PVM's strong laws live in the
-Borel-calculus chapters, not in this pair. And the physical lift's energy — whether
-normalized states in the domain of the full inner form can approach the two-mode cost —
-remains an explicit open order for the mass-gap track, listed in
+Borel-calculus chapters, not in this pair. And for `book.tex`'s primary nested-Fock QYM
+operator, both the Tier-2 unshifted ground-energy floor and the Tier-3 qualitative
+physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap for all
+$`SU(N)` ($`N \ge 2`, $`g \neq 0`) are now *proved unconditionally* via the direct
+spectral route in {ref "quantization-time-evolution"}[Yang–Mills quantization] — without
+requiring an off-line transverse-chart volume from these comparison controls — while
+quantitative infinite-space SIRK lower bounds (`SM7`/`Y15b`) and the formally distinct
+Clay/OS 4D continuum Yang–Mills wording remain open in
 {ref "proof-plans"}[the proof plans appendix].
 :::

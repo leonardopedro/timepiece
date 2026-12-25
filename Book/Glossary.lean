@@ -123,18 +123,34 @@ chapter that develops it in detail.
    $`H = \sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` (creation on the left,
    annihilation on the right) preserving every particle-number sector
    ({ref "second-quantization-esa"}[Second quantization]).
- * *Outer vacuum ground state* — the outer zero-particle vector $`\Omega`,
-   killed automatically by every $`A(e_j)` so $`d\Gamma(h)\Omega = 0`; it is a
-   ground state whenever $`h \ge 0` ({ref "second-quantization-esa"}[Second quantization],
+ * *Outer vacuum ground state* — the outer zero-particle vector $`\Omega_{\mathrm{out}}`
+   ($`n = 0`, zero physical Universes), killed automatically by every $`A(e_j)` so
+   $`d\Gamma(h)\Omega_{\mathrm{out}} = 0`; it is a ground state whenever $`h \ge 0`
+   ({ref "second-quantization-esa"}[Second quantization],
    {ref "lambda4-sector"}[Scalar field]).
  * *One-particle form gap* — the lower bound
    $`\langle x, h x\rangle \ge \mu \|x\|^2` ($`\mu > 0`) on the entire inner
-   space, which lifts directly to a mass gap on the non-vacuum outer Fock
-   sectors ({ref "second-quantization-esa"}[Second quantization]).
- * *Momentum-space convolution* — Fourier-transforming spatial products of
-   fields and their derivatives into momentum convolutions inside $`h`,
-   eliminating coordinate-space jet constraints across continuous field
-   sectors ({ref "fourier-elimination"}[Fourier elimination],
+   space, which lifts directly to a Tier-2 unshifted floor on the non-vacuum outer
+   Fock sectors (distinct from the shift-invariant Tier-3 physical 1-Universe
+   excitation mass gap $`\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`)
+   ({ref "second-quantization-esa"}[Second quantization],
+   {ref "quantization-time-evolution"}[Yang–Mills quantization]).
+ * *Four-tier mass-gap hierarchy (nested Fock)* — strict separation of: (1) empty
+   $`\Omega_{\mathrm{out}}` ($`n = 0`); (2) unshifted ground-energy floor
+   $`\lambda_0(h) \ge \mu > 0` (`Y2`/`U4`); (3) shift-invariant physical 1-Universe
+   rest-frame excitation mass gap $`\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`
+   (qualitatively proved unconditionally for all $`SU(N)`, $`N \ge 2`, $`g \neq 0`;
+   quantitative SIRK bounds open); and (4) the formally distinct Clay/OS 4D
+   continuum Yang–Mills statement ({ref "quantization-time-evolution"}[Yang–Mills quantization],
+   {ref "gribov-ambiguity"}[Gribov ambiguity]).
+ * *Direct-Fourier QYM (`ymMomContModel`) vs. momentum convolution* — on `book.tex`'s
+   decoupled inner space $`L^2(\mathbb{R}^3_x \times \mathbb{R}^{3 N_c}_A)`,
+   $`[W_{ia}, U_{ia}] = 0` keeps spatial derivatives strictly quadratic so a direct
+   3D Fourier transform gives $`h_0 + g^2 V_4` *without convolution*, whereas
+   Navier–Stokes and quantum gravity Fourier-transform spatial products of fields
+   and their derivatives into momentum convolutions inside $`h`
+   ({ref "quantization-time-evolution"}[Yang–Mills quantization],
+   {ref "fourier-elimination"}[Fourier elimination],
    {ref "qg-elimination"}[QG elimination]).
  * *BRST and Gribov ambiguity* — encoding gauge invariance via a nilpotent
    odd charge $`\Omega^2 = 0` and the topological obstruction to choosing a
