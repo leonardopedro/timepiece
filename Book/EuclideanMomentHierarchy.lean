@@ -1528,6 +1528,18 @@ The converse direction uses uniqueness of the self-adjoint extension — `A` is 
 closure — and its domain is a graph core for it (`isGraphCore_of_essentiallySelfAdjointOn`,
 `isGraphCore_clExt`).
 
+Norm-resolvent convergence at the real shift `−1` transfers to the Trotter–Kato
+resolvent point `i`. Since `S = (A + 1)⁻¹` is self-adjoint, `1 - (1 + i)S` has a
+bounded inverse with norm at most `√2` (`norm_sq_le_two_mul_norm_sq_complexShift`),
+so `(A - i)⁻¹ = S (1 - (1 + i)S)⁻¹` (`resCLM_one_eq_friedrichsResolvent_comp`).
+The inverse depends continuously on the norm-convergent family `S_N`, so the
+complex-shift resolvents converge in norm
+(`polymerResolvent_one_tendsto`), and Trotter–Kato yields strong convergence of
+the polymer Stone flows to the free flow (`polymerFriedrichs_flow_tendsto`).
+The realization and graph-core corollaries are
+`polymerFriedrichs_flow_tendsto_of_selfAdjoint` and
+`polymerFriedrichs_flow_tendsto_of_graphCore`.
+
 ```
 #check @BookProof.OSReconstruction.polymerCore
 #check @BookProof.OSReconstruction.polymerNeumann_eq_friedrichsResolvent_core
@@ -1544,6 +1556,14 @@ closure — and its domain is a graph core for it (`isGraphCore_of_essentiallySe
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_selfAdjoint
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto_of_graphCore
 #check @BookProof.OSReconstruction.polymerFriedrichsResolvent_tendsto
+#check @BookProof.OSReconstruction.polymerFriedrichsUSA
+#check @BookProof.OSReconstruction.complexShiftCLM
+#check @BookProof.OSReconstruction.norm_sq_le_two_mul_norm_sq_complexShift
+#check @BookProof.OSReconstruction.resCLM_one_eq_friedrichsResolvent_comp
+#check @BookProof.OSReconstruction.polymerResolvent_one_tendsto
+#check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendsto
+#check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendsto_of_selfAdjoint
+#check @BookProof.OSReconstruction.polymerFriedrichs_flow_tendsto_of_graphCore
 ```
 
 ## The Form Domain Does Not Move
