@@ -1062,6 +1062,29 @@ for the continuum limit.
 
 ### Landed status log (2026-11-25 to 2026-12-06)
 
+**Status (2026-12-07l): the polymer Stone flows converge locally uniformly in time.**
+The strong resolvent convergence at `i` used by 07k is factored out as
+`polymerResolvent_strongConvergence`.  Trotter–Kato's uniform half
+(`trotterKato_tendstoUniformlyOn`) then gives, for every vector `v` and every `T₀ ≥ 0`, uniform
+convergence on `[-T₀, T₀]` of the polymer Stone flows to the free flow
+(`polymerFriedrichs_flow_tendstoUniformlyOn`), with the realization and graph-core corollaries
+`polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint` and
+`polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore`.  Boundary: uniform on each bounded
+time interval only; no graph-core density for a specific OS core is proved.
+
+**Status (2026-12-07k): the polymer Stone flows converge to the free flow by Trotter–Kato.**
+Norm-resolvent convergence at the real shift `−1` is transferred to the Trotter–Kato point
+`i`: for the self-adjoint Friedrichs resolvent `S = (A + 1)⁻¹`, the operator `1 - (1 + i)S`
+has a bounded inverse with norm at most `√2` (`norm_sq_le_two_mul_norm_sq_complexShift`), so
+`(A - i)⁻¹ = S (1 - (1 + i)S)⁻¹` (`resCLM_one_eq_friedrichsResolvent_comp`).  Continuity of
+the inverse along the norm-convergent family gives norm convergence of the complex-shift
+resolvents (`polymerResolvent_one_tendsto`), and Trotter–Kato yields strong convergence of
+the polymer Stone flows to the free flow (`polymerFriedrichs_flow_tendsto`).  The
+self-adjoint-realization and graph-core corollaries are
+`polymerFriedrichs_flow_tendsto_of_selfAdjoint` and
+`polymerFriedrichs_flow_tendsto_of_graphCore`.  Boundary: convergence is at each fixed finite
+time `t`; no time-uniform statement and no graph-core density for a specific OS core is proved.
+
 **Status (2026-12-07j): the graph-core condition is equivalent to essential self-adjointness.**
 For a fixed self-adjoint extension `A` of a symmetric operator `T` on `D`,
 `EssentiallySelfAdjointOn D T ↔ IsGraphCore D A` (`essentiallySelfAdjointOn_iff_isGraphCore`).

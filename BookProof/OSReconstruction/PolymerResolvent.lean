@@ -2,7 +2,9 @@ import Mathlib
 import BookProof.OSReconstruction.PolymerFriedrichs
 import BookProof.OSReconstruction.RelativeBoundFormDomain
 import BookProof.Sirk.ChapterHashimotoShiftInvert
+import BookProof.Sirk.ChapterSirkTrotterKato
 import BookProof.Toolbox.ChapterKatoRellichRelative
+import BookProof.Toolbox.ChapterStoneBridge
 
 /-!
 # The second resolvent identity, and norm-resolvent convergence of the polymer family
@@ -566,5 +568,441 @@ theorem polymerFriedrichsResolvent_tendsto_of_graphCore
       ‖friedrichsResolvent (polymerCore P D N) - friedrichsResolvent P‖) atTop (𝓝 0) :=
   polymerFriedrichsResolvent_tendsto P D
     (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore)
+
+/-! ## The Stone flow of the polymer family
+
+Norm-resolvent convergence at the real shift `-1`, `S_N = (A_N + 1)⁻¹ → S = (A + 1)⁻¹`, is
+transferred to the resolvent point `i` of Trotter–Kato.  Because `S` is self-adjoint, the
+operator `1 - (1 + i) S` is invertible with inverse bounded by `√2`
+(`norm_sq_le_two_mul_norm_sq_complexShift`), so `(A - i)⁻¹ = S (1 - (1 + i) S)⁻¹`; the inverse
+depends continuously on the norm-convergent family `S_N`, giving strong resolvent convergence.
+Trotter–Kato then yields strong convergence of the polymer Stone flows to the free flow. -/
+
+open BookProof.ChapterStoneResolvent BookProof.ChapterSirkTrotterKato BookProof.StoneBridge
+open BookProof.FriedrichsCanonical
+
+omit [CompleteSpace F] in
+/-- The shift `1 - (1 + i) S` used to pass from the real resolvent `(A + 1)⁻¹ = S` to
+`(A - i)⁻¹`. -/
+def complexShiftCLM (S : F →L[ℂ] F) : F →L[ℂ] F :=
+  1 - ((1 : ℂ) + Complex.I) • S
+
+theorem norm_sq_le_two_mul_norm_sq_complexShift (S : F →L[ℂ] F) (hS : IsSelfAdjoint S) (x : F) :
+    ‖x‖ ^ 2 ≤ 2 * ‖complexShiftCLM S x‖ ^ 2 := by
+  have hsym : ∀ u v : F, inner ℂ (S u) v = inner ℂ u (S v) :=
+    ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hS
+  let a : F := x - S x
+  let b : F := S x
+  have hB : complexShiftCLM S x = a - Complex.I • b := by
+    simp only [complexShiftCLM, a, b, ContinuousLinearMap.sub_apply,
+      ContinuousLinearMap.one_apply, ContinuousLinearMap.smul_apply]
+    rw [add_smul, one_smul]
+    abel
+  have hreal : (starRingEnd ℂ) (inner ℂ a b) = inner ℂ a b := by
+    have h1 : (starRingEnd ℂ) (inner ℂ a b) = inner ℂ b a := inner_conj_symm b a
+    have h2 : inner ℂ b a = inner ℂ a b := by
+      simp only [a, b, inner_sub_left, inner_sub_right, hsym x x]
+    rw [h1, h2]
+  have him : (inner ℂ a b).im = 0 := Complex.conj_eq_iff_im.mp hreal
+  have hcross : RCLike.re (inner ℂ a (Complex.I • b)) = 0 := by
+    rw [inner_smul_right]
+    change (Complex.I * inner ℂ a b).re = 0
+    rw [Complex.mul_re]
+    simp [Complex.I_re, Complex.I_im, him]
+  have hB_sq : ‖complexShiftCLM S x‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
+    rw [hB, norm_sub_sq (𝕜 := ℂ), hcross]
+    simp [norm_smul, Complex.norm_I, mul_comm]
+  have hx_sq : ‖x‖ ^ 2 = ‖a‖ ^ 2 + 2 * RCLike.re (inner ℂ a b) + ‖b‖ ^ 2 := by
+    have hx : x = a + b := by
+      simp [a, b]
+    rw [hx, norm_add_sq (𝕜 := ℂ)]
+  have hr_eq : RCLike.re (inner ℂ a b) = (inner ℂ a b).re := rfl
+  have hr_le : (inner ℂ a b).re ≤ ‖a‖ * ‖b‖ := by
+    have h1 : |(inner ℂ a b).re| ≤ ‖inner ℂ a b‖ := Complex.abs_re_le_norm _
+    exact le_trans (le_abs_self _) (le_trans h1 (norm_inner_le_norm a b))
+  have hsq : 2 * ‖a‖ * ‖b‖ ≤ ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
+    nlinarith [sq_nonneg (‖a‖ - ‖b‖), norm_nonneg a, norm_nonneg b]
+  nlinarith [norm_nonneg (complexShiftCLM S x), hsq, hr_le, hB_sq, hx_sq, hr_eq]
+
+/-- The Friedrichs realization of a positive symmetric operator, bundled as an unbounded
+self-adjoint operator. -/
+def polymerFriedrichsUSA (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    UnboundedSelfAdjoint F :=
+  unboundedSelfAdjointOf hdense (friedrichsOp_isSelfAdjointExtension P hdense)
+
+@[simp] theorem polymerFriedrichsUSA_domain (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    (polymerFriedrichsUSA P hdense).domain = friedrichsDomain P := rfl
+
+@[simp] theorem polymerFriedrichsUSA_op (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    (polymerFriedrichsUSA P hdense).op = friedrichsOp P hdense := rfl
+
+/-- The Friedrichs resolvent as a linear equivalence `F ≃ friedrichsDomain P`. -/
+def friedrichsResolventEquiv (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    F ≃ₗ[ℂ] friedrichsDomain P := by
+  refine LinearEquiv.ofBijective
+    { toFun := fun u => ⟨friedrichsResolvent P u, ⟨u, rfl⟩⟩
+      map_add' := ?_
+      map_smul' := ?_ } ⟨?_, ?_⟩
+  · intro u v
+    exact Subtype.ext (map_add (friedrichsResolvent P) u v)
+  · intro c u
+    exact Subtype.ext (map_smul (friedrichsResolvent P) c u)
+  · intro u v h
+    exact friedrichsResolvent_injective P hdense (congrArg Subtype.val h)
+  · intro x
+    obtain ⟨u, hu⟩ := x.2
+    refine ⟨u, Subtype.ext ?_⟩
+    simpa using hu
+
+/-- The corresponding linear equivalence presenting `1 - (1 + i) S` as an automorphism. -/
+def complexShiftEquiv (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    F ≃ₗ[ℂ] F :=
+  (friedrichsResolventEquiv P hdense).trans
+    ((polymerFriedrichsUSA P hdense).shiftEquiv one_ne_zero)
+
+theorem complexShiftEquiv_apply (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) (u : F) :
+    complexShiftEquiv P hdense u = complexShiftCLM (friedrichsResolvent P) u := by
+  rw [complexShiftEquiv, LinearEquiv.trans_apply]
+  change (polymerFriedrichsUSA P hdense).shift 1
+    (friedrichsResolventEquiv P hdense u) = _
+  rw [UnboundedSelfAdjoint.shift_apply]
+  change friedrichsOp P hdense
+      ⟨friedrichsResolvent P u, resolvent_mem_friedrichsDomain P u⟩
+    - (((1 : ℝ) : ℂ) * Complex.I) •
+      (friedrichsResolventEquiv P hdense u : F) = _
+  rw [show ((friedrichsResolventEquiv P hdense u : friedrichsDomain P) : F) =
+    friedrichsResolvent P u from rfl]
+  rw [friedrichsOp_resolvent]
+  simp only [complexShiftCLM, ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
+    ContinuousLinearMap.smul_apply]
+  push_cast
+  simp only [one_mul]
+  rw [add_smul, one_smul]
+  abel
+
+/-- The inverse of `1 - (1 + i) S`, as a bounded operator. -/
+def complexShiftInverse (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    F →L[ℂ] F :=
+  LinearMap.mkContinuous (complexShiftEquiv P hdense).symm.toLinearMap (Real.sqrt 2) fun y => by
+    set x : F := (complexShiftEquiv P hdense).symm y with hx
+    have hBeq : complexShiftCLM (friedrichsResolvent P) x = y := by
+      rw [← complexShiftEquiv_apply P hdense x, hx, LinearEquiv.apply_symm_apply]
+    have hsq : ‖x‖ ^ 2 ≤ 2 * ‖y‖ ^ 2 := by
+      have h := norm_sq_le_two_mul_norm_sq_complexShift (friedrichsResolvent P)
+        (friedrichsResolvent_isSelfAdjoint P) x
+      rwa [hBeq] at h
+    have h2 : ‖x‖ ^ 2 ≤ (Real.sqrt 2 * ‖y‖) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+      simpa [mul_comm, mul_left_comm, mul_assoc] using hsq
+    have h := Real.sqrt_le_sqrt h2
+    simpa [Real.sqrt_sq (norm_nonneg x),
+      Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg 2) (norm_nonneg y))] using h
+
+theorem complexShiftCLM_complexShiftInverse (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    (y : F) : complexShiftCLM (friedrichsResolvent P) (complexShiftInverse P hdense y) = y := by
+  rw [← complexShiftEquiv_apply P hdense]
+  exact LinearEquiv.apply_symm_apply _ _
+
+theorem complexShiftInverse_complexShiftCLM (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    (x : F) : complexShiftInverse P hdense (complexShiftCLM (friedrichsResolvent P) x) = x := by
+  rw [← complexShiftEquiv_apply P hdense]
+  exact LinearEquiv.symm_apply_apply _ _
+
+theorem norm_complexShiftInverse_le (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    ‖complexShiftInverse P hdense‖ ≤ Real.sqrt 2 := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg 2) fun y => ?_
+  set x : F := (complexShiftEquiv P hdense).symm y with hx
+  have hBeq : complexShiftCLM (friedrichsResolvent P) x = y := by
+    rw [← complexShiftEquiv_apply P hdense x, hx, LinearEquiv.apply_symm_apply]
+  have hsq : ‖x‖ ^ 2 ≤ 2 * ‖y‖ ^ 2 := by
+    have h := norm_sq_le_two_mul_norm_sq_complexShift (friedrichsResolvent P)
+      (friedrichsResolvent_isSelfAdjoint P) x
+    rwa [hBeq] at h
+  have h2 : ‖x‖ ^ 2 ≤ (Real.sqrt 2 * ‖y‖) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    simpa [mul_comm, mul_left_comm, mul_assoc] using hsq
+  have h := Real.sqrt_le_sqrt h2
+  have hxle : ‖x‖ ≤ Real.sqrt 2 * ‖y‖ := by
+    simpa [Real.sqrt_sq (norm_nonneg x),
+      Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg 2) (norm_nonneg y))] using h
+  simpa [complexShiftInverse, x] using hxle
+
+/-- The resolvent `(A - i)⁻¹` of the Friedrichs realization in terms of `S = (A + 1)⁻¹`. -/
+theorem resCLM_one_eq_friedrichsResolvent_comp (P : PosSymOp F)
+    (hdense : Dense (P.dom : Set F)) (y : F) :
+    (polymerFriedrichsUSA P hdense).resCLM 1 y =
+      friedrichsResolvent P (complexShiftInverse P hdense y) := by
+  set x : F := complexShiftInverse P hdense y with hx
+  let z : friedrichsDomain P := ⟨friedrichsResolvent P x,
+    resolvent_mem_friedrichsDomain P x⟩
+  have hshift : (polymerFriedrichsUSA P hdense).shift 1 z = y := by
+    rw [UnboundedSelfAdjoint.shift_apply]
+    change friedrichsOp P hdense z - (((1 : ℝ) : ℂ) * Complex.I) • (z : F) = y
+    rw [show friedrichsOp P hdense z = x - friedrichsResolvent P x from
+      friedrichsOp_resolvent P hdense x]
+    have hB : complexShiftCLM (friedrichsResolvent P) x = y :=
+      complexShiftCLM_complexShiftInverse P hdense y
+    change (x - friedrichsResolvent P x)
+      - (((1 : ℝ) : ℂ) * Complex.I) • (friedrichsResolvent P x) = y
+    rw [← hB]
+    simp only [complexShiftCLM, ContinuousLinearMap.sub_apply, ContinuousLinearMap.one_apply,
+      ContinuousLinearMap.smul_apply]
+    push_cast
+    simp only [one_mul]
+    rw [add_smul, one_smul]
+    abel
+  have hres : (polymerFriedrichsUSA P hdense).res 1 y = z := by
+    apply (polymerFriedrichsUSA P hdense).shift_injective one_ne_zero
+    rw [UnboundedSelfAdjoint.shift_res _ one_ne_zero y, hshift]
+  rw [UnboundedSelfAdjoint.resCLM_apply, hres]
+
+omit [CompleteSpace F] in
+theorem complexShiftCLM_sub (S S' : F →L[ℂ] F) :
+    complexShiftCLM S - complexShiftCLM S' = ((1 : ℂ) + Complex.I) • (S' - S) := by
+  simp only [complexShiftCLM, sub_sub_sub_cancel_left, smul_sub]
+
+theorem norm_sub_complexShiftCLM_le (S S' : F →L[ℂ] F) :
+    ‖complexShiftCLM S - complexShiftCLM S'‖ ≤ 2 * ‖S - S'‖ := by
+  rw [complexShiftCLM_sub]
+  have hc : ‖(1 : ℂ) + Complex.I‖ ≤ 2 := by
+    calc ‖(1 : ℂ) + Complex.I‖ ≤ ‖(1 : ℂ)‖ + ‖Complex.I‖ := norm_add_le _ _
+      _ = 2 := by norm_num
+  calc ‖((1 : ℂ) + Complex.I) • (S' - S)‖
+      ≤ ‖(1 : ℂ) + Complex.I‖ * ‖S' - S‖ := norm_smul_le _ _
+    _ ≤ 2 * ‖S' - S‖ := mul_le_mul_of_nonneg_right hc (norm_nonneg _)
+    _ = 2 * ‖S - S'‖ := by rw [norm_sub_rev S' S]
+
+theorem norm_sub_complexShiftInverse_le (P Q : PosSymOp F)
+    (hP : Dense (P.dom : Set F)) (hQ : Dense (Q.dom : Set F)) :
+    ‖complexShiftInverse P hP - complexShiftInverse Q hQ‖ ≤
+      2 * ‖complexShiftCLM (friedrichsResolvent P)
+        - complexShiftCLM (friedrichsResolvent Q)‖ := by
+  set SP := friedrichsResolvent P
+  set SQ := friedrichsResolvent Q
+  set BP := complexShiftCLM SP
+  set BQ := complexShiftCLM SQ
+  set BinvP := complexShiftInverse P hP
+  set BinvQ := complexShiftInverse Q hQ
+  have hBP (y : F) : BP y = complexShiftCLM SP y := rfl
+  have hBQ (y : F) : BQ y = complexShiftCLM SQ y := rfl
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun y => ?_
+  have hpoint : (BinvP - BinvQ) y = BinvP ((BQ - BP) (BinvQ y)) := by
+    rw [ContinuousLinearMap.sub_apply]
+    calc BinvP y - BinvQ y
+        = BinvP y - BinvP (BP (BinvQ y)) := by
+            rw [complexShiftInverse_complexShiftCLM P hP (BinvQ y)]
+      _ = BinvP (y - BP (BinvQ y)) := by rw [map_sub]
+      _ = BinvP ((BQ - BP) (BinvQ y)) := by
+            congr 1
+            rw [ContinuousLinearMap.sub_apply]
+            congr 1
+            exact (complexShiftCLM_complexShiftInverse Q hQ y).symm
+  have h1 : ‖BinvP ((BQ - BP) (BinvQ y))‖ ≤ ‖BinvP‖ * ‖(BQ - BP) (BinvQ y)‖ :=
+    ContinuousLinearMap.le_opNorm BinvP _
+  have h2 : ‖(BQ - BP) (BinvQ y)‖ ≤ ‖BQ - BP‖ * ‖BinvQ y‖ :=
+    ContinuousLinearMap.le_opNorm (BQ - BP) _
+  have h3 : ‖BinvQ y‖ ≤ ‖BinvQ‖ * ‖y‖ := ContinuousLinearMap.le_opNorm BinvQ y
+  have hPnorm : ‖BinvP‖ ≤ Real.sqrt 2 := norm_complexShiftInverse_le P hP
+  have hQnorm : ‖BinvQ‖ ≤ Real.sqrt 2 := norm_complexShiftInverse_le Q hQ
+  have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hnonneg : 0 ≤ ‖BQ - BP‖ := norm_nonneg _
+  rw [hpoint]
+  calc ‖BinvP ((BQ - BP) (BinvQ y))‖
+      ≤ ‖BinvP‖ * (‖BQ - BP‖ * (‖BinvQ‖ * ‖y‖)) :=
+        le_trans h1 (mul_le_mul_of_nonneg_left (le_trans h2
+          (mul_le_mul_of_nonneg_left h3 (norm_nonneg _))) (norm_nonneg _))
+    _ ≤ Real.sqrt 2 * (‖BQ - BP‖ * (Real.sqrt 2 * ‖y‖)) := by
+        refine mul_le_mul hPnorm ?_ (by positivity) (Real.sqrt_nonneg 2)
+        refine mul_le_mul_of_nonneg_left ?_ hnonneg
+        exact mul_le_mul_of_nonneg_right hQnorm (norm_nonneg y)
+    _ = (Real.sqrt 2 * Real.sqrt 2) * ‖BQ - BP‖ * ‖y‖ := by ring
+    _ = 2 * ‖BQ - BP‖ * ‖y‖ := by rw [hsq]
+    _ = 2 * ‖BP - BQ‖ * ‖y‖ := by rw [norm_sub_rev BQ BP]
+
+theorem friedrichsResolvent_norm_le_one (P : PosSymOp F) :
+    ‖friedrichsResolvent P‖ ≤ 1 := by
+  rw [friedrichsResolvent]
+  exact LinearMap.mkContinuous_norm_le _ zero_le_one _
+
+theorem resCLM_one_eq_mul_complexShiftInverse (P : PosSymOp F)
+    (hdense : Dense (P.dom : Set F)) :
+    (polymerFriedrichsUSA P hdense).resCLM 1 =
+      friedrichsResolvent P * complexShiftInverse P hdense := by
+  ext y
+  rw [resCLM_one_eq_friedrichsResolvent_comp]
+  simp [ContinuousLinearMap.mul_apply]
+
+theorem polymerResolvent_one_tendsto (P : PosSymOp F) (D : PolymerForm F)
+    (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op) :
+    Tendsto (fun N : ℕ => ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1‖) atTop (𝓝 0) := by
+  have hS : Tendsto (fun N : ℕ =>
+      ‖friedrichsResolvent (polymerCore P D N) - friedrichsResolvent P‖) atTop (𝓝 0) :=
+    polymerFriedrichsResolvent_tendsto P D hesa
+  have hbound : Tendsto (fun N : ℕ => (4 + Real.sqrt 2) *
+      ‖friedrichsResolvent (polymerCore P D N) - friedrichsResolvent P‖) atTop (𝓝 0) := by
+    have h := hS.const_mul (4 + Real.sqrt 2)
+    simpa using h
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hbound
+    (fun N => norm_nonneg _) fun N => ?_
+  rw [resCLM_one_eq_mul_complexShiftInverse (polymerCore P D N) hdense,
+    resCLM_one_eq_mul_complexShiftInverse P hdense]
+  let SN := friedrichsResolvent (polymerCore P D N)
+  let S0 := friedrichsResolvent P
+  let BN := complexShiftCLM SN
+  let B0 := complexShiftCLM S0
+  let BinvN := complexShiftInverse (polymerCore P D N) hdense
+  let Binv0 := complexShiftInverse P hdense
+  have hBN0 : SN * BinvN - S0 * Binv0 =
+      (SN - S0) * BinvN + S0 * (BinvN - Binv0) := by
+    rw [sub_mul, mul_sub]
+    abel
+  rw [hBN0]
+  have h1 : ‖(SN - S0) * BinvN‖ ≤ ‖SN - S0‖ * Real.sqrt 2 :=
+    le_trans (ContinuousLinearMap.opNorm_comp_le (SN - S0) BinvN)
+      (mul_le_mul_of_nonneg_left (norm_complexShiftInverse_le (polymerCore P D N) hdense)
+        (norm_nonneg _))
+  have h2 : ‖S0 * (BinvN - Binv0)‖ ≤ ‖BinvN - Binv0‖ := by
+    change ‖S0.comp (BinvN - Binv0)‖ ≤ ‖BinvN - Binv0‖
+    calc ‖S0.comp (BinvN - Binv0)‖
+        ≤ ‖S0‖ * ‖BinvN - Binv0‖ := ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ 1 * ‖BinvN - Binv0‖ :=
+          mul_le_mul_of_nonneg_right (friedrichsResolvent_norm_le_one P) (norm_nonneg _)
+      _ = ‖BinvN - Binv0‖ := one_mul _
+  have h3 : ‖BinvN - Binv0‖ ≤ 2 * ‖B0 - BN‖ := by
+    have h := norm_sub_complexShiftInverse_le (polymerCore P D N) P hdense hdense
+    rw [norm_sub_rev (complexShiftCLM (friedrichsResolvent (polymerCore P D N)))
+      (complexShiftCLM (friedrichsResolvent P))] at h
+    simpa [BinvN, Binv0, B0, BN] using h
+  have h4 : ‖B0 - BN‖ ≤ 2 * ‖SN - S0‖ := by
+    have h := norm_sub_complexShiftCLM_le (friedrichsResolvent P)
+      (friedrichsResolvent (polymerCore P D N))
+    rw [norm_sub_rev (friedrichsResolvent P)
+      (friedrichsResolvent (polymerCore P D N))] at h
+    simpa [B0, BN, S0, SN] using h
+  have h34 : ‖BinvN - Binv0‖ ≤ 4 * ‖SN - S0‖ := by
+    calc ‖BinvN - Binv0‖ ≤ 2 * ‖B0 - BN‖ := h3
+      _ ≤ 2 * (2 * ‖SN - S0‖) := mul_le_mul_of_nonneg_left h4 zero_le_two
+      _ = 4 * ‖SN - S0‖ := by ring
+  have hsum : ‖(SN - S0) * BinvN + S0 * (BinvN - Binv0)‖ ≤
+      ‖SN - S0‖ * Real.sqrt 2 + ‖BinvN - Binv0‖ :=
+    le_trans (norm_add_le _ _) (add_le_add h1 h2)
+  have hsum2 : ‖(SN - S0) * BinvN + S0 * (BinvN - Binv0)‖ ≤
+      (4 + Real.sqrt 2) * ‖SN - S0‖ := by
+    calc ‖(SN - S0) * BinvN + S0 * (BinvN - Binv0)‖
+        ≤ ‖SN - S0‖ * Real.sqrt 2 + ‖BinvN - Binv0‖ := hsum
+      _ ≤ ‖SN - S0‖ * Real.sqrt 2 + 4 * ‖SN - S0‖ := by
+          linarith [hsum, h34]
+      _ = (4 + Real.sqrt 2) * ‖SN - S0‖ := by ring
+  exact hsum2
+
+/-- **Strong resolvent convergence of the polymer family at the Trotter–Kato point `i`.**
+There is one strong-convergence hypothesis, used by both the fixed-time and the locally uniform
+Stone-flow statements. -/
+theorem polymerResolvent_strongConvergence (P : PosSymOp F) (D : PolymerForm F)
+    (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op) :
+    StrongResolventConvergence (polymerFriedrichsUSA P hdense)
+      (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense) := by
+  intro y
+  have hnorm := polymerResolvent_one_tendsto P D hdense hesa
+  have hb : Tendsto (fun N : ℕ =>
+      ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1‖ * ‖y‖) atTop (𝓝 0) := by
+    have := hnorm.mul_const ‖y‖
+    simpa using this
+  have hzero : Tendsto (fun N : ℕ =>
+      ‖((polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1) y‖) atTop (𝓝 0) :=
+    squeeze_zero (g := fun N : ℕ =>
+      ‖(polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1
+        - (polymerFriedrichsUSA P hdense).resCLM 1‖ * ‖y‖)
+      (fun N => norm_nonneg _) (fun N => ContinuousLinearMap.le_opNorm _ y) hb
+  have hsub : Tendsto (fun N : ℕ =>
+      (polymerFriedrichsUSA (polymerCore P D N) hdense).resCLM 1 y
+        - (polymerFriedrichsUSA P hdense).resCLM 1 y) atTop (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr hzero
+  simpa using hsub.add_const ((polymerFriedrichsUSA P hdense).resCLM 1 y)
+
+theorem polymerFriedrichs_flow_tendsto (P : PosSymOp F) (D : PolymerForm F)
+    (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op)
+    (v : F) (t : ℝ) :
+    Tendsto (fun N : ℕ => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
+      atTop (𝓝 ((polymerFriedrichsUSA P hdense).stoneU t v)) :=
+  trotterKato_tendsto (polymerFriedrichsUSA P hdense)
+    (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense)
+    (polymerResolvent_strongConvergence P D hdense hesa) v t
+
+/-- **The polymer Stone flows converge locally uniformly in time.**  Strong resolvent
+convergence at `i` (`polymerResolvent_strongConvergence`) upgrades by Trotter–Kato to uniform
+convergence on every bounded time interval `[-T₀, T₀]`. -/
+theorem polymerFriedrichs_flow_tendstoUniformlyOn (P : PosSymOp F) (D : PolymerForm F)
+    (hdense : Dense (P.dom : Set F)) (hesa : EssentiallySelfAdjointOn P.dom P.op)
+    (v : F) {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    TendstoUniformlyOn
+      (fun N t => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
+      (fun t => (polymerFriedrichsUSA P hdense).stoneU t v) atTop (Set.Icc (-T₀) T₀) :=
+  trotterKato_tendstoUniformlyOn (polymerFriedrichsUSA P hdense)
+    (fun N => polymerFriedrichsUSA (polymerCore P D N) hdense)
+    (polymerResolvent_strongConvergence P D hdense hesa) v hT₀
+
+theorem dense_friedrichsDomain (P : PosSymOp F) (hdense : Dense (P.dom : Set F)) :
+    Dense (friedrichsDomain P : Set F) :=
+  dense_domain_of_isSelfAdjointExtension hdense
+    (friedrichsOp_isSelfAdjointExtension P hdense)
+
+/-- **The polymer Stone flows converge for a free operator given as a positive self-adjoint
+realization.**  The 07h realization input already carries essential self-adjointness
+(`essentiallySelfAdjointOn_friedrichsPosSymOp`), and its Friedrichs domain is dense, so the
+polymer flows converge to the free flow by `polymerFriedrichs_flow_tendsto`. -/
+theorem polymerFriedrichs_flow_tendsto_of_selfAdjoint (Q : PosSymOp F)
+    (hdense : Dense (Q.dom : Set F)) (D : PolymerForm F) (v : F) (t : ℝ) :
+    Tendsto (fun N : ℕ =>
+        (polymerFriedrichsUSA (polymerCore (friedrichsPosSymOp Q hdense) D N)
+          (dense_friedrichsDomain Q hdense)).stoneU t v) atTop
+      (𝓝 ((polymerFriedrichsUSA (friedrichsPosSymOp Q hdense)
+          (dense_friedrichsDomain Q hdense)).stoneU t v)) :=
+  polymerFriedrichs_flow_tendsto (friedrichsPosSymOp Q hdense) D
+    (dense_friedrichsDomain Q hdense)
+    (essentiallySelfAdjointOn_friedrichsPosSymOp Q hdense) v t
+
+/-- **The polymer Stone flows converge from a graph-core input.**  When the free operator is
+given on a graph core of a self-adjoint extension, essential self-adjointness follows from the
+core-transfer principle, so the polymer flows converge to the free flow. -/
+theorem polymerFriedrichs_flow_tendsto_of_graphCore
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension P.op A)
+    (hcore : BookProof.GraphCore.IsGraphCore P.dom A) (D : PolymerForm F)
+    (v : F) (t : ℝ) :
+    Tendsto (fun N : ℕ => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
+      atTop (𝓝 ((polymerFriedrichsUSA P hdense).stoneU t v)) :=
+  polymerFriedrichs_flow_tendsto P D hdense
+    (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore) v t
+
+/-- **Locally uniform flow convergence for a free positive self-adjoint realization.** -/
+theorem polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint (Q : PosSymOp F)
+    (hdense : Dense (Q.dom : Set F)) (D : PolymerForm F) (v : F) {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    TendstoUniformlyOn
+      (fun N t => (polymerFriedrichsUSA (polymerCore (friedrichsPosSymOp Q hdense) D N)
+        (dense_friedrichsDomain Q hdense)).stoneU t v)
+      (fun t => (polymerFriedrichsUSA (friedrichsPosSymOp Q hdense)
+        (dense_friedrichsDomain Q hdense)).stoneU t v) atTop (Set.Icc (-T₀) T₀) :=
+  polymerFriedrichs_flow_tendstoUniformlyOn (friedrichsPosSymOp Q hdense) D
+    (dense_friedrichsDomain Q hdense)
+    (essentiallySelfAdjointOn_friedrichsPosSymOp Q hdense) v hT₀
+
+/-- **Locally uniform flow convergence from a graph-core input.** -/
+theorem polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore
+    (P : PosSymOp F) (hdense : Dense (P.dom : Set F))
+    {Dom : Submodule ℂ F} {A : Dom →ₗ[ℂ] F}
+    (hA : BookProof.EsaClosure.IsSelfAdjointExtension P.op A)
+    (hcore : BookProof.GraphCore.IsGraphCore P.dom A) (D : PolymerForm F)
+    (v : F) {T₀ : ℝ} (hT₀ : 0 ≤ T₀) :
+    TendstoUniformlyOn
+      (fun N t => (polymerFriedrichsUSA (polymerCore P D N) hdense).stoneU t v)
+      (fun t => (polymerFriedrichsUSA P hdense).stoneU t v) atTop (Set.Icc (-T₀) T₀) :=
+  polymerFriedrichs_flow_tendstoUniformlyOn P D hdense
+    (essentiallySelfAdjointOn_of_isSelfAdjointExtension_graphCore hA hcore) v hT₀
+
 
 end

@@ -190,7 +190,16 @@ translation-invariant observables.  This module formalizes:
     `su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving` off the top
     ground vector.  At `q = 0` the fibre model has the `k = 0` inner domain and
     resolvent, transferring this bound to
-    `su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving`.
+    `su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving`; the
+    explicit operator comparison `su2_ymK0FiberModel_zero_friedrichsOp_eq_of_coe`
+    transfers the fibre excited-state form gap, no-eigenvalue exclusion, and
+    coercivity as `su2_ymK0FiberModel_zero_exists_excited_form_gap_of_positivityImproving`,
+    `su2_ymK0FiberModel_zero_no_excited_eigenvalue_below_gap_of_positivityImproving`,
+    and `su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving`.  At the top
+    energy `μ = ‖(P + 1)⁻¹‖⁻¹ - 1`, the `SU(2)` inner PVM package
+    `su2_ymK0InnerPvm_top_ground_projection_of_positivityImproving` records the empty
+    projections on `(-∞, μ)` and `(0, μ)`, the rank-one projection at `{μ}`, and the
+    complementary `(μ, ∞)` projection.
 15. **Step 3b Galerkin-tail equivalence and compactness discharge** — the toolbox theorem
     `isCompactOperator_tendsto_norm_sub_starProjection_comp` gives a vanishing Galerkin
     tail for every compact operator, and `ymK0_compactFormEmbedding_iff_tail_tendsto`
@@ -1132,12 +1141,7 @@ theorem ymMomCont_k0_quadratic_observable_expectation (Nc : ℕ)
         ∑ j : Fin 3, mulOp (liftK Nc (X j) * liftA Nc (O1 j)) Ψ +
         ∑ j : Fin 3, ∑ l : Fin 3,
           mulOp (liftK Nc (X j * X l) * liftA Nc (O2 j l)) Ψ) = _
-<<<<<<< HEAD
-    simp only [map_add, map_sum]
-=======
-    rw [map_add, map_add, map_sum, map_sum, map_sum]
->>>>>>> 52e042ab0d77bbc10282d3d94dad627f7a2a06fe
-    rfl
+    simp only [map_add, map_sum, pgMap_apply]
   rw [hsum_pg, inner_add_right, inner_add_right]
   simp only [inner_sum]
   congr 1
@@ -1477,13 +1481,9 @@ theorem ymMomCont_k0_affine_observable_limit (Nc : ℕ) (g : ℝ)
   rw [hfun]
   simpa [q, add_comm] using hlim
 
-<<<<<<< HEAD
-set_option maxHeartbeats 2000000 in
--- Expanding the nested momentum sums and resolvent terms is expensive here.
-=======
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4000 in
 -- The quadratic observable limit expands the momentum sums.
->>>>>>> 52e042ab0d77bbc10282d3d94dad627f7a2a06fe
 /-- **Quadratic-in-momentum observable limit**: for every gauge-field polynomial `P` and every
 quadratic-in-momentum observable
 `O₀(A) + Σ_j k_j O₁_j(A) + Σ_{j,l} k_j k_l O₂_{jl}(A)`, there
@@ -10600,25 +10600,6 @@ theorem su2_ymK0FiberModel_zero_excited_resolvent_bound_of_positivityImproving
   have hRpos' : ∀ f : L2d (3 * 3), L2Nonnegative f → f ≠ 0 →
       L2StrictlyPositive ((friedrichsResolvent PI) f) := by
     intro f hf hne
-<<<<<<< HEAD
-    exact (congrArg (fun R => L2StrictlyPositive (R f)) hres).mp (hRpos f hf hne)
-  let P : UnboundedSelfAdjoint (L2d (3 * 3)) → PosSymOp (L2d (3 * 3)) → Prop :=
-    fun F PF =>
-      ∃ ψ : F.domain, ∃ δ > 0,
-        ‖(ψ : L2d (3 * 3))‖ = 1 ∧
-        F.op ψ =
-          (((‖friedrichsResolvent PF‖⁻¹ - 1 : ℝ) : ℂ)) • (ψ : L2d (3 * 3)) ∧
-        ∀ u : L2d (3 * 3), inner ℂ (ψ : L2d (3 * 3)) u = 0 →
-          ‖friedrichsResolvent PF u‖ ≤
-            (1 / ((‖friedrichsResolvent PF‖⁻¹ - 1) + δ + 1)) * ‖u‖ ∧
-          (inner ℂ u (friedrichsResolvent PF u)).re ≤
-            (1 / ((‖friedrichsResolvent PF‖⁻¹ - 1) + δ + 1)) * ‖u‖ ^ 2
-  have hP : P I PI :=
-    su2_ymK0Inner_excited_resolvent_bound_of_positivityImproving (g := g) hg hRpos'
-  have h1 : P F PI := (congrArg (fun f => P f PI) hF.symm).mp hP
-  have h2 : P F PF := (congrArg (fun p => P F p) hPF.symm).mp h1
-  exact h2
-=======
     rw [← su2_ymK0FiberModel_zero_friedrichsResolvent_eq]
     exact hRpos f hf hne
   obtain ⟨ψ, δ, hδ, hψnorm, hψeig, hbound⟩ :=
@@ -10914,7 +10895,7 @@ theorem su2_ymK0FiberModel_zero_excited_coercive_of_positivityImproving
     rw [hnormR, hnorm_eq]
     exact hb
 
->>>>>>> 52e042ab0d77bbc10282d3d94dad627f7a2a06fe
+
 set_option maxHeartbeats 800000 in
 -- Unfolding the bundled Friedrichs extension inside `form_gap` uses extra heartbeats.
 /-- **The Friedrichs realization of each fixed-momentum fibre inherits the inner gap.** -/

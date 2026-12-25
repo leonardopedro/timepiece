@@ -244,6 +244,18 @@
 > 2026-12-10d is still unproved.  Gate: `[pass] 38,492 declarations … 1204/1204 …
 > BookProof/Qym 89/89`, fingerprint `1f2668bd`, measured at `97db3781` from committed sources.
 >
+> **Prev state entry (2026-12-07l):** "2026-12-07l — the polymer Stone flows converge locally uniformly in time" (end of file).  The strong resolvent convergence at `i` is factored out as `polymerResolvent_strongConvergence`; Trotter–Kato's uniform half (`trotterKato_tendstoUniformlyOn`) gives uniform convergence on each bounded time interval `[-T₀, T₀]` of the polymer Stone flows to the free flow (`polymerFriedrichs_flow_tendstoUniformlyOn`), with realization and graph-core corollaries.  Boundary: uniform on each bounded interval only; no specific OS core density.
+>
+> **Prev state entry (2026-12-07k):** "2026-12-07k — the polymer Stone flows converge to the
+> free flow by Trotter–Kato" (end of file).  Norm-resolvent convergence at `−1` transfers to the
+> Trotter–Kato resolvent point `i` through the bounded inverse of `1 - (1 + i)S`
+> (`norm_sq_le_two_mul_norm_sq_complexShift`), giving `(A - i)⁻¹ = S (1 - (1 + i)S)⁻¹`
+> (`resCLM_one_eq_friedrichsResolvent_comp`), norm convergence of `(A_N - i)⁻¹`
+> (`polymerResolvent_one_tendsto`) and, by Trotter–Kato, strong convergence of the polymer
+> Stone flows to the free flow (`polymerFriedrichs_flow_tendsto`), with realization and
+> graph-core corollaries.  Boundary: fixed finite time `t`; no time-uniform statement or
+> specific OS core density.
+>
 > **Prev state entry (2026-12-07j):** "2026-12-07j — the graph-core condition is equivalent to
 > essential self-adjointness" (end of file).  For a fixed self-adjoint extension `A`,
 > `EssentiallySelfAdjointOn D T ↔ IsGraphCore D A` (`essentiallySelfAdjointOn_iff_isGraphCore`);
@@ -40696,3 +40708,55 @@ the three allowed axioms; book section updated with `#check`s; gates rerun as re
 the commit.
 
 Commit: the 2026-12-07j commit.
+
+## 2026-12-07k — the polymer Stone flows converge to the free flow by Trotter–Kato
+
+Follow-up to 07j's boundary: the norm-resolvent convergence at the real shift `−1` is
+transferred to the resolvent point `i` of Trotter–Kato, and hence to the Stone flows.
+For a self-adjoint Friedrichs resolvent `S = (A + 1)⁻¹`, the operator `1 - (1 + i) S` is
+invertible with an inverse bounded by `√2`
+(`norm_sq_le_two_mul_norm_sq_complexShift`, from the identity
+`‖(1 - S)x‖² + ‖Sx‖²` for the real part of the cross term); the identity
+`(A - i)⁻¹ = S (1 - (1 + i) S)⁻¹` (`resCLM_one_eq_friedrichsResolvent_comp`) identifies the
+unbounded resolvent at `i`.  The inverse of `1 - (1 + i) S_N` depends continuously on the
+norm-convergent family `S_N`, giving norm convergence of `(A_N - i)⁻¹`
+(`polymerResolvent_one_tendsto`, via `polymerFriedrichsUSA`).  Trotter–Kato then yields
+strong convergence of the polymer Stone flows to the free flow
+(`polymerFriedrichs_flow_tendsto`), with the realization and graph-core corollaries
+`polymerFriedrichs_flow_tendsto_of_selfAdjoint` and
+`polymerFriedrichs_flow_tendsto_of_graphCore` (the latter needing density of the core in
+addition to the graph-core input).  Boundary: convergence is at each fixed finite time `t`;
+no locally uniform time statement and no graph-core density for a specific OS core is proved.
+All new declarations use only the three allowed axioms.  Book section updated with `#check`s.
+
+Checks: `lake build BookProof.OSReconstruction.PolymerResolvent` exit 0 (pre-existing
+`unclosed sections or namespaces` warning only); `#print axioms` on the new declarations gives
+`[propext, Classical.choice, Quot.sound]`; `./patches/build-book.sh` OK (410 jobs, no `<base>`,
+fragment links present); `./patches/check-katex.sh` 8,137 snippets, 0 failures;
+`doc_index.py`, `import_components.py BookProof --check` and `check-links` OK (92 documents,
+744 links).  `bash scripts/axiom-audit --write`: `[pass] 39,460 declarations, all closures
+inside the allowed three axioms; cone covers 1205/1269 expected gated-namespace modules
+(95.0%), 17 parked route proofs excluded; BookProof/Qym 89/107` — 35 new ledger rows; the
+unmeasured Qym modules are concurrent work on this tree, not touched here.
+
+Commit: the 2026-12-07k commit.
+
+## 2026-12-07l — the polymer Stone flows converge locally uniformly in time
+
+Follow-up to 07k's boundary: the strong resolvent convergence at the Trotter–Kato point `i` is
+factored out as `polymerResolvent_strongConvergence`, so the fixed-time and the locally uniform
+flow statements share one hypothesis.  The locally uniform half of Trotter–Kato
+(`trotterKato_tendstoUniformlyOn`) then gives, for every vector `v` and every `T₀ ≥ 0`, uniform
+convergence on `[-T₀, T₀]` of the polymer Stone flows to the free flow
+(`polymerFriedrichs_flow_tendstoUniformlyOn`).  The realization and graph-core corollaries are
+`polymerFriedrichs_flow_tendstoUniformlyOn_of_selfAdjoint` and
+`polymerFriedrichs_flow_tendstoUniformlyOn_of_graphCore`.  Boundary: convergence is uniform on
+each bounded time interval only; no graph-core density for a specific OS core is proved.  All new
+declarations use only the three allowed axioms.  Book section updated with `#check`s.
+
+Checks: `lake build BookProof.OSReconstruction.PolymerResolvent` exit 0 (pre-existing
+`unclosed sections or namespaces` warning only); `#print axioms` on the new declarations gives
+`[propext, Classical.choice, Quot.sound]`; book build, KaTeX, doc index, link and component
+gates rerun as recorded in the commit.
+
+Commit: the 2026-12-07l commit.
