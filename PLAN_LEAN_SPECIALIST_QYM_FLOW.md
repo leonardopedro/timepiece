@@ -190,7 +190,7 @@ refuted routes.
 |---|---|---|---|
 | **`Y14`** | **DONE (2026-12-25)** — unconditional `k = 0` excitation gap + arbitrary-$SU(N)$ & colour-singlet lift | [`ChapterYangMillsK0FreeResolvent.lean`](BookProof/Qym/ChapterYangMillsK0FreeResolvent.lean) and [`ChapterYangMillsK0MassGap.lean`](BookProof/Qym/ChapterYangMillsK0MassGap.lean) prove: (a) unconditional positivity improving `ymK0_friedrichsResolvent_positivityImproving` of `friedrichsResolvent (ymK0PosSymOp Nc g fabc)` on $L^2(\mathbb{R}^{3 N_c}_A)$ via Gaussian heat kernel, truncated-potential Neumann series, support commutation, and 1D `H¹`-slice connectedness (no Brownian motion, Feynman–Kac, or Trotter formula); (b) unconditional `SU(N)` (`N ≥ 2, g ≠ 0`), `SU(2)`, and `SU(3)` top-eigenvector, excited-form-gap, excited-resolvent, and PVM spectral-gap theorems; (c) global-$SU(N)$ colour-singlet sector inheritance (`suN`/`su2`/`su3_ymK0Inner_singlet_excited_mass_gap`). | Audited in [`Work/YangMillsK0MassGapAudit.lean`](Work/YangMillsK0MassGapAudit.lean): 18/18 theorems strictly `[propext, Classical.choice, Quot.sound]`, zero `sorry`. Verified via `lake env lean` against cached oleans because `BookProof/Phi4/ChapterScalarSirkIntegration.lean` has an unrelated concurrent dirty-tree failure at line 4212. Quantitative `SM7`/`Y15b` and Clay/OS 4D continuum gap remain separate and OPEN. |
 | **`Y15`** | Step 2b general bounded observable limit (**`Y15a` DONE 2026-12-25**) & `SM7` infinite-space tail/Schur floor (**`Y15b` OPEN**) | (a) **DONE:** [`ChapterYangMillsExistenceUniqueness.lean`](BookProof/Qym/ChapterYangMillsExistenceUniqueness.lean) proves `ymMomCont_k0_bounded_continuous_observable_limit` and `ymMomCont_k0_translation_phase_limit` (extending `ymMomCont_k0_quadratic_observable_limit` to all bounded strongly measurable `f : (Fin 3 → ℝ) → ℂ` continuous at `0`, plus QYM `DensityMix` translation ensembles, feeding [`cftproof.md`](cftproof.md) **`WR7`**); (b) **OPEN:** discharge `YA8(a)` Hermite tail coercivity `‖Q R_g Q‖` and `YA8(b)` $C$-decaying boundary leakage `‖Q R_g P‖` to upgrade `ChapterYangMillsExcitationGapCert.lean` from a finite-core witness to a quantitative infinite-space lower bound on $M_{\mathrm{phys}}(g)$. | `Y15a` audited (`[propext, Classical.choice, Quot.sound]` only); `Y15b` tail/leakage hypotheses remain open; Clay/OS 4D continuum wording stays explicitly separate. |
-| **`Y16`** | **`Y16a` DONE; `Y16b` conditional interface DONE (unconditional bound OPEN); `Y16c` DONE (2026-12-26); `Y16d` OPEN** — Fix SIRK dynamical bugs & port zero-hypothesis live-matrix + off-diagonal certification to `ymMomContModel` | Fix **`Y16a`** (true unitary complex-shift symbol `exp(tγ + i t/z)` + degree-$m$ `(r/R)^m` Krylov remainder wired to Stone flows), **`Y16b`** (uniform-in-time Hermite moment bound for $O((C+1)^{-k} t)$ decay), **`Y16c`** (port `ChapterYangMillsDynamicOps` to continuous 12-/27-coord `ymMomContModel`), and **`Y16d`** (PHI4 `W3`-style zero-hypothesis `(V, HV, G, c)` dyadic matrix cert + two-seed off-diagonal transition certificates on `YangMillsMomCont`). | Zero damped-Euclidean sign bugs; `O((r/R)^m)` and `O((C+1)^{-k} t)` decay explicit; live `YangMillsMomCont` cert checks all matrix identities in-kernel with no abstract `hw_dom`/`hr_eq`/`hrem` hypotheses. |
+| **`Y16`** | **`Y16a` DONE; `Y16b` conditional interface DONE (unconditional bound OPEN); `Y16c` DONE (2026-12-26); `Y16d` interface DONE, live data OPEN (2026-12-26)** — Fix SIRK dynamical bugs & port zero-hypothesis live-matrix + off-diagonal certification to `ymMomContModel` | Fix **`Y16a`** (true unitary complex-shift symbol `exp(tγ + i t/z)` + degree-$m$ `(r/R)^m` Krylov remainder wired to Stone flows), **`Y16b`** (uniform-in-time Hermite moment bound for $O((C+1)^{-k} t)$ decay), **`Y16c`** (port `ChapterYangMillsDynamicOps` to continuous 12-/27-coord `ymMomContModel`), and **`Y16d`** (PHI4 `W3`-style zero-hypothesis `(V, HV, G, c)` dyadic matrix cert + two-seed off-diagonal transition certificates on `YangMillsMomCont`). | Zero damped-Euclidean sign bugs; `O((r/R)^m)` and `O((C+1)^{-k} t)` decay explicit; live `YangMillsMomCont` cert checks all matrix identities in-kernel with no abstract `hw_dom`/`hr_eq`/`hrem` hypotheses. |
 | **`Y17`** | **Split, Fock commutator lift, 2-particle `Sym²` factorization, and conditional unbounded Duhamel/Dyson remainder DONE (2026-12-26); QYM residual estimates OPEN** — Unbounded $SU(2)$ `ymMomContModel` Dyson perturbation remainder & multi-particle commutator lift | Formalize $h_{\mathrm{QYM}}^{\mathrm{cont}}(g) = h_0 + g^2 V_4$ ($V_3 = 0$) Stone-flow Duhamel $O(g^2)$ and $O(g^4)$ remainder bounds on `polyGaussCore` (eliminating `BoundedDysonRemainder`'s CLM restriction), plus `[dΓ(h₀), dΓ(V₄)] = dΓ([h₀, V₄])` and 2-particle `Sym²` Dyson factorization on `hbosonicFock`. | Audited in `Work/`; matches promoted `fock_sirk/tests/qym_perturbation_sirk.rs` (`YN14`). |
 | **`Y18`** | Cross-repo gates, nanoda & Rust/Cadabra sync | Keep Lean `Work/*Audit.lean` (`[propext, Classical.choice, Quot.sound]` only), strict `cadabra2-cli` replay (`FAIL 0`), promoted `qym_perturbation_sirk` test (`YN14`), and `check-links` / `check-non-claims` / `check-mass-gap-claims` / `check-mass-gap-spec-parity` all green. | All gates exit `0`; external nanoda verification status recorded honestly. |
 
@@ -239,9 +239,12 @@ lemmas (`ymMomCont_window_polyWindow_truncDefect_eq_zero`,
 `ymMomCont_window_sirk_coupling_apply_eq_zero`,
 `ymMomCont_window_opProj_eq_truncGen_add_defect`).  All are audited in
 `Work/YangMillsMomContAudit.lean` with closure only
-`[propext, Classical.choice, Quot.sound]`.  The remaining `Y16` item is
-`Y16d` (zero-hypothesis live matrix and off-diagonal transition certificates);
-the unconditional `Y16b` moment bound also remains OPEN.
+`[propext, Classical.choice, Quot.sound]`.  `ChapterYangMillsMomContLiveCert.lean` adds the continuous-momentum
+Taylor–Duhamel return interface
+(`model_taylor_duhamel_return_bound`, `ymMomCont_taylor_duhamel_return_bound`)
+for any self-adjoint extension of `ymMomContModel.innerHam`.  The remaining
+`Y16` item is the concrete `Y16d` live matrix data and off-diagonal transition
+certificates; the unconditional `Y16b` moment bound also remains OPEN.
 
 **Status (2026-12-25): `Y16b` conditional interface DONE.**
 `BookProof/Qym/ChapterYangMillsDynamicOps.lean` adds the windowed Yang–Mills
@@ -268,7 +271,11 @@ Fock lifts `ymMomContFreeFock`, `ymMomContQuarticFock`, and proves the
 Fock-space commutator lift `ymMomContFock_comm_free_quartic`:
 `[dΓ(h₀), dΓ(V₄)] = dΓ([h₀, V₄])` on the completed bosonic Fock domain.
 Both modules are audited in `Work/YangMillsMomContAudit.lean` with closure only
-`[propext, Classical.choice, Quot.sound]`.
+`[propext, Classical.choice, Quot.sound]`.  `ChapterYangMillsMomContPerturbation.lean`
+also proves the operator-level core split
+`ymMomCont_coreOp_add_g_sq_eq_innerHam` (`h₀ + g² V₄ = innerHam` on the core)
+and the symmetry of the two core operators on `polyGaussCore`
+(`ymMomContFreeCoreOp_symmetricOn`, `ymMomContQuarticCoreOp_symmetricOn`).
 `BookProof/Qym/ChapterYangMillsTwoParticleFactorization.lean` lifts the
 ordered two-particle first-order Dyson factorization to the full tensor power
 (`twoParticleProductSum_eq_dGammaSum`), the symmetric two-particle sector
@@ -278,8 +285,8 @@ level (`dGammaBosonicFockOp_twoParticle_factorization`), audited in
 `O(g²)` and `O(g⁴)` remainder bounds: the unbounded Duhamel state-error identity
 `ymMomCont_exists_unbounded_duhamel_state_error` and the conditional order-`g^k`
 bound `ymMomCont_unbounded_dyson_remainder_bound` are proved in
-`ChapterYangMillsMomContDynamic.lean`; the actual residual estimates for the
-truncated QYM couplings remain OPEN.
+`ChapterYangMillsMomContDynamic.lean`; the actual residual norm estimates for a concrete
+truncated QYM coupling curve remain OPEN.
 
 **Verification commands (run from the repository named in each line; never concurrent):**
 
