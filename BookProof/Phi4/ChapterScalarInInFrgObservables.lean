@@ -1431,6 +1431,248 @@ theorem momContRegCS_zero_field_expectation_error_le_formDomain
           (mul_le_mul_of_nonneg_left hΦd (norm_nonneg _))
     _ = momContFieldCoeff p * (ε * R + ‖y.1‖ * δ) := by ring
 
+-- reason: the combined residual-to-field proof elaborates several dependent
+-- subtype coercions across the Friedrichs domain and form completion.
+set_option maxHeartbeats 1000000 in
+/-- **Field-insertion error from a certified SIRK residual path at `κ = 0`.**
+The Duhamel state error gives the ambient error `ε`; the graph-defect theorem
+gives `η`; together they give the form-norm error `δ ≤ η + ε`, which feeds the
+unregulated form-domain field transfer with coefficient `momContFieldCoeff p`. -/
+theorem momContRegCS_zero_field_expectation_error_le_residual
+    (p : Parameters) (t : ℝ) (ht : 0 ≤ t)
+    (ψ : L2d 4) {w w' r : ℝ → L2d 4}
+    (hψ : ψ ∈ (momContRegCSInnerFriedrichs p 0).domain)
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ (momContRegCSInnerFriedrichs p 0).domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • (momContRegCSInnerFriedrichs p 0).op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (hr_dom : ∀ s, r s ∈ (momContRegCSInnerFriedrichs p 0).domain)
+    (hTr_cont : ContinuousOn
+      (fun s => (momContRegCSInnerFriedrichs p 0).op ⟨r s, hr_dom s⟩) (Set.uIcc 0 t))
+    {R : ℝ}
+    (hR : ‖(csFormExtEquiv p 0).symm
+      ⟨momContRegCSInnerFlow p 0 t ψ,
+        friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+          (by simpa [momContRegCSInnerFriedrichs] using
+            (momContRegCSInnerFriedrichs p 0).stoneU_mem_domain t ⟨ψ, hψ⟩)⟩‖ ≤ R) :
+    ‖(inner ℂ (momContRegCSInnerFlow p 0 t ψ)
+          (zeroFieldFormDomain p
+            ⟨momContRegCSInnerFlow p 0 t ψ,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p 0).stoneU_mem_domain t ⟨ψ, hψ⟩)⟩) : ℂ) -
+        (inner ℂ (w t)
+          (zeroFieldFormDomain p
+            ⟨w t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw_dom t Set.right_mem_uIcc)⟩) : ℂ)‖ ≤
+      momContFieldCoeff p *
+        ((‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖) * R +
+          ‖w t‖ * ((‖(momContRegCSInnerFriedrichs p 0).op
+              ⟨w 0 - ψ,
+                (momContRegCSInnerFriedrichs p 0).domain.sub_mem
+                  (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ +
+            ∫ s in (0 : ℝ)..t,
+              ‖(momContRegCSInnerFriedrichs p 0).op ⟨r s, hr_dom s⟩‖) +
+            (‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖))) := by
+  let T := momContRegCSInnerFriedrichs p 0
+  let P := momContRegCSPosSymOp p 0
+  let xd : T.domain := ⟨momContRegCSInnerFlow p 0 t ψ,
+    T.stoneU_mem_domain t ⟨ψ, hψ⟩⟩
+  let yd : T.domain := ⟨w t, hw_dom t Set.right_mem_uIcc⟩
+  let ε : ℝ := ‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖
+  let η : ℝ := ‖T.op ⟨w 0 - ψ,
+      T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ +
+    ∫ s in (0 : ℝ)..t, ‖T.op ⟨r s, hr_dom s⟩‖
+  have hε0 : 0 ≤ ε := add_nonneg (norm_nonneg _)
+    (intervalIntegral.integral_nonneg ht (fun _ _ => norm_nonneg _))
+  have hη0 : 0 ≤ η := add_nonneg (norm_nonneg _)
+    (intervalIntegral.integral_nonneg ht (fun _ _ => norm_nonneg _))
+  have hamb : ‖(xd : L2d 4) - (yd : L2d 4)‖ ≤ ε := by
+    have h := duhamel_state_error_bound T ht hw_dom hw_deriv hr_eq hr_cont ψ
+    have hTs : T.stoneU t ψ = momContRegCSInnerFlow p 0 t ψ := by
+      simp [T, momContRegCSInnerFlow]
+    simpa [xd, yd, ε] using h
+  have hgraph : ‖T.op yd - T.op xd‖ ≤ η := by
+    have h := momContRegCS_graphDefect_sirk_error_le p 0 t ψ ht hψ hw_dom
+      hw_deriv hr_eq hr_cont hr_dom hTr_cont
+    simpa [T, xd, yd, η, momContRegCSInnerFlow] using h
+  have hδ : ‖(csFormExtEquiv p 0).symm
+        ⟨(xd : L2d 4), friedrichsDomain_le_formDomain P
+          (by simpa [P, T, momContRegCSInnerFriedrichs] using xd.2)⟩ -
+      (csFormExtEquiv p 0).symm
+        ⟨(yd : L2d 4), friedrichsDomain_le_formDomain P
+          (by simpa [P, T, momContRegCSInnerFriedrichs] using yd.2)⟩‖ ≤ η + ε := by
+    have hform := csFormExtEquiv_symm_sub_le_graph p 0 xd yd
+    have hg : ‖T.op xd - T.op yd‖ ≤ η := by
+      rwa [norm_sub_rev] at hgraph
+    have ha := hamb
+    calc ‖(csFormExtEquiv p 0).symm _ - (csFormExtEquiv p 0).symm _‖
+        ≤ ‖T.op xd - T.op yd‖ + ‖(xd : L2d 4) - (yd : L2d 4)‖ := hform
+      _ ≤ η + ε := add_le_add hg ha
+  have hR' : ‖(csFormExtEquiv p 0).symm
+      ⟨(xd : L2d 4), friedrichsDomain_le_formDomain P
+        (by simpa [P, T, momContRegCSInnerFriedrichs] using xd.2)⟩‖ ≤ R := by
+    simpa [P, T, xd] using hR
+  have hfield := momContRegCS_zero_field_expectation_error_le_formDomain p
+    ⟨(xd : L2d 4), friedrichsDomain_le_formDomain P
+      (by simpa [P, T, momContRegCSInnerFriedrichs] using xd.2)⟩
+    ⟨(yd : L2d 4), friedrichsDomain_le_formDomain P
+      (by simpa [P, T, momContRegCSInnerFriedrichs] using yd.2)⟩
+    hamb hε0 hδ hR'
+  have hδ' : ‖(csFormExtEquiv p 0).symm _ - (csFormExtEquiv p 0).symm _‖ ≤ η + ε := hδ
+  calc ‖(inner ℂ (momContRegCSInnerFlow p 0 t ψ) (zeroFieldFormDomain p _) : ℂ) -
+        (inner ℂ (w t) (zeroFieldFormDomain p _) : ℂ)‖
+      ≤ momContFieldCoeff p * (ε * R + ‖w t‖ * (η + ε)) := by
+        simpa [xd, yd, ε, η, T] using hfield
+    _ = momContFieldCoeff p *
+        ((‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖) * R +
+          ‖w t‖ * ((‖T.op ⟨w 0 - ψ,
+              T.domain.sub_mem (hw_dom 0 Set.left_mem_uIcc) hψ⟩‖ +
+            ∫ s in (0 : ℝ)..t, ‖T.op ⟨r s, hr_dom s⟩‖) +
+            (‖ψ - w 0‖ + ∫ s in (0 : ℝ)..t, ‖r s‖))) := by
+        simp only [ε, η, T]
+
+-- reason: the combined shift wrapper carries both regulator residual paths
+-- and unfolds the dependent form-domain coercions.
+set_option maxHeartbeats 1000000 in
+/-- **Field-insertion shift error from certified SIRK residual paths.**
+Combines the positive-regulator residual bound and the unregulated residual
+bound to discharge the state-error hypotheses of
+`momContRegCS_field_shift_formDomain_zero_error_le`: the ambient and form-norm
+errors `ε₁, δ₁, ε₀, δ₀` are replaced by the residual-path quantities on both
+sides, and only the residual paths and the exact-flow form-norm bounds remain. -/
+theorem momContRegCS_field_shift_formDomain_zero_error_le_residual
+    (p : Parameters) (κ : ℝ) (hκ : κ ≠ 0) (t : ℝ) (ht : 0 ≤ t)
+    (ψ₁ : L2d 4) {w₁ w₁' r₁ : ℝ → L2d 4}
+    (hψ₁ : ψ₁ ∈ (momContRegCSInnerFriedrichs p κ).domain)
+    (hw₁_dom : ∀ s ∈ Set.uIcc 0 t, w₁ s ∈ (momContRegCSInnerFriedrichs p κ).domain)
+    (hw₁_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w₁ (w₁' s) s)
+    (hr₁_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r₁ s = w₁' s +
+        Complex.I • (momContRegCSInnerFriedrichs p κ).op ⟨w₁ s, hw₁_dom s hs⟩)
+    (hr₁_cont : ContinuousOn r₁ (Set.uIcc 0 t))
+    (hr₁_dom : ∀ s, r₁ s ∈ (momContRegCSInnerFriedrichs p κ).domain)
+    (hTr₁_cont : ContinuousOn
+      (fun s => (momContRegCSInnerFriedrichs p κ).op ⟨r₁ s, hr₁_dom s⟩)
+      (Set.uIcc 0 t))
+    {R₁ : ℝ}
+    (hR₁ : ‖(csFormExtEquiv p κ).symm
+      ⟨momContRegCSInnerFlow p κ t ψ₁,
+        friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+          (by simpa [momContRegCSInnerFriedrichs] using
+            (momContRegCSInnerFriedrichs p κ).stoneU_mem_domain t ⟨ψ₁, hψ₁⟩)⟩‖ ≤ R₁)
+    (ψ₀ : L2d 4) {w₀ w₀' r₀ : ℝ → L2d 4}
+    (hψ₀ : ψ₀ ∈ (momContRegCSInnerFriedrichs p 0).domain)
+    (hw₀_dom : ∀ s ∈ Set.uIcc 0 t, w₀ s ∈ (momContRegCSInnerFriedrichs p 0).domain)
+    (hw₀_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w₀ (w₀' s) s)
+    (hr₀_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r₀ s = w₀' s +
+        Complex.I • (momContRegCSInnerFriedrichs p 0).op ⟨w₀ s, hw₀_dom s hs⟩)
+    (hr₀_cont : ContinuousOn r₀ (Set.uIcc 0 t))
+    (hr₀_dom : ∀ s, r₀ s ∈ (momContRegCSInnerFriedrichs p 0).domain)
+    (hTr₀_cont : ContinuousOn
+      (fun s => (momContRegCSInnerFriedrichs p 0).op ⟨r₀ s, hr₀_dom s⟩)
+      (Set.uIcc 0 t))
+    {R₀ : ℝ}
+    (hR₀ : ‖(csFormExtEquiv p 0).symm
+      ⟨momContRegCSInnerFlow p 0 t ψ₀,
+        friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+          (by simpa [momContRegCSInnerFriedrichs] using
+            (momContRegCSInnerFriedrichs p 0).stoneU_mem_domain t ⟨ψ₀, hψ₀⟩)⟩‖ ≤ R₀) :
+    ‖((inner ℂ (momContRegCSInnerFlow p κ t ψ₁)
+          (csFieldFormDomain p κ hκ
+            ⟨momContRegCSInnerFlow p κ t ψ₁,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p κ).stoneU_mem_domain t ⟨ψ₁, hψ₁⟩)⟩) : ℂ) -
+        (inner ℂ (momContRegCSInnerFlow p 0 t ψ₀)
+          (zeroFieldFormDomain p
+            ⟨momContRegCSInnerFlow p 0 t ψ₀,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p 0).stoneU_mem_domain t ⟨ψ₀, hψ₀⟩)⟩) : ℂ)) -
+      ((inner ℂ (w₁ t)
+          (csFieldFormDomain p κ hκ
+            ⟨w₁ t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw₁_dom t Set.right_mem_uIcc)⟩) : ℂ) -
+        (inner ℂ (w₀ t)
+          (zeroFieldFormDomain p
+            ⟨w₀ t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw₀_dom t Set.right_mem_uIcc)⟩) : ℂ))‖ ≤
+      (Real.sqrt 2 / |κ|) *
+        ((‖ψ₁ - w₁ 0‖ + ∫ s in (0 : ℝ)..t, ‖r₁ s‖) * R₁ +
+          ‖w₁ t‖ * ((‖(momContRegCSInnerFriedrichs p κ).op
+              ⟨w₁ 0 - ψ₁,
+                (momContRegCSInnerFriedrichs p κ).domain.sub_mem
+                  (hw₁_dom 0 Set.left_mem_uIcc) hψ₁⟩‖ +
+            ∫ s in (0 : ℝ)..t,
+              ‖(momContRegCSInnerFriedrichs p κ).op ⟨r₁ s, hr₁_dom s⟩‖) +
+            (‖ψ₁ - w₁ 0‖ + ∫ s in (0 : ℝ)..t, ‖r₁ s‖))) +
+        momContFieldCoeff p *
+        ((‖ψ₀ - w₀ 0‖ + ∫ s in (0 : ℝ)..t, ‖r₀ s‖) * R₀ +
+          ‖w₀ t‖ * ((‖(momContRegCSInnerFriedrichs p 0).op
+              ⟨w₀ 0 - ψ₀,
+                (momContRegCSInnerFriedrichs p 0).domain.sub_mem
+                  (hw₀_dom 0 Set.left_mem_uIcc) hψ₀⟩‖ +
+            ∫ s in (0 : ℝ)..t,
+              ‖(momContRegCSInnerFriedrichs p 0).op ⟨r₀ s, hr₀_dom s⟩‖) +
+            (‖ψ₀ - w₀ 0‖ + ∫ s in (0 : ℝ)..t, ‖r₀ s‖))) := by
+  have h1 := momContRegCS_field_expectation_error_le_residual p κ hκ t ht ψ₁
+    hψ₁ hw₁_dom hw₁_deriv hr₁_eq hr₁_cont hr₁_dom hTr₁_cont hR₁
+  have h0 := momContRegCS_zero_field_expectation_error_le_residual p t ht ψ₀
+    hψ₀ hw₀_dom hw₀_deriv hr₀_eq hr₀_cont hr₀_dom hTr₀_cont hR₀
+  have hsplit :
+      ((inner ℂ (momContRegCSInnerFlow p κ t ψ₁)
+          (csFieldFormDomain p κ hκ
+            ⟨momContRegCSInnerFlow p κ t ψ₁,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p κ).stoneU_mem_domain t ⟨ψ₁, hψ₁⟩)⟩) : ℂ) -
+        (inner ℂ (momContRegCSInnerFlow p 0 t ψ₀)
+          (zeroFieldFormDomain p
+            ⟨momContRegCSInnerFlow p 0 t ψ₀,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p 0).stoneU_mem_domain t ⟨ψ₀, hψ₀⟩)⟩) : ℂ)) -
+      ((inner ℂ (w₁ t)
+          (csFieldFormDomain p κ hκ
+            ⟨w₁ t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw₁_dom t Set.right_mem_uIcc)⟩) : ℂ) -
+        (inner ℂ (w₀ t)
+          (zeroFieldFormDomain p
+            ⟨w₀ t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw₀_dom t Set.right_mem_uIcc)⟩) : ℂ)) =
+      ((inner ℂ (momContRegCSInnerFlow p κ t ψ₁)
+          (csFieldFormDomain p κ hκ
+            ⟨momContRegCSInnerFlow p κ t ψ₁,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p κ).stoneU_mem_domain t ⟨ψ₁, hψ₁⟩)⟩) : ℂ) -
+        (inner ℂ (w₁ t)
+          (csFieldFormDomain p κ hκ
+            ⟨w₁ t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p κ)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw₁_dom t Set.right_mem_uIcc)⟩) : ℂ)) -
+      ((inner ℂ (momContRegCSInnerFlow p 0 t ψ₀)
+          (zeroFieldFormDomain p
+            ⟨momContRegCSInnerFlow p 0 t ψ₀,
+              friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+                (by simpa [momContRegCSInnerFriedrichs] using
+                  (momContRegCSInnerFriedrichs p 0).stoneU_mem_domain t ⟨ψ₀, hψ₀⟩)⟩) : ℂ) -
+        (inner ℂ (w₀ t)
+          (zeroFieldFormDomain p
+            ⟨w₀ t, friedrichsDomain_le_formDomain (momContRegCSPosSymOp p 0)
+              (by simpa [momContRegCSInnerFriedrichs] using
+                hw₀_dom t Set.right_mem_uIcc)⟩) : ℂ)) := by ring
+  rw [hsplit]
+  exact (norm_sub_le _ _).trans (add_le_add h1 h0)
+
 end FieldInsertion
 
 end

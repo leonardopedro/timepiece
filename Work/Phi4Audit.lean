@@ -41,6 +41,7 @@ import BookProof.Phi4.ChapterScalarCrtCertificate
 import BookProof.Phi4.ChapterScalarLiveCert
 import BookProof.Phi4.ChapterScalarLiveMatrix
 import BookProof.Phi4.ChapterScalarLiveCharge
+import BookProof.Phi4.ChapterScalarPairedResponse
 import BookProof.Phi4.ChapterScalarExchangeChain
 import BookProof.ChapterSecondQuantizationFriedrichs
 import BookProof.Toolbox.ChapterTensorLowerBound
@@ -479,8 +480,52 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.Perturbation.firstOrderDysonTerm
 #audit_axioms BookProof.Phi4.Perturbation.flow_perturbation_hasDerivAt
 #audit_axioms BookProof.Phi4.Perturbation.twoParticle_first_order_tensor_identity
+#audit_axioms BookProof.Phi4.Perturbation.threeParticle_first_order_tensor_identity
+#audit_axioms BookProof.Phi4.Perturbation.twoParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.threeParticle_first_order_remainder
 #audit_axioms BookProof.Phi4.Perturbation.dysonTerm
 #audit_axioms BookProof.Phi4.Perturbation.flow_perturbation_dyson_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4WallPoly
+#audit_axioms BookProof.Phi4.Perturbation.phi4PolyForm_split
+#audit_axioms BookProof.Phi4.Perturbation.phi4WindowTrunc
+#audit_axioms BookProof.Phi4.Perturbation.phi4WindowTrunc_selfAdjoint
+#audit_axioms BookProof.Phi4.Perturbation.phi4WindowTrunc_sub_apply
+#audit_axioms BookProof.Phi4.Perturbation.phi4_window_dyson_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4_window_twoParticle_first_order
+#audit_axioms BookProof.Phi4.Perturbation.phi4_window_threeParticle_first_order
+#audit_axioms BookProof.Phi4.Perturbation.phi4_window_twoParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4_window_threeParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.integral_damped_stoneU_neg_shift
+#audit_axioms BookProof.Phi4.Perturbation.resCLM_eq_integral_stoneFlow
+#audit_axioms BookProof.Phi4.Perturbation.phi4_inner_resCLM_eq_integral_flow
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_dyson_error
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_core_dyson_error
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_flow_error
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_core_flow_error
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_flow_error_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_flow_error_rate_unconditional
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_dyson_error_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_dyson_error_rate_unconditional
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_window_dyson_error
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_dyson_error
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_twoParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_twoParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_threeParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_threeParticle_first_order_remainder
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_twoParticle_first_order_remainder_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_twoParticle_first_order_remainder_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_threeParticle_first_order_remainder_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_threeParticle_first_order_remainder_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_window_dyson_error_rate
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_window_dyson_error_rate_unconditional
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_dyson_error_rate
+#audit_axioms BookProof.Phi4.Perturbation.IsUniformAllTimeWindowMomentBound
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_window_dyson_error_rate_uniform
+#audit_axioms BookProof.Phi4.Perturbation.phi4_unbounded_flow_core_dyson_error_rate_uniform
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_dyson_error_rate_uniform
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_core_dyson_error_rate_uniform
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_window_flow_error_rate_uniform
+#audit_axioms BookProof.Phi4.Perturbation.phi4_resCLM_core_flow_error_rate_uniform
 
 /-! ## `ChapterScalarPacketForm` -/
 
@@ -925,6 +970,9 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.hn_sub_projOp_polyWindow_le
 #audit_axioms BookProof.Phi4.polyWindow_term_le
 #audit_axioms BookProof.Phi4.norm_sq_sub_projOp_polyWindow_le
+#audit_axioms BookProof.Phi4.coef_projOp_polyWindow
+#audit_axioms BookProof.Phi4.hn_projOp_polyWindow_le
+#audit_axioms BookProof.Phi4.sqrt_hn_add_le
 #audit_axioms BookProof.Phi4.phi4PolyHam
 #audit_axioms BookProof.Phi4.phi4PolyHam_apply
 #audit_axioms BookProof.Phi4.phi4PolyHam_ladderOrd
@@ -933,6 +981,7 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4LadderConst
 #audit_axioms BookProof.Phi4.phi4LadderConst_nonneg
 #audit_axioms BookProof.Phi4.hn_phi4PolyHam_le
+#audit_axioms BookProof.Phi4.hn_truncGen_le_ladder
 #audit_axioms BookProof.Phi4.phi4PolyHam_agree
 #audit_axioms BookProof.Phi4.phi4_window_residual_le_of_hn_moment
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_integral
@@ -1048,6 +1097,27 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.LiveMatrix.c8HV
 #audit_axioms BookProof.Phi4.LiveMatrix.c2_matrix_data_bounds
 #audit_axioms BookProof.Phi4.LiveMatrix.c8_matrix_data_bounds
+
+-- `X3c` (`ChapterScalarPairedResponse`): exact `C = 12, m = 6` paired-response
+-- cells (`base`, `coupled`, `spread`) and their kernel-checked scaled-Taylor
+-- amplitudes and interval separation.
+#audit_axioms BookProof.Phi4.PairedResponse.pairedScaledExpAmp
+#audit_axioms BookProof.Phi4.PairedResponse.pairedBaseG
+#audit_axioms BookProof.Phi4.PairedResponse.pairedBasec
+#audit_axioms BookProof.Phi4.PairedResponse.pairedCoupledG
+#audit_axioms BookProof.Phi4.PairedResponse.pairedCoupledc
+#audit_axioms BookProof.Phi4.PairedResponse.pairedSpreadG
+#audit_axioms BookProof.Phi4.PairedResponse.pairedSpreadc
+#audit_axioms BookProof.Phi4.PairedResponse.pairedBaseApproxAmp
+#audit_axioms BookProof.Phi4.PairedResponse.pairedBaseApproxProb
+#audit_axioms BookProof.Phi4.PairedResponse.pairedCoupledApproxProb
+#audit_axioms BookProof.Phi4.PairedResponse.pairedSpreadApproxProb
+#audit_axioms BookProof.Phi4.PairedResponse.paired_base_matrix_bound
+#audit_axioms BookProof.Phi4.PairedResponse.paired_coupled_matrix_bound
+#audit_axioms BookProof.Phi4.PairedResponse.paired_spread_matrix_bound
+#audit_axioms BookProof.Phi4.PairedResponse.paired_response_interval_separation
+#audit_axioms BookProof.Phi4.PairedResponse.paired_lambda_matrix_separated
+#audit_axioms BookProof.Phi4.PairedResponse.paired_spread_matrix_separated
 
 -- `W3` matrix operator-norm and Taylor-remainder bridge (`ChapterScalarLiveMatrix`).
 #audit_axioms BookProof.Phi4.LiveMatrix.toCVec

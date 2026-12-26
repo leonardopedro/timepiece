@@ -595,6 +595,36 @@ lemma hn_sub_projOp_polyWindow_le {d : ℕ} (hd : 0 < d) (m C : ℕ) (v : L2d d)
   · simp
   · exact le_rfl
 
+lemma coef_projOp_polyWindow {d : ℕ} (hd : 0 < d) (C : ℕ) (a : Fin d →₀ ℕ)
+    (v : L2d d) :
+    coef a (projOp (polyWindow d C) v) =
+      if totalDeg a ≤ C then coef a v else 0 := by
+  have hcoef : coef a (v - projOp (polyWindow d C) v) +
+      coef a (projOp (polyWindow d C) v) = coef a v := by
+    have hv : (v - projOp (polyWindow d C) v) + projOp (polyWindow d C) v = v := by
+      abel
+    rw [← coef_add, hv]
+  rw [coef_sub_projOp_polyWindow hd C a v] at hcoef
+  by_cases ha : totalDeg a ≤ C
+  · rw [if_pos ha] at hcoef
+    simpa [ha] using hcoef
+  · rw [if_neg ha] at hcoef
+    have hzero : coef a (projOp (polyWindow d C) v) = 0 := by
+      have h := congrArg (fun z : ℂ => z - coef a v) hcoef
+      simpa using h
+    simp [ha, hzero]
+
+/-- Orthogonal projection onto a polynomial window does not increase any Hermite
+number moment. -/
+lemma hn_projOp_polyWindow_le {d : ℕ} (hd : 0 < d) (m C : ℕ) (v : L2d d) :
+    hn m (projOp (polyWindow d C) v) ≤ hn m v := by
+  unfold hn
+  refine ENNReal.tsum_le_tsum fun a => ?_
+  rw [coef_projOp_polyWindow hd C a v]
+  split_ifs with ha
+  · exact le_rfl
+  · simp
+
 lemma polyWindow_term_le {d : ℕ} (hd : 0 < d) (C k : ℕ) (v : L2d d)
     (a : Fin d →₀ ℕ) :
     (((C + 1 : ℕ) : ℝ≥0∞) ^ k) *
@@ -673,6 +703,105 @@ lemma norm_sq_sub_projOp_polyWindow_le {d : ℕ} (hd : 0 < d) (C k : ℕ) {v : L
     simpa [mul_comm] using hreal'
   have hdiv : ‖u‖ ^ 2 ≤ B / (C + 1 : ℝ) ^ k := (le_div_iff₀ hden).mpr hfinal
   exact hdiv
+
+private lemma finite_setOf_totalDeg_le (d C : ℕ) :
+    Set.Finite {a : Fin d →₀ ℕ | totalDeg a ≤ C} := by
+  let f : {s : Fin d →₀ ℕ // totalDeg s ≤ C} → (Fin d → Fin (C + 1)) := fun s i =>
+    ⟨s.1 i, Nat.lt_succ_of_le (le_trans (le_totalDeg s.1 i) s.2)⟩
+  have hinj : Function.Injective f := by
+    intro a b h
+    apply Subtype.ext
+    ext i
+    have hi := congrFun h i
+    exact Fin.ext_iff.mp hi
+  haveI : Fintype {s : Fin d →₀ ℕ // totalDeg s ≤ C} :=
+    Fintype.ofInjective f hinj
+  have hrange : Set.Finite
+      (Set.range (fun s : {s : Fin d →₀ ℕ // totalDeg s ≤ C} => s.1)) :=
+    Set.toFinite _
+  have heq : {a : Fin d →₀ ℕ | totalDeg a ≤ C} =
+      Set.range (fun s : {s : Fin d →₀ ℕ // totalDeg s ≤ C} => s.1) := by
+    ext a
+    constructor
+    · intro ha
+      exact ⟨⟨a, ha⟩, rfl⟩
+    · rintro ⟨s, rfl⟩
+      exact s.2
+  rwa [heq]
+
+private lemma coef_eq_zero_of_mem_polyWindow_of_totalDeg_gt {d : ℕ} (hd : 0 < d)
+    {C : ℕ} {v : L2d d} (hv : v ∈ polyWindow d C) {a : Fin d →₀ ℕ} (ha : C < totalDeg a) :
+    coef a v = 0 := by
+  have hvproj : projOp (polyWindow d C) v = v := projOp_eq_self_of_mem _ hv
+  rw [← hvproj, coef]
+  have horth := hermiteMvLp_mem_orthogonal_polyWindow_of_totalDeg_gt hd ha
+  rw [Submodule.mem_orthogonal'] at horth
+  exact horth _ (projOp_apply_mem _ v)
+
+private noncomputable def weightedCoefLp {d : ℕ} (hd : 0 < d) (m C : ℕ) (v : L2d d)
+    (hv : v ∈ polyWindow d C) : lp (fun _ : Fin d →₀ ℕ => ℂ) 2 := by
+  refine ⟨fun a => ((Real.sqrt (wt m a).toReal : ℝ) : ℂ) * coef a v, ?_⟩
+  apply memℓp_gen
+  have h2 : ((2 : ℝ≥0∞).toReal) = ((2 : ℕ) : ℝ) := by norm_num
+  simp only [h2, Real.rpow_natCast]
+  refine summable_of_finite_support ?_
+  refine (finite_setOf_totalDeg_le d C).subset ?_
+  intro a ha
+  by_contra hdeg
+  have hdeg' : C < totalDeg a := not_le.mp hdeg
+  have hzero : coef a v = 0 :=
+    coef_eq_zero_of_mem_polyWindow_of_totalDeg_gt hd hv hdeg'
+  simp [hzero] at ha
+
+private lemma norm_weightedCoefLp_apply {d : ℕ} (m : ℕ) (a : Fin d →₀ ℕ) (v : L2d d) :
+    ‖((Real.sqrt (wt m a).toReal : ℝ) : ℂ) * coef a v‖ ^ 2 =
+      (wt m a).toReal * ‖coef a v‖ ^ 2 := by
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt ENNReal.toReal_nonneg]
+
+private lemma ofReal_norm_sq_weightedCoefLp {d : ℕ} (hd : 0 < d) (m C : ℕ) (v : L2d d)
+    (hv : v ∈ polyWindow d C) :
+    ENNReal.ofReal (‖weightedCoefLp hd m C v hv‖ ^ 2) = hn m v := by
+  have hsum := lp.hasSum_norm (p := 2) (by norm_num) (weightedCoefLp hd m C v hv)
+  have h2 : ((2 : ℝ≥0∞).toReal) = ((2 : ℕ) : ℝ) := by norm_num
+  simp only [h2, Real.rpow_natCast] at hsum
+  unfold hn
+  rw [← hsum.tsum_eq,
+    ENNReal.ofReal_tsum_of_nonneg (fun a => sq_nonneg _) hsum.summable]
+  refine tsum_congr fun a => ?_
+  have hterm : ‖weightedCoefLp hd m C v hv a‖ ^ 2 =
+      (wt m a).toReal * ‖coef a v‖ ^ 2 := by
+    simp only [weightedCoefLp]
+    exact norm_weightedCoefLp_apply m a v
+  have hcoef : ENNReal.ofReal (‖coef a v‖ ^ 2) = ‖coef a v‖ₑ ^ 2 := by
+    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm_eq_enorm]
+  have hwt : wt m a ≠ ⊤ := by
+    unfold wt
+    exact ENNReal.pow_ne_top (ENNReal.natCast_ne_top _)
+  rw [hterm, ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hwt, hcoef]
+
+/-- **Weighted Hermite-moment triangle inequality on a polynomial window.**  On
+`polyWindow d C` the square root of the finite number moment `hn m` obeys the
+Minkowski triangle inequality. -/
+theorem sqrt_hn_add_le {d : ℕ} (hd : 0 < d) (m C : ℕ) {v w : L2d d}
+    (hv : v ∈ polyWindow d C) (hw : w ∈ polyWindow d C) :
+    Real.sqrt (hn m (v + w)).toReal ≤
+      Real.sqrt (hn m v).toReal + Real.sqrt (hn m w).toReal := by
+  have hsum_mem : v + w ∈ polyWindow d C := Submodule.add_mem _ hv hw
+  have hadd : weightedCoefLp hd m C (v + w) hsum_mem =
+      weightedCoefLp hd m C v hv + weightedCoefLp hd m C w hw := by
+    apply lp.ext
+    funext a
+    simp [weightedCoefLp, coef_add, mul_add]
+  have hnorm_eq : ∀ (u : L2d d) (hu : u ∈ polyWindow d C),
+      Real.sqrt (hn m u).toReal = ‖weightedCoefLp hd m C u hu‖ := by
+    intro u hu
+    have h := ofReal_norm_sq_weightedCoefLp hd m C u hu
+    have htoReal := congrArg ENNReal.toReal h
+    rw [ENNReal.toReal_ofReal (sq_nonneg _)] at htoReal
+    rw [← htoReal, Real.sqrt_sq (norm_nonneg _)]
+  rw [hnorm_eq (v + w) hsum_mem, hnorm_eq v hv, hnorm_eq w hw, hadd]
+  exact norm_add_le _ _
 
 end NumberMomentChebyshev
 
