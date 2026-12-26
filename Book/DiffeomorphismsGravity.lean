@@ -805,9 +805,19 @@ every one-particle statement of the programme to its final-Hamiltonian form.  De
 then: `qgFull_esa_core_fl` as the one-particle input,
 `BookProof/Toolbox/ChapterFockStatisticsEsa.lean` for the projector, and
 `BookProof/ChapterEsaOneParticleDGamma.lean` for the lift; no new analysis and no positivity
-assumption enter at this step.  The boundary of that chapter is the 84-dimensional `qg3DHamiltonian` with its
-Weyl-ordered cross terms — covered separately, at frozen density, by the paragraphs above.  No
-spectral information and no mass gap is claimed.
+assumption enter at this step.  and the boundary of that chapter is the 84-dimensional `qg3DHamiltonian` with its
+Weyl-ordered cross terms — covered separately, at frozen density, by the paragraphs above.
+*Two important scope notes (2026-12-26):* (i) `Mom := Fin 3 → ℤ` in
+`ChapterQgContinuumModeInstance` / `qgFullModes` is a *discrete periodic-box*
+Fourier index set, distinct from `book.tex`'s continuous $`\mathbb{R}^3_k`
+arena in `Lambda4Scalar` and `YangMillsQuantization` (`QG-2`); (ii) `WallPot.pot`
+adds an auxiliary $`\varphi^2/4 + \sigma_a` confining term to `starobinskyV` for
+the Faris–Lavine comparison `N`, turning the flat inflationary plateau spectrum
+discrete; and (iii) for positive symmetric sectors (including the unmodified
+`starobinskyEdgeHam`), `BookProof/ChapterSecondQuantizationFriedrichs.lean`
+now supplies unconditional Friedrichs and unitary-flow conservation
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` with no eigenbasis hypothesis.
+No spectral information and no mass gap is claimed here.
 :::
 
 ```
@@ -1013,7 +1023,8 @@ The algebraic and operator-theoretic core of the diffeomorphisms/gravity chapter
  * the $`3+1` split into a rank-3 spatial projector and a rank-1 temporal projector, with orthogonal, unique spatial/temporal parts;
  * the induced spatial metric as a positive-semidefinite, time-degenerate object with a generalized inverse on the slice;
  * the irreducible $`S + A + \text{trace}` decomposition of the metric field, together with the projected polymomenta $`\mathcal{A}, \mathcal{P}, \mathcal{S}` and the exact Legendre-transform equivalence between the momentum and velocity forms of the 3D Hamiltonian density (`ChapterGravityPolymomentum`);
- * the densitized change of variables $`y = \sqrt e`, $`\tilde e = \sqrt e\, e`, the absorption of the singular $`1/e`, the flat (hyperbolic) principal part, and the Hermite-basis realization on which essential self-adjointness is proved — with Strichartz's continuum theorem carried as a named hypothesis, never as a claimed result;
+ * the densitized change of variables $`y = \sqrt e`, $`\tilde e = \sqrt e\, e`, the absorption of the singular $`1/e`, the flat (hyperbolic) principal part, and the Hermite-basis realization on which essential self-adjointness is proved — with `BookProof/ChapterStrichartzWave.lean` proving the flat d'Alembertian case and `ChapterQgFlatContinuumEsa` / `ChapterQgAssembledFlatTransfer` discharging `hflat` directly on the flat continuum core;
+ * the *direct-Fourier vs. convolution split*: at frozen density $`e`, linear torsion $`T_{\mu\nu}^i(k) = i(k_\mu e_\nu^i - k_\nu e_\mu^i)` is momentum-diagonal (no convolution), whereas dynamical $`e = \det e_i^a`, $`1/e`, and $`e\mathcal{T}^2` require genuine momentum convolution inside $`h`; global Poincaré/Lorentz/diffeomorphism `DensityMix` constraints on continuous $`L^2(\mathbb{R}^3_k \times \cdots)` remain open (`QG-4`);
  * the half-density unitary $`L^2((0,\infty),de) \simeq L^2((0,\infty),2y\,dy)` of that change of variables, constructed rather than assumed, at which the unitary-transfer theorem is instantiated;
  * the gauge-fixed $`84`-dimensional field-space Hamiltonian on the Gauss–polynomial core of $`L^2(\mathbb{R}^{84})`, its canonical commutation relations, its symmetry and quadratic form, and the Friedrichs extension of its elliptic truncation — with the indefinite physical signature recorded rather than hidden;
  * the BRST charge of that field space: the $`\mathbb{Z}_2^{19}` ghost sector with its canonical anticommutation relations, the graded field space on which bosons and ghosts commute, the $`\mathfrak{gl}(84)` constraint generators, the nilpotency $`\Omega^2 = 0`, and a concrete non-abelian instance witnessing that the construction is not vacuous;

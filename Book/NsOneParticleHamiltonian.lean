@@ -11,6 +11,29 @@ tag := "ns-one-particle-hamiltonian"
 # Orientation and Status
 
 :::paragraph
+*Framework contract (four separated NS operators — read first).* Within
+`book.tex`'s nested-Fock / Mehler formalism, keep four distinct Navier–Stokes
+realizations strictly separated: (1) *unconstrained compressible barotropic
+Lagrangian NS* (the general theory *without* the incompressibility constraint
+$`\operatorname{div} u = 0` or $`\det F = 1`: kinematic mass conservation
+$`\rho \det F = \rho_0` and smooth barotrope $`W(J) = \rho_0 e(\rho_0/J)` make
+pressure $`p = -dW/dJ = \rho^2 e'(\rho)` a local thermodynamic equation of
+state — verified symbolically in `ns_compressible_lagrangian.cdb` CHECK 1–19 and
+numerically in `ns_compressible_lagrangian_validation.rs`, with Lean formalization
+tracked as open); (2) *weakly compressible penalty Lagrangian NS*
+($`V_\kappa = \frac{\kappa}{2}\sum_q |(\det F - 1)^{(q)}|^2`, a quadratic-in-$`(J-1)`
+barotropic special case at finite $`\kappa \ge 0`, proved unconditionally via
+`lagComparison_esa` / `lagKoopman_esa` in `ChapterNsLagrangianComparisonEsa.lean`)
+and the 1-parcel displaced oscillator `lagCanData`; (3) *Eulerian Fourier-eliminated
+positive $`H_{\rm sp}`* (the `dΓ(H_sp)` record on $`L^2(\mathbb{R}^6)` in this
+chapter, noting same-momentum parcel forms vs. full spatial momentum convolution);
+and (4) *Eulerian signed Leray-Galerkin KvN $`H_{\rm NS}`* (conditional on
+$`N_{\rm NS}` ESA, with Leray-energy surjectivity refuted by
+`not_nsEnergy_surjective`, and derivative-field BRST closed in
+`ChapterNsBrstDerivativeGauge.lean`).
+:::
+
+:::paragraph
 The operator chapter of the derivative-variables thread for the Eulerian
 Navier–Stokes route: it exhibits the reduced one-parcel family, proves the
 one-body generator $`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` symmetric and
@@ -465,12 +488,24 @@ second-quantization lift `EsaOneParticle.dGamma_essentiallySelfAdjointOn_of_esa`
 graph-core transfer from the one-particle row `lagCan_esa`, with symmetry from
 `EsaOneParticle.symmetricOn_dGammaCoreOp_of_esa`), on the bosonic and fermionic Fock
 spaces and their Hilbert direct sums (`lagOne_bosonicFock_esa`, `lagOne_fermionicFock_esa`,
-`lagOne_hbosonicFock_esa`).  The conditional Lagrangian Koopman generator gets the same lift
-(`lagKoopman_dGamma_esa_of_comparison_esa`), which inherits the standing hypothesis on
-the comparison operator `N_L` (discharged unconditionally in
-{ref "ns-comparison-operator"}[the next chapter]).  The scope here is the *non-interacting*
+`lagOne_hbosonicFock_esa`).  For the finite-mode penalty Lagrangian Koopman generator,
+`lagComparison_esa` and `lagKoopman_esa` (`BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean`)
+now discharge the `N_L` hypothesis *unconditionally* via the Kato-flow Lyapunov comparison
+$`P = E + \tfrac12|\xi|^2` (at finite bulk modulus $`\kappa \ge 0` — a weakly compressible
+quadratic-in-$`(J-1)` special case of unconstrained compressible barotropic Lagrangian NS),
+feeding `lagKoopman_dGamma_esa_of_comparison_esa` unconditionally as well. Moreover,
+for any positive symmetric inner operator $`h`, `BookProof/ChapterSecondQuantizationFriedrichs.lean`
+proves unconditional Friedrichs and unitary-flow conservation
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` (ready to wire onto `spHam` and `lagCompN`
+without an eigenbasis assumption).  The scope of `lagOne_dGamma_esa` is the *non-interacting*
 $`d\Gamma(h)`: on the `n`-parcel sector it acts as $`\sum_p 1 \otimes \cdots \otimes h \otimes \cdots \otimes 1`.
 :::
+
+```
+#check @BookProof.NsLagrangianComparisonEsa.lagComparison_esa
+#check @BookProof.NsLagrangianComparisonEsa.lagKoopman_esa
+#check @BookProof.NsBrstDerivativeGauge.nsDerivBrstCharge_comm_hamiltonian
+```
 
 :::paragraph
 On the *comparison* side of this same face, adding a bounded symmetric constraint term `C`
@@ -586,7 +621,15 @@ What remains open on this leg, stated as obligations rather than as caveats:
    for $`d \ge 1`, $`N_E + 1` maps the core into itself and the core is a proper subspace of
    $`L^2(\mathbb{R}^d)` (Baire), so the surjectivity hypothesis of
    `nsKoopman_esa_of_energy_comparison` is false (`not_nsEnergy_surjective`,
-   `BookProof/Ns/ChapterNsEnergySurjectivityObstruction.lean`).
+   `BookProof/Ns/ChapterNsEnergySurjectivityObstruction.lean`);
+ * *unconstrained compressible barotropic Lagrangian NS* (arbitrary smooth $`e(\rho)`,
+   $`\rho \det F = \rho_0`, $`p = \rho^2 e'(\rho)`, shear/bulk viscosity, cavitation boundary
+   $`J \to 0^+`, and density-weighted pressure convolution $`(1/\rho)\partial_i p = r \star (iqp)`)
+   is verified symbolically (`ns_compressible_lagrangian.cdb`) and in pure `f64` numerics, while
+   its Lean 4 formalization, `ChapterSecondQuantizationFriedrichs` / Borel PVM / `DensityMix`
+   wiring, and zero-hypothesis `ShiftInvert` SIRK live certificates remain open;
+ * classical Clay Navier–Stokes PDE global smooth existence/uniqueness (`Contention D5`) and
+   shock formation remain strictly separate and open.
 
 ```
 #check @BookProof.NsReducedCoreEsa.redHam_esa

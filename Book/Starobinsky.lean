@@ -674,10 +674,15 @@ unconditionally with no Taylor truncation:
    $`E_0 = \min(E_{\rm kin}, E_{\rm mass}) > 0` (`starobinskyEdge_form_gap`).
  * Because the fiber's Friedrichs extension has continuous spectrum above the
    plateau $`M^4/(16\alpha)` (so no orthonormal eigenbasis exists), the
-   finite-mode number-preserving $`d\Gamma` lift does not apply directly to this
-   fiber. Instead, `scalaronEdge_friedrichs_gap` transports the strict bound
-   $`E_0 > 0` to the positive self-adjoint Friedrichs extension selected by the
-   Hashimoto shift-invert scheme at $`\gamma = 1`.
+   *eigenbasis* finite-mode $`d\Gamma` lift does not apply directly to this
+   fiber — *however*, `BookProof/ChapterSecondQuantizationFriedrichs.lean`
+   (`hbosonic_dGamma_friedrichs_eq_closure`,
+   `gammaBosonic_stoneU_eq_friedrichs_stoneU`) now supplies an unconditional
+   outer Friedrichs and unitary-flow lift
+   $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` with *no eigenbasis
+   hypothesis* (`QG-1`). Meanwhile, `scalaronEdge_friedrichs_gap` transports the
+   strict bound $`E_0 > 0` to the positive self-adjoint Friedrichs extension
+   selected by the Hashimoto shift-invert scheme at $`\gamma = 1`.
 
 ```
 #check @BookProof.ScalaronEdge.starobinskyV_lt_shelf_bounded
@@ -711,6 +716,20 @@ $`m` is a modelling assumption, not a theorem of the full coupled theory.
 #check @BookProof.ScalaronFockGapChain.const_fock_cubic_quartic_bounded_below
 #check @BookProof.ScalaronFockGapChain.scalaron_fock_mass_gap
 ```
+
+:::paragraph
+*Four-tier mass-gap hierarchy for Starobinsky $`R^2` gravity.* Mirroring
+{ref "quantization-time-evolution"}[Yang–Mills quantization], keep four levels
+strictly separated: (1) *Tier 1* — empty outer vacuum $`\Omega_{\mathrm{out}}`
+($`d\Gamma(h)\Omega_{\mathrm{out}} = 0`); (2) *Tier 2* — unshifted one-particle
+floor $`E_0 > 0` (`starobinskyEdge_form_gap`, proved for the exact exponential
+wall with no Taylor truncation); (3) *Tier 3* — physical 1-Universe excitation
+mass gap $`\lambda_1(h) - \lambda_0(h) > 0` (bound states below the plateau
+$`M^4/(16\alpha)` or confining shear+scalaron via K0-style positivity improving,
+`QG-3`, *open*); and (4) *Tier 4* — the full indefinite-signature dynamical-$`e`
+coupled QG spectrum (`-P²/(24e)` + constraints, *open*). Neither Tier 2 nor the
+constant-mass comparison `scalaron_fock_mass_gap` proves Tier 3 or Tier 4.
+:::
 
 # Fock Reassembly and Scope vs. the Full Coupled Vielbein Record
 
@@ -805,15 +824,20 @@ separated:
     retain the *exact* exponential wall and all scalaron–vielbein interactions
     inside $`h`. Essential self-adjointness of `dΓ(h)` is proved for these
     coupled operators, while their combined coupled spectrum and mass-gap
-    problem remain open (with certified numerical enclosures for the
-    full-exponential model `qg_starobinsky_vielbein_hamiltonian_full` computed in
-    {ref "constants-suite"}[the constants and numerical verification chapters]).
+    problem remain open. (Numerically, `qg_starobinsky_vielbein_full_sirk`
+    currently runs legacy forward-product SIRK *without* emitting a certificate;
+    only the wall-free `qg3d_full_operator_sirk` emits `qg3d_full_bands.ndjson`.
+    Migrating the coupled full-exponential model to `JointKrylovMethod::ShiftInvert`
+    with exact IEEE-754 dyadic certificates is `QGN-1`–`QGN-2` in
+    `unfer/docs/QG_STAROBINSKY_PLAN.md`.)
  2. *The full-exponential scalaron fiber* (`starobinskyWall_esa`,
     `starobinskyEdge_form_gap`, `scalaronEdge_friedrichs_gap`) proves essential
     self-adjointness, semiboundedness, and a strict positive one-particle edge
-    $`E_0 > 0` for the kinetic-inclusive 1D fiber $`-\tfrac12 d^2/d\varphi^2 +
-    V(\varphi)` on $`C_c^\infty(\mathbb{R})`, while its continuous spectrum above
-    the plateau precludes a finite-mode number-preserving $`d\Gamma` lift.
+    $`E_0 > 0` (Tier 2) for the kinetic-inclusive 1D fiber $`-\tfrac12 d^2/d\varphi^2 +
+    V(\varphi)` on $`C_c^\infty(\mathbb{R})`; its continuous spectrum above
+    the plateau precludes only the *eigenbasis* $`d\Gamma` lift, whereas
+    `ChapterSecondQuantizationFriedrichs.lean` lifts any positive symmetric $`h`
+    unconditionally without an eigenbasis (`QG-1`).
  3. *The vielbein potential reassembly* (`vielbeinFock_esa`) is the
     unconditional *potential-half* multiplication theorem on the nested Fock
     space $`\bigoplus_n L^2(\mathbb{R}^{n\times(d+1)})`; upgrading a decoupled

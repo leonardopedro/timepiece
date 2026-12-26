@@ -1,6 +1,11 @@
 # The Standard-Model honest boundaries: what is now a Lean theorem, and what is not
 
-> **Current work order — 2026-11-09:**
+> **2026-12-26 Status Update (Read First — supersedes the 2026-11-09 P0–P8 banner below):**
+> - **Verified Lean 4 corpus:** **74 `sorry`-free modules** in `BookProof/Sm/` (plus `ChapterSmHiggsVacuum` and `ChapterBookBrst*`), **19 `Work/Sm*Audit.lean`** files, strictly `[propext, Classical.choice, Quot.sound]`.
+> - **Verified Rust / Cadabra2 / `nanoda`:** **119 SM Cargo tests** (**84 declared in `scripts/run-sm-full-validation`**), 4 SM `.cdb` modules (`sm_full_nested.cdb`, `sm_gauge_fixed_hamiltonian.cdb`, `faris_lavine_n_sm.cdb` 54 CHECKs, `sm_momentum_nested.cdb` 8 CHECKs), 1,241-row `sm_dictionary.rs` (`2.3e-13` max gap), and **6 pinned `nanoda` proof payloads** (none yet certifies a live SM SIRK evolution cell).
+> - **Dec 2026 Direct-Fourier Reset (`SM-DF1`–`SM-DF6`):** See [`SM_ESA_COMPLETION_PLAN.md`](SM_ESA_COMPLETION_PLAN.md) for the exact `[W_r, U_r] = 0` reduction on decoupled `L²(ℝ³_k × ℝ⁴⁰_Q) ⊗ CAR(96)` (43 bosonic coords, zero static jets, zero bosonic convolutions, commuting spatial Dirac `∑ k_j ⊗ α^j`), the **Four-Tier SM Mass-Gap Hierarchy** (gapped QCD/weak/Higgs sectors vs. gapless unbroken $U(1)_{\mathrm{em}}$ photon vs. unbounded-below chiral Dirac vs. open Tier-4 Clay/OS 4D continuum SM), and the note that `L12` below mixes historical NS `VolDom` audit entries (xv, xvii–xxii, xxiv, xxvi, xxxi) into the SM ledger.
+
+> **Historical work order — 2026-11-09:**
 > [SM_ESA_COMPLETION_PLAN.md](SM_ESA_COMPLETION_PLAN.md), P0–P8, supersedes
 > “SM refinements” and any reading of the model assembly results below as a proof
 > for the complete manuscript matter interaction. Bosonic ESA and its enclosure

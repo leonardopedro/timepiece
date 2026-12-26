@@ -118,17 +118,20 @@ intertwining of the complete inner dynamics before the outer enclosure.
 # A Modewise Identity and a Spatial Product Are Different Steps
 
 :::paragraph
-Across all five field-theory tracks of the programme — *NS, QG, QYM, SM, and
-$`\lambda\phi^4`* — products of fields and their spatial derivatives are
-represented *inside* the one-particle Hamiltonian $`h` by this unified
-momentum-space convolution prescription before lifting to the outer Fock space
-$`H = d\Gamma(h)` (for instance, in scalar $`\lambda\phi^4`, the gradient term
-becomes the diagonal multiplier $`|\vec{k}|^2|\hat\phi(\vec{k})|^2` and the
-quartic well becomes a composite-pair convolution; see
-{ref "lambda4-sector"}[the $`\lambda\phi^4` chapter]). Eliminating auxiliary
-derivative coordinates by Fourier substitution inside $`h` is the specific
-algebraic device of the derivative-variable formulations of NS and QG, rather
-than a replacement for QYM or SM gauge field-strength constructions.
+Across the programme's field-theory tracks, keep the *direct-Fourier vs.
+momentum-convolution* split sharp before lifting to the outer Fock space
+$`H = d\Gamma(h)`. For continuous-momentum $`\lambda\phi^4`, QED, direct-Fourier
+QYM (`ymMomContModel`), and the bosonic gauge/Higgs sectors of the Standard Model,
+decoupling $`(x, \text{field})` kills the cubic cross term ($`[W, U] = 0`), so
+spatial derivatives enter strictly quadratically and map to momentum multipliers
+*without convolution* (see {ref "lambda4-sector"}[the $`\lambda\phi^4` chapter],
+{ref "quantization-time-evolution"}[Yang–Mills quantization], and
+{ref "standard-model"}[the Standard Model]). By contrast, *Navier–Stokes*
+(advection $`u_j \partial_j u_i`, Lagrangian $`\det(I + \nabla\xi)`, and
+compressible $`(1/\rho)\partial_i p = r \star (iqp)`) and *dynamical-$`e` QG*
+genuinely require momentum-space convolution inside $`h`. Eliminating auxiliary
+derivative coordinates by Fourier substitution inside $`h` is therefore the
+specific algebraic device of NS and QG, not a universal requirement of QYM or SM.
 :::
 
 :::paragraph
@@ -432,6 +435,12 @@ self-adjointness of `N_L` is discharged unconditionally by
 remains open), as on
 {ref "ns-comparison-operator"}[the comparison-operator chapter]; incompressibility is imposed
 by the penalty with bulk modulus $`\kappa`, and the limit $`\kappa \to \infty` is not taken.
+In the more general *unconstrained compressible barotropic Lagrangian NS* formulation (no
+$`\det F = 1` constraint; `ns_compressible_lagrangian.cdb`), $`J = \det F` remains a genuine
+dynamical variable coupled to density through kinematic mass conservation $`\rho J = \rho_0`
+and material energy $`W(J) = \rho_0 e(\rho_0/J)`, so the rank-one modewise collapse
+(`lagElimSubst_detPoly`) shows why full cross-mode minors (`detCoef`) must be retained in the
+momentum convolution.
 :::
 
 ```

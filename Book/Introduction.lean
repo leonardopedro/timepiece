@@ -465,15 +465,17 @@ in reading order.
   unconditional Tier-3 qualitative rest-frame ($`\vec{k} = \vec{0}`) excitation
   mass gap for all $`SU(N)` (with classical spatial-profile comparison controls
   and the Gribov ambiguity); continuous-momentum $`\lambda\phi^4`; and
-  the 163-coordinate Standard Model with its potential self-bound and BRST
-  cohomology.
+  the 163-coordinate Standard Model (with its direct-Fourier `43 + 96`
+  `[W, U] = 0` roadmap, potential self-bound, and BRST cohomology).
 
 : Gravity, Fluids, and Certified Numerics
 
-  The $`3+1` split and polymomenta of gravity, Fourier elimination in gravity
-  and Navier–Stokes, the Starobinsky scalaron wall, Navier–Stokes comparison
-  operators and the signed Koopman–Hashimoto fiber, and the SIRK–Hashimoto
-  certification and numerical validation suites.
+  The $`3+1` split and polymomenta of gravity, the direct-Fourier (frozen-$`e`)
+  vs. convolution (dynamical-$`e`) split in QG and Navier–Stokes, the full
+  exponential Starobinsky $`R^2` scalaron wall and its unconditional Tier-2 edge
+  $`E_0 > 0`, Lagrangian and unconstrained compressible Navier–Stokes alongside
+  Eulerian $`H_{\mathrm{sp}}` and signed Koopman–Hashimoto fibers, and the
+  SIRK–Hashimoto certification and numerical validation suites.
 
 : The ODE Singularity
 

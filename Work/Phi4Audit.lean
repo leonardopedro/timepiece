@@ -973,6 +973,9 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.coef_projOp_polyWindow
 #audit_axioms BookProof.Phi4.hn_projOp_polyWindow_le
 #audit_axioms BookProof.Phi4.sqrt_hn_add_le
+#audit_axioms BookProof.Phi4.hn_ne_top_of_mem_polyWindow
+#audit_axioms BookProof.Phi4.sqrt_hn_smul
+#audit_axioms BookProof.Phi4.sqrt_hn_sum_smul_le
 #audit_axioms BookProof.Phi4.phi4PolyHam
 #audit_axioms BookProof.Phi4.phi4PolyHam_apply
 #audit_axioms BookProof.Phi4.phi4PolyHam_ladderOrd
@@ -982,6 +985,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4LadderConst_nonneg
 #audit_axioms BookProof.Phi4.hn_phi4PolyHam_le
 #audit_axioms BookProof.Phi4.hn_truncGen_le_ladder
+#audit_axioms BookProof.Phi4.hn_truncGen_pow_le
+#audit_axioms BookProof.Phi4.phi4_window_taylorPartial_hn_le
 #audit_axioms BookProof.Phi4.phi4PolyHam_agree
 #audit_axioms BookProof.Phi4.phi4_window_residual_le_of_hn_moment
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_integral
@@ -1118,6 +1123,17 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.PairedResponse.paired_response_interval_separation
 #audit_axioms BookProof.Phi4.PairedResponse.paired_lambda_matrix_separated
 #audit_axioms BookProof.Phi4.PairedResponse.paired_spread_matrix_separated
+#audit_axioms BookProof.Phi4.PairedResponse.pairedBaseApproxAmp20
+#audit_axioms BookProof.Phi4.PairedResponse.pairedCoupledApproxAmp20
+#audit_axioms BookProof.Phi4.PairedResponse.pairedSpreadApproxAmp20
+#audit_axioms BookProof.Phi4.PairedResponse.paired_base_exp_amp_close
+#audit_axioms BookProof.Phi4.PairedResponse.paired_coupled_exp_amp_close
+#audit_axioms BookProof.Phi4.PairedResponse.paired_spread_exp_amp_close
+#audit_axioms BookProof.Phi4.PairedResponse.paired_norm_sq_bounds_of_amp_close
+#audit_axioms BookProof.Phi4.PairedResponse.paired_base_exact_response_interval
+#audit_axioms BookProof.Phi4.PairedResponse.paired_coupled_exact_response_interval
+#audit_axioms BookProof.Phi4.PairedResponse.paired_spread_exact_response_interval
+#audit_axioms BookProof.Phi4.PairedResponse.paired_exact_response_separated
 
 -- `W3` matrix operator-norm and Taylor-remainder bridge (`ChapterScalarLiveMatrix`).
 #audit_axioms BookProof.Phi4.LiveMatrix.toCVec

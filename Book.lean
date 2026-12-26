@@ -413,18 +413,21 @@ Model] assembles the complete matter, Higgs, and gauge sector.
 tag := "part-gravity-fluids"
 %%%
 
-Here the same operator and momentum-convolution discipline is applied to quantum
-gravity and fluid dynamics, followed by the numerical certification pipeline. On
-the gravity side, we pass from the $`3+1` diffeomorphism split and Einstein–Cartan /
-TEGR polymomenta to Fourier elimination of the 27 vielbein derivative modes and
-the unconditional gap of the Starobinsky $`R^2` scalaron wall. On the fluid side,
-we eliminate spatial derivative variables by Fourier convolution, construct the
-positive one-particle Navier–Stokes generator $`H_{\mathrm{sp}}`, establish its
-Faris–Lavine comparison operators on both Eulerian and Lagrangian tracks, and
-contrast them with the signed Koopman–Hashimoto fiber. The final three chapters
-present the SIRK–Hashimoto certification pipeline (bridged to $`2M` $`\pm 1`-commutator
-U-SIRK via `ChapterKoppermanBridge` and CRT precision) and the physical and fluid
-numerical suites.
+Here the same inner-operator discipline is applied to quantum gravity and fluid
+dynamics, followed by the numerical certification pipeline. On the gravity side,
+we pass from the $`3+1` diffeomorphism split and Einstein–Cartan / TEGR
+polymomenta to the 9-component eliminated model (keeping frozen-$`e`
+direct-Fourier torsion separate from dynamical-$`e` momentum convolution, and
+`Mom := Fin 3 → ℤ` boxes separate from continuous $`\mathbb{R}^3_k`) and the
+full-exponential Starobinsky $`R^2` scalaron wall with its unconditional Tier-2
+edge $`E_0 > 0`. On the fluid side, we keep unconstrained compressible
+barotropic Lagrangian NS (no $`\det F = 1` constraint), unconditional
+finite-$`\kappa` penalty Lagrangian Koopman closure (`lagKoopman_esa`),
+Eulerian Fourier-eliminated positive $`H_{\mathrm{sp}}`, and signed Eulerian
+KvN fibers strictly separated. The final three chapters present the
+SIRK–Hashimoto certification pipeline (bridged to $`2M` $`\pm 1`-commutator
+U-SIRK via `ChapterKoppermanBridge` and CRT precision) and the physical and
+fluid numerical suites.
 
 *How to read this part.* Read {ref "fourier-elimination"}[Fourier elimination]
 alongside {ref "qg-elimination"}[QG elimination] and

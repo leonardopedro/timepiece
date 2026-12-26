@@ -230,6 +230,38 @@ to represent an incompressible flow:
 #check @BookProof.NavierStokesEulerian.cyclicShear_divergence_free
 ```
 
+# Lagrangian, Penalty-Lyapunov, and Unconstrained Compressible Validations
+
+:::paragraph
+Alongside the Eulerian laminar-decay and energy-bookkeeping checks above, three
+Lagrangian validation suites sit in `unfer/fock_sirk/tests/` and must be read
+with strict honesty about their solver generation and physical scope:
+:::
+
+ * *Canonical & penalty Lagrangian SIRK* (`ns_lagrangian_sirk_certified.rs`, 4 tests;
+   `ns_lagrangian_validation.rs`, 7 tests) — currently run legacy
+   `solve_forward_sirk_with_opts` with `f64` Ritz bands (documenting fixed-depth
+   capture failure for bulk modulus $`\kappa \ge 4`). Its confined oscillator gap
+   $`\omega = \sqrt{2\nu}` comes from the harmonic potential $`\nu\sum Q^2`, not
+   from a physical NS mass gap.
+ * *Penalty-Lyapunov face* (`ns_penalty_lyapunov_validation.rs`, 10 tests) —
+   checks the 2D-interaction face of `NsLagrangianDetFL` on Galerkin tensor-Hermite
+   $`m = 0, 1, 2` Fock sectors (no SIRK run).
+ * *Unconstrained compressible barotropic Lagrangian NS*
+   (`ns_compressible_lagrangian_validation.rs`, 12 tests) — pure `f64` DFT/algebra
+   checks of `ns_compressible_lagrangian.cdb` CHECK 1–19 (kinematic $`\rho J = \rho_0`,
+   variational pressure $`p = \rho^2 e'(\rho)`, enthalpy $`dp = \rho dh`,
+   density-weighted pressure convolution $`(1/\rho)\partial_i p = r \star (iqp)`).
+   It performs *no* Fock enclosure and *no* SIRK evolution yet, and its acoustic
+   dispersion $`\omega = c|k|` is *gapless* as $`k \to 0`.
+
+:::paragraph
+Migrating these suites to `JointKrylovMethod::ShiftInvert` with the 4-layer error
+budget, bilinear `.T` signed Duhamel overlaps, and exact IEEE-754 `DyadicRat`
+exports feeding a zero-hypothesis Lean certificate is tracked in
+`unfer/docs/NS_LAGRANGIAN_PLAN.md` (`NSN-1`–`NSN-4`).
+:::
+
 # What Is Verified, and What Is Open
 
 :::paragraph

@@ -803,6 +803,61 @@ theorem sqrt_hn_add_le {d : ℕ} (hd : 0 < d) (m C : ℕ) {v w : L2d d}
   rw [hnorm_eq (v + w) hsum_mem, hnorm_eq v hv, hnorm_eq w hw, hadd]
   exact norm_add_le _ _
 
+/-- A vector in a polynomial window has finite Hermite moment at every order. -/
+lemma hn_ne_top_of_mem_polyWindow {d : ℕ} (hd : 0 < d) (m C : ℕ) {v : L2d d}
+    (hv : v ∈ polyWindow d C) : hn m v ≠ ⊤ := by
+  refine ne_top_of_le_ne_top ?_ (hn_polyWindow_le hd m C hv)
+  rw [hn_zero_eq]
+  exact ENNReal.mul_ne_top (ENNReal.pow_ne_top (ENNReal.natCast_ne_top _))
+    ENNReal.ofReal_ne_top
+
+lemma sqrt_hn_smul {d : ℕ} (m : ℕ) (c : ℂ) (v : L2d d) :
+    Real.sqrt (hn m (c • v)).toReal = ‖c‖ * Real.sqrt (hn m v).toReal := by
+  rw [hn_smul, ENNReal.toReal_mul, ENNReal.toReal_pow, toReal_enorm,
+    Real.sqrt_mul (sq_nonneg ‖c‖), Real.sqrt_sq (norm_nonneg c)]
+
+/-- Finite weighted triangle inequality for the square-root Hermite moment on a
+polynomial window. -/
+lemma sqrt_hn_sum_smul_le {d : ℕ} (hd : 0 < d) (m C : ℕ) {ι : Type*}
+    (s : Finset ι) (c : ι → ℂ) (f : ι → L2d d)
+    (hf : ∀ i ∈ s, f i ∈ polyWindow d C) :
+    Real.sqrt (hn m (∑ i ∈ s, c i • f i)).toReal ≤
+      ∑ i ∈ s, ‖c i‖ * Real.sqrt (hn m (f i)).toReal := by
+  classical
+  revert hf
+  revert f
+  revert c
+  induction s using Finset.induction with
+  | empty =>
+      intro c f hf
+      simp [hn_zero_vec]
+  | insert i s hi ih =>
+      intro c f hf
+      have hfi : f i ∈ polyWindow d C := hf i (Finset.mem_insert_self i s)
+      have hfs : ∀ j ∈ s, f j ∈ polyWindow d C :=
+        fun j hj => hf j (Finset.mem_insert_of_mem hj)
+      have hsum_mem : ∑ j ∈ s, c j • f j ∈ polyWindow d C :=
+        Submodule.sum_mem _ fun j hj => Submodule.smul_mem _ _ (hfs j hj)
+      have hins : Real.sqrt (hn m (c i • f i + ∑ j ∈ s, c j • f j)).toReal ≤
+          Real.sqrt (hn m (c i • f i)).toReal +
+            Real.sqrt (hn m (∑ j ∈ s, c j • f j)).toReal :=
+        sqrt_hn_add_le hd m C (Submodule.smul_mem _ (c i) hfi) hsum_mem
+      have hsm : Real.sqrt (hn m (c i • f i)).toReal =
+          ‖c i‖ * Real.sqrt (hn m (f i)).toReal := sqrt_hn_smul m (c i) (f i)
+      have hrec := ih c f hfs
+      calc Real.sqrt (hn m (∑ j ∈ insert i s, c j • f j)).toReal
+          = Real.sqrt (hn m (c i • f i + ∑ j ∈ s, c j • f j)).toReal := by
+              rw [Finset.sum_insert hi]
+        _ ≤ Real.sqrt (hn m (c i • f i)).toReal +
+              Real.sqrt (hn m (∑ j ∈ s, c j • f j)).toReal := hins
+        _ ≤ Real.sqrt (hn m (c i • f i)).toReal +
+              ∑ j ∈ s, ‖c j‖ * Real.sqrt (hn m (f j)).toReal := by
+              gcongr
+        _ = ‖c i‖ * Real.sqrt (hn m (f i)).toReal +
+              ∑ j ∈ s, ‖c j‖ * Real.sqrt (hn m (f j)).toReal := by rw [hsm]
+        _ = ∑ j ∈ insert i s, ‖c j‖ * Real.sqrt (hn m (f j)).toReal := by
+              rw [Finset.sum_insert hi]
+
 end NumberMomentChebyshev
 
 end

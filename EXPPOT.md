@@ -1,3 +1,9 @@
+> **SUPERSEDED (2026-12-26):** This pre-formalization design scratchpad (with `sorry` stubs)
+> is fully superseded by the `sorry`-free verified Lean modules
+> `BookProof/Qg/ChapterScalaronWallEsa.lean`, `BookProof/ChapterBddBelowWallEsa.lean`,
+> `BookProof/ChapterExpPotentialEsa.lean`, and `BookProof/ChapterSchrodingerCutoffEsa.lean`.
+> See [`PLAN_LEAN_SPECIALIST_QG_FLOW.md`](PLAN_LEAN_SPECIALIST_QG_FLOW.md) for the active work order.
+
 To formalize Essential Self-Adjointness (ESA) of $H = -\Delta + V$ with a fast-growing, non-polynomial potential (such as $V(x) = e^x + e^{-x}$ or $V(x) = e^{|x|^2}$) on $C_c^\infty(\mathbb{R}^n)$ in Lean 4, the **cutoff / commutator energy method (Simader–Faris–Lavine)** is significantly more efficient than Chernoff’s wave equation approach.
 
 While the wave equation method requires a deep stack of hyperbolic PDE Cauchy theory, the cutoff method reduces the entire problem to **elementary $L^2$ integration by parts, Cauchy–Schwarz, and smooth bump functions**, all of which align directly with Mathlib.
