@@ -1,4 +1,5 @@
 import BookProof.Qym.ChapterYangMillsDysonPerturbation
+import BookProof.Qym.ChapterYangMillsTwoParticleFactorization
 import BookProof.RoadmapAudit.AxiomAudit
 
 /-!
@@ -45,3 +46,7 @@ Axiom audit for the `Y10` Yang–Mills Dyson perturbation module
 #audit_axioms BookProof.YangMillsDysonPerturbation.norm_flow_sub_of_residual
 #audit_axioms BookProof.YangMillsDysonPerturbation.integral_pow_bound
 #audit_axioms BookProof.YangMillsDysonPerturbation.dyson_remainder_bound
+
+#audit_axioms BookProof.YangMillsTwoParticleFactor.twoParticleProductSum_eq_dGammaSum
+#audit_axioms BookProof.YangMillsTwoParticleFactor.dGammaSector_twoParticle_factorization
+#audit_axioms BookProof.YangMillsTwoParticleFactor.dGammaBosonicFockOp_twoParticle_factorization

@@ -1451,6 +1451,64 @@ theorem ym_window_return_prob_error_of_hn_moment_bound
         (C + 1 : ℝ) ^ k * t) := by ring
   rwa [hgoal] at h
 
+/-! ## `Y16b` — `C`-uniform windowed trajectory and decaying cutoff rate -/
+
+/-- The windowed Yang–Mills Hermite trajectory `w_C(s) = exp(-i s P_C H P_C) x`. -/
+noncomputable def ymWindowTrajectory (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : L2d 99) (C : ℕ) (s : ℝ) : L2d 99 :=
+  flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+    (ym_polyWindow_le_domain fabc C)) s x
+
+/-- The windowed trajectory stays in its finite polynomial window. -/
+theorem ymWindowTrajectory_mem (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : L2d 99) (C : ℕ) (s : ℝ) (hx : x ∈ polyWindow 99 C) :
+    ymWindowTrajectory fabc x C s ∈ polyWindow 99 C :=
+  flow_truncGen_mem (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+    (ym_polyWindow_le_domain fabc C) s hx
+
+/-- The **`C`-uniform weighted Hermite moment condition** on the windowed Yang–Mills
+trajectory family: the constant `M` does not depend on the cutoff `C`. -/
+def IsUniformYMWindowMomentBound (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : L2d 99) (k : ℕ) (t M : ℝ) : Prop :=
+  ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+    hn (2 * k + ymLadderOrder fabc) (ymWindowTrajectory fabc x C s) ≤
+      ENNReal.ofReal (M ^ 2)
+
+/-- **`Y16b` `C`-uniform decaying cutoff rate.**  A `C`-independent weighted Hermite
+moment bound gives the `O((C + 1)^{-k} t)` cutoff flow error with no hidden
+`C`-dependence in `M`. -/
+theorem ym_window_cutoff_rate_uniform (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : L2d 99) {k : ℕ} {t M : ℝ} (hM : 0 ≤ M) (ht : 0 ≤ t)
+    (huniform : IsUniformYMWindowMomentBound fabc x k t M)
+    {C : ℕ} (hC : 4 ≤ C) (hx : x ∈ polyWindow 99 C) :
+    ‖ymWindowTrajectory fabc x C t - ymInnerStoneFlow fabc t x‖ ≤
+      Real.sqrt (ymLadderConst fabc (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x) ≤ ENNReal.ofReal (M ^ 2) :=
+    fun s hs => huniform C hC s hs
+  have h := ym_window_cutoff_rate_of_hn_moment_bound fabc C k hC ht hx hM hbound
+  simpa [ymWindowTrajectory] using h
+
+/-- **`Y16b` `C`-uniform return-probability error.**  The observable error inherits
+the decaying `O((C + 1)^{-k} t)` rate. -/
+theorem ym_window_return_prob_error_uniform (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ)
+    (x : L2d 99) {k : ℕ} {t M : ℝ} (hM : 0 ≤ M) (ht : 0 ≤ t)
+    (huniform : IsUniformYMWindowMomentBound fabc x k t M)
+    {C : ℕ} (hC : 4 ≤ C) (hx : x ∈ polyWindow 99 C) :
+    |‖⟪x, ymWindowTrajectory fabc x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, ymInnerStoneFlow fabc t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (ymLadderConst fabc (2 * k)) * M /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + ymLadderOrder fabc)
+        (flow (truncGen (ymInnerFriedrichsUSA fabc) (polyWindow 99 C)
+            (ym_polyWindow_le_domain fabc C)) s x) ≤ ENNReal.ofReal (M ^ 2) :=
+    fun s hs => huniform C hC s hs
+  have h := ym_window_return_prob_error_of_hn_moment_bound fabc C k hC ht hx hM hbound
+  simpa [ymWindowTrajectory] using h
+
 /-- Leakage of a bounded observable through the compressed Yang–Mills window flow.
 If `Om` commutes with the inner Stone flow, then along the compressed flow on
 `polyWindow 99 C` it stays bounded by `‖Om x‖` plus the explicit non-decaying
@@ -1643,15 +1701,260 @@ theorem ym_window_restart_accumulation
         linarith
   simpa [U, S, K, eps, hUdef, hSdef, hK, hepsdef] using hmain n
 
-/-- The positive-energy flow symbol `e^{-it (i/z)}` (zero shift `γ = 0`). -/
-noncomputable def ym_flowSymbol (t : ℝ) (z : ℂ) : ℂ := phi4_euclideanFlowSymbol t 0 z
+/-- The damped-Euclidean flow symbol `e^{t/z - tγ}` (the historical `Y8` symbol,
+which hardcoded `γ = 0`).  This is NOT the unitary evolution symbol; it is kept
+for the Euclidean contraction estimates. -/
+noncomputable def ym_euclideanFlowSymbol (t γ : ℝ) (z : ℂ) : ℂ :=
+  phi4_euclideanFlowSymbol t γ z
 
-theorem ym_flowSymbol_taylor_bound {t : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
+theorem ym_euclideanFlowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
     (hR : 0 < R) (hRc : R < ‖c‖) (n : ℕ) :
-    ‖iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ)‖ ≤
-      Real.exp (t / (‖c‖ - R)) / R ^ n := by
-  have h := phi4_euclideanFlowSymbol_taylor_bound (γ := 0) ht hR hRc n
-  simpa [ym_flowSymbol] using h
+    ‖iteratedDeriv n (ym_euclideanFlowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t / (‖c‖ - R) - t * γ) / R ^ n := by
+  have h := phi4_euclideanFlowSymbol_taylor_bound (γ := γ) ht hR hRc n
+  simpa [ym_euclideanFlowSymbol] using h
+
+open scoped BookProof.ChapterSpectralMultiplication
+open MeasureTheory Filter Topology BookProof.ChapterPvmMeasure
+
+/-! ## `Y16a` — true unitary complex-shift flow symbol -/
+
+/-- The true unitary complex-shift evolution symbol `exp(t γ + i t / z)`.
+On the shift-invert spectral arc `z(E) = (i γ - E)⁻¹` it equals `exp(-i t E)`. -/
+noncomputable def ym_flowSymbol (t γ : ℝ) (z : ℂ) : ℂ :=
+  phi4_flowSymbol t γ z
+
+/-- The shift-invert spectral point `z(E) = (i γ - E)⁻¹`. -/
+noncomputable def ym_spectralPoint (γ E : ℝ) : ℂ := phi4_spectralPoint γ E
+
+/-- On the shift-invert spectral arc, the unitary flow symbol is `exp(-i t E)`. -/
+theorem ym_flowSymbol_spectralPoint (t γ E : ℝ) :
+    ym_flowSymbol t γ (ym_spectralPoint γ E) =
+      Complex.exp (-Complex.I * (t : ℂ) * (E : ℂ)) := by
+  simpa [ym_flowSymbol, ym_spectralPoint] using phi4_flowSymbol_spectralPoint t γ E
+
+/-- The unitary flow symbol has unit norm on the shift-invert spectral arc. -/
+theorem ym_flowSymbol_spectralPoint_norm (t γ E : ℝ) :
+    ‖ym_flowSymbol t γ (ym_spectralPoint γ E)‖ = 1 := by
+  simpa [ym_flowSymbol, ym_spectralPoint] using phi4_flowSymbol_spectralPoint_norm t γ E
+
+/-- Lower-half-plane bound: for `Im z < 0` and `0 ≤ t`, the symbol is bounded by
+`exp(t γ)`. -/
+theorem ym_flowSymbol_lowerHalfPlane_bound {t γ : ℝ} (ht : 0 ≤ t) {z : ℂ}
+    (hz : z.im < 0) :
+    ‖ym_flowSymbol t γ z‖ ≤ Real.exp (t * γ) := by
+  simpa [ym_flowSymbol] using phi4_flowSymbol_lowerHalfPlane_bound (t := t) (γ := γ) ht hz
+
+/-- Imaginary part of the shift-invert spectral point. -/
+theorem ym_spectralPoint_im (γ E : ℝ) :
+    (ym_spectralPoint γ E).im = -γ / (E ^ 2 + γ ^ 2) := by
+  simpa [ym_spectralPoint] using phi4_spectralPoint_im γ E
+
+/-- The shift-invert spectral point lies in the lower half-plane for `γ > 0`. -/
+theorem ym_spectralPoint_im_neg {γ : ℝ} (hγ : 0 < γ) (E : ℝ) :
+    (ym_spectralPoint γ E).im < 0 := by
+  simpa [ym_spectralPoint] using phi4_spectralPoint_im_neg (γ := γ) hγ E
+
+/-- On the physical spectral arc, `‖exp(-i t E)‖ ≤ exp(t γ)` for `0 ≤ t, 0 ≤ γ`. -/
+theorem ym_flowSymbol_spectralPoint_le_exp {t γ : ℝ} (ht : 0 ≤ t) (hγ : 0 ≤ γ)
+    (E : ℝ) :
+    ‖ym_flowSymbol t γ (ym_spectralPoint γ E)‖ ≤ Real.exp (t * γ) := by
+  simpa [ym_flowSymbol, ym_spectralPoint] using
+    phi4_flowSymbol_spectralPoint_le_exp (t := t) (γ := γ) ht hγ E
+
+/-- Measurability of `E ↦ ym_flowSymbol t γ (ym_spectralPoint γ E)`. -/
+theorem ym_flowSymbol_spectralPoint_measurable (t γ : ℝ) :
+    Measurable fun E : ℝ => ym_flowSymbol t γ (ym_spectralPoint γ E) := by
+  simpa [ym_flowSymbol, ym_spectralPoint] using phi4_flowSymbol_spectralPoint_measurable t γ
+
+/-- Uniform bound by `1` of the arc-restricted unitary flow symbol. -/
+theorem ym_flowSymbol_spectralPoint_bound (t γ : ℝ) :
+    ∀ E : ℝ, ‖ym_flowSymbol t γ (ym_spectralPoint γ E)‖ ≤ 1 := by
+  intro E
+  rw [ym_flowSymbol_spectralPoint_norm]
+
+/-- Explicit Taylor majorant for the unitary flow symbol on a closed disc in `ℂ \\ {0}`. -/
+theorem ym_flowSymbol_taylor_bound {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R : ℝ}
+    (hR : 0 < R) (hRc : R < ‖c‖) (n : ℕ) :
+    ‖iteratedDeriv n (ym_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t * γ + t / (‖c‖ - R)) / R ^ n := by
+  have hdist : 0 < ‖c‖ - R := by linarith
+  have hne : ∀ z ∈ Metric.closedBall c R, z ≠ 0 := by
+    intro z hz h0
+    have hz' : ‖z - c‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    rw [h0] at hz'
+    have hc : ‖c‖ ≤ R := by simpa using hz'
+    linarith
+  have hdiff : DifferentiableOn ℂ (ym_flowSymbol t γ) (Metric.closedBall c R) := by
+    intro z hz
+    have hz0 : z ≠ 0 := hne z hz
+    unfold ym_flowSymbol phi4_flowSymbol
+    have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I * (t : ℂ) / w) z :=
+      (differentiableAt_const _).div differentiableAt_id hz0
+    exact ((differentiableAt_const _).add h1).cexp.differentiableWithinAt
+  have hbound : ∀ z ∈ Metric.closedBall c R, ‖ym_flowSymbol t γ z‖ ≤
+      Real.exp (t * γ + t / (‖c‖ - R)) := by
+    intro z hz
+    have hz0 : z ≠ 0 := hne z hz
+    have hz' : ‖z - c‖ ≤ R := by
+      simpa [Metric.mem_closedBall, dist_eq_norm] using hz
+    have hzn : ‖c‖ - R ≤ ‖z‖ := by
+      have hc : ‖c‖ ≤ ‖z - c‖ + ‖z‖ := by
+        calc ‖c‖ = ‖(c - z) + z‖ := by ring_nf
+          _ ≤ ‖c - z‖ + ‖z‖ := norm_add_le _ _
+          _ = ‖z - c‖ + ‖z‖ := by rw [norm_sub_rev]
+      linarith
+    unfold ym_flowSymbol phi4_flowSymbol
+    rw [Complex.norm_exp]
+    apply Real.exp_le_exp.mpr
+    have hre : ((t * γ : ℂ) + Complex.I * (t : ℂ) / z).re =
+        t * γ + t * z.im / Complex.normSq z := by
+      have hsplit : (t * γ : ℂ) + Complex.I * (t : ℂ) / z =
+          (t * γ : ℂ) + Complex.I * ((t : ℂ) * z⁻¹) := by
+        rw [div_eq_mul_inv]
+        ring
+      rw [hsplit, Complex.add_re]
+      have hcast : (t * γ : ℂ).re = t * γ := by simp
+      have hstep1 : (Complex.I * ((t : ℂ) * z⁻¹)).re = -((t : ℂ) * z⁻¹).im := by
+        rw [Complex.mul_re]
+        simp
+      have hstep2 : ((t : ℂ) * z⁻¹).im = t * (-z.im / Complex.normSq z) := by
+        rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.inv_im]
+        ring
+      rw [hcast, hstep1, hstep2]
+      ring
+    rw [hre]
+    have hns : 0 < Complex.normSq z := Complex.normSq_pos.mpr hz0
+    have hle : z.im / Complex.normSq z ≤ 1 / ‖z‖ := by
+      have h1 : z.im ≤ ‖z‖ := by
+        calc z.im ≤ |z.im| := le_abs_self _
+          _ ≤ ‖z‖ := Complex.abs_im_le_norm z
+      have h2 : z.im / Complex.normSq z ≤ ‖z‖ / Complex.normSq z :=
+        div_le_div_of_nonneg_right h1 hns.le
+      have h3 : ‖z‖ / Complex.normSq z = 1 / ‖z‖ := by
+        rw [Complex.normSq_eq_norm_sq]
+        have hn : ‖z‖ ≠ 0 := norm_ne_zero_iff.mpr hz0
+        field_simp
+      linarith
+    have h1 : t * (z.im / Complex.normSq z) ≤ t * (1 / ‖z‖) :=
+      mul_le_mul_of_nonneg_left hle ht
+    have h2 : 1 / ‖z‖ ≤ 1 / (‖c‖ - R) :=
+      one_div_le_one_div_of_le hdist hzn
+    have h3 : t * (1 / ‖z‖) ≤ t * (1 / (‖c‖ - R)) :=
+      mul_le_mul_of_nonneg_left h2 ht
+    have h4 : t * (1 / (‖c‖ - R)) = t / (‖c‖ - R) := by ring
+    have hexp : t * z.im / Complex.normSq z ≤ t / (‖c‖ - R) := by
+      have e1 : t * z.im / Complex.normSq z = t * (z.im / Complex.normSq z) := by ring
+      rw [e1]
+      calc t * (z.im / Complex.normSq z) ≤ t * (1 / ‖z‖) := h1
+        _ ≤ t * (1 / (‖c‖ - R)) := h3
+        _ = t / (‖c‖ - R) := h4
+    linarith
+  exact cauchy_coeff_bound hR hdiff hbound n
+
+/-- **Degree-`N` Taylor remainder bound with explicit `(r/R)^N` Krylov-rank decay.**
+On a closed disc of radius `r < R` inside the analyticity disc `‖z - c‖ < R`, the
+`N`-term Taylor polynomial of the unitary symbol has error at most
+`exp(t γ + t/(‖c‖-R)) · (r/R)^N / (1 - r/R)`. -/
+theorem ym_flowSymbol_taylor_remainder {t γ : ℝ} (ht : 0 ≤ t) {c : ℂ} {R r : ℝ}
+    (hR : 0 < R) (hr0 : 0 ≤ r) (hrR : r < R) (hRc : R < ‖c‖) (N : ℕ) :
+    ∀ z : ℂ, ‖z - c‖ ≤ r →
+      ‖ym_flowSymbol t γ z -
+        ∑ n ∈ Finset.range N,
+          (iteratedDeriv n (ym_flowSymbol t γ) c / (n.factorial : ℂ)) * (z - c) ^ n‖ ≤
+        Real.exp (t * γ + t / (‖c‖ - R)) * (r / R) ^ N / (1 - r / R) := by
+  have hdiff : DifferentiableOn ℂ (ym_flowSymbol t γ) (Metric.ball c R) := by
+    intro z hz
+    have hz' : ‖z - c‖ < R := by simpa [Metric.mem_ball, dist_eq_norm] using hz
+    have hc : ‖c‖ ≤ ‖z - c‖ + ‖z‖ := by
+      calc ‖c‖ = ‖(c - z) + z‖ := by ring_nf
+        _ ≤ ‖c - z‖ + ‖z‖ := norm_add_le _ _
+        _ = ‖z - c‖ + ‖z‖ := by rw [norm_sub_rev]
+    have hzn : 0 < ‖z‖ := by linarith
+    have hz0 : z ≠ 0 := norm_pos_iff.mp hzn
+    unfold ym_flowSymbol phi4_flowSymbol
+    have h1 : DifferentiableAt ℂ (fun w : ℂ => Complex.I * (t : ℂ) / w) z :=
+      (differentiableAt_const _).div differentiableAt_id hz0
+    exact ((differentiableAt_const _).add h1).cexp.differentiableWithinAt
+  intro z hz
+  exact analytic_taylor_remainder_le hR hr0 hrR (Real.exp_nonneg _) hdiff
+    (fun n => ym_flowSymbol_taylor_bound ht hR hRc n) z hz N
+
+/-- The bounded spectral functional calculus of the Yang–Mills inner fibre Hamiltonian
+on energy symbols. -/
+noncomputable def ymInnerEnergyCLM (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) {f : ℝ → ℂ}
+    (hf : Measurable f) (C : ℝ) (hC : 0 ≤ C) (hb : ∀ E, ‖f E‖ ≤ C) :
+    L2d 99 →L[ℂ] L2d 99 :=
+  borelCalculus (ymInnerCayleyCLM fabc) (ymInnerCayley_isStarNormal fabc)
+    (hf.comp (measurable_ymInnerEnergy fabc)) C hC
+    (fun z => hb (ymInnerEnergy (fabc := fabc) z))
+
+set_option maxHeartbeats 800000 in
+-- reason: the Borel functional calculus comparison needs extra elaboration beats.
+/-- The bounded Borel functional calculus of the arc-restricted unitary flow symbol
+is the inner Yang–Mills Stone flow `ymInnerStoneFlow fabc t`. -/
+theorem ym_flowSymbol_innerStoneFlow (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (t γ : ℝ) :
+    ymInnerEnergyCLM fabc (ym_flowSymbol_spectralPoint_measurable t γ) 1 zero_le_one
+        (ym_flowSymbol_spectralPoint_bound t γ) =
+      ymInnerStoneFlow fabc t := by
+  unfold ymInnerEnergyCLM
+  let f : spectrum ℂ (ymInnerCayleyCLM fabc) → ℂ :=
+    fun z => ym_flowSymbol t γ (ym_spectralPoint γ (ymInnerEnergy (fabc := fabc) z))
+  let g : spectrum ℂ (ymInnerCayleyCLM fabc) → ℂ :=
+    fun z => Complex.exp (-Complex.I * (t : ℂ) * (ymInnerEnergy (fabc := fabc) z : ℂ))
+  have hf_meas : Measurable f :=
+    (ym_flowSymbol_spectralPoint_measurable t γ).comp (measurable_ymInnerEnergy fabc)
+  have hf_bd : ∀ z, ‖f z‖ ≤ 1 := fun z =>
+    ym_flowSymbol_spectralPoint_bound t γ (ymInnerEnergy (fabc := fabc) z)
+  have hg_meas : Measurable g := by
+    have h1 : Measurable fun z : spectrum ℂ (ymInnerCayleyCLM fabc) =>
+        (ymInnerEnergy (fabc := fabc) z : ℂ) :=
+      Complex.continuous_ofReal.measurable.comp (measurable_ymInnerEnergy fabc)
+    exact Complex.continuous_exp.measurable.comp (measurable_const.mul h1)
+  have hg_bd : ∀ z, ‖g z‖ ≤ 1 := by
+    intro z
+    dsimp only [g]
+    have h : -Complex.I * (t : ℂ) * (ymInnerEnergy (fabc := fabc) z : ℂ) =
+        ((-(t * ymInnerEnergy (fabc := fabc) z) : ℝ) : ℂ) * Complex.I := by
+      push_cast
+      ring
+    rw [h, Complex.norm_exp_ofReal_mul_I]
+  have hfun : f = g := by
+    funext z
+    exact ym_flowSymbol_spectralPoint t γ (ymInnerEnergy (fabc := fabc) z)
+  change borelCalculus (ymInnerCayleyCLM fabc) (ymInnerCayley_isStarNormal fabc)
+    hf_meas 1 zero_le_one hf_bd = ymInnerStoneFlow fabc t
+  have heq := (borelCalculus_eq_iff_independent (T := ymInnerCayleyCLM fabc)
+    (hT := ymInnerCayley_isStarNormal fabc) hf_meas 1 zero_le_one hf_bd hg_meas 1
+    zero_le_one hg_bd).mpr (fun _ => Filter.Eventually.of_forall fun z =>
+      congrFun hfun z)
+  rw [heq]
+  exact borelCalculus_exp_eq_stoneU (ymInnerFriedrichsUSA fabc) t
+
+/-- **True vector spectral-measure tail** for the inner Yang–Mills PVM: for every
+inner vector `x`, the spectral measure of `[M, ∞)` tends to `0` as `M → ∞`.
+This replaces the spurious `exp(-t E)` Euclidean damping tail. -/
+theorem ymInnerPvm_tail_tendsto_zero (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) (x : L2d 99) :
+    Tendsto (fun M : ℝ => (pvmMeasure (ymInnerPvm fabc) x).real (Set.Ici M)) atTop (𝓝 0) := by
+  let μ := pvmMeasure (ymInnerPvm fabc) x
+  haveI : IsFiniteMeasure μ := by infer_instance
+  have hs : ∀ M : ℝ, NullMeasurableSet (Set.Ici M) μ :=
+    fun M => measurableSet_Ici.nullMeasurableSet
+  have hm : Antitone (fun M : ℝ => Set.Ici M) :=
+    fun a b hab => Set.Ici_subset_Ici.mpr hab
+  have hf : ∃ M : ℝ, μ (Set.Ici M) ≠ ⊤ := ⟨0, measure_ne_top μ _⟩
+  have hlim := tendsto_measure_iInter_atTop (μ := μ) hs hm hf
+  have hinter : (⋂ M : ℝ, Set.Ici M) = ∅ := by
+    ext E
+    simp only [Set.mem_iInter, Set.mem_Ici, Set.mem_empty_iff_false, iff_false,
+      not_forall]
+    exact ⟨E + 1, by linarith⟩
+  rw [hinter, measure_empty] at hlim
+  have hreal : Tendsto (fun M : ℝ => ENNReal.toReal (μ (Set.Ici M))) atTop (nhds 0) := by
+    simpa using (ENNReal.tendsto_toReal (by simp : (0 : ENNReal) ≠ ⊤)).comp hlim
+  change Tendsto (fun M : ℝ => μ.real (Set.Ici M)) atTop (𝓝 0)
+  simpa only [Measure.real_def] using hreal
 
 /-- Crouzeix numerical-ball SIRK error bound specialized to the Yang–Mills Fock space. -/
 theorem ym_sirk_numericalBall_error_bound {m : ℕ}
@@ -1674,9 +1977,9 @@ theorem ym_sirk_numericalBall_error_bound {m : ℕ}
   sirk_error_bound_numericalBall V phiA psiX rX psiB rB hr hD hR hX hB ha hdiffX hdiffB
     hphi hViso hVadj hrt v
 
-/-- **A-priori complex-shift decay for the Yang–Mills Fock space** using the positive-energy
-flow symbol `ym_flowSymbol`. -/
-theorem ym_sirk_apriori_complexShift_decay {m : ℕ} {t : ℝ} (ht : 0 ≤ t)
+/-- **A-priori complex-shift decay for the Yang–Mills Fock space** using the true
+unitary complex-shift flow symbol `ym_flowSymbol t γ`. -/
+theorem ym_sirk_apriori_complexShift_decay {m : ℕ} {t γ : ℝ} (ht : 0 ≤ t)
     {c : ℂ} {r R : ℝ} (hr : 0 ≤ r) (hRr : r < R) (hRc : R < ‖c‖)
     {X : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99)}
     (hX : NumBallLE X c r)
@@ -1688,20 +1991,20 @@ theorem ym_sirk_apriori_complexShift_decay {m : ℕ} {t : ℝ} (ht : 0 ≤ t)
     (hVV : V.adjoint.comp V = ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin m)))
     (hrt : ∀ v, rX v = V (rB (V.adjoint v)))
     (hdiffX : psiX - rX = analyticFC
-      (fun n => iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ))
+      (fun n => iteratedDeriv n (ym_flowSymbol t γ) c / (n.factorial : ℂ))
       (X - c • (1 : hbosonicFock (L2dSpace 99) →L[ℂ] hbosonicFock (L2dSpace 99))))
     (hdiffB : psiB - rB = analyticFC
-      (fun n => iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ))
+      (fun n => iteratedDeriv n (ym_flowSymbol t γ) c / (n.factorial : ℂ))
       (compress V X - c • (1 : EuclideanSpace ℂ (Fin m) →L[ℂ]
         EuclideanSpace ℂ (Fin m))))
     (v : hbosonicFock (L2dSpace 99)) :
     ‖phiA v - V (psiB (V.adjoint v))‖ ≤
-      2 * (1 + 2 * r / (R - r)) * Real.exp (t / (‖c‖ - R)) * ‖v‖ := by
+      2 * (1 + 2 * r / (R - r)) * Real.exp (t * γ + t / (‖c‖ - R)) * ‖v‖ := by
   have hR0 : 0 < R := lt_of_le_of_lt hr hRr
-  have hD : 0 ≤ Real.exp (t / (‖c‖ - R)) := Real.exp_nonneg _
+  have hD : 0 ≤ Real.exp (t * γ + t / (‖c‖ - R)) := Real.exp_nonneg _
   have hB : NumBallLE (compress V X) c r := numBallLE_compress V hViso hVV hX
-  have ha : ∀ n, ‖iteratedDeriv n (ym_flowSymbol t) c / (n.factorial : ℂ)‖ ≤
-      Real.exp (t / (‖c‖ - R)) / R ^ n :=
+  have ha : ∀ n, ‖iteratedDeriv n (ym_flowSymbol t γ) c / (n.factorial : ℂ)‖ ≤
+      Real.exp (t * γ + t / (‖c‖ - R)) / R ^ n :=
     fun n => ym_flowSymbol_taylor_bound ht hR0 hRc n
   exact ym_sirk_numericalBall_error_bound V phiA psiX rX psiB rB hr hD hRr hX hB ha
     hdiffX hdiffB hphi hViso hVadj hrt v

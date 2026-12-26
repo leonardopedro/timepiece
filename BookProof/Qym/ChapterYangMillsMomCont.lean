@@ -52,6 +52,7 @@ open BookProof.Phi4
 open BookProof.YangMillsHermite
 open BookProof.HermiteProductCore BookProof.FarisLavine BookProof.YangMillsFriedrichs
 open BookProof.EsaClosure BookProof.StoneBridge BookProof.ChapterStoneResolvent
+open BookProof.YangMillsNonAbelianEsa
 
 noncomputable section
 
@@ -144,7 +145,126 @@ def su2MomContModel (g : ℝ) : Model 12 9 18 :=
 def su3MomContModel (g : ℝ) (fabc : Fin 8 → Fin 8 → Fin 8 → ℝ) : Model 27 24 48 :=
   ymMomContModel 8 g fabc
 
-/-! ## Continuous-momentum ESA and Friedrichs/Stone flow -/
+/-! ## Perturbation split `h_QYM^cont(g) = h₀ + g² V₄` -/
+
+/-- The quadratic free forms (`k × A` block) of the continuous-momentum fibre. -/
+def freeForm (Nc : ℕ) (q : Fin (3 * Nc)) : MvPolynomial (Fin (3 + 3 * Nc)) ℂ :=
+  crossForm Nc (finProdFinEquiv.symm q).1 (finProdFinEquiv.symm q).2
+
+/-- The unit-coupling quartic forms (`(1/2) ε f A A` block). -/
+def unitCommForm (Nc : ℕ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (q : Fin (3 * Nc)) : MvPolynomial (Fin (3 + 3 * Nc)) ℂ :=
+  commForm Nc 1 fabc (finProdFinEquiv.symm q).1 (finProdFinEquiv.symm q).2
+
+/-- Scaling of the non-abelian forms in the coupling: `commForm g = g • commForm 1`. -/
+theorem commForm_scale (Nc : ℕ) (g : ℝ) (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ)
+    (i : Fin 3) (a : Fin Nc) :
+    commForm Nc g fabc i a = (g : ℂ) • commForm Nc 1 fabc i a := by
+  unfold commForm
+  rw [show ((g / 2 : ℝ) : ℂ) = (g : ℂ) * (((1 / 2 : ℝ)) : ℂ) by push_cast; ring,
+    smul_smul]
+
+set_option maxHeartbeats 400000 in
+-- transport through the core representation needs extra elaboration budget
+/-- Evaluation of a Weyl-type polynomial operator on the Gauss core. -/
+theorem weylPoly_apply_pgLp {d k r : ℕ} (idx : Fin k → Fin d)
+    (Φ : Fin r → MvPolynomial (Fin d) ℂ) (p : MvPolynomial (Fin d) ℂ) :
+    weylPoly idx Φ ⟨pgLp p, pgLp_mem_core p⟩ =
+      pgLp (((1 / 2 : ℝ) : ℂ) • ((∑ m : Fin k, momOp (idx m) (momOp (idx m) p)) +
+        ∑ j : Fin r, Φ j * (Φ j * p))) := by
+  have hpi : ∀ m : Fin k,
+      (((coreRepPoly d).op (momOp (idx m)) ((coreRepPoly d).op (momOp (idx m))
+          ⟨pgLp p, pgLp_mem_core p⟩) : polyGaussCore (d := d)) : L2d d)
+        = pgLp (momOp (idx m) (momOp (idx m) p)) := fun m => by
+    rw [BookProof.YangMillsNonAbelianEsa.op_pgLp_d,
+      BookProof.YangMillsNonAbelianEsa.op_pgLp_d]
+  have hmag : ∀ j : Fin r,
+      (((coreRepPoly d).op (mulOp (Φ j)) ((coreRepPoly d).op (mulOp (Φ j))
+          ⟨pgLp p, pgLp_mem_core p⟩) : polyGaussCore (d := d)) : L2d d)
+        = pgLp (Φ j * (Φ j * p)) := fun j => by
+    rw [BookProof.YangMillsNonAbelianEsa.op_pgLp_d,
+      BookProof.YangMillsNonAbelianEsa.op_pgLp_d, mulOp_apply, mulOp_apply]
+  have hpgsum : ∀ (n : ℕ) (f : Fin n → MvPolynomial (Fin d) ℂ),
+      (∑ i : Fin n, pgLp (f i)) = pgLp (∑ i : Fin n, f i) := by
+    intro n f
+    rw [← HermiteProductCore.pgMap_apply, map_sum]
+    rfl
+  rw [weylPoly, weylOp_apply, Finset.sum_congr rfl fun m _ => hpi m,
+    Finset.sum_congr rfl fun j _ => hmag j, hpgsum, hpgsum]
+  change (((1 / 2 : ℝ) : ℂ)) •
+      (pgMap (d := d) (∑ m : Fin k, momOp (idx m) (momOp (idx m) p)) +
+       pgMap (d := d) (∑ j : Fin r, Φ j * (Φ j * p))) =
+    pgMap (d := d) ((((1 / 2 : ℝ) : ℂ)) •
+      ((∑ m : Fin k, momOp (idx m) (momOp (idx m) p)) +
+       ∑ j : Fin r, Φ j * (Φ j * p)))
+  rw [map_smul, map_add]
+
+/-- The free continuous-momentum Hamiltonian `h₀` (kinetic plus `k × A` potential). -/
+noncomputable def ymMomContFreeHam (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) :
+    polyGaussCore (d := 3 + 3 * Nc) →ₗ[ℂ] L2d (3 + 3 * Nc) :=
+  weylPoly (ymMomContModel Nc g fabc).momentum (freeForm Nc)
+
+/-- The unit-coupling quartic interaction `V₄` of the continuous-momentum fibre. -/
+noncomputable def ymMomContQuarticHam (Nc : ℕ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) :
+    polyGaussCore (d := 3 + 3 * Nc) →ₗ[ℂ] L2d (3 + 3 * Nc) :=
+  weylPoly (fun i : Fin 0 => i.elim0) (unitCommForm Nc fabc)
+
+set_option maxHeartbeats 1000000 in
+-- splitting the sum over the cross and commutator form blocks needs extra budget
+/-- **Perturbation split of the parity-even continuous-momentum fibre:**
+`h_QYM^cont(g) = h₀ + g² V₄`.  There is no `O(g)` or `O(g³)` term: the cubic
+interaction is absent by construction of the parity-even model. -/
+theorem ymMomCont_innerHam_eq_free_add_g_sq_quartic (Nc : ℕ) (g : ℝ)
+    (fabc : Fin Nc → Fin Nc → Fin Nc → ℝ) :
+    (ymMomContModel Nc g fabc).innerHam =
+      ymMomContFreeHam Nc g fabc +
+        ((g ^ 2 : ℝ) : ℂ) • ymMomContQuarticHam Nc fabc := by
+  refine LinearMap.ext fun x => ?_
+  obtain ⟨p, hp⟩ := x.2
+  have hx : x = ⟨pgLp p, pgLp_mem_core p⟩ := Subtype.ext hp.symm
+  subst hx
+  rw [Model.innerHam_pgLp]
+  dsimp only [ymMomContModel]
+  unfold ymMomContFreeHam ymMomContQuarticHam
+  rw [LinearMap.add_apply, LinearMap.smul_apply]
+  rw [weylPoly_apply_pgLp, weylPoly_apply_pgLp]
+  have hlin : ∀ (a b : MvPolynomial (Fin (3 + 3 * Nc)) ℂ) (c : ℂ),
+      pgLp a + c • pgLp b = pgLp (a + c • b) := by
+    intro a b c
+    change (pgMap (d := 3 + 3 * Nc) a) + c • (pgMap (d := 3 + 3 * Nc) b) =
+      pgMap (d := 3 + 3 * Nc) (a + c • b)
+    rw [map_add, map_smul]
+  rw [hlin]
+  congr 1
+  have hsplit : (∑ j : Fin (3 * Nc + 3 * Nc),
+      formOf Nc g fabc j * (formOf Nc g fabc j * p)) =
+      (∑ q : Fin (3 * Nc), freeForm Nc q * (freeForm Nc q * p)) +
+      ((g ^ 2 : ℝ) : ℂ) • (∑ q : Fin (3 * Nc),
+        unitCommForm Nc fabc q * (unitCommForm Nc fabc q * p)) := by
+    rw [← (finSumFinEquiv (m := 3 * Nc) (n := 3 * Nc)).sum_comp
+      (fun j => formOf Nc g fabc j * (formOf Nc g fabc j * p))]
+    rw [Fintype.sum_sum_type]
+    congr 1
+    · refine Finset.sum_congr rfl fun q _ => ?_
+      simp [formOf, freeForm]
+    · rw [Finset.smul_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      simp only [formOf, unitCommForm, Equiv.symm_apply_apply]
+      rw [commForm_scale]
+      have hg : ((g ^ 2 : ℝ) : ℂ) = (g : ℂ) * (g : ℂ) := by push_cast; ring
+      rw [hg]
+      simp only [smul_eq_C_mul, map_mul]
+      ring
+  rw [hsplit]
+  dsimp only [ymMomContModel]
+  simp only [Fin.sum_univ_zero, zero_add]
+  simp only [smul_add, smul_smul]
+  rw [show (((1 / 2 : ℝ)) : ℂ) * ((g ^ 2 : ℝ) : ℂ) =
+      ((g ^ 2 : ℝ) : ℂ) * (((1 / 2 : ℝ)) : ℂ) by ring]
+  abel
+
 
 /-- The inner Hamiltonian of the continuous-momentum fibre is essentially self-adjoint on
 the Gauss-polynomial core of `L²(ℝ³_k × ℝ^{3 Nc}_A)`. -/
