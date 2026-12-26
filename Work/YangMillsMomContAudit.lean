@@ -3,6 +3,7 @@ import BookProof.Qym.ChapterYangMillsMomContPerturbation
 import BookProof.Qym.ChapterYangMillsMomContDynamic
 import BookProof.Qym.ChapterYangMillsMomContSirk
 import BookProof.Qym.ChapterYangMillsMomContCutoff
+import BookProof.Qym.ChapterYangMillsMomContLiveCert
 import BookProof.RoadmapAudit.AxiomAudit
 
 /-!
@@ -152,3 +153,5 @@ Axiom audit for the `Y11` continuous-momentum parity-even Yang–Mills fibre
 #audit_axioms BookProof.YangMillsMomContPerturbation.ymMomCont_coreOp_add_g_sq_eq_innerHam
 #audit_axioms BookProof.YangMillsMomContPerturbation.ymMomContFreeCoreOp_symmetricOn
 #audit_axioms BookProof.YangMillsMomContPerturbation.ymMomContQuarticCoreOp_symmetricOn
+#audit_axioms BookProof.YangMillsMomContLiveCert.model_taylor_duhamel_return_bound
+#audit_axioms BookProof.YangMillsMomContLiveCert.ymMomCont_taylor_duhamel_return_bound
