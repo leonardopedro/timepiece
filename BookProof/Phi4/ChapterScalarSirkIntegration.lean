@@ -4523,6 +4523,48 @@ lemma hn_phi4PolyHam_le (p : Parameters) (m : ℕ) (q : MvPolynomial (Fin 4) ℂ
     rw [phi4LadderConst, ENNReal.ofReal_toReal hne]
   rwa [hof]
 
+set_option maxHeartbeats 800000 in
+-- reason: rewriting the compressed generator through the polynomial representation.
+/-- The compressed window generator increases the Hermite number moment by one ladder
+step, with the same constant as the full polynomial Hamiltonian. -/
+lemma hn_truncGen_le_ladder (p : Parameters) (C m : ℕ) {w : L2d 4}
+    (hw : w ∈ polyWindow 4 C) :
+    hn m (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C) w) ≤
+      ENNReal.ofReal (phi4LadderConst p m) *
+        hn (m + phi4LadderOrder p) w := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  have hwV : w ∈ V := hw
+  have hop : BookProof.BrstUnboundedLeakage.opProj T V hV w =
+      T.op ⟨w, hV hwV⟩ :=
+    BookProof.BrstUnboundedLeakage.opProj_apply_of_mem T V hV hwV
+  have htrunc : BookProof.BrstUnboundedLeakage.truncGen T V hV w =
+      projOp V (T.op ⟨w, hV hwV⟩) := by
+    simp only [BookProof.BrstUnboundedLeakage.truncGen,
+      ContinuousLinearMap.comp_apply]
+    rw [hop]
+  have hvcore : w ∈ polyGaussCore (d := 4) := polyWindow_le_core C hw
+  let q : MvPolynomial (Fin 4) ℂ :=
+    (coreRepPoly (d := 4)).equiv.symm ⟨w, hvcore⟩
+  have hqval : w = pgLp q := (coreRepPoly (d := 4)).coe_symm ⟨w, hvcore⟩
+  have hTw : T.op ⟨w, hV hwV⟩ = pgLp (phi4PolyHam p q) := by
+    have hdom : pgLp q ∈ T.domain := by rw [← hqval]; exact hV hwV
+    have hsub : (⟨w, hV hwV⟩ : T.domain) = ⟨pgLp q, hdom⟩ := by
+      apply Subtype.ext
+      exact hqval
+    rw [hsub]
+    exact phi4PolyHam_agree p q hdom
+  rw [htrunc, hTw]
+  calc hn m (projOp V (pgLp (phi4PolyHam p q)))
+      ≤ hn m (pgLp (phi4PolyHam p q)) :=
+        hn_projOp_polyWindow_le (d := 4) (by norm_num) m C _
+    _ ≤ ENNReal.ofReal (phi4LadderConst p m) *
+        hn (m + phi4LadderOrder p) (pgLp q) := hn_phi4PolyHam_le p m q
+    _ = ENNReal.ofReal (phi4LadderConst p m) *
+        hn (m + phi4LadderOrder p) w := by rw [← hqval]
+
 lemma phi4PolyHam_agree (p : Parameters) (q : MvPolynomial (Fin 4) ℂ)
     (hq : pgLp q ∈ (innerSelfAdjoint p).domain) :
     (innerSelfAdjoint p).op ⟨pgLp q, hq⟩ = pgLp (phi4PolyHam p q) := by
