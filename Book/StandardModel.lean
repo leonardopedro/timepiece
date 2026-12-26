@@ -126,8 +126,8 @@ strictly separate:
 
 | Arena | Hilbert space | Exact role & status |
 | :--- | :--- | :--- |
-| *Direct-Fourier `smMomCont`* (primary continuum-momentum target) | $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | Zero jets, zero bosonic convolutions (`[W_r, U_r] = 0`), commuting spatial Dirac $`\sum_j k_j \otimes \alpha^j`; target `SM-DF1`–`SM-DF6`. |
-| *Algebraic 163-coord E1 jet arena* | $`L^2(\mathbb{R}^{163}) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | Proved baseline (74 `sorry`-free Lean modules: `sm_h_esa`, `sm_dGamma_esa`, `smFullComparison_esa`, `exists_potSelfBound_sm`, `smNormalForm` parity reduction, finite-dim BRST harmonic metric); 1,241-row `sm_dictionary.rs` and 6 `nanoda` payloads. |
+| *Direct-Fourier `smMomCont`* (primary continuum-momentum target) | $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | `SM-DF1`, `SM-DF2` (abstract `C`), Tier-2 bosonic gap + photon IR contrast, and parity-sector ESA core of `SM-DF3` *proved* (`ChapterSmMomCont.lean`, `ChapterSmMomContFullEsa.lean`, audited in `Work/SmMomContAudit.lean`); concrete `C` entries, negative-Dirac unboundedness, Koszul-signed $`\Gamma_s \otimes \Gamma_a`, and `SM-DF4`–`SM-DF6` *open*. |
+| *Algebraic 163-coord E1 jet arena* | $`L^2(\mathbb{R}^{163}) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | Proved baseline (74 E1 `sorry`-free modules; 76 total in `BookProof/Sm/`, 20 `Work/Sm*Audit.lean`: `sm_h_esa`, `sm_dGamma_esa`, `smFullComparison_esa`, `exists_potSelfBound_sm`, `smNormalForm` parity reduction, finite-dim BRST harmonic metric); 1,241-row `sm_dictionary.rs` and 6 `nanoda` payloads. |
 | *Classical packet-convolution contrast* | `nested_fock_algebra/src/sm_momentum.rs` | Multi-packet convolution contrast control (analogous to `qym_magnetic_packet`), *not* the primary direct-Fourier `book.tex` SM operator. |
 
 :::paragraph
@@ -1186,6 +1186,66 @@ shown well defined, nothing is claimed about its *size*.
 #check @BookProof.BookBrstInstances.sm_bookGfTerm_eq_zero_of_Afield0
 ```
 
+# Direct-Fourier Continuous-Momentum Realization (`SM-DF1`–`SM-DF2`)
+
+:::paragraph
+Two new modules implement the direct-Fourier framework of this chapter with no
+static derivative-jet coordinates and no bosonic momentum convolutions.
+`BookProof/Sm/ChapterSmMomCont.lean` establishes the 94-form bosonic model
+`smMomContModel P : Model 43 40 94` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q)`:
+exact $`[W_r, U_r] = 0` splitting for the gluon, weak, and realified Higgs
+covariant-derivative squares, unconditional inner and outer ESA, Friedrichs and
+Stone-flow conservation $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}`, window
+solve convergence, the Tier-2 bosonic outer floor, and the contrasting
+unbroken-$`U(1)_{\mathrm{em}}` photon dispersion and IR gaplessness.
+:::
+
+```
+#check @BookProof.SmMomCont.smG_mag_sq_split
+#check @BookProof.SmMomCont.smW_mag_sq_split
+#check @BookProof.SmMomCont.smHiggs_covD_sq_split
+#check @BookProof.SmMomCont.smMomCont_inner_esa
+#check @BookProof.SmMomCont.smMomCont_outer_esa
+#check @BookProof.SmMomCont.smMomCont_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.SmMomCont.smMomCont_window_solve_convergence
+#check @BookProof.SmMomCont.smMomCont_mehler_sirk
+#check @BookProof.SmMomCont.smMomCont_gluon_inner_gap
+#check @BookProof.SmMomCont.smMomCont_weak_inner_gap
+#check @BookProof.SmMomCont.smMomCont_bosonic_closure_floor
+#check @BookProof.SmMomCont.smMomCont_bosonic_outer_gap
+#check @BookProof.SmMomCont.smMomCont_photon_dispersion
+#check @BookProof.SmMomCont.smMomCont_photon_ir_no_gap
+```
+
+:::paragraph
+`BookProof/Sm/ChapterSmMomContFullEsa.lean` proves unconditional Faris–Lavine
+ESA for the coupled continuous-momentum SM operator against $`N_B^{\mathrm{cont}}
+\otimes I` in three layers (generic `Model d k r`, abstract `CoupledScalarData`,
+and concrete `smMomContModel P` coupled to `FermiFock 96` and its `EvenOcc` /
+`OddOcc` parity sectors). All 33 headline theorems across both modules are
+audited in `Work/SmMomContAudit.lean` and depend only on `propext`,
+`Classical.choice`, and `Quot.sound`.
+:::
+
+```
+#check @BookProof.SmMomContFullEsa.modelFlN_esa
+#check @BookProof.SmMomContFullEsa.coupledFull_h_esa
+#check @BookProof.SmMomContFullEsa.coupledFull_inner_flow
+#check @BookProof.SmMomContFullEsa.coupledFull_dGamma_esa
+#check @BookProof.SmMomContFullEsa.smMomFlN_esa
+#check @BookProof.SmMomContFullEsa.smMom_k_comm_flN
+#check @BookProof.SmMomContFullEsa.smMom_q_comm_flN
+#check @BookProof.SmMomContFullEsa.smMomContFull_h_esa
+#check @BookProof.SmMomContFullEsa.smMomContFull_dGamma_esa
+#check @BookProof.SmMomContFullEsa.fermiOpMatrix_hermitian
+#check @BookProof.SmMomContFullEsa.sm96_momCont_h_esa
+#check @BookProof.SmMomContFullEsa.sm96_momCont_dGamma_esa
+#check @BookProof.SmMomContFullEsa.sm96_momCont_even_esa
+#check @BookProof.SmMomContFullEsa.sm96_momCont_odd_esa
+#check @BookProof.SmMomContFullEsa.sm96_momCont_even_dGamma_esa
+#check @BookProof.SmMomContFullEsa.sm96_momCont_odd_dGamma_esa
+```
+
 # What Is Not Claimed
 
 :::paragraph
@@ -1208,14 +1268,15 @@ self-adjointness of the matter normal form to its two parity sectors
 
 :::paragraph
 The boundaries of this chapter are as much a part of it as its theorems. First,
-the primary direct-Fourier `43`-coordinate + `96`-CAR coupled SM operator
-$`h_{\mathrm{SM}}^{\mathrm{cont}}` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q)
-\otimes \mathcal{F}_{\mathrm{CAR}}(96)` (all four Higgs components,
-operator-valued gauge couplings, commuting spatial Dirac $`\sum_j k_j \otimes
-\alpha^j`, zero static jets, zero bosonic convolutions), its unconditional
-Faris–Lavine ESA against $`N_B^{\mathrm{cont}} \otimes I`, and its mixed graded
-outer lift $`\Gamma_s(H_{\mathrm{even}}) \otimes \Gamma_a(H_{\mathrm{odd}})`
-remain open (`SM-DF1`–`SM-DF3` in `SM_ESA_COMPLETION_PLAN.md`). Second,
+while `SM-DF1`, `SM-DF2` (for abstract Hermitian coupling matrices `C :
+SmCoupledCouplings (Finset (Fin 96))`), the Tier-2 bosonic floor with the
+unbroken-$`U(1)_{\mathrm{em}}` photon IR contrast, and the `EvenOcc`/`OddOcc`
+parity-sector ESA core of `SM-DF3` are now proved above, binding the concrete
+3-generation Yukawa and gauge-current matrix entries into `C`, proving the
+explicit negative-Dirac unbounded-below theorem, and constructing the single
+Koszul-signed mixed graded outer lift $`\Gamma_s(H_{\mathrm{even}}) \otimes
+\Gamma_a(H_{\mathrm{odd}})` remain open (`SM-DF2`/`SM-DF3` in
+`SM_ESA_COMPLETION_PLAN.md`). Second,
 center-of-mass `DensityMix` translation invariance, global
 $`SU(3)_C \times SU(2)_L \times U(1)_Y` singlet subspaces, unbounded BRST
 cohomology descent with a Krein-positive physical Hilbert quotient, and the

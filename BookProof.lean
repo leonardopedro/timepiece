@@ -5422,3 +5422,5 @@ import BookProof.Ultrafinitism.ChapterUltraL2VsLinf
 import BookProof.Ultrafinitism.ChapterUltraGeometricTruth
 import BookProof.Ultrafinitism.ChapterUltraExplicitLowerBounds
 import BookProof.ChapterSecondQuantizationFriedrichs
+import BookProof.Sm.ChapterSmMomCont
+import BookProof.Sm.ChapterSmMomContFullEsa
