@@ -208,6 +208,40 @@ Lean proofs alone are clearly not enough, since Lean itself requires ZFC-strengt
 foundations (see {ref "ultrafinitist-smk"}[Ultrafinitist SMK]).
 :::
 
+# One Formalism Across Fields and Fluids: Nested Fock Space
+
+:::paragraph
+Once probability distributions over fields are parametrized by wave-functions
+with a Gaussian (Mehler) prior, the same single architectural move handles every
+physical theory in Parts IV–VI — from a scalar field to the full Standard Model
+and compressible fluid dynamics:
+:::
+
+* *Put all physics inside one inner operator $`h`.* Spatial coordinates/momenta,
+  field amplitudes, matter spinors, nonlinear interactions, and all inner scalar
+  constants live inside a single one-particle operator $`h`.
+* *Lift once to the nested Fock space.* The outer Hamiltonian is always purely
+  quadratic in the outer creation and annihilation ladders,
+  $`H = d\Gamma(h) = \sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` (or its
+  Koszul-signed graded counterpart $`\Gamma^s(\mathcal{H}_{\mathrm{even}})
+  \otimes \Gamma^a(\mathcal{H}_{\mathrm{odd}})` when chiral fermions are
+  present; see {ref "second-quantization-esa"}[Second quantization]). The empty
+  outer vacuum is annihilated automatically without stripping inner constants,
+  and inner shifts obey $`d\Gamma(h + cI) = d\Gamma(h) + c\,\mathcal{N}_{\mathrm{out}}`.
+* *Two sharply separated momentum mechanisms.* Whenever spatial derivatives
+  enter strictly quadratically via $`[W_r, U_r] = 0` on decoupled
+  $`(x, \text{field})` coordinates — as in
+  {ref "lambda4-sector"}[$`\lambda\phi^4`],
+  {ref "free-field"}[continuous-momentum QED],
+  {ref "quantization-time-evolution"}[Yang–Mills], and all 49 bosonic squares
+  of {ref "standard-model"}[the Standard Model] — a direct 3D Fourier transform
+  needs *zero* derivative-jet coordinates and *zero* bosonic convolutions.
+  Whenever fields multiply spatial derivatives — as in
+  {ref "ns-one-particle-hamiltonian"}[unconstrained compressible barotropic
+  Lagrangian Navier–Stokes] and {ref "fourier-elimination"}[Eulerian advection]
+  — those products become exact *Schwartz momentum-space convolutions* inside
+  $`h`, with no pressure-Poisson constraint needed in the compressible theory.
+
 # Why "Timepiece"
 
 :::paragraph
@@ -465,15 +499,17 @@ in reading order.
   unconditional Tier-3 qualitative rest-frame ($`\vec{k} = \vec{0}`) excitation
   mass gap for all $`SU(N)` (with classical spatial-profile comparison controls
   and the Gribov ambiguity); continuous-momentum $`\lambda\phi^4`; and
-  the 163-coordinate Standard Model with its potential self-bound and BRST
-  cohomology.
+  the 163-coordinate Standard Model (with its direct-Fourier `43 + 96`
+  `[W, U] = 0` roadmap, potential self-bound, and BRST cohomology).
 
 : Gravity, Fluids, and Certified Numerics
 
-  The $`3+1` split and polymomenta of gravity, Fourier elimination in gravity
-  and Navier–Stokes, the Starobinsky scalaron wall, Navier–Stokes comparison
-  operators and the signed Koopman–Hashimoto fiber, and the SIRK–Hashimoto
-  certification and numerical validation suites.
+  The $`3+1` split and polymomenta of gravity, the direct-Fourier (frozen-$`e`)
+  vs. convolution (dynamical-$`e`) split in QG and Navier–Stokes, the full
+  exponential Starobinsky $`R^2` scalaron wall and its unconditional Tier-2 edge
+  $`E_0 > 0`, Lagrangian and unconstrained compressible Navier–Stokes alongside
+  Eulerian $`H_{\mathrm{sp}}` and signed Koopman–Hashimoto fibers, and the
+  SIRK–Hashimoto certification and numerical validation suites.
 
 : The ODE Singularity
 

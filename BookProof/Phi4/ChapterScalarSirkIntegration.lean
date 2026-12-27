@@ -4523,6 +4523,17 @@ lemma hn_phi4PolyHam_le (p : Parameters) (m : ℕ) (q : MvPolynomial (Fin 4) ℂ
     rw [phi4LadderConst, ENNReal.ofReal_toReal hne]
   rwa [hof]
 
+lemma phi4PolyHam_agree (p : Parameters) (q : MvPolynomial (Fin 4) ℂ)
+    (hq : pgLp q ∈ (innerSelfAdjoint p).domain) :
+    (innerSelfAdjoint p).op ⟨pgLp q, hq⟩ = pgLp (phi4PolyHam p q) := by
+  have hcore : pgLp q ∈ polyGaussCore (d := 4) := pgLp_mem_core q
+  obtain ⟨hdom, hval⟩ := (innerStoneFlow_isSelfAdjointExtension p).1 ⟨pgLp q, hcore⟩
+  have hsub : (⟨pgLp q, hq⟩ : (innerSelfAdjoint p).domain) = ⟨pgLp q, hdom⟩ :=
+    Subtype.ext rfl
+  rw [hsub, hval, Model.innerHam_pgLp]
+  congr 1
+  exact (phi4PolyHam_apply p q).symm
+
 set_option maxHeartbeats 800000 in
 -- reason: rewriting the compressed generator through the polynomial representation.
 /-- The compressed window generator increases the Hermite number moment by one ladder
@@ -4565,16 +4576,178 @@ lemma hn_truncGen_le_ladder (p : Parameters) (C m : ℕ) {w : L2d 4}
     _ = ENNReal.ofReal (phi4LadderConst p m) *
         hn (m + phi4LadderOrder p) w := by rw [← hqval]
 
-lemma phi4PolyHam_agree (p : Parameters) (q : MvPolynomial (Fin 4) ℂ)
-    (hq : pgLp q ∈ (innerSelfAdjoint p).domain) :
-    (innerSelfAdjoint p).op ⟨pgLp q, hq⟩ = pgLp (phi4PolyHam p q) := by
-  have hcore : pgLp q ∈ polyGaussCore (d := 4) := pgLp_mem_core q
-  obtain ⟨hdom, hval⟩ := (innerStoneFlow_isSelfAdjointExtension p).1 ⟨pgLp q, hcore⟩
-  have hsub : (⟨pgLp q, hq⟩ : (innerSelfAdjoint p).domain) = ⟨pgLp q, hdom⟩ :=
-    Subtype.ext rfl
-  rw [hsub, hval, Model.innerHam_pgLp]
-  congr 1
-  exact (phi4PolyHam_apply p q).symm
+private lemma truncGen_pow_mem (p : Parameters) (C : ℕ) {x : L2d 4}
+    (hx : x ∈ polyWindow 4 C) (n : ℕ) :
+    ((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C)) ^ n) x ∈ polyWindow 4 C := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  let hV : V ≤ T.domain := polyWindow_le_domain p C
+  let A : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
+  have hA_mem : ∀ y : L2d 4, A y ∈ V := by
+    intro y
+    change projOp V (BookProof.BrstUnboundedLeakage.opProj T V hV y) ∈ V
+    exact projOp_apply_mem V _
+  have hstep : ∀ n : ℕ, ((A ^ (n + 1)) x) = A ((A ^ n) x) := by
+    intro n
+    simp [pow_succ']
+  have h := hA_mem ((A ^ n) x)
+  have hgoal : ((A ^ n) x) ∈ V := by
+    induction n with
+    | zero => simpa [A] using hx
+    | succ n ih =>
+        rw [hstep n]
+        exact hA_mem _
+  simpa [A, T, V, hV] using hgoal
+
+set_option maxHeartbeats 1000000 in
+-- reason: iterating the one-step ladder estimate over generator powers.
+/-- The `n`-th power of the compressed window generator obeys a `C`-uniform Hermite
+moment bound: only the initial moment at the shifted index and the ladder constants
+appear. -/
+lemma hn_truncGen_pow_le (p : Parameters) (C m n : ℕ) {x : L2d 4}
+    (hx : x ∈ polyWindow 4 C) :
+    hn m (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C)) ^ n) x) ≤
+      (∏ j ∈ Finset.range n,
+        ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+        hn (m + n * phi4LadderOrder p) x := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  let hV : V ≤ T.domain := polyWindow_le_domain p C
+  let A : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
+  have hstep : ∀ n : ℕ, ((A ^ (n + 1)) x) = A ((A ^ n) x) := by
+    intro n
+    simp [pow_succ']
+  have hmain : ∀ n m, hn m ((A ^ n) x) ≤
+      (∏ j ∈ Finset.range n,
+        ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+        hn (m + n * phi4LadderOrder p) x := by
+    intro n
+    induction n with
+    | zero =>
+        intro m
+        simp
+    | succ n ih =>
+        intro m
+        have hmem : (A ^ n) x ∈ V := by
+          simpa [A, T, V, hV] using truncGen_pow_mem (p := p) (C := C) (x := x) hx n
+        have h1 : hn m (A ((A ^ n) x)) ≤
+            ENNReal.ofReal (phi4LadderConst p m) *
+              hn (m + phi4LadderOrder p) ((A ^ n) x) :=
+          hn_truncGen_le_ladder p C m hmem
+        have h2 := ih (m + phi4LadderOrder p)
+        have hprod : ENNReal.ofReal (phi4LadderConst p m) *
+            (∏ j ∈ Finset.range n,
+              ENNReal.ofReal (phi4LadderConst p (m + phi4LadderOrder p +
+                j * phi4LadderOrder p))) =
+            ∏ j ∈ Finset.range (n + 1),
+              ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p)) := by
+          rw [Finset.prod_range_succ']
+          have h0 : ENNReal.ofReal (phi4LadderConst p (m + 0 * phi4LadderOrder p)) =
+              ENNReal.ofReal (phi4LadderConst p m) := by
+            congr 1
+            simp
+          rw [h0]
+          have hshift : (∏ j ∈ Finset.range n,
+              ENNReal.ofReal (phi4LadderConst p (m + phi4LadderOrder p +
+                j * phi4LadderOrder p))) =
+              ∏ j ∈ Finset.range n,
+                ENNReal.ofReal (phi4LadderConst p
+                  (m + (j + 1) * phi4LadderOrder p)) := by
+            apply Finset.prod_congr rfl
+            intro j hj
+            congr 1
+            ring_nf
+          rw [hshift, mul_comm]
+        have hexp : m + phi4LadderOrder p + n * phi4LadderOrder p =
+            m + (n + 1) * phi4LadderOrder p := by ring
+        rw [hstep n]
+        calc hn m (A ((A ^ n) x))
+            ≤ ENNReal.ofReal (phi4LadderConst p m) *
+                hn (m + phi4LadderOrder p) ((A ^ n) x) := h1
+          _ ≤ ENNReal.ofReal (phi4LadderConst p m) *
+                ((∏ j ∈ Finset.range n,
+                  ENNReal.ofReal (phi4LadderConst p (m + phi4LadderOrder p +
+                    j * phi4LadderOrder p))) *
+                  hn (m + phi4LadderOrder p + n * phi4LadderOrder p) x) := by
+                gcongr
+          _ = (ENNReal.ofReal (phi4LadderConst p m) *
+                ∏ j ∈ Finset.range n,
+                  ENNReal.ofReal (phi4LadderConst p (m + phi4LadderOrder p +
+                    j * phi4LadderOrder p))) *
+                hn (m + phi4LadderOrder p + n * phi4LadderOrder p) x := by
+                rw [mul_assoc]
+          _ = (∏ j ∈ Finset.range (n + 1),
+                ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+                hn (m + (n + 1) * phi4LadderOrder p) x := by
+                rw [hprod, hexp]
+  have hmain' := hmain n m
+  simpa [A, T, V, hV] using hmain'
+
+set_option maxHeartbeats 1000000 in
+-- reason: combining the finite Taylor partial sum with the C-uniform power bound.
+/-- Every finite Taylor partial sum of the windowed trajectory has a `C`-uniform
+Hermite moment bound, expressed through the initial moments at shifted indices and
+the ladder constants. -/
+lemma phi4_window_taylorPartial_hn_le (p : Parameters) (C m N : ℕ) {x : L2d 4}
+    (hx : x ∈ polyWindow 4 C) (s : ℝ) :
+    Real.sqrt (hn m (∑ n ∈ Finset.range N,
+        (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) •
+          (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ n) x))).toReal ≤
+      ∑ n ∈ Finset.range N, (|s| ^ n / (n.factorial : ℝ)) *
+        Real.sqrt ((∏ j ∈ Finset.range n,
+          ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+          hn (m + n * phi4LadderOrder p) x).toReal := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  let hV : V ≤ T.domain := polyWindow_le_domain p C
+  let A : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
+  have hmem : ∀ n ∈ Finset.range N, ((A ^ n) x) ∈ V := by
+    intro n hnN
+    simpa [A, T, V, hV] using truncGen_pow_mem (p := p) (C := C) (x := x) hx n
+  have hlin := sqrt_hn_sum_smul_le (d := 4) (by norm_num) m C
+    (Finset.range N)
+    (fun n => ((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ))
+    (fun n => ((A ^ n) x)) hmem
+  have hterm : ∀ n ∈ Finset.range N,
+      ‖((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)‖ *
+          Real.sqrt (hn m ((A ^ n) x)).toReal ≤
+        (|s| ^ n / (n.factorial : ℝ)) *
+          Real.sqrt ((∏ j ∈ Finset.range n,
+            ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+            hn (m + n * phi4LadderOrder p) x).toReal := by
+    intro n hnN
+    have hpow := hn_truncGen_pow_le p C m n hx
+    have hpow' : hn m ((A ^ n) x) ≤
+        (∏ j ∈ Finset.range n,
+          ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+          hn (m + n * phi4LadderOrder p) x := by
+      simpa [A, T, V, hV] using hpow
+    have hfinprod : (∏ j ∈ Finset.range n,
+        ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) ≠ ⊤ :=
+      ENNReal.prod_ne_top fun j _ => ENNReal.ofReal_ne_top
+    have hfinx : hn (m + n * phi4LadderOrder p) x ≠ ⊤ :=
+      hn_ne_top_of_mem_polyWindow (d := 4) (by norm_num) _ C hx
+    have hfin : (∏ j ∈ Finset.range n,
+        ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+        hn (m + n * phi4LadderOrder p) x ≠ ⊤ :=
+      ENNReal.mul_ne_top hfinprod hfinx
+    have hsqrt : Real.sqrt (hn m ((A ^ n) x)).toReal ≤
+        Real.sqrt ((∏ j ∈ Finset.range n,
+          ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+          hn (m + n * phi4LadderOrder p) x).toReal :=
+      Real.sqrt_le_sqrt (ENNReal.toReal_mono hfin hpow')
+    have hnormc : ‖((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)‖ =
+        |s| ^ n / (n.factorial : ℝ) := by
+      rw [norm_div, norm_pow, norm_mul, norm_neg, Complex.norm_I, one_mul,
+        Complex.norm_real, Real.norm_eq_abs, Complex.norm_natCast]
+    simpa [hnormc] using
+      mul_le_mul_of_nonneg_left hsqrt (norm_nonneg
+        (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)))
+  refine hlin.trans ?_
+  exact Finset.sum_le_sum hterm
 
 set_option maxHeartbeats 2000000 in
 -- reason: combining the boundary-band cutoff with the Hermite moment tail.

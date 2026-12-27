@@ -1,0 +1,35 @@
+import BookProof.Qg.ChapterQgMomCont
+import BookProof.Qg.ChapterQgScalaronExcitationGap
+import BookProof.RoadmapAudit.AxiomAudit
+
+-- ChapterQgMomCont: QG-1 (full-Fock Starobinsky scalaron outer lift & PVM),
+-- QG-2 (direct-Fourier continuum triad/torsion + TensorSumEsa + dynamical-e convolution),
+-- QG-4 (translation/momentum constraint & global spatial SO(3) invariance).
+#audit_axioms BookProof.QgMomCont.scalaronPosSymOp_dense
+#audit_axioms BookProof.QgMomCont.scalaron_dGamma_friedrichs_eq_closure
+#audit_axioms BookProof.QgMomCont.scalaron_outerStoneFlow_eq_gammaBosonic
+#audit_axioms BookProof.QgMomCont.qgScalaronOuterPvm_vacuum_fixed
+#audit_axioms BookProof.QgMomCont.qgECoord_injective
+#audit_axioms BookProof.QgMomCont.qgEMom_injective
+#audit_axioms BookProof.QgMomCont.qgTorsionMomCont_inner_esa
+#audit_axioms BookProof.QgMomCont.qgTorsionMomCont_outer_esa
+#audit_axioms BookProof.QgMomCont.qgTorsionMomCont_inner_flow
+#audit_axioms BookProof.QgMomCont.qgTorsion_outerStoneFlow_eq_gammaBosonic
+#audit_axioms BookProof.QgMomCont.qgJoint_cpairDom_esa
+#audit_axioms BookProof.QgMomCont.qgJoint_stone_flow
+#audit_axioms BookProof.QgMomCont.qg_dynamical_e_fourier_convolution
+#audit_axioms BookProof.QgMomCont.qgMomContTranslationU_comm_innerStoneFlow
+#audit_axioms BookProof.QgMomCont.qgMomContOuterTranslationU_comm_outerStoneFlow
+#audit_axioms BookProof.QgMomCont.qgMomCont_no_translation_invariant_nonzero_vector
+#audit_axioms BookProof.QgMomCont.qgMomCont_pure_projector_not_translation_invariant
+#audit_axioms BookProof.QgMomCont.qgMomCont_const_k_not_square_integrable
+#audit_axioms BookProof.QgMomCont.qgTranslationMix_return_amplitude_eq
+#audit_axioms BookProof.QgMomCont.qgMomCont_k0_bounded_continuous_observable_limit
+#audit_axioms BookProof.QgMomCont.qgSpatialRot_k_normSq_eq
+#audit_axioms BookProof.QgMomCont.qgSpatialRot_triad_normSq_eq
+#audit_axioms BookProof.QgMomCont.qgSpatialRot_torsionCross_normSq_eq
+
+-- ChapterQgScalaronExcitationGap: QG-3a (bound state below plateau) & QG-3b (confining gap).
+#audit_axioms BookProof.QgScalaronExcitationGap.starobinsky_ground_lt_plateau
+#audit_axioms BookProof.QgScalaronExcitationGap.starobinsky_ground_lt_plateau_benchmark
+#audit_axioms BookProof.QgScalaronExcitationGap.qgConfiningScalaron_exists_excited_form_gap

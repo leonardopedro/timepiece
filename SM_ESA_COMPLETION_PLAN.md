@@ -1,5 +1,56 @@
 # Full Standard-Model ESA: completion plan and implementation audit
 
+## 2026-12-26 Direct-Fourier Framework Reset (PHI4 & QYM Lessons Applied)
+
+> **Supersession banner:** Applying the Dec 2026 PHI4 and QYM breakthrough (`[W, U] = 0` on
+> decoupled `(x, field)` inner space) supersedes the 2026-11-24 mainstream multi-leg
+> convolution order below as the **primary** continuous-momentum SM target. Companion docs:
+> [`HONEST_BOUNDARIES_SM.md`](HONEST_BOUNDARIES_SM.md) ·
+> [`../unfer/docs/SM_HAMILTONIAN_AUDIT.md`](../unfer/docs/SM_HAMILTONIAN_AUDIT.md) ·
+> [`../unfer/docs/SM_RESEARCH_PLAN.md`](../unfer/docs/SM_RESEARCH_PLAN.md).
+
+### Why `[W_r, U_r] = 0` Eliminates Both 120 Static Jets AND Bosonic Convolutions
+
+On [`book.tex`](book.tex)'s decoupled inner Hilbert space $L^2(\mathbb{R}^3_x \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)$, the spatial coordinates $x \in \mathbb{R}^3$ and the $40$ real bosonic field amplitudes $Q = (G_i^a, W_i^m, B_i, \varphi_a) \in \mathbb{R}^{40}$ are independent ($[\partial_{x_j}, Q_m] = 0$, $\partial_{x_j}^\dagger = -\partial_{x_j}$). For **all 49 bosonic squares** — gluon magnetic $B^G = U^G + W^G$, weak magnetic $B^W = U^W + W^W$, hypercharge $B^B = U^B$, **and** the $12$ realified Higgs covariant derivatives $(D_i\varphi)_a = \partial_{x_i}\varphi_a + (M_i(W, B)\varphi)_a$ — the spatial-derivative part $U_r$ is anti-Hermitian ($U_r^\dagger = -U_r$) while the algebraic interaction $W_r$ is Hermitian ($W_r^\dagger = +W_r$), and $[W_r, U_r] = 0$ identically:
+
+$$\frac{1}{2}(U_r + W_r)^\dagger (U_r + W_r) = \frac{1}{2} U_r^\dagger U_r + \frac{1}{2} W_r^2 + \underbrace{\frac{1}{2}[W_r, U_r]}_{=\,0}.$$
+
+Under the direct 3D unitary Fourier transform $\mathcal{F}_x$ ($\partial_{x_j} \mapsto i k_j$), the **exact `book.tex` continuous-momentum SM inner operator** lives on $L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)$ (**43 continuous bosonic coordinates, zero static derivative-jet coordinates, zero bosonic momentum convolutions**) and the fermionic Dirac/gauge/Yukawa terms become pure multiplication in $(\vec{k}, Q)$ tensored with bounded finite CAR bilinears:
+
+$$h_{\mathrm{SM}}^{\mathrm{cont}}(\vec{k}, Q) = h_B^{\mathrm{cont}}(\vec{k}, Q) \otimes I + \sum_{j=1}^3 k_j \otimes \alpha^j + \sum_r Q_r \otimes J_r + \sum_{a=0}^3 \varphi_a \otimes Y_a.$$
+
+**Analytic payoff:** $N_B^{\mathrm{cont}} = 2 h_B^{\mathrm{cont}} + \sum_{m=1}^{40} Q_m^2 + |\vec{k}|^2 + c_0$ differentiates *only* the $40$ field coordinates $Q$ (ESA unconditionally by `hamCoreS_esa`), commutes identically with the spatial Dirac term ($[k_j, N_B^{\mathrm{cont}}] = 0$), and bounds every gauge–matter and Yukawa commutator $2i\pi_r \otimes M_r$ directly by Cauchy–Schwarz — bypassing the 163-coord differential $p_x$ stall!
+
+### Three Separated SM Arenas
+
+| Arena | Hilbert space | Status & exact role |
+| :--- | :--- | :--- |
+| **1. Direct-Fourier `smMomContModel`** *(primary continuum-momentum target)* | $L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)$ (`43` bosonic coords + `96` CAR, zero jets, zero bosonic convolutions) | **`SM-DF1`–`SM-DF5` and Lean half of `SM-DF6` DONE** ([`ChapterSmMomCont.lean`](BookProof/Sm/ChapterSmMomCont.lean), [`ChapterSmMomContFullEsa.lean`](BookProof/Sm/ChapterSmMomContFullEsa.lean), [`ChapterSmGradedFockEsa.lean`](BookProof/Sm/ChapterSmGradedFockEsa.lean), [`ChapterSmExistenceUniqueness.lean`](BookProof/Sm/ChapterSmExistenceUniqueness.lean); audited in [`Work/SmMomContAudit.lean`](Work/SmMomContAudit.lean) **33/33** + [`Work/SmFullFormalizationAudit.lean`](Work/SmFullFormalizationAudit.lean) **49/49** = **82/82** strictly `[propext, Classical.choice, Quot.sound]`, plus [`ChapterUnifiedSirkPerturbation.lean`](BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean) **13/13**). **Still OPEN:** continuum unbounded BRST physical metric, live Rust `ShiftInvert` dyadic certs, Majorana/see-saw, dynamical EWSB, measured CKM/PMNS, and Tier-4 Clay/OS 4D continuum SM. |
+| **2. Algebraic 163-coord E1 jet arena** | $L^2(\mathbb{R}^{163}) \otimes \mathcal{F}_{\mathrm{CAR}}(96)$ (`40 + 3 + 120` jet coords) | **74 baseline E1 `sorry`-free modules** (**78 total** in `BookProof/Sm/`, **21 `Work/Sm*Audit.lean`**): `sm_h_esa`, `sm_dGamma_esa`, `smFullComparison_esa`, `exists_potSelfBound_sm`, `smNormalForm` parity reduction, canonical finite-dim BRST harmonic metric + obstructions; 1,241-row `sm_dictionary.rs` + 6 `nanoda` payloads. |
+| **3. Classical packet-convolution contrast** | `nested_fock_algebra/src/sm_momentum.rs` | Explicitly reclassified as a **classical multi-packet convolution contrast control** (analogous to `qym_magnetic_packet`), not the primary direct-Fourier `book.tex` SM operator. |
+
+### Four-Tier SM Mass-Gap Hierarchy (Mixed Gapped / Gapless Sectors)
+
+1. **Tier 1 — Empty outer vacuum $\Omega_{\mathrm{out}}$ ($n = 0$):** $d\Gamma(h)\Omega_{\mathrm{out}} = 0$ automatically for any $h$.
+2. **Tier 2 — Unshifted bosonic floor $\lambda_0(h_B^{\mathrm{cont}}) \ge \mu_{\mathrm{SM}} > 0$:** Provable for direct-Fourier bosonic $h_B^{\mathrm{cont}}$ via `su3MomCont_outer_gap` + `su2MomCont_outer_gap` + Higgs wall, while unbroken hypercharge $B$ is gapless and first-order chiral Dirac is unbounded below.
+3. **Tier 3 — Sector-dependent rest-frame ($\vec{k} = \vec{0}$) excitation gap $\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0$:** QCD ($SU(3)_C$), weak ($SU(2)_L$), and radial Higgs ($m^2 = 2\mu^2$) have positive rest-frame excitation gaps (from `ChapterYangMillsK0MassGap` + Higgs wall), whereas the unbroken $U(1)_{\mathrm{em}}$ photon is **provably gapless** (`qedMomCont_ir_no_gap`). The SM never has a universal global gap across all sectors.
+4. **Tier 4 — Formally distinct Clay/OS 4D continuum SM:** Local 4D $O(4)$ covariance, chiral gauge measure/anomalies, $U(1)_Y$/$\varphi^4$ UV triviality, dynamical EWSB, and measured CKM/PMNS parameters — strictly separate and **OPEN**.
+
+### Atomic Direct-Fourier Work Order (`SM-DF1`–`SM-DF6`)
+
+| ID | Target Lean module(s) | Deliverable & honest boundary |
+| :--- | :--- | :--- |
+| **`SM-DF1`** *(DONE)* | `BookProof/Sm/ChapterSmMomCont.lean` | **DONE** (compiled to `.olean`, audited in `Work/SmMomContAudit.lean`). Defines 94-form `smMomContModel P : Model 43 40 94` on `L²(ℝ³_k × ℝ⁴⁰_Q)`; proves `[W_r, U_r] = 0` for all 49 bosonic squares incl. realified $D_i\varphi$ (`smG_mag_sq_split`, `smW_mag_sq_split`, `smHiggs_covD_sq_split`), unconditional inner/outer ESA (`smMomCont_inner_esa`, `smMomCont_outer_esa`), `smMomCont_outerStoneFlow_eq_gammaBosonic` ($\Gamma(e^{-ith_F}) = e^{-it(d\Gamma(h))_F}$), `smMomCont_window_solve_convergence`, and `smMomCont_mehler_sirk`. |
+| **`SM-DF2`** *(DONE)* | `BookProof/Sm/ChapterSmMomContFullEsa.lean`, `ChapterSmExistenceUniqueness.lean` | **DONE (audited in `SmMomContAudit` 33/33 + `SmFullFormalizationAudit` 49/49).** 3-layer proof (`Model d k r` → abstract `CoupledScalarData` → `smMomContModel P` + `FermiFock 96`): proves `modelFlN_esa`, `smMomFlN_esa`, `smMom_k_comm_flN`, `smMom_q_comm_flN`, `coupledFull_h_esa`/`inner_flow`/`dGamma_esa`, `smMomContFull_h_esa`/`inner_flow`/`dGamma_esa`, `fermiOpMatrix_hermitian`, `sm96_momCont_h_esa`/`inner_flow`/`dGamma_esa`, concrete 96-mode 3-generation Dirac/gauge/Yukawa couplings (incl. $3\,\nu_R$), and the negative-Dirac unbounded-below theorem. |
+| **`SM-DF3`** *(DONE)* | `BookProof/Sm/ChapterSmMomContFullEsa.lean`, `ChapterSmGradedFockEsa.lean` | **DONE (audited in `SmMomContAudit` 33/33 + `SmFullFormalizationAudit` 49/49).** Parity-sector ESA (`sm96_momCont_{even,odd}_{,dGamma_}esa`) plus the single mixed graded outer lift `Γ_s(H_even) ⊗ Γ_a(H_odd)` preserving Koszul signs, vacuum annihilation, and shift law `dΓ(h + cI) = dΓ(h) + c N_out`. |
+| **`SM-DF4`** *(DONE)* | `BookProof/Sm/ChapterSmExistenceUniqueness.lean` | **DONE (audited in `SmFullFormalizationAudit` 49/49).** `DensityMix`, Dirac obstructions, `smMomCont_k0_bounded_continuous_observable_limit`, closed global $SU(3)_C \times SU(2)_L \times U(1)_Y$ singlet subspaces, sharp local-vs-global gauge boundary, and the 163-coord jet-core analogue `sm163_not_hamControlsChargeOnCore`. **Still OPEN:** continuum unbounded BRST physical metric. |
+| **`SM-DF5`** *(DONE)* | `BookProof/Sm/ChapterSmMomCont.lean`, `ChapterSmExistenceUniqueness.lean` | **DONE (audited in `SmMomContAudit` 33/33 + `SmFullFormalizationAudit` 49/49).** Tier-2 bosonic floor + photon IR contrast (`smMomCont_gluon_inner_gap`, `smMomCont_weak_inner_gap`, `smMomCont_bosonic_closure_floor`, `smMomCont_bosonic_outer_gap`, `smMomCont_photon_dispersion`, `smMomCont_photon_ir_no_gap`) plus Tier-3 sectorwise rest-frame ($\vec{k} = \vec{0}$) Higgs/QCD/weak excitation gaps vs. gapless photon (`sm_sector_mass_gap_dichotomy`). |
+| **`SM-DF6`** *(Lean half DONE; Rust OPEN)* | `BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean` | **Lean half DONE (13/13 audited in `Work/UnifiedSirkPerturbationAudit.lean`):** 4-layer Shift-Invert SIRK telescope (`sm_unified_sirk_telescope`), signed Duhamel, `[dΓ(A), dΓ(B)] = dΓ([A, B])`, and bounded-resolvent Dyson remainder (`sm_dyson_first_order_bound`). **Still OPEN:** live Rust `ShiftInvert` dyadic JSON certs resolving `N11` (`ChapterSmLiveCert.lean` / `unfer/docs/SM_RESEARCH_PLAN.md`). |
+
+*(Optional E1 closure: proving the 55×55 minor determinant in `Work/SmGhostMinorLit.lean` remains optional if keeping the 163-coord ghost-degree-2 certificate active.)*
+
+---
+
 ## Current Lean work order · 2026-11-24
 
 **Define the full SM inner Hamiltonian directly on continuous momentum packets.**

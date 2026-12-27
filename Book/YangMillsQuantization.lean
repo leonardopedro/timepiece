@@ -952,6 +952,25 @@ In `book.tex`'s continuous-momentum nested-Fock formalism, `BookProof/Qym/Chapte
 # Unconditional Rest-Frame Excitation Mass Gap for All SU(N) (Tier 3)
 
 :::paragraph
+*Intuition: why non-abelian $`SU(N)` is gapped while abelian QED is not.*
+In {ref "free-field"}[continuous-momentum QED] ($`f_{abc} = 0`), setting
+$`\vec{k} = \vec{0}` erases the magnetic energy $`\tfrac12|\vec{k} \times \vec{A}|^2`
+completely, leaving a free particle on $`\mathbb{R}^3_A` with continuous,
+gapless spectrum down to zero. In non-abelian $`SU(N)` Yang–Mills ($`N \ge 2`,
+$`g \neq 0`), setting $`\vec{k} = \vec{0}` leaves behind the quartic commutator
+potential $`\tfrac{g^2}{8}\sum_{i,a}(\varepsilon_{ijk} f_{abc} A_{jb} A_{kc})^2`.
+Although that potential vanishes along flat abelian valleys where all
+$`\vec{A}_a` commute, moving transversely out of a valley raises the energy as
+a quadratic harmonic wall whose frequency *grows linearly with distance* along
+the valley. By the quantum uncertainty principle (Simon's slice inequality),
+zero-point confinement turns the classical flat valley into a discrete quantum
+spectrum! In {ref "standard-model"}[the Standard Model chapter], this exact
+contrast reappears inside one unified theory as `sm_sector_mass_gap_dichotomy`:
+massive confining QCD ($`SU(3)_C`), weak ($`SU(2)_L`), and radial Higgs sectors
+alongside the gapless unbroken $`U(1)_{\mathrm{em}}` photon.
+:::
+
+:::paragraph
 Combining `BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean`, `ChapterYangMillsK0FreeResolvent.lean`, and `ChapterYangMillsK0MassGap.lean` proves the *unconditional qualitative physical 1-Universe rest-frame ($`\vec{k} = \vec{0}`) excitation mass gap* $`M_{\mathrm{phys}}(g) = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0` for *every* $`SU(N)` ($`N \ge 2`, $`g \neq 0`) — including explicit `SU(2)` and `SU(3)` specializations, global-$`SU(N)` colour-singlet sector inheritance, and a vanishing Borel PVM spectral projection on $`(\mu, \mu + \delta)`. The proof proceeds in four transparent steps and uses *no* Brownian motion, Feynman–Kac formula, or Trotter product formula:
 :::
 

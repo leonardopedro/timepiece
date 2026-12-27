@@ -11,6 +11,31 @@ tag := "ns-one-particle-hamiltonian"
 # Orientation and Status
 
 :::paragraph
+*Framework contract (four separated NS operators — read first).* Within
+`book.tex`'s nested-Fock / Mehler formalism, keep four distinct Navier–Stokes
+realizations strictly separated: (1) *unconstrained compressible barotropic
+Lagrangian NS* (the general theory *without* the incompressibility constraint
+$`\operatorname{div} u = 0` or $`\det F = 1`: kinematic mass conservation
+$`\rho \det F = \rho_0` and smooth barotrope $`W(J) = \rho_0 e(\rho_0/J)` make
+pressure $`p = -dW/dJ = \rho^2 e'(\rho)` a local thermodynamic equation of
+state — *PROVED in Lean 4* in `BookProof/Ns/ChapterNsCompressibleLagrangian.lean`
+(audited 32/32 in `Work/NsCompressibleAudit.lean`), verified symbolically in
+`ns_compressible_lagrangian.cdb` CHECK 1–19, documented in
+`unfer/docs/VERIFY_NS_COMPRESSIBLE.md`, and checked in pure-`f64` numerics in
+`ns_compressible_lagrangian_validation.rs`); (2) *weakly compressible penalty Lagrangian NS*
+($`V_\kappa = \frac{\kappa}{2}\sum_q |(\det F - 1)^{(q)}|^2`, a quadratic-in-$`(J-1)`
+barotropic special case at finite $`\kappa \ge 0`, proved unconditionally via
+`lagComparison_esa` / `lagKoopman_esa` in `ChapterNsLagrangianComparisonEsa.lean`)
+and the 1-parcel displaced oscillator `lagCanData`; (3) *Eulerian Fourier-eliminated
+positive $`H_{\rm sp}`* (the `dΓ(H_sp)` record on $`L^2(\mathbb{R}^6)` in this
+chapter, noting same-momentum parcel forms vs. full spatial momentum convolution);
+and (4) *Eulerian signed Leray-Galerkin KvN $`H_{\rm NS}`* (conditional on
+$`N_{\rm NS}` ESA, with Leray-energy surjectivity refuted by
+`not_nsEnergy_surjective`, and derivative-field BRST closed in
+`ChapterNsBrstDerivativeGauge.lean`).
+:::
+
+:::paragraph
 The operator chapter of the derivative-variables thread for the Eulerian
 Navier–Stokes route: it exhibits the reduced one-parcel family, proves the
 one-body generator $`H_{\rm sp} = H_{\rm visc} + H_{\rm advect}` symmetric and
@@ -465,12 +490,24 @@ second-quantization lift `EsaOneParticle.dGamma_essentiallySelfAdjointOn_of_esa`
 graph-core transfer from the one-particle row `lagCan_esa`, with symmetry from
 `EsaOneParticle.symmetricOn_dGammaCoreOp_of_esa`), on the bosonic and fermionic Fock
 spaces and their Hilbert direct sums (`lagOne_bosonicFock_esa`, `lagOne_fermionicFock_esa`,
-`lagOne_hbosonicFock_esa`).  The conditional Lagrangian Koopman generator gets the same lift
-(`lagKoopman_dGamma_esa_of_comparison_esa`), which inherits the standing hypothesis on
-the comparison operator `N_L` (discharged unconditionally in
-{ref "ns-comparison-operator"}[the next chapter]).  The scope here is the *non-interacting*
+`lagOne_hbosonicFock_esa`).  For the finite-mode penalty Lagrangian Koopman generator,
+`lagComparison_esa` and `lagKoopman_esa` (`BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean`)
+now discharge the `N_L` hypothesis *unconditionally* via the Kato-flow Lyapunov comparison
+$`P = E + \tfrac12|\xi|^2` (at finite bulk modulus $`\kappa \ge 0` — a weakly compressible
+quadratic-in-$`(J-1)` special case of unconstrained compressible barotropic Lagrangian NS),
+feeding `lagKoopman_dGamma_esa_of_comparison_esa` unconditionally as well. Moreover,
+for any positive symmetric inner operator $`h`, `BookProof/ChapterSecondQuantizationFriedrichs.lean`
+proves unconditional Friedrichs and unitary-flow conservation
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` (ready to wire onto `spHam` and `lagCompN`
+without an eigenbasis assumption).  The scope of `lagOne_dGamma_esa` is the *non-interacting*
 $`d\Gamma(h)`: on the `n`-parcel sector it acts as $`\sum_p 1 \otimes \cdots \otimes h \otimes \cdots \otimes 1`.
 :::
+
+```
+#check @BookProof.NsLagrangianComparisonEsa.lagComparison_esa
+#check @BookProof.NsLagrangianComparisonEsa.lagKoopman_esa
+#check @BookProof.NsBrstDerivativeGauge.nsDerivBrstCharge_comm_hamiltonian
+```
 
 :::paragraph
 On the *comparison* side of this same face, adding a bounded symmetric constraint term `C`
@@ -525,6 +562,116 @@ and no spectral information follows.
 #check @BookProof.NsFullLagrangianEsa.nsSectorHam_esa
 #check @BookProof.NsFullLagrangianEsa.nsFullFockHam_esa
 #check @BookProof.NsFullLagrangianEsa.nsFullFockHam_selfAdjointExtension_unique
+```
+
+# Unconstrained Compressible Barotropic Lagrangian Navier–Stokes
+
+:::paragraph
+*Why drop incompressibility in Lagrangian variables?* In Eulerian
+incompressible Navier–Stokes, imposing $`\operatorname{div} u = 0` turns the
+pressure into a nonlocal second-class constraint solved via the pressure-Poisson
+equation $`\Delta p = -\operatorname{div}[(u\cdot\nabla)u]`. In the *most
+general unconstrained compressible barotropic Lagrangian theory*
+(`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`, audited 32/32 in
+`Work/NsCompressibleAudit.lean`), each fluid parcel is labeled by its initial
+material coordinate $`a \in \mathbb{R}^3`, displacement $`\xi(a)`, deformation
+gradient $`F = I + \nabla_a \xi`, and volume ratio $`J = \det F > 0`. There is
+*no* $`\det F = 1` or $`\operatorname{div} u = 0` constraint at all: mass
+conservation $`\rho J = \rho_0` is purely kinematic.
+:::
+
+## Thermodynamics, Legendre Duality, and Cavitation
+
+:::paragraph
+Given any smooth barotropic internal energy $`e(\rho)` with reference density
+$`\rho_0 > 0`, the stored elastic/thermodynamic energy density is
+$`W(J) = \rho_0 e(\rho_0 / J)`. Differentiating with respect to the volume
+ratio yields the variational pressure $`p = -dW/dJ = \rho^2 e'(\rho)`
+(`hasDerivAt_storedEnergy`), the specific enthalpy satisfies $`dh = dp/\rho`
+(`hasDerivAt_enthalpy`), and the Legendre transform gives the positive
+Hamiltonian density $`H = |\pi|^2/(2\rho_0) + \rho_0 e(\rho_0/J)`
+(`hamDensity_legendre`). For a polytropic gas ($`\gamma > 1`), the pressure is
+strictly positive, the adiabatic sound speed squared is strictly positive, the
+energy decreases with volume ratio, and the energy diverges as $`J \to 0^+` — a
+built-in *cavitation barrier* (`polytropic_cavitation_tendsto_atTop`). Crucially,
+the finite-$`\kappa` penalty $`V_\kappa = \tfrac{\kappa}{2}(J - 1)^2` of
+`NsLagrangianDetFL` is revealed to be simply the *quadratic weakly compressible
+special case* (`hasDerivAt_weaklyCompressibleEnergy`).
+:::
+
+```
+#check @BookProof.NsCompressibleLagrangian.BarotropicEOS.hasDerivAt_storedEnergy
+#check @BookProof.NsCompressibleLagrangian.BarotropicEOS.hasDerivAt_enthalpy
+#check @BookProof.NsCompressibleLagrangian.BarotropicEOS.hamDensity_legendre
+#check @BookProof.NsCompressibleLagrangian.polytropic_pressure
+#check @BookProof.NsCompressibleLagrangian.polytropic_soundSpeed_pos
+#check @BookProof.NsCompressibleLagrangian.polytropic_hasDerivAt_negPressure
+#check @BookProof.NsCompressibleLagrangian.polytropic_cavitation_tendsto_atTop
+#check @BookProof.NsCompressibleLagrangian.hasDerivAt_weaklyCompressibleEnergy
+```
+
+## Unconditional Koopman ESA and Nested-Fock Enclosure
+
+:::paragraph
+For any coercive polynomial barotropic/elastic energy $`W(F) \ge 0` paired with
+nonnegative shear ($`\mu`) and bulk ($`\zeta`) viscous dissipation
+$`\Phi \ge 0` (`CompLagNsData`), the Lyapunov energy-plus-displacement function
+obeys the exact flux and divergence identities (`compLagFlux_eq`,
+`compLagDiv_eq`). Kato's flow pipeline therefore yields *unconditional*
+essential self-adjointness and unitary Stone flow for both the comparison
+operator and the compressible Lagrangian Koopman generator, plus its nested-Fock
+enclosures $`d\Gamma(H)` — recovering the weakly compressible $`V_\kappa` theory
+as the special case `compLagData_of_penalty_pot`:
+:::
+
+```
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagFlux_eq
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagDiv_eq
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagComparison_esa
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagKoopman_esa
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagKoopman_inner_flow
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagKoopman_dGamma_esa
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagKoopman_hbosonicFock_esa
+#check @BookProof.NsCompressibleLagrangian.compLagData_of_penalty_pot
+```
+
+## Continuous-Momentum Acoustic Fiber, Gaplessness, PVM, and Convolutions
+
+:::paragraph
+Linearizing the barotropic fluid about a uniform state of sound speed $`c > 0`
+gives the continuous-momentum acoustic fiber
+$`h_{\mathrm{ac}}(\vec{k}, s) = \tfrac12\pi_s^2 + \tfrac12 c^2 |\vec{k}|^2 s^2`
+on $`L^2(\mathbb{R}^3_k \times \mathbb{R}_s)`. Unlike the confined harmonic
+oscillator comparison `lagCanData` (whose artificial gap is $`\omega = \sqrt{2\nu}`),
+physical sound waves satisfy $`\omega = c|\vec{k}| \to 0` and are *provably
+gapless* (`nsAcoustic_ir_no_gap`). The fiber satisfies unconditional inner/outer
+ESA, Friedrichs flow conservation
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` (alongside the Eulerian
+counterpart `nsSp_outerStoneFlow_eq_gammaBosonic`), exact center-of-mass
+translation commutation with Dirac's $`L^2` obstructions and `DensityMix`
+return-amplitude invariance, and Borel PVMs fixing $`\Omega_{\mathrm{out}}` at
+energy $`0`. Finally, the nonlinear density-weighted pressure gradient
+$`\rho^{-1}\partial_m p` and derivative products $`(\partial_m f)(\partial_n g)`
+transform into exact Schwartz momentum-space convolutions inside $`h`:
+:::
+
+```
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_inner_esa
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_outer_esa
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_ir_no_gap
+#check @BookProof.NsCompressibleLagrangian.nsAcousticTranslationU_comm_innerStoneFlow
+#check @BookProof.NsCompressibleLagrangian.nsAcousticOuterTranslationU_comm_outerStoneFlow
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_no_translation_invariant_nonzero_vector
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_pure_projector_not_translation_invariant
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_const_k_not_square_integrable
+#check @BookProof.NsCompressibleLagrangian.nsAcousticTranslationMix_return_amplitude_eq
+#check @BookProof.NsCompressibleLagrangian.nsAcousticOuterTranslationMix_return_amplitude_eq
+#check @BookProof.NsCompressibleLagrangian.nsAcousticInnerPvm_singleton_zero_eq_zero
+#check @BookProof.NsCompressibleLagrangian.nsAcousticOuterPvm_vacuum_fixed
+#check @BookProof.NsCompressibleLagrangian.fourier_densityWeightedPressure_convolution
+#check @BookProof.NsCompressibleLagrangian.fourier_gradProd_convolution
+#check @BookProof.NsCompressibleLagrangian.nsSp_outerStoneFlow_eq_gammaBosonic
 ```
 
 # What Is Verified, and What Is Open
@@ -586,7 +733,24 @@ What remains open on this leg, stated as obligations rather than as caveats:
    for $`d \ge 1`, $`N_E + 1` maps the core into itself and the core is a proper subspace of
    $`L^2(\mathbb{R}^d)` (Baire), so the surjectivity hypothesis of
    `nsKoopman_esa_of_energy_comparison` is false (`not_nsEnergy_surjective`,
-   `BookProof/Ns/ChapterNsEnergySurjectivityObstruction.lean`).
+   `BookProof/Ns/ChapterNsEnergySurjectivityObstruction.lean`);
+ * *unconstrained compressible barotropic Lagrangian NS* (`NS-C1`–`NS-C3`,
+   `NS-F1`–`NS-F2`) is now *PROVED in Lean 4*
+   (`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`, audited 32/32 in
+   `Work/NsCompressibleAudit.lean`), covering barotropic thermodynamics and
+   Legendre duality, polytropic cavitation barrier, unconditional
+   `CompLagNsData` Koopman ESA and outer $`d\Gamma` lifts, continuous-momentum
+   gapless acoustic fiber with Friedrichs conservation, `DensityMix` translation
+   invariance, Borel PVM, `nsSp_outerStoneFlow_eq_gammaBosonic`, and Schwartz
+   density-weighted pressure / gradient-product convolutions (documented
+   alongside `ns_compressible_lagrangian.cdb` in
+   `unfer/docs/VERIFY_NS_COMPRESSIBLE.md`). What remains *open* on the
+   compressible Lagrangian side: non-polynomial $`e(\rho)` operator ESA near
+   cavitation ($`J \to 0^+`), shock formation, and migrating the Rust tests off
+   legacy forward-Krylov to zero-hypothesis `ShiftInvert` SIRK dyadic live
+   certificates;
+ * classical Clay Navier–Stokes PDE global smooth existence/uniqueness (`Contention D5`) and
+   shock formation remain strictly separate and open.
 
 ```
 #check @BookProof.NsReducedCoreEsa.redHam_esa

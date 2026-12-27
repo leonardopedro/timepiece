@@ -33,10 +33,12 @@ certify (the absence of a form gap, and the comparison operator).
 :::paragraph
 The proofs live in `BookProof/Textbook/ChapterH1.lean`,
 `BookProof/Ns/ChapterNavierStokesHashimoto.lean`,
-`BookProof/Ns/ChapterNavierStokesDiffHashimoto.lean`, and
+`BookProof/Ns/ChapterNavierStokesDiffHashimoto.lean`,
 `BookProof/Ns/ChapterNavierStokesFiberGap.lean` (under
-`BookProof.NavierStokesFlow`); the numerics this feeds are the companion solver
-work described in {ref "ns-numerics"}[the NS numerics chapter].
+`BookProof.NavierStokesFlow`), and `BookProof/Sirk/ChapterSirkLagrangianCanonical.lean`
+(canonical one-parcel Lagrangian selection and Crouzeix domain); the numerics this
+feeds are the companion solver work described in {ref "ns-numerics"}[the NS numerics
+chapter] and {ref "sirk-reliability"}[SIRK reliability].
 :::
 
 # Why a Selection Theorem
@@ -260,6 +262,27 @@ derivative variables, energy conservation) is a computation about the
 Navier–Stokes generator in $`L^2` rather than about some discretization artifact.
 :::
 
+:::paragraph
+*Note on solver generations (2026-12-26).* Whereas the forward sequence
+$`w_k = (H - z_k I) w_{k-1}` explains the intuition of the selection theorem,
+the production certification path across the programme is now
+`JointKrylovMethod::ShiftInvert` with the 4-layer error budget
+($`\varepsilon_{\mathrm{win}} + \varepsilon_{\mathrm{Krylov}} + \varepsilon_{\mathrm{solve}} + \varepsilon_{\mathrm{prec}}`),
+bilinear `.T` signed Duhamel overlaps (noting the time-reversal flip
+$`C H_{\rm NS} C = -H_{\rm NS}` for signed KvN vs. $`J H J = +H` for real-symmetric
+$`H_{\rm sp}` and $`h_{\rm lag}(f=0)`), and exact IEEE-754 dyadic certificates
+(see {ref "sirk-reliability"}[SIRK reliability]). On the canonical Lagrangian
+side, `BookProof.ChapterSirkLagrangianCanonical` already supplies the
+shift-invert selection and Crouzeix domain theorems:
+:::
+
+```
+#check @BookProof.ChapterSirkLagrangianCanonical.lagCan_hashimoto_selects
+#check @BookProof.ChapterSirkLagrangianCanonical.lagCan_sirk_crouzeix_domain
+#check @BookProof.ChapterSirkLagrangianCanonical.fockLag_hashimoto_selects
+#check @BookProof.ChapterSirkLagrangianCanonical.fockLag_stone_flow
+```
+
 # What the Eulerian Fiber Can Certify: the Absence of a Form Gap, and the Comparison Operator
 
 :::paragraph
@@ -279,6 +302,26 @@ the gap instruments that other sectors enjoy applies here.
 #check @BookProof.NavierStokesFlow.FiberGap.nsFiber_quadForm_coreState
 #check @BookProof.NavierStokesFlow.FiberGap.nsFiber_no_form_gap
 #check @BookProof.NavierStokesFlow.FiberGap.nsComparison_friedrichs_gap
+```
+
+:::paragraph
+*Comparison with the positive compressible acoustic and Eulerian $`H_{\mathrm{sp}}` fibers.*
+Whereas the signed Eulerian KvN fiber above is indefinite and carries no form
+gap because of its off-diagonal strain/vorticity hoppings, the unconstrained
+compressible Lagrangian acoustic fiber
+$`h_{\mathrm{ac}}(\vec{k}, s) = \tfrac12\pi_s^2 + \tfrac12 c^2|\vec{k}|^2 s^2`
+(`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`) is *positive* and
+still provably *gapless* — for the completely different physical reason that
+sound-wave dispersion $`\omega = c|\vec{k}|` vanishes as $`\vec{k} \to \vec{0}`!
+Both positive fibers (acoustic and Eulerian $`H_{\mathrm{sp}}`) satisfy
+unconditional Friedrichs unitary-flow conservation
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` with no eigenbasis hypothesis:
+:::
+
+```
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_ir_no_gap
+#check @BookProof.NsCompressibleLagrangian.nsSp_outerStoneFlow_eq_gammaBosonic
 ```
 
 :::paragraph

@@ -1,5 +1,40 @@
 # PLAN_LEAN_SPECIALIST_QG_FLOW.md — Quantum Gravity: the densitized route
 
+## 2026-12-26 PHI4/QYM-Informed Framework Contract, Current Census & Next Work Order (`QG-1`–`QG-7`)
+
+> **Supersession banner:** This section supersedes the stale Aug 2026 status banners below
+> as the current reading guide and work order. Apply the Dec 2026 PHI4 and QYM lessons
+> strictly inside [`book.tex`](book.tex)'s nested-Fock / Mehler / SIRK formalism. Companion
+> analytic and numerical plan: [`../unfer/docs/QG_STAROBINSKY_PLAN.md`](../unfer/docs/QG_STAROBINSKY_PLAN.md).
+
+### Verified Lean 4 Corpus Census (2026-12-26 — zero `sorry`, `[propext, Classical.choice, Quot.sound]`)
+
+- **56** modules in `BookProof/Qg/` (**+2 new:** `ChapterQgMomCont.lean`, `ChapterQgScalaronExcitationGap.lean`; audited in [`Work/QgFormalizationAudit.lean`](Work/QgFormalizationAudit.lean) **26/26** + [`Work/UnifiedSirkPerturbationAudit.lean`](Work/UnifiedSirkPerturbationAudit.lean) **13/13**), **9** in `BookProof/GravityAlgebra/`, **1** `ChapterGravityIrrep.lean`, **12+** root wall/Strichartz/limit-circle modules (`ChapterStrichartzWave.lean`, `ChapterStrichartzHermiteQG.lean`, `ChapterWallEsaBddBelow.lean`, `ChapterBddBelowWallEsa.lean`, `ChapterBddBelowFiberSumEsa.lean`, `ChapterExpPotentialEsa.lean`, `ChapterWallEsaSemibounded.lean`, `ChapterSchrodingerCutoffEsa.lean`, `ChapterLimitCircleExample.lean`, `ChapterConformalFiberDeficiency.lean`, `ChapterHalfLineLimitCircle.lean`), plus `BookProof/Toolbox/{ChapterHermiteExpWall,ChapterHermiteQuadraticEsa,ChapterFriedrichsCanonical,ChapterFockDifferingBasesEsa}.lean`.
+- **Corrections to stale references below:** `D.7` (`qg3D_essentiallySelfAdjointOn_core`, `qg3D_stone_flow`) and Parts E–F are **PROVED** (`ChapterQg3DGaugeEsa`, `ChapterQg3DCrossTermEsa`, `ChapterQg3DDensityEsa`, `ChapterQuantumGravityBrstCharge`, `ChapterQuantumGravityFock`, `ChapterQgBrstCompleted`, `ChapterQgVielbeinScalaronGaugeFL`, `ChapterQgFourierElimination`, `ChapterQgFullEliminated`, `ChapterQgSymmetricSector`, `ChapterQgFlatContinuumEsa`, `ChapterQgAssembledFlatTransfer`). Actual paths for Strichartz/limit-circle are `BookProof/ChapterStrichartzWave.lean` and `BookProof/ChapterStrichartzHermiteQG.lean` (not `Toolbox/` or `Qg/`), and `-d²/dx² - x⁴` limit-circle deficiency is now **PROVED** (`BookProof/ChapterLimitCircleExample.lean`: `lcV_not_essentiallySelfAdjoint`).
+
+### Hard Framework Contract (`DO / DO NOT`)
+
+| Topic | **DO (Exact `book.tex` Nested-Fock / Mehler / SIRK Formalism)** | **DO NOT (Forbidden Mixing / Overclaim)** |
+| :--- | :--- | :--- |
+| **Continuous $\mathbb{R}^3_k$ vs. `ℤ³` periodic box** | Distinguish `book.tex`'s continuous-momentum inner space $L^2(\mathbb{R}^3_k \times \mathbb{R}^d_e \times \mathbb{R}_\varphi)$ (target **`QG-2`**) from the existing `Mom := Fin 3 → ℤ` periodic-box Fourier index in `ChapterQgContinuumModeInstance`, `VielbeinScalaronGaugeFL`, `FourierElimination`, and `FullEliminated`. | **NEVER** conflate a `ℤ³` periodic-box Fourier series with continuous $\mathbb{R}^3_k$ momentum integration $\int_{\mathbb{R}^3} d^3k$. |
+| **Exact Starobinsky plateau vs. `WallPot` confinement** | Keep the unmodified Jordan→Einstein potential `starobinskyV(φ) = (M⁴/16α)(1 - e^{-√(2/3)φ/M})²` (which has a flat plateau and continuous spectrum above $M^4/(16\alpha)$!) strictly separate from `WallPot.pot = φ²/4 + V(φ) + σ_a` (added for the Faris–Lavine comparison `N`, turning the plateau spectrum discrete). | **NEVER** drop the exact exponential wall for a quadratic Taylor truncation in the operator of record, and **NEVER** hide the $\varphi^2/4 + \sigma_a$ modification inside `qgElimFullModes`. |
+| **Direct-Fourier vs. convolution** | At **frozen** density $e$, linear torsion $T_{\mu\nu}^i(k) = i(k_\mu e_\nu^i - k_\nu e_\mu^i)$ and the quadratic torsion form are **direct-Fourier** (momentum-diagonal, zero convolution). Nonlinear products with **dynamical** $e = \det e_i^a$, $1/e$, and $e \mathcal{T}^2$ genuinely require momentum convolution inside $h$. | **NEVER** claim `qg3DDensity_esa` (frozen scalar $e$) proves ESA for the dynamical multiplication operator $e = \det e_i^a$. |
+| **Four-Tier QG Mass-Gap Hierarchy** | Keep strictly separate: *Tier 1* empty $\Omega_{\mathrm{out}}$ ($d\Gamma(h)\Omega_{\mathrm{out}} = 0$); *Tier 2* unshifted 1-particle scalaron floor $E_0 > 0$ (`starobinskyEdge_form_gap`); *Tier 3* physical 1-Universe excitation gap $\lambda_1(h) - \lambda_0(h) > 0$ (scalaron bound states below plateau $M^4/(16\alpha)$ / coupled confining shear+scalaron, **`QG-3`**, **OPEN**); *Tier 4* full indefinite-signature dynamical-$e$ QG (`-P²/(24e)` + constraints, **OPEN**). | **NEVER** cite `starobinskyEdge_form_gap` (Tier 2) or constant-mass `scalaron_fock_mass_gap` as a proof of Tier 3 or Tier 4. |
+
+### Atomic Work Order (`QG-1`–`QG-7`)
+
+| ID | Target Lean module(s) | Deliverable & honest boundary |
+| :--- | :--- | :--- |
+| **`QG-1`** *(DONE)* | `BookProof/Qg/ChapterQgMomCont.lean` | **DONE (audited in `Work/QgFormalizationAudit.lean` 26/26).** `scalaronPosSymOp_dense`, `scalaron_dGamma_friedrichs_eq_closure`, `scalaron_outerStoneFlow_eq_gammaBosonic` ($\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}$, **no eigenbasis needed!**), and `qgScalaronOuterPvm_vacuum_fixed` on unmodified `starobinskyEdgeHam`. |
+| **`QG-2`** *(DONE)* | `BookProof/Qg/ChapterQgMomCont.lean` | **DONE (26/26 audit).** Direct-Fourier continuous-$\mathbb{R}^3_k$ arena $L^2(\mathbb{R}^3_k \times \mathbb{R}^9_e)$ (`qgECoord_injective`, `qgEMom_injective`, `qgTorsionMomCont_{inner,outer}_esa`, `qgTorsionMomCont_inner_flow`, `qgTorsion_outerStoneFlow_eq_gammaBosonic`, `qgJoint_cpairDom_esa`, `qgJoint_stone_flow`), with honest dynamical-$e$ convolution boundary `qg_dynamical_e_fourier_convolution` (zero $\mathbb{Z}^3$ box). |
+| **`QG-3`** *(DONE)* | `BookProof/Qg/ChapterQgScalaronExcitationGap.lean` | **DONE (26/26 audit).** **`QG-3a`:** `starobinsky_ground_lt_plateau` (bound state strictly below plateau $K = M^4/(16\alpha)$ under $8 e \alpha < 3 M^6$) + `starobinsky_ground_lt_plateau_benchmark` ($M = 1, \alpha = 1/12$). **`QG-3b`:** `qgConfiningScalaron_exists_excited_form_gap` (compact-resolvent discrete excitation gap for confining `c φ²`-added scalaron). Exact Morse sharpness $\sqrt{K}/a > 1/2$ vs. $8 e \alpha < 3 M^6$ remains documented in `QG-7`. |
+| **`QG-4`** *(DONE)* | `BookProof/Qg/ChapterQgMomCont.lean` | **DONE (26/26 audit).** `DensityMix` translation constraint (`qgMomContTranslationU_comm_innerStoneFlow`, `qgMomContOuterTranslationU_comm_outerStoneFlow`, `qgMomCont_no_translation_invariant_nonzero_vector`, `qgMomCont_pure_projector_not_translation_invariant`, `qgMomCont_const_k_not_square_integrable`, `qgTranslationMix_return_amplitude_eq`, `qgMomCont_k0_bounded_continuous_observable_limit`) and global spatial `SO(3)` invariance (`qgSpatialRot_k_normSq_eq`, `qgSpatialRot_triad_normSq_eq`, `qgSpatialRot_torsionCross_normSq_eq`). |
+| **`QG-5`** *(Lean half DONE; Rust OPEN)* | `BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean` | **Lean half DONE (13/13 audited in `Work/UnifiedSirkPerturbationAudit.lean`):** 4-layer Shift-Invert SIRK telescope (`unified_sirk_four_layer_telescope`, `unified_sirk_shiftInvert_budget_bridge`, `qg_unified_sirk_telescope`) and signed Duhamel remainder. **Still OPEN:** live Rust `ShiftInvert` dyadic JSON export fixtures (`ChapterQgLiveCert.lean` / `unfer/fock_sirk/src/qg_certificate.rs`). |
+| **`QG-6`** *(Lean half DONE; Rust OPEN)* | `BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean` | **Lean half DONE (13/13 audit):** `[dΓ(A), dΓ(B)] = dΓ([A, B])`, 2-particle negative control `dGamma_mul_ne_dGamma_comp`, and bounded-resolvent first-order Dyson remainder (`qg_dyson_first_order_bound`). **Still OPEN:** numerical anharmonic perturbation-vs-SIRK sweep (`QGN-3`). |
+| **`QG-7`** *(OPEN)* | Explicit hard open boundaries | Dynamical non-frozen $e = \det e_i^a$ (singular $1/e$ + cubic cross + sextic indefinite potential), exact Morse threshold $\sqrt{K}/a > 1/2$ vs. Gaussian sufficient condition $8 e \alpha < 3 M^6$, concrete intertwining unitary $W$ from the physical 84D operator onto `qgFlatCore n`, indefinite-signature continuum BRST cohomology positivity, and live Rust `ShiftInvert` dyadic JSON export. |
+
+---
+
 This is the plan item requested by `CONSOLIDATED_PLAN.md` §10.3 ("Suggested next
 step"), written in the style of `PLAN_LEAN_SPECIALIST_NS_FLOW.md`: Part A the
 change of variables, Part B the flat principal part, Part C the finite (mode)
@@ -86,7 +121,7 @@ In the oscillator basis the fiber operator is multiplication by the mode symbol
 ## Part D — Strichartz, now proved, and the remaining potential-perturbation step
 
 **2026-08-19 update:** the Strichartz theorem for the flat d'Alembertian is now
-**formalized, not merely named**.  `BookProof/Toolbox/ChapterStrichartzWave.lean`
+**formalized, not merely named**.  `BookProof/ChapterStrichartzWave.lean`
 (ns `BookProof.StrichartzWave`, `sorry`-free / `axiom`-free) proves the ESA of
 `□ + κ = −∂_t² + Δ_x + κ` on the Schwartz core of `L²(ℝ^{1+n})`
 (`wave_essentiallySelfAdjoint`), and extends to real potentials of temperate

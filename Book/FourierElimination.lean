@@ -74,7 +74,12 @@ leg (`fourier_lineDeriv_apply`), pointwise multiplication becomes convolution
 (`fourier_mul_eq_convolution`), and combining them turns the advection term
 $`u_j\,\partial_m u_i` into a momentum-space convolution integral
 (`fourier_advection_convolution`, and `fourier_advection_sum` summed over all
-coordinate directions).
+coordinate directions). In the unconstrained compressible barotropic Lagrangian
+Navier–Stokes theory (`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`), the
+exact same mechanism converts both the density-weighted pressure gradient
+$`\rho^{-1}\partial_m p` and products of spatial derivatives
+$`(\partial_m f)(\partial_n g)` into Schwartz momentum-space convolutions inside
+$`h`:
 :::
 
 ```
@@ -82,6 +87,8 @@ coordinate directions).
 #check @BookProof.NsAdvectionConvolution.fourier_mul_eq_convolution
 #check @BookProof.NsAdvectionConvolution.fourier_advection_convolution
 #check @BookProof.NsAdvectionConvolution.fourier_advection_sum
+#check @BookProof.NsCompressibleLagrangian.fourier_densityWeightedPressure_convolution
+#check @BookProof.NsCompressibleLagrangian.fourier_gradProd_convolution
 ```
 
 :::paragraph
@@ -118,17 +125,24 @@ intertwining of the complete inner dynamics before the outer enclosure.
 # A Modewise Identity and a Spatial Product Are Different Steps
 
 :::paragraph
-Across all five field-theory tracks of the programme — *NS, QG, QYM, SM, and
-$`\lambda\phi^4`* — products of fields and their spatial derivatives are
-represented *inside* the one-particle Hamiltonian $`h` by this unified
-momentum-space convolution prescription before lifting to the outer Fock space
-$`H = d\Gamma(h)` (for instance, in scalar $`\lambda\phi^4`, the gradient term
-becomes the diagonal multiplier $`|\vec{k}|^2|\hat\phi(\vec{k})|^2` and the
-quartic well becomes a composite-pair convolution; see
-{ref "lambda4-sector"}[the $`\lambda\phi^4` chapter]). Eliminating auxiliary
-derivative coordinates by Fourier substitution inside $`h` is the specific
-algebraic device of the derivative-variable formulations of NS and QG, rather
-than a replacement for QYM or SM gauge field-strength constructions.
+Across the programme's field-theory tracks, keep the *direct-Fourier vs.
+momentum-convolution* split sharp before lifting to the outer Fock space
+$`H = d\Gamma(h)`. For continuous-momentum $`\lambda\phi^4`, QED, direct-Fourier
+QYM (`ymMomContModel`), and *all 49 bosonic squares* of the Standard Model
+(gluons `G`, weak `W`, hypercharge `B`, and realified Higgs covariant derivatives
+$`D_i\varphi`), decoupling $`(x, \text{field})` kills the cubic cross term
+($`[W_r, U_r] = 0`), so spatial derivatives enter strictly quadratically and map
+directly to momentum multipliers *without convolution and without static
+derivative-jet coordinates* (see {ref "lambda4-sector"}[the $`\lambda\phi^4`
+chapter], {ref "free-field"}[continuous-momentum QED],
+{ref "quantization-time-evolution"}[Yang–Mills quantization], and
+{ref "standard-model"}[the Standard Model]). By contrast, *Navier–Stokes* — both
+Eulerian advection $`u_j\,\partial_j u_i` and unconstrained compressible
+Lagrangian $`\det(I + \nabla_a \xi)` / $`\rho^{-1}\partial_i p = r \star (iqp)` /
+$`(\partial_m f)(\partial_n g)` — genuinely requires momentum-space convolution
+inside $`h`. Eliminating auxiliary derivative coordinates by Fourier substitution
+inside $`h` is therefore the specific algebraic device of fluid dynamics (and
+dynamical-$`e` gravity), not a requirement of $`\lambda\phi^4`, QED, QYM, or SM.
 :::
 
 :::paragraph
@@ -432,6 +446,12 @@ self-adjointness of `N_L` is discharged unconditionally by
 remains open), as on
 {ref "ns-comparison-operator"}[the comparison-operator chapter]; incompressibility is imposed
 by the penalty with bulk modulus $`\kappa`, and the limit $`\kappa \to \infty` is not taken.
+In the more general *unconstrained compressible barotropic Lagrangian NS* formulation (no
+$`\det F = 1` constraint; `ns_compressible_lagrangian.cdb`), $`J = \det F` remains a genuine
+dynamical variable coupled to density through kinematic mass conservation $`\rho J = \rho_0`
+and material energy $`W(J) = \rho_0 e(\rho_0/J)`, so the rank-one modewise collapse
+(`lagElimSubst_detPoly`) shows why full cross-mode minors (`detCoef`) must be retained in the
+momentum convolution.
 :::
 
 ```

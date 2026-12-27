@@ -1418,6 +1418,61 @@ computed gap is not by itself a gap of the exact operator.
 #check @BookProof.ResolventLadderEq.graphMinmax_gap_eq
 ```
 
+## Unified Four-Layer Shift-Invert Telescope and Perturbation Bridge (`NS`, `SM`, `QG`)
+
+:::paragraph
+`BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean` (audited in
+`Work/UnifiedSirkPerturbationAudit.lean`, *13/13* strictly
+`[propext, Classical.choice, Quot.sound]`) packages the shared numerical-analytic
+error bridge across compressible Lagrangian Navier–Stokes, the direct-Fourier
+Standard Model, and continuum Starobinsky Quantum Gravity — without touching or
+importing `ChapterScalarSirkIntegration.lean`:
+:::
+
+ * *Four-layer Shift-Invert telescope:* `unified_sirk_four_layer_telescope`
+   composes (1) outer Fock truncation / single-universe reduction, (2) Shift-Invert
+   Cayley/resolvent approximation, (3) Krylov $`m`-step Ritz projection, and
+   (4) Padé / reduced matrix-exponential time-step error into
+   $`\varepsilon_1 + \varepsilon_2 + \varepsilon_3 + \varepsilon_4`, with
+   `unified_sirk_shiftInvert_budget_bridge` linking layers 2–3 to
+   `sirk_fullSpace_error_le_shiftInvert`.
+ * *Signed Duhamel remainder and KvN bilinear-transpose sign flip:*
+   `signed_duhamel_remainder_bound` wraps `duhamel_state_error_bound` against any
+   `UnboundedSelfAdjoint` Stone flow. For matrix conjugations,
+   `ns_kvn_conjugation_sign_flip` records why a real-symmetric operator
+   ($`S^{\mathsf T} = S`) is invariant under bilinear `.T` while a
+   skew-symmetric advection generator ($`A^{\mathsf T} = -A`) flips sign:
+   $`-(iA)^{\mathsf T} = iA = (iA)^\dagger`.
+ * *Inner-to-outer commutator vs. two-particle product control:*
+   `dGamma_commutator_eq_dGamma_comm` proves $`[d\Gamma(A), d\Gamma(B)] = d\Gamma([A, B])`
+   on the completed bosonic Fock domain, while the explicit $`\mathbb{C}^2`
+   counterexample `dGamma_mul_ne_dGamma_comp` shows
+   $`d\Gamma(A)\circ d\Gamma(B) \neq d\Gamma(A\circ B)` because of the
+   $`A\otimes B + B\otimes A` cross terms.
+ * *Bounded-resolvent Dyson remainder and sector instantiations:*
+   `dyson_first_order_outer_bound` yields the $`O(g^2 t^2)` remainder for
+   $`e^{-it(A + gB)} - (e^{-itA} + G_1(t))` on bounded self-adjoint $`A, B`,
+   instantiated directly on the NS, SM, and Starobinsky QG Friedrichs flows and
+   resolvents (`{ns,sm,qg}_unified_sirk_telescope`,
+   `{ns,sm,qg}_dyson_first_order_bound`). Live Rust `ShiftInvert` dyadic JSON
+   export fixtures remain external to Lean.
+
+```
+#check @BookProof.UnifiedSirkPerturbation.unified_sirk_four_layer_telescope
+#check @BookProof.UnifiedSirkPerturbation.unified_sirk_shiftInvert_budget_bridge
+#check @BookProof.UnifiedSirkPerturbation.signed_duhamel_remainder_bound
+#check @BookProof.UnifiedSirkPerturbation.ns_kvn_conjugation_sign_flip
+#check @BookProof.UnifiedSirkPerturbation.dGamma_commutator_eq_dGamma_comm
+#check @BookProof.UnifiedSirkPerturbation.dGamma_mul_ne_dGamma_comp
+#check @BookProof.UnifiedSirkPerturbation.dyson_first_order_outer_bound
+#check @BookProof.UnifiedSirkPerturbation.ns_unified_sirk_telescope
+#check @BookProof.UnifiedSirkPerturbation.sm_unified_sirk_telescope
+#check @BookProof.UnifiedSirkPerturbation.qg_unified_sirk_telescope
+#check @BookProof.UnifiedSirkPerturbation.ns_dyson_first_order_bound
+#check @BookProof.UnifiedSirkPerturbation.sm_dyson_first_order_bound
+#check @BookProof.UnifiedSirkPerturbation.qg_dyson_first_order_bound
+```
+
 ## What Is Certified, and What Remains Open
 
 :::paragraph

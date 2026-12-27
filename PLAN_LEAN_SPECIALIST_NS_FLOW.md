@@ -1,5 +1,44 @@
 # Plan for the LLM–Lean 4 Specialist: The Navier–Stokes Hamiltonian Has a Complete Flow
 
+## 2026-12-26 PHI4/QYM-Informed Framework Contract & Unconstrained Compressible Lagrangian Work Order (READ FIRST)
+
+> **Supersession banner:** This section supersedes the stale 2026-08 status banner below
+> as the current reading guide and work order. Apply the lessons from
+> [`PHI4_IMPROVEMENT_PLAN.md`](PHI4_IMPROVEMENT_PLAN.md) and
+> [`PLAN_LEAN_SPECIALIST_QYM_FLOW.md`](PLAN_LEAN_SPECIALIST_QYM_FLOW.md) strictly inside
+> [`book.tex`](book.tex)'s nested-Fock / Mehler / SIRK formalism. Companion analytic and
+> numerical plan: [`../unfer/docs/NS_LAGRANGIAN_PLAN.md`](../unfer/docs/NS_LAGRANGIAN_PLAN.md).
+
+### Hard Framework Contract (`DO / DO NOT`) — Four Separated NS Operators
+
+| Operator | Hilbert space & variables | Exact role & current status (2026-12-26) | Do NOT conflate with |
+| :--- | :--- | :--- | :--- |
+| **1. Unconstrained Compressible Barotropic Lagrangian NS** *(primary general theory — no $\operatorname{div} u = 0$ / $\det F = 1$ constraint!)* | Continuous material labels $a \in \mathbb{R}^3$, displacement $\xi(a)$, deformation gradient $F = I + \nabla_a \xi$, $J = \det F$, kinematic mass conservation $\rho J = \rho_0$, smooth barotrope $W(J) = \rho_0 e(\rho_0/J)$, variational pressure $p = -dW/dJ = \rho^2 e'(\rho)$, enthalpy $(1/\rho)\nabla p = \nabla h$, shear $\mu$ + bulk $\zeta$ viscosity. | Eliminates the pressure-Poisson Lagrange multiplier completely: pressure is a local thermodynamic equation of state. **Lean 4 (DONE):** [`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`](BookProof/Ns/ChapterNsCompressibleLagrangian.lean) ([`Work/NsCompressibleAudit.lean`](Work/NsCompressibleAudit.lean), **32/32** strictly `[propext, Classical.choice, Quot.sound]`) + [`BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean`](BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean) ([`Work/UnifiedSirkPerturbationAudit.lean`](Work/UnifiedSirkPerturbationAudit.lean), **13/13**). **Cadabra2:** `ns_compressible_lagrangian.cdb` (CHECK 1–19; [`VERIFY_NS_COMPRESSIBLE.md`](../unfer/docs/VERIFY_NS_COMPRESSIBLE.md)). **Rust:** `ns_compressible_lagrangian_validation.rs` (12 pure-`f64` DFT/algebra tests; live `ShiftInvert` dyadic JSON export still OPEN). | Never impose $\det F = 1$ on the general compressible theory; never claim a mass gap for gapless acoustic dispersion $\omega = c|k|$; never assert cavitation-free global PDE regularity ($J \to 0^+$). |
+| **2. Weakly Compressible Penalty Lagrangian NS (`V_κ`) & 1-Parcel `lagCanData`** | Finite Galerkin mode set $K$ (`ChapterNsLagrangianDetConvolution`, `DetFarisLavine`, `ComparisonEsa`) with $V_\kappa = \frac{\kappa}{2}\sum_q |(\det F - 1)^{(q)}|^2$ (a *quadratic-in-$(J-1)$ barotropic special case* at finite $\kappa \ge 0$!); plus 1-parcel displaced oscillator `lagCanData` on $\ell^2(\mathrm{Fin}\,3 \to \mathbb{N})$. | **PROVED unconditionally (Lean 4):** `lagCan_esa`, `lagOne_dGamma_esa`, `lagOne_bosonicFock_esa`, `lagOne_hbosonicFock_esa`, `lagCompN_esa`, `lagCan_hashimoto_selects`, `lagCan_sirk_crouzeix_domain`, `fockLag_hashimoto_selects`, `fockLag_stone_flow`, and **unconditional Kato-flow closure** `lagComparison_esa` / `lagKoopman_esa` (`ChapterNsLagrangianComparisonEsa.lean`). `VolDom` shear obstruction proved (`not_volDom_shear`, `det_one_add_smul`, `lagGradDom_mu`). | Do not call `lagCanData` interacting NS (`constraintOp = 0`, oscillator gap $\omega = \sqrt{2\nu}$ is harmonic confinement); do not call finite-$\kappa$ `V_κ` the incompressible $\kappa \to \infty$ limit; do not treat legacy `solve_forward_sirk_with_opts` tests as dyadic `ShiftInvert` certificates. |
+| **3. Eulerian Fourier-Eliminated Positive `H_sp` (`dΓ` record)** | $L^2(\mathbb{R}^6)$ (6 momenta, 7 real forms; `ChapterNsFourierElimination`, `ChapterNsOneBodyDGamma`, `ChapterNsReducedCoreEsa`, `ChapterNsSymmetricSector`). | Positive Weyl sum-of-squares $H_{\mathrm{sp}} = H_{\mathrm{visc}} + H_{\mathrm{advect}}$. **PROVED unconditionally:** `spHam_esa`, `spHam_esa_farisLavine`, `nsSpDGamma_esa_farisLavine`, `nsSpDGamma_stone_flow`, `nsSp_dGamma_esa`, `nsSp_bosonicFock_esa`. | Not the signed KvN generator; note same-momentum parcel polynomial vs. full spatial momentum convolution (`nsParcelSectorUnitary` transport remains open). |
+| **4. Eulerian Signed Leray-Galerkin KvN `H_NS`** | Finite mode set $K$ (`ChapterNsKoopman`, `LinearKoopmanEsa`, `NonlinearFarisLavine`, `EnergySurjectivityObstruction`, `BrstDerivativeGauge`). | Signed Koopman–von Neumann $H = \pi^i F_i + F_i \pi^i$. `linKoopman_esa`, `nsKoopman_stokes_esa`, `oseenKoopman_esa` proved; **E.5 DONE:** `nsDerivBrstCharge_comm_hamiltonian`, `nsDerivBrstCharge2_comm_hamiltonian2`, `nsBrstCohomologyMap` (`ChapterNsBrstDerivativeGauge.lean`). Nonlinear `nsKoopman_esa_of_squareComparison_esa` remains conditional on $N_{\mathrm{NS}} = H_{\mathrm{NS}}^2 + 1 + \|u\|^2$ ESA; Leray-energy surjectivity **REFUTED** (`not_nsEnergy_surjective`, `not_nsSquareComparison_surjective`). | Never claim unconditional nonlinear Eulerian KvN ESA or classical Clay NS PDE regularity (`Contention D5`). |
+
+### Corrected Status of Earlier Items & Targeted Build Rule
+
+- **E.5 is DONE** (not "ON HOLD"): [`BookProof/Ns/ChapterNsBrstDerivativeGauge.lean`](BookProof/Ns/ChapterNsBrstDerivativeGauge.lean), audited in `Work/NsBrstDerivativeGaugeAudit.lean`.
+- **Sept–Dec 2026 proved NS wave not reflected in the 2026-08 banner below:** `ChapterNsFourierElimination`, `ChapterNsLagrangianFourierElimination` (rank-1 collapse `lagElimSubst_detPoly`), `ChapterNsOneBodyDGamma`, `ChapterNsReducedCoreEsa`, `ChapterNsSymmetricSector`, `ChapterNsScalarVectorCurry`, `ChapterNsFullLagrangianFockEsa` (`lagFullFockHam_esa`), `ChapterNsLagrangianOuterFockEsa`, `ChapterNsLagrangianDetConvolution`, `ChapterNsLagrangianDetFarisLavine`, `ChapterNsLagrangianComparisonEsa` (**unconditional** `lagComparison_esa` / `lagKoopman_esa`), `ChapterNsGradDomCoercive`, `ChapterNsVolDom{Shear,Expansion,MuRepair,MuLagrangian,Reconstruction}`, `ChapterNsEnergySurjectivityObstruction`, and `BookProof/Sirk/ChapterSirkLagrangianCanonical.lean`.
+- **Use targeted builds only** (do not run bare `lake build` in §1): `lake build BookProof.Ns.<Module> Work.<Audit>` (and note `./patches/build-book.sh` for Verso chapters).
+
+### Atomic Work Order (`NS-C1`–`NS-E1`, Applying PHI4 & QYM Lessons)
+
+| ID | Scope & target modules | Deliverable & honest boundary |
+| :--- | :--- | :--- |
+| **`NS-C1`** *(DONE)* | `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` + `Work/NsCompressibleAudit.lean` | **DONE (32/32 audited strictly `[propext, Classical.choice, Quot.sound]`).** Unconstrained compressible barotropic Lagrangian NS algebra & thermodynamics: $\rho J = \rho_0$, $W(J) = \rho_0 e(\rho_0/J)$, $p = -dW/dJ = \rho^2 e'(\rho)$, enthalpy $dp = \rho dh$, Legendre $H = |\pi|^2/(2\rho_0) + \rho_0 e(\rho_0/J)$, acoustic fiber $h_{\mathrm{ac}}(k) = \frac{1}{2\bar\rho}\pi^2 + \frac12\bar\rho c^2|k|^2 s^2$ (gapless as $k \to 0$), and exact identification of `NsLagrangianDetFL`'s $V_\kappa$ as the quadratic-in-$(J-1)$ special case. |
+| **`NS-C2`** *(DONE — polynomial/barotropic)* | `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` | **DONE (32/32 audit).** General coercive polynomial barotropic/elastic material potential $W(F) \ge 0$ + shear/bulk viscous dissipation tensor $\Phi(\nabla v) \ge 0$ in the Lyapunov flux identity $F \cdot \nabla E = -\Phi(v) \le 0$, giving unconditional `CompLagNsData` Koopman ESA & $d\Gamma$ lifts. Non-polynomial $J^{-\gamma+1}$ cavitation ($J = \det F \to 0^+$) remains an explicit domain boundary (`NS-E1`). |
+| **`NS-C3`** *(DONE)* | `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` | **DONE (32/32 audit).** Schwartz convolution theorems for density-weighted pressure $(1/\rho)\partial_i p \mapsto \widehat{\rho^{-1}} * (2\pi i q_i \hat p)$ and $(\partial_i f)(\partial_j g) \mapsto (2\pi i q_i \hat f) * (2\pi i q_j \hat g)$ (matching `ns_compressible_lagrangian.cdb` CHECK 12–15). |
+| **`NS-F1`** *(DONE)* | `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` | **DONE (32/32 audit).** Wired `dGamma_friedrichs_eq_closure`, `hbosonic_dGamma_friedrichs_eq_closure`, and `gammaBosonic_stoneU_eq_friedrichs_stoneU` ($\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}$) onto the compressible acoustic fiber (`nsAcoustic_outerStoneFlow_eq_gammaBosonic`) and `spHam` (`nsSp_outerStoneFlow_eq_gammaBosonic`), plus unconditional `CompLagNsData` `dΓ` lifts. |
+| **`NS-F2`** *(DONE)* | `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` | **DONE (32/32 audit).** Borel PVM (`nsAcousticOuterPvm`, vacuum fixed) and `DensityMix` translation/momentum-constraint invariance (`no_translation_invariant_nonzero_vector`, return-amplitude invariance under spatial/material-label translations). |
+| **`NS-S1`** *(Lean half DONE; Rust OPEN)* | `BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean` + `Work/UnifiedSirkPerturbationAudit.lean` | **Lean half DONE (13/13 audited):** 4-layer Shift-Invert SIRK telescope (`unified_sirk_four_layer_telescope`, `unified_sirk_shiftInvert_budget_bridge`, `ns_unified_sirk_telescope`), signed Duhamel remainder, and KvN bilinear-transpose sign flip (`ns_kvn_conjugation_sign_flip`). **Still OPEN:** live Rust `ShiftInvert` dyadic JSON export fixtures (`ChapterNsLiveCert.lean` / `unfer/fock_sirk/src/ns_certificate.rs`). |
+| **`NS-P1`** *(DONE)* | `BookProof/Sirk/ChapterUnifiedSirkPerturbation.lean` | **DONE (13/13 audit):** `[dΓ(A), dΓ(B)] = dΓ([A, B])`, 2-particle negative control `dGamma_mul_ne_dGamma_comp`, and bounded-resolvent first-order Dyson remainder (`dyson_first_order_outer_bound`, `ns_dyson_first_order_bound`). |
+| **`NS-E1`** *(OPEN)* | Standing open frontiers | Eulerian nonlinear $N_{\mathrm{NS}} = H_{\mathrm{NS}}^2 + 1 + \|u\|^2$ dense-range ESA (`nsKoopman_esa_of_squareComparison_esa`), `nsParcelSectorUnitary` operator-level transport, non-polynomial $e(\rho)$ ESA / cavitation $J \to 0^+$, shocks, and classical Clay NS PDE regularity (`Contention D5`). |
+
+---
+
 Execution plan for an LLM–Lean-4-specialist agent. The goal is to **formalize the
 claim that the Navier–Stokes Hamiltonian generates a complete flow (no finite-time
 singularities)** in the finite-truncation setting, in a way that is `sorry`-free and
@@ -58,12 +97,12 @@ and `axiom`-free.
 ## 1. Mandatory commands (do not skip)
 
 ```bash
-export PATH="/home/leo/.elan/bin:$PATH"
+export PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.28.0/bin:$PATH"
 cd /home/leo/Projects/timepiece
 
-lake build               # default targets: BookProof + Book + Singularity
-lake build RandomMap
-./patches/build-book.sh  # ALWAYS the wrapper: patches → build → render → postprocess + asserts
+# Targeted builds ONLY (do not run bare `lake build` or concurrent builds):
+lake build BookProof.Ns.<ChangedModule> Work.<AuditModule>
+./patches/build-book.sh && ./patches/check-katex.sh
 ```
 
 Verify candidate Mathlib names first: `lake env lean --stdin <<< '#check <name>'`.

@@ -1,5 +1,22 @@
 # Lagrangian Navier–Stokes: from the one-particle ESA proof to the outer Fock space
 
+> **2026-12-26 Status Update (Read First):** Two major updates supersede the 2026-09-25
+> snapshot below:
+> 1. **`lagKoopman_esa` is now UNCONDITIONAL** (no longer only conditional on `N_L` ESA):
+>    [`BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean`](BookProof/Ns/ChapterNsLagrangianComparisonEsa.lean)
+>    discharges `lagComparison_esa` and `lagKoopman_esa` unconditionally via the Kato-flow
+>    Lyapunov comparison `P = E + ½|ξ|²` (for finite Galerkin mode set `K` and finite bulk
+>    modulus `κ ≥ 0`). Wiring unconditional `lagKoopman_dGamma_esa` /
+>    `lagKoopman_bosonicFock_esa` and `ChapterSecondQuantizationFriedrichs`'s
+>    `γ = Γ(e^{-it h_F}) = e^{-it (dΓ(h))_F}` onto `lagCompN` and `spHam` is tracked in
+>    [`PLAN_LEAN_SPECIALIST_NS_FLOW.md`](PLAN_LEAN_SPECIALIST_NS_FLOW.md) (`NS-F1`).
+> 2. **Finite-`κ` `V_κ` is a weakly compressible special case of unconstrained compressible
+>    Lagrangian NS:** Without the incompressibility constraint `det F = 1`, kinematic mass
+>    conservation `ρ det F = ρ₀` and smooth barotropic energy `W(J) = ρ₀ e(ρ₀/J)` make pressure
+>    `p = -dW/dJ = ρ² e'(ρ)` a local thermodynamic equation of state (no pressure-Poisson
+>    elimination). See [`PLAN_LEAN_SPECIALIST_NS_FLOW.md`](PLAN_LEAN_SPECIALIST_NS_FLOW.md)
+>    (`NS-C1`–`NS-S1`) and [`../unfer/docs/NS_LAGRANGIAN_PLAN.md`](../unfer/docs/NS_LAGRANGIAN_PLAN.md).
+
 This note answers two questions. Which theorem in this project proves essential
 self-adjointness (ESA) of the one-particle Hamiltonian in Lagrangian variables, and under
 what assumptions? Can that proof be extended to the finite-particle domain of the outer

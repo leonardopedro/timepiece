@@ -271,7 +271,7 @@ this is a reduction, not a proof, for the mainstream generator.  For the positiv
 `N_NS` it is *equivalent* to density of `(N_NS + 1)` applied to the core
 (`essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`, the converse of
 `dense_range_add_one_of_esa_of_pos`), and that is the only form available:
-`not_nsSquareComparison_surjective` shows `(N_NS + 1)` cannot be onto $`L^2`$ from the
+`not_nsSquareComparison_surjective` shows `(N_NS + 1)` cannot be onto $`L^2` from the
 Gauss–polynomial core — the same counting obstruction that refutes the Leray-energy
 surjectivity (`not_nsEnergy_surjective`).  So the Eulerian square-comparison input is correctly
 posed as an essential-self-adjointness statement, and the onto strengthening that was refuted
@@ -532,7 +532,15 @@ $`V_\kappa` along unimodular shears $`I + t(e_x \otimes e_y) + \varepsilon(e_y \
 where $`|\nabla V_\kappa|^2 / V_\kappa^2 \to 4/\varepsilon^2` as $`t \to \infty`
 and blows up as $`\varepsilon \to 0`. Thus gradient domination does not replace
 the Kato flow route (`lagComparison_esa` / `lagKoopman_esa`) that closed the
-standing hypothesis unconditionally above.
+standing hypothesis unconditionally above (at finite bulk modulus $`\kappa \ge 0` —
+recall that $`V_\kappa` is a *weakly compressible* quadratic-in-$`(J - 1)` barotropic
+material potential; `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` now
+generalizes this exact Kato-flow closure to any coercive polynomial barotropic
+energy $`W(F) \ge 0` with nonnegative shear/bulk viscosity via
+`CompLagNsData.compLagComparison_esa` and `CompLagNsData.compLagKoopman_esa`,
+recovering $`V_\kappa` by `compLagData_of_penalty_pot`, while keeping
+non-polynomial $`e(\rho)` growth and cavitation $`J \to 0^+` as explicit
+analytic boundaries).
 :::
 
 ```
@@ -540,30 +548,51 @@ standing hypothesis unconditionally above.
 #check @BookProof.NsGradDomCoercive.lagEnergy_vel_gradDom
 #check @BookProof.NsGradDomCoercive.lagGradDom_of_volDom
 #check @BookProof.NsGradDomCoercive.not_gradDom_flatSextic
+#check @BookProof.NsVolDomShear.not_volDom_shear
+#check @BookProof.NsVolDomExpansion.det_one_add_smul
+#check @BookProof.NsVolDomExpansion.volDom_fails_of_normal_form
+#check @BookProof.NsVolDomMuLagrangian.lagGradDom_mu
 #check @BookProof.SmReverseEllipticQuartic.not_gradDom_flat_quartic
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagComparison_esa
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagKoopman_esa
+#check @BookProof.NsCompressibleLagrangian.compLagData_of_penalty_pot
 ```
 
 # The Pressure Does Not Change the Comparison Operator
 
 :::paragraph
-The pressure enters the residual only through the pressure-gradient coordinate `q_i = ∂_ip`, and it
-does *no work* on the velocity: `Σ_k u_kq_k = 0` on the divergence-free sector. It therefore
-contributes nothing to the energy flux `F·∇E` that the criterion bounds, and nothing to the definition
-of `N`. It is the Lagrange multiplier of incompressibility, a *second-class* constraint fixed by the
-pressure-Poisson equation `Δp = −∂_i(u_j∂_ju_i) + ∂_if_i`, and it is handled by *elimination* — the
-same strategy the programme uses for the derivative variables — rather than by a new gauge symmetry.
+For *incompressible* Navier–Stokes, the pressure enters the residual only through the
+pressure-gradient coordinate `q_i = ∂_ip`, and it does *no work* on the velocity:
+`Σ_k u_kq_k = 0` on the divergence-free sector. It therefore contributes nothing to the
+energy flux `F·∇E` that the criterion bounds, and nothing to the definition of `N`. It is
+the Lagrange multiplier of incompressibility, a *second-class* constraint fixed by the
+pressure-Poisson equation `Δp = −∂_i(u_j∂_ju_i) + ∂_if_i`, and it is handled by
+*elimination* — the same strategy the programme uses for the derivative variables — rather
+than by a new gauge symmetry. (*Contrast with unconstrained compressible NS:* when the
+incompressibility constraint $`\operatorname{div} u = 0` / $`\det F = 1` is dropped,
+pressure is *not* a second-class Lagrange multiplier at all, but a local thermodynamic
+equation of state $`p = \rho^2 e'(\rho)` derived from $`W(J) = \rho_0 e(\rho_0/J)` under
+kinematic mass conservation $`\rho J = \rho_0`, verified in Lean by
+`BarotropicEOS.hasDerivAt_storedEnergy` and `BarotropicEOS.hamDensity_legendre`;
+no pressure-Poisson inversion occurs.)
 :::
 
 :::paragraph
 A BRST charge for it would be cosmetic: a first-class constraint generates residual gauge freedom and
 needs BRST, but here `Δp` determines `p` up to an additive constant whose gradient is zero, so there
 is no residual freedom to gauge. The constraint algebra is exactly the one classified in
-`BookProof/Ns/ChapterNavierStokesEulerian.lean` (`BookProof.NavierStokesEulerian`): the *derivative*
-relations $`u_{i,j} = \partial_j u_i` are the ones that carry the gauge generator and the nilpotent
-charge, while $`\operatorname{div} u = 0` is an explicit-solution constraint. Consequently the
-comparison operator is unchanged by the pressure: the Leray energy in the truncated system, the
-lifted auxiliary Friedrichs extension in the full model.
+`BookProof/Ns/ChapterNavierStokesEulerian.lean` (`BookProof.NavierStokesEulerian`) and lifted to
+the derivative-field BRST charge in `BookProof/Ns/ChapterNsBrstDerivativeGauge.lean`
+(`nsDerivBrstCharge_comm_hamiltonian`): the *derivative* relations $`u_{i,j} = \partial_j u_i` are
+the ones that carry the gauge generator and the nilpotent charge, while $`\operatorname{div} u = 0`
+is an explicit-solution constraint. Consequently the comparison operator is unchanged by the
+pressure: the Leray energy in the truncated system, the lifted auxiliary Friedrichs extension in
+the full model.
 :::
+
+```
+#check @BookProof.NsBrstDerivativeGauge.nsDerivBrstCharge_comm_hamiltonian
+```
 
 # The One-Particle Obligation, Discharged
 

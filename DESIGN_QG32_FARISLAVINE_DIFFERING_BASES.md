@@ -1,6 +1,10 @@
 # QG‑3.2 operator half: ESA of a sum of couplings with *differing* bases
 
-Status: **design** (no Lean yet). Target: extend the operator-theoretic half of
+Status: **EXECUTED (2026-12-26 update)** — implemented `sorry`-free in
+`BookProof/Qg/ChapterQgCouplingDGammaSum.lean`,
+`BookProof/Toolbox/ChapterFockDifferingBasesEsa.lean`,
+`BookProof/Qg/ChapterQgDerivativeRealization.lean`, and
+`BookProof/Qg/ChapterQgPhysicalSectorIdentity.lean`. Target (original design): extend the operator-theoretic half of
 `BookProof/Qg/ChapterQgPhysicalSectorIdentity.lean` (QG‑3.2(a)/(b)) so that the
 coupling is a sum of one-particle Hamiltonians that are each diagonalizable **in
 their own basis**, without ever forcing them into a common alphabet.

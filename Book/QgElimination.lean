@@ -74,17 +74,20 @@ replacement for the physical quotient.
 # Modewise Substitution Versus Spatial Products
 
 :::paragraph
-As shown in {ref "fourier-elimination"}[the Fourier-elimination chapter], the
-unified momentum-space convolution rule replaces each spatial derivative by a
-momentum symbol on its own differentiated leg while coupling pairs of input
-momenta whose sum equals the output momentum. Here, the eliminated torsion
-identity fixes each differentiated vielbein leg to its Fourier symbol, whereas
-multiplying that leg by another field still produces a convolution over
-distinct momenta. A same-momentum parcel polynomial or a momentum-diagonal Gram
-matrix is therefore a specified reduced realization (`qgElimFullModes`), not
-automatically identical to every spatial product of the full field theory until
-all convolution coefficients, transform normalizations, reality constraints,
-and a common inner core are matched inside $`h` before outer enclosure.
+As shown in {ref "fourier-elimination"}[the Fourier-elimination chapter], keep
+the direct-Fourier vs. convolution split explicit: at *frozen* density $`e`,
+the eliminated linear torsion $`T_{\mu\nu}^i(k) = i(k_\mu e_\nu^i - k_\nu e_\mu^i)`
+and its quadratic square are momentum-diagonal (*direct-Fourier*, zero
+convolution), whereas nonlinear products involving *dynamical* $`e = \det e_i^a`,
+$`1/e`, and $`e\mathcal{T}^2` genuinely require a momentum convolution over
+distinct momenta. Note also that `EGMode = Mom × EComp` uses the discrete
+periodic-box index `Mom := Fin 3 → ℤ`, distinct from `book.tex`'s continuous
+$`\mathbb{R}^3_k` arena (`QG-2` in `PLAN_LEAN_SPECIALIST_QG_FLOW.md`). A
+same-momentum parcel polynomial or a momentum-diagonal Gram matrix is therefore
+a specified reduced realization (`qgElimFullModes`), not automatically
+identical to every spatial product of the full field theory until all
+convolution coefficients, transform normalizations, reality constraints, and a
+common inner core are matched inside $`h` before outer enclosure.
 :::
 
 # The Problem: Twenty-Seven Derivative Components Per Momentum
@@ -195,7 +198,9 @@ again, by the same Faris–Lavine route, on the *smaller* outer Fock space:
    `quadForm_eq_of_gauge_fixed`;
  * `eCoupling` is the coupling to the trace (`eTrace`), with `eCoupling_herm`, `eCoupling_off` and
    `norm_eCoupling_le`; this is where the scalaron-vielbein *interaction terms* enter;
- * `qgElimFullModes` assembles the mode data, and the results are
+ * `qgElimFullModes` assembles the mode data (carrying `WallPot.pot = φ²/4 + V(φ) + σ` inside
+   each mode fiber for the Faris–Lavine comparison `N` — distinct from the unmodified flat-plateau
+   Starobinsky potential `starobinskyV`), and the results are
    `qgElimFull_esa_farisLavine`, `qgElimFull_esa_core_fl` (the essential self-adjointness on the
    finite-occupation core), `eSecCore_dense`, and the scalaron instances `starobinsky_qgElimFull_esa`
    / `starobinsky_qgElimFull_esa_core` — with the full exponential wall and arbitrary coupling.
@@ -272,18 +277,18 @@ The verified layer:
    the elimination agrees with the gauge reduction (`elimTorsion_eq_gaugeReduce`).
 
 :::paragraph
-Open items, as standing obligations:
+Open items, as standing obligations (see `PLAN_LEAN_SPECIALIST_QG_FLOW.md` `QG-1`–`QG-7`):
 :::
 
  * the coupling across *differing bases* — sums of the form $`\sum_\ell d\Gamma(h_\ell)` — is
-   proved separately, and its $`\ell^1`-free comparison makes the multi-gauge-sector model a
-   single second-quantized operator;
- * the discrete numerical realization's term lists and the eliminated presentation are compared
-   structurally rather than term-by-term for the gravity kinetic forms, which is the honest status
-   of that cross-check;
- * the decoupling of the scalaron and vielbein one-particle operators in the *fiber* model is an
-   assumption, not a theorem; the eliminated full model does not need it, but the closed-form
-   spectrum of the fiber model does.
+   already proved separately (`ChapterQgCouplingDGammaSum.lean`, `ChapterFockDifferingBasesEsa.lean`)
+   under its stated bounds, making the multi-gauge-sector model a single second-quantized operator;
+ * upgrading `Mom := Fin 3 → ℤ` to `book.tex`'s continuous $`\mathbb{R}^3_k` arena (`qgMomContModel`,
+   `QG-2`), wiring `ChapterSecondQuantizationFriedrichs` onto the unmodified `starobinskyEdgeHam`
+   (`QG-1`), and handling dynamical non-frozen $`e = \det e_i^a` (`QG-7`);
+ * the four-tier QG mass-gap hierarchy (Tier-3 excitation gap below plateau $`M^4/(16\alpha)` and
+   confining shear+scalaron, `QG-3`), `DensityMix` global Poincaré/Lorentz/diffeomorphism constraints
+   (`QG-4`), and Shift-Invert SIRK live dyadic certificates (`QG-5`).
 
 :::paragraph
 The general lifted-core, graph-core, and decoupled tensor-sum obligations are
