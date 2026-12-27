@@ -58,6 +58,23 @@ completed tensor Fock space `FockH` and the completed bosonic Fock space
 self-adjointness.
 :::
 
+:::paragraph
+*Role as the simplest Standard-Model sub-theory.* Before turning to QED,
+Yang–Mills, and the full Standard Model, keep in mind that continuous-momentum
+$`\lambda\phi^4` is both a complete interacting field theory in its own right
+and the *radial Higgs blueprint* for the entire SM thread. Every core idea of
+`book.tex`'s nested-Fock formalism appears here in its simplest possible form:
+decoupled $`(\vec{k}, \varphi)` coordinates, a single quadratic outer lift
+$`H = d\Gamma(h)` preserving inner constants, unconditional Friedrichs flow
+conservation $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}`, Borel PVMs,
+center-of-mass `DensityMix` translation invariance, and certified Shift-Invert
+SIRK error bounds. Adding gauge fields yields
+{ref "free-field"}[continuous-momentum QED] (abelian, gapless) and
+{ref "quantization-time-evolution"}[Yang–Mills] (non-abelian, gapped at
+$`\vec{k} = \vec{0}`); combining all three with chiral matter gives
+{ref "standard-model"}[the full Standard Model].
+:::
+
 | Claim | Formal status |
 | :--- | :--- |
 | inner Hamiltonian on the Gauss polynomial core | defined (`momContModel`), symmetric, positive |

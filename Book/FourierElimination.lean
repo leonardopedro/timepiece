@@ -74,7 +74,12 @@ leg (`fourier_lineDeriv_apply`), pointwise multiplication becomes convolution
 (`fourier_mul_eq_convolution`), and combining them turns the advection term
 $`u_j\,\partial_m u_i` into a momentum-space convolution integral
 (`fourier_advection_convolution`, and `fourier_advection_sum` summed over all
-coordinate directions).
+coordinate directions). In the unconstrained compressible barotropic Lagrangian
+Navier–Stokes theory (`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`), the
+exact same mechanism converts both the density-weighted pressure gradient
+$`\rho^{-1}\partial_m p` and products of spatial derivatives
+$`(\partial_m f)(\partial_n g)` into Schwartz momentum-space convolutions inside
+$`h`:
 :::
 
 ```
@@ -82,6 +87,8 @@ coordinate directions).
 #check @BookProof.NsAdvectionConvolution.fourier_mul_eq_convolution
 #check @BookProof.NsAdvectionConvolution.fourier_advection_convolution
 #check @BookProof.NsAdvectionConvolution.fourier_advection_sum
+#check @BookProof.NsCompressibleLagrangian.fourier_densityWeightedPressure_convolution
+#check @BookProof.NsCompressibleLagrangian.fourier_gradProd_convolution
 ```
 
 :::paragraph
@@ -121,17 +128,21 @@ intertwining of the complete inner dynamics before the outer enclosure.
 Across the programme's field-theory tracks, keep the *direct-Fourier vs.
 momentum-convolution* split sharp before lifting to the outer Fock space
 $`H = d\Gamma(h)`. For continuous-momentum $`\lambda\phi^4`, QED, direct-Fourier
-QYM (`ymMomContModel`), and the bosonic gauge/Higgs sectors of the Standard Model,
-decoupling $`(x, \text{field})` kills the cubic cross term ($`[W, U] = 0`), so
-spatial derivatives enter strictly quadratically and map to momentum multipliers
-*without convolution* (see {ref "lambda4-sector"}[the $`\lambda\phi^4` chapter],
+QYM (`ymMomContModel`), and *all 49 bosonic squares* of the Standard Model
+(gluons `G`, weak `W`, hypercharge `B`, and realified Higgs covariant derivatives
+$`D_i\varphi`), decoupling $`(x, \text{field})` kills the cubic cross term
+($`[W_r, U_r] = 0`), so spatial derivatives enter strictly quadratically and map
+directly to momentum multipliers *without convolution and without static
+derivative-jet coordinates* (see {ref "lambda4-sector"}[the $`\lambda\phi^4`
+chapter], {ref "free-field"}[continuous-momentum QED],
 {ref "quantization-time-evolution"}[Yang–Mills quantization], and
-{ref "standard-model"}[the Standard Model]). By contrast, *Navier–Stokes*
-(advection $`u_j \partial_j u_i`, Lagrangian $`\det(I + \nabla\xi)`, and
-compressible $`(1/\rho)\partial_i p = r \star (iqp)`) and *dynamical-$`e` QG*
-genuinely require momentum-space convolution inside $`h`. Eliminating auxiliary
-derivative coordinates by Fourier substitution inside $`h` is therefore the
-specific algebraic device of NS and QG, not a universal requirement of QYM or SM.
+{ref "standard-model"}[the Standard Model]). By contrast, *Navier–Stokes* — both
+Eulerian advection $`u_j\,\partial_j u_i` and unconstrained compressible
+Lagrangian $`\det(I + \nabla_a \xi)` / $`\rho^{-1}\partial_i p = r \star (iqp)` /
+$`(\partial_m f)(\partial_n g)` — genuinely requires momentum-space convolution
+inside $`h`. Eliminating auxiliary derivative coordinates by Fourier substitution
+inside $`h` is therefore the specific algebraic device of fluid dynamics (and
+dynamical-$`e` gravity), not a requirement of $`\lambda\phi^4`, QED, QYM, or SM.
 :::
 
 :::paragraph

@@ -528,12 +528,79 @@ single-mode model interactions rather than full multi-mode Yang–Mills vertices
 #check @BookProof.FockCubicQuarticStability.dGamma_cubic_quartic_bounded_below
 ```
 
-# QED: What Masslessness Costs, Formally
+# QED: Continuous-Momentum Maxwell Sub-Theory and What Masslessness Costs
 
 :::paragraph
-The free QED photon sector (`BookProof/Qed/ChapterQedFockGapChain.lean`, namespace
-`BookProof.QedFockGapChain`) is the cleanest illustration of why *positivity* and a
-*mass gap* are distinct mathematical statements. Under a diagonal one-particle dispersion
+Quantum electrodynamics is the abelian sub-theory of the Standard Model — the
+cleanest place to see both how `book.tex`'s continuous-momentum nested-Fock
+formalism works and why *positivity* and a *mass gap* are distinct mathematical
+statements. Because the gauge group $`U(1)` is abelian ($`f_{abc} = 0`), there
+is no non-abelian self-interaction $`W_{ia}`. On the decoupled inner space
+$`L^2(\mathbb{R}^3_k \times \mathbb{R}^3_A)` — *six continuous coordinates, zero
+static derivative jets, and zero momentum convolutions* — the direct 3D Fourier
+transform of the Weyl-gauge Maxwell Hamiltonian is simply
+:::
+
+$$`h_{\mathrm{QED}}^{\mathrm{cont}}(\vec{k}, \vec{A}) = \frac{1}{2}|\vec{\pi}_A|^2 + \frac{1}{2}|\vec{k} \times \vec{A}|^2,`
+
+:::paragraph
+formalized as `qedMomContModel` in `BookProof/Qed/ChapterQedMomCont.lean`. Five
+structural properties — every one of them a machine-checked theorem — make this
+six-coordinate model the exact abelian foil to non-abelian Yang–Mills:
+:::
+
+1. *Unconditional ESA and Friedrichs flow conservation.* Both the inner operator
+   $`h_{\mathrm{QED}}^{\mathrm{cont}}` and its outer bosonic lift
+   $`d\Gamma(h_{\mathrm{QED}}^{\mathrm{cont}})` are essentially self-adjoint,
+   non-negative, and obey $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}`
+   unconditionally (`qedMomCont_inner_esa`, `qedMomCont_outer_esa`,
+   `qedMomCont_outerStoneFlow_eq_gammaBosonic`).
+2. *Exact flat longitudinal valley.* Whenever the gauge potential is parallel to
+   the wave vector ($`\vec{A} \parallel \vec{k}`), the curl vanishes
+   identically: the longitudinal mode carries zero magnetic energy
+   (`qedMomCont_valley_potential_zero`, `qedLongitudinal_zero_mode`).
+3. *Exact transverse photon dispersion.* On the two physical polarizations
+   $`\vec{A} \perp \vec{k}`, the potential reproduces the exact massless
+   dispersion $`\tfrac12|\vec{k}|^2|\vec{A}_\perp|^2`
+   (`qedMomCont_transverse_potential_eq_dispersion`).
+4. *Exact abelian Gauss-law commutation.* The momentum-space Gauss generator
+   $`\vec{k}\cdot\vec{\pi}_A` commutes identically with the full inner
+   Hamiltonian (`qedGauss_comm_innerHam`) — the clean abelian contrast to the
+   non-abelian local-shift obstruction in Yang–Mills and the Standard Model.
+5. *Provable infrared gaplessness and full discrete symmetries.* Because the
+   transverse dispersion vanishes as $`|\vec{k}| \to 0` and the longitudinal
+   valley is flat everywhere, *no* positive form gap can exist
+   (`qedMomCont_ir_no_gap`, `qedMomCont_inner_no_form_gap`). In parallel,
+   `BookProof/Qed/ChapterQedSpectralPvm.lean` constructs the inner and outer
+   Borel PVMs (`qedInnerPvm`, `qedOuterPvm`), identifies the Borel calculus
+   exponentials with the Stone flows, and proves exact commutation with outer
+   charge conjugation, parity, spatial rotations, and antiunitary time reversal.
+
+```
+#check @BookProof.QedMomCont.qedMomContModel
+#check @BookProof.QedMomCont.qedMomCont_inner_esa
+#check @BookProof.QedMomCont.qedMomCont_outer_esa
+#check @BookProof.QedMomCont.qedMomCont_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.QedMomCont.qedMomCont_valley_potential_zero
+#check @BookProof.QedMomCont.qedMomCont_transverse_potential_eq_dispersion
+#check @BookProof.QedMomCont.qedMomCont_ir_no_gap
+#check @BookProof.QedMomCont.qedMomCont_inner_no_form_gap
+#check @BookProof.QedMomCont.qedGauss_comm_innerHam
+#check @BookProof.QedSpectralPvm.qedInnerPvm
+#check @BookProof.QedSpectralPvm.qedOuterPvm
+#check @BookProof.QedSpectralPvm.qedInner_borelCalculus_exp_eq_stoneFlow
+#check @BookProof.QedSpectralPvm.qedOuter_borelCalculus_exp_eq_stoneFlow
+#check @BookProof.QedSpectralPvm.qedOuterChargeConj_comm_qedOuterStoneFlow
+#check @BookProof.QedSpectralPvm.qedOuterParity_comm_qedOuterStoneFlow
+#check @BookProof.QedSpectralPvm.qedOuterRotation_comm_qedOuterStoneFlow
+#check @BookProof.QedSpectralPvm.qedOuterConj_outerStoneFlow_of_oneParticle
+#check @BookProof.QedSpectralPvm.qedLongitudinal_zero_mode
+```
+
+:::paragraph
+The same infrared obstruction is visible even more transparently in the diagonal
+free QED photon sector (`BookProof/Qed/ChapterQedFockGapChain.lean`, namespace
+`BookProof.QedFockGapChain`). Under a diagonal one-particle dispersion
 $`e_k \mapsto \omega_k e_k` (`ChapterFockDiagonalGapChain`), the outer second
 quantization $`d\Gamma(h)` has a positive gap $`m > 0` above the vacuum if and only if
 the mode energies satisfy a uniform lower bound $`\omega_k \ge m`. For the massless

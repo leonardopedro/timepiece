@@ -692,6 +692,49 @@ unconditionally with no Taylor truncation:
 #check @BookProof.ScalaronEdge.scalaronEdge_friedrichs_gap
 ```
 
+## Full-Fock Outer Lift, Sub-Plateau Bound State, and Confining Excitation Gap (`QG-1`, `QG-3`)
+
+:::paragraph
+Two new modules complete the scalaron fiber story at the full nested-Fock and
+excitation-gap levels, audited together in `Work/QgFormalizationAudit.lean`
+(*26/26* declarations strictly `[propext, Classical.choice, Quot.sound]`):
+:::
+
+ * *Unconditional full-Fock outer lift and PVM (`QG-1`, `BookProof/Qg/ChapterQgMomCont.lean`):*
+   because `BookProof/ChapterSecondQuantizationFriedrichs.lean` requires no
+   eigenbasis, the unmodified Einstein-frame operator `starobinskyEdgeHam M alpha`
+   (including its continuous spectrum above the plateau $`K = M^4/(16\alpha)`)
+   lifts directly to `hbosonicFock scalaronIPSpace` with exact Friedrichs and
+   unitary-flow conservation $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` and
+   vacuum-fixing Borel PVM `(qgScalaronOuterPvm).p {0} = vacuumProj`.
+ * *Sub-plateau bound state (`QG-3a`, `BookProof/Qg/ChapterQgScalaronExcitationGap.lean`):*
+   for $`M > 0`, $`\alpha > 0` in the physical regime $`8 e \alpha < 3 M^6`, the
+   shifted Gaussian trial state $`\psi_{\sigma,\varphi_0}` with
+   $`\sigma = a^2/2`, $`\varphi_0 = 3/(2a)`, $`a = \sqrt{2/3}/M` has exact
+   Rayleigh quotient $`K - (K e^{-1} - a^2/4) < K`. Smooth compactly supported
+   cutoffs produce a unit vector in `ccDomain ℝ` — hence in the Friedrichs domain
+   of unmodified `starobinskyEdgeHam M alpha` — strictly below the continuum
+   plateau $`M^4/(16\alpha)` (`starobinsky_ground_lt_plateau`), witnessed
+   concretely at $`M = 1, \alpha = 1/12` (`starobinsky_ground_lt_plateau_benchmark`).
+   (Honest boundary: the exact Morse threshold is $`\sqrt{K}/a > 1/2`, i.e.,
+   $`\alpha < 3M^6/8`; closing the factor $`e` sharpness margin stays in `QG-7`.)
+ * *Confining discrete excitation gap (`QG-3b`, `BookProof/Qg/ChapterQgScalaronExcitationGap.lean`):*
+   adding any quadratic IR confinement $`c\varphi^2` ($`c > 0`) to
+   `scalaronW M alpha` makes the Friedrichs resolvent compact via
+   `isCompactOperator_formExt_of_quadOp_le`, yielding a finite-dimensional ground
+   eigenspace $`E_0` and a strict discrete excitation gap $`\delta > 0` on
+   $`E_0^\perp \cap \operatorname{dom}(A)` (`qgConfiningScalaron_exists_excited_form_gap`).
+
+```
+#check @BookProof.QgMomCont.scalaronPosSymOp_dense
+#check @BookProof.QgMomCont.scalaron_dGamma_friedrichs_eq_closure
+#check @BookProof.QgMomCont.scalaron_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.QgMomCont.qgScalaronOuterPvm_vacuum_fixed
+#check @BookProof.QgScalaronExcitationGap.starobinsky_ground_lt_plateau
+#check @BookProof.QgScalaronExcitationGap.starobinsky_ground_lt_plateau_benchmark
+#check @BookProof.QgScalaronExcitationGap.qgConfiningScalaron_exists_excited_form_gap
+```
+
 :::paragraph
 By contrast, if the scalaron sector is modelled in its small-field harmonic
 approximation by the constant one-particle energy $`m = 1/\sqrt{12\alpha}`, then
@@ -723,11 +766,14 @@ $`m` is a modelling assumption, not a theorem of the full coupled theory.
 strictly separated: (1) *Tier 1* — empty outer vacuum $`\Omega_{\mathrm{out}}`
 ($`d\Gamma(h)\Omega_{\mathrm{out}} = 0`); (2) *Tier 2* — unshifted one-particle
 floor $`E_0 > 0` (`starobinskyEdge_form_gap`, proved for the exact exponential
-wall with no Taylor truncation); (3) *Tier 3* — physical 1-Universe excitation
-mass gap $`\lambda_1(h) - \lambda_0(h) > 0` (bound states below the plateau
-$`M^4/(16\alpha)` or confining shear+scalaron via K0-style positivity improving,
-`QG-3`, *open*); and (4) *Tier 4* — the full indefinite-signature dynamical-$`e`
-coupled QG spectrum (`-P²/(24e)` + constraints, *open*). Neither Tier 2 nor the
+wall with no Taylor truncation, now lifted unconditionally to `hbosonicFock` in
+`QG-1`); (3) *Tier 3* — physical 1-Universe excitation results proved in
+`ChapterQgScalaronExcitationGap.lean` (`QG-3`): a bound state strictly below the
+plateau $`M^4/(16\alpha)` under $`8 e \alpha < 3 M^6` (`QG-3a`, with exact Morse
+sharpness $`\sqrt{K}/a > 1/2` remaining open in `QG-7`) and a compact-resolvent
+discrete excitation gap for the $`c\varphi^2`-confined scalaron (`QG-3b`); and
+(4) *Tier 4* — the full indefinite-signature dynamical-$`e` coupled QG spectrum
+(`-P²/(24e)` + constraints, *open* in `QG-7`). Neither Tier 2 nor the
 constant-mass comparison `scalaron_fock_mass_gap` proves Tier 3 or Tier 4.
 :::
 

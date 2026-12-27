@@ -126,24 +126,38 @@ strictly separate:
 
 | Arena | Hilbert space | Exact role & status |
 | :--- | :--- | :--- |
-| *Direct-Fourier `smMomCont`* (primary continuum-momentum target) | $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | `SM-DF1`, `SM-DF2` (abstract `C`), Tier-2 bosonic gap + photon IR contrast, and parity-sector ESA core of `SM-DF3` *proved* (`ChapterSmMomCont.lean`, `ChapterSmMomContFullEsa.lean`, audited in `Work/SmMomContAudit.lean`); concrete `C` entries, negative-Dirac unboundedness, Koszul-signed $`\Gamma_s \otimes \Gamma_a`, and `SM-DF4`–`SM-DF6` *open*. |
-| *Algebraic 163-coord E1 jet arena* | $`L^2(\mathbb{R}^{163}) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | Proved baseline (74 E1 `sorry`-free modules; 76 total in `BookProof/Sm/`, 20 `Work/Sm*Audit.lean`: `sm_h_esa`, `sm_dGamma_esa`, `smFullComparison_esa`, `exists_potSelfBound_sm`, `smNormalForm` parity reduction, finite-dim BRST harmonic metric); 1,241-row `sm_dictionary.rs` and 6 `nanoda` payloads. |
+| *Direct-Fourier `smMomCont`* (primary continuum-momentum target) | $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` lifted to $`\Gamma^s \otimes \Gamma^a` | `SM-DF1`–`SM-DF5` *proved* across 4 modules (`ChapterSmMomCont.lean`, `ChapterSmMomContFullEsa.lean`, `ChapterSmGradedFockEsa.lean`, `ChapterSmExistenceUniqueness.lean`), audited in `Work/SmMomContAudit.lean` (33/33) and `Work/SmFullFormalizationAudit.lean` (49/49) = *82 audited theorems*: `[W_r, U_r] = 0`, concrete 3-gen couplings, negative-Dirac unboundedness, Koszul-signed $`\Gamma_s \otimes \Gamma_a`, `DensityMix` + $`\vec{k} \to \vec{0}` observable limit, local-vs-global boundary, and sectorwise rest-frame mass-gap dichotomy. |
+| *Algebraic 163-coord E1 jet arena* | $`L^2(\mathbb{R}^{163}) \otimes \mathcal{F}_{\mathrm{CAR}}(96)` | Proved baseline (74 E1 `sorry`-free modules; *78 total* in `BookProof/Sm/`, **21 `Work/Sm*Audit.lean`**: `sm_h_esa`, `sm_dGamma_esa`, `smFullComparison_esa`, `exists_potSelfBound_sm`, `smNormalForm` parity reduction, finite-dim BRST harmonic metric); 1,241-row `sm_dictionary.rs` and 6 `nanoda` payloads. |
 | *Classical packet-convolution contrast* | `nested_fock_algebra/src/sm_momentum.rs` | Multi-packet convolution contrast control (analogous to `qym_magnetic_packet`), *not* the primary direct-Fourier `book.tex` SM operator. |
+
+:::paragraph
+*How the Standard Model assembles the book's sub-theories.* A helpful way to
+read this chapter is as the synthesis of three simpler models you have already
+met, coupled to three generations of chiral fermions:
+:::
+
+| Sub-theory | Chapter | Role inside the full Standard Model | Gap behavior at $`\vec{k} = \vec{0}` |
+| :--- | :--- | :--- | :--- |
+| Real scalar $`\lambda\phi^4` | {ref "lambda4-sector"}[Scalar field] | Four real Higgs components $`\varphi_a` and Mexican-hat wall $`\tfrac{\lambda}{4}(\|\varphi\|^2 - v^2)^2` | *Gapped* radial excitation (`sm_higgs_k0_excitation_gap`) |
+| Abelian QED | {ref "free-field"}[Continuous-momentum QED] | Hypercharge $`B_i` and unbroken $`U(1)_{\mathrm{em}}` photon | *Gapless* (`smMomCont_photon_ir_no_gap`) |
+| Non-abelian QYM | {ref "quantization-time-evolution"}[Yang–Mills quantization] | $`SU(3)_C` gluons $`G_i^a` and $`SU(2)_L` weak bosons $`W_i^m` | *Gapped* colour/weak singlets (`sm_qcd_k0_singlet_mass_gap`, `sm_weak_k0_singlet_mass_gap`) |
+| Chiral matter CAR(96) | This chapter (`ChapterSmGradedFockEsa`) | 3 generations (incl. $`3\,\nu_R`, no Majorana terms), spatial Dirac, gauge currents, Yukawa | Unbounded below along negative helicity; ESA & unitary flow intact |
 
 :::paragraph
 *Four-tier mass-gap hierarchy for the Standard Model:* (1) *Tier 1* — empty
 outer vacuum $`\Omega_{\mathrm{out}}` ($`d\Gamma(h)\Omega_{\mathrm{out}} = 0`);
 (2) *Tier 2* — unshifted bosonic floor $`\lambda_0(h_B^{\mathrm{cont}}) \ge
-\mu_{\mathrm{SM}} > 0` (available from non-abelian `su3`/`su2MomCont_outer_gap`
-plus the Higgs wall, while unbroken hypercharge $`B` is gapless and first-order
-chiral Dirac is unbounded below); (3) *Tier 3* — sector-dependent rest-frame
-($`\vec{k} = \vec{0}`) excitation gap $`\lambda_1(h(\vec{0})) -
-\lambda_0(h(\vec{0})) > 0`: positive for confining QCD ($`SU(3)_C`), weak
-($`SU(2)_L`), and radial Higgs ($`m^2 = 2\mu^2`), but *provably gapless* for the
-unbroken $`U(1)_{\mathrm{em}}` photon (`qedMomCont_ir_no_gap`) — so the SM has
-no single global gap across all sectors; (4) *Tier 4* — formally distinct
-Clay/OS 4D continuum SM (local 4D $`O(4)` covariance, chiral gauge
-measure/anomalies, UV triviality, dynamical EWSB), strictly separate and *open*.
+\mu_{\mathrm{SM}} > 0` (`smMomCont_bosonic_outer_gap`, combining non-abelian
+gluon and weak floors with the Higgs wall, while unbroken hypercharge $`B` is
+gapless and first-order chiral Dirac is unbounded below); (3) *Tier 3* —
+sector-dependent rest-frame ($`\vec{k} = \vec{0}`) excitation gap
+$`\lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0`: *proved positive* for
+confining QCD ($`SU(3)_C`), weak ($`SU(2)_L`), and radial Higgs sectors, and
+*provably gapless* for the unbroken $`U(1)_{\mathrm{em}}` photon
+(`sm_sector_mass_gap_dichotomy`) — so the SM has no universal global gap across
+all sectors; (4) *Tier 4* — formally distinct Clay/OS 4D continuum SM (local 4D
+$`O(4)` covariance, chiral gauge measure/anomalies, UV triviality, dynamical
+EWSB), strictly separate and *open*.
 :::
 
 # Counting the Coordinates
@@ -1186,11 +1200,19 @@ shown well defined, nothing is claimed about its *size*.
 #check @BookProof.BookBrstInstances.sm_bookGfTerm_eq_zero_of_Afield0
 ```
 
-# Direct-Fourier Continuous-Momentum Realization (`SM-DF1`–`SM-DF2`)
+# Direct-Fourier Continuous-Momentum Realization (`SM-DF1`–`SM-DF5`)
 
 :::paragraph
-Two new modules implement the direct-Fourier framework of this chapter with no
-static derivative-jet coordinates and no bosonic momentum convolutions.
+Four modules implement the complete direct-Fourier Standard Model in
+`book.tex`'s nested-Fock formalism with no static derivative-jet coordinates
+and no bosonic momentum convolutions — audited across 82 `#audit_axioms` checks
+(`Work/SmMomContAudit.lean` 33/33, `Work/SmFullFormalizationAudit.lean` 49/49),
+every one depending solely on `propext`, `Classical.choice`, and `Quot.sound`.
+:::
+
+## Bosonic Sector and `[W, U] = 0` (`SM-DF1`)
+
+:::paragraph
 `BookProof/Sm/ChapterSmMomCont.lean` establishes the 94-form bosonic model
 `smMomContModel P : Model 43 40 94` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{40}_Q)`:
 exact $`[W_r, U_r] = 0` splitting for the gluon, weak, and realified Higgs
@@ -1217,14 +1239,14 @@ unbroken-$`U(1)_{\mathrm{em}}` photon dispersion and IR gaplessness.
 #check @BookProof.SmMomCont.smMomCont_photon_ir_no_gap
 ```
 
+## Coupled Abstract-`C` Faris–Lavine ESA (`SM-DF2`)
+
 :::paragraph
 `BookProof/Sm/ChapterSmMomContFullEsa.lean` proves unconditional Faris–Lavine
 ESA for the coupled continuous-momentum SM operator against $`N_B^{\mathrm{cont}}
 \otimes I` in three layers (generic `Model d k r`, abstract `CoupledScalarData`,
 and concrete `smMomContModel P` coupled to `FermiFock 96` and its `EvenOcc` /
-`OddOcc` parity sectors). All 33 headline theorems across both modules are
-audited in `Work/SmMomContAudit.lean` and depend only on `propext`,
-`Classical.choice`, and `Quot.sound`.
+`OddOcc` parity sectors).
 :::
 
 ```
@@ -1246,48 +1268,153 @@ audited in `Work/SmMomContAudit.lean` and depend only on `propext`,
 #check @BookProof.SmMomContFullEsa.sm96_momCont_odd_dGamma_esa
 ```
 
+## Concrete 96-Mode Couplings, Negative-Dirac Unboundedness, and Graded Outer Lift (`SM-DF2`–`SM-DF3`)
+
+:::paragraph
+`BookProof/Sm/ChapterSmGradedFockEsa.lean` replaces the abstract coupling
+matrices `C` with the *concrete* 96-mode, 3-generation Standard Model one-particle
+Dirac, gluon, weak, hypercharge, and Yukawa operators (including the three
+right-handed neutrinos and zero Majorana terms), proves every block Hermitian,
+and establishes unconditional ESA, Stone flow, and even/odd parity-sector ESA.
+:::
+
+:::paragraph
+*Why unboundedness below does not break unitary evolution.* Because the spatial
+Dirac term $`\sum_{j=1}^3 k_j \otimes \alpha^j` is linear in the momentum
+$`\vec{k}` and $`\alpha^3` has negative-helicity eigenvalues, sending
+$`k_3 \to \pm\infty` drives the energy of occupied negative-helicity states to
+$`-\infty` (`card_negHelicityOcc`, `smDiracMatrix_z_negHelicity`,
+`smPhysical96_freeDirac_unbounded_below`). In naive treatments one might fear
+that an unbounded-below operator lacks a unique time evolution. Here the
+Faris–Lavine criterion uses the *positive* bosonic comparison operator
+$`N_B^{\mathrm{cont}} \otimes I` — which commutes identically with $`k_j` — so
+uniqueness of the self-adjoint extension and unitary time evolution hold
+*without* semiboundedness. Finally, combining the even and odd sectors into the
+single Koszul-signed mixed graded outer Fock space
+$`\Gamma^s(\mathcal{H}_{\mathrm{even}}) \otimes \Gamma^a(\mathcal{H}_{\mathrm{odd}})`
+yields `smPhysical96_gradedOuter_esa` and `smPhysical96_gradedOuter_stone_flow`,
+while preserving exact outer-vacuum annihilation (`dGammaGraded_vacuum_annihilation`)
+and the shift law (`dGammaGraded_shift_law`).
+:::
+
+```
+#check @BookProof.SmGradedFockEsa.smDirac1P_hermitian
+#check @BookProof.SmGradedFockEsa.smGluon1P_hermitian
+#check @BookProof.SmGradedFockEsa.smWeak1P_hermitian
+#check @BookProof.SmGradedFockEsa.smHyper1P_hermitian
+#check @BookProof.SmGradedFockEsa.smYukawa1P_hermitian
+#check @BookProof.SmGradedFockEsa.smField1P_hermitian
+#check @BookProof.SmGradedFockEsa.smPhysical96_momCont_h_esa
+#check @BookProof.SmGradedFockEsa.smPhysical96_momCont_inner_flow
+#check @BookProof.SmGradedFockEsa.smPhysical96_momCont_dGamma_esa
+#check @BookProof.SmGradedFockEsa.smPhysical96_momCont_even_esa
+#check @BookProof.SmGradedFockEsa.smPhysical96_momCont_odd_esa
+#check @BookProof.SmGradedFockEsa.card_negHelicityOcc
+#check @BookProof.SmGradedFockEsa.smDiracMatrix_z_negHelicity
+#check @BookProof.SmGradedFockEsa.smPhysical96_freeDirac_unbounded_below
+#check @BookProof.SmGradedFockEsa.dGammaGraded_esa
+#check @BookProof.SmGradedFockEsa.dGammaGraded_stone_flow
+#check @BookProof.SmGradedFockEsa.dGammaGraded_vacuum_annihilation
+#check @BookProof.SmGradedFockEsa.dGammaGraded_shift_law
+#check @BookProof.SmGradedFockEsa.koszulSwapSign_symm
+#check @BookProof.SmGradedFockEsa.koszulSwapSign_sq
+#check @BookProof.SmGradedFockEsa.smPhysical96_gradedOuter_esa
+#check @BookProof.SmGradedFockEsa.smPhysical96_gradedOuter_stone_flow
+```
+
+## Momentum Constraint, Gauge Boundary, and Sectorwise Mass-Gap Dichotomy (`SM-DF4`–`SM-DF5`)
+
+:::paragraph
+`BookProof/Sm/ChapterSmExistenceUniqueness.lean` brings together the three
+structural pillars that mirror Yang–Mills and $`\lambda\phi^4` inside the full
+Standard Model:
+:::
+
+1. *Center-of-mass momentum constraint and $`\vec{k} \to \vec{0}` limit.*
+   Spatial translations commute unconditionally with both inner and outer Stone
+   flows (`smMomContTranslationU_comm_innerStoneFlow`,
+   `smMomContOuterTranslationU_comm_outerStoneFlow`). No nonzero $`L^2` vector
+   or pure projector is translation-invariant, and constant-in-$`\vec{k}` plane
+   waves fail square integrability; finite-weight `DensityMix` ensembles restore
+   exact return-amplitude invariance (`smTranslationMix_return_amplitude_eq`),
+   and bounded continuous-in-$`\vec{k}` observables converge to their direct
+   rest-frame $`\vec{k} = \vec{0}` value
+   (`smMomCont_k0_bounded_continuous_observable_limit`).
+2. *Sharp local-vs-global gauge boundary.* Exactly as in QED vs. QYM, the
+   abelian hypercharge local Gauss generator commutes identically with the
+   operator (`smMomCont_hypercharge_local_gauss_comm`), whereas non-abelian
+   gluon and weak local shifts fail to commute
+   (`smMomCont_gluon_local_shift_not_comm`, `smMomCont_weak_local_shift_not_comm`).
+   On the 163-coordinate algebraic jet core, the analogue of QYM's obstruction
+   holds as well (`sm163_not_hamControlsChargeOnCore`).
+3. *Headline sectorwise mass-gap dichotomy.* The Standard Model never has a
+   universal positive gap across all sectors. Instead, compact-resolvent
+   Friedrichs spectral theory (`isCompactOperator_formExt_of_quadOp_le`,
+   `compact_friedrichs_discrete_excitation_gap`) proves strictly positive
+   rest-frame ($`\vec{k} = \vec{0}`) excitation gaps for the radial Higgs
+   sector (`sm_higgs_k0_excitation_gap`), the closed $`SU(3)_C` colour-singlet
+   QCD sector (`sm_qcd_k0_singlet_mass_gap`, `sm_qcd_k0_excitation_gap`), and
+   the closed $`SU(2)_L` weak-singlet sector (`sm_weak_k0_singlet_mass_gap`,
+   `sm_weak_k0_excitation_gap`) — while the unbroken $`U(1)_{\mathrm{em}}` photon
+   remains *provably gapless*. `sm_sector_mass_gap_dichotomy` packages all four
+   sectors in a single theorem.
+
+```
+#check @BookProof.SmExistenceUniqueness.smMomContTranslationU_comm_innerStoneFlow
+#check @BookProof.SmExistenceUniqueness.smMomContOuterTranslationU_comm_outerStoneFlow
+#check @BookProof.SmExistenceUniqueness.smTranslationMix_return_amplitude_eq
+#check @BookProof.SmExistenceUniqueness.smMomCont_no_translation_invariant_nonzero_vector
+#check @BookProof.SmExistenceUniqueness.smMomCont_pure_projector_not_translation_invariant
+#check @BookProof.SmExistenceUniqueness.smMomCont_const_k_not_square_integrable
+#check @BookProof.SmExistenceUniqueness.smMomCont_k0_bounded_continuous_observable_limit
+#check @BookProof.SmExistenceUniqueness.smMomCont_hypercharge_local_gauss_comm
+#check @BookProof.SmExistenceUniqueness.smMomCont_gluon_local_shift_not_comm
+#check @BookProof.SmExistenceUniqueness.smMomCont_weak_local_shift_not_comm
+#check @BookProof.SmExistenceUniqueness.sm163_not_hamControlsChargeOnCore
+#check @BookProof.SmExistenceUniqueness.isCompactOperator_formExt_of_quadOp_le
+#check @BookProof.SmExistenceUniqueness.compact_friedrichs_discrete_excitation_gap
+#check @BookProof.SmExistenceUniqueness.sm_higgs_k0_excitation_gap
+#check @BookProof.SmExistenceUniqueness.isClosed_smColorSingletSubspace
+#check @BookProof.SmExistenceUniqueness.isClosed_smWeakSingletSubspace
+#check @BookProof.SmExistenceUniqueness.sm_qcd_k0_singlet_mass_gap
+#check @BookProof.SmExistenceUniqueness.sm_weak_k0_singlet_mass_gap
+#check @BookProof.SmExistenceUniqueness.sm_qcd_k0_excitation_gap
+#check @BookProof.SmExistenceUniqueness.sm_weak_k0_excitation_gap
+#check @BookProof.SmExistenceUniqueness.sm_sector_mass_gap_dichotomy
+```
+
 # What Is Not Claimed
 
 :::paragraph
 Both essential self-adjointness of the bosonic one-particle operator and the
 potential self-bound behind the normal-form relative bound are now proved
-unconditionally. The fermionic theorems are `sm_fermi_fl_i`/`ii`/`iii` and
-`sm_fermi_esa`. For the bosons, `BookProof/Sm/ChapterSmFarisLavine.lean` proves
-both Faris–Lavine inequalities against $`N = 2h + \sum_m q_m^2 + c_0`,
-`BookProof/ChapterDegKatoEsa.lean` and
-`BookProof/Toolbox/ChapterHermiteGraphApprox.lean` establish the Kato-type
-input on the Gauss–polynomial core, and
-`BookProof/Sm/ChapterSmComparisonEsa.lean` concludes `smFlN_esa` and the
-unconditional `sm_h_esa`. On top of that, `BookProof/Sm/ChapterSmGradTable.lean`
-proves `exists_potSelfBound_sm`, `exists_kineticSum_bound_sm`, and
-`exists_smNormalForm_norm_le`, and
-`BookProof/Sm/ChapterSmPhysicalReductionEsa.lean` reduces essential
-self-adjointness of the matter normal form to its two parity sectors
-(`smNormalForm_esd_iff_parity_sectors`).
+unconditionally. The direct-Fourier realization (`SM-DF1`–`SM-DF5`) is now
+complete across `ChapterSmMomCont.lean`, `ChapterSmMomContFullEsa.lean`,
+`ChapterSmGradedFockEsa.lean`, and `ChapterSmExistenceUniqueness.lean` (82
+audited theorems strictly under `propext`, `Classical.choice`, `Quot.sound`),
+covering `[W_r, U_r] = 0`, concrete 3-generation Dirac/gauge/Yukawa couplings
+(including $`3\,\nu_R`), explicit negative-Dirac unboundedness below, the single
+Koszul-signed mixed graded outer lift $`\Gamma^s \otimes \Gamma^a`,
+center-of-mass `DensityMix` translation invariance and the $`\vec{k} \to \vec{0}`
+observable limit, global $`SU(3)_C \times SU(2)_L \times U(1)_Y` singlets and
+the local-vs-global gauge boundary, and the sectorwise rest-frame mass-gap
+dichotomy (`sm_sector_mass_gap_dichotomy`). On the 163-coordinate E1 baseline,
+`sm_h_esa`, `sm_dGamma_esa`, `exists_potSelfBound_sm`, and
+`smNormalForm_esd_iff_parity_sectors` remain verified.
 :::
 
 :::paragraph
-The boundaries of this chapter are as much a part of it as its theorems. First,
-while `SM-DF1`, `SM-DF2` (for abstract Hermitian coupling matrices `C :
-SmCoupledCouplings (Finset (Fin 96))`), the Tier-2 bosonic floor with the
-unbroken-$`U(1)_{\mathrm{em}}` photon IR contrast, and the `EvenOcc`/`OddOcc`
-parity-sector ESA core of `SM-DF3` are now proved above, binding the concrete
-3-generation Yukawa and gauge-current matrix entries into `C`, proving the
-explicit negative-Dirac unbounded-below theorem, and constructing the single
-Koszul-signed mixed graded outer lift $`\Gamma_s(H_{\mathrm{even}}) \otimes
-\Gamma_a(H_{\mathrm{odd}})` remain open (`SM-DF2`/`SM-DF3` in
-`SM_ESA_COMPLETION_PLAN.md`). Second,
-center-of-mass `DensityMix` translation invariance, global
-$`SU(3)_C \times SU(2)_L \times U(1)_Y` singlet subspaces, unbounded BRST
-cohomology descent with a Krein-positive physical Hilbert quotient, and the
-SM jet-core analogue of QYM's `not_hamControlsChargeOnCore` obstruction remain
-open beyond the finite-dimensional algebraic and canonical-harmonic quotients
-proved above (`SM-DF4`). Third, the Tier-2/Tier-3 SM sector gap split
-(massive QCD, weak, and Higgs sectors vs. the gapless unbroken $`U(1)_{\mathrm{em}}`
-photon; `SM-DF5`), 4-layer Shift-Invert SIRK live dyadic certificates and
-weak-vs-strong perturbation-vs-SIRK cross-checks (`SM-DF6`), Majorana masses
-and the see-saw, dynamical electroweak symmetry breaking (beyond the static
-Higgs potential, Goldstone flatness, radial curvature, and broken-generator mass
-form), measured CKM/PMNS parameters, and the formally distinct Tier-4 Clay/OS
-4D continuum Standard Model are not claimed here.
+The boundaries of this chapter are equally explicit. First, the continuum
+unbounded BRST cohomology physical inner product (beyond the finite-dimensional
+algebraic and canonical-harmonic quotients proved above) and live Rust
+`ShiftInvert` dyadic certificates for the complete coupled direct-Fourier
+operator (resolving `N11`) remain open (`SMN-DF1`–`SMN-DF4` in
+`unfer/docs/SM_RESEARCH_PLAN.md`). Second, Majorana masses and the see-saw,
+dynamical electroweak symmetry breaking (beyond the static Higgs potential,
+Goldstone flatness, radial curvature, and broken-generator mass form), and
+measured CKM/PMNS parameters are not claimed here. Third, the formally distinct
+Tier-4 Clay/OS 4D continuum Standard Model — full local 4D $`O(4)` Euclidean
+covariance across all frames, non-perturbative chiral gauge measure and anomaly
+cancellation, and UV triviality of $`U(1)_Y` and $`\lambda\phi^4` — remains
+strictly separate and open.
 :::

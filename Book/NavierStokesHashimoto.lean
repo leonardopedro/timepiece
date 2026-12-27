@@ -305,6 +305,26 @@ the gap instruments that other sectors enjoy applies here.
 ```
 
 :::paragraph
+*Comparison with the positive compressible acoustic and Eulerian $`H_{\mathrm{sp}}` fibers.*
+Whereas the signed Eulerian KvN fiber above is indefinite and carries no form
+gap because of its off-diagonal strain/vorticity hoppings, the unconstrained
+compressible Lagrangian acoustic fiber
+$`h_{\mathrm{ac}}(\vec{k}, s) = \tfrac12\pi_s^2 + \tfrac12 c^2|\vec{k}|^2 s^2`
+(`BookProof/Ns/ChapterNsCompressibleLagrangian.lean`) is *positive* and
+still provably *gapless* — for the completely different physical reason that
+sound-wave dispersion $`\omega = c|\vec{k}|` vanishes as $`\vec{k} \to \vec{0}`!
+Both positive fibers (acoustic and Eulerian $`H_{\mathrm{sp}}`) satisfy
+unconditional Friedrichs unitary-flow conservation
+$`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}` with no eigenbasis hypothesis:
+:::
+
+```
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.NsCompressibleLagrangian.nsAcoustic_ir_no_gap
+#check @BookProof.NsCompressibleLagrangian.nsSp_outerStoneFlow_eq_gammaBosonic
+```
+
+:::paragraph
 The mechanism is elementary and structural. The Eulerian fiber Hamiltonian on
 the Hermite core is a sum of symmetrized products of the ladder pairs — the
 velocity creation and annihilation operators — and its quadratic form vanishes

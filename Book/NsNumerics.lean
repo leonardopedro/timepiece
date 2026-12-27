@@ -248,12 +248,18 @@ with strict honesty about their solver generation and physical scope:
    checks the 2D-interaction face of `NsLagrangianDetFL` on Galerkin tensor-Hermite
    $`m = 0, 1, 2` Fock sectors (no SIRK run).
  * *Unconstrained compressible barotropic Lagrangian NS*
-   (`ns_compressible_lagrangian_validation.rs`, 12 tests) — pure `f64` DFT/algebra
-   checks of `ns_compressible_lagrangian.cdb` CHECK 1–19 (kinematic $`\rho J = \rho_0`,
+   (`ns_compressible_lagrangian_validation.rs`, 12 tests;
+   `unfer/docs/VERIFY_NS_COMPRESSIBLE.md`) — pure `f64` DFT/algebra checks of
+   `ns_compressible_lagrangian.cdb` CHECK 1–19 (kinematic $`\rho J = \rho_0`,
    variational pressure $`p = \rho^2 e'(\rho)`, enthalpy $`dp = \rho dh`,
    density-weighted pressure convolution $`(1/\rho)\partial_i p = r \star (iqp)`).
-   It performs *no* Fock enclosure and *no* SIRK evolution yet, and its acoustic
-   dispersion $`\omega = c|k|` is *gapless* as $`k \to 0`.
+   The corresponding Lean 4 formalization is now *PROVED* in
+   `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` (`Work/NsCompressibleAudit.lean`
+   32/32), including unconditional `CompLagNsData` Koopman ESA, the gapless
+   acoustic dispersion $`\omega = c|k|` (`nsAcoustic_ir_no_gap`), Friedrichs
+   conservation, Borel PVM, `DensityMix`, and Schwartz convolutions. On the Rust
+   side, `fock_sirk` does not yet perform a `ShiftInvert` SIRK live-certificate
+   run on the full compressible operator.
 
 :::paragraph
 Migrating these suites to `JointKrylovMethod::ShiftInvert` with the 4-layer error

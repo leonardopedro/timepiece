@@ -344,12 +344,14 @@ sector chapter that follows.
 
 *How to read this part.* Read {ref "gauge-symmetry"}[Gauge symmetry] and
 {ref "free-field"}[Free fields] first for the geometric vocabulary (redundant
-coordinates, Mehler priors, quadratic ordering, local operators). Then read
+coordinates, Mehler priors, quadratic ordering, and continuous-momentum QED as
+the gapless abelian sub-theory). Then read
 {ref "stone-resolvent-chain"}[Two commuting flows] and
 {ref "second-quantization-esa"}[Second quantization] before any of the sector
 chapters in Parts V and VI: together they define the nested Fock arena, the
-five-sector enclosure convention, and the essential self-adjointness tools shared
-by all models.
+Koszul-signed graded outer lift $`\Gamma^s \otimes \Gamma^a`, the six-sector
+enclosure convention, and the essential self-adjointness tools shared by all
+models.
 
 {include 0 Book.GaugeSymmetry}
 
@@ -380,9 +382,13 @@ unconditional Tier-3 qualitative rest-frame excitation mass gap for all $`SU(N)`
 with $`N \ge 2`, $`g \neq 0`, plus the classical spatial-profile comparison
 controls in {ref "yang-mills-spectators"}[Two spectator modes]); the Gribov
 ambiguity and statistical source timepieces; the unconditional one-particle gap
-and spectral measure of continuous-momentum $`\lambda\phi^4`; and the 163-coordinate
-Standard Model matter Hamiltonian with its proved potential self-bound and BRST
-cohomology.
+and spectral measure of continuous-momentum $`\lambda\phi^4` (the radial Higgs
+blueprint); and the full direct-Fourier Standard Model (43 continuous bosonic
+coordinates + concrete 96-mode 3-generation chiral CAR matter lifted to the
+Koszul-signed graded Fock space $`\Gamma^s \otimes \Gamma^a`, with negative-Dirac
+unboundedness, `DensityMix` $`\vec{k} \to \vec{0}` limit, local-vs-global gauge
+boundary, and sectorwise rest-frame mass-gap dichotomy) alongside the
+163-coordinate E1 algebraic jet baseline.
 
 *How to read this part.* {ref "real-representations"}[Real representations] and
 {ref "physical-parity"}[Physical parity] establish the relativistic spinor and CP
@@ -391,8 +397,10 @@ structure. {ref "quantization-time-evolution"}[Yang–Mills quantization] and
 `book.tex`'s nested-Fock formalism (read {ref "yang-mills-spectators"}[Two spectator
 modes] only as a classical spatial-profile comparison control), while
 {ref "lambda4-sector"}[the scalar $`\lambda\phi^4` chapter] gives the
-cleanest fully continuous interacting model and {ref "standard-model"}[the Standard
-Model] assembles the complete matter, Higgs, and gauge sector.
+cleanest fully continuous interacting sub-theory (paired with continuous-momentum
+QED in {ref "free-field"}[Free fields]) and {ref "standard-model"}[the Standard
+Model] synthesizes all three sub-theories with three generations of chiral
+matter, Higgs, and gauge interactions.
 
 {include 0 Book.RealRepresentations}
 
@@ -418,13 +426,18 @@ dynamics, followed by the numerical certification pipeline. On the gravity side,
 we pass from the $`3+1` diffeomorphism split and Einstein–Cartan / TEGR
 polymomenta to the 9-component eliminated model (keeping frozen-$`e`
 direct-Fourier torsion separate from dynamical-$`e` momentum convolution, and
-`Mom := Fin 3 → ℤ` boxes separate from continuous $`\mathbb{R}^3_k`) and the
-full-exponential Starobinsky $`R^2` scalaron wall with its unconditional Tier-2
-edge $`E_0 > 0`. On the fluid side, we keep unconstrained compressible
-barotropic Lagrangian NS (no $`\det F = 1` constraint), unconditional
-finite-$`\kappa` penalty Lagrangian Koopman closure (`lagKoopman_esa`),
-Eulerian Fourier-eliminated positive $`H_{\mathrm{sp}}`, and signed Eulerian
-KvN fibers strictly separated. The final three chapters present the
+`Mom := Fin 3 → ℤ` boxes separate from continuous $`\mathbb{R}^3_k`
+`ChapterQgMomCont.lean`, *26/26* audited) and the full-exponential Starobinsky
+$`R^2` scalaron wall with its unconditional Tier-2 edge $`E_0 > 0`, `QG-1`
+full-Fock Friedrichs/PVM lift, `QG-3a` sub-plateau bound state
+($`8 e \alpha < 3 M^6`), and `QG-3b` confining discrete excitation gap. On the fluid side, we keep unconstrained compressible barotropic Lagrangian NS
+(no $`\det F = 1` or pressure-Poisson constraint; proved in Lean 4 with
+barotropic thermodynamics, cavitation barrier, unconditional `CompLagNsData`
+Koopman ESA, gapless acoustic fiber with Friedrichs conservation, `DensityMix`
+invariance, Borel PVM, and Schwartz convolutions), unconditional finite-$`\kappa`
+penalty Lagrangian Koopman closure (`lagKoopman_esa`), Eulerian
+Fourier-eliminated positive $`H_{\mathrm{sp}}`, and signed Eulerian KvN fibers
+strictly separated. The final three chapters present the
 SIRK–Hashimoto certification pipeline (bridged to $`2M` $`\pm 1`-commutator
 U-SIRK via `ChapterKoppermanBridge` and CRT precision) and the physical and
 fluid numerical suites.

@@ -1015,6 +1015,67 @@ once the intertwining data onto `qgFlatCore n` are supplied.
 #check @BookProof.QgAssembledFlatTransfer.qg_assembled_flat_stone_flow
 ```
 
+# Direct-Fourier Continuum Triad/Torsion, Translation Constraint, and Spatial SO(3) (`QG-2`, `QG-4`)
+
+:::paragraph
+All earlier periodic-box models indexed momenta by `Mom := Fin 3 → ℤ`.
+`BookProof/Qg/ChapterQgMomCont.lean` (audited in `Work/QgFormalizationAudit.lean`,
+*26/26* strictly `[propext, Classical.choice, Quot.sound]`) builds the true
+`book.tex` continuous-$`\mathbb{R}^3_k` arena on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^9_e)`
+(zero $`\mathbb{Z}^3` box, zero static derivative jets) and joins it to the
+unmodified Starobinsky scalaron fiber via `TensorSumEsa`.
+:::
+
+:::paragraph
+*Direct-Fourier frozen-$`e` torsion vs. dynamical-$`e` convolution (`QG-2`).*
+At frozen background volume element, the spatial exterior derivative turns into
+$`(k \times e^a)_l` — purely quadratic in momentum with zero convolution — giving
+unconditional inner and outer essential self-adjointness, Stone flow, and
+Friedrichs conservation $`\Gamma(e^{-it h_F}) = e^{-it (d\Gamma(h))_F}`.
+Joining this with `starobinskyEdgeHam M alpha` yields `qgJoint_cpairDom_esa` and
+`qgJoint_stone_flow`. By contrast, making the volume element $`e = \det e_i^a`
+dynamical genuinely introduces momentum-space convolution, recorded honestly by
+`qg_dynamical_e_fourier_convolution` (reusing the Schwartz convolution theorems
+from `ChapterNsCompressibleLagrangian.lean`).
+:::
+
+```
+#check @BookProof.QgMomCont.qgECoord_injective
+#check @BookProof.QgMomCont.qgEMom_injective
+#check @BookProof.QgMomCont.qgTorsionMomCont_inner_esa
+#check @BookProof.QgMomCont.qgTorsionMomCont_outer_esa
+#check @BookProof.QgMomCont.qgTorsionMomCont_inner_flow
+#check @BookProof.QgMomCont.qgTorsion_outerStoneFlow_eq_gammaBosonic
+#check @BookProof.QgMomCont.qgJoint_cpairDom_esa
+#check @BookProof.QgMomCont.qgJoint_stone_flow
+#check @BookProof.QgMomCont.qg_dynamical_e_fourier_convolution
+```
+
+:::paragraph
+*Center-of-mass translation constraint and global spatial $`SO(3)` invariance (`QG-4`).*
+Mirroring the scalar $`\lambda\phi^4`, QYM, and compressible NS chapters,
+`ChapterQgMomCont.lean` proves that the continuous translation group commutes
+with both the inner and outer Stone flows, rules out nonzero
+translation-invariant $`L^2` vectors and pure projectors (and shows constant-$`k`
+states fail square-integrability), establishes finite-weight `DensityMix`
+return-amplitude invariance and the $`\vec{k} \to \vec{0}` bounded continuous
+observable limit, and verifies global spatial $`SO(3)` invariance of the
+momentum, triad, and torsion-cross norms.
+:::
+
+```
+#check @BookProof.QgMomCont.qgMomContTranslationU_comm_innerStoneFlow
+#check @BookProof.QgMomCont.qgMomContOuterTranslationU_comm_outerStoneFlow
+#check @BookProof.QgMomCont.qgMomCont_no_translation_invariant_nonzero_vector
+#check @BookProof.QgMomCont.qgMomCont_pure_projector_not_translation_invariant
+#check @BookProof.QgMomCont.qgMomCont_const_k_not_square_integrable
+#check @BookProof.QgMomCont.qgTranslationMix_return_amplitude_eq
+#check @BookProof.QgMomCont.qgMomCont_k0_bounded_continuous_observable_limit
+#check @BookProof.QgMomCont.qgSpatialRot_k_normSq_eq
+#check @BookProof.QgMomCont.qgSpatialRot_triad_normSq_eq
+#check @BookProof.QgMomCont.qgSpatialRot_torsionCross_normSq_eq
+```
+
 # Summary
 
 The algebraic and operator-theoretic core of the diffeomorphisms/gravity chapter:
@@ -1024,7 +1085,7 @@ The algebraic and operator-theoretic core of the diffeomorphisms/gravity chapter
  * the induced spatial metric as a positive-semidefinite, time-degenerate object with a generalized inverse on the slice;
  * the irreducible $`S + A + \text{trace}` decomposition of the metric field, together with the projected polymomenta $`\mathcal{A}, \mathcal{P}, \mathcal{S}` and the exact Legendre-transform equivalence between the momentum and velocity forms of the 3D Hamiltonian density (`ChapterGravityPolymomentum`);
  * the densitized change of variables $`y = \sqrt e`, $`\tilde e = \sqrt e\, e`, the absorption of the singular $`1/e`, the flat (hyperbolic) principal part, and the Hermite-basis realization on which essential self-adjointness is proved — with `BookProof/ChapterStrichartzWave.lean` proving the flat d'Alembertian case and `ChapterQgFlatContinuumEsa` / `ChapterQgAssembledFlatTransfer` discharging `hflat` directly on the flat continuum core;
- * the *direct-Fourier vs. convolution split*: at frozen density $`e`, linear torsion $`T_{\mu\nu}^i(k) = i(k_\mu e_\nu^i - k_\nu e_\mu^i)` is momentum-diagonal (no convolution), whereas dynamical $`e = \det e_i^a`, $`1/e`, and $`e\mathcal{T}^2` require genuine momentum convolution inside $`h`; global Poincaré/Lorentz/diffeomorphism `DensityMix` constraints on continuous $`L^2(\mathbb{R}^3_k \times \cdots)` remain open (`QG-4`);
+ * the *direct-Fourier vs. convolution split and continuous $`\mathbb{R}^3_k` triad/torsion model* (`ChapterQgMomCont.lean`, `QG-2` & `QG-4`, *26/26* audited in `Work/QgFormalizationAudit.lean`): at frozen density $`e`, linear torsion $`T_{\mu\nu}^i(k) = i(k_\mu e_\nu^i - k_\nu e_\mu^i)` is momentum-diagonal (zero convolution), joined to unmodified `starobinskyEdgeHam` (`qgJoint_cpairDom_esa`, `qgJoint_stone_flow`), whereas dynamical $`e = \det e_i^a`, $`1/e`, and $`e\mathcal{T}^2` require genuine momentum convolution inside $`h` (`qg_dynamical_e_fourier_convolution`); global translation `DensityMix` invariance, the $`\vec{k} \to \vec{0}` observable limit, and spatial $`SO(3)` norm invariance are proved, while dynamical non-frozen $`e` and indefinite-signature continuum BRST cohomology remain open (`QG-7`);
  * the half-density unitary $`L^2((0,\infty),de) \simeq L^2((0,\infty),2y\,dy)` of that change of variables, constructed rather than assumed, at which the unitary-transfer theorem is instantiated;
  * the gauge-fixed $`84`-dimensional field-space Hamiltonian on the Gauss–polynomial core of $`L^2(\mathbb{R}^{84})`, its canonical commutation relations, its symmetry and quadratic form, and the Friedrichs extension of its elliptic truncation — with the indefinite physical signature recorded rather than hidden;
  * the BRST charge of that field space: the $`\mathbb{Z}_2^{19}` ghost sector with its canonical anticommutation relations, the graded field space on which bosons and ghosts commute, the $`\mathfrak{gl}(84)` constraint generators, the nilpotency $`\Omega^2 = 0`, and a concrete non-abelian instance witnessing that the construction is not vacuous;

@@ -534,10 +534,13 @@ and blows up as $`\varepsilon \to 0`. Thus gradient domination does not replace
 the Kato flow route (`lagComparison_esa` / `lagKoopman_esa`) that closed the
 standing hypothesis unconditionally above (at finite bulk modulus $`\kappa \ge 0` —
 recall that $`V_\kappa` is a *weakly compressible* quadratic-in-$`(J - 1)` barotropic
-material potential; for the general *unconstrained compressible* barotropic energy
-$`W(J) = \rho_0 e(\rho_0/J)` and its completed square, see `ns_compressible_lagrangian.cdb`
-CHECK 18–19, keeping the growth hypothesis on $`e(\rho)` and cavitation $`J \to 0^+`
-as explicit analytic boundaries).
+material potential; `BookProof/Ns/ChapterNsCompressibleLagrangian.lean` now
+generalizes this exact Kato-flow closure to any coercive polynomial barotropic
+energy $`W(F) \ge 0` with nonnegative shear/bulk viscosity via
+`CompLagNsData.compLagComparison_esa` and `CompLagNsData.compLagKoopman_esa`,
+recovering $`V_\kappa` by `compLagData_of_penalty_pot`, while keeping
+non-polynomial $`e(\rho)` growth and cavitation $`J \to 0^+` as explicit
+analytic boundaries).
 :::
 
 ```
@@ -550,6 +553,9 @@ as explicit analytic boundaries).
 #check @BookProof.NsVolDomExpansion.volDom_fails_of_normal_form
 #check @BookProof.NsVolDomMuLagrangian.lagGradDom_mu
 #check @BookProof.SmReverseEllipticQuartic.not_gradDom_flat_quartic
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagComparison_esa
+#check @BookProof.NsCompressibleLagrangian.CompLagNsData.compLagKoopman_esa
+#check @BookProof.NsCompressibleLagrangian.compLagData_of_penalty_pot
 ```
 
 # The Pressure Does Not Change the Comparison Operator
@@ -566,7 +572,9 @@ than by a new gauge symmetry. (*Contrast with unconstrained compressible NS:* wh
 incompressibility constraint $`\operatorname{div} u = 0` / $`\det F = 1` is dropped,
 pressure is *not* a second-class Lagrange multiplier at all, but a local thermodynamic
 equation of state $`p = \rho^2 e'(\rho)` derived from $`W(J) = \rho_0 e(\rho_0/J)` under
-kinematic mass conservation $`\rho J = \rho_0`; no pressure-Poisson inversion occurs.)
+kinematic mass conservation $`\rho J = \rho_0`, verified in Lean by
+`BarotropicEOS.hasDerivAt_storedEnergy` and `BarotropicEOS.hamDensity_legendre`;
+no pressure-Poisson inversion occurs.)
 :::
 
 :::paragraph

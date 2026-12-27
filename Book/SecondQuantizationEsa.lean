@@ -64,13 +64,21 @@ the `BookProof/Qym/` product-flow, occupation-basis and graph-norm modules
 
 :::paragraph
 An ordinary Fock space counts quanta of *one* kind. A *nested* Fock space puts a Fock
-space inside a Fock space:
+space inside a Fock space — turning a nonlinear field theory into an operator that is
+*quadratic* in its outer creation and annihilation ladders:
 :::
 
-* the *inner* level holds the "types" — the modes, fields, or one-particle states a
-  quantum of the theory can carry;
-* the *outer* level counts quanta of those types — how many inner excitations of each
-  kind are present at once.
+* the *inner* level holds the single-excitation state space $`\mathcal{H}_{\mathrm{inner}}` —
+  continuous spatial momenta $`\vec{k} \in \mathbb{R}^3`, field amplitudes (scalar $`\varphi`,
+  gauge potentials $`A_i^a`, Higgs doublet $`\varphi_a`, or fluid parcel variables), and
+  any finite matter/spinor CAR space (such as the $`96` complex fermion modes of the Standard
+  Model);
+* the *outer* level counts whole excitations ("Universes" in the terminology of `book.tex`):
+  bosonic (parity-even) inner excitations live in the symmetric Fock space
+  $`\Gamma^s(\mathcal{H}_{\mathrm{even}})`, fermionic (parity-odd) inner excitations live in
+  the antisymmetric Fock space $`\Gamma^a(\mathcal{H}_{\mathrm{odd}})`, and the full state
+  space is the Koszul-signed tensor product
+  $`\Gamma^s(\mathcal{H}_{\mathrm{even}}) \otimes \Gamma^a(\mathcal{H}_{\mathrm{odd}})`.
 
 :::paragraph
 A basis state is then as concrete as a shopping list: *two quanta of inner type $`e_3`, one
@@ -86,15 +94,18 @@ Every final Hamiltonian of record in the programme has the same shape:
 $$`H \;=\; \sum_{i,j} h_{ij}\, C^\dagger(e_i)\, A(e_j) \;=\; d\Gamma(h),`
 
 :::paragraph
-with creation on the left and annihilation on the right. A quartic nonlinearity, an
-exponential wall, or a singular potential enters only the one-particle matrix elements
-$`h_{ij}`; at the outer level the operator is quadratic in the outer ladders whatever the
-inner operator $`h` is. Thus the spectral and self-adjointness questions for the outer
-Hamiltonian reduce to questions about $`h`.
+with creation on the left and annihilation on the right. A quartic nonlinearity, a
+non-abelian gauge interaction, a Yukawa coupling, an exponential wall, or a singular
+potential enters *only* the one-particle matrix elements $`h_{ij}`; at the outer level the
+operator is quadratic in the outer ladders whatever the inner operator $`h` is. On the
+$`n`-particle sector, $`d\Gamma(h)` acts as the derivation
+$`\sum_{r=1}^n 1 \otimes \cdots \otimes h \otimes \cdots \otimes 1`, so spectral and
+self-adjointness questions for the outer Hamiltonian reduce directly to questions about
+$`h`.
 :::
 
 :::paragraph
-The source manuscript states this recursive construction directly. Its historical signed
+The source manuscript states this recursive construction explicitly. Its historical signed
 Navier–Stokes Koopman presentation is written in the same enclosure form,
 $`H = \int d^3\vec x\, a^\dagger(\vec x)\, H(\vec x)\, a(\vec x)` with
 $`H(\vec x) = \pi^i(u_j u_{i,j} - \nu u_{i,jj}) + (h.c.)` — one-particle operator inside,
@@ -104,67 +115,73 @@ the Hamiltonian acting in the Fock-space is not quadratic in the creation/annihi
 operators, then we can consider instead a new Fock-space where the base Hilbert space is
 the original Fock-space. The new Hamiltonian is quadratic in the creation/annihilation
 operators."* (The historical signed inner operator is distinct from the positive eliminated
-Navier–Stokes operator in the table below; the quotation defines the recursive enclosure
-architecture, not an equality between those two inner operators.) Combined with
-Quadratic Ordering ({ref "free-field"}[Free fields]), non-derivative interactions such as
-the $`\lambda\phi^4` double well remain inside the inner one-particle operator $`h`,
-keeping the outer Hamiltonian purely quadratic $`d\Gamma(h)` with null outer-vacuum
-expectation value and preserving exponential/unitary flow laws without introducing outer
-quartic couplings (which would arise only if spatial-derivative field couplings were placed
-outside $`h`).
+and compressible Lagrangian Navier–Stokes operators in the table below; the quotation
+defines the recursive enclosure architecture, not an equality between those inner
+operators.) Combined with Quadratic Ordering ({ref "free-field"}[Free fields]),
+non-derivative interactions remain inside $`h`, keeping the outer Hamiltonian purely
+quadratic $`d\Gamma(h)` without introducing outer quartic vertices.
 :::
 
 :::paragraph
-Two consequences of that definition govern the field-theory chapters. First, the inner
-space is where the fields and any eliminated spatial-derivative modes live. Second,
-products of fields and their spatial derivatives are represented in momentum space by a
-*convolution* inside $`h` — for instance
-$`\mathcal F[u_j\,\partial_m u_i](Q) = \int 2\pi i\,\langle q,m\rangle\, \hat u_i(q)\,\hat u_j(Q-q)\,dq`
-(`BookProof.NsAdvectionConvolution.fourier_advection_convolution`,
-`fourier_advection_sum`), with the same device for the quantum-gravity vielbein derivative
-modes (`ChapterQgFourierElimination`, `ChapterQgFullEliminated`). Replacing coordinate-space
-derivative constraints with inner momentum convolutions (or diagonal $`|k|^2` multipliers in
-continuous-momentum $`\lambda\phi^4`) avoids unclosed derivative constraints altogether.
+*Four structural rules* govern every field-theory and fluid chapter that follows, and each
+one prevents a classic misreading:
 :::
 
-:::paragraph
-Three elementary facts about $`d\Gamma(h)` anchor every application and prevent the most
-common misreadings:
-:::
-
-* *The zero-vacuum identity — and why $`h \ge 0` is still required.* Because every
-  summand of $`\sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` ends in an outer annihilator and
-  $`A(e_j)|\Omega\rangle_{\text{outer}} = 0` for every $`j`, one has
-  $`d\Gamma(h)|\Omega\rangle = 0` for *any* one-particle operator $`h` — positive or not
-  (`ym_fock_vacuum_annihilated`). Calling $`|\Omega\rangle` a *ground state*, however,
-  requires $`h \ge 0`: if $`h` has a negative-energy state, occupying $`n` outer quanta of
-  that state drives the energy to $`-\infty` as $`n \to \infty`; if $`h` has zero modes,
-  their outer occupations produce additional zero-energy ground states; only when
-  $`h \ge m I` with $`m > 0` on the entire inner space does the $`n`-particle sector have
-  unshifted floor at least $`nm`, giving a *Tier-2* zero-Universe ($`\Omega_{\mathrm{out}}`)
-  $`\to` one-Universe floor above the unique outer vacuum. An inner excitation difference
-  $`E_1 - E_0 > 0` does not supply this unshifted floor — instead, because $`\Omega_{\mathrm{out}}`
-  holds zero physical Universes, shifting $`h_{\mathrm{phys}} = h - \lambda_0(h) I` sets the
-  physical 1-Universe ground state to energy $`0`, making $`M_{\mathrm{phys}} = \lambda_1(h) - \lambda_0(h) > 0`
-  the shift-invariant *Tier-3* physical 1-Universe excitation mass gap.
-* *The shift law.* For any scalar $`c`,
-  $`d\Gamma(h + cI) = d\Gamma(h) + c\,\mathcal{N}_{\mathrm{out}}`, where
-  $`\mathcal{N}_{\mathrm{out}} = \sum_i C^\dagger(e_i) A(e_i)` is the outer number
-  operator. Shifting $`h` alters every occupied outer sector, so positivity obtained by
-  adding $`cI` concerns that shifted comparison model rather than the unshifted physical
-  record.
-* *Why $`d\Gamma(B^2) \neq d\Gamma(B)^2`.* Take the simplest operator $`B = I`. Then
-  $`d\Gamma(I) = \mathcal{N}_{\mathrm{out}}` acts on an $`n`-particle state as
-  multiplication by $`n`. Hence $`d\Gamma(I)^2` acts as $`n^2`, whereas
-  $`d\Gamma(I^2) = d\Gamma(I)` acts as $`n`! They coincide on the zero- and one-particle
-  sectors ($`0^2 = 0` and $`1^2 = 1`) and differ for every $`n \ge 2` because $`d\Gamma(B)^2`
-  contains cross terms acting on two *distinct* outer particles. Interactions such as $`B^2`
-  must therefore be formed inside $`h` first before lifting to $`d\Gamma(h)`.
+1. *Outer vacuum annihilation vs. ground-state status (and Tier 2 vs. Tier 3).* Because every
+   summand of $`\sum_{i,j} h_{ij} C^\dagger(e_i) A(e_j)` ends in an outer annihilator and
+   $`A(e_j)|\Omega\rangle_{\mathrm{out}} = 0` for every $`j`, one has
+   $`d\Gamma(h)|\Omega\rangle_{\mathrm{out}} = 0` for *any* one-particle operator $`h` —
+   positive or not, and *without deleting any inner scalar constant*
+   (`ym_fock_vacuum_annihilated`, `dGammaGraded_vacuum_annihilation`). Calling
+   $`|\Omega\rangle_{\mathrm{out}}` a *ground state*, however, requires $`h \ge 0`: if $`h`
+   has a negative-energy state (as happens with the first-order chiral Dirac operator),
+   occupying $`n` outer quanta drives the energy to $`-\infty` as $`n \to \infty`; only when
+   $`h \ge m I` with $`m > 0` on the entire inner space does the $`n`-particle sector have
+   unshifted floor at least $`nm`, giving a *Tier-2* zero-Universe $`\to` one-Universe
+   floor above the unique outer vacuum. An inner excitation difference
+   $`M_{\mathrm{phys}} = \lambda_1(h(\vec{0})) - \lambda_0(h(\vec{0})) > 0` is the
+   shift-invariant *Tier-3* physical 1-Universe excitation mass gap.
+2. *The inner shift law.* For any real constant $`c`,
+   $`d\Gamma(h + cI) = d\Gamma(h) + c\,\mathcal{N}_{\mathrm{out}}`, where
+   $`\mathcal{N}_{\mathrm{out}} = \sum_i C^\dagger(e_i) A(e_i)` is the outer number
+   operator (`outerHam_add_const`, `dGammaGraded_shift_law`). Dropping or adding a scalar
+   constant inside $`h` changes the energy of every occupied outer sector by $`nc`, so inner
+   constants are always preserved in the operator of record.
+3. *Why products stay inside $`h` while commutators lift linearly.* Take $`B = I`: then
+   $`d\Gamma(I) = \mathcal{N}_{\mathrm{out}}` acts as $`n` on the $`n`-particle sector, so
+   $`d\Gamma(I)^2` acts as $`n^2` whereas $`d\Gamma(I^2) = d\Gamma(I)` acts as $`n`. They
+   agree for $`n \in \{0, 1\}` and differ for every $`n \ge 2` because $`d\Gamma(B)^2`
+   creates cross terms acting on two *distinct* outer particles. Interactions such as
+   $`B^2` must therefore be multiplied inside $`h` first before lifting once to $`d\Gamma(h)`.
+   By contrast, those cross terms cancel identically in a *commutator*, yielding the exact
+   Lie-algebra homomorphism $`[d\Gamma(A), d\Gamma(B)] = d\Gamma([A, B])`
+   (`hbosonicFockOp_comm`).
+4. *Direct-Fourier (`[W, U] = 0`) vs. momentum convolution inside $`h`.* On `book.tex`'s
+   decoupled inner space $`L^2(\mathbb{R}^3_x \times \mathbb{R}^m_Q)`, spatial coordinates
+   $`x_j` and field amplitudes $`Q_a` satisfy $`[\partial_{x_j}, Q_a] = 0` and
+   $`\partial_{x_j}^\dagger = -\partial_{x_j}`. Whenever a squared field-strength or
+   covariant-derivative form splits as $`U_r + W_r` with anti-Hermitian linear derivative
+   $`U_r` and Hermitian algebraic interaction $`W_r`, the cubic cross term vanishes
+   identically:
+   $`\tfrac12(U_r + W_r)^\dagger(U_r + W_r) = \tfrac12 U_r^\dagger U_r + \tfrac12 W_r^2 + \tfrac12[W_r, U_r]`
+   with $`[W_r, U_r] = 0`. A direct 3D Fourier transform $`\partial_{x_j} \mapsto i k_j`
+   therefore puts $`\lambda\phi^4`, QED, QYM, and all $`49` bosonic squares of the Standard
+   Model directly into continuous momentum space *with zero static derivative-jet coordinates
+   and zero bosonic momentum convolutions*. By contrast, Navier–Stokes advection
+   $`u_j\,\partial_m u_i`, Lagrangian $`\det(I + \nabla_a \xi)`, and compressible
+   density-weighted pressure $`(1/\rho)\partial_i p` genuinely multiply fields with spatial
+   derivatives and become *Schwartz momentum-space convolutions* inside $`h`
+   (`fourier_advection_convolution`, `fourier_densityWeightedPressure_convolution`,
+   `fourier_gradProd_convolution`).
 
 ```
 #check @BookProof.YangMillsFockGapChain.ym_fock_vacuum_annihilated
+#check @BookProof.Phi4.Model.outerHam_add_const
+#check @BookProof.Phi4.Model.hbosonicFockOp_comm
 #check @BookProof.NsAdvectionConvolution.fourier_advection_convolution
 #check @BookProof.NsAdvectionConvolution.fourier_advection_sum
+#check @BookProof.NsCompressibleLagrangian.fourier_densityWeightedPressure_convolution
+#check @BookProof.NsCompressibleLagrangian.fourier_gradProd_convolution
 ```
 
 :::paragraph
@@ -186,25 +203,24 @@ programme's six physical sectors, the same outer enclosure $`d\Gamma(h)` holds:
 
 | Sector | Operator inside the enclosure |
 | :--- | :--- |
+| $`\lambda\phi^4` | Continuous-momentum scalar $`h = \tfrac12 p_\varphi^2 + \tfrac12 |k|^2\varphi^2 + \tfrac{\lambda}{4}(\varphi^2 - v^2)^2` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}_\varphi)` (zero convolution, zero jets; `momContModel`) |
+| QED | Continuous-momentum Maxwell $`h = \tfrac12|\pi_A|^2 + \tfrac12|k \times A|^2` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^3_A)` (zero convolution, exact Gauss commutation, gapless transverse photon; `qedMomContModel`) |
 | QYM | *Direct-Fourier:* $`h_0 + g^2 V_4` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}^{3 N_c}_A)` (`ymMomContModel`, zero convolution since $`[W_{ia}, U_{ia}] = 0`). *Jet:* Weyl-gauge kinetic and full magnetic square on $`L^2(\mathbb{R}^{99})` (`ymHamiltonian`). |
-| QED | Specified abelian operator with its interactions; photon results keep their infrared scope |
-| QG | $`R^2` vielbein/TEGR, exact exponential wall $`V(\phi)=A(1-e^{-b\phi})^2`, and scalaron–vielbein interactions |
-| NS | Positive $`H_{\rm sp}=H_{\rm visc}+H_{\rm advect}` on the Fourier-eliminated parcel |
-| SM | 163-coordinate Weyl-polynomial bosonic matter–Higgs–gauge operator paired with the fermionic Dirac–Yukawa CAR sector |
-| $`\lambda\phi^4` | Continuous-momentum scalar $`h = \tfrac12 p_\varphi^2 + \tfrac12 |k|^2\varphi^2 + \tfrac{\lambda}{4}(\varphi^2 - v^2)^2` on $`L^2(\mathbb{R}^3_k \times \mathbb{R}_\varphi)` |
+| SM | *Direct-Fourier:* 43 continuous bosonic coords $`(\vec{k}, G, W, B, \varphi)` + concrete 96-mode 3-generation chiral CAR matter with Dirac, gauge–matter, and Yukawa couplings inside $`h`, lifted once to $`\Gamma^s \otimes \Gamma^a` (`smMomContModel`, `ChapterSmGradedFockEsa`, `ChapterSmExistenceUniqueness`). *Jet comparison:* 163-coord E1 algebraic arena. |
+| NS | *Unconstrained compressible barotropic Lagrangian NS:* kinematic $`\rho J = \rho_0`, $`W(J) = \rho_0 e(\rho_0/J)`, $`p = \rho^2 e'(\rho)`, shear/bulk viscosity, and Schwartz convolutions (`ChapterNsCompressibleLagrangian`; finite-$`\kappa` $`V_\kappa` is the quadratic special case). *Eulerian:* positive $`H_{\rm sp}` on $`L^2(\mathbb{R}^6)` and signed KvN comparison. |
+| QG | Unmodified Starobinsky $`R^2` scalaron (`starobinskyEdgeHam`, `QG-1` full-Fock lift & PVM, `QG-3a` sub-plateau bound state, `QG-3b` confining gap) + direct-Fourier continuous-$`\mathbb{R}^3_k` triad/torsion (`ChapterQgMomCont`, `QG-2` & `QG-4`, *26/26* audited), with dynamical-$`e` convolution and `QG-7` explicitly open |
 
 :::paragraph
-Several sector boundaries belong next to this table. The signed Navier–Stokes Koopman
-generator is a separate dynamics/comparison object, not the positive eliminated $`H_{\rm sp}`.
-For quantum gravity, the scalaron wall keeps its exact exponential form
-$`V(\phi) = A(1 - e^{-b\phi})^2` with positive constants; a quadratic Taylor model or an
-isolated scalaron fiber can serve as a comparison, but its gap is not automatically a gap
-of the full coupled vielbein operator. Products of fields and their spatial derivatives
-become momentum convolutions inside $`h` for Navier–Stokes and quantum gravity, whereas in
-continuous-momentum $`\lambda\phi^4` and direct-Fourier QYM (`ymMomContModel`, where
-$`[W_{ia}, U_{ia}] = 0` on decoupled $`(x, A)` kills the cubic cross term) spatial derivatives
-enter strictly quadratically and Fourier-transform directly to momentum multipliers *without
-convolution*.
+Several sector boundaries belong next to this table. For Navier–Stokes, the general
+unconstrained compressible barotropic Lagrangian theory eliminates the pressure-Poisson
+constraint completely because pressure is a local equation of state $`p = \rho^2 e'(\rho)`;
+its acoustic fiber has gapless sound waves $`\omega = c|\vec{k}|`, distinct from the
+confined oscillator comparison `lagCanData` and from the signed Eulerian KvN generator.
+For the Standard Model, all $`49` bosonic squares satisfy $`[W_r, U_r] = 0`, so spatial
+derivatives transform directly to $`\vec{k} \in \mathbb{R}^3` without bosonic convolutions;
+the full chiral Dirac term makes the inner operator unbounded below without obstructing
+essential self-adjointness or unitary time evolution, and the physical spectrum splits into
+gapped QCD/weak/Higgs sectors alongside the gapless unbroken $`U(1)_{\mathrm{em}}` photon.
 :::
 
 :::paragraph
@@ -944,4 +960,40 @@ five steps:
 #check @BookProof.SecondQuantizationFriedrichs.hbosonic_dGamma_friedrichs_eq_closure
 #check @BookProof.SecondQuantizationFriedrichs.gammaBosonicCompleteCLM
 #check @BookProof.SecondQuantizationFriedrichs.gammaBosonic_stoneU_eq_friedrichs_stoneU
+```
+
+# Mixed Bosonic–Fermionic Graded Outer Lift
+
+:::paragraph
+Purely bosonic sectors ($`\lambda\phi^4`, pure QED, pure QYM, and bosonic fluid models)
+need only the symmetric outer Fock space $`\Gamma^s(\mathcal{H})`. As soon as chiral matter
+fermions enter — as in the full Standard Model — each inner one-particle configuration
+carries a $`\mathbb{Z}_2` fermion-number parity: even-occupation inner states carry bosonic
+outer statistics, while odd-occupation inner states carry fermionic outer statistics. The
+combined outer Hilbert space is therefore the graded tensor product
+$`\Gamma^s(\mathcal{H}_{\mathrm{even}}) \otimes \Gamma^a(\mathcal{H}_{\mathrm{odd}})`,
+equipped with the Koszul swap sign $`(-1)^{p_1 p_2}` that guarantees anticommutation
+between odd-sector outer creation/annihilation operators while bosonic operators commute
+with everything.
+:::
+
+:::paragraph
+`BookProof/Sm/ChapterSmGradedFockEsa.lean` builds this single mixed graded outer lift
+$`d\Gamma_{\mathrm{graded}}(h)` unconditionally from essential self-adjointness on the
+even and odd inner sectors: it is symmetric and essentially self-adjoint on the completed
+graded domain, generates a unique unitary Stone flow, annihilates the empty outer vacuum
+$`\Omega_{\mathrm{out}}` automatically via its right outer annihilators, and satisfies the
+exact shift law $`d\Gamma_{\mathrm{graded}}(h + cI) = d\Gamma_{\mathrm{graded}}(h) + c\,\mathcal{N}_{\mathrm{out}}`
+across both even and odd outer particle counts.
+:::
+
+```
+#check @BookProof.SmGradedFockEsa.dense_hfermionicFockDom
+#check @BookProof.SmGradedFockEsa.dGammaGraded_symmetricOn
+#check @BookProof.SmGradedFockEsa.dGammaGraded_esa
+#check @BookProof.SmGradedFockEsa.dGammaGraded_stone_flow
+#check @BookProof.SmGradedFockEsa.dGammaGraded_vacuum_annihilation
+#check @BookProof.SmGradedFockEsa.dGammaGraded_shift_law
+#check @BookProof.SmGradedFockEsa.koszulSwapSign_symm
+#check @BookProof.SmGradedFockEsa.koszulSwapSign_sq
 ```
