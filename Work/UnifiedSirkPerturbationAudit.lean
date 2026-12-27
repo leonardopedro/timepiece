@@ -1,0 +1,19 @@
+import BookProof.Sirk.ChapterUnifiedSirkPerturbation
+import BookProof.RoadmapAudit.AxiomAudit
+
+-- ChapterUnifiedSirkPerturbation: 4-layer Shift-Invert telescope, signed Duhamel &
+-- KvN bilinear-transpose sign flip, inner-to-outer commutator, 2-particle negative control,
+-- Dyson first-order remainder, and NS/SM/QG instantiations.
+#audit_axioms BookProof.UnifiedSirkPerturbation.unified_sirk_four_layer_telescope
+#audit_axioms BookProof.UnifiedSirkPerturbation.unified_sirk_shiftInvert_budget_bridge
+#audit_axioms BookProof.UnifiedSirkPerturbation.signed_duhamel_remainder_bound
+#audit_axioms BookProof.UnifiedSirkPerturbation.ns_kvn_conjugation_sign_flip
+#audit_axioms BookProof.UnifiedSirkPerturbation.dGamma_commutator_eq_dGamma_comm
+#audit_axioms BookProof.UnifiedSirkPerturbation.dGamma_mul_ne_dGamma_comp
+#audit_axioms BookProof.UnifiedSirkPerturbation.dyson_first_order_outer_bound
+#audit_axioms BookProof.UnifiedSirkPerturbation.ns_unified_sirk_telescope
+#audit_axioms BookProof.UnifiedSirkPerturbation.sm_unified_sirk_telescope
+#audit_axioms BookProof.UnifiedSirkPerturbation.qg_unified_sirk_telescope
+#audit_axioms BookProof.UnifiedSirkPerturbation.ns_dyson_first_order_bound
+#audit_axioms BookProof.UnifiedSirkPerturbation.sm_dyson_first_order_bound
+#audit_axioms BookProof.UnifiedSirkPerturbation.qg_dyson_first_order_bound

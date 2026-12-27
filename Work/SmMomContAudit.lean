@@ -1,0 +1,40 @@
+import BookProof.Sm.ChapterSmMomCont
+import BookProof.Sm.ChapterSmMomContFullEsa
+import BookProof.RoadmapAudit.AxiomAudit
+
+-- Direct-Fourier bosonic SM (SM-DF1 + Tier-2 bosonic gap + photon contrast)
+#audit_axioms BookProof.SmMomCont.smG_mag_sq_split
+#audit_axioms BookProof.SmMomCont.smW_mag_sq_split
+#audit_axioms BookProof.SmMomCont.smHiggs_covD_sq_split
+#audit_axioms BookProof.SmMomCont.smMomCont_inner_esa
+#audit_axioms BookProof.SmMomCont.smMomCont_outer_esa
+#audit_axioms BookProof.SmMomCont.smMomCont_outerStoneFlow_eq_gammaBosonic
+#audit_axioms BookProof.SmMomCont.smMomCont_window_solve_convergence
+#audit_axioms BookProof.SmMomCont.smMomCont_mehler_sirk
+#audit_axioms BookProof.SmMomCont.smMomCont_gluon_inner_gap
+#audit_axioms BookProof.SmMomCont.smMomCont_weak_inner_gap
+#audit_axioms BookProof.SmMomCont.smMomCont_bosonic_closure_floor
+#audit_axioms BookProof.SmMomCont.smMomCont_bosonic_outer_gap
+#audit_axioms BookProof.SmMomCont.smMomCont_photon_dispersion
+#audit_axioms BookProof.SmMomCont.smMomCont_photon_ir_no_gap
+
+-- Complete coupled direct-Fourier SM ESA (SM-DF2 + parity-graded SM-DF3 core)
+#audit_axioms BookProof.SmMomContFullEsa.modelFlN_esa
+#audit_axioms BookProof.SmMomContFullEsa.coupledFull_h_esa
+#audit_axioms BookProof.SmMomContFullEsa.coupledFull_inner_flow
+#audit_axioms BookProof.SmMomContFullEsa.coupledFull_dGamma_esa
+#audit_axioms BookProof.SmMomContFullEsa.smMomFlN_esa
+#audit_axioms BookProof.SmMomContFullEsa.smMom_k_comm_flN
+#audit_axioms BookProof.SmMomContFullEsa.smMom_q_comm_flN
+#audit_axioms BookProof.SmMomContFullEsa.smMomContFull_h_esa
+#audit_axioms BookProof.SmMomContFullEsa.smMomContFull_inner_flow
+#audit_axioms BookProof.SmMomContFullEsa.smMomContFull_dGamma_esa
+#audit_axioms BookProof.SmMomContFullEsa.smMomContFull_dGamma_symmetricOn
+#audit_axioms BookProof.SmMomContFullEsa.fermiOpMatrix_hermitian
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_h_esa
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_inner_flow
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_dGamma_esa
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_even_esa
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_odd_esa
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_even_dGamma_esa
+#audit_axioms BookProof.SmMomContFullEsa.sm96_momCont_odd_dGamma_esa
