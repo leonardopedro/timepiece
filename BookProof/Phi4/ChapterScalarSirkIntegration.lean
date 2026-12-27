@@ -5157,6 +5157,69 @@ theorem phi4_window_return_prob_error_uniform (p : Parameters) (x : L2d 4) {k : 
   have h := phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
   simpa [phi4WindowTrajectory] using h
 
+set_option maxHeartbeats 1000000 in
+-- reason: composing the window-flow derivative with the weighted Hermite Gronwall estimate.
+/-- **X2 Grönwall reduction.**  If the compressed window generator satisfies the
+same-index weighted Hermite estimate `√(hn m (T_C w_C s)) ≤ K √(hn m (w_C s))`
+with a constant `K` independent of `C`, then the windowed trajectory obeys the
+`C`-uniform moment bound `M = √(hn m x) exp (K t)`. -/
+theorem phi4_window_hn_moment_bound_of_generator_estimate
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t K : ℝ}
+    (hK : 0 ≤ K) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hgen : ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (phi4WindowTrajectory p x C s))).toReal ≤
+      K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s)).toReal) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) := by
+  intro C hC s hs
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  let hV : V ≤ T.domain := polyWindow_le_domain p C
+  let B : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
+  let w : ℝ → L2d 4 := fun r => phi4WindowTrajectory p x C r
+  have hxV : x ∈ V := hx C hC
+  have hwV : ∀ r, w r ∈ V := fun r => phi4WindowTrajectory_mem p x C r hxV
+  have hBV : ∀ r, B (w r) ∈ V := by
+    intro r
+    change BookProof.BrstUnboundedLeakage.projOp V
+      (BookProof.BrstUnboundedLeakage.opProj T V hV (w r)) ∈ V
+    exact BookProof.BrstUnboundedLeakage.projOp_apply_mem V _
+  have hderiv : ∀ r, HasDerivAt w ((-Complex.I) • B (w r)) r := by
+    intro r
+    have hflow := BookProof.BrstLeakage.hasDerivAt_flow B x r
+    simpa [w, phi4WindowTrajectory, B, T, V, hV] using hflow
+  have hgen' : ∀ r ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p) (B (w r))).toReal ≤
+        K * Real.sqrt (hn (2 * k + phi4LadderOrder p) (w r)).toReal :=
+    fun r hr => hgen C hC r hr
+  have hgron := sqrt_hn_trajectory_le_exp (d := 4) (by norm_num)
+    (2 * k + phi4LadderOrder p) C
+    (T := B) (w := w) (w' := fun r => (-Complex.I) • B (w r))
+    (t := t) (K := K) hwV hBV hderiv (fun r => rfl) hgen' s hs
+  have hw0 : w 0 = x := by simp [w, phi4WindowTrajectory, BookProof.BrstLeakage.flow]
+  have hexp_le : Real.exp (K * s) ≤ Real.exp (K * t) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 hK)
+  have hle : Real.sqrt (hn (2 * k + phi4LadderOrder p) (w s)).toReal ≤
+      Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t) := by
+    calc Real.sqrt (hn (2 * k + phi4LadderOrder p) (w s)).toReal
+        = Real.sqrt (hn (2 * k + phi4LadderOrder p) (w 0)).toReal *
+            Real.exp (K * s) := hgron
+      _ = Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+            Real.exp (K * s) := by rw [hw0]
+      _ ≤ Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+            Real.exp (K * t) := by
+          exact mul_le_mul_of_nonneg_left hexp_le (Real.sqrt_nonneg _)
+  have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2
+  have hof := ENNReal.ofReal_le_ofReal hsq
+  rw [ofReal_sq_sqrt_hn (d := 4) (by norm_num) (2 * k + phi4LadderOrder p) C
+    (hwV s)] at hof
+  simpa [w] using hof
+
 end NumberMomentCutoffRate
 
 end

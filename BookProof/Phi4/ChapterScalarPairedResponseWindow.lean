@@ -1,4 +1,5 @@
 import BookProof.Phi4.ChapterScalarInInFrgLiveWindow
+import BookProof.Phi4.ChapterScalarPairedResponse
 
 /-!
 # Continuous Hermite-window embedding of the paired-response cells (`X3c`)
@@ -22,6 +23,8 @@ open MvPolynomial BookProof.YangMillsHermite
 open BookProof.FriedrichsCanonical BookProof.FriedrichsExtension
 open BookProof.FriedrichsExtension.FormDom
 open BookProof.Phi4.LiveMatrix
+
+set_option maxRecDepth 100000
 
 /-- The multi-index with occupations `(a, b, c, d)` in the four modes. -/
 noncomputable def pairedOcc4 (a b c d : ℕ) : Fin 4 →₀ ℕ :=
@@ -493,8 +496,6 @@ lemma pairedWindowOcc_injective : Function.Injective pairedWindowOcc := by
   intro i j h
   apply pairedWindowKey_injective
   simp [pairedWindowKey, h]
-
-set_option maxRecDepth 100000
 def pairedBaseCol0 : Fin 450 → QI := ![
   qi (qq (4502555494251879) 52) (qq (2533274790395901) 111),
   qi (qq (-4684643571519373) 61) (qq (-2489865353591395) 57),

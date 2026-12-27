@@ -974,8 +974,10 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.hn_projOp_polyWindow_le
 #audit_axioms BookProof.Phi4.sqrt_hn_add_le
 #audit_axioms BookProof.Phi4.hn_ne_top_of_mem_polyWindow
+#audit_axioms BookProof.Phi4.ofReal_sq_sqrt_hn
 #audit_axioms BookProof.Phi4.sqrt_hn_smul
 #audit_axioms BookProof.Phi4.sqrt_hn_sum_smul_le
+#audit_axioms BookProof.Phi4.sqrt_hn_trajectory_le_exp
 #audit_axioms BookProof.Phi4.phi4PolyHam
 #audit_axioms BookProof.Phi4.phi4PolyHam_apply
 #audit_axioms BookProof.Phi4.phi4PolyHam_ladderOrd
@@ -999,6 +1001,7 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4WindowTrajectory
 #audit_axioms BookProof.Phi4.phi4WindowTrajectory_mem
 #audit_axioms BookProof.Phi4.IsUniformWindowMomentBound
+#audit_axioms BookProof.Phi4.phi4_window_hn_moment_bound_of_generator_estimate
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_uniform
 #audit_axioms BookProof.Phi4.phi4_window_return_prob_error_uniform
 

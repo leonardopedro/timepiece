@@ -375,8 +375,18 @@ homogeneity, finite weighted triangle inequalities, and finiteness for the momen
 Then `hn_truncGen_pow_le` iterates the one-step ladder estimate to a `C`-uniform
 bound on `hn m (T_C^n x)` for `x ∈ polyWindow 4 C`, and
 `phi4_window_taylorPartial_hn_le` applies the finite triangle inequality to every
-finite Taylor partial sum of the windowed flow.  The infinite limit and the
-unconditional `C`-uniform bound on `phi4WindowTrajectory` remain open.
+finite Taylor partial sum of the windowed flow.
+
+Also added the abstract Grönwall step `sqrt_hn_trajectory_le_exp`
+(`ChapterScalarWindows.lean`): a trajectory in `polyWindow d C` solving
+`w' = -i T w` with the same-index estimate `√(hn m (T w s)) ≤ K √(hn m (w s))`
+obeys `√(hn m (w s)) ≤ √(hn m (w 0)) exp (K s)`.  Its window specialization
+`phi4_window_hn_moment_bound_of_generator_estimate`
+(`ChapterScalarSirkIntegration.lean`) reduces the `C`-uniform moment condition
+`IsUniformWindowMomentBound` to a `C`-uniform instantaneous generator estimate
+along the window trajectory, with `M = √(hn m x) exp (K t)` and
+`m = 2k + phi4LadderOrder p`.  The unconditional proof of that instantaneous
+estimate (and hence of the infinite Taylor limit) remains open.
 
 ### `X3a` Two-Seed Transition Theorem and Rust Certificate (`2026-12-25`, DONE)
 
