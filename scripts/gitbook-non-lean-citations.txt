@@ -1,0 +1,6 @@
+# Reviewed non-Lean GitBook citations.
+#
+# One identifier per line. An entry is treated as a non-Lean citation only when
+# the token also exists in the sibling engine/docs token pool. Each entry must
+# carry a comment naming where it resolves and why it is not a Lean lemma.
+qg_starobinsky_vielbein_hamiltonian_full # Rust model in ../unfer/nested_fock_algebra/src/models.rs; singularity-esa.md cites QG numerics, not a Lean lemma
