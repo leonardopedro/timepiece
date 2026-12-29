@@ -1,5 +1,6 @@
 import BookProof.Phi4.ChapterScalarMehler
 import BookProof.Phi4.ChapterScalarMomentum
+import Mathlib.Analysis.ODE.Gronwall
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.ChapterBrstUnboundedLeakage
 import BookProof.ChapterFiniteSectionSingleTime
@@ -384,6 +385,7 @@ section NumberMomentChebyshev
 open BookProof.DegreeEnumeration BookProof.QuadFockEsa BookProof.FockGramSchmidtProjection
 open BookProof.HermiteBridgePhases BookProof.HermiteLadder BookProof.HermiteProductBasis
 open BookProof.BrstUnboundedLeakage
+open Filter Topology
 open scoped ENNReal InnerProductSpace
 
 lemma totalDeg_eq_degree {d : ℕ} (a : Fin d →₀ ℕ) : totalDeg a = a.degree := by
@@ -780,6 +782,116 @@ private lemma ofReal_norm_sq_weightedCoefLp {d : ℕ} (hd : 0 < d) (m C : ℕ) (
     exact ENNReal.pow_ne_top (ENNReal.natCast_ne_top _)
   rw [hterm, ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hwt, hcoef]
 
+/-- The truncated weighted Hermite-coefficient map, extended to all of `L²(ℝᵈ)`
+by keeping only coefficients of total degree `≤ C`. -/
+private noncomputable def weightedCoefCLM {d : ℕ} (_hd : 0 < d) (m C : ℕ) :
+    L2d d →L[ℂ] lp (fun _ : Fin d →₀ ℕ => ℂ) 2 := by
+  classical
+  haveI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  exact ∑ a ∈ (finite_setOf_totalDeg_le d C).toFinset,
+    (((Real.sqrt (wt m a).toReal : ℝ) : ℂ) •
+      ((lp.singleContinuousLinearMap ℂ (fun _ : Fin d →₀ ℕ => ℂ)
+        (2 : ℝ≥0∞) a).comp (innerSL ℂ (hermiteMvLp a))))
+
+private lemma weightedCoefCLM_apply_apply {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    (v : L2d d) (b : Fin d →₀ ℕ) :
+    weightedCoefCLM hd m C v b =
+      if totalDeg b ≤ C then
+        ((Real.sqrt (wt m b).toReal : ℝ) : ℂ) * coef b v
+      else 0 := by
+  classical
+  haveI : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
+  set S := (finite_setOf_totalDeg_le d C).toFinset
+  have hunfold : weightedCoefCLM hd m C =
+      ∑ a ∈ S, ((Real.sqrt (wt m a).toReal : ℝ) : ℂ) •
+        ((lp.singleContinuousLinearMap ℂ (fun _ : Fin d →₀ ℕ => ℂ)
+          (2 : ℝ≥0∞) a).comp (innerSL ℂ (hermiteMvLp a))) := by
+    rfl
+  rw [hunfold]
+  simp only [ContinuousLinearMap.coe_sum', Finset.sum_apply,
+    AddSubmonoidClass.coe_finset_sum]
+  have hterm : ∀ a ∈ S,
+      ((((Real.sqrt (wt m a).toReal : ℝ) : ℂ) •
+        ((lp.singleContinuousLinearMap ℂ (fun _ : Fin d →₀ ℕ => ℂ)
+          (2 : ℝ≥0∞) a).comp (innerSL ℂ (hermiteMvLp a)))) v b) =
+      if b = a then
+        ((Real.sqrt (wt m a).toReal : ℝ) : ℂ) * coef a v
+      else 0 := by
+    intro a ha
+    rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.comp_apply,
+      lp.singleContinuousLinearMap_apply]
+    by_cases hba : b = a
+    · subst hba
+      simp [innerSL_apply_apply, coef]
+    · simp [lp.single_apply, hba]
+  rw [Finset.sum_congr rfl hterm]
+  by_cases hb : b ∈ S
+  · have hbdeg : totalDeg b ≤ C := by simpa [S] using hb
+    rw [if_pos hbdeg]
+    rw [Finset.sum_eq_single b]
+    · simp
+    · intro a ha hab
+      rw [if_neg]
+      exact fun h => hab h.symm
+    · intro hbnot
+      exact (hbnot hb).elim
+  · have hbdeg : ¬ totalDeg b ≤ C := by simpa [S] using hb
+    rw [if_neg hbdeg]
+    refine Finset.sum_eq_zero fun a ha => ?_
+    rw [if_neg]
+    intro hba
+    apply hb
+    rw [hba]
+    exact ha
+
+private lemma weightedCoefCLM_eq_weightedCoefLp {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    {v : L2d d} (hv : v ∈ polyWindow d C) :
+    weightedCoefCLM hd m C v = weightedCoefLp hd m C v hv := by
+  apply lp.ext
+  funext b
+  rw [weightedCoefCLM_apply_apply]
+  by_cases hb : totalDeg b ≤ C
+  · rw [if_pos hb]
+    rfl
+  · rw [if_neg hb]
+    have hgt : C < totalDeg b := not_le.mp hb
+    have hz := coef_eq_zero_of_mem_polyWindow_of_totalDeg_gt hd hv hgt
+    simp [weightedCoefLp, hz]
+
+private lemma ofReal_norm_sq_weightedCoefCLM {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    {v : L2d d} (hv : v ∈ polyWindow d C) :
+    ENNReal.ofReal (‖weightedCoefCLM hd m C v‖ ^ 2) = hn m v := by
+  rw [weightedCoefCLM_eq_weightedCoefLp hd m C hv]
+  exact ofReal_norm_sq_weightedCoefLp hd m C v hv
+
+private lemma sqrt_hn_eq_norm_weightedCoefCLM {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    {v : L2d d} (hv : v ∈ polyWindow d C) :
+    Real.sqrt (hn m v).toReal = ‖weightedCoefCLM hd m C v‖ := by
+  have h := ofReal_norm_sq_weightedCoefCLM hd m C hv
+  have htoReal := congrArg ENNReal.toReal h
+  rw [ENNReal.toReal_ofReal (sq_nonneg _)] at htoReal
+  rw [← htoReal, Real.sqrt_sq (norm_nonneg _)]
+
+/-- On a fixed polynomial window, the square-root Hermite moment is continuous. -/
+theorem tendsto_sqrt_hn_of_polyWindow {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    {f : ℕ → L2d d} {v : L2d d} (hf : ∀ N, f N ∈ polyWindow d C)
+    (hv : v ∈ polyWindow d C)
+    (hconv : Filter.Tendsto f Filter.atTop (𝓝 v)) :
+    Filter.Tendsto (fun N => Real.sqrt (hn m (f N)).toReal) Filter.atTop
+      (𝓝 (Real.sqrt (hn m v).toReal)) := by
+  have hc : Filter.Tendsto (fun N => weightedCoefCLM hd m C (f N)) Filter.atTop
+      (𝓝 (weightedCoefCLM hd m C v)) :=
+    ((weightedCoefCLM hd m C).continuous.tendsto v).comp hconv
+  have hnorm := hc.norm
+  have hleft : (fun N => Real.sqrt (hn m (f N)).toReal) =
+      fun N => ‖weightedCoefCLM hd m C (f N)‖ := by
+    funext N
+    exact sqrt_hn_eq_norm_weightedCoefCLM hd m C (hf N)
+  have hright : Real.sqrt (hn m v).toReal = ‖weightedCoefCLM hd m C v‖ :=
+    sqrt_hn_eq_norm_weightedCoefCLM hd m C hv
+  rw [hleft, hright]
+  exact hnorm
+
 /-- **Weighted Hermite-moment triangle inequality on a polynomial window.**  On
 `polyWindow d C` the square root of the finite number moment `hn m` obeys the
 Minkowski triangle inequality. -/
@@ -810,6 +922,15 @@ lemma hn_ne_top_of_mem_polyWindow {d : ℕ} (hd : 0 < d) (m C : ℕ) {v : L2d d}
   rw [hn_zero_eq]
   exact ENNReal.mul_ne_top (ENNReal.pow_ne_top (ENNReal.natCast_ne_top _))
     ENNReal.ofReal_ne_top
+
+/-- The square of the square-root Hermite moment is the Hermite moment itself on a
+polynomial window. -/
+lemma ofReal_sq_sqrt_hn {d : ℕ} (hd : 0 < d) (m C : ℕ) {v : L2d d}
+    (hv : v ∈ polyWindow d C) :
+    ENNReal.ofReal (Real.sqrt (hn m v).toReal ^ 2) = hn m v := by
+  have hne := hn_ne_top_of_mem_polyWindow hd m C hv
+  rw [Real.sq_sqrt ENNReal.toReal_nonneg]
+  exact ENNReal.ofReal_toReal hne
 
 lemma sqrt_hn_smul {d : ℕ} (m : ℕ) (c : ℂ) (v : L2d d) :
     Real.sqrt (hn m (c • v)).toReal = ‖c‖ * Real.sqrt (hn m v).toReal := by
@@ -857,6 +978,66 @@ lemma sqrt_hn_sum_smul_le {d : ℕ} (hd : 0 < d) (m C : ℕ) {ι : Type*}
               ∑ j ∈ s, ‖c j‖ * Real.sqrt (hn m (f j)).toReal := by rw [hsm]
         _ = ∑ j ∈ insert i s, ‖c j‖ * Real.sqrt (hn m (f j)).toReal := by
               rw [Finset.sum_insert hi]
+
+set_option maxHeartbeats 800000 in
+-- reason: composing the coefficient map with a flow derivative and applying Gronwall.
+/-- **Grönwall bound for a weighted Hermite moment along a bounded-generator trajectory.**
+If a curve `w` stays in `polyWindow d C`, solves `w' s = -i T w s`, and the generator `T`
+satisfies the same-index moment estimate `√(hn m (T w s)) ≤ K √(hn m (w s))`, then
+`√(hn m (w s)) ≤ √(hn m (w 0)) exp (K s)` on `[0, t]`. -/
+theorem sqrt_hn_trajectory_le_exp {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    {T : L2d d →L[ℂ] L2d d} {w w' : ℝ → L2d d} {t K : ℝ}
+    (hV : ∀ s, w s ∈ polyWindow d C)
+    (hT : ∀ s, T (w s) ∈ polyWindow d C)
+    (hderiv : ∀ s, HasDerivAt w (w' s) s)
+    (hflow : ∀ s, w' s = (-Complex.I) • T (w s))
+    (hgen : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn m (T (w s))).toReal ≤
+        K * Real.sqrt (hn m (w s)).toReal) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn m (w s)).toReal ≤
+        Real.sqrt (hn m (w 0)).toReal * Real.exp (K * s) := by
+  let L : L2d d →L[ℂ] lp (fun _ : Fin d →₀ ℕ => ℂ) 2 := weightedCoefCLM hd m C
+  let F : ℝ → lp (fun _ : Fin d →₀ ℕ => ℂ) 2 := fun s => L (w s)
+  let F' : ℝ → lp (fun _ : Fin d →₀ ℕ => ℂ) 2 := fun s => L (w' s)
+  have hF_deriv : ∀ s, HasDerivAt F (F' s) s := by
+    intro s
+    have h := (L.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s (hderiv s)
+    simpa [F, F', Function.comp_def] using h
+  have hF_cont : ContinuousOn F (Set.Icc (0 : ℝ) t) :=
+    (continuous_iff_continuousAt.mpr fun s => (hF_deriv s).continuousAt).continuousOn
+  have hha : ‖F 0‖ ≤ Real.sqrt (hn m (w 0)).toReal := by
+    rw [show F 0 = weightedCoefCLM hd m C (w 0) from rfl,
+      ← sqrt_hn_eq_norm_weightedCoefCLM hd m C (hV 0)]
+  have hbound : ∀ s ∈ Set.Ico (0 : ℝ) t,
+      ‖F' s‖ ≤ K * ‖F s‖ + 0 := by
+    intro s hs
+    rw [add_zero]
+    have hsIcc : s ∈ Set.Icc (0 : ℝ) t := ⟨hs.1, le_of_lt hs.2⟩
+    have hF'norm : ‖F' s‖ = Real.sqrt (hn m (T (w s))).toReal := by
+      have hF's : F' s = (-Complex.I) • L (T (w s)) := by
+        simp [F', hflow s, map_smul]
+      have hI : ‖(-Complex.I : ℂ)‖ = 1 := by simp
+      rw [hF's, norm_smul, hI, one_mul,
+        sqrt_hn_eq_norm_weightedCoefCLM hd m C (hT s)]
+    have hFnorm : ‖F s‖ = Real.sqrt (hn m (w s)).toReal :=
+      (sqrt_hn_eq_norm_weightedCoefCLM hd m C (hV s)).symm
+    calc ‖F' s‖ = Real.sqrt (hn m (T (w s))).toReal := hF'norm
+      _ ≤ K * Real.sqrt (hn m (w s)).toReal := hgen s hsIcc
+      _ = K * ‖F s‖ := by rw [hFnorm]
+  have hwithin : ∀ s ∈ Set.Ico (0 : ℝ) t,
+      HasDerivWithinAt F (F' s) (Set.Ici s) s :=
+    fun s _ => (hF_deriv s).hasDerivWithinAt
+  have hg := norm_le_gronwallBound_of_norm_deriv_right_le
+    (f := F) (f' := F') (δ := Real.sqrt (hn m (w 0)).toReal)
+    (K := K) (ε := 0) (a := 0) (b := t) hF_cont hwithin hha hbound
+  intro s hs
+  have hs' := hg s hs
+  rw [gronwallBound_ε0, sub_zero] at hs'
+  have hFs_eq : Real.sqrt (hn m (w s)).toReal = ‖F s‖ := by
+    simpa [F] using sqrt_hn_eq_norm_weightedCoefCLM hd m C (hV s)
+  rw [hFs_eq]
+  exact hs'
 
 end NumberMomentChebyshev
 

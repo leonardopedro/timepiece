@@ -1842,15 +1842,16 @@ theorem phi4_unbounded_flow_core_threeParticle_first_order_remainder
     (pgLp_mem_polyWindow hq) (pgLp_mem_polyWindow hr) (pgLp_mem_polyWindow hs)
 
 set_option maxHeartbeats 800000 in
--- reason: the cutoff-rate flow Dyson bound combines the window cutoff rate with the
--- finite-window Dyson remainder.
-/-- **Cutoff-rate unbounded flow versus finite-window Dyson expansion.**  Under an all-time
-Hermite moment bound on the windowed flow, the window cutoff term is replaced by the
-cutoff rate `O((C + 1)^{-k} t)`, while the Dyson remainder stays `O(t^{K+1})`. -/
-theorem phi4_unbounded_flow_window_dyson_error_rate (p0 p1 : Parameters) (C k K : ℕ)
+-- reason: the finite-horizon cutoff-rate flow Dyson bound combines the window cutoff rate
+-- with the finite-window Dyson remainder.
+/-- **Finite-horizon cutoff-rate unbounded flow versus finite-window Dyson expansion.**
+Only moments on `[0, t]` are required; the window cutoff term is replaced by the cutoff
+rate `O((C + 1)^{-k} t)`, while the Dyson remainder stays `O(t^{K+1})`. -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_on
+    (p0 p1 : Parameters) (C k K : ℕ)
     (hC : 4 ≤ C) (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
     {M : ℝ} (hM : 0 ≤ M)
-    (hmoment : ∀ s : ℝ, 0 ≤ s →
+    (hmoment : ∀ s ∈ Set.Icc (0 : ℝ) t,
       hn (2 * k + phi4LadderOrder p1)
         (BookProof.BrstLeakage.flow
           (truncGen (innerSelfAdjoint p1) (polyWindow 4 C)
@@ -1869,7 +1870,7 @@ theorem phi4_unbounded_flow_window_dyson_error_rate (p0 p1 : Parameters) (C k K 
   set S : L2d 4 →L[ℂ] L2d 4 :=
     ∑ j ∈ Finset.range (K + 1), dysonTerm W0 D 1 j t
   have hcut := phi4_window_cutoff_rate_of_hn_moment_bound p1 C k hC ht hx hM
-    (fun s hs => hmoment s hs.1)
+    hmoment
   have hcut' : ‖innerStoneFlow p1 t x - flow W t x‖ ≤
       Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * t := by
     have hW : flow W t x = BookProof.BrstLeakage.flow
@@ -1893,6 +1894,28 @@ theorem phi4_unbounded_flow_window_dyson_error_rate (p0 p1 : Parameters) (C k K 
     _ ≤ Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * t +
         (‖D‖ * t) ^ (K + 1) / ((K + 1).factorial : ℝ) * ‖x‖ :=
         add_le_add hcut' hrem
+
+/-- **Cutoff-rate unbounded flow versus finite-window Dyson expansion.**  Under an all-time
+Hermite moment bound on the windowed flow, the window cutoff term is replaced by the
+cutoff rate `O((C + 1)^{-k} t)`, while the Dyson remainder stays `O(t^{K+1})`. -/
+theorem phi4_unbounded_flow_window_dyson_error_rate (p0 p1 : Parameters) (C k K : ℕ)
+    (hC : 4 ≤ C) (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hmoment : ∀ s : ℝ, 0 ≤ s →
+      hn (2 * k + phi4LadderOrder p1)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p1) (polyWindow 4 C)
+            (polyWindow_le_domain p1 C)) s x)
+        ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ :=
+  phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx hM
+    (fun s hs => hmoment s hs.1)
 
 /-- **Unconditional cutoff-rate flow Dyson error.**  The explicit window moment bound
 `hn ≤ (C + 1)^m ‖x‖^2` supplies `M` without a moment hypothesis. -/
@@ -1945,6 +1968,160 @@ theorem phi4_unbounded_flow_window_dyson_error_rate_uniform
   intro s hs
   simpa only [phi4WindowTrajectory] using huniform C hC s hs
 
+/-- **Finite-horizon `C`-uniform cutoff-rate flow Dyson error.**  Only the `C`-uniform
+moment bound on `[0, t]` is needed. -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_uniform_finite
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (huniform : IsUniformWindowMomentBound p1 x k t M) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ :=
+  phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx hM
+    (fun s hs => by
+      simpa only [phi4WindowTrajectory] using huniform C hC s hs)
+
+/-- **Finite-horizon cutoff-rate flow Dyson error from the X2 generator estimate.** -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_of_generator_estimate
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Kg : ℝ} (hKg : 0 ≤ Kg)
+    (hgen : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p1)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p1)
+          (polyWindow 4 C) (polyWindow_le_domain p1 C)
+          (phi4WindowTrajectory p1 x C s))).toReal ≤
+      Kg * Real.sqrt (hn (2 * k + phi4LadderOrder p1)
+        (phi4WindowTrajectory p1 x C s)).toReal) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        (Real.sqrt (hn (2 * k + phi4LadderOrder p1) x).toReal * Real.exp (Kg * t)) /
+        (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ := by
+  have hloc := phi4_window_hn_moment_bound_at_generator_estimate p1 x hKg hx hgen
+  exact phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx
+    (mul_nonneg (Real.sqrt_nonneg _) (Real.exp_nonneg _))
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Finite-horizon cutoff-rate flow Dyson error from the X2 static coercivity.** -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_of_coercive
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {A : ℝ} {q : ℕ} (hA : 0 ≤ A)
+    (hcoerc : ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p1) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p1)
+            (polyWindow 4 C) (polyWindow_le_domain p1 C)) ^ j) v)) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p1 (i * phi4LadderOrder p1)) *
+            (hn (j * phi4LadderOrder p1) x).toReal) /
+        (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ := by
+  have hloc := phi4_window_hn_moment_bound_at_of_coercive (t := t) p1 x hA hx hcoerc
+  exact phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx
+    (Real.sqrt_nonneg _)
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Finite-horizon cutoff-rate flow Dyson error from the trajectory coercivity.** -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_of_trajectory_coercive
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {A : ℝ} {q : ℕ} (hA : 0 ≤ A)
+    (hcoerc : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p1) (phi4WindowTrajectory p1 x C s) ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p1)
+            (polyWindow 4 C) (polyWindow_le_domain p1 C)) ^ j)
+              (phi4WindowTrajectory p1 x C s))) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p1 (i * phi4LadderOrder p1)) *
+            (hn (j * phi4LadderOrder p1) x).toReal) /
+        (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ := by
+  have hloc := phi4_window_hn_moment_bound_at_of_trajectory_coercive (t := t)
+    p1 x hA hx hcoerc
+  exact phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx
+    (Real.sqrt_nonneg _)
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Finite-horizon cutoff-rate flow Dyson error from the Taylor majorant.** -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_of_taylor_majorant
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    (hmaj : Summable (phi4WindowTaylorMajorant p1 x k t)) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        (∑' n : ℕ, phi4WindowTaylorMajorant p1 x k t n) /
+        (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ := by
+  have hloc := phi4_window_hn_moment_bound_at_of_taylor_majorant p1 x ht hx hmaj
+  have hM : 0 ≤ ∑' n : ℕ, phi4WindowTaylorMajorant p1 x k t n :=
+    tsum_nonneg fun n => by
+      unfold phi4WindowTaylorMajorant
+      refine mul_nonneg (div_nonneg (pow_nonneg ht n) ?_) (Real.sqrt_nonneg _)
+      positivity
+  exact phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx hM
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Finite-horizon cutoff-rate flow Dyson error from the full Stone-flow moment
+bound.** -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_of_full_moment
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Mfull : ℝ} (hMfull : 0 ≤ Mfull)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p1)
+        ((innerSelfAdjoint p1).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2)) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (4 * (2 : ℝ) ^ phi4LadderOrder p1 *
+            phi4LadderConst p1 0 * Mfull ^ 2 * t ^ 2)) /
+        (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ := by
+  have hloc := phi4_window_hn_moment_bound_at_of_full_moment p1 x
+    hMfull ht hC hx hfull
+  have hL := phi4LadderConst_nonneg p1 0
+  have hX : 0 ≤ 2 * Mfull ^ 2 +
+      2 * (4 * (2 : ℝ) ^ phi4LadderOrder p1 *
+        phi4LadderConst p1 0 * Mfull ^ 2 * t ^ 2) := by positivity
+  exact phi4_unbounded_flow_window_dyson_error_rate_on p0 p1 C k K hC t ht hx
+    (Real.sqrt_nonneg _)
+    (fun s hs => by
+      simpa [phi4WindowTrajectory, Real.sq_sqrt hX] using hloc s hs)
+
 /-- **Core-state cutoff-rate flow Dyson error.**  Applies to every polynomial-Gaussian
 core state `pgLp q` with window degree at least `q.totalDegree`. -/
 theorem phi4_unbounded_flow_core_dyson_error_rate (p0 p1 : Parameters) (C k K : ℕ)
@@ -1977,6 +2154,22 @@ theorem phi4_unbounded_flow_core_dyson_error_rate_uniform
         (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
           ((K + 1).factorial : ℝ) * ‖pgLp q‖ :=
   phi4_unbounded_flow_window_dyson_error_rate_uniform p0 p1 C k K hC t ht
+    (pgLp_mem_polyWindow hq) hM huniform
+
+/-- **Core-state finite-horizon `C`-uniform cutoff-rate flow Dyson error.** -/
+theorem phi4_unbounded_flow_core_dyson_error_rate_uniform_finite
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C) (t : ℝ) (ht : 0 ≤ t)
+    {q : MvPolynomial (Fin 4) ℂ} (hq : q.totalDegree ≤ C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (huniform : IsUniformWindowMomentBound p1 (pgLp q) k t M) :
+    ‖innerStoneFlow p1 t (pgLp q) -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) (pgLp q)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖pgLp q‖ :=
+  phi4_unbounded_flow_window_dyson_error_rate_uniform_finite p0 p1 C k K hC t ht
     (pgLp_mem_polyWindow hq) hM huniform
 
 private lemma cutoff_rate_of_uniformAllTime (p : Parameters) {x : L2d 4} {k : ℕ}
@@ -2973,6 +3166,367 @@ theorem phi4_resCLM_core_dyson_error_rate_uniform
           l ^ (K + 2) :=
   phi4_resCLM_window_dyson_error_rate_uniform p0 p1 C k K hC hl
     (pgLp_mem_polyWindow hq) hM hmoment
+
+private lemma integrableOn_damped_innerStoneFlow (p : Parameters) {l : ℝ} (hl : 0 < l)
+    (x : L2d 4) :
+    IntegrableOn (fun t : ℝ =>
+      Complex.exp (-((l : ℂ) * (t : ℂ))) • innerStoneFlow p t x)
+      (Set.Ioi (0 : ℝ)) volume := by
+  have hflow_eq : ∀ t : ℝ, innerStoneFlow p t = (innerSelfAdjoint p).stoneU t := by
+    intro t
+    exact eq_stoneU_of_dense_core (T := innerSelfAdjoint p) (innerSelfAdjoint p).denseDomain
+      (U := innerStoneFlow p) (innerStoneFlow_isStoneFlow p).1
+      (fun y s => (innerStoneFlow_isStoneFlow p).2.2.2 (y : L2d 4) y.2 s) t
+  have h := integrableOn_damped_stoneU (innerSelfAdjoint p) hl x
+  refine h.congr_fun (fun t _ => ?_) measurableSet_Ioi
+  simp only [hflow_eq]
+
+set_option maxHeartbeats 1200000 in
+-- reason: the finite-horizon truncated resolvent bound splits the damped integral
+-- into the window interval and the exponentially small tail.
+/-- **Finite-horizon truncated resolvent Dyson error.**  Only a `C`-uniform moment
+bound on `[0, T]` is needed.  The resolvent is compared with the damped integral of
+the finite-window Dyson partial sum over `(0, T]`; the omitted tail and the cutoff
+term are bounded explicitly. -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {M : ℝ} (hM : 0 ≤ M)
+    (hmoment : ∀ s ∈ Set.Icc (0 : ℝ) T,
+      hn (2 * k + phi4LadderOrder p1)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p1) (polyWindow 4 C)
+            (polyWindow_le_domain p1 C)) s x)
+        ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l := by
+  set W0 := phi4WindowTrunc p0 C
+  set D := phi4WindowTrunc p1 C - phi4WindowTrunc p0 C
+  set S : ℝ → L2d 4 →L[ℂ] L2d 4 := fun t =>
+    ∑ j ∈ Finset.range (K + 1), dysonTerm W0 D 1 j t
+  set f : ℝ → L2d 4 := fun t =>
+    Complex.exp (-((l : ℂ) * (t : ℂ))) • innerStoneFlow p1 t x
+  set g : ℝ → L2d 4 := fun t =>
+    Complex.exp (-((l : ℂ) * (t : ℂ))) • S t x
+  set a : ℝ := Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k
+  set b : ℝ := ‖D‖ ^ (K + 1) / ((K + 1).factorial : ℝ) * ‖x‖
+  have ha : 0 ≤ a := by
+    dsimp only [a]
+    positivity
+  have hb : 0 ≤ b := by
+    dsimp only [b]
+    positivity
+  have hpoint : ∀ t ∈ Set.Ioc (0 : ℝ) T,
+      ‖innerStoneFlow p1 t x - S t x‖ ≤ a * t + b * t ^ (K + 1) := by
+    intro t ht
+    have ht0 : 0 ≤ t := le_of_lt ht.1
+    have hmoment_t : ∀ s ∈ Set.Icc (0 : ℝ) t,
+        hn (2 * k + phi4LadderOrder p1)
+          (BookProof.BrstLeakage.flow
+            (truncGen (innerSelfAdjoint p1) (polyWindow 4 C)
+              (polyWindow_le_domain p1 C)) s x)
+          ≤ ENNReal.ofReal (M ^ 2) :=
+      fun s hs => hmoment s ⟨hs.1, le_trans hs.2 ht.2⟩
+    have hd := phi4_unbounded_flow_window_dyson_error_rate_on
+      p0 p1 C k K hC t ht0 hx hM hmoment_t
+    have hRHS :
+        Real.sqrt (phi4LadderConst p1 (2 * k)) * M / (C + 1 : ℝ) ^ k * t +
+          (‖D‖ * t) ^ (K + 1) / ((K + 1).factorial : ℝ) * ‖x‖ =
+        a * t + b * t ^ (K + 1) := by
+      dsimp only [a, b]
+      rw [mul_pow]
+      ring
+    simpa only [S, W0, D, hRHS] using hd
+  have hf_int : IntegrableOn f (Set.Ioi (0 : ℝ)) volume :=
+    integrableOn_damped_innerStoneFlow p1 hl x
+  have hg_cont : Continuous g := by
+    have hph : Continuous (fun t : ℝ => Complex.exp (-((l : ℂ) * (t : ℂ)))) := by
+      fun_prop
+    have hS : Continuous (fun t : ℝ => S t x) := by
+      simp only [S, ContinuousLinearMap.sum_apply]
+      refine continuous_finset_sum _ fun j _ => ?_
+      exact (continuous_dysonTerm W0 D 1 j).clm_apply continuous_const
+    exact hph.smul hS
+  have hf_Ioc : IntegrableOn f (Set.Ioc (0 : ℝ) T) volume :=
+    hf_int.mono_set (fun _ ht => ht.1)
+  have hg_Ioc : IntegrableOn g (Set.Ioc (0 : ℝ) T) volume :=
+    hg_cont.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
+  have hf_tail : IntegrableOn f (Set.Ioi T) volume :=
+    hf_int.mono_set (fun t (ht : t ∈ Set.Ioi T) => lt_of_le_of_lt hT ht)
+  have hIoi_eq : Set.Ioi (0 : ℝ) = Set.Ioc (0 : ℝ) T ∪ Set.Ioi T := by
+    ext t
+    constructor
+    · intro ht
+      by_cases hle : t ≤ T
+      · exact Or.inl ⟨ht, hle⟩
+      · exact Or.inr (lt_of_not_ge hle)
+    · rintro (ht | ht)
+      · exact ht.1
+      · exact lt_of_le_of_lt hT (show T < t from ht)
+  have hdisj : Disjoint (Set.Ioc (0 : ℝ) T) (Set.Ioi T) := by
+    rw [Set.disjoint_left]
+    intro t ht hTt
+    exact (not_lt_of_ge ht.2) hTt
+  have hsplit : ∫ t in Set.Ioi (0 : ℝ), f t =
+      (∫ t in Set.Ioc (0 : ℝ) T, f t) + ∫ t in Set.Ioi T, f t := by
+    rw [hIoi_eq, setIntegral_union hdisj measurableSet_Ioi hf_Ioc hf_tail]
+  have hdiff_norm : ∀ t ∈ Set.Ioc (0 : ℝ) T,
+      ‖f t - g t‖ ≤ a * T + b * T ^ (K + 1) := by
+    intro t ht
+    have ht0 : 0 ≤ t := le_of_lt ht.1
+    have hexp_le : Real.exp (-l * t) ≤ 1 := by
+      rw [Real.exp_le_one_iff]
+      nlinarith [mul_pos hl ht.1]
+    have hft : ‖innerStoneFlow p1 t x - S t x‖ ≤ a * t + b * t ^ (K + 1) :=
+      hpoint t ht
+    have hnorm : ‖f t - g t‖ =
+        Real.exp (-l * t) * ‖innerStoneFlow p1 t x - S t x‖ := by
+      dsimp only [f, g]
+      rw [← smul_sub, norm_smul]
+      congr 1
+      rw [Complex.norm_exp]
+      congr 1
+      simp [Complex.mul_re]
+    have h1 : a * t ≤ a * T := mul_le_mul_of_nonneg_left ht.2 ha
+    have hpow : t ^ (K + 1) ≤ T ^ (K + 1) :=
+      pow_le_pow_left₀ ht0 ht.2 (K + 1)
+    have h2 : b * t ^ (K + 1) ≤ b * T ^ (K + 1) :=
+      mul_le_mul_of_nonneg_left hpow hb
+    have h3 : Real.exp (-l * t) * ‖innerStoneFlow p1 t x - S t x‖ ≤
+        ‖innerStoneFlow p1 t x - S t x‖ :=
+      mul_le_of_le_one_left (norm_nonneg _) hexp_le
+    calc ‖f t - g t‖
+        = Real.exp (-l * t) * ‖innerStoneFlow p1 t x - S t x‖ := hnorm
+      _ ≤ ‖innerStoneFlow p1 t x - S t x‖ := h3
+      _ ≤ a * t + b * t ^ (K + 1) := hft
+      _ ≤ a * T + b * T ^ (K + 1) := add_le_add h1 h2
+  have hconst_Ioc : IntegrableOn (fun _ : ℝ => a * T + b * T ^ (K + 1))
+      (Set.Ioc (0 : ℝ) T) volume :=
+    integrable_const _
+  have hbound_Ioc : ‖(∫ t in Set.Ioc (0 : ℝ) T, f t) -
+      (∫ t in Set.Ioc (0 : ℝ) T, g t)‖ ≤ a * T ^ 2 + b * T ^ (K + 2) := by
+    have hdiff_int : (∫ t in Set.Ioc (0 : ℝ) T, f t) -
+        (∫ t in Set.Ioc (0 : ℝ) T, g t) =
+        ∫ t in Set.Ioc (0 : ℝ) T, (f t - g t) := by
+      exact (integral_sub hf_Ioc hg_Ioc).symm
+    rw [hdiff_int]
+    have hnorm := norm_integral_le_of_norm_le hconst_Ioc
+      (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+        exact hdiff_norm t ht)
+    have hval : ∫ _t in Set.Ioc (0 : ℝ) T, (a * T + b * T ^ (K + 1)) =
+        (a * T + b * T ^ (K + 1)) * T := by
+      rw [← intervalIntegral.integral_of_le hT, intervalIntegral.integral_const,
+        smul_eq_mul]
+      ring
+    calc ‖∫ t in Set.Ioc (0 : ℝ) T, (f t - g t)‖
+        ≤ ∫ _t in Set.Ioc (0 : ℝ) T, (a * T + b * T ^ (K + 1)) := hnorm
+      _ = (a * T + b * T ^ (K + 1)) * T := hval
+      _ = a * T ^ 2 + b * T ^ (K + 2) := by ring
+  have hf_norm : ∀ t : ℝ, ‖f t‖ = Real.exp (-l * t) * ‖x‖ := by
+    intro t
+    dsimp only [f]
+    rw [norm_smul, (innerStoneFlow_isStoneFlow p1).2.2.1 t x]
+    congr 1
+    rw [Complex.norm_exp]
+    congr 1
+    simp [Complex.mul_re]
+  have htail_maj : IntegrableOn (fun t : ℝ => Real.exp (-l * t) * ‖x‖)
+      (Set.Ioi T) volume :=
+    (integrableOn_exp_mul_Ioi (by linarith : -l < 0) T).mul_const ‖x‖
+  have htail_bound : ‖∫ t in Set.Ioi T, f t‖ ≤ ‖x‖ * Real.exp (-l * T) / l := by
+    have hnorm := norm_integral_le_of_norm_le htail_maj
+      (by
+        filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
+        rw [hf_norm t])
+    have hval : ∫ t in Set.Ioi T, Real.exp (-l * t) * ‖x‖ =
+        ‖x‖ * Real.exp (-l * T) / l := by
+      rw [integral_mul_const, integral_exp_mul_Ioi (by linarith : -l < 0) T]
+      field_simp [ne_of_gt hl]
+    calc ‖∫ t in Set.Ioi T, f t‖
+        ≤ ∫ t in Set.Ioi T, Real.exp (-l * t) * ‖x‖ := hnorm
+      _ = ‖x‖ * Real.exp (-l * T) / l := hval
+  have hmain : ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T, g t)‖ =
+      ‖((∫ t in Set.Ioc (0 : ℝ) T, f t) -
+        (∫ t in Set.Ioc (0 : ℝ) T, g t)) + (∫ t in Set.Ioi T, f t)‖ := by
+    rw [phi4_inner_resCLM_eq_integral_flow p1 hl x, hsplit]
+    have hsm : Complex.I • ((∫ t in Set.Ioc (0 : ℝ) T, f t) +
+          ∫ t in Set.Ioi T, f t) - Complex.I • (∫ t in Set.Ioc (0 : ℝ) T, g t) =
+        Complex.I • (((∫ t in Set.Ioc (0 : ℝ) T, f t) -
+          ∫ t in Set.Ioc (0 : ℝ) T, g t) + ∫ t in Set.Ioi T, f t) := by
+      simp only [smul_add, smul_sub]
+      abel
+    rw [hsm, norm_smul, Complex.norm_I, one_mul]
+  have hcombine : ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T, g t)‖ ≤
+      a * T ^ 2 + b * T ^ (K + 2) + ‖x‖ * Real.exp (-l * T) / l :=
+    (hmain.le.trans (norm_add_le _ _)).trans (add_le_add hbound_Ioc htail_bound)
+  simpa only [g, S, W0, D, a, b] using hcombine
+
+/-- **Truncated resolvent Dyson error from the X2 generator estimate.** -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite_of_generator_estimate
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Kg : ℝ} (hKg : 0 ≤ Kg)
+    (hgen : ∀ s ∈ Set.Icc (0 : ℝ) T,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p1)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p1)
+          (polyWindow 4 C) (polyWindow_le_domain p1 C)
+          (phi4WindowTrajectory p1 x C s))).toReal ≤
+      Kg * Real.sqrt (hn (2 * k + phi4LadderOrder p1)
+        (phi4WindowTrajectory p1 x C s)).toReal) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        (Real.sqrt (hn (2 * k + phi4LadderOrder p1) x).toReal * Real.exp (Kg * T)) /
+        (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l := by
+  have hloc := phi4_window_hn_moment_bound_at_generator_estimate p1 x hKg hx hgen
+  exact phi4_resCLM_window_dyson_error_truncated_finite p0 p1 C k K hC T hT hl hx
+    (mul_nonneg (Real.sqrt_nonneg _) (Real.exp_nonneg _))
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Truncated resolvent Dyson error from the X2 static coercivity.** -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite_of_coercive
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {A : ℝ} {q : ℕ} (hA : 0 ≤ A)
+    (hcoerc : ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p1) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p1)
+            (polyWindow 4 C) (polyWindow_le_domain p1 C)) ^ j) v)) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p1 (i * phi4LadderOrder p1)) *
+            (hn (j * phi4LadderOrder p1) x).toReal) /
+        (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l := by
+  have hloc := phi4_window_hn_moment_bound_at_of_coercive (t := T) p1 x hA hx hcoerc
+  exact phi4_resCLM_window_dyson_error_truncated_finite p0 p1 C k K hC T hT hl hx
+    (Real.sqrt_nonneg _)
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Truncated resolvent Dyson error from the trajectory coercivity.** -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite_of_trajectory_coercive
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {A : ℝ} {q : ℕ} (hA : 0 ≤ A)
+    (hcoerc : ∀ s ∈ Set.Icc (0 : ℝ) T,
+      hn (2 * k + phi4LadderOrder p1) (phi4WindowTrajectory p1 x C s) ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p1)
+            (polyWindow 4 C) (polyWindow_le_domain p1 C)) ^ j)
+              (phi4WindowTrajectory p1 x C s))) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p1 (i * phi4LadderOrder p1)) *
+            (hn (j * phi4LadderOrder p1) x).toReal) /
+        (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l := by
+  have hloc := phi4_window_hn_moment_bound_at_of_trajectory_coercive (t := T)
+    p1 x hA hx hcoerc
+  exact phi4_resCLM_window_dyson_error_truncated_finite p0 p1 C k K hC T hT hl hx
+    (Real.sqrt_nonneg _)
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Truncated resolvent Dyson error from the Taylor majorant.** -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite_of_taylor_majorant
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    (hmaj : Summable (phi4WindowTaylorMajorant p1 x k T)) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        (∑' n : ℕ, phi4WindowTaylorMajorant p1 x k T n) /
+        (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l := by
+  have hloc := phi4_window_hn_moment_bound_at_of_taylor_majorant p1 x hT hx hmaj
+  have hM : 0 ≤ ∑' n : ℕ, phi4WindowTaylorMajorant p1 x k T n :=
+    tsum_nonneg fun n => by
+      unfold phi4WindowTaylorMajorant
+      refine mul_nonneg (div_nonneg (pow_nonneg hT n) ?_) (Real.sqrt_nonneg _)
+      positivity
+  exact phi4_resCLM_window_dyson_error_truncated_finite p0 p1 C k K hC T hT hl hx hM
+    (fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs)
+
+/-- **Truncated resolvent Dyson error from the full Stone-flow moment bound.** -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite_of_full_moment
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Mfull : ℝ} (hMfull : 0 ≤ Mfull)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) T,
+      hn (2 * k + 2 * phi4LadderOrder p1)
+        ((innerSelfAdjoint p1).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2)) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (4 * (2 : ℝ) ^ phi4LadderOrder p1 *
+            phi4LadderConst p1 0 * Mfull ^ 2 * T ^ 2)) /
+        (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l := by
+  have hloc := phi4_window_hn_moment_bound_at_of_full_moment p1 x
+    hMfull hT hC hx hfull
+  have hL := phi4LadderConst_nonneg p1 0
+  have hX : 0 ≤ 2 * Mfull ^ 2 +
+      2 * (4 * (2 : ℝ) ^ phi4LadderOrder p1 *
+        phi4LadderConst p1 0 * Mfull ^ 2 * T ^ 2) := by positivity
+  exact phi4_resCLM_window_dyson_error_truncated_finite p0 p1 C k K hC T hT hl hx
+    (Real.sqrt_nonneg _)
+    (fun s hs => by
+      simpa [phi4WindowTrajectory, Real.sq_sqrt hX] using hloc s hs)
 
 /-- **Core-state version of the resolvent window Dyson bound.**  Applies to every
 polynomial-Gaussian core state `pgLp q` with window degree at least `q.totalDegree`. -/
