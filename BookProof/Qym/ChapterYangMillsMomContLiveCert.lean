@@ -400,6 +400,160 @@ theorem ymMomCont_transition_taylor_duhamel_return_bound (Nc : ℕ) (g : ℝ)
     pi rem hrem q_re q_im K hre_eq him_eq hre_dvd him_dvd hre_range him_range
 
 
+/-! ## Live continuous dynamic scalar data from the Rust payload -/
+
+/-- Real amplitude from the continuous `YangMillsMomCont` dynamic cell
+(`g = 1`, three colours, `t = 0.05`, rank `3`). -/
+def ymMomContDynAmpRe : ℚ := (1134299253093731 : ℚ) / (2 : ℚ) ^ 51
+
+/-- Imaginary amplitude from the same exported dynamic cell. -/
+def ymMomContDynAmpIm : ℚ := (-5325430666346073 : ℚ) / (2 : ℚ) ^ 53
+
+/-- Exported Duhamel bound for the same cell. -/
+def ymMomContDynDuh : ℚ := (730855339299821 : ℚ) / (2 : ℚ) ^ 52
+
+def ymMomContDynAmpLo : ℚ := (3 : ℚ) / 4
+def ymMomContDynAmpHi : ℚ := (4 : ℚ) / 5
+def ymMomContDynProbLo : ℚ := (3 : ℚ) / 10
+def ymMomContDynProbHi : ℚ := (1 : ℚ) / 1
+
+theorem ymMomContDyn_arithmetic :
+    (ymMomContDynAmpLo : ℝ) < 1 ∧ 0 ≤ (ymMomContDynDuh : ℝ) ∧
+    (ymMomContDynDuh : ℝ) ≤ (ymMomContDynAmpLo : ℝ) ∧
+    0 ≤ (ymMomContDynAmpHi : ℝ) ∧
+    (ymMomContDynAmpLo : ℝ) ^ 2 ≤
+      (ymMomContDynAmpRe : ℝ) ^ 2 + (ymMomContDynAmpIm : ℝ) ^ 2 ∧
+    (ymMomContDynAmpRe : ℝ) ^ 2 + (ymMomContDynAmpIm : ℝ) ^ 2 ≤
+      (ymMomContDynAmpHi : ℝ) ^ 2 ∧
+    (ymMomContDynProbLo : ℝ) ≤
+      ((ymMomContDynAmpLo : ℝ) - (ymMomContDynDuh : ℝ)) ^ 2 ∧
+    ((ymMomContDynAmpHi : ℝ) + (ymMomContDynDuh : ℝ)) ^ 2 ≤
+      (ymMomContDynProbHi : ℝ) := by
+  norm_num [ymMomContDynAmpLo, ymMomContDynAmpHi, ymMomContDynProbLo,
+    ymMomContDynProbHi, ymMomContDynAmpRe, ymMomContDynAmpIm, ymMomContDynDuh]
+
+theorem ymMomContDyn_crt_range :
+    2 * ((2 ^ 53 : ℕ) : ℝ) * |(ymMomContDynAmpRe : ℝ)| + 1 <
+        (crtSystem_47.modulus : ℝ) ∧
+    2 * ((2 ^ 53 : ℕ) : ℝ) * |(ymMomContDynAmpIm : ℝ)| + 1 <
+        (crtSystem_47.modulus : ℝ) := by
+  rw [crtSystem_47_modulus]
+  norm_num [ymMomContDynAmpRe, ymMomContDynAmpIm]
+
+/-- Concrete live dynamic return enclosure for the continuous `YangMillsMomCont`
+cell (`Nc = 3`, `g = 1`, `SU(2)` structure constants, `t = 0.05`). -/
+theorem ymMomCont_live_dynamic_return_certificate
+    (T : UnboundedSelfAdjoint (L2d 12))
+    (hext : IsSelfAdjointExtension (ymMomContModel 3 1 su2Fabc).innerHam T.op)
+    (ψ : L2d 12) (hψ : conjL2 12 ψ = ψ) (hnorm : ‖ψ‖ ≤ 1)
+    {t : ℝ} (ht : 0 ≤ t) {w w' r : ℝ → L2d 12}
+    (hw_dom : ∀ s ∈ Set.uIcc 0 t, w s ∈ T.domain)
+    (hw_deriv : ∀ s ∈ Set.uIcc 0 t, HasDerivAt w (w' s) s)
+    (hr_eq : ∀ s (hs : s ∈ Set.uIcc 0 t),
+      r s = w' s + Complex.I • T.op ⟨w s, hw_dom s hs⟩)
+    (hr_cont : ContinuousOn r (Set.uIcc 0 t))
+    (p_d : ℝ → L2d 12) (rem : ℝ)
+    (hrem : ∀ s ∈ Set.uIcc 0 t, ‖w s - p_d s‖ ≤ rem)
+    (hre_eq : (⟪ψ, p_d t⟫_ℂ).re = (ymMomContDynAmpRe : ℝ))
+    (him_eq : (⟪ψ, p_d t⟫_ℂ).im = (ymMomContDynAmpIm : ℝ))
+    (hcharge : (‖ψ - w 0‖ * ‖ψ‖ +
+        ‖∫ s in (0 : ℝ)..t, ⟪conjL2 12 (w (t - s)), r s⟫_ℂ‖ +
+        ∫ s in (0 : ℝ)..t, (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) *
+          ‖r s‖) + rem ≤ (ymMomContDynDuh : ℝ)) :
+    let a_exact : ℂ := ⟪ψ, T.stoneU t ψ⟫_ℂ
+    let a_crt : ℂ := crtQuantComplex crtSystem_47 (2 ^ 53) ⟪ψ, p_d t⟫_ℂ
+    a_crt = ⟪ψ, p_d t⟫_ℂ ∧
+      (ymMomContDynProbLo : ℝ) ≤ ‖a_exact‖ ^ 2 ∧
+        ‖a_exact‖ ^ 2 ≤ (ymMomContDynProbHi : ℝ) := by
+  intro a_exact a_crt
+  rcases ymMomContDyn_arithmetic with
+    ⟨hm, hduh0, hduhlo, hhinn, hsqlo, hsqhi, hplo, hphi⟩
+  rcases ymMomContDyn_crt_range with ⟨hrr, hir⟩
+  have hre_dvd : ymMomContDynAmpRe.den ∣ 2 ^ 53 := by
+    norm_num [ymMomContDynAmpRe]
+  have him_dvd : ymMomContDynAmpIm.den ∣ 2 ^ 53 := by
+    norm_num [ymMomContDynAmpIm]
+  have hre_range :
+      2 * ((2 ^ 53 : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).re| + 1 <
+        (crtSystem_47.modulus : ℝ) := by rw [hre_eq]; exact hrr
+  have him_range :
+      2 * ((2 ^ 53 : ℕ) : ℝ) * |(⟪ψ, p_d t⟫_ℂ).im| + 1 <
+        (crtSystem_47.modulus : ℝ) := by rw [him_eq]; exact hir
+  have hbound := ymMomCont_taylor_duhamel_return_bound 3 1 su2Fabc T hext
+    crtSystem_47 ψ hψ hnorm ht hw_dom hw_deriv hr_eq hr_cont p_d rem hrem
+    ymMomContDynAmpRe ymMomContDynAmpIm 53 hre_eq him_eq hre_dvd him_dvd
+    hre_range him_range
+  dsimp only at hbound ⊢
+  refine ⟨hbound.1, ?_⟩
+  let η_duh : ℝ :=
+    ‖ψ - w 0‖ * ‖ψ‖ +
+      ‖∫ s in (0 : ℝ)..t, ⟪conjL2 12 (w (t - s)), r s⟫_ℂ‖ +
+      ∫ s in (0 : ℝ)..t,
+        (‖ψ - w 0‖ + ∫ u in (0 : ℝ)..(t - s), ‖r u‖) * ‖r s‖
+  have hcharge' : η_duh + rem ≤ (ymMomContDynDuh : ℝ) := by
+    simpa [η_duh] using hcharge
+  have hduh := model_duhamel_signed_amplitude_bound
+    (M := ymMomContModel 3 1 su2Fabc) T hext hψ ht
+    hw_dom hw_deriv hr_eq hr_cont
+  have hduh' : ‖a_exact - ⟪ψ, w t⟫_ℂ‖ ≤ η_duh := by
+    simpa only [a_exact, η_duh] using hduh
+  have hrem_inner : ‖⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ‖ ≤ rem := by
+    rw [← inner_sub_right]
+    calc ‖⟪ψ, w t - p_d t⟫_ℂ‖
+        ≤ ‖ψ‖ * ‖w t - p_d t‖ := norm_inner_le_norm _ _
+      _ ≤ 1 * rem := mul_le_mul hnorm (hrem t Set.right_mem_uIcc)
+          (norm_nonneg _) zero_le_one
+      _ = rem := one_mul _
+  have hamp : ‖a_exact - ⟪ψ, p_d t⟫_ℂ‖ ≤ (ymMomContDynDuh : ℝ) := by
+    have hsplit : a_exact - ⟪ψ, p_d t⟫_ℂ =
+        (a_exact - ⟪ψ, w t⟫_ℂ) + (⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ) := by ring
+    rw [hsplit]
+    calc ‖(a_exact - ⟪ψ, w t⟫_ℂ) + (⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ)‖
+        ≤ ‖a_exact - ⟪ψ, w t⟫_ℂ‖ + ‖⟪ψ, w t⟫_ℂ - ⟪ψ, p_d t⟫_ℂ‖ :=
+          norm_add_le _ _
+      _ ≤ η_duh + rem := add_le_add hduh' hrem_inner
+      _ ≤ (ymMomContDynDuh : ℝ) := hcharge'
+  let qz : ℂ := (ymMomContDynAmpRe : ℂ) + (ymMomContDynAmpIm : ℂ) * Complex.I
+  have hq_eq : ⟪ψ, p_d t⟫_ℂ = qz := by
+    apply Complex.ext
+    · simpa [qz] using hre_eq
+    · simpa [qz] using him_eq
+  have hq_bound : ‖a_exact - qz‖ ≤ (ymMomContDynDuh : ℝ) := by
+    rwa [← hq_eq]
+  have hq_sq : ‖qz‖ ^ 2 =
+      (ymMomContDynAmpRe : ℝ) ^ 2 + (ymMomContDynAmpIm : ℝ) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [qz]
+    ring
+  have hlo_nn : 0 ≤ (ymMomContDynAmpLo : ℝ) := by linarith [hduh0, hduhlo]
+  have hq_lo : (ymMomContDynAmpLo : ℝ) ≤ ‖qz‖ := by
+    have hsq : (ymMomContDynAmpLo : ℝ) ^ 2 ≤ ‖qz‖ ^ 2 := by rwa [hq_sq]
+    have habs : |(ymMomContDynAmpLo : ℝ)| ≤ |‖qz‖| := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg hlo_nn, abs_of_nonneg (norm_nonneg qz)] at habs
+  have hq_hi : ‖qz‖ ≤ (ymMomContDynAmpHi : ℝ) := by
+    have hsq : ‖qz‖ ^ 2 ≤ (ymMomContDynAmpHi : ℝ) ^ 2 := by rwa [hq_sq]
+    have habs : |‖qz‖| ≤ |(ymMomContDynAmpHi : ℝ)| := sq_le_sq.mp hsq
+    rwa [abs_of_nonneg (norm_nonneg qz), abs_of_nonneg hhinn] at habs
+  have hA_lo : (ymMomContDynAmpLo : ℝ) - (ymMomContDynDuh : ℝ) ≤ ‖a_exact‖ := by
+    have htri : ‖qz‖ - ‖a_exact‖ ≤ ‖qz - a_exact‖ := norm_sub_norm_le qz a_exact
+    have hrev : ‖qz - a_exact‖ = ‖a_exact - qz‖ := norm_sub_rev _ _
+    linarith
+  have hA_hi : ‖a_exact‖ ≤
+      (ymMomContDynAmpHi : ℝ) + (ymMomContDynDuh : ℝ) := by
+    have hsplit : a_exact = qz + (a_exact - qz) := by ring
+    rw [hsplit]
+    calc ‖qz + (a_exact - qz)‖
+        ≤ ‖qz‖ + ‖a_exact - qz‖ := norm_add_le _ _
+      _ ≤ (ymMomContDynAmpHi : ℝ) + (ymMomContDynDuh : ℝ) := add_le_add hq_hi hq_bound
+  have hA_lo_nn : 0 ≤ (ymMomContDynAmpLo : ℝ) - (ymMomContDynDuh : ℝ) := by linarith
+  have hsq_lower : ((ymMomContDynAmpLo : ℝ) - (ymMomContDynDuh : ℝ)) ^ 2 ≤
+      ‖a_exact‖ ^ 2 := pow_le_pow_left₀ hA_lo_nn hA_lo 2
+  have hsq_upper : ‖a_exact‖ ^ 2 ≤
+      ((ymMomContDynAmpHi : ℝ) + (ymMomContDynDuh : ℝ)) ^ 2 :=
+    pow_le_pow_left₀ (norm_nonneg _) hA_hi 2
+  exact ⟨le_trans hplo hsq_lower, le_trans hsq_upper hphi⟩
+
+
 end
 
 end BookProof.YangMillsMomContLiveCert

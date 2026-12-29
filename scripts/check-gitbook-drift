@@ -68,6 +68,17 @@ if os.path.isfile(pending_path):
 else:
     print(f"  [warn] {pending_path} missing — every miss is fatal", file=sys.stderr)
 
+# Reviewed non-Lean citations: identifiers in sibling engine/docs that a math
+# GitBook page cites as numerical/model names, not as planned Lean lemmas.
+# They bypass the Lean MISS only when the token exists in the sibling engine.
+non_lean_path = os.path.join(repo_root, "scripts", "gitbook-non-lean-citations.txt")
+non_lean = set()
+if os.path.isfile(non_lean_path):
+    for line in open(non_lean_path, encoding="utf-8"):
+        line = line.split("#", 1)[0].strip()
+        if line:
+            non_lean.add(line)
+
 lean_files = [
     f for f in glob.glob(os.path.join(repo_root, "**", "*.lean"), recursive=True)
     if "/.lake" not in f and "/.lake_bk" not in f and "/node_modules" not in f
@@ -89,7 +100,7 @@ def _tokens(patterns, exclude=()):
         for f in glob.glob(pat_, recursive=True):
             if any(x in f for x in exclude):
                 continue
-            out.update(re.findall(r"[A-Za-z_][A-Za-z0-9_]*",
+            out.update(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*",
                                   open(f, encoding="utf-8", errors="replace").read()))
     return out
 
@@ -110,6 +121,7 @@ if os.path.isdir(unfer_root):
                 cdb_stems.add(stem)
     unfer_tokens |= _tokens([os.path.join(docs_dir, "*.cdb"),
                              os.path.join(docs_dir, "*.md")])
+    unfer_tokens |= _tokens([os.path.join(unfer_root, "pcnl", "*.md")])
     unfer_tokens |= doc_stems
 
 ref_tokens = set()
@@ -171,6 +183,8 @@ for t, f in sorted(misses):
     if t in pending:
         n_pending += 1
         print(f"  [pending]  {t:<55s} {f}")
+    elif t in non_lean and t in unfer_tokens:
+        print(f"  [non-lean] {t:<55s} {f} (sibling engine citation)")
     else:
         fatal += 1
         print(f"  [MISS lean] {t:<55s} {f}")
