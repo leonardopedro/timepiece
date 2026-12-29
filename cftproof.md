@@ -792,13 +792,21 @@ package is closed on that class.
    marginal consistency (`dyadicFinsetLaw_marginal`) using the sorted subset embedding
    `dyadicSubsetEmbedding`.  The fifty-eighth slice defines `dyadicProjMeasure` on every
    finite subset of the dyadic time set and proves that it is a probability measure
-   (`dyadicProjMeasure_isProbability`).  The full continuum path measure on all positive
-   times remains open.
+   (`dyadicProjMeasure_isProbability`).  The slices through the sixty-sixth close P0:
+   the dyadic path measure `dyadicPathMeasure` exists on `[a, c]` (slice 65), and the
+   generic projective-family argument yields `positivePathMeasure`, the free continuum
+   bridge measure on all positive times, with the sorted bridge law on every finite subset
+   of times as its marginal (slice 66).  What remains open is P1–P3.
 2. **P1 — Interacting measure and mass.** Attach the Strang weight to the P0 approximants.
    Use uniform action bounds, domination, and a positive lower bound on $Z_T^V$ to prove
    convergence of total mass and of cylinder integrals.  The sampled-path convergence and
    dominated-convergence lemmas already landed are inputs to this gate; add another such lemma
    only if P0 or P1 names the exact convergence statement it unlocks.
+   **Status (2026-12-29).**  The sixty-seventh slice attaches the uniform-schedule Strang
+   weight to the positive-time free bridge measure: `weightedPositivePathMeasure` is
+   measurable, finite, has total mass between $e^{-TM}$ and $e^{-Tm}$ for a potential between
+   $m$ and $M$, and has strictly positive mass.  The $N \to \infty$ convergence of the total
+   mass and of cylinder integrals remains open.
 3. **P2 — Transfer identity.** Identify cylinder expectations of $\mu_T^V$ with the interacting
    Feynman–Kac formula for $h_\sigma$ and the H2 transfer.  Decide the proof route now:
    either identify finite-$N$ expectations with the Strang product operator and pass the limit
@@ -6241,3 +6249,467 @@ by finite subsets of the dyadic time set.
 succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
 audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
 The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, fifty-ninth slice: projective consistency of the finite-subset dyadic
+measures (H3 / CF1 P0).**  This slice proves that the finite-subset dyadic measures form a
+projective family.
+
+* **Projective family (`ChapterPathMeasureDyadic`).**  `dyadicProjMeasure_projective` proves
+  `MeasureTheory.IsProjectiveMeasureFamily (dyadicProjMeasure x a c)`: for finite dyadic
+  sets `J ⊆ I`, the restriction of `dyadicProjMeasure x a c I` to the `J`-coordinates is
+  `dyadicProjMeasure x a c J`.  The nonempty case transports the finite-set marginal
+  identity through the sorted enumerations; the empty case uses that every probability
+  measure on the empty-product singleton is its Dirac measure.
+* **Auxiliary lemmas.**  `orderEmbOfFin_orderIsoOfFin_symm` relates the sorted embedding
+  and the finite-set order isomorphism, and `measure_eq_dirac_of_subsingleton` proves every
+  probability measure on a nonempty subsingleton space is a Dirac measure.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records projective consistency with
+  `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, sixtieth slice: finite-subset dyadic measures as finite-level grid
+marginals (H3 / CF1 P0).**  This slice connects the finite-subset dyadic measures to the
+finite-level dyadic grid measures.
+
+* **Explicit grid marginal (`ChapterPathMeasureDyadic`).**
+  `dyadicProjMeasure_eq_grid_marginal_of` proves that if an order-preserving selection
+  `g : J → Fin (2 ^ N + 1)` matches the dyadic times of a nonempty finite set `J`, then
+  pushing `dyadicBridgeMeasure x a c N` along `g` gives `dyadicProjMeasure x a c J`.
+  The proof applies `contBridgeLaw_marginal_embed` along the sorted enumeration of `J`.
+* **Existence of a common level.**  `dyadicProjMeasure_exists_grid_marginal` proves that
+  every finite set `J` of dyadic times admits a level `N` and such a selection `g`, by
+  taking the maximum of the dyadic levels of its elements and embedding each element's
+  grid index into level `N`.  The empty set uses level `0` and the empty selection.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note.**  `Book/EuclideanMomentHierarchy.lean` records the grid-marginal results
+  with `#check`s added; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the
+audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
+The axiom ledger was not regenerated.
+
+**Landed 2026-12-20, sixty-first slice: cylinder content of the dyadic projective family
+(H3 / CF1 P0).**  This slice builds the additive cylinder content generated by the
+finite-subset dyadic family and evaluates it on finite-level grids.
+
+* **Content (`ChapterPathMeasureDyadic`).**  `dyadicProjContent` is Mathlib's
+  `projectiveFamilyContent` for `dyadicProjMeasure_projective`.  It is an additive content
+  on measurable cylinders in `DyadicTimeIndex a c → ℝ`.
+* **Cylinder values.**  `dyadicProjContent_cylinder` gives the finite-subset measure on
+  every cylinder; `dyadicProjContent_congr` shows the value does not depend on the cylinder
+  representation; `dyadicProjContent_empty` and `dyadicProjContent_univ` give values `0`
+  and `1`.
+* **Additivity and bounds.**  `dyadicProjContent_union` is finite additivity on disjoint
+  cylinders, `dyadicProjContent_mono` is monotonicity, and `dyadicProjContent_iUnion_le` is
+  countable subadditivity on finite unions.
+* **Grid evaluation.**  `dyadicProjContent_cylinder_grid` evaluates a cylinder as a
+  finite-level grid event for an explicit order-preserving selection, and
+  `dyadicProjContent_cylinder_exists_grid` supplies a level and selection for every finite
+  set of times.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the content
+  results with `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+**Landed 2026-12-20, sixty-second slice: countable additivity on cylinders over a fixed finite
+dyadic set (H3 / CF1 P0).**  This slice proves the countable measure properties of the dyadic
+cylinder content on cylinders over one fixed finite set of times.
+
+* **Union of cylinders (`ChapterPathMeasureDyadic`).**  `dyadicCylinder_iUnion` proves that a
+  countable union of cylinders over one finite set `I` is the cylinder over the union of the
+  underlying events.
+* **Countable additivity.**  `dyadicProjContent_cylinder_iUnion_disjoint` proves countable
+  additivity of the content for pairwise disjoint measurable events on `I`, and
+  `dyadicProjContent_cylinder_iUnion_le` proves countable subadditivity for arbitrary countable
+  families.
+* **Continuity.**  `dyadicProjContent_cylinder_iUnion_of_monotone` proves continuity from below
+  for increasing events, and `dyadicProjContent_cylinder_iInter_of_antitone` proves continuity
+  from above for decreasing events.  Both follow from the finite-subset measure and the
+  corresponding measure-continuity theorem.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the countable-content
+  results with `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+**Landed 2026-12-29, sixty-third slice: basic content properties and common finite support
+(H3 / CF1 P0).**  This slice proves finiteness and complement/difference additivity of the
+dyadic cylinder content, and extends countable additivity to cylinders supported in one
+common finite dyadic set.
+
+* **Finiteness and bounds (`ChapterPathMeasureDyadic`).**  `dyadicProjContent_ne_top` proves
+  every measurable cylinder has finite content, and `dyadicProjContent_le_one` bounds every
+  content by one.
+* **Complement and difference.**  `dyadicProjContent_compl` gives
+  `content s + content sᶜ = 1`, and `dyadicProjContent_diff_add` gives
+  `content (s \ t) + content t = content s` for cylinders with `t ⊆ s`.
+* **Support normalization.**  `cylinder_subset_support` rewrites a cylinder over a finite
+  set `J` as a cylinder over any larger finite set `I` with the pulled-back event, and
+  `dyadicProjContent_cylinder_subset_support` preserves its content.  The helper
+  `disjoint_sets_of_disjoint_cylinder_I` transfers disjointness of cylinders back to their
+  events on `I`.
+* **Common finite support.**  `dyadicProjContent_iUnion_eq_tsum_of_subset_support` proves
+  countable additivity for pairwise disjoint measurable cylinders whose individual finite
+  sets need only be subsets of one common finite set `I`.
+* **Boundary.**  The full continuum path measure on all positive times remains open.  The
+  interacting measure and mass, transfer identity, and reflection positivity remain open
+  (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the content results
+  with `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+**Landed 2026-12-29, sixty-fourth slice: common-support continuity and projective-limit
+uniqueness (H3 / CF1 P0).**  This slice extends continuity from below and above to common
+finite support and packages the projective-limit condition for the dyadic path space.
+
+* **Common-support continuity (`ChapterPathMeasureDyadic`).**
+  `dyadicCylinder_iInter` turns a countable intersection of cylinders over one finite set
+  into the cylinder of the intersected events.  `subset_of_cylinder_subset_I` transfers
+  inclusion of cylinders back to their events.  With these,
+  `dyadicProjContent_iUnion_of_monotone_of_subset_support` and
+  `dyadicProjContent_iInter_of_antitone_of_subset_support` prove continuity from below and
+  from above for monotone families of cylinders whose finite sets are all subsets of one
+  common finite set.
+* **Dyadic path measures.**  `IsDyadicPathMeasure` says that a measure on the full dyadic
+  path space has the finite-subset dyadic family as its marginals.  Such a measure is a
+  probability measure (`IsDyadicPathMeasure.isProbabilityMeasure`), agrees with
+  `dyadicProjContent` on every measurable cylinder
+  (`IsDyadicPathMeasure.measure_eq_content`), and is unique
+  (`dyadicPathMeasure_unique`).
+* **Boundary.**  The full continuum path measure on all positive times remains open: the
+  uniqueness statement applies once existence is proved.  The interacting measure and mass,
+  transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results
+  with `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+**Landed 2026-12-29, sixty-fifth slice: compact cylinders and existence of the dyadic path
+measure (H3 / CF1 P0).**  This slice proves continuity of the cylinder content at the empty
+set and constructs a measure on the full dyadic path space with the finite-subset dyadic
+marginals by Carathéodory extension.
+
+* **Compact cylinders (`ChapterPathMeasureDyadic`).**
+  `nonempty_iInter_of_compact_cylinder` proves the finite-intersection property for a
+  decreasing sequence of compact cylinders, and `exists_compact_cylinder_iInter_finset`
+  shows that every finite intersection of compact cylinders is a compact cylinder over the
+  union of their supports.
+* **Continuity at the empty set.**  `dyadicProjContent_tendsto_zero` proves that a decreasing
+  sequence of measurable cylinders with empty intersection has content tending to zero.  The
+  proof approximates each cylinder from inside by a compact cylinder using inner regularity
+  of the finite-subset dyadic measure, then uses the compact-cylinder intersection property.
+* **Carathéodory extension.**  `dyadicProjContent_isSigmaSubadditive` proves σ-subadditivity
+  of the dyadic cylinder content.  The Carathéodory measure `dyadicPathMeasure` has the
+  finite-subset dyadic family as its marginals
+  (`dyadicPathMeasure_isDyadicPathMeasure`), so a dyadic path measure exists
+  (`dyadicPathMeasure_exists`) and is a probability measure (by
+  `IsDyadicPathMeasure.isProbabilityMeasure`).
+* **Boundary.**  The continuum path measure on all positive times remains open; this slice
+  constructs the measure on the dyadic time set in `[a, c]`.  The interacting measure and
+  mass, transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+
+**Landed 2026-12-29, sixty-sixth slice: free continuum bridge measure on all positive times
+(H3 / CF1 P0).**  This slice generalizes the cylinder-content argument to an arbitrary
+projective family of finite-product probability measures and constructs the free continuum
+bridge measure on all positive times.
+
+* **Generic projective-family content (`ChapterPathMeasureDyadic`).**
+  `projectiveFamilyContent_tendsto_zero` proves continuity at the empty set for the cylinder
+  content of any projective family of probability measures on finite products, and
+  `projectiveFamilyContent_isSigmaSubadditive` gives σ-subadditivity.  `projectiveFamilyMeasure`
+  is the resulting Carathéodory measure, and `projectiveFamilyMeasure_isProjectiveLimit`
+  identifies its finite-set marginals.
+* **Positive times.**  `PositiveTime` is the type of positive real times.  `positiveProjMeasure`
+  is the sorted continuum bridge law on each finite subset of positive times;
+  `positiveProjMeasure_isProbability` and `positiveProjMeasure_projective` show it is a
+  projective family of probability measures.
+* **The path measure.**  `positivePathMeasure` is the free continuum bridge measure on
+  `PositiveTime → ℝ`.  It is a probability measure
+  (`positivePathMeasure_isProbability`), its cylinder values are the positive-time bridge
+  measures (`positivePathMeasure_cylinder`,
+  `positivePathMeasure_isProjectiveLimit`), it is unique
+  (`positivePathMeasure_unique`), and it exists (`positivePathMeasure_exists`).  This closes
+  the construction of the free continuum bridge measure on all positive times.
+* **Boundary.**  The interacting weighted measure and mass, the transfer identity, and
+  reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterPathMeasureDyadic` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+
+**Landed 2026-12-29, sixty-seventh slice: Strang-weighted positive-time path measures
+(H3 / CF1 P1).**  This slice attaches the finite-slice uniform-schedule Strang weight to the
+free continuum bridge measure on all positive times and proves its basic mass bounds.
+
+* **Grid sampling (`ChapterWeightedPositivePathMeasure`).**  `gridTime` is the `k`-th positive
+  grid time `T * (k + 1) / N` in `(0, T]`, and `gridPath` combines the fixed initial value `x`
+  at time `0` with the path values at those grid times.  `measurable_gridPath_apply` gives
+  coordinate measurability.  `sampledGridWeight` is the Strang weight sampled on this grid,
+  and `measurable_sampledGridWeight` proves it is measurable for measurable potentials.
+* **Weighted positive-time measure.**  `weightedPositivePathMeasure` is `positivePathMeasure x`
+  reweighted by the sampled grid weight.  For a potential bounded below by `m`, its total mass
+  is at most `exp(-T m)` (`weightedPositivePathMeasure_univ_le`); for a potential bounded above
+  by `M`, it is at least `exp(-T M)` (`weightedPositivePathMeasure_univ_ge`).  Thus the
+  measure is finite (`weightedPositivePathMeasure_isFiniteMeasure`) and, for a bounded
+  potential, has strictly positive total mass (`weightedPositivePathMeasure_univ_pos`).  For
+  the zero potential it equals the free bridge measure
+  (`weightedPositivePathMeasure_zero`).
+* **Boundary.**  The `N → ∞` convergence of the total mass and of cylinder integrals, the
+  interacting transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, sixty-eighth slice: grid factorization, monotonicity, and the constant
+potential law for the weighted positive-time measure (H3 / CF1 P1).**  This slice packages
+the uniform grid values as a finite tuple, factors the sampled Strang weight through that
+tuple, and proves monotonicity and the exact constant-potential law.
+
+* **Grid tuple and weight factorization (`ChapterWeightedPositivePathMeasure`).**  `gridTuple`
+  is the tuple `(x, ω(T/N), ..., ω(T))` on `Fin (N + 1) → ℝ`, with `gridTuple_zero`,
+  `gridTuple_succ`, and `measurable_gridTuple`.  `gridPath` is `pathToSeq` of this tuple
+  (`gridPath_eq_pathToSeq_gridTuple`), so `sampledGridWeight` factors as `gridWeight`
+  (`sampledGridWeight_eq_gridWeight_comp`, `measurable_gridWeight`).
+* **Grid pushforward and integral identity.**  `weightedPositivePathMeasure_map_gridTuple`
+  proves that pushing the weighted positive-time measure to the grid tuple gives the free
+  bridge pushforward reweighted by `gridWeight`.  `weightedPositivePathMeasure_integral_gridTuple`
+  transfers grid-observable integrals to that weighted pushforward.
+* **Monotonicity and constant potential.**  `strangWeight_antitone` and
+  `weightedPositivePathMeasure_antitone` show that the weight and the weighted measure are
+  antitone in the potential.  For a constant potential `c`, `sampledGridWeight_const`,
+  `weightedPositivePathMeasure_const`, and `weightedPositivePathMeasure_const_univ` give the
+  exact law: the free bridge measure scaled by `exp(-(T * c))`, with total mass
+  `exp(-(T * c))`.
+* **Boundary.**  The identification of the grid pushforward with the finite-slice uniform
+  `pathMeasure`, the `N → ∞` convergence of the total mass and cylinder integrals, the
+  interacting transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, sixty-ninth slice: grid pushforward is the finite-slice uniform path
+measure (H3 / CF1 P1).**  This slice identifies the grid pushforward of `positivePathMeasure`
+with the finite-slice uniform-schedule `pathMeasure`.
+
+* **Grid set and marginal (`ChapterWeightedPositivePathMeasure`).**  `gridSet` is the finite set
+  of positive grid times, with `gridTime_val`, `gridTime_strictMono`, `gridSet_card`,
+  `gridTime_mem_gridSet`, and `gridOrderEmbOfFin`.  `map_gridTimes_positivePathMeasure`
+  computes the positive-time grid marginal of `positivePathMeasure x` as the continuum bridge
+  law on the uniform grid.
+* **Support uniqueness.**  `splitZeroEquiv` splits a finite path into its starting coordinate
+  and its tail.  `measure_eq_of_zero_eq_and_tail_eq` shows that two measures supported on
+  `z 0 = x` with the same tail marginal are equal.
+* **Grid pushforward.**  `map_gridTuple_positivePathMeasure` proves
+  `(positivePathMeasure x).map (gridTuple x T h N) = pathMeasure x (fun _ : Fin N =>
+  exp(-(T / N)))`, using the grid marginal, the uniform tuple marginal
+  `pathMeasure_uniform_tuple_marginal`, and support uniqueness.
+* **Boundary.**  The `N → ∞` convergence of the total mass and cylinder integrals, the
+  interacting transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, seventieth slice: weighted grid pushforward over the uniform finite-slice
+path measure (H3 / CF1 P1).**  This slice rewrites the weighted grid pushforward in terms of
+the uniform finite-slice `pathMeasure` and identifies the total mass with the Strang partition
+integral.
+
+* **Weighted grid pushforward (`ChapterWeightedPositivePathMeasure`).**
+  `weightedPositivePathMeasure_map_gridTuple_pathMeasure` combines the grid pushforward with
+  `map_gridTuple_positivePathMeasure`: pushing `weightedPositivePathMeasure` to the grid tuple
+  equals the uniform finite-slice `pathMeasure` with density `gridWeight`.
+* **Grid-observable integrals.**  `weightedPositivePathMeasure_integral_gridTuple_pathMeasure`
+  writes such integrals as `gridWeight`-weighted `pathMeasure` integrals, and
+  `weightedPositivePathMeasure_normalized_gridTuple_pathMeasure` writes the normalized grid
+  expectation as a ratio of finite-slice integrals.
+* **Partition mass.**  `weightedPositivePathMeasure_univ_eq_pathMeasure` and
+  `weightedPositivePathMeasure_real_univ_eq_pathMeasure` identify the total mass of
+  `weightedPositivePathMeasure` with the finite-slice Strang partition integral; for a
+  bounded potential `gridWeight_partition_pos` shows this integral is strictly positive.
+* **Boundary.**  The `N → ∞` convergence of the total mass and cylinder integrals, the
+  interacting transfer identity, and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, seventy-first slice: density integral identity and conditional `N → ∞`
+convergence for the weighted positive-time measure (H3 / CF1 P1).**  This slice passes the
+`N → ∞` limit through bounded observables and the total mass under an almost-sure
+convergence hypothesis on the sampled grid weights.
+
+* **Density integral identity (`ChapterWeightedPositivePathMeasure`).**
+  `weightedPositivePathMeasure_integral_eq` writes the integral of a measurable observable
+  against `weightedPositivePathMeasure` as a `sampledGridWeight`-weighted integral against
+  `positivePathMeasure`.  `sampledGridWeight_nonneg` and
+  `sampledGridWeight_le_exp_floor` give pointwise nonnegativity and the uniform-in-`N`
+  domination bound `exp(-(T * m))` from a floor `m`.
+* **Conditional convergence.**  `weightedPositivePathMeasure_integral_tendsto` proves
+  convergence of bounded measurable observables to the limiting-weight integral when the
+  sampled grid weights converge almost surely.  `weightedPositivePathMeasure_real_univ_tendsto`
+  gives the matching convergence of the real total mass, and
+  `weightedPositivePathMeasure_normalized_integral_tendsto` gives convergence of normalized
+  expectations when the limiting weight has positive total mass.
+* **Boundary.**  An almost-sure limit weight for the positive-time bridge measure is not yet
+  constructed; the transfer identity and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, seventy-second slice: continuous-path trapezoidal convergence and the
+explicit continuum limit weight (H3 / CF1 P1).**  This slice replaces the abstract limit
+weight in the slice-71 convergence theorems by the explicit continuum weight
+`exp(-∫₀ᵀ V(ω(t)) dt)` and proves the sampled grid weight converges to it along every path
+whose extended potential is continuous on `[0, T]`.
+
+* **Path extension and grid factorization (`ChapterWeightedPositivePathMeasure`).**
+  `pathValue` extends a positive-time path to all real times by the initial value `x` at
+  `t ≤ 0` (`pathValue_of_pos`, `pathValue_nonpos`).  `gridPath` agrees with this extension on
+  the grid (`gridPath_eq_pathValue`), so `sampledGridWeight` is the uniform Strang weight of
+  the extended path (`sampledGridWeight_eq_strangWeight_pathValue`).
+* **Trapezoidal convergence.**  `abs_trapezoidal_error_one_le` bounds the one-step error on a
+  subinterval by `2 * (b - a) * η` when the potential stays within `η` of its left endpoint.
+  `tendsto_trapezoidal_integral_of_continuousOn` proves the trapezoidal rule converges to the
+  interval integral for continuous functions on `[0, T]`.
+* **Continuum limit weight.**  `continuumGridAction` is the action integral
+  `∫₀ᵀ V(ω(t)) dt` and `continuumGridWeight` is `exp(-continuumGridAction)`.
+  `tendsto_sampledGridWeight_of_continuousOn` proves the sampled grid weight converges to
+  `continuumGridWeight` along a path with continuous extended potential, and
+  `ae_tendsto_sampledGridWeight_of_continuousOn` upgrades this to almost-sure convergence.
+* **Continuity-conditional convergence.**  The slice-71 theorems instantiate with this explicit
+  weight: `weightedPositivePathMeasure_integral_tendsto_of_continuousOn`,
+  `weightedPositivePathMeasure_real_univ_tendsto_of_continuousOn`, and
+  `weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn` give convergence of
+  bounded observable integrals, the real total mass, and normalized expectations under
+  almost-sure continuity of the extended potential.
+* **Boundary.**  Almost-sure path continuity for `positivePathMeasure x` is not yet proved, and
+  the transfer identity and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, seventy-third slice: cylinder-observable identity and conditional cylinder
+convergence for the weighted positive-time measure (H3 / CF1 P1).**  This slice names the
+finite-time cylinder integrals of P1 explicitly and proves their integral identity and
+conditional `N → ∞` convergence.
+
+* **Cylinder observables (`ChapterWeightedPositivePathMeasure`).**  `cylinderObservable I f`
+  evaluates a function `f` of the path values on a finite positive-time set `I`.
+  `measurable_cylinderObservable` proves measurability and `cylinderObservable_bounded` gives
+  the uniform bound.
+* **Finite-subset integral identity.**  `integral_cylinderObservable_positivePathMeasure`
+  identifies the expectation of a cylinder observable under `positivePathMeasure x` with its
+  integral against the finite-subset bridge measure `positiveProjMeasure x I`, using the
+  projective-limit marginal and `integral_map`.
+* **Conditional cylinder convergence.**  `weightedPositivePathMeasure_cylinder_integral_tendsto_of_continuousOn`
+  proves convergence of weighted cylinder integrals to the `continuumGridWeight`-weighted
+  integral.  `weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn` gives
+  convergence of the normalized cylinder expectations when the limiting total mass is
+  positive.
+* **Boundary.**  Almost-sure path continuity for `positivePathMeasure x`, the transfer identity,
+  and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.
+
+
+**Landed 2026-12-29, seventy-fourth slice: continuum mass bounds and unconditional normalized
+convergence for the weighted positive-time measure (H3 / CF1 P1).**  This slice bounds the
+continuum total mass for a bounded potential and removes the extra positivity hypothesis from
+the normalized convergence theorems.
+
+* **Mass bounds (`ChapterWeightedPositivePathMeasure`).**  `weightedPositivePathMeasure_real_univ_le`
+  and `weightedPositivePathMeasure_real_univ_ge` convert the finite-slice mass bounds to real
+  bounds `exp(-T * M) ≤ μ.real univ ≤ exp(-T * m)` for `m ≤ V ≤ M`.
+* **Continuum weight bounds.**  `sampledGridWeight_ge_exp_ceil` gives the matching lower bound
+  for the sampled weight, and `continuumGridWeight_bounds_of_continuousOn` transfers both bounds
+  to the continuum weight `exp(-∫₀ᵀ V)` along a path with continuous extended potential.
+* **Continuum mass interval and positivity.**  `integral_continuumGridWeight_bounds_of_continuousOn`
+  proves the limiting total mass lies in `[exp(-T * M), exp(-T * m)]`, and
+  `integral_continuumGridWeight_pos_of_continuousOn` proves it is strictly positive.
+* **Normalized convergence without a positivity hypothesis.**
+  `weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn_bounded` and
+  `weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded` discharge
+  the `hZ` hypothesis of the slice-72/73 normalized convergence theorems under `m ≤ V ≤ M`.
+* **Boundary.**  Almost-sure path continuity for `positivePathMeasure x`, the transfer identity,
+  and reflection positivity remain open (P1–P3).
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure`
+succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
+reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
+ledger was not regenerated.

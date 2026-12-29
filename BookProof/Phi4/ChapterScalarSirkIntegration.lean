@@ -5099,7 +5099,7 @@ theorem phi4_window_return_prob_error_unconditional
     exact hbound s hs
   exact phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound'
 
-/-! ## X2 `C`-uniform windowed trajectory and decaying cutoff rate -/
+/-! ## X2 projected-error route to the uniform moment bound -/
 
 /-- The windowed Hermite trajectory `w_C(s) = exp(-i s P_C H P_C) x` in `polyWindow 4 C`. -/
 noncomputable def phi4WindowTrajectory (p : Parameters) (x : L2d 4) (C : ℕ) (s : ℝ) :
@@ -5138,6 +5138,878 @@ theorem phi4_window_cutoff_rate_uniform (p : Parameters) (x : L2d 4) {k : ℕ} {
   have h := phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
   simpa [phi4WindowTrajectory] using h
 
+set_option maxHeartbeats 800000 in
+-- reason: the little-o product rule for the bounded flow needs extra elaboration beats.
+/-- Weak product rule for the bounded flow: differentiating a moving vector
+under the backwards bounded flow. -/
+private lemma hasDerivAt_flow_const_sub_apply {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [CompleteSpace E] {B : E →L[ℂ] E} (hB : IsSelfAdjoint B)
+    {y : ℝ → E} {y' : E} {t u : ℝ} (hy : HasDerivAt y y' u) :
+    HasDerivAt (fun r : ℝ => BookProof.BrstLeakage.flow B (t - r) (y r))
+      (Complex.I • B (BookProof.BrstLeakage.flow B (t - u) (y u)) +
+        BookProof.BrstLeakage.flow B (t - u) y') u := by
+  have h1 : HasDerivAt (fun r : ℝ => BookProof.BrstLeakage.flow B (t - r) (y u))
+      (Complex.I • B (BookProof.BrstLeakage.flow B (t - u) (y u))) u := by
+    have h := hasDerivAt_flow B (y u) (t - u)
+    have h2 := h.comp_const_sub t u
+    simpa using h2
+  have h2 : HasDerivAt (fun r : ℝ => BookProof.BrstLeakage.flow B (t - r) (y r - y u))
+      (BookProof.BrstLeakage.flow B (t - u) y') u := by
+    rw [hasDerivAt_iff_isLittleO]
+    have hA : (fun r : ℝ => BookProof.BrstLeakage.flow B (t - r)
+        (y r - y u - (r - u) • y')) =o[𝓝 u] fun r : ℝ => r - u := by
+      have h := hasDerivAt_iff_isLittleO.mp hy
+      rw [Asymptotics.isLittleO_iff] at h ⊢
+      intro c hc
+      filter_upwards [h hc] with r hr
+      calc ‖BookProof.BrstLeakage.flow B (t - r) (y r - y u - (r - u) • y')‖
+          = ‖y r - y u - (r - u) • y'‖ := by rw [norm_flow_apply hB]
+        _ ≤ c * ‖r - u‖ := hr
+    have hB' : (fun r : ℝ => (r - u) •
+        (BookProof.BrstLeakage.flow B (t - r) y' -
+          BookProof.BrstLeakage.flow B (t - u) y')) =o[𝓝 u] fun r : ℝ => r - u := by
+      rw [Asymptotics.isLittleO_iff]
+      intro c hc
+      have hcty : Continuous fun r : ℝ =>
+          BookProof.BrstLeakage.flow B (t - r) y' :=
+        continuous_iff_continuousAt.mpr fun s =>
+          ((hasDerivAt_flow B y' (t - s)).comp_const_sub t s).continuousAt
+      have hc0 : Tendsto (fun r : ℝ =>
+          BookProof.BrstLeakage.flow B (t - r) y' -
+            BookProof.BrstLeakage.flow B (t - u) y') (𝓝 u) (𝓝 0) := by
+        have h1 := hcty.tendsto u
+        have h3 := h1.sub (tendsto_const_nhds
+          (x := BookProof.BrstLeakage.flow B (t - u) y') (f := 𝓝 u))
+        simpa using h3
+      have hev : ∀ᶠ r in 𝓝 u, ‖BookProof.BrstLeakage.flow B (t - r) y' -
+          BookProof.BrstLeakage.flow B (t - u) y'‖ ≤ c := by
+        have h4 := hc0.norm
+        simp only [norm_zero] at h4
+        exact h4.eventually_le_const hc
+      filter_upwards [hev] with r hr
+      rw [norm_smul]
+      simp only [Real.norm_eq_abs]
+      calc |r - u| * ‖BookProof.BrstLeakage.flow B (t - r) y' -
+            BookProof.BrstLeakage.flow B (t - u) y'‖ ≤ |r - u| * c :=
+            mul_le_mul_of_nonneg_left hr (abs_nonneg _)
+        _ = c * ‖r - u‖ := by rw [Real.norm_eq_abs]; ring
+    have heq : (fun r : ℝ =>
+          BookProof.BrstLeakage.flow B (t - r) (y r - y u) -
+            BookProof.BrstLeakage.flow B (t - u) (y u - y u) -
+            (r - u) • BookProof.BrstLeakage.flow B (t - u) y')
+        = fun r : ℝ => BookProof.BrstLeakage.flow B (t - r)
+            (y r - y u - (r - u) • y') +
+          (r - u) • (BookProof.BrstLeakage.flow B (t - r) y' -
+            BookProof.BrstLeakage.flow B (t - u) y') := by
+      funext r
+      have h5 : BookProof.BrstLeakage.flow B (t - r)
+          (y r - y u - (r - u) • y')
+          = BookProof.BrstLeakage.flow B (t - r) (y r - y u) -
+              (r - u) • BookProof.BrstLeakage.flow B (t - r) y' := by
+        rw [map_sub, ContinuousLinearMap.map_smul_of_tower]
+      simp only [sub_self, map_zero, sub_zero, h5, smul_sub]
+      abel
+    rw [heq]
+    exact hA.add hB'
+  have hsum := h1.add h2
+  have hfun : (fun r : ℝ => BookProof.BrstLeakage.flow B (t - r) (y u)) +
+      (fun r : ℝ => BookProof.BrstLeakage.flow B (t - r) (y r - y u)) =
+      fun r : ℝ => BookProof.BrstLeakage.flow B (t - r) (y r) := by
+    funext r
+    simp only [Pi.add_apply, map_sub]
+    abel
+  rwa [hfun] at hsum
+
+set_option maxHeartbeats 1200000 in
+-- reason: combining the projected Duhamel derivative, isometry, and interval bound.
+/-- **Projected-error forcing bound.**  The error between the windowed flow and
+the projected exact flow obeys the Duhamel bound from the projected generator
+defect along the exact orbit. -/
+private lemma norm_flow_sub_proj_stoneU_le
+    (T : UnboundedSelfAdjoint (L2d 4)) (V : Submodule ℂ (L2d 4))
+    [FiniteDimensional ℂ V] (hV : V ≤ T.domain)
+    {x : L2d 4} (hx : x ∈ V) {t K : ℝ} (ht : 0 ≤ t)
+    (hforce : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp V (T.op ⟨T.stoneU s x, T.stoneU_mem_domain s ⟨x, hV hx⟩⟩) -
+        truncGen T V hV (projOp V (T.stoneU s x))‖ ≤ K) :
+    ‖BookProof.BrstLeakage.flow (truncGen T V hV) t x -
+        projOp V (T.stoneU t x)‖ ≤ K * t := by
+  set B : L2d 4 →L[ℂ] L2d 4 := truncGen T V hV
+  set P : L2d 4 →L[ℂ] L2d 4 := projOp V
+  let u : ℝ → L2d 4 := fun s => T.stoneU s x
+  have hB : IsSelfAdjoint B := truncGen_isSelfAdjoint T V hV
+  have hxdom : x ∈ T.domain := hV hx
+  have hu_dom : ∀ s : ℝ, u s ∈ T.domain :=
+    fun s => T.stoneU_mem_domain s ⟨x, hxdom⟩
+  have hPu_deriv : ∀ s : ℝ, HasDerivAt (fun r : ℝ => P (u r))
+      ((-Complex.I) • P (T.op ⟨u s, hu_dom s⟩)) s := by
+    intro s
+    have h := T.hasDerivAt_stoneU_op ⟨x, hxdom⟩ s
+    have hP := (P.restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt s h
+    have hsm : P ((-Complex.I) • T.op ⟨T.stoneU s x,
+        T.stoneU_mem_domain s ⟨x, hxdom⟩⟩) =
+        (-Complex.I) • P (T.op ⟨u s, hu_dom s⟩) := by
+      exact map_smul P (-Complex.I) (T.op ⟨u s, hu_dom s⟩)
+    simpa [u, hsm] using hP
+  let r : ℝ → L2d 4 := fun s =>
+    P (T.op ⟨u s, hu_dom s⟩) - B (P (u s))
+  let v : ℝ → L2d 4 := fun s =>
+    BookProof.BrstLeakage.flow B (t - s) (P (u s))
+  have hv_deriv : ∀ s : ℝ,
+      HasDerivAt v ((-Complex.I) •
+        BookProof.BrstLeakage.flow B (t - s) (r s)) s := by
+    intro s
+    have h0 := hasDerivAt_flow_const_sub_apply (B := B) hB
+      (y := fun r => P (u r)) (y' := (-Complex.I) • P (T.op ⟨u s, hu_dom s⟩))
+      (t := t) (u := s) (hPu_deriv s)
+    have hBcomm : B (BookProof.BrstLeakage.flow B (t - s) (P (u s))) =
+        BookProof.BrstLeakage.flow B (t - s) (B (P (u s))) :=
+      BookProof.BrstLeakage.omega_flow_apply (Commute.refl B) (t - s) (P (u s))
+    have hsm : BookProof.BrstLeakage.flow B (t - s)
+        ((-Complex.I) • P (T.op ⟨u s, hu_dom s⟩)) =
+        (-Complex.I) • BookProof.BrstLeakage.flow B (t - s)
+          (P (T.op ⟨u s, hu_dom s⟩)) :=
+      map_smul (BookProof.BrstLeakage.flow B (t - s)) (-Complex.I)
+        (P (T.op ⟨u s, hu_dom s⟩))
+    refine h0.congr_deriv ?_
+    rw [hsm, hBcomm]
+    simp only [r, map_sub, smul_sub]
+    module
+  let h : ℝ → L2d 4 := fun s =>
+    BookProof.BrstLeakage.flow B t x - v s
+  have hderiv : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      HasDerivWithinAt h
+        (Complex.I • BookProof.BrstLeakage.flow B (t - s) (r s))
+        (Set.Icc 0 t) s :=
+    fun s _ => by
+      have hh := (hasDerivAt_const s (BookProof.BrstLeakage.flow B t x)).sub
+        (hv_deriv s)
+      have hval : (0 : L2d 4) - ((-Complex.I) •
+          BookProof.BrstLeakage.flow B (t - s) (r s)) =
+          Complex.I • BookProof.BrstLeakage.flow B (t - s) (r s) := by
+        simp
+      simpa [h, hval] using hh.hasDerivWithinAt
+  have hbound : ∀ s ∈ Set.Ico (0 : ℝ) t,
+      ‖Complex.I • BookProof.BrstLeakage.flow B (t - s) (r s)‖ ≤ K := by
+    intro s hs
+    have hs' : s ∈ Set.Icc (0 : ℝ) t := ⟨hs.1, hs.2.le⟩
+    rw [norm_smul, Complex.norm_I, one_mul, norm_flow_apply hB]
+    exact hforce s hs'
+  have hmvt := norm_image_sub_le_of_norm_deriv_le_segment' hderiv hbound t
+    (Set.right_mem_Icc.mpr ht)
+  have hPx : P x = x := projOp_eq_self_of_mem V hx
+  have h0 : h 0 = 0 := by
+    have hu0 : u 0 = x := by
+      change T.stoneU 0 x = x
+      rw [T.stoneU_zero]
+      rfl
+    simp [h, v, hu0, hPx]
+  have hgt : h t = BookProof.BrstLeakage.flow B t x - projOp V (T.stoneU t x) := by
+    simp [h, v, u, P]
+  rw [hgt, h0, sub_zero] at hmvt
+  simpa using hmvt
+
+set_option maxHeartbeats 1000000 in
+-- reason: converting the polynomial representation of the generator into a moment bound.
+private lemma hn_op_le_ladder_of_mem_polyWindow
+    (p : Parameters) {K : ℕ} {w : L2d 4} (hw : w ∈ polyWindow 4 K) :
+    hn 0 ((innerSelfAdjoint p).op
+        ⟨w, polyWindow_le_domain p K hw⟩) ≤
+      ENNReal.ofReal (phi4LadderConst p 0) *
+        hn (phi4LadderOrder p) w := by
+  set T := innerSelfAdjoint p
+  have hwcore : w ∈ polyGaussCore (d := 4) := polyWindow_le_core K hw
+  let q : MvPolynomial (Fin 4) ℂ :=
+    (coreRepPoly (d := 4)).equiv.symm ⟨w, hwcore⟩
+  have hqval : w = pgLp q := (coreRepPoly (d := 4)).coe_symm ⟨w, hwcore⟩
+  have hwdom : w ∈ T.domain := polyWindow_le_domain p K hw
+  have hqdom : pgLp q ∈ T.domain := by rw [← hqval]; exact hwdom
+  have hTw : T.op ⟨w, polyWindow_le_domain p K hw⟩ =
+      pgLp (phi4PolyHam p q) := by
+    have hsub : (⟨w, polyWindow_le_domain p K hw⟩ : T.domain) =
+        ⟨pgLp q, hqdom⟩ := by
+      apply Subtype.ext
+      exact hqval
+    rw [hsub]
+    exact phi4PolyHam_agree p q hqdom
+  rw [hTw]
+  have h := hn_phi4PolyHam_le p 0 q
+  rw [← hqval] at h
+  simpa using h
+
+set_option maxHeartbeats 1000000 in
+-- reason: dual boundary-band argument for the projected generator defect.
+private lemma projOp_op_eq_zero_of_mem_orthogonal
+    (p : Parameters) (C : ℕ) {w : L2d 4}
+    (hw : w ∈ (innerSelfAdjoint p).domain)
+    (hw_orth : w ∈ (polyWindow 4 (C + 4))ᗮ) :
+    projOp (polyWindow 4 C) ((innerSelfAdjoint p).op ⟨w, hw⟩) = 0 := by
+  set T := innerSelfAdjoint p
+  set VC := polyWindow 4 C
+  set VK := polyWindow 4 (C + 4)
+  set z : L2d 4 := projOp VC (T.op ⟨w, hw⟩)
+  have hzV : z ∈ VC := projOp_apply_mem VC _
+  have hzdom : z ∈ T.domain := polyWindow_le_domain p C hzV
+  have hzK : z ∈ VK := polyWindow_mono (by omega : C ≤ C + 4) hzV
+  have hHzK : T.op ⟨z, hzdom⟩ ∈ VK := by
+    have h := phi4_window_boundary_band_bound p (C + 4) (by omega) z
+      (by simpa [VC] using hzV)
+    simpa [VK] using h
+  have horth := hw_orth
+  rw [Submodule.mem_orthogonal'] at horth
+  have h1 : ⟪w, T.op ⟨z, hzdom⟩⟫_ℂ = 0 := horth _ hHzK
+  have hsymm : ⟪T.op ⟨w, hw⟩, z⟫_ℂ = 0 := by
+    rw [T.symmetric ⟨w, hw⟩ ⟨z, hzdom⟩]
+    exact h1
+  have hinner : ⟪z, z⟫_ℂ = 0 := by
+    have hzself : projOp VC z = z := projOp_eq_self_of_mem VC hzV
+    calc ⟪z, z⟫_ℂ
+        = ⟪projOp VC (T.op ⟨w, hw⟩), z⟫_ℂ := by rfl
+      _ = ⟪T.op ⟨w, hw⟩, projOp VC z⟫_ℂ := by rw [projOp_inner]
+      _ = ⟪T.op ⟨w, hw⟩, z⟫_ℂ := by rw [hzself]
+      _ = 0 := hsymm
+  have hnorm : ‖z‖ ^ 2 = 0 := by
+    have hre := inner_self_eq_norm_sq (𝕜 := ℂ) z
+    rw [hinner] at hre
+    simpa using hre.symm
+  have hz0 : ‖z‖ = 0 := by nlinarith [norm_nonneg z]
+  exact norm_eq_zero.mp hz0
+
+set_option maxHeartbeats 1000000 in
+-- reason: linear decomposition of the projected generator defect into the boundary band.
+private lemma projOp_op_sub_projWindow_eq_projOp_op_band
+    (p : Parameters) (C : ℕ) {u : L2d 4}
+    (hu : u ∈ (innerSelfAdjoint p).domain) :
+    projOp (polyWindow 4 C)
+      ((innerSelfAdjoint p).op
+        ⟨u - projOp (polyWindow 4 C) u, Submodule.sub_mem _ hu
+          (polyWindow_le_domain p C
+            (projOp_apply_mem (polyWindow 4 C) u))⟩) =
+    projOp (polyWindow 4 C)
+      ((innerSelfAdjoint p).op
+        ⟨projOp (polyWindow 4 (C + 4)) u - projOp (polyWindow 4 C) u,
+          Submodule.sub_mem _
+            (polyWindow_le_domain p (C + 4)
+              (projOp_apply_mem (polyWindow 4 (C + 4)) u))
+            (polyWindow_le_domain p C
+              (projOp_apply_mem (polyWindow 4 C) u))⟩) := by
+  set T := innerSelfAdjoint p
+  set VC := polyWindow 4 C
+  set VK := polyWindow 4 (C + 4)
+  let PCu := projOp VC u
+  let PKu := projOp VK u
+  let w := u - PKu
+  let vb := PKu - PCu
+  have hPCuV : PCu ∈ VC := projOp_apply_mem VC u
+  have hPKuV : PKu ∈ VK := projOp_apply_mem VK u
+  have hPCuDom : PCu ∈ T.domain := polyWindow_le_domain p C hPCuV
+  have hPKuDom : PKu ∈ T.domain := polyWindow_le_domain p (C + 4) hPKuV
+  have hwDom : w ∈ T.domain := Submodule.sub_mem _ hu hPKuDom
+  have hvbDom : vb ∈ T.domain := Submodule.sub_mem _ hPKuDom hPCuDom
+  have hwOrth : w ∈ VKᗮ := by
+    change u - VK.starProjection u ∈ VKᗮ
+    exact Submodule.sub_starProjection_mem_orthogonal u
+  have hzero : projOp VC (T.op ⟨w, hwDom⟩) = 0 :=
+    projOp_op_eq_zero_of_mem_orthogonal p C hwDom hwOrth
+  have hsubDom : u - projOp VC u ∈ T.domain :=
+    Submodule.sub_mem _ hu hPCuDom
+  have hdomEq : (⟨u - projOp VC u, hsubDom⟩ : T.domain) =
+      (⟨w, hwDom⟩ : T.domain) + (⟨vb, hvbDom⟩ : T.domain) := by
+    apply Subtype.ext
+    simp [w, vb, PCu, PKu]
+  have hTop : T.op ⟨u - projOp VC u, hsubDom⟩ =
+      T.op ⟨w, hwDom⟩ + T.op ⟨vb, hvbDom⟩ := by
+    rw [← T.op.map_add]
+    exact congrArg T.op hdomEq
+  calc projOp VC (T.op ⟨u - projOp VC u, hsubDom⟩)
+      = projOp VC (T.op ⟨w, hwDom⟩ + T.op ⟨vb, hvbDom⟩) := by rw [hTop]
+    _ = projOp VC (T.op ⟨w, hwDom⟩) + projOp VC (T.op ⟨vb, hvbDom⟩) := by
+          rw [map_add]
+    _ = 0 + projOp VC (T.op ⟨vb, hvbDom⟩) := by rw [hzero]
+    _ = projOp VC (T.op ⟨vb, hvbDom⟩) := zero_add _
+
+set_option maxHeartbeats 3000000 in
+-- reason: combining the boundary-band decomposition with the moment tail estimate.
+/-- The projected generator defect along a state `u` is bounded by the weighted
+Hermite moment of `u` at order `2k + 2 L`. -/
+private lemma projected_defect_le_of_hn_moment
+    (p : Parameters) (C k : ℕ) (hC : 4 ≤ C) {u : L2d 4}
+    (hu : u ∈ (innerSelfAdjoint p).domain) {M : ℝ} (hM : 0 ≤ M)
+    (hbound : hn (2 * k + 2 * phi4LadderOrder p) u ≤ ENNReal.ofReal (M ^ 2)) :
+    ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op ⟨u, hu⟩) -
+        BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) u)‖ ≤
+      Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0 * M ^ 2 /
+          (C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) := by
+  set T := innerSelfAdjoint p
+  set VC := polyWindow 4 C
+  set VK := polyWindow 4 (C + 4)
+  set L := phi4LadderOrder p
+  set m := 2 * k + L
+  set B : ℝ := 4 * (M ^ 2 / (C + 1 : ℝ) ^ (m + L))
+  have hB_nonneg : 0 ≤ B := by positivity
+  let PCu := projOp VC u
+  let PKu := projOp VK u
+  let vb := PKu - PCu
+  have hPCuV : PCu ∈ VC := projOp_apply_mem VC u
+  have hPKuV : PKu ∈ VK := projOp_apply_mem VK u
+  have hPCuDom : PCu ∈ T.domain := polyWindow_le_domain p C hPCuV
+  have hPKuDom : PKu ∈ T.domain := polyWindow_le_domain p (C + 4) hPKuV
+  have hvbV : vb ∈ VK :=
+    Submodule.sub_mem _ hPKuV (polyWindow_mono (by omega : C ≤ C + 4) hPCuV)
+  have hvbDom : vb ∈ T.domain := polyWindow_le_domain p (C + 4) hvbV
+  have huSubDom : u - projOp VC u ∈ T.domain :=
+    Submodule.sub_mem _ hu hPCuDom
+  have hBPC : BookProof.BrstUnboundedLeakage.truncGen T VC
+        (polyWindow_le_domain p C) (projOp VC u) =
+      projOp VC (T.op ⟨projOp VC u, hPCuDom⟩) := by
+    unfold BookProof.BrstUnboundedLeakage.truncGen
+    change projOp VC (opProj T VC (polyWindow_le_domain p C) (projOp VC u)) = _
+    rw [opProj_apply_of_mem T VC (polyWindow_le_domain p C) hPCuV]
+  have hTsub : T.op ⟨u, hu⟩ - T.op ⟨PCu, hPCuDom⟩ =
+      T.op ⟨u - projOp VC u, huSubDom⟩ := by
+    have hsub : (⟨u - projOp VC u, huSubDom⟩ : T.domain) =
+        (⟨u, hu⟩ : T.domain) - ⟨PCu, hPCuDom⟩ := by
+      apply Subtype.ext
+      rfl
+    rw [hsub, map_sub]
+  have hdefEq : projOp VC (T.op ⟨u, hu⟩) -
+      BookProof.BrstUnboundedLeakage.truncGen T VC
+        (polyWindow_le_domain p C) (projOp VC u) =
+      projOp VC (T.op ⟨u - projOp VC u, huSubDom⟩) := by
+    rw [hBPC, ← map_sub]
+    exact congrArg (projOp VC) hTsub
+  have hband := projOp_op_sub_projWindow_eq_projOp_op_band p C hu
+  have hdefBand : projOp VC (T.op ⟨u - projOp VC u, huSubDom⟩) =
+      projOp VC (T.op ⟨vb, hvbDom⟩) := by
+    simpa [VC, VK, vb, PCu, PKu, T] using hband
+  have hbound' : hn (m + L) u ≤ ENNReal.ofReal (M ^ 2) := by
+    have hmL : m + L = 2 * k + 2 * phi4LadderOrder p := by
+      simp [m, L, two_mul, Nat.add_assoc]
+    rw [hmL]
+    exact hbound
+  have htailC := norm_sq_sub_projOp_polyWindow_le (d := 4) (by norm_num) C (m + L)
+    (sq_nonneg M) hbound'
+  have htailK := norm_sq_sub_projOp_polyWindow_le (d := 4) (by norm_num) (C + 4) (m + L)
+    (sq_nonneg M) hbound'
+  have htailK' : ‖u - projOp VK u‖ ^ 2 ≤
+      M ^ 2 / (C + 1 : ℝ) ^ (m + L) := by
+    have hcle : (C : ℝ) + 1 ≤ ((C + 4 : ℕ) : ℝ) + 1 := by push_cast; linarith
+    have hden : (C + 1 : ℝ) ^ (m + L) ≤
+        (((C + 4 : ℕ) : ℝ) + 1) ^ (m + L) :=
+      pow_le_pow_left₀ (by positivity) hcle (m + L)
+    have hdiv := div_le_div_of_nonneg_left (sq_nonneg M)
+      (by positivity : (0 : ℝ) < (C + 1 : ℝ) ^ (m + L)) hden
+    exact htailK.trans (by simpa [VK] using hdiv)
+  have hvb_sq : ‖vb‖ ^ 2 ≤ B := by
+    have hvbRep : vb = (u - PCu) - (u - PKu) := by
+      simp only [vb, PCu, PKu]
+      abel
+    have hPC_sq : ‖u - PCu‖ ^ 2 ≤ M ^ 2 / (C + 1 : ℝ) ^ (m + L) := by
+      simpa [PCu, VC] using htailC
+    have hPK_sq : ‖u - PKu‖ ^ 2 ≤ M ^ 2 / (C + 1 : ℝ) ^ (m + L) := by
+      simpa [PKu, VK] using htailK'
+    have htri := norm_sub_le (u - PCu) (u - PKu)
+    have hsq : ‖(u - PCu) - (u - PKu)‖ ^ 2 ≤
+        (‖u - PCu‖ + ‖u - PKu‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) htri 2
+    have hcross : (‖u - PCu‖ + ‖u - PKu‖) ^ 2 ≤
+        2 * ‖u - PCu‖ ^ 2 + 2 * ‖u - PKu‖ ^ 2 := by
+      nlinarith [sq_nonneg (‖u - PCu‖ - ‖u - PKu‖)]
+    have hsum : 2 * ‖u - PCu‖ ^ 2 + 2 * ‖u - PKu‖ ^ 2 ≤
+        4 * (M ^ 2 / (C + 1 : ℝ) ^ (m + L)) := by
+      linarith
+    calc ‖vb‖ ^ 2 = ‖(u - PCu) - (u - PKu)‖ ^ 2 := by rw [hvbRep]
+      _ ≤ (‖u - PCu‖ + ‖u - PKu‖) ^ 2 := hsq
+      _ ≤ 2 * ‖u - PCu‖ ^ 2 + 2 * ‖u - PKu‖ ^ 2 := hcross
+      _ ≤ 4 * (M ^ 2 / (C + 1 : ℝ) ^ (m + L)) := hsum
+      _ = B := by rfl
+  have hvbVK : vb ∈ polyWindow 4 (C + 4) := hvbV
+  have hhnL : hn L vb ≤ ENNReal.ofReal (((C + 5 : ℝ) ^ L) * B) := by
+    have hpw := hn_polyWindow_le (d := 4) (by norm_num) L (C + 4) hvbVK
+    rw [hn_zero_eq] at hpw
+    have hcast : (((C + 5 : ℕ) : ℝ≥0∞) ^ L) =
+        ENNReal.ofReal ((C + 5 : ℝ) ^ L) := by
+      have hbase : ((C + 5 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((C + 5 : ℕ) : ℝ) :=
+        (ENNReal.ofReal_natCast (C + 5)).symm
+      rw [hbase, ← ENNReal.ofReal_pow (Nat.cast_nonneg (C + 5))]
+      push_cast
+      rfl
+    have hcast' : (C + 4 + 1 : ℕ) = C + 5 := by omega
+    rw [hcast'] at hpw
+    rw [hcast] at hpw
+    refine hpw.trans ?_
+    calc ENNReal.ofReal ((C + 5 : ℝ) ^ L) * ENNReal.ofReal (‖vb‖ ^ 2)
+        ≤ ENNReal.ofReal ((C + 5 : ℝ) ^ L) * ENNReal.ofReal B := by
+          gcongr
+      _ = ENNReal.ofReal (((C + 5 : ℝ) ^ L) * B) := by
+          exact (ENNReal.ofReal_mul
+            (by positivity : (0 : ℝ) ≤ (C + 5 : ℝ) ^ L)).symm
+  have hpow_le : ((C + 5 : ℝ) ^ L) * B ≤
+      4 * (2 : ℝ) ^ L * M ^ 2 / (C + 1 : ℝ) ^ m := by
+    have hC4 : (4 : ℝ) ≤ (C : ℝ) := by exact_mod_cast hC
+    have hle : ((C : ℝ) + 5) ≤ 2 * ((C : ℝ) + 1) := by linarith
+    have hpow : ((C : ℝ) + 5) ^ L ≤ (2 * ((C : ℝ) + 1)) ^ L :=
+      pow_le_pow_left₀ (by positivity) hle L
+    have hpow2 : (2 * ((C : ℝ) + 1)) ^ L =
+        (2 : ℝ) ^ L * ((C : ℝ) + 1) ^ L := mul_pow _ _ _
+    have hsmall : ((C + 5 : ℝ) ^ L) ≤ (2 : ℝ) ^ L * ((C + 1 : ℝ) ^ L) := by
+      rw [← hpow2]
+      exact hpow
+    calc ((C + 5 : ℝ) ^ L) * B
+        = ((C + 5 : ℝ) ^ L) * (4 * (M ^ 2 / (C + 1 : ℝ) ^ (m + L))) := rfl
+      _ ≤ ((2 : ℝ) ^ L * ((C + 1 : ℝ) ^ L)) *
+            (4 * (M ^ 2 / (C + 1 : ℝ) ^ (m + L))) := by
+          exact mul_le_mul_of_nonneg_right hsmall hB_nonneg
+      _ = 4 * (2 : ℝ) ^ L * M ^ 2 / (C + 1 : ℝ) ^ m := by
+          rw [pow_add]
+          have hr : (C + 1 : ℝ) ≠ 0 := by positivity
+          have hrL : (C + 1 : ℝ) ^ L ≠ 0 := by positivity
+          field_simp [hr, hrL]
+  have hhnL' : hn L vb ≤ ENNReal.ofReal
+      (4 * (2 : ℝ) ^ L * M ^ 2 / (C + 1 : ℝ) ^ m) :=
+    hhnL.trans (ENNReal.ofReal_le_ofReal hpow_le)
+  have hTvb_hn : hn 0 (T.op ⟨vb, hvbDom⟩) ≤ ENNReal.ofReal
+      (phi4LadderConst p 0 *
+        (4 * (2 : ℝ) ^ L * M ^ 2 / (C + 1 : ℝ) ^ m)) := by
+    have hlad := hn_op_le_ladder_of_mem_polyWindow p hvbV
+    have hlad' : hn 0 (T.op ⟨vb, hvbDom⟩) ≤
+        ENNReal.ofReal (phi4LadderConst p 0) * hn L vb := by
+      simpa [T, L] using hlad
+    refine hlad'.trans ?_
+    calc ENNReal.ofReal (phi4LadderConst p 0) * hn L vb
+        ≤ ENNReal.ofReal (phi4LadderConst p 0) *
+            ENNReal.ofReal (4 * (2 : ℝ) ^ L * M ^ 2 /
+              (C + 1 : ℝ) ^ m) := by
+          gcongr
+      _ = ENNReal.ofReal (phi4LadderConst p 0 *
+            (4 * (2 : ℝ) ^ L * M ^ 2 / (C + 1 : ℝ) ^ m)) := by
+          rw [ENNReal.ofReal_mul (phi4LadderConst_nonneg p 0)]
+  set D : ℝ := 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * M ^ 2 /
+    (C + 1 : ℝ) ^ m
+  have hD_nonneg : 0 ≤ D := by
+    have hL0 := phi4LadderConst_nonneg p 0
+    unfold D
+    positivity
+  have hTvb_sq : ‖T.op ⟨vb, hvbDom⟩‖ ^ 2 ≤ D := by
+    have hTvb_hn' : hn 0 (T.op ⟨vb, hvbDom⟩) ≤ ENNReal.ofReal D := by
+      have hD_eq : 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * M ^ 2 /
+          (C + 1 : ℝ) ^ m =
+          phi4LadderConst p 0 *
+            (4 * (2 : ℝ) ^ L * M ^ 2 / (C + 1 : ℝ) ^ m) := by
+        ring
+      simpa [D, hD_eq] using hTvb_hn
+    have hof : ENNReal.ofReal (‖T.op ⟨vb, hvbDom⟩‖ ^ 2) ≤ ENNReal.ofReal D := by
+      rw [← hn_zero_eq]
+      exact hTvb_hn'
+    exact (ENNReal.ofReal_le_ofReal_iff hD_nonneg).mp hof
+  have hnormT : ‖T.op ⟨vb, hvbDom⟩‖ ≤ Real.sqrt D := by
+    calc ‖T.op ⟨vb, hvbDom⟩‖ = Real.sqrt (‖T.op ⟨vb, hvbDom⟩‖ ^ 2) :=
+          (Real.sqrt_sq (norm_nonneg _)).symm
+      _ ≤ Real.sqrt D := Real.sqrt_le_sqrt hTvb_sq
+  have hPnorm : ‖projOp VC (T.op ⟨vb, hvbDom⟩)‖ ≤
+      ‖T.op ⟨vb, hvbDom⟩‖ := by
+    have hop : ‖VC.starProjection‖ ≤ 1 :=
+      Submodule.starProjection_norm_le (K := VC)
+    calc ‖projOp VC (T.op ⟨vb, hvbDom⟩)‖
+        = ‖VC.starProjection (T.op ⟨vb, hvbDom⟩)‖ := rfl
+      _ ≤ ‖VC.starProjection‖ * ‖T.op ⟨vb, hvbDom⟩‖ :=
+          VC.starProjection.le_opNorm _
+      _ ≤ 1 * ‖T.op ⟨vb, hvbDom⟩‖ :=
+          mul_le_mul_of_nonneg_right hop (norm_nonneg _)
+      _ = ‖T.op ⟨vb, hvbDom⟩‖ := one_mul _
+  calc ‖projOp VC (T.op ⟨u, hu⟩) -
+        BookProof.BrstUnboundedLeakage.truncGen T VC
+          (polyWindow_le_domain p C) (projOp VC u)‖
+      = ‖projOp VC (T.op ⟨vb, hvbDom⟩)‖ := by
+        rw [hdefEq, hdefBand]
+    _ ≤ ‖T.op ⟨vb, hvbDom⟩‖ := hPnorm
+    _ ≤ Real.sqrt D := hnormT
+    _ = Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0 * M ^ 2 /
+          (C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p)) := by
+        simp [D, L, m]
+
+set_option maxHeartbeats 1000000 in
+-- reason: combining the projected Duhamel bound with the window moment estimate.
+/-- **Projected-defect reduction (fixed window).**  If the exact Stone flow has a
+weighted Hermite moment bound and the projected generator defect along the exact
+orbit is at most `F`, then the windowed trajectory has an explicit moment bound
+whose `C`-dependent part is `2 (C + 1)^m (F t)^2`. -/
+theorem phi4_window_hn_moment_bound_at_of_projected_defect
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t Mfull F : ℝ}
+    (hMfull : 0 ≤ Mfull) (hF : 0 ≤ F) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2))
+    (hforce : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C hx⟩⟩) -
+        truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal (2 * Mfull ^ 2 +
+          2 * ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F * t) ^ 2)) := by
+  intro s hs
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  set B : L2d 4 →L[ℂ] L2d 4 := truncGen T V hV
+  set P : L2d 4 →L[ℂ] L2d 4 := projOp V
+  set m := 2 * k + phi4LadderOrder p
+  set u : ℝ → L2d 4 := fun r => T.stoneU r x
+  have hforce_s : ∀ r ∈ Set.Icc (0 : ℝ) s,
+      ‖P (T.op ⟨u r, T.stoneU_mem_domain r ⟨x, hV hx⟩⟩) -
+        B (P (u r))‖ ≤ F := by
+    intro r hr
+    have hrt : r ∈ Set.Icc (0 : ℝ) t := ⟨hr.1, hr.2.trans hs.2⟩
+    simpa [T, V, P, B, u] using hforce r hrt
+  have hD_bound : ‖BookProof.BrstLeakage.flow B s x - P (u s)‖ ≤ F * t := by
+    have h := norm_flow_sub_proj_stoneU_le T V hV hx hs.1 hforce_s
+    exact h.trans (mul_le_mul_of_nonneg_left hs.2 hF)
+  set D : L2d 4 := BookProof.BrstLeakage.flow B s x - P (u s)
+  have hDV : D ∈ V := by
+    have h1 : BookProof.BrstLeakage.flow B s x ∈ V := flow_truncGen_mem T V hV s hx
+    have h2 : P (u s) ∈ V := projOp_apply_mem V (u s)
+    exact Submodule.sub_mem _ h1 h2
+  have hw_eq : phi4WindowTrajectory p x C s = P (u s) + D := by
+    simp [phi4WindowTrajectory, D, T, V, P, B]
+  have hPu_le : hn m (P (u s)) ≤ ENNReal.ofReal (Mfull ^ 2) :=
+    (hn_projOp_polyWindow_le (d := 4) (by norm_num) m C (u s)).trans
+      (by simpa [T, u] using hfull s hs)
+  have hD_le : hn m D ≤ ENNReal.ofReal
+      (((C + 1 : ℝ) ^ m) * (F * t) ^ 2) := by
+    have hb := hn_polyWindow_le (d := 4) (by norm_num) m C hDV
+    rw [hn_zero_eq] at hb
+    have hcast : (((C + 1 : ℕ) : ℝ≥0∞) ^ m) =
+        ENNReal.ofReal ((C + 1 : ℝ) ^ m) := by
+      have hbase : ((C + 1 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((C + 1 : ℕ) : ℝ) :=
+        (ENNReal.ofReal_natCast (C + 1)).symm
+      rw [hbase, ← ENNReal.ofReal_pow (Nat.cast_nonneg (C + 1))]
+      congr 1
+      push_cast
+      rfl
+    have hnorm_sq : ‖D‖ ^ 2 ≤ (F * t) ^ 2 := by
+      exact pow_le_pow_left₀ (norm_nonneg D) hD_bound 2
+    refine hb.trans ?_
+    rw [hcast]
+    calc ENNReal.ofReal ((C + 1 : ℝ) ^ m) * ENNReal.ofReal (‖D‖ ^ 2)
+        ≤ ENNReal.ofReal ((C + 1 : ℝ) ^ m) * ENNReal.ofReal ((F * t) ^ 2) := by
+          gcongr
+      _ = ENNReal.ofReal (((C + 1 : ℝ) ^ m) * (F * t) ^ 2) := by
+          rw [ENNReal.ofReal_mul (by positivity)]
+  have hw_le : hn m (phi4WindowTrajectory p x C s) ≤
+      2 * hn m (P (u s)) + 2 * hn m D := by
+    rw [hw_eq]
+    exact hn_add_le m (P (u s)) D
+  have htwo : (2 : ℝ≥0∞) = ENNReal.ofReal 2 := by norm_num
+  calc hn m (phi4WindowTrajectory p x C s)
+      ≤ 2 * hn m (P (u s)) + 2 * hn m D := hw_le
+    _ ≤ 2 * ENNReal.ofReal (Mfull ^ 2) +
+        2 * ENNReal.ofReal (((C + 1 : ℝ) ^ m) * (F * t) ^ 2) := by
+        gcongr
+    _ = ENNReal.ofReal (2 * Mfull ^ 2 +
+        2 * ((C + 1 : ℝ) ^ m * (F * t) ^ 2)) := by
+        rw [htwo]
+        rw [← ENNReal.ofReal_mul zero_le_two, ← ENNReal.ofReal_mul zero_le_two]
+        rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+
+set_option maxHeartbeats 1000000 in
+-- reason: assembling the uniform window moment bound from the projected defect.
+/-- **Projected-defect reduction (`C`-uniform).**  A uniform full-flow moment
+bound and projected-defect forces `F C` with uniform weighted size
+`(C + 1)^m (F C t)^2 ≤ Mtail^2` imply `IsUniformWindowMomentBound` with
+`M^2 = 2 Mfull^2 + 2 Mtail^2`. -/
+theorem phi4_window_hn_moment_bound_of_projected_defect
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull Mtail : ℝ}
+    (hMfull : 0 ≤ Mfull) (hMtail : 0 ≤ Mtail) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2))
+    (F : ℕ → ℝ) (hF : ∀ C : ℕ, 0 ≤ F C)
+    (hforce : ∀ (C : ℕ) (hC : 4 ≤ C), ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C (hx C hC)⟩⟩) -
+        truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F C)
+    (htail : ∀ (C : ℕ) (hC : 4 ≤ C),
+      (C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F C * t) ^ 2 ≤ Mtail ^ 2) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2)) := by
+  intro C hC s hs
+  set m := 2 * k + phi4LadderOrder p
+  have hCbound := phi4_window_hn_moment_bound_at_of_projected_defect p x
+    hMfull (hF C) ht (hx C hC) hfull (hforce C hC) s hs
+  refine hCbound.trans ?_
+  have hsum_nonneg : 0 ≤ 2 * Mfull ^ 2 + 2 * Mtail ^ 2 := by positivity
+  have hwei : ((C + 1 : ℝ) ^ m) * (F C * t) ^ 2 ≤ Mtail ^ 2 := by
+    simpa [m] using htail C hC
+  have hle : 2 * Mfull ^ 2 + 2 * (((C + 1 : ℝ) ^ m) * (F C * t) ^ 2) ≤
+      2 * Mfull ^ 2 + 2 * Mtail ^ 2 := by
+    have hmul := mul_le_mul_of_nonneg_left hwei (show (0 : ℝ) ≤ 2 by norm_num)
+    linarith
+  have hle' : 2 * Mfull ^ 2 +
+      2 * ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F C * t) ^ 2) ≤
+      Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2) ^ 2 := by
+    rw [Real.sq_sqrt hsum_nonneg]
+    simpa [m] using hle
+  exact ENNReal.ofReal_le_ofReal hle'
+
+/-- **Projected-defect cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_of_projected_defect
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull Mtail : ℝ}
+    (hMfull : 0 ≤ Mfull) (hMtail : 0 ≤ Mtail) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2))
+    (F : ℕ → ℝ) (hF : ∀ C : ℕ, 0 ≤ F C)
+    (hforce : ∀ (C : ℕ) (hC : 4 ≤ C), ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C (hx C hC)⟩⟩) -
+        truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F C)
+    (htail : ∀ (C : ℕ) (hC : 4 ≤ C),
+      (C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F C * t) ^ 2 ≤ Mtail ^ 2)
+    {C : ℕ} (hC : 4 ≤ C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2) / (C + 1 : ℝ) ^ k * t := by
+  have huniform := phi4_window_hn_moment_bound_of_projected_defect p x
+    hMfull hMtail ht hx hfull F hF hforce htail
+  have hM : 0 ≤ Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2) :=
+    Real.sqrt_nonneg _
+  exact phi4_window_cutoff_rate_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **Projected-defect return-probability corollary.** -/
+theorem phi4_window_return_prob_error_of_projected_defect
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull Mtail : ℝ}
+    (hMfull : 0 ≤ Mfull) (hMtail : 0 ≤ Mtail) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2))
+    (F : ℕ → ℝ) (hF : ∀ C : ℕ, 0 ≤ F C)
+    (hforce : ∀ (C : ℕ) (hC : 4 ≤ C), ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C (hx C hC)⟩⟩) -
+        truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F C)
+    (htail : ∀ (C : ℕ) (hC : 4 ≤ C),
+      (C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F C * t) ^ 2 ≤ Mtail ^ 2)
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have huniform := phi4_window_hn_moment_bound_of_projected_defect p x
+    hMfull hMtail ht hx hfull F hF hforce htail
+  have hM : 0 ≤ Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2) :=
+    Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x) ≤
+        ENNReal.ofReal ((Real.sqrt (2 * Mfull ^ 2 + 2 * Mtail ^ 2)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using huniform C hC s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht (hx C hC) hM hbound
+
+set_option maxHeartbeats 1000000 in
+-- reason: composing the projected-defect tail estimate with the projected Duhamel bound.
+/-- **X2 reduction to a full Stone-flow moment bound.**  If the exact Stone flow
+obeys a weighted Hermite moment bound at order `2k + 2 L`, then the windowed
+family satisfies `IsUniformWindowMomentBound` with an explicit constant, and the
+separate projected-defect decay hypothesis is not needed. -/
+theorem phi4_window_hn_moment_bound_of_full_moment
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2)) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (2 * Mfull ^ 2 +
+        2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+          phi4LadderConst p 0) * Mfull * t) ^ 2)) := by
+  set L := phi4LadderOrder p
+  set m := 2 * k + L
+  set K : ℝ := Real.sqrt (4 * (2 : ℝ) ^ L * phi4LadderConst p 0)
+  set Mtail : ℝ := K * Mfull * t
+  have hMtail : 0 ≤ Mtail := by
+    unfold Mtail
+    exact mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hMfull) ht
+  let F : ℕ → ℝ := fun C =>
+    Real.sqrt (4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 /
+      (C + 1 : ℝ) ^ m)
+  have hF : ∀ C : ℕ, 0 ≤ F C := fun C => Real.sqrt_nonneg _
+  have hforce : ∀ (C : ℕ) (hC : 4 ≤ C), ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C (hx C hC)⟩⟩) -
+        BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F C := by
+    intro C hC s hs
+    have hu_dom : (innerSelfAdjoint p).stoneU s x ∈
+        (innerSelfAdjoint p).domain :=
+      (innerSelfAdjoint p).stoneU_mem_domain s
+        ⟨x, polyWindow_le_domain p C (hx C hC)⟩
+    have h := projected_defect_le_of_hn_moment p C k hC hu_dom hMfull (hfull s hs)
+    simpa [F, L, m] using h
+  have htail : ∀ (C : ℕ) (hC : 4 ≤ C),
+      (C + 1 : ℝ) ^ m * (F C * t) ^ 2 ≤ Mtail ^ 2 := by
+    intro C hC
+    have hrad : 0 ≤
+        4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 /
+          (C + 1 : ℝ) ^ m := by
+      apply div_nonneg
+      · have h1 : 0 ≤ 4 * (2 : ℝ) ^ L := by positivity
+        have h2 : 0 ≤ 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 :=
+          mul_nonneg h1 (phi4LadderConst_nonneg p 0)
+        exact mul_nonneg h2 (sq_nonneg Mfull)
+      · positivity
+    have hF_sq : (F C) ^ 2 =
+        4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 /
+          (C + 1 : ℝ) ^ m := by
+      dsimp only [F]
+      rw [Real.sq_sqrt hrad]
+    have hpos : (C + 1 : ℝ) ≠ 0 := by positivity
+    have hEq : (C + 1 : ℝ) ^ m * (F C * t) ^ 2 = Mtail ^ 2 := by
+      calc (C + 1 : ℝ) ^ m * (F C * t) ^ 2
+          = (C + 1 : ℝ) ^ m * ((F C) ^ 2 * t ^ 2) := by ring
+        _ = (C + 1 : ℝ) ^ m *
+              ((4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 /
+                (C + 1 : ℝ) ^ m) * t ^ 2) := by rw [hF_sq]
+        _ = 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2 := by
+              field_simp [hpos]
+        _ = Mtail ^ 2 := by
+              have hrad0 : 0 ≤ 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 :=
+                mul_nonneg (mul_nonneg (by positivity) (pow_nonneg (by norm_num) L))
+                  (phi4LadderConst_nonneg p 0)
+              simp only [Mtail, K]
+              rw [mul_pow, mul_pow, Real.sq_sqrt hrad0]
+    exact le_of_eq hEq
+  have hfull_low : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2) := by
+    intro s hs
+    exact (hn_mono (by omega : 2 * k + phi4LadderOrder p ≤
+      2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x)).trans (hfull s hs)
+  have huniform := phi4_window_hn_moment_bound_of_projected_defect p x
+    hMfull hMtail ht hx hfull_low F hF hforce htail
+  simpa [Mtail, K, L] using huniform
+
+/-- **X2 decaying cutoff rate from a full Stone-flow moment bound.** -/
+theorem phi4_window_cutoff_rate_of_full_moment
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2))
+    {C : ℕ} (hC : 4 ≤ C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0) * Mfull * t) ^ 2) /
+        (C + 1 : ℝ) ^ k * t := by
+  have huniform := phi4_window_hn_moment_bound_of_full_moment p x
+    hMfull ht hx hfull
+  have hM : 0 ≤ Real.sqrt (2 * Mfull ^ 2 +
+      2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0) * Mfull * t) ^ 2) := Real.sqrt_nonneg _
+  exact phi4_window_cutoff_rate_uniform p x hM ht huniform hC (hx C hC)
+
+set_option maxHeartbeats 1000000 in
+-- reason: composing the fixed-window projected-defect tail estimate with Duhamel.
+/-- **X2 reduction to a full Stone-flow moment bound (fixed window).** -/
+theorem phi4_window_hn_moment_bound_at_of_full_moment
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t) (hC : 4 ≤ C)
+    (hx : x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2)) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s) ≤
+          ENNReal.ofReal (2 * Mfull ^ 2 +
+            2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+              phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2)) := by
+  set L := phi4LadderOrder p
+  set m := 2 * k + L
+  let F : ℝ := Real.sqrt (4 * (2 : ℝ) ^ L * phi4LadderConst p 0 *
+    Mfull ^ 2 / (C + 1 : ℝ) ^ m)
+  have hF : 0 ≤ F := Real.sqrt_nonneg _
+  have hforce : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C hx⟩⟩) -
+        BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F := by
+    intro s hs
+    have hu_dom : (innerSelfAdjoint p).stoneU s x ∈
+        (innerSelfAdjoint p).domain :=
+      (innerSelfAdjoint p).stoneU_mem_domain s
+        ⟨x, polyWindow_le_domain p C hx⟩
+    have h := projected_defect_le_of_hn_moment p C k hC hu_dom hMfull (hfull s hs)
+    simpa [F, L, m] using h
+  have hfull_low : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2) := by
+    intro s hs
+    exact (hn_mono (by omega : 2 * k + phi4LadderOrder p ≤
+      2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x)).trans (hfull s hs)
+  have hbound := phi4_window_hn_moment_bound_at_of_projected_defect p x
+    hMfull hF ht hx hfull_low hforce
+  have hrad : 0 ≤ 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 /
+      (C + 1 : ℝ) ^ m := by
+    apply div_nonneg
+    · have h1 : 0 ≤ 4 * (2 : ℝ) ^ L := by positivity
+      have h2 : 0 ≤ 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 :=
+        mul_nonneg h1 (phi4LadderConst_nonneg p 0)
+      exact mul_nonneg h2 (sq_nonneg Mfull)
+    · positivity
+  have hF_sq : F ^ 2 = 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 *
+      Mfull ^ 2 / (C + 1 : ℝ) ^ m := by
+    dsimp only [F]
+    rw [Real.sq_sqrt hrad]
+  have hterm : (C + 1 : ℝ) ^ m * (F * t) ^ 2 =
+      4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2 := by
+    have hpos : (C + 1 : ℝ) ≠ 0 := by positivity
+    calc (C + 1 : ℝ) ^ m * (F * t) ^ 2
+        = (C + 1 : ℝ) ^ m * (F ^ 2 * t ^ 2) := by ring
+      _ = (C + 1 : ℝ) ^ m *
+            ((4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 /
+              (C + 1 : ℝ) ^ m) * t ^ 2) := by rw [hF_sq]
+      _ = 4 * (2 : ℝ) ^ L * phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2 := by
+            field_simp [hpos]
+  intro s hs
+  have h := hbound s hs
+  simpa [m, L, hterm] using h
+
 /-- **X2 `C`-uniform return-probability error.**  The observable error inherits the
 decaying rate `O((C + 1)^{-k} t)` from `phi4_window_cutoff_rate_uniform`. -/
 theorem phi4_window_return_prob_error_uniform (p : Parameters) (x : L2d 4) {k : ℕ}
@@ -5157,32 +6029,312 @@ theorem phi4_window_return_prob_error_uniform (p : Parameters) (x : L2d 4) {k : 
   have h := phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
   simpa [phi4WindowTrajectory] using h
 
+/-- **X2 return-probability error from a full Stone-flow moment bound.** -/
+theorem phi4_window_return_prob_error_of_full_moment
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2))
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0) * Mfull * t) ^ 2) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have huniform := phi4_window_hn_moment_bound_of_full_moment p x
+    hMfull ht hx hfull
+  have hM : 0 ≤ Real.sqrt (2 * Mfull ^ 2 +
+      2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0) * Mfull * t) ^ 2) := Real.sqrt_nonneg _
+  exact phi4_window_return_prob_error_uniform p x hM ht huniform hC (hx C hC)
+
+set_option maxHeartbeats 1000000 in
+-- reason: combining the exponential Taylor series with the bounded window generator.
+/-- The finite Taylor partial sums of the compressed window generator converge to the
+windowed flow. -/
+theorem phi4_window_taylorPartial_tendsto_flow
+    (p : Parameters) (x : L2d 4) (C : ℕ) (s : ℝ) :
+    Tendsto (fun N : ℕ =>
+      ∑ n ∈ Finset.range N,
+        (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) •
+          (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ n) x))
+      atTop (𝓝 (phi4WindowTrajectory p x C s)) := by
+  set B : L2d 4 →L[ℂ] L2d 4 :=
+    BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C)
+  let A : L2d 4 →L[ℂ] L2d 4 := (-Complex.I * (s : ℂ)) • B
+  have hA : (s : ℂ) • ((-Complex.I) • B) = A := by
+    dsimp only [A]
+    rw [smul_smul]
+    congr 1
+    ring
+  have hflow : phi4WindowTrajectory p x C s = NormedSpace.exp A x := by
+    unfold phi4WindowTrajectory BookProof.BrstLeakage.flow
+    change NormedSpace.exp ((s : ℂ) • ((-Complex.I) • B)) x = NormedSpace.exp A x
+    rw [hA]
+  have hsumCLM : Summable (fun n : ℕ => (((n.factorial : ℂ)⁻¹) • A ^ n)) :=
+    NormedSpace.expSeries_summable' (𝕂 := ℂ) (𝔸 := L2d 4 →L[ℂ] L2d 4) A
+  let f : ℕ → L2d 4 := fun n => ((((n.factorial : ℂ)⁻¹) • A ^ n) x)
+  have hsumF : Summable f :=
+    hsumCLM.mapL (ContinuousLinearMap.apply ℂ (L2d 4) x)
+  have hspace : NormedSpace.exp A x = ∑' n : ℕ, f n := by
+    have hexp : NormedSpace.exp A =
+        ∑' n : ℕ, (((n.factorial : ℂ)⁻¹) • A ^ n) := by
+      simpa using congrFun (NormedSpace.exp_eq_tsum ℂ) A
+    rw [hexp]
+    exact (ContinuousLinearMap.apply ℂ (L2d 4) x).map_tsum hsumCLM
+  have hterm : ∀ n : ℕ, f n =
+      (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) • ((B ^ n) x) := by
+    intro n
+    dsimp only [f, A]
+    rw [smul_pow]
+    simp only [ContinuousLinearMap.smul_apply, smul_smul, div_eq_mul_inv]
+    rw [mul_comm]
+  have hpartial : ∀ N : ℕ,
+      (∑ n ∈ Finset.range N, f n) =
+      ∑ n ∈ Finset.range N,
+        (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) • ((B ^ n) x) := by
+    intro N
+    exact Finset.sum_congr rfl fun n _ => hterm n
+  have htend : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N, f n)
+      atTop (𝓝 (NormedSpace.exp A x)) := by
+    rw [hspace]
+    exact hsumF.hasSum.tendsto_sum_nat
+  have hfun : (fun N : ℕ =>
+      ∑ n ∈ Finset.range N,
+        (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) •
+          (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ n) x)) =
+      fun N : ℕ => ∑ n ∈ Finset.range N, f n := by
+    funext N
+    rw [← hpartial N]
+  rw [hflow, hfun]
+  exact htend
+
+/-- The scalar Taylor majorant for the windowed Hermite moment at degree `2*k`. -/
+noncomputable def phi4WindowTaylorMajorant
+    (p : Parameters) (x : L2d 4) (k : ℕ) (t : ℝ) (n : ℕ) : ℝ :=
+  (t ^ n / (n.factorial : ℝ)) *
+    Real.sqrt ((∏ j ∈ Finset.range n,
+      ENNReal.ofReal (phi4LadderConst p
+        (2 * k + phi4LadderOrder p + j * phi4LadderOrder p))) *
+      hn (2 * k + phi4LadderOrder p + n * phi4LadderOrder p) x).toReal
+
+private lemma phi4WindowTaylorMajorant_nonneg
+    (p : Parameters) (x : L2d 4) (k : ℕ) {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    0 ≤ phi4WindowTaylorMajorant p x k t n := by
+  unfold phi4WindowTaylorMajorant
+  refine mul_nonneg (div_nonneg (pow_nonneg ht n) ?_) (Real.sqrt_nonneg _)
+  positivity
+
+set_option maxHeartbeats 1000000 in
+-- reason: combining the Taylor partial-sum bound, convergence, and scalar summability.
+/-- **X2 Taylor majorant reduction on a fixed window.**  If the scalar Taylor majorant
+at time `t` is summable, then the windowed trajectory on `polyWindow 4 C` obeys the
+weighted Hermite moment bound with constant equal to the majorant sum. -/
+theorem phi4_window_hn_moment_bound_at_of_taylor_majorant
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t : ℝ} (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hmaj : Summable (phi4WindowTaylorMajorant p x k t)) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal ((∑' n : ℕ, phi4WindowTaylorMajorant p x k t n) ^ 2) := by
+  set m := 2 * k + phi4LadderOrder p
+  set S : ℝ := ∑' n : ℕ, phi4WindowTaylorMajorant p x k t n
+  let B : L2d 4 →L[ℂ] L2d 4 :=
+    BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C)
+  intro s hs
+  let approx : ℕ → L2d 4 := fun N =>
+    ∑ n ∈ Finset.range N,
+      (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) • ((B ^ n) x)
+  have hmem : ∀ N, approx N ∈ polyWindow 4 C := by
+    intro N
+    refine Submodule.sum_mem _ fun n _ => Submodule.smul_mem _ _ ?_
+    exact truncGen_pow_mem p C hx n
+  have hconv : Tendsto approx atTop (𝓝 (phi4WindowTrajectory p x C s)) := by
+    simpa [approx, B] using phi4_window_taylorPartial_tendsto_flow p x C s
+  have hcont : Tendsto (fun N => Real.sqrt (hn m (approx N)).toReal) atTop
+      (𝓝 (Real.sqrt (hn m (phi4WindowTrajectory p x C s)).toReal)) :=
+    tendsto_sqrt_hn_of_polyWindow (d := 4) (by norm_num) m C hmem
+      (phi4WindowTrajectory_mem p x C s hx) hconv
+  have hpartial : ∀ N : ℕ,
+      Real.sqrt (hn m (approx N)).toReal ≤ S := by
+    intro N
+    have h1 := phi4_window_taylorPartial_hn_le p C m N hx s
+    have h1' : Real.sqrt (hn m (approx N)).toReal ≤
+        ∑ n ∈ Finset.range N,
+          (|s| ^ n / (n.factorial : ℝ)) *
+            Real.sqrt ((∏ j ∈ Finset.range n,
+              ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+              hn (m + n * phi4LadderOrder p) x).toReal := by
+      simpa [approx, B] using h1
+    have h2 : (∑ n ∈ Finset.range N,
+          (|s| ^ n / (n.factorial : ℝ)) *
+            Real.sqrt ((∏ j ∈ Finset.range n,
+              ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+              hn (m + n * phi4LadderOrder p) x).toReal) ≤
+        ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k s n := by
+      refine Finset.sum_le_sum fun n _ => ?_
+      unfold phi4WindowTaylorMajorant
+      rw [abs_of_nonneg hs.1]
+    have h2' : ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k s n ≤
+        ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k t n := by
+      refine Finset.sum_le_sum fun n _ => ?_
+      unfold phi4WindowTaylorMajorant
+      refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
+      refine div_le_div_of_nonneg_right ?_ ?_
+      · exact pow_le_pow_left₀ hs.1 hs.2 n
+      · positivity
+    have h3 : ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k t n ≤ S :=
+      hmaj.sum_le_tsum (Finset.range N)
+        (fun n _ => phi4WindowTaylorMajorant_nonneg p x k ht n)
+    exact h1'.trans (h2.trans (h2'.trans h3))
+  have hle : Real.sqrt (hn m (phi4WindowTrajectory p x C s)).toReal ≤ S :=
+    le_of_tendsto hcont (Filter.eventually_atTop.mpr ⟨0, fun N _ => hpartial N⟩)
+  have hsq : Real.sqrt (hn m (phi4WindowTrajectory p x C s)).toReal ^ 2 ≤ S ^ 2 :=
+    pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2
+  have hof := ENNReal.ofReal_le_ofReal hsq
+  rw [ofReal_sq_sqrt_hn (d := 4) (by norm_num) m C
+    (phi4WindowTrajectory_mem p x C s hx)] at hof
+  simpa [m] using hof
+
+set_option maxHeartbeats 1000000 in
+-- reason: combining the Taylor partial-sum bound, convergence, and scalar summability.
+/-- **X2 Taylor majorant reduction.**  If the scalar Taylor majorant at time `t` is
+summable, then the windowed trajectory obeys a `C`-uniform weighted Hermite moment
+bound, with constant equal to the majorant sum. -/
+theorem phi4_window_hn_moment_bound_of_taylor_majorant
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t : ℝ} (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hmaj : Summable (phi4WindowTaylorMajorant p x k t)) :
+    IsUniformWindowMomentBound p x k t
+      (∑' n : ℕ, phi4WindowTaylorMajorant p x k t n) := by
+  intro C hC s hs
+  set m := 2 * k + phi4LadderOrder p
+  set S : ℝ := ∑' n : ℕ, phi4WindowTaylorMajorant p x k t n
+  have hSnonneg : 0 ≤ S :=
+    tsum_nonneg fun n => phi4WindowTaylorMajorant_nonneg p x k ht n
+  let B : L2d 4 →L[ℂ] L2d 4 :=
+    BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C)
+  let approx : ℕ → L2d 4 := fun N =>
+    ∑ n ∈ Finset.range N,
+      (((-Complex.I * (s : ℂ)) ^ n) / (n.factorial : ℂ)) • ((B ^ n) x)
+  have hmem : ∀ N, approx N ∈ polyWindow 4 C := by
+    intro N
+    refine Submodule.sum_mem _ fun n _ => Submodule.smul_mem _ _ ?_
+    exact truncGen_pow_mem p C (hx C hC) n
+  have hconv : Tendsto approx atTop (𝓝 (phi4WindowTrajectory p x C s)) := by
+    simpa [approx, B] using phi4_window_taylorPartial_tendsto_flow p x C s
+  have hcont : Tendsto (fun N => Real.sqrt (hn m (approx N)).toReal) atTop
+      (𝓝 (Real.sqrt (hn m (phi4WindowTrajectory p x C s)).toReal)) :=
+    tendsto_sqrt_hn_of_polyWindow (d := 4) (by norm_num) m C hmem
+      (phi4WindowTrajectory_mem p x C s (hx C hC)) hconv
+  have hpartial : ∀ N : ℕ,
+      Real.sqrt (hn m (approx N)).toReal ≤ S := by
+    intro N
+    have h1 := phi4_window_taylorPartial_hn_le p C m N (hx C hC) s
+    have h1' : Real.sqrt (hn m (approx N)).toReal ≤
+        ∑ n ∈ Finset.range N,
+          (|s| ^ n / (n.factorial : ℝ)) *
+            Real.sqrt ((∏ j ∈ Finset.range n,
+              ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+              hn (m + n * phi4LadderOrder p) x).toReal := by
+      simpa [approx, B] using h1
+    have h2 : (∑ n ∈ Finset.range N,
+          (|s| ^ n / (n.factorial : ℝ)) *
+            Real.sqrt ((∏ j ∈ Finset.range n,
+              ENNReal.ofReal (phi4LadderConst p (m + j * phi4LadderOrder p))) *
+              hn (m + n * phi4LadderOrder p) x).toReal) ≤
+        ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k s n := by
+      refine Finset.sum_le_sum fun n _ => ?_
+      unfold phi4WindowTaylorMajorant
+      rw [abs_of_nonneg hs.1]
+    have h2' : ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k s n ≤
+        ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k t n := by
+      refine Finset.sum_le_sum fun n _ => ?_
+      unfold phi4WindowTaylorMajorant
+      refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
+      refine div_le_div_of_nonneg_right ?_ ?_
+      · exact pow_le_pow_left₀ hs.1 hs.2 n
+      · positivity
+    have h3 : ∑ n ∈ Finset.range N, phi4WindowTaylorMajorant p x k t n ≤ S :=
+      hmaj.sum_le_tsum (Finset.range N)
+        (fun n _ => phi4WindowTaylorMajorant_nonneg p x k ht n)
+    exact h1'.trans (h2.trans (h2'.trans h3))
+  have hle : Real.sqrt (hn m (phi4WindowTrajectory p x C s)).toReal ≤ S :=
+    le_of_tendsto hcont (Filter.eventually_atTop.mpr ⟨0, fun N _ => hpartial N⟩)
+  have hsq : Real.sqrt (hn m (phi4WindowTrajectory p x C s)).toReal ^ 2 ≤ S ^ 2 :=
+    pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2
+  have hof := ENNReal.ofReal_le_ofReal hsq
+  rw [ofReal_sq_sqrt_hn (d := 4) (by norm_num) m C
+    (phi4WindowTrajectory_mem p x C s (hx C hC))] at hof
+  simpa [m] using hof
+
+/-- **X2 Taylor majorant cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_of_taylor_majorant
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t : ℝ} (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hmaj : Summable (phi4WindowTaylorMajorant p x k t))
+    {C : ℕ} (hC : 4 ≤ C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        (∑' n : ℕ, phi4WindowTaylorMajorant p x k t n) /
+        (C + 1 : ℝ) ^ k * t := by
+  have huniform := phi4_window_hn_moment_bound_of_taylor_majorant p x ht hx hmaj
+  have hM : 0 ≤ ∑' n : ℕ, phi4WindowTaylorMajorant p x k t n :=
+    tsum_nonneg fun n => phi4WindowTaylorMajorant_nonneg p x k ht n
+  exact phi4_window_cutoff_rate_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **X2 Taylor majorant return-probability corollary.** -/
+theorem phi4_window_return_prob_error_of_taylor_majorant
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t : ℝ} (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hmaj : Summable (phi4WindowTaylorMajorant p x k t))
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        (∑' n : ℕ, phi4WindowTaylorMajorant p x k t n) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have huniform := phi4_window_hn_moment_bound_of_taylor_majorant p x ht hx hmaj
+  have hM : 0 ≤ ∑' n : ℕ, phi4WindowTaylorMajorant p x k t n :=
+    tsum_nonneg fun n => phi4WindowTaylorMajorant_nonneg p x k ht n
+  exact phi4_window_return_prob_error_uniform p x hM ht huniform hC (hx C hC)
+
 set_option maxHeartbeats 1000000 in
 -- reason: composing the window-flow derivative with the weighted Hermite Gronwall estimate.
 /-- **X2 Grönwall reduction.**  If the compressed window generator satisfies the
 same-index weighted Hermite estimate `√(hn m (T_C w_C s)) ≤ K √(hn m (w_C s))`
 with a constant `K` independent of `C`, then the windowed trajectory obeys the
 `C`-uniform moment bound `M = √(hn m x) exp (K t)`. -/
-theorem phi4_window_hn_moment_bound_of_generator_estimate
-    (p : Parameters) (x : L2d 4) {k : ℕ} {t K : ℝ}
-    (hK : 0 ≤ K) (ht : 0 ≤ t)
-    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
-    (hgen : ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+theorem phi4_window_hn_moment_bound_at_generator_estimate
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t K : ℝ}
+    (hK : 0 ≤ K) (hx : x ∈ polyWindow 4 C)
+    (hgen : ∀ s ∈ Set.Icc (0 : ℝ) t,
       Real.sqrt (hn (2 * k + phi4LadderOrder p)
         (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
           (polyWindow 4 C) (polyWindow_le_domain p C)
           (phi4WindowTrajectory p x C s))).toReal ≤
       K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
         (phi4WindowTrajectory p x C s)).toReal) :
-    IsUniformWindowMomentBound p x k t
-      (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) := by
-  intro C hC s hs
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal ((Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+          Real.exp (K * t)) ^ 2) := by
+  intro s hs
   set T := innerSelfAdjoint p
   set V := polyWindow 4 C
   let hV : V ≤ T.domain := polyWindow_le_domain p C
   let B : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
   let w : ℝ → L2d 4 := fun r => phi4WindowTrajectory p x C r
-  have hxV : x ∈ V := hx C hC
+  have hxV : x ∈ V := hx
   have hwV : ∀ r, w r ∈ V := fun r => phi4WindowTrajectory_mem p x C r hxV
   have hBV : ∀ r, B (w r) ∈ V := by
     intro r
@@ -5191,12 +6343,12 @@ theorem phi4_window_hn_moment_bound_of_generator_estimate
     exact BookProof.BrstUnboundedLeakage.projOp_apply_mem V _
   have hderiv : ∀ r, HasDerivAt w ((-Complex.I) • B (w r)) r := by
     intro r
-    have hflow := BookProof.BrstLeakage.hasDerivAt_flow B x r
+    have hflow := hasDerivAt_flow B x r
     simpa [w, phi4WindowTrajectory, B, T, V, hV] using hflow
   have hgen' : ∀ r ∈ Set.Icc (0 : ℝ) t,
       Real.sqrt (hn (2 * k + phi4LadderOrder p) (B (w r))).toReal ≤
         K * Real.sqrt (hn (2 * k + phi4LadderOrder p) (w r)).toReal :=
-    fun r hr => hgen C hC r hr
+    fun r hr => hgen r hr
   have hgron := sqrt_hn_trajectory_le_exp (d := 4) (by norm_num)
     (2 * k + phi4LadderOrder p) C
     (T := B) (w := w) (w' := fun r => (-Complex.I) • B (w r))
@@ -5207,7 +6359,7 @@ theorem phi4_window_hn_moment_bound_of_generator_estimate
   have hle : Real.sqrt (hn (2 * k + phi4LadderOrder p) (w s)).toReal ≤
       Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t) := by
     calc Real.sqrt (hn (2 * k + phi4LadderOrder p) (w s)).toReal
-        = Real.sqrt (hn (2 * k + phi4LadderOrder p) (w 0)).toReal *
+        ≤ Real.sqrt (hn (2 * k + phi4LadderOrder p) (w 0)).toReal *
             Real.exp (K * s) := hgron
       _ = Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
             Real.exp (K * s) := by rw [hw0]
@@ -5219,6 +6371,756 @@ theorem phi4_window_hn_moment_bound_of_generator_estimate
   rw [ofReal_sq_sqrt_hn (d := 4) (by norm_num) (2 * k + phi4LadderOrder p) C
     (hwV s)] at hof
   simpa [w] using hof
+
+/-- **X2 Grönwall reduction (all windows).** -/
+theorem phi4_window_hn_moment_bound_of_generator_estimate
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t K : ℝ}
+    (hK : 0 ≤ K)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hgen : ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (phi4WindowTrajectory p x C s))).toReal ≤
+      K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s)).toReal) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) := by
+  intro C hC s hs
+  exact phi4_window_hn_moment_bound_at_generator_estimate p x hK (hx C hC)
+    (fun r hr => hgen C hC r hr) s hs
+
+/-- The `j`-th power of the window generator has a constant `hn 0` moment along the
+windowed trajectory: it equals the `hn 0` moment of the initial vector. -/
+theorem phi4_window_generator_power_moment_eq (p : Parameters) (x : L2d 4) (C j : ℕ) (s : ℝ) :
+    hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+        (phi4WindowTrajectory p x C s)) =
+      hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+        (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) x) := by
+  set T := innerSelfAdjoint p
+  set V := polyWindow 4 C
+  let hV : V ≤ T.domain := polyWindow_le_domain p C
+  let B : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
+  have hself : IsSelfAdjoint B :=
+    BookProof.BrstUnboundedLeakage.truncGen_isSelfAdjoint T V hV
+  have hcomm : Commute B (B ^ j) := (Commute.refl B).pow_right j
+  have hflow : phi4WindowTrajectory p x C s = BookProof.BrstLeakage.flow B s x := by
+    simp [phi4WindowTrajectory, B, T, V]
+  have hnorm : ‖(B ^ j) (phi4WindowTrajectory p x C s)‖ = ‖(B ^ j) x‖ := by
+    rw [hflow]
+    exact BookProof.BrstLeakage.norm_omega_flow_eq hself hcomm s x
+  have hcongr : hn 0 ((B ^ j) (phi4WindowTrajectory p x C s)) =
+      hn 0 ((B ^ j) x) := by
+    rw [hn_zero_eq, hn_zero_eq]
+    exact congrArg (fun r : ℝ => ENNReal.ofReal (r ^ 2)) hnorm
+  simpa [B, T, V, hV] using hcongr
+
+set_option maxHeartbeats 1000000 in
+-- reason: combining the C-uniform power bound with flow norm conservation and window
+-- coercivity.
+/-- Fixed-vector coercivity step: if the weighted Hermite moment is bounded by finitely
+many truncated-generator moments at one trajectory point, then the same uniform moment
+bound holds at that point. -/
+private theorem phi4_window_hn_moment_bound_at_of_coercive_value
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A) (hx : x ∈ polyWindow 4 C) (s : ℝ)
+    (hcoerc_s : hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s) ≤
+      ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+        hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+            (phi4WindowTrajectory p x C s))) :
+    hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+      ENNReal.ofReal ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+        (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) := by
+  set T := innerSelfAdjoint p
+  set m := 2 * k + phi4LadderOrder p
+  have hHj : ∀ j : ℕ, hn (j * phi4LadderOrder p) x ≠ ⊤ :=
+    fun j => hn_ne_top_of_mem_polyWindow (d := 4) (by norm_num) _ C hx
+  have hsum_nonneg : 0 ≤ ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal := by
+    refine Finset.sum_nonneg fun j hj => ?_
+    refine mul_nonneg ?_ ENNReal.toReal_nonneg
+    exact Finset.prod_nonneg fun i hi => phi4LadderConst_nonneg p _
+  have hsq : (Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal)) ^ 2 =
+      A * ∑ j ∈ Finset.range q,
+        (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal :=
+    Real.sq_sqrt (mul_nonneg hA hsum_nonneg)
+  set V := polyWindow 4 C
+  have hV : V ≤ T.domain := polyWindow_le_domain p C
+  let B : L2d 4 →L[ℂ] L2d 4 := BookProof.BrstUnboundedLeakage.truncGen T V hV
+  let w : ℝ → L2d 4 := fun r => phi4WindowTrajectory p x C r
+  have hxV : x ∈ V := hx
+  have hself : IsSelfAdjoint B :=
+    BookProof.BrstUnboundedLeakage.truncGen_isSelfAdjoint T V hV
+  have h1 : hn m (w s) ≤
+      ENNReal.ofReal A * ∑ j ∈ Finset.range q, hn 0 ((B ^ j) (w s)) :=
+    by simpa [m, B, T, V, hV] using hcoerc_s
+  have hnorm_j : ∀ j ∈ Finset.range q,
+      hn 0 ((B ^ j) (w s)) = ENNReal.ofReal (‖(B ^ j) x‖ ^ 2) := by
+    intro j hj
+    have hcomm : Commute B (B ^ j) := (Commute.refl B).pow_right j
+    have hfloww : w s = BookProof.BrstLeakage.flow B s x := by
+      simp [w, phi4WindowTrajectory, B, T, V]
+    have hnorm : ‖(B ^ j) (w s)‖ = ‖(B ^ j) x‖ := by
+      rw [hfloww]
+      exact BookProof.BrstLeakage.norm_omega_flow_eq hself hcomm s x
+    rw [hn_zero_eq, hnorm]
+  have hpow_j : ∀ j ∈ Finset.range q,
+      hn 0 ((B ^ j) (w s)) ≤ ENNReal.ofReal
+        ((∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal) :=
+    by
+    intro j hj
+    have hpow := hn_truncGen_pow_le p C 0 j hxV
+    have hpow' : hn 0 ((B ^ j) x) ≤
+        (∏ i ∈ Finset.range j,
+          ENNReal.ofReal (phi4LadderConst p (i * phi4LadderOrder p))) *
+          hn (j * phi4LadderOrder p) x := by
+      simpa [B, T, V, hV] using hpow
+    have hP : (∏ i ∈ Finset.range j,
+        ENNReal.ofReal (phi4LadderConst p (i * phi4LadderOrder p))) =
+        ENNReal.ofReal (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) := by
+      rw [ENNReal.ofReal_prod_of_nonneg]
+      intro i hi
+      exact phi4LadderConst_nonneg p _
+    have hH : hn (j * phi4LadderOrder p) x =
+        ENNReal.ofReal ((hn (j * phi4LadderOrder p) x).toReal) :=
+      (ENNReal.ofReal_toReal (hHj j)).symm
+    have hprod_nonneg : 0 ≤ ∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p) :=
+      Finset.prod_nonneg fun i hi => phi4LadderConst_nonneg p _
+    rw [hnorm_j j hj, ← hn_zero_eq ((B ^ j) x)]
+    calc hn 0 ((B ^ j) x)
+        ≤ (∏ i ∈ Finset.range j,
+            ENNReal.ofReal (phi4LadderConst p (i * phi4LadderOrder p))) *
+            hn (j * phi4LadderOrder p) x := hpow'
+      _ = ENNReal.ofReal (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            hn (j * phi4LadderOrder p) x := by rw [hP]
+      _ = ENNReal.ofReal (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            ENNReal.ofReal ((hn (j * phi4LadderOrder p) x).toReal) :=
+          congrArg (fun z => ENNReal.ofReal (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) * z) hH
+      _ = ENNReal.ofReal ((∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal) := by
+          rw [← ENNReal.ofReal_mul hprod_nonneg]
+  have hsum_le : ∑ j ∈ Finset.range q, hn 0 ((B ^ j) (w s)) ≤
+      ENNReal.ofReal (∑ j ∈ Finset.range q,
+        (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal) := by
+    have hnn : ∀ j ∈ Finset.range q,
+        0 ≤ (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal := by
+      intro j hj
+      refine mul_nonneg ?_ ENNReal.toReal_nonneg
+      exact Finset.prod_nonneg fun i hi => phi4LadderConst_nonneg p _
+    rw [ENNReal.ofReal_sum_of_nonneg hnn]
+    exact Finset.sum_le_sum hpow_j
+  have h2 : hn m (w s) ≤ ENNReal.ofReal A * ENNReal.ofReal
+      (∑ j ∈ Finset.range q,
+        (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal) := by
+    calc hn m (w s)
+        ≤ ENNReal.ofReal A * ∑ j ∈ Finset.range q, hn 0 ((B ^ j) (w s)) := h1
+      _ ≤ ENNReal.ofReal A * ENNReal.ofReal (∑ j ∈ Finset.range q,
+            (∏ i ∈ Finset.range j,
+              phi4LadderConst p (i * phi4LadderOrder p)) *
+              (hn (j * phi4LadderOrder p) x).toReal) := by
+          gcongr
+  rw [← ENNReal.ofReal_mul hA] at h2
+  simpa [m, w, hsq] using h2
+
+/-- **X2 coercivity reduction.**  If a `C`-uniform static window inequality bounds the
+weighted Hermite moment by finitely many truncated-generator moments of the same vector,
+then the windowed trajectory obeys the `C`-uniform moment bound.  The proof keeps the
+finitely many generator moments along the orbit by norm conservation of the unitary
+truncated flow, and bounds the initial generator moments uniformly in `C` by
+`hn_truncGen_pow_le`. -/
+theorem phi4_window_hn_moment_bound_at_of_coercive
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A) (hx : x ∈ polyWindow 4 C)
+    (hcoerc : ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) v)) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) :=
+  fun s _ => phi4_window_hn_moment_bound_at_of_coercive_value p x hA hx s
+    (hcoerc (phi4WindowTrajectory p x C s)
+      (phi4WindowTrajectory_mem p x C s hx))
+
+/-- **X2 trajectory coercivity reduction.**  It is enough to assume the coercivity
+inequality along the windowed trajectory itself; no uniform bound over the whole window
+is needed.  The generator-power moments along the trajectory are still replaced by the
+initial generator moments. -/
+theorem phi4_window_hn_moment_bound_at_of_trajectory_coercive
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A) (hx : x ∈ polyWindow 4 C)
+    (hcoerc : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+              (phi4WindowTrajectory p x C s))) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) := by
+  intro s hs
+  refine phi4_window_hn_moment_bound_at_of_coercive_value p x hA hx s ?_
+  have hsum : ∑ j ∈ Finset.range q,
+      hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+        (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+          (phi4WindowTrajectory p x C s)) =
+      ∑ j ∈ Finset.range q,
+        hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) x) := by
+    apply Finset.sum_congr rfl
+    intro j _
+    exact phi4_window_generator_power_moment_eq p x C j s
+  exact hsum ▸ hcoerc s hs
+
+/-- **X2 coercivity reduction (all windows).** -/
+theorem phi4_window_hn_moment_bound_of_coercive
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hcoerc : ∀ C : ℕ, 4 ≤ C → ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) v)) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (A * ∑ j ∈ Finset.range q,
+        (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal)) := by
+  intro C hC s hs
+  exact phi4_window_hn_moment_bound_at_of_coercive p x hA (hx C hC)
+    (fun v hv => hcoerc C hC v hv) s hs
+
+/-- **X2 trajectory coercivity reduction (all windows).**  The coercivity inequality
+is assumed only at the trajectory points `w_C(s)` for every window `C`. -/
+theorem phi4_window_hn_moment_bound_of_trajectory_coercive
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hcoerc : ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+              (phi4WindowTrajectory p x C s))) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (A * ∑ j ∈ Finset.range q,
+        (∏ i ∈ Finset.range j,
+          phi4LadderConst p (i * phi4LadderOrder p)) *
+          (hn (j * phi4LadderOrder p) x).toReal)) := by
+  intro C hC s hs
+  exact phi4_window_hn_moment_bound_at_of_trajectory_coercive p x hA (hx C hC)
+    (fun r hr => hcoerc C hC r hr) s hs
+
+/-- **X2 Grönwall cutoff corollary.**  From a `C`-uniform instantaneous generator
+estimate along the window trajectory, the cutoff flow error decays as
+`O((C + 1)^{-k} t)` with `M = √(hn m x) exp (K t)`. -/
+theorem phi4_window_cutoff_rate_of_generator_estimate
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t K : ℝ}
+    (hK : 0 ≤ K) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hgen : ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (phi4WindowTrajectory p x C s))).toReal ≤
+      K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s)).toReal)
+    {C : ℕ} (hC : 4 ≤ C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have huniform := phi4_window_hn_moment_bound_of_generator_estimate p x hK hx hgen
+  have hM : 0 ≤ Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+      Real.exp (K * t) :=
+    mul_nonneg (Real.sqrt_nonneg _) (Real.exp_nonneg _)
+  exact phi4_window_cutoff_rate_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **X2 Grönwall return-probability corollary.**  From a `C`-uniform instantaneous
+generator estimate along the window trajectory, the return-probability error
+decays as `O((C + 1)^{-k} t)` with `M = √(hn m x) exp (K t)`. -/
+theorem phi4_window_return_prob_error_of_generator_estimate
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t K : ℝ}
+    (hK : 0 ≤ K) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hgen : ∀ C : ℕ, 4 ≤ C → ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (phi4WindowTrajectory p x C s))).toReal ≤
+      K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s)).toReal)
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have huniform := phi4_window_hn_moment_bound_of_generator_estimate p x hK hx hgen
+  have hM : 0 ≤ Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+      Real.exp (K * t) :=
+    mul_nonneg (Real.sqrt_nonneg _) (Real.exp_nonneg _)
+  exact phi4_window_return_prob_error_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **X2 coercivity cutoff corollary.**  From a `C`-uniform static window coercivity
+inequality, the cutoff flow error decays as `O((C + 1)^{-k} t)`. -/
+theorem phi4_window_cutoff_rate_of_coercive
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hcoerc : ∀ C : ℕ, 4 ≤ C → ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) v))
+    {C : ℕ} (hC : 4 ≤ C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have huniform := phi4_window_hn_moment_bound_of_coercive (t := t) p x hA hx hcoerc
+  have hM : 0 ≤ Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal) := Real.sqrt_nonneg _
+  exact phi4_window_cutoff_rate_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **X2 coercivity return-probability corollary.**  From a `C`-uniform static window
+coercivity inequality, the return-probability error decays as `O((C + 1)^{-k} t)`. -/
+theorem phi4_window_return_prob_error_of_coercive
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t A : ℝ} {q : ℕ}
+    (hA : 0 ≤ A) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hcoerc : ∀ C : ℕ, 4 ≤ C → ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) v))
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have huniform := phi4_window_hn_moment_bound_of_coercive (t := t) p x hA hx hcoerc
+  have hM : 0 ≤ Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal) := Real.sqrt_nonneg _
+  exact phi4_window_return_prob_error_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **Fixed-window Grönwall cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_at_generator_estimate
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t K : ℝ}
+    (hC : 4 ≤ C) (hK : 0 ≤ K) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hgen : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (phi4WindowTrajectory p x C s))).toReal ≤
+      K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s)).toReal) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have hloc := phi4_window_hn_moment_bound_at_generator_estimate p x hK hx hgen
+  have hM : 0 ≤ Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+      Real.exp (K * t) :=
+    mul_nonneg (Real.sqrt_nonneg _) (Real.exp_nonneg _)
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+            Real.exp (K * t)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window Grönwall return-probability corollary.** -/
+theorem phi4_window_return_prob_error_at_generator_estimate
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t K : ℝ}
+    (hC : 4 ≤ C) (hK : 0 ≤ K) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hgen : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+          (polyWindow 4 C) (polyWindow_le_domain p C)
+          (phi4WindowTrajectory p x C s))).toReal ≤
+      K * Real.sqrt (hn (2 * k + phi4LadderOrder p)
+        (phi4WindowTrajectory p x C s)).toReal) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal * Real.exp (K * t)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hloc := phi4_window_hn_moment_bound_at_generator_estimate p x hK hx hgen
+  have hM : 0 ≤ Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+      Real.exp (K * t) :=
+    mul_nonneg (Real.sqrt_nonneg _) (Real.exp_nonneg _)
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (hn (2 * k + phi4LadderOrder p) x).toReal *
+            Real.exp (K * t)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window static coercivity cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_at_of_coercive
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t A : ℝ} {q : ℕ}
+    (hC : 4 ≤ C) (hA : 0 ≤ A) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hcoerc : ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) v)) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have hloc := phi4_window_hn_moment_bound_at_of_coercive (t := t) p x hA hx hcoerc
+  have hM : 0 ≤ Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal) := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+            (∏ i ∈ Finset.range j,
+              phi4LadderConst p (i * phi4LadderOrder p)) *
+              (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the trajectory coercivity reduction in the cutoff bound.
+/-- **Fixed-window trajectory coercivity cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_at_of_trajectory_coercive
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t A : ℝ} {q : ℕ}
+    (hC : 4 ≤ C) (hA : 0 ≤ A) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hcoerc : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+              (phi4WindowTrajectory p x C s))) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have hloc := phi4_window_hn_moment_bound_at_of_trajectory_coercive (t := t)
+    p x hA hx hcoerc
+  have hM : 0 ≤ Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal) := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+            (∏ i ∈ Finset.range j,
+              phi4LadderConst p (i * phi4LadderOrder p)) *
+              (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
+
+set_option maxHeartbeats 1000000 in
+-- reason: instantiating the trajectory coercivity reduction in the observable bound.
+/-- **Fixed-window trajectory coercivity return-probability corollary.** -/
+theorem phi4_window_return_prob_error_at_of_trajectory_coercive
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t A : ℝ} {q : ℕ}
+    (hC : 4 ≤ C) (hA : 0 ≤ A) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hcoerc : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j)
+              (phi4WindowTrajectory p x C s))) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hloc := phi4_window_hn_moment_bound_at_of_trajectory_coercive (t := t)
+    p x hA hx hcoerc
+  have hM : 0 ≤ Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal) := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+            (∏ i ∈ Finset.range j,
+              phi4LadderConst p (i * phi4LadderOrder p)) *
+              (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window static coercivity return-probability corollary.** -/
+theorem phi4_window_return_prob_error_at_of_coercive
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t A : ℝ} {q : ℕ}
+    (hC : 4 ≤ C) (hA : 0 ≤ A) (ht : 0 ≤ t)
+    (hx : x ∈ polyWindow 4 C)
+    (hcoerc : ∀ v ∈ polyWindow 4 C,
+      hn (2 * k + phi4LadderOrder p) v ≤
+        ENNReal.ofReal A * ∑ j ∈ Finset.range q,
+          hn 0 (((BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+            (polyWindow 4 C) (polyWindow_le_domain p C)) ^ j) v)) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        (Real.sqrt (A * ∑ j ∈ Finset.range q,
+          (∏ i ∈ Finset.range j,
+            phi4LadderConst p (i * phi4LadderOrder p)) *
+            (hn (j * phi4LadderOrder p) x).toReal)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hloc := phi4_window_hn_moment_bound_at_of_coercive (t := t) p x hA hx hcoerc
+  have hM : 0 ≤ Real.sqrt (A * ∑ j ∈ Finset.range q,
+      (∏ i ∈ Finset.range j,
+        phi4LadderConst p (i * phi4LadderOrder p)) *
+        (hn (j * phi4LadderOrder p) x).toReal) := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (A * ∑ j ∈ Finset.range q,
+            (∏ i ∈ Finset.range j,
+              phi4LadderConst p (i * phi4LadderOrder p)) *
+              (hn (j * phi4LadderOrder p) x).toReal)) ^ 2) :=
+    fun s hs => by simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window full-moment cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_at_of_full_moment
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t) (hC : 4 ≤ C)
+    (hx : x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2)) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have hloc := phi4_window_hn_moment_bound_at_of_full_moment p x
+    hMfull ht hC hx hfull
+  have hL := phi4LadderConst_nonneg p 0
+  have hX : 0 ≤ 2 * Mfull ^ 2 +
+      2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2) := by positivity
+  have hM : 0 ≤ Real.sqrt (2 * Mfull ^ 2 +
+      2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2)) := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (2 * Mfull ^ 2 +
+            2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+              phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2))) ^ 2) := by
+    intro s hs
+    rw [Real.sq_sqrt hX]
+    simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window full-moment return-probability corollary.** -/
+theorem phi4_window_return_prob_error_at_of_full_moment
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t) (hC : 4 ≤ C)
+    (hx : x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + 2 * phi4LadderOrder p)
+        ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (Mfull ^ 2)) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hloc := phi4_window_hn_moment_bound_at_of_full_moment p x
+    hMfull ht hC hx hfull
+  have hL := phi4LadderConst_nonneg p 0
+  have hX : 0 ≤ 2 * Mfull ^ 2 +
+      2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2) := by positivity
+  have hM : 0 ≤ Real.sqrt (2 * Mfull ^ 2 +
+      2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+        phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2)) := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal
+          ((Real.sqrt (2 * Mfull ^ 2 +
+            2 * (4 * (2 : ℝ) ^ phi4LadderOrder p *
+              phi4LadderConst p 0 * Mfull ^ 2 * t ^ 2))) ^ 2) := by
+    intro s hs
+    rw [Real.sq_sqrt hX]
+    simpa only [phi4WindowTrajectory] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window projected-defect cutoff corollary.** -/
+theorem phi4_window_cutoff_rate_at_of_projected_defect
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t Mfull F : ℝ}
+    (hMfull : 0 ≤ Mfull) (hF : 0 ≤ F) (ht : 0 ≤ t) (hC : 4 ≤ C)
+    (hx : x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2))
+    (hforce : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C hx⟩⟩) -
+        truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F * t) ^ 2)) /
+        (C + 1 : ℝ) ^ k * t := by
+  have hloc := phi4_window_hn_moment_bound_at_of_projected_defect p x
+    hMfull hF ht hx hfull hforce
+  set B := 2 * Mfull ^ 2 +
+    2 * ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F * t) ^ 2)
+  have hB : 0 ≤ B := by positivity
+  have hM : 0 ≤ Real.sqrt B := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal ((Real.sqrt B) ^ 2) := by
+    intro s hs
+    rw [Real.sq_sqrt hB]
+    simpa only [phi4WindowTrajectory, B] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
+
+/-- **Fixed-window projected-defect return-probability corollary.** -/
+theorem phi4_window_return_prob_error_at_of_projected_defect
+    (p : Parameters) (x : L2d 4) {C k : ℕ} {t Mfull F : ℝ}
+    (hMfull : 0 ≤ Mfull) (hF : 0 ≤ F) (ht : 0 ≤ t) (hC : 4 ≤ C)
+    (hx : x ∈ polyWindow 4 C)
+    (hfull : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+        ENNReal.ofReal (Mfull ^ 2))
+    (hforce : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      ‖projOp (polyWindow 4 C) ((innerSelfAdjoint p).op
+          ⟨(innerSelfAdjoint p).stoneU s x,
+            (innerSelfAdjoint p).stoneU_mem_domain s
+              ⟨x, polyWindow_le_domain p C hx⟩⟩) -
+        truncGen (innerSelfAdjoint p) (polyWindow 4 C) (polyWindow_le_domain p C)
+          (projOp (polyWindow 4 C) ((innerSelfAdjoint p).stoneU s x))‖ ≤ F) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F * t) ^ 2)) /
+        (C + 1 : ℝ) ^ k * t) := by
+  have hloc := phi4_window_hn_moment_bound_at_of_projected_defect p x
+    hMfull hF ht hx hfull hforce
+  set B := 2 * Mfull ^ 2 +
+    2 * ((C + 1 : ℝ) ^ (2 * k + phi4LadderOrder p) * (F * t) ^ 2)
+  have hB : 0 ≤ B := by positivity
+  have hM : 0 ≤ Real.sqrt B := Real.sqrt_nonneg _
+  have hbound : ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn (2 * k + phi4LadderOrder p)
+        (BookProof.BrstLeakage.flow
+          (truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+            (polyWindow_le_domain p C)) s x)
+        ≤ ENNReal.ofReal ((Real.sqrt B) ^ 2) := by
+    intro s hs
+    rw [Real.sq_sqrt hB]
+    simpa only [phi4WindowTrajectory, B] using hloc s hs
+  simpa only [phi4WindowTrajectory] using
+    phi4_window_return_prob_error_of_hn_moment_bound p C k hC ht hx hM hbound
 
 end NumberMomentCutoffRate
 

@@ -385,6 +385,7 @@ section NumberMomentChebyshev
 open BookProof.DegreeEnumeration BookProof.QuadFockEsa BookProof.FockGramSchmidtProjection
 open BookProof.HermiteBridgePhases BookProof.HermiteLadder BookProof.HermiteProductBasis
 open BookProof.BrstUnboundedLeakage
+open Filter Topology
 open scoped ENNReal InnerProductSpace
 
 lemma totalDeg_eq_degree {d : ℕ} (a : Fin d →₀ ℕ) : totalDeg a = a.degree := by
@@ -871,6 +872,26 @@ private lemma sqrt_hn_eq_norm_weightedCoefCLM {d : ℕ} (hd : 0 < d) (m C : ℕ)
   rw [ENNReal.toReal_ofReal (sq_nonneg _)] at htoReal
   rw [← htoReal, Real.sqrt_sq (norm_nonneg _)]
 
+/-- On a fixed polynomial window, the square-root Hermite moment is continuous. -/
+theorem tendsto_sqrt_hn_of_polyWindow {d : ℕ} (hd : 0 < d) (m C : ℕ)
+    {f : ℕ → L2d d} {v : L2d d} (hf : ∀ N, f N ∈ polyWindow d C)
+    (hv : v ∈ polyWindow d C)
+    (hconv : Filter.Tendsto f Filter.atTop (𝓝 v)) :
+    Filter.Tendsto (fun N => Real.sqrt (hn m (f N)).toReal) Filter.atTop
+      (𝓝 (Real.sqrt (hn m v).toReal)) := by
+  have hc : Filter.Tendsto (fun N => weightedCoefCLM hd m C (f N)) Filter.atTop
+      (𝓝 (weightedCoefCLM hd m C v)) :=
+    ((weightedCoefCLM hd m C).continuous.tendsto v).comp hconv
+  have hnorm := hc.norm
+  have hleft : (fun N => Real.sqrt (hn m (f N)).toReal) =
+      fun N => ‖weightedCoefCLM hd m C (f N)‖ := by
+    funext N
+    exact sqrt_hn_eq_norm_weightedCoefCLM hd m C (hf N)
+  have hright : Real.sqrt (hn m v).toReal = ‖weightedCoefCLM hd m C v‖ :=
+    sqrt_hn_eq_norm_weightedCoefCLM hd m C hv
+  rw [hleft, hright]
+  exact hnorm
+
 /-- **Weighted Hermite-moment triangle inequality on a polynomial window.**  On
 `polyWindow d C` the square root of the finite number moment `hn m` obeys the
 Minkowski triangle inequality. -/
@@ -959,7 +980,7 @@ lemma sqrt_hn_sum_smul_le {d : ℕ} (hd : 0 < d) (m C : ℕ) {ι : Type*}
               rw [Finset.sum_insert hi]
 
 set_option maxHeartbeats 800000 in
--- reason: composing the finite-support coefficient map with a flow derivative and applying Gronwall.
+-- reason: composing the coefficient map with a flow derivative and applying Gronwall.
 /-- **Grönwall bound for a weighted Hermite moment along a bounded-generator trajectory.**
 If a curve `w` stays in `polyWindow d C`, solves `w' s = -i T w s`, and the generator `T`
 satisfies the same-index moment estimate `√(hn m (T w s)) ≤ K √(hn m (w s))`, then

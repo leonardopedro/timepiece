@@ -26,6 +26,7 @@ import BookProof.OSReconstruction.ChapterPathMeasureMarginal
 import BookProof.OSReconstruction.ChapterPathMeasureTupleLimit
 import BookProof.OSReconstruction.ChapterPathMeasureContinuum
 import BookProof.OSReconstruction.ChapterPathMeasureDyadic
+import BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
@@ -34,6 +35,7 @@ open BookProof.PathMeasureMarginal
 open BookProof.PathMeasureTupleLimit
 open BookProof.PathMeasureContinuum
 open BookProof.PathMeasureDyadic
+open BookProof.WeightedPositivePathMeasure
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -751,3 +753,168 @@ hide behind the theorems' reports.
 #audit_axioms DyadicTimeIndex
 #audit_axioms dyadicProjMeasure
 #audit_axioms dyadicProjMeasure_isProbability
+
+/-! ## H3: projective consistency of the finite-subset dyadic measures -/
+
+#audit_axioms orderEmbOfFin_orderIsoOfFin_symm
+#audit_axioms measure_eq_dirac_of_subsingleton
+#audit_axioms dyadicProjMeasure_projective
+
+/-! ## H3: finite-subset dyadic measures as finite-level grid marginals -/
+
+#audit_axioms dyadicProjMeasure_eq_grid_marginal_of
+#audit_axioms dyadicProjMeasure_exists_grid_marginal
+
+/-! ## H3: cylinder content of the dyadic projective family -/
+
+#audit_axioms dyadicProjContent
+#audit_axioms dyadicProjContent_cylinder
+#audit_axioms dyadicProjContent_empty
+#audit_axioms dyadicProjContent_univ
+#audit_axioms dyadicProjContent_congr
+#audit_axioms dyadicProjContent_union
+#audit_axioms dyadicProjContent_mono
+#audit_axioms dyadicProjContent_iUnion_le
+#audit_axioms dyadicProjContent_cylinder_grid
+#audit_axioms dyadicProjContent_cylinder_exists_grid
+
+/-! ## H3: countable additivity on cylinders over a fixed finite dyadic set -/
+
+#audit_axioms dyadicCylinder_iUnion
+#audit_axioms dyadicProjContent_cylinder_iUnion_disjoint
+#audit_axioms dyadicProjContent_cylinder_iUnion_of_monotone
+#audit_axioms dyadicProjContent_cylinder_iInter_of_antitone
+#audit_axioms dyadicProjContent_cylinder_iUnion_le
+
+/-! ## H3: basic content properties and common finite support -/
+
+#audit_axioms dyadicProjContent_ne_top
+#audit_axioms dyadicProjContent_le_one
+#audit_axioms dyadicProjContent_compl
+#audit_axioms dyadicProjContent_diff_add
+#audit_axioms cylinder_subset_support
+#audit_axioms dyadicProjContent_cylinder_subset_support
+#audit_axioms disjoint_sets_of_disjoint_cylinder_I
+#audit_axioms dyadicProjContent_iUnion_eq_tsum_of_subset_support
+
+/-! ## H3: common-support continuity and projective-limit uniqueness -/
+
+#audit_axioms dyadicCylinder_iInter
+#audit_axioms subset_of_cylinder_subset_I
+#audit_axioms dyadicProjContent_iUnion_of_monotone_of_subset_support
+#audit_axioms dyadicProjContent_iInter_of_antitone_of_subset_support
+#audit_axioms IsDyadicPathMeasure
+#audit_axioms IsDyadicPathMeasure.measure_cylinder
+#audit_axioms IsDyadicPathMeasure.measure_eq_content
+#audit_axioms IsDyadicPathMeasure.isProbabilityMeasure
+#audit_axioms dyadicPathMeasure_unique
+
+/-! ## H3: compact cylinders and existence of the dyadic path measure -/
+
+#audit_axioms nonempty_iInter_of_compact_cylinder
+#audit_axioms exists_compact_cylinder_iInter_finset
+#audit_axioms dyadicProjContent_tendsto_zero
+#audit_axioms dyadicProjContent_isSigmaSubadditive
+#audit_axioms dyadicPathMeasure
+#audit_axioms dyadicPathMeasure_isDyadicPathMeasure
+#audit_axioms dyadicPathMeasure_exists
+
+
+/-! ## H3: free continuum bridge measure on all positive times -/
+
+#audit_axioms projectiveFamilyContent_tendsto_zero
+#audit_axioms projectiveFamilyContent_isSigmaSubadditive
+#audit_axioms projectiveFamilyMeasure
+#audit_axioms projectiveFamilyMeasure_isProjectiveLimit
+#audit_axioms PositiveTime
+#audit_axioms positiveProjMeasure
+#audit_axioms positiveProjMeasure_isProbability
+#audit_axioms positiveProjMeasure_projective
+#audit_axioms positiveProjContent
+#audit_axioms positivePathMeasure
+#audit_axioms positivePathMeasure_isProjectiveLimit
+#audit_axioms positivePathMeasure_isProbability
+#audit_axioms positivePathMeasure_cylinder
+#audit_axioms positivePathMeasure_unique
+#audit_axioms positivePathMeasure_exists
+
+
+/-! ## H3: Strang-weighted positive-time path measures -/
+
+#audit_axioms gridTime
+#audit_axioms gridPath
+#audit_axioms measurable_gridPath_apply
+#audit_axioms sampledGridWeight
+#audit_axioms measurable_sampledGridWeight
+#audit_axioms weightedPositivePathMeasure
+#audit_axioms weightedPositivePathMeasure_univ_le
+#audit_axioms weightedPositivePathMeasure_univ_ge
+#audit_axioms weightedPositivePathMeasure_isFiniteMeasure
+#audit_axioms weightedPositivePathMeasure_univ_pos
+#audit_axioms sampledGridWeight_zero
+#audit_axioms weightedPositivePathMeasure_zero
+#audit_axioms gridTuple
+#audit_axioms gridTuple_zero
+#audit_axioms gridTuple_succ
+#audit_axioms measurable_gridTuple
+#audit_axioms gridPath_eq_pathToSeq_gridTuple
+#audit_axioms gridWeight
+#audit_axioms sampledGridWeight_eq_gridWeight_comp
+#audit_axioms measurable_gridWeight
+#audit_axioms weightedPositivePathMeasure_map_gridTuple
+#audit_axioms weightedPositivePathMeasure_integral_gridTuple
+#audit_axioms strangWeight_antitone
+#audit_axioms weightedPositivePathMeasure_antitone
+#audit_axioms sampledGridWeight_const
+#audit_axioms weightedPositivePathMeasure_const
+#audit_axioms weightedPositivePathMeasure_const_univ
+#audit_axioms gridSet
+#audit_axioms gridTime_val
+#audit_axioms gridTime_strictMono
+#audit_axioms gridSet_card
+#audit_axioms gridTime_mem_gridSet
+#audit_axioms gridOrderEmbOfFin
+#audit_axioms map_gridTimes_positivePathMeasure
+#audit_axioms splitZeroEquiv
+#audit_axioms measure_eq_of_zero_eq_and_tail_eq
+#audit_axioms map_gridTuple_positivePathMeasure
+#audit_axioms weightedPositivePathMeasure_map_gridTuple_pathMeasure
+#audit_axioms weightedPositivePathMeasure_integral_gridTuple_pathMeasure
+#audit_axioms weightedPositivePathMeasure_univ_eq_pathMeasure
+#audit_axioms weightedPositivePathMeasure_real_univ_eq_pathMeasure
+#audit_axioms weightedPositivePathMeasure_normalized_gridTuple_pathMeasure
+#audit_axioms gridWeight_partition_pos
+#audit_axioms weightedPositivePathMeasure_integral_eq
+#audit_axioms sampledGridWeight_nonneg
+#audit_axioms sampledGridWeight_le_exp_floor
+#audit_axioms weightedPositivePathMeasure_integral_tendsto
+#audit_axioms weightedPositivePathMeasure_real_univ_tendsto
+#audit_axioms weightedPositivePathMeasure_normalized_integral_tendsto
+#audit_axioms pathValue
+#audit_axioms pathValue_of_pos
+#audit_axioms pathValue_nonpos
+#audit_axioms gridPath_eq_pathValue
+#audit_axioms sampledGridWeight_eq_strangWeight_pathValue
+#audit_axioms abs_trapezoidal_error_one_le
+#audit_axioms tendsto_trapezoidal_integral_of_continuousOn
+#audit_axioms tendsto_sampledGridWeight_of_continuousOn
+#audit_axioms continuumGridAction
+#audit_axioms continuumGridWeight
+#audit_axioms ae_tendsto_sampledGridWeight_of_continuousOn
+#audit_axioms weightedPositivePathMeasure_integral_tendsto_of_continuousOn
+#audit_axioms weightedPositivePathMeasure_real_univ_tendsto_of_continuousOn
+#audit_axioms weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn
+#audit_axioms cylinderObservable
+#audit_axioms measurable_cylinderObservable
+#audit_axioms cylinderObservable_bounded
+#audit_axioms integral_cylinderObservable_positivePathMeasure
+#audit_axioms weightedPositivePathMeasure_cylinder_integral_tendsto_of_continuousOn
+#audit_axioms weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn
+#audit_axioms weightedPositivePathMeasure_real_univ_le
+#audit_axioms weightedPositivePathMeasure_real_univ_ge
+#audit_axioms sampledGridWeight_ge_exp_ceil
+#audit_axioms continuumGridWeight_bounds_of_continuousOn
+#audit_axioms integral_continuumGridWeight_bounds_of_continuousOn
+#audit_axioms integral_continuumGridWeight_pos_of_continuousOn
+#audit_axioms weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn_bounded
+#audit_axioms weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded

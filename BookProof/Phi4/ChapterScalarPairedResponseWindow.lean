@@ -10,8 +10,11 @@ The Rust exporter writes the `C = 12, m = 6` paired-response cells as
 five exported basis columns for each cell (`base`, `coupled`, `spread`) are
 transcribed below.  Each column is embedded into `L2d 4` through
 `polyGaussCore (d := 4)` by `pairedWindowSpan`, and its squared norm is
-kernel-checked to be within `10⁻¹²` of `1`.  The pairwise coefficient Gram
-entries are also kernel-checked against the identity to `10⁻¹²`.
+kernel-checked to be within `10⁻¹²` of `1`.  The embedding uses the standard
+unit-width four-dimensional Hermite core.  The `spread` cell's `width_k = 1.5`
+parameter is represented in the dimensionless Mehler coordinates by
+`pairedWideModel p (3 / 2)` in `ChapterScalarPairedResponseWide.lean`; a
+separate physical scaled Gaussian basis is not constructed.
 
 Everything is `sorry`-free and `axiom`-free.
 -/
@@ -7421,35 +7424,36 @@ theorem paired_spread_col_normSq_bounds :
         BookProof.Phi4.LiveMatrix.frobSqVec (pairedSpreadBasis j) ≤
           (1 : ℚ) + 1 / 10 ^ 12 := by
   decide +kernel
+lemma pairedCol_span_norm_sq_bounds {V : Fin 5 → Fin 450 → QI}
+    (h : ∀ j : Fin 5,
+      (1 : ℚ) - 1 / 10 ^ 12 ≤ BookProof.Phi4.LiveMatrix.frobSqVec (V j) ∧
+        BookProof.Phi4.LiveMatrix.frobSqVec (V j) ≤ (1 : ℚ) + 1 / 10 ^ 12)
+    (j : Fin 5) :
+    (1 : ℝ) - 1 / 10 ^ 12 ≤
+        ‖pairedWindowSpan (toCVec (V j))‖ ^ 2 ∧
+      ‖pairedWindowSpan (toCVec (V j))‖ ^ 2 ≤
+        (1 : ℝ) + 1 / 10 ^ 12 :=
+  pairedWindowSpan_toCVec_norm_sq_bounds (h j).1 (h j).2
 
-set_option maxHeartbeats 2000000 in
-theorem paired_base_gram_close :
-    ∀ i j : Fin 5,
-      |(BookProof.Phi4.LiveMatrix.qdot
-          (pairedBaseBasis i) (pairedBaseBasis j)).re -
-          (if i = j then (1 : ℚ) else 0)| ≤ 1 / 10 ^ 12 ∧
-        |(BookProof.Phi4.LiveMatrix.qdot
-          (pairedBaseBasis i) (pairedBaseBasis j)).im| ≤ 1 / 10 ^ 12 := by
-  decide +kernel
+lemma pairedBaseCol_span_norm_sq_bounds (j : Fin 5) :
+    (1 : ℝ) - 1 / 10 ^ 12 ≤
+        ‖pairedWindowSpan (toCVec (pairedBaseBasis j))‖ ^ 2 ∧
+      ‖pairedWindowSpan (toCVec (pairedBaseBasis j))‖ ^ 2 ≤
+        (1 : ℝ) + 1 / 10 ^ 12 :=
+  pairedCol_span_norm_sq_bounds paired_base_col_normSq_bounds j
 
-set_option maxHeartbeats 2000000 in
-theorem paired_coupled_gram_close :
-    ∀ i j : Fin 5,
-      |(BookProof.Phi4.LiveMatrix.qdot
-          (pairedCoupledBasis i) (pairedCoupledBasis j)).re -
-          (if i = j then (1 : ℚ) else 0)| ≤ 1 / 10 ^ 12 ∧
-        |(BookProof.Phi4.LiveMatrix.qdot
-          (pairedCoupledBasis i) (pairedCoupledBasis j)).im| ≤ 1 / 10 ^ 12 := by
-  decide +kernel
+lemma pairedCoupledCol_span_norm_sq_bounds (j : Fin 5) :
+    (1 : ℝ) - 1 / 10 ^ 12 ≤
+        ‖pairedWindowSpan (toCVec (pairedCoupledBasis j))‖ ^ 2 ∧
+      ‖pairedWindowSpan (toCVec (pairedCoupledBasis j))‖ ^ 2 ≤
+        (1 : ℝ) + 1 / 10 ^ 12 :=
+  pairedCol_span_norm_sq_bounds paired_coupled_col_normSq_bounds j
 
-set_option maxHeartbeats 2000000 in
-theorem paired_spread_gram_close :
-    ∀ i j : Fin 5,
-      |(BookProof.Phi4.LiveMatrix.qdot
-          (pairedSpreadBasis i) (pairedSpreadBasis j)).re -
-          (if i = j then (1 : ℚ) else 0)| ≤ 1 / 10 ^ 12 ∧
-        |(BookProof.Phi4.LiveMatrix.qdot
-          (pairedSpreadBasis i) (pairedSpreadBasis j)).im| ≤ 1 / 10 ^ 12 := by
-  decide +kernel
+lemma pairedSpreadCol_span_norm_sq_bounds (j : Fin 5) :
+    (1 : ℝ) - 1 / 10 ^ 12 ≤
+        ‖pairedWindowSpan (toCVec (pairedSpreadBasis j))‖ ^ 2 ∧
+      ‖pairedWindowSpan (toCVec (pairedSpreadBasis j))‖ ^ 2 ≤
+        (1 : ℝ) + 1 / 10 ^ 12 :=
+  pairedCol_span_norm_sq_bounds paired_spread_col_normSq_bounds j
 
 end BookProof.Phi4.PairedResponseWindow

@@ -1066,4 +1066,1719 @@ lemma dyadicProjMeasure_isProbability (x a c : ℝ) (ha : 0 < a) (hac : a < c)
   · rw [dyadicProjMeasure, dif_neg h]
     infer_instance
 
+/-! ## Projective consistency of the finite-subset dyadic measures
+
+The finite-subset measures `dyadicProjMeasure` form a projective family: restricting the
+measure on a finite dyadic set `I` to a subset `J ⊆ I` recovers the measure on `J`,
+including the empty set. -/
+
+lemma orderEmbOfFin_orderIsoOfFin_symm {α : Type*} [LinearOrder α]
+    (S : Finset α) {k : ℕ} (hS : S.card = k) (x : S) :
+    S.orderEmbOfFin hS ((S.orderIsoOfFin hS).symm x) = x.val := by
+  change ((S.orderIsoOfFin hS) ((S.orderIsoOfFin hS).symm x)).val = x.val
+  rw [(S.orderIsoOfFin hS).apply_symm_apply x]
+
+lemma measure_eq_dirac_of_subsingleton {α : Type*} [MeasurableSpace α]
+    [Subsingleton α] [Nonempty α] (μ : Measure α) [IsProbabilityMeasure μ] (a : α) :
+    μ = Measure.dirac a := by
+  ext s hs
+  rw [Measure.dirac_apply' _ hs]
+  by_cases h : a ∈ s
+  · have hsu : s = Set.univ := by
+      ext x
+      constructor
+      · intro _
+        trivial
+      · intro _
+        rwa [Subsingleton.elim x a]
+    rw [hsu]
+    simp [measure_univ]
+  · have hse : s = ∅ := by
+      ext x
+      constructor
+      · intro hx
+        exfalso
+        have hxa : x = a := Subsingleton.elim x a
+        exact h (hxa ▸ hx)
+      · intro hx
+        exact absurd hx (Set.notMem_empty x)
+    rw [hse]
+    simp
+
+/-- **Projective family of finite-subset dyadic measures.**  For finite sets `J ⊆ I` of
+    dyadic times, the restriction of `dyadicProjMeasure x a c I` to the `J`-coordinates is
+    `dyadicProjMeasure x a c J`. -/
+theorem dyadicProjMeasure_projective (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    MeasureTheory.IsProjectiveMeasureFamily (α := fun _ => ℝ) (dyadicProjMeasure x a c) := by
+  intro I J hJI
+  by_cases hI : I.Nonempty
+  · by_cases hJ : J.Nonempty
+    · let m := J.card - 1
+      let n := I.card - 1
+      have hJcard : J.card = m + 1 := by
+        dsimp [m]
+        exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr hJ))).symm
+      have hIcard : I.card = n + 1 := by
+        dsimp [n]
+        exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr hI))).symm
+      let eJ := J.orderIsoOfFin hJcard
+      let eI := I.orderIsoOfFin hIcard
+      let tJ : Fin (m + 1) → ℝ := fun i => (J.orderEmbOfFin hJcard i).val
+      let tI : Fin (n + 1) → ℝ := fun i => (I.orderEmbOfFin hIcard i).val
+      let f : Fin (m + 1) → Fin (n + 1) :=
+        fun k => eI.symm ⟨J.orderEmbOfFin hJcard k,
+          hJI (Finset.orderEmbOfFin_mem J hJcard k)⟩
+      have htI0 : 0 < tI 0 := by
+        have hIcc := dyadicTimeSet_subset_Icc hac
+          ((I.orderEmbOfFin hIcard 0).2)
+        exact lt_of_lt_of_le ha hIcc.1
+      have htImono : StrictMono tI := by
+        intro i j hij
+        exact (I.orderEmbOfFin hIcard).strictMono hij
+      have hfmono : StrictMono f := by
+        intro i j hij
+        have hstep : (⟨J.orderEmbOfFin hJcard i,
+            hJI (Finset.orderEmbOfFin_mem J hJcard i)⟩ : I) <
+            ⟨J.orderEmbOfFin hJcard j,
+              hJI (Finset.orderEmbOfFin_mem J hJcard j)⟩ := by
+          show (J.orderEmbOfFin hJcard i).val < (J.orderEmbOfFin hJcard j).val
+          exact (J.orderEmbOfFin hJcard).strictMono hij
+        exact eI.symm.strictMono hstep
+      have htf : ∀ k, tI (f k) = tJ k := by
+        intro k
+        dsimp [tI, tJ, f, eI]
+        have h := congrArg (fun v : DyadicTimeIndex a c => v.val)
+          (orderEmbOfFin_orderIsoOfFin_symm I hIcard
+            ⟨J.orderEmbOfFin hJcard k,
+              hJI (Finset.orderEmbOfFin_mem J hJcard k)⟩)
+        simpa [eI] using h
+      have hmarg : (contBridgeLaw x tI).map
+          (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) =
+          contBridgeLaw x tJ := by
+        have h := contBridgeLaw_marginal_embed (x := x) (n := n) (m := m)
+          tI htI0 htImono f hfmono
+        rw [h]
+        congr 1
+        funext k
+        exact htf k
+      have hmeasI : Measurable
+          (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j))
+          (fun j => measurable_pi_apply (eI.symm j))
+      have hmeasJ : Measurable
+          (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j))
+          (fun j => measurable_pi_apply (eJ.symm j))
+      have hmeasR : Measurable ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ)) := by
+        exact measurable_pi_lambda
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+          (fun j => measurable_pi_apply _)
+      have hmeasF : Measurable
+          (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k))
+          (fun k => measurable_pi_apply (f k))
+      have hcomp :
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) ∘
+              (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j))) =
+            ((fun z : Fin (m + 1) → ℝ => fun j : J => z (eJ.symm j)) ∘
+              (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k))) := by
+        funext y j
+        apply congrArg y
+        simp only [Function.comp_apply, f]
+        have hsub : (⟨J.orderEmbOfFin hJcard (eJ.symm j),
+            hJI (Finset.orderEmbOfFin_mem J hJcard (eJ.symm j))⟩ : I) =
+            ⟨j.val, hJI j.2⟩ := by
+          apply Subtype.ext
+          exact orderEmbOfFin_orderIsoOfFin_symm J hJcard j
+        rw [hsub]
+      rw [dyadicProjMeasure, dif_pos hJ, dyadicProjMeasure, dif_pos hI]
+      change (contBridgeLaw x tJ).map
+          (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j)) =
+        ((contBridgeLaw x tI).map
+          (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j))).map
+            ((Finset.restrict₂ (π := fun _ => ℝ) hJI))
+      rw [Measure.map_map hmeasR hmeasI]
+      rw [hcomp]
+      rw [← Measure.map_map hmeasJ hmeasF]
+      rw [hmarg]
+    · -- `J` is empty, so its product is a singleton; every probability measure agrees.
+      have hJempty : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp hJ
+      haveI : IsEmpty J := by
+        refine ⟨fun j => ?_⟩
+        have hj : j.val ∈ (∅ : Finset (DyadicTimeIndex a c)) := by
+          simpa [hJempty] using j.2
+        simpa using hj
+      haveI : Subsingleton (J → ℝ) := by infer_instance
+      haveI : Nonempty (J → ℝ) := ⟨fun j => isEmptyElim j⟩
+      rw [dyadicProjMeasure, dif_neg hJ]
+      let μI : Measure (J → ℝ) :=
+        (dyadicProjMeasure x a c I).map ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+      haveI hμIprob : IsProbabilityMeasure μI := by
+        have hprob := dyadicProjMeasure_isProbability x a c ha hac I
+        have hmeas : Measurable ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ)) := by
+          exact measurable_pi_lambda
+            ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+            (fun j => measurable_pi_apply _)
+        exact Measure.isProbabilityMeasure_map hmeas.aemeasurable
+      exact (measure_eq_dirac_of_subsingleton μI (fun j : J => isEmptyElim j)).symm
+  · -- `I` is empty then `J` is empty too; both sides are the unique probability measure.
+    have hIempty : I = ∅ := Finset.not_nonempty_iff_eq_empty.mp hI
+    have hJempty : J = ∅ := by
+      ext t
+      constructor
+      · intro ht
+        have hmemI : t ∈ I := hJI ht
+        simpa [hIempty] using hmemI
+      · intro ht
+        simp at ht
+    haveI : IsEmpty I := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset (DyadicTimeIndex a c)) := by
+        simpa [hIempty] using j.2
+      simpa using hj
+    haveI : IsEmpty J := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset (DyadicTimeIndex a c)) := by
+        simpa [hJempty] using j.2
+      simpa using hj
+    have hJ : ¬ J.Nonempty := by
+      rw [hJempty]
+      simp
+    rw [dyadicProjMeasure, dif_neg hJ, dyadicProjMeasure, dif_neg hI]
+    haveI : Subsingleton (J → ℝ) := by infer_instance
+    haveI : Nonempty (J → ℝ) := ⟨fun j => isEmptyElim j⟩
+    let μI : Measure (J → ℝ) :=
+      (Measure.dirac (fun j : I => isEmptyElim j)).map
+        ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+    haveI hprob : IsProbabilityMeasure μI := by
+      have hmeas : Measurable ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ)) := by
+        exact measurable_pi_lambda
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+          (fun j => measurable_pi_apply _)
+      exact Measure.isProbabilityMeasure_map hmeas.aemeasurable
+    exact (measure_eq_dirac_of_subsingleton μI (fun j : J => isEmptyElim j)).symm
+
+
+/-! ## Finite-subset dyadic measures as marginals of finite-level grid measures
+
+Every finite-subset dyadic measure is the marginal of a finite-level dyadic grid measure at
+some sufficiently high level.  The first theorem takes an explicit order-preserving index
+map from the finite set into a grid; the second supplies one for every finite set of dyadic
+times. -/
+
+/-- The finite-subset dyadic measure on `J` is the marginal of the level-`N` dyadic grid
+    measure along an order-preserving selection `g` that matches the dyadic times of `J`. -/
+theorem dyadicProjMeasure_eq_grid_marginal_of (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (J : Finset (DyadicTimeIndex a c)) (hJ : J.Nonempty) (N : ℕ)
+    (g : J → Fin (2 ^ N + 1)) (hg : StrictMono g)
+    (hgt : ∀ j : J, dyadicTimes a c N (g j) = (j.val).val) :
+    (dyadicBridgeMeasure x a c N).map
+      (fun y : Fin (2 ^ N + 1) → ℝ => fun j : J => y (g j)) =
+      dyadicProjMeasure x a c J := by
+  let m := J.card - 1
+  have hJcard : J.card = m + 1 := by
+    dsimp [m]
+    exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr hJ))).symm
+  let eJ := J.orderIsoOfFin hJcard
+  let tJ : Fin (m + 1) → ℝ := fun i => (J.orderEmbOfFin hJcard i).val
+  let f : Fin (m + 1) → Fin (2 ^ N + 1) := fun k => g (eJ k)
+  have htJ0 : 0 < tJ 0 := by
+    have hIcc := dyadicTimeSet_subset_Icc hac
+      ((J.orderEmbOfFin hJcard 0).2)
+    exact lt_of_lt_of_le ha hIcc.1
+  have htJmono : StrictMono tJ := by
+    intro i j hij
+    exact (J.orderEmbOfFin hJcard).strictMono hij
+  have hfmono : StrictMono f := by
+    intro i j hij
+    exact hg (eJ.strictMono hij)
+  have hft : ∀ k, dyadicTimes a c N (f k) = tJ k := by
+    intro k
+    dsimp [f, tJ]
+    have h := hgt (eJ k)
+    simpa [eJ, Finset.coe_orderIsoOfFin_apply] using h
+  have hmarg : (dyadicBridgeMeasure x a c N).map
+      (fun y : Fin (2 ^ N + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) =
+      contBridgeLaw x tJ := by
+    dsimp [dyadicBridgeMeasure]
+    have h := contBridgeLaw_marginal_embed (x := x) (n := 2 ^ N) (m := m)
+      (dyadicTimes a c N) (by simpa [dyadicTimes_zero] using ha)
+      (dyadicTimes_strictMono hac N) f hfmono
+    rw [h]
+    congr 1
+    funext k
+    exact hft k
+  have hmeasJ : Measurable
+      (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j)) := by
+    exact measurable_pi_lambda
+      (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j))
+      (fun j => measurable_pi_apply (eJ.symm j))
+  have hmeasF : Measurable
+      (fun y : Fin (2 ^ N + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) := by
+    exact measurable_pi_lambda
+      (fun y : Fin (2 ^ N + 1) → ℝ => fun k : Fin (m + 1) => y (f k))
+      (fun k => measurable_pi_apply (f k))
+  have hfun : (fun y : Fin (2 ^ N + 1) → ℝ => fun j : J => y (g j)) =
+      (fun z : Fin (m + 1) → ℝ => fun j : J => z (eJ.symm j)) ∘
+        (fun y : Fin (2 ^ N + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) := by
+    funext y j
+    simp only [Function.comp_apply, f]
+    rw [show eJ (eJ.symm j) = j from eJ.apply_symm_apply j]
+  rw [dyadicProjMeasure, dif_pos hJ]
+  change (dyadicBridgeMeasure x a c N).map
+      (fun y : Fin (2 ^ N + 1) → ℝ => fun j : J => y (g j)) =
+    (contBridgeLaw x tJ).map (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j))
+  rw [hfun, ← Measure.map_map hmeasJ hmeasF]
+  rw [hmarg]
+
+/-- **Every finite-subset dyadic measure is a finite-level grid marginal.**  For every
+    finite set `J` of dyadic times there is a level `N` and an order-preserving selection
+    `g : J → Fin (2 ^ N + 1)` matching the times, and pushing `dyadicBridgeMeasure x a c N`
+    along `g` gives `dyadicProjMeasure x a c J`. -/
+theorem dyadicProjMeasure_exists_grid_marginal (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (J : Finset (DyadicTimeIndex a c)) :
+    ∃ (N : ℕ) (g : J → Fin (2 ^ N + 1)),
+      StrictMono g ∧ (∀ j : J, dyadicTimes a c N (g j) = (j.val).val) ∧
+      (dyadicBridgeMeasure x a c N).map
+        (fun y : Fin (2 ^ N + 1) → ℝ => fun j : J => y (g j)) =
+        dyadicProjMeasure x a c J := by
+  classical
+  by_cases hJ : J.Nonempty
+  · let d : DyadicTimeIndex a c → ℕ := fun t => Classical.choose t.2
+    let k : (t : DyadicTimeIndex a c) → Fin (2 ^ d t + 1) :=
+      fun t => Classical.choose (Classical.choose_spec t.2)
+    have hk : ∀ t : DyadicTimeIndex a c,
+        dyadicTimes a c (d t) (k t) = t.val := by
+      intro t
+      exact (Classical.choose_spec (Classical.choose_spec t.2)).symm
+    let N := J.sup d
+    have hd : ∀ j : J, d j.val ≤ N := fun j => Finset.le_sup (f := d) j.2
+    let g : J → Fin (2 ^ N + 1) :=
+      fun j => dyadicGridEmbeddingLe (d j.val) N (hd j) (k j.val)
+    have hgt : ∀ j : J, dyadicTimes a c N (g j) = (j.val).val := by
+      intro j
+      dsimp [g]
+      rw [dyadicTimes_shift_le]
+      exact hk j.val
+    have hg : StrictMono g := by
+      intro j l hjl
+      by_contra hnot
+      have hle : g l ≤ g j := le_of_not_gt hnot
+      have htle : dyadicTimes a c N (g l) ≤ dyadicTimes a c N (g j) :=
+        (dyadicTimes_strictMono hac N).monotone hle
+      rw [hgt l, hgt j] at htle
+      exact (not_le.mpr hjl) htle
+    refine ⟨N, g, hg, hgt, ?_⟩
+    exact dyadicProjMeasure_eq_grid_marginal_of x a c ha hac J hJ N g hg hgt
+  · have hJempty : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp hJ
+    haveI : IsEmpty J := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset (DyadicTimeIndex a c)) := by
+        simpa [hJempty] using j.2
+      simpa using hj
+    haveI : Subsingleton J := by infer_instance
+    haveI : Subsingleton (J → ℝ) := by infer_instance
+    haveI : Nonempty (J → ℝ) := ⟨fun j => isEmptyElim j⟩
+    refine ⟨0, fun j => isEmptyElim j, ?_, ?_, ?_⟩
+    · intro j
+      exact isEmptyElim j
+    · intro j
+      exact isEmptyElim j
+    · rw [dyadicProjMeasure, dif_neg hJ]
+      have hprob0 : IsProbabilityMeasure (dyadicBridgeMeasure x a c 0) :=
+        dyadicBridgeMeasure_isProbability x a c ha hac 0
+      have hmeas : Measurable
+          (fun y : Fin (2 ^ 0 + 1) → ℝ => fun j : J => y (isEmptyElim j)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (2 ^ 0 + 1) → ℝ => fun j : J => y (isEmptyElim j))
+          (fun j => isEmptyElim j)
+      let μ : Measure (J → ℝ) :=
+        (dyadicBridgeMeasure x a c 0).map
+          (fun y : Fin (2 ^ 0 + 1) → ℝ => fun j : J => y (isEmptyElim j))
+      haveI hμprob : IsProbabilityMeasure μ :=
+        Measure.isProbabilityMeasure_map hmeas.aemeasurable
+      have hμdirac : μ = Measure.dirac (fun j : J => isEmptyElim j) :=
+        measure_eq_dirac_of_subsingleton μ (fun j : J => isEmptyElim j)
+      simpa [μ] using hμdirac
+
+
+/-! ## Cylinder content of the dyadic projective family
+
+The additive content on measurable cylinders generated by the finite-subset dyadic family.
+Its value on a cylinder is the finite-subset measure, the empty set has value `0`, the full
+space has value `1`, and it is finitely additive, monotone and countably subadditive on
+finite unions.  A cylinder over a finite set of times has the same value as the corresponding
+event of a finite-level dyadic grid measure at a sufficiently high level. -/
+
+/-- The additive content on measurable cylinders generated by the dyadic projective family. -/
+noncomputable def dyadicProjContent (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    MeasureTheory.AddContent (G := ENNReal)
+      (MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ)) :=
+  MeasureTheory.projectiveFamilyContent
+    (dyadicProjMeasure_projective x a c ha hac)
+
+/-- The value of `dyadicProjContent` on a cylinder is the finite-subset dyadic measure. -/
+lemma dyadicProjContent_cylinder (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) {S : Set (I → ℝ)} (hS : MeasurableSet S) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) =
+      dyadicProjMeasure x a c I S :=
+  MeasureTheory.projectiveFamilyContent_cylinder
+    (dyadicProjMeasure_projective x a c ha hac) hS
+
+/-- The cylinder content of the empty set is zero. -/
+lemma dyadicProjContent_empty (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    dyadicProjContent x a c ha hac ∅ = 0 := by
+  rw [← MeasureTheory.cylinder_empty (∅ : Finset (DyadicTimeIndex a c)),
+    dyadicProjContent_cylinder x a c ha hac ∅ MeasurableSet.empty]
+  simp
+
+/-- The cylinder content of the full space is one. -/
+lemma dyadicProjContent_univ (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    dyadicProjContent x a c ha hac Set.univ = 1 := by
+  rw [← MeasureTheory.cylinder_univ (∅ : Finset (DyadicTimeIndex a c)),
+    dyadicProjContent_cylinder x a c ha hac ∅ MeasurableSet.univ]
+  haveI := dyadicProjMeasure_isProbability x a c ha hac (∅ : Finset (DyadicTimeIndex a c))
+  simp
+
+/-- Two representations of the same cylinder give the same value. -/
+lemma dyadicProjContent_congr (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I J : Finset (DyadicTimeIndex a c))
+    {S : Set (I → ℝ)} {T : Set (J → ℝ)} (hS : MeasurableSet S) (hT : MeasurableSet T)
+    (h : MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) J T) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) =
+      dyadicProjMeasure x a c J T := by
+  rw [dyadicProjContent_cylinder x a c ha hac I hS]
+  exact MeasureTheory.IsProjectiveMeasureFamily.congr_cylinder
+    (dyadicProjMeasure_projective x a c ha hac) hS hT h
+
+/-- Finite additivity of the dyadic cylinder content on disjoint cylinders. -/
+lemma dyadicProjContent_union (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s t : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (ht : t ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (hdis : Disjoint s t) :
+    dyadicProjContent x a c ha hac (s ∪ t) =
+      dyadicProjContent x a c ha hac s + dyadicProjContent x a c ha hac t :=
+  MeasureTheory.addContent_union MeasureTheory.isSetRing_measurableCylinders hs ht hdis
+
+/-- Monotonicity of the dyadic cylinder content. -/
+lemma dyadicProjContent_mono (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s t : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (ht : t ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (hst : s ⊆ t) :
+    dyadicProjContent x a c ha hac s ≤ dyadicProjContent x a c ha hac t :=
+  MeasureTheory.projectiveFamilyContent_mono
+    (dyadicProjMeasure_projective x a c ha hac) hs ht hst
+
+/-- Countable subadditivity of the dyadic cylinder content on finite unions. -/
+lemma dyadicProjContent_iUnion_le (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s : ℕ → Set (DyadicTimeIndex a c → ℝ)}
+    (hs : ∀ n, s n ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (n : ℕ) :
+    dyadicProjContent x a c ha hac (⋃ i ≤ n, s i) ≤
+      ∑ i ∈ Finset.range (n + 1), dyadicProjContent x a c ha hac (s i) :=
+  MeasureTheory.projectiveFamilyContent_iUnion_le
+    (dyadicProjMeasure_projective x a c ha hac) hs n
+
+/-- A cylinder over a finite dyadic set has the value of the corresponding event of a
+    finite-level dyadic grid measure. -/
+lemma dyadicProjContent_cylinder_grid (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) (hI : I.Nonempty) (N : ℕ)
+    (g : I → Fin (2 ^ N + 1)) (hg : StrictMono g)
+    (hgt : ∀ j : I, dyadicTimes a c N (g j) = (j.val).val)
+    {S : Set (I → ℝ)} (hS : MeasurableSet S) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) =
+      dyadicBridgeMeasure x a c N
+        ((fun y : Fin (2 ^ N + 1) → ℝ => fun j : I => y (g j)) ⁻¹' S) := by
+  rw [dyadicProjContent_cylinder x a c ha hac I hS]
+  rw [← dyadicProjMeasure_eq_grid_marginal_of x a c ha hac I hI N g hg hgt]
+  have hmeas : Measurable
+      (fun y : Fin (2 ^ N + 1) → ℝ => fun j : I => y (g j)) :=
+    measurable_pi_lambda _ (fun j => measurable_pi_apply (g j))
+  rw [Measure.map_apply hmeas hS]
+
+/-- **Grid evaluation of every dyadic cylinder.**  For every cylinder over a finite set `I`
+    there are a level `N` and an order-preserving selection `g : I → Fin (2 ^ N + 1)` such
+    that the cylinder content equals the corresponding event of `dyadicBridgeMeasure` at
+    level `N`. -/
+theorem dyadicProjContent_cylinder_exists_grid (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) {S : Set (I → ℝ)} (hS : MeasurableSet S) :
+    ∃ (N : ℕ) (g : I → Fin (2 ^ N + 1)),
+      StrictMono g ∧ (∀ j : I, dyadicTimes a c N (g j) = (j.val).val) ∧
+      dyadicProjContent x a c ha hac
+          (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) =
+        dyadicBridgeMeasure x a c N
+          ((fun y : Fin (2 ^ N + 1) → ℝ => fun j : I => y (g j)) ⁻¹' S) := by
+  by_cases hI : I.Nonempty
+  · obtain ⟨N, g, hg, hgt, _⟩ := dyadicProjMeasure_exists_grid_marginal x a c ha hac I
+    exact ⟨N, g, hg, hgt,
+      dyadicProjContent_cylinder_grid x a c ha hac I hI N g hg hgt hS⟩
+  · have hIempty : I = ∅ := Finset.not_nonempty_iff_eq_empty.mp hI
+    haveI : IsEmpty I := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset (DyadicTimeIndex a c)) := by
+        simpa [hIempty] using j.2
+      simpa using hj
+    haveI : Subsingleton (I → ℝ) := by infer_instance
+    refine ⟨0, fun j => isEmptyElim j, ?_, ?_, ?_⟩
+    · intro j
+      exact isEmptyElim j
+    · intro j
+      exact isEmptyElim j
+    · have htriv : S = ∅ ∨ S = Set.univ := by
+        by_cases hS0 : S = ∅
+        · exact Or.inl hS0
+        · right
+          obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hS0
+          ext y
+          constructor
+          · intro _
+            trivial
+          · intro _
+            have hyx : y = x := Subsingleton.elim y x
+            rwa [hyx]
+      rcases htriv with rfl | rfl
+      · simp [dyadicProjContent_empty x a c ha hac]
+      · rw [MeasureTheory.cylinder_univ (α := fun _ : DyadicTimeIndex a c => ℝ) I,
+          Set.preimage_univ, dyadicProjContent_univ x a c ha hac]
+        haveI := dyadicBridgeMeasure_isProbability x a c ha hac 0
+        rw [measure_univ]
+
+/-! ## Countable additivity on cylinders over a fixed finite set
+
+On cylinders over one fixed finite set of dyadic times, the content is the finite-subset
+measure, so it has countable additivity for pairwise disjoint events, continuity from
+below for increasing events, continuity from above for decreasing events, and countable
+subadditivity for arbitrary countable families. -/
+
+lemma dyadicCylinder_iUnion (a c : ℝ) (I : Finset (DyadicTimeIndex a c))
+    (S : ℕ → Set (I → ℝ)) :
+    (⋃ n, MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋃ n, S n) := by
+  ext f
+  simp [MeasureTheory.mem_cylinder]
+
+/-- Countable additivity of the dyadic cylinder content for pairwise disjoint events on a
+    fixed finite set of times. -/
+lemma dyadicProjContent_cylinder_iUnion_disjoint (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) {S : ℕ → Set (I → ℝ)}
+    (hS : ∀ n, MeasurableSet (S n))
+    (hd : Pairwise (fun m n => Disjoint (S m) (S n))) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋃ n, S n)) =
+      ∑' n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) := by
+  rw [dyadicProjContent_cylinder x a c ha hac I (MeasurableSet.iUnion hS),
+    MeasureTheory.measure_iUnion hd hS]
+  exact tsum_congr fun n =>
+    (dyadicProjContent_cylinder x a c ha hac I (hS n)).symm
+
+/-- Continuity from below of the dyadic cylinder content for increasing events on a fixed
+    finite set of times. -/
+lemma dyadicProjContent_cylinder_iUnion_of_monotone (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) {S : ℕ → Set (I → ℝ)}
+    (hS : ∀ n, MeasurableSet (S n)) (hmono : Monotone S) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋃ n, S n)) =
+      ⨆ n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) := by
+  rw [dyadicProjContent_cylinder x a c ha hac I (MeasurableSet.iUnion hS)]
+  calc dyadicProjMeasure x a c I (⋃ n, S n)
+      = ⨆ n, dyadicProjMeasure x a c I (S n) := hmono.measure_iUnion
+    _ = ⨆ n, dyadicProjContent x a c ha hac
+          (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) := by
+        simp_rw [dyadicProjContent_cylinder x a c ha hac I (hS _)]
+
+/-- Continuity from above of the dyadic cylinder content for decreasing events on a fixed
+    finite set of times. -/
+lemma dyadicProjContent_cylinder_iInter_of_antitone (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) {S : ℕ → Set (I → ℝ)}
+    (hS : ∀ n, MeasurableSet (S n)) (hanti : Antitone S) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋂ n, S n)) =
+      ⨅ n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) := by
+  rw [dyadicProjContent_cylinder x a c ha hac I (MeasurableSet.iInter hS)]
+  have hfin : ∃ n, dyadicProjMeasure x a c I (S n) ≠ ⊤ := by
+    haveI := dyadicProjMeasure_isProbability x a c ha hac I
+    exact ⟨0, (measure_lt_top (dyadicProjMeasure x a c I) (S 0)).ne⟩
+  calc dyadicProjMeasure x a c I (⋂ n, S n)
+      = ⨅ n, dyadicProjMeasure x a c I (S n) :=
+        hanti.measure_iInter (fun n => (hS n).nullMeasurableSet) hfin
+    _ = ⨅ n, dyadicProjContent x a c ha hac
+          (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) := by
+        simp_rw [dyadicProjContent_cylinder x a c ha hac I (hS _)]
+
+/-- Countable subadditivity of the dyadic cylinder content for events on a fixed finite set
+    of times. -/
+lemma dyadicProjContent_cylinder_iUnion_le (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    (I : Finset (DyadicTimeIndex a c)) {S : ℕ → Set (I → ℝ)}
+    (hS : ∀ n, MeasurableSet (S n)) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋃ n, S n)) ≤
+      ∑' n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) := by
+  rw [dyadicProjContent_cylinder x a c ha hac I (MeasurableSet.iUnion hS)]
+  calc dyadicProjMeasure x a c I (⋃ n, S n)
+      ≤ ∑' n, dyadicProjMeasure x a c I (S n) := measure_iUnion_le _
+    _ = ∑' n, dyadicProjContent x a c ha hac
+          (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) :=
+        tsum_congr fun n =>
+          (dyadicProjContent_cylinder x a c ha hac I (hS n)).symm
+
+/-! ## Basic content properties and common finite support
+
+The dyadic cylinder content is finite, bounded by one, additive on complements, and additive
+on set differences.  A cylinder over a finite set of times can be rewritten as a cylinder
+over any larger finite set by pulling back its event, and countable additivity extends to
+disjoint families of cylinders that are all supported in one common finite set of times
+(not necessarily the same set for each member). -/
+
+lemma dyadicProjContent_ne_top (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ)) :
+    dyadicProjContent x a c ha hac s ≠ ⊤ := by
+  obtain ⟨I, S, hS, rfl⟩ := (MeasureTheory.mem_measurableCylinders s).1 hs
+  rw [dyadicProjContent_cylinder x a c ha hac I hS]
+  haveI : IsProbabilityMeasure (dyadicProjMeasure x a c I) :=
+    dyadicProjMeasure_isProbability x a c ha hac I
+  exact (measure_lt_top (dyadicProjMeasure x a c I) S).ne
+
+lemma dyadicProjContent_le_one (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ)) :
+    dyadicProjContent x a c ha hac s ≤ 1 := by
+  have huniv : Set.univ ∈ MeasureTheory.measurableCylinders
+      (fun _ : DyadicTimeIndex a c => ℝ) :=
+    MeasureTheory.univ_mem_measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ)
+  calc dyadicProjContent x a c ha hac s
+      ≤ dyadicProjContent x a c ha hac Set.univ :=
+        dyadicProjContent_mono x a c ha hac hs huniv (Set.subset_univ s)
+    _ = 1 := dyadicProjContent_univ x a c ha hac
+
+lemma dyadicProjContent_compl (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ)) :
+    dyadicProjContent x a c ha hac s +
+        dyadicProjContent x a c ha hac sᶜ = 1 := by
+  have hsc : sᶜ ∈ MeasureTheory.measurableCylinders
+      (fun _ : DyadicTimeIndex a c => ℝ) :=
+    MeasureTheory.compl_mem_measurableCylinders hs
+  have hdis : Disjoint s sᶜ :=
+    Set.disjoint_left.mpr fun z hz hzc => hzc hz
+  rw [← dyadicProjContent_union x a c ha hac hs hsc hdis, Set.union_compl_self,
+    dyadicProjContent_univ x a c ha hac]
+
+lemma dyadicProjContent_diff_add (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s t : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (ht : t ∈ MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ))
+    (hts : t ⊆ s) :
+    dyadicProjContent x a c ha hac (s \ t) +
+        dyadicProjContent x a c ha hac t = dyadicProjContent x a c ha hac s := by
+  have hst : s \ t ∈ MeasureTheory.measurableCylinders
+      (fun _ : DyadicTimeIndex a c => ℝ) :=
+    MeasureTheory.diff_mem_measurableCylinders hs ht
+  have hdis : Disjoint (s \ t) t :=
+    Set.disjoint_left.mpr fun z hz hzt => hz.2 hzt
+  rw [← dyadicProjContent_union x a c ha hac hst ht hdis,
+    Set.diff_union_of_subset hts]
+
+lemma cylinder_subset_support (a c : ℝ)
+    {I J : Finset (DyadicTimeIndex a c)} (hJI : J ⊆ I) (S : Set (J → ℝ)) :
+    MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) J S =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I
+        ((Finset.restrict₂ (π := fun _ : DyadicTimeIndex a c => ℝ) hJI) ⁻¹' S) := by
+  ext f
+  simp [MeasureTheory.mem_cylinder, Finset.restrict_def, Finset.restrict₂_def,
+    Function.comp_def]
+
+lemma dyadicProjContent_cylinder_subset_support (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {I J : Finset (DyadicTimeIndex a c)} (hJI : J ⊆ I) {S : Set (J → ℝ)}
+    (hS : MeasurableSet S) :
+    dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) J S) =
+      dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I
+          ((Finset.restrict₂ (π := fun _ : DyadicTimeIndex a c => ℝ) hJI) ⁻¹' S)) := by
+  rw [cylinder_subset_support a c hJI S]
+
+lemma disjoint_sets_of_disjoint_cylinder_I (a c : ℝ)
+    {I : Finset (DyadicTimeIndex a c)} {T U : Set (I → ℝ)}
+    (h : Disjoint
+      (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I T)
+      (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I U)) :
+    Disjoint T U := by
+  rw [Set.disjoint_left] at h ⊢
+  intro z hzT hzU
+  let f : DyadicTimeIndex a c → ℝ := fun i => if hi : i ∈ I then z ⟨i, hi⟩ else 0
+  have hrestrict : I.restrict f = z := by
+    funext j
+    simp [f, j.2]
+  have hfT : f ∈ MeasureTheory.cylinder
+      (α := fun _ : DyadicTimeIndex a c => ℝ) I T := by
+    rw [MeasureTheory.mem_cylinder, hrestrict]; exact hzT
+  have hfU : f ∈ MeasureTheory.cylinder
+      (α := fun _ : DyadicTimeIndex a c => ℝ) I U := by
+    rw [MeasureTheory.mem_cylinder, hrestrict]; exact hzU
+  exact h hfT hfU
+
+lemma dyadicProjContent_iUnion_eq_tsum_of_subset_support (x a c : ℝ)
+    (ha : 0 < a) (hac : a < c) (I : Finset (DyadicTimeIndex a c))
+    {J : ℕ → Finset (DyadicTimeIndex a c)} (hJ : ∀ n, J n ⊆ I)
+    {S : ∀ n, Set (J n → ℝ)} (hS : ∀ n, MeasurableSet (S n))
+    (hd : Pairwise fun m n =>
+      Disjoint
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J m) (S m))
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n))) :
+    dyadicProjContent x a c ha hac
+        (⋃ n, MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) =
+      ∑' n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) := by
+  let T : ∀ n, Set (I → ℝ) :=
+    fun n => (Finset.restrict₂ (π := fun _ : DyadicTimeIndex a c => ℝ) (hJ n)) ⁻¹' S n
+  have hTmeas : ∀ n, MeasurableSet (T n) :=
+    fun n => Finset.measurable_restrict₂ (hJ n) (hS n)
+  have hTeq : ∀ n,
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n) =
+        MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (T n) :=
+    fun n => cylinder_subset_support a c (hJ n) (S n)
+  have hTdisj : Pairwise fun m n => Disjoint (T m) (T n) := by
+    intro m n hmn
+    apply disjoint_sets_of_disjoint_cylinder_I a c
+    simpa [hTeq m, hTeq n] using hd hmn
+  have hUnion : (⋃ n,
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋃ n, T n) := by
+    rw [← dyadicCylinder_iUnion a c I T]
+    exact Set.iUnion_congr fun n => hTeq n
+  rw [hUnion, dyadicProjContent_cylinder x a c ha hac I (MeasurableSet.iUnion hTmeas),
+    MeasureTheory.measure_iUnion hTdisj hTmeas]
+  refine tsum_congr fun n => ?_
+  rw [← dyadicProjContent_cylinder x a c ha hac I (hTmeas n), ← hTeq n]
+
+/-! ## Common-support continuity and projective-limit uniqueness
+
+Continuity from below and from above extend to families of cylinders supported in one common
+finite set of times.  We also package the condition that a measure on the full dyadic path
+space has the prescribed finite-subset marginals, and prove that its value on every
+measurable cylinder is the cylinder content and that such a measure is unique.
+-/
+
+lemma dyadicCylinder_iInter (a c : ℝ) (I : Finset (DyadicTimeIndex a c))
+    (S : ℕ → Set (I → ℝ)) :
+    (⋂ n, MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (S n)) =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋂ n, S n) := by
+  ext f
+  simp [MeasureTheory.mem_cylinder]
+
+lemma subset_of_cylinder_subset_I (a c : ℝ) (I : Finset (DyadicTimeIndex a c))
+    {T U : Set (I → ℝ)}
+    (h : MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I T ⊆
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I U) :
+    T ⊆ U := by
+  intro z hz
+  let f : DyadicTimeIndex a c → ℝ := fun i => if hi : i ∈ I then z ⟨i, hi⟩ else 0
+  have hrestrict : I.restrict f = z := by
+    funext j
+    simp [f, j.2]
+  have hfT : f ∈ MeasureTheory.cylinder
+      (α := fun _ : DyadicTimeIndex a c => ℝ) I T := by
+    rw [MeasureTheory.mem_cylinder, hrestrict]; exact hz
+  have hfU := h hfT
+  rw [MeasureTheory.mem_cylinder, hrestrict] at hfU
+  exact hfU
+
+lemma dyadicProjContent_iUnion_of_monotone_of_subset_support (x a c : ℝ)
+    (ha : 0 < a) (hac : a < c) (I : Finset (DyadicTimeIndex a c))
+    {J : ℕ → Finset (DyadicTimeIndex a c)} (hJ : ∀ n, J n ⊆ I)
+    {S : ∀ n, Set (J n → ℝ)} (hS : ∀ n, MeasurableSet (S n))
+    (hmono : Monotone fun n =>
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) :
+    dyadicProjContent x a c ha hac
+        (⋃ n, MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) =
+      ⨆ n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) := by
+  let T : ∀ n, Set (I → ℝ) :=
+    fun n => (Finset.restrict₂ (π := fun _ : DyadicTimeIndex a c => ℝ) (hJ n)) ⁻¹' S n
+  have hTmeas : ∀ n, MeasurableSet (T n) :=
+    fun n => Finset.measurable_restrict₂ (hJ n) (hS n)
+  have hTeq : ∀ n,
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n) =
+        MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (T n) :=
+    fun n => cylinder_subset_support a c (hJ n) (S n)
+  have hTmono : Monotone T := by
+    intro m n hmn
+    apply subset_of_cylinder_subset_I a c I
+    simpa [hTeq m, hTeq n] using hmono hmn
+  have hUnion : (⋃ n,
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋃ n, T n) := by
+    rw [← dyadicCylinder_iUnion a c I T]
+    exact Set.iUnion_congr fun n => hTeq n
+  rw [hUnion,
+    dyadicProjContent_cylinder_iUnion_of_monotone x a c ha hac I hTmeas hTmono]
+  refine iSup_congr fun n => ?_
+  rw [← hTeq n]
+
+lemma dyadicProjContent_iInter_of_antitone_of_subset_support (x a c : ℝ)
+    (ha : 0 < a) (hac : a < c) (I : Finset (DyadicTimeIndex a c))
+    {J : ℕ → Finset (DyadicTimeIndex a c)} (hJ : ∀ n, J n ⊆ I)
+    {S : ∀ n, Set (J n → ℝ)} (hS : ∀ n, MeasurableSet (S n))
+    (hanti : Antitone fun n =>
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) :
+    dyadicProjContent x a c ha hac
+        (⋂ n, MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) =
+      ⨅ n, dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) := by
+  let T : ∀ n, Set (I → ℝ) :=
+    fun n => (Finset.restrict₂ (π := fun _ : DyadicTimeIndex a c => ℝ) (hJ n)) ⁻¹' S n
+  have hTmeas : ∀ n, MeasurableSet (T n) :=
+    fun n => Finset.measurable_restrict₂ (hJ n) (hS n)
+  have hTeq : ∀ n,
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n) =
+        MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (T n) :=
+    fun n => cylinder_subset_support a c (hJ n) (S n)
+  have hTanti : Antitone T := by
+    intro m n hmn
+    apply subset_of_cylinder_subset_I a c I
+    simpa [hTeq m, hTeq n] using hanti hmn
+  have hInter : (⋂ n,
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (J n) (S n)) =
+      MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I (⋂ n, T n) := by
+    rw [← dyadicCylinder_iInter a c I T]
+    exact Set.iInter_congr fun n => hTeq n
+  rw [hInter,
+    dyadicProjContent_cylinder_iInter_of_antitone x a c ha hac I hTmeas hTanti]
+  refine iInf_congr fun n => ?_
+  rw [← hTeq n]
+
+/-- A measure on the full dyadic path space that has the finite-subset dyadic family as its
+    marginals. -/
+def IsDyadicPathMeasure (x a c : ℝ) (μ : Measure (DyadicTimeIndex a c → ℝ)) : Prop :=
+  MeasureTheory.IsProjectiveLimit μ (dyadicProjMeasure x a c)
+
+lemma IsDyadicPathMeasure.measure_cylinder (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {μ : Measure (DyadicTimeIndex a c → ℝ)} (hμ : IsDyadicPathMeasure x a c μ)
+    (I : Finset (DyadicTimeIndex a c)) {S : Set (I → ℝ)} (hS : MeasurableSet S) :
+    μ (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) =
+      dyadicProjContent x a c ha hac
+        (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) := by
+  rw [MeasureTheory.IsProjectiveLimit.measure_cylinder hμ I hS,
+    dyadicProjContent_cylinder x a c ha hac I hS]
+
+lemma IsDyadicPathMeasure.measure_eq_content (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {μ : Measure (DyadicTimeIndex a c → ℝ)} (hμ : IsDyadicPathMeasure x a c μ)
+    {s : Set (DyadicTimeIndex a c → ℝ)}
+    (hs : s ∈ MeasureTheory.measurableCylinders
+      (fun _ : DyadicTimeIndex a c => ℝ)) :
+    μ s = dyadicProjContent x a c ha hac s := by
+  obtain ⟨I, S, hS, rfl⟩ := (MeasureTheory.mem_measurableCylinders s).1 hs
+  exact IsDyadicPathMeasure.measure_cylinder x a c ha hac hμ I hS
+
+lemma IsDyadicPathMeasure.isProbabilityMeasure (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {μ : Measure (DyadicTimeIndex a c → ℝ)} (hμ : IsDyadicPathMeasure x a c μ) :
+    IsProbabilityMeasure μ := by
+  haveI : ∀ J : Finset (DyadicTimeIndex a c),
+      IsProbabilityMeasure (dyadicProjMeasure x a c J) :=
+    fun J => dyadicProjMeasure_isProbability x a c ha hac J
+  exact MeasureTheory.IsProjectiveLimit.isProbabilityMeasure hμ
+
+/-- Two measures on the full dyadic path space with the same finite-subset dyadic marginals
+    are equal. -/
+theorem dyadicPathMeasure_unique (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {μ ν : Measure (DyadicTimeIndex a c → ℝ)}
+    (hμ : IsDyadicPathMeasure x a c μ) (hν : IsDyadicPathMeasure x a c ν) : μ = ν := by
+  haveI : ∀ J : Finset (DyadicTimeIndex a c),
+      IsProbabilityMeasure (dyadicProjMeasure x a c J) :=
+    fun J => dyadicProjMeasure_isProbability x a c ha hac J
+  exact MeasureTheory.IsProjectiveLimit.unique hμ hν
+
+/-! ## Compact cylinders and extension of the dyadic content
+
+We prove the compact-cylinder intersection property and use inner regularity of the
+finite-subset dyadic measures to show continuity of the cylinder content at the empty set.
+This gives σ-subadditivity of `dyadicProjContent` and, by Carathéodory extension, a measure
+on the full dyadic path space with the prescribed finite-subset marginals.
+-/
+
+/-- **Compact-cylinder intersection.**  A decreasing sequence of nonempty compact cylinders
+    has nonempty finite intersections if and only if its full intersection is nonempty. -/
+lemma nonempty_iInter_of_compact_cylinder {ι : Type*}
+    (I : ℕ → Finset ι) (K : ∀ n, Set (I n → ℝ))
+    (hK : ∀ n, IsCompact (K n))
+    (hanti : Antitone fun n =>
+      MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I n) (K n))
+    (hfin : ∀ N, (⋂ k ≤ N,
+      MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I k) (K k)).Nonempty) :
+    (⋂ n, MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I n) (K n)).Nonempty := by
+  classical
+  have hKne : ∀ n, (K n).Nonempty := by
+    intro n
+    obtain ⟨x, hx⟩ := hfin n
+    have hx' : x ∈ MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I n) (K n) :=
+      (Set.mem_iInter₂.mp hx) n le_rfl
+    exact ⟨(I n).restrict x, by simpa [MeasureTheory.mem_cylinder] using hx'⟩
+  let U : Set ι := ⋃ n, (I n : Set ι)
+  have hU : ∀ n (j : I n), (j : ι) ∈ U := fun n j => Set.mem_iUnion.mpr ⟨n, j.2⟩
+  have hmemU : ∀ t : U, ∃ n, (t : ι) ∈ I n := fun t => Set.mem_iUnion.mp t.2
+  let first : U → ℕ := fun t => Nat.find (hmemU t)
+  have hfirst_mem : ∀ t : U, (t : ι) ∈ I (first t) := fun t => Nat.find_spec (hmemU t)
+  have hfirst_le : ∀ (t : U) (n : ℕ), (t : ι) ∈ I n → first t ≤ n :=
+    fun t n hn => Nat.find_min' (hmemU t) hn
+  let C : U → Set ℝ := fun t =>
+    (fun z : I (first t) → ℝ => z ⟨t.1, hfirst_mem t⟩) '' (K (first t))
+  have hC_compact : ∀ t : U, IsCompact (C t) := fun t =>
+    (hK (first t)).image (continuous_apply _)
+  have hC_nonempty : ∀ t : U, (C t).Nonempty := by
+    intro t
+    obtain ⟨z, hz⟩ := hKne (first t)
+    exact ⟨z ⟨t.1, hfirst_mem t⟩, z, hz, rfl⟩
+  have hC_mem : ∀ (t : U) (n : ℕ) (ht : (t : ι) ∈ I n) (z : I n → ℝ),
+      z ∈ K n → z ⟨t.1, ht⟩ ∈ C t := by
+    intro t n ht z hz
+    let g : ι → ℝ := fun i => if hi : i ∈ I n then z ⟨i, hi⟩ else 0
+    have hg : g ∈ MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I n) (K n) := by
+      rw [MeasureTheory.mem_cylinder]
+      have hrestrict : (I n).restrict g = z := by
+        funext j
+        simp [Finset.restrict_def, g, j.2]
+      rw [hrestrict]
+      exact hz
+    have hg' : g ∈ MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I (first t)) (K (first t)) :=
+      hanti (hfirst_le t n ht) hg
+    have hres : (I (first t)).restrict g ∈ K (first t) := by
+      rw [MeasureTheory.mem_cylinder] at hg'
+      exact hg'
+    refine ⟨(I (first t)).restrict g, hres, ?_⟩
+    simp [g, ht]
+  let T := Π t : U, (C t : Set ℝ)
+  haveI : ∀ t : U, CompactSpace (C t) := fun t => isCompact_iff_compactSpace.mp (hC_compact t)
+  haveI : CompactSpace T := inferInstance
+  let res : ∀ n, T → (I n → ℝ) := fun n g j => (g ⟨j.1, hU n j⟩).1
+  have hres_cont : ∀ n, Continuous (res n) := by
+    intro n
+    refine continuous_pi fun j => ?_
+    let i : U := ⟨j.1, hU n j⟩
+    have h1 : Continuous (fun g : T => g i) :=
+      continuous_apply (A := fun t : U => (C t : Set ℝ)) i
+    exact continuous_subtype_val.comp h1
+  let D : ℕ → Set T := fun n => res n ⁻¹' K n
+  have hD_closed : ∀ n, IsClosed (D n) := fun n =>
+    (hK n).isClosed.preimage (hres_cont n)
+  have hD_nonempty : ∀ n, (D n).Nonempty := by
+    intro n
+    obtain ⟨z, hz⟩ := hKne n
+    let g : T := fun t =>
+      if ht : (t : ι) ∈ I n then
+        ⟨z ⟨t.1, ht⟩, hC_mem t n ht z hz⟩
+      else
+        ⟨Classical.choose (hC_nonempty t), Classical.choose_spec (hC_nonempty t)⟩
+    refine ⟨g, ?_⟩
+    rw [Set.mem_preimage]
+    have hres : res n g = z := by
+      funext j
+      simp [res, g, j.2]
+    rw [hres]
+    exact hz
+  let E : ℕ → Set T := fun N => ⋂ k ≤ N, D k
+  have hE_closed : ∀ N, IsClosed (E N) := by
+    intro N
+    unfold E
+    exact isClosed_iInter fun k => isClosed_iInter fun _ => hD_closed k
+  have hE_sub : ∀ N, E (N + 1) ⊆ E N := by
+    intro N g hg
+    exact Set.mem_iInter₂.mpr fun k hk =>
+      Set.mem_iInter₂.mp hg k (Nat.le_succ_of_le hk)
+  have hE_nonempty : ∀ N, (E N).Nonempty := by
+    intro N
+    obtain ⟨x, hx⟩ := hfin N
+    have hxK : ∀ k ≤ N, (I k).restrict x ∈ K k := by
+      intro k hk
+      have hx' : x ∈ MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I k) (K k) :=
+        (Set.mem_iInter₂.mp hx) k hk
+      rw [MeasureTheory.mem_cylinder] at hx'
+      exact hx'
+    let g : T := fun t =>
+      if ht : ∃ k, k ≤ N ∧ (t : ι) ∈ I k then
+        let k := Classical.choose ht
+        let hk := Classical.choose_spec ht
+        have hmem : x t.1 ∈ C t := by
+          have hz := hxK k hk.1
+          have h := hC_mem t k hk.2 ((I k).restrict x) hz
+          simpa [Finset.restrict_def] using h
+        ⟨x t.1, hmem⟩
+      else
+        ⟨Classical.choose (hC_nonempty t), Classical.choose_spec (hC_nonempty t)⟩
+    refine ⟨g, ?_⟩
+    refine Set.mem_iInter₂.mpr fun k hk => ?_
+    rw [Set.mem_preimage]
+    have hg : res k g = (I k).restrict x := by
+      funext j
+      have hcond : ∃ k', k' ≤ N ∧ (j : ι) ∈ I k' := ⟨k, hk, j.2⟩
+      simp only [res, g, dif_pos hcond]
+      have hchoose : ((Classical.choose hcond : ℕ)) ≤ N ∧
+          (j : ι) ∈ I (Classical.choose hcond) := Classical.choose_spec hcond
+      have hCmem : x j.1 ∈ C ⟨j.1, hU k j⟩ := by
+        have hz := hxK (Classical.choose hcond) hchoose.1
+        have h := hC_mem ⟨j.1, hU k j⟩ (Classical.choose hcond) hchoose.2
+          ((I (Classical.choose hcond)).restrict x) hz
+        simpa [Finset.restrict_def] using h
+      simp [Finset.restrict_def]
+    rw [hg]
+    exact hxK k hk
+  have hE0_compact : IsCompact (E 0) :=
+    isCompact_univ.of_isClosed_subset (hE_closed 0) (Set.subset_univ _)
+  obtain ⟨g, hg⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed
+    E hE_sub hE_nonempty hE0_compact hE_closed
+  have hgD : ∀ n, g ∈ D n := by
+    intro n
+    have h := Set.mem_iInter.mp hg n
+    exact Set.mem_iInter₂.mp h n le_rfl
+  let f : ι → ℝ := fun i => if h : i ∈ U then (g ⟨i, h⟩).val else 0
+  refine ⟨f, Set.mem_iInter.mpr fun n => ?_⟩
+  rw [MeasureTheory.mem_cylinder]
+  have hrestrict : (I n).restrict f = res n g := by
+    funext j
+    simp [f, res, hU n j]
+  rw [hrestrict]
+  exact Set.mem_preimage.mp (hgD n)
+
+/-- A finite intersection of compact cylinders is a compact cylinder over the union of
+    their supports. -/
+lemma exists_compact_cylinder_iInter_finset {ι : Type*}
+    (s : Finset ℕ) (I : ℕ → Finset ι) (K : ∀ k, Set (I k → ℝ))
+    (hK : ∀ k, IsCompact (K k)) :
+    ∃ (J : Finset ι) (L : Set (J → ℝ)), IsCompact L ∧
+      (⋂ k ∈ s, MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I k) (K k)) =
+        MeasureTheory.cylinder (α := fun _ : ι => ℝ) J L := by
+  classical
+  let J : Finset ι := s.biUnion I
+  have hI : ∀ k ∈ s, I k ⊆ J := fun k hk => Finset.subset_biUnion_of_mem I hk
+  let L : Set (J → ℝ) := ⋂ k, ⋂ (hk : k ∈ s),
+    (Finset.restrict₂ (π := fun _ : ι => ℝ) (hI k hk)) ⁻¹' K k
+  have hcov : ∀ t : J, ∃ k ∈ s, (t : ι) ∈ I k := by
+    intro t
+    obtain ⟨k, hk, htk⟩ := Finset.mem_biUnion.mp t.2
+    exact ⟨k, hk, htk⟩
+  have hLclosed : IsClosed L := by
+    refine isClosed_iInter fun k => isClosed_iInter fun hk => ?_
+    exact (hK k).isClosed.preimage (Finset.continuous_restrict₂ (hI k hk))
+  have hLcompact : IsCompact L := by
+    refine Metric.isCompact_iff_isClosed_bounded.mpr ⟨hLclosed, ?_⟩
+    have hcoord : ∀ t : J, ∃ R : ℝ, 0 ≤ R ∧
+        ∀ z ∈ L, |z t| ≤ R := by
+      intro t
+      obtain ⟨k, hk, htk⟩ := hcov t
+      let proj : (I k → ℝ) → ℝ := fun z => z ⟨t.1, htk⟩
+      have hproj_cont : Continuous proj := continuous_apply _
+      have hb := ((hK k).image hproj_cont).isBounded
+      obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall (0 : ℝ)).mp hb
+      refine ⟨max R 0, le_max_right _ _, fun z hz => ?_⟩
+      have hzK : Finset.restrict₂ (π := fun _ : ι => ℝ) (hI k hk) z ∈ K k :=
+        Set.mem_iInter₂.mp hz k hk
+      have hmem : z t ∈ proj '' K k := by
+        refine ⟨Finset.restrict₂ (π := fun _ : ι => ℝ) (hI k hk) z, hzK, ?_⟩
+        simp [proj, Finset.restrict₂]
+      have hbound := hR hmem
+      rw [Metric.mem_closedBall] at hbound
+      have hbound' : |z t| ≤ R := by
+        simpa [Real.dist_eq] using hbound
+      exact hbound'.trans (le_max_left R 0)
+    choose R hR0 hRbound using hcoord
+    let Rt : ℝ := ∑ t : J, R t
+    have hRt0 : 0 ≤ Rt := Finset.sum_nonneg fun t _ => hR0 t
+    rw [Metric.isBounded_iff_subset_closedBall (0 : J → ℝ)]
+    refine ⟨Rt, ?_⟩
+    intro z hz
+    rw [Metric.mem_closedBall, dist_pi_le_iff hRt0]
+    intro t
+    have h1 : |z t| ≤ Rt :=
+      (hRbound t z hz).trans
+        (Finset.single_le_sum (fun s _ => hR0 s) (Finset.mem_univ t))
+    simpa [Real.dist_eq] using h1
+  refine ⟨J, L, hLcompact, ?_⟩
+  ext f
+  simp only [Set.mem_iInter, MeasureTheory.mem_cylinder]
+  change (∀ k ∈ s, (I k).restrict f ∈ K k) ↔ (J.restrict f ∈ L)
+  simp only [L, Set.mem_iInter, Set.mem_preimage]
+  constructor
+  · intro h k hk
+    have := h k hk
+    have hcomp : Finset.restrict₂ (π := fun _ : ι => ℝ) (hI k hk) (J.restrict f) =
+        (I k).restrict f := rfl
+    simpa [hcomp] using this
+  · intro h k hk
+    have := h k hk
+    have hcomp : Finset.restrict₂ (π := fun _ : ι => ℝ) (hI k hk) (J.restrict f) =
+        (I k).restrict f := rfl
+    simpa [hcomp] using this
+
+/-- **Continuity at the empty set.**  A decreasing sequence of measurable cylinders with
+    empty intersection has content tending to zero. -/
+lemma dyadicProjContent_tendsto_zero (x a c : ℝ) (ha : 0 < a) (hac : a < c)
+    {s : ℕ → Set (DyadicTimeIndex a c → ℝ)}
+    (hs : ∀ n, s n ∈ MeasureTheory.measurableCylinders
+      (fun _ : DyadicTimeIndex a c => ℝ))
+    (hanti : Antitone s) (hinter : (⋂ n, s n) = ∅) :
+    Filter.Tendsto (fun n => dyadicProjContent x a c ha hac (s n)) Filter.atTop (𝓝 0) := by
+  classical
+  let m : Set (DyadicTimeIndex a c → ℝ) → ENNReal :=
+    fun A => dyadicProjContent x a c ha hac A
+  have hmmono : Antitone fun n => m (s n) := by
+    intro i j hij
+    exact dyadicProjContent_mono x a c ha hac (hs j) (hs i) (hanti hij)
+  have hrepr : ∀ n, ∃ (I : Finset (DyadicTimeIndex a c)) (S : Set (I → ℝ)),
+      MeasurableSet S ∧
+        s n = MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S :=
+    fun n => (MeasureTheory.mem_measurableCylinders (s n)).1 (hs n)
+  choose I S hS hEq using hrepr
+  rw [tendsto_order]
+  constructor
+  · intro b hb
+    exact (not_lt_of_ge (zero_le b) hb).elim
+  · intro ε hε
+    by_cases hz : ∃ N, m (s N) = 0
+    · obtain ⟨N, hN⟩ := hz
+      refine Filter.eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
+      have hle : m (s n) ≤ m (s N) := hmmono hn
+      have h0 : m (s n) = 0 :=
+        le_antisymm (by simpa [hN] using hle) (zero_le _)
+      change m (s n) < ε
+      rw [h0]
+      exact hε
+    · have hpos : ∀ n, m (s n) ≠ 0 := by
+        intro n hn
+        exact hz ⟨n, hn⟩
+      obtain ⟨δ, hδpos, hδsum⟩ := ENNReal.exists_pos_sum_of_countable' hε.ne' ℕ
+      have hKexists : ∀ n, ∃ K : Set (I n → ℝ), K ⊆ S n ∧ IsCompact K ∧
+          dyadicProjMeasure x a c (I n) (S n \ K) < δ n := by
+        intro n
+        haveI : IsProbabilityMeasure (dyadicProjMeasure x a c (I n)) :=
+          dyadicProjMeasure_isProbability x a c ha hac (I n)
+        have hfin : dyadicProjMeasure x a c (I n) (S n) ≠ ⊤ :=
+          measure_ne_top _ _
+        exact (hS n).exists_isCompact_diff_lt hfin (ne_of_gt (hδpos n))
+      choose K hKS hKcomp hKdiff using hKexists
+      let B : ℕ → Set (DyadicTimeIndex a c → ℝ) := fun n =>
+        MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) (I n) (K n)
+      have hKmeas : ∀ n, MeasurableSet (K n) :=
+        fun n => (hKcomp n).isClosed.measurableSet
+      have hBmem : ∀ n, B n ∈ MeasureTheory.measurableCylinders
+          (fun _ : DyadicTimeIndex a c => ℝ) :=
+        fun n => MeasureTheory.cylinder_mem_measurableCylinders
+          (α := fun _ : DyadicTimeIndex a c => ℝ) (I n) (K n) (hKmeas n)
+      have hdiff : ∀ n, m (s n \ B n) < δ n := by
+        intro n
+        have hdiffmeas : MeasurableSet (S n \ K n) := (hS n).diff (hKmeas n)
+        have hset : s n \ B n = MeasureTheory.cylinder
+            (α := fun _ : DyadicTimeIndex a c => ℝ) (I n) (S n \ K n) := by
+          ext f
+          simp [B, hEq n, MeasureTheory.mem_cylinder, Set.mem_diff]
+        have heq : m (s n \ B n) =
+            dyadicProjMeasure x a c (I n) (S n \ K n) := by
+          change dyadicProjContent x a c ha hac (s n \ B n) = _
+          rw [hset, dyadicProjContent_cylinder x a c ha hac (I n) hdiffmeas]
+        rw [heq]
+        exact hKdiff n
+      have hCcompact : ∀ N, ∃ (J : Finset (DyadicTimeIndex a c)) (L : Set (J → ℝ)),
+          IsCompact L ∧ (⋂ k ∈ Finset.range (N + 1), B k) =
+            MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) J L :=
+        fun N => exists_compact_cylinder_iInter_finset (Finset.range (N + 1)) I K hKcomp
+      choose J L hLcomp hCeq using hCcompact
+      have hCanti : Antitone fun N => MeasureTheory.cylinder
+          (α := fun _ : DyadicTimeIndex a c => ℝ) (J N) (L N) := by
+        intro m' n hmn
+        dsimp only
+        rw [← hCeq n, ← hCeq m']
+        intro f hf
+        simp only [Set.mem_iInter] at hf ⊢
+        intro k hk
+        exact hf k (Finset.mem_range.mpr
+          (lt_of_lt_of_le (Finset.mem_range.mp hk) (Nat.succ_le_succ hmn)))
+      have hexEmpty : ∃ N, (⋂ k ∈ Finset.range (N + 1), B k) = ∅ := by
+        by_contra h
+        push_neg at h
+        have hCne : ∀ N, (⋂ k ∈ Finset.range (N + 1), B k).Nonempty :=
+          fun N => h N
+        have hfin : ∀ N, (⋂ k ≤ N, MeasureTheory.cylinder
+            (α := fun _ : DyadicTimeIndex a c => ℝ) (J k) (L k)).Nonempty := by
+          intro N
+          obtain ⟨f, hf⟩ := hCne N
+          refine ⟨f, ?_⟩
+          refine Set.mem_iInter₂.mpr fun k hk => ?_
+          rw [← hCeq k]
+          refine Set.mem_iInter₂.mpr fun j hj => ?_
+          exact (Set.mem_iInter₂.mp hf) j (Finset.mem_range.mpr
+            (lt_of_lt_of_le (Finset.mem_range.mp hj) (Nat.succ_le_succ hk)))
+        obtain ⟨f, hf⟩ := nonempty_iInter_of_compact_cylinder J L hLcomp hCanti hfin
+        have hfB : ∀ k, f ∈ B k := by
+          intro k
+          have hfk : f ∈ MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ)
+              (J k) (L k) := Set.mem_iInter.mp hf k
+          rw [← hCeq k] at hfk
+          exact (Set.mem_iInter₂.mp hfk) k (Finset.mem_range.mpr (Nat.lt_succ_self k))
+        have hBsub : ∀ k, B k ⊆ s k := by
+          intro k g hg
+          rw [hEq k]
+          rw [MeasureTheory.mem_cylinder] at hg ⊢
+          exact hKS k hg
+        have hfs : f ∈ ⋂ k, s k := Set.mem_iInter.mpr fun k => hBsub k (hfB k)
+        rw [hinter] at hfs
+        exact hfs
+      obtain ⟨N, hNempty⟩ := hexEmpty
+      have hNlt : m (s N) < ε := by
+        have hcover : s N ⊆ ⋃ k ∈ Finset.range (N + 1), (s k \ B k) := by
+          intro f hf
+          by_cases hall : ∀ k ∈ Finset.range (N + 1), f ∈ B k
+          · have hmem : f ∈ ⋂ k ∈ Finset.range (N + 1), B k :=
+              Set.mem_iInter₂.mpr hall
+            rw [hNempty] at hmem
+            exact hmem.elim
+          · push_neg at hall
+            obtain ⟨k, hk, hfk⟩ := hall
+            refine Set.mem_iUnion₂.mpr ⟨k, hk, ?_⟩
+            refine ⟨?_, hfk⟩
+            exact hanti (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) hf
+        have hdiffmem : ∀ k ∈ Finset.range (N + 1),
+            s k \ B k ∈ MeasureTheory.measurableCylinders
+              (fun _ : DyadicTimeIndex a c => ℝ) :=
+          fun k _ => MeasureTheory.diff_mem_measurableCylinders (hs k) (hBmem k)
+        have hUnionMem : (⋃ k ∈ Finset.range (N + 1), s k \ B k) ∈
+            MeasureTheory.measurableCylinders (fun _ : DyadicTimeIndex a c => ℝ) :=
+          MeasureTheory.isSetRing_measurableCylinders.biUnion_mem _ hdiffmem
+        have hle : m (s N) ≤ m (⋃ k ∈ Finset.range (N + 1), s k \ B k) :=
+          dyadicProjContent_mono x a c ha hac (hs N) hUnionMem hcover
+        have hsum : m (⋃ k ∈ Finset.range (N + 1), s k \ B k) ≤
+            ∑ k ∈ Finset.range (N + 1), m (s k \ B k) :=
+          MeasureTheory.addContent_biUnion_le
+            (m := dyadicProjContent x a c ha hac)
+            MeasureTheory.isSetRing_measurableCylinders hdiffmem
+        have hsum_lt : (∑ k ∈ Finset.range (N + 1), m (s k \ B k)) <
+            ∑ k ∈ Finset.range (N + 1), δ k :=
+          ENNReal.sum_lt_sum_of_nonempty
+            ⟨0, Finset.mem_range.mpr (Nat.succ_pos N)⟩ (fun k _ => hdiff k)
+        calc m (s N)
+            ≤ m (⋃ k ∈ Finset.range (N + 1), s k \ B k) := hle
+          _ ≤ ∑ k ∈ Finset.range (N + 1), m (s k \ B k) := hsum
+          _ < ∑ k ∈ Finset.range (N + 1), δ k := hsum_lt
+          _ ≤ ∑' k, δ k := ENNReal.sum_le_tsum _
+          _ < ε := hδsum
+      exact Filter.eventually_atTop.mpr ⟨N, fun n hn => lt_of_le_of_lt (hmmono hn) hNlt⟩
+
+/-- **σ-subadditivity of the dyadic cylinder content.** -/
+theorem dyadicProjContent_isSigmaSubadditive (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    (dyadicProjContent x a c ha hac).IsSigmaSubadditive := by
+  refine MeasureTheory.isSigmaSubadditive_of_addContent_iUnion_eq_tsum
+    MeasureTheory.isSetRing_measurableCylinders (fun f hf hf_Union hf' => ?_)
+  refine MeasureTheory.addContent_iUnion_eq_sum_of_tendsto_zero
+    MeasureTheory.isSetRing_measurableCylinders (dyadicProjContent x a c ha hac)
+    (fun s hs => dyadicProjContent_ne_top x a c ha hac hs) ?_ hf hf_Union hf'
+  exact fun s hs hanti hinter =>
+    dyadicProjContent_tendsto_zero x a c ha hac hs hanti hinter
+
+/-- The Carathéodory measure on the dyadic path space associated to the cylinder content. -/
+noncomputable def dyadicPathMeasure (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    Measure (DyadicTimeIndex a c → ℝ) :=
+  (dyadicProjContent x a c ha hac).measure
+    MeasureTheory.isSetSemiring_measurableCylinders
+    MeasureTheory.generateFrom_measurableCylinders.ge
+    (dyadicProjContent_isSigmaSubadditive x a c ha hac)
+
+/-- The Carathéodory measure has the finite-subset dyadic family as its marginals. -/
+theorem dyadicPathMeasure_isDyadicPathMeasure (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    IsDyadicPathMeasure x a c (dyadicPathMeasure x a c ha hac) := by
+  intro I
+  ext S hS
+  rw [Measure.map_apply (Finset.measurable_restrict I) hS]
+  change dyadicPathMeasure x a c ha hac
+      (MeasureTheory.cylinder (α := fun _ : DyadicTimeIndex a c => ℝ) I S) = _
+  rw [dyadicPathMeasure, MeasureTheory.AddContent.measure_eq
+    (dyadicProjContent x a c ha hac)
+    MeasureTheory.isSetSemiring_measurableCylinders
+    MeasureTheory.generateFrom_measurableCylinders.symm
+    (dyadicProjContent_isSigmaSubadditive x a c ha hac)
+    (MeasureTheory.cylinder_mem_measurableCylinders I S hS)]
+  exact dyadicProjContent_cylinder x a c ha hac I hS
+
+/-- **Existence of a dyadic path measure.** -/
+theorem dyadicPathMeasure_exists (x a c : ℝ) (ha : 0 < a) (hac : a < c) :
+    ∃ μ : Measure (DyadicTimeIndex a c → ℝ), IsDyadicPathMeasure x a c μ :=
+  ⟨dyadicPathMeasure x a c ha hac, dyadicPathMeasure_isDyadicPathMeasure x a c ha hac⟩
+
+/-! ## Free continuum bridge measure on all positive times
+
+The cylinder-content argument above only uses that the finite-subset measures form a projective
+family of probability measures on finite products `J → ℝ`.  We record that argument for an
+arbitrary index type, then apply it to the sorted bridge laws on finite sets of positive times.
+-/
+
+/-- **Continuity at the empty set for a projective family of finite products.**  A decreasing
+    sequence of measurable cylinders with empty intersection has projective-family content
+    tending to zero. -/
+theorem projectiveFamilyContent_tendsto_zero {ι : Type*}
+    {P : ∀ J : Finset ι, Measure (J → ℝ)}
+    (hP : MeasureTheory.IsProjectiveMeasureFamily (α := fun _ : ι => ℝ) P)
+    (hprob : ∀ J, IsProbabilityMeasure (P J))
+    {s : ℕ → Set (ι → ℝ)}
+    (hs : ∀ n, s n ∈ MeasureTheory.measurableCylinders (fun _ : ι => ℝ))
+    (hanti : Antitone s) (hinter : (⋂ n, s n) = ∅) :
+    Filter.Tendsto (fun n => MeasureTheory.projectiveFamilyContent hP (s n))
+      Filter.atTop (𝓝 0) := by
+  classical
+  let m : Set (ι → ℝ) → ENNReal :=
+    fun A => MeasureTheory.projectiveFamilyContent hP A
+  have hmmono : Antitone fun n => m (s n) := by
+    intro i j hij
+    exact MeasureTheory.projectiveFamilyContent_mono hP (hs j) (hs i) (hanti hij)
+  have hrepr : ∀ n, ∃ (I : Finset ι) (S : Set (I → ℝ)),
+      MeasurableSet S ∧
+        s n = MeasureTheory.cylinder (α := fun _ : ι => ℝ) I S :=
+    fun n => (MeasureTheory.mem_measurableCylinders (s n)).1 (hs n)
+  choose I S hS hEq using hrepr
+  rw [tendsto_order]
+  constructor
+  · intro b hb
+    exact (not_lt_of_ge (zero_le b) hb).elim
+  · intro ε hε
+    by_cases hz : ∃ N, m (s N) = 0
+    · obtain ⟨N, hN⟩ := hz
+      refine Filter.eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
+      have hle : m (s n) ≤ m (s N) := hmmono hn
+      have h0 : m (s n) = 0 :=
+        le_antisymm (by simpa [hN] using hle) (zero_le _)
+      change m (s n) < ε
+      rw [h0]
+      exact hε
+    · have hpos : ∀ n, m (s n) ≠ 0 := by
+        intro n hn
+        exact hz ⟨n, hn⟩
+      obtain ⟨δ, hδpos, hδsum⟩ := ENNReal.exists_pos_sum_of_countable' hε.ne' ℕ
+      have hKexists : ∀ n, ∃ K : Set (I n → ℝ), K ⊆ S n ∧ IsCompact K ∧
+          P (I n) (S n \ K) < δ n := by
+        intro n
+        haveI : IsProbabilityMeasure (P (I n)) := hprob (I n)
+        have hfin : P (I n) (S n) ≠ ⊤ :=
+          measure_ne_top _ _
+        exact (hS n).exists_isCompact_diff_lt hfin (ne_of_gt (hδpos n))
+      choose K hKS hKcomp hKdiff using hKexists
+      let B : ℕ → Set (ι → ℝ) := fun n =>
+        MeasureTheory.cylinder (α := fun _ : ι => ℝ) (I n) (K n)
+      have hKmeas : ∀ n, MeasurableSet (K n) :=
+        fun n => (hKcomp n).isClosed.measurableSet
+      have hBmem : ∀ n, B n ∈ MeasureTheory.measurableCylinders
+          (fun _ : ι => ℝ) :=
+        fun n => MeasureTheory.cylinder_mem_measurableCylinders
+          (α := fun _ : ι => ℝ) (I n) (K n) (hKmeas n)
+      have hdiff : ∀ n, m (s n \ B n) < δ n := by
+        intro n
+        have hdiffmeas : MeasurableSet (S n \ K n) := (hS n).diff (hKmeas n)
+        have hset : s n \ B n = MeasureTheory.cylinder
+            (α := fun _ : ι => ℝ) (I n) (S n \ K n) := by
+          ext f
+          simp [B, hEq n, MeasureTheory.mem_cylinder, Set.mem_diff]
+        have heq : m (s n \ B n) =
+            P (I n) (S n \ K n) := by
+          change MeasureTheory.projectiveFamilyContent hP (s n \ B n) = _
+          rw [hset, MeasureTheory.projectiveFamilyContent_cylinder hP hdiffmeas]
+        rw [heq]
+        exact hKdiff n
+      have hCcompact : ∀ N, ∃ (J : Finset ι) (L : Set (J → ℝ)),
+          IsCompact L ∧ (⋂ k ∈ Finset.range (N + 1), B k) =
+            MeasureTheory.cylinder (α := fun _ : ι => ℝ) J L :=
+        fun N => exists_compact_cylinder_iInter_finset (Finset.range (N + 1)) I K hKcomp
+      choose J L hLcomp hCeq using hCcompact
+      have hCanti : Antitone fun N => MeasureTheory.cylinder
+          (α := fun _ : ι => ℝ) (J N) (L N) := by
+        intro m' n hmn
+        dsimp only
+        rw [← hCeq n, ← hCeq m']
+        intro f hf
+        simp only [Set.mem_iInter] at hf ⊢
+        intro k hk
+        exact hf k (Finset.mem_range.mpr
+          (lt_of_lt_of_le (Finset.mem_range.mp hk) (Nat.succ_le_succ hmn)))
+      have hexEmpty : ∃ N, (⋂ k ∈ Finset.range (N + 1), B k) = ∅ := by
+        by_contra h
+        push_neg at h
+        have hCne : ∀ N, (⋂ k ∈ Finset.range (N + 1), B k).Nonempty :=
+          fun N => h N
+        have hfin : ∀ N, (⋂ k ≤ N, MeasureTheory.cylinder
+            (α := fun _ : ι => ℝ) (J k) (L k)).Nonempty := by
+          intro N
+          obtain ⟨f, hf⟩ := hCne N
+          refine ⟨f, ?_⟩
+          refine Set.mem_iInter₂.mpr fun k hk => ?_
+          rw [← hCeq k]
+          refine Set.mem_iInter₂.mpr fun j hj => ?_
+          exact (Set.mem_iInter₂.mp hf) j (Finset.mem_range.mpr
+            (lt_of_lt_of_le (Finset.mem_range.mp hj) (Nat.succ_le_succ hk)))
+        obtain ⟨f, hf⟩ := nonempty_iInter_of_compact_cylinder J L hLcomp hCanti hfin
+        have hfB : ∀ k, f ∈ B k := by
+          intro k
+          have hfk : f ∈ MeasureTheory.cylinder (α := fun _ : ι => ℝ)
+              (J k) (L k) := Set.mem_iInter.mp hf k
+          rw [← hCeq k] at hfk
+          exact (Set.mem_iInter₂.mp hfk) k (Finset.mem_range.mpr (Nat.lt_succ_self k))
+        have hBsub : ∀ k, B k ⊆ s k := by
+          intro k g hg
+          rw [hEq k]
+          rw [MeasureTheory.mem_cylinder] at hg ⊢
+          exact hKS k hg
+        have hfs : f ∈ ⋂ k, s k := Set.mem_iInter.mpr fun k => hBsub k (hfB k)
+        rw [hinter] at hfs
+        exact hfs
+      obtain ⟨N, hNempty⟩ := hexEmpty
+      have hNlt : m (s N) < ε := by
+        have hcover : s N ⊆ ⋃ k ∈ Finset.range (N + 1), (s k \ B k) := by
+          intro f hf
+          by_cases hall : ∀ k ∈ Finset.range (N + 1), f ∈ B k
+          · have hmem : f ∈ ⋂ k ∈ Finset.range (N + 1), B k :=
+              Set.mem_iInter₂.mpr hall
+            rw [hNempty] at hmem
+            exact hmem.elim
+          · push_neg at hall
+            obtain ⟨k, hk, hfk⟩ := hall
+            refine Set.mem_iUnion₂.mpr ⟨k, hk, ?_⟩
+            refine ⟨?_, hfk⟩
+            exact hanti (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) hf
+        have hdiffmem : ∀ k ∈ Finset.range (N + 1),
+            s k \ B k ∈ MeasureTheory.measurableCylinders
+              (fun _ : ι => ℝ) :=
+          fun k _ => MeasureTheory.diff_mem_measurableCylinders (hs k) (hBmem k)
+        have hUnionMem : (⋃ k ∈ Finset.range (N + 1), s k \ B k) ∈
+            MeasureTheory.measurableCylinders (fun _ : ι => ℝ) :=
+          MeasureTheory.isSetRing_measurableCylinders.biUnion_mem _ hdiffmem
+        have hle : m (s N) ≤ m (⋃ k ∈ Finset.range (N + 1), s k \ B k) :=
+          MeasureTheory.projectiveFamilyContent_mono hP (hs N) hUnionMem hcover
+        have hsum : m (⋃ k ∈ Finset.range (N + 1), s k \ B k) ≤
+            ∑ k ∈ Finset.range (N + 1), m (s k \ B k) :=
+          MeasureTheory.addContent_biUnion_le
+            (m := MeasureTheory.projectiveFamilyContent hP)
+            MeasureTheory.isSetRing_measurableCylinders hdiffmem
+        have hsum_lt : (∑ k ∈ Finset.range (N + 1), m (s k \ B k)) <
+            ∑ k ∈ Finset.range (N + 1), δ k :=
+          ENNReal.sum_lt_sum_of_nonempty
+            ⟨0, Finset.mem_range.mpr (Nat.succ_pos N)⟩ (fun k _ => hdiff k)
+        calc m (s N)
+            ≤ m (⋃ k ∈ Finset.range (N + 1), s k \ B k) := hle
+          _ ≤ ∑ k ∈ Finset.range (N + 1), m (s k \ B k) := hsum
+          _ < ∑ k ∈ Finset.range (N + 1), δ k := hsum_lt
+          _ ≤ ∑' k, δ k := ENNReal.sum_le_tsum _
+          _ < ε := hδsum
+      exact Filter.eventually_atTop.mpr ⟨N, fun n hn => lt_of_le_of_lt (hmmono hn) hNlt⟩
+
+/-- **σ-subadditivity for a projective family of finite products.** -/
+theorem projectiveFamilyContent_isSigmaSubadditive {ι : Type*}
+    {P : ∀ J : Finset ι, Measure (J → ℝ)}
+    (hP : MeasureTheory.IsProjectiveMeasureFamily (α := fun _ : ι => ℝ) P)
+    (hprob : ∀ J, IsProbabilityMeasure (P J)) :
+    (MeasureTheory.projectiveFamilyContent hP).IsSigmaSubadditive := by
+  refine MeasureTheory.isSigmaSubadditive_of_addContent_iUnion_eq_tsum
+    MeasureTheory.isSetRing_measurableCylinders (fun f hf hf_Union hf' => ?_)
+  refine MeasureTheory.addContent_iUnion_eq_sum_of_tendsto_zero
+    MeasureTheory.isSetRing_measurableCylinders
+    (MeasureTheory.projectiveFamilyContent hP)
+    (fun s hs => ?_) ?_ hf hf_Union hf'
+  · obtain ⟨I, S, hS, rfl⟩ := (MeasureTheory.mem_measurableCylinders s).1 hs
+    rw [MeasureTheory.projectiveFamilyContent_cylinder hP hS]
+    haveI : IsProbabilityMeasure (P I) := hprob I
+    exact (measure_lt_top (P I) S).ne
+  · exact fun s hs hanti hinter =>
+      projectiveFamilyContent_tendsto_zero hP hprob hs hanti hinter
+
+/-- The Carathéodory measure associated to a projective family of finite-product probability
+    measures. -/
+noncomputable def projectiveFamilyMeasure {ι : Type*}
+    {P : ∀ J : Finset ι, Measure (J → ℝ)}
+    (hP : MeasureTheory.IsProjectiveMeasureFamily (α := fun _ : ι => ℝ) P)
+    (hprob : ∀ J, IsProbabilityMeasure (P J)) :
+    Measure (ι → ℝ) :=
+  (MeasureTheory.projectiveFamilyContent hP).measure
+    MeasureTheory.isSetSemiring_measurableCylinders
+    MeasureTheory.generateFrom_measurableCylinders.ge
+    (projectiveFamilyContent_isSigmaSubadditive hP hprob)
+
+/-- The Carathéodory measure has the given projective family as its finite-set marginals. -/
+theorem projectiveFamilyMeasure_isProjectiveLimit {ι : Type*}
+    {P : ∀ J : Finset ι, Measure (J → ℝ)}
+    (hP : MeasureTheory.IsProjectiveMeasureFamily (α := fun _ : ι => ℝ) P)
+    (hprob : ∀ J, IsProbabilityMeasure (P J)) :
+    MeasureTheory.IsProjectiveLimit (projectiveFamilyMeasure hP hprob) P := by
+  intro I
+  ext S hS
+  rw [Measure.map_apply (Finset.measurable_restrict I) hS]
+  change projectiveFamilyMeasure hP hprob
+      (MeasureTheory.cylinder (α := fun _ : ι => ℝ) I S) = _
+  rw [projectiveFamilyMeasure, MeasureTheory.AddContent.measure_eq
+    (MeasureTheory.projectiveFamilyContent hP)
+    MeasureTheory.isSetSemiring_measurableCylinders
+    MeasureTheory.generateFrom_measurableCylinders.symm
+    (projectiveFamilyContent_isSigmaSubadditive hP hprob)
+    (MeasureTheory.cylinder_mem_measurableCylinders I S hS)]
+  exact MeasureTheory.projectiveFamilyContent_cylinder hP hS
+
+/-! ### Positive times
+
+We now take the index type to be all positive times.  The finite-subset measure on a nonempty
+finite set of positive times is the sorted continuum bridge law `contBridgeLaw`, reindexed to
+the finite set; the empty set gets the unique probability measure on the empty product. -/
+
+/-- The type of positive continuum times. -/
+abbrev PositiveTime : Type := {s : ℝ // 0 < s}
+
+/-- The continuum bridge measure on a finite subset of positive times. -/
+noncomputable def positiveProjMeasure (x : ℝ) (J : Finset PositiveTime) :
+    Measure (J → ℝ) :=
+  if h : J.Nonempty then
+    let n := J.card - 1
+    have hcard : J.card = n + 1 := by
+      dsimp [n]
+      exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr h))).symm
+    let e := J.orderIsoOfFin hcard
+    let t : Fin (n + 1) → ℝ := fun i => (J.orderEmbOfFin hcard i).val
+    (contBridgeLaw x t).map (fun y : Fin (n + 1) → ℝ => fun j : J => y (e.symm j))
+  else by
+    have hJempty : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp h
+    haveI : IsEmpty J := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset PositiveTime) := by
+        simpa [hJempty] using j.2
+      simpa using hj
+    exact Measure.dirac (fun j : J => isEmptyElim j)
+
+lemma positiveProjMeasure_isProbability (x : ℝ)
+    (J : Finset PositiveTime) :
+    IsProbabilityMeasure (positiveProjMeasure x J) := by
+  by_cases h : J.Nonempty
+  · rw [positiveProjMeasure, dif_pos h]
+    let n := J.card - 1
+    have hcard : J.card = n + 1 := by
+      dsimp [n]
+      exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr h))).symm
+    let e := J.orderIsoOfFin hcard
+    let t : Fin (n + 1) → ℝ := fun i => (J.orderEmbOfFin hcard i).val
+    have ht0 : 0 < t 0 := (J.orderEmbOfFin hcard 0).2
+    have hmono : StrictMono t := (J.orderEmbOfFin hcard).strictMono
+    haveI : IsProbabilityMeasure (contBridgeLaw x t) :=
+      BookProof.PathMeasureContinuum.contBridgeLaw_isProbability x ht0 hmono
+    have hmeas : Measurable
+        (fun y : Fin (n + 1) → ℝ => fun j : J => y (e.symm j)) :=
+      measurable_pi_lambda _ (fun j => measurable_pi_apply (e.symm j))
+    exact Measure.isProbabilityMeasure_map hmeas.aemeasurable
+  · rw [positiveProjMeasure, dif_neg h]
+    infer_instance
+
+/-- **Projective family of finite-subset positive-time bridge measures.**  For finite sets
+    `J ⊆ I` of positive times, the restriction of `positiveProjMeasure x I` to the
+    `J`-coordinates is `positiveProjMeasure x J`. -/
+theorem positiveProjMeasure_projective (x : ℝ) :
+    MeasureTheory.IsProjectiveMeasureFamily (α := fun _ => ℝ) (positiveProjMeasure x) := by
+  intro I J hJI
+  by_cases hI : I.Nonempty
+  · by_cases hJ : J.Nonempty
+    · let m := J.card - 1
+      let n := I.card - 1
+      have hJcard : J.card = m + 1 := by
+        dsimp [m]
+        exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr hJ))).symm
+      have hIcard : I.card = n + 1 := by
+        dsimp [n]
+        exact (Nat.sub_add_cancel (Nat.succ_le_of_lt (Finset.card_pos.mpr hI))).symm
+      let eJ := J.orderIsoOfFin hJcard
+      let eI := I.orderIsoOfFin hIcard
+      let tJ : Fin (m + 1) → ℝ := fun i => (J.orderEmbOfFin hJcard i).val
+      let tI : Fin (n + 1) → ℝ := fun i => (I.orderEmbOfFin hIcard i).val
+      let f : Fin (m + 1) → Fin (n + 1) :=
+        fun k => eI.symm ⟨J.orderEmbOfFin hJcard k,
+          hJI (Finset.orderEmbOfFin_mem J hJcard k)⟩
+      have htI0 : 0 < tI 0 := (I.orderEmbOfFin hIcard 0).2
+      have htImono : StrictMono tI := (I.orderEmbOfFin hIcard).strictMono
+      have hfmono : StrictMono f := by
+        intro i j hij
+        have hstep : (⟨J.orderEmbOfFin hJcard i,
+            hJI (Finset.orderEmbOfFin_mem J hJcard i)⟩ : I) <
+            ⟨J.orderEmbOfFin hJcard j,
+              hJI (Finset.orderEmbOfFin_mem J hJcard j)⟩ := by
+          show (J.orderEmbOfFin hJcard i).val < (J.orderEmbOfFin hJcard j).val
+          exact (J.orderEmbOfFin hJcard).strictMono hij
+        exact eI.symm.strictMono hstep
+      have htf : ∀ k, tI (f k) = tJ k := by
+        intro k
+        dsimp [tI, tJ, f, eI]
+        have h := congrArg (fun v : PositiveTime => v.val)
+          (orderEmbOfFin_orderIsoOfFin_symm I hIcard
+            ⟨J.orderEmbOfFin hJcard k,
+              hJI (Finset.orderEmbOfFin_mem J hJcard k)⟩)
+        simpa [eI] using h
+      have hmarg : (contBridgeLaw x tI).map
+          (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) =
+          contBridgeLaw x tJ := by
+        have h := contBridgeLaw_marginal_embed (x := x) (n := n) (m := m)
+          tI htI0 htImono f hfmono
+        rw [h]
+        congr 1
+        funext k
+        exact htf k
+      have hmeasI : Measurable
+          (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j))
+          (fun j => measurable_pi_apply (eI.symm j))
+      have hmeasJ : Measurable
+          (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j))
+          (fun j => measurable_pi_apply (eJ.symm j))
+      have hmeasR : Measurable ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ)) := by
+        exact measurable_pi_lambda
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+          (fun j => measurable_pi_apply _)
+      have hmeasF : Measurable
+          (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k)) := by
+        exact measurable_pi_lambda
+          (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k))
+          (fun k => measurable_pi_apply (f k))
+      have hcomp :
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) ∘
+              (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j))) =
+            ((fun z : Fin (m + 1) → ℝ => fun j : J => z (eJ.symm j)) ∘
+              (fun y : Fin (n + 1) → ℝ => fun k : Fin (m + 1) => y (f k))) := by
+        funext y j
+        apply congrArg y
+        simp only [Function.comp_apply, f]
+        have hsub : (⟨J.orderEmbOfFin hJcard (eJ.symm j),
+            hJI (Finset.orderEmbOfFin_mem J hJcard (eJ.symm j))⟩ : I) =
+            ⟨j.val, hJI j.2⟩ := by
+          apply Subtype.ext
+          exact orderEmbOfFin_orderIsoOfFin_symm J hJcard j
+        rw [hsub]
+      rw [positiveProjMeasure, dif_pos hJ, positiveProjMeasure, dif_pos hI]
+      change (contBridgeLaw x tJ).map
+          (fun y : Fin (m + 1) → ℝ => fun j : J => y (eJ.symm j)) =
+        ((contBridgeLaw x tI).map
+          (fun y : Fin (n + 1) → ℝ => fun j : I => y (eI.symm j))).map
+            ((Finset.restrict₂ (π := fun _ => ℝ) hJI))
+      rw [Measure.map_map hmeasR hmeasI]
+      rw [hcomp]
+      rw [← Measure.map_map hmeasJ hmeasF]
+      rw [hmarg]
+    · -- `J` is empty, so its product is a singleton; every probability measure agrees.
+      have hJempty : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp hJ
+      haveI : IsEmpty J := by
+        refine ⟨fun j => ?_⟩
+        have hj : j.val ∈ (∅ : Finset PositiveTime) := by
+          simpa [hJempty] using j.2
+        simpa using hj
+      haveI : Subsingleton (J → ℝ) := by infer_instance
+      haveI : Nonempty (J → ℝ) := ⟨fun j => isEmptyElim j⟩
+      rw [positiveProjMeasure, dif_neg hJ]
+      let μI : Measure (J → ℝ) :=
+        (positiveProjMeasure x I).map
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+      haveI hμIprob : IsProbabilityMeasure μI := by
+        have hprob := positiveProjMeasure_isProbability x I
+        have hmeas : Measurable ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ)) := by
+          exact measurable_pi_lambda
+            ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+            (fun j => measurable_pi_apply _)
+        exact Measure.isProbabilityMeasure_map hmeas.aemeasurable
+      exact (measure_eq_dirac_of_subsingleton μI (fun j : J => isEmptyElim j)).symm
+  · -- `I` is empty then `J` is empty too; both sides are the unique probability measure.
+    have hIempty : I = ∅ := Finset.not_nonempty_iff_eq_empty.mp hI
+    have hJempty : J = ∅ := by
+      ext t
+      constructor
+      · intro ht
+        have hmemI : t ∈ I := hJI ht
+        simpa [hIempty] using hmemI
+      · intro ht
+        simp at ht
+    haveI : IsEmpty I := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset PositiveTime) := by
+        simpa [hIempty] using j.2
+      simpa using hj
+    haveI : IsEmpty J := by
+      refine ⟨fun j => ?_⟩
+      have hj : j.val ∈ (∅ : Finset PositiveTime) := by
+        simpa [hJempty] using j.2
+      simpa using hj
+    have hJ : ¬ J.Nonempty := by
+      rw [hJempty]
+      simp
+    rw [positiveProjMeasure, dif_neg hJ, positiveProjMeasure, dif_neg hI]
+    haveI : Subsingleton (J → ℝ) := by infer_instance
+    haveI : Nonempty (J → ℝ) := ⟨fun j => isEmptyElim j⟩
+    let μI : Measure (J → ℝ) :=
+      (Measure.dirac (fun j : I => isEmptyElim j)).map
+        ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+    haveI hprob : IsProbabilityMeasure μI := by
+      have hmeas : Measurable ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ)) := by
+        exact measurable_pi_lambda
+          ((Finset.restrict₂ (π := fun _ => ℝ) hJI) : (I → ℝ) → (J → ℝ))
+          (fun j => measurable_pi_apply _)
+      exact Measure.isProbabilityMeasure_map hmeas.aemeasurable
+    exact (measure_eq_dirac_of_subsingleton μI (fun j : J => isEmptyElim j)).symm
+
+/-- The additive content on measurable cylinders generated by the positive-time bridge
+    projective family. -/
+noncomputable def positiveProjContent (x : ℝ) :
+    MeasureTheory.AddContent (G := ENNReal)
+      (MeasureTheory.measurableCylinders (fun _ : PositiveTime => ℝ)) :=
+  MeasureTheory.projectiveFamilyContent (positiveProjMeasure_projective x)
+
+/-- **Free continuum bridge measure on all positive times.**  Carathéodory extension of the
+    sorted continuum bridge laws on finite sets of positive times. -/
+noncomputable def positivePathMeasure (x : ℝ) : Measure (PositiveTime → ℝ) :=
+  projectiveFamilyMeasure (positiveProjMeasure_projective x)
+    (positiveProjMeasure_isProbability x)
+
+/-- The positive-time path measure has every finite-subset positive-time bridge measure as
+    its marginal. -/
+theorem positivePathMeasure_isProjectiveLimit (x : ℝ) :
+    MeasureTheory.IsProjectiveLimit (positivePathMeasure x) (positiveProjMeasure x) :=
+  projectiveFamilyMeasure_isProjectiveLimit (positiveProjMeasure_projective x)
+    (positiveProjMeasure_isProbability x)
+
+/-- The positive-time path measure is a probability measure. -/
+theorem positivePathMeasure_isProbability (x : ℝ) :
+    IsProbabilityMeasure (positivePathMeasure x) := by
+  haveI : ∀ J : Finset PositiveTime, IsProbabilityMeasure (positiveProjMeasure x J) :=
+    fun J => positiveProjMeasure_isProbability x J
+  exact MeasureTheory.IsProjectiveLimit.isProbabilityMeasure
+    (positivePathMeasure_isProjectiveLimit x)
+
+/-- The positive-time path measure of a cylinder is the positive-time bridge measure of its
+    finite support. -/
+theorem positivePathMeasure_cylinder (x : ℝ) (I : Finset PositiveTime)
+    {S : Set (I → ℝ)} (hS : MeasurableSet S) :
+    positivePathMeasure x (MeasureTheory.cylinder (α := fun _ : PositiveTime => ℝ) I S) =
+      positiveProjMeasure x I S :=
+  MeasureTheory.IsProjectiveLimit.measure_cylinder
+    (positivePathMeasure_isProjectiveLimit x) I hS
+
+/-- Two measures on the positive-time path space with the same finite-subset bridge marginals
+    are equal. -/
+theorem positivePathMeasure_unique (x : ℝ) {μ ν : Measure (PositiveTime → ℝ)}
+    (hμ : MeasureTheory.IsProjectiveLimit μ (positiveProjMeasure x))
+    (hν : MeasureTheory.IsProjectiveLimit ν (positiveProjMeasure x)) : μ = ν := by
+  haveI : ∀ J : Finset PositiveTime, IsProbabilityMeasure (positiveProjMeasure x J) :=
+    fun J => positiveProjMeasure_isProbability x J
+  exact MeasureTheory.IsProjectiveLimit.unique hμ hν
+
+/-- **Existence and uniqueness of the free continuum bridge measure on all positive times.** -/
+theorem positivePathMeasure_exists (x : ℝ) :
+    ∃ μ : Measure (PositiveTime → ℝ),
+      MeasureTheory.IsProjectiveLimit μ (positiveProjMeasure x) :=
+  ⟨positivePathMeasure x, positivePathMeasure_isProjectiveLimit x⟩
+
 end BookProof.PathMeasureDyadic
