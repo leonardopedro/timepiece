@@ -15,6 +15,7 @@ the number of scales.  Every declaration below must rest on `propext`, `Classica
 Run with the project toolchain: `lake build Work.EuclideanMomentAudit`.
 -/
 import BookProof.OSReconstruction.EuclideanMomentHierarchy
+import BookProof.OSReconstruction.ChapterRestFrameMassGapOS
 import BookProof.OSReconstruction.EuclideanMehlerCalibration
 import BookProof.OSReconstruction.GaussianBlockCoarseDensity
 import BookProof.OSReconstruction.GaussianChainScales
@@ -1076,3 +1077,15 @@ hide behind the theorems' reports.
 #audit_axioms finiteN_weighted_OS_bounded_combination
 #audit_axioms uniformSlabRho
 #audit_axioms uniformSlabRho_sq_lt_one
+
+/-! ## M2 / WR7: rest-frame mass-gap OS consequences -/
+
+#audit_axioms resolventGen
+#audit_axioms norm_exp_smul_apply_le_of_pow_bound
+#audit_axioms euclidEvol_resolventGen_eq
+#audit_axioms euclidEvol_resolventGen_apply
+#audit_axioms hasSemigroupGap_resolventGen
+#audit_axioms euclidMoment_resolventGen_tendsto_split_gap
+#audit_axioms euclidMoment_resolventGen_split_gap_bound
+#audit_axioms su2_resolventGen_gap
+#audit_axioms su2_resolventGen_tendsto_split_gap

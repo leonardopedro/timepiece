@@ -169,6 +169,12 @@ euclidMoment K Ω A [] = ⟪Ω, A Ω⟫
 #check @BookProof.OSReconstruction.finiteTransK_gap
 #check @BookProof.OSReconstruction.finiteTransMoment_phase_not_one
 #check @BookProof.OSReconstruction.finiteTransMoment_invariant_eq
+#check @BookProof.OSReconstruction.resolventGen
+#check @BookProof.OSReconstruction.euclidEvol_resolventGen_eq
+#check @BookProof.OSReconstruction.hasSemigroupGap_resolventGen
+#check @BookProof.OSReconstruction.euclidMoment_resolventGen_tendsto_split_gap
+#check @BookProof.OSReconstruction.su2_resolventGen_gap
+#check @BookProof.OSReconstruction.su2_resolventGen_tendsto_split_gap
 ```
 
 # Separated-Time Two-Point Functions
