@@ -832,8 +832,12 @@ package is closed on that class.
    **Status (2026-12-30).**  Slice 76 proves the finite-$N$ weighted OS inequality for the
    uniformly scheduled two-sided slab (`ChapterFiniteNOS`):
    `strangWeight_slabSeq` factors the full Strang weight across the middle slice, and
-   `finiteN_weighted_OS` is the nonnegative OS form via `fkWeighted_reflectionPositive`.  The
-   passage to $\mu_T^V$ and the `Fields.Slabs` bound remain open.
+   `finiteN_weighted_OS` is the nonnegative OS form via `fkWeighted_reflectionPositive`.
+   Slice 77 normalizes the half-chain density (`halfDensity_integral`) and removes the
+   assumed integrability conditions for bounded observables
+   (`finiteN_weighted_OS_of_bounded`), with a finite linear-combination quadratic form
+   (`finiteN_weighted_OS_bounded_combination`).  The passage to $\mu_T^V$ and the
+   `Fields.Slabs` bound remain open.
 
 **Definition of done.** A single named theorem (or small theorem package) states P0–P3 together
 at fixed $(a,L,R),T$.  Until then, report status by P0–P3 gates, not by the number of lemmas or
@@ -6806,6 +6810,38 @@ uniform schedule, using the Dyson–Lieb–Simon factorization already proved in
   bound remain open.  The observable integrability is assumed as in
   `fkWeighted_reflectionPositive`.  P1 almost-sure path continuity and the P2 `N → ∞` transfer
   limit also remain open.
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterFiniteNOS` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+
+**Landed 2026-12-30, seventy-seventh slice: half-chain normalization and bounded-observable
+finite-`N` OS corollaries (H3 / CF1 P3).**  This slice closes the normalization and
+integrability gaps left in the finite-`N` slab statement.
+
+* **Half-density normalization.**  `halfDensity_cons` factors one Mehler step from the front
+  of the half chain.  `halfDensity_integral_and_integrable` proves, by induction on `M`,
+  that `∫ u, halfDensity ρ z u = 1` and that the half density is integrable; the projections
+  `halfDensity_integral` and `integrable_halfDensity` expose the two halves.
+* **Lower-bound weight control.**  For `ε ≥ 0` and `m ≤ V`, `halfStrangWeight_le_floor`
+  bounds the half Strang weight by `exp(−ε (M+1) m)`, and `halfWeightDensity_le_floor`
+  transfers this to the half weight density.  The product-measure integrability lemmas
+  `integrable_halfDensity_prod`, `integrable_halfWeightDensity_prod`,
+  `integrable_halfDensity_pair` and `integrable_halfWeightDensity_pair` follow by Fubini and
+  the normalization.
+* **Bounded-observable OS inequality.**  `finiteN_weighted_OS_of_bounded` proves
+  `0 ≤ ∫ p, F p.1 p.2.1 * F p.1 p.2.2 ∂(weightedSlabMeasure μ ρ hρ ε V M)` for finite
+  boundary measures `μ`, measurable `V` bounded below, and measurable `F` bounded by `C`,
+  with no extra integrability hypotheses.  `finiteN_weighted_OS_bounded_combination` extends
+  the inequality to finite linear combinations of bounded observables (the finite-`N` Gram
+  quadratic form).
+* **Boundary.**  These are still finite-`N` slab statements.  The continuum limit to
+  `mu_T^V`, the `Fields.Slabs` Gram bound, P1 almost-sure path continuity and the P2
+  `N → ∞` transfer limit remain open.
 * **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
   `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
 
