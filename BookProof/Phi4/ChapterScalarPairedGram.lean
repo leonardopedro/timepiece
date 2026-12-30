@@ -35,6 +35,13 @@ noncomputable def pairedBaseS : Mat 5 5 := pairedRLitS pairedBaseRLit
 noncomputable def pairedCoupledS : Mat 5 5 := pairedRLitS pairedCoupledRLit
 noncomputable def pairedSpreadS : Mat 5 5 := pairedRLitS pairedSpreadRLit
 
+noncomputable def pairedBasePT : Mat 5 5 :=
+  pairedRLitPT pairedBaseBasis pairedBaseRLit
+noncomputable def pairedCoupledPT : Mat 5 5 :=
+  pairedRLitPT pairedCoupledBasis pairedCoupledRLit
+noncomputable def pairedSpreadPT : Mat 5 5 :=
+  pairedRLitPT pairedSpreadBasis pairedSpreadRLit
+
 noncomputable def pairedBaseP : Mat 5 5 :=
   pairedRLitP pairedBaseBasis pairedBaseRLit
 noncomputable def pairedCoupledP : Mat 5 5 :=

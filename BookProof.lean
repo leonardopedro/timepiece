@@ -5431,3 +5431,4 @@ import BookProof.Ns.ChapterNsCompressibleLagrangian
 import BookProof.Qg.ChapterQgMomCont
 import BookProof.Qg.ChapterQgScalaronExcitationGap
 import BookProof.Sirk.ChapterUnifiedSirkPerturbation
+import BookProof.Ns.ChapterNsLiveCert
