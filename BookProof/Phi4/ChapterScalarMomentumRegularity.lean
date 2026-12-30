@@ -244,6 +244,43 @@ lemma shiftK_X (a : Fin 3 → ℝ) (j : Fin 4) : shiftK a (X j) = shiftKMap a j 
     shiftK a (X (i.succ : Fin 4)) = X (i.succ : Fin 4) + C ((a i : ℝ) : ℂ) := by
   simp [shiftK_X, shiftKMap]
 
+lemma shiftK_comp (a b : Fin 3 → ℝ) (q : MvPolynomial (Fin 4) ℂ) :
+    shiftK a (shiftK b q) = shiftK (a + b) q := by
+  induction q using MvPolynomial.induction_on with
+  | C c => simp
+  | add p q hp hq => simp [map_add, hp, hq]
+  | mul_X p j hp =>
+      simp only [map_mul, hp]
+      congr 1
+      cases j using Fin.cases with
+      | zero => simp [shiftK_X_zero]
+      | succ i =>
+          rw [shiftK_X_succ, shiftK_X_succ]
+          rw [map_add, shiftK_X_succ, shiftK_C]
+          simp only [Pi.add_apply]
+          push_cast
+          rw [map_add C]
+          ring
+
+lemma shiftK_zero (q : MvPolynomial (Fin 4) ℂ) :
+    shiftK (0 : Fin 3 → ℝ) q = q := by
+  induction q using MvPolynomial.induction_on with
+  | C c => simp
+  | add p q hp hq => simp [map_add, hp, hq]
+  | mul_X p j hp =>
+      rw [map_mul, hp]
+      cases j using Fin.cases with
+      | zero => simp [shiftK_X_zero]
+      | succ i => simp [shiftK_X_succ]
+
+lemma shiftK_neg_left (a : Fin 3 → ℝ) (q : MvPolynomial (Fin 4) ℂ) :
+    shiftK (-a) (shiftK a q) = q := by
+  rw [shiftK_comp, neg_add_cancel, shiftK_zero]
+
+lemma shiftK_neg_right (a : Fin 3 → ℝ) (q : MvPolynomial (Fin 4) ℂ) :
+    shiftK a (shiftK (-a) q) = q := by
+  rw [shiftK_comp, add_neg_cancel, shiftK_zero]
+
 lemma shiftK_pderiv_zero (a : Fin 3 → ℝ) (q : MvPolynomial (Fin 4) ℂ) :
     shiftK a (pderiv (0 : Fin 4) q) = pderiv (0 : Fin 4) (shiftK a q) := by
   induction q using MvPolynomial.induction_on with
@@ -428,6 +465,54 @@ lemma shiftK_phi4PolyHam (p : Parameters) (a : Fin 3 → ℝ)
               ∑ j : Fin 4, (momContModel p).form j *
                 ((momContModel p).form j * shiftK a q)) +
           shiftExtra a * shiftK a q := rfl
+
+lemma shiftK_shiftExtra_neg (a : Fin 3 → ℝ) :
+    shiftK (-a) (shiftExtra a) =
+      shiftExtra a - (∑ i : Fin 3, C ((a i : ℝ) : ℂ) ^ 2) * X 0 ^ 2 := by
+  have h1 : shiftK (-a) (∑ i : Fin 3, C ((a i : ℝ) : ℂ) * X (i.succ : Fin 4)) =
+      ∑ i : Fin 3, (C ((a i : ℝ) : ℂ) * X (i.succ : Fin 4) -
+        C ((a i : ℝ) : ℂ) ^ 2) := by
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_mul, shiftK_C, shiftK_X_succ, Pi.neg_apply]
+    have hneg : (C ((-a i : ℝ) : ℂ) : MvPolynomial (Fin 4) ℂ) =
+        -(C ((a i : ℝ) : ℂ) : MvPolynomial (Fin 4) ℂ) := by
+      rw [← map_neg C]
+      congr 1
+      simp
+    rw [hneg]
+    ring
+  have h2 : shiftK (-a) (∑ i : Fin 3, C ((a i : ℝ) : ℂ) ^ 2) =
+      ∑ i : Fin 3, C ((a i : ℝ) : ℂ) ^ 2 := by
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_pow, shiftK_C]
+  have hX : shiftK (-a) (X 0 ^ 2) = X 0 ^ 2 := by
+    rw [map_pow, shiftK_X_zero]
+  have hC : shiftK (-a) (C ((1 / 2 : ℝ) : ℂ)) = C ((1 / 2 : ℝ) : ℂ) :=
+    shiftK_C (-a) ((1 / 2 : ℝ) : ℂ)
+  unfold shiftExtra
+  rw [map_add]
+  have hfirst : shiftK (-a) ((∑ i : Fin 3, C ((a i : ℝ) : ℂ) *
+        X (i.succ : Fin 4)) * X 0 ^ 2) =
+      (∑ i : Fin 3, C ((a i : ℝ) : ℂ) * X (i.succ : Fin 4)) * X 0 ^ 2 -
+        (∑ i : Fin 3, C ((a i : ℝ) : ℂ) ^ 2) * X 0 ^ 2 := by
+    rw [map_mul, hX, h1, Finset.sum_sub_distrib, sub_mul]
+  have hsecond : shiftK (-a) (C ((1 / 2 : ℝ) : ℂ) *
+      (∑ i : Fin 3, C ((a i : ℝ) : ℂ) ^ 2) * X 0 ^ 2) =
+      C ((1 / 2 : ℝ) : ℂ) * (∑ i : Fin 3, C ((a i : ℝ) : ℂ) ^ 2) * X 0 ^ 2 := by
+    rw [map_mul, map_mul, hX, h2, hC]
+  rw [hfirst, hsecond]
+  ring
+
+lemma shiftK_conj_phi4PolyHam (p : Parameters) (a : Fin 3 → ℝ)
+    (q : MvPolynomial (Fin 4) ℂ) :
+    shiftK (-a) (phi4PolyHam p (shiftK a q)) =
+      phi4PolyHam p q - shiftK (-a) (shiftExtra a) * q := by
+  have h := congrArg (shiftK (-a)) (shiftK_phi4PolyHam p a q)
+  simp only [map_add, map_mul, shiftK_neg_left] at h
+  rw [h]
+  abel
 
 end
 

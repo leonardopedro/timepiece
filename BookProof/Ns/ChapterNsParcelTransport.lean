@@ -1,6 +1,8 @@
 import BookProof.ChapterL2TensorPowerUnitary
 import BookProof.Toolbox.ChapterTensorPermutation
 import BookProof.Ns.ChapterNsFourierElimination
+import BookProof.Ns.ChapterNsOneBodyDGamma
+import BookProof.Qym.ChapterYangMillsMomCont
 
 /-!
 # Operator-level parcel-sector transport for Navier–Stokes
@@ -17,8 +19,10 @@ namespace BookProof.NsParcelTransport
 open MeasureTheory
 open scoped TensorProduct
 open BookProof.TensorCore BookProof.TensorPerm BookProof.HermiteProductCore
+open BookProof.YangMillsHermite BookProof.YangMillsNonAbelianEsa BookProof.YangMillsMomCont
+open BookProof.YangMillsFriedrichs
 open BookProof.SecondQuantizationCore BookProof.L2TensorPower
-open BookProof.NsFullEuler
+open BookProof.NsFullEuler BookProof.NsOneBody
 
 noncomputable section
 
@@ -141,7 +145,7 @@ theorem eval_liftParcel {n : ℕ} (p : Fin n) (f : MvPolynomial (Fin 6) ℂ)
   | add f g hf hg => simp [map_add, hf, hg]
   | mul_X f j hf =>
       simp only [map_mul, hf, MvPolynomial.eval_X]
-      simp [liftParcel, liftParcel_X]
+      simp [liftParcel]
 
 /-- The Gaussian factor splits across parcel blocks. -/
 theorem gaussD_blockSplit (n : ℕ) (v : Vd (n * 6)) :
@@ -284,10 +288,7 @@ theorem derPow_purePow {Hs : IPSpace} {D₂ : Submodule ℂ Hs.carrier}
       by_cases hi : i = q
       · subst hi
         simp
-      · have hne : q.succ ≠ i.succ := by
-          intro h
-          exact hi (Fin.succ_inj.mp h).symm
-        simp [hne, hi]
+      · simp [hi, Fin.succ_inj]
 
 /-! ## Parcel-polynomial algebra -/
 
@@ -305,12 +306,14 @@ theorem pderiv_liftParcel_of_ne {n : ℕ} {p i : Fin n} (hpi : i ≠ p)
   | C a => simp [liftParcel]
   | add f g hf hg => simp [map_add, hf, hg]
   | mul_X f r hf =>
-      simp only [map_mul, MvPolynomial.pderiv_mul, hf, zero_mul, add_zero]
+      rw [map_mul (liftParcel (n := n) i) f (MvPolynomial.X r),
+        MvPolynomial.pderiv_mul, hf, liftParcel_X]
       have hne : redIdx p j ≠ redIdx i r := by
         intro h
         have hpair := finProdFinEquiv.injective h
         exact hpi (congrArg Prod.fst hpair).symm
-      rw [MvPolynomial.pderiv_X_of_ne hne, mul_zero]
+      rw [MvPolynomial.pderiv_X_of_ne (Ne.symm hne)]
+      simp
 
 /-- Lifting commutes with partial differentiation in the matching coordinates. -/
 theorem pderiv_liftParcel {n : ℕ} (p : Fin n) (j : Fin 6)
@@ -321,9 +324,8 @@ theorem pderiv_liftParcel {n : ℕ} (p : Fin n) (j : Fin 6)
   | C a => simp [liftParcel]
   | add f g hf hg => simp [map_add, hf, hg]
   | mul_X f r hf =>
-      rw [map_mul, map_mul, MvPolynomial.pderiv_mul, MvPolynomial.pderiv_mul, hf]
       have hX : MvPolynomial.pderiv (redIdx p j)
-          (MvPolynomial.X (redIdx p r) : MvPolynomial (Fin (n * 6)) ℂ)
+          (liftParcel (n := n) p (MvPolynomial.X r))
           = liftParcel (n := n) p (MvPolynomial.pderiv j (MvPolynomial.X r)) := by
         by_cases hjr : j = r
         · subst hjr
@@ -331,31 +333,54 @@ theorem pderiv_liftParcel {n : ℕ} (p : Fin n) (j : Fin 6)
         · have hne : redIdx p j ≠ redIdx p r := by
             intro h
             exact hjr (congrArg Prod.snd (finProdFinEquiv.injective h))
-          rw [MvPolynomial.pderiv_X_of_ne hne, MvPolynomial.pderiv_X_of_ne hjr]
+          rw [liftParcel_X, MvPolynomial.pderiv_X_of_ne (Ne.symm hne),
+            MvPolynomial.pderiv_X_of_ne (fun h => hjr h.symm)]
           simp [liftParcel]
-      rw [hX]
-      simp only [map_add, map_mul, liftParcel_X]
+      calc MvPolynomial.pderiv (redIdx p j)
+            (liftParcel (n := n) p (f * MvPolynomial.X r))
+          = MvPolynomial.pderiv (redIdx p j)
+              (liftParcel (n := n) p f * liftParcel (n := n) p (MvPolynomial.X r)) := by
+              rw [map_mul (liftParcel (n := n) p)]
+        _ = MvPolynomial.pderiv (redIdx p j) (liftParcel (n := n) p f) *
+              liftParcel (n := n) p (MvPolynomial.X r) +
+            liftParcel (n := n) p f *
+              MvPolynomial.pderiv (redIdx p j) (liftParcel (n := n) p (MvPolynomial.X r)) := by
+              rw [MvPolynomial.pderiv_mul]
+        _ = liftParcel (n := n) p (MvPolynomial.pderiv j f) *
+              liftParcel (n := n) p (MvPolynomial.X r) +
+            liftParcel (n := n) p f *
+              liftParcel (n := n) p (MvPolynomial.pderiv j (MvPolynomial.X r)) := by
+              rw [hf, hX]
+        _ = liftParcel (n := n) p (MvPolynomial.pderiv j (f * MvPolynomial.X r)) := by
+              rw [MvPolynomial.pderiv_mul, map_add, map_mul, map_mul]
 
 /-- Momentum `π_k` applied to a product whose second factor is independent of `x_k`. -/
 theorem momOp_mul_of_pderiv_zero {d : ℕ} (k : Fin d) {A B : MvPolynomial (Fin d) ℂ}
     (hB : MvPolynomial.pderiv k B = 0) :
     momOp k (A * B) = momOp k A * B := by
   simp only [momOp_apply, MvPolynomial.pderiv_mul, hB, mul_zero, add_zero,
-    smul_mul_assoc, smul_sub, mul_sub, sub_mul]
+    MvPolynomial.smul_eq_C_mul]
+  ring
+
+theorem liftParcel_smul {n : ℕ} (p : Fin n) (c : ℂ)
+    (f : MvPolynomial (Fin 6) ℂ) :
+    liftParcel (n := n) p (c • f) = c • liftParcel (n := n) p f := by
+  simp only [MvPolynomial.smul_eq_C_mul, map_mul, liftParcel_C]
 
 /-- Momentum in a parcel block commutes with the lift. -/
 theorem momOp_liftParcel {n : ℕ} (p : Fin n) (j : Fin 6)
     (f : MvPolynomial (Fin 6) ℂ) :
     momOp (redIdx p j) (liftParcel (n := n) p f)
       = liftParcel (n := n) p (momOp j f) := by
-  simp only [momOp_apply, map_sub, map_smul, liftParcel_pderiv, liftParcel_X, map_mul]
+  rw [momOp_apply, momOp_apply, pderiv_liftParcel]
+  rw [liftParcel_smul, map_sub, liftParcel_smul, map_mul, liftParcel_X]
 
 /-- The product polynomial splits as one lifted factor times the product of the others. -/
 theorem parcelPoly_eq_mul_erase {n : ℕ} (f : Fin n → MvPolynomial (Fin 6) ℂ)
     (p : Fin n) :
     parcelPoly n f
       = liftParcel (n := n) p (f p) *
-          ∏ i in (Finset.univ.erase p), liftParcel (n := n) i (f i) := by
+          Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i)) := by
   classical
   unfold parcelPoly
   exact (Finset.mul_prod_erase Finset.univ
@@ -365,14 +390,306 @@ theorem parcelPoly_eq_mul_erase {n : ℕ} (f : Fin n → MvPolynomial (Fin 6) �
 theorem pderiv_prod_erase_liftParcel {n : ℕ} (f : Fin n → MvPolynomial (Fin 6) ℂ)
     (p : Fin n) (j : Fin 6) :
     MvPolynomial.pderiv (redIdx p j)
-        (∏ i in (Finset.univ.erase p), liftParcel (n := n) i (f i)) = 0 := by
+        (Finset.prod (Finset.univ.erase p)
+          (fun i => liftParcel (n := n) i (f i))) = 0 := by
   classical
-  refine Finset.induction_on (Finset.univ.erase p) ?_ ?_
-  · simp
-  · intro a s ha ih
-      rw [Finset.prod_insert ha, MvPolynomial.pderiv_mul]
-      have hap : a ≠ p := (Finset.mem_erase.mp ha).1
-      rw [pderiv_liftParcel_of_ne hap, zero_mul, zero_add, ih]
+  have hmain : ∀ s : Finset (Fin n), s ⊆ Finset.univ.erase p →
+      MvPolynomial.pderiv (redIdx p j)
+        (Finset.prod s (fun i => liftParcel (n := n) i (f i))) = 0 := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty =>
+        intro _
+        simp
+    | insert a s ha ih =>
+        intro hsub
+        have hap : a ≠ p :=
+          (Finset.mem_erase.mp (hsub (Finset.mem_insert_self a s))).1
+        have hs : s ⊆ Finset.univ.erase p := fun x hx =>
+          hsub (Finset.mem_insert_of_mem hx)
+        rw [Finset.prod_insert ha, MvPolynomial.pderiv_mul,
+          pderiv_liftParcel_of_ne hap, zero_mul, zero_add, ih hs, mul_zero]
+  exact hmain (Finset.univ.erase p) (fun _ hx => hx)
+
+/-- The polynomial-level one-parcel Hamiltonian `H_sp`. -/
+def spHamPoly (nu : ℝ) (k : Fin 3 → ℝ) :
+    Module.End ℂ (MvPolynomial (Fin 6) ℂ) :=
+  (((1 / 2 : ℝ) : ℂ)) •
+    ((∑ i : Fin 6, (momOp i).comp (momOp i)) +
+      ∑ r : Fin 7, (mulOp (spFormPoly nu k r)).comp (mulOp (spFormPoly nu k r)))
+
+/-- The `n`-parcel slot sum of a polynomial-level one-parcel operator. -/
+def slotPoly (n : ℕ) (f : Fin n → MvPolynomial (Fin 6) ℂ)
+    (W : Module.End ℂ (MvPolynomial (Fin 6) ℂ)) :
+    MvPolynomial (Fin (n * 6)) ℂ :=
+  ∑ p : Fin n, liftParcel (n := n) p (W (f p)) *
+    Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i))
+
+/-- `pgLp` is additive on finite sums. -/
+theorem pgLp_sum {d : ℕ} {ι : Type*} [Fintype ι]
+    (g : ι → MvPolynomial (Fin d) ℂ) :
+    (∑ i, pgLp (g i)) = pgLp (∑ i, g i) := by
+  rw [← HermiteProductCore.pgMap_apply, map_sum]
+  rfl
+
+/-- The one-parcel Hamiltonian acts on a Gauss polynomial by `spHamPoly`. -/
+theorem spHam_pgLp (nu : ℝ) (k : Fin 3 → ℝ) (f : MvPolynomial (Fin 6) ℂ) :
+    spHam (coreRepPoly 6) nu k ⟨pgLp f, pgLp_mem_core f⟩
+      = pgLp (spHamPoly nu k f) := by
+  have hsp : spHam (coreRepPoly 6) nu k =
+      weylPoly (id : Fin 6 → Fin 6) (spFormPoly nu k) := rfl
+  rw [hsp, weylPoly_apply_pgLp (d := 6) id (spFormPoly nu k) f]
+  rfl
+
+/-- `pgLp` is additive. -/
+theorem pgLp_add {d : ℕ} (p q : MvPolynomial (Fin d) ℂ) :
+    pgLp (p + q) = pgLp p + pgLp q := by
+  rw [← HermiteProductCore.pgMap_apply, ← HermiteProductCore.pgMap_apply,
+    ← HermiteProductCore.pgMap_apply, map_add]
+
+/-- `pgLp` is complex-linear. -/
+theorem pgLp_smul {d : ℕ} (c : ℂ) (p : MvPolynomial (Fin d) ℂ) :
+    pgLp (c • p) = c • pgLp p := by
+  rw [← HermiteProductCore.pgMap_apply, ← HermiteProductCore.pgMap_apply, map_smul]
+
+theorem momOp_parcelPoly {n : ℕ} (f : Fin n → MvPolynomial (Fin 6) ℂ)
+    (p : Fin n) (j : Fin 6) :
+    momOp (redIdx p j) (parcelPoly n f)
+      = liftParcel (n := n) p (momOp j (f p)) *
+          Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i)) := by
+  rw [parcelPoly_eq_mul_erase f p]
+  rw [momOp_mul_of_pderiv_zero (redIdx p j) (pderiv_prod_erase_liftParcel f p j),
+    momOp_liftParcel]
+
+theorem momOp_momOp_parcelPoly {n : ℕ} (f : Fin n → MvPolynomial (Fin 6) ℂ)
+    (p : Fin n) (j : Fin 6) :
+    momOp (redIdx p j) (momOp (redIdx p j) (parcelPoly n f))
+      = liftParcel (n := n) p (momOp j (momOp j (f p))) *
+          Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i)) := by
+  rw [momOp_parcelPoly f p j]
+  rw [momOp_mul_of_pderiv_zero (redIdx p j) (pderiv_prod_erase_liftParcel f p j),
+    momOp_liftParcel]
+
+theorem liftParcel_mul_parcelPoly {n : ℕ} (f : Fin n → MvPolynomial (Fin 6) ℂ)
+    (p : Fin n) (F : MvPolynomial (Fin 6) ℂ) :
+    liftParcel (n := n) p F * parcelPoly n f
+      = liftParcel (n := n) p (F * f p) *
+          Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i)) := by
+  rw [parcelPoly_eq_mul_erase f p, ← mul_assoc, ← map_mul (liftParcel (n := n) p)]
+
+theorem liftParcel_mul_mul_parcelPoly {n : ℕ}
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) (p : Fin n)
+    (F : MvPolynomial (Fin 6) ℂ) :
+    liftParcel (n := n) p F * (liftParcel (n := n) p F * parcelPoly n f)
+      = liftParcel (n := n) p (F * (F * f p)) *
+          Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i)) := by
+  rw [liftParcel_mul_parcelPoly f p F, ← mul_assoc, ← map_mul (liftParcel (n := n) p)]
+
+theorem parcelPi_pgLp {n : ℕ} (p : Fin n) (i : Fin 6) (P : MvPolynomial (Fin (n * 6)) ℂ) :
+    parcelPi n p i ⟨pgLp P, pgLp_mem_core P⟩
+      = ⟨pgLp (momOp (redIdx p i) P), pgLp_mem_core _⟩ := by
+  unfold parcelPi
+  exact op_pgLp_d (momOp (redIdx p i)) P
+
+theorem parcelField_pgLp (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ) (p : Fin n)
+    (r : Fin 7) (P : MvPolynomial (Fin (n * 6)) ℂ) :
+    parcelField nu k n p r ⟨pgLp P, pgLp_mem_core P⟩
+      = ⟨pgLp (liftParcel (n := n) p (spFormPoly nu k r) * P), pgLp_mem_core _⟩ := by
+  unfold parcelField
+  simpa [mulOp_apply] using op_pgLp_d (mulOp (liftParcel (n := n) p (spFormPoly nu k r))) P
+
+set_option maxHeartbeats 1000000 in
+-- The Weyl sum over both the six moments and seven forms needs extra elaboration budget.
+/-- **One parcel of `redHam` on a pure product polynomial.** -/
+theorem redParcelHam_pgLp (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ)
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) (p : Fin n) :
+    redParcelHam nu k n p ⟨pgLp (parcelPoly n f), pgLp_mem_core _⟩
+      = pgLp (liftParcel (n := n) p (spHamPoly nu k (f p)) *
+          Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i))) := by
+  let rest : MvPolynomial (Fin (n * 6)) ℂ :=
+    Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i))
+  let x : polyGaussCore (d := n * 6) :=
+    ⟨pgLp (parcelPoly n f), pgLp_mem_core _⟩
+  have hpi : ∀ i : Fin 6,
+      (((parcelPi n p i (parcelPi n p i x) : polyGaussCore (d := n * 6)) :
+          L2d (n * 6)))
+        = pgLp (liftParcel (n := n) p (momOp i (momOp i (f p))) * rest) := by
+    intro i
+    have h1 : parcelPi n p i x =
+        ⟨pgLp (momOp (redIdx p i) (parcelPoly n f)), pgLp_mem_core _⟩ :=
+      parcelPi_pgLp p i (parcelPoly n f)
+    have h2 : parcelPi n p i (parcelPi n p i x) =
+        ⟨pgLp (momOp (redIdx p i) (momOp (redIdx p i) (parcelPoly n f))),
+          pgLp_mem_core _⟩ := by
+      rw [h1]
+      exact parcelPi_pgLp p i (momOp (redIdx p i) (parcelPoly n f))
+    rw [h2]
+    change pgLp (momOp (redIdx p i) (momOp (redIdx p i) (parcelPoly n f)))
+      = pgLp (liftParcel (n := n) p (momOp i (momOp i (f p))) * rest)
+    rw [momOp_momOp_parcelPoly]
+  have hfi : ∀ r : Fin 7,
+      (((parcelField nu k n p r (parcelField nu k n p r x) :
+          polyGaussCore (d := n * 6)) : L2d (n * 6)))
+        = pgLp (liftParcel (n := n) p
+            (spFormPoly nu k r * (spFormPoly nu k r * f p)) * rest) := by
+    intro r
+    have h1 : parcelField nu k n p r x =
+        ⟨pgLp (liftParcel (n := n) p (spFormPoly nu k r) * parcelPoly n f),
+          pgLp_mem_core _⟩ :=
+      parcelField_pgLp nu k n p r (parcelPoly n f)
+    have h2 : parcelField nu k n p r (parcelField nu k n p r x) =
+        ⟨pgLp (liftParcel (n := n) p (spFormPoly nu k r) *
+            (liftParcel (n := n) p (spFormPoly nu k r) * parcelPoly n f)),
+          pgLp_mem_core _⟩ := by
+      rw [h1]
+      exact parcelField_pgLp nu k n p r
+        (liftParcel (n := n) p (spFormPoly nu k r) * parcelPoly n f)
+    rw [h2]
+    change pgLp (liftParcel (n := n) p (spFormPoly nu k r) *
+      (liftParcel (n := n) p (spFormPoly nu k r) * parcelPoly n f))
+        = pgLp (liftParcel (n := n) p
+          (spFormPoly nu k r * (spFormPoly nu k r * f p)) * rest)
+    rw [liftParcel_mul_mul_parcelPoly]
+  have hpoly : liftParcel (n := n) p (spHamPoly nu k (f p)) * rest
+      = (((1 / 2 : ℝ) : ℂ)) •
+          ((∑ i : Fin 6,
+              liftParcel (n := n) p (momOp i (momOp i (f p))) * rest) +
+            ∑ r : Fin 7,
+              liftParcel (n := n) p
+                (spFormPoly nu k r * (spFormPoly nu k r * f p)) * rest) := by
+    have hsp : spHamPoly nu k (f p)
+        = (((1 / 2 : ℝ) : ℂ)) •
+            ((∑ i : Fin 6, momOp i (momOp i (f p))) +
+              ∑ r : Fin 7, spFormPoly nu k r * (spFormPoly nu k r * f p)) := by
+      simp [spHamPoly]
+    rw [hsp, liftParcel_smul, smul_mul_assoc, map_add, map_sum, map_sum,
+      add_mul, Finset.sum_mul, Finset.sum_mul]
+  unfold redParcelHam
+  rw [weylOp_apply]
+  change (((1 / 2 : ℝ) : ℂ)) •
+      ((∑ i : Fin 6,
+          ((parcelPi n p i (parcelPi n p i x) : polyGaussCore (d := n * 6)) :
+            L2d (n * 6))) +
+        ∑ r : Fin 7,
+          ((parcelField nu k n p r (parcelField nu k n p r x) :
+            polyGaussCore (d := n * 6)) : L2d (n * 6)))
+      = pgLp (liftParcel (n := n) p (spHamPoly nu k (f p)) * rest)
+  rw [Finset.sum_congr rfl fun i _ => hpi i,
+    Finset.sum_congr rfl fun r _ => hfi r]
+  rw [pgLp_sum, pgLp_sum, ← pgLp_add, ← pgLp_smul, hpoly]
+
+/-- The full reduced `n`-parcel Hamiltonian on a pure product polynomial. -/
+theorem redHam_pgLp_parcelPoly (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ)
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) :
+    redHam nu k n ⟨pgLp (parcelPoly n f), pgLp_mem_core _⟩
+      = pgLp (slotPoly n f (spHamPoly nu k)) := by
+  rw [redHam_eq_sum_parcel, LinearMap.sum_apply]
+  rw [Finset.sum_congr rfl fun p _ => redParcelHam_pgLp nu k n f p]
+  unfold slotPoly
+  rw [pgLp_sum]
+
+/-- The Gauss–polynomial core element attached to one polynomial. -/
+def pgCore (f : MvPolynomial (Fin 6) ℂ) : polyGaussCore (d := 6) :=
+  ⟨pgLp f, pgLp_mem_core f⟩
+
+/-- The algebraic `n`-fold tensor product of one-parcel Gauss–polynomial core elements. -/
+def pgCorePow (n : ℕ) (f : Fin n → MvPolynomial (Fin 6) ℂ) :
+    ((domSpace (L2dSpace 6) (polyGaussCore (d := 6))).pow n).carrier :=
+  purePow (domSpace (L2dSpace 6) (polyGaussCore (d := 6))) n
+    (fun i => pgCore (f i))
+
+/-- The one-parcel Hamiltonian acting on the `n`-parcel core via the sector derivation. -/
+def pgSectorOp (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ)
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) : ((L2dSpace 6).pow n).carrier :=
+  sectorOp (L2dSpace 6) (polyGaussCore (d := 6)) (spHam (coreRepPoly 6) nu k) n
+    ⟨inclPow (L2dSpace 6) (polyGaussCore (d := 6)) n (pgCorePow n f),
+      ⟨pgCorePow n f, rfl⟩⟩
+
+set_option maxHeartbeats 1000000 in
+-- The nested pure-tensor and polynomial-slot rewrite needs extra elaboration budget.
+/-- **The parcel-sector unitary carries the Fock sector derivation to `redHam`.**
+On a pure product of Gauss–polynomial core vectors, the transported one-particle
+derivation `Σ_p 1 ⊗ ⋯ ⊗ H_sp ⊗ ⋯ ⊗ 1` equals the reduced `n`-parcel Hamiltonian
+`redHam nu k n` acting on the corresponding `n`-parcel Gauss polynomial. -/
+theorem nsParcelSectorUnitary_pgSectorOp (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ)
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) :
+    nsParcelSectorUnitary n
+        (sectorEmb (L2dSpace 6) n (pgSectorOp nu k n f))
+      = pgLp (slotPoly n f (spHamPoly nu k)) := by
+  unfold pgSectorOp
+  rw [sectorOp_apply (L2dSpace 6) (polyGaussCore (d := 6))
+      (spHam (coreRepPoly 6) nu k) n _ (pgCorePow n f) rfl]
+  unfold pgCorePow
+  rw [derPow_purePow]
+  have hstep : ∀ p : Fin n,
+      nsParcelSectorUnitary n
+        (sectorEmb (L2dSpace 6) n
+          (purePow (L2dSpace 6) n (fun i : Fin n =>
+            if i = p then spHam (coreRepPoly 6) nu k (pgCore (f i))
+            else (pgCore (f i) : L2d 6))))
+        = pgLp (liftParcel (n := n) p (spHamPoly nu k (f p)) *
+            Finset.prod (Finset.univ.erase p)
+              (fun i => liftParcel (n := n) i (f i))) := by
+    intro p
+    let rest : MvPolynomial (Fin (n * 6)) ℂ :=
+      Finset.prod (Finset.univ.erase p) (fun i => liftParcel (n := n) i (f i))
+    let gp : Fin n → MvPolynomial (Fin 6) ℂ :=
+      fun i => if i = p then spHamPoly nu k (f p) else f i
+    have hslot : (fun i : Fin n =>
+        if i = p then spHam (coreRepPoly 6) nu k (pgCore (f i))
+        else (pgCore (f i) : L2d 6)) = fun i => pgLp (gp i) := by
+      funext i
+      by_cases hip : i = p
+      · subst hip
+        simp [gp, pgCore, spHam_pgLp]
+      · simp [gp, hip, pgCore]
+    rw [hslot, nsParcelSectorUnitary_purePow_pgLp]
+    congr 1
+    have herase : Finset.prod (Finset.univ.erase p)
+        (fun i => liftParcel (n := n) i (gp i)) =
+        Finset.prod (Finset.univ.erase p)
+          (fun i => liftParcel (n := n) i (f i)) := by
+      refine Finset.prod_congr rfl fun i hi => ?_
+      have hip : i ≠ p := (Finset.mem_erase.mp hi).1
+      simp [gp, hip]
+    have hprod : (∏ i : Fin n, liftParcel (n := n) i (gp i))
+        = liftParcel (n := n) p (gp p) * rest := by
+      change parcelPoly n gp = liftParcel (n := n) p (gp p) * rest
+      rw [parcelPoly_eq_mul_erase gp p, herase]
+    rw [hprod]
+    have hgp : gp p = spHamPoly nu k (f p) := by simp [gp]
+    rw [hgp]
+  simp only [map_sum]
+  trans (∑ p : Fin n,
+      pgLp (liftParcel (n := n) p (spHamPoly nu k (f p)) *
+        Finset.prod (Finset.univ.erase p)
+          (fun i => liftParcel (n := n) i (f i))))
+  · exact Finset.sum_congr rfl fun p _ => hstep p
+  · rw [pgLp_sum]
+    unfold slotPoly
+    rfl
+
+/-- The parcel-sector unitary maps the pure-product Fock sector derivation to `redHam`. -/
+theorem nsParcelSectorUnitary_pgSectorOp_eq_redHam (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ)
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) :
+    nsParcelSectorUnitary n
+        (sectorEmb (L2dSpace 6) n (pgSectorOp nu k n f))
+      = redHam nu k n ⟨pgLp (parcelPoly n f), pgLp_mem_core _⟩ := by
+  rw [nsParcelSectorUnitary_pgSectorOp, redHam_pgLp_parcelPoly]
+
+/-- **Operator-level parcel transport.**  The sector unitary conjugates the Fock
+sector derivation generated by `spHam` on a pure product of Gauss polynomials to
+the reduced `n`-parcel Hamiltonian `redHam` on the pure product polynomial. -/
+theorem nsParcelSectorUnitary_sectorOp_purePow_pgLp (nu : ℝ) (k : Fin 3 → ℝ) (n : ℕ)
+    (f : Fin n → MvPolynomial (Fin 6) ℂ) :
+    nsParcelSectorUnitary n
+        (sectorEmb (L2dSpace 6) n
+          (sectorOp (L2dSpace 6) (polyGaussCore (d := 6))
+            (spHam (coreRepPoly 6) nu k) n
+            ⟨inclPow (L2dSpace 6) (polyGaussCore (d := 6)) n (pgCorePow n f),
+              ⟨pgCorePow n f, rfl⟩⟩))
+      = redHam nu k n ⟨pgLp (parcelPoly n f), pgLp_mem_core _⟩ := by
+  simpa [pgSectorOp] using nsParcelSectorUnitary_pgSectorOp_eq_redHam nu k n f
 
 end
 

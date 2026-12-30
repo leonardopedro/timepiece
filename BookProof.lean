@@ -4775,6 +4775,7 @@ import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarMomentumRegularity
+import BookProof.Phi4.ChapterScalarUnitaryTaylor
 import BookProof.Phi4.ChapterScalarMomentumConstraint
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
@@ -4862,8 +4863,11 @@ import BookProof.Ns.ChapterNsLinearKoopmanEsa
 -- measure, the completed tensor power `L²(μ)^{⊗̂n}` is unitarily `L²(μ^{⊗n})`
 -- (`tensorPowUnitary`, pure-tensor formula `embPow_succ_tmul_ae`); with the relabelling
 -- `(ℝ^d)ⁿ ≅ ℝ^{n·d}`, `L²(ℝ⁶)^{⊗̂n} ≅ L2d (n * 6)` (`nsParcelSectorUnitary`) and the Fock space
--- over `L²(ℝ⁶)` is `nsRedFockSpace` (`nsFockUnitary`).  Operator-level transport not covered.
+-- over `L²(ℝ⁶)` is `nsRedFockSpace` (`nsFockUnitary`).  Operator-level transport is proved in
+-- `ChapterNsParcelTransport` on pure products of Gauss polynomials: the sector unitary maps
+-- `sectorOp spHam` to `redHam` (`nsParcelSectorUnitary_sectorOp_purePow_pgLp`).
 import BookProof.ChapterL2TensorPowerUnitary
+import BookProof.Ns.ChapterNsParcelTransport
 -- 2026-09-24f: Faris–Lavine on a core (`N + 1` with dense range; ESA of a positive `N` suffices)
 -- and the nonlinear Navier–Stokes Koopman generator with the comparison `N = H_NS² + 1 + ‖u‖²`
 -- (exact commutation relation `i[H_NS, N] = i[H_NS, E] = −2ν Σ λ u²`).  The Leray energy is a

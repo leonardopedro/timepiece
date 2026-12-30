@@ -822,7 +822,11 @@ audited in `Work/Phi4Audit.lean`.
   `phi4_hashimotoTaylorOperator p t γ A N` (or a finite multi-shift rational
   family) to `innerStoneFlow p t` with an explicit unitary-error rate. The
   assembly pieces do not yet assemble the decaying rate requested in the §6 `X1`
-  row.
+  row.  (2026-12-30: `ChapterScalarUnitaryTaylor.lean` now adds the unitary
+  flow-symbol Cauchy coefficient bound, measurable window coefficient and Taylor
+  remainder bounds, measurability of `phi4_unitaryTaylorSymbol`, and a uniform
+  bound constant for that Taylor polynomial.  The operator-level wiring to
+  `innerStoneFlow` remains open.)
 * **`G-X3c-1` — paired-response concrete signed-charge bounds.** The
   paired-response window, wide flow, continuous residual-path data, and the
   generic charge reduction `pairedCharge_le_of_constant_bounds` exist.
@@ -880,7 +884,9 @@ so `‖W_k^p H₁^r U(s) ψ‖ = ‖W_k^p H₁^r ψ‖` is conserved in `s`.
 
 Status in `./` (2026-12-30): the polynomial-core commutator identity of Step 2
 (`phi4PolyHam_derOp_succ_comm`) and its translation-conjugation counterpart
-(`shiftK_phi4PolyHam`) are proved with their building blocks in
+(`shiftK_phi4PolyHam`), the inverse conjugation identity
+(`shiftK_conj_phi4PolyHam`), and the translation composition and inverse laws,
+are proved with their building blocks in
 `BookProof/Phi4/ChapterScalarMomentumRegularity.lean` and audited.  The
 `φ`-elliptic induction of Step 1 and the operator-level Duhamel propagation of
 Step 2 remain unformalized; hence `G-X2-1` is still open.

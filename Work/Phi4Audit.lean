@@ -36,6 +36,7 @@ import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
 import BookProof.Phi4.ChapterScalarMomentumRegularity
+import BookProof.Phi4.ChapterScalarUnitaryTaylor
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
 import BookProof.Phi4.ChapterScalarCrtCertificate
@@ -944,6 +945,14 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_multiShiftCompression
 #audit_axioms BookProof.Phi4.phi4_multiShift_crouzeix_compressed_bound
 #audit_axioms BookProof.Phi4.phi4_unitaryTaylorSymbol
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_taylor_bound
+#audit_axioms BookProof.Phi4.phi4_unitaryTaylorSymbol_measurable
+#audit_axioms BookProof.Phi4.phi4_unitaryTaylorConstant
+#audit_axioms BookProof.Phi4.phi4_unitaryTaylorConstant_nonneg
+#audit_axioms BookProof.Phi4.phi4_unitaryTaylorSymbol_bound
+#audit_axioms BookProof.Phi4.phi4_flowSymbol_diff_ball
+#audit_axioms BookProof.Phi4.phi4_unitary_spectralPoint_window_taylor_bound
+#audit_axioms BookProof.Phi4.phi4_unitary_spectralPoint_window_taylor_remainder
 #audit_axioms BookProof.Phi4.phi4_hashimotoTaylorOperator
 
 -- `V2`/`V3a` (`ChapterScalarSirkIntegration`, `ChapterScalarCrtCertificate`): vector tail and
@@ -1019,6 +1028,10 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.shiftK_X
 #audit_axioms BookProof.Phi4.shiftK_X_zero
 #audit_axioms BookProof.Phi4.shiftK_X_succ
+#audit_axioms BookProof.Phi4.shiftK_comp
+#audit_axioms BookProof.Phi4.shiftK_zero
+#audit_axioms BookProof.Phi4.shiftK_neg_left
+#audit_axioms BookProof.Phi4.shiftK_neg_right
 #audit_axioms BookProof.Phi4.shiftK_pderiv_zero
 #audit_axioms BookProof.Phi4.shiftK_derOp_zero
 #audit_axioms BookProof.Phi4.shiftK_momOp_zero
@@ -1027,6 +1040,8 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.shiftExtra
 #audit_axioms BookProof.Phi4.shiftK_form_sq_succ
 #audit_axioms BookProof.Phi4.shiftK_phi4PolyHam
+#audit_axioms BookProof.Phi4.shiftK_shiftExtra_neg
+#audit_axioms BookProof.Phi4.shiftK_conj_phi4PolyHam
 #audit_axioms BookProof.Phi4.phi4_window_residual_le_of_hn_moment
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_integral
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_of_hn_moment_bound

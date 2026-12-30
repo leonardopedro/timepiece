@@ -1,7 +1,6 @@
-import BookProof.Phi4.ChapterScalarPairedDyDataBase
-import BookProof.Phi4.ChapterScalarPairedDyDataCoupled
-import BookProof.Phi4.ChapterScalarPairedDyDataSpread
+import BookProof.Phi4.ChapterScalarPairedDyBridgeCheck
 import BookProof.Phi4.ChapterScalarPairedSparseAction
+import BookProof.Phi4.ChapterScalarPairedTargetCoupledScaled
 
 /-!
 # Dyadic bridge for the paired-response matrices
@@ -51,6 +50,7 @@ lemma closedMVTarget_toDy_direct
   funext i j
   unfold closedMVTarget
   rw [hT i]
+  simp only [List.map_map, Function.comp_def]
   exact (toQI_dyFoldRow_direct (targetDy i)
     (fun r => V j (pairedSupportRows r))
     (fun r => VDy j (pairedSupportRows r))
@@ -87,7 +87,7 @@ def DyC.I : DyC := ⟨Dy.zero, Dy.one⟩
 def DyC.ten : DyC := DyC.ofDy ⟨(10 : Int), 0⟩
 
 @[simp] lemma DyC.toQI_ten : DyC.ten.toQI = qi (10 : ℚ) 0 := by
-  apply QuadraticAlgebra.ext <;> simp [DyC.ten, DyC.toQI, DyC.ofDy, Dy.toRat, qi]
+  apply QuadraticAlgebra.ext <;> simp [DyC.ten, DyC.toQI, DyC.ofDy, Dy.toRat, qi, Dy.zero]
 
 def dyResidual (targetDy : Fin 450 → List (Fin 210 × Dy))
     (VDy : Fin 5 → Fin 450 → DyC) (GDy : Fin 5 → Fin 5 → DyC)
@@ -103,77 +103,50 @@ def dyResidualScaled (targetScaledDy : Fin 450 → List (Fin 210 × Dy))
     (DyC.I.mul (dyFoldRow (targetScaledDy i)
       (fun r => VDy j (pairedSupportRows r))))
 
-lemma targetBase_eq_dy :
+lemma targetBase_map_eq :
     ∀ i : Fin 450, pairedTargetBase i =
-      (pairedTargetBaseDy i).map fun p => (p.1, p.2.toRat)  := by
+      (pairedTargetBaseDy i).map fun p => (p.1, p.2.toRat) := by
   intro i
-  fin_cases i <;> rfl
-lemma basisBase_toQI :
-    ∀ j : Fin 5, ∀ i : Fin 450,
-      pairedBaseBasis j i = (pairedBasisBaseDy j i).toQI  := by
-  intro j i
-  fin_cases j <;> fin_cases i <;> rfl
-lemma GBase_toQI :
-    ∀ k : Fin 5, ∀ j : Fin 5,
-      pairedBaseG k j = (pairedBaseGDy k j).toQI  := by
-  intro k j
-  fin_cases k <;> fin_cases j <;> rfl
+  simpa [rowMapDyRat] using congrFun targetBase_eq_dy_vec i
+
 lemma pairedBaseRClosed_eq_dy :
     pairedBaseRClosed =
       fun i j => (dyResidual pairedTargetBaseDy pairedBasisBaseDy
         pairedBaseGDy i j).toQI := by
   unfold pairedBaseRClosed
   rw [closedMVTarget_toDy_direct pairedTargetBase pairedTargetBaseDy
-    pairedBaseBasis pairedBasisBaseDy targetBase_eq_dy basisBase_toQI]
+    pairedBaseBasis pairedBasisBaseDy targetBase_map_eq basisBase_toQI]
   funext i j
-  rw [← toQI_dyVG_direct pairedBaseBasis pairedBasisBaseDy
-    pairedBaseG pairedBaseGDy basisBase_toQI GBase_toQI i j]
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, dyResidual,
-    DyC.toQI_add, DyC.toQI_mul, DyC.toQI_I]
+  rw [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    ← toQI_dyVG_direct pairedBaseBasis pairedBasisBaseDy
+      pairedBaseG pairedBaseGDy basisBase_toQI GBase_toQI i j]
+  simp only [dyResidual, DyC.toQI_add, DyC.toQI_mul, DyC.toQI_I]
 
-lemma targetSpread_eq_dy :
+lemma targetSpread_map_eq :
     ∀ i : Fin 450, pairedTargetSpread i =
-      (pairedTargetSpreadDy i).map fun p => (p.1, p.2.toRat)  := by
+      (pairedTargetSpreadDy i).map fun p => (p.1, p.2.toRat) := by
   intro i
-  fin_cases i <;> rfl
-lemma basisSpread_toQI :
-    ∀ j : Fin 5, ∀ i : Fin 450,
-      pairedSpreadBasis j i = (pairedBasisSpreadDy j i).toQI  := by
-  intro j i
-  fin_cases j <;> fin_cases i <;> rfl
-lemma GSpread_toQI :
-    ∀ k : Fin 5, ∀ j : Fin 5,
-      pairedSpreadG k j = (pairedSpreadGDy k j).toQI  := by
-  intro k j
-  fin_cases k <;> fin_cases j <;> rfl
+  simpa [rowMapDyRat] using congrFun targetSpread_eq_dy_vec i
+
 lemma pairedSpreadRClosed_eq_dy :
     pairedSpreadRClosed =
       fun i j => (dyResidual pairedTargetSpreadDy pairedBasisSpreadDy
         pairedSpreadGDy i j).toQI := by
   unfold pairedSpreadRClosed
   rw [closedMVTarget_toDy_direct pairedTargetSpread pairedTargetSpreadDy
-    pairedSpreadBasis pairedBasisSpreadDy targetSpread_eq_dy basisSpread_toQI]
+    pairedSpreadBasis pairedBasisSpreadDy targetSpread_map_eq basisSpread_toQI]
   funext i j
-  rw [← toQI_dyVG_direct pairedSpreadBasis pairedBasisSpreadDy
-    pairedSpreadG pairedSpreadGDy basisSpread_toQI GSpread_toQI i j]
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, dyResidual,
-    DyC.toQI_add, DyC.toQI_mul, DyC.toQI_I]
+  rw [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    ← toQI_dyVG_direct pairedSpreadBasis pairedBasisSpreadDy
+      pairedSpreadG pairedSpreadGDy basisSpread_toQI GSpread_toQI i j]
+  simp only [dyResidual, DyC.toQI_add, DyC.toQI_mul, DyC.toQI_I]
 
-lemma targetCoupledScaled_eq_dy :
+lemma targetCoupledScaled_map_eq :
     ∀ i : Fin 450, pairedTargetCoupledScaled i =
-      (pairedTargetCoupledDy i).map fun p => (p.1, p.2.toRat)  := by
+      (pairedTargetCoupledDy i).map fun p => (p.1, p.2.toRat) := by
   intro i
-  fin_cases i <;> rfl
-lemma basisCoupled_toQI :
-    ∀ j : Fin 5, ∀ i : Fin 450,
-      pairedCoupledBasis j i = (pairedBasisCoupledDy j i).toQI  := by
-  intro j i
-  fin_cases j <;> fin_cases i <;> rfl
-lemma GCoupled_toQI :
-    ∀ k : Fin 5, ∀ j : Fin 5,
-      pairedCoupledG k j = (pairedCoupledGDy k j).toQI  := by
-  intro k j
-  fin_cases k <;> fin_cases j <;> rfl
+  simpa [rowMapDyRat] using congrFun targetCoupled_eq_dy_vec i
+
 lemma closedMVTarget_coupledScaled_eq (V : Fin 5 → Fin 450 → QI) :
     closedMVTarget pairedTargetCoupledScaled V =
       qi (10 : ℚ) 0 • closedMVTarget pairedTargetCoupled V := by
@@ -191,7 +164,7 @@ lemma pairedCoupledRClosed_eq_dy_scaled
     have h := congrFun (congrFun (closedMVTarget_toDy_direct
       pairedTargetCoupledScaled pairedTargetCoupledDy
       pairedCoupledBasis pairedBasisCoupledDy
-      targetCoupledScaled_eq_dy basisCoupled_toQI) i) j
+      targetCoupledScaled_map_eq basisCoupled_toQI) i) j
     exact h.symm
   calc
     (dyResidualScaled pairedTargetCoupledDy pairedBasisCoupledDy
