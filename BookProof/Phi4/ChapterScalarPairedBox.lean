@@ -450,21 +450,24 @@ def dyToRIv (x : Dy) : RIv :=
     let k : Int := x.n * (2 : Int) ^ (boxScale - x.e)
     RIv.exact k
   else
-    let d : Int := (2 : Int) ^ (x.e - boxScale)
-    ⟨x.n / d, -((-(x.n)) / d)⟩
+    ⟨x.n / (2 : Int) ^ (x.e - boxScale),
+     -((-(x.n)) / (2 : Int) ^ (x.e - boxScale))⟩
+
+lemma dy_toRat_real (x : Dy) :
+    ((x.toRat : ℚ) : ℝ) = (x.n : ℝ) / (2 : ℝ) ^ x.e := by
+  unfold Dy.toRat
+  push_cast
+  ring
 
 lemma dyToRIv_mem (x : Dy) : (dyToRIv x).Mem (x.toRat : ℝ) := by
   unfold dyToRIv
   split
   · rename_i h
-    unfold RIv.exact RIv.Mem gridReal Dy.toRat
+    unfold RIv.exact RIv.Mem gridReal
+    rw [dy_toRat_real]
     have hbd : (boxDen : ℝ) = (2 : ℝ) ^ boxScale := by
       unfold boxDen
       norm_num
-    have h2ne : (2 : ℝ) ≠ 0 := by norm_num
-    have hpow : ((2 : Int) : ℝ) ^ (boxScale - x.e) *
-        (2 : ℝ) ^ (boxScale - x.e) = (2 : ℝ) ^ (boxScale - x.e) *
-        (2 : ℝ) ^ (boxScale - x.e) := rfl
     have hcast : (((x.n * (2 : Int) ^ (boxScale - x.e) : Int) : ℝ)) =
         (x.n : ℝ) * (2 : ℝ) ^ (boxScale - x.e) := by
       push_cast
@@ -477,9 +480,13 @@ lemma dyToRIv_mem (x : Dy) : (dyToRIv x).Mem (x.toRat : ℝ) := by
       omega
     rw [hpow2]
     have hne2 : (2 : ℝ) ^ (boxScale - x.e) ≠ 0 := by positivity
-    field_simp
+    constructor
+    · field_simp
+    · field_simp
   · rename_i h
-    unfold RIv.Mem gridReal Dy.toRat
+    unfold RIv.Mem gridReal
+    rw [dy_toRat_real]
+    have hpow_gt : boxScale < x.e := by omega
     let d : Int := (2 : Int) ^ (x.e - boxScale)
     have hdI : (0 : Int) < d := by
       unfold d
@@ -491,9 +498,6 @@ lemma dyToRIv_mem (x : Dy) : (dyToRIv x).Mem (x.toRat : ℝ) := by
       unfold d
       push_cast
       ring
-    have hdpos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hdI
-    have h1 := floor_div_le_real x.n hdI
-    have h2 := ceil_div_ge_real x.n hdI
     have htarget : ((x.n : ℝ) / ((d : ℝ) * (2 : ℝ) ^ boxScale)) =
         (x.n : ℝ) / (2 : ℝ) ^ x.e := by
       have hpow : (2 : ℝ) ^ x.e =
@@ -502,16 +506,19 @@ lemma dyToRIv_mem (x : Dy) : (dyToRIv x).Mem (x.toRat : ℝ) := by
         congr 1
         omega
       rw [hpow, hdR]
+    have h1 := floor_div_le_real x.n hdI
+    have h2 := ceil_div_ge_real x.n hdI
     constructor
-    · change (((x.n / d : Int) : ℝ)) / (boxDen : ℝ) ≤ (x.n : ℝ) / (2 : ℝ) ^ x.e
+    · dsimp only
+      change (((x.n / d : Int) : ℝ)) / (boxDen : ℝ) ≤ (x.n : ℝ) / (2 : ℝ) ^ x.e
       rw [← htarget, hbd]
       have h1' : (((x.n / d : Int) : ℝ)) ≤ (x.n : ℝ) / (d : ℝ) := by simpa using h1
       calc (((x.n / d : Int) : ℝ)) / (2 : ℝ) ^ boxScale
           ≤ ((x.n : ℝ) / (d : ℝ)) / (2 : ℝ) ^ boxScale := by
             exact div_le_div_of_nonneg_right h1' (by positivity)
-        _ = (x.n : ℝ) / ((d : ℝ) * (2 : ℝ) ^ boxScale) := by
-            field_simp
-    · change (x.n : ℝ) / (2 : ℝ) ^ x.e ≤
+        _ = (x.n : ℝ) / ((d : ℝ) * (2 : ℝ) ^ boxScale) := by field_simp
+    · dsimp only
+      change (x.n : ℝ) / (2 : ℝ) ^ x.e ≤
         (((-((-(x.n)) / d) : Int) : ℝ)) / (boxDen : ℝ)
       rw [← htarget, hbd]
       have h2' : (x.n : ℝ) / (d : ℝ) ≤
@@ -524,12 +531,14 @@ lemma dyToRIv_mem (x : Dy) : (dyToRIv x).Mem (x.toRat : ℝ) := by
 def dycToCIv (z : DyC) : CIv :=
   ⟨dyToRIv z.re, dyToRIv z.im⟩
 
-lemma dycToCIv_mem (z : DyC) : (dycToCIv z).Mem (toCMat (Matrix.of ![z.toQI]) 0 0) := by
-  -- direct complex value
-  have h : (dycToCIv z).Mem ((z.toQI.re : ℂ) + (z.toQI.im : ℂ) * Complex.I) := by
-    constructor
-    · simpa [dycToCIv, CIv.Mem, DyC.toQI, qi] using dyToRIv_mem z.re
-    · simpa [dycToCIv, CIv.Mem, DyC.toQI, qi] using dyToRIv_mem z.im
-  simpa using h
+lemma dycToCIv_mem (z : DyC) :
+    (dycToCIv z).Mem (BookProof.Phi4.MomRankTwo.toComplex z.toQI) := by
+  have hr := dyToRIv_mem z.re
+  have hi := dyToRIv_mem z.im
+  constructor
+  · simpa [dycToCIv, CIv.Mem, BookProof.Phi4.MomRankTwo.toComplex, DyC.toQI, qi]
+      using hr
+  · simpa [dycToCIv, CIv.Mem, BookProof.Phi4.MomRankTwo.toComplex, DyC.toQI, qi]
+      using hi
 
 end BookProof.Phi4.PairedAction
