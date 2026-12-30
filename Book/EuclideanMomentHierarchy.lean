@@ -99,6 +99,18 @@ euclidMoment K Ω A [] = ⟪Ω, A Ω⟫
 #check @BookProof.OSReconstruction.euclidMoment_one_nil
 #check @BookProof.OSReconstruction.scalarK
 #check @BookProof.OSReconstruction.scalarK_isSelfAdjoint
+#check @BookProof.OSReconstruction.euclidEvolC
+#check @BookProof.OSReconstruction.euclidEvolC_ofReal
+#check @BookProof.OSReconstruction.analyticAt_euclidEvolC
+#check @BookProof.OSReconstruction.continuous_euclidEvol
+#check @BookProof.OSReconstruction.euclidWordC
+#check @BookProof.OSReconstruction.euclidMomentC
+#check @BookProof.OSReconstruction.toComplexWord
+#check @BookProof.OSReconstruction.euclidWordC_toComplexWord
+#check @BookProof.OSReconstruction.euclidMomentC_toComplexWord
+#check @BookProof.OSReconstruction.analyticAt_euclidWordC_const
+#check @BookProof.OSReconstruction.analyticAt_euclidWordC_cons
+#check @BookProof.OSReconstruction.analyticAt_euclidMomentC_cons
 ```
 
 # Separated-Time Two-Point Functions

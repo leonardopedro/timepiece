@@ -822,4 +822,116 @@ theorem reconSpace_inner_familyPair {ι κ : Type} [Fintype ι] [Fintype κ] (K 
     (s : ι → ℝ) (A : ι → E →L[ℂ] E) (t : κ → ℝ) (B : κ → E →L[ℂ] E) :
     ⟪familyVector K Ω s A, familyVector K Ω t B⟫_ℂ = familyPair K Ω s A t B := rfl
 
+/-! ## Complex-time analyticity (EF4 OS0 input for a bounded generator)
+
+The bounded-generator hierarchy is extended to complex Euclidean time gaps.
+`euclidEvolC K z = exp((-z) • K)` is entire in `z` (`analyticAt_euclidEvolC`), and
+every fixed word is analytic in its lead gap.  Hence the bounded-generator moment
+`euclidMomentC K Ω A ((w, B) :: rest)` is analytic in the complex gap `w`
+(`analyticAt_euclidMomentC_cons`).  On real gaps `euclidWordC` agrees with
+`euclidWord` (`euclidWordC_toComplexWord`).  This supplies the OS0 analyticity step
+at the bounded-generator regulator only; temperedness and the unbounded 4D case
+remain open.
+-/
+
+/-- Complex-time Euclidean evolution `e^{-zK}` of a bounded generator `K`. -/
+def euclidEvolC (K : E →L[ℂ] E) (z : ℂ) : E →L[ℂ] E :=
+  NormedSpace.exp ((-z) • K)
+
+/-- On real complexified times the complex evolution is the real evolution. -/
+lemma euclidEvolC_ofReal (K : E →L[ℂ] E) (t : ℝ) :
+    euclidEvolC K (t : ℂ) = euclidEvol K t := rfl
+
+theorem analyticAt_euclidEvolC (K : E →L[ℂ] E) (z : ℂ) :
+    AnalyticAt ℂ (euclidEvolC K) z := by
+  change AnalyticAt ℂ (fun w : ℂ => NormedSpace.exp ((-w) • K)) z
+  have hlin : AnalyticAt ℂ (fun w : ℂ => (-w) • K) z := by
+    have hid : AnalyticAt ℂ (fun w : ℂ => w) z := analyticAt_id
+    have hneg : AnalyticAt ℂ (fun w : ℂ => -w) z := hid.neg
+    exact hneg.smul (analyticAt_const (v := K) (x := z))
+  exact AnalyticAt.comp (g := fun x : E →L[ℂ] E => NormedSpace.exp x)
+    (f := fun w : ℂ => (-w) • K) (x := z)
+    (NormedSpace.exp_analytic ((-z) • K)) hlin
+
+theorem continuous_euclidEvolC (K : E →L[ℂ] E) :
+    Continuous (euclidEvolC K) := by
+  rw [continuous_iff_continuousAt]
+  intro z
+  exact (analyticAt_euclidEvolC K z).continuousAt
+
+/-- Real-time continuity of the bounded-generator Euclidean evolution. -/
+theorem continuous_euclidEvol (K : E →L[ℂ] E) :
+    Continuous (fun t : ℝ => euclidEvol K t) := by
+  have h : Continuous (fun t : ℝ => euclidEvolC K (t : ℂ)) :=
+    (continuous_euclidEvolC K).comp Complex.continuous_ofReal
+  simpa [euclidEvolC_ofReal] using h
+
+/-- Ordered complex-gap word `A e^{-z₁K} A₁ ... e^{-zₙK} Aₙ`. -/
+def euclidWordC (K : E →L[ℂ] E) :
+    (E →L[ℂ] E) → List (ℂ × (E →L[ℂ] E)) → E →L[ℂ] E
+  | A, [] => A
+  | A, (z, B) :: rest => euclidWordC K (A * euclidEvolC K z * B) rest
+
+/-- Complex-gap Euclidean moment between `Ω` and the ordered word. -/
+def euclidMomentC (K : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (word : List (ℂ × (E →L[ℂ] E))) : ℂ :=
+  ⟪Ω, euclidWordC K A word Ω⟫_ℂ
+
+/-- A real word as a complex-gap word. -/
+def toComplexWord : List (ℝ × (E →L[ℂ] E)) → List (ℂ × (E →L[ℂ] E))
+  | [] => []
+  | (t, B) :: rest => ((t : ℂ), B) :: toComplexWord rest
+
+/-- The complex-gap word on real gaps agrees with the real-gap word. -/
+theorem euclidWordC_toComplexWord (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (word : List (ℝ × (E →L[ℂ] E))) :
+    euclidWordC K A (toComplexWord word) = euclidWord K A word := by
+  induction word generalizing A with
+  | nil => rfl
+  | cons head rest ih =>
+      obtain ⟨t, B⟩ := head
+      simp [toComplexWord, euclidWord, euclidWordC, euclidEvolC_ofReal, ih]
+
+/-- The complex-gap moment on real gaps agrees with the real-gap moment. -/
+theorem euclidMomentC_toComplexWord (K : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (word : List (ℝ × (E →L[ℂ] E))) :
+    euclidMomentC K Ω A (toComplexWord word) = euclidMoment K Ω A word := by
+  simp [euclidMomentC, euclidMoment, euclidWordC_toComplexWord]
+
+lemma analyticAt_euclidWordC_const (K : E →L[ℂ] E)
+    (rest : List (ℂ × (E →L[ℂ] E))) {f : ℂ → (E →L[ℂ] E)} {z : ℂ}
+    (hf : AnalyticAt ℂ f z) :
+    AnalyticAt ℂ (fun w => euclidWordC K (f w) rest) z := by
+  induction rest generalizing f with
+  | nil => simpa [euclidWordC] using hf
+  | cons p rest ih =>
+      obtain ⟨c, C⟩ := p
+      have hg : AnalyticAt ℂ (fun w => f w * euclidEvolC K c * C) z :=
+        (hf.mul (analyticAt_const (v := euclidEvolC K c))).mul
+          (analyticAt_const (v := C))
+      exact ih hg
+
+theorem analyticAt_euclidWordC_cons (K : E →L[ℂ] E) (A B : E →L[ℂ] E)
+    (rest : List (ℂ × (E →L[ℂ] E))) (z : ℂ) :
+    AnalyticAt ℂ (fun w : ℂ => euclidWordC K A ((w, B) :: rest)) z := by
+  have hf : AnalyticAt ℂ (fun w : ℂ => A * euclidEvolC K w * B) z :=
+    ((analyticAt_const (v := A)).mul (analyticAt_euclidEvolC K z)).mul
+      (analyticAt_const (v := B))
+  simpa only [euclidWordC] using analyticAt_euclidWordC_const K rest hf
+
+/-- **OS0 analyticity at the bounded-generator regulator**: every moment is analytic
+    in its lead complex time gap. -/
+theorem analyticAt_euclidMomentC_cons (K : E →L[ℂ] E) (Ω : E) (A B : E →L[ℂ] E)
+    (rest : List (ℂ × (E →L[ℂ] E))) (z : ℂ) :
+    AnalyticAt ℂ (fun w : ℂ => euclidMomentC K Ω A ((w, B) :: rest)) z := by
+  have hword := analyticAt_euclidWordC_cons K A B rest z
+  have happ : AnalyticAt ℂ
+      (fun w : ℂ => (euclidWordC K A ((w, B) :: rest)) Ω) z :=
+    ((ContinuousLinearMap.apply ℂ E) Ω).analyticAt _ |>.comp hword
+  have hinner : AnalyticAt ℂ
+      (fun w : ℂ => (innerSL ℂ) Ω
+        ((euclidWordC K A ((w, B) :: rest)) Ω)) z :=
+    ((innerSL ℂ) Ω).analyticAt _ |>.comp happ
+  simpa [euclidMomentC] using hinner
+
 end BookProof.OSReconstruction
