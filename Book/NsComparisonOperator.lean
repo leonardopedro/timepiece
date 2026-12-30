@@ -244,9 +244,10 @@ that this project uses for NS and QG only.  The comparison is
 $`N_{\rm NS} = H_{\rm NS}^2 + 1 + \|u\|^2`: it dominates the first-order generator, and its
 commutator against $`H_{\rm NS}` is exactly the Leray dissipation, giving
 $`|\langle i[H_{\rm NS},N_{\rm NS}]\rangle| \le 2\nu\Lambda\langle N_{\rm NS}\rangle`
-(`nsSquareComparison_commForm_bound`).  Hence *if* `N_NS` is essentially self-adjoint on the
-Gauss–polynomial core, so is the nonlinear generator
-(`nsKoopman_esa_of_squareComparison_esa`).  The generic instrument behind the instance — the
+(`nsSquareComparison_commForm_bound`).  The Leray energy `1 + ‖u‖²` is a polynomial Lyapunov
+function for the exact nonlinear drift, so `N_NS` is essentially self-adjoint on the
+Gauss–polynomial core and hence the nonlinear generator is too
+(`ChapterNsSquareComparisonEsa.nsSquareComparison_esa`, `nsKoopman_esa`).  The generic instrument behind the instance — the
 Lyapunov criterion $`N = H_G^2 + E` for *any* polynomial vector field `G` with real
 $`E \ge 0` and $`|G \cdot \nabla E| \le cE` pointwise — is
 `KoopmanLyapunov.kvnGen_esa_of_lyapunov` (`BookProof/ChapterKoopmanLyapunovFarisLavine.lean`),
@@ -260,15 +261,19 @@ whose other instance is the Lagrangian system of
 #check @BookProof.FarisLavine.essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos
 #check @BookProof.FarisLavine.essentiallySelfAdjointOn_of_square_comparison
 #check @BookProof.NsNonlinearFarisLavine.nsKoopman_esa_of_squareComparison_esa
+#check @BookProof.NsSquareComparisonEsa.nsSquareComparison_esa
+#check @BookProof.NsSquareComparisonEsa.nsKoopman_esa
 #check @BookProof.NsEnergySurjectivityObstruction.not_nsSquareComparison_surjective
 #check @BookProof.NsEnergySurjectivityObstruction.nsSquareComparison_esa_iff_dense_range
 #check @BookProof.KoopmanLyapunov.kvnGen_esa_of_lyapunov
 ```
 
 :::paragraph
-*Boundary.*  Essential self-adjointness of `N_NS` is an explicit hypothesis and is *not* proved:
-this is a reduction, not a proof, for the mainstream generator.  For the positive symmetric
-`N_NS` it is *equivalent* to density of `(N_NS + 1)` applied to the core
+*Boundary.*  Essential self-adjointness of `N_NS` is proved unconditionally for every
+finite-mode `NsSystem` in `ChapterNsSquareComparisonEsa` (the Leray energy is a proper polynomial
+Lyapunov function, so `KvnKato.lyapunovComparison_esa_poly` applies).  The earlier reduction
+`nsKoopman_esa_of_squareComparison_esa` remains as a reusable theorem for any system supplying
+that hypothesis.  For the positive symmetric `N_NS` it is *equivalent* to density of `(N_NS + 1)` applied to the core
 (`essentiallySelfAdjointOn_iff_dense_range_add_one_of_pos`, the converse of
 `dense_range_add_one_of_esa_of_pos`), and that is the only form available:
 `not_nsSquareComparison_surjective` shows `(N_NS + 1)` cannot be onto $`L^2` from the
@@ -631,9 +636,10 @@ which is why that leg was rebuilt via affine quadratic Hamiltonians and the squa
  * *Mainstream leg, rebuilt in two parts.*  Affine drifts (Stokes, Oseen, any $`Au + c`) are
    quadratic Hamiltonians and are *unconditionally* ESA, with their $`d\Gamma` enclosures
    (`linKoopman_esa`, `nsKoopman_stokes_esa`, `oseenKoopman_esa`, `linKoopman_dGammaOp_esa`); the
-   nonlinear generator is ESA *conditional* on the ESA of the square comparison
-   $`N_{\rm NS} = H^2 + 1 + \|u\|^2` (`nsKoopman_esa_of_squareComparison_esa`), through the dense-core form
-   of the criterion (`essentiallySelfAdjointOn_of_farisLavine_dense`,
+   nonlinear generator is ESA on the finite-mode Gauss–polynomial core via the square comparison
+   $`N_{\rm NS} = H^2 + 1 + \|u\|^2` (`nsSquareComparison_esa`, `nsKoopman_esa` in
+   `ChapterNsSquareComparisonEsa.lean`, and the reduction `nsKoopman_esa_of_squareComparison_esa`),
+   through the dense-core form of the criterion (`essentiallySelfAdjointOn_of_farisLavine_dense`,
    `essentiallySelfAdjointOn_of_square_comparison`).
  * *Transformed Lagrangian leg (canonical realization):* the operator
    $`\tfrac12\sum P_i^2 + \nu\sum Q_i^2 + \sum f_i P_i` with an arbitrary

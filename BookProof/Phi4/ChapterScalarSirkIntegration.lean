@@ -5120,6 +5120,35 @@ def IsUniformWindowMomentBound (p : Parameters) (x : L2d 4) (k : ℕ) (t M : ℝ
     hn (2 * k + phi4LadderOrder p) (phi4WindowTrajectory p x C s) ≤
       ENNReal.ofReal (M ^ 2)
 
+/-- The remaining X2 analytic input (`G-X2-1`): a `C`-independent full Stone-flow
+Hermite moment bound at order `2 k + 2 L` on `[0, t]`. -/
+def IsFullStoneFlowMomentBound (p : Parameters) (x : L2d 4) (k : ℕ) (t M : ℝ) : Prop :=
+  ∀ s ∈ Set.Icc (0 : ℝ) t,
+    hn (2 * k + 2 * phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤
+      ENNReal.ofReal (M ^ 2)
+
+/-- The named full-moment predicate holds at `t = 0` for every core seed. -/
+theorem isFullStoneFlowMomentBound_zero_of_mem_polyWindow
+    (p : Parameters) {x : L2d 4} {k C : ℕ} (hx : x ∈ polyWindow 4 C) :
+    IsFullStoneFlowMomentBound p x k 0
+      (Real.sqrt (hn (2 * k + 2 * phi4LadderOrder p) x).toReal) := by
+  dsimp only [IsFullStoneFlowMomentBound]
+  intro s hs
+  have hs0 : s = 0 := le_antisymm hs.2 hs.1
+  have hstone : (innerSelfAdjoint p).stoneU 0 x = x := by
+    rw [(innerSelfAdjoint p).stoneU_zero]
+    rfl
+  rw [hs0, hstone]
+  have hfin : hn (2 * k + 2 * phi4LadderOrder p) x ≠ ⊤ :=
+    hn_ne_top_of_mem_polyWindow (d := 4) (by norm_num) _ C hx
+  apply le_of_eq
+  calc hn (2 * k + 2 * phi4LadderOrder p) x
+      = ENNReal.ofReal (hn (2 * k + 2 * phi4LadderOrder p) x).toReal :=
+        (ENNReal.ofReal_toReal hfin).symm
+    _ = ENNReal.ofReal ((Real.sqrt
+          (hn (2 * k + 2 * phi4LadderOrder p) x).toReal) ^ 2) := by
+        rw [Real.sq_sqrt ENNReal.toReal_nonneg]
+
 /-- **X2 `C`-uniform decaying cutoff rate.**  If the windowed trajectories obey a
 `C`-independent weighted Hermite moment bound `M`, then the cutoff flow error decays
 as `O((C + 1)^{-k} t)` with no hidden `C`-dependence in `M`. -/
@@ -6025,6 +6054,18 @@ theorem phi4_window_hn_moment_bound_of_full_moment
     hMfull hMtail ht hx hfull_low F hF hforce htail
   simpa [Mtail, K, L] using huniform
 
+/-- **X2 uniform window moment bound from the named full-moment input.** -/
+theorem phi4_window_hn_moment_bound_of_fullStoneFlowMomentBound
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : IsFullStoneFlowMomentBound p x k t Mfull) :
+    IsUniformWindowMomentBound p x k t
+      (Real.sqrt (2 * Mfull ^ 2 +
+        2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+          phi4LadderConst p 0) * Mfull * t) ^ 2)) :=
+  phi4_window_hn_moment_bound_of_full_moment p x hMfull ht hx hfull
+
 /-- **X2 decaying cutoff rate from a full Stone-flow moment bound.** -/
 theorem phi4_window_cutoff_rate_of_full_moment
     (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
@@ -6046,6 +6087,21 @@ theorem phi4_window_cutoff_rate_of_full_moment
       2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
         phi4LadderConst p 0) * Mfull * t) ^ 2) := Real.sqrt_nonneg _
   exact phi4_window_cutoff_rate_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **X2 cutoff rate from the named full Stone-flow moment input (`G-X2-1`).** -/
+theorem phi4_window_cutoff_rate_of_fullStoneFlowMomentBound
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : IsFullStoneFlowMomentBound p x k t Mfull)
+    {C : ℕ} (hC : 4 ≤ C) :
+    ‖phi4WindowTrajectory p x C t - innerStoneFlow p t x‖ ≤
+      Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0) * Mfull * t) ^ 2) /
+        (C + 1 : ℝ) ^ k * t :=
+  phi4_window_cutoff_rate_of_full_moment p x hMfull ht hx hfull hC
 
 set_option maxHeartbeats 1000000 in
 -- reason: composing the fixed-window projected-defect tail estimate with Duhamel.
@@ -6159,6 +6215,22 @@ theorem phi4_window_return_prob_error_of_full_moment
       2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
         phi4LadderConst p 0) * Mfull * t) ^ 2) := Real.sqrt_nonneg _
   exact phi4_window_return_prob_error_uniform p x hM ht huniform hC (hx C hC)
+
+/-- **X2 return-probability error from the named full-moment input (`G-X2-1`).** -/
+theorem phi4_window_return_prob_error_of_fullStoneFlowMomentBound
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : IsFullStoneFlowMomentBound p x k t Mfull)
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0) * Mfull * t) ^ 2) /
+        (C + 1 : ℝ) ^ k * t) :=
+  phi4_window_return_prob_error_of_full_moment p x hMfull ht hx hfull hC
 
 set_option maxHeartbeats 1000000 in
 -- reason: combining the exponential Taylor series with the bounded window generator.

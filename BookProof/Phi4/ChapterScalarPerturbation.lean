@@ -2122,6 +2122,26 @@ theorem phi4_unbounded_flow_window_dyson_error_rate_of_full_moment
     (fun s hs => by
       simpa [phi4WindowTrajectory, Real.sq_sqrt hX] using hloc s hs)
 
+/-- **Finite-horizon cutoff-rate flow Dyson error from the named full-moment input.** -/
+theorem phi4_unbounded_flow_window_dyson_error_rate_of_fullStoneFlowMomentBound
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (t : ℝ) (ht : 0 ≤ t) {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Mfull : ℝ} (hMfull : 0 ≤ Mfull)
+    (hfull : IsFullStoneFlowMomentBound p1 x k t Mfull) :
+    ‖innerStoneFlow p1 t x -
+        (∑ j ∈ Finset.range (K + 1),
+          dysonTerm (phi4WindowTrunc p0 C)
+            (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (4 * (2 : ℝ) ^ phi4LadderOrder p1 *
+            phi4LadderConst p1 0 * Mfull ^ 2 * t ^ 2)) /
+        (C + 1 : ℝ) ^ k * t +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ * t) ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖ :=
+  phi4_unbounded_flow_window_dyson_error_rate_of_full_moment p0 p1 C k K hC t ht hx
+    hMfull hfull
+
 /-- **Core-state cutoff-rate flow Dyson error.**  Applies to every polynomial-Gaussian
 core state `pgLp q` with window degree at least `q.totalDegree`. -/
 theorem phi4_unbounded_flow_core_dyson_error_rate (p0 p1 : Parameters) (C k K : ℕ)
@@ -3527,6 +3547,30 @@ theorem phi4_resCLM_window_dyson_error_truncated_finite_of_full_moment
     (Real.sqrt_nonneg _)
     (fun s hs => by
       simpa [phi4WindowTrajectory, Real.sq_sqrt hX] using hloc s hs)
+
+/-- **Truncated resolvent Dyson error from the named full-moment input.** -/
+theorem phi4_resCLM_window_dyson_error_truncated_finite_of_fullStoneFlowMomentBound
+    (p0 p1 : Parameters) (C k K : ℕ) (hC : 4 ≤ C)
+    (T : ℝ) (hT : 0 ≤ T) {l : ℝ} (hl : 0 < l)
+    {x : L2d 4} (hx : x ∈ polyWindow 4 C)
+    {Mfull : ℝ} (hMfull : 0 ≤ Mfull)
+    (hfull : IsFullStoneFlowMomentBound p1 x k T Mfull) :
+    ‖(innerSelfAdjoint p1).resCLM l x -
+      Complex.I • (∫ t in Set.Ioc (0 : ℝ) T,
+        Complex.exp (-((l : ℂ) * (t : ℂ))) •
+          (∑ j ∈ Finset.range (K + 1),
+            dysonTerm (phi4WindowTrunc p0 C)
+              (phi4WindowTrunc p1 C - phi4WindowTrunc p0 C) 1 j t) x)‖ ≤
+      Real.sqrt (phi4LadderConst p1 (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (4 * (2 : ℝ) ^ phi4LadderOrder p1 *
+            phi4LadderConst p1 0 * Mfull ^ 2 * T ^ 2)) /
+        (C + 1 : ℝ) ^ k * T ^ 2 +
+        (‖phi4WindowTrunc p1 C - phi4WindowTrunc p0 C‖ ^ (K + 1) /
+          ((K + 1).factorial : ℝ) * ‖x‖) * T ^ (K + 2) +
+        ‖x‖ * Real.exp (-l * T) / l :=
+  phi4_resCLM_window_dyson_error_truncated_finite_of_full_moment p0 p1 C k K hC T hT hl hx
+    hMfull hfull
 
 /-- **Core-state version of the resolvent window Dyson bound.**  Applies to every
 polynomial-Gaussian core state `pgLp q` with window degree at least `q.totalDegree`. -/

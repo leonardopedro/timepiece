@@ -753,6 +753,17 @@ Therefore every conditional `X2` branch reduces to one statement:
 > Equivalently, by the implications above, the windowed family satisfies
 > `IsUniformWindowMomentBound p x k t M'` for some `C`-independent `M'`.
 
+The predicate is formalized as `IsFullStoneFlowMomentBound p x k t M` in
+`ChapterScalarSirkIntegration.lean`. Its `t = 0` core case is
+`isFullStoneFlowMomentBound_zero_of_mem_polyWindow`; its uniform-window, cutoff-rate,
+return-probability, flow-Dyson, and resolvent-Dyson wrappers are
+`phi4_window_hn_moment_bound_of_fullStoneFlowMomentBound`,
+`phi4_window_cutoff_rate_of_fullStoneFlowMomentBound`,
+`phi4_window_return_prob_error_of_fullStoneFlowMomentBound`,
+`phi4_unbounded_flow_window_dyson_error_rate_of_fullStoneFlowMomentBound`, and
+`phi4_resCLM_window_dyson_error_truncated_finite_of_fullStoneFlowMomentBound`. All are
+audited in `Work/Phi4Audit.lean`.
+
 ### 7.2 Why the existing tools do not close `G-X2-1`
 
 1. **No `k`-derivative control from the form or the flow generator.** In
@@ -767,13 +778,26 @@ Therefore every conditional `X2` branch reduces to one statement:
    finite `Dom(H^j)` moments while `hn m` diverges. New analytic regularity
    (propagation of `k`-regularity, or a Schwartz/FIO preservation theorem) is
    required.
+   The missing propagation has a triangular route: do not commute `N_k` with
+   `H`.  Instead propagate `∂_{k_i}` directly from the identity
+   `[H, ∂_{k_i}] = -k_i φ²` (and `∂_k^γ H = 0` for `|γ| ≥ 3`).  The right-hand
+   side contains no `∂_k`, so iterations of `k`-derivatives close in a
+   triangular way.  The polynomial-core form is now proved as
+   `phi4PolyHam_derOp_succ_comm` in
+   `BookProof/Phi4/ChapterScalarMomentumRegularity.lean`; the two analytic
+   steps (the `φ`-elliptic regularity bound and its Duhamel propagation) are
+   still open and recorded in §7.4.
 2. **Whole-window coercivity and whole-window same-index generator estimates are
    false as stated.** On `polyWindow 4 C`, top Hermite modes make the ratios in
    `IsWindowCoercive` and `IsWindowGeneratorEstimate` unbounded as `C → ∞`; the
    corresponding theorems remain correct only as conditional interfaces.
-3. **The Taylor majorant diverges for `t > 0`.** Any admissible one-step ladder
-   constant `phi4LadderConst p m` dominates `5^m`, so the product in
-   `phi4WindowTaylorMajorant` grows at least like
+3. **The Taylor majorant diverges for `t > 0`.** The bound
+   `hn_phi4PolyHam_le` applied to `q = 1` (the Gaussian ground state, where
+   `hn (m + L) (pgLp 1) = 1`) and the degree-`4` term of `phi4PolyHam p 1`
+   give the expected lower bound `phi4LadderConst p m ≥ c_p 5^m` for a
+   positive `p`-dependent `c_p`; the argument is arithmetic on Hermite
+   coefficients and is not yet formalized in `./`. With that growth the
+   product in `phi4WindowTaylorMajorant` grows at least like
    `5^(n m + L n(n-1)/2)`, defeating the `n!` factor. Thus
    `phi4_window_taylorPartial_tendsto_flow` and
    `phi4_window_hn_moment_bound_of_taylor_majorant` do not give an
@@ -816,3 +840,47 @@ Therefore every conditional `X2` branch reduces to one statement:
   lower gap. It does not claim a continuum four-dimensional Yang–Mills or
   `φ⁴₄` existence/mass-gap theorem, and the QYM continuum rows are tracked
   separately in `PLAN_LEAN_SPECIALIST_QYM_FLOW.md`.
+
+### 7.4 Active route to `G-X2-1`: three-step blueprint (2026-12-30)
+
+This route replaces the earlier circular `[N_k, H]` route.  Work on `L²(ℝ⁴)` with
+coordinates `(φ, k₁, k₂, k₃)` and
+
+`H = -½ ∂_φ² + V_k(φ)`, `V_k(φ) = (λ/4)(φ² - v²)² + ½ |k|² φ² ≥ 0`,
+`W_k = (1 + |k|²)^{1/2}`, `H₁ = H + 1`.
+
+Both `W_k` and `H₁` commute strongly with the Stone flow `U(s) = innerStoneFlow p s`,
+so `‖W_k^p H₁^r U(s) ψ‖ = ‖W_k^p H₁^r ψ‖` is conserved in `s`.
+
+1. **Elementary `φ`-elliptic regularity on `L²(ℝ⁴)`.**  For every `a + 2b ≤ 4r`
+   there is `C_r(a,b) < ∞` with
+   `‖φ^a ∂_φ^b η‖ ≤ C_r(a,b) ‖W_k^{e_r} H₁^r η‖` uniformly in `k`.
+   The base case `r = 1` uses
+   `‖H η‖² = ¼‖∂_φ² η‖² + ‖V_k η‖² + ∫ V_k |∂_φ η|² - ½ ∫ V_k'' |η|²`
+   and `3λ/2 φ² ≤ ½ V_k² + C₁(λ,v)`.  The induction on `r` gives `φ` weight
+   `1` and `∂_φ` weight `2`; the `b = 0` step uses the one-dimensional
+   integration by parts
+   `∫ φ^{2m} |∂_φ η|² = -Re ∫ φ^{2m} η̄ ∂_φ² η + m(2m-1) ∫ φ^{2m-2} |η|²`
+   and Young absorption.  Consequently `H₁^r φ² η` is bounded by
+   `C'_r ‖W_k^{p + e'_r} H₁^{r+1} η‖`.
+2. **Exact Duhamel propagation of `∂_{k_i}`.**  Let
+   `(T_k(a) ψ)(φ, k) = ψ(φ, k + a)`.  Then
+   `T_k(a) H T_k(-a) - H = (a·k + ½|a|²) φ²`.
+   Differentiating the Duhamel formula in `a` at `a = 0` gives
+   `∂_{k_i}(U(s) ψ) = U(s)(∂_{k_i} ψ) - i k_i ∫_0^s U(s-u) φ² U(u) ψ du`.
+   Iterating `∂_k^α` is triangular in `|α|`.  Inserting Step 1 gives
+   `‖W_k^p H₁^r ∂_k^α U(s) ψ‖ ≤ C_{p,r,α} (1 + |s|)^{|α|}
+     ∑_{β≤α} ‖W_k^{P(p,r,α)} H₁^{r+|α-β|} ∂_k^β ψ‖`.
+3. **Close `G-X2-1`.**  `hn (2m) v = ‖(N_tot + 1)^m v‖²` with
+   `N_tot = N_φ + N_{k₁} + N_{k₂} + N_{k₃}`.  Since `(N_tot + 1)^m` is a finite
+   sum of monomials `φ^a ∂_φ^b k^γ ∂_k^α` with `a + b + |γ| + |α| ≤ 2m`,
+   Steps 1 and 2 bound `hn (2m) U(s) x` by a finite `C`-independent M for every
+   core seed `x ∈ polyWindow 4 4`, proving `IsFullStoneFlowMomentBound` at order
+   `2m` and hence the X2 rate.
+
+Status in `./` (2026-12-30): the polynomial-core commutator identity of Step 2
+(`phi4PolyHam_derOp_succ_comm`) and its translation-conjugation counterpart
+(`shiftK_phi4PolyHam`) are proved with their building blocks in
+`BookProof/Phi4/ChapterScalarMomentumRegularity.lean` and audited.  The
+`φ`-elliptic induction of Step 1 and the operator-level Duhamel propagation of
+Step 2 remain unformalized; hence `G-X2-1` is still open.

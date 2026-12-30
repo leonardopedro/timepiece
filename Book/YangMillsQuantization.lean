@@ -1012,6 +1012,31 @@ Combining `BookProof/Qym/ChapterYangMillsK0ExcitationGap.lean`, `ChapterYangMill
 #check @BookProof.YangMillsExcitationGapCert.su3_certified_positive_margin
 ```
 
+# Longitudinal Gauge Fixing and Partially-Diagonal Densities
+
+:::paragraph
+After Weyl gauge $`A_0^a = 0`, `BookProof/Qym/ChapterYangMillsLongitudinalBrstDensity.lean`
+(`BookProof.YangMillsLongitudinalBrstDensity`, 78 audited theorems in
+`Work/YangMillsLongitudinalBrstDensityAudit.lean` strictly under `propext`,
+`Classical.choice`, `Quot.sound`) formalizes longitudinal momentum-space gauge
+fixing for arbitrary $`SU(N)` ($`N \ge 2`), with explicit `SU(3)`, `SU(2)`, and
+`U(1)` specializations:
+:::
+
+* *Helmholtz split and direct-Fourier Faddeev–Popov operator.* Decomposing each colour potential along $`\hat{k}` as $`\vec{A}^a = A_\parallel^a \hat{k} + \vec{A}_\perp^a` (`ymGaugeVec_eq_long_add_trans`, `ymGaugeVec_norm_sq`), the cross product depends only on transverse modes (`vec3Cross_eq_cross_trans`), global adjoint rotations preserve $`\vec{k}` and Lebesgue measure (`measurePreserving_adFlow`, `measurePreserving_adFlow_complex`), and the real single-mode direct-Fourier Faddeev–Popov operator $`M_{\mathrm{YM}}(k, A_\parallel) = |k| I_{N_c} - g\,\mathrm{ad}(A_\parallel)` is strictly coercive ($`\|M_{\mathrm{YM}} v\|^2 \ge |k|^2 \|v\|^2`), giving *zero single-mode Gribov horizon* ($`\det M_{\mathrm{YM}} \ne 0`, `ymFpMat_det_ne_zero`) for all $`\vec{k} \ne \vec{0}` and real $`A_\parallel`.
+* *Positive-definite CAR-ghost BRST gauge fixing.* With positive-definite CAR ghosts (zero Krein metric), the longitudinal gauge-fixing fermion $`\Psi_\parallel = \sum_a (\vec{k}\cdot\vec{A}^a)\beta_a` produces a BRST-closed gauge-fixing term (`ymLongBrstGaugeFix_brst_closed`, `ymLongBrstGaugeFix_exact_formula`) whose $`U(1)` local specialization yields the exact ghost mass term (`ymU1LongBrstGaugeFix_eq`) and its annihilation-operator counterpart (`ymU1AnnihBrstGaugeFix_eq`).
+* *Two-part longitudinal obstruction (neither $`a_\parallel^a` nor coherent states).* First, with $`[A, \pi_A] = i` and $`\pi_A = -i\partial_A`, we have $`i\pi_A = \partial_A`, so the *plus* sign $`a_\parallel^a = (A_\parallel^a + i\pi_\parallel^a)/\sqrt{2}` (Mehler $`e^{-\|x\|^2/4}` form: $`\tfrac{1}{2}A_\parallel^a + i\pi_\parallel^a = \hat{k}\cdot\nabla_{A^a}`) is annihilation (`ymLongAnnihPoly_eq_plus_i_pi`, `ymLongAnnihPoly_one_eq_zero`), while the minus sign is creation; since $`[a_\parallel^a, (a_\parallel^b)^\dagger] = \delta_{ab} \ne 0`, $`a_\parallel^a` is *non-normal* (`ymLongAnnih_nonNormal`) and has no orthonormal eigenbasis. Second, *longitudinal coherent states* $`|\alpha_\parallel\rangle\langle\alpha_\parallel|` are *also* impossible for the longitudinal sector: distinct states are non-orthogonal ($`|\langle\psi_\alpha, \psi_\beta\rangle|^2 = e^{-|\alpha-\beta|^2} > 0`, `cohWavefn1D_overlap_norm_sq`), every projector kernel $`\psi_\alpha(x)\psi_\alpha(y)^*` is nonzero off the $`A_\parallel`-diagonal (`cohWavefn1D_kernel_offDiag_ne_zero`, with strictly positive real part for every real-slice convex mixture `cohWavefn1D_real_mix_offDiag_pos`), every state or convex mixture satisfies $`\langle\pi_\parallel^2\rangle = \tfrac{1}{2} + 2(\operatorname{Im}\alpha)^2 \ge \tfrac{1}{2} > 0` (`cohWavefn1D_longMomSq_eq`, `cohMix_longMomSq_ge_half`, `cohMultiMode_longMomSq_ge`, violating $`\pi_\parallel = 0`), and complexifying $`A_\parallel \to \alpha_\parallel` destroys global Faddeev–Popov invertibility (`su2_ymCohFpMat_singular_imag`: $`\det M_{\mathrm{coh}} = 0` at $`\alpha_2 = i|k|/(g\sqrt{2})` despite real-slice reduction and small-imaginary ball invertibility).
+* *Mandatory $`A_\parallel`-diagonal longitudinal density and arbitrary perpendicular sector.* Consequently, the density matrix *must be diagonal in $`A_\parallel^a` itself* (`YmLongDiagDensity`, `YmLongDiagMixedDensity`), killing all longitudinal off-diagonal kernels while *only the perpendicular components* $`\vec{A}_\perp^a` in $`H_\perp` admit an arbitrary quantum density matrix — pure superpositions, mixed states, and transverse coherent states (`ymLongDiagMixedDensity_allows_transverse_cohState`).
+
+:::paragraph
+*Honest boundary.* The zero-horizon theorem governs the real single-mode
+direct-Fourier operator $`M_{\mathrm{YM}}(k, A_\parallel)` (while complexified
+$`M_{\mathrm{coh}}(k, \alpha_\parallel)` stays invertible only inside a bounded
+imaginary-part ball and develops spurious zeros outside it); multi-mode continuum
+spatial-gradient operators $`M(\vec{x})` and interacting non-abelian local-shift
+BRST invariance (`suNMomCont_local_shift_not_comm`) remain separate open boundaries.
+:::
+
 # Summary and Honest Boundaries
 
 The formal core of the Timepiece Yang–Mills quantization programme establishes:

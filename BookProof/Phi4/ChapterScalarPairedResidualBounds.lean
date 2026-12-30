@@ -213,4 +213,75 @@ lemma inner_conj_pairedPathResidual (V : Fin 5 → Fin 450 → QI) (R : Mat 450 
   rw [toCMat_pairedRLitPT_eq]
   rw [← Matrix.mulVec_mulVec]
 
+
+lemma pairedWindowSpan_norm_le_sqrt_card (u : Fin 450 → ℂ) :
+    ‖pairedWindowSpan u‖ ≤ Real.sqrt 450 * ‖u‖ := by
+  have hsq := pairedWindowSpan_norm_sq u
+  have hle : (∑ i : Fin 450, ‖u i‖ ^ 2) ≤ (450 : ℝ) * ‖u‖ ^ 2 := by
+    calc (∑ i : Fin 450, ‖u i‖ ^ 2)
+        ≤ ∑ _i : Fin 450, ‖u‖ ^ 2 := by
+          refine Finset.sum_le_sum fun i _ => ?_
+          exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm u i) 2
+      _ = (450 : ℝ) * ‖u‖ ^ 2 := by
+          simp [Finset.sum_const, Finset.card_univ]
+  have hsqrt : ‖pairedWindowSpan u‖ ≤ Real.sqrt ((450 : ℝ) * ‖u‖ ^ 2) := by
+    calc ‖pairedWindowSpan u‖
+        = Real.sqrt (‖pairedWindowSpan u‖ ^ 2) :=
+          (Real.sqrt_sq (norm_nonneg _)).symm
+      _ ≤ Real.sqrt ((450 : ℝ) * ‖u‖ ^ 2) := by
+          apply Real.sqrt_le_sqrt
+          rw [hsq]
+          exact hle
+  calc ‖pairedWindowSpan u‖
+      ≤ Real.sqrt ((450 : ℝ) * ‖u‖ ^ 2) := hsqrt
+    _ = Real.sqrt 450 * ‖u‖ := by
+        rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 450),
+          Real.sqrt_sq (norm_nonneg _)]
+
+lemma pairedInner_diff_gram_le
+    (V : Fin 5 → Fin 450 → QI) (R : Mat 450 5)
+    (G : Mat 5 5) (c : Fin 5 → QI)
+    {path res : ℝ → L2d 4} {leak t s : ℝ}
+    (hleak : 0 ≤ leak)
+    (hpath : ∀ u : ℝ, path u =
+      pairedWindowSpan (toCMat (pairedVMat V) *ᵥ matrixExpVec G c u))
+    (hres : ‖res s - pairedWindowSpan
+        (toCMat R *ᵥ matrixExpVec G c s)‖ ≤ leak * ‖matrixExpVec G c s‖) :
+    ‖⟪conjL2 4 (path (t - s)), res s⟫_ℂ -
+      matrixExpVec G c (t - s) ⬝ᵥ
+        (toCMat (pairedRLitPT V R) *ᵥ matrixExpVec G c s)‖ ≤
+      Real.sqrt 450 * leak *
+        ‖toCMat (pairedVMat V) *ᵥ matrixExpVec G c (t - s)‖ *
+        ‖matrixExpVec G c s‖ := by
+  let y1 : Fin 5 → ℂ := matrixExpVec G c (t - s)
+  let y2 : Fin 5 → ℂ := matrixExpVec G c s
+  let span1 : L2d 4 := pairedWindowSpan (toCMat (pairedVMat V) *ᵥ y1)
+  let span2 : L2d 4 := pairedWindowSpan (toCMat R *ᵥ y2)
+  let e : L2d 4 := res s - span2
+  have hpath1 : path (t - s) = span1 := hpath (t - s)
+  have hres_eq : res s = span2 + e := by
+    dsimp [e]
+    abel
+  have hgram : y1 ⬝ᵥ (toCMat (pairedRLitPT V R) *ᵥ y2) =
+      ⟪conjL2 4 span1, span2⟫_ℂ := by
+    dsimp [span1, span2, y1, y2]
+    exact (inner_conj_pairedPathResidual V R y1 y2).symm
+  have hident : ⟪conjL2 4 (path (t - s)), res s⟫_ℂ -
+      y1 ⬝ᵥ (toCMat (pairedRLitPT V R) *ᵥ y2) =
+      ⟪conjL2 4 span1, e⟫_ℂ := by
+    rw [hpath1, hres_eq, inner_add_right, hgram]
+    abel
+  rw [hident]
+  calc ‖⟪conjL2 4 span1, e⟫_ℂ‖
+      ≤ ‖conjL2 4 span1‖ * ‖e‖ := norm_inner_le_norm _ _
+    _ = ‖span1‖ * ‖e‖ := by rw [norm_conjL2]
+    _ ≤ ‖span1‖ * (leak * ‖y2‖) := by
+        gcongr
+    _ ≤ (Real.sqrt 450 * ‖toCMat (pairedVMat V) *ᵥ y1‖) * (leak * ‖y2‖) := by
+        have hspannorm := pairedWindowSpan_norm_le_sqrt_card
+          (toCMat (pairedVMat V) *ᵥ y1)
+        have hnn : 0 ≤ leak * ‖y2‖ := mul_nonneg hleak (norm_nonneg _)
+        exact mul_le_mul_of_nonneg_right hspannorm hnn
+    _ = Real.sqrt 450 * leak * ‖toCMat (pairedVMat V) *ᵥ y1‖ * ‖y2‖ := by ring
+
 end BookProof.Phi4.PairedAction
