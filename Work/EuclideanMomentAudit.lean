@@ -67,6 +67,22 @@ open BookProof.FiniteNOS
 #audit_axioms scalarK_isSelfAdjoint
 #audit_axioms reflectedForm_scalarK_re_nonneg
 
+/-! ## Complex-time analyticity (EF4 OS0 input) -/
+
+#audit_axioms euclidEvolC
+#audit_axioms euclidEvolC_ofReal
+#audit_axioms analyticAt_euclidEvolC
+#audit_axioms continuous_euclidEvolC
+#audit_axioms continuous_euclidEvol
+#audit_axioms euclidWordC
+#audit_axioms euclidMomentC
+#audit_axioms toComplexWord
+#audit_axioms euclidWordC_toComplexWord
+#audit_axioms euclidMomentC_toComplexWord
+#audit_axioms analyticAt_euclidWordC_const
+#audit_axioms analyticAt_euclidWordC_cons
+#audit_axioms analyticAt_euclidMomentC_cons
+
 /-! ## The moment hierarchy's definitions
 
 The definitions the theorems are about, audited for the same reason: a definition that pulled in an
