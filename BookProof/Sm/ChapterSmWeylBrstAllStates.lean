@@ -99,6 +99,9 @@ open scoped InnerProductSpace BigOperators Norms.Operator
 
 noncomputable section
 
+set_option maxRecDepth 2000
+set_option maxHeartbeats 800000
+
 /-! ## Part 1 — Infinitesimal 12-generator remnant Gauss algebra on `D_core` -/
 
 private theorem pgLp_add {d : ℕ} (p q : MvPolynomial (Fin d) ℂ) :
@@ -179,14 +182,14 @@ theorem smBosGenMat_antisymm (g : Fin 12) : (smBosGenMat g)ᵀ = -smBosGenMat g 
         · simp
       · rw [if_neg hmod, if_neg (Ne.symm hmod)]; simp
     · rw [dif_pos hcg, dif_neg hrg]
-      simp only [show ¬ (3 ≤ r.val ∧ r.val < 27) by omega, ite_false]
+      simp only [show ¬ (3 ≤ r.val ∧ r.val < 27) by omega]
       by_cases hrw : r.val < 36
       · simp [hrw, show ¬ (27 ≤ c.val ∧ c.val < 36) by omega]
       · by_cases hrb : r.val < 39
         · simp [hrw, hrb]
         · simp [hrw, hrb, show ¬ 39 ≤ c.val by omega]
     · rw [dif_neg hcg, dif_pos hrg]
-      simp only [show ¬ (3 ≤ c.val ∧ c.val < 27) by omega, ite_false]
+      simp only [show ¬ (3 ≤ c.val ∧ c.val < 27) by omega]
       by_cases hcw : c.val < 36
       · simp [hcw, show ¬ (27 ≤ r.val ∧ r.val < 36) by omega]
       · by_cases hcb : c.val < 39
@@ -204,12 +207,12 @@ theorem smBosGenMat_antisymm (g : Fin 12) : (smBosGenMat g)ᵀ = -smBosGenMat g 
           · simp
         · rw [if_neg hmod, if_neg (Ne.symm hmod)]; simp
       · rw [dif_pos hcw, dif_neg hrw]
-        simp only [show ¬ (27 ≤ r.val ∧ r.val < 36) by omega, ite_false]
+        simp only [show ¬ (27 ≤ r.val ∧ r.val < 36) by omega]
         by_cases hrb : r.val < 39
         · simp [hrb]
         · simp [hrb, show ¬ 39 ≤ c.val by omega]
       · rw [dif_neg hcw, dif_pos hrw]
-        simp only [show ¬ (27 ≤ c.val ∧ c.val < 36) by omega, ite_false]
+        simp only [show ¬ (27 ≤ c.val ∧ c.val < 36) by omega]
         by_cases hcb : c.val < 39
         · simp [hcb]
         · simp [hcb, show ¬ 39 ≤ r.val by omega]
@@ -224,8 +227,8 @@ theorem smBosGenMat_antisymm (g : Fin 12) : (smBosGenMat g)ᵀ = -smBosGenMat g 
           · rw [dif_pos hg, dif_pos hg]; exact smQuatTgen_antisymm ⟨g.val - 8, by omega⟩ _ _
           · rw [dif_neg hg, dif_neg hg]
             by_cases hy : g.val = 11
-            · rw [if_pos hy, if_pos hy, smQuatYgen_antisymm]; ring
-            · rw [if_neg hy, if_neg hy]
+            · rw [if_pos hy, if_pos hy, smQuatYgen_antisymm]
+            · rw [if_neg hy, if_neg hy, neg_zero]
 
 private theorem adMat_bracket {Nc : ℕ} (G : GaugeAlgebra Nc) (a b : Fin Nc) :
     adMat G a * adMat G b - adMat G b * adMat G a = -∑ c : Fin Nc, G.f a b c • adMat G c := by
@@ -255,6 +258,58 @@ private theorem adMat_bracket {Nc : ℕ} (G : GaugeAlgebra Nc) (a b : Fin Nc) :
       rw [h1 e, h2 e, h3 e]; ring
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib] at hsum
   linarith
+
+private theorem smBosGenMat_apply_k (g : Fin 12) {r : Fin 43} (hr : r.val < 3) (c : Fin 43) :
+    smBosGenMat g r c = 0 := by
+  unfold smBosGenMat; exact dif_pos hr
+
+private theorem smBosGenMat_apply_G (g : Fin 12) {r : Fin 43} (hr1 : ¬ r.val < 3) (hr2 : r.val < 27)
+    (c : Fin 43) :
+    smBosGenMat g r c =
+      if hcg : 3 ≤ c.val ∧ c.val < 27 then
+        if (r.val - 3) % 3 = (c.val - 3) % 3 then
+          if hg : g.val < 8 then
+            adMat su3GaugeAlgebra ⟨g.val, hg⟩ ⟨(r.val - 3) / 3, by omega⟩
+              ⟨(c.val - 3) / 3, by omega⟩
+          else 0
+        else 0
+      else 0 := by
+  unfold smBosGenMat; rw [dif_neg hr1, dif_pos hr2]
+
+private theorem smBosGenMat_apply_W (g : Fin 12) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : ¬ r.val < 27) (hr3 : r.val < 36) (c : Fin 43) :
+    smBosGenMat g r c =
+      if hcw : 27 ≤ c.val ∧ c.val < 36 then
+        if (r.val - 27) % 3 = (c.val - 27) % 3 then
+          if hg : 8 ≤ g.val ∧ g.val < 11 then
+            adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ ⟨(r.val - 27) / 3, by omega⟩
+              ⟨(c.val - 27) / 3, by omega⟩
+          else 0
+        else 0
+      else 0 := by
+  unfold smBosGenMat; rw [dif_neg hr1, dif_neg hr2, dif_pos hr3]
+
+private theorem smBosGenMat_apply_B (g : Fin 12) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : ¬ r.val < 27) (hr3 : ¬ r.val < 36) (hr4 : r.val < 39) (c : Fin 43) :
+    smBosGenMat g r c = 0 := by
+  unfold smBosGenMat; rw [dif_neg hr1, dif_neg hr2, dif_neg hr3, dif_pos hr4]
+
+private theorem smBosGenMat_apply_Phi (g : Fin 12) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : ¬ r.val < 27) (hr3 : ¬ r.val < 36) (hr4 : ¬ r.val < 39) (c : Fin 43) :
+    smBosGenMat g r c =
+      if hcφ : 39 ≤ c.val then
+        if hg : 8 ≤ g.val ∧ g.val < 11 then
+          smQuatTgen ⟨g.val - 8, by omega⟩ ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩
+        else if g.val = 11 then
+          -smQuatYgen ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩
+        else 0
+      else 0 := by
+  unfold smBosGenMat; rw [dif_neg hr1, dif_neg hr2, dif_neg hr3, dif_neg hr4]
+
+private theorem adMat_congr {Nc : ℕ} (G : GaugeAlgebra Nc) {g₁ g₂ b₁ b₂ c₁ c₂ : Fin Nc}
+    (hg : g₁ = g₂) (hb : b₁ = b₂) (hc : c₁ = c₂) :
+    adMat G g₁ b₁ c₁ = adMat G g₂ b₂ c₂ := by
+  subst hg; subst hb; subst hc; rfl
 
 private theorem smBosGenMat_block_mul (g₁ g₂ : Fin 12) (r c : Fin 43) :
     (smBosGenMat g₁ * smBosGenMat g₂) r c =
@@ -294,376 +349,771 @@ private theorem smBosGenMat_block_mul (g₁ g₂ : Fin 12) (r c : Fin 43) :
           (A₁ * A₂) ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩
         else 0 := by
   rw [Matrix.mul_apply]
-  split_ifs with hrk hrg hcg hmod h1 h2 hrw hcw hmodw h1w h2w hrb hcφ
-  all_goals try
-    (refine Finset.sum_eq_zero fun k _ => ?_
-     unfold smBosGenMat; split_ifs <;> simp_all <;> omega)
-  · -- G block
-    let emb : Fin 8 → Fin 43 := fun b => ⟨3 + 3 * b.val + (r.val - 3) % 3, by omega⟩
-    have hinj : Function.Injective emb := fun a b h =>
-      Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega)
-    rw [Matrix.mul_apply, ← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-    · rw [Finset.sum_image (fun a _ b _ h => hinj h)]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
-      have hk2 : (emb b).val < 27 := by dsimp [emb]; omega
-      have hkm : (emb b).val - 3 = 3 * b.val + (r.val - 3) % 3 := by dsimp [emb]; omega
-      simp [smBosGenMat, hrk, hrg, hcg, hmod, h1, h2, hk1, hk2, hkm,
-        show (3 * b.val + (r.val - 3) % 3) % 3 = (r.val - 3) % 3 by omega,
-        show (3 * b.val + (r.val - 3) % 3) / 3 = b.val by omega,
-        show (3 * b.val + (r.val - 3) % 3) % 3 = (c.val - 3) % 3 by omega]
-    · intro k _ hk
-      unfold smBosGenMat
-      by_cases h1k : k.val < 3
-      · simp [hrk, hrg, h1k]
-      · by_cases h2k : k.val < 27
-        · by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
-          · exfalso; apply hk; refine Finset.mem_image.mpr ⟨⟨(k.val - 3) / 3, by omega⟩,
-              Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩
-          · simp [hrk, hrg, h1k, h2k, hmk]
-        · simp [hrk, hrg, h1k, h2k]
-  · -- W block
-    let emb : Fin 3 → Fin 43 := fun b => ⟨27 + 3 * b.val + (r.val - 27) % 3, by omega⟩
-    have hinj : Function.Injective emb := fun a b h =>
-      Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega)
-    rw [Matrix.mul_apply, ← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-    · rw [Finset.sum_image (fun a _ b _ h => hinj h)]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
-      have hk2 : ¬ (emb b).val < 27 := by dsimp [emb]; omega
-      have hk3 : (emb b).val < 36 := by dsimp [emb]; omega
-      have hkm : (emb b).val - 27 = 3 * b.val + (r.val - 27) % 3 := by dsimp [emb]; omega
-      simp [smBosGenMat, hrk, hrg, hrw, hcw, hmodw, h1w, h2w, hk1, hk2, hk3, hkm,
-        show (3 * b.val + (r.val - 27) % 3) % 3 = (r.val - 27) % 3 by omega,
-        show (3 * b.val + (r.val - 27) % 3) / 3 = b.val by omega,
-        show (3 * b.val + (r.val - 27) % 3) % 3 = (c.val - 27) % 3 by omega]
-    · intro k _ hk
-      unfold smBosGenMat
-      by_cases h1k : k.val < 3
-      · simp [hrk, hrg, hrw, h1k]
-      · by_cases h2k : k.val < 27
-        · simp [hrk, hrg, hrw, h1k, h2k]
-        · by_cases h3k : k.val < 36
-          · by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
-            · exfalso; apply hk; refine Finset.mem_image.mpr ⟨⟨(k.val - 27) / 3, by omega⟩,
-                Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩
-            · simp [hrk, hrg, hrw, h1k, h2k, h3k, hmk]
-          · simp [hrk, hrg, hrw, h1k, h2k, h3k]
-  · -- φ block
-    let emb : Fin 4 → Fin 43 := fun b => ⟨39 + b.val, by omega⟩
-    have hinj : Function.Injective emb := fun a b h =>
-      Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega)
-    rw [Matrix.mul_apply, ← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-    · rw [Finset.sum_image (fun a _ b _ h => hinj h)]
-      refine Finset.sum_congr rfl fun b _ => ?_
-      have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
-      have hk2 : ¬ (emb b).val < 27 := by dsimp [emb]; omega
-      have hk3 : ¬ (emb b).val < 36 := by dsimp [emb]; omega
-      have hk4 : ¬ (emb b).val < 39 := by dsimp [emb]; omega
-      have hkm : (emb b).val - 39 = b.val := by dsimp [emb]; omega
-      simp only [smBosGenMat, hrk, hrg, hrw, hrb, hcφ, hk1, hk2, hk3, hk4, dite_false, dite_true,
-        show 39 ≤ (emb b).val by dsimp [emb]; omega, hkm]
-      split_ifs <;> simp
-    · intro k _ hk
-      unfold smBosGenMat
-      by_cases h1k : k.val < 39
-      · simp [hrk, hrg, hrw, hrb, h1k]; split_ifs <;> simp <;> omega
-      · exfalso; apply hk; refine Finset.mem_image.mpr ⟨⟨k.val - 39, by omega⟩,
-          Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩
+  by_cases hrk : r.val < 3
+  · rw [dif_pos hrk]
+    exact Finset.sum_eq_zero fun k _ => by rw [smBosGenMat_apply_k g₁ hrk, zero_mul]
+  · rw [dif_neg hrk]
+    by_cases hrg : r.val < 27
+    · rw [dif_pos hrg]
+      by_cases hcg : 3 ≤ c.val ∧ c.val < 27
+      · rw [dif_pos hcg]
+        by_cases hmod : (r.val - 3) % 3 = (c.val - 3) % 3
+        · rw [if_pos hmod]
+          by_cases h1 : g₁.val < 8
+          · rw [dif_pos h1]
+            by_cases h2 : g₂.val < 8
+            · rw [dif_pos h2]
+              let emb : Fin 8 → Fin 43 := fun b => ⟨3 + 3 * b.val + (r.val - 3) % 3, by omega⟩
+              have hinj : Function.Injective emb := fun a b h =>
+                Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega)
+              rw [Matrix.mul_apply, ← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+              · rw [Finset.sum_image (fun a _ b _ h => hinj h)]
+                refine Finset.sum_congr rfl fun b _ => ?_
+                have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
+                have hk2 : (emb b).val < 27 := by dsimp [emb]; omega
+                rw [smBosGenMat_apply_G g₁ hrk hrg (emb b),
+                  smBosGenMat_apply_G g₂ hk1 hk2 c,
+                  dif_pos (show 3 ≤ (emb b).val ∧ (emb b).val < 27 from ⟨by omega, hk2⟩),
+                  if_pos (show (r.val - 3) % 3 = ((emb b).val - 3) % 3 by dsimp [emb]; omega),
+                  dif_pos h1, dif_pos hcg,
+                  if_pos (show ((emb b).val - 3) % 3 = (c.val - 3) % 3 by dsimp [emb]; omega),
+                  dif_pos h2]
+                congr 1
+                · exact adMat_congr su3GaugeAlgebra rfl rfl (Fin.ext (by dsimp [emb]; omega))
+                · exact adMat_congr su3GaugeAlgebra rfl (Fin.ext (by dsimp [emb]; omega)) rfl
+              · intro k _ hk
+                rw [smBosGenMat_apply_G g₁ hrk hrg k]
+                by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+                · rw [dif_pos hk1]
+                  by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
+                  · exfalso; apply hk; refine Finset.mem_image.mpr ⟨⟨(k.val - 3) / 3, by omega⟩,
+                      Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩
+                  · rw [if_neg hmk, zero_mul]
+                · rw [dif_neg hk1, zero_mul]
+            · rw [dif_neg h2]
+              refine Finset.sum_eq_zero fun k _ => ?_
+              rw [smBosGenMat_apply_G g₁ hrk hrg k]
+              by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+              · rw [dif_pos hk1, smBosGenMat_apply_G g₂ (by omega) hk1.2 c, dif_pos hcg]
+                by_cases hmk : (k.val - 3) % 3 = (c.val - 3) % 3
+                · rw [if_pos hmk, dif_neg h2, mul_zero]
+                · rw [if_neg hmk, mul_zero]
+              · rw [dif_neg hk1, zero_mul]
+          · rw [dif_neg h1]
+            refine Finset.sum_eq_zero fun k _ => ?_
+            rw [smBosGenMat_apply_G g₁ hrk hrg k]
+            by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+            · rw [dif_pos hk1]
+              by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
+              · rw [if_pos hmk, dif_neg h1, zero_mul]
+              · rw [if_neg hmk, zero_mul]
+            · rw [dif_neg hk1, zero_mul]
+        · rw [if_neg hmod]
+          refine Finset.sum_eq_zero fun k _ => ?_
+          rw [smBosGenMat_apply_G g₁ hrk hrg k]
+          by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+          · rw [dif_pos hk1]
+            by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
+            · rw [smBosGenMat_apply_G g₂ (by omega) hk1.2 c, dif_pos hcg,
+                if_neg (fun h => hmod (hmk.trans h)), mul_zero]
+            · rw [if_neg hmk, zero_mul]
+          · rw [dif_neg hk1, zero_mul]
+      · rw [dif_neg hcg]
+        refine Finset.sum_eq_zero fun k _ => ?_
+        rw [smBosGenMat_apply_G g₁ hrk hrg k]
+        by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+        · rw [dif_pos hk1, smBosGenMat_apply_G g₂ (by omega) hk1.2 c, dif_neg hcg, mul_zero]
+        · rw [dif_neg hk1, zero_mul]
+    · rw [dif_neg hrg]
+      by_cases hrw : r.val < 36
+      · rw [dif_pos hrw]
+        by_cases hcw : 27 ≤ c.val ∧ c.val < 36
+        · rw [dif_pos hcw]
+          by_cases hmodw : (r.val - 27) % 3 = (c.val - 27) % 3
+          · rw [if_pos hmodw]
+            by_cases h1w : 8 ≤ g₁.val ∧ g₁.val < 11
+            · rw [dif_pos h1w]
+              by_cases h2w : 8 ≤ g₂.val ∧ g₂.val < 11
+              · rw [dif_pos h2w]
+                let emb : Fin 3 → Fin 43 := fun b => ⟨27 + 3 * b.val + (r.val - 27) % 3, by omega⟩
+                have hinj : Function.Injective emb := fun a b h =>
+                  Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega)
+                rw [Matrix.mul_apply, ← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+                · rw [Finset.sum_image (fun a _ b _ h => hinj h)]
+                  refine Finset.sum_congr rfl fun b _ => ?_
+                  have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
+                  have hk2 : ¬ (emb b).val < 27 := by dsimp [emb]; omega
+                  have hk3 : (emb b).val < 36 := by dsimp [emb]; omega
+                  rw [smBosGenMat_apply_W g₁ hrk hrg hrw (emb b),
+                    smBosGenMat_apply_W g₂ hk1 hk2 hk3 c,
+                    dif_pos (show 27 ≤ (emb b).val ∧ (emb b).val < 36 from ⟨by omega, hk3⟩),
+                    if_pos (show (r.val - 27) % 3 = ((emb b).val - 27) % 3 by dsimp [emb]; omega),
+                    dif_pos h1w, dif_pos hcw,
+                    if_pos (show ((emb b).val - 27) % 3 = (c.val - 27) % 3 by dsimp [emb]; omega),
+                    dif_pos h2w]
+                  congr 1
+                  · exact adMat_congr su2GaugeAlgebra rfl rfl (Fin.ext (by dsimp [emb]; omega))
+                  · exact adMat_congr su2GaugeAlgebra rfl (Fin.ext (by dsimp [emb]; omega)) rfl
+                · intro k _ hk
+                  rw [smBosGenMat_apply_W g₁ hrk hrg hrw k]
+                  by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+                  · rw [dif_pos hk1]
+                    by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
+                    · exfalso; apply hk; refine Finset.mem_image.mpr ⟨⟨(k.val - 27) / 3, by omega⟩,
+                        Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩
+                    · rw [if_neg hmk, zero_mul]
+                  · rw [dif_neg hk1, zero_mul]
+              · rw [dif_neg h2w]
+                refine Finset.sum_eq_zero fun k _ => ?_
+                rw [smBosGenMat_apply_W g₁ hrk hrg hrw k]
+                by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+                · rw [dif_pos hk1, smBosGenMat_apply_W g₂ (by omega) (by omega) hk1.2 c, dif_pos hcw]
+                  by_cases hmk : (k.val - 27) % 3 = (c.val - 27) % 3
+                  · rw [if_pos hmk, dif_neg h2w, mul_zero]
+                  · rw [if_neg hmk, mul_zero]
+                · rw [dif_neg hk1, zero_mul]
+            · rw [dif_neg h1w]
+              refine Finset.sum_eq_zero fun k _ => ?_
+              rw [smBosGenMat_apply_W g₁ hrk hrg hrw k]
+              by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+              · rw [dif_pos hk1]
+                by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
+                · rw [if_pos hmk, dif_neg h1w, zero_mul]
+                · rw [if_neg hmk, zero_mul]
+              · rw [dif_neg hk1, zero_mul]
+          · rw [if_neg hmodw]
+            refine Finset.sum_eq_zero fun k _ => ?_
+            rw [smBosGenMat_apply_W g₁ hrk hrg hrw k]
+            by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+            · rw [dif_pos hk1]
+              by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
+              · rw [smBosGenMat_apply_W g₂ (by omega) (by omega) hk1.2 c, dif_pos hcw,
+                  if_neg (fun h => hmodw (hmk.trans h)), mul_zero]
+              · rw [if_neg hmk, zero_mul]
+            · rw [dif_neg hk1, zero_mul]
+        · rw [dif_neg hcw]
+          refine Finset.sum_eq_zero fun k _ => ?_
+          rw [smBosGenMat_apply_W g₁ hrk hrg hrw k]
+          by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+          · rw [dif_pos hk1, smBosGenMat_apply_W g₂ (by omega) (by omega) hk1.2 c,
+              dif_neg hcw, mul_zero]
+          · rw [dif_neg hk1, zero_mul]
+      · rw [dif_neg hrw]
+        by_cases hrb : r.val < 39
+        · rw [dif_pos hrb]
+          exact Finset.sum_eq_zero fun k _ => by
+            rw [smBosGenMat_apply_B g₁ hrk hrg hrw hrb k, zero_mul]
+        · rw [dif_neg hrb]
+          by_cases hcφ : 39 ≤ c.val
+          · rw [dif_pos hcφ]
+            let emb : Fin 4 → Fin 43 := fun b => ⟨39 + b.val, by omega⟩
+            have hinj : Function.Injective emb := fun a b h =>
+              Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega)
+            rw [Matrix.mul_apply, ← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+            · rw [Finset.sum_image (fun a _ b _ h => hinj h)]
+              refine Finset.sum_congr rfl fun b _ => ?_
+              have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
+              have hk2 : ¬ (emb b).val < 27 := by dsimp [emb]; omega
+              have hk3 : ¬ (emb b).val < 36 := by dsimp [emb]; omega
+              have hk4 : ¬ (emb b).val < 39 := by dsimp [emb]; omega
+              have hkm : (emb b).val - 39 = b.val := by dsimp [emb]; omega
+              rw [smBosGenMat_apply_Phi g₁ hrk hrg hrw hrb (emb b),
+                smBosGenMat_apply_Phi g₂ hk1 hk2 hk3 hk4 c,
+                dif_pos (show 39 ≤ (emb b).val by omega), dif_pos hcφ]
+              congr 1
+              · by_cases h1 : 8 ≤ g₁.val ∧ g₁.val < 11
+                · rw [dif_pos h1, dif_pos h1]; simp [Matrix.of_apply, hkm]
+                · rw [dif_neg h1, dif_neg h1]
+                  by_cases hy : g₁.val = 11
+                  · rw [if_pos hy, if_pos hy]; simp [Matrix.of_apply, hkm]
+                  · rw [if_neg hy, if_neg hy]; simp
+              · by_cases h2 : 8 ≤ g₂.val ∧ g₂.val < 11
+                · rw [dif_pos h2, dif_pos h2]; simp [Matrix.of_apply, hkm]
+                · rw [dif_neg h2, dif_neg h2]
+                  by_cases hy : g₂.val = 11
+                  · rw [if_pos hy, if_pos hy]; simp [Matrix.of_apply, hkm]
+                  · rw [if_neg hy, if_neg hy]; simp
+            · intro k _ hk
+              rw [smBosGenMat_apply_Phi g₁ hrk hrg hrw hrb k]
+              by_cases hkφ : 39 ≤ k.val
+              · exfalso; apply hk; refine Finset.mem_image.mpr ⟨⟨k.val - 39, by omega⟩,
+                  Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩
+              · rw [dif_neg hkφ, zero_mul]
+          · rw [dif_neg hcφ]
+            refine Finset.sum_eq_zero fun k _ => ?_
+            rw [smBosGenMat_apply_Phi g₁ hrk hrg hrw hrb k]
+            by_cases hkφ : 39 ≤ k.val
+            · rw [dif_pos hkφ, smBosGenMat_apply_Phi g₂ (by omega) (by omega) (by omega) (by omega) c,
+                dif_neg hcφ, mul_zero]
+            · rw [dif_neg hkφ, zero_mul]
 
 /-- **The 12 bosonic generators close with `smStruct su3Fabc`.** -/
 theorem smBosGenMat_bracket (a b : Fin 12) :
     smBosGenMat a * smBosGenMat b - smBosGenMat b * smBosGenMat a =
       -∑ c : Fin 12, smStruct su3Fabc a b c • smBosGenMat c := by
+  have hstruct_zero : ∀ (r c : Fin 43),
+      (∀ d : Fin 12, smStruct su3Fabc a b d = 0 ∨ smBosGenMat d r c = 0) →
+      (0 : ℝ) - 0 = -∑ d : Fin 12, smStruct su3Fabc a b d * smBosGenMat d r c := fun r c h => by
+    rw [sub_self]; symm; refine neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => ?_)
+    rcases h d with hz | hz <;> simp [hz]
+  have hsm_G : ∀ d : Fin 12, ¬ d.val < 8 → smStruct su3Fabc a b d = 0 ∨ (∀ r c, ¬ r.val < 3 → r.val < 27 → smBosGenMat d r c = 0) :=
+    fun d hd => Or.inr fun r c hr1 hr2 => by
+      rw [smBosGenMat_apply_G d hr1 hr2 c]; split_ifs <;> simp [hd]
+  have hidx_su3 : ∀ (x : Fin 12) (hx : x.val < 8),
+      smIdxEquiv x = Sum.inl ⟨x.val, hx⟩ := by
+    intro x hx
+    exact Equiv.apply_eq_iff_eq_symm_apply.mpr <| Fin.ext <| by
+      simp [smIdxEquiv, finSumFinEquiv_apply_left]
+  have hidx_su2 : ∀ (x : Fin 12) (hx : 8 ≤ x.val ∧ x.val < 11),
+      smIdxEquiv x = Sum.inr (Sum.inl ⟨x.val - 8, by omega⟩) := by
+    intro x hx
+    exact Equiv.apply_eq_iff_eq_symm_apply.mpr <| Fin.ext <| by
+      simp [smIdxEquiv, finSumFinEquiv_apply_right, finSumFinEquiv_apply_left]; omega
+  have hidx_u1 : ∀ (x : Fin 12) (hx : x.val = 11),
+      smIdxEquiv x = Sum.inr (Sum.inr ⟨0, by omega⟩) := by
+    intro x hx
+    exact Equiv.apply_eq_iff_eq_symm_apply.mpr <| Fin.ext <| by
+      simp [smIdxEquiv, finSumFinEquiv_apply_right]; omega
+  have hsm_su3 : ∀ (x y z : Fin 12) (hx : x.val < 8) (hy : y.val < 8) (hz : z.val < 8),
+      smStruct su3Fabc x y z = su3Fabc ⟨x.val, hx⟩ ⟨y.val, hy⟩ ⟨z.val, hz⟩ := by
+    intro x y z hx hy hz
+    simp [smStruct, hidx_su3 x hx, hidx_su3 y hy, hidx_su3 z hz, BookProof.SmBrstGhost.sumStruct]
+  have hsm_su3_zero : ∀ (x y z : Fin 12), (¬ (x.val < 8 ∧ y.val < 8 ∧ z.val < 8)) →
+      (x.val < 8 ∨ y.val < 8 ∨ z.val < 8) → smStruct su3Fabc x y z = 0 := by
+    intro x y z hnot hor
+    have hcase : ∀ w : Fin 12, (w.val < 8 ∧ ∃ v, smIdxEquiv w = Sum.inl v) ∨
+        (¬ w.val < 8 ∧ ∃ v, smIdxEquiv w = Sum.inr v) := fun w => by
+      by_cases hw : w.val < 8
+      · exact Or.inl ⟨hw, _, hidx_su3 w hw⟩
+      · by_cases hw2 : w.val < 11
+        · exact Or.inr ⟨hw, _, hidx_su2 w ⟨by omega, hw2⟩⟩
+        · exact Or.inr ⟨hw, _, hidx_u1 w (by omega)⟩
+    rcases hcase x with ⟨hx, vx, hvx⟩ | ⟨hx, vx, hvx⟩ <;>
+    rcases hcase y with ⟨hy, vy, hvy⟩ | ⟨hy, vy, hvy⟩ <;>
+    rcases hcase z with ⟨hz, vz, hvz⟩ | ⟨hz, vz, hvz⟩ <;>
+    try (exfalso; exact hnot ⟨hx, hy, hz⟩)
+    all_goals try (exfalso; omega)
+    all_goals simp [smStruct, hvx, hvy, hvz, BookProof.SmBrstGhost.sumStruct]
+  have hsm_su2 : ∀ (x y z : Fin 12) (hx : 8 ≤ x.val ∧ x.val < 11)
+      (hy : 8 ≤ y.val ∧ y.val < 11) (hz : 8 ≤ z.val ∧ z.val < 11),
+      smStruct su3Fabc x y z =
+        su2Struct ⟨x.val - 8, by omega⟩ ⟨y.val - 8, by omega⟩ ⟨z.val - 8, by omega⟩ := by
+    intro x y z hx hy hz
+    simp [smStruct, hidx_su2 x hx, hidx_su2 y hy, hidx_su2 z hz, BookProof.SmBrstGhost.sumStruct]
+  have hsm_su2_zero : ∀ (x y z : Fin 12),
+      ¬ ((8 ≤ x.val ∧ x.val < 11) ∧ (8 ≤ y.val ∧ y.val < 11) ∧ (8 ≤ z.val ∧ z.val < 11)) →
+      ((8 ≤ x.val ∧ x.val < 11) ∨ (8 ≤ y.val ∧ y.val < 11) ∨ (8 ≤ z.val ∧ z.val < 11)) →
+      smStruct su3Fabc x y z = 0 := by
+    intro x y z hnot hor
+    have hcase : ∀ w : Fin 12,
+        (w.val < 8 ∧ ∃ v, smIdxEquiv w = Sum.inl v) ∨
+        ((8 ≤ w.val ∧ w.val < 11) ∧ ∃ v, smIdxEquiv w = Sum.inr (Sum.inl v)) ∨
+        (w.val = 11 ∧ ∃ v, smIdxEquiv w = Sum.inr (Sum.inr v)) := fun w => by
+      by_cases hw : w.val < 8
+      · exact Or.inl ⟨hw, _, hidx_su3 w hw⟩
+      · by_cases hw2 : w.val < 11
+        · exact Or.inr (Or.inl ⟨⟨by omega, hw2⟩, _, hidx_su2 w ⟨by omega, hw2⟩⟩)
+        · exact Or.inr (Or.inr ⟨by omega, _, hidx_u1 w (by omega)⟩)
+    rcases hcase x with ⟨hx, vx, hvx⟩ | ⟨hx, vx, hvx⟩ | ⟨hx, vx, hvx⟩ <;>
+    rcases hcase y with ⟨hy, vy, hvy⟩ | ⟨hy, vy, hvy⟩ | ⟨hy, vy, hvy⟩ <;>
+    rcases hcase z with ⟨hz, vz, hvz⟩ | ⟨hz, vz, hvz⟩ | ⟨hz, vz, hvz⟩ <;>
+    try (exfalso; exact hnot ⟨hx, hy, hz⟩)
+    all_goals try (exfalso; omega)
+    all_goals simp [smStruct, hvx, hvy, hvz, BookProof.SmBrstGhost.sumStruct]
   ext r c
   simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   rw [smBosGenMat_block_mul a b r c, smBosGenMat_block_mul b a r c]
-  split_ifs with hrk hrg hcg hmod ha hb hrw hcw hmodw haw hbw hrb hcφ
-  all_goals try (
-    symm; refine neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => ?_)
-    have : smStruct su3Fabc a b d = 0 ∨ smBosGenMat d r c = 0 := by
-      unfold smStruct BookProof.SmBrstGhost.sumStruct smBosGenMat
-      rcases ha' : (finSumFinEquiv.symm a : (Fin 8 ⊕ Fin 3) ⊕ Fin 1) with (a3 | a2) | a1 <;>
-      rcases hb' : (finSumFinEquiv.symm b : (Fin 8 ⊕ Fin 3) ⊕ Fin 1) with (b3 | b2) | b1 <;>
-      rcases hd' : (finSumFinEquiv.symm d : (Fin 8 ⊕ Fin 3) ⊕ Fin 1) with (d3 | d2) | d1 <;>
-      simp_all <;> try omega
-    rcases this with hz | hz <;> simp [hz])
-  · -- G block: both a, b < 8
-    have h := congrFun (congrFun (adMat_bracket su3GaugeAlgebra ⟨a.val, ha⟩ ⟨b.val, hb⟩)
-      ⟨(r.val - 3) / 3, by omega⟩) ⟨(c.val - 3) / 3, by omega⟩
-    simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply,
-      smul_eq_mul] at h
-    rw [h]; congr 1
-    let emb : Fin 8 → Fin 12 := fun d => ⟨d.val, by omega⟩
-    rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-    · rw [Finset.sum_image (fun x _ y _ hxy => Fin.ext (congrArg Fin.val hxy))]
-      refine Finset.sum_congr rfl fun d _ => ?_
-      have hs : smStruct su3Fabc a b (emb d) = su3Fabc ⟨a.val, ha⟩ ⟨b.val, hb⟩ d := by
-        simp [smStruct, BookProof.SmBrstGhost.sumStruct, emb,
-          show a.val < 8 from ha, show b.val < 8 from hb,
-          finSumFinEquiv_symm_apply_castAdd]
-      simp [smBosGenMat, hrk, hrg, hcg, hmod, d.isLt, emb, hs, su3GaugeAlgebra]
-    · intro d _ hd
-      have hge : 8 ≤ d.val := by
-        by_contra hlt; push_neg at hlt
-        exact hd (Finset.mem_image.mpr ⟨⟨d.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
-      simp [smBosGenMat, hrk, hrg, hcg, hmod, show ¬ d.val < 8 by omega]
-  · -- W block: both 8 ≤ a, b < 11
-    have h := congrFun (congrFun (adMat_bracket su2GaugeAlgebra ⟨a.val - 8, by omega⟩
-      ⟨b.val - 8, by omega⟩) ⟨(r.val - 27) / 3, by omega⟩) ⟨(c.val - 27) / 3, by omega⟩
-    simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply,
-      smul_eq_mul] at h
-    rw [h]; congr 1
-    let emb : Fin 3 → Fin 12 := fun d => ⟨8 + d.val, by omega⟩
-    rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-    · rw [Finset.sum_image (fun x _ y _ hxy => Fin.ext (by
-        have := congrArg Fin.val hxy; dsimp [emb] at this; omega))]
-      refine Finset.sum_congr rfl fun d _ => ?_
-      have hs : smStruct su3Fabc a b (emb d) =
-          su2Struct ⟨a.val - 8, by omega⟩ ⟨b.val - 8, by omega⟩ d := by
-        have hda : (8 + d.val) - 8 = d.val := by omega
-        simp [smStruct, BookProof.SmBrstGhost.sumStruct, emb,
-          show 8 ≤ a.val ∧ a.val < 11 from haw, show 8 ≤ b.val ∧ b.val < 11 from hbw, hda]
-      simp [smBosGenMat, hrk, hrg, hrw, hcw, hmodw, emb,
-        show 8 ≤ 8 + d.val ∧ 8 + d.val < 11 by omega, hs, su2GaugeAlgebra]
-    · intro d _ hd
-      have hnot : ¬ (8 ≤ d.val ∧ d.val < 11) := fun hok =>
-        hd (Finset.mem_image.mpr ⟨⟨d.val - 8, by omega⟩, Finset.mem_univ _,
-          Fin.ext (by dsimp [emb]; omega)⟩)
-      simp [smBosGenMat, hrk, hrg, hrw, hcw, hmodw, hnot]
-  · -- φ block
-    fin_cases a <;> fin_cases b
-    all_goals
-      try (
-        have hc := congrFun (congrFun (smQuatTgen_bracket _ _) ⟨r.val - 39, by omega⟩)
-          ⟨c.val - 39, by omega⟩
-        simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply,
-          smul_eq_mul] at hc
-        simp only [smBosGenMat, hrk, hrg, hrw, hrb, hcφ, dite_false, dite_true,
-          Fin.sum_univ_twelve]
-        simpa [smStruct, BookProof.SmBrstGhost.sumStruct, su2Struct,
-          BookProof.SmBrstGhost.epsZ, Fin.sum_univ_three] using hc)
-    all_goals
-      try (
-        have hc := congrFun (congrFun (smQuatTgen_comm_smQuatYgen _) ⟨r.val - 39, by omega⟩)
-          ⟨c.val - 39, by omega⟩
-        simp only [Matrix.mul_apply, Matrix.of_apply] at hc ⊢
-        simp [smBosGenMat, hrk, hrg, hrw, hrb, hcφ, smStruct, BookProof.SmBrstGhost.sumStruct,
-          Fin.sum_univ_twelve]; linarith)
-    all_goals
-      simp [smBosGenMat, hrk, hrg, hrw, hrb, hcφ, smStruct, BookProof.SmBrstGhost.sumStruct,
-        Fin.sum_univ_twelve]
+  by_cases hrk : r.val < 3
+  · rw [dif_pos hrk, dif_pos hrk]; exact hstruct_zero r c fun d => Or.inr (smBosGenMat_apply_k d hrk c)
+  · rw [dif_neg hrk, dif_neg hrk]
+    by_cases hrg : r.val < 27
+    · rw [dif_pos hrg, dif_pos hrg]
+      by_cases hcg : 3 ≤ c.val ∧ c.val < 27
+      · rw [dif_pos hcg, dif_pos hcg]
+        by_cases hmod : (r.val - 3) % 3 = (c.val - 3) % 3
+        · rw [if_pos hmod, if_pos hmod]
+          by_cases ha : a.val < 8 <;> by_cases hb : b.val < 8
+          · rw [dif_pos ha, dif_pos hb, dif_pos hb, dif_pos ha]
+            have h := congrFun (congrFun (adMat_bracket su3GaugeAlgebra ⟨a.val, ha⟩ ⟨b.val, hb⟩)
+              ⟨(r.val - 3) / 3, by omega⟩) ⟨(c.val - 3) / 3, by omega⟩
+            simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply,
+              smul_eq_mul] at h
+            rw [h]; congr 1
+            let emb : Fin 8 → Fin 12 := fun d => ⟨d.val, by omega⟩
+            rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+            · rw [Finset.sum_image (g := emb) (f := fun d => smStruct su3Fabc a b d * smBosGenMat d r c)
+                  (fun x _ y _ hxy => Fin.ext (by have := congrArg Fin.val hxy; dsimp [emb] at this; exact this))]
+              refine Finset.sum_congr rfl fun d _ => ?_
+              have hs : smStruct su3Fabc a b (emb d) = su3Fabc ⟨a.val, ha⟩ ⟨b.val, hb⟩ d :=
+                hsm_su3 a b (emb d) ha hb d.isLt
+              rw [smBosGenMat_apply_G (emb d) hrk hrg c, dif_pos hcg, if_pos hmod,
+                dif_pos (show (emb d).val < 8 from d.isLt), hs]
+              rfl
+            · intro d _ hd
+              have hge : ¬ d.val < 8 := fun hlt =>
+                hd (Finset.mem_image.mpr ⟨⟨d.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+              rw [smBosGenMat_apply_G d hrk hrg c, dif_pos hcg, if_pos hmod, dif_neg hge, mul_zero]
+          · rw [dif_pos ha, dif_neg hb, dif_neg hb]
+            exact hstruct_zero r c fun d => Or.inl (hsm_su3_zero a b d (by rintro ⟨_, h, _⟩; exact hb h) (Or.inl ha))
+          · rw [dif_neg ha, dif_pos hb, dif_neg ha]
+            exact hstruct_zero r c fun d => Or.inl (hsm_su3_zero a b d (by rintro ⟨h, _, _⟩; exact ha h) (Or.inr (Or.inl hb)))
+          · rw [dif_neg ha, dif_neg hb]
+            exact hstruct_zero r c fun d => by
+              by_cases hd : d.val < 8
+              · exact Or.inl (hsm_su3_zero a b d (by rintro ⟨h, _, _⟩; exact ha h) (Or.inr (Or.inr hd)))
+              · exact Or.inr (by rw [smBosGenMat_apply_G d hrk hrg c, dif_pos hcg, if_pos hmod, dif_neg hd])
+        · rw [if_neg hmod, if_neg hmod]
+          exact hstruct_zero r c fun d => Or.inr (by rw [smBosGenMat_apply_G d hrk hrg c, dif_pos hcg, if_neg hmod])
+      · rw [dif_neg hcg, dif_neg hcg]
+        exact hstruct_zero r c fun d => Or.inr (by rw [smBosGenMat_apply_G d hrk hrg c, dif_neg hcg])
+    · rw [dif_neg hrg, dif_neg hrg]
+      by_cases hrw : r.val < 36
+      · rw [dif_pos hrw, dif_pos hrw]
+        by_cases hcw : 27 ≤ c.val ∧ c.val < 36
+        · rw [dif_pos hcw, dif_pos hcw]
+          by_cases hmodw : (r.val - 27) % 3 = (c.val - 27) % 3
+          · rw [if_pos hmodw, if_pos hmodw]
+            by_cases haw : 8 ≤ a.val ∧ a.val < 11 <;> by_cases hbw : 8 ≤ b.val ∧ b.val < 11
+            · rw [dif_pos haw, dif_pos hbw, dif_pos hbw, dif_pos haw]
+              have h := congrFun (congrFun (adMat_bracket su2GaugeAlgebra ⟨a.val - 8, by omega⟩
+                ⟨b.val - 8, by omega⟩) ⟨(r.val - 27) / 3, by omega⟩) ⟨(c.val - 27) / 3, by omega⟩
+              simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply,
+                smul_eq_mul] at h
+              rw [h]; congr 1
+              let emb : Fin 3 → Fin 12 := fun d => ⟨8 + d.val, by omega⟩
+              rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+              · rw [Finset.sum_image (g := emb) (f := fun d => smStruct su3Fabc a b d * smBosGenMat d r c)
+                  (fun x _ y _ hxy => Fin.ext (by have := congrArg Fin.val hxy; dsimp [emb] at this; omega))]
+                refine Finset.sum_congr rfl fun d _ => ?_
+                have hd : 8 ≤ (emb d).val ∧ (emb d).val < 11 := by dsimp [emb]; omega
+                have hs : smStruct su3Fabc a b (emb d) =
+                    su2Struct ⟨a.val - 8, by omega⟩ ⟨b.val - 8, by omega⟩ d := by
+                  rw [hsm_su2 a b (emb d) haw hbw hd]; congr 1; exact Fin.ext (by dsimp [emb]; omega)
+                rw [smBosGenMat_apply_W (emb d) hrk hrg hrw c, dif_pos hcw, if_pos hmodw,
+                  dif_pos hd, hs]
+                congr 1; exact adMat_congr su2GaugeAlgebra (Fin.ext (by dsimp [emb]; omega)) rfl rfl
+              · intro d _ hd
+                have hnot : ¬ (8 ≤ d.val ∧ d.val < 11) := fun hok =>
+                  hd (Finset.mem_image.mpr ⟨⟨d.val - 8, by omega⟩, Finset.mem_univ _,
+                    Fin.ext (by dsimp [emb]; omega)⟩)
+                rw [smBosGenMat_apply_W d hrk hrg hrw c, dif_pos hcw, if_pos hmodw, dif_neg hnot, mul_zero]
+            · rw [dif_pos haw, dif_neg hbw, dif_neg hbw]
+              exact hstruct_zero r c fun d => Or.inl (hsm_su2_zero a b d (by rintro ⟨_, h, _⟩; exact hbw h) (Or.inl haw))
+            · rw [dif_neg haw, dif_pos hbw, dif_neg haw]
+              exact hstruct_zero r c fun d => Or.inl (hsm_su2_zero a b d (by rintro ⟨h, _, _⟩; exact haw h) (Or.inr (Or.inl hbw)))
+            · rw [dif_neg haw, dif_neg hbw]
+              exact hstruct_zero r c fun d => by
+                by_cases hd : 8 ≤ d.val ∧ d.val < 11
+                · exact Or.inl (hsm_su2_zero a b d (by rintro ⟨h, _, _⟩; exact haw h) (Or.inr (Or.inr hd)))
+                · exact Or.inr (by rw [smBosGenMat_apply_W d hrk hrg hrw c, dif_pos hcw, if_pos hmodw, dif_neg hd])
+          · rw [if_neg hmodw, if_neg hmodw]
+            exact hstruct_zero r c fun d => Or.inr (by rw [smBosGenMat_apply_W d hrk hrg hrw c, dif_pos hcw, if_neg hmodw])
+        · rw [dif_neg hcw, dif_neg hcw]
+          exact hstruct_zero r c fun d => Or.inr (by rw [smBosGenMat_apply_W d hrk hrg hrw c, dif_neg hcw])
+      · rw [dif_neg hrw, dif_neg hrw]
+        by_cases hrb : r.val < 39
+        · rw [dif_pos hrb, dif_pos hrb]
+          exact hstruct_zero r c fun d => Or.inr (smBosGenMat_apply_B d hrk hrg hrw hrb c)
+        · rw [dif_neg hrb, dif_neg hrb]
+          by_cases hcφ : 39 ≤ c.val
+          · rw [dif_pos hcφ, dif_pos hcφ]
+            have hzero_phi : ∀ (g : Fin 12), ¬ (8 ≤ g.val ∧ g.val < 11) → g.val ≠ 11 →
+                (if h : 8 ≤ g.val ∧ g.val < 11 then Matrix.of (smQuatTgen ⟨g.val - 8, by omega⟩)
+                 else if g.val = 11 then -Matrix.of smQuatYgen else 0) = (0 : Matrix (Fin 4) (Fin 4) ℝ) :=
+              fun g h1 h2 => by rw [dif_neg h1, if_neg h2]
+            have hsu2_phi : ∀ (g : Fin 12) (hg : 8 ≤ g.val ∧ g.val < 11),
+                (if h : 8 ≤ g.val ∧ g.val < 11 then Matrix.of (smQuatTgen ⟨g.val - 8, by omega⟩)
+                 else if g.val = 11 then -Matrix.of smQuatYgen else 0) =
+                Matrix.of (smQuatTgen ⟨g.val - 8, by omega⟩) :=
+              fun g hg => dif_pos hg
+            have hu1_phi : ∀ (g : Fin 12), g.val = 11 →
+                (if h : 8 ≤ g.val ∧ g.val < 11 then Matrix.of (smQuatTgen ⟨g.val - 8, by omega⟩)
+                 else if g.val = 11 then -Matrix.of smQuatYgen else 0) = -Matrix.of smQuatYgen :=
+              fun g hg => by rw [dif_neg (by omega), if_pos hg]
+            by_cases haw : 8 ≤ a.val ∧ a.val < 11 <;> by_cases hbw : 8 ≤ b.val ∧ b.val < 11
+            · rw [hsu2_phi a haw, hsu2_phi b hbw]
+              have hc := congrFun (congrFun (smQuatTgen_bracket ⟨a.val - 8, by omega⟩ ⟨b.val - 8, by omega⟩)
+                ⟨r.val - 39, by omega⟩) ⟨c.val - 39, by omega⟩
+              simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.sum_apply, Matrix.smul_apply,
+                smul_eq_mul] at hc ⊢
+              rw [hc]; congr 1
+              let emb : Fin 3 → Fin 12 := fun d => ⟨8 + d.val, by omega⟩
+              rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+              · rw [Finset.sum_image (g := emb) (f := fun d => smStruct su3Fabc a b d * smBosGenMat d r c)
+                  (fun x _ y _ hxy => Fin.ext (by have := congrArg Fin.val hxy; dsimp [emb] at this; omega))]
+                refine Finset.sum_congr rfl fun d _ => ?_
+                have hd : 8 ≤ (emb d).val ∧ (emb d).val < 11 := by dsimp [emb]; omega
+                have hs : smStruct su3Fabc a b (emb d) =
+                    su2Struct ⟨a.val - 8, by omega⟩ ⟨b.val - 8, by omega⟩ d := by
+                  rw [hsm_su2 a b (emb d) haw hbw hd]; congr 1; exact Fin.ext (by dsimp [emb]; omega)
+                rw [smBosGenMat_apply_Phi (emb d) hrk hrg hrw hrb c, dif_pos hcφ, dif_pos hd, hs]
+                congr 1; exact congrArg (fun k : Fin 3 => smQuatTgen k ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩)
+                  (Fin.ext (by dsimp [emb]; omega))
+              · intro d _ hd
+                have hnot : ¬ (8 ≤ d.val ∧ d.val < 11) := fun hok =>
+                  hd (Finset.mem_image.mpr ⟨⟨d.val - 8, by omega⟩, Finset.mem_univ _,
+                    Fin.ext (by dsimp [emb]; omega)⟩)
+                rw [hsm_su2_zero a b d (by rintro ⟨_, _, h⟩; exact hnot h) (Or.inl haw), zero_mul]
+            · by_cases hby : b.val = 11
+              · rw [hsu2_phi a haw, hu1_phi b hby]
+                have hc := congrFun (congrFun (smQuatTgen_comm_smQuatYgen ⟨a.val - 8, by omega⟩)
+                  ⟨r.val - 39, by omega⟩) ⟨c.val - 39, by omega⟩
+                simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.neg_apply]
+                have hz : -∑ d : Fin 12, smStruct su3Fabc a b d * smBosGenMat d r c = 0 :=
+                  neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => by
+                    rw [hsm_su2_zero a b d (by rintro ⟨_, h, _⟩; exact hbw h) (Or.inl haw), zero_mul])
+                rw [hz]; simp only [Matrix.mul_apply, Matrix.of_apply] at hc ⊢; linarith
+              · rw [hsu2_phi a haw, hzero_phi b hbw hby]; dsimp only
+                rw [Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply, sub_self]
+                symm; exact neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => by
+                  rw [hsm_su2_zero a b d (by rintro ⟨_, h, _⟩; exact hbw h) (Or.inl haw), zero_mul])
+            · by_cases hay : a.val = 11
+              · rw [hu1_phi a hay, hsu2_phi b hbw]
+                have hc := congrFun (congrFun (smQuatTgen_comm_smQuatYgen ⟨b.val - 8, by omega⟩)
+                  ⟨r.val - 39, by omega⟩) ⟨c.val - 39, by omega⟩
+                simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.neg_apply]
+                have hz : -∑ d : Fin 12, smStruct su3Fabc a b d * smBosGenMat d r c = 0 :=
+                  neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => by
+                    rw [hsm_su2_zero a b d (by rintro ⟨h, _, _⟩; exact haw h) (Or.inr (Or.inl hbw)), zero_mul])
+                rw [hz]; simp only [Matrix.mul_apply, Matrix.of_apply] at hc ⊢; linarith
+              · rw [hzero_phi a haw hay, hsu2_phi b hbw]; dsimp only
+                rw [Matrix.zero_mul, Matrix.mul_zero, Matrix.zero_apply, sub_self]
+                symm; exact neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => by
+                  rw [hsm_su2_zero a b d (by rintro ⟨h, _, _⟩; exact haw h) (Or.inr (Or.inl hbw)), zero_mul])
+            · have hstruct0 : ∀ d : Fin 12, smStruct su3Fabc a b d = 0 ∨ smBosGenMat d r c = 0 := fun d => by
+                by_cases hd : 8 ≤ d.val ∧ d.val < 11
+                · exact Or.inl (hsm_su2_zero a b d (by rintro ⟨h, _, _⟩; exact haw h) (Or.inr (Or.inr hd)))
+                · by_cases hdy : d.val = 11
+                  · by_cases hay : a.val = 11
+                    · exact Or.inl (by
+                        by_cases hby : b.val = 11
+                        · simp [smStruct, hidx_u1 a hay, hidx_u1 b hby, hidx_u1 d hdy,
+                            BookProof.SmBrstGhost.sumStruct, u1Struct]
+                        · have hbl : b.val < 8 := by omega
+                          exact hsm_su3_zero a b d (by omega) (Or.inr (Or.inl hbl)))
+                    · have hal : a.val < 8 := by omega
+                      exact Or.inl (hsm_su3_zero a b d (by omega) (Or.inl hal))
+                  · exact Or.inr (by rw [smBosGenMat_apply_Phi d hrk hrg hrw hrb c, dif_pos hcφ,
+                      dif_neg hd, if_neg hdy])
+              by_cases hay : a.val = 11 <;> by_cases hby : b.val = 11
+              · rw [hu1_phi a hay, hu1_phi b hby]; dsimp only; rw [sub_self]
+                symm; refine neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => ?_)
+                rcases hstruct0 d with h | h <;> simp [h]
+              · rw [hu1_phi a hay, hzero_phi b hbw hby]; dsimp only
+                rw [Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply, sub_self]
+                symm; refine neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => ?_)
+                rcases hstruct0 d with h | h <;> simp [h]
+              · rw [hzero_phi a haw hay, hu1_phi b hby]; dsimp only
+                rw [Matrix.zero_mul, Matrix.mul_zero, Matrix.zero_apply, sub_self]
+                symm; refine neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => ?_)
+                rcases hstruct0 d with h | h <;> simp [h]
+              · rw [hzero_phi a haw hay, hzero_phi b hbw hby]; dsimp only
+                rw [Matrix.zero_mul, Matrix.zero_apply, sub_self]
+                symm; refine neg_eq_zero.mpr (Finset.sum_eq_zero fun d _ => ?_)
+                rcases hstruct0 d with h | h <;> simp [h]
+          · rw [dif_neg hcφ, dif_neg hcφ]
+            exact hstruct_zero r c fun d => Or.inr (by rw [smBosGenMat_apply_Phi d hrk hrg hrw hrb c, dif_neg hcφ])
+
+private theorem smWeylBosMat_apply_k (g : Fin 12) (t : ℝ) {r : Fin 43} (hr : r.val < 3)
+    (c : Fin 43) : smWeylBosMat g t r c = if r = c then 1 else 0 := by
+  unfold smWeylBosMat; exact dif_pos hr
+
+private theorem smWeylBosMat_apply_G (g : Fin 12) (t : ℝ) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : r.val < 27) (c : Fin 43) :
+    smWeylBosMat g t r c =
+      if hcg : 3 ≤ c.val ∧ c.val < 27 then
+        if (r.val - 3) % 3 = (c.val - 3) % 3 then
+          if hg : g.val < 8 then
+            adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t ⟨(r.val - 3) / 3, by omega⟩
+              ⟨(c.val - 3) / 3, by omega⟩
+          else if r = c then 1 else 0
+        else 0
+      else 0 := by
+  unfold smWeylBosMat; rw [dif_neg hr1, dif_pos hr2]
+
+private theorem smWeylBosMat_apply_W (g : Fin 12) (t : ℝ) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : ¬ r.val < 27) (hr3 : r.val < 36) (c : Fin 43) :
+    smWeylBosMat g t r c =
+      if hcw : 27 ≤ c.val ∧ c.val < 36 then
+        if (r.val - 27) % 3 = (c.val - 27) % 3 then
+          if hg : 8 ≤ g.val ∧ g.val < 11 then
+            adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t ⟨(r.val - 27) / 3, by omega⟩
+              ⟨(c.val - 27) / 3, by omega⟩
+          else if r = c then 1 else 0
+        else 0
+      else 0 := by
+  unfold smWeylBosMat; rw [dif_neg hr1, dif_neg hr2, dif_pos hr3]
+
+private theorem smWeylBosMat_apply_B (g : Fin 12) (t : ℝ) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : ¬ r.val < 27) (hr3 : ¬ r.val < 36) (hr4 : r.val < 39) (c : Fin 43) :
+    smWeylBosMat g t r c = if r = c then 1 else 0 := by
+  unfold smWeylBosMat; rw [dif_neg hr1, dif_neg hr2, dif_neg hr3, dif_pos hr4]
+
+private theorem smWeylBosMat_apply_Phi (g : Fin 12) (t : ℝ) {r : Fin 43} (hr1 : ¬ r.val < 3)
+    (hr2 : ¬ r.val < 27) (hr3 : ¬ r.val < 36) (hr4 : ¬ r.val < 39) (c : Fin 43) :
+    smWeylBosMat g t r c =
+      if hcφ : 39 ≤ c.val then
+        if hg : 8 ≤ g.val ∧ g.val < 11 then
+          smPhiWeakFlow ⟨g.val - 8, by omega⟩ t ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩
+        else if g.val = 11 then
+          smPhiHyperFlow t ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩
+        else if r = c then 1 else 0
+      else 0 := by
+  unfold smWeylBosMat; rw [dif_neg hr1, dif_neg hr2, dif_neg hr3, dif_neg hr4]
+
+private theorem adFlow_congr {Nc : ℕ} (G : GaugeAlgebra Nc) {g₁ g₂ b₁ b₂ c₁ c₂ : Fin Nc}
+    (t : ℝ) (hg : g₁ = g₂) (hb : b₁ = b₂) (hc : c₁ = c₂) :
+    adFlow G g₁ t b₁ c₁ = adFlow G g₂ t b₂ c₂ := by
+  subst hg; subst hb; subst hc; rfl
 
 private theorem smWeylBosMat_hasDerivAt (g : Fin 12) (t : ℝ) :
     HasDerivAt (fun s => smWeylBosMat g s) ((-smBosGenMat g) * smWeylBosMat g t) t := by
-  have hEntry : ∀ r c : Fin 43,
-      HasDerivAt (fun s => smWeylBosMat g s r c) (((-smBosGenMat g) * smWeylBosMat g t) r c) t := by
-    intro r c
-    have hmul : ((-smBosGenMat g) * smWeylBosMat g t) r c =
-        -(smBosGenMat g * smWeylBosMat g t) r c := by simp
-    rw [hmul]
-    by_cases hrk : r.val < 3
-    · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
-        funext fun s => by simp [smWeylBosMat, hrk]
-      rw [hconst]
-      have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-        rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by simp [smBosGenMat, hrk]
-      rw [hz, neg_zero]; exact hasDerivAt_const t _
-    · by_cases hrg : r.val < 27
-      · by_cases hcg : 3 ≤ c.val ∧ c.val < 27
-        · by_cases hmod : (r.val - 3) % 3 = (c.val - 3) % 3
-          · by_cases hg : g.val < 8
-            · have hfun : (fun s => smWeylBosMat g s r c) =
-                  fun s => adFlow su3GaugeAlgebra ⟨g.val, hg⟩ s
-                    ⟨(r.val - 3) / 3, by omega⟩ ⟨(c.val - 3) / 3, by omega⟩ :=
-                funext fun s => by simp [smWeylBosMat, hrk, hrg, hcg, hmod, hg]
-              rw [hfun]
-              have hd := adFlow_hasDerivAt_right su3GaugeAlgebra ⟨g.val, hg⟩ t
-              have he := (hasDerivAt_pi.mp (hasDerivAt_pi.mp hd ⟨(r.val - 3) / 3, by omega⟩))
-                ⟨(c.val - 3) / 3, by omega⟩
-              have hcomm : adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t *
-                  adMat su3GaugeAlgebra ⟨g.val, hg⟩ =
-                  adMat su3GaugeAlgebra ⟨g.val, hg⟩ *
-                  adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t := by
-                have hc : Commute ((-t) • adMat su3GaugeAlgebra ⟨g.val, hg⟩)
-                    (adMat su3GaugeAlgebra ⟨g.val, hg⟩) := (Commute.refl _).smul_left _
-                exact hc.exp_left
-              have hprod : (smBosGenMat g * smWeylBosMat g t) r c =
-                  (adMat su3GaugeAlgebra ⟨g.val, hg⟩ * adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t)
-                    ⟨(r.val - 3) / 3, by omega⟩ ⟨(c.val - 3) / 3, by omega⟩ := by
-                rw [Matrix.mul_apply, Matrix.mul_apply]
-                let emb : Fin 8 → Fin 43 := fun b => ⟨3 + 3 * b.val + (r.val - 3) % 3, by omega⟩
-                rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-                · rw [Finset.sum_image (fun x _ y _ h =>
-                    Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega))]
-                  refine Finset.sum_congr rfl fun b _ => ?_
-                  simp [smBosGenMat, smWeylBosMat, hrk, hrg, hcg, hmod, hg, emb,
-                    show ¬ 3 + 3 * b.val + (r.val - 3) % 3 < 3 by omega,
-                    show 3 + 3 * b.val + (r.val - 3) % 3 < 27 by omega,
-                    show (3 + 3 * b.val + (r.val - 3) % 3 - 3) % 3 = (r.val - 3) % 3 by omega,
-                    show (3 + 3 * b.val + (r.val - 3) % 3 - 3) / 3 = b.val by omega,
-                    show (3 + 3 * b.val + (r.val - 3) % 3 - 3) % 3 = (c.val - 3) % 3 by omega]
-                · intro k _ hk; unfold smBosGenMat
-                  by_cases h1k : k.val < 3
-                  · simp [hrk, hrg, h1k]
-                  · by_cases h2k : k.val < 27
-                    · by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
-                      · exfalso; exact hk (Finset.mem_image.mpr ⟨⟨(k.val - 3) / 3, by omega⟩,
-                          Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩)
-                      · simp [hrk, hrg, h1k, h2k, hmk]
-                    · simp [hrk, hrg, h1k, h2k]
-              rw [hprod, ← hcomm]; simpa [Matrix.neg_apply] using he
-            · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
-                funext fun s => by simp [smWeylBosMat, hrk, hrg, hcg, hmod, hg]
-              rw [hconst]
-              have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-                rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
-                  simp [smBosGenMat, hrk, hrg, hg]
-              rw [hz, neg_zero]; exact hasDerivAt_const t _
-          · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
-              funext fun s => by simp [smWeylBosMat, hrk, hrg, hcg, hmod]
-            rw [hconst]
-            have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-              rw [Matrix.mul_apply]; refine Finset.sum_eq_zero fun k _ => ?_
-              by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
-              · have hne : (k.val - 3) % 3 ≠ (c.val - 3) % 3 := fun h => hmod (hmk.trans h)
-                simp [smWeylBosMat, smBosGenMat, hne]; split_ifs <;> simp_all <;> omega
-              · simp [smBosGenMat, hrk, hrg, hmk]
-            rw [hz, neg_zero]; exact hasDerivAt_const t _
-        · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
-            funext fun s => by simp [smWeylBosMat, hrk, hrg, hcg]
-          rw [hconst]
-          have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-            rw [Matrix.mul_apply]; refine Finset.sum_eq_zero fun k _ => ?_
-            unfold smBosGenMat smWeylBosMat; split_ifs <;> simp_all <;> omega
-          rw [hz, neg_zero]; exact hasDerivAt_const t _
-      · by_cases hrw : r.val < 36
-        · by_cases hcw : 27 ≤ c.val ∧ c.val < 36
-          · by_cases hmod : (r.val - 27) % 3 = (c.val - 27) % 3
-            · by_cases hg : 8 ≤ g.val ∧ g.val < 11
-              · have hfun : (fun s => smWeylBosMat g s r c) =
-                    fun s => adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ s
-                      ⟨(r.val - 27) / 3, by omega⟩ ⟨(c.val - 27) / 3, by omega⟩ :=
-                  funext fun s => by simp [smWeylBosMat, hrk, hrg, hrw, hcw, hmod, hg]
-                rw [hfun]
-                have hd := adFlow_hasDerivAt_right su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t
-                have he := (hasDerivAt_pi.mp (hasDerivAt_pi.mp hd ⟨(r.val - 27) / 3, by omega⟩))
-                  ⟨(c.val - 27) / 3, by omega⟩
-                have hcomm : adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t *
-                    adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ =
-                    adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ *
-                    adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t :=
-                  ((Commute.refl _).smul_left _).exp_left
-                have hprod : (smBosGenMat g * smWeylBosMat g t) r c =
-                    (adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ *
-                      adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t)
-                      ⟨(r.val - 27) / 3, by omega⟩ ⟨(c.val - 27) / 3, by omega⟩ := by
-                  rw [Matrix.mul_apply, Matrix.mul_apply]
-                  let emb : Fin 3 → Fin 43 := fun b => ⟨27 + 3 * b.val + (r.val - 27) % 3, by omega⟩
-                  rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-                  · rw [Finset.sum_image (fun x _ y _ h =>
-                      Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega))]
-                    refine Finset.sum_congr rfl fun b _ => ?_
-                    simp [smBosGenMat, smWeylBosMat, hrk, hrg, hrw, hcw, hmod, hg, emb,
-                      show ¬ 27 + 3 * b.val + (r.val - 27) % 3 < 3 by omega,
-                      show ¬ 27 + 3 * b.val + (r.val - 27) % 3 < 27 by omega,
-                      show 27 + 3 * b.val + (r.val - 27) % 3 < 36 by omega,
-                      show (27 + 3 * b.val + (r.val - 27) % 3 - 27) % 3 = (r.val - 27) % 3 by omega,
-                      show (27 + 3 * b.val + (r.val - 27) % 3 - 27) / 3 = b.val by omega,
-                      show (27 + 3 * b.val + (r.val - 27) % 3 - 27) % 3 = (c.val - 27) % 3 by omega]
-                  · intro k _ hk; unfold smBosGenMat
-                    by_cases h1k : k.val < 27
-                    · simp [hrk, hrg, hrw, h1k]; split_ifs <;> simp <;> omega
-                    · by_cases h2k : k.val < 36
-                      · by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
-                        · exfalso; exact hk (Finset.mem_image.mpr ⟨⟨(k.val - 27) / 3, by omega⟩,
-                            Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩)
-                        · simp [hrk, hrg, hrw, h1k, h2k, hmk]
-                      · simp [hrk, hrg, hrw, h1k, h2k]
-                rw [hprod, ← hcomm]; simpa [Matrix.neg_apply] using he
-              · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
-                  funext fun s => by simp [smWeylBosMat, hrk, hrg, hrw, hcw, hmod, hg]
-                rw [hconst]
-                have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-                  rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
-                    simp [smBosGenMat, hrk, hrg, hrw, hg]
-                rw [hz, neg_zero]; exact hasDerivAt_const t _
-            · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
-                funext fun s => by simp [smWeylBosMat, hrk, hrg, hrw, hcw, hmod]
-              rw [hconst]
-              have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-                rw [Matrix.mul_apply]; refine Finset.sum_eq_zero fun k _ => ?_
-                unfold smBosGenMat smWeylBosMat; split_ifs <;> simp_all <;> omega
-              rw [hz, neg_zero]; exact hasDerivAt_const t _
-          · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
-              funext fun s => by simp [smWeylBosMat, hrk, hrg, hrw, hcw]
-            rw [hconst]
-            have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-              rw [Matrix.mul_apply]; refine Finset.sum_eq_zero fun k _ => ?_
-              unfold smBosGenMat smWeylBosMat; split_ifs <;> simp_all <;> omega
-            rw [hz, neg_zero]; exact hasDerivAt_const t _
-        · by_cases hrb : r.val < 39
+  refine hasDerivAt_pi.mpr fun r => hasDerivAt_pi.mpr fun c => ?_
+  have hmul : ((-smBosGenMat g) * smWeylBosMat g t) r c =
+      -(smBosGenMat g * smWeylBosMat g t) r c := by
+    rw [Matrix.neg_mul, Matrix.neg_apply]
+  rw [hmul]
+  by_cases hrk : r.val < 3
+  · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
+      funext fun s => smWeylBosMat_apply_k g s hrk c
+    have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+      rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+        rw [smBosGenMat_apply_k g hrk k, zero_mul]
+    rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+  · by_cases hrg : r.val < 27
+    · by_cases hcg : 3 ≤ c.val ∧ c.val < 27
+      · by_cases hmod : (r.val - 3) % 3 = (c.val - 3) % 3
+        · by_cases hg : g.val < 8
+          · have hfun : (fun s => smWeylBosMat g s r c) =
+                fun s => adFlow su3GaugeAlgebra ⟨g.val, hg⟩ s
+                  ⟨(r.val - 3) / 3, by omega⟩ ⟨(c.val - 3) / 3, by omega⟩ :=
+              funext fun s => by
+                rw [smWeylBosMat_apply_G g s hrk hrg c, dif_pos hcg, if_pos hmod, dif_pos hg]
+            have hd := adFlow_hasDerivAt_right su3GaugeAlgebra ⟨g.val, hg⟩ t
+            have he := (hasDerivAt_pi.mp (hasDerivAt_pi.mp hd ⟨(r.val - 3) / 3, by omega⟩))
+              ⟨(c.val - 3) / 3, by omega⟩
+            have hcomm : adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t *
+                adMat su3GaugeAlgebra ⟨g.val, hg⟩ =
+                adMat su3GaugeAlgebra ⟨g.val, hg⟩ *
+                adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t :=
+              ((Commute.refl _).smul_left _).exp_left
+            have hprod : (smBosGenMat g * smWeylBosMat g t) r c =
+                (adMat su3GaugeAlgebra ⟨g.val, hg⟩ * adFlow su3GaugeAlgebra ⟨g.val, hg⟩ t)
+                  ⟨(r.val - 3) / 3, by omega⟩ ⟨(c.val - 3) / 3, by omega⟩ := by
+              rw [Matrix.mul_apply, Matrix.mul_apply]
+              let emb : Fin 8 → Fin 43 := fun b => ⟨3 + 3 * b.val + (r.val - 3) % 3, by omega⟩
+              rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+              · rw [Finset.sum_image (g := emb)
+                    (f := fun k => smBosGenMat g r k * smWeylBosMat g t k c)
+                    (fun x _ y _ h => Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega))]
+                refine Finset.sum_congr rfl fun b _ => ?_
+                have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
+                have hk2 : (emb b).val < 27 := by dsimp [emb]; omega
+                rw [smBosGenMat_apply_G g hrk hrg (emb b),
+                  smWeylBosMat_apply_G g t hk1 hk2 c,
+                  dif_pos (show 3 ≤ (emb b).val ∧ (emb b).val < 27 from ⟨by omega, hk2⟩),
+                  if_pos (show (r.val - 3) % 3 = ((emb b).val - 3) % 3 by dsimp [emb]; omega),
+                  dif_pos hg, dif_pos hcg,
+                  if_pos (show ((emb b).val - 3) % 3 = (c.val - 3) % 3 by dsimp [emb]; omega),
+                  dif_pos hg]
+                congr 1
+                · exact adMat_congr su3GaugeAlgebra rfl rfl (Fin.ext (by dsimp [emb]; omega))
+                · exact adFlow_congr su3GaugeAlgebra t rfl (Fin.ext (by dsimp [emb]; omega)) rfl
+              · intro k _ hk
+                rw [smBosGenMat_apply_G g hrk hrg k]
+                by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+                · rw [dif_pos hk1]
+                  by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
+                  · exfalso; exact hk (Finset.mem_image.mpr ⟨⟨(k.val - 3) / 3, by omega⟩,
+                      Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩)
+                  · rw [if_neg hmk, zero_mul]
+                · rw [dif_neg hk1, zero_mul]
+            rw [hfun, hprod, ← hcomm]
+            exact he
           · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
-              funext fun s => by simp [smWeylBosMat, hrk, hrg, hrw, hrb]
-            rw [hconst]
+              funext fun s => by
+                rw [smWeylBosMat_apply_G g s hrk hrg c, dif_pos hcg, if_pos hmod, dif_neg hg]
             have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
               rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
-                simp [smBosGenMat, hrk, hrg, hrw, hrb]
-            rw [hz, neg_zero]; exact hasDerivAt_const t _
-          · by_cases hcφ : 39 ≤ c.val
-            · let A : Matrix (Fin 4) (Fin 4) ℝ :=
-                if h : 8 ≤ g.val ∧ g.val < 11 then Matrix.of (smQuatTgen ⟨g.val - 8, by omega⟩)
-                else if g.val = 11 then -Matrix.of smQuatYgen else 0
-              have hfun : (fun s => smWeylBosMat g s r c) =
-                  fun s => NormedSpace.exp ((-s) • A) ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩ :=
+                rw [smBosGenMat_apply_G g hrk hrg k]; by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+                · rw [dif_pos hk1]; by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
+                  · rw [if_pos hmk, dif_neg hg, zero_mul]
+                  · rw [if_neg hmk, zero_mul]
+                · rw [dif_neg hk1, zero_mul]
+            rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+        · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
+            funext fun s => by rw [smWeylBosMat_apply_G g s hrk hrg c, dif_pos hcg, if_neg hmod]
+          have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+            rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+              rw [smBosGenMat_apply_G g hrk hrg k]; by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+              · rw [dif_pos hk1]; by_cases hmk : (r.val - 3) % 3 = (k.val - 3) % 3
+                · rw [smWeylBosMat_apply_G g t (by omega) hk1.2 c, dif_pos hcg,
+                    if_neg (fun h => hmod (hmk.trans h)), mul_zero]
+                · rw [if_neg hmk, zero_mul]
+              · rw [dif_neg hk1, zero_mul]
+          rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+      · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
+          funext fun s => by rw [smWeylBosMat_apply_G g s hrk hrg c, dif_neg hcg]
+        have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+          rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+            rw [smBosGenMat_apply_G g hrk hrg k]; by_cases hk1 : 3 ≤ k.val ∧ k.val < 27
+            · rw [dif_pos hk1, smWeylBosMat_apply_G g t (by omega) hk1.2 c, dif_neg hcg, mul_zero]
+            · rw [dif_neg hk1, zero_mul]
+        rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+    · by_cases hrw : r.val < 36
+      · by_cases hcw : 27 ≤ c.val ∧ c.val < 36
+        · by_cases hmod : (r.val - 27) % 3 = (c.val - 27) % 3
+          · by_cases hg : 8 ≤ g.val ∧ g.val < 11
+            · have hfun : (fun s => smWeylBosMat g s r c) =
+                  fun s => adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ s
+                    ⟨(r.val - 27) / 3, by omega⟩ ⟨(c.val - 27) / 3, by omega⟩ :=
                 funext fun s => by
-                  simp only [smWeylBosMat, hrk, hrg, hrw, hrb, hcφ, dite_false, dite_true, A]
-                  split_ifs with hg hy
-                  · rfl
-                  · simp [smPhiHyperFlow, smul_neg, neg_smul]
-                  · simp [Matrix.one_apply, Fin.ext_iff]; omega
-              rw [hfun]
-              have hd := NormedSpace.hasDerivAt_exp_smul_const (𝕂 := ℝ) (-A) t
-              have hfn : (fun s : ℝ => NormedSpace.exp ((-s) • A)) =
-                  fun s : ℝ => NormedSpace.exp (s • (-A)) := funext fun s => by
-                rw [neg_smul, smul_neg]
-              rw [hfn]
-              have he := (hasDerivAt_pi.mp (hasDerivAt_pi.mp hd ⟨r.val - 39, by omega⟩))
-                ⟨c.val - 39, by omega⟩
+                  rw [smWeylBosMat_apply_W g s hrk hrg hrw c, dif_pos hcw, if_pos hmod, dif_pos hg]
+              have hd := adFlow_hasDerivAt_right su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t
+              have he := (hasDerivAt_pi.mp (hasDerivAt_pi.mp hd ⟨(r.val - 27) / 3, by omega⟩))
+                ⟨(c.val - 27) / 3, by omega⟩
+              have hcomm : adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t *
+                  adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ =
+                  adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ *
+                  adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t :=
+                ((Commute.refl _).smul_left _).exp_left
               have hprod : (smBosGenMat g * smWeylBosMat g t) r c =
-                  (A * NormedSpace.exp (t • (-A))) ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩ := by
+                  (adMat su2GaugeAlgebra ⟨g.val - 8, by omega⟩ *
+                    adFlow su2GaugeAlgebra ⟨g.val - 8, by omega⟩ t)
+                    ⟨(r.val - 27) / 3, by omega⟩ ⟨(c.val - 27) / 3, by omega⟩ := by
                 rw [Matrix.mul_apply, Matrix.mul_apply]
-                let emb : Fin 4 → Fin 43 := fun b => ⟨39 + b.val, by omega⟩
+                let emb : Fin 3 → Fin 43 := fun b => ⟨27 + 3 * b.val + (r.val - 27) % 3, by omega⟩
                 rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-                · rw [Finset.sum_image (fun x _ y _ h =>
-                    Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega))]
+                · rw [Finset.sum_image (g := emb)
+                      (f := fun k => smBosGenMat g r k * smWeylBosMat g t k c)
+                      (fun x _ y _ h => Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega))]
                   refine Finset.sum_congr rfl fun b _ => ?_
-                  simp only [smBosGenMat, smWeylBosMat, hrk, hrg, hrw, hrb, hcφ, emb,
-                    show ¬ 39 + b.val < 3 by omega, show ¬ 39 + b.val < 27 by omega,
-                    show ¬ 39 + b.val < 36 by omega, show ¬ 39 + b.val < 39 by omega,
-                    show 39 ≤ 39 + b.val by omega, show 39 + b.val - 39 = b.val by omega,
-                    dite_false, dite_true, A]
-                  split_ifs with hg hy
-                  · simp [smPhiWeakFlow, smul_neg, neg_smul]
-                  · simp [smPhiHyperFlow, smul_neg, neg_smul]
-                  · simp [Matrix.one_apply, Fin.ext_iff]; omega
-                · intro k _ hk; unfold smBosGenMat
-                  by_cases h1k : k.val < 39
-                  · simp [hrk, hrg, hrw, hrb, h1k]; split_ifs <;> simp <;> omega
-                  · exfalso; exact hk (Finset.mem_image.mpr ⟨⟨k.val - 39, by omega⟩,
-                      Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩)
-              rw [hprod]
-              have : (-A) * NormedSpace.exp (t • (-A)) = -(A * NormedSpace.exp (t • (-A))) := by
-                simp
-              rw [← this]; simpa [smul_eq_mul] using he
-            · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
-                funext fun s => by simp [smWeylBosMat, hrk, hrg, hrw, hrb, hcφ]
-              rw [hconst]
+                  have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
+                  have hk2 : ¬ (emb b).val < 27 := by dsimp [emb]; omega
+                  have hk3 : (emb b).val < 36 := by dsimp [emb]; omega
+                  rw [smBosGenMat_apply_W g hrk hrg hrw (emb b),
+                    smWeylBosMat_apply_W g t hk1 hk2 hk3 c,
+                    dif_pos (show 27 ≤ (emb b).val ∧ (emb b).val < 36 from ⟨by omega, hk3⟩),
+                    if_pos (show (r.val - 27) % 3 = ((emb b).val - 27) % 3 by dsimp [emb]; omega),
+                    dif_pos hg, dif_pos hcw,
+                    if_pos (show ((emb b).val - 27) % 3 = (c.val - 27) % 3 by dsimp [emb]; omega),
+                    dif_pos hg]
+                  congr 1
+                  · exact adMat_congr su2GaugeAlgebra rfl rfl (Fin.ext (by dsimp [emb]; omega))
+                  · exact adFlow_congr su2GaugeAlgebra t rfl (Fin.ext (by dsimp [emb]; omega)) rfl
+                · intro k _ hk
+                  rw [smBosGenMat_apply_W g hrk hrg hrw k]
+                  by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+                  · rw [dif_pos hk1]
+                    by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
+                    · exfalso; exact hk (Finset.mem_image.mpr ⟨⟨(k.val - 27) / 3, by omega⟩,
+                        Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩)
+                    · rw [if_neg hmk, zero_mul]
+                  · rw [dif_neg hk1, zero_mul]
+              rw [hfun, hprod, ← hcomm]
+              exact he
+            · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
+                funext fun s => by
+                  rw [smWeylBosMat_apply_W g s hrk hrg hrw c, dif_pos hcw, if_pos hmod, dif_neg hg]
               have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
-                rw [Matrix.mul_apply]; refine Finset.sum_eq_zero fun k _ => ?_
-                unfold smBosGenMat smWeylBosMat; split_ifs <;> simp_all <;> omega
-              rw [hz, neg_zero]; exact hasDerivAt_const t _
-  exact hasDerivAt_pi.mpr fun r => hasDerivAt_pi.mpr fun c => hEntry r c
+                rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+                  rw [smBosGenMat_apply_W g hrk hrg hrw k]; by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+                  · rw [dif_pos hk1]; by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
+                    · rw [if_pos hmk, dif_neg hg, zero_mul]
+                    · rw [if_neg hmk, zero_mul]
+                  · rw [dif_neg hk1, zero_mul]
+              rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+          · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
+              funext fun s => by rw [smWeylBosMat_apply_W g s hrk hrg hrw c, dif_pos hcw, if_neg hmod]
+            have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+              rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+                rw [smBosGenMat_apply_W g hrk hrg hrw k]; by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+                · rw [dif_pos hk1]; by_cases hmk : (r.val - 27) % 3 = (k.val - 27) % 3
+                  · rw [smWeylBosMat_apply_W g t (by omega) (by omega) hk1.2 c, dif_pos hcw,
+                      if_neg (fun h => hmod (hmk.trans h)), mul_zero]
+                  · rw [if_neg hmk, zero_mul]
+                · rw [dif_neg hk1, zero_mul]
+            rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+        · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
+            funext fun s => by rw [smWeylBosMat_apply_W g s hrk hrg hrw c, dif_neg hcw]
+          have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+            rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+              rw [smBosGenMat_apply_W g hrk hrg hrw k]; by_cases hk1 : 27 ≤ k.val ∧ k.val < 36
+              · rw [dif_pos hk1, smWeylBosMat_apply_W g t (by omega) (by omega) hk1.2 c,
+                  dif_neg hcw, mul_zero]
+              · rw [dif_neg hk1, zero_mul]
+          rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+      · by_cases hrb : r.val < 39
+        · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => if r = c then (1 : ℝ) else 0 :=
+            funext fun s => smWeylBosMat_apply_B g s hrk hrg hrw hrb c
+          have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+            rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+              rw [smBosGenMat_apply_B g hrk hrg hrw hrb k, zero_mul]
+          rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
+        · by_cases hcφ : 39 ≤ c.val
+          · let A : Matrix (Fin 4) (Fin 4) ℝ :=
+              if h : 8 ≤ g.val ∧ g.val < 11 then Matrix.of (smQuatTgen ⟨g.val - 8, by omega⟩)
+              else if g.val = 11 then -Matrix.of smQuatYgen else 0
+            have hfun : (fun s => smWeylBosMat g s r c) =
+                fun s => NormedSpace.exp (s • (-A)) ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩ :=
+              funext fun s => by
+                rw [smWeylBosMat_apply_Phi g s hrk hrg hrw hrb c, dif_pos hcφ]
+                by_cases hg : 8 ≤ g.val ∧ g.val < 11
+                · rw [dif_pos hg]; simp [A, dif_pos hg, smPhiWeakFlow, smul_neg, neg_smul]
+                · rw [dif_neg hg]
+                  by_cases hy : g.val = 11
+                  · rw [if_pos hy]; simp [A, dif_neg hg, if_pos hy, smPhiHyperFlow, neg_smul]
+                  · rw [if_neg hy]
+                    simp [A, dif_neg hg, if_neg hy, Matrix.one_apply, Fin.ext_iff,
+                      show r.val - 39 = c.val - 39 ↔ r.val = c.val by omega]
+            have hd := hasDerivAt_exp_smul_const' (-A) t
+            have he := (hasDerivAt_pi.mp (hasDerivAt_pi.mp hd ⟨r.val - 39, by omega⟩))
+              ⟨c.val - 39, by omega⟩
+            have hprod : (smBosGenMat g * smWeylBosMat g t) r c =
+                (A * NormedSpace.exp (t • (-A))) ⟨r.val - 39, by omega⟩ ⟨c.val - 39, by omega⟩ := by
+              rw [Matrix.mul_apply, Matrix.mul_apply]
+              let emb : Fin 4 → Fin 43 := fun b => ⟨39 + b.val, by omega⟩
+              rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+              · rw [Finset.sum_image (g := emb)
+                    (f := fun k => smBosGenMat g r k * smWeylBosMat g t k c)
+                    (fun x _ y _ h => Fin.ext (by have := congrArg Fin.val h; dsimp [emb] at this; omega))]
+                refine Finset.sum_congr rfl fun b _ => ?_
+                have hk1 : ¬ (emb b).val < 3 := by dsimp [emb]; omega
+                have hk2 : ¬ (emb b).val < 27 := by dsimp [emb]; omega
+                have hk3 : ¬ (emb b).val < 36 := by dsimp [emb]; omega
+                have hk4 : ¬ (emb b).val < 39 := by dsimp [emb]; omega
+                have hkm : (emb b).val - 39 = b.val := by dsimp [emb]; omega
+                rw [smBosGenMat_apply_Phi g hrk hrg hrw hrb (emb b),
+                  smWeylBosMat_apply_Phi g t hk1 hk2 hk3 hk4 c,
+                  dif_pos (show 39 ≤ (emb b).val by omega), dif_pos hcφ]
+                by_cases hg : 8 ≤ g.val ∧ g.val < 11
+                · congr 1
+                  · rw [dif_pos hg]; simp [A, dif_pos hg, hkm, Matrix.of_apply]
+                  · rw [dif_pos hg]; simp [A, dif_pos hg, hkm, smPhiWeakFlow, smul_neg, neg_smul]
+                · by_cases hy : g.val = 11
+                  · congr 1
+                    · rw [dif_neg hg, if_pos hy]; simp [A, dif_neg hg, if_pos hy, hkm, Matrix.of_apply]
+                    · rw [dif_neg hg, if_pos hy]; simp [A, dif_neg hg, if_pos hy, hkm, smPhiHyperFlow, neg_smul]
+                  · rw [dif_neg hg, if_neg hy, zero_mul]
+                    simp [A, dif_neg hg, if_neg hy]
+              · intro k _ hk
+                rw [smBosGenMat_apply_Phi g hrk hrg hrw hrb k]
+                by_cases hkφ : 39 ≤ k.val
+                · exfalso; exact hk (Finset.mem_image.mpr ⟨⟨k.val - 39, by omega⟩,
+                    Finset.mem_univ _, Fin.ext (by dsimp [emb]; omega)⟩)
+                · rw [dif_neg hkφ, zero_mul]
+            rw [hfun, hprod]
+            rw [Matrix.neg_mul] at he
+            exact he
+          · have hconst : (fun s => smWeylBosMat g s r c) = fun _ => 0 :=
+              funext fun s => by rw [smWeylBosMat_apply_Phi g s hrk hrg hrw hrb c, dif_neg hcφ]
+            have hz : (smBosGenMat g * smWeylBosMat g t) r c = 0 := by
+              rw [Matrix.mul_apply]; exact Finset.sum_eq_zero fun k _ => by
+                rw [smBosGenMat_apply_Phi g hrk hrg hrw hrb k]; by_cases hkφ : 39 ≤ k.val
+                · rw [dif_pos hkφ, smWeylBosMat_apply_Phi g t (by omega) (by omega) (by omega) (by omega) c,
+                    dif_neg hcφ, mul_zero]
+                · rw [dif_neg hkφ, zero_mul]
+            rw [hconst, hz, neg_zero]; exact hasDerivAt_const t _
 
 /-- **Exact exponential identity:** `smWeylBosMat g t = exp((-t) • smBosGenMat g)`. -/
 theorem smWeylBosMat_eq_exp (g : Fin 12) (t : ℝ) :
@@ -709,22 +1159,28 @@ theorem smBosGenPoly_X (g : Fin 12) (i : Fin 43) :
   unfold smBosGenPoly
   simp only [LinearMap.sum_apply, LinearMap.comp_apply, Derivation.coeFn_coe, pderiv_X,
     LinearMap.mulLeft_apply, Pi.single_apply, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem smBosGenPoly_C (g : Fin 12) (z : ℂ) : smBosGenPoly g (C z) = 0 := by
   unfold smBosGenPoly; simp [LinearMap.sum_apply]
 
+private theorem double_sum_leibniz {d : ℕ} (M : Fin d → Fin d → ℝ)
+    (p q : MvPolynomial (Fin d) ℂ) :
+    (∑ r : Fin d, ∑ s : Fin d, (C ((M r s : ℝ) : ℂ) * X s) * pderiv r (p * q)) =
+    (∑ r : Fin d, ∑ s : Fin d, (C ((M r s : ℝ) : ℂ) * X s) * pderiv r p) * q +
+    p * (∑ r : Fin d, ∑ s : Fin d, (C ((M r s : ℝ) : ℂ) * X s) * pderiv r q) := by
+  rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  simp only [pderiv_mul, MvPolynomial.smul_eq_C_mul]; ring
+
 theorem smBosGenPoly_mul (g : Fin 12) (p q : MvPolynomial (Fin 43) ℂ) :
     smBosGenPoly g (p * q) = smBosGenPoly g p * q + p * smBosGenPoly g q := by
   unfold smBosGenPoly
-  simp only [LinearMap.sum_apply, LinearMap.comp_apply, Derivation.coeFn_coe, pderiv_mul,
-    LinearMap.mulLeft_apply, mul_add, Finset.sum_add_distrib, Finset.sum_mul, Finset.mul_sum]
-  rw [add_comm]
-  congr 1
-  · refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
-    simp only [MvPolynomial.smul_eq_C_mul]; ring
-  · refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun s _ => ?_
-    simp only [MvPolynomial.smul_eq_C_mul]; ring
+  simp only [LinearMap.sum_apply, LinearMap.comp_apply, Derivation.coeFn_coe,
+    LinearMap.mulLeft_apply]
+  exact double_sum_leibniz (smBosGenMat g) p q
 
 /-- **The 12 bosonic differential generators close with `smStruct su3Fabc`.** -/
 theorem smBosGenPoly_lie (a b : Fin 12) (p : MvPolynomial (Fin 43) ℂ) :
@@ -738,22 +1194,23 @@ theorem smBosGenPoly_lie (a b : Fin 12) (p : MvPolynomial (Fin 43) ℂ) :
   | mul_X p i hp =>
     have hX : smBosGenPoly a (smBosGenPoly b (X i)) - smBosGenPoly b (smBosGenPoly a (X i)) =
         ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smBosGenPoly c (X i) := by
-      simp only [smBosGenPoly_X, map_sum, map_mul, smBosGenPoly_C, zero_mul, zero_add]
-    have hL : (∑ s : Fin 43, C ((smBosGenMat b i s : ℝ) : ℂ) *
-          ∑ t : Fin 43, C ((smBosGenMat a s t : ℝ) : ℂ) * X t) -
-        (∑ s : Fin 43, C ((smBosGenMat a i s : ℝ) : ℂ) *
-          ∑ t : Fin 43, C ((smBosGenMat b s t : ℝ) : ℂ) * X t) =
-        ∑ t : Fin 43, C ((-(smBosGenMat a * smBosGenMat b -
-          smBosGenMat b * smBosGenMat a) i t : ℝ) : ℂ) * X t := by
-      simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun t _ => ?_
-      rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply, neg_sub]
-      simp only [Complex.ofReal_sub, Complex.ofReal_sum, Complex.ofReal_mul, map_sub, map_sum,
-        map_mul, Finset.sum_mul, ← mul_assoc, ← Finset.sum_sub_distrib]
-      rw [hL, smBosGenMat_bracket a b, neg_neg]
-      simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_sum,
-        Complex.ofReal_mul, map_sum, map_mul, Finset.sum_mul, Finset.smul_sum,
+      simp only [smBosGenPoly_X, map_sum, smBosGenPoly_mul, smBosGenPoly_C, zero_mul, zero_add]
+      have hL : (∑ s : Fin 43, C ((smBosGenMat b i s : ℝ) : ℂ) *
+            ∑ t : Fin 43, C ((smBosGenMat a s t : ℝ) : ℂ) * X t) -
+          (∑ s : Fin 43, C ((smBosGenMat a i s : ℝ) : ℂ) *
+            ∑ t : Fin 43, C ((smBosGenMat b s t : ℝ) : ℂ) * X t) =
+          ∑ t : Fin 43, C ((-(smBosGenMat a * smBosGenMat b -
+            smBosGenMat b * smBosGenMat a) i t : ℝ) : ℂ) * X t := by
+        simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun t _ => ?_
+        rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply, neg_sub]
+        simp only [Complex.ofReal_sub, Complex.ofReal_sum, Complex.ofReal_mul, map_sub, map_sum,
+          map_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
+        exact Finset.sum_congr rfl fun s _ => by ring
+      rw [hL, smBosGenMat_bracket a b]
+      simp only [Matrix.neg_apply, neg_neg, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+        Complex.ofReal_sum, Complex.ofReal_mul, map_sum, map_mul, Finset.sum_mul, Finset.smul_sum,
         MvPolynomial.smul_eq_C_mul]
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun t _ => by ring
@@ -772,12 +1229,18 @@ theorem smBosGenPoly_lie (a b : Fin 12) (p : MvPolynomial (Fin 43) ℂ) :
 def smBosGenOp (g : Fin 12) : polyGaussCore (d := 43) →ₗ[ℂ] polyGaussCore (d := 43) :=
   (coreRepPoly 43).op (smBosGenPoly g)
 
+private theorem coreRepPoly_op_pgLp {d : ℕ}
+    (L : MvPolynomial (Fin d) ℂ →ₗ[ℂ] MvPolynomial (Fin d) ℂ)
+    (p : MvPolynomial (Fin d) ℂ) :
+    ((coreRepPoly d).op L ⟨pgLp p, ⟨p, rfl⟩⟩ : L2d d) = pgLp (L p) := by
+  have hinv : (coreRepPoly d).equiv p = ⟨pgLp p, ⟨p, rfl⟩⟩ := rfl
+  change ((coreRepPoly d).equiv (L ((coreRepPoly d).equiv.symm ⟨pgLp p, ⟨p, rfl⟩⟩)) : L2d d) = _
+  rw [← hinv, LinearEquiv.symm_apply_apply]; rfl
+
 theorem smBosGenOp_pgLp (g : Fin 12) (p : MvPolynomial (Fin 43) ℂ) :
     (smBosGenOp g ⟨pgLp p, ⟨p, rfl⟩⟩ : L2d 43) = pgLp (smBosGenPoly g p) := by
-  change pgMap (smBosGenPoly g ((coreRepPoly 43).equiv.symm ⟨pgLp p, ⟨p, rfl⟩⟩)) =
-    pgMap (smBosGenPoly g p)
-  have hinv : (coreRepPoly 43).equiv p = ⟨pgLp p, ⟨p, rfl⟩⟩ := rfl
-  rw [← hinv, LinearEquiv.symm_apply_apply]
+  unfold smBosGenOp
+  exact coreRepPoly_op_pgLp (smBosGenPoly g) p
 
 /-- **`smBosGenOp g` is skew-symmetric** on `polyGaussCore (d := 43)` by Gaussian IBP and
 antisymmetry `Mᵀ = -M`. -/
@@ -786,60 +1249,109 @@ theorem smBosGenOp_skewSymm (g : Fin 12) (u v : polyGaussCore (d := 43)) :
   obtain ⟨p, hp⟩ := u.2; obtain ⟨q, hq⟩ := v.2
   have hu : u = ⟨pgLp p, ⟨p, rfl⟩⟩ := Subtype.ext hp.symm
   have hv : v = ⟨pgLp q, ⟨q, rfl⟩⟩ := Subtype.ext hq.symm
-  rw [hu, hv, smBosGenOp_pgLp, smBosGenOp_pgLp, inner_pgLp_pgLp, inner_pgLp_pgLp]
+  rw [hu, hv, smBosGenOp_pgLp, smBosGenOp_pgLp]
+  have hinner : (inner ℂ (pgLp p) (pgLp (smBosGenPoly g q)) : ℂ) =
+      gaussInt (BookProof.YangMillsHermite.starP p * smBosGenPoly g q) :=
+    inner_pgLp_pgLp p _
+  have hinner2 : (inner ℂ (pgLp (smBosGenPoly g p)) (pgLp q) : ℂ) =
+      gaussInt (BookProof.YangMillsHermite.starP (smBosGenPoly g p) * q) :=
+    inner_pgLp_pgLp _ q
+  rw [hinner, hinner2]
+  have hstar_C_real : ∀ (x : ℝ),
+      BookProof.YangMillsHermite.starP (C (x : ℂ) : MvPolynomial (Fin 43) ℂ) = C (x : ℂ) := by
+    intro x; simp [BookProof.YangMillsHermite.starP, MvPolynomial.map_C]
   have hsum_zero : ∑ r : Fin 43, ∑ s : Fin 43,
-      gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s * (cpoly p * q))) = 0 := by
+      gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s *
+        (BookProof.YangMillsHermite.starP p * q))) = 0 := by
     have hneg : ∑ r : Fin 43, ∑ s : Fin 43,
-        gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s * (cpoly p * q))) =
+        gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s *
+          (BookProof.YangMillsHermite.starP p * q))) =
       -∑ r : Fin 43, ∑ s : Fin 43,
-        gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s * (cpoly p * q))) := by
-      rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+        gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s *
+          (BookProof.YangMillsHermite.starP p * q))) := by
+      conv_lhs => rw [Finset.sum_comm]
+      rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun s _ => ?_
       have hanti : smBosGenMat g s r = -smBosGenMat g r s := by
         have := congrFun (congrFun (smBosGenMat_antisymm g) r) s; simpa using this
-      rw [hanti, Complex.ofReal_neg, map_neg, neg_mul, neg_mul, gaussInt_neg]
-      congr 2; ring
-    linarith
-  have hLHS : gaussInt (cpoly p * smBosGenPoly g q) + gaussInt (cpoly (smBosGenPoly g p) * q) = 0 := by
+      conv_lhs => rw [hanti]
+      rw [Complex.ofReal_neg, map_neg, neg_mul,
+        show -(C ((smBosGenMat g r s : ℝ) : ℂ) * (X s * X r *
+            (BookProof.YangMillsHermite.starP p * q))) =
+          (-1 : ℂ) • (C ((smBosGenMat g r s : ℝ) : ℂ) * (X s * X r *
+            (BookProof.YangMillsHermite.starP p * q))) by
+          simp [MvPolynomial.smul_eq_C_mul],
+        gaussInt_smul, neg_one_mul,
+        show X s * X r = X r * X s by ring]
+    have h2 : (2 : ℂ) • (∑ r : Fin 43, ∑ s : Fin 43,
+        gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s *
+          (BookProof.YangMillsHermite.starP p * q)))) = 0 := by
+      rw [two_smul]; exact add_eq_zero_iff_eq_neg.mpr hneg
+    exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
+  have hLHS : gaussInt (BookProof.YangMillsHermite.starP p * smBosGenPoly g q) +
+      gaussInt (BookProof.YangMillsHermite.starP (smBosGenPoly g p) * q) = 0 := by
     unfold smBosGenPoly
     simp only [LinearMap.sum_apply, LinearMap.comp_apply, Derivation.coeFn_coe,
-      LinearMap.mulLeft_apply, Finset.mul_sum, Finset.sum_mul, cpoly_sum, gaussInt_sum]
+      LinearMap.mulLeft_apply, Finset.mul_sum,
+      show ∀ (f : Fin 43 → MvPolynomial (Fin 43) ℂ),
+        BookProof.YangMillsHermite.starP (∑ x, f x) = ∑ x, BookProof.YangMillsHermite.starP (f x)
+        from fun f => map_sum _ _ _,
+      Finset.sum_mul, gaussInt_sum]
     rw [← Finset.sum_add_distrib]
     calc ∑ r : Fin 43, (∑ s : Fin 43,
-            gaussInt (cpoly p * (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r q)) +
+            gaussInt (BookProof.YangMillsHermite.starP p *
+              (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r q)) +
           ∑ s : Fin 43,
-            gaussInt (cpoly (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r p) * q))
+            gaussInt (BookProof.YangMillsHermite.starP
+              (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r p) * q))
         = ∑ r : Fin 43, ∑ s : Fin 43,
-            gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s * (cpoly p * q))) := by
+            gaussInt (C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s *
+              (BookProof.YangMillsHermite.starP p * q))) := by
           refine Finset.sum_congr rfl fun r _ => ?_
           rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun s _ => ?_
           by_cases hrs : r = s
           · subst hrs
             have h0 : smBosGenMat g r r = 0 := by
-              have := congrFun (congrFun (smBosGenMat_antisymm g) r) r; linarith
-            simp [h0]
-          · have hibp := gaussInt_pderiv r (cpoly p * X s * q)
-            have hprod : pderiv r (cpoly p * X s * q) =
-                cpoly (pderiv r p) * X s * q + cpoly p * X s * pderiv r q := by
-              simp [pderiv_mul, pderiv_X_of_ne hrs.symm, pderiv_cpoly]; ring
+              have h := congrFun (congrFun (smBosGenMat_antisymm g) r) r
+              simp only [Matrix.transpose_apply, Matrix.neg_apply] at h; linarith
+            have hg0 : gaussInt (0 : MvPolynomial (Fin 43) ℂ) = 0 := by
+              have := gaussInt_smul (0 : ℂ) (0 : MvPolynomial (Fin 43) ℂ)
+              simpa using this
+            have hstar0 : BookProof.YangMillsHermite.starP (0 : MvPolynomial (Fin 43) ℂ) = 0 :=
+              map_zero _
+            simp only [h0, Complex.ofReal_zero, map_zero, zero_mul, mul_zero, hstar0, hg0,
+              add_zero, zero_add]
+          · have hibp := gaussInt_pderiv r (BookProof.YangMillsHermite.starP p * X s * q)
+            have hprod : pderiv r (BookProof.YangMillsHermite.starP p * X s * q) =
+                BookProof.YangMillsHermite.starP (pderiv r p) * X s * q +
+                BookProof.YangMillsHermite.starP p * X s * pderiv r q := by
+              rw [pderiv_mul, pderiv_mul, pderiv_X_of_ne (Ne.symm hrs), mul_zero, add_zero,
+                ← BookProof.YangMillsHermite.starP_pderiv]
             rw [hprod, gaussInt_add] at hibp
-            have heq1 : cpoly p * (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r q) =
-                ((smBosGenMat g r s : ℝ) : ℂ) • (cpoly p * X s * pderiv r q) := by
+            have heq1 : BookProof.YangMillsHermite.starP p *
+                (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r q) =
+                ((smBosGenMat g r s : ℝ) : ℂ) •
+                  (BookProof.YangMillsHermite.starP p * X s * pderiv r q) := by
               simp [MvPolynomial.smul_eq_C_mul]; ring
-            have heq2 : cpoly (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r p) * q =
-                ((smBosGenMat g r s : ℝ) : ℂ) • (cpoly (pderiv r p) * X s * q) := by
-              simp [cpoly_mul, cpoly_C, cpoly_X, Complex.conj_ofReal,
-                MvPolynomial.smul_eq_C_mul]; ring
-            have heq3 : C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s * (cpoly p * q)) =
-                ((smBosGenMat g r s : ℝ) : ℂ) • (X r * (cpoly p * X s * q)) := by
+            have heq2 : BookProof.YangMillsHermite.starP
+                (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r p) * q =
+                ((smBosGenMat g r s : ℝ) : ℂ) •
+                  (BookProof.YangMillsHermite.starP (pderiv r p) * X s * q) := by
+              rw [BookProof.YangMillsHermite.starP_mul, BookProof.YangMillsHermite.starP_mul,
+                hstar_C_real, BookProof.YangMillsHermite.starP_X]
               simp [MvPolynomial.smul_eq_C_mul]; ring
+            have heq3 : C ((smBosGenMat g r s : ℝ) : ℂ) * (X r * X s *
+                (BookProof.YangMillsHermite.starP p * q)) =
+                ((smBosGenMat g r s : ℝ) : ℂ) •
+                  (X r * (BookProof.YangMillsHermite.starP p * X s * q)) := by
+              rw [MvPolynomial.smul_eq_C_mul]; ring
             rw [heq1, heq2, heq3, gaussInt_smul, gaussInt_smul, gaussInt_smul, ← mul_add,
               add_comm, hibp]
       _ = 0 := hsum_zero
-  linear_combination hLHS
+  exact eq_neg_of_add_eq_zero_left hLHS
 
 private theorem hasDerivAt_eval_rotPoly_zero (g : Fin 12) (p : MvPolynomial (Fin 43) ℂ)
     (x : Fin 43 → ℝ) :
@@ -871,7 +1383,7 @@ private theorem hasDerivAt_eval_rotPoly_zero (g : Fin 12) (p : MvPolynomial (Fin
         refine Finset.sum_congr rfl fun j _ => ?_
         have hanti : smBosGenMat g i j = -smBosGenMat g j i := by
           have := congrFun (congrFun (smBosGenMat_antisymm g) j) i; simpa using this
-        rw [hanti]; push_cast; rfl
+        rw [hanti]
       simpa only [smWeylBosMat_zero, mul_one, Matrix.neg_apply, Complex.ofReal_neg, neg_mul,
         Finset.sum_neg_distrib] using (hval ▸ hd)
     have hmul := hp.mul hXi
@@ -905,25 +1417,22 @@ private theorem smBosGenPoly_comm_momOp_sq (g : Fin 12) (p : MvPolynomial (Fin 4
     unfold smBosGenPoly
     simp only [LinearMap.sum_apply, LinearMap.comp_apply, Derivation.coeFn_coe,
       LinearMap.mulLeft_apply, map_sum, pderiv_mul, pderiv_C, zero_mul, zero_add]
-    have hsplit : ∀ r s : Fin 43,
-        pderiv i (C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r q) =
-          C ((smBosGenMat g r s : ℝ) : ℂ) * (if s = i then 1 else 0) * pderiv r q +
-            C ((smBosGenMat g r s : ℝ) : ℂ) * X s * pderiv r (pderiv i q) := by
-      intro r s
-      simp only [pderiv_mul, pderiv_C, zero_mul, zero_add, pderiv_X, Pi.single_apply]
-      have hpc : pderiv i (pderiv r q) = pderiv r (pderiv i q) := by
-        induction q using MvPolynomial.induction_on with
-        | C z => simp
-        | add a b ha hb => simp [map_add, ha, hb]
-        | mul_X a k ha =>
-          simp only [pderiv_mul, pderiv_X, map_add, ha]
-          simp only [Pi.single_apply]
-          by_cases h1 : k = r <;> by_cases h2 : k = i <;> simp [h1, h2] <;> ring
-      rw [hpc]; by_cases hsi : s = i <;> simp [hsi] <;> ring
-    simp_rw [hsplit, Finset.sum_add_distrib]
+    have hpc : ∀ r : Fin 43, pderiv i (pderiv r q) = pderiv r (pderiv i q) := fun r => by
+      induction q using MvPolynomial.induction_on with
+      | C z => simp
+      | add a b ha hb => simp [map_add, ha, hb]
+      | mul_X a k ha =>
+        simp only [pderiv_mul, pderiv_X, map_add, ha, Pi.single_apply]
+        by_cases h1 : k = r <;> by_cases h2 : k = i
+        · subst h1; simp [h2]
+        · subst h1; simp [h2]
+        · subst h2; simp [h1]
+        · simp [h1, h2]
+    simp_rw [pderiv_X, Pi.single_apply, hpc, Finset.sum_add_distrib]
     rw [add_sub_cancel_right]
     refine Finset.sum_congr rfl fun r _ => ?_
-    simp [Finset.sum_ite_eq']
+    simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
+      ite_true]
   have hmom : ∀ m : Fin 40, ∀ q : MvPolynomial (Fin 43) ℂ,
       smBosGenPoly g (momOp (smQCoord m) q) =
         momOp (smQCoord m) (smBosGenPoly g q) -
@@ -980,10 +1489,11 @@ private theorem smBosGenPoly_comm_momOp_sq (g : Fin 12) (p : MvPolynomial (Fin 4
     rw [hp']
     simp only [MvPolynomial.smul_eq_C_mul, mul_sub, mul_add, neg_mul, Finset.mul_sum,
       Finset.sum_mul, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
-    ring_nf
-    simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    congr 1; ring_nf
-    refine Finset.sum_congr rfl fun l _ => by ring
+    have hsub : ∀ (a b c d : MvPolynomial (Fin 43) ℂ), (a - b) - (c + d) = (a - d) - (b + c) :=
+      fun _ _ _ _ => by ring
+    rw [hsub]; congr 1
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun l _ => by ring
   rw [map_sum]
   have h1 : ∀ m : Fin 40,
       smBosGenPoly g (momOp (smQCoord m) (momOp (smQCoord m) p)) =
@@ -997,9 +1507,11 @@ private theorem smBosGenPoly_comm_momOp_sq (g : Fin 12) (p : MvPolynomial (Fin 4
           momOp (smQCoord l) p) =
         C ((smBosGenMat g (smQCoord l) (smQCoord m) : ℝ) : ℂ) *
           momOp (smQCoord m) (momOp (smQCoord l) p) := fun l => by
-      simp only [momOp, pderiv_mul, pderiv_C, zero_mul, zero_add, MvPolynomial.smul_eq_C_mul]
+      simp only [BookProof.YangMillsHermite.momOp_apply, pderiv_mul, pderiv_C, zero_mul, zero_add,
+        MvPolynomial.smul_eq_C_mul]
       ring
-    simp_rw [hmul, mul_add, Finset.sum_add_distrib]; abel
+    simp_rw [hmul, mul_add, Finset.sum_add_distrib]
+    exact sub_sub _ _ _
   simp_rw [h1, Finset.sum_sub_distrib]
   suffices hzero : ∑ m : Fin 40, ∑ l : Fin 40,
       C ((smBosGenMat g (smQCoord l) (smQCoord m) : ℝ) : ℂ) *
@@ -1014,7 +1526,8 @@ private theorem smBosGenPoly_comm_momOp_sq (g : Fin 12) (p : MvPolynomial (Fin 4
       C ((smBosGenMat g (smQCoord l) (smQCoord m) : ℝ) : ℂ) *
         (momOp (smQCoord m) (momOp (smQCoord l) p) +
          momOp (smQCoord l) (momOp (smQCoord m) p)) := by
-    rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+    conv_lhs => rw [Finset.sum_comm]
+    rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun m _ => ?_
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun l _ => ?_
@@ -1022,13 +1535,52 @@ private theorem smBosGenPoly_comm_momOp_sq (g : Fin 12) (p : MvPolynomial (Fin 4
         -smBosGenMat g (smQCoord l) (smQCoord m) := by
       have := congrFun (congrFun (smBosGenMat_antisymm g) (smQCoord l)) (smQCoord m)
       simpa using this
-    rw [hanti, Complex.ofReal_neg, map_neg, neg_mul, add_comm]
+    conv_lhs => rw [hanti]
+    rw [Complex.ofReal_neg, map_neg, neg_mul]
+    rw [show momOp (smQCoord l) (momOp (smQCoord m) p) + momOp (smQCoord m) (momOp (smQCoord l) p) =
+      momOp (smQCoord m) (momOp (smQCoord l) p) + momOp (smQCoord l) (momOp (smQCoord m) p) from
+      add_comm _ _]
   have h2 : (2 : ℂ) • (∑ m : Fin 40, ∑ l : Fin 40,
       C ((smBosGenMat g (smQCoord l) (smQCoord m) : ℝ) : ℂ) *
         (momOp (smQCoord m) (momOp (smQCoord l) p) +
          momOp (smQCoord l) (momOp (smQCoord m) p))) = 0 := by
     rw [two_smul]; exact add_eq_zero_iff_eq_neg.mpr hneg
   exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
+
+private theorem smMomContModel_innerHam_pgLp (P : SmParams) (q : MvPolynomial (Fin 43) ℂ) :
+    (smMomContModel P).innerHam ⟨pgLp q, ⟨q, rfl⟩⟩ =
+      pgLp (((1 / 2 : ℝ) : ℂ) •
+        ((∑ m : Fin 40, momOp (smQCoord m) (momOp (smQCoord m) q)) +
+          ((2 : ℂ) • smMomPotential P) * q)) := by
+  rw [BookProof.SmMomContFullEsa.model_innerHam_apply]
+  have hpot : ∑ j : Fin 94,
+      ((fieldOp (smMomContModel P) j (fieldOp (smMomContModel P) j ⟨pgLp q, ⟨q, rfl⟩⟩) :
+        polyGaussCore (d := 43)) : L2d 43) = pgLp (((2 : ℂ) • smMomPotential P) * q) := by
+    have heq : (∑ j : Fin 94, (smMomContModel P).form j * (smMomContModel P).form j) =
+        (2 : ℂ) • smMomPotential P := by
+      simp only [smMomContModel, smMomPotential, smul_smul, sq]; norm_num
+    rw [← heq, Finset.sum_mul, pgLp_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hf1 : fieldOp (smMomContModel P) j ⟨pgLp q, ⟨q, rfl⟩⟩ =
+        ⟨pgLp ((smMomContModel P).form j * q), ⟨_, rfl⟩⟩ :=
+      Subtype.ext (coreRepPoly_op_pgLp (YangMillsHermite.mulOp ((smMomContModel P).form j)) q)
+    rw [hf1]
+    have hf2 : ((fieldOp (smMomContModel P) j
+        ⟨pgLp ((smMomContModel P).form j * q), ⟨_, rfl⟩⟩ : polyGaussCore (d := 43)) : L2d 43) =
+        pgLp ((smMomContModel P).form j * ((smMomContModel P).form j * q)) :=
+      coreRepPoly_op_pgLp (YangMillsHermite.mulOp ((smMomContModel P).form j)) _
+    rw [hf2, mul_assoc]
+  have hpi : ∀ m : Fin 40,
+      piL (smMomContModel P) m (piOp (smMomContModel P) m ⟨pgLp q, ⟨q, rfl⟩⟩) =
+        pgLp (momOp (smQCoord m) (momOp (smQCoord m) q)) := fun m => by
+    have h1 : piOp (smMomContModel P) m ⟨pgLp q, ⟨q, rfl⟩⟩ =
+        ⟨pgLp (momOp (smQCoord m) q), ⟨_, rfl⟩⟩ :=
+      Subtype.ext (coreRepPoly_op_pgLp (momOp (smQCoord m)) q)
+    rw [h1]
+    exact coreRepPoly_op_pgLp (momOp (smQCoord m)) _
+  simp_rw [hpi, hpot]
+  change _ = pgLp _
+  rw [← pgLp_sum, ← pgLp_add, ← pgLp_smul]
 
 /-- **Exact infinitesimal bosonic gauge invariance:** `[smBosGenOp g, h_B^cont] = 0` on
 `polyGaussCore (d := 43)`. -/
@@ -1037,418 +1589,777 @@ theorem smBosGenOp_comm_innerHam (P : SmParams) (hP : IsPhysicalGaugeParams P)
     (smBosGenOp g ⟨(smMomContModel P).innerHam u, by
         obtain ⟨p, hp⟩ := u.2
         have hu : u = ⟨pgLp p, ⟨p, rfl⟩⟩ := Subtype.ext hp.symm
-        rw [hu, BookProof.SmMomContFullEsa.model_innerHam_apply]
-        exact ⟨_, by simp [pgLp_smul, pgLp_add, pgLp_sum]; rfl⟩⟩ : L2d 43) =
+        rw [hu, smMomContModel_innerHam_pgLp]
+        exact ⟨_, rfl⟩⟩ : L2d 43) =
       (smMomContModel P).innerHam (smBosGenOp g u) := by
   obtain ⟨p, hp⟩ := u.2
   have hu : u = ⟨pgLp p, ⟨p, rfl⟩⟩ := Subtype.ext hp.symm
-  have hval : ∀ q : MvPolynomial (Fin 43) ℂ,
-      (smMomContModel P).innerHam ⟨pgLp q, ⟨q, rfl⟩⟩ =
-        pgLp (((1 / 2 : ℝ) : ℂ) •
-          ((∑ m : Fin 40, momOp (smQCoord m) (momOp (smQCoord m) q)) +
-            smMomPotential P * q)) := by
-    intro q
-    rw [BookProof.SmMomContFullEsa.model_innerHam_apply]
-    have hpot : ∑ j : Fin 94,
-        ((fieldOp (smMomContModel P) j (fieldOp (smMomContModel P) j ⟨pgLp q, ⟨q, rfl⟩⟩) :
-          polyGaussCore (d := 43)) : L2d 43) = pgLp (smMomPotential P * q) := by
-      have heq : (∑ j : Fin 94, (smMomContModel P).form j * (smMomContModel P).form j) =
-          (2 : ℂ) • smMomPotential P := by
-        simp only [smMomContModel, smMomPotential, smul_smul, sq]; norm_num
-      rw [← pgLp_sum]; congr 1; rw [← heq, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun j _ => by simp [fieldOp, mulOp_apply, mul_assoc]
-    have hpi : ∀ m : Fin 40,
-        piL (smMomContModel P) m (piOp (smMomContModel P) m ⟨pgLp q, ⟨q, rfl⟩⟩) =
-          pgLp (momOp (smQCoord m) (momOp (smQCoord m) q)) := fun _ => rfl
-    simp_rw [hpi, hpot]; rw [← pgLp_sum, ← pgLp_add, ← pgLp_smul]
-  have hgen_eq : smBosGenOp g u = ⟨pgLp (smBosGenPoly g p), ⟨_, rfl⟩⟩ :=
-    Subtype.ext (by rw [hu, smBosGenOp_pgLp])
-  have hH_eq : (⟨(smMomContModel P).innerHam u, _⟩ : polyGaussCore (d := 43)) =
+  subst hu
+  have hgen : smBosGenOp g ⟨pgLp p, ⟨p, rfl⟩⟩ = ⟨pgLp (smBosGenPoly g p), ⟨_, rfl⟩⟩ :=
+    Subtype.ext (smBosGenOp_pgLp g p)
+  have hH_eq : (⟨(smMomContModel P).innerHam ⟨pgLp p, ⟨p, rfl⟩⟩, by
+      rw [smMomContModel_innerHam_pgLp]; exact ⟨_, rfl⟩⟩ : polyGaussCore (d := 43)) =
       ⟨pgLp (((1 / 2 : ℝ) : ℂ) •
         ((∑ m : Fin 40, momOp (smQCoord m) (momOp (smQCoord m) p)) +
           ((2 : ℂ) • smMomPotential P) * p)), ⟨_, rfl⟩⟩ :=
-    Subtype.ext (by rw [hu, hval p])
-  rw [hH_eq, hgen_eq, smBosGenOp_pgLp, hval (smBosGenPoly g p)]
-  congr 1
+    Subtype.ext (smMomContModel_innerHam_pgLp P p)
+  rw [hH_eq, hgen, smBosGenOp_pgLp, smMomContModel_innerHam_pgLp P (smBosGenPoly g p)]
+  refine congrArg pgLp ?_
   rw [map_smul, map_add, smBosGenPoly_comm_momOp_sq g p, smBosGenPoly_mul,
     smul_mul_assoc, map_smul, smBosGenPoly_smMomPotential P hP g, smul_zero, zero_mul, zero_add]
+
+private theorem smIdx_su3 (x : Fin 12) (hx : x.val < 8) :
+    smIdxEquiv x = Sum.inl ⟨x.val, hx⟩ :=
+  Equiv.apply_eq_iff_eq_symm_apply.mpr <| Fin.ext <| by
+    simp [smIdxEquiv, finSumFinEquiv_apply_left]
+
+private theorem smIdx_su2 (x : Fin 12) (hx : 8 ≤ x.val ∧ x.val < 11) :
+    smIdxEquiv x = Sum.inr (Sum.inl ⟨x.val - 8, by omega⟩) :=
+  Equiv.apply_eq_iff_eq_symm_apply.mpr <| Fin.ext <| by
+    simp [smIdxEquiv, finSumFinEquiv_apply_right, finSumFinEquiv_apply_left]; omega
+
+private theorem smIdx_u1 (x : Fin 12) (hx : x.val = 11) :
+    smIdxEquiv x = Sum.inr (Sum.inr ⟨0, by omega⟩) :=
+  Equiv.apply_eq_iff_eq_symm_apply.mpr <| Fin.ext <| by
+    simp [smIdxEquiv, finSumFinEquiv_apply_right]; omega
+
+private theorem smStruct_su3_eq (x y z : Fin 12) (hx : x.val < 8) (hy : y.val < 8)
+    (hz : z.val < 8) :
+    smStruct su3Fabc x y z = su3Fabc ⟨x.val, hx⟩ ⟨y.val, hy⟩ ⟨z.val, hz⟩ := by
+  simp [smStruct, smIdx_su3 x hx, smIdx_su3 y hy, smIdx_su3 z hz, BookProof.SmBrstGhost.sumStruct]
+
+private theorem smStruct_su2_eq (x y z : Fin 12) (hx : 8 ≤ x.val ∧ x.val < 11)
+    (hy : 8 ≤ y.val ∧ y.val < 11) (hz : 8 ≤ z.val ∧ z.val < 11) :
+    smStruct su3Fabc x y z =
+      su2Struct ⟨x.val - 8, by omega⟩ ⟨y.val - 8, by omega⟩ ⟨z.val - 8, by omega⟩ := by
+  simp [smStruct, smIdx_su2 x hx, smIdx_su2 y hy, smIdx_su2 z hz, BookProof.SmBrstGhost.sumStruct]
+
+private theorem smStruct_zero_su3 (x y z : Fin 12)
+    (hnot : ¬ (x.val < 8 ∧ y.val < 8 ∧ z.val < 8)) (hor : x.val < 8 ∨ y.val < 8 ∨ z.val < 8) :
+    smStruct su3Fabc x y z = 0 := by
+  have hcase : ∀ w : Fin 12, (w.val < 8 ∧ ∃ v, smIdxEquiv w = Sum.inl v) ∨
+      (¬ w.val < 8 ∧ ∃ v, smIdxEquiv w = Sum.inr v) := fun w => by
+    by_cases hw : w.val < 8
+    · exact Or.inl ⟨hw, _, smIdx_su3 w hw⟩
+    · by_cases hw2 : w.val < 11
+      · exact Or.inr ⟨hw, _, smIdx_su2 w ⟨by omega, hw2⟩⟩
+      · exact Or.inr ⟨hw, _, smIdx_u1 w (by omega)⟩
+  rcases hcase x with ⟨hx, vx, hvx⟩ | ⟨hx, vx, hvx⟩ <;>
+  rcases hcase y with ⟨hy, vy, hvy⟩ | ⟨hy, vy, hvy⟩ <;>
+  rcases hcase z with ⟨hz, vz, hvz⟩ | ⟨hz, vz, hvz⟩ <;>
+  try (exfalso; exact hnot ⟨hx, hy, hz⟩)
+  all_goals try (exfalso; omega)
+  all_goals simp [smStruct, hvx, hvy, hvz, BookProof.SmBrstGhost.sumStruct]
+
+private theorem smStruct_zero_su2 (x y z : Fin 12)
+    (hnot : ¬ ((8 ≤ x.val ∧ x.val < 11) ∧ (8 ≤ y.val ∧ y.val < 11) ∧ (8 ≤ z.val ∧ z.val < 11)))
+    (hor : (8 ≤ x.val ∧ x.val < 11) ∨ (8 ≤ y.val ∧ y.val < 11) ∨ (8 ≤ z.val ∧ z.val < 11)) :
+    smStruct su3Fabc x y z = 0 := by
+  have hcase : ∀ w : Fin 12,
+      (w.val < 8 ∧ ∃ v, smIdxEquiv w = Sum.inl v) ∨
+      ((8 ≤ w.val ∧ w.val < 11) ∧ ∃ v, smIdxEquiv w = Sum.inr (Sum.inl v)) ∨
+      (w.val = 11 ∧ ∃ v, smIdxEquiv w = Sum.inr (Sum.inr v)) := fun w => by
+    by_cases hw : w.val < 8
+    · exact Or.inl ⟨hw, _, smIdx_su3 w hw⟩
+    · by_cases hw2 : w.val < 11
+      · exact Or.inr (Or.inl ⟨⟨by omega, hw2⟩, _, smIdx_su2 w ⟨by omega, hw2⟩⟩)
+      · exact Or.inr (Or.inr ⟨by omega, _, smIdx_u1 w (by omega)⟩)
+  rcases hcase x with ⟨hx, vx, hvx⟩ | ⟨hx, vx, hvx⟩ | ⟨hx, vx, hvx⟩ <;>
+  rcases hcase y with ⟨hy, vy, hvy⟩ | ⟨hy, vy, hvy⟩ | ⟨hy, vy, hvy⟩ <;>
+  rcases hcase z with ⟨hz, vz, hvz⟩ | ⟨hz, vz, hvz⟩ | ⟨hz, vz, hvz⟩ <;>
+  try (exfalso; exact hnot ⟨hx, hy, hz⟩)
+  all_goals try (exfalso; omega)
+  all_goals simp [smStruct, hvx, hvy, hvz, BookProof.SmBrstGhost.sumStruct]
+
+private theorem weylHypercharge_eq_of_smWeylGen1P_ne_zero (g : Fin 12) (x y : SmMatterIndex)
+    (hne : smWeylGen1P g x y ≠ 0) : weylHypercharge x.2.1 = weylHypercharge y.2.1 := by
+  unfold smWeylGen1P at hne
+  by_cases h1 : g.val < 8
+  · rw [dif_pos h1] at hne
+    by_cases hxy : x.1 = y.1 ∧ x.2.2 = y.2.2
+    · rw [if_pos hxy] at hne
+      cases hx : x.2.1 <;> cases hy : y.2.1 <;> simp only [hx, hy] at hne ⊢
+      all_goals first | rfl | exact absurd rfl hne
+    · rw [if_neg hxy] at hne; exact absurd rfl hne
+  · rw [dif_neg h1] at hne
+    by_cases h2 : g.val < 11
+    · rw [dif_pos h2] at hne
+      by_cases hxy : x.1 = y.1 ∧ x.2.2 = y.2.2
+      · rw [if_pos hxy] at hne
+        cases hx : x.2.1 <;> cases hy : y.2.1 <;> simp only [hx, hy] at hne ⊢
+        all_goals first | rfl | exact absurd rfl hne
+      · rw [if_neg hxy] at hne; exact absurd rfl hne
+    · rw [dif_neg h2] at hne
+      by_cases hxy : x.1 = y.1 ∧ x.2.2 = y.2.2
+      · rw [if_pos hxy] at hne
+        by_cases heq : x.2.1 = y.2.1
+        · rw [heq]
+        · rw [if_neg heq] at hne; exact absurd rfl hne
+      · rw [if_neg hxy] at hne; exact absurd rfl hne
+
+private theorem smWeylGen1P_eq_of_u1 (u : Fin 12) (hu : u.val = 11) (a b : SmMatterIndex) :
+    smWeylGen1P u a b = if a = b then (weylHypercharge a.2.1 : ℂ) else 0 := by
+  unfold smWeylGen1P
+  rw [dif_neg (by omega), dif_neg (by omega)]
+  by_cases hab : a = b
+  · subst hab; rw [if_pos ⟨rfl, rfl⟩, if_pos rfl, if_pos rfl]
+  · rw [if_neg hab]
+    by_cases h0 : a.1 = b.1 ∧ a.2.2 = b.2.2
+    · rw [if_pos h0]
+      have hne : a.2.1 ≠ b.2.1 := fun hs => hab (Prod.ext h0.1 (Prod.ext hs h0.2))
+      rw [if_neg hne]
+    · rw [if_neg h0]
 
 /-- **The 12 fermionic one-particle generators close with `smStruct su3Fabc`.** -/
 theorem smWeylGen1P_closes :
     ∀ a b : Fin 12,
       smWeylGen1P a * smWeylGen1P b - smWeylGen1P b * smWeylGen1P a =
         Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smWeylGen1P c := by
-  intro a b
-  ext x y
-  simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
-  have hfactor : ∀ (g₁ g₂ : Fin 12),
+  have hsu3_sum : ∀ (g₁ g₂ : Fin 12) (h1 : g₁.val < 8) (h2 : g₂.val < 8) (x y : SmMatterIndex),
+      x.1 = y.1 ∧ x.2.2 = y.2.2 →
       (smWeylGen1P g₁ * smWeylGen1P g₂) x y =
-        if x.1 = y.1 ∧ x.2.2 = y.2.2 then
-          ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y
-        else 0 := by
-    intro g₁ g₂
+        match x.2.1, y.2.1 with
+        | .Q c₁ s₁, .Q c₂ s₂ =>
+            if s₁ = s₂ then (su3gen ⟨g₁.val, h1⟩ * su3gen ⟨g₂.val, h2⟩) c₁ c₂ else 0
+        | .uR c₁, .uR c₂ => (su3gen ⟨g₁.val, h1⟩ * su3gen ⟨g₂.val, h2⟩) c₁ c₂
+        | .dR c₁, .dR c₂ => (su3gen ⟨g₁.val, h1⟩ * su3gen ⟨g₂.val, h2⟩) c₁ c₂
+        | _, _ => 0 := by
+    intro g₁ g₂ h1 h2 x y hxy
     rw [Matrix.mul_apply]
-    split_ifs with hxy
-    · let emb : SmSpecies → SmMatterIndex := fun s => (x.1, s, x.2.2)
-      have hinj : Function.Injective emb := fun s₁ s₂ h => by
-        exact congrArg (fun z : SmMatterIndex => z.2.1) h
+    cases hx : x.2.1 <;> cases hy : y.2.1 <;> dsimp only
+    all_goals try (
+      refine Finset.sum_eq_zero fun k _ => ?_
+      simp only [smWeylGen1P, dif_pos h1, dif_pos h2]
+      by_cases hk1 : x.1 = k.1 ∧ x.2.2 = k.2.2
+      · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk1.1.symm.trans hxy.1, hk1.2.symm.trans hxy.2⟩
+        rw [if_pos hk1, if_pos hk2, hx, hy]
+        cases k.2.1 <;> simp
+      · rw [if_neg hk1, zero_mul])
+    · rename_i c₁ s₁ c₂ s₂
+      by_cases hs : s₁ = s₂
+      · subst hs; rw [if_pos rfl, Matrix.mul_apply]
+        let emb : Fin 3 → SmMatterIndex := fun c => (x.1, .Q c s₁, x.2.2)
+        rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+        · rw [Finset.sum_image (g := emb) (f := fun k => smWeylGen1P g₁ x k * smWeylGen1P g₂ k y)
+              (fun u _ v _ huv => by
+                have := congrArg (fun z : SmMatterIndex => z.2.1) huv; cases this; rfl)]
+          refine Finset.sum_congr rfl fun c _ => by
+            simp [smWeylGen1P, h1, h2, hx, hy, hxy, emb]
+        · intro k _ hk
+          simp only [smWeylGen1P, dif_pos h1, dif_pos h2]
+          by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+          · rw [if_pos hk0, hx]
+            cases hks : k.2.1 <;> simp [hk0, hks]
+            rename_i c s'
+            by_cases hss : s₁ = s'
+            · subst hss; exact absurd (Finset.mem_image.mpr ⟨c, Finset.mem_univ _,
+                Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
+            · simp [hss]
+          · rw [if_neg hk0, zero_mul]
+      · rw [if_neg hs]
+        refine Finset.sum_eq_zero fun k _ => ?_
+        simp only [smWeylGen1P, dif_pos h1, dif_pos h2]
+        by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+        · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk0.1.symm.trans hxy.1, hk0.2.symm.trans hxy.2⟩
+          rw [if_pos hk0, if_pos hk2, hx, hy]
+          cases k.2.1 <;> simp
+          rename_i c s'
+          by_cases hss : s₁ = s'
+          · subst hss; simp [hs]
+          · simp [hss]
+        · rw [if_neg hk0, zero_mul]
+    · rename_i c₁ c₂
+      rw [Matrix.mul_apply]
+      let emb : Fin 3 → SmMatterIndex := fun c => (x.1, .uR c, x.2.2)
       rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-      · exact Finset.sum_image (fun s₁ _ s₂ _ h => hinj h)
-      · intro z _ hz
-        have hne : ¬ (x.1 = z.1 ∧ x.2.2 = z.2.2) := fun h =>
-          hz (Finset.mem_image.mpr ⟨z.2.1, Finset.mem_univ _,
-            Prod.ext h.1.symm (Prod.ext rfl h.2.symm)⟩)
-        simp [smWeylGen1P, hne]
-    · refine Finset.sum_eq_zero fun z _ => ?_
-      by_cases h1 : x.1 = z.1 ∧ x.2.2 = z.2.2
-      · have h2 : ¬ (z.1 = y.1 ∧ z.2.2 = y.2.2) := fun h => hxy ⟨h1.1.trans h.1, h1.2.trans h.2⟩
-        simp [smWeylGen1P, h2]
-      · simp [smWeylGen1P, h1]
-  rw [show (∑ k : SmMatterIndex, smWeylGen1P a x k * smWeylGen1P b k y) =
-        (smWeylGen1P a * smWeylGen1P b) x y from rfl,
-      show (∑ k : SmMatterIndex, smWeylGen1P b x k * smWeylGen1P a k y) =
-        (smWeylGen1P b * smWeylGen1P a) x y from rfl,
-      hfactor a b, hfactor b a]
-  by_cases hxy : x.1 = y.1 ∧ x.2.2 = y.2.2
-  · rw [if_pos hxy, if_pos hxy]
-    by_cases ha : a.val < 8 <;> by_cases hb : b.val < 8
-    · -- SU(3) × SU(3)
+      · rw [Finset.sum_image (g := emb) (f := fun k => smWeylGen1P g₁ x k * smWeylGen1P g₂ k y)
+            (fun u _ v _ huv => by
+              have := congrArg (fun z : SmMatterIndex => z.2.1) huv; cases this; rfl)]
+        refine Finset.sum_congr rfl fun c _ => by
+          simp [smWeylGen1P, h1, h2, hx, hy, hxy, emb]
+      · intro k _ hk
+        simp only [smWeylGen1P, dif_pos h1, dif_pos h2]
+        by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+        · rw [if_pos hk0, hx]
+          cases hks : k.2.1 <;> simp [hk0, hks]
+          rename_i c; exact absurd (Finset.mem_image.mpr ⟨c, Finset.mem_univ _,
+            Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
+        · rw [if_neg hk0, zero_mul]
+    · rename_i c₁ c₂
+      rw [Matrix.mul_apply]
+      let emb : Fin 3 → SmMatterIndex := fun c => (x.1, .dR c, x.2.2)
+      rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+      · rw [Finset.sum_image (g := emb) (f := fun k => smWeylGen1P g₁ x k * smWeylGen1P g₂ k y)
+            (fun u _ v _ huv => by
+              have := congrArg (fun z : SmMatterIndex => z.2.1) huv; cases this; rfl)]
+        refine Finset.sum_congr rfl fun c _ => by
+          simp [smWeylGen1P, h1, h2, hx, hy, hxy, emb]
+      · intro k _ hk
+        simp only [smWeylGen1P, dif_pos h1, dif_pos h2]
+        by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+        · rw [if_pos hk0, hx]
+          cases hks : k.2.1 <;> simp [hk0, hks]
+          rename_i c; exact absurd (Finset.mem_image.mpr ⟨c, Finset.mem_univ _,
+            Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
+        · rw [if_neg hk0, zero_mul]
+  have hsu2_sum : ∀ (g₁ g₂ : Fin 12) (h1 : ¬ g₁.val < 8 ∧ g₁.val < 11)
+      (h2 : ¬ g₂.val < 8 ∧ g₂.val < 11) (x y : SmMatterIndex),
+      x.1 = y.1 ∧ x.2.2 = y.2.2 →
+      (smWeylGen1P g₁ * smWeylGen1P g₂) x y =
+        match x.2.1, y.2.1 with
+        | .Q c₁ s₁, .Q c₂ s₂ =>
+            if c₁ = c₂ then (su2gen ⟨g₁.val - 8, by omega⟩ * su2gen ⟨g₂.val - 8, by omega⟩) s₁ s₂ else 0
+        | .L s₁, .L s₂ => (su2gen ⟨g₁.val - 8, by omega⟩ * su2gen ⟨g₂.val - 8, by omega⟩) s₁ s₂
+        | _, _ => 0 := by
+    intro g₁ g₂ h1 h2 x y hxy
+    rw [Matrix.mul_apply]
+    cases hx : x.2.1 <;> cases hy : y.2.1 <;> dsimp only
+    all_goals try (
+      refine Finset.sum_eq_zero fun k _ => ?_
+      simp only [smWeylGen1P, dif_neg h1.1, dif_pos h1.2, dif_neg h2.1, dif_pos h2.2]
+      by_cases hk1 : x.1 = k.1 ∧ x.2.2 = k.2.2
+      · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk1.1.symm.trans hxy.1, hk1.2.symm.trans hxy.2⟩
+        rw [if_pos hk1, if_pos hk2, hx, hy]
+        cases k.2.1 <;> simp
+      · rw [if_neg hk1, zero_mul])
+    · rename_i c₁ s₁ c₂ s₂
+      by_cases hc : c₁ = c₂
+      · subst hc; rw [if_pos rfl, Matrix.mul_apply]
+        let emb : Fin 2 → SmMatterIndex := fun s => (x.1, .Q c₁ s, x.2.2)
+        rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+        · rw [Finset.sum_image (g := emb) (f := fun k => smWeylGen1P g₁ x k * smWeylGen1P g₂ k y)
+              (fun u _ v _ huv => by
+                have := congrArg (fun z : SmMatterIndex => z.2.1) huv; cases this; rfl)]
+          refine Finset.sum_congr rfl fun s _ => by
+            simp [smWeylGen1P, h1.1, h1.2, h2.1, h2.2, hx, hy, hxy, emb]
+        · intro k _ hk
+          simp only [smWeylGen1P, dif_neg h1.1, dif_pos h1.2, dif_neg h2.1, dif_pos h2.2]
+          by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+          · rw [if_pos hk0, hx]
+            cases hks : k.2.1 <;> simp [hk0, hks]
+            rename_i c s'
+            by_cases hcc : c₁ = c
+            · subst hcc; exact absurd (Finset.mem_image.mpr ⟨s', Finset.mem_univ _,
+                Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
+            · simp [hcc]
+          · rw [if_neg hk0, zero_mul]
+      · rw [if_neg hc]
+        refine Finset.sum_eq_zero fun k _ => ?_
+        simp only [smWeylGen1P, dif_neg h1.1, dif_pos h1.2, dif_neg h2.1, dif_pos h2.2]
+        by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+        · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk0.1.symm.trans hxy.1, hk0.2.symm.trans hxy.2⟩
+          rw [if_pos hk0, if_pos hk2, hx, hy]
+          cases k.2.1 <;> simp
+          rename_i c s'
+          by_cases hcc : c₁ = c
+          · subst hcc; simp [hc]
+          · simp [hcc]
+        · rw [if_neg hk0, zero_mul]
+    · rename_i s₁ s₂
+      rw [Matrix.mul_apply]
+      let emb : Fin 2 → SmMatterIndex := fun s => (x.1, .L s, x.2.2)
+      rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
+      · rw [Finset.sum_image (g := emb) (f := fun k => smWeylGen1P g₁ x k * smWeylGen1P g₂ k y)
+            (fun u _ v _ huv => by
+              have := congrArg (fun z : SmMatterIndex => z.2.1) huv; cases this; rfl)]
+        refine Finset.sum_congr rfl fun s _ => by
+          simp [smWeylGen1P, h1.1, h1.2, h2.1, h2.2, hx, hy, hxy, emb]
+      · intro k _ hk
+        simp only [smWeylGen1P, dif_neg h1.1, dif_pos h1.2, dif_neg h2.1, dif_pos h2.2]
+        by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+        · rw [if_pos hk0, hx]
+          cases hks : k.2.1 <;> simp [hk0, hks]
+          rename_i s; exact absurd (Finset.mem_image.mpr ⟨s, Finset.mem_univ _,
+            Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
+        · rw [if_neg hk0, zero_mul]
+  have hzero_off : ∀ (g₁ g₂ : Fin 12) (x y : SmMatterIndex),
+      ¬ (x.1 = y.1 ∧ x.2.2 = y.2.2) → (smWeylGen1P g₁ * smWeylGen1P g₂) x y = 0 := by
+    intro g₁ g₂ x y hxy
+    rw [Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    by_cases h1 : x.1 = k.1 ∧ x.2.2 = k.2.2
+    · have h2 : ¬ (k.1 = y.1 ∧ k.2.2 = y.2.2) := fun h => hxy ⟨h1.1.trans h.1, h1.2.trans h.2⟩
+      simp [smWeylGen1P, h2]
+    · simp [smWeylGen1P, h1]
+  have hcomm_32 : ∀ (g3 g2 : Fin 12) (h3 : g3.val < 8) (h2 : ¬ g2.val < 8 ∧ g2.val < 11),
+      smWeylGen1P g3 * smWeylGen1P g2 = smWeylGen1P g2 * smWeylGen1P g3 := by
+    intro g3 g2 h3 h2; ext x y
+    by_cases hxy : x.1 = y.1 ∧ x.2.2 = y.2.2
+    · rw [Matrix.mul_apply, Matrix.mul_apply]
       cases hx : x.2.1 <;> cases hy : y.2.1
       all_goals try (
-        simp [smWeylGen1P, hxy, ha, hb, hx, hy, smStruct, BookProof.SmBrstGhost.sumStruct,
-          Fin.sum_univ_twelve])
-      all_goals
-        first
-        | (have hsp : ∀ (c₁ c₂ s₁ s₂ : _),
-              _ = _ := by intro _ _ _ _; rfl
-           let emb : Fin 3 → SmSpecies := fun c => match x.2.1 with
-             | .Q _ s => .Q c s | .uR _ => .uR c | .dR _ => .dR c | z => z
-           simp only [smWeylGen1P, hxy, ha, hb, hx, hy, dite_true, ite_true]
-           rw [Finset.sum_eq_zero] <;> simp)
-        | skip
-      · -- Q, Q
-        rename_i c₁ s₁ c₂ s₂
-        by_cases hs : s₁ = s₂
-        · subst hs
-          have h := congrFun (congrFun (su3gen_closes ⟨a.val, ha⟩ ⟨b.val, hb⟩) c₁) c₂
-          simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sum_apply,
-            smul_eq_mul] at h
-          let emb : Fin 3 → SmSpecies := fun c => .Q c s₁
-          have hinj : Function.Injective emb := fun u v huv => by cases huv; rfl
-          have hsum_eq : ∀ g₁ g₂ : Fin 12, g₁.val < 8 → g₂.val < 8 →
-              ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y =
-                ∑ c : Fin 3, su3gen ⟨g₁.val, by assumption⟩ c₁ c *
-                  su3gen ⟨g₂.val, by assumption⟩ c c₂ := fun g₁ g₂ h1 h2 => by
-            rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-            · rw [Finset.sum_image (fun u _ v _ huv => hinj huv)]
-              refine Finset.sum_congr rfl fun c _ => by
-                simp [smWeylGen1P, hxy, h1, h2, hx, hy, emb]
-            · intro s _ hs'; cases s <;> simp [smWeylGen1P, hxy, h1, h2, hx, hy]
-              rename_i c s'
-              by_cases heq : s' = s₁
-              · exact absurd (Finset.mem_image.mpr ⟨c, Finset.mem_univ _, by simp [emb, heq]⟩) hs'
-              · simp [heq, Ne.symm heq]
-          rw [hsum_eq a b ha hb, hsum_eq b a hb ha, h]
-          let emb8 : Fin 8 → Fin 12 := fun d => ⟨d.val, by omega⟩
-          rw [← Finset.sum_subset (s₁ := Finset.univ.image emb8) (Finset.subset_univ _)]
-          · rw [Finset.sum_image (fun u _ v _ huv => Fin.ext (congrArg Fin.val huv)),
-              Finset.mul_sum]
-            refine Finset.sum_congr rfl fun d _ => by
-              simp [smWeylGen1P, hxy, hx, hy, emb8, d.isLt, smStruct,
-                BookProof.SmBrstGhost.sumStruct, ha, hb]; ring
-          · intro d _ hd
-            have hge : 8 ≤ d.val := by
-              by_contra hlt; push_neg at hlt
-              exact hd (Finset.mem_image.mpr ⟨⟨d.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
-            simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, hge]
-        · have hz : ∀ g₁ g₂ : Fin 12, g₁.val < 8 → g₂.val < 8 →
-              ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y = 0 :=
-            fun g₁ g₂ h1 h2 => Finset.sum_eq_zero fun s _ => by
-              cases s <;> simp [smWeylGen1P, hxy, h1, h2, hx, hy]
-              rename_i c s'
-              by_cases h' : s₁ = s'
-              · simp [h', show s' ≠ s₂ by rw [← h']; exact hs]
-              · simp [h']
-          rw [hz a b ha hb, hz b a hb ha, sub_self]
-          symm; rw [Finset.mul_eq_zero]; right
-          exact Finset.sum_eq_zero fun d _ => by
-            by_cases hd : d.val < 8 <;> simp [smWeylGen1P, hxy, hx, hy, hd, hs]
-      · -- uR, uR
-        rename_i c₁ c₂
-        have h := congrFun (congrFun (su3gen_closes ⟨a.val, ha⟩ ⟨b.val, hb⟩) c₁) c₂
-        simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sum_apply,
-          smul_eq_mul] at h
-        let emb : Fin 3 → SmSpecies := fun c => .uR c
-        have hsum_eq : ∀ g₁ g₂ : Fin 12, g₁.val < 8 → g₂.val < 8 →
-            ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y =
-              ∑ c : Fin 3, su3gen ⟨g₁.val, by assumption⟩ c₁ c *
-                su3gen ⟨g₂.val, by assumption⟩ c c₂ := fun g₁ g₂ h1 h2 => by
-          rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-          · rw [Finset.sum_image (fun u _ v _ huv => by cases huv; rfl)]
-            refine Finset.sum_congr rfl fun c _ => by simp [smWeylGen1P, hxy, h1, h2, hx, hy, emb]
-          · intro s _ hs'; cases s <;> simp [smWeylGen1P, hxy, h1, h2, hx, hy]
-            rename_i c; exact absurd (Finset.mem_image.mpr ⟨c, Finset.mem_univ _, rfl⟩) hs'
-        rw [hsum_eq a b ha hb, hsum_eq b a hb ha, h]
-        let emb8 : Fin 8 → Fin 12 := fun d => ⟨d.val, by omega⟩
-        rw [← Finset.sum_subset (s₁ := Finset.univ.image emb8) (Finset.subset_univ _)]
-        · rw [Finset.sum_image (fun u _ v _ huv => Fin.ext (congrArg Fin.val huv)),
-            Finset.mul_sum]
-          refine Finset.sum_congr rfl fun d _ => by
-            simp [smWeylGen1P, hxy, hx, hy, emb8, d.isLt, smStruct,
-              BookProof.SmBrstGhost.sumStruct, ha, hb]; ring
-        · intro d _ hd
-          have hge : 8 ≤ d.val := by
-            by_contra hlt; push_neg at hlt
-            exact hd (Finset.mem_image.mpr ⟨⟨d.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
-          simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, hge]
-      · -- dR, dR
-        rename_i c₁ c₂
-        have h := congrFun (congrFun (su3gen_closes ⟨a.val, ha⟩ ⟨b.val, hb⟩) c₁) c₂
-        simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sum_apply,
-          smul_eq_mul] at h
-        let emb : Fin 3 → SmSpecies := fun c => .dR c
-        have hsum_eq : ∀ g₁ g₂ : Fin 12, g₁.val < 8 → g₂.val < 8 →
-            ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y =
-              ∑ c : Fin 3, su3gen ⟨g₁.val, by assumption⟩ c₁ c *
-                su3gen ⟨g₂.val, by assumption⟩ c c₂ := fun g₁ g₂ h1 h2 => by
-          rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-          · rw [Finset.sum_image (fun u _ v _ huv => by cases huv; rfl)]
-            refine Finset.sum_congr rfl fun c _ => by simp [smWeylGen1P, hxy, h1, h2, hx, hy, emb]
-          · intro s _ hs'; cases s <;> simp [smWeylGen1P, hxy, h1, h2, hx, hy]
-            rename_i c; exact absurd (Finset.mem_image.mpr ⟨c, Finset.mem_univ _, rfl⟩) hs'
-        rw [hsum_eq a b ha hb, hsum_eq b a hb ha, h]
-        let emb8 : Fin 8 → Fin 12 := fun d => ⟨d.val, by omega⟩
-        rw [← Finset.sum_subset (s₁ := Finset.univ.image emb8) (Finset.subset_univ _)]
-        · rw [Finset.sum_image (fun u _ v _ huv => Fin.ext (congrArg Fin.val huv)),
-            Finset.mul_sum]
-          refine Finset.sum_congr rfl fun d _ => by
-            simp [smWeylGen1P, hxy, hx, hy, emb8, d.isLt, smStruct,
-              BookProof.SmBrstGhost.sumStruct, ha, hb]; ring
-        · intro d _ hd
-          have hge : 8 ≤ d.val := by
-            by_contra hlt; push_neg at hlt
-            exact hd (Finset.mem_image.mpr ⟨⟨d.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
-          simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, hge]
-    · -- SU(3) commutes with SU(2)/U(1)
-      have hcomm : ∑ s : SmSpecies,
-          smWeylGen1P a x (x.1, s, x.2.2) * smWeylGen1P b (x.1, s, x.2.2) y =
-        ∑ s : SmSpecies,
-          smWeylGen1P b x (x.1, s, x.2.2) * smWeylGen1P a (x.1, s, x.2.2) y := by
-        cases hx : x.2.1 <;> cases hy : y.2.1 <;>
-          simp [smWeylGen1P, hxy, ha, hb, hx, hy] <;> split_ifs <;> simp [mul_comm]
-      rw [hcomm, sub_self]
-      symm; rw [Finset.mul_eq_zero]; right
-      exact Finset.sum_eq_zero fun d _ => by
-        simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb]
-    · -- SU(2)/U(1) commutes with SU(3)
-      have hcomm : ∑ s : SmSpecies,
-          smWeylGen1P a x (x.1, s, x.2.2) * smWeylGen1P b (x.1, s, x.2.2) y =
-        ∑ s : SmSpecies,
-          smWeylGen1P b x (x.1, s, x.2.2) * smWeylGen1P a (x.1, s, x.2.2) y := by
-        cases hx : x.2.1 <;> cases hy : y.2.1 <;>
-          simp [smWeylGen1P, hxy, ha, hb, hx, hy] <;> split_ifs <;> simp [mul_comm]
-      rw [hcomm, sub_self]
-      symm; rw [Finset.mul_eq_zero]; right
-      exact Finset.sum_eq_zero fun d _ => by
-        simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb]
-    · -- Both ≥ 8
-      by_cases ha2 : a.val < 11 <;> by_cases hb2 : b.val < 11
-      · -- SU(2) × SU(2)
-        cases hx : x.2.1 <;> cases hy : y.2.1 <;>
-          try (simp [smWeylGen1P, hxy, ha, hb, ha2, hb2, hx, hy, smStruct,
-            BookProof.SmBrstGhost.sumStruct]; done)
+        refine Eq.trans (Finset.sum_eq_zero fun k _ => ?_) (Finset.sum_eq_zero fun k _ => ?_).symm
+        · simp only [smWeylGen1P, dif_pos h3, dif_neg h2.1, dif_pos h2.2]
+          by_cases hk1 : x.1 = k.1 ∧ x.2.2 = k.2.2
+          · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk1.1.symm.trans hxy.1, hk1.2.symm.trans hxy.2⟩
+            rw [if_pos hk1, if_pos hk2, hx, hy]; cases k.2.1 <;> simp
+          · rw [if_neg hk1, zero_mul]
+        · simp only [smWeylGen1P, dif_pos h3, dif_neg h2.1, dif_pos h2.2]
+          by_cases hk1 : x.1 = k.1 ∧ x.2.2 = k.2.2
+          · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk1.1.symm.trans hxy.1, hk1.2.symm.trans hxy.2⟩
+            rw [if_pos hk1, if_pos hk2, hx, hy]; cases k.2.1 <;> simp
+          · rw [if_neg hk1, zero_mul]
+        done)
+      · rename_i c₁ s₁ c₂ s₂
+        have hL : ∑ k : SmMatterIndex, smWeylGen1P g3 x k * smWeylGen1P g2 k y =
+            su3gen ⟨g3.val, h3⟩ c₁ c₂ * su2gen ⟨g2.val - 8, by omega⟩ s₁ s₂ := by
+          rw [Finset.sum_eq_single (x.1, .Q c₂ s₁, x.2.2)]
+          · simp [smWeylGen1P, h3, h2.1, h2.2, hx, hy, hxy]
+          · intro k _ hk; simp only [smWeylGen1P, dif_pos h3, dif_neg h2.1, dif_pos h2.2]
+            by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+            · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk0.1.symm.trans hxy.1, hk0.2.symm.trans hxy.2⟩
+              rw [if_pos hk0, if_pos hk2, hx, hy]
+              cases hks : k.2.1 <;> simp
+              rename_i c s
+              by_cases h1 : s₁ = s
+              · by_cases h2' : c = c₂
+                · exact absurd (show k = (x.1, .Q c₂ s₁, x.2.2) from
+                    Prod.ext hk0.1.symm (Prod.ext (by rw [hks, h2', ← h1]) hk0.2.symm)) hk
+                · simp [h2']
+              · simp [h1]
+            · rw [if_neg hk0, zero_mul]
+          · intro h'; exact absurd (Finset.mem_univ _) h'
+        have hR : ∑ k : SmMatterIndex, smWeylGen1P g2 x k * smWeylGen1P g3 k y =
+            su2gen ⟨g2.val - 8, by omega⟩ s₁ s₂ * su3gen ⟨g3.val, h3⟩ c₁ c₂ := by
+          rw [Finset.sum_eq_single (x.1, .Q c₁ s₂, x.2.2)]
+          · simp [smWeylGen1P, h3, h2.1, h2.2, hx, hy, hxy]
+          · intro k _ hk; simp only [smWeylGen1P, dif_pos h3, dif_neg h2.1, dif_pos h2.2]
+            by_cases hk0 : x.1 = k.1 ∧ x.2.2 = k.2.2
+            · have hk2 : k.1 = y.1 ∧ k.2.2 = y.2.2 := ⟨hk0.1.symm.trans hxy.1, hk0.2.symm.trans hxy.2⟩
+              rw [if_pos hk0, if_pos hk2, hx, hy]
+              cases hks : k.2.1 <;> simp
+              rename_i c s
+              by_cases h1 : c₁ = c
+              · by_cases h2' : s = s₂
+                · exact absurd (show k = (x.1, .Q c₁ s₂, x.2.2) from
+                    Prod.ext hk0.1.symm (Prod.ext (by rw [hks, ← h1, h2']) hk0.2.symm)) hk
+                · simp [h2']
+              · simp [h1]
+            · rw [if_neg hk0, zero_mul]
+          · intro h'; exact absurd (Finset.mem_univ _) h'
+        rw [hL, hR, mul_comm]
+    · rw [hzero_off g3 g2 x y hxy, hzero_off g2 g3 x y hxy]
+  have hcomm_u1 : ∀ (g u : Fin 12) (hu : u.val = 11),
+      smWeylGen1P g * smWeylGen1P u = smWeylGen1P u * smWeylGen1P g := by
+    intro g u hu; ext x y
+    rw [Matrix.mul_apply, Matrix.mul_apply]
+    simp_rw [smWeylGen1P_eq_of_u1 u hu, mul_ite, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq',
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    by_cases hne : smWeylGen1P g x y = 0
+    · simp [hne]
+    · rw [weylHypercharge_eq_of_smWeylGen1P_ne_zero g x y hne, mul_comm]
+  intro a b; ext x y
+  by_cases hxy : x.1 = y.1 ∧ x.2.2 = y.2.2
+  · simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
+    by_cases ha : a.val < 8 <;> by_cases hb : b.val < 8
+    · rw [hsu3_sum a b ha hb x y hxy, hsu3_sum b a hb ha x y hxy]
+      let emb8 : Fin 8 → Fin 12 := fun d => ⟨d.val, by omega⟩
+      rw [← Finset.sum_subset (s₁ := Finset.univ.image emb8) (Finset.subset_univ _)]
+      · rw [Finset.sum_image (g := emb8) (f := fun d => (smStruct su3Fabc a b d : ℂ) * smWeylGen1P d x y)
+            (fun u _ v _ huv => Fin.ext (by
+              have := congrArg (fun z : Fin 12 => z.val) huv; dsimp [emb8] at this; exact this)), Finset.mul_sum]
+        cases hx : x.2.1 <;> cases hy : y.2.1
+        all_goals try (simp [smWeylGen1P, hx, hy, hxy, emb8]; done)
         · rename_i c₁ s₁ c₂ s₂
-          by_cases hc : c₁ = c₂
-          · subst hc
+          by_cases hs : s₁ = s₂
+          · subst hs
+            have h := congrFun (congrFun (su3gen_closes ⟨a.val, ha⟩ ⟨b.val, hb⟩) c₁) c₂
+            simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul] at h
+            simp only [ite_true]
+            rw [h, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun d _ => by
+              rw [smStruct_su3_eq a b (emb8 d) ha hb d.isLt]
+              simp [smWeylGen1P, hxy, hx, hy, emb8, d.isLt]
+          · simp [smWeylGen1P, hx, hy, hxy, emb8, hs]
+        · rename_i c₁ c₂
+          have h := congrFun (congrFun (su3gen_closes ⟨a.val, ha⟩ ⟨b.val, hb⟩) c₁) c₂
+          simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul] at h
+          rw [h, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun d _ => by
+            rw [smStruct_su3_eq a b (emb8 d) ha hb d.isLt]
+            simp [smWeylGen1P, hxy, hx, hy, emb8, d.isLt]
+        · rename_i c₁ c₂
+          have h := congrFun (congrFun (su3gen_closes ⟨a.val, ha⟩ ⟨b.val, hb⟩) c₁) c₂
+          simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul] at h
+          rw [h, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun d _ => by
+            rw [smStruct_su3_eq a b (emb8 d) ha hb d.isLt]
+            simp [smWeylGen1P, hxy, hx, hy, emb8, d.isLt]
+      · intro d _ hd
+        have hge : ¬ d.val < 8 := fun hlt =>
+          hd (Finset.mem_image.mpr ⟨⟨d.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+        rw [smStruct_zero_su3 a b d (by rintro ⟨_, _, h⟩; exact hge h) (Or.inl ha)]; simp
+    · by_cases hb2 : b.val < 11
+      · rw [hcomm_32 a b ha ⟨hb, hb2⟩, sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          rw [smStruct_zero_su3 a b d (by rintro ⟨_, h, _⟩; exact hb h) (Or.inl ha)]; simp)
+      · have hbu : b.val = 11 := by omega
+        rw [hcomm_u1 a b hbu, sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          rw [smStruct_zero_su3 a b d (by rintro ⟨_, h, _⟩; exact hb h) (Or.inl ha)]; simp)
+    · by_cases ha2 : a.val < 11
+      · rw [hcomm_32 b a hb ⟨ha, ha2⟩, sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          rw [smStruct_zero_su3 a b d (by rintro ⟨h, _, _⟩; exact ha h) (Or.inr (Or.inl hb))]; simp)
+      · have hau : a.val = 11 := by omega
+        rw [hcomm_u1 b a hau, sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          rw [smStruct_zero_su3 a b d (by rintro ⟨h, _, _⟩; exact ha h) (Or.inr (Or.inl hb))]; simp)
+    · by_cases ha2 : a.val < 11 <;> by_cases hb2 : b.val < 11
+      · rw [hsu2_sum a b ⟨ha, ha2⟩ ⟨hb, hb2⟩ x y hxy, hsu2_sum b a ⟨hb, hb2⟩ ⟨ha, ha2⟩ x y hxy]
+        let emb3 : Fin 3 → Fin 12 := fun d => ⟨8 + d.val, by omega⟩
+        rw [← Finset.sum_subset (s₁ := Finset.univ.image emb3) (Finset.subset_univ _)]
+        · rw [Finset.sum_image (g := emb3) (f := fun d => (smStruct su3Fabc a b d : ℂ) * smWeylGen1P d x y)
+            (fun u _ v _ huv => Fin.ext (by have := congrArg Fin.val huv; dsimp [emb3] at this; omega)), Finset.mul_sum]
+          cases hx : x.2.1 <;> cases hy : y.2.1
+          · rename_i c₁ s₁ c₂ s₂
+            by_cases hc : c₁ = c₂
+            · subst hc
+              have h := congrFun (congrFun (su2gen_closes ⟨a.val - 8, by omega⟩
+                ⟨b.val - 8, by omega⟩) s₁) s₂
+              simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul] at h
+              simp only [ite_true]
+              rw [h, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun d _ => by
+                rw [smStruct_su2_eq a b (emb3 d) ⟨by omega, ha2⟩ ⟨by omega, hb2⟩
+                  ⟨by dsimp [emb3]; omega, by dsimp [emb3]; omega⟩]
+                have hd : (⟨(emb3 d).val - 8, by dsimp [emb3]; omega⟩ : Fin 3) = d :=
+                  Fin.ext (by dsimp [emb3]; omega)
+                rw [hd]
+                simp [smWeylGen1P, hxy, hx, hy, emb3, show ¬ 8 + d.val < 8 by omega,
+                  show 8 + d.val < 11 by omega, show 8 + d.val - 8 = d.val by omega]
+            · simp [smWeylGen1P, hx, hy, hxy, emb3, hc]
+          all_goals try (
+            have hz1 : ∀ d : Fin 3, smWeylGen1P (emb3 d) x y = 0 := fun d => by
+              unfold smWeylGen1P
+              rw [dif_neg (show ¬ (emb3 d).val < 8 by dsimp [emb3]; omega),
+                dif_pos (show (emb3 d).val < 11 by dsimp [emb3]; omega), if_pos hxy, hx, hy]
+            dsimp only
+            rw [sub_self]; symm
+            exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by rw [hz1 d, mul_zero]); done)
+          · rename_i s₁ s₂
             have h := congrFun (congrFun (su2gen_closes ⟨a.val - 8, by omega⟩
               ⟨b.val - 8, by omega⟩) s₁) s₂
-            simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sum_apply,
-              smul_eq_mul] at h
-            let emb : Fin 2 → SmSpecies := fun s => .Q c₁ s
-            have hsum_eq : ∀ g₁ g₂ : Fin 12, ¬ g₁.val < 8 → g₁.val < 11 →
-                ¬ g₂.val < 8 → g₂.val < 11 →
-                ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y =
-                  ∑ s : Fin 2, su2gen ⟨g₁.val - 8, by omega⟩ s₁ s *
-                    su2gen ⟨g₂.val - 8, by omega⟩ s s₂ := fun g₁ g₂ h1 h1' h2 h2' => by
-              rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-              · rw [Finset.sum_image (fun u _ v _ huv => by cases huv; rfl)]
-                refine Finset.sum_congr rfl fun s _ => by
-                  simp [smWeylGen1P, hxy, h1, h1', h2, h2', hx, hy, emb]
-              · intro s _ hs'; cases s <;> simp [smWeylGen1P, hxy, h1, h1', h2, h2', hx, hy]
-                rename_i c s'
-                by_cases hceq : c = c₁
-                · exact absurd (Finset.mem_image.mpr ⟨s', Finset.mem_univ _, by simp [emb, hceq]⟩) hs'
-                · simp [hceq, Ne.symm hceq]
-            rw [hsum_eq a b ha ha2 hb hb2, hsum_eq b a hb hb2 ha ha2, h]
-            let emb3 : Fin 3 → Fin 12 := fun d => ⟨8 + d.val, by omega⟩
-            rw [← Finset.sum_subset (s₁ := Finset.univ.image emb3) (Finset.subset_univ _)]
-            · rw [Finset.sum_image (fun u _ v _ huv => Fin.ext (by
-                have := congrArg Fin.val huv; dsimp [emb3] at this; omega)), Finset.mul_sum]
-              refine Finset.sum_congr rfl fun d _ => by
-                simp [smWeylGen1P, hxy, hx, hy, emb3, show ¬ 8 + d.val < 8 by omega,
-                  show 8 + d.val < 11 by omega, show 8 + d.val - 8 = d.val by omega,
-                  smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, ha2, hb2]; ring
-            · intro d _ hd
-              have hnot : ¬ (8 ≤ d.val ∧ d.val < 11) := fun hok =>
-                hd (Finset.mem_image.mpr ⟨⟨d.val - 8, by omega⟩, Finset.mem_univ _,
-                  Fin.ext (by dsimp [emb3]; omega)⟩)
-              simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, ha2, hb2, hnot]
-          · simp [smWeylGen1P, hxy, ha, hb, ha2, hb2, hx, hy, hc]
-            have hz : ∀ g₁ g₂ : Fin 12, ¬ g₁.val < 8 → g₁.val < 11 → ¬ g₂.val < 8 → g₂.val < 11 →
-                ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y = 0 :=
-              fun g₁ g₂ h1 h1' h2 h2' => Finset.sum_eq_zero fun s _ => by
-                cases s <;> simp [smWeylGen1P, hxy, h1, h1', h2, h2', hx, hy]
-                rename_i c s'
-                by_cases hceq : c₁ = c
-                · simp [hceq, show c ≠ c₂ by rw [← hceq]; exact hc]
-                · simp [hceq]
-            rw [hz a b ha ha2 hb hb2, hz b a hb hb2 ha ha2, sub_self]
-            symm; rw [Finset.mul_eq_zero]; right
-            exact Finset.sum_eq_zero fun d _ => by
-              split_ifs <;> simp_all
-        · rename_i s₁ s₂
-          have h := congrFun (congrFun (su2gen_closes ⟨a.val - 8, by omega⟩
-            ⟨b.val - 8, by omega⟩) s₁) s₂
-          simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.smul_apply, Matrix.sum_apply,
-            smul_eq_mul] at h
-          let emb : Fin 2 → SmSpecies := fun s => .L s
-          have hsum_eq : ∀ g₁ g₂ : Fin 12, ¬ g₁.val < 8 → g₁.val < 11 →
-              ¬ g₂.val < 8 → g₂.val < 11 →
-              ∑ s : SmSpecies, smWeylGen1P g₁ x (x.1, s, x.2.2) * smWeylGen1P g₂ (x.1, s, x.2.2) y =
-                ∑ s : Fin 2, su2gen ⟨g₁.val - 8, by omega⟩ s₁ s *
-                  su2gen ⟨g₂.val - 8, by omega⟩ s s₂ := fun g₁ g₂ h1 h1' h2 h2' => by
-            rw [← Finset.sum_subset (s₁ := Finset.univ.image emb) (Finset.subset_univ _)]
-            · rw [Finset.sum_image (fun u _ v _ huv => by cases huv; rfl)]
-              refine Finset.sum_congr rfl fun s _ => by
-                simp [smWeylGen1P, hxy, h1, h1', h2, h2', hx, hy, emb]
-            · intro s _ hs'; cases s <;> simp [smWeylGen1P, hxy, h1, h1', h2, h2', hx, hy]
-              rename_i s'; exact absurd (Finset.mem_image.mpr ⟨s', Finset.mem_univ _, rfl⟩) hs'
-          rw [hsum_eq a b ha ha2 hb hb2, hsum_eq b a hb hb2 ha ha2, h]
-          let emb3 : Fin 3 → Fin 12 := fun d => ⟨8 + d.val, by omega⟩
-          rw [← Finset.sum_subset (s₁ := Finset.univ.image emb3) (Finset.subset_univ _)]
-          · rw [Finset.sum_image (fun u _ v _ huv => Fin.ext (by
-              have := congrArg Fin.val huv; dsimp [emb3] at this; omega)), Finset.mul_sum]
+            simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul] at h
+            rw [h, Finset.mul_sum]
             refine Finset.sum_congr rfl fun d _ => by
+              rw [smStruct_su2_eq a b (emb3 d) ⟨by omega, ha2⟩ ⟨by omega, hb2⟩
+                ⟨by dsimp [emb3]; omega, by dsimp [emb3]; omega⟩]
+              have hd : (⟨(emb3 d).val - 8, by dsimp [emb3]; omega⟩ : Fin 3) = d :=
+                Fin.ext (by dsimp [emb3]; omega)
+              rw [hd]
               simp [smWeylGen1P, hxy, hx, hy, emb3, show ¬ 8 + d.val < 8 by omega,
-                show 8 + d.val < 11 by omega, show 8 + d.val - 8 = d.val by omega,
-                smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, ha2, hb2]; ring
-          · intro d _ hd
-            have hnot : ¬ (8 ≤ d.val ∧ d.val < 11) := fun hok =>
-              hd (Finset.mem_image.mpr ⟨⟨d.val - 8, by omega⟩, Finset.mem_univ _,
-                Fin.ext (by dsimp [emb3]; omega)⟩)
-            simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, ha2, hb2, hnot]
-      · -- SU(2) commutes with U(1)
-        have hcomm : ∑ s : SmSpecies,
-            smWeylGen1P a x (x.1, s, x.2.2) * smWeylGen1P b (x.1, s, x.2.2) y =
-          ∑ s : SmSpecies,
-            smWeylGen1P b x (x.1, s, x.2.2) * smWeylGen1P a (x.1, s, x.2.2) y := by
-          cases hx : x.2.1 <;> cases hy : y.2.1 <;>
-            simp [smWeylGen1P, hxy, ha, hb, ha2, hb2, hx, hy] <;>
-            try (split_ifs <;> simp [weylHypercharge, mul_comm])
-        rw [hcomm, sub_self]; symm; rw [Finset.mul_eq_zero]; right
-        exact Finset.sum_eq_zero fun d _ => by
-          simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, ha2, hb2]
-      · -- U(1) commutes with SU(2)
-        have hcomm : ∑ s : SmSpecies,
-            smWeylGen1P a x (x.1, s, x.2.2) * smWeylGen1P b (x.1, s, x.2.2) y =
-          ∑ s : SmSpecies,
-            smWeylGen1P b x (x.1, s, x.2.2) * smWeylGen1P a (x.1, s, x.2.2) y := by
-          cases hx : x.2.1 <;> cases hy : y.2.1 <;>
-            simp [smWeylGen1P, hxy, ha, hb, ha2, hb2, hx, hy] <;>
-            try (split_ifs <;> simp [weylHypercharge, mul_comm])
-        rw [hcomm, sub_self]; symm; rw [Finset.mul_eq_zero]; right
-        exact Finset.sum_eq_zero fun d _ => by
-          simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, hb, ha2, hb2]
-      · -- U(1) × U(1)
-        have hEq : a = b := Fin.ext (by omega)
-        subst hEq; simp [smStruct, BookProof.SmBrstGhost.sumStruct, ha, ha2]
-  · rw [if_neg hxy, if_neg hxy, sub_self]
-    symm; rw [Finset.mul_eq_zero]; right
-    exact Finset.sum_eq_zero fun d _ => by simp [smWeylGen1P, hxy]
+                show 8 + d.val < 11 by omega, show 8 + d.val - 8 = d.val by omega]
+        · intro d _ hd
+          have hnot : ¬ (8 ≤ d.val ∧ d.val < 11) := fun hok =>
+            hd (Finset.mem_image.mpr ⟨⟨d.val - 8, by omega⟩, Finset.mem_univ _,
+              Fin.ext (by dsimp [emb3]; omega)⟩)
+          rw [smStruct_zero_su2 a b d (by rintro ⟨_, _, h⟩; exact hnot h)
+            (Or.inl ⟨by omega, ha2⟩)]; simp
+      · have hbu : b.val = 11 := by omega
+        rw [hcomm_u1 a b hbu, sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          rw [smStruct_zero_su2 a b d (by rintro ⟨_, h, _⟩; omega) (Or.inl ⟨by omega, ha2⟩)]; simp)
+      · have hau : a.val = 11 := by omega
+        rw [hcomm_u1 b a hau, sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          rw [smStruct_zero_su2 a b d (by rintro ⟨h, _, _⟩; omega) (Or.inr (Or.inl ⟨by omega, hb2⟩))]; simp)
+      · have hEq : a = b := Fin.ext (by omega)
+        subst hEq
+        simp only [sub_self]
+        symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by
+          have h0 : smStruct su3Fabc a a d = 0 := by
+            have h := smStruct_antisymm su3GaugeAlgebra.antisymm a a d
+            exact eq_zero_of_neg_eq h.symm
+          rw [h0]; simp)
+  · simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
+    rw [hzero_off a b x y hxy, hzero_off b a x y hxy, sub_self]
+    symm; exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun d _ => by simp [smWeylGen1P, hxy])
 
 /-- Fermionic second-quantized remnant Gauss generator `(-i) dΓ(T_g)` on `FermiFock 96`. -/
 def smWeylFermiGen (g : Fin 12) : Module.End ℂ (FermiFock 96) :=
   (-Complex.I) • matterBilin (smWeylGen1P g)
 
+private theorem end_negI_smul_lie {E : Type} [AddCommGroup E] [Module ℂ E]
+    (f : Fin 12 → Fin 12 → Fin 12 → ℝ) (T : Fin 12 → Module.End ℂ E) (a b : Fin 12)
+    (h : T a * T b - T b * T a = Complex.I • ∑ c : Fin 12, (f a b c : ℂ) • T c) :
+    ((-Complex.I) • T a) * ((-Complex.I) • T b) -
+      ((-Complex.I) • T b) * ((-Complex.I) • T a) =
+      ∑ c : Fin 12, f a b c • ((-Complex.I) • T c) := by
+  rw [smul_mul_smul_comm, smul_mul_smul_comm, ← smul_sub, h, smul_smul,
+    show (-Complex.I) * (-Complex.I) * Complex.I = -Complex.I by
+      rw [neg_mul_neg, Complex.I_mul_I]; ring,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [← Complex.coe_smul, smul_smul, smul_smul]; congr 1; ring
+
+private theorem fermiBilin_sum_aux {n : ℕ} {ι : Type*} (s : Finset ι)
+    (M : ι → Matrix (Fin n) (Fin n) ℂ) :
+    fermiBilin (∑ c ∈ s, M c) = ∑ c ∈ s, fermiBilin (M c) := by
+  classical
+  induction s using Finset.induction with
+  | empty =>
+    refine LinearMap.ext fun v => ?_
+    simp [fermiBilin]
+  | insert x s hx ih =>
+    rw [Finset.sum_insert hx, Finset.sum_insert hx, ← ih]
+    exact fermiBilin_add' _ _
+
 theorem smWeylFermiGen_lie (a b : Fin 12) :
     smWeylFermiGen a * smWeylFermiGen b - smWeylFermiGen b * smWeylFermiGen a =
       ∑ c : Fin 12, smStruct su3Fabc a b c • smWeylFermiGen c := by
+  have hrhs : (∑ c : Fin 12, smStruct su3Fabc a b c • smWeylFermiGen c) =
+      ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smWeylFermiGen c :=
+    Finset.sum_congr rfl fun c _ => LinearMap.ext fun φ => (Complex.coe_smul _ _).symm
+  rw [hrhs]
   have hlie : matterBilin (smWeylGen1P a) * matterBilin (smWeylGen1P b) -
       matterBilin (smWeylGen1P b) * matterBilin (smWeylGen1P a) =
       matterBilin (smWeylGen1P a * smWeylGen1P b - smWeylGen1P b * smWeylGen1P a) := by
-    change fermiBilin _ * fermiBilin _ - fermiBilin _ * fermiBilin _ = fermiBilin _
+    unfold matterBilin
     rw [fermiBilin_lie]; congr 1; ext i j
     simp [Matrix.sub_apply, Matrix.mul_apply, Equiv.sum_comp smMatterMode.symm]
-  have hstep : smWeylFermiGen a * smWeylFermiGen b - smWeylFermiGen b * smWeylFermiGen a =
+  have hlin : matterBilin (Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smWeylGen1P c) =
+      Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • matterBilin (smWeylGen1P c) := by
+    unfold matterBilin
+    rw [show (Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smWeylGen1P c).submatrix
+          smMatterMode.symm smMatterMode.symm =
+        Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) •
+          (smWeylGen1P c).submatrix smMatterMode.symm smMatterMode.symm by
+      ext i j; simp [Matrix.sum_apply, Matrix.smul_apply]]
+    rw [fermiBilin_smul, fermiBilin_sum_aux]
+    congr 1; exact Finset.sum_congr rfl fun c _ => fermiBilin_smul _ _
+  have hmul : smWeylFermiGen a * smWeylFermiGen b - smWeylFermiGen b * smWeylFermiGen a =
       ((-Complex.I) * (-Complex.I)) •
-        matterBilin (smWeylGen1P a * smWeylGen1P b - smWeylGen1P b * smWeylGen1P a) := by
-    rw [smWeylFermiGen, smWeylFermiGen, smul_mul_smul_comm, smul_mul_smul_comm, ← smul_sub, hlie]
-  rw [hstep, smWeylGen1P_closes a b]
-  have hlin : ∀ (s : Finset (Fin 12)) (M : Fin 12 → Matrix SmMatterIndex SmMatterIndex ℂ),
-      matterBilin (∑ c ∈ s, M c) = ∑ c ∈ s, matterBilin (M c) := fun s M => by
-    induction s using Finset.induction with
-    | empty => ext; simp [matterBilin, fermiBilin]
-    | insert x s hx ih =>
-      rw [Finset.sum_insert hx, Finset.sum_insert hx, ← ih]; exact fermiBilin_add' _ _
-  rw [show matterBilin (Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smWeylGen1P c) =
-      Complex.I • ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • matterBilin (smWeylGen1P c) by
-    rw [show matterBilin (Complex.I • _) = Complex.I • matterBilin _ from fermiBilin_smul _ _,
-      hlin]
-    congr 1; refine Finset.sum_congr rfl fun c _ => fermiBilin_smul (smStruct su3Fabc a b c : ℂ) _]
-  rw [smul_smul, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  rw [smWeylFermiGen, smul_smul, ← Complex.coe_smul, smul_smul]; congr 1
-  rw [neg_mul_neg, Complex.I_mul_I]; ring
+        (matterBilin (smWeylGen1P a) * matterBilin (smWeylGen1P b) -
+          matterBilin (smWeylGen1P b) * matterBilin (smWeylGen1P a)) :=
+    LinearMap.ext fun φ => by
+      simp [smWeylFermiGen, LinearMap.sub_apply, Module.End.mul_apply, smul_sub, smul_smul]
+  rw [hmul, hlie, smWeylGen1P_closes a b, hlin, smul_smul,
+    show (-Complex.I) * (-Complex.I) * Complex.I = -Complex.I by
+      rw [neg_mul_neg, Complex.I_mul_I]; ring,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun c _ => LinearMap.ext fun φ => ?_
+  rw [LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply, smWeylFermiGen,
+    LinearMap.smul_apply, smul_smul, smul_smul]; congr 1; ring
+
+private theorem fermiFock_expand {n : ℕ} (χ : FermiFock n) :
+    χ = ∑ T : Finset (Fin n), χ.ofLp T • occ T := by
+  apply PiLp.ext; intro T
+  rw [WithLp.ofLp_sum, Finset.sum_apply]
+  have h : ∀ S : Finset (Fin n), (χ.ofLp S • occ S).ofLp T = if S = T then χ.ofLp S else 0 :=
+    fun S => by
+      change χ.ofLp S * (EuclideanSpace.single S (1 : ℂ)).ofLp T = _
+      rw [EuclideanSpace.single_apply]
+      by_cases hST : S = T
+      · subst hST; simp
+      · simp [hST, Ne.symm hST]
+  simp_rw [h, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem smWeylFermiGen_skewSymm (g : Fin 12) (φ ψ : FermiFock 96) :
     ⟪φ, smWeylFermiGen g ψ⟫_ℂ = -⟪smWeylFermiGen g φ, ψ⟫_ℂ := by
   have hsym := toFermiMatrix_hermitian (smWeylGen1P_hermitian g)
   have hself : ⟪φ, matterBilin (smWeylGen1P g) ψ⟫_ℂ = ⟪matterBilin (smWeylGen1P g) φ, ψ⟫_ℂ := by
-    change ⟪φ, (matterBilin (smWeylGen1P g)) ψ⟫_ℂ = ⟪(matterBilin (smWeylGen1P g)) φ, ψ⟫_ℂ
-    simp only [inner_eq_sum]
-    have hM : ∀ S T : Finset (Fin 96),
-        (matterBilin (smWeylGen1P g) (occ T)) S = toFermiMatrix (smWeylGen1P g) S T := by
-      intro S T; simp [toFermiMatrix, fermiOpMatrix, inner_eq_sum, occ]
-    have hexp : ∀ χ : FermiFock 96, χ = ∑ T : Finset (Fin 96), χ T • occ T := fun χ => by
-      apply PiLp.ext; intro T
-      rw [WithLp.ofLp_sum, Finset.sum_apply]
-      simp [occ, EuclideanSpace.single_apply, Pi.single_apply, Finset.sum_ite_eq']
-    conv_lhs => rw [hexp ψ]
-    conv_rhs => rw [hexp φ]
-    simp only [map_sum, map_smul, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
-      hM, Finset.mul_sum, Finset.sum_mul, map_sum, map_mul]
-    rw [Finset.sum_comm]
+    have hbasis : ∀ S T : Finset (Fin 96),
+        ⟪occ S, matterBilin (smWeylGen1P g) (occ T)⟫_ℂ =
+          ⟪matterBilin (smWeylGen1P g) (occ S), occ T⟫_ℂ := fun S T => by
+      have h1 : ⟪occ S, matterBilin (smWeylGen1P g) (occ T)⟫_ℂ =
+          toFermiMatrix (smWeylGen1P g) S T := rfl
+      have h2 : ⟪matterBilin (smWeylGen1P g) (occ S), occ T⟫_ℂ =
+          (starRingEnd ℂ) (toFermiMatrix (smWeylGen1P g) T S) := by
+        rw [← inner_conj_symm]; rfl
+      rw [h1, h2]
+      exact (congrFun (congrFun hsym S) T).symm
+    conv_lhs => rw [fermiFock_expand φ, fermiFock_expand ψ]
+    conv_rhs => rw [fermiFock_expand φ, fermiFock_expand ψ]
+    rw [map_sum, sum_inner]
+    conv_lhs =>
+      arg 2; ext S
+      rw [inner_sum]
+    conv_rhs =>
+      rw [map_sum, sum_inner]
+      arg 2; ext S
+      rw [map_smul, inner_sum]
     refine Finset.sum_congr rfl fun S _ => Finset.sum_congr rfl fun T _ => ?_
-    have he := congrFun (congrFun hsym T) S
-    change (starRingEnd ℂ) (toFermiMatrix (smWeylGen1P g) S T) =
-      toFermiMatrix (smWeylGen1P g) T S at he
-    rw [he]; ring
-  simp only [smWeylFermiGen, LinearMap.smul_apply, inner_smul_right, inner_smul_left, hself,
-    map_neg, Complex.conj_I]
+    rw [map_smul, inner_smul_right, inner_smul_left, inner_smul_left, inner_smul_right,
+      hbasis S T]; ring
+  change ⟪φ, (-Complex.I) • matterBilin (smWeylGen1P g) ψ⟫_ℂ =
+    -⟪(-Complex.I) • matterBilin (smWeylGen1P g) φ, ψ⟫_ℂ
+  rw [inner_smul_right, inner_smul_left, hself, map_neg, Complex.conj_I]
   ring
 
 /-- The dense one-outer-particle core `polyGaussCore 43 ⊗ FermiFock 96`. -/
 abbrev smInnerCore : Submodule ℂ (CoupledSpace (L2d 43) (Finset (Fin 96))) :=
   coupledCore (polyGaussCore (d := 43)) (Finset (Fin 96))
 
-/-- Coupled remnant Gauss generator `K_g = K_g^B ⊗ 1 + 1 ⊗ K_g^F` on `smInnerCore`. -/
-def smCoupledGen (g : Fin 12) : Module.End ℂ smInnerCore where
+/-- Polymorphic coupled generator `KB_g ⊗ 1 + 1 ⊗ KF_g` on `coupledCore D ι` (avoids unfolding
+`L2d 43` and `FermiFock 96`). -/
+def coupledGenPoly {H ι : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [Fintype ι] [DecidableEq ι] (D : Submodule ℂ H)
+    (KB : Fin 12 → Module.End ℂ D) (KF : Fin 12 → Module.End ℂ (EuclideanSpace ℂ ι))
+    (g : Fin 12) : Module.End ℂ (coupledCore D ι) where
   toFun u :=
     ⟨WithLp.toLp 2 fun A =>
-      (smBosGenOp g ⟨u.val A, u.2 A⟩ : L2d 43) +
-        ∑ B : Finset (Fin 96), (smWeylFermiGen g (occ B)) A • u.val B,
-    fun A => Submodule.add_mem _ (smBosGenOp g ⟨u.val A, u.2 A⟩).2
-      (Submodule.sum_mem _ fun B _ => Submodule.smul_mem _ _ (u.2 B))⟩
-  map_add' u v := by
-    ext A; simp only [Submodule.coe_add, PiLp.add_apply, map_add, smul_add,
-      Finset.sum_add_distrib]
-    change (smBosGenOp g (⟨u.val A, u.2 A⟩ + ⟨v.val A, v.2 A⟩) : L2d 43) + _ = _
-    rw [map_add, Submodule.coe_add]; abel
-  map_smul' c u := by
-    ext A; simp only [RingHom.id_apply, Submodule.coe_smul, PiLp.smul_apply, smul_add,
-      Finset.smul_sum, smul_comm c]
-    change (smBosGenOp g (c • ⟨u.val A, u.2 A⟩) : L2d 43) + _ = _
+      (KB g ⟨u.1.ofLp A, u.2 A⟩).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B,
+    fun A => Submodule.add_mem D (KB g ⟨u.1.ofLp A, u.2 A⟩).2
+      (Submodule.sum_mem D fun B _ => Submodule.smul_mem D _ (u.2 B))⟩
+  map_add' u v := Subtype.ext <| PiLp.ext fun A => by
+    change (KB g (⟨u.1.ofLp A, u.2 A⟩ + ⟨v.1.ofLp A, v.2 A⟩)).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • (u.1.ofLp B + v.1.ofLp B) =
+      ((KB g ⟨u.1.ofLp A, u.2 A⟩).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B) +
+      ((KB g ⟨v.1.ofLp A, v.2 A⟩).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • v.1.ofLp B)
+    rw [map_add, Submodule.coe_add]
+    simp only [smul_add, Finset.sum_add_distrib]
+    abel
+  map_smul' c u := Subtype.ext <| PiLp.ext fun A => by
+    change (KB g (c • ⟨u.1.ofLp A, u.2 A⟩)).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • (c • u.1.ofLp B) =
+      c • ((KB g ⟨u.1.ofLp A, u.2 A⟩).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B)
     rw [map_smul, Submodule.coe_smul]
+    simp only [smul_add, Finset.smul_sum, smul_comm c]
+
+private theorem coupledGenPoly_apply {H ι : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [Fintype ι] [DecidableEq ι] (D : Submodule ℂ H)
+    (KB : Fin 12 → Module.End ℂ D) (KF : Fin 12 → Module.End ℂ (EuclideanSpace ℂ ι))
+    (g : Fin 12) (u : coupledCore D ι) (A : ι) :
+    (coupledGenPoly D KB KF g u).1.ofLp A =
+      (KB g ⟨u.1.ofLp A, u.2 A⟩).1 +
+        ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B := by
+  simp [coupledGenPoly]
+
+private theorem coupledGenPoly_lie {H ι : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [Fintype ι] [DecidableEq ι] (D : Submodule ℂ H)
+    (f : Fin 12 → Fin 12 → Fin 12 → ℝ)
+    (KB : Fin 12 → Module.End ℂ D) (KF : Fin 12 → Module.End ℂ (EuclideanSpace ℂ ι))
+    (hB : ∀ a b, KB a * KB b - KB b * KB a = ∑ c : Fin 12, (f a b c : ℂ) • KB c)
+    (hF : ∀ a b, KF a * KF b - KF b * KF a = ∑ c : Fin 12, (f a b c : ℂ) • KF c)
+    (a b : Fin 12) :
+    coupledGenPoly D KB KF a * coupledGenPoly D KB KF b -
+      coupledGenPoly D KB KF b * coupledGenPoly D KB KF a =
+      ∑ c : Fin 12, (f a b c : ℂ) • coupledGenPoly D KB KF c := by
+  have hmat : ∀ (g₁ g₂ : Fin 12) (A B : ι),
+      (KF g₁ (KF g₂ (EuclideanSpace.single B 1))).ofLp A =
+        ∑ C : ι, (KF g₁ (EuclideanSpace.single C 1)).ofLp A *
+          (KF g₂ (EuclideanSpace.single B 1)).ofLp C := fun g₁ g₂ A B => by
+    have hexp : KF g₂ (EuclideanSpace.single B 1) =
+        ∑ C : ι, (KF g₂ (EuclideanSpace.single B 1)).ofLp C • EuclideanSpace.single C 1 := by
+      apply PiLp.ext; intro T
+      rw [WithLp.ofLp_sum, Finset.sum_apply]
+      have h : ∀ C : ι, ((KF g₂ (EuclideanSpace.single B 1)).ofLp C •
+          (EuclideanSpace.single C (1 : ℂ))).ofLp T =
+          if C = T then (KF g₂ (EuclideanSpace.single B 1)).ofLp C else 0 := fun C => by
+        change _ * (EuclideanSpace.single C (1 : ℂ)).ofLp T = _
+        rw [EuclideanSpace.single_apply]
+        by_cases hCT : C = T
+        · subst hCT; simp
+        · simp [hCT, Ne.symm hCT]
+      simp_rw [h, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    conv_lhs => rw [hexp]
+    simp only [map_sum, map_smul, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul,
+      mul_comm]
+  have hF_ent : ∀ A B : ι,
+      ∑ C : ι, ((KF a (EuclideanSpace.single C 1)).ofLp A * (KF b (EuclideanSpace.single B 1)).ofLp C -
+                (KF b (EuclideanSpace.single C 1)).ofLp A * (KF a (EuclideanSpace.single B 1)).ofLp C) =
+      ∑ c : Fin 12, (f a b c : ℂ) * (KF c (EuclideanSpace.single B 1)).ofLp A := fun A B => by
+    have h := congrArg (fun L : Module.End ℂ (EuclideanSpace ℂ ι) =>
+      (L (EuclideanSpace.single B 1)).ofLp A) (hF a b)
+    dsimp only at h
+    rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply,
+      WithLp.ofLp_sub, Pi.sub_apply, hmat a b A B, hmat b a A B, ← Finset.sum_sub_distrib] at h
+    simpa [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply] using h
+  have hB_ent : ∀ w : D,
+      (KB a (KB b w)).1 - (KB b (KB a w)).1 = ∑ c : Fin 12, (f a b c : ℂ) • (KB c w).1 := fun w => by
+    have h := congrArg (fun L : Module.End ℂ D => (L w).1) (hB a b)
+    dsimp only at h
+    simpa [LinearMap.sub_apply, Module.End.mul_apply, LinearMap.sum_apply] using h
+  ext1 u; refine Subtype.ext <| PiLp.ext fun A => ?_
+  have hcomp : ∀ (g₁ g₂ : Fin 12),
+      ((coupledGenPoly D KB KF g₁ * coupledGenPoly D KB KF g₂) u).1.ofLp A =
+      (KB g₁ (KB g₂ ⟨u.1.ofLp A, u.2 A⟩)).1 +
+        (∑ C : ι, (KF g₂ (EuclideanSpace.single C 1)).ofLp A • (KB g₁ ⟨u.1.ofLp C, u.2 C⟩).1) +
+        (∑ C : ι, (KF g₁ (EuclideanSpace.single C 1)).ofLp A • (KB g₂ ⟨u.1.ofLp C, u.2 C⟩).1) +
+        ∑ C : ι, (KF g₁ (EuclideanSpace.single C 1)).ofLp A •
+          ∑ B : ι, (KF g₂ (EuclideanSpace.single B 1)).ofLp C • u.1.ofLp B := fun g₁ g₂ => by
+    rw [Module.End.mul_apply, coupledGenPoly_apply]
+    have hlin : (⟨(coupledGenPoly D KB KF g₂ u).1.ofLp A, (coupledGenPoly D KB KF g₂ u).2 A⟩ : D) =
+        KB g₂ ⟨u.1.ofLp A, u.2 A⟩ +
+          ∑ C : ι, (KF g₂ (EuclideanSpace.single C 1)).ofLp A • ⟨u.1.ofLp C, u.2 C⟩ :=
+      Subtype.ext (by
+        refine (coupledGenPoly_apply D KB KF g₂ u A).trans ?_
+        rw [Submodule.coe_add, Submodule.coe_sum]; rfl)
+    have hKB : (KB g₁ ⟨(coupledGenPoly D KB KF g₂ u).1.ofLp A, (coupledGenPoly D KB KF g₂ u).2 A⟩).1 =
+        (KB g₁ (KB g₂ ⟨u.1.ofLp A, u.2 A⟩)).1 +
+          ∑ C : ι, (KF g₂ (EuclideanSpace.single C 1)).ofLp A • (KB g₁ ⟨u.1.ofLp C, u.2 C⟩).1 := by
+      rw [hlin, map_add, map_sum, Submodule.coe_add, Submodule.coe_sum]
+      congr 1; exact Finset.sum_congr rfl fun C _ => by rw [map_smul, Submodule.coe_smul]
+    rw [hKB]
+    simp_rw [coupledGenPoly_apply, smul_add, Finset.sum_add_distrib]
+    abel
+  rw [LinearMap.sub_apply, Submodule.coe_sub, WithLp.ofLp_sub, Pi.sub_apply,
+    hcomp a b, hcomp b a]
+  have hrhs : ((∑ c : Fin 12, (f a b c : ℂ) • coupledGenPoly D KB KF c) u).1.ofLp A =
+      (∑ c : Fin 12, (f a b c : ℂ) • (KB c ⟨u.1.ofLp A, u.2 A⟩).1) +
+        ∑ c : Fin 12, (f a b c : ℂ) • ∑ B : ι, (KF c (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B := by
+    rw [LinearMap.sum_apply, Submodule.coe_sum, WithLp.ofLp_sum, Finset.sum_apply]
+    simp_rw [LinearMap.smul_apply, Submodule.coe_smul, WithLp.ofLp_smul, Pi.smul_apply,
+      coupledGenPoly_apply, smul_add, Finset.sum_add_distrib]
+  rw [hrhs]
+  have hFsum :
+      (∑ C : ι, (KF a (EuclideanSpace.single C 1)).ofLp A •
+          ∑ B : ι, (KF b (EuclideanSpace.single B 1)).ofLp C • u.1.ofLp B) -
+      (∑ C : ι, (KF b (EuclideanSpace.single C 1)).ofLp A •
+          ∑ B : ι, (KF a (EuclideanSpace.single B 1)).ofLp C • u.1.ofLp B) =
+      ∑ c : Fin 12, (f a b c : ℂ) •
+        ∑ B : ι, (KF c (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B := by
+    simp only [Finset.smul_sum, smul_smul]
+    conv_lhs => arg 1; rw [Finset.sum_comm]
+    conv_lhs => arg 2; rw [Finset.sum_comm]
+    rw [← Finset.sum_sub_distrib]
+    conv_rhs => rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun B _ => ?_
+    rw [← Finset.sum_sub_distrib]
+    simp_rw [← sub_smul, ← Finset.sum_smul]
+    rw [hF_ent A B, Finset.sum_smul]
+  rw [← hB_ent ⟨u.1.ofLp A, u.2 A⟩, ← hFsum]; abel
+
+private theorem coupledGenPoly_skewSymm {H ι : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [Fintype ι] [DecidableEq ι] (D : Submodule ℂ H)
+    (KB : Fin 12 → Module.End ℂ D) (KF : Fin 12 → Module.End ℂ (EuclideanSpace ℂ ι))
+    (hB : ∀ g (u v : D), ⟪(u : H), (KB g v : H)⟫_ℂ = -⟪(KB g u : H), (v : H)⟫_ℂ)
+    (hF : ∀ g (φ ψ : EuclideanSpace ℂ ι), ⟪φ, KF g ψ⟫_ℂ = -⟪KF g φ, ψ⟫_ℂ)
+    (g : Fin 12) (u v : coupledCore D ι) :
+    ⟪u.1, (coupledGenPoly D KB KF g v).1⟫_ℂ = -⟪(coupledGenPoly D KB KF g u).1, v.1⟫_ℂ := by
+  simp only [PiLp.inner_apply, coupledGenPoly_apply, inner_add_right, inner_add_left,
+    Finset.sum_add_distrib]
+  have hBsum : ∑ A : ι, ⟪u.1.ofLp A, (KB g ⟨v.1.ofLp A, v.2 A⟩).1⟫_ℂ =
+      -∑ A : ι, ⟪(KB g ⟨u.1.ofLp A, u.2 A⟩).1, v.1.ofLp A⟫_ℂ := by
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun A _ => hB g ⟨u.1.ofLp A, u.2 A⟩ ⟨v.1.ofLp A, v.2 A⟩
+  have hFsum : ∑ A : ι, ⟪u.1.ofLp A, ∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • v.1.ofLp B⟫_ℂ =
+      -∑ A : ι, ⟪∑ B : ι, (KF g (EuclideanSpace.single B 1)).ofLp A • u.1.ofLp B, v.1.ofLp A⟫_ℂ := by
+    simp only [inner_sum, sum_inner, inner_smul_right, inner_smul_left]
+    conv_rhs => rw [Finset.sum_comm]
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun A _ => ?_
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun B _ => ?_
+    have hsk := hF g (EuclideanSpace.single A 1) (EuclideanSpace.single B 1)
+    have h1 : ⟪EuclideanSpace.single A (1 : ℂ), KF g (EuclideanSpace.single B 1)⟫_ℂ =
+        (KF g (EuclideanSpace.single B 1)).ofLp A := by
+      rw [PiLp.inner_apply]; simp [EuclideanSpace.single_apply]
+    have h2 : ⟪KF g (EuclideanSpace.single A 1), EuclideanSpace.single B (1 : ℂ)⟫_ℂ =
+        (starRingEnd ℂ) ((KF g (EuclideanSpace.single A 1)).ofLp B) := by
+      rw [PiLp.inner_apply]; simp [EuclideanSpace.single_apply]
+    rw [h1, h2] at hsk
+    rw [hsk]; ring
+  rw [hBsum, hFsum]; ring
+
+/-- Coupled remnant Gauss generator `K_g = K_g^B ⊗ 1 + 1 ⊗ K_g^F` on `smInnerCore`. -/
+def smCoupledGen (g : Fin 12) : Module.End ℂ smInnerCore :=
+  coupledGenPoly (polyGaussCore (d := 43)) smBosGenOp smWeylFermiGen g
 
 /-- Hermitian remnant Gauss generator `G_g = i K_g` on `smInnerCore`. -/
 def smCoupledGauss (g : Fin 12) : Module.End ℂ smInnerCore :=
@@ -1457,11 +2368,21 @@ def smCoupledGauss (g : Fin 12) : Module.End ℂ smInnerCore :=
 theorem smCoupledGen_lie (a b : Fin 12) :
     smCoupledGen a * smCoupledGen b - smCoupledGen b * smCoupledGen a =
       ∑ c : Fin 12, smStruct su3Fabc a b c • smCoupledGen c := by
-  ext u A
-  have hB : ∀ (g₁ g₂ : Fin 12) (w : polyGaussCore (d := 43)),
-      ((smBosGenOp g₁ (smBosGenOp g₂ w) - smBosGenOp g₂ (smBosGenOp g₁ w)) : L2d 43) =
-        ∑ c : Fin 12, (smStruct su3Fabc g₁ g₂ c : ℂ) • (smBosGenOp c w : L2d 43) := by
-    intro g₁ g₂ w; obtain ⟨p, hp⟩ := w.2
+  have hrhs : (∑ c : Fin 12, smStruct su3Fabc a b c • smCoupledGen c) =
+      ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) • smCoupledGen c :=
+    Finset.sum_congr rfl fun c _ => LinearMap.ext fun u =>
+      Subtype.ext <| PiLp.ext fun A => (Complex.coe_smul _ _).symm
+  rw [hrhs]
+  have hF_lie : ∀ g₁ g₂ : Fin 12,
+      smWeylFermiGen g₁ * smWeylFermiGen g₂ - smWeylFermiGen g₂ * smWeylFermiGen g₁ =
+        ∑ c : Fin 12, (smStruct su3Fabc g₁ g₂ c : ℂ) • smWeylFermiGen c := fun g₁ g₂ => by
+    rw [smWeylFermiGen_lie g₁ g₂]
+    exact Finset.sum_congr rfl fun c _ => LinearMap.ext fun φ => (Complex.coe_smul _ _).symm
+  have hB_lie : ∀ g₁ g₂ : Fin 12,
+      smBosGenOp g₁ * smBosGenOp g₂ - smBosGenOp g₂ * smBosGenOp g₁ =
+        ∑ c : Fin 12, (smStruct su3Fabc g₁ g₂ c : ℂ) • smBosGenOp c := fun g₁ g₂ => by
+    ext1 w; refine Subtype.ext ?_
+    obtain ⟨p, hp⟩ := w.2
     have hw : w = ⟨pgLp p, ⟨p, rfl⟩⟩ := Subtype.ext hp.symm
     rw [hw]
     have h1 : (smBosGenOp g₁ (smBosGenOp g₂ ⟨pgLp p, ⟨p, rfl⟩⟩) : L2d 43) =
@@ -1474,84 +2395,19 @@ theorem smCoupledGen_lie (a b : Fin 12) :
       have : smBosGenOp g₁ ⟨pgLp p, ⟨p, rfl⟩⟩ = ⟨pgLp (smBosGenPoly g₁ p), ⟨_, rfl⟩⟩ :=
         Subtype.ext (smBosGenOp_pgLp g₁ p)
       rw [this, smBosGenOp_pgLp]
-    rw [Submodule.coe_sub, h1, h2, ← pgLp_sub, smBosGenPoly_lie g₁ g₂ p, pgLp_sum]
-    refine Finset.sum_congr rfl fun c _ => by rw [pgLp_smul, smBosGenOp_pgLp]
-  have hF : ∀ A' B' : Finset (Fin 96),
-      ∑ C : Finset (Fin 96),
-        ((smWeylFermiGen a (occ C)) A' * (smWeylFermiGen b (occ B')) C -
-         (smWeylFermiGen b (occ C)) A' * (smWeylFermiGen a (occ B')) C) =
-      ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) * (smWeylFermiGen c (occ B')) A' := by
-    intro A' B'
-    have h := congrArg (fun L : Module.End ℂ (FermiFock 96) => (L (occ B')) A')
-      (smWeylFermiGen_lie a b)
-    have hexp : ∀ (W : Module.End ℂ (FermiFock 96)) (S : Finset (Fin 96)),
-        W (occ S) = ∑ C : Finset (Fin 96), (W (occ S)) C • occ C := fun W S => by
-      ext T; simp [occ, EuclideanSpace.single_apply, Finset.sum_ite_eq']
-    rw [show ((smWeylFermiGen a * smWeylFermiGen b - smWeylFermiGen b * smWeylFermiGen a) (occ B')) A' =
-        ∑ C, ((smWeylFermiGen a (occ C)) A' * (smWeylFermiGen b (occ B')) C -
-              (smWeylFermiGen b (occ C)) A' * (smWeylFermiGen a (occ B')) C) by
-      change (smWeylFermiGen a (smWeylFermiGen b (occ B')) -
-              smWeylFermiGen b (smWeylFermiGen a (occ B'))) A' = _
-      conv_lhs => rw [hexp (smWeylFermiGen b) B', hexp (smWeylFermiGen a) B']
-      simp [map_sum, map_smul, Finset.sum_sub_distrib, mul_comm]] at h
-    simpa [LinearMap.sum_apply, Complex.coe_smul] using h
-  change ((smBosGenOp a (smBosGenOp b ⟨u.val A, u.2 A⟩) : L2d 43) +
-        ∑ C, (smWeylFermiGen a (occ C)) A • (smBosGenOp b ⟨u.val C, u.2 C⟩ : L2d 43) +
-        (∑ C, (smWeylFermiGen b (occ C)) A • (smBosGenOp a ⟨u.val C, u.2 C⟩ : L2d 43) +
-         ∑ C, (smWeylFermiGen a (occ C)) A •
-           ∑ B, (smWeylFermiGen b (occ B)) C • u.val B)) -
-      ((smBosGenOp b (smBosGenOp a ⟨u.val A, u.2 A⟩) : L2d 43) +
-        ∑ C, (smWeylFermiGen b (occ C)) A • (smBosGenOp a ⟨u.val C, u.2 C⟩ : L2d 43) +
-        (∑ C, (smWeylFermiGen a (occ C)) A • (smBosGenOp b ⟨u.val C, u.2 C⟩ : L2d 43) +
-         ∑ C, (smWeylFermiGen b (occ C)) A •
-           ∑ B, (smWeylFermiGen a (occ B)) C • u.val B)) =
-      ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) •
-        ((smBosGenOp c ⟨u.val A, u.2 A⟩ : L2d 43) +
-          ∑ B, (smWeylFermiGen c (occ B)) A • u.val B)
-  have hcancel : ∀ (X Y Z W : L2d 43), (X + Z + (W + Y)) - (X' + W + (Z + Y')) =
-      (X - X') + (Y - Y') := fun _ _ _ _ => by abel
-  -- Simplify cross terms and apply hB, hF
-  have hFsum : (∑ C, (smWeylFermiGen a (occ C)) A • ∑ B, (smWeylFermiGen b (occ B)) C • u.val B) -
-      (∑ C, (smWeylFermiGen b (occ C)) A • ∑ B, (smWeylFermiGen a (occ B)) C • u.val B) =
-      ∑ c : Fin 12, (smStruct su3Fabc a b c : ℂ) •
-        ∑ B, (smWeylFermiGen c (occ B)) A • u.val B := by
-    simp only [Finset.smul_sum, smul_smul]
-    rw [Finset.sum_comm, Finset.sum_comm (f := fun C B =>
-      ((smWeylFermiGen b (occ C)) A * (smWeylFermiGen a (occ B)) C) • u.val B),
-      ← Finset.sum_sub_distrib, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun B _ => ?_
-    simp_rw [← Finset.sum_sub_distrib, ← sub_smul, ← Finset.sum_smul]
-    rw [hF A B, Finset.sum_smul]
-    exact Finset.sum_congr rfl fun c _ => by simp [smul_smul]
-  have hB' := hB a b ⟨u.val A, u.2 A⟩
-  rw [Submodule.coe_sub] at hB'
-  simp only [smul_add, Finset.sum_add_distrib]
-  rw [← hB', ← hFsum]; abel
+    rw [LinearMap.sub_apply, Submodule.coe_sub, Module.End.mul_apply, Module.End.mul_apply,
+      h1, h2, ← pgLp_sub, smBosGenPoly_lie g₁ g₂ p, pgLp_sum, LinearMap.sum_apply, Submodule.coe_sum]
+    refine Finset.sum_congr rfl fun c _ => by
+      rw [LinearMap.smul_apply, Submodule.coe_smul, pgLp_smul, smBosGenOp_pgLp]
+  unfold smCoupledGen
+  exact coupledGenPoly_lie (H := L2d 43) (ι := Finset (Fin 96)) (polyGaussCore (d := 43))
+    (smStruct su3Fabc) smBosGenOp smWeylFermiGen hB_lie hF_lie a b
 
 theorem smCoupledGen_skewSymm (g : Fin 12) (u v : smInnerCore) :
     ⟪(u.1 : CoupledSpace (L2d 43) (Finset (Fin 96))), (smCoupledGen g v).1⟫_ℂ =
-      -⟪(smCoupledGen g u).1, (v.1 : CoupledSpace (L2d 43) (Finset (Fin 96)))⟫_ℂ := by
-  simp only [PiLp.inner_apply, smCoupledGen, LinearMap.coe_mk, AddHom.coe_mk, inner_add_right,
-    inner_add_left, Finset.sum_add_distrib]
-  have hB : ∑ A : Finset (Fin 96),
-      ⟪u.val A, (smBosGenOp g ⟨v.val A, v.2 A⟩ : L2d 43)⟫_ℂ =
-      -∑ A : Finset (Fin 96), ⟪(smBosGenOp g ⟨u.val A, u.2 A⟩ : L2d 43), v.val A⟫_ℂ := by
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun A _ => smBosGenOp_skewSymm g ⟨u.val A, u.2 A⟩ ⟨v.val A, v.2 A⟩
-  have hF : ∑ A : Finset (Fin 96),
-      ⟪u.val A, ∑ B : Finset (Fin 96), (smWeylFermiGen g (occ B)) A • v.val B⟫_ℂ =
-      -∑ A : Finset (Fin 96),
-        ⟪∑ B : Finset (Fin 96), (smWeylFermiGen g (occ B)) A • u.val B, v.val A⟫_ℂ := by
-    simp only [inner_sum, sum_inner, inner_smul_right, inner_smul_left]
-    rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun B _ => ?_
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun A _ => ?_
-    have hsk := smWeylFermiGen_skewSymm g (occ A) (occ B)
-    simp only [inner_eq_sum, occ, EuclideanSpace.single_apply, ite_mul, one_mul, zero_mul,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hsk
-    rw [hsk]; simp; ring
-  rw [hB, hF]; ring
+      -⟪(smCoupledGen g u).1, (v.1 : CoupledSpace (L2d 43) (Finset (Fin 96)))⟫_ℂ :=
+  coupledGenPoly_skewSymm (polyGaussCore (d := 43)) smBosGenOp smWeylFermiGen
+    smBosGenOp_skewSymm smWeylFermiGen_skewSymm g u v
 
 theorem smCoupledGauss_isSymmetric (g : Fin 12) (u v : smInnerCore) :
     ⟪(u.1 : CoupledSpace (L2d 43) (Finset (Fin 96))), (smCoupledGauss g v).1⟫_ℂ =
@@ -1943,14 +2799,15 @@ private theorem liftGhost0Poly_comm_liftGhostOpPoly {H : Type} [NormedAddCommGro
     (F : Module.End ℂ (FermiFock 12)) :
     liftGhost0Poly D O * liftGhostOpPoly D F = liftGhostOpPoly D F * liftGhost0Poly D O := by
   ext1 v; refine Subtype.ext <| PiLp.ext fun G => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply,
-    liftGhost0Poly_apply, liftGhostOpPoly_apply]
+  rw [Module.End.mul_apply, Module.End.mul_apply, liftGhost0Poly_apply]
+  conv_rhs => rw [liftGhostOpPoly_apply]
   have hlin : (⟨(liftGhostOpPoly D F v).1.ofLp G, (liftGhostOpPoly D F v).2 G⟩ : D) =
       ∑ H, (F (occ H)).ofLp G • ⟨v.1.ofLp H, v.2 H⟩ := by
     apply Subtype.ext
-    rw [liftGhostOpPoly_apply, Submodule.coe_sum]
-    exact Finset.sum_congr rfl fun H _ => (Submodule.coe_smul _ _).symm
-  rw [hlin, map_sum, Submodule.coe_sum]
+    refine (liftGhostOpPoly_apply D F v G).trans ?_
+    exact (Submodule.coe_sum _ _).symm.trans (Finset.sum_congr rfl fun H _ => rfl)
+  refine (congrArg (fun z : D => (O z).1) hlin).trans ?_
+  rw [map_sum, Submodule.coe_sum]
   exact Finset.sum_congr rfl fun H _ => by
     rw [map_smul, Submodule.coe_smul, liftGhost0Poly_apply]
 
@@ -1968,7 +2825,9 @@ private theorem liftGhostOpPoly_mul {H : Type} [NormedAddCommGroup H] [InnerProd
   refine Finset.sum_congr rfl fun H _ => ?_
   rw [Module.End.mul_apply]
   conv_lhs => rw [hexp H]
-  simp [map_sum, map_smul, Finset.sum_smul]
+  simp only [map_sum, map_smul, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply,
+    smul_eq_mul, Finset.sum_smul]
+  exact Finset.sum_congr rfl fun i _ => by rw [mul_comm]
 
 private theorem liftGhostOpPoly_add {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (D : Submodule ℂ H) (F₁ F₂ : Module.End ℂ (FermiFock 12)) :
@@ -2025,8 +2884,13 @@ def smBrstBeta (a : Fin 12) : Module.End ℂ smBrstCore := liftGhostOp (annih a)
 def smBrstGhostNum : Module.End ℂ smBrstCore where
   toFun v := ⟨WithLp.toLp 2 fun G => (G.card : ℂ) • v.val G,
     fun G => Submodule.smul_mem _ _ (v.2 G)⟩
-  map_add' u v := by ext G; simp [smul_add]
-  map_smul' c u := by ext G; simp [smul_comm c]
+  map_add' u v := Subtype.ext <| PiLp.ext fun G => by
+    change (G.card : ℂ) • (u.1.ofLp G + v.1.ofLp G) =
+      (G.card : ℂ) • u.1.ofLp G + (G.card : ℂ) • v.1.ofLp G
+    simp [smul_add]
+  map_smul' c u := Subtype.ext <| PiLp.ext fun G => by
+    change (G.card : ℂ) • (c • u.1.ofLp G) = c • ((G.card : ℂ) • u.1.ofLp G)
+    simp [smul_comm c]
 
 /-- Weyl-gauge SM Hamiltonian `H_W ⊗ 1` on `smBrstCore` (valid when `H_W` preserves `smInnerCore`). -/
 def smBrstFullHam (P : SmParams) (Y : SmYukawaData)
@@ -2205,8 +3069,12 @@ theorem smWeylBrstCharge_ghostDeg :
 def embedGhostVac :
     CoupledSpace (L2d 43) (Finset (Fin 96)) →ₗᵢ[ℂ] SmBrstSpace where
   toFun ψ := WithLp.toLp 2 fun G => if G = ∅ then ψ else 0
-  map_add' φ ψ := by ext G; split_ifs <;> simp
-  map_smul' c ψ := by ext G; split_ifs <;> simp
+  map_add' φ ψ := PiLp.ext fun G => by
+    change (if G = ∅ then φ + ψ else 0) = (if G = ∅ then φ else 0) + (if G = ∅ then ψ else 0)
+    split_ifs <;> simp
+  map_smul' c ψ := PiLp.ext fun G => by
+    change (if G = ∅ then c • ψ else 0) = c • (if G = ∅ then ψ else 0)
+    split_ifs <;> simp
   norm_map' ψ := by
     have hsq : ‖(WithLp.toLp 2 fun G : Finset (Fin 12) => if G = ∅ then ψ else 0 :
         SmBrstSpace)‖ ^ 2 = ‖ψ‖ ^ 2 := by
@@ -2221,9 +3089,15 @@ def embedGhostVac :
 def embedGhostVacCore : smInnerCore →ₗ[ℂ] smBrstCore where
   toFun u := ⟨embedGhostVac u.1, fun G => by
     change (if G = ∅ then u.1 else 0) ∈ smInnerCore
-    split_ifs; · exact u.2; · exact Submodule.zero_mem _⟩
-  map_add' u v := by ext G; change (if G = ∅ then u.1 + v.1 else 0) = _; split_ifs <;> simp
-  map_smul' c u := by ext G; change (if G = ∅ then c • u.1 else 0) = _; split_ifs <;> simp
+    split_ifs
+    · exact u.2
+    · exact Submodule.zero_mem _⟩
+  map_add' u v := Subtype.ext <| PiLp.ext fun G => by
+    change (if G = ∅ then u.1 + v.1 else 0) = (if G = ∅ then u.1 else 0) + (if G = ∅ then v.1 else 0)
+    split_ifs <;> simp
+  map_smul' c u := Subtype.ext <| PiLp.ext fun G => by
+    change (if G = ∅ then c • u.1 else 0) = c • (if G = ∅ then u.1 else 0)
+    split_ifs <;> simp
 
 /-- **Ghosts drop out of every inner product** (`book.tex` 6954–6958). -/
 theorem embedGhostVac_inner (φ ψ : CoupledSpace (L2d 43) (Finset (Fin 96))) :
@@ -2361,7 +3235,7 @@ theorem brst_exact_ghost0_eq_constraint_ideal (B : Fin 12 → Module.End ℂ smI
       smBrstBeta a (smBrstChi b (embedGhostVacCore (smCoupledGen b u))) =
         if a = b then embedGhostVacCore (smCoupledGen b u) else 0 := fun a b => by
     have hcar := congrArg (fun L : Module.End ℂ smBrstCore =>
-      L (embedGhostVacCore (smCoupledGen b u))) (smBrstGhostCAR.anticom_bc a b)
+      L (embedGhostVacCore (smCoupledGen b u))) (smBrstGhostCAR.betachi a b)
     simp only [LinearMap.add_apply, LinearMap.mul_apply, smBrstBeta_embedGhostVac, map_zero,
       add_zero] at hcar
     simpa [LinearMap.one_apply] using hcar
@@ -2629,7 +3503,11 @@ theorem smCasimirU1_comm_fullHam (P : SmParams) (hP : IsPhysicalGaugeParams P)
 `smInnerCore`. -/
 private def smOneFermiState (m : SmMatterIndex) : smInnerCore :=
   ⟨WithLp.toLp 2 fun A => if A = {smMatterMode m} then pgLp 1 else 0,
-   fun A => by split_ifs; · exact ⟨1, rfl⟩; · exact Submodule.zero_mem _⟩
+   fun A => by
+     change (if A = {smMatterMode m} then pgLp 1 else 0) ∈ polyGaussCore (d := 43)
+     split_ifs
+     · exact ⟨1, rfl⟩
+     · exact Submodule.zero_mem _⟩
 
 private theorem smBosGenOp_pgLp_one (g : Fin 12) :
     (smBosGenOp g ⟨pgLp 1, ⟨1, rfl⟩⟩ : L2d 43) = 0 := by
@@ -2756,7 +3634,7 @@ theorem smWeylChargedLepton_casimirSU2 :
   let emb : Fin 3 → Fin 12 := fun m => ⟨8 + m.val, by omega⟩
   have hS : S = Finset.univ.image emb := by
     ext x; simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, emb]
-    exact ⟨fun ⟨h1, h2⟩ => ⟨⟨x.val - 8, by omega⟩, Fin.ext (by omega)⟩,
+    exact ⟨fun ⟨h1, h2⟩ => ⟨⟨x.val - 8, by omega⟩, Fin.ext (by dsimp only; omega)⟩,
       fun ⟨m, hm⟩ => by subst hm; omega⟩
   have heq : smCasimirSU2 = ∑ g ∈ S, smCoupledGauss g * smCoupledGauss g := by
     unfold smCasimirSU2
@@ -2795,7 +3673,7 @@ theorem smWeylChargedLepton_casimirSU2 :
           by_cases hk0 : k.1 = 0 ∧ k.2.2 = 0
           · cases hks : k.2.1 <;> simp [hk0.1, hk0.2, hks]
             rename_i s'; exact absurd (Finset.mem_image.mpr ⟨s', Finset.mem_univ _,
-              Prod.ext hk0.1.symm (Prod.ext hks.symm hk0.2.symm)⟩) hk
+              Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
           · simp [hk0]
       simp_rw [hterm, hsum_mat s]
       by_cases hs : s = 0
@@ -2982,7 +3860,7 @@ theorem smWeylChargedQuark_casimirSU3 :
           by_cases hk0 : k.1 = 0 ∧ k.2.2 = 0
           · cases hks : k.2.1 <;> simp [hk0.1, hk0.2, hks]
             rename_i d; exact absurd (Finset.mem_image.mpr ⟨d, Finset.mem_univ _,
-              Prod.ext hk0.1.symm (Prod.ext hks.symm hk0.2.symm)⟩) hk
+              Prod.ext hk0.1 (Prod.ext hks.symm hk0.2)⟩) hk
           · simp [hk0]
       simp_rw [hterm, hsum_mat c]
       by_cases hc : c = 0
@@ -3162,11 +4040,13 @@ theorem smWeylInnerVac_casimirTotal_zero :
       · exact ⟨1, rfl⟩
       · exact Submodule.zero_mem _⟩ = 0 := by
   refine (smCasimirTotal_eq_zero_iff _).mpr fun g => ?_
-  ext A
+  apply Subtype.ext; apply PiLp.ext; intro A
   change (smBosGenOp g ⟨if A = ∅ then pgLp 1 else 0, _⟩ : L2d 43) +
       ∑ B, (smWeylFermiGen g (occ B)) A • (if B = ∅ then pgLp 1 else 0) = 0
   have hb0 : (smBosGenOp g ⟨if A = ∅ then pgLp 1 else 0, _⟩ : L2d 43) = 0 := by
-    split_ifs; · exact smBosGenOp_pgLp_one g; · exact map_zero (smBosGenOp g)
+    split_ifs
+    · exact smBosGenOp_pgLp_one g
+    · exact map_zero (smBosGenOp g)
   rw [hb0, zero_add, Finset.sum_eq_single ∅]
   · simp only [ite_true, smWeylFermiGen, LinearMap.smul_apply, matterBilin_apply]
     have hz : ∑ i : Fin 96, ∑ j : Fin 96,
@@ -3184,11 +4064,13 @@ theorem smWeylInnerNuR_casimirTotal_zero :
       · exact ⟨1, rfl⟩
       · exact Submodule.zero_mem _⟩ = 0 := by
   refine (smCasimirTotal_eq_zero_iff _).mpr fun g => ?_
-  ext A
+  apply Subtype.ext; apply PiLp.ext; intro A
   change (smBosGenOp g ⟨if A = {smNuRMode} then pgLp 1 else 0, _⟩ : L2d 43) +
       ∑ B, (smWeylFermiGen g (occ B)) A • (if B = {smNuRMode} then pgLp 1 else 0) = 0
   have hb0 : (smBosGenOp g ⟨if A = {smNuRMode} then pgLp 1 else 0, _⟩ : L2d 43) = 0 := by
-    split_ifs; · exact smBosGenOp_pgLp_one g; · exact map_zero (smBosGenOp g)
+    split_ifs
+    · exact smBosGenOp_pgLp_one g
+    · exact map_zero (smBosGenOp g)
   rw [hb0, zero_add, Finset.sum_eq_single {smNuRMode}]
   · simp only [ite_true, show smNuRMode = smMatterMode (0, .nuR, 0) from rfl,
       smWeylFermiGen_occ_single]
@@ -3240,7 +4122,8 @@ private theorem exp_two_state_rot {E : Type*} [NormedAddCommGroup E] [NormedSpac
         linear_combination (Real.sin (s / 2) : ℂ) * hII
       rw [hcoef]
       simp only [mul_div_assoc, neg_div, neg_smul, sub_neg_eq_add]
-      rw [show (Real.cos (s / 2) : ℂ) * (Complex.I / 2) = Complex.I * (Real.cos (s / 2) : ℂ) / 2 by ring]
+      rw [show (Real.cos (s / 2) : ℂ) * (Complex.I / 2) =
+        Complex.I * ((Real.cos (s / 2) : ℂ) / 2) by ring]
       abel
     have he := hasDerivAt_exp_smul_const' B s
     have hcomm : B * NormedSpace.exp (s • B) = NormedSpace.exp (s • B) * B :=
@@ -3270,7 +4153,7 @@ private theorem exp_two_state_rot {E : Type*} [NormedAddCommGroup E] [NormedSpac
     have heq : (-Complex.I * (t : ℂ)) • A = (-t) • B := by
       ext x
       change (-Complex.I * (t : ℂ)) • A x = (-t : ℝ) • (Complex.I • A x)
-      rw [Complex.real_smul, smul_smul]; congr 1; push_cast; ring
+      rw [← Complex.coe_smul, smul_smul]; congr 1; push_cast; ring
     have hcomm : Commute ((-t) • B) (t • B) := ((Commute.refl B).smul_left _).smul_right _
     rw [heq]
     have hadd : NormedSpace.exp ((-t) • B) * NormedSpace.exp (t • B) =
@@ -3301,7 +4184,9 @@ theorem smWeylChargedLepton_pure_projector_not_gauge_invariant :
         have := inner_pgLp (1 : MvPolynomial (Fin 43) ℂ) 1
         simpa [inner_self_eq_norm_sq_to_K, starP_one] using congrArg Complex.re this]
       exact gaussInt_one_pos
-    change pgLp 1 = 0 at h0; rw [h0] at hpos; simp at hpos
+    simp only [smWeylChargedLepton, smOneFermiState, WithLp.ofLp_toLp, ite_true,
+      PiLp.zero_apply] at h0
+    rw [h0] at hpos; simp at hpos
   -- Using `g = 8` (`SU(2)_L` generator `τ_1/2`): `e^{-iπ τ_1/2} |L_0⟩ = -i |L_1⟩` is orthogonal to `|L_0⟩`!
   have hrot_inner : ⟪smWeylChargedLepton.1,
       smWeylGaugeU ⟨8, by omega⟩ Real.pi smWeylChargedLepton.1⟫_ℂ = 0 := by
@@ -3392,6 +4277,7 @@ def smFieldDiagDensityOfState (ψ : L2d 43) (hψ : ‖ψ‖ = 1) : SmFieldDiagDe
           ∫ x : Vd 43, (⟪(ψ : Vd 43 → ℂ) x, (ψ : Vd 43 → ℂ) x⟫_ℂ).re := h.symm
       rw [h']
       refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+      dsimp only
       rw [inner_self_eq_norm_sq_to_K]; norm_cast
     rw [← hsq, hψ]; norm_num
 
@@ -3472,10 +4358,15 @@ private theorem smBosGenMat_center_kills_G_W_Phi (μ : Fin 43 → ℝ)
         simp only [Δ, Matrix.mul_sum, Matrix.sum_mul, ← Finset.sum_sub_distrib,
           Matrix.mul_smul, Matrix.smul_mul, ← smul_sub]
       rw [h1]
-      simp_rw [su3gen_closes, Finset.smul_sum, smul_smul]
-      rw [Finset.sum_comm]
+      have h2 : ∑ c : Fin 8, (μ (smGCoord c j) : ℂ) • (su3gen g * su3gen c - su3gen c * su3gen g) =
+          ∑ c : Fin 8, ∑ r : Fin 8,
+            ((μ (smGCoord c j) : ℂ) * (Complex.I * (su3Fabc g c r : ℂ))) • su3gen r := by
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [su3gen_closes g c, smul_smul, Finset.smul_sum]
+        exact Finset.sum_congr rfl fun r _ => by rw [smul_smul, mul_assoc]
+      rw [h2, Finset.sum_comm]
       refine Finset.sum_eq_zero fun r _ => ?_
-      have hs : ∑ c : Fin 8, ((μ (smGCoord c j) : ℂ) * Complex.I * (su3Fabc g c r : ℂ)) • su3gen r =
+      have hs : ∑ c : Fin 8, ((μ (smGCoord c j) : ℂ) * (Complex.I * (su3Fabc g c r : ℂ))) • su3gen r =
           (Complex.I * ((∑ c : Fin 8, su3Fabc g r c * μ (smGCoord c j) : ℝ) : ℂ)) • su3gen r := by
         rw [← Finset.sum_smul]; congr 1
         push_cast; rw [Finset.mul_sum]
@@ -3484,8 +4375,10 @@ private theorem smBosGenMat_center_kills_G_W_Phi (μ : Fin 43 → ℝ)
           rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
           refine Finset.sum_congr rfl fun c _ => ?_
           have hanti : su3Fabc g c r = -su3Fabc g r c := by
-            rw [su3GaugeAlgebra.cyclic g c r, su3GaugeAlgebra.antisymm c r g,
-              ← su3GaugeAlgebra.cyclic g r c]
+            change su3GaugeAlgebra.f g c r = -su3GaugeAlgebra.f g r c
+            have h1' : su3GaugeAlgebra.f g c r = su3GaugeAlgebra.f r g c :=
+              (su3GaugeAlgebra.cyclic g c r).trans (su3GaugeAlgebra.cyclic c r g)
+            rw [h1', su3GaugeAlgebra.antisymm r g c]
           rw [hanti]; push_cast; ring
         rw [this, show (∑ c : Fin 8, (su3Fabc g r c : ℂ) * (μ (smGCoord c j) : ℂ)) = 0 by
           exact_mod_cast hg_eq g r]

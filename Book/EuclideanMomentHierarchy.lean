@@ -1228,6 +1228,28 @@ this finite-`N` identity through the H2 Trotter–Strang limit, almost-sure path
 #check @BookProof.StrangTransfer.piFinSuccAbove_symm_apply_last
 #check @BookProof.StrangTransfer.gridTuple_last
 #check @BookProof.StrangTransfer.weightedPositivePathMeasure_integral_strangWeight_endpoint
+#check @BookProof.FiniteNOS.halfSeq
+#check @BookProof.FiniteNOS.slabSeq
+#check @BookProof.FiniteNOS.halfDensity
+#check @BookProof.FiniteNOS.halfStrangWeight
+#check @BookProof.FiniteNOS.halfWeightDensity
+#check @BookProof.FiniteNOS.halfDensity_integral
+#check @BookProof.FiniteNOS.integrable_halfDensity
+#check @BookProof.FiniteNOS.halfStrangWeight_le_floor
+#check @BookProof.FiniteNOS.halfWeightDensity_le_floor
+#check @BookProof.FiniteNOS.integrable_halfWeightDensity_prod
+#check @BookProof.FiniteNOS.integrable_halfWeightDensity_pair
+#check @BookProof.FiniteNOS.strangWeight_slabSeq
+#check @BookProof.FiniteNOS.measurable_halfDensity
+#check @BookProof.FiniteNOS.measurable_halfStrangWeight
+#check @BookProof.FiniteNOS.halfWeightNN
+#check @BookProof.FiniteNOS.weightedSlabMeasure
+#check @BookProof.FiniteNOS.weightedSlabMeasure_eq_withDensity_strangWeight
+#check @BookProof.FiniteNOS.finiteN_weighted_OS
+#check @BookProof.FiniteNOS.finiteN_weighted_OS_of_bounded
+#check @BookProof.FiniteNOS.finiteN_weighted_OS_bounded_combination
+#check @BookProof.FiniteNOS.uniformSlabRho
+#check @BookProof.FiniteNOS.uniformSlabRho_sq_lt_one
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:
@@ -2130,6 +2152,21 @@ and (for a bounded family) equivalent to existence; `phase_unique_not_forced`
 remains the record that completion and OS reconstruction alone force neither
 uniqueness nor a gap.
 
+The finite-`N` weighted reflection-positivity slice (H3 / CF1 P3) builds the uniformly
+scheduled two-sided slab: `weightedSlabMeasure` is a `fkWeightedMeasure` whose half weight
+combines the half-chain Mehler density `halfDensity` and the half Strang weight
+`halfStrangWeight`.  `strangWeight_slabSeq` proves the exact Dyson–Lieb–Simon factorization
+of the full `2(M+1)`-step Strang weight across the middle slice, and
+`weightedSlabMeasure_eq_withDensity_strangWeight` records it as the density of the assembled
+slab path.  `finiteN_weighted_OS` is then the finite-`N` OS inequality for one-half
+observables, with `uniformSlabRho` naming the fixed schedule `exp(−T/N)`.  The half-chain
+density is normalized to `1` by `halfDensity_integral` (`integrable_halfDensity` records
+integrability in the half variables).  When `V` is bounded below by `m`, the Gaussian
+normalization gives an explicit bound on the half weight; `finiteN_weighted_OS_of_bounded`
+therefore proves the OS inequality for every measurable observable bounded by `C` without
+extra integrability assumptions, and `finiteN_weighted_OS_bounded_combination` gives the
+finite-`N` OS quadratic form for finite linear combinations of bounded observables.  The
+continuum passage to `mu_T^V` and the `Fields.Slabs` Gram bound remain open.
 
 # What Is Verified, and What Is Open
 

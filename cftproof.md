@@ -829,6 +829,11 @@ package is closed on that class.
    inequality with the exact fixed schedule (using the DLS factorization already available),
    then pass it to $\mu_T^V$ by weak/cylinder convergence and closedness of the positive cone.
    Derive the `Fields.Slabs` bound from the limiting OS form, not from a separate lattice model.
+   **Status (2026-12-30).**  Slice 76 proves the finite-$N$ weighted OS inequality for the
+   uniformly scheduled two-sided slab (`ChapterFiniteNOS`):
+   `strangWeight_slabSeq` factors the full Strang weight across the middle slice, and
+   `finiteN_weighted_OS` is the nonnegative OS form via `fkWeighted_reflectionPositive`.  The
+   passage to $\mu_T^V$ and the `Fields.Slabs` bound remain open.
 
 **Definition of done.** A single named theorem (or small theorem package) states P0–P3 together
 at fixed $(a,L,R),T$.  Until then, report status by P0–P3 gates, not by the number of lemmas or
@@ -6770,3 +6775,41 @@ the weighted positive-time measure on the uniform grid.
 `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
 was not regenerated.
 
+
+**Landed 2026-12-30, seventy-sixth slice: finite-`N` weighted OS inequality for the uniform slab
+(H3 / CF1 P3).**  This slice proves the finite-`N` reflection-positivity gate with the exact
+uniform schedule, using the Dyson–Lieb–Simon factorization already proved in
+`ChapterStrangWeightedSliceRP`.
+
+* **Slab paths and half weights (`ChapterFiniteNOS`).**  `slabSeq z u v` assembles a
+  `2(M+1)`-step path from the boundary value `z` and two half paths `u, v : Fin (M+1) → ℝ`.
+  `halfDensity ρ z u` is the Mehler-chain density of one half, and `halfStrangWeight ε V z u` is
+  the Strang weight of the half path `z, u 0, …, u M`.  Positivity and measurability of the half
+  weights are proved.
+* **Weight factorization.**  `strangWeight_slabSeq` proves
+  `strangWeight ε V (2 * (M + 1)) (slabSeq z u v) =
+   halfStrangWeight ε V z u * halfStrangWeight ε V z v`.
+  The proof splits at the middle slice (`strangWeight_reflection_factor`) and identifies each
+  half with the reversed half path (`strangWeight_reverse`, `strangWeight_congr`).
+* **Weighted slab measure.**  `weightedSlabMeasure` is the `fkWeightedMeasure` with boundary
+  measure `μ`, half measure `volume` on `Fin (M+1) → ℝ`, and NNReal half weight `halfWeightNN`.
+  `weightedSlabMeasure_eq_withDensity_strangWeight` shows its density is the free slab density
+  times the Strang weight of the assembled path.
+* **Finite-`N` OS inequality.**  `finiteN_weighted_OS` proves, for `ρ² < 1` and measurable `V`
+  and integrable one-half observables,
+  `0 ≤ ∫ p, F p.1 p.2.1 * F p.1 p.2.2 ∂(weightedSlabMeasure μ ρ hρ ε V M)`.
+  The proof is `fkWeighted_reflectionPositive` with the factorized half weight.
+  `uniformSlabRho T M = exp(−T / (2(M+1)))` names the exact uniform schedule and
+  `uniformSlabRho_sq_lt_one` proves `ρ² < 1` for `T > 0`.
+* **Boundary.**  This is the finite-`N` slab inequality, not the continuum `mu_T^V` theory: the
+  passage to the interacting measure by weak/cylinder convergence and the `Fields.Slabs` Gram
+  bound remain open.  The observable integrability is assumed as in
+  `fkWeighted_reflectionPositive`.  P1 almost-sure path continuity and the P2 `N → ∞` transfer
+  limit also remain open.
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterFiniteNOS` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.

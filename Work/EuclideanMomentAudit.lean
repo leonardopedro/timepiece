@@ -28,6 +28,7 @@ import BookProof.OSReconstruction.ChapterPathMeasureContinuum
 import BookProof.OSReconstruction.ChapterPathMeasureDyadic
 import BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure
 import BookProof.OSReconstruction.ChapterStrangTransfer
+import BookProof.OSReconstruction.ChapterFiniteNOS
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
@@ -38,6 +39,7 @@ open BookProof.PathMeasureContinuum
 open BookProof.PathMeasureDyadic
 open BookProof.WeightedPositivePathMeasure
 open BookProof.StrangTransfer
+open BookProof.FiniteNOS
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -940,4 +942,42 @@ hide behind the theorems' reports.
 #audit_axioms pathMeasure_integral_strangWeight_endpoint
 #audit_axioms gridTuple_last
 #audit_axioms weightedPositivePathMeasure_integral_strangWeight_endpoint
+
+/-! ## H3: finite-`N` weighted reflection positivity -/
+
+#audit_axioms halfSeq
+#audit_axioms slabSeq
+#audit_axioms slabSeq_of_lt
+#audit_axioms slabSeq_mid
+#audit_axioms slabSeq_of_right
+#audit_axioms halfDensity_cons
+#audit_axioms halfDensity_integral_and_integrable
+#audit_axioms halfDensity_integral
+#audit_axioms integrable_halfDensity
+#audit_axioms halfDensity
+#audit_axioms halfStrangWeight
+#audit_axioms halfWeightDensity
+#audit_axioms halfDensity_pos
+#audit_axioms halfStrangWeight_pos
+#audit_axioms halfWeightDensity_pos
+#audit_axioms strangWeight_slabSeq
+#audit_axioms measurable_halfSeq_apply
+#audit_axioms measurable_halfDensity
+#audit_axioms measurable_halfStrangWeight
+#audit_axioms measurable_halfWeightDensity
+#audit_axioms halfWeightNN
+#audit_axioms measurable_halfWeightNN
+#audit_axioms weightedSlabMeasure
+#audit_axioms weightedSlabMeasure_eq_withDensity_strangWeight
+#audit_axioms halfStrangWeight_le_floor
+#audit_axioms halfWeightDensity_le_floor
+#audit_axioms integrable_halfDensity_prod
+#audit_axioms integrable_halfWeightDensity_prod
+#audit_axioms integrable_halfDensity_pair
+#audit_axioms integrable_halfWeightDensity_pair
+#audit_axioms finiteN_weighted_OS
+#audit_axioms finiteN_weighted_OS_of_bounded
+#audit_axioms finiteN_weighted_OS_bounded_combination
+#audit_axioms uniformSlabRho
+#audit_axioms uniformSlabRho_sq_lt_one
 
