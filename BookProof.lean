@@ -5441,6 +5441,8 @@ import BookProof.Sm.ChapterSmGradedFockEsa
 import BookProof.Sm.ChapterSmExistenceUniqueness
 import BookProof.Sm.ChapterSmWeylGaugeSinglet
 import BookProof.Sm.ChapterQcdWeylBrstDensity
+import BookProof.Sm.ChapterEwWeylBrstDensity
+import BookProof.Sm.ChapterSm1GenWeylBrstDensity
 import BookProof.Ns.ChapterNsCompressibleLagrangian
 import BookProof.Qg.ChapterQgMomCont
 import BookProof.Qg.ChapterQgScalaronExcitationGap

@@ -40,5 +40,21 @@ open BookProof.Phi4
 #print axioms outerTranslationMix_exp_eq_of_comm
 #print axioms heisenberg_preserves_translation_invariant
 #print axioms outer_heisenberg_preserves_translation_invariant
+#check @innerHeisenberg
+#check @outerHeisenberg
+#check @innerHeisenbergProduct
+#check @outerHeisenbergProduct
+#check @innerHeisenberg_comm
+#check @outerHeisenberg_comm
+#check @translationMix_innerHeisenbergProduct_eq
+#check @outerTranslationMix_outerHeisenbergProduct_eq
 #print axioms translationMix_return_amplitude_eq
 #print axioms outerTranslationMix_return_amplitude_eq
+#print axioms innerHeisenberg
+#print axioms outerHeisenberg
+#print axioms innerHeisenbergProduct
+#print axioms outerHeisenbergProduct
+#print axioms innerHeisenberg_comm
+#print axioms outerHeisenberg_comm
+#print axioms translationMix_innerHeisenbergProduct_eq
+#print axioms outerTranslationMix_outerHeisenbergProduct_eq

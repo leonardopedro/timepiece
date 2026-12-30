@@ -28,6 +28,10 @@ momentum-mode amplitude by the unitary phase `exp(i a · k)`:
   with that of `ψ` (`translationMix_exp_eq_of_comm`, `translationMix_return_amplitude_eq`,
   `outerTranslationMix_exp_eq_of_comm`, `outerTranslationMix_return_amplitude_eq`), while Heisenberg
   evolution preserves translation invariance (`heisenberg_preserves_translation_invariant`).
+* **Multi-time rest-frame moment equality**: for any finite ordered list of translation-invariant
+  bounded observables and their Heisenberg evolutions, both the inner and outer translation
+  mixtures give exactly the representative expectation (`translationMix_innerHeisenbergProduct_eq`,
+  `outerTranslationMix_outerHeisenbergProduct_eq`).
 
 ## Honest boundary
 
@@ -1282,6 +1286,122 @@ theorem outerTranslationMix_return_amplitude_eq (p : Parameters) (t : ℝ)
       ⟪Ψ, outerStoneFlow p t Ψ⟫_ℂ :=
   outerTranslationMix_exp_eq_of_comm n w hw0 hw1 a Ψ (outerStoneFlow p t)
     (fun v => outerTranslationU_comm_outerStoneFlow p v t)
+
+/-- Heisenberg evolution of a bounded inner observable. -/
+def innerHeisenberg (p : Parameters) (t : ℝ) (A : L2d 4 →L[ℂ] L2d 4) :
+    L2d 4 →L[ℂ] L2d 4 :=
+  (innerStoneFlow p (-t)).comp (A.comp (innerStoneFlow p t))
+
+/-- Heisenberg evolution of a bounded outer observable. -/
+def outerHeisenberg (p : Parameters) (t : ℝ)
+    (A : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4)) :
+    hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4) :=
+  (outerStoneFlow p (-t)).comp (A.comp (outerStoneFlow p t))
+
+/-- Ordered product of Heisenberg-evolved inner observables. -/
+def innerHeisenbergProduct (p : Parameters) :
+    (L2d 4 →L[ℂ] L2d 4) →
+      List (ℝ × (L2d 4 →L[ℂ] L2d 4)) → (L2d 4 →L[ℂ] L2d 4)
+  | A, [] => A
+  | A, (t, B) :: rest => innerHeisenbergProduct p (A.comp (innerHeisenberg p t B)) rest
+
+/-- Ordered product of Heisenberg-evolved outer observables. -/
+def outerHeisenbergProduct (p : Parameters) :
+    (hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4)) →
+      List (ℝ × (hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))) →
+        (hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))
+  | A, [] => A
+  | A, (t, B) :: rest =>
+      outerHeisenbergProduct p (A.comp (outerHeisenberg p t B)) rest
+
+private theorem comp_comm_of_comm {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] (T A B : H →L[ℂ] H)
+    (hA : T.comp A = A.comp T) (hB : T.comp B = B.comp T) :
+    T.comp (A.comp B) = (A.comp B).comp T := by
+  rw [← ContinuousLinearMap.comp_assoc, hA, ContinuousLinearMap.comp_assoc, hB,
+    ← ContinuousLinearMap.comp_assoc]
+
+theorem innerHeisenberg_comm (p : Parameters) (t : ℝ)
+    (A : L2d 4 →L[ℂ] L2d 4)
+    (hA : ∀ v : Fin 3 → ℝ,
+      (momContTranslationCLM v).comp A = A.comp (momContTranslationCLM v)) :
+    ∀ v : Fin 3 → ℝ,
+      (momContTranslationCLM v).comp (innerHeisenberg p t A) =
+        (innerHeisenberg p t A).comp (momContTranslationCLM v) := by
+  intro v
+  exact heisenberg_preserves_translation_invariant p t A hA v
+
+theorem outerHeisenberg_comm (p : Parameters) (t : ℝ)
+    (A : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))
+    (hA : ∀ v : Fin 3 → ℝ,
+      (outerTranslationCLM v).comp A = A.comp (outerTranslationCLM v)) :
+    ∀ v : Fin 3 → ℝ,
+      (outerTranslationCLM v).comp (outerHeisenberg p t A) =
+        (outerHeisenberg p t A).comp (outerTranslationCLM v) := by
+  intro v
+  exact outer_heisenberg_preserves_translation_invariant p t A hA v
+
+/-- **Inner multi-time rest-frame moment equality**: every finite ordered product of
+Heisenberg-evolved translation-invariant observables has the same expectation in the finite
+weight translation mixture as in the representative vector `ψ`. -/
+theorem translationMix_innerHeisenbergProduct_eq (p : Parameters)
+    (n : ℕ) (w : Fin n → ℝ) (hw0 : ∀ j, 0 ≤ w j) (hw1 : ∑ j, w j = 1)
+    (a : Fin n → (Fin 3 → ℝ)) (ψ : L2d 4)
+    (A : L2d 4 →L[ℂ] L2d 4)
+    (hA : ∀ v : Fin 3 → ℝ,
+      (momContTranslationCLM v).comp A = A.comp (momContTranslationCLM v))
+    (word : List (ℝ × (L2d 4 →L[ℂ] L2d 4)))
+    (hword : ∀ tB ∈ word, ∀ v : Fin 3 → ℝ,
+      (momContTranslationCLM v).comp tB.2 = tB.2.comp (momContTranslationCLM v)) :
+    (translationMix n w hw0 hw1 a ψ).exp (innerHeisenbergProduct p A word) =
+      ⟪ψ, innerHeisenbergProduct p A word ψ⟫_ℂ := by
+  refine translationMix_exp_eq_of_comm n w hw0 hw1 a ψ
+    (innerHeisenbergProduct p A word) ?_
+  intro v
+  induction word generalizing A with
+  | nil => exact hA v
+  | cons tB rest ih =>
+      have hB : ∀ v : Fin 3 → ℝ,
+          (momContTranslationCLM v).comp tB.2 = tB.2.comp (momContTranslationCLM v) :=
+        fun v => hword tB (by simp) v
+      have hA' : ∀ v : Fin 3 → ℝ,
+          (momContTranslationCLM v).comp (A.comp (innerHeisenberg p tB.1 tB.2)) =
+            (A.comp (innerHeisenberg p tB.1 tB.2)).comp (momContTranslationCLM v) := by
+        intro v
+        exact comp_comm_of_comm (momContTranslationCLM v) A (innerHeisenberg p tB.1 tB.2)
+          (hA v) (innerHeisenberg_comm p tB.1 tB.2 hB v)
+      exact ih _ hA' (fun tC htC => hword tC (by simp [htC]))
+
+/-- **Outer multi-time rest-frame moment equality**: every finite ordered product of
+Heisenberg-evolved translation-invariant outer observables has the same expectation in the
+finite weight translation mixture as in the representative vector `Ψ`. -/
+theorem outerTranslationMix_outerHeisenbergProduct_eq (p : Parameters)
+    (n : ℕ) (w : Fin n → ℝ) (hw0 : ∀ j, 0 ≤ w j) (hw1 : ∑ j, w j = 1)
+    (a : Fin n → (Fin 3 → ℝ)) (Ψ : hbosonicFock (L2dSpace 4))
+    (A : hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))
+    (hA : ∀ v : Fin 3 → ℝ,
+      (outerTranslationCLM v).comp A = A.comp (outerTranslationCLM v))
+    (word : List (ℝ × (hbosonicFock (L2dSpace 4) →L[ℂ] hbosonicFock (L2dSpace 4))))
+    (hword : ∀ tB ∈ word, ∀ v : Fin 3 → ℝ,
+      (outerTranslationCLM v).comp tB.2 = tB.2.comp (outerTranslationCLM v)) :
+    (outerTranslationMix n w hw0 hw1 a Ψ).exp (outerHeisenbergProduct p A word) =
+      ⟪Ψ, outerHeisenbergProduct p A word Ψ⟫_ℂ := by
+  refine outerTranslationMix_exp_eq_of_comm n w hw0 hw1 a Ψ
+    (outerHeisenbergProduct p A word) ?_
+  intro v
+  induction word generalizing A with
+  | nil => exact hA v
+  | cons tB rest ih =>
+      have hB : ∀ v : Fin 3 → ℝ,
+          (outerTranslationCLM v).comp tB.2 = tB.2.comp (outerTranslationCLM v) :=
+        fun v => hword tB (by simp) v
+      have hA' : ∀ v : Fin 3 → ℝ,
+          (outerTranslationCLM v).comp (A.comp (outerHeisenberg p tB.1 tB.2)) =
+            (A.comp (outerHeisenberg p tB.1 tB.2)).comp (outerTranslationCLM v) := by
+        intro v
+        exact comp_comm_of_comm (outerTranslationCLM v) A (outerHeisenberg p tB.1 tB.2)
+          (hA v) (outerHeisenberg_comm p tB.1 tB.2 hB v)
+      exact ih _ hA' (fun tC htC => hword tC (by simp [htC]))
 
 end
 end BookProof.Phi4

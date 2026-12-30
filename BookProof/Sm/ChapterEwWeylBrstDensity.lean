@@ -820,11 +820,15 @@ def ewBosHamPoly (gw gY lam v : ℝ) : Module.End ℂ EwPoly :=
   ((1 / 2 : ℝ) : ℂ) • mulOp (∑ j : Fin 3, ∑ r : Fin 4, ewCovPhi gw gY j r * ewCovPhi gw gY j r) +
   ((lam / 4 : ℝ) : ℂ) • mulOp ((ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ)) * (ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ)))
 
+/-- Matrix form of the `SU(2)_L` structure constants acting on `Fin 3` colour/weak indices. -/
+def ewWStruct (a : Fin 4) : Matrix (Fin 3) (Fin 3) ℂ :=
+  fun m n => (ewStruct ⟨m.val, by omega⟩ ⟨n.val, by omega⟩ a : ℂ)
+
 set_option maxHeartbeats 600000 in
 -- Reason: Finset.sum_comm across 5-index SU(2)_L Jacobi identity on EwPoly
 theorem ewBosGaussDer_WField (a : Fin 4) (gw : ℝ) (i m : Fin 3) :
     ewBosGaussDer a (ewWField gw i m) =
-      ∑ n : Fin 3, (ewStruct ⟨m.val, by omega⟩ ⟨n.val, by omega⟩ a : ℂ) • ewWField gw i n := by
+      ∑ n : Fin 3, ewWStruct a m n • ewWField gw i n := by
   have hcross : ewBosGaussDer a (ewWCross i m) =
       ∑ n : Fin 3, (ewStruct ⟨m.val, by omega⟩ ⟨n.val, by omega⟩ a : ℂ) • ewWCross i n := by
     unfold ewWCross
@@ -875,8 +879,8 @@ theorem ewBosGaussDer_WField (a : Fin 4) (gw : ℝ) (i m : Fin 3) :
               ((su2Struct n p q * levi i j l : ℝ) : ℂ) •
                 ((X (ewWCoord j p) : EwPoly) * (X (ewWCoord l q) : EwPoly))) := by
         -- Pull sums out and match coefficients of X (ewWCoord j p) * X (ewWCoord l q)
-        simp only [Finset.mul_sum, mul_smul_comm, smul_add, Finset.smul_sum, smul_smul,
-          Finset.sum_add_distrib]
+        simp only [Finset.mul_sum, mul_smul_comm, smul_add, Finset.smul_sum, smul_smul]
+        simp_rw [Finset.sum_add_distrib]
         have hLHS1 :
             ∑ p : Fin 3, ∑ q : Fin 3, ∑ j : Fin 3, ∑ l : Fin 3, ∑ n : Fin 3,
               (((gw / 2 : ℝ) : ℂ) * ((su2Struct m p q * levi i j l : ℝ) : ℂ) * (su2Struct q n a3 : ℂ)) •
@@ -888,21 +892,26 @@ theorem ewBosGaussDer_WField (a : Fin 4) (gw : ℝ) (i m : Fin 3) :
           trans ∑ j : Fin 3, ∑ l : Fin 3, ∑ p : Fin 3, ∑ n : Fin 3, ∑ q : Fin 3,
               (((gw / 2 : ℝ) : ℂ) * ((su2Struct m p q * levi i j l : ℝ) : ℂ) * (su2Struct q n a3 : ℂ)) •
                 ((X (ewWCoord j p) : EwPoly) * (X (ewWCoord l n) : EwPoly))
-          · have hperm : ∀ (f : Fin 3 → Fin 3 → Fin 3 → Fin 3 → Fin 3 → EwPoly),
+          · have perm : ∀ (f : Fin 3 → Fin 3 → Fin 3 → Fin 3 → Fin 3 → EwPoly),
                 ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f p q j l n =
-                ∑ j, ∑ l, ∑ p, ∑ n, ∑ q, f p q j l n := fun f => by
+                  ∑ j, ∑ l, ∑ p, ∑ n, ∑ q, f p q j l n := fun f => by
               calc ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f p q j l n
                   = ∑ p, ∑ j, ∑ q, ∑ l, ∑ n, f p q j l n :=
                     Finset.sum_congr rfl fun _ _ => Finset.sum_comm
                 _ = ∑ j, ∑ p, ∑ q, ∑ l, ∑ n, f p q j l n := Finset.sum_comm
                 _ = ∑ j, ∑ p, ∑ l, ∑ q, ∑ n, f p q j l n :=
-                    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+                    Finset.sum_congr rfl fun _ _ =>
+                      Finset.sum_congr rfl fun _ _ => Finset.sum_comm
                 _ = ∑ j, ∑ l, ∑ p, ∑ q, ∑ n, f p q j l n :=
                     Finset.sum_congr rfl fun _ _ => Finset.sum_comm
                 _ = ∑ j, ∑ l, ∑ p, ∑ n, ∑ q, f p q j l n :=
-                    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-                      Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-            exact hperm _
+                    Finset.sum_congr rfl fun _ _ =>
+                      Finset.sum_congr rfl fun _ _ =>
+                        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+            exact perm (fun p q j l n =>
+              (((gw / 2 : ℝ) : ℂ) * ((su2Struct m p q * levi i j l : ℝ) : ℂ) *
+                (su2Struct q n a3 : ℂ)) •
+                ((X (ewWCoord j p) : EwPoly) * (X (ewWCoord l n) : EwPoly)))
           · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
               Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun n _ => ?_
             rw [← Finset.sum_smul, Finset.mul_sum]
@@ -918,28 +927,41 @@ theorem ewBosGaussDer_WField (a : Fin 4) (gw : ℝ) (i m : Fin 3) :
           trans ∑ j : Fin 3, ∑ l : Fin 3, ∑ n : Fin 3, ∑ q : Fin 3, ∑ p : Fin 3,
               (((gw / 2 : ℝ) : ℂ) * ((su2Struct m p q * levi i j l : ℝ) : ℂ) * (su2Struct p n a3 : ℂ)) •
                 ((X (ewWCoord j n) : EwPoly) * (X (ewWCoord l q) : EwPoly))
-          · refine (by
-              simp only [mul_comm (X (ewWCoord _ _))]
-              have : ∀ (f : Fin 3 → Fin 3 → Fin 3 → Fin 3 → Fin 3 → EwPoly),
-                  ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f p q j l n =
+          · have hprod : (∑ p : Fin 3, ∑ q : Fin 3, ∑ j : Fin 3, ∑ l : Fin 3, ∑ n : Fin 3,
+                (((gw / 2 : ℝ) : ℂ) * ((su2Struct m p q * levi i j l : ℝ) : ℂ) *
+                  (su2Struct p n a3 : ℂ)) •
+                  ((X (ewWCoord l q) : EwPoly) * (X (ewWCoord j n) : EwPoly))) =
+                ∑ p : Fin 3, ∑ q : Fin 3, ∑ j : Fin 3, ∑ l : Fin 3, ∑ n : Fin 3,
+                  (((gw / 2 : ℝ) : ℂ) * ((su2Struct m p q * levi i j l : ℝ) : ℂ) *
+                    (su2Struct p n a3 : ℂ)) •
+                    ((X (ewWCoord j n) : EwPoly) * (X (ewWCoord l q) : EwPoly)) := by
+              refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ =>
+                Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
+                  Finset.sum_congr rfl fun n _ => ?_
+              rw [mul_comm (X (ewWCoord l q) : EwPoly) (X (ewWCoord j n) : EwPoly)]
+            rw [hprod]
+            have perm : ∀ (f : Fin 3 → Fin 3 → Fin 3 → Fin 3 → Fin 3 → EwPoly),
+                ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f p q j l n =
                   ∑ j, ∑ l, ∑ n, ∑ q, ∑ p, f p q j l n := fun f => by
-                calc ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f p q j l n
-                    = ∑ p, ∑ j, ∑ q, ∑ l, ∑ n, f p q j l n :=
+              calc ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f p q j l n
+                  = ∑ p, ∑ j, ∑ q, ∑ l, ∑ n, f p q j l n :=
+                    Finset.sum_congr rfl fun p _ => Finset.sum_comm
+                _ = ∑ j, ∑ p, ∑ q, ∑ l, ∑ n, f p q j l n := Finset.sum_comm
+                _ = ∑ j, ∑ p, ∑ l, ∑ q, ∑ n, f p q j l n :=
+                    Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun p _ =>
+                      Finset.sum_comm
+                _ = ∑ j, ∑ l, ∑ p, ∑ q, ∑ n, f p q j l n :=
+                    Finset.sum_congr rfl fun j _ => Finset.sum_comm
+                _ = ∑ j, ∑ l, ∑ p, ∑ n, ∑ q, f p q j l n :=
+                    Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
                       Finset.sum_congr rfl fun p _ => Finset.sum_comm
-                  _ = ∑ j, ∑ p, ∑ q, ∑ l, ∑ n, f p q j l n := Finset.sum_comm
-                  _ = ∑ j, ∑ p, ∑ l, ∑ q, ∑ n, f p q j l n :=
-                      Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun p _ => Finset.sum_comm
-                  _ = ∑ j, ∑ l, ∑ p, ∑ q, ∑ n, f p q j l n :=
-                      Finset.sum_congr rfl fun j _ => Finset.sum_comm
-                  _ = ∑ j, ∑ l, ∑ p, ∑ n, ∑ q, f p q j l n :=
-                      Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
-                        Finset.sum_congr rfl fun p _ => Finset.sum_comm
-                  _ = ∑ j, ∑ l, ∑ n, ∑ p, ∑ q, f p q j l n :=
-                      Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => Finset.sum_comm
-                  _ = ∑ j, ∑ l, ∑ n, ∑ q, ∑ p, f p q j l n :=
-                      Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
-                        Finset.sum_congr rfl fun n _ => Finset.sum_comm
-              exact this _)
+                _ = ∑ j, ∑ l, ∑ n, ∑ p, ∑ q, f p q j l n :=
+                    Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
+                      Finset.sum_comm
+                _ = ∑ j, ∑ l, ∑ n, ∑ q, ∑ p, f p q j l n :=
+                    Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
+                      Finset.sum_congr rfl fun n _ => Finset.sum_comm
+            exact perm _
           · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
               Finset.sum_congr rfl fun n _ => Finset.sum_congr rfl fun q _ => ?_
             rw [← Finset.sum_smul, Finset.mul_sum]
@@ -955,34 +977,26 @@ theorem ewBosGaussDer_WField (a : Fin 4) (gw : ℝ) (i m : Fin 3) :
           trans ∑ j : Fin 3, ∑ l : Fin 3, ∑ p : Fin 3, ∑ q : Fin 3, ∑ n : Fin 3,
               ((su2Struct m n a3 : ℂ) * ((gw / 2 : ℝ) : ℂ) * ((su2Struct n p q * levi i j l : ℝ) : ℂ)) •
                 ((X (ewWCoord j p) : EwPoly) * (X (ewWCoord l q) : EwPoly))
-          · have hperm : ∀ (f : Fin 3 → Fin 3 → Fin 3 → Fin 3 → Fin 3 → EwPoly),
-                ∑ n, ∑ p, ∑ q, ∑ j, ∑ l, f n p q j l =
-                ∑ j, ∑ l, ∑ p, ∑ q, ∑ n, f n p q j l := fun f => by
-              calc ∑ n, ∑ p, ∑ q, ∑ j, ∑ l, f n p q j l
-                  = ∑ p, ∑ n, ∑ q, ∑ j, ∑ l, f n p q j l := Finset.sum_comm
-                _ = ∑ p, ∑ q, ∑ n, ∑ j, ∑ l, f n p q j l :=
+          · calc ∑ n, ∑ p, ∑ q, ∑ j, ∑ l, _
+                = ∑ p, ∑ n, ∑ q, ∑ j, ∑ l, _ := Finset.sum_comm
+              _ = ∑ p, ∑ q, ∑ n, ∑ j, ∑ l, _ := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+              _ = ∑ p, ∑ q, ∑ j, ∑ n, ∑ l, _ := Finset.sum_congr rfl fun _ _ =>
                     Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-                _ = ∑ p, ∑ q, ∑ j, ∑ n, ∑ l, f n p q j l :=
+              _ = ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, _ := Finset.sum_congr rfl fun _ _ =>
                     Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-                _ = ∑ p, ∑ q, ∑ j, ∑ l, ∑ n, f n p q j l :=
-                    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-                      Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-                _ = ∑ p, ∑ j, ∑ q, ∑ l, ∑ n, f n p q j l :=
+              _ = ∑ p, ∑ j, ∑ q, ∑ l, ∑ n, _ := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+              _ = ∑ j, ∑ p, ∑ q, ∑ l, ∑ n, _ := Finset.sum_comm
+              _ = ∑ j, ∑ p, ∑ l, ∑ q, ∑ n, _ := Finset.sum_congr rfl fun _ _ =>
                     Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-                _ = ∑ j, ∑ p, ∑ q, ∑ l, ∑ n, f n p q j l := Finset.sum_comm
-                _ = ∑ j, ∑ p, ∑ l, ∑ q, ∑ n, f n p q j l :=
-                    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-                _ = ∑ j, ∑ l, ∑ p, ∑ q, ∑ n, f n p q j l :=
-                    Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-            exact hperm _
+              _ = ∑ j, ∑ l, ∑ p, ∑ q, ∑ n, _ := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
           · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ =>
               Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
             rw [← Finset.sum_smul, Finset.mul_sum]
             congr 1; refine Finset.sum_congr rfl fun n _ => by push_cast; ring
-        have hLHS1' := by
-          -- Rename variables in hLHS1 to (j, l, p, q)
-          simpa using hLHS1
-        rw [hLHS1', hLHS2, hRHS, ← Finset.sum_add_distrib]
+        have hLHS1' := by simpa only [mul_assoc] using hLHS1
+        have hLHS2' := by simpa only [mul_assoc] using hLHS2
+        have hRHS' := by simpa only [mul_assoc] using hRHS
+        rw [hLHS1', hLHS2', hRHS', ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun l _ => ?_
@@ -1050,9 +1064,10 @@ theorem ewBosGaussDer_covPhi (a : Fin 4) (gw gY : ℝ) (j : Fin 3) (r : Fin 4) :
       have hC : ∑ s : Fin 4, (-smQuatYgen r s : ℂ) * (smQuatTgen a3 s u : ℂ) =
           ∑ t : Fin 4, (smQuatTgen a3 r t : ℂ) * (-smQuatYgen t u : ℂ) := by
         exact_mod_cast hR
-      calc ∑ s : Fin 4, (gY : ℂ) * (-smQuatYgen r s : ℂ) * (smQuatTgen a3 s u : ℂ)
+      simp_rw [mul_assoc]
+      calc ∑ s : Fin 4, (gY : ℂ) * ((-smQuatYgen r s : ℂ) * (smQuatTgen a3 s u : ℂ))
           = (gY : ℂ) * ∑ s : Fin 4, (-smQuatYgen r s : ℂ) * (smQuatTgen a3 s u : ℂ) := by
-              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+              rw [Finset.mul_sum]
         _ = (gY : ℂ) * ∑ t : Fin 4, (smQuatTgen a3 r t : ℂ) * (-smQuatYgen t u : ℂ) := by rw [hC]
         _ = ∑ t : Fin 4, (smQuatTgen a3 r t : ℂ) * ((gY : ℂ) * (-smQuatYgen t u : ℂ)) := by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun t _ => by ring
@@ -1064,7 +1079,7 @@ theorem ewBosGaussDer_covPhi (a : Fin 4) (gw gY : ℝ) (j : Fin 3) (r : Fin 4) :
             (X (ewWCoord j m) * X (ewPhiCoord u))) := by
       simp only [Derivation.map_smul, map_sum, Derivation.leibniz, ewBosGaussDer_W, hstr,
         ewBosGaussDer_phi_su2 a ha, smul_eq_mul, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
-        smul_add, smul_smul, Finset.sum_add_distrib]
+        smul_add, smul_smul, mul_smul_comm, Finset.sum_add_distrib]
       have hA : ∑ m : Fin 3, ∑ s : Fin 4, ∑ n : Fin 3,
           ((gw : ℂ) * (smQuatTgen m r s : ℂ) * (su2Struct m n a3 : ℂ)) •
             ((X (ewPhiCoord s) : EwPoly) * (X (ewWCoord j n) : EwPoly)) =
@@ -1073,8 +1088,8 @@ theorem ewBosGaussDer_covPhi (a : Fin 4) (gw gY : ℝ) (j : Fin 3) (r : Fin 4) :
               ((X (ewWCoord j n) : EwPoly) * (X (ewPhiCoord s) : EwPoly)) := by
         trans ∑ n : Fin 3, ∑ s : Fin 4, ∑ m : Fin 3,
             ((gw : ℂ) * (smQuatTgen m r s : ℂ) * (su2Struct m n a3 : ℂ)) •
-              (X (ewWCoord j n) * X (ewPhiCoord s))
-        · simp_rw [mul_comm (X (ewPhiCoord _)) (X (ewWCoord _ _))]
+              ((X (ewWCoord j n) : EwPoly) * (X (ewPhiCoord s) : EwPoly))
+        · simp_rw [mul_comm ((X (ewPhiCoord _)) : EwPoly) ((X (ewWCoord _ _)) : EwPoly)]
           calc ∑ m, ∑ s, ∑ n, _
               = ∑ m, ∑ n, ∑ s, _ := Finset.sum_congr rfl fun _ _ => Finset.sum_comm
             _ = ∑ n, ∑ m, ∑ s, _ := Finset.sum_comm
@@ -1105,7 +1120,8 @@ theorem ewBosGaussDer_covPhi (a : Fin 4) (gw gY : ℝ) (j : Fin 3) (r : Fin 4) :
         refine Finset.sum_congr rfl fun u _ => ?_
         rw [← Finset.sum_smul, Finset.mul_sum]
         congr 1; refine Finset.sum_congr rfl fun t _ => by ring
-      rw [hA, hB, hR, ← Finset.sum_add_distrib]
+      have hR' := by simpa only [mul_assoc] using hR
+      rw [hA, hB, hR', ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun m _ => ?_
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun u _ => ?_
@@ -1115,10 +1131,10 @@ theorem ewBosGaussDer_covPhi (a : Fin 4) (gw gY : ℝ) (j : Fin 3) (r : Fin 4) :
       simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.neg_apply, Matrix.sum_apply,
         Matrix.smul_apply, smul_eq_mul, Matrix.of_apply] at hbkt
       have hcyc : ∀ n : Fin 3, su2Struct n m a3 = -su2Struct a3 m n := fun n => by
-        have h1 := su2GaugeAlgebra.cyclic n m a3
-        have h2 := su2GaugeAlgebra.antisymm m a3 n
-        have h3 := su2GaugeAlgebra.cyclic a3 n m
-        have h4 := su2GaugeAlgebra.antisymm n m a3
+        have h1 : su2Struct n m a3 = su2Struct m a3 n :=
+          su2GaugeAlgebra.cyclic n m a3
+        have h2 : su2Struct m a3 n = -su2Struct a3 m n :=
+          su2GaugeAlgebra.antisymm m a3 n
         linarith
       have hreal : (∑ n : Fin 3, su2Struct n m a3 * smQuatTgen n r u) +
           (∑ s : Fin 4, smQuatTgen m r s * smQuatTgen a3 s u) =
@@ -1169,9 +1185,10 @@ theorem ewBosGaussDer_covPhi (a : Fin 4) (gw gY : ℝ) (j : Fin 3) (r : Fin 4) :
       have hC : ∑ s : Fin 4, (smQuatTgen m r s : ℂ) * (-smQuatYgen s u : ℂ) =
           ∑ t : Fin 4, (-smQuatYgen r t : ℂ) * (smQuatTgen m t u : ℂ) := by
         exact_mod_cast hR
-      calc ∑ s : Fin 4, (gw : ℂ) * (smQuatTgen m r s : ℂ) * (-smQuatYgen s u : ℂ)
+      simp_rw [mul_assoc]
+      calc ∑ s : Fin 4, (gw : ℂ) * ((smQuatTgen m r s : ℂ) * (-smQuatYgen s u : ℂ))
           = (gw : ℂ) * ∑ s : Fin 4, (smQuatTgen m r s : ℂ) * (-smQuatYgen s u : ℂ) := by
-              rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+              rw [Finset.mul_sum]
         _ = (gw : ℂ) * ∑ t : Fin 4, (-smQuatYgen r t : ℂ) * (smQuatTgen m t u : ℂ) := by rw [hC]
         _ = ∑ t : Fin 4, (-smQuatYgen r t : ℂ) * ((gw : ℂ) * (smQuatTgen m t u : ℂ)) := by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun t _ => by ring
@@ -1203,7 +1220,7 @@ theorem ewBosGaussDer_phiNormSq (a : Fin 4) : ewBosGaussDer a ewPhiNormSq = 0 :=
       (fun r s => by dsimp only; rw [smQuatYgen_antisymm]; push_cast; ring)
       (fun r => X (ewPhiCoord r)) (fun r => ewBosGaussDer_phi_u1 r)
 
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 2000000 in
 -- Reason: combining 3 kinetic + 4 potential commutators on Fin 19 EwPoly
 /-- **Exact bosonic Electroweak Gauss commutation:** `[G_a^bos, H_bos] = 0` for all `a : Fin 4`
 and all couplings `gw, gY, lam, v : ℝ`. -/
@@ -1286,21 +1303,20 @@ theorem ewBosGaussPoly_comm_ham (a : Fin 4) (gw gY lam v : ℝ) :
     rw [hsum]
     exact mvLinDer_comm_momSq_subset (ewBosGaussMat a) (ewBosGaussMat_skew a) SP fun i hi j hj => by
       simp only [SP, Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
-      unfold ewBosGaussMat
-      rw [if_neg (by omega), dif_pos hi, dif_neg hj]
-      split_ifs <;> rfl
+      unfold ewBosGaussMat; rw [dif_neg (by omega), dif_pos hi, dif_neg hj]
   have hFW : ewBosGaussDer a (∑ i : Fin 3, ∑ m : Fin 3, ewWField gw i m * ewWField gw i m) = 0 := by
     rw [map_sum]
     refine Finset.sum_eq_zero fun i _ => ?_
-    let M : Matrix (Fin 3) (Fin 3) ℂ :=
-      fun m n => (ewStruct ⟨m.val, by omega⟩ ⟨n.val, by omega⟩ a : ℂ)
-    exact der_sum_sq_eq_zero_of_cov (ewBosGaussDer a) M
-      (fun m n => by
-        change (ewGaugeAlgebra.f ⟨n.val, by omega⟩ ⟨m.val, by omega⟩ a : ℂ) =
-          -(ewGaugeAlgebra.f ⟨m.val, by omega⟩ ⟨n.val, by omega⟩ a : ℂ)
-        rw [ewGaugeAlgebra.antisymm, Complex.ofReal_neg])
-      (fun m => ewWField gw i m)
-      (fun m => ewBosGaussDer_WField a gw i m)
+    have hskew : ∀ r s : Fin 3, ewWStruct a s r = -ewWStruct a r s := fun r s => by
+      dsimp only [ewWStruct]
+      change (ewGaugeAlgebra.f ⟨s.val, by omega⟩ ⟨r.val, by omega⟩ a : ℂ) =
+        -((ewGaugeAlgebra.f ⟨r.val, by omega⟩ ⟨s.val, by omega⟩ a : ℂ))
+      rw [ewGaugeAlgebra.antisymm, Complex.ofReal_neg]
+    have hWF : ∀ m : Fin 3,
+        ewBosGaussDer a (ewWField gw i m) = ∑ n : Fin 3, ewWStruct a m n • ewWField gw i n :=
+      fun m => ewBosGaussDer_WField a gw i m
+    exact der_sum_sq_eq_zero_of_cov (ewBosGaussDer a) (ewWStruct a) hskew
+      (fun m => ewWField gw i m) hWF
   have hBC : ∀ i : Fin 3, ewBosGaussDer a (ewBCross i) = 0 := fun i => by
     unfold ewBCross
     simp only [map_sum, Derivation.map_smul, Derivation.leibniz, ewBosGaussDer_k, ewBosGaussDer_B,
@@ -1326,6 +1342,34 @@ theorem ewBosGaussPoly_comm_ham (a : Fin 4) (gw gY lam v : ℝ) :
     have hd0 : ewBosGaussDer a (ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ)) = 0 := by
       rw [map_sub, ewBosGaussDer_phiNormSq, ← MvPolynomial.algebraMap_eq, Derivation.map_algebraMap, sub_zero]
     rw [Derivation.leibniz, hd0]; simp
+  have hFW' : ewBosGaussPoly a *
+      mulOp (∑ i : Fin 3, ∑ m : Fin 3, ewWField gw i m * ewWField gw i m) =
+      mulOp (∑ i : Fin 3, ∑ m : Fin 3, ewWField gw i m * ewWField gw i m) *
+        ewBosGaussPoly a := by
+    simpa [ewBosGaussPoly] using
+      mvDer_comm_mulOp_eq_zero (ewBosGaussDer a)
+        (∑ i : Fin 3, ∑ m : Fin 3, ewWField gw i m * ewWField gw i m) hFW
+  have hFB' : ewBosGaussPoly a * mulOp (∑ i : Fin 3, ewBCross i * ewBCross i) =
+      mulOp (∑ i : Fin 3, ewBCross i * ewBCross i) * ewBosGaussPoly a := by
+    simpa [ewBosGaussPoly] using
+      mvDer_comm_mulOp_eq_zero (ewBosGaussDer a)
+        (∑ i : Fin 3, ewBCross i * ewBCross i) hFB
+  have hDP' : ewBosGaussPoly a *
+      mulOp (∑ j : Fin 3, ∑ r : Fin 4, ewCovPhi gw gY j r * ewCovPhi gw gY j r) =
+      mulOp (∑ j : Fin 3, ∑ r : Fin 4, ewCovPhi gw gY j r * ewCovPhi gw gY j r) *
+        ewBosGaussPoly a := by
+    simpa [ewBosGaussPoly] using
+      mvDer_comm_mulOp_eq_zero (ewBosGaussDer a)
+        (∑ j : Fin 3, ∑ r : Fin 4, ewCovPhi gw gY j r * ewCovPhi gw gY j r) hDP
+  have hPot' : ewBosGaussPoly a *
+      mulOp ((ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ)) *
+        (ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ))) =
+      mulOp ((ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ)) *
+        (ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ))) * ewBosGaussPoly a := by
+    simpa [ewBosGaussPoly] using
+      mvDer_comm_mulOp_eq_zero (ewBosGaussDer a)
+        ((ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ)) *
+          (ewPhiNormSq - C ((v ^ 2 : ℝ) : ℂ))) hPot
   unfold ewBosHamPoly
   have hkin : ewBosGaussPoly a *
       ((∑ j : Fin 3, ∑ m : Fin 3, ((-Complex.I) • (pderiv (R := ℂ) (σ := Fin 19) (ewWCoord j m)).toLinearMap) *
@@ -1345,8 +1389,7 @@ theorem ewBosGaussPoly_comm_ham (a : Fin 4) (gw gY lam v : ℝ) :
   rw [mul_add, mul_add, mul_add, mul_add, add_mul, add_mul, add_mul, add_mul]
   rw [mul_smul_comm, mul_smul_comm, mul_smul_comm, mul_smul_comm, mul_smul_comm,
       smul_mul_assoc, smul_mul_assoc, smul_mul_assoc, smul_mul_assoc, smul_mul_assoc]
-  rw [hkin, mvDer_comm_mulOp_eq_zero _ _ hFW, mvDer_comm_mulOp_eq_zero _ _ hFB,
-      mvDer_comm_mulOp_eq_zero _ _ hDP, mvDer_comm_mulOp_eq_zero _ _ hPot]
+  rw [hkin, hFW', hFB', hDP', hPot']
 
 /-! ## Part 4 — 1-generation chiral leptons on `FermiFock 8` -/
 
@@ -1492,8 +1535,8 @@ theorem ewDoubletSpecGen_closes (yL yU yD : ℝ) (a b : Fin 4) :
     rw [show ewGaugeAlgebra.f a b 0 = su2Struct ⟨a.val, ha⟩ ⟨b.val, hb⟩ 0 from hsub 0,
         show ewGaugeAlgebra.f a b 1 = su2Struct ⟨a.val, ha⟩ ⟨b.val, hb⟩ 1 from hsub 1,
         show ewGaugeAlgebra.f a b 2 = su2Struct ⟨a.val, ha⟩ ⟨b.val, hb⟩ 2 from hsub 2]
-    simp only [smul_zero, Fin.val_zero, Fin.val_one, Fin.val_two]
-    rfl
+    simp only [smul_zero]
+    congr 1
   · have hb3 : b = 3 := by apply Fin.ext; omega
     subst hb3
     have hf0 : ∀ c : Fin 4, ewGaugeAlgebra.f a 3 c = 0 := fun c => by
