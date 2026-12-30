@@ -38,7 +38,7 @@ Companion plans:
 
 ## 2026-12-30 Proof Plan: 4D Euclidean field theory from nested-Fock/Mehler with the 3-momentum constraint
 
-This is the active proof plan for extending `book.tex`'s continuous nested-Fock/Mehler formalism to four-dimensional Euclidean field theory. It replaces slice-by-slice and numerical progress tracking. A gate closes only when its mathematical theorem is proved, with all hypotheses stated. Finite-time/time-sliced path lemmas and solver runs are supporting inputs, not the target and not progress by themselves.
+This is the active proof plan for extending `book.tex`'s continuous nested-Fock/Mehler formalism to four-dimensional Euclidean field theory. It replaces slice-by-slice and numerical progress tracking. A gate closes only when its mathematical theorem is proved, with all hypotheses stated. Finite-time/time-sliced path lemmas and solver runs are supporting inputs, not the target and not progress by themselves. Section C lists what this repository already proves and which part of each gate is still missing.
 
 ### A. Fixed objects and the meaning of the 3-momentum constraint
 
@@ -62,13 +62,31 @@ This is the active proof plan for extending `book.tex`'s continuous nested-Fock/
 
 | Gate | Target theorem | Required proof input and exact boundary |
 |---|---|---|
-| **`EF1` — Inner Mehler core and second quantization** | For each continuous model, prove $h=h_0+V$ is self-adjoint and bounded below on its form domain, $H=d\Gamma(h)$ has the Friedrichs/closure realization, and $e^{-\tau H}\restriction_{\mathcal F^{(N)}}=(e^{-\tau h})^{\otimes N}$ for all $\tau\ge0$ and each finite particle sector, with $[H,U(a)]=0$ and $[H,P_{\mathrm{tot}}]=0$ on a common core. | Anchors: [`ChapterOuterSemigroupFactorization.lean`](BookProof/OSReconstruction/ChapterOuterSemigroupFactorization.lean), [`ChapterSecondQuantizationFriedrichs.lean`](BookProof/ChapterSecondQuantizationFriedrichs.lean), [`ChapterScalarMomentumConstraint.lean`](BookProof/Phi4/ChapterScalarMomentumConstraint.lean), [`ChapterYangMillsMehlerBridge.lean`](BookProof/Qym/ChapterYangMillsMehlerBridge.lean). Boundary: state the domain and form-sum hypothesis; do not use a lattice $(a,L)$, finite momentum cutoff, or a `P=0` vector on $L^2$. |
-| **`EF2` — Free 4D Mehler Gaussian Euclidean field** | Construct the free scalar Euclidean Gaussian field on $\mathcal S'(\mathbb R^4)$ (cylinder measures are enough at first) with covariance in time-momentum variables $\widehat C_0(\tau,k;\tau',k')=\delta(k-k')\frac{e^{-\omega(k)|\tau-\tau'|}}{2\omega(k)}$, where $\omega(k)=\sqrt{|k|^2+m^2}$. Prove cylinder consistency, continuity in Schwartz tests, temperedness, the four-dimensional covariance function $\int_{\mathbb R^3}\frac{d^3k}{(2\pi)^3}\frac{e^{ik\cdot x-\omega(k)|\tau|}}{2\omega(k)}=\int\frac{d^4p}{(2\pi)^4}\frac{e^{ip\cdot(\tau,x)}}{p_4^2+|\vec p|^2+m^2}$, $E(3)$ and time-reflection covariance, and exact $O(4)$ covariance and OS0–OS3 reflection positivity of the Gaussian hierarchy. | This is pure Gaussian measure theory and Fourier analysis. The free field is the exact calibration of `book.tex`'s Mehler kernel in 3+1 variables; the finite-mode product kernel [ChapterMehlerKernelSemigroup.lean](BookProof/ReflectionPositivity/ChapterMehlerKernelSemigroup.lean) and [ChapterMehlerTransitionDensity.lean](BookProof/ReflectionPositivity/ChapterMehlerTransitionDensity.lean) are finite-dimensional checks, not a substitute for the continuous construction. Negative control: no `P=0` normalizable vector is claimed; the covariance is translation invariant in the sense of momentum conservation. |
-| **`EF3` — Interacting rest-frame 4D Schwinger functions** | For $h=h_0+V$ with $V$ bounded below and either bounded or form-bounded with relative bound $<1$, prove that the Euclidean words define a well-defined hierarchy $S_n^\omega$ on ordered times and Schwartz spatial test functions; prove translation invariance and total-momentum conservation $\sum_j k_j=0$ in Fourier space; prove continuity in the time gaps and the operator transfer identity to $e^{-(\tau_1-\tau_n)(H-E_0)}$; prove the restriction $\omega_0=\omega|_{\mathcal A_0}$ is positive and preserves every OS form on $\mathcal A_0$; and prove that the finite-weight `DensityMix`/`translationMix` gives the same rest-frame constrained moments as the representative translation-invariant state. | Anchors: [`EuclideanMomentHierarchy.lean`](BookProof/OSReconstruction/EuclideanMomentHierarchy.lean) for ordered words, [`ChapterScalarMomentumConstraint.lean`](BookProof/Phi4/ChapterScalarMomentumConstraint.lean) for translation mixtures and the no-invariant-vector obstruction, [`ChapterStrangWeightedSliceRP.lean`](BookProof/OSReconstruction/ChapterStrangWeightedSliceRP.lean) for the finite-slice positivity input. The interacting statement must be proved for the inner operator $h$; a finite-$N$ path-measure formula is an auxiliary representation, not the proof object. Boundary: the construction does not assert a 4D continuum limit and does not assume normalizable $P=0$ states. |
-| **`EF4` — Osterwalder–Schrader package for the rest-frame theory** | From the `EF3` hierarchy, prove OS0 (analyticity/tempered growth in Schwartz tests and strip analyticity in time for KMS or stationary states), OS1 (exact $\mathbb R_\tau\times\mathbb R^3\rtimes O(3)\times\mathbb Z_2^\Theta$ covariance; full $O(4)$ only when separately proved), OS2 (reflection positivity on the positive-time algebra and the `Fields.Slabs` Gram bound), OS3 (symmetry and commutativity/microcausality in the reconstructed Euclidean theory), and reconstruct the Hilbert space $\mathcal H_{\mathrm{OS}}$, transfer semigroup $T_\tau$, cyclic vector, and the action of $P_{\mathrm{tot}}$ on the rest-frame sector. OS4 clustering/mass gap is conditional on a positive excitation gap $\lambda_1(h)-\lambda_0(h)>0$ and a simple ground state, as in `WR7`; keep it separate from the rest of OS. | The proof of OS2 must factor through self-adjointness of $e^{-\tau(H-E_0)}$ and reflection invariance of the state, not through a numerical positivity check. The proof of OS3 must show the Euclidean field is symmetric under permutation of points and reconstructs local commutativity after analytic continuation to the tube domain; full $O(4)$ and local 4D microcausality remain separate obligations if not proved. |
+| **`EF1` — Inner Mehler core and second quantization** | For each continuous model, prove $h=h_0+V$ is self-adjoint and bounded below on its form domain, $H=d\Gamma(h)$ has the Friedrichs/closure realization, and $e^{-\tau H}\restriction_{\mathcal F^{(N)}}=(e^{-\tau h})^{\otimes N}$ for all $\tau\ge0$ and each finite particle sector, with $[H,U(a)]=0$ and $[H,P_{\mathrm{tot}}]=0$ on a common core. | Anchors: [`ChapterOuterSemigroupFactorization.lean`](BookProof/OSReconstruction/ChapterOuterSemigroupFactorization.lean), [`ChapterSecondQuantizationFriedrichs.lean`](BookProof/ChapterSecondQuantizationFriedrichs.lean), [`ChapterScalarMomentumConstraint.lean`](BookProof/Phi4/ChapterScalarMomentumConstraint.lean), [`ChapterYangMillsMehlerBridge.lean`](BookProof/Qym/ChapterYangMillsMehlerBridge.lean). Already proved in `./` (see C): the $N$-sector flow group law and tensor-power identification at the core level (`sector_flow_is_tensor_power`, `fockOrbit_add`, `fockOrbit_zero_sector`), the bosonic Friedrichs realization and matching Stone unitary flows (`hbosonic_dGamma_friedrichs_eq_closure`, `gammaBosonic_stoneU_eq_friedrichs_stoneU`), and the free continuous-momentum translation commutation (`momContTranslationU_comm_innerStoneFlow`, `outerTranslationU_comm_outerStoneFlow`, `outerTranslationU_comm_outerPvm`). Remaining: self-adjointness and boundedness below of $h=h_0+V$ for a nonconstant $V$ on $L^2(\mathbb R^3_k\times\mathbb R^d_\phi)$, and the interaction commutation $[h,U(a)]=0$. Boundary: state the domain and form-sum hypothesis; do not use a lattice $(a,L)$, finite momentum cutoff, or a `P=0` vector on $L^2$. |
+| **`EF2` — Free 4D Mehler Gaussian Euclidean field** | Construct the free scalar Euclidean Gaussian field on $\mathcal S'(\mathbb R^4)$ (cylinder measures are enough at first) with covariance in time-momentum variables $\widehat C_0(\tau,k;\tau',k')=\delta(k-k')\frac{e^{-\omega(k)|\tau-\tau'|}}{2\omega(k)}$, where $\omega(k)=\sqrt{|k|^2+m^2}$. Prove cylinder consistency, continuity in Schwartz tests, temperedness, the four-dimensional covariance function $\int_{\mathbb R^3}\frac{d^3k}{(2\pi)^3}\frac{e^{ik\cdot x-\omega(k)|\tau|}}{2\omega(k)}=\int\frac{d^4p}{(2\pi)^4}\frac{e^{ip\cdot(\tau,x)}}{p_4^2+|\vec p|^2+m^2}$, $E(3)$ and time-reflection covariance, and exact $O(4)$ covariance and OS0–OS3 reflection positivity of the Gaussian hierarchy. | Already proved in `./` (see C): the 4D product Hermite basis (`euclideanHermiteBasis4D`) and the one-time `O(4)`-invariant Gaussian measure on $\mathbb R^4$ (`mehlerMeasure4D`, `mehler4D_O4_invariant`); finite-spatial-mode Mehler covariance, second moment and cylinder reflection positivity (`law_isProbability`, `second_moment`, `rp_covariance`, `kernelLaw_reflectionPositive`); infinite-volume time-lattice banded covariance and reflection positivity (`bandedCovZ_posDef`, `bandedCovZ_doubled_reflectionPositive`); limit passage of reflection positivity (`reflection_positivity_continuum`). Remaining: the continuous 4D field covariance in time-momentum variables, its cylinder measure on $\mathcal S'(\mathbb R^4)$, temperedness, the Fourier identity, and field-level $O(4)$ covariance. Note that `mehlerMeasure4D` is a measure on $\mathbb R^4$, not on field configurations, and the finite-mode checks use `MehlerMode M`, not $L^2(\mathbb R^3_k)$. This is pure Gaussian measure theory and Fourier analysis. The free field is the exact calibration of `book.tex`'s Mehler kernel in 3+1 variables; the finite-mode product kernel [ChapterMehlerKernelSemigroup.lean](BookProof/ReflectionPositivity/ChapterMehlerKernelSemigroup.lean) and [ChapterMehlerTransitionDensity.lean](BookProof/ReflectionPositivity/ChapterMehlerTransitionDensity.lean) are finite-dimensional checks, not a substitute for the continuous construction. Negative control: no `P=0` normalizable vector is claimed; the covariance is translation invariant in the sense of momentum conservation. |
+| **`EF3` — Interacting rest-frame 4D Schwinger functions** | For $h=h_0+V$ with $V$ bounded below and either bounded or form-bounded with relative bound $<1$, prove that the Euclidean words define a well-defined hierarchy $S_n^\omega$ on ordered times and Schwartz spatial test functions; prove translation invariance and total-momentum conservation $\sum_j k_j=0$ in Fourier space; prove continuity in the time gaps and the operator transfer identity to $e^{-(\tau_1-\tau_n)(H-E_0)}$; prove the restriction $\omega_0=\omega|_{\mathcal A_0}$ is positive and preserves every OS form on $\mathcal A_0$; and prove that the finite-weight `DensityMix`/`translationMix` gives the same rest-frame constrained moments as the representative translation-invariant state. | Anchors: [`EuclideanMomentHierarchy.lean`](BookProof/OSReconstruction/EuclideanMomentHierarchy.lean) for ordered words, [`ChapterScalarMomentumConstraint.lean`](BookProof/Phi4/ChapterScalarMomentumConstraint.lean) for translation mixtures and the no-invariant-vector obstruction, [`ChapterStrangWeightedSliceRP.lean`](BookProof/OSReconstruction/ChapterStrangWeightedSliceRP.lean) for the finite-slice positivity input. Already proved in `./` (see C): bounded-generator ordered words and OS positivity (`euclidWord`, `euclidMoment`, `familyPair_cauchy_schwarz`, `reflectedForm_re_nonneg`); finite-slice Strang reflection positivity (`fkWeighted_reflectionPositive`, `strangWeight_reflection_factor`); preservation of translation-invariant states by the Heisenberg/mixture construction and the no-$P=0$-vector obstruction (`heisenberg_preserves_translation_invariant`, `outerTranslationMix_exp_eq_of_comm`, `no_translation_invariant_nonzero_vector`); convergence of weighted path-measure cylinder integrals for continuous potentials (`weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded`) and exact constant-potential limits (`weightedPositivePathMeasure_const_normalized_tendsto`). Remaining: the hierarchy $S_n^\omega$ for the unbounded inner $h$, continuity in the time gaps, Fourier-space total-momentum conservation $\sum_j k_j=0$, and preservation of OS forms under restriction to $\mathcal A_0$. The interacting statement must be proved for the inner operator $h$; a finite-$N$ path-measure formula is an auxiliary representation, not the proof object. Boundary: the construction does not assert a 4D continuum limit and does not assume normalizable $P=0$ states. |
+| **`EF4` — Osterwalder–Schrader package for the rest-frame theory** | From the `EF3` hierarchy, prove OS0 (analyticity/tempered growth in Schwartz tests and strip analyticity in time for KMS or stationary states), OS1 (exact $\mathbb R_\tau\times\mathbb R^3\rtimes O(3)\times\mathbb Z_2^\Theta$ covariance; full $O(4)$ only when separately proved), OS2 (reflection positivity on the positive-time algebra and the `Fields.Slabs` Gram bound), OS3 (symmetry and commutativity/microcausality in the reconstructed Euclidean theory), and reconstruct the Hilbert space $\mathcal H_{\mathrm{OS}}$, transfer semigroup $T_\tau$, cyclic vector, and the action of $P_{\mathrm{tot}}$ on the rest-frame sector. OS4 clustering/mass gap is conditional on a positive excitation gap $\lambda_1(h)-\lambda_0(h)>0$ and a simple ground state, as in `WR7`; keep it separate from the rest of OS. | Already proved in `./` (see C): OS form Cauchy–Schwarz and Hilbert-space reconstruction from an abstract reflection-positive functional (`osForm_cauchy_schwarz`, `Hphys`); reflection positivity of the lattice free/Wilson models and the passage to transfer-index observables (`latticeGFF_reflectionPositive`, `wilson_reflectionPositive`, `isReflectionPositive_of_fkKernelMeasure`); conditional clustering/gap equivalences and the $O(4)$ time-space swap (`spatial_decay_of_temporal`, `osNorm_evol_sq_le_of_clustering`, `genForm_gap_of_clustering`). Remaining: OS0 analyticity/tempered growth, OS1 exact $E(3)\times\mathbb Z_2^\Theta\times\mathbb R_\tau$ covariance for the interacting rest-frame hierarchy, OS2 the interacting Gram bound (the older `Fields.Slabs` name is not in this tree; the proved in-repo form bounds are `familyPair_cauchy_schwarz` and `reflectedForm_re_eq_normSq`), OS3 symmetry/microcausality, and OS4 clustering under a spectral gap. The proof of OS2 must factor through self-adjointness of $e^{-\tau(H-E_0)}$ and reflection invariance of the state, not through a numerical positivity check. The proof of OS3 must show the Euclidean field is symmetric under permutation of points and reconstructs local commutativity after analytic continuation to the tube domain; full $O(4)$ and local 4D microcausality remain separate obligations if not proved. |
 | **`EF5` — 4D interacting continuum limit (open hard gate)** | State the exact limit theorem for the chosen 4D model: a sequence of continuous inner Hamiltonians $h_\rho$ with resolvent/heat-semigroup convergence, uniform Mehler/Gaussian domination and a uniform positive mass/partition lower bound, convergence of the rest-frame Schwinger hierarchy on a dense Schwartz test algebra, and hence an OS-positive 4D Euclidean theory on $\mathcal S'(\mathbb R^4)$ satisfying `EF4`. | This is the genuine 4D existence/renormalization problem. For scalar $\lambda\phi^4$ and 4D Yang–Mills it is not proved here and must not be assumed. The plan isolates the analytic inputs: uniform $L^p$/Gaussian domination, tightness/cylinder convergence, renormalization of local insertions, and preservation of the 3-momentum constraint in the limit. Lattice spacing $(a,L)$ is not an object of this formalism; any external Wilson/Bałaban comparison stays under `CF4`. |
 
-### C. Definition of done and reporting rule
+### C. Already proved in `./` (inputs, not substitutes)
+
+Every declaration below is sorry-free and in the gated import cone. None of them closes a gate for a continuous interacting 4D model by itself; they are the proved inputs that the remaining gate steps must use.
+
+| Gate | Proved in `./` | Does not prove |
+|---|---|---|
+| `EF1` | `BookProof/OSReconstruction/ChapterOuterSemigroupFactorization.lean`: `dmap_add`, `tpow_add`, `fockOrbit_add`, `fockOrbit_zero_sector`, `sector_flow_is_tensor_power` — the one-particle flow group law and the tensor-power sector flow. `BookProof/ChapterSecondQuantizationFriedrichs.lean`: `hbosonic_dGamma_friedrichs_eq_closure`, `gammaBosonic_stoneU_eq_friedrichs_stoneU`, `outerFriedrichsUSA`, `hbosonicFriedrichsUSA` — the bosonic Friedrichs realization and its Stone flows. `BookProof/Phi4/ChapterScalarMomentumConstraint.lean`: `momContTranslationU_comm_innerStoneFlow`, `outerTranslationU_comm_outerStoneFlow`, `outerTranslationU_comm_outerPvm`, `no_translation_invariant_nonzero_vector`, `pure_projector_not_translation_invariant`, `const_k_not_square_integrable`, `DensityMix`, `translationMix`, `outerTranslationMix`, `translationMix_exp_eq_of_comm`, `outerTranslationMix_exp_eq_of_comm`, `heisenberg_preserves_translation_invariant`, `outer_heisenberg_preserves_translation_invariant`, `translationMix_return_amplitude_eq`, `outerTranslationMix_return_amplitude_eq`. `BookProof/Phi4/ChapterScalarMomentum.lean`: `momContModel`, `unitMomCont_return_probability`, `unitMomCont_rankOne_error`. `BookProof/Qym/ChapterYangMillsMehlerBridge.lean`: `HasOneParticleFormGap`, `hasOneParticleFormGap_iff`, `abelian_no_one_particle_form_gap`, `no_absolute_gap_of_kernel_vector`, `qymCore`, `gaussRootN_mem_qymCore`, `ym_quadForm_le_norm_mul_graphNorm`. | The form sum $h=h_0+V$ for a nonconstant $V$ on the continuous inner space; the unbounded equality $e^{-\tau H}=\Gamma(e^{-\tau h})$ beyond the core flow; interaction commutation $[h,U(a)]=0$. The momentum-constraint theorems are for the free `momContModel`, not for $h_0+V$. |
+| `EF2` | `BookProof/EuclideanFock4D/CoreBasis.lean`: `euclideanHermiteBasis4D`, `euclideanHermiteBasis4D_orthonormal`, `euclideanHermiteBasis4D_total`, `euclideanHermiteNet4D`. `BookProof/EuclideanFock4D/MehlerMeasure.lean`: `mehlerMeasure4D`, `mehler4D_O4_invariant`, `sphereUniform4D`, `sphereUniform4D_O4_invariant` — a 4-fold product Gaussian on $\mathbb R^4$. `BookProof/OSReconstruction/GaussianMehlerControl.lean`: `variance`, `law_isProbability`, `second_moment`, `rp_covariance`, `bad_rp_fails` — finite-spatial-mode Mehler law and its reflection positivity. `BookProof/OSReconstruction/GaussianMehlerCylinderRP.lean`: `kernelLaw_reflectionPositive`, `sliceVariance_eq`. `BookProof/OSReconstruction/EuclideanMehlerCalibration.lean`: `sliceDiagonal`, `sliceCross`, `sliceDiagonal_eq_shiftVariance_add_noiseVariance`, `free_regulator_reproduces_slice_covariance`, `free_regulator_twoPoint_reflected_re_nonneg`. `BookProof/OSReconstruction/HalfSpaceInfiniteBandedCovariance.lean`: `bandedCovZ_posDef`, `bandedCovZ_translate`, `bandedCovZ_doubled_reflectionPositive` — the infinite-volume time-lattice banded covariance. `BookProof/ReflectionPositivity/Proof.lean`: `reflection_positivity_continuum`, `psiSeq_component_tendsto`. `BookProof/ReflectionPositivity/Involution.lean`: `timeReflection`, `timeReflection_measure_invariant`, `fieldReflection`. | The continuous 4D Gaussian field covariance $\widehat C_0(\tau,k;\tau',k')=\delta(k-k')\frac{e^{-\omega(k)|\tau-\tau'|}}{2\omega(k)}$; the cylinder measure on $\mathcal S'(\mathbb R^4)$, its temperedness and the Fourier identity; $O(4)$ covariance of the field law. The finite-mode covariance lives on `MehlerMode M`, not on $L^2(\mathbb R^3_k)$; `mehlerMeasure4D` is a single-time measure on $\mathbb R^4$, not a field measure. |
+| `EF3` | `BookProof/OSReconstruction/EuclideanMomentHierarchy.lean`: `euclidWord`, `euclidMoment`, `euclidWord_append`, `euclidMoment_one_nil`, `twoPoint`, `reflectedForm_re_nonneg`, `familyForm_re_nonneg`, `familyForm_eq_normSq`, `familyPair_cauchy_schwarz`, `familyForm_eq_zero_iff`, `familyPair_eq_zero_of_null` — the bounded-generator ordered-word hierarchy and its OS form. `BookProof/OSReconstruction/ChapterStrangWeightedSliceRP.lean`: `fkWeighted_reflectionPositive`, `strangWeight_reverse`, `strangWeight_even_split`, `strangWeight_reflection_factor`. `BookProof/OSReconstruction/ChapterWeightedPositivePathMeasure.lean`: `weightedPositivePathMeasure_integral_tendsto_of_continuousOn`, `weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded`, `continuumGridWeight_const`, `weightedPositivePathMeasure_const_normalized_tendsto`, `gridWeight_partition_pos` — weighted path-measure cylinder convergence for continuous potentials and exact constant-potential limits. `BookProof/Phi4/ChapterScalarMomentumConstraint.lean`: `translationMix_exp_eq_of_comm`, `outerTranslationMix_exp_eq_of_comm`, `heisenberg_preserves_translation_invariant`, `outer_heisenberg_preserves_translation_invariant`, `translationMix_return_amplitude_eq`, `outerTranslationMix_return_amplitude_eq` — translation mixtures and the no-$P=0$-vector obstruction. | The Schwinger hierarchy $S_n^\omega$ for the unbounded inner $h=h_0+V$; continuity in time gaps; Fourier-space total-momentum conservation $\sum_j k_j=0$; preservation of every OS form under restriction to $\mathcal A_0$. The ordered-word results use a bounded generator; the path-measure convergence points are finite-time supporting inputs, not the 4D hierarchy. |
+| `EF4` | `BookProof/OSReconstruction/PhysicalSpace.lean`: `osForm`, `osForm_expand`, `osForm_cauchy_schwarz`, `Radical`, `osForm_well_defined`, `osNorm_triangle`. `BookProof/OSReconstruction/HilbertSpace.lean`: `OSState`, `physForm`, `physCore`, `physInnerProductSpace`, `Hphys`, `physEvol`, `physEvol_contractive`, `physEvolCompletion`, `norm_physEvolCompletion_le`. `BookProof/OSReconstruction/ReflectionKernel.lean`: `mk_thetaObs_eq_mk`. `BookProof/OSReconstruction/HalfSpaceState.lean`, `HalfSpaceHilbert.lean`: `HalfSpaceState`, `Hhalf`, `hsVacuum_norm`, `hsEvolCompletion_isSelfAdjoint`. `BookProof/ReflectionPositivity/LatticeFreeField.lean`: `latticeGFF_reflectionPositive`. `BookProof/ReflectionPositivity/WilsonLattice.lean`: `wilson_reflectionPositive`. `BookProof/ReflectionPositivity/HalfSpaceSplit.lean`: `isReflectionPositive_of_fkKernelMeasure`, `isReflectionPositive_of_wilsonKernelMeasure`. `BookProof/OSReconstruction/MomentumBasis.lean`: `reflection_positivity_momentum`, `covarianceForm_eq_dft`, `freePropagator_reflect_eq_transfer`, `freeOSForm_eq_momentum`, `free_reflection_positive`, `compressed_flow_tendsto`, `galerkin_compressed_flow_tendsto`. `BookProof/OSReconstruction/Clustering.lean`: `eNorm_timePoint_eq_spacePoint`, `spatial_decay_of_temporal`, `connectedCorr_eq_schwinger_of_centred`, `osNorm_evol_sq_le_of_clustering`, `osNorm_evol_le_of_clustering`, `genForm_ge_of_contraction`, `genForm_gap_of_clustering`, `klCorr_nonneg`, `schwingerClustering_of_kl`, `laplace_le_of_massGap`. | OS0 analyticity and tempered growth in Schwartz tests; OS1 exact $E(3)\times\mathbb Z_2^\Theta\times\mathbb R_\tau$ covariance for the interacting rest-frame hierarchy; the interacting OS2 Gram bound (there is no `Fields.Slabs` declaration in this tree; the proved in-repo bounds are `familyPair_cauchy_schwarz` and `reflectedForm_re_eq_normSq`); OS3 symmetry and microcausality; OS4 without a spectral-gap hypothesis. The clustering and gap results are conditional on `SchwingerClustering` or a gap hypothesis. |
+| `EF5` | Nothing in this tree proves a 4D interacting continuum limit. `BookProof/ReflectionPositivity/Proof.lean` proves only the passage of reflection positivity along an already-convergent sequence (`reflection_positivity_continuum`), and `BookProof/BalabanRG/Convergence.lean` proves `balaban_rg_convergence` from a geometric increment bound, which is an input. | The uniform domination, renormalization, tightness and rest-frame limit theorem for a 4D interacting model. |
+
+Additional open notes that must stay visible in the plan:
+
+* `BookProof/OSReconstruction/ChapterWeightedPositivePathMeasure.lean` proves convergence of weighted cylinder integrals for a continuous potential $V$ under the almost-sure path continuity hypothesis (`weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded`). A general potential still needs that continuity hypothesis supplied (or an alternative proof). Constant $V$ is unconditional (`weightedPositivePathMeasure_const_normalized_tendsto`).
+* `BookProof/ChapterSecondQuantizationFriedrichs.lean` and the restored weighted path module build without `sorry`. The path-measure and solver modules are supporting inputs only.
+* `evidence/axiom-ledger.tsv` has not been regenerated for the current working tree; do not cite it as the gate for these new declarations.
+
+### D. Definition of done and reporting rule
 
 `H3` is closed only by the theorem package `EF1`–`EF4` for a named model and state, with `EF5` either proved for that model or explicitly recorded as the remaining open existence gate. A proof status is reported by which of `EF1`–`EF5` is proved and which hypotheses remain. Do not report slice counts, numerical accuracy, solver budgets, or formal-only checks as progress on the 4D Euclidean theorem. The target has no spatial lattice $(a,L)$ in any primary definition.
 
@@ -767,6 +785,120 @@ The H3 target is the rest-frame four-dimensional Euclidean Schwinger theory buil
 5. the 4D interacting continuum limit is recorded separately as `EF5`, with its uniform domination, renormalization and tightness hypotheses explicit. It is not hidden inside the fixed-regulator identities.
 
 Existing finite-$N$ path-measure and slice modules are supporting representations only. They do not close H3 and are not counted as progress toward the 4D Euclidean theorem. No primary definition in this plan uses a spatial lattice spacing $a$ or a spatial box $L$.
+**Fix one time-slicing convention first.** Use $N$ transitions on $[0,T]$ with step
+$\varepsilon_N = T/N$ and Mehler parameter $\rho_N = e^{-\varepsilon_N}$.  Then the free endpoint
+kernel is exactly the continuum kernel at parameter $e^{-T}$, and the Strang weight uses the
+same $\varepsilon_N$ at both endpoints and interior slices.  Do not mix this with the earlier
+$N+1$-slice exponential schedule.  Fix a bounded measurable potential class and a floor
+$m \le V_\sigma$ before proving convergence; relax one assumption at a time only after the
+package is closed on that class.
+
+**Critical path.**
+
+1. **P0 — Free continuum bridge (blocking).** `mehlerPathMeasure` supplies discrete-time laws,
+   not the continuum bridge.  Define the target free bridge on the chosen continuous path space
+   (or its cylinder $\sigma$-algebra), prove consistency from the finite-slice laws, and prove
+   convergence of finite-dimensional marginals under the fixed convention above.  No weight
+   convergence statement can close H3 while the underlying free measure changes with $N$ and
+   has no continuum limit theorem.
+   **Status (2026-12-15).**  The continuous-time kernel `mehlerHeatKernel` and its semigroup
+   law `mehlerHeatKernel_comp` are in place.  For the fixed uniform schedule, the exact law of
+   coordinate $k+1$ is `pathMeasure_uniform_eval_succ`, and its density converges pointwise to
+   the continuum kernel along times $T(k+1)/(k+1+d) \to s$ (`tendsto_uniform_eval_succ_kernel`).
+   Still missing for P0: construction of the free continuum bridge measure itself.  One-coordinate measure
+   convergence (test functions, not only the density) landed in the forty-first slice
+   (`tendsto_uniform_eval_succ_integral`).  Two-coordinate joint laws and their
+   measure-level limit landed in the forty-second slice (`pathMeasure_uniform_pair`,
+   `tendsto_uniform_pair_integral`).     The forty-third slice defines the finite-time continuum
+   bridge law for arbitrary ordered times (`contBridgeLaw`) and proves last-coordinate
+   consistency (`contBridgeLaw_marginal`).  The forty-fourth slice proves total mass one
+   (`contBridgeLaw_univ`) and iterated last-coordinate consistency
+   (`contBridgeLaw_marginal_iter`).  The forty-fifth slice proves interior-coordinate
+   consistency (`contBridgeLaw_marginal_interior`) and first-coordinate consistency
+   (`contBridgeLaw_marginal_zero`).  The forty-sixth slice proves consistency under
+   dropping an arbitrary subset of times: for every strictly monotone embedding
+   `f : Fin (m + 1) → Fin (n + 1)`, pushing `contBridgeLaw x t` forward along
+   `fun y i => y (f i)` gives `contBridgeLaw x (fun i => t (f i))`
+   (`contBridgeLaw_marginal_embed`).  The forty-seventh slice proves the exact finite-tuple
+   marginal identity for the uniform schedule (`pathMeasure_uniform_tuple_marginal`), and
+   the forty-eighth slice passes to fixed continuum times: against bounded measurable
+   compactly supported tests, selected uniform-schedule tuples converge to `contBridgeLaw`
+   at the limiting ordered times (`tendsto_uniform_tuple_integral`).  The forty-ninth slice
+   constructs a countable-time free continuum bridge measure `contBridgeSeqMeasure` on
+   `ℕ → ℝ` for any fixed strictly increasing positive time sequence `t`, and identifies
+   every finite prefix marginal with `contBridgeLaw` (`contBridgeSeqMeasure_firstFin`).
+   The fiftieth slice extends this to any strictly increasing tuple of coordinate indices
+   (`contBridgeSeqMeasure_coord`).  The fifty-first slice defines the midpoint conditional
+   bridge density and its normalized measure (`mehlerBridgeMidpointDensity`,
+   `mehlerBridgeMidpointMeasure`), and rewrites a three-time bridge density as the endpoint
+   bridge times the midpoint density (`contBridgeDensity_midpoint_split`).  The fifty-second
+   slice builds the conditional midpoint kernel (`mehlerBridgeMidpointKernel`) and the
+   midpoint refinement identities (`contBridgeLaw_refine_midpoint`,
+   `contBridgeLaw_refine_midpoint_kernel`).  The fifty-third slice defines the finite-level
+   dyadic grid bridge laws (`dyadicTimes`, `dyadicBridgeMeasure`) and proves single-step
+   refinement (`dyadicBridgeMeasure_refine`).  The fifty-fourth slice proves level-shift and
+   subinterval consistency (`dyadicBridgeMeasure_refine_le`,
+   `dyadicBridgeMeasure_subinterval`).  The fifty-fifth slice defines the bridge law on
+   finite ordered dyadic tuples (`dyadicCylinderLaw`), proves that it is independent of the
+   chosen grid level (`dyadicCylinderLaw_eq`), and proves that the dyadic time set is
+   countable (`dyadicTimeSet_countable`).  The fifty-sixth slice defines the bridge law on a
+   sorted finite set of dyadic times (`dyadicFinsetLaw`), proves it is a probability measure
+   (`dyadicFinsetLaw_isProbability`), and identifies it with the tuple law
+   (`dyadicFinsetLaw_eq_dyadicCylinderLaw`).  The fifty-seventh slice proves finite-set
+   marginal consistency (`dyadicFinsetLaw_marginal`) using the sorted subset embedding
+   `dyadicSubsetEmbedding`.  The fifty-eighth slice defines `dyadicProjMeasure` on every
+   finite subset of the dyadic time set and proves that it is a probability measure
+   (`dyadicProjMeasure_isProbability`).  The slices through the sixty-sixth close P0:
+   the dyadic path measure `dyadicPathMeasure` exists on `[a, c]` (slice 65), and the
+   generic projective-family argument yields `positivePathMeasure`, the free continuum
+   bridge measure on all positive times, with the sorted bridge law on every finite subset
+   of times as its marginal (slice 66).  What remains open is P1–P3.
+2. **P1 — Interacting measure and mass.** Attach the Strang weight to the P0 approximants.
+   Use uniform action bounds, domination, and a positive lower bound on $Z_T^V$ to prove
+   convergence of total mass and of cylinder integrals.  The sampled-path convergence and
+   dominated-convergence lemmas already landed are inputs to this gate; add another such lemma
+   only if P0 or P1 names the exact convergence statement it unlocks.
+   **Status (2026-12-29).**  The sixty-seventh slice attaches the uniform-schedule Strang
+   weight to the positive-time free bridge measure: `weightedPositivePathMeasure` is
+   measurable, finite, has total mass between $e^{-TM}$ and $e^{-Tm}$ for a potential between
+   $m$ and $M$, and has strictly positive mass.  Slices 68–74 identify `gridWeight` with
+   the finite-slice `pathMeasure` and prove $N \to \infty$ convergence of total mass, bounded
+   observable integrals, and normalized expectations along paths whose extended potential
+   is continuous on $[0, T]$ (with the explicit limit weight $\exp(-\int_0^T V)$ and the
+   continuum mass bounds).  Almost-sure path continuity for `positivePathMeasure x` remains
+   the open P1 input.
+3. **P2 — Transfer identity.** Identify cylinder expectations of $\mu_T^V$ with the interacting
+   Feynman–Kac formula for $h_\sigma$ and the H2 transfer.  Decide the proof route now:
+   either identify finite-$N$ expectations with the Strang product operator and pass the limit
+   through the H2 Trotter–Strang convergence, or prove the continuum Duhamel/Feynman–Kac
+   identity directly and match it to the measure.  Choose one route and record its required
+   convergence rate before starting.
+   **Route chosen (2026-12-29).**  Route 1: the finite-$N$ Strang product route.  Slice 75
+   proves the finite-$N$ endpoint identity against $(e^{-\varepsilon V/2}K_\varepsilon
+   e^{-\varepsilon V/2})^N$; the remaining step is to pass $N \to \infty$ through the H2
+   Trotter–Strang convergence.  Required rate: $O(1/N^2)$, with constant
+   `strangErrorThirdConstant * T^3 / N^2` from `strang_product_expNeg_norm_le_third`
+   (`ChapterStrangOperator.lean`).  Caveat: that theorem is for bounded generators while
+   the free Mehler/OU operator is unbounded, so the final limit needs an
+   unbounded-generator version or a bounded approximation argument.
+4. **P3 — Reflection positivity and slab Gram bound.** First prove the finite-$N$ weighted OS
+   inequality with the exact fixed schedule (using the DLS factorization already available),
+   then pass it to $\mu_T^V$ by weak/cylinder convergence and closedness of the positive cone.
+   Derive the `Fields.Slabs` bound from the limiting OS form, not from a separate lattice model.
+   **Status (2026-12-30).**  Slice 76 proves the finite-$N$ weighted OS inequality for the
+   uniformly scheduled two-sided slab (`ChapterFiniteNOS`):
+   `strangWeight_slabSeq` factors the full Strang weight across the middle slice, and
+   `finiteN_weighted_OS` is the nonnegative OS form via `fkWeighted_reflectionPositive`.
+   Slice 77 normalizes the half-chain density (`halfDensity_integral`) and removes the
+   assumed integrability conditions for bounded observables
+   (`finiteN_weighted_OS_of_bounded`), with a finite linear-combination quadratic form
+   (`finiteN_weighted_OS_bounded_combination`).  The passage to $\mu_T^V$ and the
+   `Fields.Slabs` bound remain open.
+
+**Definition of done.** A single named theorem (or small theorem package) states P0–P3 together
+at fixed $(a,L,R),T$.  Until then, report status by P0–P3 gates, not by the number of lemmas or
+slices.  The existing finite-slice, endpoint-marginal, Strang-weight, partition-lower-bound,
+and fixed-path convergence results are supporting inputs only.
 
 ### H4 — SIRK certification without time-discretization error
 
@@ -6660,7 +6792,7 @@ reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.
 ledger was not regenerated.
 
 
-**Landed 2026-12-30, seventy-fifth slice: reconstruction of the positive-time weighted module and unconditional P1 convergence for constant potentials (H3 / CF1 P1).** This slice restores the missing `ChapterWeightedPositivePathMeasure` module and closes the first unconditional case of the P1 `N → ∞` limit.
+**Supplementary 2026-12-30 record: constant-potential P1 limit in the merged weighted positive-time module (H3 / CF1 P1).** The `ChapterWeightedPositivePathMeasure` module now also closes the first unconditional case of the P1 `N → ∞` limit for a constant potential.
 
 * **Restored module (`ChapterWeightedPositivePathMeasure`).** The source provides the grid-time and grid-tuple API, grid pushforward and uniform finite-slice marginal identities, density-integral identities, mass bounds, cylinder observables, and the continuity-conditional convergence theorems used by the H3 P1 book note and audit.
 * **Constant potential limit.** `continuumGridWeight_const` and `tendsto_sampledGridWeight_const` identify the continuum limit weight for a constant potential. `weightedPositivePathMeasure_const_real_univ_tendsto`, `weightedPositivePathMeasure_const_integral_tendsto`, and `weightedPositivePathMeasure_const_normalized_tendsto` give unconditional convergence of total mass, weighted integrals of every observable, and normalized expectations for a constant potential.
@@ -6668,3 +6800,117 @@ ledger was not regenerated.
 * **Book note and audit.** `Book/EuclideanMomentHierarchy.lean` and `Work/EuclideanMomentAudit.lean` record and audit the new constant-potential declarations.
 
 **Verification.** `lake build BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure` and `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` succeed; the audit reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger was not regenerated.
+**Landed 2026-12-29, seventy-fifth slice: finite-`N` endpoint Strang transfer identity
+(H3 / CF1 P2).**  This slice implements the chosen finite-`N` Strang product route for
+endpoint observables: the finite-slice Strang-weighted expectation equals the `N`-fold
+iterate of the one-step Strang-weighted Mehler transfer operator, and the identity lifts to
+the weighted positive-time measure on the uniform grid.
+
+* **One-step transfer operator (`ChapterStrangTransfer`).**
+  `strangTransferStep ε V ρ f x` is
+  `exp(-(ε/2) V x) * ∫ y, exp(-(ε/2) V y) * mehlerKernel ρ x y * f y`.
+  `strangTransferStep_apply` unfolds it, `measurable_strangTransferStep` proves
+  measurability for measurable `V` and `f`, and `strangTransferStep_bounded` gives a uniform
+  bound for bounded measurable `f` when `0 ≤ ε` and `V ≥ m`.
+* **Weight recursion, splitting, and integrability.**  `strangWeight_succ` appends one slice
+  to the Strang weight, and `strangWeight_congr` identifies weights of paths that agree on
+  the coordinates the weight reads.  `pathMeasure_integral_last_split` splits a
+  `pathMeasure` integral at the final coordinate into `volume × pathMeasure` against the
+  final Mehler kernel.  `integrable_mehlerKernel_prod` and
+  `integrable_strangWeight_mehler_prod` supply the product integrability needed for Fubini.
+* **Finite-`N` endpoint identity.**  `pathMeasure_integral_strangWeight_endpoint` proves, for
+  `N ≥ 1`, `ρ² < 1`, `ε ≥ 0`, `V ≥ m`, and bounded measurable `φ`,
+  `∫ z, strangWeight ε V N (pathToSeq z) * φ (z (Fin.last N)) ∂ pathMeasure x (fun _ : Fin N => ρ)
+  = ((strangTransferStep ε V ρ)^[N] φ) x`.
+  The proof is induction on `N`: the base is the one-step Gaussian integral; the step splits
+  the last coordinate, evaluates the inner integral using
+  `strangWeight_pathToSeq_piFinSuccAbove_symm`, and applies the induction hypothesis to
+  `strangTransferStep ε V ρ φ`.
+* **Positive-time lift.**  `gridTuple_last` identifies the final grid coordinate with
+  `ω ⟨T, h_T⟩`, and `weightedPositivePathMeasure_integral_strangWeight_endpoint` proves the
+  matching identity for `weightedPositivePathMeasure x T hT V N hN` with `ε = T/N` and
+  `ρ = exp(-(T/N))`.
+* **Boundary.**  This is only the finite-`N` endpoint half of P2: the passage `N → ∞` to the
+  H2 semigroup matrix element is not proved here.  Also
+  `strang_product_expNeg_norm_le_third` is stated for bounded generators while the free
+  Mehler/OU operator is unbounded, so an unbounded-generator or bounded-approximation
+  argument is still required.  Almost-sure path continuity, cylinder/multi-time transfer
+  identities, and P3 remain open.
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterStrangTransfer` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+
+**Landed 2026-12-30, seventy-sixth slice: finite-`N` weighted OS inequality for the uniform slab
+(H3 / CF1 P3).**  This slice proves the finite-`N` reflection-positivity gate with the exact
+uniform schedule, using the Dyson–Lieb–Simon factorization already proved in
+`ChapterStrangWeightedSliceRP`.
+
+* **Slab paths and half weights (`ChapterFiniteNOS`).**  `slabSeq z u v` assembles a
+  `2(M+1)`-step path from the boundary value `z` and two half paths `u, v : Fin (M+1) → ℝ`.
+  `halfDensity ρ z u` is the Mehler-chain density of one half, and `halfStrangWeight ε V z u` is
+  the Strang weight of the half path `z, u 0, …, u M`.  Positivity and measurability of the half
+  weights are proved.
+* **Weight factorization.**  `strangWeight_slabSeq` proves
+  `strangWeight ε V (2 * (M + 1)) (slabSeq z u v) =
+   halfStrangWeight ε V z u * halfStrangWeight ε V z v`.
+  The proof splits at the middle slice (`strangWeight_reflection_factor`) and identifies each
+  half with the reversed half path (`strangWeight_reverse`, `strangWeight_congr`).
+* **Weighted slab measure.**  `weightedSlabMeasure` is the `fkWeightedMeasure` with boundary
+  measure `μ`, half measure `volume` on `Fin (M+1) → ℝ`, and NNReal half weight `halfWeightNN`.
+  `weightedSlabMeasure_eq_withDensity_strangWeight` shows its density is the free slab density
+  times the Strang weight of the assembled path.
+* **Finite-`N` OS inequality.**  `finiteN_weighted_OS` proves, for `ρ² < 1` and measurable `V`
+  and integrable one-half observables,
+  `0 ≤ ∫ p, F p.1 p.2.1 * F p.1 p.2.2 ∂(weightedSlabMeasure μ ρ hρ ε V M)`.
+  The proof is `fkWeighted_reflectionPositive` with the factorized half weight.
+  `uniformSlabRho T M = exp(−T / (2(M+1)))` names the exact uniform schedule and
+  `uniformSlabRho_sq_lt_one` proves `ρ² < 1` for `T > 0`.
+* **Boundary.**  This is the finite-`N` slab inequality, not the continuum `mu_T^V` theory: the
+  passage to the interacting measure by weak/cylinder convergence and the `Fields.Slabs` Gram
+  bound remain open.  The observable integrability is assumed as in
+  `fkWeighted_reflectionPositive`.  P1 almost-sure path continuity and the P2 `N → ∞` transfer
+  limit also remain open.
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterFiniteNOS` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+
+
+**Landed 2026-12-30, seventy-seventh slice: half-chain normalization and bounded-observable
+finite-`N` OS corollaries (H3 / CF1 P3).**  This slice closes the normalization and
+integrability gaps left in the finite-`N` slab statement.
+
+* **Half-density normalization.**  `halfDensity_cons` factors one Mehler step from the front
+  of the half chain.  `halfDensity_integral_and_integrable` proves, by induction on `M`,
+  that `∫ u, halfDensity ρ z u = 1` and that the half density is integrable; the projections
+  `halfDensity_integral` and `integrable_halfDensity` expose the two halves.
+* **Lower-bound weight control.**  For `ε ≥ 0` and `m ≤ V`, `halfStrangWeight_le_floor`
+  bounds the half Strang weight by `exp(−ε (M+1) m)`, and `halfWeightDensity_le_floor`
+  transfers this to the half weight density.  The product-measure integrability lemmas
+  `integrable_halfDensity_prod`, `integrable_halfWeightDensity_prod`,
+  `integrable_halfDensity_pair` and `integrable_halfWeightDensity_pair` follow by Fubini and
+  the normalization.
+* **Bounded-observable OS inequality.**  `finiteN_weighted_OS_of_bounded` proves
+  `0 ≤ ∫ p, F p.1 p.2.1 * F p.1 p.2.2 ∂(weightedSlabMeasure μ ρ hρ ε V M)` for finite
+  boundary measures `μ`, measurable `V` bounded below, and measurable `F` bounded by `C`,
+  with no extra integrability hypotheses.  `finiteN_weighted_OS_bounded_combination` extends
+  the inequality to finite linear combinations of bounded observables (the finite-`N` Gram
+  quadratic form).
+* **Boundary.**  These are still finite-`N` slab statements.  The continuum limit to
+  `mu_T^V`, the `Fields.Slabs` Gram bound, P1 almost-sure path continuity and the P2
+  `N → ∞` transfer limit remain open.
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterFiniteNOS` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.

@@ -1053,6 +1053,9 @@ import BookProof.RoadmapAudit.AxiomAudit
 #audit_axioms BookProof.Phi4.phi4_window_return_prob_error_at_of_trajectory_coercive
 #audit_axioms BookProof.Phi4.phi4_window_cutoff_rate_uniform
 #audit_axioms BookProof.Phi4.phi4_window_return_prob_error_uniform
+#audit_axioms BookProof.Phi4.hn_le_of_tendsto
+#audit_axioms BookProof.Phi4.phi4_window_trajectory_tendsto
+#audit_axioms BookProof.Phi4.phi4_stoneFlow_hn_moment_bound_of_uniform_window
 
 -- `V3b` (`ChapterScalarLiveCert`): live Rust-exported dyadic CRT certificate constants and
 -- return-probability enclosures for the `C = 2, m = 2` and `C = 8, m = 4` cells.

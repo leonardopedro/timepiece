@@ -1,0 +1,71 @@
+import BookProof.Sm.ChapterSmLongitudinalBrstDensity
+
+/-! # Axiom audit for `BookProof.Sm.ChapterSmLongitudinalBrstDensity` -/
+
+-- Part 1: Helmholtz split, orthogonal adjoint block, global & local transformation laws
+#print axioms BookProof.SmLongitudinalBrstDensity.vec3_eq_long_add_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.vec3Trans_dot_k
+#print axioms BookProof.SmLongitudinalBrstDensity.vec3Long_dot_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.vec3NormSq_eq_long_add_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.vec3Cross_eq_cross_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeVec_eq_long_add_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeTrans_dot_k
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeLong_dot_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeVec_norm_sq
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeRot12_transpose
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeRot12_mul_transpose
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeRot12_transpose_mul
+#print axioms BookProof.SmLongitudinalBrstDensity.smGaugeRot12_det_sq
+#print axioms BookProof.SmLongitudinalBrstDensity.smWeylBosMat_comm_long
+#print axioms BookProof.SmLongitudinalBrstDensity.smWeylBosMat_comm_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.smLocalGaugeShift_long
+#print axioms BookProof.SmLongitudinalBrstDensity.smLocalGaugeShift_trans
+
+-- Part 2: Direct-Fourier Faddeev–Popov operator & everywhere-invertibility (k ≠ 0)
+#print axioms BookProof.SmLongitudinalBrstDensity.smFpAdMat_skewSymm
+#print axioms BookProof.SmLongitudinalBrstDensity.smFpMat_quadForm
+#print axioms BookProof.SmLongitudinalBrstDensity.smFpMat_norm_sq_ge
+#print axioms BookProof.SmLongitudinalBrstDensity.smFpMat_injective
+#print axioms BookProof.SmLongitudinalBrstDensity.smFpMat_det_ne_zero
+#print axioms BookProof.SmLongitudinalBrstDensity.smFpMat_isUnit
+
+-- Part 3: Longitudinal BRST gauge-fixing fermion & Abelian U(1)_Y ghost mass term
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongGaugeFixFermion_ghostDeg
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongBrstGaugeFix_ghostDeg
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongBrstGaugeFix_comm_brst
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongBrstGaugeFix_on_ghostVac
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongBrstGaugeFix_vanishes_on_closed
+#print axioms BookProof.SmLongitudinalBrstDensity.smHyperchargeLocalGauss_longPoly
+#print axioms BookProof.SmLongitudinalBrstDensity.smHyperchargeLocalBrst_anticomm_gaugeFix
+
+-- Part 4: Partially-diagonal (A_∥-only diagonal, transverse-coherent) density matrix
+#print axioms BookProof.SmLongitudinalBrstDensity.measurePreserving_smGaugeRot12
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongDiagDensity_exp_one
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongDiagDensity_kills_longOffDiag
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongDiagDensity_transverse_coherence_preserved
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongDiagDensity_shift_invariant_transverse_obs
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongDiagDensity_rot_gauge_invariant
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongDiagDensity_rot_invariant_kills_long_field
+
+-- Part 5: Longitudinal coherent-state (|α_∥⟩⟨α_∥|) diagonal density matrix,
+-- non-normality of a_∥ = (A_∥ + i π_∥)/√2, and complex Faddeev–Popov operator
+#print axioms BookProof.SmLongitudinalBrstDensity.vec3Unit_normSq_of_ne_zero
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_eq_plus_i_pi
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCreat_eq_minus_i_pi
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnihPoly_one_eq_zero
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_comm
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_creat_comm
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_nonNormal
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_comm_trans
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_rot_covariant
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongAnnih_local_shift
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCohDiagDensity_exp_one
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCohDiagDensity_kills_cohOffDiag
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCohDiagDensity_transverse_coherence_preserved
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCohDiagDensity_shift_invariant_transverse_obs
+#print axioms BookProof.SmLongitudinalBrstDensity.measurePreserving_smGaugeRot12_complex
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCohDiagDensity_rot_gauge_invariant
+#print axioms BookProof.SmLongitudinalBrstDensity.smLongCohDiagDensity_real_slice_reduces_to_A_diag
+#print axioms BookProof.SmLongitudinalBrstDensity.smHyperchargeAnnihBrstGaugeFix_eq
+#print axioms BookProof.SmLongitudinalBrstDensity.smCohFpMat_real_slice_eq
+#print axioms BookProof.SmLongitudinalBrstDensity.smCohFpMat_det_ne_zero_of_small_imag

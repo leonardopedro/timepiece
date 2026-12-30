@@ -5138,6 +5138,114 @@ theorem phi4_window_cutoff_rate_uniform (p : Parameters) (x : L2d 4) {k : ℕ} {
   have h := phi4_window_cutoff_rate_of_hn_moment_bound p C k hC ht hx hM hbound
   simpa [phi4WindowTrajectory] using h
 
+/-! ### Unconditional convergence of the windowed trajectories -/
+
+private lemma truncGen_congr_submodule {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (T : UnboundedSelfAdjoint H)
+    {V W : Submodule ℂ H} [FiniteDimensional ℂ V] [FiniteDimensional ℂ W]
+    (hV : V ≤ T.domain) (hW : W ≤ T.domain) (h : V = W) :
+    BookProof.BrstUnboundedLeakage.truncGen T V hV =
+      BookProof.BrstUnboundedLeakage.truncGen T W hW := by
+  subst h
+  rfl
+
+private lemma stoneU_ofBounded_eq_flow {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (A : H →L[ℂ] H) (hA : IsSelfAdjoint A)
+    (t : ℝ) :
+    (BookProof.ChapterSirkTrotterKato.ofBounded A hA).stoneU t =
+      BookProof.BrstLeakage.flow A t := by
+  have hderiv : ∀ (x : (⊤ : Submodule ℂ H)), ∀ t : ℝ,
+      ∃ h : BookProof.BrstLeakage.flow A t (x : H) ∈
+          (BookProof.ChapterSirkTrotterKato.ofBounded A hA).domain,
+        HasDerivAt (fun s : ℝ => BookProof.BrstLeakage.flow A s (x : H))
+          ((-Complex.I) • (BookProof.ChapterSirkTrotterKato.ofBounded A hA).op
+            ⟨BookProof.BrstLeakage.flow A t (x : H), h⟩) t := by
+    intro x t
+    refine ⟨trivial, ?_⟩
+    simpa using hasDerivAt_flow A (x : H) t
+  have h := eq_stoneU_of_dense_core
+    (T := BookProof.ChapterSirkTrotterKato.ofBounded A hA) (D := ⊤)
+    (by simpa using (dense_univ : Dense (Set.univ : Set H)))
+    (BookProof.BrstLeakage.flow_zero A) hderiv t
+  exact h.symm
+
+private lemma offset_tendsto_atTop (d : ℕ) (hd : 0 < d) :
+    Tendsto (fun C : ℕ => BookProof.DegreeEnumeration.offset d (C + 1)) atTop atTop := by
+  rw [Filter.tendsto_atTop]
+  intro b
+  refine Filter.eventually_atTop.mpr ⟨b, fun C hC => ?_⟩
+  exact (hC.trans (Nat.le_succ C)).trans
+    (BookProof.DegreeEnumeration.offset_le hd (C + 1))
+
+private lemma tendstoUniformlyOn_comp_atTop {α β : Type*} [UniformSpace β]
+    {F : ℕ → α → β} {f : α → β} {s : Set α} {n : ℕ → ℕ}
+    (h : TendstoUniformlyOn F f atTop s) (hn : Tendsto n atTop atTop) :
+    TendstoUniformlyOn (fun C => F (n C)) f atTop s := by
+  intro u hu
+  exact hn.eventually (h u hu)
+
+private lemma window_offset_eq_polyWindow (C : ℕ) :
+    Model.window (d := 4) (hd := by decide)
+      (BookProof.DegreeEnumeration.offset 4 (C + 1)) = polyWindow 4 C := by
+  rw [Model.window, polyWindow_eq_galerkinSpan (d := 4) (by norm_num) C]
+
+private lemma windowHam_offset_stoneU_eq (p : Parameters) (x : L2d 4) (C : ℕ) (s : ℝ) :
+    ((momContModel p).windowHam (by decide : 0 < 4)
+      (innerStoneFlow_isSelfAdjointExtension p)
+      (BookProof.DegreeEnumeration.offset 4 (C + 1))).stoneU s x =
+    phi4WindowTrajectory p x C s := by
+  have hW : Model.window (d := 4) (hd := by decide)
+      (BookProof.DegreeEnumeration.offset 4 (C + 1)) = polyWindow 4 C :=
+    window_offset_eq_polyWindow C
+  have hA : BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p)
+      (Model.window (d := 4) (hd := by decide)
+        (BookProof.DegreeEnumeration.offset 4 (C + 1)))
+      ((momContModel p).window_le_domain (by decide : 0 < 4)
+        (innerStoneFlow_isSelfAdjointExtension p)
+        (BookProof.DegreeEnumeration.offset 4 (C + 1))) =
+      BookProof.BrstUnboundedLeakage.truncGen (innerSelfAdjoint p) (polyWindow 4 C)
+        (polyWindow_le_domain p C) := by
+    refine truncGen_congr_submodule (innerSelfAdjoint p) ?_ ?_ hW
+  simp only [Model.windowHam, stoneU_ofBounded_eq_flow, hA, phi4WindowTrajectory]
+
+/-- **Unconditional uniform convergence of the finite-window trajectories.**  For every
+seed `x` and finite time horizon, `phi4WindowTrajectory p x C s` converges to the exact
+Stone flow `innerStoneFlow p s x` uniformly on `[-t, t]` as the window cutoff `C → ∞`. -/
+theorem phi4_window_trajectory_tendsto
+    (p : Parameters) (x : L2d 4) {t : ℝ} (ht : 0 ≤ t) :
+    TendstoUniformlyOn (fun C s => phi4WindowTrajectory p x C s)
+      (fun s => innerStoneFlow p s x) atTop (Set.Icc (-t) t) := by
+  have hconv := ((momContModel p).window_solve_convergence (by decide : 0 < 4)
+    (innerStoneFlow_isSelfAdjointExtension p)).2 x t ht
+  have hrewrite := tendstoUniformlyOn_comp_atTop hconv
+    (offset_tendsto_atTop 4 (by decide : 0 < 4))
+  have hfun : (fun C s => ((momContModel p).windowHam (by decide : 0 < 4)
+      (innerStoneFlow_isSelfAdjointExtension p)
+      (BookProof.DegreeEnumeration.offset 4 (C + 1))).stoneU s x) =
+      fun C s => phi4WindowTrajectory p x C s := by
+    funext C s
+    exact windowHam_offset_stoneU_eq p x C s
+  have hlim : (fun s => (innerSelfAdjoint p).stoneU s x) =
+      fun s => innerStoneFlow p s x := by
+    funext s
+    exact congrArg (fun f : L2d 4 →L[ℂ] L2d 4 => f x)
+      (isStoneFlow_eq_stoneU (innerStoneFlow_isStoneFlow p) s).symm
+  rwa [hfun, hlim] at hrewrite
+
+/-- **Converse moment bound from a uniform window moment bound.**  A `C`-uniform
+weighted Hermite moment bound on the windowed trajectories implies the same bound on
+the exact Stone flow along the time interval. -/
+theorem phi4_stoneFlow_hn_moment_bound_of_uniform_window
+    (p : Parameters) (x : L2d 4) {m : ℕ} {t M : ℝ} (ht : 0 ≤ t)
+    (hbound : ∀ C : ℕ, ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn m (phi4WindowTrajectory p x C s) ≤ ENNReal.ofReal (M ^ 2)) :
+    ∀ s ∈ Set.Icc (0 : ℝ) t,
+      hn m (innerStoneFlow p s x) ≤ ENNReal.ofReal (M ^ 2) := by
+  intro s hs
+  have hs' : s ∈ Set.Icc (-t) t := ⟨by linarith [hs.1], hs.2⟩
+  have hconv := (phi4_window_trajectory_tendsto p x ht).tendsto_at hs'
+  refine hn_le_of_tendsto hconv fun C => hbound C s hs
+
 set_option maxHeartbeats 800000 in
 -- reason: the little-o product rule for the bounded flow needs extra elaboration beats.
 /-- Weak product rule for the bounded flow: differentiating a moving vector
