@@ -50,6 +50,7 @@ The interacting, unbounded, distribution‑valued case is the boundary (below).
 noncomputable section
 
 open scoped BigOperators InnerProductSpace ENNReal
+open Topology
 
 namespace BookProof.OSReconstruction
 
@@ -259,6 +260,107 @@ theorem euclidMoment_adjoint_eq_inner (K : E →L[ℂ] E) (Ω : E) (A B : E →L
     euclidEvol_add, ContinuousLinearMap.mul_apply]
   exact (inner_euclidEvol_selfAdjoint K hS (A Ω) _).symm
 
+/-- **Adjoint reversal of a bounded-generator two-point moment**: complex conjugation swaps
+    the two insertions and replaces each by its adjoint. -/
+theorem conj_euclidMoment_eq_adjoint_reverse (K : E →L[ℂ] E) (Ω : E)
+    (A B : E →L[ℂ] E) (t : ℝ) (hK : IsSelfAdjoint K) :
+    (starRingEnd ℂ) (euclidMoment K Ω A [(t, B)]) =
+      euclidMoment K Ω (ContinuousLinearMap.adjoint B)
+        [(t, ContinuousLinearMap.adjoint A)] := by
+  simp only [euclidMoment, euclidWord, ContinuousLinearMap.mul_apply]
+  rw [inner_conj_symm]
+  rw [← ContinuousLinearMap.adjoint_inner_right A (euclidEvol K t (B Ω)) Ω]
+  rw [inner_euclidEvol_selfAdjoint K (euclidEvol_isSelfAdjoint K hK t)]
+  rw [← ContinuousLinearMap.adjoint_inner_right B Ω
+    (euclidEvol K t (ContinuousLinearMap.adjoint A Ω))]
+
+/-- **Time-reflection symmetry of the bounded-generator two-point function** for
+    self-adjoint insertions: conjugating the moment swaps the two observables. -/
+theorem conj_euclidMoment_selfAdjoint_eq_swap (K : E →L[ℂ] E) (Ω : E)
+    (A B : E →L[ℂ] E) (t : ℝ) (hK : IsSelfAdjoint K)
+    (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B) :
+    (starRingEnd ℂ) (euclidMoment K Ω A [(t, B)]) =
+      euclidMoment K Ω B [(t, A)] := by
+  rw [conj_euclidMoment_eq_adjoint_reverse K Ω A B t hK,
+    ContinuousLinearMap.isSelfAdjoint_iff'.mp hA,
+    ContinuousLinearMap.isSelfAdjoint_iff'.mp hB]
+
+/-- A self-adjoint two-point moment at the bounded-generator regulator is real. -/
+theorem conj_euclidMoment_selfAdjoint_pair (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E) (t : ℝ) (hK : IsSelfAdjoint K) (hA : IsSelfAdjoint A) :
+    (starRingEnd ℂ) (euclidMoment K Ω A [(t, A)]) =
+      euclidMoment K Ω A [(t, A)] := by
+  exact conj_euclidMoment_selfAdjoint_eq_swap K Ω A A t hK hA hA
+
+/-- The adjoint-reversed representation of an ordered word: its new base insertion and the
+    list of gap-insertion pairs. -/
+def adjointReverseParts (A : E →L[ℂ] E) :
+    List (ℝ × (E →L[ℂ] E)) → (E →L[ℂ] E) × List (ℝ × (E →L[ℂ] E))
+  | [] => (ContinuousLinearMap.adjoint A, [])
+  | (Δ, B) :: rest =>
+      let p := adjointReverseParts B rest
+      (p.1, p.2 ++ [(Δ, ContinuousLinearMap.adjoint A)])
+
+/-- Splitting off the leftmost insertion: the word is `A e^{-ΔK}` followed by the word
+    starting at `B`. -/
+theorem euclidWord_eq_mul_one (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (word : List (ℝ × (E →L[ℂ] E))) :
+    euclidWord K A word = A * euclidWord K 1 word := by
+  induction word generalizing A with
+  | nil => simp [euclidWord]
+  | cons head rest ih =>
+      obtain ⟨Δ, B⟩ := head
+      change euclidWord K (A * euclidEvol K Δ * B) rest =
+        A * euclidWord K (1 * euclidEvol K Δ * B) rest
+      rw [ih (A * euclidEvol K Δ * B), ih (1 * euclidEvol K Δ * B)]
+      simp [mul_assoc]
+
+theorem euclidWord_cons_eq (K : E →L[ℂ] E) (A B : E →L[ℂ] E) (Δ : ℝ)
+    (rest : List (ℝ × (E →L[ℂ] E))) :
+    euclidWord K A ((Δ, B) :: rest) =
+      A * euclidEvol K Δ * euclidWord K B rest := by
+  rw [euclidWord_eq_mul_one K A, euclidWord_eq_mul_one K B]
+  have h : euclidWord K 1 ((Δ, B) :: rest) =
+      euclidEvol K Δ * euclidWord K B rest := by
+    change euclidWord K (1 * euclidEvol K Δ * B) rest =
+      euclidEvol K Δ * euclidWord K B rest
+    rw [euclidWord_eq_mul_one K (1 * euclidEvol K Δ * B), euclidWord_eq_mul_one K B]
+    simp [mul_assoc]
+  rw [h, euclidWord_eq_mul_one K B]
+  simp [mul_assoc]
+
+/-- **Adjoint reversal of a bounded-generator ordered word**: the operator adjoint of
+    `euclidWord` is again an `euclidWord` with the reversed gaps and adjointed insertions. -/
+theorem adjoint_euclidWord (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (word : List (ℝ × (E →L[ℂ] E))) (hK : IsSelfAdjoint K) :
+    ContinuousLinearMap.adjoint (euclidWord K A word) =
+      euclidWord K (adjointReverseParts A word).1 (adjointReverseParts A word).2 := by
+  induction word generalizing A with
+  | nil =>
+      simp [euclidWord, adjointReverseParts]
+  | cons head rest ih =>
+      obtain ⟨Δ, B⟩ := head
+      rw [euclidWord_cons_eq]
+      simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp]
+      have hE : ContinuousLinearMap.adjoint (euclidEvol K Δ) = euclidEvol K Δ :=
+        ContinuousLinearMap.isSelfAdjoint_iff'.mp (euclidEvol_isSelfAdjoint K hK Δ)
+      rw [hE, ih B]
+      simp only [adjointReverseParts]
+      rw [euclidWord_append]
+      simp [euclidWord, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_assoc]
+
+/-- **Multi-point Euclidean reflection symmetry at the bounded-generator regulator**:
+    complex conjugation of an arbitrary ordered moment equals the moment of the
+    adjoint-reversed word. -/
+theorem conj_euclidMoment_eq_adjoint_reverse_word (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E) (word : List (ℝ × (E →L[ℂ] E))) (hK : IsSelfAdjoint K) :
+    (starRingEnd ℂ) (euclidMoment K Ω A word) =
+      euclidMoment K Ω (adjointReverseParts A word).1 (adjointReverseParts A word).2 := by
+  simp only [euclidMoment]
+  rw [inner_conj_symm]
+  rw [← ContinuousLinearMap.adjoint_inner_right (euclidWord K A word) Ω Ω]
+  rw [adjoint_euclidWord K A word hK]
+
 /-- The **reflected vector** of a finite family of positive-time insertions:
 `Σᵢ e^{-sᵢK}(Aᵢ Ω)`.  It is the vector whose norm square is the reflected (OS) form. -/
 def reflectedVector (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fintype ι]
@@ -410,6 +512,98 @@ theorem reflectedForm_re_eq_normSq (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fi
     (reflectedForm K Ω f).re = ‖reflectedVector K Ω f‖ ^ 2 := by
   rw [reflectedForm_eq_inner K Ω f hK]
   exact (norm_sq_eq_re_inner (𝕜 := ℂ) _).symm
+
+/-- The **weighted reflected vector** of a finite family of insertions with complex
+coefficients.  It is the vector form of an arbitrary finite linear combination in the
+positive-time OS space. -/
+def weightedReflectedVector (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fintype ι]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ) : E :=
+  ∑ i, c i • euclidEvol K (f i).1 ((f i).2 Ω)
+
+/-- The **reflected Gram form** with complex coefficients: the finite Gram matrix
+`Σᵢⱼ conj(cᵢ) cⱼ ⟨Aᵢ Ω, e^{-(sᵢ+sⱼ)K} Aⱼ Ω⟩` of the reflected insertions. -/
+def reflectedGram (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fintype ι]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ) : ℂ :=
+  ∑ i, ∑ j, (starRingEnd ℂ) (c i) * c j *
+    euclidMoment K Ω (ContinuousLinearMap.adjoint (f i).2)
+      [((f i).1 + (f j).1, (f j).2)]
+
+/-- **The weighted reflected Gram form is a squared norm** at the bounded-generator
+regulator: it is the inner product of the weighted reflected vector with itself. -/
+theorem reflectedGram_eq_inner (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fintype ι]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ) (hK : IsSelfAdjoint K) :
+    reflectedGram K Ω f c =
+      ⟪weightedReflectedVector K Ω f c, weightedReflectedVector K Ω f c⟫_ℂ := by
+  simp only [reflectedGram, weightedReflectedVector]
+  rw [sum_inner]
+  simp only [inner_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [euclidMoment_adjoint_eq_inner K Ω _ _ _ _ (euclidEvol_isSelfAdjoint K hK _)]
+  simp [inner_smul_left, inner_smul_right]
+  ring
+
+/-- **OS2 finite Gram bound at the bounded-generator regulator**: the reflected Gram form
+of any finite family of insertions with arbitrary complex coefficients has nonnegative real
+part.  Its real part is exactly `‖Σᵢ cᵢ e^{-sᵢK}(Aᵢ Ω)‖²`. -/
+theorem reflectedGram_re_eq_normSq (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fintype ι]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ) (hK : IsSelfAdjoint K) :
+    (reflectedGram K Ω f c).re =
+      ‖weightedReflectedVector K Ω f c‖ ^ 2 := by
+  rw [reflectedGram_eq_inner K Ω f c hK]
+  exact (norm_sq_eq_re_inner (𝕜 := ℂ) _).symm
+
+theorem reflectedGram_re_nonneg (K : E →L[ℂ] E) (Ω : E) {ι : Type*} [Fintype ι]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ) (hK : IsSelfAdjoint K) :
+    0 ≤ (reflectedGram K Ω f c).re := by
+  rw [reflectedGram_re_eq_normSq K Ω f c hK]
+  positivity
+
+/-- The **weighted reflected Gram pairing** between two finite families of insertions. -/
+def reflectedGramPair (K : E →L[ℂ] E) (Ω : E) {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ)
+    (g : κ → ℝ × (E →L[ℂ] E)) (d : κ → ℂ) : ℂ :=
+  ∑ i, ∑ j, (starRingEnd ℂ) (c i) * d j *
+    euclidMoment K Ω (ContinuousLinearMap.adjoint (f i).2)
+      [((f i).1 + (g j).1, (g j).2)]
+
+/-- The weighted Gram pairing is the inner product of the weighted reflected vectors. -/
+theorem reflectedGramPair_eq_inner (K : E →L[ℂ] E) (Ω : E)
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ)
+    (g : κ → ℝ × (E →L[ℂ] E)) (d : κ → ℂ) (hK : IsSelfAdjoint K) :
+    reflectedGramPair K Ω f c g d =
+      ⟪weightedReflectedVector K Ω f c, weightedReflectedVector K Ω g d⟫_ℂ := by
+  simp only [reflectedGramPair, weightedReflectedVector]
+  rw [sum_inner]
+  simp only [inner_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [euclidMoment_adjoint_eq_inner K Ω _ _ _ _ (euclidEvol_isSelfAdjoint K hK _)]
+  simp [inner_smul_left, inner_smul_right]
+  ring
+
+/-- The weighted Gram pairing is conjugate-symmetric on swapping its two families. -/
+theorem reflectedGramPair_conj_swap (K : E →L[ℂ] E) (Ω : E)
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ)
+    (g : κ → ℝ × (E →L[ℂ] E)) (d : κ → ℂ) (hK : IsSelfAdjoint K) :
+    (starRingEnd ℂ) (reflectedGramPair K Ω f c g d) =
+      reflectedGramPair K Ω g d f c := by
+  rw [reflectedGramPair_eq_inner K Ω f c g d hK,
+    reflectedGramPair_eq_inner K Ω g d f c hK, inner_conj_symm]
+
+/-- **OS2 weighted Cauchy–Schwarz bound** at the bounded-generator regulator. -/
+theorem reflectedGramPair_cauchy_schwarz (K : E →L[ℂ] E) (Ω : E)
+    {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (f : ι → ℝ × (E →L[ℂ] E)) (c : ι → ℂ)
+    (g : κ → ℝ × (E →L[ℂ] E)) (d : κ → ℂ) (hK : IsSelfAdjoint K) :
+    ‖reflectedGramPair K Ω f c g d‖
+      ≤ Real.sqrt (reflectedGram K Ω f c).re *
+        Real.sqrt (reflectedGram K Ω g d).re := by
+  rw [reflectedGramPair_eq_inner K Ω f c g d hK,
+    reflectedGram_re_eq_normSq K Ω f c hK,
+    reflectedGram_re_eq_normSq K Ω g d hK,
+    Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)]
+  exact norm_inner_le_norm _ _
 
 /-- **The null space of the reflected form is the kernel of the reflected vector**: a family
 whose reflected form vanishes reflects to the zero vector.  This is what makes the
@@ -828,7 +1022,17 @@ The bounded-generator hierarchy is extended to complex Euclidean time gaps.
 `euclidEvolC K z = exp((-z) • K)` is entire in `z` (`analyticAt_euclidEvolC`), and
 every fixed word is analytic in its lead gap.  Hence the bounded-generator moment
 `euclidMomentC K Ω A ((w, B) :: rest)` is analytic in the complex gap `w`
-(`analyticAt_euclidMomentC_cons`).  On real gaps `euclidWordC` agrees with
+(`analyticAt_euclidMomentC_cons`), hence continuous there (`continuous_euclidMomentC_cons`),
+and the same holds in every later gap (`analyticAt_euclidMomentC_append_cons`). Real-gap
+moments are continuous in the lead time `w` (`continuous_euclidMoment_cons`) and in every
+later gap (`continuous_euclidMoment_append_cons`). The same every-gap statements hold for
+the ordered words themselves (`analyticAt_euclidWordC_append_cons`,
+`continuous_euclidWordC_append_cons`, `continuous_euclidWord_cons`,
+`continuous_euclidWord_append_cons`).
+Stationary time-translation covariance is recorded in real time by
+`euclidMoment_append_zero_eigenvector_eq` and in complex time by
+`euclidMomentC_append_zero_eigenvector_eq`.
+On real gaps `euclidWordC` agrees with
 `euclidWord` (`euclidWordC_toComplexWord`).  This supplies the OS0 analyticity step
 at the bounded-generator regulator only; temperedness and the unbounded 4D case
 remain open.
@@ -933,5 +1137,702 @@ theorem analyticAt_euclidMomentC_cons (K : E →L[ℂ] E) (Ω : E) (A B : E →L
         ((euclidWordC K A ((w, B) :: rest)) Ω)) z :=
     ((innerSL ℂ) Ω).analyticAt _ |>.comp happ
   simpa [euclidMomentC] using hinner
+
+/-- Complex-time continuity of a bounded-generator ordered word in its lead gap. -/
+theorem continuous_euclidWordC_cons (K : E →L[ℂ] E) (A B : E →L[ℂ] E)
+    (rest : List (ℂ × (E →L[ℂ] E))) :
+    Continuous (fun z : ℂ => euclidWordC K A ((z, B) :: rest)) := by
+  refine continuous_iff_continuousAt.2 fun z => ?_
+  exact (analyticAt_euclidWordC_cons K A B rest z).continuousAt
+
+/-- Complex-time continuity of a bounded-generator moment in its lead gap. -/
+theorem continuous_euclidMomentC_cons (K : E →L[ℂ] E) (Ω : E) (A B : E →L[ℂ] E)
+    (rest : List (ℂ × (E →L[ℂ] E))) :
+    Continuous (fun z : ℂ => euclidMomentC K Ω A ((z, B) :: rest)) := by
+  refine continuous_iff_continuousAt.2 fun z => ?_
+  exact (analyticAt_euclidMomentC_cons K Ω A B rest z).continuousAt
+
+/-- **EF3 time-gap continuity at the bounded-generator regulator**: a real-gap moment is
+    continuous in its lead time gap. -/
+theorem continuous_euclidMoment_cons (K : E →L[ℂ] E) (Ω : E) (A B : E →L[ℂ] E)
+    (rest : List (ℝ × (E →L[ℂ] E))) :
+    Continuous (fun w : ℝ => euclidMoment K Ω A ((w, B) :: rest)) := by
+  have hcontC : Continuous (fun z : ℂ =>
+      euclidMomentC K Ω A ((z, B) :: toComplexWord rest)) := by
+    refine continuous_iff_continuousAt.2 fun z => ?_
+    exact (analyticAt_euclidMomentC_cons K Ω A B (toComplexWord rest) z).continuousAt
+  have hcomp : Continuous (fun w : ℝ =>
+      euclidMomentC K Ω A (((w : ℂ), B) :: toComplexWord rest)) :=
+    hcontC.comp Complex.continuous_ofReal
+  refine hcomp.congr ?_
+  intro w
+  simpa [toComplexWord] using
+    (euclidMomentC_toComplexWord K Ω A ((w, B) :: rest))
+
+/-- **OS0 analyticity of an ordered word in every complex time gap**. -/
+theorem analyticAt_euclidWordC_append_cons (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (pre : List (ℂ × (E →L[ℂ] E))) (B : E →L[ℂ] E)
+    (suffix : List (ℂ × (E →L[ℂ] E))) (z0 : ℂ) :
+    AnalyticAt ℂ (fun z : ℂ => euclidWordC K A (pre ++ (z, B) :: suffix)) z0 := by
+  induction pre generalizing A with
+  | nil =>
+      exact analyticAt_euclidWordC_cons K A B suffix z0
+  | cons head rest ih =>
+      obtain ⟨w, C⟩ := head
+      change AnalyticAt ℂ (fun z : ℂ =>
+        euclidWordC K A ((w, C) :: (rest ++ (z, B) :: suffix))) z0
+      have hfun : (fun z : ℂ => euclidWordC K A ((w, C) :: (rest ++ (z, B) :: suffix))) =
+          fun z : ℂ => euclidWordC K (A * euclidEvolC K w * C)
+            (rest ++ (z, B) :: suffix) := by
+        funext z
+        rfl
+      rw [hfun]
+      exact ih (A * euclidEvolC K w * C)
+
+/-- Complex-time continuity of an ordered word in every gap. -/
+theorem continuous_euclidWordC_append_cons (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (pre : List (ℂ × (E →L[ℂ] E))) (B : E →L[ℂ] E)
+    (suffix : List (ℂ × (E →L[ℂ] E))) :
+    Continuous (fun z : ℂ => euclidWordC K A (pre ++ (z, B) :: suffix)) := by
+  refine continuous_iff_continuousAt.2 fun z0 => ?_
+  exact (analyticAt_euclidWordC_append_cons K A pre B suffix z0).continuousAt
+
+/-- Real-time continuity of an ordered word in its lead gap. -/
+theorem continuous_euclidWord_cons (K : E →L[ℂ] E) (A B : E →L[ℂ] E)
+    (rest : List (ℝ × (E →L[ℂ] E))) :
+    Continuous (fun w : ℝ => euclidWord K A ((w, B) :: rest)) := by
+  have hcontC : Continuous (fun z : ℂ =>
+      euclidWordC K A ((z, B) :: toComplexWord rest)) :=
+    continuous_euclidWordC_cons K A B (toComplexWord rest)
+  have hcomp : Continuous (fun w : ℝ =>
+      euclidWordC K A (((w : ℂ), B) :: toComplexWord rest)) :=
+    hcontC.comp Complex.continuous_ofReal
+  refine hcomp.congr ?_
+  intro w
+  simpa [toComplexWord] using
+    (euclidWordC_toComplexWord K A ((w, B) :: rest))
+
+/-- **EF3 time-gap continuity of an ordered word in every gap**. -/
+theorem continuous_euclidWord_append_cons (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (pre : List (ℝ × (E →L[ℂ] E))) (B : E →L[ℂ] E)
+    (suffix : List (ℝ × (E →L[ℂ] E))) :
+    Continuous (fun w : ℝ => euclidWord K A (pre ++ (w, B) :: suffix)) := by
+  induction pre generalizing A with
+  | nil =>
+      exact continuous_euclidWord_cons K A B suffix
+  | cons head rest ih =>
+      obtain ⟨w, C⟩ := head
+      change Continuous (fun z : ℝ =>
+        euclidWord K A ((w, C) :: (rest ++ (z, B) :: suffix)))
+      have hfun : (fun z : ℝ => euclidWord K A ((w, C) :: (rest ++ (z, B) :: suffix))) =
+          fun z : ℝ => euclidWord K (A * euclidEvol K w * C)
+            (rest ++ (z, B) :: suffix) := by
+        funext z
+        rfl
+      rw [hfun]
+      exact ih (A * euclidEvol K w * C)
+
+/-- **OS0 analyticity in every complex time gap at the bounded-generator regulator**: a
+    bounded-generator moment is analytic in any chosen gap, not only the lead gap. -/
+theorem analyticAt_euclidMomentC_append_cons (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E)
+    (pre : List (ℂ × (E →L[ℂ] E))) (B : E →L[ℂ] E)
+    (suffix : List (ℂ × (E →L[ℂ] E))) (z0 : ℂ) :
+    AnalyticAt ℂ (fun z : ℂ => euclidMomentC K Ω A (pre ++ (z, B) :: suffix)) z0 := by
+  induction pre generalizing A with
+  | nil =>
+      exact analyticAt_euclidMomentC_cons K Ω A B suffix z0
+  | cons head rest ih =>
+      obtain ⟨w, C⟩ := head
+      change AnalyticAt ℂ (fun z : ℂ =>
+        euclidMomentC K Ω A ((w, C) :: (rest ++ (z, B) :: suffix))) z0
+      have hfun : (fun z : ℂ => euclidMomentC K Ω A ((w, C) :: (rest ++ (z, B) :: suffix))) =
+          fun z : ℂ => euclidMomentC K Ω (A * euclidEvolC K w * C)
+            (rest ++ (z, B) :: suffix) := by
+        funext z
+        rfl
+      rw [hfun]
+      exact ih (A * euclidEvolC K w * C)
+
+/-- Complex-time continuity in every gap, as a consequence of analyticity. -/
+theorem continuous_euclidMomentC_append_cons (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E)
+    (pre : List (ℂ × (E →L[ℂ] E))) (B : E →L[ℂ] E)
+    (suffix : List (ℂ × (E →L[ℂ] E))) :
+    Continuous (fun z : ℂ => euclidMomentC K Ω A (pre ++ (z, B) :: suffix)) := by
+  refine continuous_iff_continuousAt.2 fun z0 => ?_
+  exact (analyticAt_euclidMomentC_append_cons K Ω A pre B suffix z0).continuousAt
+
+/-- **EF3 time-gap continuity in every gap at the bounded-generator regulator**. -/
+theorem continuous_euclidMoment_append_cons (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E)
+    (pre : List (ℝ × (E →L[ℂ] E))) (B : E →L[ℂ] E)
+    (suffix : List (ℝ × (E →L[ℂ] E))) :
+    Continuous (fun w : ℝ => euclidMoment K Ω A (pre ++ (w, B) :: suffix)) := by
+  induction pre generalizing A with
+  | nil =>
+      exact continuous_euclidMoment_cons K Ω A B suffix
+  | cons head rest ih =>
+      obtain ⟨w, C⟩ := head
+      change Continuous (fun z : ℝ =>
+        euclidMoment K Ω A ((w, C) :: (rest ++ (z, B) :: suffix)))
+      have hfun : (fun z : ℝ => euclidMoment K Ω A ((w, C) :: (rest ++ (z, B) :: suffix))) =
+          fun z : ℝ => euclidMoment K Ω (A * euclidEvol K w * C)
+            (rest ++ (z, B) :: suffix) := by
+        funext z
+        rfl
+      rw [hfun]
+      exact ih (A * euclidEvol K w * C)
+
+/-- Appending two complex-gap words composes their operators. -/
+theorem euclidWordC_append (K : E →L[ℂ] E) (A : E →L[ℂ] E)
+    (l₁ l₂ : List (ℂ × (E →L[ℂ] E))) :
+    euclidWordC K A (l₁ ++ l₂) = euclidWordC K (euclidWordC K A l₁) l₂ := by
+  induction l₁ generalizing A with
+  | nil => rfl
+  | cons head tail ih =>
+      obtain ⟨Δ, B⟩ := head
+      exact ih (A * euclidEvolC K Δ * B)
+
+/-- **Fixed vectors of a bounded operator exponential**: if `A Ω = 0`, then `exp A Ω = Ω`. -/
+theorem exp_apply_eq_self_of_map_zero (A : E →L[ℂ] E) {Ω : E}
+    (hΩ : A Ω = 0) :
+    NormedSpace.exp A Ω = Ω := by
+  have hsum : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • A ^ n) :=
+    NormedSpace.expSeries_summable' A
+  rw [NormedSpace.exp_eq_tsum ℂ (𝔸 := E →L[ℂ] E)]
+  let evalΩ : (E →L[ℂ] E) →L[ℂ] E :=
+    ContinuousLinearMap.apply (𝕜 := ℂ) (E := E) (Fₗ := E) Ω
+  have heval : (∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • A ^ n) Ω =
+      ∑' n : ℕ, (((n.factorial : ℂ)⁻¹) • A ^ n) Ω := by
+    have hmap := evalΩ.map_tsum hsum
+    simpa [evalΩ, ContinuousLinearMap.apply_apply] using hmap
+  have hfun : Summable (fun n : ℕ => (((n.factorial : ℂ)⁻¹) • A ^ n) Ω) :=
+    hsum.map evalΩ evalΩ.continuous
+  rw [heval]
+  have hpow : ∀ n : ℕ, n ≠ 0 → (A ^ n) Ω = 0 := by
+    intro n hn
+    cases n with
+    | zero => exact absurd rfl hn
+    | succ m =>
+        rw [pow_succ]
+        simp only [ContinuousLinearMap.mul_apply]
+        rw [hΩ, map_zero]
+  have hzero : ∀ n : ℕ, n ≠ 0 → (((n.factorial : ℂ)⁻¹) • A ^ n) Ω = 0 := by
+    intro n hn
+    rw [ContinuousLinearMap.smul_apply, hpow n hn, smul_zero]
+  rw [tsum_eq_single (f := fun n : ℕ => (((n.factorial : ℂ)⁻¹) • A ^ n) Ω) 0 hzero]
+  simp
+
+/-- **Stationary vectors are fixed by the Euclidean evolution**: if `K Ω = 0`, then
+    `e^{-sK} Ω = Ω`. -/
+theorem euclidEvol_apply_eq_self_of_map_zero (K : E →L[ℂ] E) {Ω : E}
+    (hΩ : K Ω = 0) (s : ℝ) :
+    euclidEvol K s Ω = Ω := by
+  unfold euclidEvol
+  exact exp_apply_eq_self_of_map_zero ((-(s : ℂ)) • K) (by simp [hΩ])
+
+/-- **Stationary vectors are fixed by complex-time Euclidean evolution**. -/
+theorem euclidEvolC_apply_eq_self_of_map_zero (K : E →L[ℂ] E) {Ω : E}
+    (hΩ : K Ω = 0) (z : ℂ) :
+    euclidEvolC K z Ω = Ω := by
+  unfold euclidEvolC
+  exact exp_apply_eq_self_of_map_zero ((-z) • K) (by simp [hΩ])
+
+/-- **EF4 OS1 stationary time-translation covariance in complex time**: when the reference
+    vector is stationary, appending a complex time shift to an ordered word leaves every
+    complex-gap moment unchanged. -/
+theorem euclidMomentC_append_zero_eigenvector_eq (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E) (word : List (ℂ × (E →L[ℂ] E))) (z : ℂ) (hΩ : K Ω = 0) :
+    euclidMomentC K Ω A (word ++ [(z, 1)]) = euclidMomentC K Ω A word := by
+  rw [euclidMomentC, euclidWordC_append, euclidWordC, euclidWordC]
+  simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+  rw [euclidEvolC_apply_eq_self_of_map_zero K hΩ z, euclidMomentC]
+
+/-- **EF4 OS1 stationary time-translation covariance at the bounded-generator regulator**:
+    when the reference vector is stationary (`K Ω = 0`), appending an overall Euclidean time
+    shift `s` to the right end of an ordered word leaves every moment unchanged. -/
+theorem euclidMoment_append_zero_eigenvector_eq (K : E →L[ℂ] E) (Ω : E)
+    (A : E →L[ℂ] E) (word : List (ℝ × (E →L[ℂ] E))) (s : ℝ) (hΩ : K Ω = 0) :
+    euclidMoment K Ω A (word ++ [(s, 1)]) = euclidMoment K Ω A word := by
+  rw [euclidMoment, euclidWord_append, euclidWord, euclidWord]
+  simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.one_apply]
+  rw [euclidEvol_apply_eq_self_of_map_zero K hΩ s, euclidMoment]
+
+/-! ## OS4 temporal clustering under a semigroup gap bound -/
+
+/-- The **semigroup gap bound** on the orthogonal complement of the reference vector `Ω`:
+the Euclidean evolution contracts vectors orthogonal to `Ω` at the exponential rate `δ`.
+This is the spectral-gap input for bounded-generator OS4 clustering. -/
+def HasSemigroupGap (K : E →L[ℂ] E) (Ω : E) (δ : ℝ) : Prop :=
+  ∀ t : ℝ, 0 ≤ t → ∀ v : E, ⟪Ω, v⟫_ℂ = 0 →
+    ‖euclidEvol K t v‖ ≤ Real.exp (-δ * t) * ‖v‖
+
+omit [CompleteSpace E] in
+/-- The component `v - ⟪Ω, v⟫ • Ω` is orthogonal to `Ω` when `Ω` is a unit vector. -/
+theorem inner_orthogonal_projection_eq_zero (Ω v : E) (hΩ : ‖Ω‖ = 1) :
+    ⟪Ω, v - ⟪Ω, v⟫_ℂ • Ω⟫_ℂ = 0 := by
+  rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
+  simp
+
+/-- **Decomposition of a two-point moment into its product part and its orthogonal part**:
+if `K Ω = 0`, then `⟨Ω, A e^{-hK} B Ω⟩ = ⟨Ω, A Ω⟩ ⟨Ω, B Ω⟩ +
+⟨Ω, A e^{-hK} (B Ω - ⟨Ω, B Ω⟩ Ω)⟩`. -/
+theorem twoPoint_decompose_product (K : E →L[ℂ] E) (Ω : E) (A B : E →L[ℂ] E) (h : ℝ)
+    (hstat : K Ω = 0) :
+    twoPoint K Ω A B h =
+      ⟪Ω, A Ω⟫_ℂ * ⟪Ω, B Ω⟫_ℂ +
+        ⟪Ω, A (euclidEvol K h (B Ω - ⟪Ω, B Ω⟫_ℂ • Ω))⟫_ℂ := by
+  rw [twoPoint_eq]
+  have hfix := euclidEvol_apply_eq_self_of_map_zero K hstat h
+  have hsplit : B Ω = ⟪Ω, B Ω⟫_ℂ • Ω + (B Ω - ⟪Ω, B Ω⟫_ℂ • Ω) := by
+    simp
+  conv_lhs =>
+    rw [hsplit, map_add, map_smul, hfix, map_add, map_smul]
+  simp only [inner_add_right, inner_smul_right]
+  ring
+
+/-- **EF4 OS4 two-point clustering bound at the bounded-generator regulator**: under a
+semigroup gap bound with rate `δ`, the two-point moment differs from the product of its one-point
+moments by at most the orthogonal remainder contracted by `e^{-δ h}`. -/
+theorem twoPoint_cluster_bound (K : E →L[ℂ] E) (Ω : E) (A B : E →L[ℂ] E)
+    (h δ : ℝ) (hΩ : ‖Ω‖ = 1) (hstat : K Ω = 0) (hh : 0 ≤ h)
+    (hgap : HasSemigroupGap K Ω δ) :
+    ‖twoPoint K Ω A B h - ⟪Ω, A Ω⟫_ℂ * ⟪Ω, B Ω⟫_ℂ‖
+      ≤ ‖ContinuousLinearMap.adjoint A Ω‖ *
+          (Real.exp (-δ * h) * ‖B Ω - ⟪Ω, B Ω⟫_ℂ • Ω‖) := by
+  rw [twoPoint_decompose_product K Ω A B h hstat, add_sub_cancel_left]
+  have horth : ⟪Ω, B Ω - ⟪Ω, B Ω⟫_ℂ • Ω⟫_ℂ = 0 :=
+    inner_orthogonal_projection_eq_zero Ω (B Ω) hΩ
+  have hdecay := hgap h hh _ horth
+  calc ‖⟪Ω, A (euclidEvol K h (B Ω - ⟪Ω, B Ω⟫_ℂ • Ω))⟫_ℂ‖
+      = ‖⟪ContinuousLinearMap.adjoint A Ω,
+          euclidEvol K h (B Ω - ⟪Ω, B Ω⟫_ℂ • Ω)⟫_ℂ‖ := by
+        exact congrArg norm (ContinuousLinearMap.adjoint_inner_left A _ Ω).symm
+    _ ≤ ‖ContinuousLinearMap.adjoint A Ω‖ *
+          ‖euclidEvol K h (B Ω - ⟪Ω, B Ω⟫_ℂ • Ω)‖ := norm_inner_le_norm _ _
+    _ ≤ ‖ContinuousLinearMap.adjoint A Ω‖ *
+          (Real.exp (-δ * h) * ‖B Ω - ⟪Ω, B Ω⟫_ℂ • Ω‖) := by
+        gcongr
+
+/-- **EF4 OS4 two-point exponential clustering at the bounded-generator regulator**: under a
+semigroup gap bound with positive rate `δ`, every two-point moment tends to the product of its
+one-point moments as the time gap `h → +∞`. -/
+theorem twoPoint_tendsto_product (K : E →L[ℂ] E) (Ω : E) (A B : E →L[ℂ] E)
+    (δ : ℝ) (hδ : 0 < δ) (hΩ : ‖Ω‖ = 1) (hstat : K Ω = 0)
+    (hgap : HasSemigroupGap K Ω δ) :
+    Filter.Tendsto (fun h : ℝ => twoPoint K Ω A B h) Filter.atTop
+      (𝓝 (⟪Ω, A Ω⟫_ℂ * ⟪Ω, B Ω⟫_ℂ)) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hexp : Filter.Tendsto (fun h : ℝ => Real.exp (-δ * h)) Filter.atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (Filter.tendsto_atTop_atBot.mpr fun b =>
+      ⟨max 0 (-b / δ), fun h hh => by
+        have hb : -b / δ ≤ h := le_trans (le_max_right _ _) hh
+        have hmul : -b ≤ δ * h := by
+          have := mul_le_mul_of_nonneg_left hb hδ.le
+          rwa [mul_div_cancel₀ _ hδ.ne'] at this
+        nlinarith⟩)
+  have hC : Filter.Tendsto (fun h : ℝ => (‖ContinuousLinearMap.adjoint A Ω‖ *
+      ‖B Ω - ⟪Ω, B Ω⟫_ℂ • Ω‖) * Real.exp (-δ * h)) Filter.atTop (𝓝 0) := by
+    simpa using hexp.const_mul (‖ContinuousLinearMap.adjoint A Ω‖ *
+      ‖B Ω - ⟪Ω, B Ω⟫_ℂ • Ω‖)
+  rw [Metric.tendsto_atTop] at hC
+  obtain ⟨R, hR⟩ := hC ε hε
+  refine ⟨max R 0, fun h hh => ?_⟩
+  have hh0 : 0 ≤ h := le_trans (le_max_right _ _) hh
+  have hhR : R ≤ h := le_trans (le_max_left _ _) hh
+  have hdist := hR h hhR
+  rw [dist_zero_right, Real.norm_eq_abs, abs_of_nonneg (by positivity)] at hdist
+  rw [dist_eq_norm]
+  have hbound := twoPoint_cluster_bound K Ω A B h δ hΩ hstat hh0 hgap
+  calc ‖twoPoint K Ω A B h - ⟪Ω, A Ω⟫_ℂ * ⟪Ω, B Ω⟫_ℂ‖
+      ≤ ‖ContinuousLinearMap.adjoint A Ω‖ *
+          (Real.exp (-δ * h) * ‖B Ω - ⟪Ω, B Ω⟫_ℂ • Ω‖) := hbound
+    _ = (‖ContinuousLinearMap.adjoint A Ω‖ *
+          ‖B Ω - ⟪Ω, B Ω⟫_ℂ • Ω‖) * Real.exp (-δ * h) := by ring
+    _ < ε := hdist
+
+/-- A left factor pulls out of every Euclidean word. -/
+theorem euclidWord_mul_left (K : E →L[ℂ] E) (X Y : E →L[ℂ] E)
+    (l : List (ℝ × (E →L[ℂ] E))) :
+    euclidWord K (X * Y) l = X * euclidWord K Y l := by
+  induction l generalizing Y with
+  | nil => rfl
+  | cons head tail ih =>
+      obtain ⟨Δ, B⟩ := head
+      calc euclidWord K (X * Y) ((Δ, B) :: tail)
+          = euclidWord K ((X * Y) * euclidEvol K Δ * B) tail := rfl
+        _ = euclidWord K (X * (Y * euclidEvol K Δ * B)) tail := by
+              simp only [mul_assoc]
+        _ = X * euclidWord K (Y * euclidEvol K Δ * B) tail := ih _
+        _ = X * euclidWord K Y ((Δ, B) :: tail) := rfl
+
+/-- **EF4 OS4 gap split of an ordered word**: inserting a time gap `h` between two word
+blocks gives the two-point moment of the two block operators. -/
+theorem euclidMoment_split_gap (K : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (l₁ l₂ : List (ℝ × (E →L[ℂ] E))) (B : E →L[ℂ] E) (h : ℝ) :
+    euclidMoment K Ω A (l₁ ++ (h, B) :: l₂)
+      = twoPoint K Ω (euclidWord K A l₁) (euclidWord K B l₂) h := by
+  rw [euclidMoment, euclidWord_append]
+  have hword : euclidWord K (euclidWord K A l₁) ((h, B) :: l₂)
+      = euclidWord K A l₁ * euclidEvol K h * euclidWord K B l₂ := by
+    change euclidWord K (euclidWord K A l₁ * euclidEvol K h * B) l₂ = _
+    exact euclidWord_mul_left K (euclidWord K A l₁ * euclidEvol K h) B l₂
+  rw [hword, twoPoint_eq]
+  simp only [ContinuousLinearMap.mul_apply]
+
+/-- **EF4 OS4 word clustering bound**: the error in splitting an ordered word at a gap `h` is
+bounded by the orthogonal block remainder contracted by the semigroup gap. -/
+theorem euclidMoment_split_gap_bound (K : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (l₁ l₂ : List (ℝ × (E →L[ℂ] E))) (B : E →L[ℂ] E) (h δ : ℝ)
+    (hΩ : ‖Ω‖ = 1) (hstat : K Ω = 0) (hh : 0 ≤ h) (hgap : HasSemigroupGap K Ω δ) :
+    ‖euclidMoment K Ω A (l₁ ++ (h, B) :: l₂) -
+        euclidMoment K Ω A l₁ * euclidMoment K Ω B l₂‖
+      ≤ ‖ContinuousLinearMap.adjoint (euclidWord K A l₁) Ω‖ *
+          (Real.exp (-δ * h) * ‖euclidWord K B l₂ Ω -
+            ⟪Ω, euclidWord K B l₂ Ω⟫_ℂ • Ω‖) := by
+  rw [euclidMoment_split_gap]
+  have h := twoPoint_cluster_bound K Ω (euclidWord K A l₁) (euclidWord K B l₂)
+    h δ hΩ hstat hh hgap
+  simpa [euclidMoment] using h
+
+/-- **EF4 OS4 ordered-word exponential clustering**: under a positive semigroup gap rate, the
+moment of any ordered word split at a gap `h` tends to the product of the two block moments as
+`h → +∞`. -/
+theorem euclidMoment_tendsto_split_gap (K : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (l₁ l₂ : List (ℝ × (E →L[ℂ] E))) (B : E →L[ℂ] E) (δ : ℝ) (hδ : 0 < δ)
+    (hΩ : ‖Ω‖ = 1) (hstat : K Ω = 0) (hgap : HasSemigroupGap K Ω δ) :
+    Filter.Tendsto (fun h : ℝ => euclidMoment K Ω A (l₁ ++ (h, B) :: l₂)) Filter.atTop
+      (𝓝 (euclidMoment K Ω A l₁ * euclidMoment K Ω B l₂)) := by
+  have h := twoPoint_tendsto_product K Ω (euclidWord K A l₁) (euclidWord K B l₂)
+    δ hδ hΩ hstat hgap
+  have hfun : (fun h : ℝ => euclidMoment K Ω A (l₁ ++ (h, B) :: l₂)) =
+      fun h : ℝ => twoPoint K Ω (euclidWord K A l₁) (euclidWord K B l₂) h := by
+    funext h
+    exact euclidMoment_split_gap K Ω A l₁ l₂ B h
+  rw [hfun]
+  simpa [euclidMoment] using h
+
+/-! ## OS1/EF3 one-parameter symmetry and momentum selection -/
+
+/-- A **unitary operator** on `E`: a bounded operator that preserves all inner products. -/
+def IsUnitaryOp (U : E →L[ℂ] E) : Prop :=
+  ∀ x y, ⟪U x, U y⟫_ℂ = ⟪x, y⟫_ℂ
+
+omit [CompleteSpace E] in
+/-- A unitary operator that fixes `Ω` leaves `⟪Ω, U x⟫` unchanged. -/
+theorem inner_fixed_left_of_unitary (U : E →L[ℂ] E) (hU : IsUnitaryOp U)
+    {Ω : E} (hΩ : U Ω = Ω) (x : E) :
+    ⟪Ω, U x⟫_ℂ = ⟪Ω, x⟫_ℂ := by
+  calc ⟪Ω, U x⟫_ℂ = ⟪U Ω, U x⟫_ℂ := by rw [hΩ]
+    _ = ⟪Ω, x⟫_ℂ := hU Ω x
+
+/-- The **word phase product** of the insertion phases `φ B` along a word. -/
+def wordPhase (φ : (E →L[ℂ] E) → ℂ) : List (ℝ × (E →L[ℂ] E)) → ℂ
+  | [] => 1
+  | (_, B) :: rest => φ B * wordPhase φ rest
+
+/-- **EF3 momentum-selection intertwiner**: if `U` commutes with the Euclidean evolution, and
+`U A = lamA • (A U)` and `U B = φ B • (B U)` for every insertion `B` in the word, then `U`
+intertwines the word operator by the product of its phases. -/
+theorem euclidWord_intertwine (K U A : E →L[ℂ] E) (φ : (E →L[ℂ] E) → ℂ) (lamA : ℂ)
+    (hUK : ∀ Δ : ℝ, U * euclidEvol K Δ = euclidEvol K Δ * U)
+    (hUA : U * A = lamA • (A * U))
+    (word : List (ℝ × (E →L[ℂ] E)))
+    (hword : ∀ q ∈ word, U * q.2 = φ q.2 • (q.2 * U)) :
+    U * euclidWord K A word =
+      (lamA * wordPhase φ word) • (euclidWord K A word * U) := by
+  induction word generalizing A lamA with
+  | nil =>
+      simp [euclidWord, wordPhase, hUA]
+  | cons head tail ih =>
+      obtain ⟨Δ, B⟩ := head
+      have hB : U * B = φ B • (B * U) := hword (Δ, B) (by simp)
+      have htail : ∀ q ∈ tail, U * q.2 = φ q.2 • (q.2 * U) := by
+        intro q hq
+        exact hword q (by simp [hq])
+      have hU_A : ∀ y : E, U (A y) = lamA • A (U y) := by
+        intro y
+        have := congrArg (fun T : E →L[ℂ] E => T y) hUA
+        simpa only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply] using this
+      have hU_B : ∀ y : E, U (B y) = φ B • B (U y) := by
+        intro y
+        have := congrArg (fun T : E →L[ℂ] E => T y) hB
+        simpa only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply] using this
+      have hU_e : ∀ y : E, U (euclidEvol K Δ y) = euclidEvol K Δ (U y) := by
+        intro y
+        have := congrArg (fun T : E →L[ℂ] E => T y) (hUK Δ)
+        simpa only [ContinuousLinearMap.mul_apply] using this
+      have hstep : U * (A * euclidEvol K Δ * B)
+          = (lamA * φ B) • ((A * euclidEvol K Δ * B) * U) := by
+        ext x
+        simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply]
+        calc U (A (euclidEvol K Δ (B x)))
+            = lamA • A (U (euclidEvol K Δ (B x))) := hU_A _
+          _ = lamA • A (euclidEvol K Δ (U (B x))) := by rw [hU_e]
+          _ = lamA • A (euclidEvol K Δ (φ B • B (U x))) := by rw [hU_B]
+          _ = lamA • A (φ B • euclidEvol K Δ (B (U x))) := by rw [map_smul]
+          _ = lamA • (φ B • A (euclidEvol K Δ (B (U x)))) := by rw [map_smul]
+          _ = (lamA * φ B) • A (euclidEvol K Δ (B (U x))) := by rw [smul_smul]
+      have hword' : euclidWord K A ((Δ, B) :: tail)
+          = euclidWord K (A * euclidEvol K Δ * B) tail := rfl
+      rw [hword']
+      have hih := ih (A * euclidEvol K Δ * B) (lamA * φ B) hstep htail
+      rw [hih]
+      simp only [wordPhase]
+      rw [mul_assoc]
+
+/-- **EF3/OS1 symmetry action on ordered moments**: a unitary symmetry that fixes the
+reference vector and commutes with the semigroup multiplies every ordered moment by the
+corresponding product of insertion phases. -/
+theorem euclidMoment_intertwine (K U : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (φ : (E →L[ℂ] E) → ℂ) (lamA : ℂ)
+    (hU : IsUnitaryOp U) (hΩ : U Ω = Ω)
+    (hUK : ∀ Δ : ℝ, U * euclidEvol K Δ = euclidEvol K Δ * U)
+    (hUA : U * A = lamA • (A * U))
+    (word : List (ℝ × (E →L[ℂ] E)))
+    (hword : ∀ q ∈ word, U * q.2 = φ q.2 • (q.2 * U)) :
+    euclidMoment K Ω A word =
+      (lamA * wordPhase φ word) * euclidMoment K Ω A word := by
+  unfold euclidMoment
+  have hW := euclidWord_intertwine K U A φ lamA hUK hUA word hword
+  have happly : U (euclidWord K A word Ω)
+      = (lamA * wordPhase φ word) • (euclidWord K A word Ω) := by
+    have := congrArg (fun T : E →L[ℂ] E => T Ω) hW
+    simpa only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply, hΩ] using this
+  calc ⟪Ω, euclidWord K A word Ω⟫_ℂ
+      = ⟪Ω, U (euclidWord K A word Ω)⟫_ℂ :=
+        (inner_fixed_left_of_unitary U hU hΩ _).symm
+    _ = ⟪Ω, (lamA * wordPhase φ word) • (euclidWord K A word Ω)⟫_ℂ := by rw [happly]
+    _ = (lamA * wordPhase φ word) * ⟪Ω, euclidWord K A word Ω⟫_ℂ := by
+        rw [inner_smul_right]
+
+/-- **EF3 total-phase selection**: a bounded-generator ordered moment vanishes whenever its
+symmetry phase product is not `1`.  This is the finite-mode form of total momentum
+conservation: for translation characters `e^{i k_j a}`, a nonzero moment forces `Σ k_j = 0`. -/
+theorem euclidMoment_eq_zero_of_phase_ne_one (K U : E →L[ℂ] E) (Ω : E) (A : E →L[ℂ] E)
+    (φ : (E →L[ℂ] E) → ℂ) (lamA : ℂ)
+    (hU : IsUnitaryOp U) (hΩ : U Ω = Ω)
+    (hUK : ∀ Δ : ℝ, U * euclidEvol K Δ = euclidEvol K Δ * U)
+    (hUA : U * A = lamA • (A * U))
+    (word : List (ℝ × (E →L[ℂ] E)))
+    (hword : ∀ q ∈ word, U * q.2 = φ q.2 • (q.2 * U))
+    (hphase : lamA * wordPhase φ word ≠ 1) :
+    euclidMoment K Ω A word = 0 := by
+  have h := euclidMoment_intertwine K U Ω A φ lamA hU hΩ hUK hUA word hword
+  have hzero : (lamA * wordPhase φ word - 1) * euclidMoment K Ω A word = 0 := by
+    calc (lamA * wordPhase φ word - 1) * euclidMoment K Ω A word
+        = (lamA * wordPhase φ word) * euclidMoment K Ω A word -
+            euclidMoment K Ω A word := by ring
+      _ = euclidMoment K Ω A word - euclidMoment K Ω A word := by rw [← h]
+      _ = 0 := sub_self _
+  exact (mul_eq_zero.mp hzero).resolve_left (sub_ne_zero.mpr hphase)
+
+
+/-! ## A concrete two-site bounded-generator translation model -/
+
+/-- The two-site finite-mode space `ℂ²` with its Euclidean inner product. -/
+abbrev finiteTransSpace := EuclideanSpace ℂ (Fin 2)
+
+/-- The coordinate swap on `ℂ²`, the order-two translation action. -/
+def finiteTransSwapL : finiteTransSpace →ₗ[ℂ] finiteTransSpace where
+  toFun x := WithLp.toLp 2 fun i => WithLp.ofLp x (Equiv.swap 0 1 i)
+  map_add' x y := by ext i; simp
+  map_smul' c x := by ext i; simp
+
+/-- The two-site translation unitary (the order-two swap). -/
+def finiteTransSwap : finiteTransSpace →L[ℂ] finiteTransSpace :=
+  LinearMap.toContinuousLinearMap finiteTransSwapL
+
+@[simp] theorem finiteTransSwap_apply (x : finiteTransSpace) (i : Fin 2) :
+    (finiteTransSwap x).ofLp i = x.ofLp (Equiv.swap 0 1 i) := rfl
+
+theorem finiteTransSwap_invol (x : finiteTransSpace) :
+    finiteTransSwap (finiteTransSwap x) = x := by
+  ext i
+  simp [Equiv.swap_apply_self]
+
+theorem finiteTransSwap_unitary : IsUnitaryOp finiteTransSwap := by
+  intro x y
+  rw [PiLp.inner_apply, PiLp.inner_apply]
+  rw [← Equiv.sum_comp (Equiv.swap 0 1)]
+  simp
+
+/-- The translation-invariant vector `(1, 1)`. -/
+def finiteTransOmega : finiteTransSpace := WithLp.toLp 2 fun _ => (1 : ℂ)
+
+@[simp] theorem finiteTransOmega_apply (i : Fin 2) : finiteTransOmega.ofLp i = 1 := rfl
+
+theorem finiteTransSwap_omega : finiteTransSwap finiteTransOmega = finiteTransOmega := by
+  ext i
+  simp [finiteTransOmega]
+
+/-- The momentum-sign insertion `diag(1, -1)`. -/
+def finiteTransDiagL : finiteTransSpace →ₗ[ℂ] finiteTransSpace where
+  toFun x := WithLp.toLp 2 fun i => if i = 0 then x.ofLp 0 else -x.ofLp 1
+  map_add' x y := by
+    ext i
+    fin_cases i <;> simp
+    ring
+  map_smul' c x := by
+    ext i
+    fin_cases i <;> simp
+
+/-- The momentum-sign operator `diag(1, -1)` as a bounded operator. -/
+def finiteTransDiag : finiteTransSpace →L[ℂ] finiteTransSpace :=
+  LinearMap.toContinuousLinearMap finiteTransDiagL
+
+@[simp] theorem finiteTransDiag_apply (x : finiteTransSpace) (i : Fin 2) :
+    (finiteTransDiag x).ofLp i = if i = 0 then x.ofLp 0 else -x.ofLp 1 := rfl
+
+theorem finiteTransSwap_diag_phase :
+    finiteTransSwap * finiteTransDiag = (-1 : ℂ) • (finiteTransDiag * finiteTransSwap) := by
+  ext x i
+  fin_cases i <;> simp [finiteTransSwap_apply, finiteTransDiag_apply]
+
+/-- The two-site translation-invariant bounded generator `K = 1 - T`. -/
+def finiteTransK : finiteTransSpace →L[ℂ] finiteTransSpace := 1 - finiteTransSwap
+
+theorem finiteTransK_omega : finiteTransK finiteTransOmega = 0 := by
+  simp [finiteTransK, finiteTransSwap_omega]
+
+theorem finiteTransK_comm_swap :
+    finiteTransSwap * finiteTransK = finiteTransK * finiteTransSwap := by
+  ext x i
+  fin_cases i <;> simp [finiteTransK, finiteTransSwap_apply]
+
+/-- A bounded operator commuting with `K` commutes with its Euclidean evolution. -/
+theorem euclidEvol_comm_of_commute {K U : E →L[ℂ] E} (hUK : U * K = K * U) (Δ : ℝ) :
+    U * euclidEvol K Δ = euclidEvol K Δ * U := by
+  have hcomm : Commute U K := hUK
+  have h1 : Commute U ((-(Δ : ℂ)) • K) := hcomm.smul_right _
+  have h2 : Commute U (NormedSpace.exp ((-(Δ : ℂ)) • K)) := h1.exp_right
+  exact h2.eq
+
+set_option maxHeartbeats 800000 in
+/-- **Eigenvector exponential formula**: if `A v = c v`, then `exp A v = exp c • v`. -/
+theorem exp_apply_eq_smul_of_apply_eq_smul (A : E →L[ℂ] E) (c : ℂ) {v : E}
+    (hv : A v = c • v) :
+    NormedSpace.exp A v = NormedSpace.exp c • v := by
+  have hsum : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) • A ^ n) :=
+    NormedSpace.expSeries_summable' A
+  rw [NormedSpace.exp_eq_tsum ℂ (𝔸 := E →L[ℂ] E)]
+  let evalv : (E →L[ℂ] E) →L[ℂ] E :=
+    ContinuousLinearMap.apply (𝕜 := ℂ) (E := E) (Fₗ := E) v
+  have heval : (∑' n : ℕ, ((n.factorial : ℂ)⁻¹) • A ^ n) v =
+      ∑' n : ℕ, (((n.factorial : ℂ)⁻¹) • A ^ n) v := by
+    have hmap := evalv.map_tsum hsum
+    simpa [evalv, ContinuousLinearMap.apply_apply] using hmap
+  have hpow : ∀ n : ℕ, (A ^ n) v = c ^ n • v := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        rw [pow_succ', ContinuousLinearMap.mul_apply, ih, map_smul, hv, smul_smul]
+        congr 1
+  have hterm : ∀ n : ℕ, (((n.factorial : ℂ)⁻¹) • A ^ n) v
+      = (((n.factorial : ℂ)⁻¹) * c ^ n) • v := by
+    intro n
+    rw [ContinuousLinearMap.smul_apply, hpow n, smul_smul]
+  rw [heval]
+  simp_rw [hterm]
+  have hscalar : Summable (fun n : ℕ => ((n.factorial : ℂ)⁻¹) * c ^ n) := by
+    simpa [smul_eq_mul] using (NormedSpace.expSeries_summable' (𝕂 := ℂ) (𝔸 := ℂ) c)
+  rw [hscalar.tsum_smul_const v]
+  have hexp : NormedSpace.exp c = ∑' n : ℕ, ((n.factorial : ℂ)⁻¹) * c ^ n := by
+    rw [NormedSpace.exp_eq_tsum ℂ (𝔸 := ℂ)]
+    simp [smul_eq_mul]
+  rw [← hexp]
+
+/-- On the orthogonal complement of `Ω`, the two-site generator `K = 1 - T` is `2`. -/
+theorem finiteTransK_apply_of_inner_zero (v : finiteTransSpace)
+    (hv : ⟪finiteTransOmega, v⟫_ℂ = 0) :
+    finiteTransK v = (2 : ℂ) • v := by
+  have hv0 : v.ofLp 0 = -v.ofLp 1 := by
+    rw [PiLp.inner_apply] at hv
+    simp only [Fin.sum_univ_two, finiteTransOmega, WithLp.ofLp_toLp, RCLike.inner_apply] at hv
+    simp at hv
+    exact eq_neg_of_add_eq_zero_left hv
+  ext i
+  fin_cases i <;> simp [finiteTransK, finiteTransSwap_apply, hv0] <;> ring
+
+/-- The Euclidean evolution on the orthogonal complement of `Ω` contracts at rate `2`. -/
+theorem finiteTransEvol_apply_of_inner_zero (t : ℝ) (v : finiteTransSpace)
+    (hv : ⟪finiteTransOmega, v⟫_ℂ = 0) :
+    euclidEvol finiteTransK t v = ((Real.exp (-(t * 2)) : ℝ) : ℂ) • v := by
+  unfold euclidEvol
+  have hKv := finiteTransK_apply_of_inner_zero v hv
+  have hlin : ((-(t : ℂ)) • finiteTransK) v = ((-(t * 2) : ℝ) : ℂ) • v := by
+    rw [ContinuousLinearMap.smul_apply, hKv, smul_smul]
+    congr 1
+    push_cast
+    ring
+  rw [exp_apply_eq_smul_of_apply_eq_smul ((-(t : ℂ)) • finiteTransK)
+    ((-(t * 2) : ℝ) : ℂ) hlin]
+  have hscalar : NormedSpace.exp ((-(t * 2) : ℝ) : ℂ)
+      = ((Real.exp (-(t * 2)) : ℝ) : ℂ) := by
+    rw [← Complex.exp_eq_exp_ℂ, ← Complex.ofReal_exp]
+  rw [hscalar]
+
+/-- **The concrete two-site model has the positive semigroup gap `2`**. -/
+theorem finiteTransK_gap : HasSemigroupGap finiteTransK finiteTransOmega 2 := by
+  intro t ht v hv
+  rw [finiteTransEvol_apply_of_inner_zero t v hv, norm_smul]
+  have hnorm : ‖((Real.exp (-(t * 2)) : ℝ) : ℂ)‖ = Real.exp (-(t * 2)) := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  rw [hnorm]
+  have h2 : -(t * 2) = -2 * t := by ring
+  rw [h2]
+
+/-- A concrete phase function for the momentum-odd two-site insertion (`φ = -1`). -/
+def finiteTransNegPhase : (finiteTransSpace →L[ℂ] finiteTransSpace) → ℂ := fun _ => -1
+
+theorem finiteTransInner_self : ⟪finiteTransOmega, finiteTransOmega⟫_ℂ = 2 := by
+  rw [PiLp.inner_apply]
+  simp only [Fin.sum_univ_two, finiteTransOmega, WithLp.ofLp_toLp, RCLike.inner_apply]
+  norm_num
+
+/-- **Concrete momentum selection**: the one-insertion moment of the momentum-odd
+insertion vanishes in the two-site translation model. -/
+theorem finiteTransMoment_phase_not_one :
+    euclidMoment finiteTransK finiteTransOmega (1 : finiteTransSpace →L[ℂ] finiteTransSpace)
+      [((0 : ℝ), finiteTransDiag)] = 0 := by
+  have hUK : ∀ Δ : ℝ,
+      finiteTransSwap * euclidEvol finiteTransK Δ =
+        euclidEvol finiteTransK Δ * finiteTransSwap :=
+    euclidEvol_comm_of_commute finiteTransK_comm_swap
+  have hUA : finiteTransSwap * (1 : finiteTransSpace →L[ℂ] finiteTransSpace)
+      = (1 : ℂ) • ((1 : finiteTransSpace →L[ℂ] finiteTransSpace) * finiteTransSwap) := by
+    simp
+  have hword : ∀ q ∈ [((0 : ℝ), finiteTransDiag)],
+      finiteTransSwap * q.2 = finiteTransNegPhase q.2 • (q.2 * finiteTransSwap) := by
+    intro q hq
+    rw [List.mem_singleton] at hq
+    rw [hq]
+    exact finiteTransSwap_diag_phase
+  refine euclidMoment_eq_zero_of_phase_ne_one finiteTransK finiteTransSwap finiteTransOmega
+    1 finiteTransNegPhase 1 finiteTransSwap_unitary finiteTransSwap_omega hUK hUA
+    [((0 : ℝ), finiteTransDiag)] hword ?_
+  norm_num [finiteTransNegPhase, wordPhase]
+
+/-- **Concrete invariant two-point moment**: the momentum-neutral two-insertion word is
+`2 e^{-2h}`, and it decays from `2` at coincidence. -/
+theorem finiteTransMoment_invariant_eq (h : ℝ) :
+    euclidMoment finiteTransK finiteTransOmega finiteTransDiag [(h, finiteTransDiag)]
+      = ((Real.exp (-(h * 2)) : ℝ) : ℂ) * 2 := by
+  have hdag : finiteTransDiag (finiteTransDiag finiteTransOmega) = finiteTransOmega := by
+    ext i; fin_cases i <;> simp [finiteTransDiag_apply, finiteTransOmega]
+  have horth : ⟪finiteTransOmega, finiteTransDiag finiteTransOmega⟫_ℂ = 0 := by
+    rw [PiLp.inner_apply]
+    simp only [Fin.sum_univ_two, finiteTransOmega, finiteTransDiag_apply,
+      WithLp.ofLp_toLp, RCLike.inner_apply]
+    norm_num
+  have hevol := finiteTransEvol_apply_of_inner_zero h (finiteTransDiag finiteTransOmega) horth
+  change ⟪finiteTransOmega,
+    finiteTransDiag (euclidEvol finiteTransK h (finiteTransDiag finiteTransOmega))⟫_ℂ
+      = ((Real.exp (-(h * 2)) : ℝ) : ℂ) * 2
+  rw [hevol, map_smul, hdag, inner_smul_right, finiteTransInner_self]
+
 
 end BookProof.OSReconstruction
