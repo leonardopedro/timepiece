@@ -1,0 +1,15 @@
+import BookProof.Ns.ChapterNsParcelTransport
+import BookProof.RoadmapAudit.AxiomAudit
+
+/-!
+Axiom audit for the operator-level parcel-sector transport of the Navier–Stokes
+reduced Hamiltonian through `nsParcelSectorUnitary`.
+-/
+
+#audit_axioms BookProof.NsParcelTransport.nsParcelSectorUnitary_purePow_ae
+#audit_axioms BookProof.NsParcelTransport.nsParcelSectorUnitary_purePow_pgLp
+#audit_axioms BookProof.NsParcelTransport.redParcelHam_pgLp
+#audit_axioms BookProof.NsParcelTransport.redHam_pgLp_parcelPoly
+#audit_axioms BookProof.NsParcelTransport.nsParcelSectorUnitary_pgSectorOp
+#audit_axioms BookProof.NsParcelTransport.nsParcelSectorUnitary_pgSectorOp_eq_redHam
+#audit_axioms BookProof.NsParcelTransport.nsParcelSectorUnitary_sectorOp_purePow_pgLp
