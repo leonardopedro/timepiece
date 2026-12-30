@@ -1212,6 +1212,11 @@ positivity remain open (P1–P3).
 #check @BookProof.WeightedPositivePathMeasure.integral_continuumGridWeight_pos_of_continuousOn
 #check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn_bounded
 #check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded
+#check @BookProof.WeightedPositivePathMeasure.continuumGridWeight_const
+#check @BookProof.WeightedPositivePathMeasure.tendsto_sampledGridWeight_const
+#check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_const_real_univ_tendsto
+#check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_const_integral_tendsto
+#check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_const_normalized_tendsto
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:
