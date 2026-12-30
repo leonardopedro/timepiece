@@ -1002,8 +1002,15 @@ strictly positive (`integral_continuumGridWeight_pos_of_continuousOn`).  This di
 positivity hypothesis in the normalized convergence theorems
 (`weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn_bounded`,
 `weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded`).
-Almost-sure path continuity for `positivePathMeasure`, the transfer identity, and reflection
-positivity remain open (P1–P3).
+The first half of P2 is now proved for endpoint observables: `strangTransferStep` is the
+one-step Strang-weighted Mehler transfer operator with half-step potential weights, and
+`pathMeasure_integral_strangWeight_endpoint` identifies the `N`-step Strang-weighted endpoint
+expectation with its `N`-fold iterate (`pathMeasure_integral_strangWeight_endpoint`).
+`gridTuple_last` identifies the final grid coordinate with the value at time `T`, and
+`weightedPositivePathMeasure_integral_strangWeight_endpoint` lifts the identity to the
+weighted positive-time measure with `ε = T / N` and `ρ = exp(-(T / N))`.  The passage of
+this finite-`N` identity through the H2 Trotter–Strang limit, almost-sure path continuity for
+`positivePathMeasure`, and reflection positivity remain open (P1–P3).
 
 ```
 #check @BookProof.PathMeasureMarginal.pathMeasure_last_schedule
@@ -1212,6 +1219,15 @@ positivity remain open (P1–P3).
 #check @BookProof.WeightedPositivePathMeasure.integral_continuumGridWeight_pos_of_continuousOn
 #check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn_bounded
 #check @BookProof.WeightedPositivePathMeasure.weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded
+#check @BookProof.StrangTransfer.strangTransferStep
+#check @BookProof.StrangTransfer.strangTransferStep_apply
+#check @BookProof.StrangTransfer.measurable_strangTransferStep
+#check @BookProof.StrangTransfer.strangTransferStep_bounded
+#check @BookProof.StrangTransfer.pathMeasure_integral_last_split
+#check @BookProof.StrangTransfer.pathMeasure_integral_strangWeight_endpoint
+#check @BookProof.StrangTransfer.piFinSuccAbove_symm_apply_last
+#check @BookProof.StrangTransfer.gridTuple_last
+#check @BookProof.StrangTransfer.weightedPositivePathMeasure_integral_strangWeight_endpoint
 ```
 
 The finite-slice weighted partition mass is bounded below for bounded Strang potentials:

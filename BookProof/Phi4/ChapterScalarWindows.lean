@@ -1039,6 +1039,34 @@ theorem sqrt_hn_trajectory_le_exp {d : ℕ} (hd : 0 < d) (m C : ℕ)
   rw [hFs_eq]
   exact hs'
 
+/-- **Lower semicontinuity of the weighted Hermite moment under `L²` convergence.**
+If `f N → v` in `L²` and `hn m (f N) ≤ A` for every `N`, then `hn m v ≤ A`. -/
+lemma hn_le_of_tendsto {d : ℕ} {f : ℕ → L2d d} {v : L2d d} {m : ℕ} {A : ℝ≥0∞}
+    (hf : Filter.Tendsto f Filter.atTop (𝓝 v)) (h : ∀ N, hn m (f N) ≤ A) :
+    hn m v ≤ A := by
+  rw [hn, ENNReal.tsum_eq_iSup_sum]
+  refine iSup_le fun s => ?_
+  have hterm : ∀ a ∈ s, Filter.Tendsto
+      (fun N => wt m a * ‖coef a (f N)‖ₑ ^ 2) Filter.atTop
+      (𝓝 (wt m a * ‖coef a v‖ₑ ^ 2)) := by
+    intro a _
+    have hcoef : Filter.Tendsto (fun N => coef a (f N)) Filter.atTop
+        (𝓝 (coef a v)) := by
+      change Filter.Tendsto
+        (fun N => inner ℂ (hermiteMvLp a) (f N)) Filter.atTop
+        (𝓝 (inner ℂ (hermiteMvLp a) v))
+      exact Filter.Tendsto.inner tendsto_const_nhds hf
+    have hwt_ne : wt m a ≠ ∞ := ENNReal.pow_ne_top (ENNReal.natCast_ne_top _)
+    exact ENNReal.Tendsto.const_mul (ENNReal.Tendsto.pow (n := 2) hcoef.enorm)
+      (Or.inr hwt_ne)
+  have hsum : Filter.Tendsto
+      (fun N => ∑ a ∈ s, wt m a * ‖coef a (f N)‖ₑ ^ 2) Filter.atTop
+      (𝓝 (∑ a ∈ s, wt m a * ‖coef a v‖ₑ ^ 2)) :=
+    tendsto_finset_sum _ (fun a ha => hterm a ha)
+  refine le_of_tendsto hsum ?_
+  filter_upwards with N
+  exact (ENNReal.sum_le_tsum s).trans (h N)
+
 end NumberMomentChebyshev
 
 end

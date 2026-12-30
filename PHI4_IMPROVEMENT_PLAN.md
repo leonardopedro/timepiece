@@ -528,6 +528,22 @@ are `phi4_window_cutoff_rate_at_of_full_moment`,
 `phi4_resCLM_window_dyson_error_truncated_finite_of_full_moment`.  Thus all
 conditional branches now reduce to the same single full Stone-flow moment input.
 
+The finite-window trajectories themselves now converge unconditionally to the
+exact Stone flow (`2026-12-29`).  `Model.window_solve_convergence` gives strong
+and `TendstoUniformlyOn` convergence of the Galerkin window flows for
+`offset 4 (C + 1)`, and `polyWindow_eq_galerkinSpan` identifies those windows
+with `polyWindow 4 C`.  The resulting theorem `phi4_window_trajectory_tendsto`
+proves, for every seed `x` and horizon `t ≥ 0`,
+`phi4WindowTrajectory p x C s → innerStoneFlow p s x` uniformly on `[-t, t]`
+as `C → ∞` (no moment hypothesis).  The lower-semicontinuity lemma
+`hn_le_of_tendsto` then gives the converse
+`phi4_stoneFlow_hn_moment_bound_of_uniform_window`: a `C`-uniform window moment
+bound at order `m` implies the same bound on the exact Stone flow along the
+interval.  The remaining open input on this route is thus exactly the
+`C`-independent full Stone-flow Hermite moment bound at order `2k + 2L`; the
+only obstruction identified so far is that the generator `H` has no `∂_k` and
+kills neither momentum Hermite degree nor its decay.
+
 
 ### `X3a` Two-Seed Transition Theorem and Rust Certificate (`2026-12-25`, DONE)
 

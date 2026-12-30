@@ -805,14 +805,26 @@ package is closed on that class.
    **Status (2026-12-29).**  The sixty-seventh slice attaches the uniform-schedule Strang
    weight to the positive-time free bridge measure: `weightedPositivePathMeasure` is
    measurable, finite, has total mass between $e^{-TM}$ and $e^{-Tm}$ for a potential between
-   $m$ and $M$, and has strictly positive mass.  The $N \to \infty$ convergence of the total
-   mass and of cylinder integrals remains open.
+   $m$ and $M$, and has strictly positive mass.  Slices 68–74 identify `gridWeight` with
+   the finite-slice `pathMeasure` and prove $N \to \infty$ convergence of total mass, bounded
+   observable integrals, and normalized expectations along paths whose extended potential
+   is continuous on $[0, T]$ (with the explicit limit weight $\exp(-\int_0^T V)$ and the
+   continuum mass bounds).  Almost-sure path continuity for `positivePathMeasure x` remains
+   the open P1 input.
 3. **P2 — Transfer identity.** Identify cylinder expectations of $\mu_T^V$ with the interacting
    Feynman–Kac formula for $h_\sigma$ and the H2 transfer.  Decide the proof route now:
    either identify finite-$N$ expectations with the Strang product operator and pass the limit
    through the H2 Trotter–Strang convergence, or prove the continuum Duhamel/Feynman–Kac
    identity directly and match it to the measure.  Choose one route and record its required
    convergence rate before starting.
+   **Route chosen (2026-12-29).**  Route 1: the finite-$N$ Strang product route.  Slice 75
+   proves the finite-$N$ endpoint identity against $(e^{-\varepsilon V/2}K_\varepsilon
+   e^{-\varepsilon V/2})^N$; the remaining step is to pass $N \to \infty$ through the H2
+   Trotter–Strang convergence.  Required rate: $O(1/N^2)$, with constant
+   `strangErrorThirdConstant * T^3 / N^2` from `strang_product_expNeg_norm_le_third`
+   (`ChapterStrangOperator.lean`).  Caveat: that theorem is for bounded generators while
+   the free Mehler/OU operator is unbounded, so the final limit needs an
+   unbounded-generator version or a bounded approximation argument.
 4. **P3 — Reflection positivity and slab Gram bound.** First prove the finite-$N$ weighted OS
    inequality with the exact fixed schedule (using the DLS factorization already available),
    then pass it to $\mu_T^V$ by weak/cylinder convergence and closedness of the positive cone.
@@ -6713,3 +6725,48 @@ the normalized convergence theorems.
 succeeds; `lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit
 reports `[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom
 ledger was not regenerated.
+
+**Landed 2026-12-29, seventy-fifth slice: finite-`N` endpoint Strang transfer identity
+(H3 / CF1 P2).**  This slice implements the chosen finite-`N` Strang product route for
+endpoint observables: the finite-slice Strang-weighted expectation equals the `N`-fold
+iterate of the one-step Strang-weighted Mehler transfer operator, and the identity lifts to
+the weighted positive-time measure on the uniform grid.
+
+* **One-step transfer operator (`ChapterStrangTransfer`).**
+  `strangTransferStep ε V ρ f x` is
+  `exp(-(ε/2) V x) * ∫ y, exp(-(ε/2) V y) * mehlerKernel ρ x y * f y`.
+  `strangTransferStep_apply` unfolds it, `measurable_strangTransferStep` proves
+  measurability for measurable `V` and `f`, and `strangTransferStep_bounded` gives a uniform
+  bound for bounded measurable `f` when `0 ≤ ε` and `V ≥ m`.
+* **Weight recursion, splitting, and integrability.**  `strangWeight_succ` appends one slice
+  to the Strang weight, and `strangWeight_congr` identifies weights of paths that agree on
+  the coordinates the weight reads.  `pathMeasure_integral_last_split` splits a
+  `pathMeasure` integral at the final coordinate into `volume × pathMeasure` against the
+  final Mehler kernel.  `integrable_mehlerKernel_prod` and
+  `integrable_strangWeight_mehler_prod` supply the product integrability needed for Fubini.
+* **Finite-`N` endpoint identity.**  `pathMeasure_integral_strangWeight_endpoint` proves, for
+  `N ≥ 1`, `ρ² < 1`, `ε ≥ 0`, `V ≥ m`, and bounded measurable `φ`,
+  `∫ z, strangWeight ε V N (pathToSeq z) * φ (z (Fin.last N)) ∂ pathMeasure x (fun _ : Fin N => ρ)
+  = ((strangTransferStep ε V ρ)^[N] φ) x`.
+  The proof is induction on `N`: the base is the one-step Gaussian integral; the step splits
+  the last coordinate, evaluates the inner integral using
+  `strangWeight_pathToSeq_piFinSuccAbove_symm`, and applies the induction hypothesis to
+  `strangTransferStep ε V ρ φ`.
+* **Positive-time lift.**  `gridTuple_last` identifies the final grid coordinate with
+  `ω ⟨T, h_T⟩`, and `weightedPositivePathMeasure_integral_strangWeight_endpoint` proves the
+  matching identity for `weightedPositivePathMeasure x T hT V N hN` with `ε = T/N` and
+  `ρ = exp(-(T/N))`.
+* **Boundary.**  This is only the finite-`N` endpoint half of P2: the passage `N → ∞` to the
+  H2 semigroup matrix element is not proved here.  Also
+  `strang_product_expNeg_norm_le_third` is stated for bounded generators while the free
+  Mehler/OU operator is unbounded, so an unbounded-generator or bounded-approximation
+  argument is still required.  Almost-sure path continuity, cylinder/multi-time transfer
+  identities, and P3 remain open.
+* **Book note and audit.**  `Book/EuclideanMomentHierarchy.lean` records the new results with
+  `#check`s; `Work/EuclideanMomentAudit.lean` audits the new declarations.
+
+**Verification.** `lake build BookProof.OSReconstruction.ChapterStrangTransfer` succeeds;
+`lake build Work.EuclideanMomentAudit Book.EuclideanMomentHierarchy` pass; the audit reports
+`[propext, Classical.choice, Quot.sound]` only for the new declarations.  The axiom ledger
+was not regenerated.
+

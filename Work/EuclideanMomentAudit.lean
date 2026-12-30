@@ -27,6 +27,7 @@ import BookProof.OSReconstruction.ChapterPathMeasureTupleLimit
 import BookProof.OSReconstruction.ChapterPathMeasureContinuum
 import BookProof.OSReconstruction.ChapterPathMeasureDyadic
 import BookProof.OSReconstruction.ChapterWeightedPositivePathMeasure
+import BookProof.OSReconstruction.ChapterStrangTransfer
 import BookProof.RoadmapAudit.AxiomAudit
 
 open BookProof.OSReconstruction BookProof.TrotterProduct
@@ -36,6 +37,7 @@ open BookProof.PathMeasureTupleLimit
 open BookProof.PathMeasureContinuum
 open BookProof.PathMeasureDyadic
 open BookProof.WeightedPositivePathMeasure
+open BookProof.StrangTransfer
 
 #audit_axioms euclidEvol_zero
 #audit_axioms commute_euclidEvol
@@ -918,3 +920,24 @@ hide behind the theorems' reports.
 #audit_axioms integral_continuumGridWeight_pos_of_continuousOn
 #audit_axioms weightedPositivePathMeasure_normalized_integral_tendsto_of_continuousOn_bounded
 #audit_axioms weightedPositivePathMeasure_cylinder_normalized_tendsto_of_continuousOn_bounded
+
+/-! ## H3: Strang transfer identity for endpoint observables -/
+
+#audit_axioms integrable_mehlerKernel
+#audit_axioms strangWeight_succ
+#audit_axioms strangWeight_congr
+#audit_axioms strangTransferStep
+#audit_axioms strangTransferStep_apply
+#audit_axioms measurable_strangTransferStep
+#audit_axioms strangTransferStep_bounded
+#audit_axioms pathToSeq_piFinSuccAbove_symm_le
+#audit_axioms pathToSeq_piFinSuccAbove_symm_last
+#audit_axioms piFinSuccAbove_symm_apply_last
+#audit_axioms pathMeasure_integral_last_split
+#audit_axioms integrable_mehlerKernel_prod
+#audit_axioms integrable_strangWeight_mehler_prod
+#audit_axioms strangWeight_pathToSeq_piFinSuccAbove_symm
+#audit_axioms pathMeasure_integral_strangWeight_endpoint
+#audit_axioms gridTuple_last
+#audit_axioms weightedPositivePathMeasure_integral_strangWeight_endpoint
+
