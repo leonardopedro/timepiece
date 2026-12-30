@@ -753,6 +753,11 @@ Therefore every conditional `X2` branch reduces to one statement:
 > Equivalently, by the implications above, the windowed family satisfies
 > `IsUniformWindowMomentBound p x k t M'` for some `C`-independent `M'`.
 
+The predicate is formalized as `IsFullStoneFlowMomentBound p x k t M` in
+`ChapterScalarSirkIntegration.lean`; the cutoff-rate wrapper consuming it is
+`phi4_window_cutoff_rate_of_fullStoneFlowMomentBound`. Both are audited in
+`Work/Phi4Audit.lean`.
+
 ### 7.2 Why the existing tools do not close `G-X2-1`
 
 1. **No `k`-derivative control from the form or the flow generator.** In
