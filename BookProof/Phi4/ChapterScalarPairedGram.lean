@@ -28,6 +28,9 @@ noncomputable def pairedRLitS (R : Mat 450 5) : Mat 5 5 :=
 noncomputable def pairedRLitP (V : Fin 5 → Fin 450 → QI) (R : Mat 450 5) : Mat 5 5 :=
   (pairedVMat V).conjTranspose * R
 
+noncomputable def pairedRLitPT (V : Fin 5 → Fin 450 → QI) (R : Mat 450 5) : Mat 5 5 :=
+  (pairedVMat V).transpose * R
+
 noncomputable def pairedBaseS : Mat 5 5 := pairedRLitS pairedBaseRLit
 noncomputable def pairedCoupledS : Mat 5 5 := pairedRLitS pairedCoupledRLit
 noncomputable def pairedSpreadS : Mat 5 5 := pairedRLitS pairedSpreadRLit
@@ -102,6 +105,19 @@ lemma toCMat_pairedRLitP_eq (V : Fin 5 → Fin 450 → QI) (R : Mat 450 5) :
   have h := BookProof.Phi4.MomRankTwo.toCMat_mul (pairedVMat V).conjTranspose R
   rw [BookProof.Phi4.MomRankTwo.toCMat_conjTranspose] at h
   exact h
+
+lemma toCMat_transpose_eq {m n : ℕ} (A : Mat m n) :
+    toCMat A.transpose = (toCMat A).transpose := by
+  ext i j
+  simp [toCMat, BookProof.Phi4.MomRankTwo.toCMat, Matrix.transpose_apply]
+
+lemma toCMat_pairedRLitPT_eq (V : Fin 5 → Fin 450 → QI) (R : Mat 450 5) :
+    toCMat (pairedRLitPT V R) =
+      (toCMat (pairedVMat V)).transpose * toCMat R := by
+  ext i j
+  simp only [pairedRLitPT, toCMat, BookProof.Phi4.MomRankTwo.toCMat,
+    Matrix.map_apply, Matrix.mul_apply, Matrix.transpose_apply,
+    map_sum, map_mul]
 
 lemma inner_pairedPathResidual (V : Fin 5 → Fin 450 → QI) (R : Mat 450 5)
     (y z : Fin 5 → ℂ) :

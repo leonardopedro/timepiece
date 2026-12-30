@@ -2,7 +2,15 @@
 
 Companion center-of-mass real-time FRG track: [In-In FRG & Wetterich plan](PHI4_ININ_FRG_PLAN.md).
 
-**Work order (2026-12-25, `V1`–`V4` DONE; `W3` unconditionally closed for exported seeds; `W4`–`W5` & `IF1`–`IF5`/`IA1`–`IA5`/`IN1`–`IN5` DONE; next wave `X1`–`X5` in §6):** Existence and uniqueness of `momContModel p` and $H = d\Gamma(h_{\mathrm{cont}})$ inside [`book.tex`](book.tex)'s formalism are **complete** (`E1`–`E3`, `U1`–`U2`, and unconditional Friedrichs/Stone-flow conservation `Γ(e^{-it h_F}) = e^{-it (dΓ(h))_F}` DONE). `V1`–`V4` are **DONE**; `W3` now closes both exported live seeds with **zero remaining hypotheses** (`live_c2m2_return_certificate_seed`, `live_c8m4_return_certificate_seed` in `ChapterScalarLiveCharge.lean`); `W4` (unbounded core Lie commutator + interaction-picture lift + bounded general-`K` Dyson remainder) and `W5` (`phi4_momentum_nested.cdb` §8c + Rust regression test) are **DONE**; the center-of-mass momentum constraint (`ChapterScalarMomentumConstraint.lean`) and in-in FRG track (`IF1`–`IF5`, `IA1`–`IA5`, `IN1`–`IN5`, with `IN3` local-source vertex trace now matched and un-ignored) are landed, and the `IF5` finite-window matrix-to-charge layer is checked in `ChapterScalarInInFrgLiveMatrix.lean` (`X3b` matrix part done) (`verify_cdb_modules.sh --strict`: `PASS 40, FAIL 0`). Two critical Lean audit findings plus the next wave (`X1`–`X5`) are scoped in **§6**: **`X1`** (`phi4_flowSymbol` evaluates to damped Euclidean `exp(-t(E+γ)+itγ)` rather than unitary `exp(-itE)` at `z(E) = (iγ-E)⁻¹`) and **`X2`** (`phi4_window_return_prob_error_unconditional` uses worst-case `(C+1)^m`, so its RHS grows as `(C+1)^(phi4LadderOrder p / 2)` instead of decaying as `C → ∞`), alongside off-diagonal two-seed certifications & `IF5` live-matrix discharge (`X3`), unbounded `h_0 + λ V` Dyson remainders (`X4`), and `IN3` matched time discretization + rest-frame `WR1`–`WR2`/`WR7` OS2/clustering (`X5`).
+**Work order (2026-12-25, `V1`–`V4` DONE; `W3` unconditionally closed for exported seeds; `W4`–`W5` & `IF1`–`IF5`/`IA1`–`IA5`/`IN1`–`IN5` DONE; next wave `X1`–`X5` in §6):** Existence and uniqueness of `momContModel p` and $H = d\Gamma(h_{\mathrm{cont}})$ inside [`book.tex`](book.tex)'s formalism are **complete** (`E1`–`E3`, `U1`–`U2`, and unconditional Friedrichs/Stone-flow conservation `Γ(e^{-it h_F}) = e^{-it (dΓ(h))_F}` DONE). `V1`–`V4` are **DONE**; `W3` now closes both exported live seeds with **zero remaining hypotheses** (`live_c2m2_return_certificate_seed`, `live_c8m4_return_certificate_seed` in `ChapterScalarLiveCharge.lean`); `W4` (unbounded core Lie commutator + interaction-picture lift + bounded general-`K` Dyson remainder) and `W5` (`phi4_momentum_nested.cdb` §8c + Rust regression test) are **DONE**; the center-of-mass momentum constraint (`ChapterScalarMomentumConstraint.lean`) and in-in FRG track (`IF1`–`IF5`, `IA1`–`IA5`, `IN1`–`IN5`, with `IN3` local-source vertex trace now matched and un-ignored) are landed, and the `IF5` finite-window matrix-to-charge layer is checked in `ChapterScalarInInFrgLiveMatrix.lean` (`X3b` matrix part done) (`verify_cdb_modules.sh --strict`: `PASS 40, FAIL 0`). Two audit items plus the next wave (`X1`–`X5`) are scoped in **§6**: **`X1`** (the earlier damped-Euclidean `phi4_flowSymbol` finding is resolved: that symbol is now `phi4_euclideanFlowSymbol`, and `phi4_flowSymbol` is unitary at `z(E) = (iγ-E)⁻¹`; the end-to-end unitary-rate wiring `G-X1-1` remains open — see §7.3) and **`X2`** (`phi4_window_return_prob_error_unconditional` uses worst-case `(C+1)^m`, so its RHS grows as `(C+1)^(phi4LadderOrder p / 2)` instead of decaying as `C → ∞`), alongside off-diagonal two-seed certifications & `IF5` live-matrix discharge (`X3`), unbounded `h_0 + λ V` Dyson remainders (`X4`), and `IN3` matched time discretization + rest-frame `WR1`–`WR2`/`WR7` OS2/clustering (`X5`).
+
+**2026-12-30 audit update:** The X2 reduction chain is now complete at the Lean
+level, and the single remaining X2 input is the `C`-independent full Stone-flow
+moment bound at order `2k + 2L` on `[0, t]` (Gap `G-X2-1` in §7). Static
+whole-window coercivity and same-index generator estimates are false as stated;
+the Taylor majorant diverges. Unconditional proofs of `G-X2-1`, the end-to-end
+`X1` unitary-rate wiring, the `X3c` concrete signed-charge bounds, and the `X4`
+closed-domain Dyson remainder remain open; see the Mathematical Gap Ledger in §7.
 Every task strictly adheres to [`book.tex`](book.tex) and [`../papers/Hashimoto.md`](../papers/Hashimoto.md): position/momentum $k \in \mathbb{R}^3$ and field $\varphi \in \mathbb{R}$ are **decoupled** coordinates of `L²(ℝ³_k × ℝ_φ)`, $\frac{\lambda}{4}(\varphi^2 - v^2)^2$ has no field derivatives (so **no quartic convolution, no jet constraints, and no outer quartic couplings are needed**), and **only the Krylov space in the SIRK approximations is discrete, never space and never momentum space** ($\int_{\mathbb{R}^3} d^3k$). Lattice (`siteModel`, `twoSite`, `ScalarGrid`), static-jet (`jetModel`), legacy Higgs (`sm_higgs_mechanism_sirk.rs`), and classical Fourier-convolution / multi-packet exchange checks are frozen contrast/comparison controls only.
 
 ## Baseline & 2026-12-17 Cross-Repo Status Summary
@@ -65,7 +73,7 @@ $$\varepsilon_{\mathrm{total}} \le \underbrace{\varepsilon_{\mathrm{win}}(C)}_{\
 |---|---|---|---|
 | **Existence & uniqueness of $\lambda\varphi^4$ in `book.tex`'s formalism** | **COMPLETE** (`inner_esa`, `outer_esa`, unconditional `Γ(e^{-it h_F}) = e^{-it (dΓ(h))_F}`, `contGap`/`contGapOdd`, `outerPvm`, `innerPvm`, Borel functional calculus, `outerConj`, parity commutation, momentum constraint `ChapterScalarMomentumConstraint.lean`, and `IF1`–`IF3` CS/Gaussian regulated ESA & factorizations). | None for existence/uniqueness. *(`W4` DONE `2026-12-18`: `coreDer_comm`, `fockSectorOp_comm`, `cbosonicSectorOp_comm`, `hbosonicFockOp_comm`, and `outerHam_eq_hbosonicFockOp_core` prove unbounded/core `[dΓ(A), dΓ(B)] = dΓ([A, B])`; `coreDer_interaction_lift` and `fockSectorOp_interaction_lift` lift the interaction picture. `flow_perturbation_dyson_remainder` and `twoParticle_first_order_tensor_identity` are proved for **bounded** self-adjoint `A, B`; `X4` extends them to unbounded `h_0 + λ V` on `polyGaussCore`.)* | `X4` |
 | **Bounded SIRK error — Layer 2 (complex-shift rank decay)** | **`V1` DONE (`phi4_sirk_apriori_realShift_decay`, `phi4_sirk_apriori_complexShift_decay`)**; **`W1` partial DONE (`2026-12-23..24`, audited):** `phi4_flowSymbol_unbounded_near_zero`, `phi4_flowSymbol_no_holomorphic_extension`, `phi4_spectralPoint`, `phi4_flowSymbol_spectral_tail_norm`, `phi4_spectral_tail_integral_le`, `phi4_spectralPoint_window_disc`, `phi4_spectralPoint_window_taylor_remainder`, `phi4_spectral_flow_error_truncated`, `phi4_spectral_flow_error_rate`, `phi4_innerEnergyCLM`, `phi4_spectral_operator_rate`, `phi4_resolventSymbol_innerEnergyCLM`, and `phi4_spectralPoint_innerEnergyCLM`. | **2026-12-25 AUDIT CATCH (`X1`):** `phi4_flowSymbol t γ z = exp(t/z - tγ)` evaluated at `z(E) = (iγ - E)⁻¹` equals `exp(-t(E+γ) + itγ)` — **the damped Euclidean semigroup times phase, NOT unitary `exp(-itE)`!** Thus `phi4_spectral_operator_rate` currently certifies the damped semigroup. Closing true unitary complex-shift SIRK requires `phi4_unitaryFlowSymbol t γ z := exp(tγ + it/z)` (bounded by `exp(tγ)` on `Im z < 0`), true vector spectral-measure tail `μ_x([M, ∞)) → 0`, and multi-shift rational Krylov assembly. | `X1` |
-| **Bounded SIRK error — Layer 1 (Hermite cutoff rate)** | **`V2` + `W2` partial DONE (`phi4_window_cutoff_rate_of_hn_moment_bound` / `_integral`, `norm_sq_sub_projOp_polyWindow_le`, `hn_phi4PolyHam_le`, `hn_polyWindow_le`, `phi4_window_hn_moment_bound`, `phi4_window_return_prob_error_unconditional`).** | **2026-12-25 AUDIT CATCH (`X2`):** `phi4_window_return_prob_error_unconditional` removes the moment hypothesis via the worst-case bound `hn m v ≤ (C+1)^m ‖v‖²`, giving an unconditional *finite* error bound at fixed `C` whose RHS scales as `(C+1)^(phi4LadderOrder p / 2)` (**growing with `C`**). A true unconditional `C → ∞` *decaying* `O((C+1)^{-k} t)` rate still requires a `C`-uniform moment bound on `w_C(s)`. | `X2` |
+| **Bounded SIRK error — Layer 1 (Hermite cutoff rate)** | **`V2` + `W2` partial DONE (`phi4_window_cutoff_rate_of_hn_moment_bound` / `_integral`, `norm_sq_sub_projOp_polyWindow_le`, `hn_phi4PolyHam_le`, `hn_polyWindow_le`, `phi4_window_hn_moment_bound`, `phi4_window_return_prob_error_unconditional`); `X2` reduction chain DONE 2026-12-30 (`phi4_window_residual_le_of_hn_moment`, `projected_defect_le_of_hn_moment`, `phi4_window_boundary_band_bound`, `phi4_window_hn_moment_bound_of_full_moment`, `phi4_window_cutoff_rate_of_full_moment`, `phi4_window_trajectory_tendsto`, `phi4_stoneFlow_hn_moment_bound_of_uniform_window`).** | **2026-12-30 AUDIT:** `phi4_window_return_prob_error_unconditional` removes the moment hypothesis only via the worst-case `(C+1)^m` bound, giving a fixed-`C` bound that *grows* with `C`. All conditional reductions now reduce to the single open input `G-X2-1`: a `C`-independent full Stone-flow moment bound `hn (2k + 2L) ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (M^2)` on `[0, t]`. Static coercivity and same-index generator estimates are false as stated; the Taylor majorant diverges for `t > 0` (see §7.2). | `X2` |
 | **Bounded SIRK error — Layers 3 + 4 (live Rust→Lean cert)** | **`V3a` + `V3b` + `W3` UNCONDITIONALLY DONE for both exported seeds (`ChapterScalarLiveCert.lean`, `ChapterScalarLiveMatrix.lean`, `ChapterScalarLiveCharge.lean`, `Work/Phi4Audit.lean`):** `live_c2m2_return_certificate_seed` and `live_c8m4_return_certificate_seed` discharge all matrix, endpoint, sharp signed-charge, near-real seed mismatch, and seed-norm hypotheses (**zero remaining hypotheses**). | Extending zero-hypothesis live certification beyond the two return-channel seeds: off-diagonal two-seed transitions (`0->4`, `1->5`, `|0,0⟩->|4,4⟩`), `IF5` continuous form-domain embedding for `ChapterScalarInInFrgLiveCert.lean` (finite-window matrix layer done in `ChapterScalarInInFrgLiveMatrix.lean`), and the continuous embedding + zero-hypothesis wrapper for the `C = 12, m = 6` paired-response cells (`λ: 1→1.1`, `width_k: 1→1.5`) (matrix layer, the degree-20 scaled-Taylor-to-exact-matrix-exponential bridge `paired_*_exp_amp_close` within `1/40000`, and the zero-hypothesis exact-flow wrapper `paired_*_exact_response_interval` / `paired_exact_response_separated` done in `ChapterScalarPairedResponse.lean`; the 450-label window embedding, form-domain embedding, and embedded basis paths are done in `ChapterScalarPairedResponseWindow.lean`, the dimensionless `width_k = 1.5` wide model `pairedWideModel p (3 / 2)` and its bundled self-adjoint/Stone-flow extension `pairedWideSelfAdjoint` / `pairedWideStoneFlow` are done in `ChapterScalarPairedResponseWide.lean`, and the continuous residual paths `paired*ContinuousResidual` with the residual-path data `paired*_residual_path_data` are done in `ChapterScalarPairedResponsePath.lean`; that file also proves the generic extension Duhamel bound `duhamel_signed_amplitude_bound_extension`, embeds the real Hermite seed `pairedWindowSeed`, proves the exact endpoint identity `⟪seed, paired*Path t⟫ = matrixExpAmp paired*G paired*c t` from the row-0 coefficient identity, and closes the conditional continuous response separation `paired_exact_response_separated_of_charge` using the three signed charges `paired*Charge`; the three path-0 leak norms are now kernel-checked at `≤ 10⁻⁶` (`paired*_leak_le`), while the scalar residual integral and the double residual integral of the three signed charges remain to be bounded (the Gram defect is absorbed into the exact row-0 identity)). | `X3` |
 | **Low-$\lambda$ perturbation vs non-perturbative SIRK cross-check** | **`W5` DONE (`2026-12-18`):** `phi4_perturbation_sirk.rs`, Cadabra2 §8c (`89` checks in `phi4_momentum_nested.cdb`, `PASS 40 / FAIL 0` across all `.cdb` modules on `2026-12-25`), and Rust test `perturbation_commutator_dyson_and_sirk_cross_check` (`26` tests in `phi4_momentum_sirk.rs`). | Off-diagonal channels (`0->4`, `1->5`, `|0,0⟩->sym|0,4⟩`, `|0,0⟩->|4,4⟩`) still lack certified SIRK intervals, `flow_perturbation_dyson_remainder` is bounded-generator only, and `IN3`'s local-source vertex-trace test remains `#[ignore]`. | `X3a`, `X4`, `X5` |
 
@@ -263,7 +271,7 @@ These five modular tasks close the remaining residual hypotheses (`W1`–`W3`) a
 
 - **Goal:** Remove the explicit hypothesis `∀ s ∈ [0, t], hn (2k + phi4LadderOrder p) (w_C s) ≤ M^2` from `phi4_window_cutoff_rate_of_hn_moment_bound` / `phi4_window_return_prob_error_of_hn_moment_bound` for seeds `x ∈ polyGaussCore`.
 - **Read first:** [`BookProof/Phi4/ChapterScalarWindows.lean`](BookProof/Phi4/ChapterScalarWindows.lean) (`polyWindow`, `hn_phi4PolyHam_le`, `totalDegree_innerHam_poly_le`), [`BookProof/Phi4/ChapterScalarSirkIntegration.lean`](BookProof/Phi4/ChapterScalarSirkIntegration.lean) (`phi4_window_residual_le_of_hn_moment`, `phi4_window_cutoff_rate_of_hn_moment_bound`).
-- **Approach:** Use finite-dimensional skew-adjoint evolution of `w_C s = exp(-i s P_C H P_C) x` inside `polyWindow p C`, plus the degree-`≤ 4` ladder commutator bound `|⟪v, [(N_tot + 1)^k, P_C H P_C] v⟫| ≤ K(p, k) ⟪v, (N_tot + 1)^{k + r} v⟫` (for `h_0 + λ V`, noticing Hermite energy dominates `(N_tot + 1)`) and Grönwall's inequality on `[0, t]` to bound `hn m (w_C s)` uniformly in `C` by a constant depending only on `(p, t, k, ‖(N_tot+1)^{k'} x‖)`.
+- **Approach (superseded 2026-12-30):** The earlier plan proposed a same-index commutator estimate `|⟪v, [(N_tot + 1)^k, P_C H P_C] v⟫| ≤ K(p, k) ⟪v, (N_tot + 1)^{k + r} v⟫` and Grönwall closure. That closure is **false**: the Hermite ladder operators raise the degree with coefficients growing in `C`, so no `C`-uniform estimate `√(hn m (T_C v)) ≤ K √(hn m v)` at a fixed index exists. The valid route is now the conditional reduction chain in `ChapterScalarSirkIntegration.lean` (see §6 `X2` and §7): close the single full Stone-flow moment input `G-X2-1`, then deduce the `C`-uniform window moment bound and the `O((C+1)^{-k} t)` rate.
 - **Verify:** `lake build BookProof.Phi4.ChapterScalarWindows BookProof.Phi4.ChapterScalarSirkIntegration Work.Phi4Audit` exits `0`.
 
 ### `W3` — Matrix-Level Live Certificate Verifier (`ChapterScalarLiveCert.lean` + `sm_defect.rs`)
@@ -311,9 +319,9 @@ Auditing the live `2026-12-25` Lean and Rust trees confirms that existence/uniqu
 
 | ID | Target files | Exact deliverable & acceptance criterion |
 |---|---|---|
-| **`X1`** | [`BookProof/Phi4/ChapterScalarSirkIntegration.lean`](BookProof/Phi4/ChapterScalarSirkIntegration.lean), [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean) | **Fix `phi4_flowSymbol` to true unitary `exp(-itE)` & close complex-shift SIRK rate:** `phi4_flowSymbol t γ z = exp(t/z - tγ)` evaluated at `z(E) = (iγ - E)⁻¹` gives `exp(-t(E+γ) + itγ)` (**damped Euclidean semigroup × phase, NOT unitary `exp(-itE)`**). Define `phi4_unitaryFlowSymbol t γ z := exp(tγ + i t / z)`, prove `phi4_unitaryFlowSymbol t γ (phi4_spectralPoint γ E) = exp(-i t E)` (linking `phi4_innerEnergyCLM` to `innerStoneFlow p t` via `innerBorelCalculus_exp_eq_innerStoneFlow`), prove the lower-half-plane bound `‖phi4_unitaryFlowSymbol t γ z‖ ≤ exp(tγ)` for `z.im < 0` + disc `ball (-I * A) R` (`0 < R < A`) covering `E ∈ [μ, M]`, replace the spurious `exp(-tE)` tail with true vector spectral-measure tail `μ_x([M, ∞)) → 0` (and Chebyshev `‖H^k x‖² / M^{2k}` on `D(H^k)`), and assemble the multi-shift rational Hashimoto–SIRK projection + Crouzeix compressed error bound. |
-| **`X2`** | [`BookProof/Phi4/ChapterScalarWindows.lean`](BookProof/Phi4/ChapterScalarWindows.lean), [`BookProof/Phi4/ChapterScalarSirkIntegration.lean`](BookProof/Phi4/ChapterScalarSirkIntegration.lean), [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean) | **True `C`-uniform decaying Hermite cutoff rate `O((C+1)^{-k} t)`:** `phi4_window_return_prob_error_unconditional` currently substitutes `hn m v ≤ (C+1)^m ‖v‖²`, so its RHS scales as `(C+1)^(phi4LadderOrder p / 2)` (**growing with `C`**). Replace that worst-case factor with a `C`-independent weighted Hermite moment bound `hn (2k + phi4LadderOrder p) (w_C s) ≤ M(p, t, k, x)^2` on `w_C(s) = exp(-i s P_C H P_C) x` (via Grönwall/commutator or energy-norm bounds, inspired by Rust's measured `1.79 → 0.0208` `C = 4..44` decay). |
-| **`X3`** | [`BookProof/Phi4/ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean), [`BookProof/Phi4/ChapterScalarInInFrgLiveCert.lean`](BookProof/Phi4/ChapterScalarInInFrgLiveCert.lean), [`../unfer/fock_sirk/src/sm_defect.rs`](../unfer/fock_sirk/src/sm_defect.rs) | **Extend zero-hypothesis `W3` live certification:** (**`X3a`**) Prove a two-seed transition-amplitude Duhamel theorem in Lean + implement Rust `sm_defect::transition_amplitude_interval_terms` (evolving both `w_i(s) ≈ e^{-isH} ψ_i` and `w_f(t-s) ≈ J e^{-i(t-s)H} ψ_f`) to certify off-diagonal channels (`0->4`, `1->5`, `|0,0⟩->sym|0,4⟩`, `|0,0⟩->|4,4⟩`) in `phi4_perturbation_sirk.rs` and `phi4_momentum_sirk.rs`. (**`X3b` matrix layer DONE 2026-12-25:** `ChapterScalarInInFrgLiveMatrix.lean` kernel-checks the exported `κ = 1` / `κ = 0` Krylov matrices (`G`, `c`, `F`) against the dyadic expectation and shift constants to `10⁻⁸` and `2·10⁻⁸`; the `κ = 0` residual-path bound `momContRegCS_zero_field_expectation_error_le_residual` and the shift wrapper `momContRegCS_field_shift_formDomain_zero_error_le_residual` now replace the state-error hypotheses of `momContRegCS_field_shift_formDomain_zero_error_le` by residual-path data on both regulators; `ChapterScalarInInFrgLiveWindow.lean` embeds the exported `κ = 1` / `κ = 0` Krylov basis vectors into `formDomain (momContRegCSPosSymOp p κ)` through `polyGaussCore (d := 4)`, kernel-checks their squared norm within `10⁻¹⁴` of `1`, and supplies the continuous residual paths (`ininWindowPath`, `ininWindowPathDeriv`, `ininWindowResidual`) together with `ininWindow_residual_path_data` for the domain, derivative, residual-equation, and continuity hypotheses; `momContRegCS_field_shift_live_residual_error_le` applies the shift residual wrapper to the live `κ = 1` / `κ = 0` paths; the residual integrals are now bounded explicitly by `ininWindowResidual_integral_le` / `ininWindowResidual_op_integral_le` through `ininWindowFactor` and the finite-dimensional operator norms; the exact-flow form norms `R₁, R₀` are now constrained by `ininKappa1_form_norm_bound` / `ininKappa0_form_norm_bound` through `csFormExtEquiv_symm_norm_sq_eq_graph` and `ininWindow_stoneU_form_norm_le`; `momContRegCS_field_shift_live_residual_error_le` now uses `ininKappa1FormBound p` / `ininKappa0FormBound p` directly. `ininLiveFieldShiftResidualBound_le_closed` and `momContRegCS_field_shift_live_residual_closed_le` now substitute the explicit residual integral bounds into the final live defect bound through `ininResidualNormBound` / `ininResidualOpNormBound`; `coreFieldOp_hermiteMvLp`, `coreFieldOp_ininWindowCore_apply`, and `inner_ininWindow_field_eq` now evaluate the field operator and its quadratic matrix element explicitly on the embedded Hermite window, and `ininWindowPath_inner_field_eq` / `ininWindowPath_inner_zeroField_eq` identify the live form-domain field insertions with the coordinate quadratic form `ininWindowFieldForm`; `ininKrylovFieldMatrix` and the matrix path lemmas rewrite these as Krylov `5 × 5` quadratic forms, and `toComplex_ininExpVal` bridges `ininExpVal` to the complex matrix-vector pairing; the symbolic field matrix now has a rational-radical decomposition (`q₀ + q₂√2 + q₃√3`) on computable occupation/key tables, `ininKrylovFieldMatrices_export_bound_rat` kernel-checks both regulators' entry-wise approximation to `ininKappa*F` at `10⁻⁹`, and the resulting complex entry bounds `2·10⁻⁹` (`ininKrylovFieldMatrix_kappa1_entry_norm_le`, `ininKrylovFieldMatrix_kappa0_entry_norm_le`) give the path-to-export comparison `ininKappaWindow_shift_sub_export_le` with bound `(1/20,000,000)(‖v₁‖² + ‖v₀‖²)`; `toComplex_ininTaylor` connects rational Taylor expectations to `ininTaylorQuad`, kernel-checked matrix norm bounds + degree-22 Taylor `phi4InInMatrix_shift_taylor22_bound` give `ininKappa*_export_quad_taylor22_le` at `≤ 1/2000`, and `ininLiveFieldShift_sub_shiftComplex_le` bounds the full complex exact-flow field shift by `ininLiveFieldShiftDefect p (1/20)` plus the path-export term, `1/1000` Taylor terms, and `2/50000000` shift constant; `ininLiveFieldShift_sub_shiftComplex_const_le` absorbs the path-export term into the single rational constant bound `ininLiveFieldShiftDefect p (1/20) + 1/50`; `ininLiveFieldShift_sub_shiftComplex_closed_le` replaces the live defect by the explicit finite-window bound, giving `ininLiveFieldShiftClosedBound p (1/20) + 1/50`.) (**`X3c` matrix layer DONE 2026-12-26:** `export_paired_response_cells` in `../unfer/fock_sirk/tests/phi4_momentum_sirk.rs` exports the three `C = 12, m = 6` cells (`base`, `coupled`, `spread`) with `G`, `c`, dyadic amplitudes, and return-probability intervals; `ChapterScalarPairedResponse.lean` transcribes the exact `5 × 5` matrices, kernel-checks the scaled Taylor amplitude `(∑_{k≤8}(tG/8)^k/k!)^8` at `t = 1/20` to `10⁻⁶`, verifies each cell lies inside its exported probability interval, and proves the coupling and momentum-spread finite-matrix responses are separated by `1/1000` and `1/20`; `ChapterScalarPairedResponseWindow.lean` embeds the 450-label basis into `polyGaussCore (d := 4)`, `ChapterScalarPairedResponseWide.lean` gives the wide self-adjoint/Stone flow, and `ChapterScalarPairedResponsePath.lean` proves the continuous residual-path data for all three cells. The numerical signed-charge discharge and the 450-row Gram defect remain.) |
+| **`X1`** | [`BookProof/Phi4/ChapterScalarSirkIntegration.lean`](BookProof/Phi4/ChapterScalarSirkIntegration.lean), [`Work/Phi4Audit.lean`](Work/Phi4Audit.lean) | **Unitary complex-shift SIRK rate:** Symbol fix DONE: `phi4_flowSymbol` is now the true unitary symbol `exp(tγ + i t/z)` (the old Euclidean symbol is `phi4_euclideanFlowSymbol`); `phi4_flowSymbol_spectralPoint`, lower-half-plane bound, vector spectral tail, Chebyshev tail, multi-shift rational resolvent identities, Crouzeix compressed error bound, and `phi4_unitaryTaylorSymbol` / `phi4_hashimotoTaylorOperator` are proved (2026-12-25). **OPEN `G-X1-1`:** no theorem in `./` connects `phi4_hashimotoTaylorOperator p t γ A N` (or a finite multi-shift rational family) to `innerStoneFlow p t` with an explicit unitary-error rate, so the end-to-end decaying SIRK rate is not yet assembled; see §7.3. |
+| **`X2`** | [`BookProof/Phi4/ChapterScalarSirkIntegration.lean`](BookProof/Phi4/ChapterScalarSirkIntegration.lean), [`BookProof/Phi4/ChapterScalarWindows.lean`](BookProof/Phi4/ChapterScalarWindows.lean), [`BookProof/Phi4/ChapterScalarPerturbation.lean`](BookProof/Phi4/ChapterScalarPerturbation.lean) | **C-independent full Stone-flow moment bound at order `2k + 2L` (`G-X2-1`):** Reduction chain DONE 2026-12-30: `phi4_window_residual_le_of_hn_moment`, `projected_defect_le_of_hn_moment`, `phi4_window_boundary_band_bound`, `phi4_window_hn_moment_bound_of_full_moment`, `phi4_window_cutoff_rate_of_full_moment`, and `phi4_window_trajectory_tendsto` reduce every conditional branch to `∀ s ∈ [0,t], hn (2k + 2L) ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (M^2)` with `M` independent of `C`. **OPEN:** no unconditional proof of that full bound exists in `./`; `H` has no `∂_k`, so `Dom(H^j)` plus translation `k`-moments do not control `k`-Hermite derivatives. Static coercivity / same-index generator estimates are false, and the Taylor majorant diverges for `t > 0`; see §7.2. |
+| **`X3`** | [`BookProof/Phi4/ChapterScalarAmplitudeDefect.lean`](BookProof/Phi4/ChapterScalarAmplitudeDefect.lean), [`BookProof/Phi4/ChapterScalarInInFrgLiveCert.lean`](BookProof/Phi4/ChapterScalarInInFrgLiveCert.lean), [`../unfer/fock_sirk/src/sm_defect.rs`](../unfer/fock_sirk/src/sm_defect.rs) | **Extend zero-hypothesis `W3` live certification:** (**`X3a`**) Prove a two-seed transition-amplitude Duhamel theorem in Lean + implement Rust `sm_defect::transition_amplitude_interval_terms` (evolving both `w_i(s) ≈ e^{-isH} ψ_i` and `w_f(t-s) ≈ J e^{-i(t-s)H} ψ_f`) to certify off-diagonal channels (`0->4`, `1->5`, `|0,0⟩->sym|0,4⟩`, `|0,0⟩->|4,4⟩`) in `phi4_perturbation_sirk.rs` and `phi4_momentum_sirk.rs`. (**`X3b` matrix layer DONE 2026-12-25:** `ChapterScalarInInFrgLiveMatrix.lean` kernel-checks the exported `κ = 1` / `κ = 0` Krylov matrices (`G`, `c`, `F`) against the dyadic expectation and shift constants to `10⁻⁸` and `2·10⁻⁸`; the `κ = 0` residual-path bound `momContRegCS_zero_field_expectation_error_le_residual` and the shift wrapper `momContRegCS_field_shift_formDomain_zero_error_le_residual` now replace the state-error hypotheses of `momContRegCS_field_shift_formDomain_zero_error_le` by residual-path data on both regulators; `ChapterScalarInInFrgLiveWindow.lean` embeds the exported `κ = 1` / `κ = 0` Krylov basis vectors into `formDomain (momContRegCSPosSymOp p κ)` through `polyGaussCore (d := 4)`, kernel-checks their squared norm within `10⁻¹⁴` of `1`, and supplies the continuous residual paths (`ininWindowPath`, `ininWindowPathDeriv`, `ininWindowResidual`) together with `ininWindow_residual_path_data` for the domain, derivative, residual-equation, and continuity hypotheses; `momContRegCS_field_shift_live_residual_error_le` applies the shift residual wrapper to the live `κ = 1` / `κ = 0` paths; the residual integrals are now bounded explicitly by `ininWindowResidual_integral_le` / `ininWindowResidual_op_integral_le` through `ininWindowFactor` and the finite-dimensional operator norms; the exact-flow form norms `R₁, R₀` are now constrained by `ininKappa1_form_norm_bound` / `ininKappa0_form_norm_bound` through `csFormExtEquiv_symm_norm_sq_eq_graph` and `ininWindow_stoneU_form_norm_le`; `momContRegCS_field_shift_live_residual_error_le` now uses `ininKappa1FormBound p` / `ininKappa0FormBound p` directly. `ininLiveFieldShiftResidualBound_le_closed` and `momContRegCS_field_shift_live_residual_closed_le` now substitute the explicit residual integral bounds into the final live defect bound through `ininResidualNormBound` / `ininResidualOpNormBound`; `coreFieldOp_hermiteMvLp`, `coreFieldOp_ininWindowCore_apply`, and `inner_ininWindow_field_eq` now evaluate the field operator and its quadratic matrix element explicitly on the embedded Hermite window, and `ininWindowPath_inner_field_eq` / `ininWindowPath_inner_zeroField_eq` identify the live form-domain field insertions with the coordinate quadratic form `ininWindowFieldForm`; `ininKrylovFieldMatrix` and the matrix path lemmas rewrite these as Krylov `5 × 5` quadratic forms, and `toComplex_ininExpVal` bridges `ininExpVal` to the complex matrix-vector pairing; the symbolic field matrix now has a rational-radical decomposition (`q₀ + q₂√2 + q₃√3`) on computable occupation/key tables, `ininKrylovFieldMatrices_export_bound_rat` kernel-checks both regulators' entry-wise approximation to `ininKappa*F` at `10⁻⁹`, and the resulting complex entry bounds `2·10⁻⁹` (`ininKrylovFieldMatrix_kappa1_entry_norm_le`, `ininKrylovFieldMatrix_kappa0_entry_norm_le`) give the path-to-export comparison `ininKappaWindow_shift_sub_export_le` with bound `(1/20,000,000)(‖v₁‖² + ‖v₀‖²)`; `toComplex_ininTaylor` connects rational Taylor expectations to `ininTaylorQuad`, kernel-checked matrix norm bounds + degree-22 Taylor `phi4InInMatrix_shift_taylor22_bound` give `ininKappa*_export_quad_taylor22_le` at `≤ 1/2000`, and `ininLiveFieldShift_sub_shiftComplex_le` bounds the full complex exact-flow field shift by `ininLiveFieldShiftDefect p (1/20)` plus the path-export term, `1/1000` Taylor terms, and `2/50000000` shift constant; `ininLiveFieldShift_sub_shiftComplex_const_le` absorbs the path-export term into the single rational constant bound `ininLiveFieldShiftDefect p (1/20) + 1/50`; `ininLiveFieldShift_sub_shiftComplex_closed_le` replaces the live defect by the explicit finite-window bound, giving `ininLiveFieldShiftClosedBound p (1/20) + 1/50`.) (**`X3c` matrix layer DONE 2026-12-26:** `export_paired_response_cells` in `../unfer/fock_sirk/tests/phi4_momentum_sirk.rs` exports the three `C = 12, m = 6` cells (`base`, `coupled`, `spread`) with `G`, `c`, dyadic amplitudes, and return-probability intervals; `ChapterScalarPairedResponse.lean` transcribes the exact `5 × 5` matrices, kernel-checks the scaled Taylor amplitude `(∑_{k≤8}(tG/8)^k/k!)^8` at `t = 1/20` to `10⁻⁶`, verifies each cell lies inside its exported probability interval, and proves the coupling and momentum-spread finite-matrix responses are separated by `1/1000` and `1/20`; `ChapterScalarPairedResponseWindow.lean` embeds the 450-label basis into `polyGaussCore (d := 4)`, `ChapterScalarPairedResponseWide.lean` gives the wide self-adjoint/Stone flow, and `ChapterScalarPairedResponsePath.lean` proves the continuous residual-path data for all three cells. The numerical signed-charge discharge and the 450-row Gram defect remain. **2026-12-30 note:** additional paired data/Gram/residual-bound modules have landed, but the concrete signed-charge bounds and the 450-row Gram defect are still open; see §7.3.) |
 | **`X4`** | [`BookProof/Phi4/ChapterScalarPerturbation.lean`](BookProof/Phi4/ChapterScalarPerturbation.lean), [`../unfer/fock_sirk/examples/phi4_perturbation_sirk.rs`](../unfer/fock_sirk/examples/phi4_perturbation_sirk.rs), [`../unfer/docs/phi4_momentum_nested.cdb`](../unfer/docs/phi4_momentum_nested.cdb) | **Unbounded continuous `h_0 + λ V` Dyson remainder & 3-particle cross-check:** Lift `flow_perturbation_dyson_remainder` (`K = 1, 2`) and `twoParticle_first_order_tensor_identity` from bounded self-adjoint `A, B` to unbounded `momContModel` `h_0 + λ V` on finite-moment core states (using `hn_phi4PolyHam_le` for `V = (1/4)(φ² - v²)²`), and add `X3a`-certified off-diagonal SIRK intervals + a 3-particle outer Dyson transition check in Rust and Cadabra2 (`§8d`). |
 | **`X5`** | [`../unfer/fock_sirk/tests/phi4_inin_frg.rs`](../unfer/fock_sirk/tests/phi4_inin_frg.rs), [`PHI4_ININ_FRG_PLAN.md`](PHI4_ININ_FRG_PLAN.md), [`cftproof.md`](cftproof.md) | **Well-conditioned `IN3` time discretization & rest-frame `WR1`–`WR2`/`WR7` OS2/clustering link:** **Rust `IN3` part DONE (2026-12-25):** `in3_staggered_fixed_field_eom_vertex_trace` is un-ignored and passes with the matched symmetric Strang action on the rectangular tensor-product window and the active `2m - 1` Keldysh source components (boundary causal source removed; `trace` matches `L` to gap `7.75e-4`). The remaining X5 work is the Lean link: execute `cftproof.md` `WR1`–`WR2` (lower-half-plane $U_\kappa(t - i\tau)$ + exact `OS2` Reflection Positivity at every $\kappa \ge 0$) and $\phi^4$'s Kato–Rellich complex-$\vec{k}$ exponential spatial clustering (`WR7`, where $\lambda\varphi^4$ dominates $-\frac{1}{2}|\operatorname{Im}\vec{k}|^2\varphi^2$). |
 
@@ -349,6 +357,12 @@ error bound `phi4_multiShift_crouzeix_compressed_bound` (no remaining Crouzeix
 hypothesis), and the Taylor polynomial objects `phi4_unitaryTaylorSymbol` /
 `phi4_hashimotoTaylorOperator`.  All new declarations are audited in
 `Work/Phi4Audit.lean`.
+
+**2026-12-30 scope note (`G-X1-1`):** This is assembly at the symbol, tail, and
+rational resolvent level only. There is no theorem in `./` wiring
+`phi4_hashimotoTaylorOperator p t γ A N` (or a finite multi-shift rational family)
+to `innerStoneFlow p t` with an explicit unitary-error rate, so the end-to-end
+decaying SIRK rate in the §6 `X1` row is still open; see §7.3.
 
 ### `X2` Partial Status (`2026-12-25`, STARTED)
 
@@ -545,6 +559,29 @@ only obstruction identified so far is that the generator `H` has no `∂_k` and
 kills neither momentum Hermite degree nor its decay.
 
 
+
+**2026-12-30 status (reduction chain DONE; one analytic input OPEN):** The
+projected-error Duhamel reduction now proves, in
+`BookProof/Phi4/ChapterScalarSirkIntegration.lean`,
+
+* `phi4_window_residual_le_of_hn_moment`;
+* `projected_defect_le_of_hn_moment` (dual boundary-band form, using
+  `phi4_window_boundary_band_bound`);
+* `phi4_window_hn_moment_bound_of_full_moment` /
+  `phi4_window_hn_moment_bound_at_of_full_moment`;
+* `phi4_window_cutoff_rate_of_full_moment`,
+  `phi4_window_return_prob_error_of_full_moment`, and their fixed-window
+  corollaries in `ChapterScalarSirkIntegration`/`ChapterScalarPerturbation`;
+* `phi4_window_trajectory_tendsto` (unconditional uniform convergence on
+  `[-t, t]`) and `phi4_stoneFlow_hn_moment_bound_of_uniform_window` (the converse
+  lower-semicontinuity passage via `hn_le_of_tendsto`).
+
+`phi4_window_hn_moment_bound_of_generator_estimate`,
+`phi4_window_hn_moment_bound_of_coercive`, and
+`phi4_window_hn_moment_bound_of_taylor_majorant` remain valid conditional
+interfaces, but their hypotheses are not available unconditionally (§7.2). The
+only remaining `X2` input is `G-X2-1` in §7.1.
+
 ### `X3a` Two-Seed Transition Theorem and Rust Certificate (`2026-12-25`, DONE)
 
 Added `duhamel_transition_amplitude_bound` and its near-real version
@@ -667,3 +704,115 @@ the explicit decaying cutoff term `O((C + 1)^{-k})` once X2's uniform moment
 hypothesis is available.
 The full statement on the unbounded closed operator domain (`clDom`/domain
 intersections, without the window projection) remains open.
+
+---
+
+## 7. Mathematical Gap Ledger (2026-12-30 audit)
+
+This is the maintained split between declarations proved in `./` (the X1/X2
+core declarations cited in §7.1 are audited in `Work/Phi4Audit.lean` with
+`[propext, Classical.choice, Quot.sound]` only) and the mathematical inputs that
+are still open. It supersedes stale suggestions
+above that a same-index Grönwall/commutator estimate, static coercivity, or a
+Taylor majorant closes `X2`.
+
+### 7.1 X2 proved reduction chain and the single open input
+
+The proved declarations in `BookProof/Phi4/ChapterScalarSirkIntegration.lean`
+(and the window tools in `ChapterScalarWindows.lean`) give:
+
+* `phi4_window_residual_le_of_hn_moment`: the residual
+  `(1 - projOp V) (H w)` on `polyWindow 4 C` is bounded by
+  `√(phi4LadderConst p (2k)) M / (C+1)^k` from
+  `hn (2k + L) w ≤ ENNReal.ofReal (M^2)`.
+* `projected_defect_le_of_hn_moment` with `phi4_window_boundary_band_bound`:
+  the projected generator defect `P_C H (1 - P_C) u` along the exact orbit is
+  bounded by `√(4·2^L·phi4LadderConst p 0) M / (C+1)^((2k+L)/2)` from
+  `hn (2k + 2L) u ≤ ENNReal.ofReal (M^2)`.
+* `phi4_window_hn_moment_bound_of_full_moment` /
+  `phi4_window_hn_moment_bound_at_of_full_moment`: a `C`-independent full
+  Stone-flow moment bound at order `2k + 2L` implies the corresponding uniform
+  windowed moment bound.
+* `phi4_window_cutoff_rate_of_full_moment`,
+  `phi4_window_return_prob_error_of_full_moment`, and the fixed-window
+  corollaries (`phi4_unbounded_flow_window_dyson_error_rate_of_full_moment`,
+  `phi4_resCLM_window_dyson_error_truncated_finite_of_full_moment`) give the
+  `O((C+1)^{-k} t)` rate from that single input.
+* `phi4_window_trajectory_tendsto` gives unconditional uniform convergence
+  `phi4WindowTrajectory p x C s → innerStoneFlow p s x` on `[-t, t]`;
+  `hn_le_of_tendsto` and `phi4_stoneFlow_hn_moment_bound_of_uniform_window` turn a
+  uniform window moment bound into an exact Stone-flow bound (lower
+  semicontinuity of `hn` along the convergent trajectories).
+
+Therefore every conditional `X2` branch reduces to one statement:
+
+> **Open X2 input (`G-X2-1`).** For fixed `p`, `k`, `t ≥ 0` and a fixed core seed
+> `x` (for example `x ∈ polyWindow 4 4`), there exists `M = M(p, x, k, t) < ∞`,
+> independent of `C`, such that
+> `∀ s ∈ [0, t], hn (2 * k + 2 * phi4LadderOrder p) ((innerSelfAdjoint p).stoneU s x) ≤ ENNReal.ofReal (M ^ 2)`.
+> Equivalently, by the implications above, the windowed family satisfies
+> `IsUniformWindowMomentBound p x k t M'` for some `C`-independent `M'`.
+
+### 7.2 Why the existing tools do not close `G-X2-1`
+
+1. **No `k`-derivative control from the form or the flow generator.** In
+   coordinates `(φ, k₁, k₂, k₃)`,
+   `H = ½(-∂_φ² + W(φ,k))`, with
+   `W = (λ/2)(φ² - v²)² + |k|²φ² + 1`.
+   `H` contains no `∂_{k_i}`. Powers `H^j` control `φ`-derivatives and
+   `W`-weighted `φ`-moments, while spatial translations
+   `U(a) = exp(i a·k)` commute with the flow and control pure `k`-multiplication
+   moments. Neither controls the `k`-Hermite derivatives `∂_{k_i}`: a function
+   with a cusp in `k` multiplied by a Gaussian can have finite `k`-moments and
+   finite `Dom(H^j)` moments while `hn m` diverges. New analytic regularity
+   (propagation of `k`-regularity, or a Schwartz/FIO preservation theorem) is
+   required.
+2. **Whole-window coercivity and whole-window same-index generator estimates are
+   false as stated.** On `polyWindow 4 C`, top Hermite modes make the ratios in
+   `IsWindowCoercive` and `IsWindowGeneratorEstimate` unbounded as `C → ∞`; the
+   corresponding theorems remain correct only as conditional interfaces.
+3. **The Taylor majorant diverges for `t > 0`.** Any admissible one-step ladder
+   constant `phi4LadderConst p m` dominates `5^m`, so the product in
+   `phi4WindowTaylorMajorant` grows at least like
+   `5^(n m + L n(n-1)/2)`, defeating the `n!` factor. Thus
+   `phi4_window_taylorPartial_tendsto_flow` and
+   `phi4_window_hn_moment_bound_of_taylor_majorant` do not give an
+   unconditional bound.
+4. **Convergence alone is one-sided.** `phi4_window_trajectory_tendsto` gives
+   strong (uniform-in-`s`) convergence, and `hn_le_of_tendsto` is lower
+   semicontinuity: it gives the full moment bound from a uniform window bound,
+   not a uniform window bound from a model-free full bound.
+5. **Comparison with the corpus.** This gap has the same character as the open
+   elliptic-regularity input `FormDomainComparison` in
+   `BookProof/Sm/ChapterSmFormDomainComparison.lean` /
+   `ChapterSmReverseEllipticResidual.lean`, and the open QYM analogue `Y16b` in
+   `PLAN_LEAN_SPECIALIST_QYM_FLOW.md`.
+
+### 7.3 Other mathematical gaps visible in `./`
+
+* **`G-X1-1` — X1 unitary SIRK end-to-end rate.** The half-plane symbol
+  `phi4_flowSymbol`, spectral point identities, power/Chebyshev tail lemmas,
+  multi-shift rational resolvent identities, and the objects
+  `phi4_unitaryTaylorSymbol` / `phi4_hashimotoTaylorOperator` are proved and
+  audited. However, `./` has no theorem connecting
+  `phi4_hashimotoTaylorOperator p t γ A N` (or a finite multi-shift rational
+  family) to `innerStoneFlow p t` with an explicit unitary-error rate. The
+  assembly pieces do not yet assemble the decaying rate requested in the §6 `X1`
+  row.
+* **`G-X3c-1` — paired-response concrete signed-charge bounds.** The
+  paired-response window, wide flow, continuous residual-path data, and the
+  generic charge reduction `pairedCharge_le_of_constant_bounds` exist.
+  `paired_exact_response_separated_of_charge` still takes the three charges as
+  hypotheses; `./` does not yet state concrete closed rational bounds on
+  `pairedBaseCharge`, `pairedCoupledCharge`, `pairedSpreadCharge`, nor the
+  remaining 450-row Gram defect. The newly committed paired data/Gram/residual
+  modules provide finite rational setup, not the final charge inequality.
+* **`G-X4-1` — closed-domain Dyson remainder.** The finite-window `h₀ + λ V`
+  Dyson statements (with `momWindow` projections and Taylor remainder budgets)
+  are proved. The version on the full closed operator domain `clDom` without a
+  window projection remains open, as recorded in the §6 `X4` rows.
+* **Scope boundary.** The Lean development establishes properties of the
+  fixed-charge `momContModel p` fibre and its outer Fock lift with a certified
+  lower gap. It does not claim a continuum four-dimensional Yang–Mills or
+  `φ⁴₄` existence/mass-gap theorem, and the QYM continuum rows are tracked
+  separately in `PLAN_LEAN_SPECIALIST_QYM_FLOW.md`.
