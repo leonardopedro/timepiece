@@ -6216,6 +6216,22 @@ theorem phi4_window_return_prob_error_of_full_moment
         phi4LadderConst p 0) * Mfull * t) ^ 2) := Real.sqrt_nonneg _
   exact phi4_window_return_prob_error_uniform p x hM ht huniform hC (hx C hC)
 
+/-- **X2 return-probability error from the named full-moment input (`G-X2-1`).** -/
+theorem phi4_window_return_prob_error_of_fullStoneFlowMomentBound
+    (p : Parameters) (x : L2d 4) {k : ℕ} {t Mfull : ℝ}
+    (hMfull : 0 ≤ Mfull) (ht : 0 ≤ t)
+    (hx : ∀ C : ℕ, 4 ≤ C → x ∈ polyWindow 4 C)
+    (hfull : IsFullStoneFlowMomentBound p x k t Mfull)
+    {C : ℕ} (hC : 4 ≤ C) :
+    |‖⟪x, phi4WindowTrajectory p x C t⟫_ℂ‖ ^ 2 -
+        ‖⟪x, innerStoneFlow p t x⟫_ℂ‖ ^ 2| ≤
+      2 * ‖x‖ ^ 3 * (Real.sqrt (phi4LadderConst p (2 * k)) *
+        Real.sqrt (2 * Mfull ^ 2 +
+          2 * (Real.sqrt (4 * (2 : ℝ) ^ phi4LadderOrder p *
+            phi4LadderConst p 0) * Mfull * t) ^ 2) /
+        (C + 1 : ℝ) ^ k * t) :=
+  phi4_window_return_prob_error_of_full_moment p x hMfull ht hx hfull hC
+
 set_option maxHeartbeats 1000000 in
 -- reason: combining the exponential Taylor series with the bounded window generator.
 /-- The finite Taylor partial sums of the compressed window generator converge to the

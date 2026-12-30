@@ -51,11 +51,12 @@ Faris–Lavine, `FarisLavine.essentiallySelfAdjointOn_of_square_comparison`.
 
 ## Honest boundary
 
-* The one input that is **not** proved is the essential self-adjointness of `N_NS` itself
-  (equivalently, since `N_NS ≥ 1`, density of `(N_NS + 1)` applied to the core).  It is carried
-  as an explicit hypothesis.  This is a genuine reduction, not a proof of essential
-  self-adjointness of `H_NS`.  The commutator part of Faris–Lavine is fully discharged, and what
-  is left is the self-adjointness of the positive operator `N_NS`.
+* The essential self-adjointness of `N_NS` itself is proved in
+  `BookProof/Ns/ChapterNsSquareComparisonEsa.lean` (as `nsSquareComparison_esa`), using the
+  Leray energy as a polynomial Lyapunov function and
+  `KvnKato.lyapunovComparison_esa_poly`.  This module keeps the hypothesis form as the abstract
+  Faris–Lavine reduction; the new module discharges it for every finite-mode `NsSystem` and
+  proves `nsKoopman_esa`.
 * Why no simpler `N` was used: a comparison operator for a first-order generator must be
   invariant under the classical flow up to a bounded exponential rate, in both time directions.
   For a polynomial `N` built from `u` and `π`, the quadratic advection makes the

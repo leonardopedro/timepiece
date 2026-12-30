@@ -220,6 +220,30 @@ theorem polytropic_cavitation_tendsto_atTop (ρ₀ K γ : ℝ) (hρ₀ : 0 < ρ�
   unfold BarotropicEOS.storedEnergy BarotropicEOS.density polytropicEOS
   ring
 
+/-- **General cavitation barrier:** any stored energy that diverges as `J → 0⁺` exceeds every
+bound on a right-neighbourhood of `0`; bounded-energy states stay away from `J = 0`. -/
+theorem cavitation_barrier_of_tendsto_atTop (W : ℝ → ℝ)
+    (hW : Tendsto W (nhdsWithin 0 (Set.Ioi 0)) atTop) (M : ℝ) :
+    ∃ δ > 0, ∀ J : ℝ, 0 < J → J < δ → M < W J := by
+  have hev : ∀ᶠ J in nhdsWithin 0 (Set.Ioi 0), M < W J :=
+    hW.eventually (eventually_atTop.mpr
+      ⟨M + 1, fun y hy => lt_of_lt_of_le (lt_add_one M) hy⟩)
+  rw [eventually_nhdsWithin_iff] at hev
+  rw [Metric.eventually_nhds_iff] at hev
+  obtain ⟨δ, hδ, h⟩ := hev
+  refine ⟨δ, hδ, fun J hJ0 hJδ => h ?_ (Set.mem_Ioi.mpr hJ0)⟩
+  rw [Real.dist_eq, sub_zero, abs_of_pos hJ0]
+  exact hJδ
+
+/-- Polytropic cavitation barrier: for every energy bound `M` there is `δ > 0` such that
+`M < W(J)` whenever `0 < J < δ`. -/
+theorem polytropic_cavitation_barrier (ρ₀ K γ : ℝ) (hρ₀ : 0 < ρ₀) (hK : 0 < K)
+    (hγ : 1 < γ) (M : ℝ) :
+    ∃ δ > 0, ∀ J : ℝ, 0 < J → J < δ →
+      M < (polytropicEOS ρ₀ K γ hρ₀ hγ).storedEnergy J :=
+  cavitation_barrier_of_tendsto_atTop _
+    (polytropic_cavitation_tendsto_atTop ρ₀ K γ hρ₀ hK hγ) M
+
 /-- **Weakly compressible quadratic-in-`(J - 1)` EOS** recovering the penalty `V_κ`. -/
 def weaklyCompressibleEnergy (κ : ℝ) (J : ℝ) : ℝ := (κ / 2) * (J - 1) ^ 2
 
@@ -234,6 +258,173 @@ theorem hasDerivAt_weaklyCompressibleEnergy (κ J : ℝ) :
     simpa using ((hasDerivAt_id J).sub_const 1).pow 2
   convert h1.const_mul (κ / 2) using 1
   ring
+
+/-- **Weakly compressible pressure (`CHECK 26`):** `p = -dW/dJ = κ(1 - J)`. -/
+theorem hasDerivAt_weaklyCompressiblePressure (κ J : ℝ) :
+    HasDerivAt (fun x => -weaklyCompressibleEnergy κ x) (κ * (1 - J)) J := by
+  have h := (hasDerivAt_weaklyCompressibleEnergy κ J).neg
+  convert h using 1
+  ring
+
+/-- Weakly compressible stored energy in the density variable: `ρ₀ e = W(J)` at `ρ = ρ₀/J`. -/
+theorem weaklyCompressibleEnergyRho_stored (κ ρ₀ J : ℝ) (hρ₀ : ρ₀ ≠ 0) (hJ : J ≠ 0) :
+    ρ₀ * ((κ / (2 * ρ₀)) * (ρ₀ / (ρ₀ / J) - 1) ^ 2) = weaklyCompressibleEnergy κ J := by
+  unfold weaklyCompressibleEnergy
+  field_simp [hρ₀, hJ]
+
+/-- **Weakly compressible sound speed (`CHECK 27`):** `dp/dρ = κ ρ₀ / ρ²`. -/
+theorem hasDerivAt_weaklyCompressiblePressureRho (κ ρ₀ ρ : ℝ) (hρ : ρ ≠ 0) :
+    HasDerivAt (fun r => κ * (1 - ρ₀ / r)) (κ * ρ₀ / ρ ^ 2) ρ := by
+  have hinv : HasDerivAt (fun r : ℝ => r⁻¹) (-(ρ ^ 2)⁻¹) ρ := hasDerivAt_inv hρ
+  have hdiv : HasDerivAt (fun r : ℝ => ρ₀ / r) (-ρ₀ / ρ ^ 2) ρ := by
+    have h := hinv.const_mul ρ₀
+    convert h using 1
+    field_simp [hρ]
+  have h := ((hasDerivAt_const ρ (1 : ℝ)).sub hdiv).const_mul κ
+  convert h using 1
+  ring
+
+/-- At the reference density the weak sound speed squared is `κ / ρ₀`. -/
+theorem weaklyCompressible_soundSpeed_at_rho0 (κ ρ₀ : ℝ) (hρ₀ : ρ₀ ≠ 0) :
+    κ * ρ₀ / ρ₀ ^ 2 = κ / ρ₀ := by
+  field_simp [hρ₀]
+
+/-- **Weakly compressible incompressible limit (`CHECK 28`):** `J = 1 - p/κ` when
+`p = κ(1 - J)` and `κ ≠ 0`. -/
+theorem weaklyCompressible_J_of_pressure (κ J : ℝ) (hκ : κ ≠ 0) :
+    1 - (κ * (1 - J)) / κ = J := by
+  field_simp [hκ]
+  ring
+
+/-! ## Part 1b — Non-barotropic thermodynamics & entropy production (`NSA-3` Lean) -/
+
+/-- **Non-barotropic equation of state** `e(ρ, s)` on `ρ > 0`: pressure
+`p = ρ² ∂_ρ e|_s`, temperature `T = ∂_s e|_ρ`. -/
+structure NonBarotropicEOS where
+  rho0 : ℝ
+  rho0_pos : 0 < rho0
+  energy : ℝ → ℝ → ℝ
+  energyDerivRho : ℝ → ℝ → ℝ
+  energyDerivS : ℝ → ℝ → ℝ
+  hasDerivAt_rho {ρ s : ℝ} (hρ : 0 < ρ) :
+    HasDerivAt (fun r => energy r s) (energyDerivRho ρ s) ρ
+  hasDerivAt_s (ρ s : ℝ) :
+    HasDerivAt (fun σ => energy ρ σ) (energyDerivS ρ s) s
+
+namespace NonBarotropicEOS
+
+variable (E : NonBarotropicEOS)
+
+/-- Thermodynamic pressure `p = ρ² ∂_ρ e|_s`. -/
+def pressure (ρ s : ℝ) : ℝ := ρ ^ 2 * E.energyDerivRho ρ s
+
+/-- Thermodynamic temperature `T = ∂_s e|_ρ`. -/
+def temperature (ρ s : ℝ) : ℝ := E.energyDerivS ρ s
+
+/-- **Pressure law (`CHECK 20`):** `p = ρ² (∂e/∂ρ)_s`. -/
+theorem pressure_eq (ρ s : ℝ) :
+    E.pressure ρ s = ρ ^ 2 * E.energyDerivRho ρ s := rfl
+
+/-- The density derivative of `e` at fixed entropy equals `p / ρ²`. -/
+theorem hasDerivAt_rho_pressure {ρ s : ℝ} (hρ : 0 < ρ) :
+    HasDerivAt (fun r => E.energy r s) (E.pressure ρ s / ρ ^ 2) ρ := by
+  have h := E.hasDerivAt_rho (s := s) hρ
+  convert h using 1
+  unfold pressure
+  field_simp [hρ.ne']
+
+/-- The entropy derivative of `e` at fixed density is the temperature `T`. -/
+theorem hasDerivAt_s_temperature (ρ s : ℝ) :
+    HasDerivAt (fun σ => E.energy ρ σ) (E.temperature ρ s) s := by
+  simpa [temperature] using E.hasDerivAt_s ρ s
+
+/-- **Gibbs law (`CHECK 21`):** `de = (p/ρ²) dρ + T ds` with `T = ∂_s e|_ρ`. -/
+theorem gibbs_form_eq (ρ s dρ ds : ℝ) (hρ : ρ ≠ 0) :
+    (E.pressure ρ s / ρ ^ 2) * dρ + E.temperature ρ s * ds =
+      E.energyDerivRho ρ s * dρ + E.energyDerivS ρ s * ds := by
+  unfold pressure temperature
+  field_simp [hρ]
+
+/-- Along a density path with fixed entropy, `Ė = (∂_ρ e) ρ̇`. -/
+theorem hasDerivAt_energy_rhoOnly {ρ : ℝ → ℝ} {s t ρdot : ℝ}
+    (hρpos : 0 < ρ t) (hρ : HasDerivAt ρ ρdot t) :
+    HasDerivAt (fun τ => E.energy (ρ τ) s) (E.energyDerivRho (ρ t) s * ρdot) t :=
+  (E.hasDerivAt_rho hρpos).comp t hρ
+
+/-- Along an entropy path with fixed density, `Ė = T ṡ`. -/
+theorem hasDerivAt_energy_sOnly {s : ℝ → ℝ} {ρ t sdot : ℝ}
+    (hs : HasDerivAt s sdot t) :
+    HasDerivAt (fun τ => E.energy ρ (s τ)) (E.energyDerivS ρ (s t) * sdot) t :=
+  (E.hasDerivAt_s ρ (s t)).comp t hs
+
+/-- **Entropy production (`CHECK 22`):** if `ṡ = Φ / (ρ T)`, then `ρ T ṡ = Φ`. -/
+theorem entropy_production_eq {ρ T Φ sdot : ℝ} (hρ : ρ ≠ 0) (hT : T ≠ 0)
+    (hsdot : sdot = Φ / (ρ * T)) : ρ * T * sdot = Φ := by
+  rw [hsdot]
+  field_simp [hρ, hT]
+
+/-- The temperature-weighted entropy rate is the viscous dissipation over density. -/
+theorem viscous_energy_rate {ρ s Φ sdot : ℝ} (hρ : ρ ≠ 0)
+    (hT : E.temperature ρ s ≠ 0)
+    (hsdot : sdot = Φ / (ρ * E.temperature ρ s)) :
+    E.temperature ρ s * sdot = Φ / ρ := by
+  have h := entropy_production_eq (ρ := ρ) (T := E.temperature ρ s)
+    (Φ := Φ) (sdot := sdot) hρ hT hsdot
+  rw [← h]
+  field_simp [hρ]
+
+end NonBarotropicEOS
+
+/-! ## Part 1c — Material shear tensor & viscous dissipation (`CHECK 23–24`) -/
+
+/-- Material-coordinate shear tensor `S_ij = du_ij + du_ji - (2/3)(div u)δ_ij`, with
+`div u = ∑_l du_ll`. -/
+def shearTensor (du : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
+  du i j + du j i - (2 / 3 : ℝ) * (∑ l : Fin 3, du l l) * (if i = j then 1 else 0)
+
+/-- The shear tensor is symmetric. -/
+theorem shearTensor_symm (du : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) :
+    shearTensor du i j = shearTensor du j i := by
+  unfold shearTensor
+  by_cases h : i = j
+  · subst h; rfl
+  · have hji : j ≠ i := fun h' => h h'.symm
+    simp [h, hji]
+    ring
+
+/-- **Trace-free shear tensor (`CHECK 23`):** `∑_i S_ii = 0`. -/
+theorem shearTensor_trace_zero (du : Fin 3 → Fin 3 → ℝ) :
+    ∑ i : Fin 3, shearTensor du i i = 0 := by
+  simp [Fin.sum_univ_three, shearTensor]
+  ring
+
+/-- **Symmetric shear square (`CHECK 24`):** the full nine-entry square collapses to the
+three diagonal squares plus twice the three off-diagonal squares. -/
+theorem shearTensor_sum_sq_eq_six (du : Fin 3 → Fin 3 → ℝ) :
+    (∑ i : Fin 3, ∑ j : Fin 3, (shearTensor du i j) ^ 2) =
+      (shearTensor du 0 0) ^ 2 + (shearTensor du 1 1) ^ 2 + (shearTensor du 2 2) ^ 2 +
+        2 * ((shearTensor du 0 1) ^ 2 + (shearTensor du 0 2) ^ 2 +
+          (shearTensor du 1 2) ^ 2) := by
+  simp only [Fin.sum_univ_three]
+  have h01 : shearTensor du 1 0 = shearTensor du 0 1 := (shearTensor_symm du 1 0)
+  have h02 : shearTensor du 2 0 = shearTensor du 0 2 := (shearTensor_symm du 2 0)
+  have h12 : shearTensor du 2 1 = shearTensor du 1 2 := (shearTensor_symm du 2 1)
+  rw [h01, h02, h12]
+  ring
+
+/-- Material viscous dissipation tensor
+`Φ = μ ∑_{ij} S_ij² + ζ (div u)²`. -/
+def viscousDissipation (μ ζ : ℝ) (du : Fin 3 → Fin 3 → ℝ) : ℝ :=
+  μ * (∑ i : Fin 3, ∑ j : Fin 3, (shearTensor du i j) ^ 2) +
+    ζ * (∑ i : Fin 3, du i i) ^ 2
+
+/-- **Sum-of-squares dissipation (`CHECK 24`):** for `μ ≥ 0` and `ζ ≥ 0`, `Φ ≥ 0`. -/
+theorem viscousDissipation_nonneg {μ ζ : ℝ} (hμ : 0 ≤ μ) (hζ : 0 ≤ ζ)
+    (du : Fin 3 → Fin 3 → ℝ) : 0 ≤ viscousDissipation μ ζ du := by
+  unfold viscousDissipation
+  have hsum : 0 ≤ ∑ i : Fin 3, ∑ j : Fin 3, (shearTensor du i j) ^ 2 :=
+    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _
+  exact add_nonneg (mul_nonneg hμ hsum) (mul_nonneg hζ (sq_nonneg _))
 
 /-! ## Part 2 — Unconstrained compressible Galerkin Lagrangian Koopman ESA (`NS-C2`) -/
 

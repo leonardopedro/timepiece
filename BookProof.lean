@@ -4729,6 +4729,13 @@ import BookProof.Qym.ChapterYangMillsMomContGap
 -- Stone/PVM commutation, and the local-vs-global boundary on decoupled `(k, A)`.
 import BookProof.Qym.ChapterYangMillsSUNSymmetry
 import BookProof.Qym.ChapterYangMillsSUNFlow
+-- `ChapterYangMillsLongitudinalBrstDensity`: post-Weyl-gauge spatial-Lorenz/Coulomb longitudinal
+-- gauge fixing for pure Yang–Mills (`u1GaugeAlgebra`, `suNGaugeAlgebra`, `su3GaugeAlgebra`),
+-- Helmholtz split, real direct-Fourier Faddeev–Popov operator (globally invertible for `k ≠ 0`),
+-- positive-definite CAR longitudinal BRST gauge fixing, canonical `+` sign & non-normality of
+-- `a_∥^a(k)`, complex coherent-state FP ball, and `YmLongDiagDensity` / `YmLongCohDiagDensity`
+-- (`|α_∥⟩⟨α_∥|` Glauber–Sudarshan `P`-representation) preserving full transverse coherence.
+import BookProof.Qym.ChapterYangMillsLongitudinalBrstDensity
 import BookProof.Qym.ChapterYangMillsK0ExcitationGap
 -- `ChapterYangMillsExistenceUniqueness`: existence and uniqueness of continuous-momentum
 -- Yang–Mills (`ymMomContModel`) including spatial translations, Dirac momentum-constraint
@@ -4767,6 +4774,7 @@ import BookProof.Phi4.ChapterScalarSpectralMeasure
 import BookProof.Phi4.ChapterScalarResolventIntegral
 import BookProof.Phi4.ChapterScalarSpectralPvm
 import BookProof.Phi4.ChapterScalarSirkIntegration
+import BookProof.Phi4.ChapterScalarMomentumRegularity
 import BookProof.Phi4.ChapterScalarMomentumConstraint
 import BookProof.Phi4.ChapterScalarOddGap
 import BookProof.Phi4.ChapterScalarAmplitudeDefect
@@ -4858,10 +4866,11 @@ import BookProof.Ns.ChapterNsLinearKoopmanEsa
 import BookProof.ChapterL2TensorPowerUnitary
 -- 2026-09-24f: Faris–Lavine on a core (`N + 1` with dense range; ESA of a positive `N` suffices)
 -- and the nonlinear Navier–Stokes Koopman generator with the comparison `N = H_NS² + 1 + ‖u‖²`
--- (exact commutation relation `i[H_NS, N] = i[H_NS, E] = −2ν Σ λ u²`); the ESA of `N` itself is
--- the remaining explicit hypothesis.
+-- (exact commutation relation `i[H_NS, N] = i[H_NS, E] = −2ν Σ λ u²`).  The Leray energy is a
+-- polynomial Lyapunov function, so `N_NS` is unconditionally ESA in `ChapterNsSquareComparisonEsa`.
 import BookProof.Toolbox.ChapterFarisLavineDenseCore
 import BookProof.Ns.ChapterNsNonlinearFarisLavine
+import BookProof.Ns.ChapterNsSquareComparisonEsa
 -- Lagrangian Navier–Stokes: the incompressibility determinant `det(I + ∇ξ)` as a triple momentum
 -- convolution (spatial derivatives as momenta), the volume penalty, the generic Koopman/Lyapunov
 -- Faris–Lavine theorem, and its Lagrangian instance (ESA of `N_L = H_L² + E` is the explicit
@@ -5427,6 +5436,7 @@ import BookProof.Sm.ChapterSmMomContFullEsa
 import BookProof.Sm.ChapterSmGradedFockEsa
 import BookProof.Sm.ChapterSmExistenceUniqueness
 import BookProof.Sm.ChapterSmWeylGaugeSinglet
+import BookProof.Sm.ChapterQcdWeylBrstDensity
 import BookProof.Ns.ChapterNsCompressibleLagrangian
 import BookProof.Qg.ChapterQgMomCont
 import BookProof.Qg.ChapterQgScalaronExcitationGap

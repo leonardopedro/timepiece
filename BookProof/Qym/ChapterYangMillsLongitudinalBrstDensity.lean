@@ -5,7 +5,7 @@ import BookProof.ChapterBookBrstGaugeFixing
 
 /-!
 # Weyl + Spatial-Lorenz Longitudinal Gauge Fixing, Non-Normal Ladder Operators, and
-Coherent-State / `A_∥`-Diagonal Density Matrices for Pure Yang–Mills
+Mandatory `A_∥`-Diagonal Density Matrices for Pure Yang–Mills
 
 This module formalizes `book.tex`'s post-Weyl-gauge (`A_0^a = 0`) longitudinal spatial-Lorenz /
 Coulomb gauge-fixing formalism directly for the **pure Yang–Mills** continuous-momentum
@@ -44,29 +44,37 @@ with `Nc = 8` on `L²(ℝ²⁷)`).
    - Abelian `U(1)` limit `u1GaugeAlgebra`: `(Ω_{U(1)}^loc)² = 0`, `[Ω_{U(1)}^loc, H_0] = 0`, and
      the exact `|k|²` ghost mass term in `{Ω_{U(1)}^loc, Ψ_∥}`.
 
-4. **Part 4 — Longitudinal ladder operators (`+` sign, non-normality) & complex coherent-state FP
-   operator `M_coh(k, α_∥)`:**
-   - In the Mehler `e^{-‖x‖²/4}` convention (`momOp_apply`), `a_∥^a(k) = ½ A_∥^a + i π_∥^a =
-     k̂·∇_{A^a}` (the **plus** sign) annihilates `pgLp 1`, while `(a_∥^a(k))† = ½ A_∥^a − i π_∥^a`
-     (the **minus** sign) is creation (`(a_∥^a)† 1 ≠ 0` for `k ≠ 0`).
-   - Exact CCR `[a_∥^a(k), (a_∥^b(k))†] = δ_{ab}` for `k ≠ 0`, hence **explicit non-normality**
-     (`ymLongAnnih_nonNormal`): `a_∥^a` has no orthonormal eigenbasis, so a density matrix cannot
-     be diagonal in `a_∥^a` and is instead diagonal in the **overcomplete coherent states
-     `|α_∥⟩⟨α_∥|`** (Glauber–Sudarshan `P`-representation) for `A_∥`.
+4. **Part 4 — Two-part longitudinal obstruction & negative diagnostic for `M_coh(k, α_∥)`:**
+   - **Obstruction 1 (non-normality of `a_∥^a`):** In the Mehler `e^{-‖x‖²/4}` convention
+     (`momOp_apply`), `a_∥^a(k) = ½ A_∥^a + i π_∥^a = k̂·∇_{A^a}` (the **plus** sign) annihilates
+     `pgLp 1`, while `(a_∥^a(k))† = ½ A_∥^a − i π_∥^a` (the **minus** sign) is creation. Exact CCR
+     `[a_∥^a(k), (a_∥^b(k))†] = δ_{ab}` gives `ymLongAnnih_nonNormal`, ruling out diagonalization
+     in `a_∥^a`.
+   - **Obstruction 2 (impossibility of longitudinal coherent-state diagonalization):** For the
+     normalized longitudinal coherent state `ψ_α(A_∥) = π^{-1/4} e^{-(A_∥ - √2 Re α)²/2 + i√2 Im(α) A_∥}`
+     (`cohWavefn1D`), distinct states are non-orthogonal (`|⟨α|β⟩|² = e^{-|α-β|²} > 0`), every
+     projector kernel `ψ_α(x) ψ_α(y)*` is nonzero off the `A_∥`-diagonal (and every real-slice
+     convex mixture has strictly positive off-diagonal real part), and every state or convex
+     mixture has strictly positive longitudinal electric-momentum variance
+     `⟨π_∥²⟩ = ½ + 2(Im α)² ≥ ½ > 0`, violating `π_∥ = 0`.
+   - **Complex FP negative diagnostic (`ymCohFpMat`):** On the real slice `α_∥ = A_∥/√2`,
+     `M_coh = (1/√2) M_YM(k, A_∥)` and stays invertible inside the small-imaginary ball
+     `∑_{a,b} (ad(Im α_∥)_{ab})² < |k|²/2`, **but** complexifying `A_∥ → α_∥` destroys global
+     invertibility: `su2_ymCohFpMat_singular_imag` exhibits an explicit `det = 0` Gribov zero at
+     `Im α₂ = |k|/(g √2)`.
    - Transverse commutativity (`ymLongAnnih_comm_trans`), global `adFlow` covariance
-     (`ymLongAnnih_rot_covariant`), Abelian `U(1)` annihilation-operator BRST gauge fixing
-     (`ymU1AnnihBrstGaugeFix_eq`), and the complex Faddeev–Popov operator
-     `ymCohFpMat G g k α = (|k|/√2) I − g ad(α)` (real-slice reduction to `(1/√2) M_YM(k, A_∥)`
-     and invertibility on the explicit small-imaginary Frobenius ball).
+     (`ymLongAnnih_rot_covariant`), and Abelian `U(1)` annihilation-operator BRST gauge fixing
+     (`ymU1AnnihBrstGaugeFix_eq`).
 
-5. **Part 5 — Partially-diagonal QYM density matrices (`A_∥`-diagonal and coherent-state diagonal):**
-   - `YmLongDiagDensity Nc H_perp`: classical normalized distribution only in `(k, A_∥)` paired
-     with an arbitrary coherent unit state in the transverse gluon Hilbert space `H_perp`
+5. **Part 5 — Mandatory `A_∥`-diagonal longitudinal densities & arbitrary perpendicular sector:**
+   - `YmLongDiagDensity Nc H_perp`: classical normalized distribution strictly diagonal in
+     `(k, A_∥)` paired with an arbitrary unit state in the transverse gluon Hilbert space `H_perp`
      (preserving circular-polarization coherence `⟨σ_y⟩ = 1 ≠ 0`, shift invariance for transverse
      observables, global `adFlow` gauge invariance, and parity vanishing of `⟨A_∥^a⟩`).
-   - `YmLongCohDiagDensity Nc H_perp`: Glauber–Sudarshan `P`-representation diagonal only in
-     longitudinal `(k, |α_∥⟩⟨α_∥|)` (preserving full transverse coherence, shift invariance,
-     global `adFlow` covariance, and exact real-slice reduction to `YmLongDiagDensity`).
+   - `YmLongDiagMixedDensity Nc m H_perp`: strictly diagonal in `(k, A_∥)` paired with an arbitrary
+     finite-rank quantum density matrix `∑_j w_j(k, A_∥) |ψ_j(k, A_∥)⟩⟨ψ_j(k, A_∥)|` on `H_perp` —
+     explicitly allowing arbitrary superpositions, mixed states, and transverse coherent states on
+     `H_perp` while keeping the longitudinal sector strictly diagonal in `A_∥`.
    - Master corollaries `su3_ym_longitudinal_gauge_fixing_package` and
      `suN_ym_longitudinal_gauge_fixing_package` (`N ≥ 2`).
 
@@ -268,7 +276,7 @@ theorem vec3_norm_sq_split (k v : Fin 3 → ℝ) :
   rw [vec3Dot_add_right, vec3Dot_comm (vec3LongVec k v + vec3TransVec k v),
     vec3Dot_add_right, vec3Dot_comm (vec3LongVec k v + vec3TransVec k v),
     vec3Dot_add_right, vec3Dot_comm (vec3TransVec k v) (vec3LongVec k v),
-    vec3Dot_comm (vec3TransVec k v) (vec3TransVec k v), horth, horth']
+    vec3Dot_comm (vec3TransVec k v) (vec3TransVec k v), horth]
   ring
 
 /-- 3D cross product `(k × v)_i = ∑_{j,l} ε_{ijl} k_j v_l`. -/
@@ -413,7 +421,6 @@ theorem ymMomContColorMat_comm_longScalar {Nc : ℕ} (G : GaugeAlgebra Nc) (d : 
       simp_rw [ymMomContColorMat_action_a, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ => by ring
     rw [hdot, Finset.sum_div]
     exact Finset.sum_congr rfl fun b _ => by ring
@@ -438,7 +445,6 @@ theorem ymMomContColorMat_comm_longVec {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin
       simp_rw [ymMomContColorMat_action_a, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun b _ => ?_
-      rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
     rw [hdot, Finset.sum_div, Finset.sum_mul]
     exact Finset.sum_congr rfl fun b _ => by ring
@@ -478,7 +484,7 @@ theorem measurePreserving_adFlow {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin Nc) (
     nlinarith [abs_nonneg (adFlow G d t).det]
   have hne : LinearMap.det L ≠ 0 := fun h0 => by rw [h0, abs_zero] at hdet; norm_num at hdet
   have hmp : Measure.map L volume = volume := by
-    rw [Real.map_linearMap_volume_pi_eq_smul_volume_pi hne, hdet, inv_one,
+    rw [Real.map_linearMap_volume_pi_eq_smul_volume_pi hne, abs_inv, hdet, inv_one,
       ENNReal.ofReal_one, one_smul]
   exact ⟨L.continuous_of_finiteDimensional.measurable, hmp⟩
 
@@ -495,7 +501,7 @@ theorem measurePreserving_adFlow_complex {Nc : ℕ} (G : GaugeAlgebra Nc) (d : F
   have hmp_e₁ : MeasurePreserving e₁ volume volume :=
     volume_preserving_pi fun _ => Complex.volume_preserving_equiv_real_prod
   have hmp_e₂ : MeasurePreserving e₂ volume volume :=
-    measurePreserving_arrowProdEquivProdArrow ℝ ℝ (Fin Nc)
+    measurePreserving_arrowProdEquivProdArrow ℝ ℝ (Fin Nc) (fun _ => volume) (fun _ => volume)
   have hmp_e : MeasurePreserving e volume volume := hmp_e₂.comp hmp_e₁
   let R := adFlow G d t
   have hmp_R : MeasurePreserving (fun x : Fin Nc → ℝ => R *ᵥ x) volume volume :=
@@ -557,7 +563,8 @@ theorem ymLocalGaugeShift_longScalar (Nc : ℕ) (θ : Fin Nc → ℝ) (x : Vd (3
     have : ∀ j : Fin 3, x (kCoord Nc j) * ymLocalGaugeShift Nc θ x (aCoord Nc j a) =
         x (kCoord Nc j) * x (aCoord Nc j a) + θ a * (x (kCoord Nc j) * x (kCoord Nc j)) := fun j => by
       rw [ymLocalGaugeShift_a]; ring
-    simp_rw [this, Finset.sum_add_distrib, Finset.mul_sum]
+    simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum]
+    rfl
   rw [hdot, add_div]
   congr 1
   have hsqrt_ne : Real.sqrt (vec3NormSq (ymMomVec x)) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hpos)
@@ -581,7 +588,8 @@ theorem ymLocalGaugeShift_transVec (Nc : ℕ) (θ : Fin Nc → ℝ) (x : Vd (3 +
       have : ∀ i : Fin 3, x (kCoord Nc i) * ymLocalGaugeShift Nc θ x (aCoord Nc i a) =
           x (kCoord Nc i) * x (aCoord Nc i a) + θ a * (x (kCoord Nc i) * x (kCoord Nc i)) := fun i => by
         rw [ymLocalGaugeShift_a]; ring
-      simp_rw [this, Finset.sum_add_distrib, Finset.mul_sum]
+      simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rfl
     have hg : ymGaugeVec (ymLocalGaugeShift Nc θ x) a j =
         ymGaugeVec x a j + θ a * ymMomVec x j := ymLocalGaugeShift_a Nc θ x j a
     rw [hdot, hg, add_div, mul_div_cancel_right₀ _ hk]
@@ -652,10 +660,12 @@ theorem ymFpMat_quadForm {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (k : Fin 3 �
       smul_eq_mul, sub_mul, Finset.sum_sub_distrib, mul_sub, Finset.mul_sum]
     congr 1
     · refine Finset.sum_congr rfl fun a _ => ?_
-      have : ∀ b : Fin Nc, θ a * (Real.sqrt (vec3NormSq k) * (if a = b then 1 else 0)) * θ b =
+      have : ∀ b : Fin Nc, θ a * ((Real.sqrt (vec3NormSq k) * (if a = b then 1 else 0)) * θ b) =
           if a = b then Real.sqrt (vec3NormSq k) * θ a ^ 2 else 0 := fun b => by
-        by_cases h : a = b <;> subst_vars <;> simp [sq] <;> ring
-      simp_rw [this]; simp
+        by_cases h : a = b
+        · subst h; simp only [ite_true, mul_one, sq]; ring
+        · simp [h]
+      rw [Finset.sum_congr rfl fun b _ => this b, Finset.sum_ite_eq, if_pos (Finset.mem_univ a)]
     · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
   rw [hexp, had0, sub_zero]
 
@@ -675,10 +685,12 @@ theorem ymFpMat_norm_sq_ge {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (k : Fin 3
         smul_eq_mul, sub_mul, Finset.sum_sub_distrib, mul_sub, Finset.mul_sum]
       congr 1
       refine Finset.sum_congr rfl fun a _ => ?_
-      have : ∀ b : Fin Nc, θ a * (c * (if a = b then 1 else 0)) * θ b =
+      have : ∀ b : Fin Nc, θ a * ((Real.sqrt (vec3NormSq k) * (if a = b then 1 else 0)) * θ b) =
           if a = b then c * θ a ^ 2 else 0 := fun b => by
-        by_cases h : a = b <;> subst_vars <;> simp [sq] <;> ring
-      simp_rw [this]; simp
+        by_cases h : a = b
+        · subst h; simp only [ite_true, mul_one, sq, c]; ring
+        · simp [h]
+      rw [Finset.sum_congr rfl fun b _ => this b, Finset.sum_ite_eq, if_pos (Finset.mem_univ a)]
     linarith
   have hcsq : c ^ 2 = vec3NormSq k := Real.sq_sqrt (vec3NormSq_nonneg k)
   have hsq : ∑ a : Fin Nc, (ymFpMat G g k A_par *ᵥ θ) a ^ 2 =
@@ -700,7 +712,6 @@ theorem ymFpMat_injective {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) {k : Fin 3 
   intro θ₁ θ₂ h
   suffices h0 : ∀ θ : Fin Nc → ℝ, ymFpMat G g k A_par *ᵥ θ = 0 → θ = 0 by
     exact sub_eq_zero.mp (h0 (θ₁ - θ₂) (by
-      change ymFpMat G g k A_par *ᵥ (θ₁ - θ₂) = 0
       rw [Matrix.mulVec_sub]; exact sub_eq_zero.mpr h))
   intro θ hθ
   have hle := ymFpMat_norm_sq_ge G g k A_par θ
@@ -749,8 +760,11 @@ def ymLongBrstGaugeFix {Nc : ℕ} (G : GaugeAlgebra Nc) : Module.End ℂ (YmMomC
 
 /-- **`{Ω_YM, Ψ_∥}` is BRST-closed** (`Ω_YM² = 0`). -/
 theorem ymLongBrstGaugeFix_brst_closed {Nc : ℕ} (G : GaugeAlgebra Nc) :
-    ymMomContOmega G * ymLongBrstGaugeFix G = ymLongBrstGaugeFix G * ymMomContOmega G :=
-  brst_exact_comm (ymMomContOmega_nilpotent G)
+    ymMomContOmega G * ymLongBrstGaugeFix G = ymLongBrstGaugeFix G * ymMomContOmega G := by
+  have hn := ymMomContOmega_nilpotent G
+  unfold ymLongBrstGaugeFix
+  rw [mul_add, add_mul, ← mul_assoc, ← mul_assoc, hn, zero_mul, zero_add,
+    mul_assoc, mul_assoc, hn, mul_zero, add_zero]
 
 /-- **Exact expansion of `{Ω_YM, Ψ_∥}`** via `brstCharge_gf_anticomm`. -/
 theorem ymLongBrstGaugeFix_exact_formula {Nc : ℕ} (G : GaugeAlgebra Nc) :
@@ -819,18 +833,21 @@ theorem ymLongBrstGaugeFix_on_ghostVac {Nc : ℕ} (G : GaugeAlgebra Nc) (p : YmM
     unfold ymMomContOmega brstCharge glin
     rw [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.smul_apply, hQ, smul_zero, sub_zero,
       LinearMap.sum_apply]
-    congr 1
-    refine Finset.sum_congr rfl fun c _ => ?_
+    refine congrArg (Complex.I • ·) (Finset.sum_congr rfl fun c _ => ?_)
     rw [Module.End.mul_apply]
     change mcBos (ymMomContGaussPoly G c) (mcGh (ghostCreN c) (p ⊗ₜ[ℂ] (1 : GhostSpace Nc))) = _
     simp [mcBos, mcGh]
   rw [hΩ, map_smul]
   congr 1
   unfold ymLongGaugeFixFermion gfFermion
-  rw [LinearMap.sum_apply, TensorProduct.sum_tmul]
+  rw [LinearMap.sum_apply, TensorProduct.sum_tmul,
+    show (∑ d : Fin Nc, (ymMomContBeta d * ymLongGaugeOp Nc d)
+        (∑ c : Fin Nc, (ymMomContGaussPoly G c p) ⊗ₜ[ℂ] (ghostCreN c (1 : GhostSpace Nc)))) =
+      ∑ d : Fin Nc, ∑ c : Fin Nc, (ymMomContBeta d * ymLongGaugeOp Nc d)
+        ((ymMomContGaussPoly G c p) ⊗ₜ[ℂ] (ghostCreN c (1 : GhostSpace Nc))) from
+      Finset.sum_congr rfl fun d _ => map_sum _ _ _]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun c _ => ?_
-  rw [map_sum]
   rw [Finset.sum_eq_single c]
   · rw [Module.End.mul_apply]
     change mcGh (ghostAnnN c)
@@ -872,7 +889,8 @@ theorem ymU1LocalOmega_nilpotent : ymU1LocalOmega * ymU1LocalOmega = 0 := by
     show ymMomContChi (0 : Fin 1) * ymMomContChi 0 = mcGh (ghostCreN 0 * ghostCreN 0) from
       (mcGh_mul' _ _).symm,
     hχ2, show mcGh (0 : Module.End ℂ (GhostSpace 1)) = 0 from by simp [mcGh],
-    mul_zero, smul_zero]
+    mul_zero]
+  exact smul_zero _
 
 theorem ymU1LocalOmega_comm_H0 :
     ymU1LocalOmega * ymMomContH u1GaugeAlgebra 0 =
@@ -885,8 +903,9 @@ theorem ymU1LocalOmega_comm_H0 :
   congr 1
   rw [mul_assoc, hcomm, ← mul_assoc, ← mcBos_mul',
     ymMomCont_abelian_local_gauss_comm u1GaugeAlgebra 0,
-    mcBos_mul', mul_assoc, ← hcomm, ← mul_assoc]
+    mcBos_mul', mul_assoc]
 
+set_option maxHeartbeats 600000 in
 /-- **Abelian `U(1)` longitudinal BRST gauge fixing:**
 `{Ω_{U(1)}^loc, Ψ_∥} = i (G_loc · (k·A)) ⊗ 1 − |k|² ⊗ (β_0 χ_0)`. -/
 theorem ymU1LongBrstGaugeFix_eq :
@@ -915,9 +934,25 @@ theorem ymU1LongBrstGaugeFix_eq :
           ((BookProof.YangMillsHermite.mulOp (X (kCoord 1 i)) *
             BookProof.YangMillsHermite.momOp (aCoord 1 i 0)) p) =
         (-Complex.I) • (X (kCoord 1 i) * X (kCoord 1 i) * p) := fun i => by
-      simp only [Module.End.mul_apply, BookProof.YangMillsHermite.mulOp_apply,
-        BookProof.YangMillsHermite.momOp_apply, Finset.sum_mul, map_sum, mul_sub,
-        Finset.mul_sum, mul_smul_comm, smul_sub, ← Finset.sum_sub_distrib]
+      have hL : (BookProof.YangMillsHermite.mulOp (X (kCoord 1 i)) *
+          BookProof.YangMillsHermite.momOp (aCoord 1 i 0))
+          ((∑ j : Fin 3, X (kCoord 1 j) * X (aCoord 1 j 0)) * p) =
+          ∑ j : Fin 3, X (kCoord 1 i) * ((-Complex.I) •
+            (pderiv (aCoord 1 i 0) (X (kCoord 1 j) * X (aCoord 1 j 0) * p) -
+              ((1 / 2 : ℝ) : ℂ) • (X (aCoord 1 i 0) * (X (kCoord 1 j) * X (aCoord 1 j 0) * p)))) := by
+        rw [Module.End.mul_apply, BookProof.YangMillsHermite.mulOp_apply,
+          BookProof.YangMillsHermite.momOp_apply, Finset.sum_mul, map_sum,
+          Finset.mul_sum (a := X (aCoord 1 i 0)), Finset.smul_sum, ← Finset.sum_sub_distrib,
+          Finset.smul_sum, Finset.mul_sum]
+      have hR : (∑ j : Fin 3, X (kCoord 1 j) * X (aCoord 1 j 0)) *
+          ((BookProof.YangMillsHermite.mulOp (X (kCoord 1 i)) *
+            BookProof.YangMillsHermite.momOp (aCoord 1 i 0)) p) =
+          ∑ j : Fin 3, X (kCoord 1 j) * X (aCoord 1 j 0) * (X (kCoord 1 i) *
+            ((-Complex.I) • (pderiv (aCoord 1 i 0) p -
+              ((1 / 2 : ℝ) : ℂ) • (X (aCoord 1 i 0) * p)))) := by
+        rw [Module.End.mul_apply, BookProof.YangMillsHermite.mulOp_apply,
+          BookProof.YangMillsHermite.momOp_apply, Finset.sum_mul]
+      rw [hL, hR, ← Finset.sum_sub_distrib]
       have hterm : ∀ j : Fin 3,
           X (kCoord 1 i) * ((-Complex.I) • (pderiv (aCoord 1 i 0)
             (X (kCoord 1 j) * X (aCoord 1 j 0) * p) -
@@ -930,15 +965,12 @@ theorem ymU1LongBrstGaugeFix_eq :
           zero_mul, zero_add]
         by_cases hji : j = i
         · subst hji
-          rw [if_pos rfl, pderiv_X_self, one_mul]
+          rw [if_pos rfl, pderiv_X_self]
           simp only [MvPolynomial.smul_eq_C_mul]; ring
-        · rw [if_neg hji, pderiv_X_of_ne (fun h => hji (aCoord_eq_iff_loc.mp h).1),
-            zero_mul, zero_add]
+        · rw [if_neg hji, pderiv_X_of_ne (fun h => hji (aCoord_eq_iff_loc.mp h).1)]
           simp only [MvPolynomial.smul_eq_C_mul]; ring
-      refine (Finset.sum_congr rfl fun j _ => ?_).trans (by simp)
-      have ht := hterm j
-      simpa only [MvPolynomial.smul_eq_C_mul, mul_sub, mul_add] using ht
-    simp_rw [hstep, Finset.smul_sum]
+      rw [Finset.sum_congr rfl fun j _ => hterm j, Finset.sum_ite_eq', if_pos (Finset.mem_univ i)]
+    rw [Finset.sum_congr rfl fun i _ => hstep i, Finset.sum_mul, Finset.smul_sum]
   have hcar0 : ymMomContBeta (0 : Fin 1) * ymMomContChi 0 +
       ymMomContChi 0 * ymMomContBeta 0 = 1 := by
     have h := (ymMomContGhostCar 1).betachi 0 0
@@ -1005,8 +1037,11 @@ theorem ymU1LongBrstGaugeFix_eq :
             mcBos (ymMomContAbelianGaussPoly 1 0)) *
             (ymMomContBeta 0 * ymMomContChi 0) := by noncomm_ring
   rw [hL, hR]
-  have hcb : ymMomContChi (0 : Fin 1) * ymMomContBeta 0 = 1 - ymMomContBeta 0 * ymMomContChi 0 :=
-    eq_sub_of_add_eq' hcar0
+  have hcb : ymMomContChi (0 : Fin 1) * ymMomContBeta 0 = 1 - ymMomContBeta 0 * ymMomContChi 0 := by
+    calc ymMomContChi (0 : Fin 1) * ymMomContBeta 0
+        = (ymMomContBeta 0 * ymMomContChi 0 + ymMomContChi 0 * ymMomContBeta 0) -
+            ymMomContBeta 0 * ymMomContChi 0 := by abel
+      _ = 1 - ymMomContBeta 0 * ymMomContChi 0 := by rw [hcar0]
   have hsub_eq : mcBos (ymMomContAbelianGaussPoly 1 0 *
       BookProof.YangMillsHermite.mulOp (ymLongGaugePoly 1 0)) *
         (1 - ymMomContBeta 0 * ymMomContChi 0) +
@@ -1020,8 +1055,24 @@ theorem ymU1LongBrstGaugeFix_eq :
         BookProof.YangMillsHermite.mulOp (ymLongGaugePoly 1 0) *
         ymMomContAbelianGaussPoly 1 0) *
         (ymMomContBeta 0 * ymMomContChi 0) := by
-    rw [mcBos_sub', mul_sub, mul_one, sub_mul]; abel
-  rw [hcb, hsub_eq, hcomm_GB, mcBos_smul', smul_sub, smul_mul_assoc, smul_smul,
+    let P := mcBos (ymMomContAbelianGaussPoly 1 0 *
+      BookProof.YangMillsHermite.mulOp (ymLongGaugePoly 1 0))
+    let Q := mcBos (BookProof.YangMillsHermite.mulOp (ymLongGaugePoly 1 0) *
+      ymMomContAbelianGaussPoly 1 0)
+    let R := ymMomContBeta (0 : Fin 1) * ymMomContChi 0
+    have hPQ : mcBos (ymMomContAbelianGaussPoly 1 0 *
+        BookProof.YangMillsHermite.mulOp (ymLongGaugePoly 1 0) -
+        BookProof.YangMillsHermite.mulOp (ymLongGaugePoly 1 0) *
+        ymMomContAbelianGaussPoly 1 0) = P - Q := mcBos_sub' _ _
+    rw [hPQ]
+    change P * (1 - R) + Q * R = P - (P - Q) * R
+    refine LinearMap.ext fun v => ?_
+    simp [Module.End.mul_apply, sub_eq_add_neg, map_add, map_neg]
+    abel
+  have hsmul_sub : ∀ (r : ℂ) (x y : Module.End ℂ (YmMomContState 1)),
+      r • (x - y) = r • x - r • y := fun r x y =>
+    LinearMap.ext fun v => by simp [smul_sub]
+  rw [hcb, hsub_eq, hcomm_GB, mcBos_smul', hsmul_sub, smul_mul_assoc, smul_smul,
     show Complex.I * (-Complex.I) = 1 by rw [mul_neg, Complex.I_mul_I, neg_neg], one_smul]
 
 /-! ## Part 4 — Longitudinal ladder operators (`+` sign, non-normality) & complex FP operator -/
@@ -1066,8 +1117,15 @@ theorem ymLongCreatPoly_eq_minus_i_pi (Nc : ℕ) (k : Fin 3 → ℝ) (a : Fin Nc
     show Complex.I * -Complex.I = 1 by rw [mul_neg, Complex.I_mul_I, neg_neg], one_smul]
   congr 1
   simp only [MvPolynomial.smul_eq_C_mul, Complex.ofReal_div, Complex.ofReal_one,
-    Complex.ofReal_ofNat, map_div₀, map_one, map_ofNat]
-  ring
+    Complex.ofReal_ofNat]
+  calc C ((1 : ℂ) / 2) * (X (aCoord Nc j a) * p) -
+        (pderiv (aCoord Nc j a) p - C ((1 : ℂ) / 2) * (X (aCoord Nc j a) * p))
+      = (C ((1 : ℂ) / 2) + C ((1 : ℂ) / 2)) * (X (aCoord Nc j a) * p) -
+          pderiv (aCoord Nc j a) p := by ring
+    _ = 1 * (X (aCoord Nc j a) * p) - pderiv (aCoord Nc j a) p := by
+        rw [show (C ((1 : ℂ) / 2) : YmMomContPoly Nc) + C ((1 : ℂ) / 2) = 1 by
+          rw [← map_add]; norm_num]
+    _ = X (aCoord Nc j a) * p - pderiv (aCoord Nc j a) p := by rw [one_mul]
 
 /-- `a_∥^a(k)` annihilates the Mehler ground Gaussian `pgLp 1`. -/
 theorem ymLongAnnihPoly_one_eq_zero (Nc : ℕ) (k : Fin 3 → ℝ) (a : Fin Nc) :
@@ -1108,8 +1166,6 @@ theorem ymLongAnnih_creat_comm (Nc : ℕ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (a 
   rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply,
     ymLongAnnihPoly_eq_plus_i_pi, ymLongCreatPoly_eq_minus_i_pi,
     ymLongCreatPoly_eq_minus_i_pi, ymLongAnnihPoly_eq_plus_i_pi]
-  simp only [map_sum, map_smul, Finset.mul_sum, Finset.sum_mul, Finset.smul_sum,
-    ← Finset.sum_sub_distrib]
   have hstep : ∀ j l : Fin 3,
       (vec3Unit k j : ℂ) • (vec3Unit k l : ℂ) •
           pderiv (aCoord Nc j a) (X (aCoord Nc l b) * p - pderiv (aCoord Nc l b) p) -
@@ -1117,12 +1173,14 @@ theorem ymLongAnnih_creat_comm (Nc : ℕ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (a 
           (X (aCoord Nc l b) * pderiv (aCoord Nc j a) p -
             pderiv (aCoord Nc l b) (pderiv (aCoord Nc j a) p)) =
       if j = l ∧ a = b then ((vec3Unit k j * vec3Unit k j : ℝ) : ℂ) • p else 0 := fun j l => by
-    rw [map_sub, pderiv_mul, pderiv_pderiv (aCoord Nc j a) (aCoord Nc l b)]
+    rw [map_sub, pderiv_mul, BookProof.Qym.GaussCasimir.pderiv_pderiv (aCoord Nc j a) (aCoord Nc l b)]
     by_cases h : j = l ∧ a = b
     · rcases h with ⟨rfl, rfl⟩
       rw [if_pos ⟨rfl, rfl⟩, pderiv_X_self, one_mul]
       simp only [MvPolynomial.smul_eq_C_mul, Complex.ofReal_mul, map_mul]; ring
-    · rw [if_neg h, pderiv_X_of_ne (fun he => h (aCoord_eq_iff_loc.mp he).symm),
+    · rw [if_neg h, pderiv_X_of_ne (fun he => by
+          have hpair := aCoord_eq_iff_loc.mp he
+          exact h ⟨hpair.1.symm, hpair.2.symm⟩),
         zero_mul, zero_add]
       simp only [MvPolynomial.smul_eq_C_mul]; ring
   have hsum : ∑ j : Fin 3, ∑ l : Fin 3,
@@ -1137,20 +1195,45 @@ theorem ymLongAnnih_creat_comm (Nc : ℕ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (a 
     · simp only [hab, and_true, ite_true, Finset.sum_ite_eq, Finset.mem_univ,
         ← Finset.sum_smul, vec3NormSq, vec3Dot, Complex.ofReal_sum]
     · simp [hab]
-  rw [show (∑ j : Fin 3, (vec3Unit k j : ℂ) • ∑ l : Fin 3, (vec3Unit k l : ℂ) •
-          pderiv (aCoord Nc j a) (X (aCoord Nc l b) * p - pderiv (aCoord Nc l b) p)) -
-      (∑ l : Fin 3, (vec3Unit k l : ℂ) • ∑ j : Fin 3, (vec3Unit k j : ℂ) •
-          (X (aCoord Nc l b) * pderiv (aCoord Nc j a) p -
-            pderiv (aCoord Nc l b) (pderiv (aCoord Nc j a) p))) =
+  have hLHS_eq :
+      (∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a)
+        (∑ l : Fin 3, (vec3Unit k l : ℂ) • (X (aCoord Nc l b) * p - pderiv (aCoord Nc l b) p))) -
+      (∑ l : Fin 3, (vec3Unit k l : ℂ) • (X (aCoord Nc l b) *
+        (∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) p) -
+        pderiv (aCoord Nc l b) (∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) p))) =
       ∑ j : Fin 3, ∑ l : Fin 3,
         ((vec3Unit k j : ℂ) • (vec3Unit k l : ℂ) •
             pderiv (aCoord Nc j a) (X (aCoord Nc l b) * p - pderiv (aCoord Nc l b) p) -
         (vec3Unit k l : ℂ) • (vec3Unit k j : ℂ) •
             (X (aCoord Nc l b) * pderiv (aCoord Nc j a) p -
-              pderiv (aCoord Nc l b) (pderiv (aCoord Nc j a) p))) from by
-        conv_lhs => rw [Finset.sum_comm (f := fun l j => _)]
-        simp_rw [Finset.smul_sum, ← Finset.sum_sub_distrib],
-    hsum, vec3Unit_normSq hk]
+              pderiv (aCoord Nc l b) (pderiv (aCoord Nc j a) p))) := by
+    have h1 : ∀ j : Fin 3,
+        (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a)
+          (∑ l : Fin 3, (vec3Unit k l : ℂ) • (X (aCoord Nc l b) * p - pderiv (aCoord Nc l b) p)) =
+        ∑ l : Fin 3, (vec3Unit k j : ℂ) • (vec3Unit k l : ℂ) •
+          pderiv (aCoord Nc j a) (X (aCoord Nc l b) * p - pderiv (aCoord Nc l b) p) := fun j => by
+      rw [map_sum, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun l _ => ?_
+      rw [Derivation.map_smul]
+    have h2 : ∀ l : Fin 3,
+        (vec3Unit k l : ℂ) • (X (aCoord Nc l b) *
+          (∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) p) -
+          pderiv (aCoord Nc l b) (∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) p)) =
+        ∑ j : Fin 3, (vec3Unit k l : ℂ) • (vec3Unit k j : ℂ) •
+          (X (aCoord Nc l b) * pderiv (aCoord Nc j a) p -
+            pderiv (aCoord Nc l b) (pderiv (aCoord Nc j a) p)) := fun l => by
+      rw [Finset.mul_sum, map_sum, ← Finset.sum_sub_distrib, Finset.smul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Derivation.map_smul]
+      simp only [MvPolynomial.smul_eq_C_mul]; ring
+    rw [Finset.sum_congr rfl fun j _ => h1 j, Finset.sum_congr rfl fun l _ => h2 l]
+    rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)
+        (f := fun l j => (vec3Unit k l : ℂ) • (vec3Unit k j : ℂ) •
+          (X (aCoord Nc l b) * pderiv (aCoord Nc j a) p -
+            pderiv (aCoord Nc l b) (pderiv (aCoord Nc j a) p))),
+      ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ => (Finset.sum_sub_distrib _ _).symm
+  rw [hLHS_eq, hsum, vec3Unit_normSq hk]
   by_cases hab : a = b <;> simp [hab]
 
 /-- **Non-normality of `a_∥^a(k)`:**
@@ -1165,7 +1248,7 @@ theorem ymLongAnnih_nonNormal (Nc : ℕ) {k : Fin 3 → ℝ} (hk : k ≠ 0) (a :
   have h := ymLongAnnih_creat_comm Nc hk a a
   rw [if_pos rfl, sub_eq_zero.mpr heq] at h
   have h1 := LinearMap.congr_fun h (1 : YmMomContPoly Nc)
-  simp only [LinearMap.zero_apply, LinearMap.one_apply] at h1
+  simp only [LinearMap.zero_apply, Module.End.one_apply] at h1
   exact zero_ne_one h1
 
 /-- **`a_∥^a(k)` strictly commutes with every transverse field component `v·A^b` (`k·v = 0`).** -/
@@ -1178,7 +1261,10 @@ theorem ymLongAnnih_comm_trans (Nc : ℕ) (k v : Fin 3 → ℝ) (horth : vec3Dot
   refine LinearMap.ext fun p => ?_
   rw [Module.End.mul_apply, Module.End.mul_apply, ymLongAnnihPoly_eq_plus_i_pi,
     ymLongAnnihPoly_eq_plus_i_pi, BookProof.YangMillsHermite.mulOp_apply,
-    BookProof.YangMillsHermite.mulOp_apply, Finset.mul_sum]
+    BookProof.YangMillsHermite.mulOp_apply]
+  let Q : YmMomContPoly Nc := ∑ l : Fin 3, (v l : ℂ) • X (aCoord Nc l b)
+  change ∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) (Q * p) =
+    Q * ∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) p
   have hunit_dot : vec3Dot (vec3Unit k) v = 0 := by
     unfold vec3Dot vec3Unit
     by_cases hk : vec3NormSq k = 0
@@ -1189,38 +1275,38 @@ theorem ymLongAnnih_comm_trans (Nc : ℕ) (k v : Fin 3 → ℝ) (horth : vec3Dot
         unfold vec3Dot; rw [Finset.sum_div]; exact Finset.sum_congr rfl fun j _ => by ring
       rw [this, horth, zero_div]
   have hderiv : ∑ j : Fin 3, (vec3Unit k j : ℂ) •
-      pderiv (aCoord Nc j a) (∑ l : Fin 3, (v l : ℂ) • X (aCoord Nc l b)) = 0 := by
-    simp only [map_sum, map_smul, pderiv_X]
-    have hpt : ∀ j : Fin 3, ∑ l : Fin 3, (v l : ℂ) •
-        (Pi.single (aCoord Nc l b) (1 : YmMomContPoly Nc) (aCoord Nc j a)) =
-        if a = b then (v j : ℂ) else 0 := fun j => by
-      rw [Finset.sum_eq_single j]
-      · by_cases hab : a = b
-        · subst hab; simp
-        · simp [hab, Pi.single_apply, aCoord_eq_iff_loc]
+      pderiv (aCoord Nc j a) Q = (0 : YmMomContPoly Nc) := by
+    have hpt : ∀ j : Fin 3,
+        pderiv (aCoord Nc j a) Q =
+        if a = b then C (v j : ℂ) else (0 : YmMomContPoly Nc) := fun j => by
+      dsimp only [Q]
+      rw [map_sum, Finset.sum_eq_single j]
+      · rw [MvPolynomial.smul_eq_C_mul, pderiv_C_mul]
+        by_cases hab : a = b
+        · subst hab; rw [pderiv_X_self, mul_one, if_pos rfl]
+        · rw [pderiv_X_of_ne (fun h => hab (aCoord_eq_iff_loc.mp h).2.symm), mul_zero, if_neg hab]
       · intro l _ hlj
-        simp [Pi.single_apply, aCoord_eq_iff_loc, hlj.symm]
+        rw [MvPolynomial.smul_eq_C_mul, pderiv_C_mul,
+          pderiv_X_of_ne (fun h => hlj (aCoord_eq_iff_loc.mp h).1), mul_zero]
       · intro hmem; exact absurd (Finset.mem_univ _) hmem
     simp_rw [hpt]
     by_cases hab : a = b
     · simp only [hab, ite_true, smul_eq_C_mul]
-      have : ∑ j : Fin 3, C (vec3Unit k j : ℂ) * C (v j : ℂ) =
+      have hdotC : (∑ j : Fin 3, (C (vec3Unit k j : ℂ) : YmMomContPoly Nc) * C (v j : ℂ)) =
           C ((vec3Dot (vec3Unit k) v : ℝ) : ℂ) := by
         rw [vec3Dot, Complex.ofReal_sum, map_sum]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [← map_mul, Complex.ofReal_mul]
-      rw [this, hunit_dot, Complex.ofReal_zero, map_zero]
-    · simp [hab]
-  have hleib : ∑ j : Fin 3, (vec3Unit k j : ℂ) •
-      pderiv (aCoord Nc j a) ((∑ l : Fin 3, (v l : ℂ) • X (aCoord Nc l b)) * p) =
-      (∑ j : Fin 3, (vec3Unit k j : ℂ) •
-        pderiv (aCoord Nc j a) (∑ l : Fin 3, (v l : ℂ) • X (aCoord Nc l b))) * p +
-      ∑ j : Fin 3, (vec3Unit k j : ℂ) •
-        ((∑ l : Fin 3, (v l : ℂ) • X (aCoord Nc l b)) * pderiv (aCoord Nc j a) p) := by
-    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+      rw [hdotC, hunit_dot, Complex.ofReal_zero, map_zero]
+    · simp only [hab, ite_false, smul_zero, Finset.sum_const_zero]
+  have hleib : ∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) (Q * p) =
+      (∑ j : Fin 3, (vec3Unit k j : ℂ) • pderiv (aCoord Nc j a) Q) * p +
+      ∑ j : Fin 3, (vec3Unit k j : ℂ) • (Q * pderiv (aCoord Nc j a) p) := by
+    conv_rhs => rw [Finset.sum_mul, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [pderiv_mul, smul_add, smul_mul_assoc]
-  rw [hleib, hderiv, zero_mul, zero_add]
+    rw [pderiv_mul, smul_add]
+    simp only [MvPolynomial.smul_eq_C_mul]; ring
+  rw [hleib, hderiv, zero_mul, zero_add, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [mul_smul_comm]
 
@@ -1262,6 +1348,7 @@ theorem ymLongAnnih_rot_covariant {Nc : ℕ} (G : GaugeAlgebra Nc) (d : Fin Nc) 
   simp only [MvPolynomial.smul_eq_C_mul, map_mul, rotPoly_C]
   ring
 
+set_option maxHeartbeats 600000 in
 /-- **Abelian `U(1)` longitudinal-annihilation BRST gauge fixing** on positive-definite CAR ghosts
 (zero Krein metric): with the physical Gauss generator `G_phys = ∑_j k_j (i π_{A_j})` and
 `L_a = ∑_j k_j (½ A_j + i π_{A_j}) = ∑_j k_j ∂_{A_j}`,
@@ -1326,29 +1413,37 @@ theorem ymU1AnnihBrstGaugeFix_eq :
     congr 1
     unfold ymLongGaugePoly
     rw [map_sum, Finset.sum_eq_single j]
-    · rw [pderiv_mul, pderiv_X_of_ne (kCoord_ne_aCoord_loc 1 j j 0), zero_mul, zero_add,
-        pderiv_X_self, mul_one]
+    · rw [pderiv_mul, pderiv_X_of_ne (R := ℂ) (kCoord_ne_aCoord_loc 1 j j 0), zero_mul, zero_add,
+        pderiv_X_self]
+      exact mul_one _
     · intro l _ hlj
-      rw [pderiv_mul, pderiv_X_of_ne (kCoord_ne_aCoord_loc 1 l j 0), zero_mul, zero_add,
-        pderiv_X_of_ne (fun h => hlj (aCoord_eq_iff_loc.mp h).1), mul_zero]
+      have hne : aCoord 1 l 0 ≠ aCoord 1 j 0 := fun h => hlj (aCoord_eq_iff_loc.mp h).1
+      rw [pderiv_mul, pderiv_X_of_ne (R := ℂ) (kCoord_ne_aCoord_loc 1 l j 0), zero_mul, zero_add,
+        pderiv_X_of_ne (R := ℂ) hne, mul_zero]
     · intro hmem; exact absurd (Finset.mem_univ _) hmem
   have hLa_cross : ∀ i : Fin 3, La (crossForm 1 i 0) = 0 := fun i => by
     rw [hLa]
     unfold crossForm
     have hpt : ∀ j : Fin 3, pderiv (aCoord 1 j 0)
         (∑ j' : Fin 3, ∑ l : Fin 3, ((levi i j' l : ℝ) : ℂ) •
-          (X (kCoord 1 j') * X (aCoord 1 l 0))) =
-        ∑ j' : Fin 3, ((levi i j' j : ℝ) : ℂ) • X (kCoord 1 j') := fun j => by
-      simp only [map_sum, smul_eq_C_mul, pderiv_C_mul, pderiv_mul,
-        pderiv_X_of_ne (kCoord_ne_aCoord_loc 1 _ j 0), zero_mul, zero_add]
+          ((X (kCoord 1 j') : YmMomContPoly 1) * X (aCoord 1 l 0))) =
+        ∑ j' : Fin 3, ((levi i j' j : ℝ) : ℂ) • (X (kCoord 1 j') : YmMomContPoly 1) := fun j => by
+      rw [map_sum]
       refine Finset.sum_congr rfl fun j' _ => ?_
-      rw [Finset.sum_eq_single j]
-      · rw [pderiv_X_self, mul_one]
+      rw [map_sum, Finset.sum_eq_single j]
+      · rw [Derivation.map_smul, pderiv_mul,
+          pderiv_X_of_ne (R := ℂ) (kCoord_ne_aCoord_loc 1 j' j 0), zero_mul, zero_add,
+          pderiv_X_self]
+        rw [show (X (kCoord 1 j') : YmMomContPoly 1) * 1 = X (kCoord 1 j') from mul_one _]
       · intro l _ hlj
-        rw [pderiv_X_of_ne (fun h => hlj (aCoord_eq_iff_loc.mp h).1), mul_zero, mul_zero]
+        have hne : aCoord 1 l 0 ≠ aCoord 1 j 0 := fun h => hlj (aCoord_eq_iff_loc.mp h).1
+        rw [Derivation.map_smul, pderiv_mul,
+          pderiv_X_of_ne (R := ℂ) (kCoord_ne_aCoord_loc 1 j' j 0), zero_mul, zero_add,
+          pderiv_X_of_ne (R := ℂ) hne, mul_zero, smul_zero]
       · intro hmem; exact absurd (Finset.mem_univ _) hmem
     simp_rw [hpt]
-    fin_cases i <;> simp [Fin.sum_univ_three, levi, MvPolynomial.smul_eq_C_mul] <;> ring
+    fin_cases i <;>
+      (simp [Fin.sum_univ_three, levi, MvPolynomial.smul_eq_C_mul]; norm_num; ring)
   have hcomm_GL : G * La = La * G + KsqHalf := by
     refine LinearMap.ext fun p => ?_
     rw [Module.End.mul_apply, LinearMap.add_apply, Module.End.mul_apply,
@@ -1369,7 +1464,9 @@ theorem ymU1AnnihBrstGaugeFix_eq :
     exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
   have hcar1 : ymMomContChi (0 : Fin 1) * ymMomContBeta 0 +
       ymMomContBeta 0 * ymMomContChi 0 = 1 := by
-    rw [add_comm]; simpa using (ymMomContGhostCar 1).betachi 0 0
+    have h := (ymMomContGhostCar 1).betachi 0 0
+    rw [if_pos rfl] at h
+    exact (add_comm _ _).trans h
   have hχG : ymMomContChi (0 : Fin 1) * mcBos G = mcBos G * ymMomContChi 0 :=
     (mcBos_mcGh_comm' G (ghostCreN (0 : Fin 1))).symm
   have hχL : ymMomContChi (0 : Fin 1) * mcBos La = mcBos La * ymMomContChi 0 :=
@@ -1381,7 +1478,8 @@ theorem ymU1AnnihBrstGaugeFix_eq :
     rw [mul_assoc, ← mul_assoc (ymMomContChi 0), hχG, mul_assoc,
       show ymMomContChi (0 : Fin 1) * ymMomContChi 0 = mcGh (ghostCreN 0 * ghostCreN 0) from
         (mcGh_mul' _ _).symm,
-      hχ2, show mcGh (0 : Module.End ℂ (GhostSpace 1)) = 0 from by simp [mcGh], mul_zero]
+      hχ2, show mcGh (0 : Module.End ℂ (GhostSpace 1)) = 0 from by simp [mcGh]]
+    exact mul_zero _
   · intro i; unfold Ω
     have hχB : ymMomContChi (0 : Fin 1) *
         mcBos (BookProof.YangMillsHermite.mulOp (crossForm 1 i 0)) =
@@ -1389,27 +1487,43 @@ theorem ymU1AnnihBrstGaugeFix_eq :
       (mcBos_mcGh_comm' (BookProof.YangMillsHermite.mulOp (crossForm 1 i 0))
         (ghostCreN (0 : Fin 1))).symm
     rw [mul_assoc, hχB, ← mul_assoc, ← mcBos_mul', hcomm_GB i,
-      mcBos_mul', mul_assoc, ← hχB, ← mul_assoc]
+      mcBos_mul', mul_assoc]
   · unfold Ω Ψa
     have hcb : ymMomContBeta (0 : Fin 1) * ymMomContChi 0 =
-        1 - ymMomContChi 0 * ymMomContBeta 0 := eq_sub_of_add_eq' hcar1
-    rw [show (mcBos G * ymMomContChi 0) * (mcBos La * ymMomContBeta 0) =
-          mcBos (G * La) * (ymMomContChi 0 * ymMomContBeta 0) by
-          rw [mcBos_mul', mul_assoc, ← mul_assoc (ymMomContChi 0), hχL, mul_assoc, ← mul_assoc],
-        show (mcBos La * ymMomContBeta 0) * (mcBos G * ymMomContChi 0) =
-          mcBos (La * G) * (ymMomContBeta 0 * ymMomContChi 0) by
-          rw [mcBos_mul', mul_assoc, ← mul_assoc (ymMomContBeta 0), hβG, mul_assoc, ← mul_assoc],
-        hcomm_GL, mcBos_add', add_mul, hcb, mul_sub, mul_one, add_assoc]
-    abel
+        1 - ymMomContChi 0 * ymMomContBeta 0 := by
+      calc ymMomContBeta (0 : Fin 1) * ymMomContChi 0
+          = (ymMomContChi 0 * ymMomContBeta 0 + ymMomContBeta 0 * ymMomContChi 0) -
+              ymMomContChi 0 * ymMomContBeta 0 := by abel
+        _ = 1 - ymMomContChi 0 * ymMomContBeta 0 := by rw [hcar1]
+    let Aop := mcBos (La * G)
+    let Bop := mcBos KsqHalf
+    let Eop := ymMomContChi (0 : Fin 1) * ymMomContBeta 0
+    have h1 : (mcBos G * ymMomContChi 0) * (mcBos La * ymMomContBeta 0) =
+        mcBos (G * La) * Eop := by
+      rw [mcBos_mul', mul_assoc, ← mul_assoc (ymMomContChi 0), hχL, mul_assoc, ← mul_assoc]
+    have h2 : (mcBos La * ymMomContBeta 0) * (mcBos G * ymMomContChi 0) =
+        Aop * (ymMomContBeta 0 * ymMomContChi 0) := by
+      rw [show Aop = mcBos La * mcBos G from mcBos_mul' La G,
+        mul_assoc, ← mul_assoc (ymMomContBeta 0), hβG, mul_assoc, ← mul_assoc]
+    rw [h1, h2, hcomm_GL, mcBos_add', hcb]
+    have hadd : ∀ (P Q R : Module.End ℂ (YmMomContState 1)),
+        (P + Q) * R + P * (1 - R) = P + Q * R := fun P Q R =>
+      LinearMap.ext fun v => by
+        simp [Module.End.mul_apply, sub_eq_add_neg, map_add, map_neg]
+        abel
+    exact hadd Aop Bop Eop
 
-/-! ### Complex coherent-state Faddeev–Popov operator `M_coh(k, α_∥)` -/
+/-! ### Negative diagnostic: complex Faddeev–Popov operator `M_coh(k, α_∥)` and longitudinal coherent-state obstruction -/
 
 /-- Local coherent-amplitude shift `α_∥^a ↦ α_∥^a + (|k|/√2) θ_a`. -/
 def ymLongCohShift (Nc : ℕ) (k : Fin 3 → ℝ) (θ : Fin Nc → ℝ) (α : Fin Nc → ℂ) : Fin Nc → ℂ :=
   fun a => α a + (((Real.sqrt (vec3NormSq k) / Real.sqrt 2) * θ a : ℝ) : ℂ)
 
-/-- **Complex non-Abelian coherent-state Faddeev–Popov operator**
-`M_coh(k, α_∥) = (|k|/√2) I − g ad(α_∥)` for longitudinal coherent amplitudes `α_∥ ∈ ℂ^{Nc}`. -/
+/-- **Complexified Faddeev–Popov operator (negative diagnostic):**
+`M_coh(k, α_∥) = (|k|/√2) I − g ad(α_∥)` for complex longitudinal amplitudes `α_∥ ∈ ℂ^{Nc}`.
+Unlike the real operator `ymFpMat` (which is globally invertible for all `k ≠ 0` and real `A_∥`),
+`ymCohFpMat` only stays invertible inside a bounded imaginary-part ball and develops spurious
+singularities outside it (`su2_ymCohFpMat_singular_imag`). -/
 def ymCohFpMat {Nc : ℕ} (G : GaugeAlgebra Nc) (g : ℝ) (k : Fin 3 → ℝ) (α : Fin Nc → ℂ) :
     Matrix (Fin Nc) (Fin Nc) ℂ :=
   ((Real.sqrt (vec3NormSq k) / Real.sqrt 2 : ℝ) : ℂ) • 1 -
@@ -1482,8 +1596,11 @@ theorem ymCohFpMat_det_ne_zero_of_small_imag {Nc : ℕ} (G : GaugeAlgebra Nc) (g
         refine Finset.sum_congr rfl fun a _ => ?_
         rw [Complex.re_sum, Complex.re_sum, ← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun b _ => ?_
-        rw [← Complex.conj_re (z := (A a b : ℂ) * ((starRingEnd ℂ) (u a) * u b))]
-        simp [hskew b a]; ring
+        rw [← Complex.conj_re (z := (A b a : ℂ) * ((starRingEnd ℂ) (u b) * u a))]
+        rw [map_mul, map_mul, Complex.conj_ofReal, Complex.conj_conj, hskew a b,
+          Complex.ofReal_neg, neg_mul, Complex.neg_re]
+        congr 1; congr 1
+        ring
       have heq : ∑ a : Fin Nc, (starRingEnd ℂ) (u a) * (∑ b : Fin Nc, (A a b : ℂ) * u b) =
           ∑ a : Fin Nc, ∑ b : Fin Nc, (A a b : ℂ) * ((starRingEnd ℂ) (u a) * u b) :=
         Finset.sum_congr rfl fun a _ => by
@@ -1551,12 +1668,15 @@ theorem ymCohFpMat_det_ne_zero_of_small_imag {Nc : ℕ} (G : GaugeAlgebra Nc) (g
           refine Finset.sum_congr rfl fun a _ => ?_
           have : ∀ b : Fin Nc,
               (starRingEnd ℂ) (u a) *
-                (((Real.sqrt (vec3NormSq k) / Real.sqrt 2 : ℝ) : ℂ) *
-                  (if a = b then 1 else 0)) * u b =
+                ((((Real.sqrt (vec3NormSq k) / Real.sqrt 2 : ℝ) : ℂ) *
+                  (if a = b then 1 else 0)) * u b) =
               if a = b then ((Real.sqrt (vec3NormSq k) / Real.sqrt 2 : ℝ) : ℂ) *
                 ((starRingEnd ℂ) (u a) * u a) else 0 := fun b => by
-            by_cases h : a = b <;> subst_vars <;> simp <;> ring
-          simp_rw [this]; simp
+            by_cases h : a = b
+            · subst h; simp only [ite_true, mul_one]; ring
+            · simp [h]
+          rw [Finset.sum_congr rfl fun b _ => this b, Finset.sum_ite_eq,
+            if_pos (Finset.mem_univ a)]
         · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
       rw [hexp, Complex.sub_re, Complex.sub_re, Complex.mul_re, Complex.ofReal_re,
         Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum]
@@ -1578,7 +1698,432 @@ theorem ymCohFpMat_det_ne_zero_of_small_imag {Nc : ℕ} (G : GaugeAlgebra Nc) (g
     exact hv_ne (hinj (by simpa using hv0))
   exact ⟨hdet, (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)⟩
 
-/-! ## Part 5 — Partially-diagonal QYM density matrices (`A_∥`-diagonal & `|α_∥⟩⟨α_∥|`-diagonal) -/
+/-- Pure-`SU(2)` gauge algebra on `Fin 3` with structure constants `f_{abc} = ε_{abc}` (`levi`). -/
+def ymSu2GaugeAlgebra : GaugeAlgebra 3 where
+  f := BookProof.YangMillsHermite.levi
+  antisymm a b c := by
+    unfold BookProof.YangMillsHermite.levi; push_cast; ring
+  cyclic a b c := by
+    unfold BookProof.YangMillsHermite.levi; push_cast; ring
+  jacobi a b c d := by
+    have hZ : ∀ a b c d : Fin 3,
+        ∑ e : Fin 3,
+          (((a : ℤ) - (b : ℤ)) * ((b : ℤ) - (e : ℤ)) * ((e : ℤ) - (a : ℤ)) *
+              (((e : ℤ) - (c : ℤ)) * ((c : ℤ) - (d : ℤ)) * ((d : ℤ) - (e : ℤ))) +
+           ((b : ℤ) - (c : ℤ)) * ((c : ℤ) - (e : ℤ)) * ((e : ℤ) - (b : ℤ)) *
+              (((e : ℤ) - (a : ℤ)) * ((a : ℤ) - (d : ℤ)) * ((d : ℤ) - (e : ℤ))) +
+           ((c : ℤ) - (a : ℤ)) * ((a : ℤ) - (e : ℤ)) * ((e : ℤ) - (c : ℤ)) *
+              (((e : ℤ) - (b : ℤ)) * ((b : ℤ) - (d : ℤ)) * ((d : ℤ) - (e : ℤ)))) = 0 := by
+      decide
+    have hR : (∑ e : Fin 3,
+        ((((a : ℤ) - (b : ℤ)) * ((b : ℤ) - (e : ℤ)) * ((e : ℤ) - (a : ℤ)) *
+            (((e : ℤ) - (c : ℤ)) * ((c : ℤ) - (d : ℤ)) * ((d : ℤ) - (e : ℤ))) +
+         ((b : ℤ) - (c : ℤ)) * ((c : ℤ) - (e : ℤ)) * ((e : ℤ) - (b : ℤ)) *
+            (((e : ℤ) - (a : ℤ)) * ((a : ℤ) - (d : ℤ)) * ((d : ℤ) - (e : ℤ))) +
+         ((c : ℤ) - (a : ℤ)) * ((a : ℤ) - (e : ℤ)) * ((e : ℤ) - (c : ℤ)) *
+            (((e : ℤ) - (b : ℤ)) * ((b : ℤ) - (d : ℤ)) * ((d : ℤ) - (e : ℤ)))) : ℤ) : ℝ) = 0 := by
+      exact_mod_cast hZ a b c d
+    unfold BookProof.YangMillsHermite.levi
+    simp only [Fin.sum_univ_three] at hR ⊢
+    push_cast at hR ⊢
+    linarith
+  D := fun _ _ _ => 0
+  leibniz _ _ _ _ := by simp
+
+/-- **Spurious Gribov zero of complexified `M_coh`:** for `SU(2)` (`ymSu2GaugeAlgebra`), any
+`g ≠ 0`, and any `k ≠ 0`, setting `α₂ = i |k| / (g √2)` (all other components `0`) makes
+`ymCohFpMat` strictly singular (`det = 0`) with nonzero null vector `![1, i, 0]`. Thus
+complexifying `A_∥ → α_∥` destroys the global invertibility enjoyed by real `ymFpMat`. -/
+theorem su2_ymCohFpMat_singular_imag {g : ℝ} (hg : g ≠ 0) {k : Fin 3 → ℝ} (_hk : k ≠ 0) :
+    let α : Fin 3 → ℂ := fun a =>
+      if a = 2 then Complex.I * ((Real.sqrt (vec3NormSq k) / (g * Real.sqrt 2) : ℝ) : ℂ) else 0
+    (ymCohFpMat ymSu2GaugeAlgebra g k α).det = 0 := by
+  intro α
+  let c : ℝ := Real.sqrt (vec3NormSq k) / Real.sqrt 2
+  have hv_ne : (![1, Complex.I, 0] : Fin 3 → ℂ) ≠ 0 := fun h => by
+    have := congrFun h 0; norm_num at this
+  have hre0 : (fun a : Fin 3 => (α a).re) = fun _ => 0 := by
+    funext a
+    by_cases ha : a = 2
+    · subst ha; dsimp only [α]; rw [if_pos rfl, Complex.I_mul_re, Complex.ofReal_im, neg_zero]
+    · dsimp only [α]; rw [if_neg ha, Complex.zero_re]
+  have him : ∀ a : Fin 3, (α a).im = if a = 2 then c / g else 0 := fun a => by
+    by_cases ha : a = 2
+    · subst ha
+      dsimp only [α, c]
+      rw [if_pos rfl, if_pos rfl, Complex.I_mul_im, Complex.ofReal_re, div_div, mul_comm]
+    · dsimp only [α]; rw [if_neg ha, if_neg ha, Complex.zero_im]
+  have hAdRe0 : ymFpAdMat ymSu2GaugeAlgebra g (fun a => (α a).re) = 0 := by
+    rw [hre0]; ext a b; simp [ymFpAdMat]
+  have hAdIm : ∀ a b : Fin 3,
+      ymFpAdMat ymSu2GaugeAlgebra g (fun d => (α d).im) a b =
+        BookProof.YangMillsHermite.levi a 2 b * c := fun a b => by
+    unfold ymFpAdMat
+    simp_rw [him, mul_ite, mul_zero]
+    rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ (2 : Fin 3))]
+    dsimp only [ymSu2GaugeAlgebra]
+    field_simp [hg]
+  have hmv : (ymCohFpMat ymSu2GaugeAlgebra g k α).mulVec ![1, Complex.I, 0] = 0 := by
+    funext a
+    simp only [Matrix.mulVec, dotProduct, ymCohFpMat, hAdRe0,
+      Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.map_apply,
+      Matrix.zero_apply, Complex.ofReal_zero, sub_zero, smul_eq_mul,
+      Fin.sum_univ_three, Pi.zero_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, mul_one, mul_zero, add_zero]
+    rw [hAdIm a 0, hAdIm a 1]
+    change ((c : ℂ) * (if a = 0 then 1 else 0) -
+        Complex.I * ((BookProof.YangMillsHermite.levi a 2 0 * c : ℝ) : ℂ)) +
+      ((c : ℂ) * (if a = 1 then 1 else 0) -
+        Complex.I * ((BookProof.YangMillsHermite.levi a 2 1 * c : ℝ) : ℂ)) * Complex.I = 0
+    have hl : (BookProof.YangMillsHermite.levi 0 2 0 = 0) ∧
+        (BookProof.YangMillsHermite.levi 0 2 1 = -1) ∧
+        (BookProof.YangMillsHermite.levi 1 2 0 = 1) ∧
+        (BookProof.YangMillsHermite.levi 1 2 1 = 0) ∧
+        (BookProof.YangMillsHermite.levi 2 2 0 = 0) ∧
+        (BookProof.YangMillsHermite.levi 2 2 1 = 0) := by
+      unfold BookProof.YangMillsHermite.levi; norm_num
+    fin_cases a
+    · simp only [Fin.isValue, Fin.zero_eta, ↓reduceIte, Fin.reduceEq, hl.1, hl.2.1]
+      push_cast; ring_nf; rw [Complex.I_sq]; ring
+    · simp only [Fin.isValue, Fin.mk_one, ↓reduceIte, Fin.reduceEq, hl.2.2.1, hl.2.2.2.1]
+      push_cast; ring
+    · simp only [Fin.isValue, Fin.reduceFinMk, Fin.reduceEq, ↓reduceIte, hl.2.2.2.2.1,
+        hl.2.2.2.2.2]
+      push_cast; ring
+  exact Matrix.exists_mulVec_eq_zero_iff.mp ⟨![1, Complex.I, 0], hv_ne, hmv⟩
+
+/-! ### Obstruction 2: impossibility of longitudinal coherent-state diagonalization -/
+
+/-- Normalized 1D Gaussian amplitude `π^{-1/4}` for longitudinal coherent states. -/
+def cohNorm1D : ℝ := (Real.sqrt (Real.sqrt Real.pi))⁻¹
+
+theorem cohNorm1D_pos : 0 < cohNorm1D :=
+  inv_pos.mpr (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr Real.pi_pos))
+
+theorem cohNorm1D_sq : cohNorm1D ^ 2 = (Real.sqrt Real.pi)⁻¹ := by
+  rw [cohNorm1D, inv_pow, Real.sq_sqrt (Real.sqrt_pos.mpr Real.pi_pos).le]
+
+/-- Position-space wavefunction of the 1D longitudinal coherent state `|α⟩` in field coordinate
+`x = A_∥ ∈ ℝ` (`ℏ = ω = 1`, `α = (A_∥ + i π_∥)/√2`):
+`ψ_α(x) = π^{-1/4} exp(-(x - √2 Re α)²/2 + i √2 (Im α) x)`. -/
+def cohWavefn1D (α : ℂ) (x : ℝ) : ℂ :=
+  (cohNorm1D : ℂ) *
+    Complex.exp (-(((x - Real.sqrt 2 * α.re) ^ 2 / 2 : ℝ) : ℂ) +
+      Complex.I * ((Real.sqrt 2 * α.im * x : ℝ) : ℂ))
+
+/-- Pointwise action of longitudinal electric momentum `π_∥ = -i ∂_x` on `cohWavefn1D α`. -/
+def cohWavefn1D_momAction (α : ℂ) (x : ℝ) : ℂ :=
+  ((Real.sqrt 2 * α.im : ℝ) : ℂ) * cohWavefn1D α x +
+    Complex.I * (((x - Real.sqrt 2 * α.re : ℝ) : ℂ) * cohWavefn1D α x)
+
+theorem cohWavefn1D_hasDerivAt (α : ℂ) (x : ℝ) :
+    HasDerivAt (cohWavefn1D α) (Complex.I * cohWavefn1D_momAction α x) x := by
+  let x₀ : ℝ := Real.sqrt 2 * α.re
+  let p₀ : ℝ := Real.sqrt 2 * α.im
+  have hre_deriv : HasDerivAt (fun t : ℝ => -((t - x₀) ^ 2 / 2)) (-(x - x₀)) x := by
+    have h1 : HasDerivAt (fun t : ℝ => t - x₀) 1 x := (hasDerivAt_id x).sub_const x₀
+    have h2 : HasDerivAt (fun t : ℝ => (t - x₀) ^ 2) (2 * (x - x₀)) x := by
+      simpa using h1.pow 2
+    have h3 : HasDerivAt (fun t : ℝ => -((t - x₀) ^ 2 / 2)) (-(2 * (x - x₀) / 2)) x :=
+      (h2.div_const 2).neg
+    convert h3 using 1; ring
+  have him_deriv : HasDerivAt (fun t : ℝ => p₀ * t) p₀ x := by
+    simpa using (hasDerivAt_id x).const_mul p₀
+  have harg : HasDerivAt
+      (fun t : ℝ => -(((t - x₀) ^ 2 / 2 : ℝ) : ℂ) + Complex.I * ((p₀ * t : ℝ) : ℂ))
+      (((-(x - x₀) : ℝ) : ℂ) + Complex.I * ((p₀ : ℝ) : ℂ)) x := by
+    have h1 : HasDerivAt (fun t : ℝ => -(((t - x₀) ^ 2 / 2 : ℝ) : ℂ))
+        (((-(x - x₀) : ℝ) : ℂ)) x := by
+      have hsub := hre_deriv.ofReal_comp
+      have hneg := hsub
+      convert hneg using 1; funext t; simp [Complex.ofReal_neg]
+    have h2 : HasDerivAt (fun t : ℝ => Complex.I * ((p₀ * t : ℝ) : ℂ))
+        (Complex.I * ((p₀ : ℝ) : ℂ)) x := him_deriv.ofReal_comp.const_mul Complex.I
+    exact h1.add h2
+  have hexp := (Complex.hasDerivAt_exp _).comp x harg
+  have hmul := hexp.const_mul (cohNorm1D : ℂ)
+  convert hmul using 1
+  dsimp only [cohWavefn1D, cohWavefn1D_momAction, x₀, p₀]
+  push_cast
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+theorem cohWavefn1D_norm_sq_eq (α : ℂ) (x : ℝ) :
+    ‖cohWavefn1D α x‖ ^ 2 = cohNorm1D ^ 2 * Real.exp (-(x - Real.sqrt 2 * α.re) ^ 2) := by
+  unfold cohWavefn1D
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg cohNorm1D_pos.le,
+    Complex.norm_exp, mul_pow, ← Real.exp_nat_mul]
+  congr 2
+  have hre : (-(((x - Real.sqrt 2 * α.re) ^ 2 / 2 : ℝ) : ℂ) +
+      Complex.I * ((Real.sqrt 2 * α.im * x : ℝ) : ℂ)).re =
+      -(x - Real.sqrt 2 * α.re) ^ 2 / 2 := by
+    rw [Complex.add_re, Complex.neg_re, Complex.ofReal_re, Complex.I_mul_re, Complex.ofReal_im,
+      neg_zero, add_zero, neg_div]
+  rw [hre]; norm_num; ring
+
+/-- **Normalization:** `∫ ‖ψ_α(x)‖² dx = 1` for every `α ∈ ℂ`. -/
+theorem cohWavefn1D_norm_sq_integral (α : ℂ) :
+    ∫ x : ℝ, ‖cohWavefn1D α x‖ ^ 2 = 1 := by
+  simp_rw [cohWavefn1D_norm_sq_eq]
+  rw [integral_const_mul]
+  have hshift := MeasureTheory.integral_sub_right_eq_self (μ := (volume : Measure ℝ))
+    (fun t : ℝ => Real.exp (-t ^ 2)) (Real.sqrt 2 * α.re)
+  simp only at hshift
+  rw [hshift, show ∫ t : ℝ, Real.exp (-t ^ 2) = Real.sqrt Real.pi by simpa using integral_gaussian 1,
+    cohNorm1D_sq, inv_mul_cancel₀ (Real.sqrt_pos.mpr Real.pi_pos).ne']
+
+/-- **Non-orthogonality of distinct coherent states (exact complex overlap):**
+`|⟨ψ_α, ψ_β⟩|² = exp(-|α - β|²) > 0` for all `α, β ∈ ℂ`. -/
+theorem cohWavefn1D_overlap_norm_sq (α β : ℂ) :
+    ‖∫ x : ℝ, (starRingEnd ℂ) (cohWavefn1D α x) * cohWavefn1D β x‖ ^ 2 =
+      Real.exp (-‖α - β‖ ^ 2) := by
+  let x₀ : ℝ := Real.sqrt 2 * α.re
+  let y₀ : ℝ := Real.sqrt 2 * β.re
+  let p₀ : ℝ := Real.sqrt 2 * α.im
+  let q₀ : ℝ := Real.sqrt 2 * β.im
+  let c : ℂ := ((x₀ + y₀ : ℝ) : ℂ) + Complex.I * ((q₀ - p₀ : ℝ) : ℂ)
+  let d : ℂ := -(((x₀ ^ 2 + y₀ ^ 2) / 2 : ℝ) : ℂ)
+  have hpt : ∀ x : ℝ, (starRingEnd ℂ) (cohWavefn1D α x) * cohWavefn1D β x =
+      ((cohNorm1D ^ 2 : ℝ) : ℂ) * Complex.exp ((-1 : ℂ) * (x : ℂ) ^ 2 + c * (x : ℂ) + d) := by
+    intro x
+    unfold cohWavefn1D
+    rw [map_mul, Complex.conj_ofReal, ← Complex.exp_conj]
+    have hconj : (starRingEnd ℂ) (-(((x - x₀) ^ 2 / 2 : ℝ) : ℂ) + Complex.I * ((p₀ * x : ℝ) : ℂ)) =
+        -(((x - x₀) ^ 2 / 2 : ℝ) : ℂ) - Complex.I * ((p₀ * x : ℝ) : ℂ) := by
+      rw [map_add, map_neg, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I]
+      ring
+    rw [hconj]
+    calc (cohNorm1D : ℂ) * Complex.exp (-(((x - x₀) ^ 2 / 2 : ℝ) : ℂ) - Complex.I * ((p₀ * x : ℝ) : ℂ)) *
+          ((cohNorm1D : ℂ) * Complex.exp (-(((x - y₀) ^ 2 / 2 : ℝ) : ℂ) + Complex.I * ((q₀ * x : ℝ) : ℂ)))
+        = ((cohNorm1D ^ 2 : ℝ) : ℂ) *
+            (Complex.exp (-(((x - x₀) ^ 2 / 2 : ℝ) : ℂ) - Complex.I * ((p₀ * x : ℝ) : ℂ)) *
+             Complex.exp (-(((x - y₀) ^ 2 / 2 : ℝ) : ℂ) + Complex.I * ((q₀ * x : ℝ) : ℂ))) := by
+              push_cast; ring
+      _ = ((cohNorm1D ^ 2 : ℝ) : ℂ) * Complex.exp ((-1 : ℂ) * (x : ℂ) ^ 2 + c * (x : ℂ) + d) := by
+            rw [← Complex.exp_add]; congr 2; dsimp only [c, d]; push_cast; ring
+  simp_rw [hpt]
+  rw [integral_const_mul, integral_cexp_quadratic (show (-1 : ℂ).re < 0 by norm_num) c d]
+  have hpi : ((Real.pi : ℂ) / -(-1 : ℂ)) ^ (1 / 2 : ℂ) = (Real.sqrt Real.pi : ℂ) := by
+    rw [neg_neg, div_one, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num,
+      ← Complex.ofReal_cpow Real.pi_pos.le, ← Real.sqrt_eq_rpow]
+  have hcoeff : ((cohNorm1D ^ 2 : ℝ) : ℂ) * (Real.sqrt Real.pi : ℂ) = 1 := by
+    rw [← Complex.ofReal_mul, cohNorm1D_sq,
+      inv_mul_cancel₀ (Real.sqrt_pos.mpr Real.pi_pos).ne', Complex.ofReal_one]
+  rw [hpi, ← mul_assoc, hcoeff, one_mul]
+  rw [show (d - c ^ 2 / (4 * (-1 : ℂ))) = d + c ^ 2 / 4 by ring]
+  rw [Complex.norm_exp, ← Real.exp_nat_mul]
+  congr 1
+  have hre : (d + c ^ 2 / 4).re = -((x₀ - y₀) ^ 2 + (p₀ - q₀) ^ 2) / 4 := by
+    dsimp only [c, d]
+    have hc2 : (((x₀ + y₀ : ℝ) : ℂ) + Complex.I * ((q₀ - p₀ : ℝ) : ℂ)) ^ 2 =
+        (((x₀ + y₀) ^ 2 - (q₀ - p₀) ^ 2 : ℝ) : ℂ) +
+        Complex.I * ((2 * (x₀ + y₀) * (q₀ - p₀) : ℝ) : ℂ) := by
+      push_cast; ring_nf; simp [Complex.I_sq]; ring
+    rw [hc2]
+    have hdiv : ((((x₀ + y₀) ^ 2 - (q₀ - p₀) ^ 2 : ℝ) : ℂ) +
+        Complex.I * ((2 * (x₀ + y₀) * (q₀ - p₀) : ℝ) : ℂ)) / 4 =
+        ((((x₀ + y₀) ^ 2 - (q₀ - p₀) ^ 2) / 4 : ℝ) : ℂ) +
+        Complex.I * ((2 * (x₀ + y₀) * (q₀ - p₀) / 4 : ℝ) : ℂ) := by
+      push_cast; ring
+    rw [hdiv]
+    simp only [Complex.add_re, Complex.neg_re, Complex.ofReal_re, Complex.I_mul_re,
+      Complex.ofReal_im, neg_zero, add_zero]
+    ring
+  have hnorm_ab : ‖α - β‖ ^ 2 = (α.re - β.re) ^ 2 + (α.im - β.im) ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    simp [Complex.sub_re, Complex.sub_im, sq]
+  have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  rw [hre, hnorm_ab]
+  dsimp only [x₀, y₀, p₀, q₀]
+  have h1 : (Real.sqrt 2 * α.re - Real.sqrt 2 * β.re) ^ 2 = 2 * (α.re - β.re) ^ 2 := by
+    calc (Real.sqrt 2 * α.re - Real.sqrt 2 * β.re) ^ 2
+        = Real.sqrt 2 ^ 2 * (α.re - β.re) ^ 2 := by ring
+      _ = 2 * (α.re - β.re) ^ 2 := by rw [hsq2]
+  have h2 : (Real.sqrt 2 * α.im - Real.sqrt 2 * β.im) ^ 2 = 2 * (α.im - β.im) ^ 2 := by
+    calc (Real.sqrt 2 * α.im - Real.sqrt 2 * β.im) ^ 2
+        = Real.sqrt 2 ^ 2 * (α.im - β.im) ^ 2 := by ring
+      _ = 2 * (α.im - β.im) ^ 2 := by rw [hsq2]
+  rw [h1, h2]; ring
+
+theorem cohWavefn1D_overlap_pos (α β : ℂ) :
+    0 < ‖∫ x : ℝ, (starRingEnd ℂ) (cohWavefn1D α x) * cohWavefn1D β x‖ ^ 2 := by
+  rw [cohWavefn1D_overlap_norm_sq]; exact Real.exp_pos _
+
+private theorem cohWavefn1D_ofReal_eq (r x : ℝ) :
+    cohWavefn1D (r : ℂ) x =
+      ((cohNorm1D * Real.exp (-((x - Real.sqrt 2 * r) ^ 2 / 2)) : ℝ) : ℂ) := by
+  unfold cohWavefn1D
+  simp only [Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_mul,
+    Complex.ofReal_zero, add_zero, ← Complex.ofReal_neg, ← Complex.ofReal_exp,
+    ← Complex.ofReal_mul]
+
+/-- **Real-slice non-orthogonality:** for `a, b ∈ ℝ`, `⟨ψ_a, ψ_b⟩ = exp(-(a-b)²/2) > 0`. -/
+theorem cohWavefn1D_real_overlap_pos (a b : ℝ) :
+    ∫ x : ℝ, (starRingEnd ℂ) (cohWavefn1D (a : ℂ) x) * cohWavefn1D (b : ℂ) x =
+      (Real.exp (-(a - b) ^ 2 / 2) : ℂ) ∧
+    0 < (∫ x : ℝ, (starRingEnd ℂ) (cohWavefn1D (a : ℂ) x) * cohWavefn1D (b : ℂ) x).re := by
+  have hval : ∫ x : ℝ, (starRingEnd ℂ) (cohWavefn1D (a : ℂ) x) * cohWavefn1D (b : ℂ) x =
+      (Real.exp (-(a - b) ^ 2 / 2) : ℂ) := by
+    let x₀ : ℝ := Real.sqrt 2 * (a + b) / 2
+    have hpt : ∀ x : ℝ, (starRingEnd ℂ) (cohWavefn1D (a : ℂ) x) * cohWavefn1D (b : ℂ) x =
+        ((cohNorm1D ^ 2 * Real.exp (-(a - b) ^ 2 / 2) : ℝ) : ℂ) *
+          ((Real.exp (-(x - x₀) ^ 2) : ℝ) : ℂ) := by
+      intro x
+      rw [cohWavefn1D_ofReal_eq, cohWavefn1D_ofReal_eq, Complex.conj_ofReal,
+        ← Complex.ofReal_mul, ← Complex.ofReal_mul]
+      congr 1
+      have hexp : Real.exp (-((x - Real.sqrt 2 * a) ^ 2 / 2)) *
+          Real.exp (-((x - Real.sqrt 2 * b) ^ 2 / 2)) =
+          Real.exp (-(a - b) ^ 2 / 2) * Real.exp (-(x - x₀) ^ 2) := by
+        rw [← Real.exp_add, ← Real.exp_add]
+        congr 1
+        dsimp only [x₀]
+        have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+        nlinarith [hs]
+      calc cohNorm1D * Real.exp (-((x - Real.sqrt 2 * a) ^ 2 / 2)) *
+            (cohNorm1D * Real.exp (-((x - Real.sqrt 2 * b) ^ 2 / 2)))
+          = cohNorm1D ^ 2 * (Real.exp (-((x - Real.sqrt 2 * a) ^ 2 / 2)) *
+              Real.exp (-((x - Real.sqrt 2 * b) ^ 2 / 2))) := by ring
+        _ = cohNorm1D ^ 2 * Real.exp (-(a - b) ^ 2 / 2) * Real.exp (-(x - x₀) ^ 2) := by
+            rw [hexp]; ring
+    simp_rw [hpt]
+    have hint_g : Integrable (fun x : ℝ => Real.exp (-(x - x₀) ^ 2)) volume := by
+      simpa using (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)).comp_sub_right x₀
+    rw [integral_const_mul,
+      show (∫ x : ℝ, ((Real.exp (-(x - x₀) ^ 2) : ℝ) : ℂ)) =
+        Complex.ofRealCLM (∫ x : ℝ, Real.exp (-(x - x₀) ^ 2)) from
+          Complex.ofRealCLM.integral_comp_comm hint_g]
+    have hshift := MeasureTheory.integral_sub_right_eq_self (μ := (volume : Measure ℝ))
+      (fun t : ℝ => Real.exp (-t ^ 2)) x₀
+    simp only at hshift
+    rw [hshift, show ∫ t : ℝ, Real.exp (-t ^ 2) = Real.sqrt Real.pi by simpa using integral_gaussian 1]
+    change ((cohNorm1D ^ 2 * Real.exp (-(a - b) ^ 2 / 2) : ℝ) : ℂ) * (Real.sqrt Real.pi : ℂ) = _
+    rw [cohNorm1D_sq, ← Complex.ofReal_mul]
+    congr 1
+    field_simp [(Real.sqrt_pos.mpr Real.pi_pos).ne']
+  exact ⟨hval, by rw [hval, Complex.ofReal_re]; exact Real.exp_pos _⟩
+
+/-- **Nonzero off-diagonal `A_∥`-kernel:** every coherent-state projector `|α⟩⟨α|` has strictly
+nonzero field kernel `ψ_α(x) ψ_α(y)* ≠ 0` for all `x, y ∈ ℝ` (including `x ≠ y`), so no
+coherent-state projector is diagonal in `A_∥`. -/
+theorem cohWavefn1D_kernel_offDiag_ne_zero (α : ℂ) (x y : ℝ) :
+    cohWavefn1D α x * (starRingEnd ℂ) (cohWavefn1D α y) ≠ 0 := by
+  have hne : ∀ t : ℝ, cohWavefn1D α t ≠ 0 := fun t =>
+    mul_ne_zero (Complex.ofReal_ne_zero.mpr cohNorm1D_pos.ne') (Complex.exp_ne_zero _)
+  exact mul_ne_zero (hne x) (map_ne_zero_iff _ (starRingEnd ℂ).injective |>.mpr (hne y))
+
+/-- **No real-slice convex mixture of longitudinal coherent states is diagonal in `A_∥`:**
+for any finite probability distribution `w_j ≥ 0, ∑_j w_j = 1` over real amplitudes `a_j`,
+the field kernel `∑_j w_j Re(ψ_{a_j}(x) ψ_{a_j}(y)*)` is strictly positive for all `x, y ∈ ℝ`. -/
+theorem cohWavefn1D_real_mix_offDiag_pos {m : ℕ} (w : Fin m → ℝ)
+    (hw : ∀ j, 0 ≤ w j) (hsum : ∑ j, w j = 1) (a : Fin m → ℝ) (x y : ℝ) :
+    0 < ∑ j : Fin m, w j *
+      (cohWavefn1D (a j : ℂ) x * (starRingEnd ℂ) (cohWavefn1D (a j : ℂ) y)).re := by
+  have hker_pos : ∀ j : Fin m,
+      0 < (cohWavefn1D (a j : ℂ) x * (starRingEnd ℂ) (cohWavefn1D (a j : ℂ) y)).re := fun j => by
+    rw [cohWavefn1D_ofReal_eq, cohWavefn1D_ofReal_eq, Complex.conj_ofReal,
+      ← Complex.ofReal_mul, Complex.ofReal_re]
+    exact mul_pos (mul_pos cohNorm1D_pos (Real.exp_pos _))
+      (mul_pos cohNorm1D_pos (Real.exp_pos _))
+  have hex : ∃ j₀ : Fin m, 0 < w j₀ := by
+    by_contra hall; push_neg at hall
+    have h0 : ∑ j : Fin m, w j = 0 :=
+      Finset.sum_eq_zero fun j _ => le_antisymm (hall j) (hw j)
+    linarith
+  obtain ⟨j₀, hj₀⟩ := hex
+  exact lt_of_lt_of_le (mul_pos hj₀ (hker_pos j₀))
+    (Finset.single_le_sum (fun j _ => mul_nonneg (hw j) (hker_pos j).le) (Finset.mem_univ j₀))
+
+/-- **Exact longitudinal electric-momentum variance:**
+`⟨ψ_α | π_∥² | ψ_α⟩ = ∫ ‖(-i ∂_x) ψ_α(x)‖² dx = ½ + 2 (Im α)²`. -/
+theorem cohWavefn1D_longMomSq_eq (α : ℂ) :
+    ∫ x : ℝ, ‖cohWavefn1D_momAction α x‖ ^ 2 = 1 / 2 + 2 * α.im ^ 2 := by
+  let x₀ : ℝ := Real.sqrt 2 * α.re
+  let p₀ : ℝ := Real.sqrt 2 * α.im
+  have hpt : ∀ x : ℝ, ‖cohWavefn1D_momAction α x‖ ^ 2 =
+      p₀ ^ 2 * ‖cohWavefn1D α x‖ ^ 2 +
+        cohNorm1D ^ 2 * ((x - x₀) ^ 2 * Real.exp (-(x - x₀) ^ 2)) := by
+    intro x
+    have hfact : cohWavefn1D_momAction α x =
+        (((p₀ : ℝ) : ℂ) + Complex.I * ((x - x₀ : ℝ) : ℂ)) * cohWavefn1D α x := by
+      unfold cohWavefn1D_momAction; ring
+    have hnorm : ‖(((p₀ : ℝ) : ℂ) + Complex.I * ((x - x₀ : ℝ) : ℂ))‖ ^ 2 =
+        p₀ ^ 2 + (x - x₀) ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; simp [sq]
+    rw [hfact, norm_mul, mul_pow, hnorm, add_mul, cohWavefn1D_norm_sq_eq]
+    ring
+  have hint1 : Integrable (fun x : ℝ => p₀ ^ 2 * ‖cohWavefn1D α x‖ ^ 2) := by
+    have h0 : Integrable (fun x : ℝ => Real.exp (-(x - x₀) ^ 2)) := by
+      simpa using (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)).comp_sub_right x₀
+    refine (h0.const_mul (p₀ ^ 2 * cohNorm1D ^ 2)).congr (Eventually.of_forall fun x => ?_)
+    dsimp only; rw [cohWavefn1D_norm_sq_eq]; ring
+  have hint_sq0 : Integrable (fun t : ℝ => t ^ 2 * Real.exp (-t ^ 2)) := by
+    simpa [Real.rpow_natCast] using
+      (integrable_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1) (by norm_num : (-1 : ℝ) < 2))
+  have hint2 : Integrable (fun x : ℝ => cohNorm1D ^ 2 * ((x - x₀) ^ 2 * Real.exp (-(x - x₀) ^ 2))) :=
+    (hint_sq0.comp_sub_right x₀).const_mul (cohNorm1D ^ 2)
+  have hint_sq_val : ∫ t : ℝ, t ^ 2 * Real.exp (-t ^ 2) = Real.sqrt Real.pi / 2 := by
+    have hv : ∀ t : ℝ, HasDerivAt (fun y : ℝ => Real.exp (-y ^ 2))
+        (-2 * t * Real.exp (-t ^ 2)) t := fun t => by
+      have h1 : HasDerivAt (fun y : ℝ => -y ^ 2) (-2 * t) t := by
+        simpa using ((hasDerivAt_pow 2 t).neg)
+      convert (Real.hasDerivAt_exp (-t ^ 2)).comp t h1 using 1; ring
+    have hu : ∀ t : ℝ, HasDerivAt (fun y : ℝ => y) 1 t := hasDerivAt_id
+    have huv' : Integrable (fun t : ℝ => t * (-2 * t * Real.exp (-t ^ 2))) :=
+      (hint_sq0.const_mul (-2)).congr (Eventually.of_forall fun t => by ring)
+    have hu'v : Integrable (fun t : ℝ => (1 : ℝ) * Real.exp (-t ^ 2)) := by
+      simpa using integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
+    have huv : Integrable (fun t : ℝ => t * Real.exp (-t ^ 2)) := by
+      simpa using integrable_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1)
+    have hibp := integral_mul_deriv_eq_deriv_mul_of_integrable hu hv huv' hu'v huv
+    have hlhs : ∫ t : ℝ, t * (-2 * t * Real.exp (-t ^ 2)) =
+        -2 * ∫ t : ℝ, t ^ 2 * Real.exp (-t ^ 2) := by
+      rw [← integral_const_mul]; exact integral_congr_ae (Eventually.of_forall fun t => by ring)
+    have hrhs : ∫ t : ℝ, (1 : ℝ) * Real.exp (-t ^ 2) = Real.sqrt Real.pi := by
+      simpa using integral_gaussian 1
+    rw [hlhs, hrhs] at hibp
+    linarith
+  simp_rw [hpt]
+  rw [integral_add hint1 hint2, integral_const_mul, integral_const_mul, cohWavefn1D_norm_sq_integral,
+    mul_one]
+  have hshift := MeasureTheory.integral_sub_right_eq_self (μ := (volume : Measure ℝ))
+    (fun t : ℝ => t ^ 2 * Real.exp (-t ^ 2)) x₀
+  simp only at hshift
+  rw [hshift, hint_sq_val, cohNorm1D_sq]
+  have hpi : (Real.sqrt Real.pi)⁻¹ * (Real.sqrt Real.pi / 2) = 1 / 2 := by
+    field_simp [(Real.sqrt_pos.mpr Real.pi_pos).ne']
+  have hp0sq : p₀ ^ 2 = 2 * α.im ^ 2 := by
+    dsimp only [p₀]; rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [hpi, hp0sq]; ring
+
+/-- **Minimum-uncertainty momentum floor:** no longitudinal coherent state satisfies `π_∥ = 0`;
+every `|α⟩` has `⟨π_∥²⟩ ≥ ½ > 0`. -/
+theorem cohWavefn1D_longMomSq_ge_half (α : ℂ) :
+    (1 / 2 : ℝ) ≤ ∫ x : ℝ, ‖cohWavefn1D_momAction α x‖ ^ 2 := by
+  rw [cohWavefn1D_longMomSq_eq]; nlinarith [sq_nonneg α.im]
+
+/-- **Convex-mixture momentum floor:** every finite convex mixture of longitudinal coherent states
+has `⟨π_∥²⟩ ≥ ½ > 0`, violating the longitudinal Gauss momentum constraint `π_∥ = 0`. -/
+theorem cohMix_longMomSq_ge_half {m : ℕ} (w : Fin m → ℝ)
+    (hw : ∀ j, 0 ≤ w j) (hsum : ∑ j, w j = 1) (α : Fin m → ℂ) :
+    (1 / 2 : ℝ) ≤ ∑ j : Fin m, w j * ∫ x : ℝ, ‖cohWavefn1D_momAction (α j) x‖ ^ 2 := by
+  calc (1 / 2 : ℝ) = (∑ j : Fin m, w j) * (1 / 2) := by rw [hsum, one_mul]
+    _ = ∑ j : Fin m, w j * (1 / 2) := Finset.sum_mul _ _ _
+    _ ≤ ∑ j : Fin m, w j * ∫ x : ℝ, ‖cohWavefn1D_momAction (α j) x‖ ^ 2 :=
+      Finset.sum_le_sum fun j _ =>
+        mul_le_mul_of_nonneg_left (cohWavefn1D_longMomSq_ge_half (α j)) (hw j)
+
+/-- **Multi-colour longitudinal momentum floor:** across `Nc` colour components,
+`∑_a ⟨(π_∥^a)²⟩ ≥ Nc / 2`. -/
+theorem cohMultiMode_longMomSq_ge (Nc : ℕ) (α : Fin Nc → ℂ) :
+    (Nc : ℝ) / 2 ≤ ∑ a : Fin Nc, ∫ x : ℝ, ‖cohWavefn1D_momAction (α a) x‖ ^ 2 := by
+  calc (Nc : ℝ) / 2 = ∑ _a : Fin Nc, (1 / 2 : ℝ) := by
+        rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul]; ring
+    _ ≤ ∑ a : Fin Nc, ∫ x : ℝ, ‖cohWavefn1D_momAction (α a) x‖ ^ 2 :=
+      Finset.sum_le_sum fun a _ => cohWavefn1D_longMomSq_ge_half (α a)
+
+/-! ## Part 5 — Mandatory `A_∥`-diagonal longitudinal densities & arbitrary perpendicular sector -/
 
 /-- **`A_∥`-only diagonal density matrix** for pure Yang–Mills: classical normalized distribution
 only in `(k, A_∥) ∈ ℝ³ × ℝ^{Nc}`, paired with an arbitrary coherent unit state in the transverse
@@ -1679,17 +2224,31 @@ theorem ymLongDiagDensity_shift_invariant_transverse_obs {Nc : ℕ} {H_perp : Ty
       (∀ z, ρ'.state z = ρ.state (sh z)) ∧
       ρ'.exp (fun z => O_trans z.1) = ρ.exp (fun z => O_trans z.1) := by
   intro sh
-  have hmp : MeasurePreserving sh volume volume := by
-    let g : (Fin 3 → ℝ) → (Fin Nc → ℝ) → (Fin Nc → ℝ) :=
-      fun k A a => A a - Real.sqrt (vec3NormSq k) * θ a
+  let g : (Fin 3 → ℝ) → (Fin Nc → ℝ) → (Fin Nc → ℝ) :=
+    fun k A a => A a - Real.sqrt (vec3NormSq k) * θ a
+  have hsqrt_meas : Measurable fun k : Fin 3 → ℝ => Real.sqrt (vec3NormSq k) :=
+    (Real.continuous_sqrt.comp (by
+      unfold vec3NormSq vec3Dot
+      exact continuous_finset_sum _ fun j _ =>
+        (continuous_apply j).mul (continuous_apply j))).measurable
+  have hsh_meas : Measurable sh :=
+    measurable_fst.prodMk (measurable_pi_lambda _ fun a =>
+      ((measurable_pi_apply a).comp measurable_snd).sub
+        ((hsqrt_meas.comp measurable_fst).mul measurable_const))
+  let shE : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) ≃ᵐ ((Fin 3 → ℝ) × (Fin Nc → ℝ)) :=
+    { toFun := sh
+      invFun := fun z => (z.1, fun a => z.2 a + Real.sqrt (vec3NormSq z.1) * θ a)
+      left_inv := fun z => Prod.ext rfl (funext fun a => by dsimp only [sh]; ring)
+      right_inv := fun z => Prod.ext rfl (funext fun a => by dsimp only [sh]; ring)
+      measurable_toFun := hsh_meas
+      measurable_invFun := measurable_fst.prodMk (measurable_pi_lambda _ fun a =>
+        ((measurable_pi_apply a).comp measurable_snd).add
+          ((hsqrt_meas.comp measurable_fst).mul measurable_const)) }
+  have hmp : MeasurePreserving shE volume volume := by
     have hg_meas : Measurable (Function.uncurry g) :=
       measurable_pi_lambda _ fun a =>
         ((measurable_pi_apply a).comp measurable_snd).sub
-          (((Real.continuous_sqrt.comp (by
-            unfold vec3NormSq vec3Dot
-            exact continuous_finset_sum _ fun j _ =>
-              (continuous_apply j).mul (continuous_apply j))).measurable.comp measurable_fst).mul
-            measurable_const)
+          ((hsqrt_meas.comp measurable_fst).mul measurable_const)
     have hmap : ∀ k : Fin 3 → ℝ, Measure.map (g k) volume = volume := fun k => by
       have : g k = fun A : Fin Nc → ℝ => A + fun a => -(Real.sqrt (vec3NormSq k) * θ a) := by
         funext A a; simp [g, sub_eq_add_neg]
@@ -1699,13 +2258,11 @@ theorem ymLongDiagDensity_shift_invariant_transverse_obs {Nc : ℕ} {H_perp : Ty
     exact MeasurePreserving.skew_product (g := g) (MeasurePreserving.id volume) hg_meas
       (Eventually.of_forall hmap)
   let ρ' : YmLongDiagDensity Nc H_perp :=
-    { prob := fun z => ρ.prob (sh z)
+    { prob := fun z => ρ.prob (shE z)
       prob_nonneg := fun z => ρ.prob_nonneg _
       prob_integrable := hmp.integrable_comp_of_integrable ρ.prob_integrable
-      prob_integral_one := by
-        have h := hmp.integral_comp' (g := ρ.prob)
-        exact h.trans ρ.prob_integral_one
-      state := fun z => ρ.state (sh z)
+      prob_integral_one := (hmp.integral_comp' (g := ρ.prob)).trans ρ.prob_integral_one
+      state := fun z => ρ.state (shE z)
       state_norm := fun z => ρ.state_norm _ }
   refine ⟨ρ', fun _ => rfl, fun _ => rfl, ?_⟩
   unfold YmLongDiagDensity.exp
@@ -1723,30 +2280,42 @@ theorem ymLongDiagDensity_rot_gauge_invariant {Nc : ℕ} {H_perp : Type*}
       (∀ z, ρ'.prob z = ρ.prob (z.1, adFlow G d (-t) *ᵥ z.2)) ∧
       (∀ z, ρ'.state z = U_perp (ρ.state (z.1, adFlow G d (-t) *ᵥ z.2))) ∧
       ρ'.exp O = ρ.exp O := by
-  have hmp : MeasurePreserving (Prod.map id (fun A : Fin Nc → ℝ => adFlow G d (-t) *ᵥ A))
-      volume volume := by
+  let rotE : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) ≃ᵐ ((Fin 3 → ℝ) × (Fin Nc → ℝ)) :=
+    { toFun := Prod.map id (fun A : Fin Nc → ℝ => adFlow G d (-t) *ᵥ A)
+      invFun := Prod.map id (fun A : Fin Nc → ℝ => adFlow G d t *ᵥ A)
+      left_inv := fun z => Prod.ext rfl (by
+        change adFlow G d t *ᵥ (adFlow G d (-t) *ᵥ z.2) = z.2
+        rw [Matrix.mulVec_mulVec, adFlow_add, add_neg_cancel, adFlow_zero, Matrix.one_mulVec])
+      right_inv := fun z => Prod.ext rfl (by
+        change adFlow G d (-t) *ᵥ (adFlow G d t *ᵥ z.2) = z.2
+        rw [Matrix.mulVec_mulVec, adFlow_add, neg_add_cancel, adFlow_zero, Matrix.one_mulVec])
+      measurable_toFun := measurable_fst.prodMk
+        (((adFlow G d (-t)).mulVecLin.continuous_of_finiteDimensional.measurable).comp measurable_snd)
+      measurable_invFun := measurable_fst.prodMk
+        (((adFlow G d t).mulVecLin.continuous_of_finiteDimensional.measurable).comp measurable_snd) }
+  have hmp : MeasurePreserving rotE volume volume := by
     rw [Measure.volume_eq_prod]
-    exact (MeasurePreserving.id volume).prod (measurePreserving_adFlow G d (-t))
+    exact (MeasurePreserving.id (volume : Measure (Fin 3 → ℝ))).prod
+      (measurePreserving_adFlow G d (-t))
   let ρ' : YmLongDiagDensity Nc H_perp :=
-    { prob := fun z => ρ.prob (z.1, adFlow G d (-t) *ᵥ z.2)
+    { prob := fun z => ρ.prob (rotE z)
       prob_nonneg := fun z => ρ.prob_nonneg _
       prob_integrable := hmp.integrable_comp_of_integrable ρ.prob_integrable
       prob_integral_one := (hmp.integral_comp' (g := ρ.prob)).trans ρ.prob_integral_one
-      state := fun z => U_perp (ρ.state (z.1, adFlow G d (-t) *ᵥ z.2))
+      state := fun z => U_perp (ρ.state (rotE z))
       state_norm := fun z => by rw [U_perp.norm_map, ρ.state_norm] }
   refine ⟨ρ', fun _ => rfl, fun _ => rfl, ?_⟩
   unfold YmLongDiagDensity.exp
   have hpt : ∀ z : (Fin 3 → ℝ) × (Fin Nc → ℝ),
       (ρ'.prob z : ℂ) * ⟪ρ'.state z, O z (ρ'.state z)⟫_ℂ =
-        (ρ.prob (z.1, adFlow G d (-t) *ᵥ z.2) : ℂ) *
-          ⟪ρ.state (z.1, adFlow G d (-t) *ᵥ z.2),
-            O (z.1, adFlow G d (-t) *ᵥ z.2) (ρ.state (z.1, adFlow G d (-t) *ᵥ z.2))⟫_ℂ := fun z => by
-    dsimp only [ρ']; congr 1
+        (ρ.prob (rotE z) : ℂ) *
+          ⟪ρ.state (rotE z), O (rotE z) (ρ.state (rotE z))⟫_ℂ := fun z => by
+    dsimp only [ρ', rotE]; congr 1
     have hinv : adFlow G d t *ᵥ (adFlow G d (-t) *ᵥ z.2) = z.2 := by
       rw [Matrix.mulVec_mulVec, adFlow_add, add_neg_cancel, adFlow_zero, Matrix.one_mulVec]
-    conv_lhs => rw [show z = (z.1, adFlow G d t *ᵥ (adFlow G d (-t) *ᵥ z.2)) from
-      Prod.ext rfl hinv.symm]
-    exact hginv z.1 (adFlow G d (-t) *ᵥ z.2) (ρ.state (z.1, adFlow G d (-t) *ᵥ z.2))
+    have hg := hginv z.1 (adFlow G d (-t) *ᵥ z.2) (ρ.state (z.1, adFlow G d (-t) *ᵥ z.2))
+    rw [hinv] at hg
+    exact hg
   simp_rw [hpt]
   exact hmp.integral_comp' (g := fun w => (ρ.prob w : ℂ) * ⟪ρ.state w, O w (ρ.state w)⟫_ℂ)
 
@@ -1757,11 +2326,12 @@ theorem ymLongDiagDensity_parity_kills_long_field {Nc : ℕ} {H_perp : Type*}
     (heven : ∀ k A, ρ.prob (k, -A) = ρ.prob (k, A)) (a : Fin Nc) :
     ρ.exp (fun z => (z.2 a : ℂ) • ContinuousLinearMap.id ℂ H_perp) = 0 := by
   unfold YmLongDiagDensity.exp
-  have hmp : MeasurePreserving (Prod.map id (Neg.neg : (Fin Nc → ℝ) → (Fin Nc → ℝ)))
-      volume volume := by
+  let negE : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) ≃ᵐ ((Fin 3 → ℝ) × (Fin Nc → ℝ)) :=
+    (MeasurableEquiv.refl (Fin 3 → ℝ)).prodCongr (MeasurableEquiv.neg (Fin Nc → ℝ))
+  have hmp : MeasurePreserving negE volume volume := by
     rw [Measure.volume_eq_prod]
-    exact (MeasurePreserving.id volume).prod (Measure.measurePreserving_neg
-      (volume : Measure (Fin Nc → ℝ)))
+    exact (MeasurePreserving.id (volume : Measure (Fin 3 → ℝ))).prod
+      (Measure.measurePreserving_neg (volume : Measure (Fin Nc → ℝ)))
   have hsimp : ∀ z : (Fin 3 → ℝ) × (Fin Nc → ℝ),
       (ρ.prob z : ℂ) * ⟪ρ.state z, (z.2 a : ℂ) • ρ.state z⟫_ℂ =
         (ρ.prob z : ℂ) * (z.2 a : ℂ) := fun z => by
@@ -1770,285 +2340,107 @@ theorem ymLongDiagDensity_parity_kills_long_field {Nc : ℕ} {H_perp : Type*}
   set I := ∫ z : (Fin 3 → ℝ) × (Fin Nc → ℝ), (ρ.prob z : ℂ) * (z.2 a : ℂ)
   have hneg : I = -I := by
     calc I = ∫ z : (Fin 3 → ℝ) × (Fin Nc → ℝ),
-            (ρ.prob (z.1, -z.2) : ℂ) * ((-z.2) a : ℂ) :=
+            (ρ.prob (negE z) : ℂ) * (((negE z).2 a : ℝ) : ℂ) :=
           (hmp.integral_comp' (g := fun w => (ρ.prob w : ℂ) * (w.2 a : ℂ))).symm
       _ = ∫ z : (Fin 3 → ℝ) × (Fin Nc → ℝ), -((ρ.prob z : ℂ) * (z.2 a : ℂ)) := by
           refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+          change (ρ.prob (z.1, -z.2) : ℂ) * ((-z.2) a : ℂ) = -((ρ.prob z : ℂ) * (z.2 a : ℂ))
           rw [heven z.1 z.2, Pi.neg_apply, Complex.ofReal_neg, mul_neg]
       _ = -I := integral_neg _
   have h2 : (2 : ℂ) * I = 0 := by linear_combination hneg
   exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
-/-- **Coherent-state diagonal density matrix (Glauber–Sudarshan `P`-representation)** for pure
-Yang–Mills: classical normalized distribution only in the longitudinal coherent amplitudes
-`(k, α_∥) ∈ ℝ³ × ℂ^{Nc}` (`|α_∥⟩⟨α_∥|`), paired with an arbitrary coherent unit state in the
-transverse gluon Hilbert space `H_perp`. -/
-structure YmLongCohDiagDensity (Nc : ℕ) (H_perp : Type*)
+/-- **Mandatory `A_∥`-diagonal longitudinal density paired with an arbitrary finite-rank mixed
+quantum density matrix on the perpendicular sector `H_perp`:**
+`ρ = ∫ dk dA_∥ p(k, A_∥) |k, A_∥⟩⟨k, A_∥| ⊗ (∑_{j : Fin m} w_j(k, A_∥) |ψ_j(k, A_∥)⟩⟨ψ_j(k, A_∥)|)`.
+Longitudinal components are strictly diagonal in `A_∥`, while the perpendicular sector `H_perp`
+admits **any** quantum density matrix (pure states, superpositions, mixed states, or transverse
+coherent states). -/
+structure YmLongDiagMixedDensity (Nc m : ℕ) (H_perp : Type*)
     [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp] where
-  prob : (Fin 3 → ℝ) × (Fin Nc → ℂ) → ℝ
+  prob : (Fin 3 → ℝ) × (Fin Nc → ℝ) → ℝ
   prob_nonneg : ∀ z, 0 ≤ prob z
   prob_integrable : Integrable prob volume
   prob_integral_one : ∫ z, prob z = 1
-  state : (Fin 3 → ℝ) × (Fin Nc → ℂ) → H_perp
-  state_norm : ∀ z, ‖state z‖ = 1
+  weights : (Fin 3 → ℝ) × (Fin Nc → ℝ) → Fin m → ℝ
+  weights_nonneg : ∀ z j, 0 ≤ weights z j
+  weights_sum_one : ∀ z, ∑ j : Fin m, weights z j = 1
+  states : (Fin 3 → ℝ) × (Fin Nc → ℝ) → Fin m → H_perp
+  states_norm : ∀ z j, ‖states z j‖ = 1
 
-/-- Expectation value under `YmLongCohDiagDensity`. -/
-def YmLongCohDiagDensity.exp {Nc : ℕ} {H_perp : Type*}
+/-- Expectation value of an operator family `O(k, A_∥)` on `H_perp` under
+`YmLongDiagMixedDensity`. -/
+def YmLongDiagMixedDensity.exp {Nc m : ℕ} {H_perp : Type*}
     [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp]
-    (ρ : YmLongCohDiagDensity Nc H_perp)
-    (O : (Fin 3 → ℝ) × (Fin Nc → ℂ) → (H_perp →L[ℂ] H_perp)) : ℂ :=
-  ∫ z, (ρ.prob z : ℂ) * ⟪ρ.state z, O z (ρ.state z)⟫_ℂ
+    (ρ : YmLongDiagMixedDensity Nc m H_perp)
+    (O : (Fin 3 → ℝ) × (Fin Nc → ℝ) → (H_perp →L[ℂ] H_perp)) : ℂ :=
+  ∫ z, (ρ.prob z : ℂ) * ∑ j : Fin m, (ρ.weights z j : ℂ) *
+    ⟪ρ.states z j, O z (ρ.states z j)⟫_ℂ
 
-theorem ymLongCohDiagDensity_exp_one {Nc : ℕ} {H_perp : Type*}
+theorem ymLongDiagMixedDensity_exp_one {Nc m : ℕ} {H_perp : Type*}
     [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp]
-    (ρ : YmLongCohDiagDensity Nc H_perp) :
+    (ρ : YmLongDiagMixedDensity Nc m H_perp) :
     ρ.exp (fun _ => ContinuousLinearMap.id ℂ H_perp) = 1 := by
-  unfold YmLongCohDiagDensity.exp
-  have h1 : ∀ z, ⟪ρ.state z, ρ.state z⟫_ℂ = (1 : ℂ) := fun z => by
-    rw [inner_self_eq_norm_sq_to_K, ρ.state_norm z]; simp
+  unfold YmLongDiagMixedDensity.exp
+  have h1 : ∀ z, ∑ j : Fin m, (ρ.weights z j : ℂ) *
+      ⟪ρ.states z j, ρ.states z j⟫_ℂ = (1 : ℂ) := fun z => by
+    have hnorm : ∀ j, ⟪ρ.states z j, ρ.states z j⟫_ℂ = (1 : ℂ) := fun j => by
+      rw [inner_self_eq_norm_sq_to_K, ρ.states_norm z j]; simp
+    simp only [hnorm, mul_one, ← Complex.ofReal_sum, ρ.weights_sum_one z, Complex.ofReal_one]
   simp only [ContinuousLinearMap.id_apply, h1, mul_one]
   calc ∫ z, (ρ.prob z : ℂ)
       = Complex.ofRealCLM (∫ z, ρ.prob z) := Complex.ofRealCLM.integral_comp_comm ρ.prob_integrable
     _ = 1 := by rw [ρ.prob_integral_one]; simp
 
-/-- Every kernel vanishing on the longitudinal coherent-state diagonal `|α_∥⟩⟨α_∥|` has zero
-expectation under `YmLongCohDiagDensity`. -/
-theorem ymLongCohDiagDensity_kills_cohOffDiag {Nc : ℕ} {H_perp : Type*}
+/-- Every kernel vanishing on the `(k, A_∥)` diagonal has zero expectation under
+`YmLongDiagMixedDensity`. -/
+theorem ymLongDiagMixedDensity_kills_longOffDiag {Nc m : ℕ} {H_perp : Type*}
     [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp]
-    (ρ : YmLongCohDiagDensity Nc H_perp)
-    (K : ((Fin 3 → ℝ) × (Fin Nc → ℂ)) → ((Fin 3 → ℝ) × (Fin Nc → ℂ)) → (H_perp →L[ℂ] H_perp))
+    (ρ : YmLongDiagMixedDensity Nc m H_perp)
+    (K : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) → ((Fin 3 → ℝ) × (Fin Nc → ℝ)) → (H_perp →L[ℂ] H_perp))
     (hoff : ∀ z, K z z = 0) :
     ρ.exp (fun z => K z z) = 0 := by
-  unfold YmLongCohDiagDensity.exp
+  unfold YmLongDiagMixedDensity.exp
   simp [hoff]
 
-/-- **Transverse coherence survives longitudinal coherent-state diagonalization:**
-circular polarization `(e₁ + i e₂)/√2` retains `⟨σ_y⟩ = 1 ≠ 0` under `YmLongCohDiagDensity`. -/
-theorem ymLongCohDiagDensity_transverse_coherence_preserved (Nc : ℕ)
-    (p : (Fin 3 → ℝ) × (Fin Nc → ℂ) → ℝ)
-    (hp_nn : ∀ z, 0 ≤ p z) (hp_int : Integrable p volume) (hp_one : ∫ z, p z = 1) :
-    let ψ_circ : EuclideanSpace ℂ (Fin 2) :=
-      WithLp.toLp 2 fun i : Fin 2 =>
-        if i = 0 then ((1 / Real.sqrt 2 : ℝ) : ℂ) else Complex.I / (Real.sqrt 2 : ℝ)
-    let σy : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
-      LinearMap.toContinuousLinearMap
-        { toFun := fun v => WithLp.toLp 2 fun i : Fin 2 =>
-            if i = 0 then -Complex.I * v 1 else Complex.I * v 0
-          map_add' := fun u v => by ext i; fin_cases i <;> simp <;> ring
-          map_smul' := fun c v => by ext i; fin_cases i <;> simp <;> ring }
-    ∃ ρ : YmLongCohDiagDensity Nc (EuclideanSpace ℂ (Fin 2)),
-      (∀ z, ρ.prob z = p z) ∧ (∀ z, ρ.state z = ψ_circ) ∧ ρ.exp (fun _ => σy) = 1 := by
-  intro ψ_circ σy
-  have hnorm : ‖ψ_circ‖ = 1 := by
-    have hsq : ‖ψ_circ‖ ^ 2 = 1 := by
-      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
-      simp [ψ_circ, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_pos (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)),
-        Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-      norm_num
-    nlinarith [norm_nonneg ψ_circ]
-  let ρ : YmLongCohDiagDensity Nc (EuclideanSpace ℂ (Fin 2)) :=
-    { prob := p, prob_nonneg := hp_nn, prob_integrable := hp_int,
-      prob_integral_one := hp_one, state := fun _ => ψ_circ, state_norm := fun _ => hnorm }
-  refine ⟨ρ, fun _ => rfl, fun _ => rfl, ?_⟩
-  unfold YmLongCohDiagDensity.exp
-  have hσy : ⟪ψ_circ, σy ψ_circ⟫_ℂ = 1 := by
-    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
-    simp [ψ_circ, σy, Complex.conj_I, Complex.conj_ofReal]
-    have hs : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
-      rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
-    have hne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (ne_of_gt (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)))
-    field_simp [hne]; rw [hs, Complex.I_sq]; norm_num
-  simp only [ρ, hσy, mul_one]
-  calc ∫ z, (p z : ℂ)
-      = Complex.ofRealCLM (∫ z, p z) := Complex.ofRealCLM.integral_comp_comm hp_int
-    _ = 1 := by rw [hp_one]; simp
-
-/-- Coherent longitudinal shift `α_∥ ↦ α_∥ − (|k|/√2) θ` leaves every `α_∥`-independent transverse
-observable unchanged. -/
-theorem ymLongCohDiagDensity_shift_invariant_transverse_obs {Nc : ℕ} {H_perp : Type*}
+/-- **Perpendicular freedom (including transverse coherent states):** any convex mixture of unit
+states `ψ_coh : Fin m → H_perp` (such as transverse coherent states `|α_⊥,j⟩⟨α_⊥,j|`) is admitted
+on the perpendicular sector `H_perp` while the longitudinal sector stays strictly diagonal in
+`A_∥`. -/
+theorem ymLongDiagMixedDensity_allows_transverse_cohState {Nc m : ℕ} {H_perp : Type*}
     [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp]
-    (ρ : YmLongCohDiagDensity Nc H_perp) (θ : Fin Nc → ℝ)
-    (O_trans : (Fin 3 → ℝ) → (H_perp →L[ℂ] H_perp)) :
-    let sh : (Fin 3 → ℝ) × (Fin Nc → ℂ) → (Fin 3 → ℝ) × (Fin Nc → ℂ) :=
-      fun z => (z.1, ymLongCohShift Nc z.1 (-θ) z.2)
-    ∃ ρ' : YmLongCohDiagDensity Nc H_perp,
-      (∀ z, ρ'.prob z = ρ.prob (sh z)) ∧
-      (∀ z, ρ'.state z = ρ.state (sh z)) ∧
-      ρ'.exp (fun z => O_trans z.1) = ρ.exp (fun z => O_trans z.1) := by
-  intro sh
-  let g : (Fin 3 → ℝ) → (Fin Nc → ℂ) → (Fin Nc → ℂ) :=
-    fun k α a => α a + (((Real.sqrt (vec3NormSq k) / Real.sqrt 2) * (-θ a) : ℝ) : ℂ)
-  have hg_meas : Measurable (Function.uncurry g) :=
-    measurable_pi_lambda _ fun a =>
-      ((measurable_pi_apply a).comp measurable_snd).add
-        (Complex.continuous_ofReal.measurable.comp
-          ((((Real.continuous_sqrt.comp (by
-            unfold vec3NormSq vec3Dot
-            exact continuous_finset_sum _ fun j _ =>
-              (continuous_apply j).mul (continuous_apply j))).div_const _).measurable.comp
-            measurable_fst).mul measurable_const))
-  have hmap : ∀ k : Fin 3 → ℝ, Measure.map (g k) volume = volume := fun k => by
-    have : g k = fun α : Fin Nc → ℂ => α + fun a =>
-        (((Real.sqrt (vec3NormSq k) / Real.sqrt 2) * (-θ a) : ℝ) : ℂ) := rfl
-    rw [this]
-    exact (measurePreserving_add_right volume _).map_eq
-  have hmp : MeasurePreserving sh volume volume := by
-    rw [Measure.volume_eq_prod]
-    exact MeasurePreserving.skew_product (g := g) (MeasurePreserving.id volume) hg_meas
-      (Eventually.of_forall hmap)
-  let ρ' : YmLongCohDiagDensity Nc H_perp :=
-    { prob := fun z => ρ.prob (sh z)
-      prob_nonneg := fun z => ρ.prob_nonneg _
-      prob_integrable := hmp.integrable_comp_of_integrable ρ.prob_integrable
-      prob_integral_one := (hmp.integral_comp' (g := ρ.prob)).trans ρ.prob_integral_one
-      state := fun z => ρ.state (sh z)
-      state_norm := fun z => ρ.state_norm _ }
-  refine ⟨ρ', fun _ => rfl, fun _ => rfl, ?_⟩
-  unfold YmLongCohDiagDensity.exp
-  exact hmp.integral_comp' (g := fun w => (ρ.prob w : ℂ) * ⟪ρ.state w, O_trans w.1 (ρ.state w)⟫_ℂ)
-
-/-- Global `adFlow` covariance of `YmLongCohDiagDensity`. -/
-theorem ymLongCohDiagDensity_rot_gauge_invariant {Nc : ℕ} {H_perp : Type*}
-    [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp]
-    (G : GaugeAlgebra Nc) (d : Fin Nc) (t : ℝ)
-    (ρ : YmLongCohDiagDensity Nc H_perp)
-    (U_perp : H_perp ≃ₗᵢ[ℂ] H_perp)
-    (O : (Fin 3 → ℝ) × (Fin Nc → ℂ) → (H_perp →L[ℂ] H_perp))
-    (hginv : ∀ k α ψ,
-      ⟪U_perp ψ, O (k, fun a => ∑ b : Fin Nc, (adFlow G d t a b : ℂ) * α b) (U_perp ψ)⟫_ℂ =
-        ⟪ψ, O (k, α) ψ⟫_ℂ) :
-    let rotInv : (Fin Nc → ℂ) → (Fin Nc → ℂ) := fun α a =>
-      ∑ b : Fin Nc, (adFlow G d (-t) a b : ℂ) * α b
-    ∃ ρ' : YmLongCohDiagDensity Nc H_perp,
-      (∀ z, ρ'.prob z = ρ.prob (z.1, rotInv z.2)) ∧
-      (∀ z, ρ'.state z = U_perp (ρ.state (z.1, rotInv z.2))) ∧
-      ρ'.exp O = ρ.exp O := by
-  intro rotInv
-  have hmp : MeasurePreserving (Prod.map id rotInv :
-      (Fin 3 → ℝ) × (Fin Nc → ℂ) → (Fin 3 → ℝ) × (Fin Nc → ℂ)) volume volume := by
-    rw [Measure.volume_eq_prod]
-    exact (MeasurePreserving.id volume).prod (measurePreserving_adFlow_complex G d (-t))
-  let ρ' : YmLongCohDiagDensity Nc H_perp :=
-    { prob := fun z => ρ.prob (z.1, rotInv z.2)
-      prob_nonneg := fun z => ρ.prob_nonneg _
-      prob_integrable := hmp.integrable_comp_of_integrable ρ.prob_integrable
-      prob_integral_one := (hmp.integral_comp' (g := ρ.prob)).trans ρ.prob_integral_one
-      state := fun z => U_perp (ρ.state (z.1, rotInv z.2))
-      state_norm := fun z => by rw [U_perp.norm_map, ρ.state_norm] }
-  refine ⟨ρ', fun _ => rfl, fun _ => rfl, ?_⟩
-  unfold YmLongCohDiagDensity.exp
-  have hinv_id : ∀ α : Fin Nc → ℂ,
-      (fun a => ∑ b : Fin Nc, (adFlow G d t a b : ℂ) * rotInv α b) = α := fun α => by
-    funext a
-    dsimp only [rotInv]
-    simp_rw [Finset.mul_sum, ← mul_assoc]
-    rw [Finset.sum_comm]
-    have hmul : adFlow G d t * adFlow G d (-t) = 1 := by
-      rw [adFlow_add, add_neg_cancel, adFlow_zero]
-    have hent : ∀ c : Fin Nc,
-        ∑ b : Fin Nc, (adFlow G d t a b : ℂ) * (adFlow G d (-t) b c : ℂ) =
-          if a = c then 1 else 0 := fun c => by
-      have h := congrFun (congrFun hmul a) c
-      rw [Matrix.mul_apply, Matrix.one_apply] at h
-      exact_mod_cast h
-    simp_rw [← Finset.sum_mul, hent, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
-      Finset.mem_univ, ite_true]
-  have hpt : ∀ z : (Fin 3 → ℝ) × (Fin Nc → ℂ),
-      (ρ'.prob z : ℂ) * ⟪ρ'.state z, O z (ρ'.state z)⟫_ℂ =
-        (ρ.prob (z.1, rotInv z.2) : ℂ) *
-          ⟪ρ.state (z.1, rotInv z.2), O (z.1, rotInv z.2) (ρ.state (z.1, rotInv z.2))⟫_ℂ := fun z => by
-    dsimp only [ρ']; congr 1
-    conv_lhs => rw [show z = (z.1, fun a => ∑ b, (adFlow G d t a b : ℂ) * rotInv z.2 b) from
-      Prod.ext rfl (hinv_id z.2).symm]
-    exact hginv z.1 (rotInv z.2) (ρ.state (z.1, rotInv z.2))
-  simp_rw [hpt]
-  exact hmp.integral_comp' (g := fun w => (ρ.prob w : ℂ) * ⟪ρ.state w, O w (ρ.state w)⟫_ℂ)
-
-/-- **Real-slice reduction:** `YmLongCohDiagDensity` reproduces `YmLongDiagDensity` exactly
-when the imaginary-part density factorizes and the state/observable depend only on `(k, Re α_∥)`. -/
-theorem ymLongCohDiagDensity_real_slice_reduces_to_A_diag {Nc : ℕ} {H_perp : Type*}
-    [NormedAddCommGroup H_perp] [InnerProductSpace ℂ H_perp]
-    (ρ_real : YmLongDiagDensity Nc H_perp)
-    (p_im : (Fin Nc → ℝ) → ℝ)
-    (hp_nonneg : ∀ y, 0 ≤ p_im y) (hp_int : Integrable p_im volume) (hp_one : ∫ y, p_im y = 1)
-    (O_real : (Fin 3 → ℝ) × (Fin Nc → ℝ) → (H_perp →L[ℂ] H_perp)) :
-    ∃ ρ_coh : YmLongCohDiagDensity Nc H_perp,
-      (∀ k α, ρ_coh.prob (k, α) = ρ_real.prob (k, fun a => (α a).re) * p_im (fun a => (α a).im)) ∧
-      ρ_coh.exp (fun z => O_real (z.1, fun a => (z.2 a).re)) = ρ_real.exp O_real := by
-  let e₁ : (Fin Nc → ℂ) ≃ᵐ (Fin Nc → ℝ × ℝ) :=
-    MeasurableEquiv.piCongrRight fun _ : Fin Nc =>
-      Complex.equivRealProdCLM.toHomeomorph.toMeasurableEquiv
-  let e₂ : (Fin Nc → ℝ × ℝ) ≃ᵐ ((Fin Nc → ℝ) × (Fin Nc → ℝ)) :=
-    MeasurableEquiv.arrowProdEquivProdArrow ℝ ℝ (Fin Nc)
-  let e₃ : ((Fin 3 → ℝ) × (Fin Nc → ℂ)) ≃ᵐ ((Fin 3 → ℝ) × ((Fin Nc → ℝ) × (Fin Nc → ℝ))) :=
-    (MeasurableEquiv.refl (Fin 3 → ℝ)).prodCongr (e₁.trans e₂)
-  let e : ((Fin 3 → ℝ) × (Fin Nc → ℂ)) ≃ᵐ (((Fin 3 → ℝ) × (Fin Nc → ℝ)) × (Fin Nc → ℝ)) :=
-    e₃.trans MeasurableEquiv.prodAssoc.symm
-  have hmp_e₁ : MeasurePreserving e₁ volume volume :=
-    volume_preserving_pi fun _ => Complex.volume_preserving_equiv_real_prod
-  have hmp_e₂ : MeasurePreserving e₂ volume volume :=
-    measurePreserving_arrowProdEquivProdArrow ℝ ℝ (Fin Nc)
-  have hmp_e₃ : MeasurePreserving e₃ volume volume := by
-    rw [Measure.volume_eq_prod, Measure.volume_eq_prod]
-    exact (MeasurePreserving.id volume).prod (hmp_e₂.comp hmp_e₁)
-  have hmp_e : MeasurePreserving e volume volume :=
-    (measurePreserving_prodAssoc.symm).comp hmp_e₃
-  have he_val : ∀ z : (Fin 3 → ℝ) × (Fin Nc → ℂ),
-      e z = ((z.1, fun a => (z.2 a).re), fun a => (z.2 a).im) := fun _ => rfl
-  have hprob_int : Integrable
-      (fun z : (Fin 3 → ℝ) × (Fin Nc → ℂ) =>
-        ρ_real.prob (z.1, fun a => (z.2 a).re) * p_im (fun a => (z.2 a).im)) volume :=
-    hmp_e.integrable_comp_of_integrable (ρ_real.prob_integrable.mul_prod hp_int)
-  have hprob_one : ∫ z : (Fin 3 → ℝ) × (Fin Nc → ℂ),
-      ρ_real.prob (z.1, fun a => (z.2 a).re) * p_im (fun a => (z.2 a).im) = 1 := by
-    calc ∫ z : (Fin 3 → ℝ) × (Fin Nc → ℂ),
-            ρ_real.prob (z.1, fun a => (z.2 a).re) * p_im (fun a => (z.2 a).im)
-        = ∫ w : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) × (Fin Nc → ℝ),
-            ρ_real.prob w.1 * p_im w.2 :=
-          hmp_e.integral_comp' (g := fun w => ρ_real.prob w.1 * p_im w.2)
-      _ = (∫ z, ρ_real.prob z) * (∫ y, p_im y) := by
-          rw [Measure.volume_eq_prod]; exact integral_prod_mul _ _
-      _ = 1 := by rw [ρ_real.prob_integral_one, hp_one, mul_one]
-  let ρ_coh : YmLongCohDiagDensity Nc H_perp :=
-    { prob := fun z => ρ_real.prob (z.1, fun a => (z.2 a).re) * p_im (fun a => (z.2 a).im)
-      prob_nonneg := fun z => mul_nonneg (ρ_real.prob_nonneg _) (hp_nonneg _)
-      prob_integrable := hprob_int
-      prob_integral_one := hprob_one
-      state := fun z => ρ_real.state (z.1, fun a => (z.2 a).re)
-      state_norm := fun z => ρ_real.state_norm _ }
-  refine ⟨ρ_coh, fun _ _ => rfl, ?_⟩
-  unfold YmLongCohDiagDensity.exp YmLongDiagDensity.exp
-  calc ∫ z : (Fin 3 → ℝ) × (Fin Nc → ℂ),
-          (ρ_coh.prob z : ℂ) * ⟪ρ_coh.state z, O_real (z.1, fun a => (z.2 a).re) (ρ_coh.state z)⟫_ℂ
-      = ∫ w : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) × (Fin Nc → ℝ),
-          ((ρ_real.prob w.1 : ℂ) * ⟪ρ_real.state w.1, O_real w.1 (ρ_real.state w.1)⟫_ℂ) *
-            (p_im w.2 : ℂ) := by
-        have hcomp := hmp_e.integral_comp'
-          (g := fun w : ((Fin 3 → ℝ) × (Fin Nc → ℝ)) × (Fin Nc → ℝ) =>
-            ((ρ_real.prob w.1 : ℂ) * ⟪ρ_real.state w.1, O_real w.1 (ρ_real.state w.1)⟫_ℂ) *
-              (p_im w.2 : ℂ))
-        refine (integral_congr_ae (Eventually.of_forall fun z => ?_)).trans hcomp
-        dsimp only [ρ_coh]
-        rw [he_val z, Complex.ofReal_mul]; ring
-    _ = (∫ z, (ρ_real.prob z : ℂ) * ⟪ρ_real.state z, O_real z (ρ_real.state z)⟫_ℂ) *
-          (∫ y, (p_im y : ℂ)) := by
-        rw [Measure.volume_eq_prod]
-        exact integral_prod_mul (μ := volume) (ν := volume)
-          (fun z : (Fin 3 → ℝ) × (Fin Nc → ℝ) =>
-            (ρ_real.prob z : ℂ) * ⟪ρ_real.state z, O_real z (ρ_real.state z)⟫_ℂ)
-          (fun y : Fin Nc → ℝ => (p_im y : ℂ))
-    _ = ∫ z, (ρ_real.prob z : ℂ) * ⟪ρ_real.state z, O_real z (ρ_real.state z)⟫_ℂ := by
-        have hy : ∫ y, (p_im y : ℂ) = 1 := by
-          calc ∫ y, (p_im y : ℂ)
-              = Complex.ofRealCLM (∫ y, p_im y) := Complex.ofRealCLM.integral_comp_comm hp_int
-            _ = 1 := by rw [hp_one]; simp
-        rw [hy, mul_one]
+    (p : (Fin 3 → ℝ) × (Fin Nc → ℝ) → ℝ)
+    (hp_nn : ∀ z, 0 ≤ p z) (hp_int : Integrable p volume) (hp_one : ∫ z, p z = 1)
+    (w : Fin m → ℝ) (hw_nn : ∀ j, 0 ≤ w j) (hw_one : ∑ j : Fin m, w j = 1)
+    (ψ_coh : Fin m → H_perp) (hψ_norm : ∀ j, ‖ψ_coh j‖ = 1)
+    (O_perp : H_perp →L[ℂ] H_perp) :
+    ∃ ρ : YmLongDiagMixedDensity Nc m H_perp,
+      (∀ z, ρ.prob z = p z) ∧
+      (∀ z j, ρ.weights z j = w j) ∧
+      (∀ z j, ρ.states z j = ψ_coh j) ∧
+      ρ.exp (fun _ => O_perp) =
+        ∑ j : Fin m, (w j : ℂ) * ⟪ψ_coh j, O_perp (ψ_coh j)⟫_ℂ := by
+  let ρ : YmLongDiagMixedDensity Nc m H_perp :=
+    { prob := p, prob_nonneg := hp_nn, prob_integrable := hp_int, prob_integral_one := hp_one,
+      weights := fun _ => w, weights_nonneg := fun _ => hw_nn, weights_sum_one := fun _ => hw_one,
+      states := fun _ => ψ_coh, states_norm := fun _ => hψ_norm }
+  refine ⟨ρ, fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl, ?_⟩
+  unfold YmLongDiagMixedDensity.exp
+  dsimp only [ρ]
+  rw [integral_mul_const]
+  have hpC : ∫ z, (p z : ℂ) = 1 :=
+    (Complex.ofRealCLM.integral_comp_comm hp_int).trans (by rw [hp_one]; simp)
+  rw [hpC, one_mul]
 
 /-! ### Master `SU(3)` and arbitrary-`SU(N)` (`N ≥ 2`) QYM longitudinal gauge-fixing packages -/
 
-/-- **Master `SU(3)` (`Nc = 8`, `L²(ℝ²⁷)`) QYM longitudinal gauge-fixing package.** -/
+/-- **Master `SU(3)` (`Nc = 8`, `L²(ℝ²⁷)`) QYM longitudinal gauge-fixing package:**
+1. Global single-mode FP invertibility of `M_YM(k, A_∥)` for all real `A_∥ ∈ ℝ⁸` and `k ≠ 0`;
+2. Positive-definite CAR-ghost BRST gauge-fixing closure and Hamiltonian commutation;
+3. **Obstruction 1:** non-normality of all 8 longitudinal annihilation operators `a_∥^a`;
+4. **Obstruction 2:** every longitudinal coherent state `|α⟩` has strictly nonzero off-diagonal
+   `A_∥`-kernel and `⟨π_∥²⟩ ≥ ½ > 0`, forcing longitudinal density matrices to be diagonal in
+   `A_∥` itself (while `H_perp` stays arbitrary). -/
 theorem su3_ym_longitudinal_gauge_fixing_package (g : ℝ) {k : Fin 3 → ℝ} (hk : k ≠ 0) :
     let G := su3GaugeAlgebra
     (∀ A_par : Fin 8 → ℝ, (ymFpMat G g k A_par).det ≠ 0 ∧ IsUnit (ymFpMat G g k A_par)) ∧
@@ -2057,16 +2449,15 @@ theorem su3_ym_longitudinal_gauge_fixing_package (g : ℝ) {k : Fin 3 → ℝ} (
     (∀ a : Fin 8,
       ymLongAnnihPoly 8 k a * ymLongCreatPoly 8 k a ≠
         ymLongCreatPoly 8 k a * ymLongAnnihPoly 8 k a) ∧
-    (∀ α : Fin 8 → ℂ,
-      (∑ a : Fin 8, ∑ b : Fin 8, (ymFpAdMat G g (fun c => (α c).im) a b) ^ 2 <
-        vec3NormSq k / 2) →
-      (ymCohFpMat G g k α).det ≠ 0 ∧ IsUnit (ymCohFpMat G g k α)) :=
+    (∀ α : ℂ,
+      (∀ x y : ℝ, cohWavefn1D α x * (starRingEnd ℂ) (cohWavefn1D α y) ≠ 0) ∧
+      (1 / 2 : ℝ) ≤ ∫ x : ℝ, ‖cohWavefn1D_momAction α x‖ ^ 2) :=
   ⟨fun A_par => ⟨ymFpMat_det_ne_zero su3GaugeAlgebra g hk A_par,
       ymFpMat_isUnit su3GaugeAlgebra g hk A_par⟩,
     ymLongBrstGaugeFix_brst_closed su3GaugeAlgebra,
     ymMomContOmega_comm_H su3GaugeAlgebra g,
     fun a => ymLongAnnih_nonNormal 8 hk a,
-    fun α hball => ymCohFpMat_det_ne_zero_of_small_imag su3GaugeAlgebra g hk α hball⟩
+    fun α => ⟨cohWavefn1D_kernel_offDiag_ne_zero α, cohWavefn1D_longMomSq_ge_half α⟩⟩
 
 /-- **Master arbitrary-`SU(N)` (`N ≥ 2`, `Nc = N² − 1`) QYM longitudinal gauge-fixing package**
 (covers `SU(2)`, `SU(3)`, and all higher `SU(N)` uniformly). -/
@@ -2079,16 +2470,15 @@ theorem suN_ym_longitudinal_gauge_fixing_package (N : ℕ) (hN : 2 ≤ N) (g : �
     (∀ a : Fin (N ^ 2 - 1),
       ymLongAnnihPoly (N ^ 2 - 1) k a * ymLongCreatPoly (N ^ 2 - 1) k a ≠
         ymLongCreatPoly (N ^ 2 - 1) k a * ymLongAnnihPoly (N ^ 2 - 1) k a) ∧
-    (∀ α : Fin (N ^ 2 - 1) → ℂ,
-      (∑ a : Fin (N ^ 2 - 1), ∑ b : Fin (N ^ 2 - 1),
-        (ymFpAdMat G g (fun c => (α c).im) a b) ^ 2 < vec3NormSq k / 2) →
-      (ymCohFpMat G g k α).det ≠ 0 ∧ IsUnit (ymCohFpMat G g k α)) :=
+    (∀ α : ℂ,
+      (∀ x y : ℝ, cohWavefn1D α x * (starRingEnd ℂ) (cohWavefn1D α y) ≠ 0) ∧
+      (1 / 2 : ℝ) ≤ ∫ x : ℝ, ‖cohWavefn1D_momAction α x‖ ^ 2) :=
   ⟨fun A_par => ⟨ymFpMat_det_ne_zero (suNGaugeAlgebra N hN) g hk A_par,
       ymFpMat_isUnit (suNGaugeAlgebra N hN) g hk A_par⟩,
     ymLongBrstGaugeFix_brst_closed (suNGaugeAlgebra N hN),
     ymMomContOmega_comm_H (suNGaugeAlgebra N hN) g,
     fun a => ymLongAnnih_nonNormal (N ^ 2 - 1) hk a,
-    fun α hball => ymCohFpMat_det_ne_zero_of_small_imag (suNGaugeAlgebra N hN) g hk α hball⟩
+    fun α => ⟨cohWavefn1D_kernel_offDiag_ne_zero α, cohWavefn1D_longMomSq_ge_half α⟩⟩
 
 end
 
